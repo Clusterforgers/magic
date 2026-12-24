@@ -29,10 +29,11 @@ export function ByHandList({
 }
 
 /**
- * Where a mark sits: over the picture, at the head of its corner; as a chip in a stack row; or in the bottom left
- * corner of a text face (the icon alone), whose middle stays the card's own to press.
+ * Where a mark sits: over the picture, at the head of its corner; as a chip in a stack row; in the bottom left
+ * corner of a text face (the icon alone), whose middle stays the card's own to press; or on the name line of a card
+ * that another one covers (`HeadMarks`).
  */
-export type ByHandSpot = 'corner' | 'chip' | 'foot'
+export type ByHandSpot = 'corner' | 'chip' | 'foot' | 'head'
 
 interface ByHandMarkProps {
   object: ObjectView
@@ -75,7 +76,8 @@ export function ByHandMark({ object, spot, compact, text }: ByHandMarkProps) {
         'inline-flex items-center justify-center gap-1 rounded-full font-semibold whitespace-nowrap text-background shadow-sm',
         partial ? 'bg-support-partial' : 'bg-support-manual',
         // A text face is the fallback of a picture: its smallest size has no room for the full 24 px.
-        spot === 'corner' || !compact ? 'h-6 min-w-6' : 'h-5 min-w-5',
+        spot === 'head' ? 'pointer-events-auto h-4 min-w-4' : null,
+        spot === 'head' ? null : spot === 'corner' || !compact ? 'h-6 min-w-6' : 'h-5 min-w-5',
         spot === 'corner' && 'pointer-events-auto border border-background px-1',
         spot === 'chip' && 'px-2',
         // Above the mana strip of a land, which lies in the same corner.
@@ -86,7 +88,7 @@ export function ByHandMark({ object, spot, compact, text }: ByHandMarkProps) {
       )}
     >
       <Hand aria-hidden="true" className="size-3 shrink-0" />
-      {compact || spot === 'foot' ? null : <span>{partial ? 'Partial' : 'By hand'}</span>}
+      {compact || spot === 'foot' || spot === 'head' ? null : <span>{partial ? 'Partial' : 'By hand'}</span>}
     </span>
   )
 }

@@ -84,6 +84,8 @@ function FilledZone({ zone, owner, ids, width, height, coach }: ZonePictureProps
           BOX,
           'ring-1 ring-foreground/15 outline-offset-2 outline-primary transition-shadow hover:ring-2 hover:ring-foreground/40 focus-visible:outline-2 motion-reduce:transition-none',
           name === undefined && 'bg-muted',
+          // The count lies where the top card has its numbers: one of the two is drawn.
+          '[&_:is([data-slot=card-pt],[data-slot=card-loyalty],[data-slot=card-defense])]:invisible',
           legal > 0 && LEGAL_RING,
         )}
       >

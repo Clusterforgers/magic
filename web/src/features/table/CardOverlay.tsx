@@ -18,6 +18,8 @@ import { GrantMarks } from './GrantMarks'
 import { isUnattached } from '@/play/hosts'
 import type { CardSize } from './cardSize'
 import { HandMarks } from './HandMarks'
+import { markWidth, statWidth } from './faceRoom'
+import { GlyphMark, counterGlyph, statusGlyph } from './narrowMarks'
 import { ByHandMark } from './manual/ByHand'
 import { ReadMark } from './manual/ReadMark'
 import { statBadge } from './overlay'
@@ -36,8 +38,12 @@ const CORNER = {
   },
   turned: {
     foot: 'top-[3%] left-[2.5%] flex-col items-start',
-    marks: 'max-w-[66%] flex-col items-start',
+    // The stat box lies in the other corner, so the marks have the whole edge: beside one another, then a second line.
+    marks: 'max-w-full flex-row flex-wrap items-start',
     head: 'right-[2.5%] bottom-[3%] max-w-[70%] flex-col-reverse items-end',
+    // Over the stat box there is one line, so the signs stand beside one another.
+    headUp:
+      'top-[1.5%] right-[3%] max-w-[94%] flex-row-reverse items-start [&>*]:h-4 [&>*]:min-w-4 [&>*]:px-0.5',
   },
 }
 // The share of a face's width that the foot stack may take, clear of the stat box: 66 % of the 94 % between the edges.
@@ -45,6 +51,13 @@ const FOOT_SHARE = 0.62
 // The share of a face's height the foot stack may take, and the share it may take with the marks of `doing.ts` over it.
 const FOOT_HEIGHT = 0.4
 const STATE_HEIGHT = 0.6
+// The share of a face's width between its edges, and the room (px) a sign with a number needs beside the stat box.
+const FACE_SHARE = 0.94
+const LEAST_BESIDE_PX = 34
+// A sign without a number.
+const SIGN_PX = 18
+// The share of a face's height the head column may take; it holds two marks at least, and a turned face its whole edge.
+const HEAD_HEIGHT = 0.34
 // The head column takes 70 % of the face's width; the "By hand" mark with its word is 70 px wide, so a narrower head shows the icon.
 const HEAD_SHARE = 0.7
 const BY_HAND_WORD_PX = 70
@@ -71,6 +84,9 @@ const COUNTER_TONE: Record<CounterChip['tone'], string> = {
   down: 'bg-destructive text-background',
   plain: 'bg-foreground text-background',
 }
+
+/** A counter in words: its kind's symbol and how many. */
+const counterText = ({ symbol, count }: CounterChip): string => (count === 1 ? symbol : `${symbol} ×${count}`)
 
 /** What the overlay reads. */
 export interface OverlayProps {
@@ -133,6 +149,21 @@ export function Overlay({
     revealed ||
     handNote !== undefined
   const footWidth = width * FOOT_SHARE
+  // On a small upright face the stat box takes the corner the marks stand in, so they stand on it.
+  const above =
+    hasFoot && !turned && badge !== null && width * FACE_SHARE - statWidth(badge.text) < LEAST_BESIDE_PX
+  // A narrow face on its side has no room for the head column beside the stat box either, so it goes over the box.
+  const headUp = turned && badge !== null && width * FACE_SHARE - statWidth(badge.text) < SIGN_PX
+  // The head's signs share that one line with the foot stack.
+  const headSigns = head.length + (sick ? 1 : 0) + (object.read === true || manual.length > 0 ? 1 : 0)
+  const markRoom = above || turned ? width * FACE_SHARE - (headUp ? headSigns * SIGN_PX : 0) : footWidth
+  // A mark whose words are wider than its room is drawn as its sign, never cut.
+  // A low turned face has one line for all of them, so all are signs when their words are wider than it.
+  const inWords =
+    !turned ||
+    [damage?.label ?? '', ...allCounters.map(counterText)].reduce((sum, one) => sum + markWidth(one), 0) <=
+      markRoom
+  const damageWords = damage !== undefined && inWords && markWidth(damage.label) <= markRoom
   const height = turned ? (width * 5) / 7 : (width * 7) / 5
   const footRoom = Math.floor((height * FOOT_HEIGHT) / DOING_LINE_PX)
   const { shown: counters, rest: moreCounters } = foldCounters(
@@ -169,7 +200,11 @@ export function Overlay({
   })
   // Beside the stat box of an upright card a mark would be cut, so without a foot stack to stand on it clears that line.
   const lifted = doings.length > 0 && !hasFoot && badge !== null && !turned
-  const footLines = hasFoot ? Math.min(footRoom, others + (attaches.length > 0 ? 1 : 0)) : lifted ? 1 : 0
+  const footLines = hasFoot
+    ? Math.min(footRoom, others + (attaches.length > 0 ? 1 : 0)) + (above ? 1 : 0)
+    : lifted
+      ? 1
+      : 0
   // Two lines at least, so the first mark can write its words whole.
   const doingLines = Math.max(2, Math.floor((height * STATE_HEIGHT) / DOING_LINE_PX) - footLines)
   const hasHead =
@@ -191,12 +226,32 @@ export function Overlay({
       {hasFoot || doings.length > 0 ? (
         <span data-slot="card-foot-stack" className={cn('absolute flex w-[94%] gap-0.5', corner.foot)}>
           {/* The count of a pile lies over the corner: its marks stand above it. */}
-          {stacked && !lifted && !turned ? <span aria-hidden="true" className="h-3 shrink-0" /> : null}
+          {/* The mana a source makes lies in this corner too. */}
+          {turned ? null : (
+            <span
+              aria-hidden="true"
+              className="hidden h-5 shrink-0 group-has-[[data-slot=mana-strip]]/card:block"
+            />
+          )}
+          {above ? <span aria-hidden="true" className="h-4 shrink-0" /> : null}
+          {stacked && !lifted && !turned && !above ? (
+            <span aria-hidden="true" className="h-3 shrink-0" />
+          ) : null}
           {hasFoot ? (
             <span
               data-slot="card-marks-foot"
-              style={{ maxHeight: height * FOOT_HEIGHT }}
-              className={cn('flex gap-0.5 overflow-hidden', corner.marks)}
+              // Whole lines only: a mark that has no room is left out, never cut to a stripe.
+              style={{
+                maxHeight:
+                  Math.max(1, Math.floor((height * FOOT_HEIGHT + 2) / DOING_LINE_PX)) * DOING_LINE_PX - 2,
+              }}
+              className={cn(
+                'flex gap-0.5 overflow-hidden',
+                corner.marks,
+                above && '[&>*:first-child]:max-w-full',
+                // Two signs keep one line, a few px over the edge rather than one of them left out.
+                turned && !inWords && others <= 2 && 'w-max max-w-none flex-nowrap',
+              )}
             >
               {/* What the table put on the card comes first, so it is the line that stays at the foot. */}
               <HandMarks
@@ -206,7 +261,14 @@ export function Overlay({
                 footWidth={footWidth}
                 text={text}
               />
-              {damage === undefined ? null : (
+              {damage === undefined ? null : !damageWords ? (
+                <GlyphMark
+                  glyph={statusGlyph(damage)}
+                  slot="card-status"
+                  tone={damage.tone}
+                  className={cn('font-semibold shadow-sm', TONE[damage.tone], text)}
+                />
+              ) : (
                 <span
                   data-slot="card-status"
                   data-tone={damage.tone}
@@ -215,24 +277,42 @@ export function Overlay({
                   {damage.label}
                 </span>
               )}
-              {counters.map((counter, at) => (
-                <span
-                  key={counter.key}
-                  data-slot="card-counter"
-                  data-tone={counter.tone}
-                  className={cn(MARK, COUNTER_TONE[counter.tone], text)}
-                >
-                  <span className="truncate">
-                    {counter.count === 1 ? counter.symbol : `${counter.symbol} ×${counter.count}`}
+              {counters.map((counter, at) =>
+                !inWords ||
+                markWidth(counterText(counter)) + (moreCounters.length > 0 ? 14 : 0) > markRoom ? (
+                  <span key={counter.key} className="flex shrink-0 items-center gap-0.5">
+                    <GlyphMark
+                      glyph={counterGlyph(counter)}
+                      slot="card-counter"
+                      tone={counter.tone}
+                      className={cn('font-semibold shadow-sm', COUNTER_TONE[counter.tone], text)}
+                    />
+                    {at === counters.length - 1 && moreCounters.length > 0 ? (
+                      <span
+                        data-slot="card-counters-more"
+                        className={cn('rounded-sm bg-foreground px-0.5 leading-4 text-background', text)}
+                      >
+                        +{moreCounters.length}
+                      </span>
+                    ) : null}
                   </span>
-                  {at === counters.length - 1 && moreCounters.length > 0 ? (
-                    <span data-slot="card-counters-more" className="ml-0.5 shrink-0 font-normal opacity-75">
-                      {' '}
-                      +{moreCounters.length}
-                    </span>
-                  ) : null}
-                </span>
-              ))}
+                ) : (
+                  <span
+                    key={counter.key}
+                    data-slot="card-counter"
+                    data-tone={counter.tone}
+                    className={cn(MARK, COUNTER_TONE[counter.tone], text)}
+                  >
+                    <span className="truncate">{counterText(counter)}</span>
+                    {at === counters.length - 1 && moreCounters.length > 0 ? (
+                      <span data-slot="card-counters-more" className="ml-0.5 shrink-0 font-normal opacity-75">
+                        {' '}
+                        +{moreCounters.length}
+                      </span>
+                    ) : null}
+                  </span>
+                ),
+              )}
               {host === undefined ? null : (
                 <span
                   data-slot="card-attached-to"
@@ -295,8 +375,41 @@ export function Overlay({
       {hasHead ? (
         <span
           data-slot="card-marks-head"
-          className={cn('absolute flex max-h-[34%] gap-0.5 overflow-hidden', corner.head)}
+          style={{
+            maxHeight: headUp
+              ? DOING_LINE_PX - 2
+              : turned
+                ? height * FACE_SHARE
+                : Math.max(height * HEAD_HEIGHT, 2 * OTHER_MARK_PX - 2),
+          }}
+          className={cn(
+            'absolute flex gap-0.5 overflow-hidden',
+            // The forecast takes this corner of a low card and says more: what it deals or takes.
+            turned && size === 'compact' && 'group-has-[[data-slot=forecast]]/card:hidden',
+            headUp ? CORNER.turned.headUp : corner.head,
+          )}
         >
+          {/* What the card is doing comes first, so it is what stays when the column is full. */}
+          {head.map((chip) =>
+            markWidth(chip.label) <= width * HEAD_SHARE ? (
+              <span
+                key={chip.label}
+                data-slot="card-status"
+                data-tone={chip.tone}
+                className={cn(MARK, TONE[chip.tone], text)}
+              >
+                {chip.label}
+              </span>
+            ) : (
+              <GlyphMark
+                key={chip.label}
+                glyph={statusGlyph(chip)}
+                slot="card-status"
+                tone={chip.tone}
+                className={cn('font-semibold shadow-sm', TONE[chip.tone], text)}
+              />
+            ),
+          )}
           <ByHandMark
             object={object}
             spot="corner"
@@ -318,11 +431,6 @@ export function Overlay({
               <span className="sr-only">Summoning sick</span>
             </span>
           ) : null}
-          {head.map(({ label, tone }) => (
-            <span key={label} data-slot="card-status" data-tone={tone} className={cn(MARK, TONE[tone], text)}>
-              {label}
-            </span>
-          ))}
           {granted.map((what) => (
             <span
               key={what}

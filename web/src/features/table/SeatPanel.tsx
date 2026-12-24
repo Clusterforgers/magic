@@ -12,8 +12,7 @@ import { DamageChips, TaxChips, useCommanderChips } from './CommanderChips'
 import { cornerSlots, planPod } from './cornerFit'
 import { useEnchantChips } from './enchantChips'
 import { EnchantChips } from './EnchantChips'
-import { useDefender } from './combat/defender'
-import type { DefenderState } from './combat/defender'
+import { defenderOutline, useDefender } from './combat/defender'
 import { AttackBadges } from './combat/AttackBadges'
 import { ATTACKED_EDGE, useAttacked } from './combat/attacked'
 import { LifeForecast } from './combat/LifeForecast'
@@ -99,14 +98,6 @@ const POD_LINE_H = 'h-7 pointer-coarse:h-9'
 
 /** The height of a line pod's row of zones, whose chips carry a 28 px picture of the top card. */
 const POD_ZONES_H = 'h-9'
-
-/** How a pod reads while an attack is aimed: a seat that may be attacked has an outline, the one chosen a filled one. */
-function defenderClass(state: DefenderState | undefined): string | undefined {
-  if (state === undefined) return undefined
-  return state === 'chosen'
-    ? 'cursor-pointer bg-primary/10 outline-2 outline-primary'
-    : 'cursor-pointer outline-1 outline-primary/40 hover:outline-2 hover:outline-primary'
-}
 
 /** A click on a pod that no control inside it took picks the seat as the defender. */
 function pickOnClick(pick: () => void): (event: MouseEvent<HTMLElement>) => void {
@@ -396,7 +387,8 @@ export const SeatPanel = memo(function SeatPanel({
           ring,
           eliminated && 'border-l-4 border-destructive',
           player.boss ? 'border-2 border-boss' : SEAT_EDGE,
-          defenderClass(defender.state),
+          defenderOutline(defender.state),
+          defender.state === 'chosen' && 'bg-primary/10',
         )}
       >
         {/* The name row never wraps: the name is cut short before the figures beside the life give way. */}
@@ -563,7 +555,8 @@ export const SeatPanel = memo(function SeatPanel({
         ring,
         eliminated && 'border-l-4 border-destructive',
         player.boss ? 'border-2 border-boss' : SEAT_EDGE,
-        defenderClass(defender.state),
+        defenderOutline(defender.state),
+        defender.state === 'chosen' && 'bg-primary/10',
       )}
     >
       {/* Every row above the corner has one height and one line: a figure that changes never moves a row or a picture. */}

@@ -499,7 +499,8 @@
  */
 [data-board-choice='ChooseTargets'] :is([data-seat], [data-seat-tile])[data-defender] {
   outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  /* Inside the seat's own edge: a column of pods cuts off what stands outside it. */
+  outline-offset: -2px;
   &::before {
     content: 'Target';
     position: absolute;
@@ -518,6 +519,12 @@
 }
 [data-board-choice='ChooseTargets'] :is([data-seat], [data-seat-tile])[data-defender='chosen'] {
   outline: 3px solid var(--selected);
+  outline-offset: -3px;
+  &::before {
+    content: '✓ Target';
+    background: var(--selected);
+    color: var(--on-selected);
+  }
 }
 [data-board-choice='ChooseTargets'] [data-seat-tile]::after {
   font-size: 0.75rem;
@@ -529,15 +536,28 @@
 /*
  * A board choice (`isBoardChoice`: targets, cards on the table, a payment, attackers, blockers, damage) dims every card
  * of the table and the hand outside the choice to 0.4 and less colour. The name row is left at full strength on the
- * face's own ground, so a name keeps the contrast of its tokens (AA, `dimContrast.test.ts`). The viewer's own marks:
+ * face's own ground, so a name keeps the contrast of its tokens (AA, `dimContrast.test.ts`). A picture is darkened: less
+ * colour alone cannot be told from a pale picture. The viewer's own marks:
  * nothing of it reaches another seat.
  */
 [data-board-choice]
   :is([data-area='opponents'], [data-area='own'], [data-area='hand'])
-  button[data-object-id]:not([data-highlight='legal'], [data-highlight='selected']) {
+  button[data-object-id]:not(
+    [data-highlight='legal'],
+    [data-highlight='selected'],
+    :has([data-slot='forecast'])
+  ) {
+  /* A card in combat (`forecast`) is what a block is about, so it stays lit. */
   filter: saturate(0.5);
   & [data-slot='card-face'] > :not(:has([data-name])) {
     opacity: 0.4;
+  }
+  /* A small or covered card shows its name alone, so its frame says it too. */
+  & [data-slot='card-face'] {
+    border-color: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
+  }
+  & [data-slot='card-picture'] img {
+    filter: brightness(0.5);
   }
 }
 

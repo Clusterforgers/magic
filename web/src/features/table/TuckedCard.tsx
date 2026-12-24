@@ -4,6 +4,7 @@ import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId, PlayerId } from '@/protocol/generated'
 import { Card } from './Card'
 import type { CardSize } from './cardSize'
+import { HeadMarks } from './HeadMarks'
 import { useSeatNamer } from './names'
 
 interface TuckedCardProps {
@@ -45,23 +46,24 @@ export function TuckedCard({ id, size, tabbable, style }: TuckedCardProps) {
       style={style}
     >
       <Card id={id} size={size} fit tabbable={tabbable} />
+      <HeadMarks id={id}>
+        {foreign === undefined || size === 'compact' ? null : (
+          <span
+            data-slot="tuck-owner"
+            className="max-w-16 truncate rounded-sm bg-foreground px-1 text-xs leading-4 font-semibold text-background"
+          >
+            {name(foreign)}&rsquo;s
+          </span>
+        )}
+      </HeadMarks>
       {foreign === undefined ? null : (
         <>
           {/* Drawn outside the face, whose own edge would fill the gaps of a dash and make the line look solid. */}
           <span
             aria-hidden="true"
             data-slot="tuck-foreign"
-            className="pointer-events-none absolute -inset-0.5 rounded-lg border-2 border-dashed border-border-strong"
+            className="pointer-events-none absolute -inset-0.5 rounded-lg border-2 border-dashed border-muted-foreground"
           />
-          {size === 'compact' ? null : (
-            <span
-              aria-hidden="true"
-              data-slot="tuck-owner"
-              className="pointer-events-none absolute top-0 right-1 max-w-[45%] truncate rounded-sm bg-foreground px-1 text-xs leading-3 font-semibold text-background"
-            >
-              {name(foreign)}&rsquo;s
-            </span>
-          )}
           <span className="sr-only">Controlled by {name(foreign)}</span>
         </>
       )}

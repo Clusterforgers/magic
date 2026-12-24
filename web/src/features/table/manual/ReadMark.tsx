@@ -35,7 +35,7 @@ export function ReadMark({
       className={cn(
         'inline-flex items-center justify-center gap-1 rounded-full font-semibold whitespace-nowrap text-background shadow-sm',
         unverified ? 'bg-support-unverified' : 'bg-support-read',
-        spot === 'chip' && compact ? 'h-5 min-w-5' : 'h-6 min-w-6',
+        spot === 'chip' && compact ? 'h-4 min-w-5' : 'h-6 min-w-6',
         spot === 'corner' ? 'border border-background px-1' : 'px-2',
         text,
       )}

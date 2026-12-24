@@ -77,7 +77,7 @@ afterEach(() => {
 })
 
 describe('domRects', () => {
-  it('measures a card by its face, relative to the overlay', () => {
+  it.each(['card-face', 'card-picture'])('measures a card by its %s, relative to the overlay', (face) => {
     const { table, origin } = page()
     const button = child(
       table,
@@ -85,7 +85,7 @@ describe('domRects', () => {
       { 'data-object-id': '1' },
       { x: 120, y: 80, width: 134, height: 134 },
     )
-    child(button, 'span', { 'data-slot': 'card-face' }, { x: 130, y: 90, width: 134, height: 96 })
+    child(button, 'span', { 'data-slot': face }, { x: 130, y: 90, width: 134, height: 96 })
     const found = domRects.measure([card(1)], origin)
     expect(found.get('card:1')).toEqual({ x: 30, y: 40, width: 134, height: 96 })
   })

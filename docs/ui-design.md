@@ -245,7 +245,7 @@ Every decision has one home that holds its question and answers; who asks and th
 | chosen   | what is chosen                                         | crimson ring and a check                              |
 | proposed | sources of a laid-out payment                          | dashed primary edge, turned, "pays U"                 |
 | asking   | the asking card, and the top item's source at priority | gold glow, "asking"                                   |
-| the rest | everything else during a board choice                  | opacity 0.4 and less colour; names stay readable      |
+| the rest | everything else during a board choice                  | opacity 0.4 (a picture at half light), less colour; names stay readable |
 
 - A board choice is answered by pressing the table: targets, cards on the table, a payment, attackers, blockers, damage. Priority is not one; it dims only unplayable hand cards.
 - In Focus mode a tile says how many legal targets its board holds; a press focuses the board.
@@ -516,10 +516,24 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - `pace_leak.rs` (`crates/mtg-server/tests/it/`) requires two seeded games differing by one hidden card to send the other seat the same messages in the same batches. `MTG_AUTO_PASS=0` turns auto-pass off.
 - Keys follow Arena: Space passes once, Enter asks the end-of-turn yield, Ctrl is Full Control for the next window and Ctrl+Shift holds it. Arena's strict pass (Shift+Enter) is not built.
 
+## Marks that can be seen
+
+- One element has one `box-shadow` and one `outline`: a mark that sets either takes the place of the one before it. A ring is a Tailwind ring (its parts compose), a second line on the same element is the outline, and a raw `box-shadow` repeats the ring's parts (`OWN_RING`).
+- Rings on a card: legal is a 2 px gold line with a dark gap, so a gold-framed card without it never looks legal; chosen is a wide crimson one with a check; the keyboard's focus (`FOCUS_RING`) is a line in the text's colour outside both, and wins over every other outline.
+- Seats: one that may be attacked has a dashed gold edge, the one chosen a solid one; a player who can be a target has a "Target" tag, a chosen one "✓ Target" in crimson. These lines are drawn inside the seat's box, since a column of pods cuts off what stands outside.
+- A mark has words where they fit and its sign where they do not (`faceRoom.ts`), never a cut word. On a text face the keywords go first, then the type line, then the name's second line; over a picture the marks stand on the stat box when there is no room beside it.
+- What the card is doing (attacking, blocking) comes before who checked its rules.
+- During a choice on the board a card outside it is dark: a picture at half its light, a text face with its parts at 0.4 and no colour in its frame, its name at full strength.
+- An arrow starts and ends at the card as it is drawn, so at a tapped card and not at the place it stood in.
+- In a seat's corner the count of a pile takes the place of the top card's numbers, and a commander's tax stands above them.
+- What each sign says stands in the help menu under "Signs on the cards" (`CardSigns`); a new sign is a line in `cardSignList.ts`. The key of the arrows is drawn at the strength of the arrows.
+- A card under another shows its name line alone, so tapped, counters, "By hand" and "×N" stand at the end of that line (`HeadMarks`).
+
 ## Definition of done
 
 - Fits: the table never scrolls the page at the six sizes (1920x1080, 1440x900, 1366x768, 1280x720, 1024x768, 390x844); other pages never scroll sideways; nothing is cut at 390 px; no text under 12 px; every primary action is in the window and uncovered.
 - Contrast: token pairs pass in both themes; focus is visible and uncovered.
+- Marks: every ring, badge and look of the table is painted (`web/e2e/paint-marks.spec.ts`): a ring stands out by 3:1 from what is there without it (a side another mark shares by design is named in the list), a badge is in view and readable, and two rings that can meet on one card differ by more than their colour. A new mark is a line in `web/e2e/paintMarks.ts`.
 - Targets: 24 px floor, 32 px on desktop, 44 px under `pointer: coarse`.
 - Keyboard: tab order follows reading order; every action works without a mouse; no trap.
 - States: empty, loading, error and offline are designed.

@@ -63,7 +63,7 @@ describe('a tucked attachment', () => {
     expect(theirs).toHaveAttribute('data-foreign', String(rival))
     expect(theirs.querySelector('[data-slot="tuck-foreign"]')).toHaveClass(
       'border-dashed',
-      'border-border-strong',
+      'border-muted-foreground',
     )
     expect(within(theirs).getByText(/Controlled by/)).toBeInTheDocument()
     expect(theirs.querySelector('[data-slot="tuck-owner"]')?.textContent).toMatch(/’s$/)

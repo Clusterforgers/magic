@@ -102,6 +102,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (um14) Outside the lessons a phone's table tells once that holding a card shows it and its commands (`fingerHold.ts`)
 - [ ] (um15) At 820 px with four seats or a boss the strip's priority line is whole or gone, never cut (`StripMeta`)
 - [ ] (um16) The stack lesson walks to its end in `learn-course.spec.ts` every time: a press on a held pass button always shakes the coach card (at the steps `trigger` and `open` a press can stay without an answer)
+- [ ] (um17) The paint audit judges the arrows, the step ladder, the response clock, the stack's chips, an eliminated seat, a phased-out card and the marks that move (`web/e2e/paintMarks.ts`)
+- [ ] (um18) The "Target" tag of a pod leaves its mana and clock in view (`docs/ui-design.md`)
+- [ ] (um19) The attractions and contraptions chips of a seat pod stay inside the pod on the four-seat table (`web/e2e/playtest-fit.spec.ts`).
+- [ ] (um20) A blocker's shield, hourglass and rules mark do not overlap over a small picture, two By hand marks do not meet on a tucked card, and the three shield signs look less alike.
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
