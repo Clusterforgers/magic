@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use mtg_cards::CardIdentity;
 use mtg_core::ids::PlayerId;
 use mtg_engine::Event;
 use mtg_engine::choose::{ChoiceOption, OptionChoice, YesNoChoice};
@@ -17,13 +18,23 @@ use rstest::rstest;
 
 const GNARR: &str = "Trumpeting Gnarr";
 
+/// The printed card the Bear is.
+fn printed() -> CardIdentity {
+    CardIdentity {
+        oracle_id: "bear".into(),
+        printing_id: Some("bear-printing".into()),
+    }
+}
+
 /// Seat 0 holds the Gnarr beside a Bear and five lands; every other seat has a hand of its own.
 fn table(seats: usize) -> Scenario {
     let lands = (0..5).map(|i| ready(if i % 2 == 0 { forest() } else { island() }));
+    let mut known = (*bear()).clone();
+    known.identity = Some(printed());
     let mut scenario = Scenario::new(seats)
         .library(0, vec![forest(); 8])
         .hand_named(0, [GNARR])
-        .battlefield(0, lands.chain([ready(bear())]).collect::<Vec<_>>());
+        .battlefield(0, lands.chain([ready(Arc::new(known))]).collect::<Vec<_>>());
     let others = [
         ["Doom Blade", "Fireball"],
         ["Giant Growth", "Opt"],
@@ -84,6 +95,11 @@ fn every_seat_sees_one_object_made_of_the_cards_from_the_top_down(
         assert_eq!(view.name, top);
         let cards: Vec<_> = view.merged.iter().map(|card| card.name.as_str()).collect();
         assert_eq!(cards, [top, under]);
+        // Each says which printed card it is, as a card on its own does; the Gnarr of the test corpus has none.
+        for part in &view.merged {
+            let known = (part.name == "Grizzly Bears").then(printed);
+            assert_eq!(part.identity, known, "{}", part.name);
+        }
         // The ids are those of the cards as objects of their own later: the permanent's own and the spell's.
         assert!(view.merged.iter().any(|card| card.id == bear_id));
         seen.push(serde_json::to_value(&view).unwrap());

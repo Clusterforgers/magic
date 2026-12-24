@@ -164,6 +164,7 @@ Teams (`table/teamLife.ts`, `useSeatTeam`, over the view's `house_rules.teams`):
   - Layout: hovered, the text under the picture; pinned on a wide window, the text in a scrolling column beside it (`roomyFit`, `INFO_COLUMN_PX`, `INFO_SHARE`).
   - Head: name, type line and cost; the face switch; a stack entry's summary. The reason a card cannot be used stands in it, and where the text is under the picture, before it, so a hover shows it without scrolling.
   - State (`stateFacts`): what the printed card does not show (size changes, loyalty, counters, `statusWords`), then "Costs now", "Taps for" and a "Combat" group.
+  - Merged cards (`PreviewMerged.tsx`): a row under the picture (`MERGED_ROW_PX` taken from its height) or a list beside it names every card of a merged permanent from the top down with what it gives; pinned, a press shows one large; then the text of the cards under the top one.
   - Rules (`rulesOf`): the oracle text line by line with mana discs, target phrases and costs marked; an ability offered now is marked "Can activate now" on its line, a clause played by hand with the by-hand edge.
   - Keywords (`keywordNotes`): each keyword once with its reminder; then "Modified by", "Attached", and the card's zone, controller and support mark.
 - "Card images" (On or Text only, `imageSetting.ts`) and "Show lands" (`landPrefs.ts`) are kept per viewer in `localStorage`.

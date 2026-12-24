@@ -389,6 +389,7 @@ fn merged_view(object: &GameObject) -> Vec<MergedCardView> {
             .map(|card| MergedCardView {
                 id: card.id(),
                 name: card.card().name.clone(),
+                identity: card.card().identity.clone(),
             })
             .collect()
     })

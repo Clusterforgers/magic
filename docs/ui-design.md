@@ -4,47 +4,47 @@ The rules the web client is built to: principles, feel, design system, the fit-t
 
 ## Principles
 
-| Principle | Applied here |
-|---|---|
-| Visibility of system status | Turn, phase, connection and automatic passes are always on screen |
-| Consistency, real-world words | One token set, button hierarchy and row pattern; Magic's words, Arena's pass labels |
-| Control and freedom | Concede, Stop passing, Not ready and Leave are one reversible step |
-| Error prevention | Confirm only what cannot be taken back (Concede; Close game, Leave game and Remove in the lobby); a disabled Join says why; illegal cards dim |
-| Minimalism, disclosure | One primary action per region; the rest one menu level down; key hints on buttons |
-| Visual hierarchy | Hand, pass button and life are biggest; state colour only for turn, phase, priority and legal |
-| Proximity | A seat pod groups name, life and zones; 8 px inside a group, 16 between |
-| Contrast and focus | 4.5:1 text, 3:1 edges and rings, focus never covered, colour never alone |
-| Motion and timing | 100 to 300 ms, ease-out in; nothing delays an answer; a working state past 1 s |
+| Principle                     | Applied here                                                                                                                                                                                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visibility of system status   | Turn, phase, connection and automatic passes are always on screen                                                                                                                                                                                                                            |
+| Consistency, real-world words | One token set, button hierarchy and row pattern; Magic's words, Arena's pass labels                                                                                                                                                                                                          |
+| Control and freedom           | Concede, Stop passing, Not ready and Leave are one reversible step                                                                                                                                                                                                                           |
+| Error prevention              | Confirm only what cannot be taken back (Concede; Close game, Leave game and Remove in the lobby); a disabled Join says why; illegal cards dim                                                                                                                                                |
+| Minimalism, disclosure        | One primary action per region; the rest one menu level down; key hints on buttons                                                                                                                                                                                                            |
+| Visual hierarchy              | Hand, pass button and life are biggest; state colour only for turn, phase, priority and legal                                                                                                                                                                                                |
+| Proximity                     | A seat pod groups name, life and zones; 8 px inside a group, 16 between                                                                                                                                                                                                                      |
+| Contrast and focus            | 4.5:1 text, 3:1 edges and rings, focus never covered, colour never alone                                                                                                                                                                                                                     |
+| Motion and timing             | 100 to 300 ms, ease-out in; nothing delays an answer; a working state past 1 s                                                                                                                                                                                                               |
 | Nothing hidden, nothing jumps | A decision moves no board: it is answered in a home of fixed size ([Decisions](#decisions)) and the middle strip is one line at all times; only a window for cards not on the table covers boards, and V shows the table through it; a line too long is cut with its whole text in a tooltip |
-| Fair share | Every board stays readable: the boss's cards are at least about two thirds of yours where its board is like theirs |
+| Fair share                    | Every board stays readable: the boss's cards are at least about two thirds of yours where its board is like theirs                                                                                                                                                                           |
 
 ### Feel
 
 The rules of motion and interaction for the table, lobby, deck pages and Delves. Motion is CSS transforms, opacity and filters, or the Web Animations API, never a re-render per frame; nothing waits for it, input stays live, and `prefers-reduced-motion: reduce` turns it into still marks.
 
-| Rule | Here |
-|---|---|
-| Squash and stretch | A press squashes a control or card to 0.97; an attacker stretches 4 % along its lunge; a hit squashes to 0.94; a Delves vote or shop buy beats the chosen card and its count pops (`beat`, `TickingCount`) |
-| Anticipation | An attacker that taps lies down first and lunges after (`fx-tap-lunge`); attackers and strikes draw back first; a flying card dips to 0.94 as it leaves |
-| Staging | The newest stack chip is raised and rises in, older chips sit at 0.8; an attacked seat flinches and lights; during the viewer's board choice everything outside it dims to 0.4, otherwise nothing below 0.8 |
-| Pose to pose | Every move is three to six keyframes (leave, peak, land, settle) in `fx.css` or `travel.ts` |
-| Follow through | A landing card and an entering permanent overshoot about 4 % and settle; a released press springs back past 1 |
-| Slow in, slow out | Card legs ease per keyframe; entrances ease out, exits ease in; linear only for clocks |
-| Arcs | A card in flight bows off the straight line by 12 % of the way, 24 to 96 px (`arcBow`); a card added in the builder flies into its line and a removed line slides out (`deckTravel`) |
-| Secondary action | The hit flashes and its number floats; an attacker's edge glows; a resolved spell's mark rides on it |
-| Timing | Presses 60 ms in and 220 ms back, card legs 380 ms, attacks 500, hits 550, strikes 1.1 s there and back; a batch's whole sequence under 1.7 s |
-| Exaggeration | A hit flashes (brightness 1.9) and shakes 5 px; a life total pops to 1.25 with a coloured flash |
-| Solid drawing | Cards cast a shadow on the felt, a lifted hand card a deeper one; a tap turns the face about its centre; the coin turns in 3D |
-| Appeal | One look, one set of motion tokens, the same moves in every layout |
+| Rule                | Here                                                                                                                                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Squash and stretch  | A press squashes a control or card to 0.97; an attacker stretches 4 % along its lunge; a hit squashes to 0.94; a Delves vote or shop buy beats the chosen card and its count pops (`beat`, `TickingCount`)                                                               |
+| Anticipation        | An attacker that taps lies down first and lunges after (`fx-tap-lunge`); attackers and strikes draw back first; a flying card dips to 0.94 as it leaves                                                                                                                  |
+| Staging             | The newest stack chip is raised and rises in, older chips sit at 0.8; an attacked seat flinches and lights; during the viewer's board choice everything outside it dims to 0.4, otherwise nothing below 0.8                                                              |
+| Pose to pose        | Every move is three to six keyframes (leave, peak, land, settle) in `fx.css` or `travel.ts`                                                                                                                                                                              |
+| Follow through      | A landing card and an entering permanent overshoot about 4 % and settle; a released press springs back past 1                                                                                                                                                            |
+| Slow in, slow out   | Card legs ease per keyframe; entrances ease out, exits ease in; linear only for clocks                                                                                                                                                                                   |
+| Arcs                | A card in flight bows off the straight line by 12 % of the way, 24 to 96 px (`arcBow`); a card added in the builder flies into its line and a removed line slides out (`deckTravel`)                                                                                     |
+| Secondary action    | The hit flashes and its number floats; an attacker's edge glows; a resolved spell's mark rides on it                                                                                                                                                                     |
+| Timing              | Presses 60 ms in and 220 ms back, card legs 380 ms, attacks 500, hits 550, strikes 1.1 s there and back; a batch's whole sequence under 1.7 s                                                                                                                            |
+| Exaggeration        | A hit flashes (brightness 1.9) and shakes 5 px; a life total pops to 1.25 with a coloured flash                                                                                                                                                                          |
+| Solid drawing       | Cards cast a shadow on the felt, a lifted hand card a deeper one; a tap turns the face about its centre; the coin turns in 3D                                                                                                                                            |
+| Appeal              | One look, one set of motion tokens, the same moves in every layout                                                                                                                                                                                                       |
 | Fitts and hit areas | Pass, Next, Resolve and Attack are the largest buttons, bottom right; under a coarse pointer every button and chip has a 44 px hit area (`hit-area`, a pseudo-element, never the layout), and the step ladder opens below the bar with 44 px stops (`StepLadder` `zoom`) |
-| Hick | One primary answer and at most about six choices at once; more go to a window with a search |
-| Miller | Groups of at most about seven: stack chips fold into "×N" and "+N more", lands fold into counts, deck lists group by type |
-| Doherty | A press shows in the same frame; an answer closes its prompt at once (`answerPending`); an answer unanswered after 400 ms shows a quiet ring in the strip (`WorkingMark`); a card cast or played leaves its slot on the press and returns on a refusal (`handLeaving`) |
-| Postel | Deck import takes Arena, MTGO, Moxfield and plain lists; search ignores case and accents; number fields take typing and steppers |
-| Jakob | Arena's layout and words: hand at the bottom in an arc, opponents across, the pass button bottom right, Space to pass; a card dragged up out of the hand onto the table is played |
-| Frequency | Pass, Next, Resolve and Attack are gold and swell once when they come to the viewer; stops one press away; manual commands in the side panel; rare actions in menus |
-| Sound | A batch's public events only, so every seat hears the same and no sound tells a hidden card; at most three a batch, none for a snapshot; nothing waits for a sound |
-| Reduced motion | Nothing travels, scales or shakes: marks and outlines stand for the effect's time |
+| Hick                | One primary answer and at most about six choices at once; more go to a window with a search                                                                                                                                                                              |
+| Miller              | Groups of at most about seven: stack chips fold into "×N" and "+N more", lands fold into counts, deck lists group by type                                                                                                                                                |
+| Doherty             | A press shows in the same frame; an answer closes its prompt at once (`answerPending`); an answer unanswered after 400 ms shows a quiet ring in the strip (`WorkingMark`); a card cast or played leaves its slot on the press and returns on a refusal (`handLeaving`)   |
+| Postel              | Deck import takes Arena, MTGO, Moxfield and plain lists; search ignores case and accents; number fields take typing and steppers                                                                                                                                         |
+| Jakob               | Arena's layout and words: hand at the bottom in an arc, opponents across, the pass button bottom right, Space to pass; a card dragged up out of the hand onto the table is played                                                                                        |
+| Frequency           | Pass, Next, Resolve and Attack are gold and swell once when they come to the viewer; stops one press away; manual commands in the side panel; rare actions in menus                                                                                                      |
+| Sound               | A batch's public events only, so every seat hears the same and no sound tells a hidden card; at most three a batch, none for a snapshot; nothing waits for a sound                                                                                                       |
+| Reduced motion      | Nothing travels, scales or shakes: marks and outlines stand for the effect's time                                                                                                                                                                                        |
 
 ## Design system
 
@@ -52,30 +52,30 @@ The look is Spellforge, a dark fantasy table: a lit green felt with a dark rim, 
 
 Tokens are CSS variables in `index.css`, mapped by `@theme inline`; shadcn's names stay. `tokens.test.ts` checks the contrast of every text, edge and ring pair in both themes and the scales below; `tokenUse.test.ts` keeps hard-coded colours, sizes and off-scale text out of `components/` and the pages beside the table. A state tint (`bg-success/12`) is for the page, panels and menus, not the table.
 
-| Role | Use |
-|---|---|
-| `background`, `surface`, `table`, `raised` | page; panels and rows; boards and sunken zones; menus and dialogs |
-| `foreground`, `muted-foreground` | text (15:1 or more); secondary text (5.7:1) |
-| `border`, `border-strong`, `ring` | separators; field and control edges (3.7:1); focus, 2 px plus 2 px offset, set once for `:focus-visible` |
-| `primary`, `on-primary` | main action, current page, selection |
-| `turn-you`, `on-turn-you`, `turn-you-edge`, `turn-them` | your-turn pill and banner (gold); pod edge and ring; opponent turn marker |
-| `phase-<id>`, `-soft`, `on-phase-<id>` | accent, tint and text of the four phases; the live `phase`, `phase-soft`, `on-phase` follow `data-phase` |
-| `success`, `warning`, `destructive` | ready; urgent clock; lethal and Concede |
-| `selected`, `on-selected` | a chosen card or target: crimson, apart from `destructive` and the attackers' gold, with a check badge |
-| `mana-<colour>`, `on-mana-<colour>` | pip fill and ink, the same in both themes, 5.6:1 or more |
-| `felt`, `felt-rim`, `brass` | the table's felt and rim (text on both at 4.5:1); the hairline of frames and docks |
-| seat hue | `seatHue(seat)` as `--seat-hue`: the seat dot, a 2 px top edge on its pod and tile (`SEAT_EDGE`) and its life figure (`SEAT_LIFE`, 4.5:1 at every hue); a boss keeps its own edge |
+| Role                                                    | Use                                                                                                                                                                               |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `background`, `surface`, `table`, `raised`              | page; panels and rows; boards and sunken zones; menus and dialogs                                                                                                                 |
+| `foreground`, `muted-foreground`                        | text (15:1 or more); secondary text (5.7:1)                                                                                                                                       |
+| `border`, `border-strong`, `ring`                       | separators; field and control edges (3.7:1); focus, 2 px plus 2 px offset, set once for `:focus-visible`                                                                          |
+| `primary`, `on-primary`                                 | main action, current page, selection                                                                                                                                              |
+| `turn-you`, `on-turn-you`, `turn-you-edge`, `turn-them` | your-turn pill and banner (gold); pod edge and ring; opponent turn marker                                                                                                         |
+| `phase-<id>`, `-soft`, `on-phase-<id>`                  | accent, tint and text of the four phases; the live `phase`, `phase-soft`, `on-phase` follow `data-phase`                                                                          |
+| `success`, `warning`, `destructive`                     | ready; urgent clock; lethal and Concede                                                                                                                                           |
+| `selected`, `on-selected`                               | a chosen card or target: crimson, apart from `destructive` and the attackers' gold, with a check badge                                                                            |
+| `mana-<colour>`, `on-mana-<colour>`                     | pip fill and ink, the same in both themes, 5.6:1 or more                                                                                                                          |
+| `felt`, `felt-rim`, `brass`                             | the table's felt and rim (text on both at 4.5:1); the hairline of frames and docks                                                                                                |
+| seat hue                                                | `seatHue(seat)` as `--seat-hue`: the seat dot, a 2 px top edge on its pod and tile (`SEAT_EDGE`) and its life figure (`SEAT_LIFE`, 4.5:1 at every hue); a boss keeps its own edge |
 
-| Token | Scale |
-|---|---|
-| Spacing | 4 px base: 4, 8, 12, 16, 24, 32, 48, 64 |
-| Type | Geist; Cinzel (`font-display`) for life, seat names and titles. `text-label` 11/16 card labels only, `text-xs` 12/16, `text-sm` 14/20 UI, `text-base` 16/24, `text-lg` 18/28, `text-2xl` 24/32, `text-life` 36/40 tabular, `text-display` 32 to 48; weights 400, 500, 600. Card text on the table is 12 px or more |
-| Radius | `rounded-md` card 6, `rounded-lg` control 8, `rounded-xl` panel 12, `rounded-full` pill |
-| Elevation | e1 rows, e2 menus, e3 dialogs; dark lifts the `raised` surface instead. On the table: `plaque` (pods, tiles, strip), card shadows, `dock` (hand and controls) under a brass hairline, `action-glow` on the main action |
-| Motion | `duration-fast` 100 ms, `base` 200, `slow` 300; table effects at most 600 ms (`fx.css`); `ease-out` in, `ease-in` out; under `reduce` opacity only |
-| Icons | lucide-react: 16 px in dense rows, 20 in controls, 24 in menus; always a label or `aria-label`; mana symbols in `ManaPips` |
-| Breakpoints | XS under 640, S 640 to 1023, M 1024 to 1279, L 1280 to 1599, XL 1600 up; `aside` 87rem (a 16rem column fits beside a `page` column); container queries and `clamp()` inside the table |
-| Page width | `narrow` 28rem (a form), `page` 48rem (reading), `wide` 72rem (a table of rows), `wider` 90rem (the builder) |
+| Token       | Scale                                                                                                                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spacing     | 4 px base: 4, 8, 12, 16, 24, 32, 48, 64                                                                                                                                                                                                                                                                            |
+| Type        | Geist; Cinzel (`font-display`) for life, seat names and titles. `text-label` 11/16 card labels only, `text-xs` 12/16, `text-sm` 14/20 UI, `text-base` 16/24, `text-lg` 18/28, `text-2xl` 24/32, `text-life` 36/40 tabular, `text-display` 32 to 48; weights 400, 500, 600. Card text on the table is 12 px or more |
+| Radius      | `rounded-md` card 6, `rounded-lg` control 8, `rounded-xl` panel 12, `rounded-full` pill                                                                                                                                                                                                                            |
+| Elevation   | e1 rows, e2 menus, e3 dialogs; dark lifts the `raised` surface instead. On the table: `plaque` (pods, tiles, strip), card shadows, `dock` (hand and controls) under a brass hairline, `action-glow` on the main action                                                                                             |
+| Motion      | `duration-fast` 100 ms, `base` 200, `slow` 300; table effects at most 600 ms (`fx.css`); `ease-out` in, `ease-in` out; under `reduce` opacity only                                                                                                                                                                 |
+| Icons       | lucide-react: 16 px in dense rows, 20 in controls, 24 in menus; always a label or `aria-label`; mana symbols in `ManaPips`                                                                                                                                                                                         |
+| Breakpoints | XS under 640, S 640 to 1023, M 1024 to 1279, L 1280 to 1599, XL 1600 up; `aside` 87rem (a 16rem column fits beside a `page` column); container queries and `clamp()` inside the table                                                                                                                              |
+| Page width  | `narrow` 28rem (a form), `page` 48rem (reading), `wide` 72rem (a table of rows), `wider` 90rem (the builder)                                                                                                                                                                                                       |
 
 - Button heights 24, 32, 36 and 44 px (44 under `pointer: coarse`). A component draws no focus style of its own.
 - Every control has default, hover, active, focus-visible, `aria-disabled`, loading, invalid with text, empty, error and offline states.
@@ -98,14 +98,14 @@ The table is a `100dvh` grid that never scrolls the page: opponents on top, the 
 +-----------------------------------------------+------+
 ```
 
-| Region | Content |
-|---|---|
-| top bar | home, turn badge, step ladder (from 1024 px), menu; 44 px |
-| opponents, own | a pod and board per seat; the rows share the room by what their boards hold |
-| shared | one status line of fixed height (36 px, 28 on a phone): stack chips, the waiting line and notes, the ticker; it asks nothing ([Decisions](#decisions)) |
-| hand dock | whole cards in one gentle arc, overlapping into rows only when they do not fit; hover or focus lifts a card and opens the preview |
-| controls dock | a quiet head line (take-backs, the passing line, the Stops button), the decision's sentence and the pass buttons, primary bottom right; one form at every width; on a phone a bar under the hand |
-| side | Commands, Log, Chat and Stack tabs with unread counts: L, XL a 272 to 304 px column the viewer can fold to a 44 px rail; M a rail opening a panel over the table; S, XS a sheet from the top bar |
+| Region         | Content                                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| top bar        | home, turn badge, step ladder (from 1024 px), menu; 44 px                                                                                                                                        |
+| opponents, own | a pod and board per seat; the rows share the room by what their boards hold                                                                                                                      |
+| shared         | one status line of fixed height (36 px, 28 on a phone): stack chips, the waiting line and notes, the ticker; it asks nothing ([Decisions](#decisions))                                           |
+| hand dock      | whole cards in one gentle arc, overlapping into rows only when they do not fit; hover or focus lifts a card and opens the preview                                                                |
+| controls dock  | a quiet head line (take-backs, the passing line, the Stops button), the decision's sentence and the pass buttons, primary bottom right; one form at every width; on a phone a bar under the hand |
+| side           | Commands, Log, Chat and Stack tabs with unread counts: L, XL a 272 to 304 px column the viewer can fold to a 44 px rail; M a rail opening a panel over the table; S, XS a sheet from the top bar |
 
 - Lanes: a board draws lands, creatures and other permanents in lanes; creatures face the middle of the table, lands left, others right, an opponent's board mirrored. Lanes never overlap, an empty lane takes no room, and the command zone, graveyard and exile are the pod's corner.
 - Fit: the largest card width at which some band shape fits every lane; cards shrink in steps of about 8 %, hold their size until they no longer fit or clearly have room for a larger one, and at the 44 px floor the zone scrolls with an edge fade and a "+N" count. Creatures are the largest cards on a board.
@@ -124,14 +124,15 @@ The table is a `100dvh` grid that never scrolls the page: opponents on top, the 
 
 Whose turn it is stays on screen. Cues decorate the batch that arrived: none waits, delays an answer or adds a cadence, and their text comes from public events, the same for every seat ([Priority, stops and information leaks](#priority-stops-and-information-leaks)).
 
-| Cue | When | Shows | Reduced motion |
-|---|---|---|---|
-| Turn badge | always, in the top bar | the phase icon, "Your turn · 5 · Precombat main" (accent fill) or "Bo's turn · …" (tint, accent edge), "Bo left · …" while the turn goes on without its player | unchanged |
-| Turn banner | the turn or active seat changes | "Your turn" or "Bo's turn" in the top bar's free room; 250 ms in, 600 held, 150 out; no pointer | 100 ms fades, held 1.5 s |
-| Active seat | during its turn | a 3 px inner edge, a dot after a priority holder who is not active; your pod's `your-turn-cue` pulses twice and rests; Focus mode follows the active seat with a 150 ms cross-fade | static ring |
-| Ticker | every batch | the newest non-minor log line, plus "Skipped Upkeep, Draw" when the viewer's steps passed without a window | static |
-| Ladder | a step changes | the current step lit in the phase accent, passed steps filled, a skipped step dashed for 1 s | no sweep |
+| Cue         | When                            | Shows                                                                                                                                                                                                                                                                                                                                                | Reduced motion           |
+| ----------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Turn badge  | always, in the top bar          | the phase icon, "Your turn · 5 · Precombat main" (accent fill) or "Bo's turn · …" (tint, accent edge), "Bo left · …" while the turn goes on without its player                                                                                                                                                                                       | unchanged                |
+| Turn banner | the turn or active seat changes | "Your turn" or "Bo's turn" in the top bar's free room; 250 ms in, 600 held, 150 out; no pointer                                                                                                                                                                                                                                                      | 100 ms fades, held 1.5 s |
+| Active seat | during its turn                 | the seat's name on a filled plate and a 3 px frame around its pod and board, gold on your turn, blue on another seat's (`TURN_PLATE`, `TURN_FRAME`); its tile has a 3 px inner edge; a dot after a priority holder who is not active; your pod's `your-turn-cue` pulses twice and rests; Focus mode follows the active seat with a 150 ms cross-fade | static ring              |
+| Ticker      | every batch                     | the newest non-minor log line, plus "Skipped Upkeep, Draw" when the viewer's steps passed without a window                                                                                                                                                                                                                                           | static                   |
+| Ladder      | a step changes                  | the current step lit in the phase accent, passed steps filled, a skipped step dashed for 1 s                                                                                                                                                                                                                                                         | no sweep                 |
 
+- The plate's room is kept on every turn and the frame is an outline, so a change of turn moves nothing.
 - Only your own skips are explained ("You had no plays"); another seat's pass never says whether it was automatic, how long it took or who is deciding.
 - The feed is pure over the batch; a leak test requires equal feeds for games that differ in one hidden card ([web.md](web.md), Turn cues).
 - A polite live region announces the banner; the tab title carries "Your turn · ".
@@ -140,12 +141,12 @@ Whose turn it is stays on screen. Cues decorate the batch that arrived: none wai
 
 Four themes mark the phase; a step maps to one by the step alone (`turn/phase.ts`), with an icon and a name beside the hue.
 
-| Phase | Steps | Icon | Hue |
-|---|---|---|---|
-| Beginning | untap, upkeep, draw | sunrise | blue |
-| Main | precombat and postcombat main | wand | bluish green |
-| Combat | beginning of combat to end of combat | swords | vermillion |
-| Ending | end step, cleanup | moon | reddish purple |
+| Phase     | Steps                                | Icon    | Hue            |
+| --------- | ------------------------------------ | ------- | -------------- |
+| Beginning | untap, upkeep, draw                  | sunrise | blue           |
+| Main      | precombat and postcombat main        | wand    | bluish green   |
+| Combat    | beginning of combat to end of combat | swords  | vermillion     |
+| Ending    | end step, cleanup                    | moon    | reddish purple |
 
 The table root carries `data-phase` and `phase.css` points `phase`, `phase-soft` and `on-phase` at that set (neutral outside turns). The theme reaches the top bar's 3 px rule, the turn badge, the ladder, the strip's 2 px edge and a wash of at most 6 % over the table.
 
@@ -161,29 +162,29 @@ Every play reads on the table without the log: what was played, from where, at w
 
 A move is a picture of the card (a card back where the viewer may not identify it) flying on an `aria-hidden` layer. A place is a card (`data-object-id`) or a zone anchor (`data-fx-anchor`, a pod's `data-zone` chip). A mark is a still attribute on a card (`data-fx`).
 
-| Moment | Comes from | Moves | Marks |
-|---|---|---|---|
-| Cast | `SpellCast` | source to stack | spotlight, then target arrows |
-| Activate, trigger | `AbilityActivated`, `AbilityTriggered`, `AbilityPutOnStack` | an ability chip from the source to the stack | `activated`, `triggered` |
-| Target | `ObjectView.targets` | none | `targeted` while on the stack; arrows |
-| Resolve, counter, fizzle | `ResolutionEnded` | stack to battlefield or graveyard | `resolved`, `countered`, `fizzled` |
-| Enter | `Entered` | from its last zone unless the stack | `entered` |
-| Die, exile, bounce | `CreatureDied`, `ZoneChanged` | ghost, then to graveyard, exile or hand | `died`, `exiled`, `bounced`; an arrow from the resolving object |
-| Draw, play land, other moves | `CardDrawn`, `LandPlayed`, `ZoneChanged` | old zone to new zone | `drawn`, `entered` |
+| Moment                       | Comes from                                                  | Moves                                        | Marks                                                           |
+| ---------------------------- | ----------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------- |
+| Cast                         | `SpellCast`                                                 | source to stack                              | spotlight, then target arrows                                   |
+| Activate, trigger            | `AbilityActivated`, `AbilityTriggered`, `AbilityPutOnStack` | an ability chip from the source to the stack | `activated`, `triggered`                                        |
+| Target                       | `ObjectView.targets`                                        | none                                         | `targeted` while on the stack; arrows                           |
+| Resolve, counter, fizzle     | `ResolutionEnded`                                           | stack to battlefield or graveyard            | `resolved`, `countered`, `fizzled`                              |
+| Enter                        | `Entered`                                                   | from its last zone unless the stack          | `entered`                                                       |
+| Die, exile, bounce           | `CreatureDied`, `ZoneChanged`                               | ghost, then to graveyard, exile or hand      | `died`, `exiled`, `bounced`; an arrow from the resolving object |
+| Draw, play land, other moves | `CardDrawn`, `LandPlayed`, `ZoneChanged`                    | old zone to new zone                         | `drawn`, `entered`                                              |
 
 - A spell cast and resolved in one batch plays both legs with the spotlight between, so no spell happens unseen.
 - A batch plays its moves in event order, `--fx-stagger-ms` apart, at most `MAX_MOVES` (8); the rest are marks only. A newer batch finishes an older one's moves at once.
 
 ### Motion tokens
 
-| Token | ms | Use |
-|---|---|---|
-| `--fx-travel-ms` | 380 | one leg of a move |
+| Token               | ms  | Use                                                                          |
+| ------------------- | --- | ---------------------------------------------------------------------------- |
+| `--fx-travel-ms`    | 380 | one leg of a move                                                            |
 | `--fx-spotlight-ms` | 900 | the large spell after another seat's cast; the viewer's own stands 0.6 of it |
-| `--fx-stagger-ms` | 120 | between the moves of one batch |
-| `--fx-arrow-ms` | 250 | an arrow draws in |
-| `--fx-mark-ms` | 600 | a mark |
-| `--fx-arrive-ms` | 300 | the newest stack chip and a drawn card rise and settle |
+| `--fx-stagger-ms`   | 120 | between the moves of one batch                                               |
+| `--fx-arrow-ms`     | 250 | an arrow draws in                                                            |
+| `--fx-mark-ms`      | 600 | a mark                                                                       |
+| `--fx-arrive-ms`    | 300 | the newest stack chip and a drawn card rise and settle                       |
 
 A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under reduced motion nothing travels or scales: marks, the spotlight and arrows appear without motion.
 
@@ -200,17 +201,17 @@ A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under red
 
 Every decision has one home that holds its question and answers; who asks and the layout choose it. The board shows what can be chosen and what will happen.
 
-| Asked by | Kinds | Home |
-|---|---|---|
-| the game | priority, the opening hand, cards to the bottom, discard, attackers, blockers | the controls dock |
-| a card | how to cast or activate it: way, optional costs, modes, a number | a box at the card; on a phone the bar |
-| a card | every other kind | under the asking item in the Stack panel while the Stack tab shows, else the dock |
+| Asked by | Kinds                                                                         | Home                                                                              |
+| -------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| the game | priority, the opening hand, cards to the bottom, discard, attackers, blockers | the controls dock                                                                 |
+| a card   | how to cast or activate it: way, optional costs, modes, a number              | a box at the card; on a phone the bar                                             |
+| a card   | every other kind                                                              | under the asking item in the Stack panel while the Stack tab shows, else the dock |
 
-| Layout | A card's question | The game's question |
-|---|---|---|
-| L, XL, column open | the panel; the Stack tab comes forward and gives the tab back afterwards | dock |
-| L, XL folded; M and S | dock, led by the asking card's chip; the lit Stack icon opens the panel | dock |
-| XS (phone) | the bar; a payment grows it into a sheet over the hand | bar |
+| Layout                | A card's question                                                        | The game's question |
+| --------------------- | ------------------------------------------------------------------------ | ------------------- |
+| L, XL, column open    | the panel; the Stack tab comes forward and gives the tab back afterwards | dock                |
+| L, XL folded; M and S | dock, led by the asking card's chip; the lit Stack icon opens the panel  | dock                |
+| XS (phone)            | the bar; a payment grows it into a sheet over the hand                   | bar                 |
 
 - A viewer who turns to another tab mid-decision gets the question in the dock; nothing else moves a home.
 - Panel block, top to bottom: a kicker ("Asking you", "Resolving now · asks you", "<cause> · trigger 2 of 3"), the asking card with the asked clause marked, the question, one reading line, the detail, the clock and the answers as a fixed 44 px foot; only the detail scrolls. Under it: "Below it on the stack".
@@ -220,14 +221,14 @@ Every decision has one home that holds its question and answers; who asks and th
 
 #### Detail and windows
 
-| Detail | Panel is the home | Dock or bar is the home |
-|---|---|---|
-| yes or no, a mana colour | buttons | buttons |
-| a number, up to four options | buttons | buttons; a phone's window, since its bar has no row for them |
-| modes, optional costs, trigger order, divided amounts, damage, piles, replacements, a name | a list under the question | a window over the dock; a sheet on a phone |
-| a payment | circles, then sources by what they make | meter and answers in the dock, sources pressed on the board; the sheet on a phone |
-| cards on the table | pressed on the table | pressed on the table |
-| cards not on the table, or more than twelve | a window | a window |
+| Detail                                                                                     | Panel is the home                       | Dock or bar is the home                                                           |
+| ------------------------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------- |
+| yes or no, a mana colour                                                                   | buttons                                 | buttons                                                                           |
+| a number, up to four options                                                               | buttons                                 | buttons; a phone's window, since its bar has no row for them                      |
+| modes, optional costs, trigger order, divided amounts, damage, piles, replacements, a name | a list under the question               | a window over the dock; a sheet on a phone                                        |
+| a payment                                                                                  | circles, then sources by what they make | meter and answers in the dock, sources pressed on the board; the sheet on a phone |
+| cards on the table                                                                         | pressed on the table                    | pressed on the table                                                              |
+| cards not on the table, or more than twelve                                                | a window                                | a window                                                                          |
 
 - A window groups cards by owner, dims what cannot be chosen and carries the question in its foot; the answers stay in the home, so View table (V) hides it without losing them. Pick on board (V) hands the choice to the table; copies of one card carry the same number in the window and on the table.
 - When a press answers and when Confirm does: [Flows of several steps](#flows-of-several-steps), rule 3.
@@ -237,13 +238,13 @@ Every decision has one home that holds its question and answers; who asks and th
 
 #### The board
 
-| Mark | On | Look |
-|---|---|---|
-| legal | what a press can choose | green ring, lifted 3 px; a pod or tile a "Target" tag |
-| chosen | what is chosen | crimson ring and a check |
-| proposed | sources of a laid-out payment | dashed primary edge, turned, "pays U" |
-| asking | the asking card, and the top item's source at priority | gold glow, "asking" |
-| the rest | everything else during a board choice | opacity 0.4 and less colour; names stay readable |
+| Mark     | On                                                     | Look                                                  |
+| -------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| legal    | what a press can choose                                | green ring, lifted 3 px; a pod or tile a "Target" tag |
+| chosen   | what is chosen                                         | crimson ring and a check                              |
+| proposed | sources of a laid-out payment                          | dashed primary edge, turned, "pays U"                 |
+| asking   | the asking card, and the top item's source at priority | gold glow, "asking"                                   |
+| the rest | everything else during a board choice                  | opacity 0.4 and less colour; names stay readable      |
 
 - A board choice is answered by pressing the table: targets, cards on the table, a payment, attackers, blockers, damage. Priority is not one; it dims only unplayable hand cards.
 - In Focus mode a tile says how many legal targets its board holds; a press focuses the board.
@@ -253,12 +254,12 @@ Every decision has one home that holds its question and answers; who asks and th
 
 A card or player an effect is about to change wears a forecast badge across its middle, clear of the name, in the fewest words.
 
-| When | On | Says |
-|---|---|---|
-| an item is on top of the stack (every seat) | each object and player it will change | "+3/+3 → 7/7", "3 damage · dies", "destroyed", "−3 → 37" |
-| the viewer points at a legal target | that target | its tip: "Click to target · 3 damage, survives" |
-| a payment is proposed | its sources | "pays U" |
-| combat damage is ahead | attackers, blockers, attacked planeswalkers and pods | deals, takes, "Dies"; the dock totals ("Deal 6", "Take 12 · lethal") |
+| When                                        | On                                                   | Says                                                                 |
+| ------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
+| an item is on top of the stack (every seat) | each object and player it will change                | "+3/+3 → 7/7", "3 damage · dies", "destroyed", "−3 → 37"             |
+| the viewer points at a legal target         | that target                                          | its tip: "Click to target · 3 damage, survives"                      |
+| a payment is proposed                       | its sources                                          | "pays U"                                                             |
+| combat damage is ahead                      | attackers, blockers, attacked planeswalkers and pods | deals, takes, "Dies"; the dock totals ("Deal 6", "Take 12 · lethal") |
 
 - The engine works a forecast out on a copy of the game from public objects only (`ObjectView.forecast`); an item whose result hangs on a choice, a hidden card or chance has none. The client never reads one off card words.
 - The panel's top item repeats it as a line; it is the same for every seat and waits for nothing.
@@ -270,42 +271,42 @@ A card or player an effect is about to change wears a forecast badge across its 
 
 #### Keys
 
-| Key | Does |
-|---|---|
-| A | moves the focus to the answers in the home |
-| Tab | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
-| Enter, Space | on a lit object chooses it; Enter with nothing focused presses the primary answer |
-| Escape | closes a preview, then clears a search, then hides a window, then presses Cancel |
-| V | shows the table through a window, and the window again |
-| letters on buttons | press that answer |
+| Key                | Does                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A                  | moves the focus to the answers in the home                                                                                                        |
+| Tab                | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
+| Enter, Space       | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
+| Escape             | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
+| V                  | shows the table through a window, and the window again                                                                                            |
+| letters on buttons | press that answer                                                                                                                                 |
 
 Focus starts on the answer the clock would give. Every motion of a decision is still under reduced motion.
 
 ### Flows of several steps
 
-A flow is everything from the first press on a card to the last answer its cast, activation or resolution asks. Every flow follows the same seven rules, so a player who knows one card knows them all. A finding whose source could not be opened again carries no rule alone. Findings are the numbered sections of [ui-research.md](ui-research.md), causes the letters of [ui-audit-abilities.md](ui-audit-abilities.md); *guess* marks a choice no source settles.
+A flow is everything from the first press on a card to the last answer its cast, activation or resolution asks. Every flow follows the same seven rules, so a player who knows one card knows them all. A finding whose source could not be opened again carries no rule alone. Findings are the numbered sections of [ui-research.md](ui-research.md), causes the letters of [ui-audit-abilities.md](ui-audit-abilities.md); _guess_ marks a choice no source settles.
 
-| Rule | Means | Rests on |
-|---|---|---|
-| 1. How is asked at the card | Which ability, which face, how to cast, optional costs, modes and X open beside the pressed card, one line for each, the plain way first, always in the same order, with the cost on the line | findings 1 and 2; the place for modes and X is a guess |
-| 2. What lies on the table is pressed on the table | Targets, cards to sacrifice, sources of mana; the question and its answers stand in the home | finding 4 |
-| 3. A press is enough while it can be taken back; Confirm stands where it cannot | While a spell or ability is announced, the last pick of an exact or full number answers. A number the player may still leave open ("up to two" with one chosen), and every choice of several while something resolves, waits for Confirm | finding 4 asks for a Confirm after several targets, since its clients cannot go back a step; that rule 4 replaces it is a guess |
-| 4. What is chosen stays in sight and is the way back | One line of chips over the question: "Kicker", "2 modes", "X = 3", "→ Serra Angel". A press on a chip asks that step again and keeps those before it; Backspace goes back one | findings 9 and 10 |
-| 5. The payment is laid out | It opens as the game would pay it, on the board and in the home; Confirm pays, a press on a source changes it, a cost of nothing asks nothing | finding 3 in part: Arena shows on hover which lands it would tap; that a payment laid out at once is read before it is confirmed is a guess the bench decides |
-| 6. The card asks in its own words | The asking card stands with its text and the asked clause marked; the question says what happens to what is chosen | findings 10 and 11, cause A |
-| 7. What belongs together is one question | Targets and their shares, the colours of several mana, the same question about each of several cards | finding 5; one Confirm for all is a guess |
+| Rule                                                                            | Means                                                                                                                                                                                                                                    | Rests on                                                                                                                                                      |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. How is asked at the card                                                     | Which ability, which face, how to cast, optional costs, modes and X open beside the pressed card, one line for each, the plain way first, always in the same order, with the cost on the line                                            | findings 1 and 2; the place for modes and X is a guess                                                                                                        |
+| 2. What lies on the table is pressed on the table                               | Targets, cards to sacrifice, sources of mana; the question and its answers stand in the home                                                                                                                                             | finding 4                                                                                                                                                     |
+| 3. A press is enough while it can be taken back; Confirm stands where it cannot | While a spell or ability is announced, the last pick of an exact or full number answers. A number the player may still leave open ("up to two" with one chosen), and every choice of several while something resolves, waits for Confirm | finding 4 asks for a Confirm after several targets, since its clients cannot go back a step; that rule 4 replaces it is a guess                               |
+| 4. What is chosen stays in sight and is the way back                            | One line of chips over the question: "Kicker", "2 modes", "X = 3", "→ Serra Angel". A press on a chip asks that step again and keeps those before it; Backspace goes back one                                                            | findings 9 and 10                                                                                                                                             |
+| 5. The payment is laid out                                                      | It opens as the game would pay it, on the board and in the home; Confirm pays, a press on a source changes it, a cost of nothing asks nothing                                                                                            | finding 3 in part: Arena shows on hover which lands it would tap; that a payment laid out at once is read before it is confirmed is a guess the bench decides |
+| 6. The card asks in its own words                                               | The asking card stands with its text and the asked clause marked; the question says what happens to what is chosen                                                                                                                       | findings 10 and 11, cause A                                                                                                                                   |
+| 7. What belongs together is one question                                        | Targets and their shares, the colours of several mana, the same question about each of several cards                                                                                                                                     | finding 5; one Confirm for all is a guess                                                                                                                     |
 
 Confirm therefore comes once in a cast, at the payment, where it means the same each time: from here on the others see it.
 
 #### Where a step stands
 
-| Step | L and XL, M and S | XS (phone) |
-|---|---|---|
-| the ability, the face or the land to play | the menu at the card | a sheet at the foot |
-| how to cast, optional costs, modes, X and other numbers of an announcement | a box at the card (`data-home="card"`) | the bar and its window, under the thumb that pressed the card |
-| targets, cards for a cost | the board; question, chips and Cancel in the panel or dock | the board; the bar |
-| the payment | the board; meter and Confirm in the panel or dock | the bar and its sheet |
-| everything asked while something resolves | the panel or dock, windows as in [Detail and windows](#detail-and-windows) | the bar |
+| Step                                                                       | L and XL, M and S                                                          | XS (phone)                                                    |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| the ability, the face or the land to play                                  | the menu at the card                                                       | a sheet at the foot                                           |
+| how to cast, optional costs, modes, X and other numbers of an announcement | a box at the card (`data-home="card"`)                                     | the bar and its window, under the thumb that pressed the card |
+| targets, cards for a cost                                                  | the board; question, chips and Cancel in the panel or dock                 | the board; the bar                                            |
+| the payment                                                                | the board; meter and Confirm in the panel or dock                          | the bar and its sheet                                         |
+| everything asked while something resolves                                  | the panel or dock, windows as in [Detail and windows](#detail-and-windows) | the bar                                                       |
 
 - The box at the card opens above a hand card and beside a permanent, never over the card it belongs to, over the pass buttons or outside the window. It lies over the board and moves nothing. Once the announcement needs the table it is gone.
 - A card that is not on screen (cast from a graveyard list) keeps its box in the panel or dock.
@@ -338,39 +339,39 @@ The text of a card is a list of buttons where each choice is a line of it: activ
 
 #### Each kind
 
-| Kind | In a flow |
-|---|---|
-| Priority | A press on a card with one play makes it; with several it opens the menu: cast or play first, then its other faces, then abilities as printed, then what cannot be used now with its reason |
-| ChooseOption (face, way to cast) | Lines at the card with the cost on each; a press answers. "Pay 4 life", not "Cast for Pay 4 life" |
-| ChooseCosts | One optional cost: two lines, "No extra cost" and "Kicker {5}", and a press answers. Several: toggles and Confirm, since any set is legal |
-| ChooseMode | The modes as printed at the card. One mode: a press answers. An exact number: the last pick answers, and no Confirm stands there. "One or more", pawprints: Confirm. A mode that cannot be chosen now stands with its reason |
-| ChooseNumber | Up to twelve numbers stand as a row of buttons and a press answers, each with its total cost in the tip; more keep the field with − and +, Home and End |
-| ChooseTargets | The question says what will happen to the target, from the asked mode or clause. An exact number answers with its last pick, "up to" with Confirm or when full. No bulk buttons where not all can be chosen |
-| DivideAmount | With the targets: the first press takes a target, more presses give it more, the share stands on the target with "dies" where it is lethal; one button gives what is left, and Confirm sends it, since the last share is often moved |
-| ChooseCards for a cost | Pressed where they lie; an exact number answers with the last pick |
-| ChooseCards while resolving | Confirm, whose button says what it does ("Put 2 on top", "Sacrifice Grizzly Bears"). Equal cards stand once with their count, in a search, a sacrifice and a discard; one that differs stands apart and says how ("tapped", "exiled Serra Angel") |
-| PayMana | Laid out on the board before the press on Confirm; a press on another source takes it instead of one that pays the same. A source with another use (a creature, a Treasure, a land with an ability) says so and is taken last. Clear empties it for paying by hand |
-| Discard, BottomCards | Pressed in the hand, one Confirm |
-| Scry, surveil, piles, OrderCards | One pair of trays with their names; a press sends a card to the other tray; one Confirm |
-| YesNo | "Draw a card" and "Don't", the verb of the clause, instead of Yes and No |
-| ChooseName | The field with suggestions; a press on a suggestion answers |
-| OrderTriggers | Equal triggers are one row with a count; the triggers that ask something then ask as a run ("2 of 3") with the outcome of the done ones |
-| ChooseReplacement | Each row with the result it leads to ("4 counters") |
-| AssignDamage, DeclareAttackers, DeclareBlockers | On the board with one Confirm that says the total |
-| Loop, R706ChooseDice | A number as above; the dice as buttons with their faces |
-| Each player chooses | The strip names the seats that still owe an answer where all owe it; never at priority |
+| Kind                                            | In a flow                                                                                                                                                                                                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Priority                                        | A press on a card with one play makes it; with several it opens the menu: cast or play first, then its other faces, then abilities as printed, then what cannot be used now with its reason                                                                        |
+| ChooseOption (face, way to cast)                | Lines at the card with the cost on each; a press answers. "Pay 4 life", not "Cast for Pay 4 life"                                                                                                                                                                  |
+| ChooseCosts                                     | One optional cost: two lines, "No extra cost" and "Kicker {5}", and a press answers. Several: toggles and Confirm, since any set is legal                                                                                                                          |
+| ChooseMode                                      | The modes as printed at the card. One mode: a press answers. An exact number: the last pick answers, and no Confirm stands there. "One or more", pawprints: Confirm. A mode that cannot be chosen now stands with its reason                                       |
+| ChooseNumber                                    | Up to twelve numbers stand as a row of buttons and a press answers, each with its total cost in the tip; more keep the field with − and +, Home and End                                                                                                            |
+| ChooseTargets                                   | The question says what will happen to the target, from the asked mode or clause. An exact number answers with its last pick, "up to" with Confirm or when full. No bulk buttons where not all can be chosen                                                        |
+| DivideAmount                                    | With the targets: the first press takes a target, more presses give it more, the share stands on the target with "dies" where it is lethal; one button gives what is left, and Confirm sends it, since the last share is often moved                               |
+| ChooseCards for a cost                          | Pressed where they lie; an exact number answers with the last pick                                                                                                                                                                                                 |
+| ChooseCards while resolving                     | Confirm, whose button says what it does ("Put 2 on top", "Sacrifice Grizzly Bears"). Equal cards stand once with their count, in a search, a sacrifice and a discard; one that differs stands apart and says how ("tapped", "exiled Serra Angel")                  |
+| PayMana                                         | Laid out on the board before the press on Confirm; a press on another source takes it instead of one that pays the same. A source with another use (a creature, a Treasure, a land with an ability) says so and is taken last. Clear empties it for paying by hand |
+| Discard, BottomCards                            | Pressed in the hand, one Confirm                                                                                                                                                                                                                                   |
+| Scry, surveil, piles, OrderCards                | One pair of trays with their names; a press sends a card to the other tray; one Confirm                                                                                                                                                                            |
+| YesNo                                           | "Draw a card" and "Don't", the verb of the clause, instead of Yes and No                                                                                                                                                                                           |
+| ChooseName                                      | The field with suggestions; a press on a suggestion answers                                                                                                                                                                                                        |
+| OrderTriggers                                   | Equal triggers are one row with a count; the triggers that ask something then ask as a run ("2 of 3") with the outcome of the done ones                                                                                                                            |
+| ChooseReplacement                               | Each row with the result it leads to ("4 counters")                                                                                                                                                                                                                |
+| AssignDamage, DeclareAttackers, DeclareBlockers | On the board with one Confirm that says the total                                                                                                                                                                                                                  |
+| Loop, R706ChooseDice                            | A number as above; the dice as buttons with their faces                                                                                                                                                                                                            |
+| Each player chooses                             | The strip names the seats that still owe an answer where all owe it; never at priority                                                                                                                                                                             |
 
 #### What the server gives
 
-| Need | From |
-|---|---|
-| `Answer::Back(n)` | the engine gives the first `n` answers of the announcement again and asks the next (`announce/again.rs`); legal wherever `Answer::Undo` is |
-| `AskingView.steps` | what the player answered so far, for the announcing seat alone: the way, costs, modes, number, targets, cards, each with its `n` while there is a way back |
-| a payment of nothing | answered by the table (`running.rs`) out of Full Control, as in [When the game answers](#when-the-game-answers) |
-| `AskingView.text`, `clause`, `question` and `yes` | in every question a card's words cover, also of a trigger that is not on the stack yet ([protocol.md](protocol.md)) |
-| `TargetOptions.divide` | the amount the targets share, with the least share that destroys each; `TargetChoice::Shares` answers both |
-| `AskingView.as_one` | the questions about several mana or several cards that one `Answer::AsOne` answers |
-| `ObjectView.exiled_with` | what a permanent exiled, so two that hold different cards are not equal |
+| Need                                              | From                                                                                                                                                       |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Answer::Back(n)`                                 | the engine gives the first `n` answers of the announcement again and asks the next (`announce/again.rs`); legal wherever `Answer::Undo` is                 |
+| `AskingView.steps`                                | what the player answered so far, for the announcing seat alone: the way, costs, modes, number, targets, cards, each with its `n` while there is a way back |
+| a payment of nothing                              | answered by the table (`running.rs`) out of Full Control, as in [When the game answers](#when-the-game-answers)                                            |
+| `AskingView.text`, `clause`, `question` and `yes` | in every question a card's words cover, also of a trigger that is not on the stack yet ([protocol.md](protocol.md))                                        |
+| `TargetOptions.divide`                            | the amount the targets share, with the least share that destroys each; `TargetChoice::Shares` answers both                                                 |
+| `AskingView.as_one`                               | the questions about several mana or several cards that one `Answer::AsOne` answers                                                                         |
+| `ObjectView.exiled_with`                          | what a permanent exiled, so two that hold different cards are not equal                                                                                    |
 
 #### Order of work
 
@@ -380,20 +381,20 @@ By how many plays each reaches: the payment in one press, then the chips and the
 
 Each change is measured before and after with `web/bench` ([ui-measure.md](ui-measure.md)) or the dev table; one that is not better is taken out.
 
-| Change | Flow | Measure | From | To |
-|---|---|---|---|---|
-| Payment laid out | Lightning Bolt; nearly every cast | presses | 4 | 3 |
-| A cost of nothing asks nothing | Lightning Greaves; Solitude for a white card | presses | 3; 5 | 2; 4 |
-| The last pick answers | Kolaghan's Command | presses | 8 | 6 (with the payment) |
-| How at the card | Cyclonic Rift overloaded | pointer travel | 1,240 px | about 1,000 px |
-| One optional cost is two lines | Rite of Replication kicked | presses; travel | 6; 2,190 px | 4; about 1,600 px |
-| Numbers as buttons | Curse of the Swine, X = 2 | presses | 9 | 5 |
-| Targets with their shares | Forked Bolt, 1 damage each to two creatures | presses in the questions; questions | 4; 2 | 3; 1 |
-| One question for several mana | Culling Ritual, four mana of one color | presses | 4 | 1 |
-| One question for several cards | Sylvan Library, both cards back | presses | 2 | 1 |
-| Equal cards stand once | Cultivate, 25 basic lands | pictures to read | 25 | 5 |
-| Chips | a wrong target of Kolaghan's Command, put right | presses | 5 (Cancel, the card, two modes, Confirm) | 1 |
-| The card's words | any question while something resolves | questions a reader understands | – | more; readers decide |
+| Change                         | Flow                                            | Measure                             | From                                     | To                   |
+| ------------------------------ | ----------------------------------------------- | ----------------------------------- | ---------------------------------------- | -------------------- |
+| Payment laid out               | Lightning Bolt; nearly every cast               | presses                             | 4                                        | 3                    |
+| A cost of nothing asks nothing | Lightning Greaves; Solitude for a white card    | presses                             | 3; 5                                     | 2; 4                 |
+| The last pick answers          | Kolaghan's Command                              | presses                             | 8                                        | 6 (with the payment) |
+| How at the card                | Cyclonic Rift overloaded                        | pointer travel                      | 1,240 px                                 | about 1,000 px       |
+| One optional cost is two lines | Rite of Replication kicked                      | presses; travel                     | 6; 2,190 px                              | 4; about 1,600 px    |
+| Numbers as buttons             | Curse of the Swine, X = 2                       | presses                             | 9                                        | 5                    |
+| Targets with their shares      | Forked Bolt, 1 damage each to two creatures     | presses in the questions; questions | 4; 2                                     | 3; 1                 |
+| One question for several mana  | Culling Ritual, four mana of one color          | presses                             | 4                                        | 1                    |
+| One question for several cards | Sylvan Library, both cards back                 | presses                             | 2                                        | 1                    |
+| Equal cards stand once         | Cultivate, 25 basic lands                       | pictures to read                    | 25                                       | 5                    |
+| Chips                          | a wrong target of Kolaghan's Command, put right | presses                             | 5 (Cancel, the card, two modes, Confirm) | 1                    |
+| The card's words               | any question while something resolves           | questions a reader understands      | –                                        | more; readers decide |
 
 First clicks on the start of a flow do not change: the hand and the board look the same until a card is pressed. A cast that asked for nothing but mana keeps its number of questions.
 
@@ -403,15 +404,15 @@ To test with people: whether modes are looked for at the card or in the panel, a
 
 - While the viewer holds priority a playable card (from `PriorityOptions`) is legal: ring and lifted 4 px. Every other hand card is dimmed with a reason; without priority, for an opponent's card and for a spectator nothing is marked.
 
-| Reason | Label | Line |
-|---|---|---|
-| `Timing` | Sorcery speed | Sorcery speed: only in your main phase with an empty stack |
-| `LandPlayed` | Land played | Land already played this turn |
-| `Mana` | Needs mana | Not enough mana |
-| `Targets` | No targets | No legal target |
-| `Cost` | Can't pay | A cost cannot be paid |
-| `Restricted` | the rule's name, Split second, else Not allowed | An effect forbids it now |
-| (unknown) | Not now | Not playable now |
+| Reason       | Label                                           | Line                                                       |
+| ------------ | ----------------------------------------------- | ---------------------------------------------------------- |
+| `Timing`     | Sorcery speed                                   | Sorcery speed: only in your main phase with an empty stack |
+| `LandPlayed` | Land played                                     | Land already played this turn                              |
+| `Mana`       | Needs mana                                      | Not enough mana                                            |
+| `Targets`    | No targets                                      | No legal target                                            |
+| `Cost`       | Can't pay                                       | A cost cannot be paid                                      |
+| `Restricted` | the rule's name, Split second, else Not allowed | An effect forbids it now                                   |
+| (unknown)    | Not now                                         | Not playable now                                           |
 
 - The reason is the server's (`PriorityOptions.unplayable`, for the holder's hand, command zone and other zones it may play from; only the holder sees it). For a card it does not name the web reads `Timing`, `LandPlayed` and `Mana` off public state; anything else is "Not now".
 - With the server's detail (`why`) the line is one plain sentence (`whyWords.ts`): the target needed and where, the cost against the mana at hand, a spell limit by its rule, a missing host, X out of reach, the permanent that forbids it, summoning sickness, a spent limit.
@@ -424,17 +425,17 @@ To test with people: whether modes are looked for at the card or in the panel, a
 
 An Aura, Equipment or Fortification is read at its host, as Arena and MTGO draw it: tucked behind the host, the host marked with what it gives, and a move between hosts drawn as an arrow and said in the log.
 
-| Part | Shows |
-|---|---|
-| Tuck | every attachment lies behind its host, showing its name line above the one in front; it takes no box of its own |
-| Fit | a lane's line is `height + depth × tuck` tall, `depth` the most attachments at one host |
-| Order | Auras, then Equipment, then Fortifications, each in id order |
+| Part        | Shows                                                                                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tuck        | every attachment lies behind its host, showing its name line above the one in front; it takes no box of its own                                                                                                                        |
+| Fit         | a lane's line is `height + depth × tuck` tall, `depth` the most attachments at one host                                                                                                                                                |
+| Order       | Auras, then Equipment, then Fortifications, each in id order                                                                                                                                                                           |
 | Grant marks | one mark per attachment on the host's foot, from `ObjectView.gives`, in whole words where they fit, never a cut word; equal marks merge with "×2"; past the room one summed mark. Tone: `success` up, `destructive` down or restricted |
-| Preview | the host lists each attachment and what it gives; an attachment names its host |
-| Foreign | another seat's attachment carries a dashed `border-strong` edge and "Bo's" |
-| On a player | an Aura or Curse on a player stays in its controller's other lane with "On Bo"; the player's pod shows a chip per name |
-| Unattached | an Equipment on no host has a dashed "Unattached" chip |
-| Move | `Attached` draws an arrow old host to new (450 ms in, standing 1 s); the log says "Bonesplitter moves from Hill Giant to Llanowar Elves" |
+| Preview     | the host lists each attachment and what it gives; an attachment names its host                                                                                                                                                         |
+| Foreign     | another seat's attachment carries a dashed `border-strong` edge and "Bo's"                                                                                                                                                             |
+| On a player | an Aura or Curse on a player stays in its controller's other lane with "On Bo"; the player's pod shows a chip per name                                                                                                                 |
+| Unattached  | an Equipment on no host has a dashed "Unattached" chip                                                                                                                                                                                 |
+| Move        | `Attached` draws an arrow old host to new (450 ms in, standing 1 s); the log says "Bonesplitter moves from Hill Giant to Llanowar Elves"                                                                                               |
 
 - `gives` is the engine's account of each attachment's effects on its host as the layers apply them now (`{ power, toughness, set, keywords, rules }`); the view cannot work it out from card words.
 
@@ -442,35 +443,35 @@ An Aura, Equipment or Fortification is read at its host, as Arena and MTGO draw 
 
 A state an ability leaves behind has a sign for as long as it holds, on the thing it is about.
 
-| Rule | Meaning |
-|---|---|
-| Where | on the card; at the name for a player; in the top bar for the whole table |
-| What | the value itself in plain words ("Elf", "Serra Angel", "Can't block", "Bo's"), not that there is one |
-| How many | two marks at most, what limits or ends first; "+N" counts the rest |
-| Words | whole words or the sign alone, never a word cut by the edge; clear of the name and of power and toughness |
-| Soon | a clock: it ends or happens by itself |
-| Full | one hover or long press: the same words as a sentence, with the source, the player and the end, first under the picture |
-| Piles | equal permanents pile up; one that differs in a mark stands apart |
-| Ordinary | a card with no such state looks as it does without this section |
-| Secret | a secret choice says only that there is one; nothing tells what a seat holds or can do |
+| Rule     | Meaning                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Where    | on the card; at the name for a player; in the top bar for the whole table                                               |
+| What     | the value itself in plain words ("Elf", "Serra Angel", "Can't block", "Bo's"), not that there is one                    |
+| How many | two marks at most, what limits or ends first; "+N" counts the rest                                                      |
+| Words    | whole words or the sign alone, never a word cut by the edge; clear of the name and of power and toughness               |
+| Soon     | a clock: it ends or happens by itself                                                                                   |
+| Full     | one hover or long press: the same words as a sentence, with the source, the player and the end, first under the picture |
+| Piles    | equal permanents pile up; one that differs in a mark stands apart                                                       |
+| Ordinary | a card with no such state looks as it does without this section                                                         |
+| Secret   | a secret choice says only that there is one; nothing tells what a seat holds or can do                                  |
 
 ## Manual commands panel
 
 The seat does by hand what the engine does not run, from one persistent panel laid out as Table Commander lays out its tools; the card menu stays as the shortcut for one card.
 
-| Size | Where |
-|---|---|
+| Size  | Where                                                                                                                              |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | L, XL | the first side tab, "Commands"; it comes forward when a card is waited for or a by-hand line comes due; the column keeps its width |
-| M | the rail's first icon, a 320 px panel over the boards |
-| S, XS | the first tab of the side sheet |
+| M     | the rail's first icon, a 320 px panel over the boards                                                                              |
+| S, XS | the first tab of the side sheet                                                                                                    |
 
-| Group | Commands |
-|---|---|
-| To do by hand | the seat's by-hand lines that came due (`ByHandDue`) with Done; only while one is due |
-| You | Life, Poison and other counters, for the seat picked above |
-| Library | Draw; Look at the top; Search; Mill; Exile from the top; Put on the bottom; Shuffle; Reveal the top card |
-| Make | Tokens; Mana; Roll a die / Flip a coin |
-| Card | the picked card's commands as its card menu lists them, for any card in sight; a card out of sight offers only a note why |
+| Group         | Commands                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| To do by hand | the seat's by-hand lines that came due (`ByHandDue`) with Done; only while one is due                                     |
+| You           | Life, Poison and other counters, for the seat picked above                                                                |
+| Library       | Draw; Look at the top; Search; Mill; Exile from the top; Put on the bottom; Shuffle; Reveal the top card                  |
+| Make          | Tokens; Mana; Roll a die / Flip a coin                                                                                    |
+| Card          | the picked card's commands as its card menu lists them, for any card in sight; a card out of sight offers only a note why |
 
 - A row opens in place with an amount, a preview in the seat's words ("Draw 2: library 52 → 50, hand 4 → 6") and one Apply that names the change; nothing is sent before Apply. Commands that lose the library's order say so above Apply.
 - After Apply the row says "Sending…", then "Done: …" or "Refused: <reason>." in its own status; a second Apply waits.

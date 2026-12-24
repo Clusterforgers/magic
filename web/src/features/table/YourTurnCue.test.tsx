@@ -5,6 +5,7 @@ import type { PlayState } from '@/play/store'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
+import { TURN_FRAME } from './PodParts'
 
 const CUE = 'your-turn-cue'
 /** The strip between the boards, the part of the shared region that carries the glow. */
@@ -57,18 +58,22 @@ describe('on the viewer’s own turn', () => {
 })
 
 describe('on someone else’s turn', () => {
-  it.each([2, 3, 6])('lights nothing at %i seats, and the active opponent has the blue edge', (seats) => {
-    const { container } = renderTable({ fixture: buildFixture({ seats, permanents: 2 }) })
-    expect(container.querySelector('[data-your-turn]')).toBeNull()
-    expect(container.querySelector(`.${CUE}`)).toBeNull()
-    expect(badge()).not.toHaveTextContent(/^Your turn/)
-    // Another seat's turn leaves the strip with the edge of the phase alone, and no gold glow.
-    expect(banner()).toHaveClass('border-phase')
-    const active = must(container.querySelector<HTMLElement>('section[data-seat][data-active]'))
-    expect(active).toHaveAttribute('data-seat', '1')
-    expect(active).toHaveClass('inset-ring-3', 'inset-ring-turn-them')
-    expect(active).not.toHaveClass('inset-ring-turn-you-edge')
-  })
+  it.each([2, 3, 6])(
+    'lights nothing at %i seats, and the active opponent’s board has the blue frame',
+    (seats) => {
+      const { container } = renderTable({ fixture: buildFixture({ seats, permanents: 2 }) })
+      expect(container.querySelector('[data-your-turn]')).toBeNull()
+      expect(container.querySelector(`.${CUE}`)).toBeNull()
+      expect(badge()).not.toHaveTextContent(/^Your turn/)
+      // Another seat's turn leaves the strip with the edge of the phase alone, and no gold glow.
+      expect(banner()).toHaveClass('border-phase')
+      const active = must(container.querySelector<HTMLElement>('section[data-seat][data-active]'))
+      expect(active).toHaveAttribute('data-seat', '1')
+      const frame = must(active.closest<HTMLElement>('[data-seat-area]'))
+      expect(frame).toHaveClass(...TURN_FRAME.them.split(' '))
+      expect(container.querySelector('[data-turn-of="you"]')).toBeNull()
+    },
+  )
 })
 
 describe('when the turn changes', () => {
