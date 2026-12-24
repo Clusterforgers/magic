@@ -462,6 +462,14 @@ describe('special actions are offered as plays', () => {
     expect(activationNotes(found).get(10)?.usable).toHaveLength(1)
   })
 
+  it.each([
+    ['an adventure or a split card in hand', { Hand: ME }, 0],
+    ['a card castable from a graveyard', { Graveyard: ME }, 0],
+  ] as const)('asks the face of %s with the cast, not as a prepared spell', (_name, zone, plays) => {
+    const over = { castable: [10], faces: [{ card: 10, face: 1, name: 'Stomp', land: false }] }
+    expect(abilityPlays(options([], over), table(placed(10, zone, ME)), ME).get(10) ?? []).toHaveLength(plays)
+  })
+
   it('leaves out an opponent card and a spectator seat', () => {
     const over = { turnable: [10] }
     expect(abilityPlays(options([], over), table(placed(10, 'Battlefield', THEM)), ME).size).toBe(0)

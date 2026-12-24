@@ -1,8 +1,10 @@
 /** The table's decision homes as elements, and the home of the decision on hand (`home.ts` joined with the table). */
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
+import type { ObjectId } from '@/protocol/generated'
 import { SideContext } from '../sideContext'
+import { askedAtCard, cardElement } from './cardBox'
 import { kindKey } from './detail/asking'
 import { decisionHome } from './home'
 import type { Home } from './home'
@@ -48,13 +50,45 @@ export function useHomeOf(kind: string): Home | null {
   })
 }
 
-/** The home of the decision this seat must answer: which one and its element (null before it is in the page). */
-export function useDecisionHome(): { home: Home | null; element: HTMLElement | null } {
+/** The home of the decision this seat must answer. */
+export interface DecisionHome {
+  home: Home | null
+  /** The home's element, null before it is in the page; a box at a card makes its own. */
+  element: HTMLElement | null
+  /** Where the decision would stand were it not at its card: the panel still shows the asking card there. */
+  base: Home | null
+  /** The card the box stands at. */
+  card: ObjectId | null
+}
+
+/** Which home the decision this seat must answer has, its element and its card. */
+export function useDecisionHome(): DecisionHome {
   const kind = usePlay((state) => {
     const own = ownDecision(state)
     return own === null ? '' : kindKey(own.decision.kind)
   })
-  const home = useHomeOf(kind)
+  const base = useHomeOf(kind)
   const slots = useContext(HomeSlotsContext)
-  return { home, element: home === null || slots === null ? null : slots[home] }
+  // The card that asks how it is used, where the table draws it; a phone keeps the bar under the thumb.
+  const asks = usePlay((state) => {
+    const own = ownDecision(state)
+    if (own === null || typeof own.decision.kind !== 'object') return null
+    const options: unknown = Object.values(own.decision.kind)[0]
+    if (!askedAtCard(kindKey(own.decision.kind), options)) return null
+    const { source } = options as { source?: ObjectId }
+    return source ?? null
+  })
+  const wanted = slots === null || slots.phone ? null : asks
+  const [drawn, setDrawn] = useState<ObjectId | null>(null)
+  useLayoutEffect(() => {
+    setDrawn(wanted !== null && cardElement(wanted) !== null ? wanted : null)
+  }, [wanted])
+  const card = wanted !== null && drawn === wanted ? wanted : null
+  if (card !== null) return { home: 'card', element: null, base, card }
+  return {
+    home: base,
+    element: base === null || base === 'card' || slots === null ? null : slots[base],
+    base,
+    card: null,
+  }
 }

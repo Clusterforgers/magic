@@ -15,7 +15,7 @@ use mtg_engine::resolve::{AskedAt, AskedPart, asked_at, stack_rules};
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
 use mtg_engine::zones::Zone;
-use mtg_engine::{Decision, DecisionKind};
+use mtg_engine::{AnnouncedStep, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -77,6 +77,12 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub run: Option<RunView>,
+    /// What the seat answered so far to the spell or ability it is announcing, in order, each with the `n` of
+    /// `Answer::Back` that asks it again; left out while there is none and at any other decision. No other seat is
+    /// told of a step.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<AnnouncedStep>>", optional)]
+    pub steps: Vec<AnnouncedStep>,
 }
 
 /// The object whose event triggered an ability.
@@ -162,6 +168,16 @@ enum Question<'a> {
 }
 
 impl AskingView {
+    /// What asks `decision`, a decision `engine` waits on, as the seat that answers it may see it: [`of`](AskingView::of)
+    /// with the steps of the announcement when it is the engine's own decision.
+    pub fn asked_by(engine: &Engine, decision: &Decision) -> Option<AskingView> {
+        let mut view = Self::of(engine.state(), decision.player, decision)?;
+        if engine.decision() == Some(decision) {
+            view.steps = engine.announced_steps(decision.player);
+        }
+        Some(view)
+    }
+
     /// What asks `decision`, as `viewer` may see it; `None` for a decision no spell or ability asks (priority, combat,
     /// the opening hand).
     pub fn of(state: &GameState, viewer: PlayerId, decision: &Decision) -> Option<AskingView> {
@@ -255,6 +271,7 @@ impl AskingView {
             cause,
             run: run_of(state, viewer, stack),
             foreign: false,
+            steps: Vec::new(),
         })
     }
 }

@@ -1,6 +1,6 @@
-/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid` and `unknown-kind`. */
+/** The other questions of a spell the dev table can show: `?prompt=divide`, `divide-three`, `costs`, `costs-gift`, `x`, `way`, `sacrifice-cost`, `sacrifice-targeted`, `targets-paid`, `steps`, `steps-long`, `steps-stopped`, `unknown-kind`, and `way-hand`, `costs-hand`, `x-hand`, `modes-hand` asked by the last card of the hand, as a live table asks them. */
 import type { PendingDecision } from '@/play/store'
-import type { DecisionKind, ObjectId, OptionalCost, Target } from '@/protocol/generated'
+import type { AnnouncedStep, DecisionKind, ObjectId, OptionalCost, Target } from '@/protocol/generated'
 import { SEAT_BASE } from '../prompt/costsText'
 import { creaturesOf, opponents, ownSpell } from './effectPrompts'
 import type { Fixture } from './fixture'
@@ -116,6 +116,43 @@ const way: DevPrompt = (fixture) =>
     },
   })
 
+/** The last card of the viewer's hand, which its owner is casting. */
+const inHand = ({ view }: Fixture): ObjectId =>
+  view.objects.findLast(
+    (one) => typeof one.zone === 'object' && 'Hand' in one.zone && one.zone.Hand === view.viewer,
+  )?.id ?? 0
+
+/** `prompt` asked by the last card of the hand. */
+const fromHand =
+  (prompt: DevPrompt): DevPrompt =>
+  (fixture) => {
+    const { kind } = prompt(fixture).decision
+    const [[name, options] = ['', {}]] = Object.entries(kind)
+    return decision(fixture, { [name]: { ...options, source: inHand(fixture) } } as DecisionKind)
+  }
+
+/** One kicker, the plainest extra cost. */
+const oneCost: DevPrompt = (fixture) =>
+  decision(fixture, { ChooseCosts: { source: 0, optional: KICKERS.slice(0, 1), can_cancel: true } })
+
+/** Two of four modes. */
+const modes: DevPrompt = (fixture) =>
+  decision(fixture, {
+    ChooseMode: {
+      source: 0,
+      min: 2,
+      max: 2,
+      repeat: false,
+      modes: [
+        'Counter target spell.',
+        'Return target permanent to its owner’s hand.',
+        'Tap all creatures your opponents control.',
+        'Draw a card.',
+      ].map((label, index) => ({ index, label })),
+      can_cancel: true,
+    },
+  })
+
 /** An ability of the viewer's first creature asks for a creature to sacrifice as its cost, and can be taken back. */
 const sacrificeCost: DevPrompt = (fixture) => {
   const own = creaturesOf(fixture.view, fixture.view.viewer)
@@ -169,6 +206,62 @@ const targetsPaid: DevPrompt = (fixture) => {
   })
 }
 
+/** The steps of an announcement as the server sends them: each with the way back to it, up to `closed` without one. */
+const stepsOf = (chosen: AnnouncedStep['chose'][], closed = 0): AnnouncedStep[] =>
+  chosen.map((chose, index) => ({ ...(index < closed ? {} : { back: index }), chose }))
+
+/** The viewer's spell asks its targets after `chosen` was answered. */
+const targetsAfter =
+  (chosen: (among: Target[]) => AnnouncedStep['chose'][], closed = 0): DevPrompt =>
+  (fixture) => {
+    const { view } = fixture
+    const source = ownSpell(view)
+    const among = opponents(view)
+      .flatMap((seat) => creaturesOf(view, seat))
+      .slice(0, 3)
+      .map((creature) => object(creature.id))
+    const asked = decision(fixture, {
+      ChooseTargets: {
+        source: source?.id ?? 0,
+        spec: 0,
+        legal: among,
+        min: 1,
+        max: 1,
+        can_cancel: true,
+        wording: 'target creature',
+      },
+    })
+    const steps = stepsOf(chosen(among), closed)
+    return {
+      ...asked,
+      asking: { stack: source?.id ?? 0, source: source?.id ?? 0, name: source?.name ?? '', steps },
+    }
+  }
+
+/** Two answers were given: the way to cast it and X. */
+const steps = targetsAfter(() => [{ Option: { Label: 'Mana cost {X}{R}' } }, { X: 3 }])
+
+/** Every kind of answer was given, more than a phone has room for. */
+const stepsLong = targetsAfter((among) => [
+  { Option: { Label: 'Overload {4}{R}{R}' } },
+  { Costs: ['Kicker {2}{R}', 'Buyback {3}'] },
+  { Costs: [] },
+  { Times: { cost: 'Multikicker {2}', times: 2 } },
+  { Modes: ['Destroy target artifact.', 'Draw two cards.'] },
+  { X: 3 },
+  { Number: 7 },
+  { Targets: among.slice(0, 2) },
+  { Targets: [] },
+  { Shares: among.slice(0, 2).map((target, index): [Target, number] => [target, index + 1]) },
+  { Cards: { cards: [], text: 'Sacrifice a creature.' } },
+])
+
+/** The first two of three answers have no way back: a card was drawn after them. */
+const stepsStopped = targetsAfter(
+  () => [{ Option: { Label: 'Mana cost {X}{R}' } }, { X: 3 }, { Costs: ['Kicker {2}{R}'] }],
+  2,
+)
+
 /** A decision of a kind this client does not know, as a newer server could send: the generic prompt answers it. */
 const unknownKind: DevPrompt = (fixture) =>
   decision(fixture, { Frobnicate: { source: ownSpell(fixture.view)?.id ?? 0 } } as unknown as DecisionKind)
@@ -182,8 +275,15 @@ export const ANNOUNCE_PROMPTS: Record<string, DevPrompt> = {
   'costs-splice': costsSplice,
   x,
   way,
+  'way-hand': fromHand(way),
+  'costs-hand': fromHand(oneCost),
+  'x-hand': fromHand(x),
+  'modes-hand': fromHand(modes),
   'sacrifice-cost': sacrificeCost,
   'sacrifice-targeted': sacrificeTargeted,
   'targets-paid': targetsPaid,
+  steps,
+  'steps-long': stepsLong,
+  'steps-stopped': stepsStopped,
   'unknown-kind': unknownKind,
 }

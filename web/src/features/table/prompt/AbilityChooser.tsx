@@ -3,11 +3,14 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { usePlay } from '@/features/game/gameContext'
 import type { MenuTarget } from '../manual/menuStore'
-import { containerOf, usePlaced, useReturnFocus } from '../manual/popup'
+import { containerOf, useReturnFocus } from '../manual/popup'
 import { roomTitle } from '../rooms'
 import { useDoors } from '../useDoors'
 import type { Blocked, Play } from './activations'
 import { SymbolText } from '../SymbolText'
+import { numberKey } from './choiceText'
+import { KeyHint } from './KeyHint'
+import { useBoxAt } from './useBoxAt'
 
 /** Props of `AbilityChooser`. */
 export interface AbilityChooserProps {
@@ -26,9 +29,9 @@ const items = (panel: HTMLElement): HTMLElement[] => [
 ]
 
 /**
- * Which play a card with several should make: a small menu at the card, the manual menu's look. Focus moves to the first
- * line on open and back to the card on close; arrows, Home and End move along the lines, Escape, Tab and a press outside
- * close it. It draws inside the dialog its card sits in (a zone's list), else on the page.
+ * Which play a card with several should make: a menu at the card, off the card and the pass buttons (`useBoxAt`). Focus
+ * moves to the first line on open and back to the card on close; the number keys pick a line, arrows, Home and End move
+ * along them, Escape, Tab and a press outside close it. It draws inside the dialog its card sits in (a zone's list), else on the page.
  */
 export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }: AbilityChooserProps) {
   const panel = useRef<HTMLDivElement>(null)
@@ -36,7 +39,7 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
   const object = usePlay((state) => state.objectsById[target.id])
   const name = roomTitle(object?.name ?? 'the card', useDoors(object))
   useReturnFocus(target)
-  usePlaced(panel, target)
+  useBoxAt(panel, () => target.opener, target)
   useEffect(() => {
     const element = panel.current
     if (element !== null) items(element)[0]?.focus({ preventScroll: true })
@@ -58,6 +61,12 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
     if (event.key === 'Escape' || event.key === 'Tab') {
       event.preventDefault()
       onClose()
+      return
+    }
+    const picked = plays.find((_, place) => numberKey(place) === event.key)
+    if (picked !== undefined && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault()
+      onPick(picked)
       return
     }
     const lines = items(event.currentTarget)
@@ -84,7 +93,7 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
       data-card={target.id}
       onKeyDown={onKeyDown}
       style={{ '--mx': `${target.x}px`, '--my': `${target.y}px` } as CSSProperties}
-      className="fixed z-[70] flex max-h-[min(36rem,calc(100dvh-1rem))] w-72 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-e2 max-sm:inset-x-2 max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[72dvh] sm:top-(--my) sm:left-(--mx)"
+      className="fixed z-[70] flex max-h-[min(36rem,calc(100dvh-1rem))] w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-e2 max-sm:inset-x-2 max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[72dvh] sm:top-(--my) sm:left-(--mx)"
     >
       <div className="grid gap-0.5 border-b px-3 py-2">
         <p className="truncate text-sm font-medium">{name}</p>
@@ -93,9 +102,9 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
       <div
         role="menu"
         aria-label={`What to do with ${name}`}
-        className="min-h-0 overflow-y-auto overscroll-contain px-1 py-1"
+        className="grid min-h-0 gap-1 overflow-y-auto overscroll-contain p-2"
       >
-        {plays.map((play) => (
+        {plays.map((play, place) => (
           <button
             key={play.key}
             type="button"
@@ -105,16 +114,20 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
             aria-describedby={play.detail === undefined ? undefined : `${idBase}-${play.key}`}
             data-play={play.key}
             onClick={() => onPick(play)}
-            className="flex w-full min-w-0 flex-col rounded-md px-3 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground pointer-coarse:min-h-11 pointer-coarse:justify-center"
+            aria-keyshortcuts={numberKey(place)}
+            className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:border-primary focus-visible:bg-accent focus-visible:text-accent-foreground pointer-coarse:min-h-11"
           >
-            <span className="break-words">
-              <SymbolText text={play.label} />
-            </span>
-            {play.detail === undefined ? null : (
-              <span id={`${idBase}-${play.key}`} className="text-xs break-words text-muted-foreground">
-                <SymbolText text={play.detail} />
+            {numberKey(place) === undefined ? null : <KeyHint>{numberKey(place) ?? ''}</KeyHint>}
+            <span className="flex min-w-0 flex-col">
+              <span className="break-words">
+                <SymbolText text={play.label} />
               </span>
-            )}
+              {play.detail === undefined ? null : (
+                <span id={`${idBase}-${play.key}`} className="text-xs break-words text-muted-foreground">
+                  <SymbolText text={play.detail} />
+                </span>
+              )}
+            </span>
           </button>
         ))}
         {blocked.map((line) => (

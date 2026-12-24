@@ -197,7 +197,6 @@ for (const size of SIZES) {
       await page.locator('[data-region="hand"] button[data-object-id][aria-label^="Plains"]').first().click()
       await expect(priority(active)).toBeVisible()
       await infantry.first().click()
-      await page.getByRole('button', { name: 'Pay for me', exact: true }).click()
       // The payment the game proposes waits for its Confirm under the spell.
       const confirmPayment = page
         .getByRole('button', { name: 'Confirm payment', exact: true })

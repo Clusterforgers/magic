@@ -145,6 +145,7 @@ mod seat_http;
 mod shutdown;
 mod slow_moves;
 mod stack_stops;
+mod steps_back;
 mod stops;
 mod store_contract;
 mod store_failures;

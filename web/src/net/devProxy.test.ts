@@ -5,8 +5,8 @@ import config from '../../vite.config'
 const proxy = config.server?.proxy ?? {}
 
 describe('the Vite dev proxy', () => {
-  it('proxies exactly /api and /ws', () => {
-    expect(Object.keys(proxy).sort()).toEqual(['/api', '/ws'])
+  it('proxies exactly /api, /ws and the server of the development table', () => {
+    expect(Object.keys(proxy).sort()).toEqual(['/api', '/dev-table', '/ws'])
   })
 
   it.each(['/api', '/ws'])('sends %s to the game server', (path) => {

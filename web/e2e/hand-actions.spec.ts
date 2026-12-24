@@ -47,15 +47,10 @@ for (const [width, height] of [
         await expect(chip).toContainText('Angel of the Ruins')
         await expect(page.locator('[data-slot="pay-meter"]').first()).toHaveAttribute(
           'aria-label',
-          '0 of 2 paid',
-        )
-        await page.screenshot({ path: `test-results/pay-cycling-${seats}-${width}.png` })
-        // A source picked, then the activation cancelled: nothing was paid, so nothing stays tapped.
-        await page.getByRole('button', { name: 'Pay for me', exact: true }).click()
-        await expect(page.locator('[data-slot="pay-meter"]').first()).toHaveAttribute(
-          'aria-label',
           '2 of 2 paid',
         )
+        await page.screenshot({ path: `test-results/pay-cycling-${seats}-${width}.png` })
+        // The payment laid out, then the activation cancelled: nothing was paid, so nothing stays tapped.
         await page.getByRole('button', { name: 'Cancel the ability' }).click()
         await expect(page.locator('[data-decision]')).toHaveCount(0)
         await expect(angel(page)).toBeVisible()

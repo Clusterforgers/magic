@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { costPips } from '../../cardModel'
+import { costPips, costText } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { ManaPips } from '../../ManaPips'
 import { askerWords } from '../choiceText'
@@ -17,22 +17,93 @@ import {
   topOf,
   totalFor,
 } from '../numberChoice'
+import { NUMBER_BUTTONS } from '../home'
 import { usePrompt } from '../PromptContext'
+import type { NumberOptions } from '@/protocol/generated'
 import { PromptLayout } from '../PromptLayout'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
+import { useDecisionHome } from '../useDecisionHome'
 import { useObjects } from '../useCombatNames'
-import { useDefaultFocus } from '../usePromptKeys'
+import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 
 /**
  * ChooseNumber: a number from `min` to `max` (X, or how many times to pay a cost). A field takes a typed number (the
  * arrow keys step it, Enter confirms), the minus and plus buttons and the slider step over numbers `except` names,
  * and focus starts in the field on the smallest allowed number, the answer the response clock gives. For an X of a
  * mana cost the total cost for the chosen X is shown. Confirm is off, with the reason, for a number not allowed;
- * Undo or Escape, even from the field, backs out of the cast when the options allow it.
+ * Undo or Escape, even from the field, backs out of the cast when the options allow it. A few numbers of an
+ * announcement are buttons instead that answer on a press (`NumberButtons`).
  */
 export const ChooseNumberPrompt: PromptComponent<'ChooseNumber'> = ({ options }) => {
+  const few = fewNumbers(options)
+  return few === null ? <NumberField options={options} /> : <NumberButtons options={options} numbers={few} />
+}
+
+/** The numbers of an announcement when they are few enough for a button each; null for any other choice of a number. */
+function fewNumbers(options: NumberOptions): readonly number[] | null {
+  if (options.can_cancel !== true || options.max === null) return null
+  const span = options.max - options.min + 1
+  if (span > NUMBER_BUTTONS) return null
+  return Array.from({ length: span }, (_, at) => options.min + at).filter((n) => isAllowed(options, n))
+}
+
+/**
+ * The numbers of an announcement as a row of buttons: a press answers, since the chip of the step takes it back. Each
+ * says the total cost for it; the digit keys press the first ten.
+ */
+function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: readonly number[] }) {
   const { answer } = usePrompt()
+  const { home } = useDecisionHome()
+  const [source] = useObjects(useMemo(() => [options.source], [options.source]))
+  const first = useRef<HTMLButtonElement>(null)
+  useDefaultFocus(first)
+  const text = options.text ?? ''
+  const choose = (value: number) => () => void answer({ ChooseNumber: { Number: value } })
+  usePromptKeys(Object.fromEntries(numbers.filter((n) => n < 10).map((n) => [String(n), choose(n)] as const)))
+  const costOf = (n: number): string | undefined =>
+    options.cost === undefined ? undefined : costText(totalFor(options.cost, options.per_x ?? 0, n))
+  return (
+    <PromptLayout
+      text={numberSentence(askerWords(source?.name), text)}
+      // A phone's bar has no row for them under its question: they stand in its window.
+      inline={home !== 'bar'}
+      choices={
+        <div
+          role="group"
+          aria-label={text === '' ? 'Number' : text}
+          data-slot="number-buttons"
+          className="number-buttons"
+        >
+          {numbers.map((n, place) => {
+            const cost = costOf(n)
+            return (
+              <Button
+                key={n}
+                ref={place === 0 ? first : undefined}
+                variant="outline"
+                className="h-10 min-w-10 flex-col gap-0 px-2 leading-tight tabular-nums pointer-coarse:h-11 pointer-coarse:min-w-11"
+                aria-label={cost === undefined ? String(n) : `${n}, total cost ${cost}`}
+                title={cost === undefined ? undefined : `Total cost ${cost}`}
+                aria-keyshortcuts={n < 10 ? String(n) : undefined}
+                onClick={choose(n)}
+              >
+                {n}
+              </Button>
+            )
+          })}
+        </div>
+      }
+    >
+      <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
+    </PromptLayout>
+  )
+}
+
+/** A number typed or stepped to, sent with Confirm: a wide range, or a number that cannot be taken back. */
+function NumberField({ options }: { options: NumberOptions }) {
+  const { answer } = usePrompt()
+  const { home } = useDecisionHome()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const [typed, setTyped] = useState(() => String(firstAllowed(options)))
   const field = useRef<HTMLInputElement>(null)
@@ -68,7 +139,8 @@ export const ChooseNumberPrompt: PromptComponent<'ChooseNumber'> = ({ options })
           {saysRange(options, text) ? null : <span className="sr-only"> {rangeWords(options)}</span>}
         </>
       }
-      inline
+      // A phone's bar has no row for them under its question: they stand in its window.
+      inline={home !== 'bar'}
       choices={
         <form
           id={formId}

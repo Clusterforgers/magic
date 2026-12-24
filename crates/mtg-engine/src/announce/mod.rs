@@ -52,6 +52,7 @@ pub(crate) mod r6400_combat_costs;
 pub(crate) mod required;
 mod rewound;
 mod splice;
+mod steps;
 pub(crate) mod suspend;
 mod targets;
 mod total;
@@ -85,6 +86,8 @@ pub(crate) use modifiers::{c11a_reduced, cheapest, floored};
 pub(crate) use optional::{
     Optional, kicked, kicked_with, optional_costs_of, payments, printed_names, r117_paid_with,
 };
+pub(crate) use steps::Given;
+pub use steps::{AnnouncedStep, Announcement, StepChoice};
 pub(crate) use x::{
     XCost, XPaid, cle_some_picked_x, least_of, most_afforded, paid_for_x, payable,
     some_x_has_targets,
@@ -487,8 +490,9 @@ pub(crate) struct Pending {
     /// A manual action came while it was under way: what it would put on the stack is checked against the state before it
     /// is (`Engine::advance`).
     pub(crate) touched: bool,
-    /// The answers it took, in order, to give again once a manual action unsettles it (`again.rs`).
-    answers: Vec<crate::decision::Answer>,
+    /// The answers it took, in order, to give again once a manual action unsettles it (`again.rs`) or its player
+    /// goes back a step (`steps.rs`).
+    answers: Vec<Given>,
     /// A manual action came since its last question: it is asked again before its next one (`again.rs`).
     stale: bool,
 }

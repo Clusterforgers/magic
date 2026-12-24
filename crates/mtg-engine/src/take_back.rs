@@ -234,6 +234,16 @@ pub(crate) fn refusal(
     found.or_else(|| (state.rng_index() != rng).then_some(TakeBackRefusal::Random))
 }
 
+/// Whether `event` tells `player` something they could not have known before it: a card drawn, revealed or looked at, a
+/// library searched or shuffled, a random result.
+pub(crate) fn informs(event: &Event, player: PlayerId) -> bool {
+    use TakeBackRefusal as R;
+    matches!(
+        class(event, player),
+        Some(R::CardDrawn | R::CardRevealed | R::LibrarySearched | R::LibraryShuffled | R::Random)
+    )
+}
+
 /// Whether a card leaving `from` becomes known to a player who could not see it.
 fn hidden_from(from: Zone, player: PlayerId) -> bool {
     match from {

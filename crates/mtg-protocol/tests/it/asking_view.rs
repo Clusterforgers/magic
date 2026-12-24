@@ -1,4 +1,4 @@
-//! Goal: a decision of a spell or ability tells its seat what asks (the stack object, the source, the ability's text with the asked clause marked, the object that triggered it and the place in a run of triggers), the triggers to order carry their effect and cause, and nothing of a hidden or departed object is told.
+//! Goal: a decision of a spell or ability tells its seat what asks (the stack object, the source, the ability's text with the asked clause marked, the object that triggered it and the place in a run of triggers), the triggers to order carry their effect and cause, the steps of an announcement go to its own seat while the table hears only that it acts, and nothing of a hidden or departed object is told.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -9,13 +9,14 @@ use mtg_cards::effect::Effect;
 use mtg_cards::refs::Ref;
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::{Target, YesNoChoice};
+use mtg_engine::choose::{NumberChoice, Target, TargetChoice, YesNoChoice};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
-use mtg_engine::{Answer, DecisionKind};
-use mtg_protocol::AskingView;
+use mtg_engine::{Answer, Decision, DecisionKind};
+use mtg_protocol::{AskingView, DecidingView, DecisionName};
 use mtg_testkit::cards::{burn, creature, forest, free_creature, gain_life, mountain};
 use mtg_testkit::trigger_cards::{watcher, when};
+use mtg_testkit::x_cards::blaze;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
 
@@ -275,4 +276,40 @@ fn a_payment_is_asked_by_the_spell_being_cast() {
 fn priority_is_asked_by_nothing() {
     let driver = watchers(&["Mentor"], when::any_creature_enters);
     assert_eq!(asking(&driver), None);
+}
+
+#[test]
+fn the_steps_of_an_announcement_are_told_to_its_seat_and_the_table_only_that_it_acts() {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .hand(0, [blaze().unwrap()])
+            .battlefield(0, vec![ready(mountain()); 4]),
+    )
+    .unwrap();
+    driver.begin_cast("Blaze").unwrap();
+    let answers = [
+        Answer::ChooseNumber(NumberChoice::Number(2)),
+        Answer::ChooseTargets(TargetChoice::Targets(vec![Target::Player(PlayerId(1))])),
+        Answer::Back(1),
+        Answer::Back(0),
+        Answer::Back(0),
+    ];
+    let told = [0, 1, 2, 1, 0, 0];
+    for (n, steps) in told.into_iter().enumerate() {
+        let engine = driver.engine();
+        let decision = engine.decision().unwrap();
+        let own = AskingView::asked_by(engine, decision).unwrap();
+        assert_eq!(own.steps.len(), steps, "after {n} answers");
+        let foreign = Decision {
+            player: PlayerId(1),
+            kind: decision.kind.clone(),
+        };
+        let other = AskingView::asked_by(engine, &foreign);
+        assert!(other.is_none_or(|asking| asking.steps.is_empty()));
+        let public = DecidingView::told(engine, decision);
+        assert_eq!((public.seat, public.kind), (ME, DecisionName::Priority));
+        if let Some(answer) = answers.get(n) {
+            driver.answer(answer.clone()).unwrap();
+        }
+    }
 }

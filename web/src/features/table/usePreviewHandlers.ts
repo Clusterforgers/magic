@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent } from 'react'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
+import { onceMoved, pressedByFinger } from './pointerRest'
 import { anchorOf, usePreviewStore } from './preview'
 
 /** The events that drive the preview of one card; spread them on its element. */
@@ -13,7 +14,7 @@ export interface PreviewHandlers {
 }
 
 /**
- * Hover (mouse only) and keyboard focus show the card's preview, leaving hides it, a click pins it. A click the caller
+ * Hover (mouse only, once it moves: `pointerRest.ts`) and keyboard focus show the card's preview, leaving hides it, a click pins it. A click the caller
  * handles (`onClick`: the card plays, taps or is chosen) pins nothing: it is an act and not a request to look, and a
  * pinned preview covers a part of the table (the prompt among it) until it is closed. `dockFrom` names the element
  * the preview docks away from when it is not the card itself (the grid a prompt's cards sit in, so the panel keeps its
@@ -38,10 +39,15 @@ export function usePreviewHandlers(
       preview.pin(id, anchor(event.currentTarget), shown)
     },
     onPointerEnter(event) {
-      if (event.pointerType === 'mouse') preview.show(id, anchor(event.currentTarget), shown)
+      if (event.pointerType !== 'mouse') return
+      const card = event.currentTarget
+      onceMoved(card, event.nativeEvent, () => preview.show(id, anchor(card), shown))
     },
     onPointerLeave: () => preview.hide(id),
-    onFocus: (event) => preview.show(id, anchor(event.currentTarget)),
+    onFocus(event) {
+      // A finger that chose a card leaves the focus on it: its preview would lie over the next question.
+      if (!pressedByFinger()) preview.show(id, anchor(event.currentTarget))
+    },
     onBlur: () => preview.hide(id),
   }
 }

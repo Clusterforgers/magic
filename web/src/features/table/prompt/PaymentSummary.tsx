@@ -8,6 +8,7 @@ import { keptOf } from '../manaKept'
 import { LIFE_PER_SYMBOL } from '../manaSymbols'
 import { ManaDot } from '../ManaPool'
 import { ManaPips } from '../ManaPips'
+import { homeControl } from './homeKeys'
 import { manaName, spendWords } from './payText'
 import { genericOf, MANA_TYPES, madeOf, poolLeft } from './payment'
 import type { LifeChoice, Spend } from './payment'
@@ -201,11 +202,9 @@ export function PaymentSummary({
     refocus.current = null
     const chips = root.current?.querySelectorAll<HTMLElement>('[data-slot="pay-chip"]') ?? []
     // With nothing left to remove, the keyboard goes to the first control that adds, else to the actions.
-    const fallback = root.current
-      ?.closest('[data-slot="decision-line"]')
-      ?.querySelector<HTMLElement>(
-        '[data-slot="pay-pool"], [data-slot="pay-auto"], [data-slot="pay-rest"], [data-slot="undo"]',
-      )
+    const fallback = homeControl(
+      ':is([data-slot="pay-pool"], [data-slot="pay-auto"], [data-slot="pay-rest"], [data-slot="undo"])',
+    )
     ;(chips[Math.min(at, chips.length - 1)] ?? fallback)?.focus()
   }, [spends])
 

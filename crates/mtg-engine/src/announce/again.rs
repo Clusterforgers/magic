@@ -1,16 +1,15 @@
 //! An announcement a manual action came in the middle of is asked again from its start against the new state: each
 //! answer given so far is given again while it is still legal, and the first that no longer is (a pick tapped by hand,
 //! a target gone, a card it chose moved) leaves its step asked anew with the candidates of now, instead of a later
-//! answer or the payment being refused for good.
+//! answer or the payment being refused for good. A step back (`steps.rs`) gives the answers before the step the same way.
 
 use crate::answers::{Outcome, handle};
 use crate::choose::Choices;
-use crate::decision::Answer;
 use crate::events::Event;
 use crate::spotlight_aim::target_note;
 use crate::state::GameState;
 
-use super::{Answered, Done, Next, Pending, announce};
+use super::{Answered, Done, Given, Next, Pending, announce};
 
 impl Answered {
     /// Whether `outcome` answers a question of the announcement.
@@ -45,9 +44,9 @@ impl Answered {
 }
 
 impl Pending {
-    /// Notes `answer`, which the announcement took, so it can be given again (`again`).
-    pub(crate) fn note(&mut self, answer: Answer) {
-        self.answers.push(answer);
+    /// Notes `given`, an answer the announcement took, so it can be given again (`again`).
+    pub(crate) fn note(&mut self, given: Given) {
+        self.answers.push(given);
     }
 
     /// Keeps the log note for the targets just chosen, once for a spell or ability (`spotlight_aim::target_shifted`).
@@ -68,20 +67,28 @@ impl Pending {
     /// against `state` until one is no longer legal, whose step is then the next question. The anchor stays the one it
     /// began with, so a card or source moved away still ends it (`anchor.rs`).
     pub(crate) fn settle(&mut self, state: &GameState) {
-        if !std::mem::take(&mut self.stale) {
-            return;
+        if std::mem::take(&mut self.stale) {
+            self.again(state);
         }
+    }
+
+    /// Starts the announcement over against `state` and gives its answers again in order, until one is no longer legal.
+    pub(super) fn again(&mut self, state: &GameState) {
         let answers = std::mem::take(&mut self.answers);
         self.choices = Choices::default();
         self.done = Done::default();
         self.needs = None;
-        for answer in answers {
+        for first in answers {
             let Next::Ask(decision) = announce(state, self) else {
                 return;
             };
-            let Ok(outcome) = handle(state, Some(self), false, &decision, answer.clone()) else {
+            let Ok(outcome) = handle(state, Some(self), false, &decision, first.answer.clone())
+            else {
                 return;
             };
+            let given = self
+                .given(&decision, first.answer.clone(), 0, 0)
+                .first_given(&first);
             let note = match &outcome {
                 Outcome::Targets(targets) => target_note(state, &decision, targets),
                 _ => None,
@@ -93,7 +100,7 @@ impl Pending {
                 return;
             }
             self.note_aim(note);
-            self.answers.push(answer);
+            self.answers.push(given);
         }
     }
 }

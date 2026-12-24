@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom'
 import type { ReactNode, RefObject } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useGame } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { SideContext } from '../sideContext'
 import { DECISION_LABEL } from '../turnText'
@@ -28,11 +29,13 @@ import { AskedQuote } from './detail/AskedQuote'
 import { detailKind } from './detail/asking'
 import { useAsker } from './detail/useAsker'
 import { useWindowHost } from './choiceOverlay'
+import { CardBox } from './CardBox'
+import { StepChips } from './StepChips'
 import { KeyHint } from './KeyHint'
 import { useHomeKeys } from './homeKeys'
 import { isTyping, usePromptKeys } from './usePromptKeys'
 import { clockKind } from './clockText'
-import { askedByCard } from './home'
+import { answersInDock, askedByCard } from './home'
 import type { Home } from './home'
 import { ResponseClock } from './ResponseClock'
 import { StopsDock } from '../stops/StopsDock'
@@ -228,7 +231,7 @@ type ChoicesAt = 'home' | 'window' | 'own' | 'sheet' | 'none'
 
 /** Where `PromptLayout`'s choices stand for a decision of `name` in `home`. */
 function choicesAt(name: string, home: Home | null, inline: boolean, folded: boolean): ChoicesAt {
-  if (home === null || home === 'panel' || inline) return 'home'
+  if (home === null || home === 'panel' || home === 'card' || inline) return 'home'
   // Cards decide their own window (`CardChoices`); a payment's sources are pressed on the board, its list is the panel's.
   if (folded) return 'own'
   if (name === 'PayMana') return home === 'bar' ? 'sheet' : 'none'
@@ -367,7 +370,8 @@ export function PromptLayout({
   here = false,
 }: PromptLayoutProps) {
   const { id, name, decision } = usePrompt()
-  const { home: found, element } = useDecisionHome()
+  const { session } = useGame()
+  const { home: found, element, card } = useDecisionHome()
   const slots = useContext(HomeSlotsContext)
   const home = here ? null : found
   const side = useContext(SideContext)
@@ -377,6 +381,7 @@ export function PromptLayout({
   // A card choice picked on the table hides its overlay; Show choices then stands with the answers (`pickOnBoard.ts`).
   const pick = usePickOnBoardHost()
   const asker = useAsker()
+  const stepped = (usePrompt().asking?.steps ?? []).length > 0
   const named = detailKind(name) && asker !== null && asker.shown !== ''
   // The chip leads the dock and the bar; in the panel the asking card stands above. Either way it names the asker.
   // A payment keeps its chip in the panel too: it says what is being done ("Casting", "Plainscycling").
@@ -389,6 +394,7 @@ export function PromptLayout({
   // A phone's bar and the dock have no line to spare under a combat declaration: Stops stands beside its sentence,
   // and the combat total takes the room the last line of answers leaves (a line of its own only when it needs more).
   const stopsBeside = home === 'bar' || home === 'dock'
+  const meterBySteps = home === 'bar' && stepped && quiet
   const meterBeside = compact && stopsBeside && hasContent(meter)
   const answers =
     children === undefined ? null : (
@@ -408,6 +414,8 @@ export function PromptLayout({
         ) : null}
       </div>
     )
+  // A payment is pressed on the table and paid where the pass button stands; its details stay under the asking card.
+  const answersDock = home === 'panel' && answersInDock(name) ? (slots?.dock ?? null) : null
   const clock = <ResponseClock id={id} kind={clockKind(decision.kind)} compact />
   // A question other than priority takes the head line of the dock or bar: the Stops button stays one press away on
   // the question's first line.
@@ -448,6 +456,8 @@ export function PromptLayout({
           into={name === 'Priority' ? (slots?.barLine ?? null) : null}
         />
       ) : null}
+      {/* A phone's bar has one line for the steps and what a payment is made of. */}
+      <StepChips>{meterBySteps ? meter : null}</StepChips>
       <Sentence
         text={named && home !== null ? withoutAsker(text, asker.shown) : text}
         quiet={quiet && side !== null}
@@ -455,7 +465,7 @@ export function PromptLayout({
         coach={home !== null}
         // A phone's bar has no line for the quote: it takes the rest of the question's line.
         aside={
-          chip && home === 'bar' && !(at === 'window' && hasContent(choices)) ? (
+          chip && home === 'bar' && !stepped && !(at === 'window' && hasContent(choices)) ? (
             <AskedQuote where="bar" />
           ) : null
         }
@@ -464,7 +474,7 @@ export function PromptLayout({
       {chip && home === 'dock' && !(at === 'window' && hasContent(choices)) ? (
         <AskedQuote where="line" />
       ) : null}
-      {hasContent(meter) ? (
+      {hasContent(meter) && !meterBySteps ? (
         <div data-slot="prompt-meter" className="flex min-w-0 flex-wrap items-center gap-2 empty:hidden">
           {meter}
         </div>
@@ -501,8 +511,26 @@ export function PromptLayout({
           {choices}
         </div>
       )}
-      {clock}
-      {answers}
+      {answersDock === null ? (
+        <>
+          {clock}
+          {answers}
+        </>
+      ) : (
+        createPortal(
+          <div
+            data-slot="dock-answers"
+            data-decision={name}
+            data-decision-id={id}
+            className="decision-home [&_button]:min-h-11"
+            ref={markPrimary}
+          >
+            {clock}
+            {answers}
+          </div>,
+          answersDock,
+        )
+      )}
     </>
   )
   const provided = <PickOnBoardContext value={pick.value}>{body}</PickOnBoardContext>
@@ -515,8 +543,7 @@ export function PromptLayout({
       </div>
     )
   }
-  if (element === null) return null
-  return createPortal(
+  const line = (
     <div
       data-slot="decision-line"
       data-decision={name}
@@ -530,9 +557,15 @@ export function PromptLayout({
       ref={markPrimary}
     >
       {provided}
-    </div>,
-    element,
+    </div>
   )
+  if (card !== null)
+    return (
+      <CardBox key={id} card={card} session={session}>
+        {line}
+      </CardBox>
+    )
+  return element === null ? null : createPortal(line, element)
 }
 
 /** Whether a prompt part draws anything. */

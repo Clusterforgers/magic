@@ -73,6 +73,8 @@ pub(crate) enum Outcome {
     /// Set the payment in progress aside and activate this mana ability; the payment is asked again once it resolved
     /// (CR 601.2g, 605.3a).
     PauseFor(AbilityRef),
+    /// Go back in the cast or activation in progress to its question after this many answers.
+    StepBack(u32),
     /// Abandon the cast or activation in progress.
     CancelCast,
     /// Remove the triggered ability being put on the stack, whose controller chose no target (CR 603.3d).
@@ -339,6 +341,14 @@ pub(crate) fn handle(
             crate::p170a_sectors::p170a_answer(player, options, &sectors)
         }
         (kind, Answer::Undo) => undo(pending.is_some(), kind),
+        (kind, Answer::Back(n)) => {
+            let announces = pending.is_some_and(|pending| pending.player == player);
+            if announces && kind.can_undo() {
+                Ok(Outcome::StepBack(n))
+            } else {
+                Err(IllegalAnswer::NotOffered("a step back").into())
+            }
+        }
         (kind, answer) => Err(IllegalAnswer::WrongKind {
             expected: kind.name(),
             got: answer.name(),

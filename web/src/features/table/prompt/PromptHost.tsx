@@ -5,6 +5,7 @@ import type { PendingDecision } from '@/play/store'
 import type { Answer, DecisionKind, ObjectId } from '@/protocol/generated'
 import { decisionName } from '../turnText'
 import type { DecisionName } from '../turnText'
+import { noteAnswer } from './carryOver'
 import { ownDecision } from './ownDecision'
 import { PromptContext } from './PromptContext'
 import type { PromptApi, Selection } from './PromptContext'
@@ -62,6 +63,7 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
       // must not reach the new one.
       if (sent.current || session.store.getState().pending?.id !== id) return false
       sent.current = session.answer(given)
+      if (sent.current) noteAnswer(session, typeof given === 'object' && 'PayMana' in given)
       return sent.current
     },
     [session, id],

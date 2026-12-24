@@ -182,11 +182,45 @@ export function payText({
   return auto ? `${lead}${still} Choose more${lifeChoice}, or pay the rest for me.` : `${lead}${still}`
 }
 
-/** The note of a proposed payment ("Pay for me" without "Always pay for me"): what it uses, then what to do. */
-export function proposalNote(whole: Whole, nameOf: (id: ObjectId) => string): string {
-  const parts = whole.spends.map((spend) => spendWords(spend, nameOf))
+/** The note of a proposed payment ("Pay for me" without "Always pay for me"): what it uses. */
+export function proposalNote(
+  whole: Whole,
+  nameOf: (id: ObjectId) => string,
+  isCreature: (id: ObjectId) => boolean = () => false,
+): string {
+  // Equal pieces are said once with their number: "blue from Island ×7".
+  const counts = new Map<string, number>()
+  for (const spend of whole.spends) {
+    const words = spendWords(spend, nameOf)
+    counts.set(words, (counts.get(words) ?? 0) + 1)
+  }
+  const parts = [...counts].map(([words, count]) => (count === 1 ? words : `${words} ×${count}`))
   if (whole.life.length > 0) parts.push(`${whole.life.length * LIFE_PER_SYMBOL} life`)
-  return `The game proposes ${parts.length === 0 ? 'nothing' : andList(parts)}. Confirm to pay, or change it.`
+  return `Pays ${parts.length === 0 ? 'nothing' : andList(parts)}.${otherUses(whole, nameOf, isCreature)}`
+}
+
+/** What a proposed payment uses that has another use, said in words: a permanent given up, a creature tapped. */
+function otherUses(
+  whole: Whole,
+  nameOf: (id: ObjectId) => string,
+  isCreature: (id: ObjectId) => boolean,
+): string {
+  const gone = whole.spends.flatMap((spend) =>
+    spend.kind === 'tap' && (spend.option.sacrifice === true || spend.option.exile === true)
+      ? [spend.option.source.object]
+      : [],
+  )
+  const tapped = whole.spends.flatMap((spend) => {
+    if (spend.kind === 'convoke') return [spend.creature]
+    if (spend.kind !== 'tap' || spend.option.tapless === true) return []
+    const { object } = spend.option.source
+    return !gone.includes(object) && isCreature(object) ? [object] : []
+  })
+  const uses = [
+    ...(gone.length === 0 ? [] : [`uses up ${namesOf(gone, nameOf)}`]),
+    ...(tapped.length === 0 ? [] : [`taps ${namesOf(tapped, nameOf)}`]),
+  ]
+  return uses.length === 0 ? '' : ` It ${uses.join(' and ')}.`
 }
 
 /** The letter of each kind of mana, as a cost writes it. */
@@ -199,9 +233,10 @@ const LETTER: Record<ManaType, string> = {
   Colorless: 'C',
 }
 
-/** The badge of a source a proposed payment taps: "pays U", "pays GG" for two. */
+/** The badge of a source a proposed payment taps: "pays U", "pays GG" for two, "used up, pays G" for one given up. */
 export function paysWords(option: ManaOption): string {
-  return `pays ${LETTER[option.produces].repeat(Math.max(1, option.count ?? 1))}`
+  const lead = option.sacrifice === true || option.exile === true ? 'used up, ' : ''
+  return `${lead}pays ${LETTER[option.produces].repeat(Math.max(1, option.count ?? 1))}`
 }
 
 /** The names of `ids` joined in words: "Treasure", "Treasure and Gold". */

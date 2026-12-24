@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { OptionalCost } from '@/protocol/generated'
+import type { CostsOptions, OptionalCost } from '@/protocol/generated'
 import { costPips } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { ManaPips } from '../../ManaPips'
@@ -53,6 +53,70 @@ function CostLabel({ label }: { label: string }) {
  * response clock gives where the cast cannot be taken back.
  */
 export const ChooseCostsPrompt: PromptComponent<'ChooseCosts'> = ({ options }) => {
+  const [only, ...others] = options.optional
+  return options.can_cancel === true && only !== undefined && others.length === 0 ? (
+    <OneCost options={options} cost={only} />
+  ) : (
+    <SeveralCosts options={options} />
+  )
+}
+
+/**
+ * One optional cost of a spell or ability being announced: without it or with it, two lines a press answers, the plain
+ * way first. The chip of the step takes the answer back.
+ */
+function OneCost({ options, cost }: { options: CostsOptions; cost: OptionalCost }) {
+  const { answer } = usePrompt()
+  const [source] = useObjects(useMemo(() => [options.source], [options.source]))
+  const first = useRef<HTMLButtonElement>(null)
+  useDefaultFocus(first)
+  const send = (costs: number[]) => () => void answer({ ChooseCosts: { Costs: costs } })
+  usePromptKeys({ '1': send([]), '2': send([cost.index]) })
+  return (
+    <PromptLayout
+      text={
+        <>
+          {`${askerWords(source?.name)}: pay the extra cost?`}
+          <span className="sr-only"> Press 1 for no extra cost, 2 to pay it.</span>
+        </>
+      }
+      choices={
+        <div
+          role="group"
+          aria-label="Optional cost"
+          data-slot="cost-list"
+          className="grid basis-full gap-1 p-0.5"
+        >
+          {[
+            { key: '1', label: 'No extra cost', costs: [] },
+            { key: '2', label: cost.label, costs: [cost.index] },
+          ].map((line, place) => (
+            <Button
+              key={line.key}
+              ref={place === 0 ? first : undefined}
+              variant="outline"
+              className="h-auto min-h-9 justify-start whitespace-normal px-3 py-0.5 text-left text-sm leading-snug pointer-coarse:min-h-11"
+              aria-label={line.label}
+              aria-keyshortcuts={line.key}
+              data-cost={place === 0 ? undefined : cost.index}
+              onClick={send(line.costs)}
+            >
+              <KeyHint>{line.key}</KeyHint>
+              <span className="ml-2 min-w-0">
+                <CostLabel label={line.label} />
+              </span>
+            </Button>
+          ))}
+        </div>
+      }
+    >
+      <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
+    </PromptLayout>
+  )
+}
+
+/** Several optional costs, or one that cannot be taken back: toggles and a Confirm, since any set is legal. */
+function SeveralCosts({ options }: { options: CostsOptions }) {
   const { answer } = usePrompt()
   const { optional } = options
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))

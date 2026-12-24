@@ -18,7 +18,7 @@ The Learn course (seven short lessons at a scripted table with a coach that ligh
 | # | Id | Lesson | Teaches |
 |---|---|---|---|
 | 1 | `seat` | Your seat | opening hand and Keep, your pod and life, the opponent, the turn badge, the land drop, the decision's home, passing |
-| 2 | `mana` | Mana and spells | reading a cost, casting, paying by tapping, Pay for me, power and toughness, summoning sickness, a mana ability |
+| 2 | `mana` | Mana and spells | reading a cost, casting, the payment laid out, choosing the lands yourself, power and toughness, summoning sickness, a mana ability |
 | 3 | `combat` | Combat | attackers, unblocked damage, blocking, creature damage, the graveyard, a tapped creature cannot block, winning |
 | 4 | `stack` | The stack | the stack, priority, a trigger, holding mana open, an instant in response, a target, until end of turn |
 | 5 | `turn` | Turns and stops | the steps of a turn, why the game skips, a stop, End turn, Full Control |
@@ -99,7 +99,7 @@ The tours of "The app" (`pageTours.ts`; [web.md](web.md), Learn) run on the same
 | `stack`, `stack.top` | the stack chips, the Stack panel's top item | |
 | `pass.primary`, `pass.end-turn`, `pass.more` | the primary button, End turn, the more-passing menu | `pass.more` where the dock is narrow |
 | `hand`, `hand.menu`, `command`, `command.tax` | the hand dock, the hand order menu, the command slot and its tax | `table.menu` opens the hand order |
-| `pay.tap`, `pay.auto`, `pay.confirm`, `pay.meter` | the first source's Tap, Pay for me, Confirm, the cost meter | `side.tab.stack` off a phone, `sheet.grab` on one |
+| `pay.tap`, `pay.auto`, `pay.clear`, `pay.confirm`, `pay.meter` | the first source's Tap, Pay for me, Clear, Confirm, the cost meter | `side.tab.stack` off a phone, `sheet.grab` on one |
 | `attack.*`, `block.*`, `targets.confirm`, `commander.return` | the combat, target and commander-return answers | |
 | `stops.side.theirs`, `stops.step.<Step>`, `fullcontrol` | the stops switch, a step's stop, Full Control | `stops.open` |
 | `side.tab.log`, `side.tab.commands`, `side.tab.stack`, `log`, `commands` | side tabs and their panels | `side.open` on a rail or phone |

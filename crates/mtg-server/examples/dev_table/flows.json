@@ -1,0 +1,2696 @@
+[
+ {
+  "id": "bolt",
+  "play": "Cast Lightning Bolt at a creature",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*3"
+     ],
+     "hand": [
+      "Lightning Bolt"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "cyclonic-rift",
+  "play": "Cast Cyclonic Rift overloaded",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*8"
+     ],
+     "hand": [
+      "Cyclonic Rift"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "rite-of-replication",
+  "play": "Cast Rite of Replication kicked at Serra Angel",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*9"
+     ],
+     "hand": [
+      "Rite of Replication"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "fire-ice",
+  "play": "Cast Fire of Fire // Ice, one damage to each of two creatures",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3",
+      "Mountain*3"
+     ],
+     "hand": [
+      "Fire // Ice"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "bonecrusher-giant",
+  "play": "Cast Stomp from Bonecrusher Giant",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*5"
+     ],
+     "hand": [
+      "Bonecrusher Giant"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "snuff-out",
+  "play": "Cast Snuff Out for 4 life",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*4"
+     ],
+     "hand": [
+      "Snuff Out"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "fierce-guardianship",
+  "play": "Counter a spell for free",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Fierce Guardianship"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Mountain*4"
+     ]
+    }
+   ],
+   "active": 0
+  }
+ },
+ {
+  "id": "decree-of-pain",
+  "play": "Cycle Decree of Pain, not cast it",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*9"
+     ],
+     "hand": [
+      "Decree of Pain"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "shark-typhoon",
+  "play": "Cycle Shark Typhoon for X = 3",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*8"
+     ],
+     "hand": [
+      "Shark Typhoon"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "solitude",
+  "play": "Evoke Solitude by exiling a white card",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*2"
+     ],
+     "hand": [
+      "Solitude",
+      "Swords to Plowshares",
+      "Path to Exile"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "uro",
+  "play": "Escape Uro, exiling five others",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*3",
+      "Island*3"
+     ],
+     "graveyard": [
+      "Uro, Titan of Nature's Wrath",
+      "Ponder",
+      "Forest",
+      "Island",
+      "Cultivate",
+      "Brainstorm",
+      "Opt",
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "sevinnes-reclamation",
+  "play": "Flash back Sevinne's Reclamation",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*6"
+     ],
+     "graveyard": [
+      "Sevinne's Reclamation",
+      "Sol Ring",
+      "Grizzly Bears",
+      "Forest"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "kolaghans-command",
+  "play": "Two modes: 2 damage and destroy an artifact",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*2",
+      "Mountain*2"
+     ],
+     "hand": [
+      "Kolaghan's Command"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "hand": [
+      "Forest"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "prismari-command",
+  "play": "Two modes with targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3",
+      "Mountain*3"
+     ],
+     "hand": [
+      "Prismari Command"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "hand": [
+      "Forest"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "boros-charm",
+  "play": "One mode: 4 damage to Bo",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*2",
+      "Plains*2"
+     ],
+     "hand": [
+      "Boros Charm"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "mystic-confluence",
+  "play": "Three modes, one twice",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*6"
+     ],
+     "hand": [
+      "Mystic Confluence"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "casualties-of-war",
+  "play": "Five modes, five targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*4",
+      "Forest*4"
+     ],
+     "hand": [
+      "Casualties of War"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Sol Ring",
+      "Rhystic Study",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "austere-command",
+  "play": "Two modes without targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*7"
+     ],
+     "hand": [
+      "Austere Command"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "farewell",
+  "play": "Any number of modes",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*7"
+     ],
+     "hand": [
+      "Farewell"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "season-of-gathering",
+  "play": "Pawprint modes",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*6",
+      "Grizzly Bears"
+     ],
+     "hand": [
+      "Season of Gathering"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "fireball",
+  "play": "X with a cost per target: X = 4 at two creatures",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*8"
+     ],
+     "hand": [
+      "Fireball"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "crackle-with-power",
+  "play": "X in threes at two targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*9"
+     ],
+     "hand": [
+      "Crackle with Power"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "hydroid-krasis",
+  "play": "Creature with X",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*5",
+      "Island*5"
+     ],
+     "hand": [
+      "Hydroid Krasis"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "whir-of-invention",
+  "play": "X, improvise and a library search",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*5",
+      "Sol Ring",
+      "Arcane Signet",
+      "Mind Stone"
+     ],
+     "hand": [
+      "Whir of Invention"
+     ],
+     "library": [
+      "Sol Ring",
+      "Lightning Greaves",
+      "Skullclamp",
+      "Mirage Mirror",
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "curse-of-the-swine",
+  "play": "X targets: exile three creatures",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*8"
+     ],
+     "hand": [
+      "Curse of the Swine"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "entrancing-melody",
+  "play": "Steal a creature of mana value X",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*9"
+     ],
+     "hand": [
+      "Entrancing Melody"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "genesis-wave",
+  "play": "X = 5, then any number of permanents",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*9"
+     ],
+     "hand": [
+      "Genesis Wave"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "deadly-dispute",
+  "play": "Sacrifice as an additional cost",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*3",
+      "Grizzly Bears",
+      "Solemn Simulacrum"
+     ],
+     "hand": [
+      "Deadly Dispute"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "everflowing-chalice",
+  "play": "Multikicker",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*7"
+     ],
+     "hand": [
+      "Everflowing Chalice"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "treasure-cruise",
+  "play": "Delve",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*4"
+     ],
+     "hand": [
+      "Treasure Cruise"
+     ],
+     "graveyard": [
+      "Ponder",
+      "Opt",
+      "Brainstorm",
+      "Forest*5",
+      "Cultivate"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "stoke-the-flames",
+  "play": "Convoke",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*2",
+      "Grizzly Bears",
+      "Llanowar Elves",
+      "Elvish Mystic"
+     ],
+     "hand": [
+      "Stoke the Flames"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "fury",
+  "play": "Evoke or cast, then 4 damage divided",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*6"
+     ],
+     "hand": [
+      "Fury"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "forked-bolt",
+  "play": "2 damage divided among two creatures",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*3"
+     ],
+     "hand": [
+      "Forked Bolt"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "verdurous-gearhulk",
+  "play": "Four counters divided on entering",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*6",
+      "Grizzly Bears",
+      "Llanowar Elves"
+     ],
+     "hand": [
+      "Verdurous Gearhulk"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "magma-opus",
+  "play": "Divide, tap, make and draw",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*4",
+      "Mountain*5"
+     ],
+     "hand": [
+      "Magma Opus"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "walking-ballista",
+  "play": "Remove counters from Walking Ballista",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*6",
+      {
+       "card": "Walking Ballista",
+       "counters": [
+        [
+         "+1/+1",
+         4
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "umezawas-jitte",
+  "play": "Jitte: three modes in one ability",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4",
+      "Grizzly Bears",
+      {
+       "card": "Umezawa's Jitte",
+       "counters": [
+        [
+         "charge",
+         3
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "jace",
+  "play": "Jace, the Mind Sculptor: four loyalty abilities",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*4",
+      {
+       "card": "Jace, the Mind Sculptor",
+       "counters": [
+        [
+         "loyalty",
+         5
+        ]
+       ]
+      }
+     ],
+     "hand": [
+      "Forest",
+      "Island"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "sensei-top",
+  "play": "Sensei's Divining Top: look at three",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*4",
+      "Sensei's Divining Top"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "thrasios",
+  "play": "Thrasios: scry, reveal, land or draw",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4",
+      "Island*4",
+      "Thrasios, Triton Hero"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "boseiju",
+  "play": "Channel Boseiju from the hand",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4"
+     ],
+     "hand": [
+      "Boseiju, Who Endures"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "birds-sac",
+  "play": "Altar turn: pick the sacrifice",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*2",
+      "Goblin Bombardment",
+      "Viscera Seer",
+      "Blood Artist",
+      "Grizzly Bears",
+      "Solemn Simulacrum"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "cultivate",
+  "play": "Search for two basics, one to hand",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4"
+     ],
+     "hand": [
+      "Cultivate"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "tooth-and-nail",
+  "play": "Entwine, then two searches",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*10"
+     ],
+     "hand": [
+      "Tooth and Nail"
+     ],
+     "library": [
+      "Wood Elves",
+      "Avenger of Zendikar",
+      "Eternal Witness",
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "gifts-ungiven",
+  "play": "Four different names, an opponent picks two",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*5"
+     ],
+     "hand": [
+      "Gifts Ungiven"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "buried-alive",
+  "play": "Three creatures into the graveyard",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*4"
+     ],
+     "hand": [
+      "Buried Alive"
+     ],
+     "library": [
+      "Eternal Witness",
+      "Solemn Simulacrum",
+      "Mulldrifter",
+      "Shriekmaw",
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "burnished-hart",
+  "play": "Two lands from a sacrifice",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4",
+      "Burnished Hart"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "brainstorm",
+  "play": "Draw three, put two back in order",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Brainstorm",
+      "Forest",
+      "Grizzly Bears"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "ponder",
+  "play": "Order three, may shuffle, draw",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Ponder"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "preordain",
+  "play": "Scry 2",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Preordain"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "dig-through-time",
+  "play": "Delve, then two of seven",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*6"
+     ],
+     "hand": [
+      "Dig Through Time"
+     ],
+     "graveyard": [
+      "Ponder",
+      "Opt",
+      "Brainstorm",
+      "Forest*3"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "fact-or-fiction",
+  "play": "An opponent splits, you take a pile",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*5"
+     ],
+     "hand": [
+      "Fact or Fiction"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "bot",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "bo-fact-or-fiction",
+  "play": "Split five cards into piles for Bo",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*5"
+     ]
+    },
+    {
+     "by": "person",
+     "battlefield": [
+      "Island*6"
+     ],
+     "hand": [
+      "Fact or Fiction"
+     ]
+    }
+   ],
+   "active": 1
+  }
+ },
+ {
+  "id": "consider",
+  "play": "Surveil 1, then draw",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Consider"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "plaguecrafter",
+  "play": "Each player sacrifices",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*4",
+      "Grizzly Bears",
+      "Elvish Mystic"
+     ],
+     "hand": [
+      "Plaguecrafter"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "syphon-mind",
+  "play": "Each other player discards",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*5"
+     ],
+     "hand": [
+      "Syphon Mind"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "hand": [
+      "Forest",
+      "Island"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "hand": [
+      "Forest",
+      "Island"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "hand": [
+      "Forest",
+      "Island"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "windfall",
+  "play": "Each player discards and draws",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*4"
+     ],
+     "hand": [
+      "Windfall",
+      "Forest*3"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "hand": [
+      "Forest*4"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "tempting-offer",
+  "play": "Tempt with Discovery at four seats",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*5"
+     ],
+     "hand": [
+      "Tempt with Discovery"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "volcanic-offering",
+  "play": "An opponent chooses targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*6"
+     ],
+     "hand": [
+      "Volcanic Offering"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Command Tower",
+      "Plains*2"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Command Tower",
+      "Plains*2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "pithing-needle",
+  "play": "Name a card",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*2"
+     ],
+     "hand": [
+      "Pithing Needle"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Walking Ballista",
+      "Sol Ring",
+      "Plains*2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "meddling-mage",
+  "play": "Name a nonland card",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*2",
+      "Plains*2"
+     ],
+     "hand": [
+      "Meddling Mage"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "morophon",
+  "play": "Choose a creature type",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*8"
+     ],
+     "hand": [
+      "Morophon, the Boundless"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "reverberate",
+  "play": "Copy Lightning Bolt with new targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*5"
+     ],
+     "hand": [
+      "Lightning Bolt",
+      "Reverberate"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "dualcaster-mage",
+  "play": "Copy a spell on entering",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*6"
+     ],
+     "hand": [
+      "Dualcaster Mage",
+      "Lightning Bolt"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "clone",
+  "play": "Copy a creature on entering",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*5"
+     ],
+     "hand": [
+      "Clone"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "spark-double",
+  "play": "Copy with extras",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*5",
+      "Eternal Witness"
+     ],
+     "hand": [
+      "Spark Double"
+     ],
+     "graveyard": [
+      "Ponder",
+      "Opt"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "deflecting-swat",
+  "play": "Free, choose new targets",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*5"
+     ],
+     "hand": [
+      "Lightning Bolt",
+      "Deflecting Swat"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "gilded-drake",
+  "play": "Exchange control",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Gilded Drake"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "agent-of-treachery",
+  "play": "Steal a permanent",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*8"
+     ],
+     "hand": [
+      "Agent of Treachery"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "panharmonicon",
+  "play": "Eternal Witness twice with other triggers",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4",
+      "Panharmonicon",
+      "Impact Tremors",
+      "Blood Artist"
+     ],
+     "hand": [
+      "Eternal Witness"
+     ],
+     "graveyard": [
+      "Ponder",
+      "Opt",
+      "Cultivate"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "aristocrats",
+  "play": "Three death triggers at once",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*3",
+      "Blood Artist",
+      "Zulaport Cutthroat",
+      "Grave Pact",
+      "Grizzly Bears"
+     ],
+     "hand": [
+      "Village Rites"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "korvold",
+  "play": "Sacrifice and draw",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*3",
+      "Mountain*3",
+      "Forest*3",
+      "Grizzly Bears",
+      "Sol Ring"
+     ],
+     "hand": [
+      "Korvold, Fae-Cursed King"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "smothering-tithe",
+  "play": "Bo is asked to pay on a draw",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*4",
+      "Smothering Tithe"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ],
+   "active": 1,
+   "step": "Upkeep"
+  }
+ },
+ {
+  "id": "counter-replacements",
+  "play": "Doubling Season, Hardened Scales and Branching Evolution",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*6",
+      "Doubling Season",
+      "Hardened Scales",
+      "Branching Evolution"
+     ],
+     "hand": [
+      "Hangarback Walker"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "damage-replacements",
+  "play": "Furnace of Rath and Fiery Emancipation",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*3",
+      "Furnace of Rath",
+      "Fiery Emancipation"
+     ],
+     "hand": [
+      "Lightning Bolt"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "ancient-copper-dragon",
+  "play": "Attack, then roll a d20",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*3",
+      "Ancient Copper Dragon"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "wyll",
+  "play": "Roll dice and ignore one",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*3",
+      "Wyll, Blade of Frontiers",
+      "Ancient Copper Dragon"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "councils-judgment",
+  "play": "Vote",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*4"
+     ],
+     "hand": [
+      "Council's Judgment"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "ballista-heliod",
+  "play": "An endless loop",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Plains*5",
+      "Heliod, Sun-Crowned",
+      {
+       "card": "Walking Ballista",
+       "counters": [
+        [
+         "+1/+1",
+         2
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "victimize",
+  "play": "Two from the graveyard, then a sacrifice",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Swamp*4",
+      "Grizzly Bears"
+     ],
+     "hand": [
+      "Victimize"
+     ],
+     "graveyard": [
+      "Serra Angel",
+      "Eternal Witness",
+      "Mulldrifter"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "harrow",
+  "play": "Sacrifice a land, find two",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*4"
+     ],
+     "hand": [
+      "Harrow"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "escape-to-the-wilds",
+  "play": "Play the exiled cards",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Mountain*4",
+      "Forest*4"
+     ],
+     "hand": [
+      "Escape to the Wilds"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "sword-feast-famine",
+  "play": "Equip and hit",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*5",
+      "Grizzly Bears",
+      "Sword of the Animist",
+      "Lightning Greaves"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "worldly-tutor",
+  "play": "Search for a creature",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Forest*2"
+     ],
+     "hand": [
+      "Worldly Tutor"
+     ],
+     "library": [
+      "Forest",
+      "Island",
+      "Grizzly Bears",
+      "Sol Ring",
+      "Swamp",
+      "Llanowar Elves",
+      "Mountain",
+      "Plains",
+      "Lightning Bolt",
+      "Forest*20"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "discard",
+  "play": "Discard down to seven",
+  "table": {
+   "seats": [
+    {
+     "battlefield": [
+      "Island*3"
+     ],
+     "hand": [
+      "Forest*4",
+      "Island*2",
+      "Ponder",
+      "Opt",
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "by": "passes",
+     "battlefield": [
+      "Grizzly Bears",
+      "Elvish Mystic",
+      "Serra Angel",
+      "Sol Ring",
+      "Plains*3"
+     ]
+    }
+   ],
+   "step": "End"
+  }
+ }
+]

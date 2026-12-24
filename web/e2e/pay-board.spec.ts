@@ -40,6 +40,8 @@ for (const [width, height] of [
       test.beforeEach(async ({ page }) => {
         await page.goto(`${DEV_WEB_URL}/dev/table?seats=${seats}&prompt=pay-sources`)
         await meter(page).waitFor({ state: 'attached' })
+        // The payment opens laid out; by hand starts from nothing.
+        await page.getByRole('button', { name: 'Clear, to pay by hand' }).click()
       })
 
       test('takes a basic land pressed on the board at once, and gives it back on a second press', async ({
@@ -73,13 +75,13 @@ for (const [width, height] of [
         await expect(page.locator('[data-slot="pay-source-row"][data-used]')).toHaveCount(2)
       })
 
-      test('"Pay for me" lays out the game payment on the board and in the band, and Confirm pays it', async ({
+      test('the game payment is laid out on the board and in the band from the start and again with "Pay for me", and Confirm pays it', async ({
         page,
       }) => {
         await page.getByRole('button', { name: 'Pay for me', exact: true }).click()
         // Nothing is paid yet: the sources read pressed, the circles fill and the decision waits for Confirm.
         await expect(meter(page)).toHaveAttribute('aria-label', '4 of 4 paid')
-        await expect(page.locator('[data-slot="pay-note"]').first()).toContainText('The game proposes')
+        await expect(page.locator('[data-slot="pay-note"]').first()).toContainText('Pays ')
         await expect(
           page
             .locator(`section[aria-label$="'s battlefield"] button[data-object-id][aria-pressed="true"]`)
@@ -121,6 +123,8 @@ for (const [width, height] of [
     test(`every pay row holds its children, ${prompt} at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto(`${DEV_WEB_URL}/dev/table?seats=2&prompt=${prompt}`)
+      // The payment is laid out; Clear offers every source again.
+      await page.getByRole('button', { name: 'Clear, to pay by hand' }).click()
       const lotus = page.locator('[data-slot="pay-source-row"]', { hasText: 'Gilded Lotus' })
       await expect(lotus).toBeAttached()
       await expect(lotus.locator('[data-slot="row-name"]')).toHaveText('Gilded Lotus')

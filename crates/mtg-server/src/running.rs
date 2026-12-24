@@ -182,6 +182,8 @@ pub(crate) struct Running {
     deferred: VecDeque<(PlayerId, ManualAction)>,
     /// Set by a manual step: the next settle keeps the clock of a decision of the same seat and kind.
     clock_kept: bool,
+    /// After a step back in an announcement: the most answers a question of it came after before (`stepped_clock`).
+    stepped: Option<usize>,
     /// The seats the table was last told it waits for (`ServerMessage::Deciding`).
     told_deciding: Vec<DecidingView>,
     /// The seats whose deck list is public whatever the house rules say: an unchanged precon.
@@ -235,6 +237,7 @@ impl Running {
             manual_play: false,
             deferred: VecDeque::new(),
             clock_kept: false,
+            stepped: None,
             told_deciding: Vec::new(),
             public_lists: Vec::new(),
         }
@@ -407,8 +410,31 @@ impl Running {
         (verdict, None)
     }
 
+    /// Pays a cost of nothing, which asks the player for nothing: at the first question of a cast or activation, or
+    /// after the press on one target, one way or its optional costs. After several picks (cards for a cost, modes, a
+    /// number, targets) the payment is the one question that says the announcement ends, so it is asked.
+    fn pays_nothing(&self, decision: &Decision) -> Option<Answer> {
+        use mtg_engine::StepChoice;
+        let mtg_engine::DecisionKind::PayMana(options) = &decision.kind else {
+            return None;
+        };
+        let pressed = match self
+            .engine
+            .announced_steps(decision.player)
+            .pop()
+            .map(|step| step.chose)
+        {
+            None | Some(StepChoice::Option(_) | StepChoice::Costs(_)) => true,
+            Some(StepChoice::Targets(targets)) => targets.len() <= 1,
+            Some(_) => false,
+        };
+        (pressed && options.cost.is_generic_only(0) && !options.attack && !options.block)
+            .then_some(Answer::PayMana(mtg_engine::decision::PayChoice::Auto))
+    }
+
     /// The answer the table gives for `decision` when its seat is out of Full Control, which asks every question: the
-    /// engine's when the rules leave one ([`mtg_engine::choose::sole_answer`]), else the seat's rule for its own triggers
+    /// engine's when the rules leave one ([`mtg_engine::choose::sole_answer`]), else the payment of nothing
+    /// ([`pays_nothing`](Self::pays_nothing)), else the seat's rule for its own triggers
     /// ([`auto_skips`]), else the plain answer of a kind the seat
     /// lets the server answer ([`AutoChoices`]).
     fn auto_answer(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
@@ -418,6 +444,7 @@ impl Running {
         }
         let state = self.engine.state();
         mtg_engine::choose::sole_answer(state, decision)
+            .or_else(|| self.pays_nothing(decision))
             .or_else(|| auto_skips::answer(decision, stops, state))
             .or_else(|| chosen_answer(decision, stops.auto_choices(decision.player)))
     }
@@ -506,20 +533,7 @@ impl Running {
         if let Some((due, shown_at)) = carried {
             return Some(self.reissue(id, decision, due, shown_at));
         }
-        let state = self.engine.state();
-        let clock = if state.stage() == Stage::Mulligan {
-            Pace::OPENING_CLOCK
-        } else {
-            // A Two-Headed Giant teammate of the active player plays on the turn's clock too (CR 805.3).
-            let active = if state.is_active(decision.player) {
-                decision.player
-            } else {
-                state.turn().active()
-            };
-            let rules = state.ruleset();
-            self.pace
-                .clock_for(&decision, active, rules.blocker_timer(), rules.timers())
-        };
+        let clock = self.clock_of(&decision);
         let now = Instant::now();
         let due = clock.and_then(|span| now.checked_add(span));
         let delay = clock
@@ -539,6 +553,23 @@ impl Running {
             deadline_ms: clock.map(millis),
             show_after_ms: delay.map(millis),
         })
+    }
+
+    /// The length of the clock `decision` gets when it is issued, if it has one.
+    fn clock_of(&self, decision: &Decision) -> Option<Duration> {
+        let state = self.engine.state();
+        if state.stage() == Stage::Mulligan {
+            return Pace::OPENING_CLOCK;
+        }
+        // A Two-Headed Giant teammate of the active player plays on the turn's clock too (CR 805.3).
+        let active = if state.is_active(decision.player) {
+            decision.player
+        } else {
+            state.turn().active()
+        };
+        let rules = state.ruleset();
+        self.pace
+            .clock_for(decision, active, rules.blocker_timer(), rules.timers())
     }
 
     /// The latest events of the game (at most `SNAPSHOT_LOG`) as `seat` saw them, with the names of the objects they
@@ -575,7 +606,9 @@ impl Running {
         if self.engine.result().is_some() {
             return Vec::new();
         }
-        self.all().map(|p| DecidingView::of(&p.decision)).collect()
+        self.all()
+            .map(|p| DecidingView::told(&self.engine, &p.decision))
+            .collect()
     }
 
     /// The list of [`deciding`](Running::deciding) when it changed since the table was last told, noting it as told.
@@ -627,7 +660,7 @@ impl Running {
                     .shown_at
                     .map(|at| millis(at.saturating_duration_since(now)))
                     .filter(|ms| *ms > 0),
-                asking: mtg_protocol::AskingView::of(self.engine.state(), seat, &pending.decision)
+                asking: mtg_protocol::AskingView::asked_by(&self.engine, &pending.decision)
                     .map(Box::new),
             });
         }
@@ -719,10 +752,17 @@ impl Running {
         let passes = answer == pace::pass();
         // A teammate's answer beside the holder leaves the holder's decision, its id and its clock as they were.
         let beside = self.is_team_side(id);
+        let from = self.engine.announcement().map(|(_, answers)| answers);
+        let back = from.filter(|_| matches!(answer, Answer::Back(_)));
         self.step(seat, beside, |engine| engine.apply_for(seat, answer))
-            .map(|step| Step {
-                passed: passes,
-                ..step
+            .map(|step| {
+                if let Some(answers) = back {
+                    self.stepped_back(answers);
+                }
+                Step {
+                    passed: passes,
+                    ..step
+                }
             })
             .map_err(|error| match error {
                 EngineError::Illegal(illegal) => Rejection::illegal(illegal),
@@ -906,7 +946,7 @@ impl Running {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a run of passes stops at its limit with the next priority decision still pending, and a yield that decision belongs to ends there, so the seat is never handed a prompt while the server still "passes for it"; every other seat is left alone; a seat that cannot act at a window where it waits (a spell on the stack, not its own empty main phase) stops the run with its decision held back (never sent, answered or previewed, passed for by the table with its dwell as the clock) until the rules ask it.
+    //! Goal: a run of passes stops at its limit with the next priority decision still pending, and a yield that decision belongs to ends there, so the seat is never handed a prompt while the server still "passes for it"; every other seat is left alone; a seat that cannot act at a window where it waits (a spell on the stack, not its own empty main phase) stops the run with its decision held back (never sent, answered or previewed, passed for by the table with its dwell as the clock) until the rules ask it; a payment of nothing is made for a seat out of Full Control after a single press and asked after several picks.
     use super::*;
     use crate::dwell::Dwell;
     use mtg_engine::DecisionKind;
@@ -976,6 +1016,72 @@ mod tests {
         assert_eq!(events.len(), 1, "seat 1 does not yield and is asked");
         assert_eq!(running.engine.decision().map(|d| d.player), Some(SEATS[1]));
         assert_eq!(yields.get(SEATS[0]), Some(YieldUntil::EndOfTurn));
+    }
+
+    /// A free instant whose one specification takes `count` targets; none for a spell without targets.
+    fn free_bolt(count: u32) -> std::sync::Arc<mtg_cards::CardDefinition> {
+        let targets = if count == 0 {
+            String::new()
+        } else {
+            format!(r#"{{"what":"AnyTarget","bounds":{{"min":{count},"max":{count}}}}}"#)
+        };
+        std::sync::Arc::new(
+            mtg_cards::CardDefinition::new("Free Bolt")
+                .with_type(mtg_core::card::CardType::Instant)
+                .with_mana_cost(mtg_core::mana::ManaCost::default())
+                .with_rules(
+                    serde_json::from_str(&format!(
+                        r#"{{"Spell":{{"targets":[{targets}],"effects":[{{"Draw":{{}}}}]}}}}"#
+                    ))
+                    .unwrap(),
+                ),
+        )
+    }
+
+    #[rstest]
+    #[case::the_card_was_the_only_press(0, true)]
+    #[case::one_target_was_pressed(1, true)]
+    #[case::several_targets_were_picked(2, false)]
+    fn a_payment_of_nothing_is_made_after_a_single_press_out_of_full_control(
+        #[case] targets: u32,
+        #[case] paid: bool,
+    ) {
+        let setup = Scenario::new(2)
+            .hand(0, [free_bolt(targets)])
+            .setup()
+            .unwrap();
+        let mut engine = Engine::new(setup).unwrap();
+        let Some(DecisionKind::Priority(options)) = engine.decision().map(|d| d.kind.clone())
+        else {
+            panic!("seat 0 holds priority");
+        };
+        engine
+            .apply(Answer::Priority(PriorityAction::CastSpell(
+                options.castable[0],
+            )))
+            .unwrap();
+        if let Some(DecisionKind::ChooseTargets(options)) =
+            engine.decision().map(|d| d.kind.clone())
+        {
+            let count = usize::try_from(targets).unwrap();
+            engine
+                .apply(Answer::ChooseTargets(
+                    mtg_engine::choose::TargetChoice::Targets(options.legal[..count].to_vec()),
+                ))
+                .unwrap();
+        }
+        let decision = engine.decision().cloned().unwrap();
+        assert!(matches!(decision.kind, DecisionKind::PayMana(_)));
+        let running = Running::new(engine, Pace::MANUAL);
+        let mut stops = Stops::new(2);
+        let expected = paid.then_some(Answer::PayMana(PayChoice::Auto));
+        assert_eq!(running.auto_answer(&decision, &stops), expected);
+        stops.set_full_control(SEATS[0], FullControlMode::Held);
+        assert_eq!(
+            running.auto_answer(&decision, &stops),
+            None,
+            "asked in Full Control"
+        );
     }
 
     /// Seat 0 in its first main phase after it cast its free creature: the spell waits on the stack and seat 0 holds

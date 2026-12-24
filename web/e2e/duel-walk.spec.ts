@@ -76,12 +76,8 @@ async function cast(player: Player, name: string, target?: string): Promise<void
       .locator('[data-decision] button, [data-area] button[data-highlight="legal"]', { hasText: target })
       .first()
       .click()
-    // One target answers on its press; several wait for Confirm.
-    const confirm = player.page.getByRole('button', { name: 'Confirm targets' })
-    if ((await confirm.count()) > 0) await confirm.click()
   }
-  // "Pay for me" lays out the game's payment; Confirm sends it.
-  await player.page.getByRole('button', { name: 'Pay for me' }).click()
+  // The game's payment is laid out; Confirm sends it.
   await player.page.locator('[data-slot="pay-confirm"]').click()
   await expect(sentence(player)).toContainText(`Responding to your ${name}`)
 }
@@ -105,7 +101,7 @@ test('a counterspell, a combat trick and a sacrifice by hand, both seats reading
     await expect(banner(ada)).toContainText('Your turn · Round 1 · Precombat main')
     for (const { page } of players) await releaseFocus(page)
     for (const { page } of players) await page.keyboard.press('Control+Shift')
-    await expect(bo.page.getByRole('button', { name: 'Full Control: held' })).toBeVisible()
+    await expect(bo.page.getByRole('button', { name: /Full Control held/ })).toBeVisible()
 
     // 1. A counterspell. Ada casts a creature; Bo answers with Counterspell on top of it.
     await tutor(ada, 'Silvercoat Lion')

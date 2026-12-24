@@ -11,6 +11,7 @@ import {
   numberKey,
   pressedMode,
 } from '../choiceText'
+import { answersWhenFull, lastPickAnswers } from '../home'
 import { KeyHint } from '../KeyHint'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -23,8 +24,9 @@ import { SymbolText } from '../../SymbolText'
 
 /**
  * ChooseMode: the modes of a modal spell or ability. A choice of exactly one answers at once from a button or from
- * its number key; a choice of several toggles modes (again, a mode that may repeat is added again) and Confirm modes
- * sends them in the order they happen, which is the order on the card. A cast can be backed out of with its Undo button or
+ * its number key; a choice of several toggles modes (again, a mode that may repeat is added again), the last one of an
+ * exact or full number answers while the cast can be backed out of (an exact number has no Confirm then), and Confirm
+ * modes sends them in the order they happen, which is the order on the card. A cast can be backed out of with its Undo button or
  * Escape, and a triggered ability that must choose has none. Focus starts on the answer the response clock gives: Undo
  * where there is one, else the first mode.
  */
@@ -52,7 +54,12 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
       void answer({ ChooseMode: { Modes: [index] } })
       return
     }
-    setChosen((current) => pressedMode(current, index, { max, repeat, weight }))
+    const next = pressedMode(chosen, index, { max, repeat, weight })
+    setChosen(next)
+    // The last mode of an exact or full number answers while the cast can be taken back (`answersWhenFull`).
+    const taken = next.reduce((sum, mode) => sum + weight(mode), 0)
+    if (next.length > chosen.length && answersWhenFull(options, taken, repeat ? Infinity : modes.length))
+      void answer({ ChooseMode: { Modes: modesAnswer(next) } })
   }
   usePromptKeys(
     Object.fromEntries(
@@ -126,7 +133,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
         </div>
       }
     >
-      {single ? null : (
+      {single || (lastPickAnswers(options) && !pawprints) ? null : (
         <Button
           className="h-9 px-4"
           disabled={chosen.length < min}

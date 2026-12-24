@@ -293,7 +293,8 @@ function GroupItems({
  */
 export function StackPanel() {
   const deciding = usePlay((state) => hasDetail(ownDecision(state)))
-  const { home } = useDecisionHome()
+  // A question at its card leaves the asking card here, so its lines are read against the card's words.
+  const { base: home } = useDecisionHome()
   // Where the panel is the home the pending decision takes the tab: what asks, its question and answers, then the rest.
   if (deciding && home === 'panel') {
     return (

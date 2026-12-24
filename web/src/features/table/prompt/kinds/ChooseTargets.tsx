@@ -28,7 +28,7 @@ import { PlayerFace } from '../PlayerFace'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
-import { answersOnPress, WINDOW_FROM } from '../home'
+import { answersOnPress, WINDOW_FROM, answersWhenFull } from '../home'
 import { useDrawnCards } from '../drawnCards'
 import { useTargetTips } from '../targetTip'
 import { usePublishDefenders } from '../../combat/defender'
@@ -158,8 +158,20 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   }
   // The press of a target answers when it is the only one to choose; otherwise it is added to the choice.
   const choose = (target: Target): void => {
-    if (onPress) send([target])
-    else pick(target)
+    if (onPress) {
+      send([target])
+      return
+    }
+    pick(target)
+    // The last target of an exact or full number answers while the cast can be taken back (`answersWhenFull`).
+    const next = [...chosen, target]
+    if (
+      !has(target) &&
+      !closed &&
+      fits(target, chosen) &&
+      answersWhenFull(options, next.length, offered.length)
+    )
+      send(next)
   }
   // A player target is pressed on its pod or tile too, which wear the legal mark and a "Target" tag (`promptBand.css`).
   const playerSeats = useMemo(

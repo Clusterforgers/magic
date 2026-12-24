@@ -49,7 +49,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (pw1) Playwright games with corpus decks that ask every decision kind
+- [ ] (fl1) A payment laid out names a land's other use (an ability of its own) as it does a creature's or a Treasure's, and takes such a source last (`mana_plain.rs`, `PayOptions`, `payText.ts`)
+- [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
+- [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
+- [ ] (fl4) On a phone a question stands once, not in its window and in the bar, and the cast spotlight never lies over a choice (`DecisionWindow` in `PromptLayout.tsx`, `fx/Spotlight.tsx`)
+- [ ] (fl5) The lines for a way to cast and an optional cost name the whole cost ("With kicker {7}{U}{U}"), and a mode that cannot be chosen stands with its reason (`CostsOptions`, `ModeOption`, `announce/`, `ChooseCosts.tsx`, `ChooseMode.tsx`)
+- [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 - [ ] (dm1) A rule that lasts with no words of its own ("In effect now") says what it does, not only its card and until when (Fog, Teferi's Protection)
 - [ ] (dm2) The exile dialog groups its cards by the permanent that holds them and by who may play them
 - [ ] (dm3) A copy says on the board what the card was printed as; the preview alone says it now

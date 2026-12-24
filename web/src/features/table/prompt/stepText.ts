@@ -1,0 +1,65 @@
+/** The words of the steps an announcement has taken, one chip each (`docs/ui-design.md`, Flows of several steps). */
+import type { ObjectId, PlayerId, StepChoice, Target } from '@/protocol/generated'
+import { numberWord, optionLabel } from './choiceText'
+
+/** Names what a step chose, as the viewer reads it. */
+export interface StepNames {
+  seat(seat: PlayerId): string
+  object(id: ObjectId): string
+}
+
+/** The words of one step: on its chip, and in full. */
+export interface StepWords {
+  short: string
+  full: string
+}
+
+/** The most names a chip lists; more are counted. */
+const NAMED = 2
+
+const same = (words: string): StepWords => ({ short: words, full: words })
+
+/** `names` as a list, counted on the chip once there are more than `NAMED`. */
+function listed(names: readonly string[], lead: string, noun: string): StepWords {
+  const full = `${lead}${names.join(', ')}`
+  return names.length > NAMED ? { short: `${lead}${names.length} ${noun}`, full } : same(full)
+}
+
+/** The words of what a step chose. */
+export function stepWords(chose: StepChoice, viewer: PlayerId | null, names: StepNames): StepWords {
+  const target = (one: Target): string =>
+    'Player' in one ? names.seat(one.Player) : names.object(one.Object.id)
+  if ('Option' in chose) return same(optionLabel(chose.Option, names.seat, viewer, names.object))
+  if ('Costs' in chose) {
+    const [only, ...others] = chose.Costs
+    if (only === undefined) return same('No extra cost')
+    return others.length === 0
+      ? same(only)
+      : { short: `${numberWord(chose.Costs.length)} extra costs`, full: chose.Costs.join(', ') }
+  }
+  if ('Times' in chose) return same(`${chose.Times.cost} ×${chose.Times.times}`)
+  if ('Modes' in chose) {
+    const words = chose.Modes.map((mode) => mode.replace(/\.$/, '')).map((mode) =>
+      mode === '' ? 'A mode' : mode,
+    )
+    const [only, ...others] = words
+    if (only === undefined) return same('No mode')
+    return others.length === 0 ? same(only) : { short: `${words.length} modes`, full: words.join('; ') }
+  }
+  if ('X' in chose) return same(`X = ${chose.X}`)
+  if ('Number' in chose) return same(`${chose.Number}`)
+  if ('Targets' in chose) {
+    return chose.Targets.length === 0 ? same('No target') : listed(chose.Targets.map(target), '→ ', 'targets')
+  }
+  if ('Cards' in chose) {
+    const { cards, text } = chose.Cards
+    if (cards.length === 0) return { short: 'No card', full: `${text} No card`.trim() }
+    const words = listed(cards.map(names.object), '', 'cards')
+    return { short: words.short, full: `${text} ${words.full}`.trim() }
+  }
+  return listed(
+    chose.Shares.map(([one, share]) => `${share} to ${target(one)}`),
+    '',
+    'shares',
+  )
+}

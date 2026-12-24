@@ -180,15 +180,44 @@ describe('the note of a proposed payment', () => {
         ] as Spend[],
         life: [],
       },
-      'The game proposes green from Forest and blue from Island. Confirm to pay, or change it.',
+      'Pays green from Forest and blue from Island.',
+    ],
+    [
+      'equal lands once with their number',
+      {
+        spends: [2, 2, 2, 1].map((id): Spend => ({ kind: 'tap', option: source(id, id === 1 ? 'G' : 'U') })),
+        life: [],
+      },
+      'Pays blue from Island ×3 and green from Forest.',
     ],
     [
       'floating mana and life',
       { spends: [{ kind: 'pool', mana: 'Red' }] as Spend[], life: [1] },
-      'The game proposes red from your pool and 2 life. Confirm to pay, or change it.',
+      'Pays red from your pool and 2 life.',
     ],
   ])('names %s', (_what, whole, words) => {
     expect(proposalNote(whole, (id) => (id === 1 ? 'Forest' : 'Island'))).toBe(words)
+  })
+
+  const NAMES = ['Forest', 'Llanowar Elves', 'Treasure', 'Gold']
+  const gone = { sacrifice: true }
+  it.each([
+    ['plain lands alone', [source(0, 'G')], ''],
+    ['a creature that taps', [source(0, 'G'), source(1, 'G')], ' It taps Llanowar Elves.'],
+    ['a token used up', [{ ...source(2, 'G'), ...gone }], ' It uses up Treasure.'],
+    [
+      'both',
+      [source(1, 'G'), { ...source(2, 'G'), ...gone }, { ...source(3, 'G'), ...gone }],
+      ' It uses up Treasure and Gold and taps Llanowar Elves.',
+    ],
+  ] as const)('says what else %s could do', (_what, options, words) => {
+    const whole = { spends: options.map((option): Spend => ({ kind: 'tap', option })), life: [] }
+    const note = proposalNote(
+      whole,
+      (id) => NAMES[id] ?? '',
+      (id) => id === 1,
+    )
+    expect(note.slice(note.indexOf('.') + 1)).toBe(words)
   })
 })
 

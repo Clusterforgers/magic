@@ -10,6 +10,8 @@ import { scaled } from './src/test-utils/loadFactor.ts'
 
 // `pnpm e2e` points this at its own server (docs/web.md), so it never meets a dev server on the default port.
 const gameServer = process.env.MTG_SERVER_URL ?? 'http://127.0.0.1:8080'
+/** The door of the dev table server (`docs/testing.md`, Dev table), which only a development machine runs. */
+const dealDoor = process.env.MTG_DEV_TABLE_URL ?? 'http://127.0.0.1:8399'
 
 /** The libraries every page loads, kept in the `vendor` chunk. */
 const VENDOR =
@@ -78,6 +80,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: gameServer, changeOrigin: false },
       '/ws': { target: gameServer, changeOrigin: false, ws: true },
+      '/dev-table': { target: dealDoor },
     },
   },
   // The 5 s default fails the heavy table tests when several test runs share the machine; `scaled` stretches 20 s by the load.

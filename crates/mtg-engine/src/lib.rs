@@ -290,6 +290,7 @@ mod r702185_warped;
 #[cfg(test)]
 mod w9c_saturation;
 
+pub use announce::{AnnouncedStep, Announcement, StepChoice};
 pub use caps::caps;
 pub use characteristics::{Characteristics, characteristics};
 pub use day_night::DayNight;

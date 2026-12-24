@@ -16,6 +16,7 @@ import type { PlayState } from '@/play/store'
 import type { ObjectId, ObjectView, YieldUntil } from '@/protocol/generated'
 import { InControlsDock } from '../ControlsDock'
 import { useDockForm } from '../dockLayout'
+import { justPaid } from './carryOver'
 import { usePrompt } from './PromptContext'
 import {
   endTurnShown,
@@ -76,10 +77,11 @@ export function PassControls({ canPass }: { canPass: boolean }) {
   const free = canPass && !asked
 
   const pass = (): void => {
+    if (justPaid(session)) return
     answer({ Priority: 'Pass' })
   }
   const yieldTo = (until: YieldUntil): void => {
-    if (!free) return
+    if (!free || justPaid(session)) return
     if (session.yieldUntil(until)) setAsked(true)
   }
   const always = (id: ObjectId): void => {

@@ -347,6 +347,7 @@ At each priority decision the actor asks the seat, passes for it at once or pass
 - Priority by team (`running/team.rs`, CR 805.5): while the priority holder is asked, each teammate who shares the team's priority and whom the windows ask is sent a priority decision beside it, with no clock (`Running::settle_team`). The teammate's answer keeps the holder's decision and clock; `Deciding` lists both.
 - A Spirit (Delves) has its own default windows by the same function (`Window::is_default`, facts in `Haunt`): its team's upkeep and main phases with an empty stack, the boss side's beginning of combat and its declare attackers step when it attacks the Spirit's team, and any moment a boss-side object is on the stack. Party spells never ask it; every other step is passed. Rules 1 to 3 and 5 stand.
 - A question with one legal answer every seat can see (`mtg_engine::choose::sole_answer`) is answered for an `Off` seat, and a payment the seat cannot make (`YesNoOptions::only_no`) is declined; Full Control asks both. A question whose one answer could come from a hidden zone (`YesNoOptions::unseen`) is always asked.
+- A payment of nothing is made for a seat out of Full Control when nothing was asked before it or the last answer was one target, one way or the optional costs (`Running::pays_nothing`); after several picks it is asked, since its Confirm is the only one of the cast. The tax of an attack or block is always asked.
 - "Always pay for me" (`AutoChoices.auto_pay`, `pace::auto_paid`): out of Full Control a `PayMana` is answered `Auto` whenever plain mana pays (`mana::plain_payment`: the pool and mana abilities that only add mana, hybrid and Phyrexian paid with mana, `{S}` with snow, X announced, no help used, no life paid); the engine's `Auto` makes that payment (`mana::propose`). Otherwise `PayOptions.asked` says why; with `AutoChoices.auto_pay_all` (`pace::paid_anyway`) it is answered `Auto` anyway unless the life it takes reaches the payer's total. The answer is a step in the run that cast the spell, so a take-back after it undoes cast and payment together.
 
 ### Stops, Full Control and yields
@@ -384,6 +385,7 @@ At each priority decision the actor asks the seat, passes for it at once or pass
 - `ClientMessage::Manual {action}` is accepted at any time from a seat in the game (`running/manual.rs`) and lands between engine decisions. A seat that lost or a finished game gets `Error{BadMessage}`, a refused action `Error{IllegalAnswer}` with the reason.
 - The step is `Engine::manual`, published like a concession. While a replacement question holds a batch the action waits in `Running.deferred` and applies once the engine is settled.
 - A decision left equal keeps its id and clock; a changed one is resent under a new id. A decision of the same seat and kind keeps its clock (`carried_clock`), so a manual action never starts, resets or extends a clock.
+- After a step back (`Answer::Back`) the clock runs on (`stepped_clock`): a question the announcement asked before gets what is left, and only a question further on than any before starts a clock of its own.
 
 ### Response clocks
 

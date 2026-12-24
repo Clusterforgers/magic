@@ -5,8 +5,8 @@
 import type { SideKind } from '../layout'
 import type { SideTab } from '../sideCounts'
 
-/** The box that holds a decision's question and answers. */
-export type Home = 'panel' | 'dock' | 'bar'
+/** The box that holds a decision's question and answers; `card`: a box at the card that asks (`cardBox.ts`). */
+export type Home = 'panel' | 'dock' | 'bar' | 'card'
 
 /** Where a decision's detail stands: beside the question, a list under it, a window over the table, a phone's sheet. */
 export type DetailPlace = 'inline' | 'list' | 'window' | 'sheet'
@@ -56,12 +56,10 @@ const LIST: ReadonlySet<string> = new Set([
 /** Up to this many options stand as buttons beside the question; more are a list. */
 export const INLINE_OPTIONS = 4
 
-/** A phone's bar holds one row of answers under its sentence: more options than this are a list in its window. */
-export const BAR_INLINE_OPTIONS = 2
-
 /** How many options stand as buttons beside the question in `home`; more are a list. */
 export function inlineOptions(home: Home | null): number {
-  return home === 'bar' ? BAR_INLINE_OPTIONS : INLINE_OPTIONS
+  // At the card every option is a line of its own; a phone's bar has room for its question and one row of answers.
+  return home === 'card' || home === 'bar' ? 0 : INLINE_OPTIONS
 }
 
 /** More cards than this are chosen in a window wherever the home is. */
@@ -97,10 +95,12 @@ export function decisionHome(kind: string, side: SideView | null, plan: HomePlan
  * `offTable` when the cards are not on the table (a graveyard, a library, revealed cards).
  */
 export function detailPlace(kind: string, home: Home, count: number, offTable = false): DetailPlace {
+  if (home === 'card') return 'inline'
   if (kind === 'PayMana') return home === 'bar' ? 'sheet' : home === 'panel' ? 'list' : 'inline'
   if (kind === 'ChooseTargets' || kind === 'ChooseCards' || kind === 'Discard' || kind === 'BottomCards') {
     return offTable || count > WINDOW_FROM ? 'window' : 'inline'
   }
+  if (kind === 'ChooseNumber' && home === 'bar') return 'window'
   if (INLINE.has(kind) || !askedByCard(kind)) return 'inline'
   if (kind === 'ChooseOption')
     return count <= inlineOptions(home) ? 'inline' : home === 'panel' ? 'list' : 'window'
@@ -113,7 +113,34 @@ export function isBoardChoice(kind: string, offTable = false): boolean {
   return BOARD_CHOICES.has(kind) && !(kind === 'ChooseCards' && offTable)
 }
 
+/** Whether the answers of a question of `kind` stand in the dock while the panel is its home: a payment's, one press on from the table. */
+export const answersInDock = (kind: string): boolean => kind === 'PayMana'
+
 /** Whether a choice of targets is answered by the press itself: exactly one target, or up to one. */
 export function answersOnPress(options: { min: number; max: number }): boolean {
   return options.max === 1
 }
+
+/**
+ * Whether the pick that makes `chosen` picks answers a choice of several of a spell or ability being announced: the
+ * number is exact or full, and the choice can be taken back (`can_cancel`), so nothing is lost by a wrong press. Any
+ * other choice of several waits for Confirm. `offered`: how many there are to pick from.
+ */
+export function answersWhenFull(
+  options: { min: number; max: number; can_cancel?: boolean },
+  chosen: number,
+  offered: number,
+): boolean {
+  const { min, max } = options
+  if (options.can_cancel !== true || chosen === 0) return false
+  // "Any number" has no full: picking the last one there is says nothing about being done.
+  return chosen === max && (min === max || max < offered)
+}
+
+/** Whether a choice of several is always answered by its last pick (`answersWhenFull`): an exact number that can be taken back needs no Confirm. */
+export function lastPickAnswers(options: { min: number; max: number; can_cancel?: boolean }): boolean {
+  return options.can_cancel === true && options.min === options.max && options.max > 0
+}
+
+/** Up to this many numbers of an announcement stand as buttons that answer; more keep the field. */
+export const NUMBER_BUTTONS = 12

@@ -11,7 +11,7 @@ import type { Player } from './lobby'
 export interface Style {
   /** Block the first attacker with every creature that can block (a gang block); otherwise answer "No blocks". */
   blocks: boolean
-  /** Pay with "Pay for me"; otherwise tap sources by hand until the cost is covered. */
+  /** Confirm the payment the game lays out; otherwise clear it and tap sources by hand until the cost is covered. */
   autoPay: boolean
   /** In a priority window with nothing to play press "End turn" (the server passes for the rest of the turn); otherwise continue. */
   yields: boolean
@@ -312,6 +312,23 @@ export async function pressShown(target: Locator): Promise<void> {
 const enabled = (seen: Seen, label: string): boolean =>
   seen.buttons.some((control) => control.label === label && !control.disabled)
 
+/** Whether the question `id` is gone a moment after a press on it: the press answered. */
+async function answeredBy(page: Page, id: string | null): Promise<boolean> {
+  return page
+    .waitForFunction(
+      (was) => document.querySelector('[data-decision-id]')?.getAttribute('data-decision-id') !== was,
+      id,
+      { timeout: 400 },
+    )
+    .then(
+      () => true,
+      () => false,
+    )
+}
+
+/** The dock takes no pass or End turn for 300 ms after a payment (`justPaid`), so that one press does not do both. */
+const AFTER_PAYMENT_MS = 350
+
 /**
  * Presses one of the payment prompt's "pay for me" buttons. The server refuses a payment the seat's mana cannot make
  * ("That answer is not allowed") and the prompt stays, so a prompt that is still the same after two seconds is
@@ -329,11 +346,15 @@ async function payFor(page: Page, label: string, id: string, done: string): Prom
       () => true,
       () => false,
     )
-  if (moved) return done
+  if (moved) {
+    await page.waitForTimeout(AFTER_PAYMENT_MS)
+    return done
+  }
   // "Pay for me" lays the game's payment out for a Confirm when "Always pay for me" is off.
   const confirm = button(page, 'Confirm payment')
   if ((await confirm.count()) > 0 && (await confirm.isEnabled())) {
     await confirm.click()
+    await page.waitForTimeout(AFTER_PAYMENT_MS)
     return done
   }
   await undo(page).click()
@@ -483,15 +504,22 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
 
   async PayMana({ player, style, seen }) {
     const { page } = player
-    if (style.autoPay && enabled(seen, 'Pay for me')) {
-      return payFor(page, 'Pay for me', seen.id, 'pays automatically')
+    // The payment opens laid out: Confirm pays it.
+    if (style.autoPay && enabled(seen, 'Confirm payment')) {
+      return payFor(page, 'Confirm payment', seen.id, 'pays automatically')
     }
-    // By hand: tap the first source the prompt offers until "Confirm payment" lights up.
+    // By hand: clear it, then tap the first source the prompt offers until "Confirm payment" lights up.
     let now: Seen | null = seen
+    const clear = button(page, 'Clear, to pay by hand')
+    if ((await clear.count()) > 0) {
+      await clear.click()
+      now = await seeNow(player)
+    }
     const tapped: string[] = []
     while (now !== null && now.id === seen.id) {
       if (enabled(now, 'Confirm payment')) {
         await button(page, 'Confirm payment').click()
+        await page.waitForTimeout(AFTER_PAYMENT_MS)
         return `pays by hand with ${tapped.join(', ')}`
       }
       const source = now.board[0]
@@ -576,6 +604,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     const { page } = player
     const legal = await legalTargets(page)
     const confirm = button(page, 'Confirm targets')
+    const asked = await prompt(page).getAttribute('data-decision-id')
     const count = await legal.count()
     if (count === 0) {
       await undo(page).click()
@@ -589,7 +618,8 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
       // One target, or up to one, answers on its press: there is no Confirm to wait for.
       const onPress = (await confirm.count()) === 0
       await pressShown(target)
-      if (onPress) return `targets ${names.join(', ')}`
+      // Nor for the last one of a full choice that can be taken back, which answers too.
+      if (onPress || (await answeredBy(page, asked))) return `targets ${names.join(', ')}`
       if (await confirm.isEnabled()) break
     }
     await confirm.click()
@@ -616,6 +646,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     const { page } = player
     const modes = prompt(page).locator('[data-slot="mode-list"] button')
     const confirm = button(page, 'Confirm modes')
+    const asked = await prompt(page).getAttribute('data-decision-id')
     const total = await modes.count()
     // The first modes that can be taken, until Confirm lights up: a single-mode choice answers at once, "choose two"
     // takes two, and a mode with no legal target is passed over.
@@ -623,8 +654,8 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
       const mode = modes.nth(index)
       if (!(await mode.isEnabled())) continue
       await mode.click()
-      if ((await confirm.count()) === 0) return `takes mode ${index + 1}`
-      if (await confirm.isEnabled()) {
+      if (await answeredBy(page, asked)) return `takes modes up to ${index + 1}`
+      if ((await confirm.count()) > 0 && (await confirm.isEnabled())) {
         await confirm.click()
         return `takes modes up to ${index + 1}`
       }
@@ -641,18 +672,28 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async ChooseCards({ player }) {
     // As few cards as the prompt allows: none for a scry or a "may", the minimum for a discard-like choice.
     const confirm = button(player.page, 'Confirm')
+    const asked = await prompt(player.page).getAttribute('data-decision-id')
     const picks = prompt(player.page).locator('button[data-candidate]')
     const total = await picks.count()
     let chosen = 0
     while (chosen < total && !(await confirm.isEnabled())) {
       await picks.nth(chosen).click()
       chosen += 1
+      if (await answeredBy(player.page, asked)) return `chooses ${chosen} of ${total} cards`
     }
     await confirm.click()
     return `chooses ${chosen} of ${total} cards`
   },
 
   async ChooseNumber({ player }) {
+    // A few numbers are a button each: the second one, X = 1.
+    const few = prompt(player.page).locator('[data-slot="number-buttons"] button')
+    if ((await few.count()) > 0) {
+      const one = few.nth(Math.min(1, (await few.count()) - 1))
+      const value = await one.textContent()
+      await one.click()
+      return `chooses ${value ?? ''}`
+    }
     // One more than the prompt starts on (X = 1 for an X spell), when the prompt allows it.
     const more = prompt(player.page).getByRole('button', { name: 'More', exact: true })
     if ((await more.count()) > 0 && (await more.isEnabled())) await more.click()
@@ -664,7 +705,13 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async ChooseCosts({ player }) {
-    // The optional costs (kicker, buyback, a gift) are left alone: "Confirm costs" with none taken.
+    // The optional costs (kicker, buyback, a gift) are left alone: "Confirm costs" with none taken, or the line without
+    // the only one.
+    const without = prompt(player.page).getByRole('button', { name: 'No extra cost', exact: true })
+    if ((await without.count()) > 0) {
+      await without.click()
+      return 'pays no optional cost'
+    }
     await prompt(player.page).locator('[data-slot="costs-confirm"]').click()
     return 'pays no optional cost'
   },

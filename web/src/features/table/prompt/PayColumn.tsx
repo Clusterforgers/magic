@@ -11,6 +11,7 @@ import { AnyPip, ManaPips, Pip } from '../ManaPips'
 import { ArtDisc } from './detail/AskerChip'
 import { lightHandlers } from './detail/boardBadges'
 import { Kicker } from './detail/DecisionDetail'
+import { homeControl } from './homeKeys'
 import { optionKey } from './payment'
 import type { Spend } from './payment'
 import { paidCount } from './paySlots'
@@ -259,7 +260,8 @@ export interface PayColumnProps {
   /** Takes the piece at this place of the payment back. */
   onRemove(index: number): void
   /** Takes the whole payment back. */
-  onClear(): void
+  /** Clears the payment; left out where the answers already hold that button. */
+  onClear?: (() => void) | undefined
   /** The other ways to pay and what stands beside them: floating mana, convoke, life, abilities that activate at once. */
   children?: ReactNode
 }
@@ -306,8 +308,8 @@ export function PayColumn({
     refocus.current = null
     const circles = [...(root.current?.querySelectorAll<HTMLElement>('button[data-slot="pay-circle"]') ?? [])]
     const next = circles.find((circle) => Number(circle.dataset['spend']) >= at) ?? circles.at(-1)
-    const answers = document.querySelector<HTMLElement>(
-      '[data-slot="decision-line"] [data-slot="pay-auto"]:not(:disabled), [data-slot="decision-line"] [data-slot="pay-rest"], [data-slot="decision-line"] [data-slot="undo"]',
+    const answers = homeControl(
+      ':is([data-slot="pay-auto"]:not(:disabled), [data-slot="pay-rest"], [data-slot="undo"])',
     )
     ;(next ?? answers)?.focus()
   }, [spends])
@@ -369,7 +371,7 @@ export function PayColumn({
           : covered
             ? 'Everything is paid. Confirm, or press a filled circle to take it back.'
             : 'Tap sources here or on your board.'}
-        {spends.length === 0 ? null : (
+        {spends.length === 0 || onClear === undefined ? null : (
           <button
             type="button"
             data-slot="pay-clear"

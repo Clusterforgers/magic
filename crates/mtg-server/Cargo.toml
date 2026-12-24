@@ -42,3 +42,8 @@ rstest.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["io-util", "test-util"] }
 tokio-tungstenite.workspace = true
+
+[[example]]
+name = "dev_table"
+path = "examples/dev_table/main.rs"
+test = true

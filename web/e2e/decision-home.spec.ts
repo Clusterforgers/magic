@@ -34,7 +34,8 @@ function readShown(): Shown {
   const one = (selector: string): Box | null => box(document.querySelector(selector))
   const lines = [...document.querySelectorAll<HTMLElement>('[data-slot="decision-line"]')]
   const hidden: string[] = []
-  for (const line of lines) {
+  // A payment's answers stand in the dock under every home of its question.
+  for (const line of [...lines, ...document.querySelectorAll<HTMLElement>('[data-slot="dock-answers"]')]) {
     for (const answer of line.querySelectorAll<HTMLElement>('[data-slot="prompt-actions"] > button')) {
       const at = answer.getBoundingClientRect()
       const name = answer.getAttribute('aria-label') ?? answer.textContent ?? ''
@@ -264,7 +265,7 @@ test.describe('the decision homes', () => {
     ['a duel', 'seats=2&board=duel'],
     ['a grid of four', 'seats=4&permanents=16'],
   ] as const) {
-    test(`quotes the asked clause on the question's line of a phone's bar in ${table}, nothing pushed off`, async ({
+    test(`quotes the asked clause on the question's line of a phone's bar or in the window over it in ${table}, nothing pushed off`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 })
@@ -279,6 +280,13 @@ test.describe('the decision homes', () => {
           same(shown.still['controls'] ?? null, quiet.still['controls'] ?? null),
           `${label}: the bar moved`,
         ).toBe(true)
+        // A number stands in a window over the bar, which quotes the clause itself.
+        if (prompt === 'asked-number') {
+          await expect(page.locator('[data-slot="decision-window"] [data-slot="asked-quote"]')).toContainText(
+            'Put up to two +1/+1 counters',
+          )
+          continue
+        }
         // The quote stands on the question's first line, inside the bar and the window.
         const placed = await page.evaluate(() => {
           const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect() ?? null
@@ -296,10 +304,10 @@ test.describe('the decision homes', () => {
         expect(placed, label).toEqual({ sameLine: true, inside: true, pressable: true })
       }
       // A press opens the spell's words with the clause marked, inside the window.
-      await show(page, query, 'asked-number')
+      await show(page, query, 'asked-cards')
       await page.locator('[data-slot="decision-line"] [data-slot="asked-quote"]').click()
       const whole = page.locator('[data-slot="asked-quote-whole"]')
-      await expect(whole.locator('[data-slot="asked-clause"]')).toContainText('Put up to two +1/+1 counters')
+      await expect(whole.locator('[data-slot="asked-clause"]')).toContainText('put a card from your hand')
       const box = await whole.boundingBox()
       expect(
         box !== null && box.y >= 0 && box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844,
