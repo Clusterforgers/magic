@@ -499,20 +499,50 @@ fn the_question_says_the_least_share_that_destroys_each_target(
 /// Logs a server stored before one answer could hold several, each with the answers that were given.
 const OLD_LOGS: &str = include_str!("as_one_old_logs.json");
 
+/// What `stored` says that `now` does not, as a path; what was added to the log since is not in `stored` and is left out.
+fn unlike(stored: &serde_json::Value, now: &serde_json::Value, at: &str) -> Option<String> {
+    use serde_json::Value::{Array, Object};
+    match (stored, now) {
+        (Object(old), Object(new)) => old.iter().find_map(|(key, value)| {
+            let at = format!("{at}.{key}");
+            new.get(key)
+                .map_or_else(|| Some(at.clone()), |now| unlike(value, now, &at))
+        }),
+        (Array(old), Array(new)) if old.len() == new.len() => old
+            .iter()
+            .zip(new)
+            .enumerate()
+            .find_map(|(index, (value, now))| unlike(value, now, &format!("{at}[{index}]"))),
+        _ => (stored != now).then(|| format!("{at}: {stored} is now {now}")),
+    }
+}
+
 #[test]
 fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
     // The card seat 0 plays, the seed, the answers given and the log.
-    let logs: Vec<(String, u64, Vec<Answer>, Vec<Event>)> = serde_json::from_str(OLD_LOGS).unwrap();
+    let logs: Vec<(String, u64, Vec<Answer>, serde_json::Value)> =
+        serde_json::from_str(OLD_LOGS).unwrap();
     assert_eq!(logs.len(), 3);
-    for (name, seed, answers, events) in logs {
+    for (name, seed, answers, stored) in logs {
         let mut played = table(&name, seed);
-        let loaded = Engine::resume(played.setup().clone(), events.clone()).unwrap();
+        let events: Vec<Event> = serde_json::from_value(stored.clone()).unwrap();
+        let mut loaded = Engine::resume(played.setup().clone(), events).unwrap();
         for answer in answers {
             played.apply(answer).unwrap();
         }
-        assert_eq!(played.events(), events, "{name}");
-        assert_eq!(played.state_hash(), loaded.state_hash(), "{name}");
-        assert_eq!(played.decision(), loaded.decision(), "{name}");
+        let now = serde_json::to_value(played.events()).unwrap();
+        assert_eq!(unlike(&stored, &now, "log"), None, "{name}");
+        // The loaded game goes on as the played one does: the same questions, whatever is answered.
+        let mut bot = RandomBot::new(seed, 0);
+        for step in 0..60 {
+            assert_eq!(played.decision(), loaded.decision(), "{name}, step {step}");
+            let Some(decision) = played.decision().cloned() else {
+                break;
+            };
+            let answer = bot.choose_in(&decision, played.state());
+            played.apply(answer.clone()).unwrap();
+            loaded.apply(answer).unwrap();
+        }
     }
 }
 
