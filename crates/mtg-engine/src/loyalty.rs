@@ -27,7 +27,7 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Option<Event> {
     if object.zone() == Zone::Battlefield || !object.base_types().contains(CardType::Planeswalker) {
         return None;
     }
-    let loyalty = object.card().loyalty.filter(|loyalty| *loyalty > 0)?;
+    let loyalty = printed(object).filter(|loyalty| *loyalty > 0)?;
     // Compleated: two fewer for each Phyrexian symbol paid with 2 life (CR 702.150a), so as many fewer as the life paid.
     let loyalty = loyalty.saturating_sub(crate::keywords::r282_compleated::fewer(object));
     if loyalty == 0 {
@@ -41,6 +41,14 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Option<Event> {
         counter: CounterKind::Loyalty,
         delta: i32::try_from(loyalty).ok()?,
     }))
+}
+
+/// The printed loyalty of the card `object`; a card that prints X has the X its spell was cast with (CR 107.3m), and
+/// none when it was not cast.
+fn printed(object: &GameObject) -> Option<u32> {
+    let card = object.card();
+    let cast_x = || object.choices.x.filter(|_| card.x_in_cost > 0);
+    card.loyalty.or_else(cast_x)
 }
 
 /// Whether `player` may activate a loyalty ability costing `cost` of the planeswalker `object` now: at sorcery timing

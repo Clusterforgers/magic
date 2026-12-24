@@ -61,16 +61,18 @@ pub(crate) fn r111_rider_keywords(object: &GameObject) -> Vec<Keyword> {
     }
 }
 
-/// The riders `object` has: those of the way its spell was cast, when its card prints no alternative cost of that way.
-pub(crate) fn r111_riders(object: &GameObject) -> Vec<(AbilityRef, Arc<Ability>)> {
-    let Some(way) = object.cast_way() else {
-        return Vec::new();
-    };
-    if prints(object.card(), way) {
-        return Vec::new();
-    }
-    riders(way)
+/// The riders of `way`, then those of the costs paid that were given to the spell (`mp1_given_costs`).
+fn all_riders(way: Option<CastWay>, paid: &[usize]) -> impl Iterator<Item = Ability> {
+    way.map_or_default(riders)
         .into_iter()
+        .chain(crate::mp1_given_costs::riders(paid))
+}
+
+/// The riders `object` has: those of the way its spell was cast, when its card prints no alternative cost of that way, and
+/// those of the additional costs it was given and paid.
+pub(crate) fn r111_riders(object: &GameObject) -> Vec<(AbilityRef, Arc<Ability>)> {
+    let way = object.cast_way().filter(|way| !prints(object.card(), *way));
+    all_riders(way, object.paid_costs())
         .enumerate()
         .map(|(index, body)| (AbilityRef::r111_rider(object.id(), index), Arc::new(body)))
         .collect()
@@ -141,8 +143,9 @@ pub(crate) fn r111_cast_from(
 pub(crate) fn r111_rider_at(
     card: &mtg_cards::CardDefinition,
     way: Option<CastWay>,
+    paid: &[usize],
     index: usize,
 ) -> Option<Arc<Ability>> {
-    let way = way.filter(|way| !prints(card, *way))?;
-    riders(way).into_iter().nth(index).map(Arc::new)
+    let way = way.filter(|way| !prints(card, *way));
+    all_riders(way, paid).nth(index).map(Arc::new)
 }

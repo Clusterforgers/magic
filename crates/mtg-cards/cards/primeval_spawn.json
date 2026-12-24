@@ -24,20 +24,7 @@
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
             "effects": [
               { "ExileTop": { "count": 10, "as": "exiled" } },
-              {
-                "ChooseWithin": {
-                  "from": { "Bound": "exiled" },
-                  "within": { "TotalManaValueAtMost": 10 },
-                  "as": "chosen"
-                }
-              },
-              {
-                "RepeatEach": {
-                  "over": { "Bound": "chosen" },
-                  "as": "card",
-                  "effects": [{ "CastFromZone": { "what": { "Bound": "card" }, "free": true } }]
-                }
-              }
+              { "P160CastWithin": { "from": { "Bound": "exiled" }, "total": 10, "free": true } }
             ]
           }
         }

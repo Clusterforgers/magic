@@ -12,21 +12,21 @@
             "effects": [
               { "ExileTop": { "count": "X", "as": "exiled" } },
               {
-                "Choose": {
-                  "from": {
+                "CastFromZone": {
+                  "what": {
                     "Each": [
                       { "Is": { "Bound": "exiled" } },
                       { "OwnedBy": "You" },
-                      { "In": "Exile" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                      { "In": "Exile" }
                     ]
                   },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked2"
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } }
+                  ]
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked2" }, "free": true } },
               {
                 "Move": {
                   "what": {

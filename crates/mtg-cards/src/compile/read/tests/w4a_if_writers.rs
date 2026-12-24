@@ -3,7 +3,7 @@ use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
 fn w4a_written(json: &str, clause: &str) -> bool {
-    written_variants(&ability(json))
+    written_variants(&mp1_spells::compiled(&ability(json), clause))
         .iter()
         .any(|wording| same_text(wording, clause))
 }

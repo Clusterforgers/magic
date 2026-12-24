@@ -1254,6 +1254,7 @@ fn effect() -> impl Strategy<Value = Effect> {
                 .prop_map(|(who, what, free, play, otherwise, way)| {
                     Effect::CastFromZone {
                         at_most: None,
+                        spell: None,
                         rather: None,
                         spend_as: mtg_cards::modify::SpendAs::default(),
                         who,

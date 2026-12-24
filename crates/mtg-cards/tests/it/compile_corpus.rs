@@ -763,14 +763,20 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
                 wanted.extend(rule.map(str::to_owned));
             }
         }
-        // The checker reads "if evidence was collected" as the paid additional cost of the face, as written.
+        // The checker reads "if evidence was collected" and "if a Dragon was beheld" as the paid additional cost of the face, as written.
         let paid: Vec<String> = wanted
             .iter()
-            .filter(|text| text.contains("f evidence was collected"))
+            .filter(|text| {
+                text.contains("f evidence was collected") || text.contains("f a Dragon was beheld")
+            })
             .map(|text| {
                 text.replace("If evidence was", "If this spell's additional cost was")
                     .replace("if evidence was", "if this spell's additional cost was")
                     .replace("additional cost was collected", "additional cost was paid")
+                    .replace(
+                        "f a Dragon was beheld",
+                        "f this spell's additional cost was paid",
+                    )
             })
             .collect();
         wanted.extend(paid);

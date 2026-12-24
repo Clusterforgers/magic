@@ -13,26 +13,21 @@
             "effects": [
               { "PutCounters": { "on": "This", "counter": "charge" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "OwnedBy": "You" },
-                      { "In": "Hand" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Eq",
-                          "to": { "Counters": { "on": "This", "counter": "charge" } }
-                        }
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Eq",
+                        "to": { "Counters": { "on": "This", "counter": "charge" } }
                       }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                    }
+                  ]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         },

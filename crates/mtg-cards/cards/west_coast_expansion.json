@@ -17,10 +17,9 @@
                   "then": [
                     {
                       "CastFromZone": {
-                        "what": {
-                          "Each": [{ "Subtype": "Hero" }, { "In": "Hand" }, { "OwnedBy": "You" }]
-                        },
-                        "free": true
+                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                        "free": true,
+                        "spell": [{ "Subtype": "Hero" }]
                       }
                     }
                   ]

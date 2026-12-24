@@ -645,7 +645,7 @@ pub(crate) fn spell_cast(
     events.push(Event::SpellCast {
         player,
         object: spell,
-        choices: choices.clone(),
+        choices: crate::mp1_given_costs::keep(state, spell, choices),
     });
     if granted {
         events.push(Event::ChoiceMade {

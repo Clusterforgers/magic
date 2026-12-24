@@ -218,11 +218,7 @@ impl CastWay {
     pub const fn exiles_the_spell(self) -> bool {
         matches!(
             self,
-            CastWay::Flashback
-                | CastWay::JumpStart
-                | CastWay::Harmonize
-                | CastWay::Disturb
-                | CastWay::R116BeamMeUp
+            CastWay::Flashback | CastWay::JumpStart | CastWay::Harmonize | CastWay::R116BeamMeUp
         )
     }
 }
@@ -599,6 +595,22 @@ pub enum DieResult {
     Distinct,
 }
 
+/// A keyword with an optional additional cost whose payments its own abilities count (`Amount::KeywordPaid`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub enum PaidKeyword {
+    /// Replicate (CR 702.56).
+    Replicate,
+    /// Squad (CR 702.157).
+    Squad,
+    /// Casualty (CR 702.153).
+    Casualty,
+    /// Conspire (CR 702.78).
+    Conspire,
+    /// Offspring (CR 702.175).
+    Offspring,
+}
+
 /// A number, fixed or worked out when the effect runs.
 ///
 /// A fixed amount is a bare JSON number; the other forms are serde's usual tagged shape.
@@ -760,6 +772,9 @@ pub enum Amount {
     /// How many times the "you may" additional cost of the spell with exactly this cost was paid ("for each additional
     /// {1}{R} you paid"); a permanent and its abilities read the spell it came from.
     R117AdditionalPaidWith(Cost),
+    /// How many times the additional cost of the keyword was paid for the spell, whether its card prints the keyword or
+    /// another object gave it; the abilities of the keyword read it, and a permanent reads the spell it came from.
+    KeywordPaid(PaidKeyword),
     /// How many times the permanents the reference names have mutated: the cards merged into each, less the one it was
     /// (CR 702.140; "the number of times this creature has mutated"); zero for a permanent that never merged.
     Mutations(Ref),
@@ -1252,6 +1267,7 @@ enum Tagged {
     Kicks,
     AdditionalPaid,
     R117AdditionalPaidWith(Cost),
+    KeywordPaid(PaidKeyword),
     Mutations(Ref),
     Promised,
     ResolvedThisTurn,
@@ -1509,6 +1525,7 @@ enum TaggedRef<'a> {
     Kicks,
     AdditionalPaid,
     R117AdditionalPaidWith(&'a Cost),
+    KeywordPaid(PaidKeyword),
     Mutations(&'a Ref),
     Promised,
     ResolvedThisTurn,
@@ -1736,6 +1753,7 @@ impl From<Tagged> for Amount {
             Tagged::Kicks => Amount::Kicks,
             Tagged::AdditionalPaid => Amount::AdditionalPaid,
             Tagged::R117AdditionalPaidWith(cost) => Amount::R117AdditionalPaidWith(cost),
+            Tagged::KeywordPaid(keyword) => Amount::KeywordPaid(keyword),
             Tagged::Mutations(of) => Amount::Mutations(of),
             Tagged::Promised => Amount::Promised,
             Tagged::ResolvedThisTurn => Amount::ResolvedThisTurn,
@@ -1905,6 +1923,7 @@ impl Serialize for Amount {
             Amount::R117AdditionalPaidWith(cost) => {
                 TaggedRef::R117AdditionalPaidWith(cost).serialize(serializer)
             }
+            Amount::KeywordPaid(keyword) => TaggedRef::KeywordPaid(*keyword).serialize(serializer),
             Amount::Mutations(of) => TaggedRef::Mutations(of).serialize(serializer),
             Amount::Promised => TaggedRef::Promised.serialize(serializer),
             Amount::ResolvedThisTurn => TaggedRef::ResolvedThisTurn.serialize(serializer),

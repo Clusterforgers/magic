@@ -82,7 +82,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rk2-a) A sacrifice tied to the target of the ability it pays for ("mana value X plus 1"): Sidisi, Regent of the Mire and Scrap Welder offer only pairs that fit
 - [ ] (rk2-b) A word each player chooses, read for that player once all have chosen: Master of Ceremonies
 - [ ] (rk2-c) A cost reduction for the turn by a number fixed as the ability resolves (Commander Liara Portyr) and the meld of Mishra, Claimed by Gix
-- [ ] (vf1-a) "Cast a spell with mana value N or less" sets `CastFromZone.at_most` in its readers and writers and offers each card with a face that fits: today Tibalt is cast through Valki and an Adventure that fits is not offered (Kari Zev's Expertise, Commander Spock); about 35 cards and 80 drafts
 
 ## Faces and copies
 
@@ -113,7 +112,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r2de-c) Cast permissions left: spells chosen from a graveyard and cast free (Dire Fleet Daredevil)
 - [ ] (r2r) Alternative costs left: energy instead of mana, a paid madness cost as a condition (Xander's Pact)
 - [ ] (r1aug) Extra turns and phases: its restrictions, attacks alone, combats with chosen attackers, extra-turn costs; frees about 20 cards (Medomai, Moraug)
-- [ ] (vf1-b) A warped permanent is exiled at the end step also when it has lost its abilities: the delayed trigger belongs to the spell's resolution, not to the permanent
 
 ## Statics, attachments and mutate
 
@@ -170,11 +168,13 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (rk1a) A permanent that "can't be attacked" (The Aetherspark while attached), and attacks on a player only by creatures of a kind until a time (Island Sanctuary)
 - [ ] (rk1b) A token whose power and toughness follow the counters on the card that made it (Saproling Burst; the draft fixes them as the token is made)
 - [ ] (rk1c) A tally of the objects that dealt combat damage to a player this turn, with those that left since (Admiral Beckett Brass)
+- [ ] (rk4a) A search of graveyard, hand and library "for all cards with the same name" takes every such card of the public graveyard: Counterbore, Cranial Extraction, Eradicate, Extirpate, Scour, Splinter, Shimian Specter, Sowing Salt
 - [ ] (fm4a) Cards another player looks at and puts back in the order that player chooses (the second sentence of Tahngarth's Glare)
 
 ## Checker and proposals
 
 - [ ] (t17e) Slips the proposal repair still leaves: an ability whose printed line the abilities of its kind do not give one-to-one, a target used in an event, phrases the target reader does not read ("target player's library"), a group in a static (`ControllerOf` as `affected`), a player where an object is meant, an `X` standing for "the chosen number"
+- [ ] (mp1-a) A card with morph or disguise is cast face down through a permission for spells of a mana value or a color (Lurrus of the Dream-Den): the permission judges the face-down spell, colorless with mana value 0
 - [ ] (vf1-c) "Dies this way" reads `~died` in every draft: the readers and writers of "destroyed" counts (Cinder Cloud)
 - [ ] (t19d) `mtg-cli compile` counts the cards with no rules text outside reminder text (they play as printed, nothing to store) apart from the cards it cannot read
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Syr Armont, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed

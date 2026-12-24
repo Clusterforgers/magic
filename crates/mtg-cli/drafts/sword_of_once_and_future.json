@@ -29,20 +29,16 @@
             "effects": [
               { "Surveil": { "count": 2 } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "OwnedBy": "You" },
-                      { "In": "Graveyard" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 2 } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Graveyard" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": 2 } }
+                  ],
+                  "as": "cast"
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true, "as": "cast" } },
               {
                 "Shield": {
                   "when": {

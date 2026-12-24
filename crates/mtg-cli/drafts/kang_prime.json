@@ -30,7 +30,8 @@
                   "counter": { "Other": "time" },
                   "count": 2
                 }
-              }
+              },
+              { "GainSuspend": { "what": { "Bound": "card" }, "unless_has": true } }
             ]
           }
         }

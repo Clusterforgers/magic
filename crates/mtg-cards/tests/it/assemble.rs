@@ -122,7 +122,9 @@ fn the_printed_side_of_every_corpus_card_equals_its_record(#[case] caps: Caps) {
             number(&front.toughness),
             "{name}: toughness"
         );
-        assert_eq!(text(shown.loyalty), front.loyalty, "{name}: loyalty");
+        // A loyalty of X is no number either: the engine reads the X the spell was cast with.
+        let loyalty = front.loyalty.clone().filter(|loyalty| loyalty != "X");
+        assert_eq!(text(shown.loyalty), loyalty, "{name}: loyalty");
         assert_eq!(text(shown.defense), front.defense, "{name}: defense");
         // A devoid card prints the colors of its cost and is colorless through the characteristic-defining ability of the
         // keyword (CR 702.114), which the layers apply; so does an "is all colors" card that keeps its identity.

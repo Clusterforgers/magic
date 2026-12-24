@@ -32,20 +32,12 @@
                   "condition": { "Not": "Performed" },
                   "then": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "In": "Hand" },
-                            { "OwnedBy": "You" },
-                            { "Not": { "Type": "Creature" } },
-                            { "Not": { "Type": "Land" } }
-                          ]
-                        },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "card"
+                      "CastFromZone": {
+                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                        "free": true,
+                        "spell": [{ "Not": { "Type": "Creature" } }]
                       }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "card" }, "free": true } }
+                    }
                   ]
                 }
               }

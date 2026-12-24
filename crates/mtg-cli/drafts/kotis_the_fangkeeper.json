@@ -15,14 +15,8 @@
               { "ExileTop": { "who": "Triggering", "count": "Triggering", "as": "exiled" } },
               {
                 "P160CastWithin": {
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "Is": { "Bound": "exiled" } },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
+                  "spell": [{ "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } }],
                   "free": true
                 }
               }

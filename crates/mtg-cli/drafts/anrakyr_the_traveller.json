@@ -15,22 +15,15 @@
                 "May": {
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
+                      "CastFromZone": {
+                        "what": {
                           "Each": [
-                            { "Type": "Artifact" },
                             { "OwnedBy": "You" },
                             { "AnyOf": [{ "In": "Hand" }, { "In": "Graveyard" }] }
                           ]
                         },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "picked"
-                      }
-                    },
-                    {
-                      "CastFromZone": {
-                        "what": { "Bound": "picked" },
-                        "rather": [{ "PayLife": { "Stat": { "of": "This", "stat": "ManaValue" } } }]
+                        "rather": [{ "PayLife": { "Stat": { "of": "This", "stat": "ManaValue" } } }],
+                        "spell": [{ "Type": "Artifact" }]
                       }
                     }
                   ]

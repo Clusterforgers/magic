@@ -13,26 +13,17 @@
               { "RollDice": { "sides": 8, "dice": 2, "choose": true, "results": [] } },
               { "Draw": { "count": { "DieResult": "Chosen" } } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": "You" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": { "DieResult": "Other" }
-                        }
-                      }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "spell"
+                "CastFromZone": {
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    {
+                      "Compare": { "stat": "ManaValue", "op": "Le", "to": { "DieResult": "Other" } }
+                    }
+                  ]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
+              }
             ]
           }
         }

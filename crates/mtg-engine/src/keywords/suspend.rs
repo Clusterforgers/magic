@@ -72,6 +72,7 @@ impl KeywordRules for Suspend {
                 targets: Vec::new(),
                 effects: vec![Effect::CastFromZone {
                     at_most: None,
+                    spell: None,
                     rather: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,

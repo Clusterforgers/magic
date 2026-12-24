@@ -661,13 +661,23 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     super::written_memo::whole(ability, |ability| {
-        if let Some(texts) = super::each_other_player::texts(ability, written_in_group) {
+        if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
             return texts;
         }
-        let mut texts = written_in_group(ability);
-        super::each_other_player::keep_opponents(ability, &mut texts);
+        let mut texts = written_of_cards(ability);
+        super::mp1_spells::keep_cards(ability, &mut texts);
         texts
     })
+}
+
+/// [`written_variants`] before a limit on the spell cast is told apart from one on the card.
+fn written_of_cards(ability: &Ability) -> Vec<String> {
+    if let Some(texts) = super::each_other_player::texts(ability, written_in_group) {
+        return texts;
+    }
+    let mut texts = written_in_group(ability);
+    super::each_other_player::keep_opponents(ability, &mut texts);
+    texts
 }
 
 /// [`written_variants`] before "each other player" is told apart from "each opponent".

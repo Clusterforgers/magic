@@ -47,6 +47,7 @@ pub(super) fn r6012f_offered(
             offerable: true,
             x: 0,
             least_x: 0,
+            given: None,
         })
         .collect()
 }

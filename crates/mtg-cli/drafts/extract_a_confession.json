@@ -21,29 +21,42 @@
                         "as": "opponent",
                         "effects": [
                           {
-                            "Sacrifice": {
+                            "Choose": {
                               "who": { "Bound": "opponent" },
-                              "filter": [
-                                { "Type": "Creature" },
-                                {
-                                  "Compare": {
-                                    "stat": "Power",
-                                    "op": "Ge",
-                                    "to": {
-                                      "Greatest": {
-                                        "of": [
-                                          { "Type": "Creature" },
-                                          { "ControlledBy": { "Bound": "opponent" } }
-                                        ],
-                                        "stat": "Power"
+                              "from": {
+                                "Each": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": { "Bound": "opponent" } },
+                                  {
+                                    "Compare": {
+                                      "stat": "Power",
+                                      "op": "Ge",
+                                      "to": {
+                                        "Greatest": {
+                                          "of": [
+                                            { "Type": "Creature" },
+                                            { "ControlledBy": { "Bound": "opponent" } }
+                                          ],
+                                          "stat": "Power"
+                                        }
                                       }
                                     }
                                   }
-                                }
-                              ]
+                                ]
+                              },
+                              "as": "card"
                             }
-                          }
+                          },
+                          { "Bind": { "what": { "Bound": "card" }, "as": "picks", "adds": true } },
+                          { "Reveal": { "what": { "Bound": "card" } } }
                         ]
+                      }
+                    },
+                    {
+                      "Sacrifice": {
+                        "who": "EachPlayer",
+                        "filter": [{ "Is": { "Bound": "picks" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
                       }
                     }
                   ],

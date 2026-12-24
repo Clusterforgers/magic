@@ -37,23 +37,36 @@
                   "as": "player",
                   "effects": [
                     {
-                      "Sacrifice": {
+                      "Choose": {
                         "who": { "Bound": "player" },
-                        "filter": [
-                          { "Type": "Creature" },
-                          {
-                            "GreatestAmong": {
-                              "stat": "Power",
-                              "group": [
-                                { "Type": "Creature" },
-                                { "ControlledBy": { "Bound": "player" } }
-                              ]
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "ControlledBy": { "Bound": "player" } },
+                            {
+                              "GreatestAmong": {
+                                "stat": "Power",
+                                "group": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": { "Bound": "player" } }
+                                ]
+                              }
                             }
-                          }
-                        ]
+                          ]
+                        },
+                        "as": "card"
                       }
-                    }
+                    },
+                    { "Bind": { "what": { "Bound": "card" }, "as": "picks", "adds": true } },
+                    { "Reveal": { "what": { "Bound": "card" } } }
                   ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Is": { "Bound": "picks" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
                 }
               }
             ]

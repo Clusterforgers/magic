@@ -27,19 +27,12 @@
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "In": "Exile" },
-                      { "ExiledWith": "This" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "spell"
+                "CastFromZone": {
+                  "what": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "free": true,
+                  "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
+              }
             ]
           }
         }

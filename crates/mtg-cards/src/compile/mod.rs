@@ -37,6 +37,8 @@ pub use keywords::quality_word as protection_quality_word;
 pub use keywords::read as read_keyword;
 pub use keywords::read_all as read_keywords;
 pub(crate) use keywords::split_items;
+/// The limits a text sets on the spell cast, set on the spell.
+pub use read::mp1_spells::limited as mp1_limited;
 pub use read::subtypes::creature_types;
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,
@@ -118,7 +120,12 @@ pub fn compile_among(printed: &PrintedCard, known: Option<&BTreeSet<String>>) ->
             abilities: crate::dk1c5_rooms::dk1c5_this_door(
                 read_face(index, shown, known, &mut listed),
                 index,
-            ),
+            )
+            .into_iter()
+            .map(|ability| {
+                read::mp1_spells::limited(&ability, &shown.oracle_text).unwrap_or(ability)
+            })
+            .collect(),
         });
     }
     let card = build(printed, faces, &mut listed);

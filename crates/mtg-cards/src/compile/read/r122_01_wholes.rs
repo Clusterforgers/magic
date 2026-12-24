@@ -87,7 +87,8 @@ mod tests {
             match shape.as_slice() {
                 [one] => {
                     assert_eq!(r122_01_whole_read(text).as_ref(), Some(one), "{text}");
-                    assert!(written_variants(one).contains(text), "{text}");
+                    let one = super::super::mp1_spells::compiled(one, text);
+                    assert!(written_variants(&one).contains(text), "{text}");
                 }
                 [first, second] => {
                     assert_eq!(r122_01_pair_read(text).as_ref(), Some(shape), "{text}");

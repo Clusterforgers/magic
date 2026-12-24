@@ -33,7 +33,7 @@ fn casts_while_searching(state: &GameState, id: ObjectId) -> bool {
 
 fn paid() -> Granted {
     Granted {
-        at_most: None,
+        faces: None,
         free: false,
         way: None,
         transformed: false,
@@ -125,7 +125,7 @@ pub(super) fn r7011_cast_pass(
                 next: Next::Again,
             },
             [card] if offered.contains(card) => Run::Cast(Cast {
-                at_most: None,
+                faces: None,
                 player,
                 card: *card,
                 free: false,

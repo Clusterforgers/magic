@@ -54,6 +54,7 @@ impl KeywordRules for Cipher {
                 },
                 Effect::CastFromZone {
                     at_most: None,
+                    spell: None,
                     rather: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,

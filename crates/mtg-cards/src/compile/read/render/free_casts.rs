@@ -30,6 +30,7 @@ pub(super) fn text(effects: &[Effect]) -> Option<(String, usize)> {
         },
         Effect::CastFromZone {
             at_most: None,
+            spell: None,
             rather: None,
             spend_as: crate::modify::SpendAs::Normal,
             who: Ref::You,

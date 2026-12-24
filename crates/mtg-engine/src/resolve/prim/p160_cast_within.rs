@@ -4,6 +4,7 @@
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::mp1_spell_limit::{Limit, faces_within, value_as};
 use super::wrong_effect;
 use crate::announce::Granted;
 use crate::choose::{CardsOptions, Choice, Target};
@@ -14,14 +15,14 @@ use crate::ways;
 /// Each pass asks the player for one card among those `from` names that can be cast now and fit what is left of the
 /// budget, or none; a card chosen is cast (`Run::Cast`), and once it is on the stack, or could not be cast, the effect
 /// runs again (`Next::Again`) with the card tried. A pass with nothing to offer, or no card chosen, ends the effect.
-/// The cards tried are bound under a name of the step, and the spells cast and their mana values, as the cards were
-/// before the cast, are kept numbers of the resolution, so a game rebuilt from its log asks the same questions.
+/// The cards tried are bound under a name of the step, and the spells cast and their mana values are kept numbers of the resolution, so a game rebuilt from its log asks the same questions.
 #[allow(clippy::too_many_lines)] // the budget, the offer, the cast and the pass after it
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::P160CastWithin {
         who,
         from,
         most,
+        spell,
         total,
         free,
     } = effect
@@ -60,46 +61,60 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Some(amount) => cx.scope.amount(amount)? > cast,
         None => true,
     };
-    let granted = Granted {
+    let limit = Limit {
+        spell: spell.as_ref(),
         at_most: None,
+        transformed: false,
+    };
+    let granted = |faces| Granted {
+        faces,
         free: *free,
         way: None,
         transformed: false,
         rather: None,
         spend_as: mtg_cards::modify::SpendAs::default(),
     };
-    let offered: Vec<(ObjectId, i64)> = if more {
-        cx.scope
-            .live_objects(from)?
-            .into_iter()
-            .filter(|card| {
-                !tried
-                    .iter()
-                    .any(|t| t.object().is_some_and(|o| o.id == card.id()))
-            })
-            .map(|card| (card.id(), i64::from(card.mana_value())))
-            .filter(|(_, value)| room.is_none_or(|room| *value <= room))
-            .filter(|(id, _)| ways::grantable(state, player, *id, &granted))
-            .collect()
-    } else {
-        Vec::new()
-    };
+    let mut offered: Vec<(ObjectId, Vec<Option<u8>>)> = Vec::new();
+    if more {
+        for card in cx.scope.live_objects(from)? {
+            if tried
+                .iter()
+                .any(|t| t.object().is_some_and(|o| o.id == card.id()))
+            {
+                continue;
+            }
+            let faces = faces_within(cx, card, limit)?
+                .unwrap_or_else(|| crate::faces::candidates(state, card.id()))
+                .into_iter()
+                .filter(|face| room.is_none_or(|room| value_as(cx, card.id(), *face) <= room))
+                .collect::<Vec<_>>();
+            if ways::grantable(state, player, card.id(), &granted(Some(faces.clone()))) {
+                offered.push((card.id(), faces));
+            }
+        }
+    }
     let mut answers = cx.journal().iter();
     match (answers.next(), answers.next()) {
         (None, _) if offered.is_empty() => Ok(Run::events(Vec::new())),
         (None, _) => Ok(Run::Ask(question(cx, player, &offered, room, *free))),
         (Some((by, Choice::Cards(cards))), None) if *by == player => match cards.as_slice() {
             [] => Ok(Run::events(Vec::new())),
-            [card] if offered.iter().any(|(id, _)| id == card) => Ok(Run::Cast(Cast {
-                at_most: None,
-                player,
-                card: *card,
-                free: *free,
-                way: None,
-                transformed: false,
-                rather: None,
-                spend_as: mtg_cards::modify::SpendAs::default(),
-            })),
+            [card] => {
+                let (_, faces) = offered
+                    .into_iter()
+                    .find(|(id, _)| id == card)
+                    .ok_or_else(|| unexpected("a card that is not offered"))?;
+                Ok(Run::Cast(Cast {
+                    faces: Some(faces),
+                    player,
+                    card: *card,
+                    free: *free,
+                    way: None,
+                    transformed: false,
+                    rather: None,
+                    spend_as: mtg_cards::modify::SpendAs::default(),
+                }))
+            }
             _ => Err(unexpected("a card that is not offered")),
         },
         (Some((by, Choice::Cards(cards))), Some((again, Choice::YesNo(was_cast))))
@@ -108,10 +123,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             let [card] = cards.as_slice() else {
                 return Err(unexpected("a cast of no card"));
             };
-            // The card as it was in exile: the whole card, whichever face was cast.
+            // The mana value of the spell cast, not of the card.
             let value = state
                 .object(*card)
-                .map_or(0, |card| i64::from(card.whole_card().mana_value()));
+                .map_or(0, |spell| i64::from(spell.mana_value()));
             let reference = state
                 .object(*card)
                 .map(crate::object::GameObject::reference)
@@ -163,7 +178,7 @@ impl Names {
 fn question(
     cx: &Cx<'_>,
     player: PlayerId,
-    offered: &[(ObjectId, i64)],
+    offered: &[(ObjectId, Vec<Option<u8>>)],
     room: Option<i64>,
     free: bool,
 ) -> Decision {

@@ -19,6 +19,7 @@
             },
             "effects": [
               { "LookAtTop": { "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
               {
                 "Choose": {
                   "from": {
@@ -41,7 +42,6 @@
                   "as": "kept2"
                 }
               },
-              { "Reveal": { "what": { "Bound": "top" } } },
               {
                 "Move": {
                   "what": { "Bound": "kept2" },
@@ -67,6 +67,7 @@
                   },
                   "then": [
                     { "LookAtTop": { "as": "top4" } },
+                    { "Reveal": { "what": { "Bound": "top4" } } },
                     {
                       "Choose": {
                         "from": { "Bound": "top4" },
@@ -75,7 +76,6 @@
                         "rest_as": "rest6"
                       }
                     },
-                    { "Reveal": { "what": { "Bound": "top4" } } },
                     {
                       "Move": {
                         "what": { "Bound": "kept5" },

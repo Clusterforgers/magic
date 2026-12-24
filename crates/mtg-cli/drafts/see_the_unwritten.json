@@ -11,6 +11,7 @@
           "Spell": {
             "effects": [
               { "LookAtTop": { "count": 8, "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
               {
                 "Choose": {
                   "from": {
@@ -45,7 +46,6 @@
                   "as": "kept2"
                 }
               },
-              { "Reveal": { "what": { "Bound": "top" } } },
               { "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} } } },
               { "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } }
             ]

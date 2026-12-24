@@ -6,6 +6,8 @@
  * come from the generated bindings, which a Rust test keeps in step with the server.
  */
 import type {
+  AskingView,
+  RunEntryView,
   AbilityRef,
   AttackerForecast,
   AttackerView,
@@ -575,6 +577,25 @@ function isSeatList(value: unknown): value is SeatList {
 }
 
 /** A seat and the name of its decision; a name this page does not know yet reads as a plain decision. */
+const isRunEntry = (value: unknown): value is RunEntryView =>
+  isRecord(value) &&
+  [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
+  [value.name, value.text].every((words) => words === undefined || isText(words))
+
+/** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
+function isAsking(value: unknown): value is AskingView {
+  if (!isRecord(value)) return false
+  const { clause, cause, run } = value
+  return (
+    [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
+    [value.name, value.text].every((words) => words === undefined || isText(words)) &&
+    (clause === undefined || (isIdList(clause) && clause.length === 2)) &&
+    (cause === undefined || (isRecord(cause) && isCount(cause.object) && isText(cause.name))) &&
+    (run === undefined ||
+      (isRecord(run) && isCount(run.id) && isCount(run.index) && isListOf(run.entries, isRunEntry)))
+  )
+}
+
 function isDeciding(value: unknown): value is DecidingView {
   return isRecord(value) && isCount(value.seat) && isText(value.kind)
 }
@@ -754,10 +775,12 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       if (v.show_after_ms !== undefined && !isCount(v.show_after_ms)) {
         return '"show_after_ms" must be a whole number of milliseconds'
       }
+      if (v.asking !== undefined && !isAsking(v.asking)) return '"asking" must say what asks the decision'
       return {
         type,
         id: v.id,
         decision: v.decision,
+        ...(v.asking === undefined ? {} : { asking: v.asking }),
         ...(v.deadline_ms === undefined ? {} : { deadline_ms: v.deadline_ms }),
         ...(v.show_after_ms === undefined ? {} : { show_after_ms: v.show_after_ms }),
       }

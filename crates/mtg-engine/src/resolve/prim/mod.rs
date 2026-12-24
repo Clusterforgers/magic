@@ -114,6 +114,7 @@ mod modal;
 mod monstrosity;
 mod move_counters;
 mod moved_as;
+mod mp1_spell_limit;
 mod one_of;
 mod p158_triggers_of;
 mod p160_cast_within;

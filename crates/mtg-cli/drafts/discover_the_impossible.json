@@ -21,15 +21,12 @@
               },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled4" } },
-                      { "In": "Exile" },
-                      { "Type": "Instant" },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 2 } }
-                    ]
-                  },
-                  "free": true
+                  "what": { "Each": [{ "Is": { "Bound": "exiled4" } }, { "In": "Exile" }] },
+                  "free": true,
+                  "spell": [
+                    { "Type": "Instant" },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": 2 } }
+                  ]
                 }
               },
               { "Move": { "what": { "Bound": "exiled4" }, "to": "Hand" } }

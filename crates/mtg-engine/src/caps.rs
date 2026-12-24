@@ -333,6 +333,7 @@ const RUNS: &[&str] = &[
     "Effect.BecomeForetold",
     "Effect.CastFromZone",
     "Effect.CastFromZone.AtMost",
+    "Effect.CastFromZone.Spell",
     "Effect.CastFromZone.Transformed",
     "Effect.P160CastWithin",
     "Effect.Destroy",
@@ -1083,6 +1084,7 @@ const RUNS: &[&str] = &[
     "Amount.Kicks",
     "Amount.AdditionalPaid",
     "Amount.R117AdditionalPaidWith",
+    "Amount.KeywordPaid",
     "Amount.Mutations",
     "Amount.Promised",
     "Amount.ResolvedThisTurn",
@@ -1986,6 +1988,7 @@ mod tests {
     #[case::casting_during_a_resolution("Effect.CastFromZone", true)]
     #[case::casting_during_a_resolution_transformed("Effect.CastFromZone.Transformed", true)]
     #[case::casting_during_a_resolution_up_to_a_value("Effect.CastFromZone.AtMost", true)]
+    #[case::casting_a_spell_of_a_kind_during_a_resolution("Effect.CastFromZone.Spell", true)]
     #[case::cascading("Keyword.Cascade", true)]
     #[case::convoking("Keyword.Convoke", true)]
     #[case::delving("Keyword.Delve", true)]

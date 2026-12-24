@@ -87,8 +87,6 @@
                             "CastFromZone": {
                               "what": {
                                 "Each": [
-                                  { "Supertype": "Legendary" },
-                                  { "Not": { "Type": "Land" } },
                                   { "OwnedBy": "You" },
                                   {
                                     "AnyOf": [
@@ -99,7 +97,8 @@
                                   }
                                 ]
                               },
-                              "free": true
+                              "free": true,
+                              "spell": [{ "Supertype": "Legendary" }]
                             }
                           }
                         ]

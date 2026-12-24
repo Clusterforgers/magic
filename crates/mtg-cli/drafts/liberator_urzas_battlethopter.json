@@ -21,19 +21,12 @@
         },
         {
           "Triggered": {
-            "when": {
-              "SpellCast": {
-                "what": [
-                  "Spell",
-                  {
-                    "Test": {
-                      "left": { "Stat": { "of": "Candidate", "stat": "ManaSpent" } },
-                      "op": "Gt",
-                      "right": { "Stat": { "of": "This", "stat": "Power" } }
-                    }
-                  }
-                ],
-                "by": "You"
+            "when": { "SpellCast": { "by": "You" } },
+            "if": {
+              "Compare": {
+                "left": { "Stat": { "of": "Triggering", "stat": "ManaSpent" } },
+                "op": "Gt",
+                "right": { "Stat": { "of": "This", "stat": "Power" } }
               }
             },
             "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]

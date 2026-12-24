@@ -14,6 +14,7 @@ pub const EXILED_SLOT: &str = "exiled";
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
 )]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum ZoneKind {
     /// The battlefield (the default place to look).
     #[default]

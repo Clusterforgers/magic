@@ -28,6 +28,7 @@ impl Writer<'_> {
         let found = Ref::Bound(FOUND.to_owned());
         let cast_it = Effect::CastFromZone {
             at_most: None,
+            spell: None,
             rather: None,
             spend_as: crate::modify::SpendAs::default(),
             who: Ref::You,

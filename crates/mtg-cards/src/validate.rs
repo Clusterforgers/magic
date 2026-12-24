@@ -1654,6 +1654,7 @@ impl<'a> Walker<'a> {
                     );
                 }
             }
+            Amount::KeywordPaid(_) => self.uses("Amount", "KeywordPaid"),
             Amount::CardsAbove { filter, .. } => self.w2c_selector_amount("CardsAbove", filter),
             Amount::ManaSymbols { of, .. } => self.at("of", |w| w.reference(of, Kind::Object)),
             Amount::SourcesDealtDamage(who) => self.player_amount("SourcesDealtDamage", who),
@@ -4941,6 +4942,13 @@ impl Walker<'_> {
         ) {
             self.uses("Effect", "CastFromZone.AtMost");
         }
+        if matches!(
+            effect,
+            Effect::CastFromZone { spell: Some(_), .. }
+                | Effect::P160CastWithin { spell: Some(_), .. }
+        ) {
+            self.uses("Effect", "CastFromZone.Spell");
+        }
         match effect {
             Effect::Move {
                 to: Destination::Battlefield { .. },
@@ -5501,12 +5509,16 @@ impl Walker<'_> {
                 rather,
                 free,
                 at_most,
+                spell,
                 ..
             } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("what", |w| w.reference(what, Kind::Object));
                 if let Some(most) = at_most {
                     w.at("at_most", |w| w.amount(most));
+                }
+                if let Some(spell) = spell {
+                    w.at("spell", |w| w.selector(spell));
                 }
                 if let Some(cost) = rather {
                     if *free || way.is_some() {
@@ -5544,6 +5556,7 @@ impl Walker<'_> {
                 who,
                 from,
                 most,
+                spell,
                 total,
                 ..
             } => {
@@ -5551,6 +5564,9 @@ impl Walker<'_> {
                 w.at("from", |w| w.reference(from, Kind::Object));
                 if let Some(most) = most {
                     w.at("most", |w| w.amount(most));
+                }
+                if let Some(spell) = spell {
+                    w.at("spell", |w| w.selector(spell));
                 }
                 if let Some(total) = total {
                     w.at("total", |w| w.amount(total));

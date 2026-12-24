@@ -1324,6 +1324,7 @@ mod r5520_foretold_named;
 mod r6402_change_roll;
 mod r6402_dice_facts;
 mod rk3_idioms;
+mod rk4_writers;
 mod rr1_lasting;
 mod rr1_passes;
 mod t15d_spend;

@@ -12,6 +12,7 @@
             "when": { "StepBegins": { "step": "Upkeep" } },
             "effects": [
               { "LookAtTop": { "who": "Triggering", "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
               {
                 "Choose": {
                   "who": "Triggering",
@@ -33,7 +34,6 @@
                   "as": "kept2"
                 }
               },
-              { "Reveal": { "what": { "Bound": "top" } } },
               { "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} } } },
               {
                 "Move": {

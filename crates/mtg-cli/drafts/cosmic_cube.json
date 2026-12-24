@@ -16,30 +16,25 @@
             "effects": [
               { "LookAtTop": { "count": 6, "as": "top" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "top" } },
-                      { "In": "Library" },
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Le",
-                          "to": {
-                            "Greatest": {
-                              "of": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }],
-                              "stat": "Power"
-                            }
+                "CastFromZone": {
+                  "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
+                  "free": true,
+                  "spell": [
+                    {
+                      "Compare": {
+                        "stat": "ManaValue",
+                        "op": "Le",
+                        "to": {
+                          "Greatest": {
+                            "of": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }],
+                            "stat": "Power"
                           }
                         }
                       }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked2"
+                    }
+                  ]
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked2" }, "free": true } },
               {
                 "Move": {
                   "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },

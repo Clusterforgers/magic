@@ -51,6 +51,8 @@ pub(crate) struct Optional {
     pub(crate) x: u32,
     /// The least X such a kicker allows ("X can't be 0").
     pub(crate) least_x: u32,
+    /// The keyword that gives the cost when the card does not print it.
+    pub(crate) given: Option<mtg_cards::value::PaidKeyword>,
 }
 
 impl Optional {
@@ -66,6 +68,7 @@ impl Optional {
             offerable: true,
             x: 0,
             least_x: 0,
+            given: None,
         }
     }
 }
@@ -136,6 +139,7 @@ fn read_cost(printed: Printed) -> Optional {
         offerable: false,
         x: 0,
         least_x: 0,
+        given: None,
     };
     // A promise costs nothing and is always offered; who gets the gift is chosen with it (`offered_once`).
     if kind == OptionalKind::Gift {
@@ -187,6 +191,7 @@ fn read_cost(printed: Printed) -> Optional {
         offerable: payable,
         least_x: if x > 0 { super::x::least_of(&cost) } else { 0 },
         x,
+        given: None,
     }
 }
 
@@ -279,17 +284,36 @@ pub(crate) fn payments(card: &CardDefinition, paid: &[usize], kind: OptionalKind
     }
     let kinds: Vec<OptionalKind> = printed(card).map(|cost| cost.kind).collect();
     // A number from `gift::SEAT_BASE` up is a gift promised to a seat.
-    // A number past the printed costs is a replicate cost a static ability gives (`read`), paid as a kick.
+    // A number past the printed costs is a cost the spell was given, which no `kind` counts (`mp1_given_costs`).
     let kind_of = |index: usize| {
         if index >= gift::SEAT_BASE {
             Some(OptionalKind::Gift)
         } else {
-            kinds.get(index).copied().or(Some(OptionalKind::Kicker))
+            kinds.get(index).copied()
         }
     };
     paid.iter()
         .filter(|index| kind_of(**index) == Some(kind))
         .count()
+}
+
+/// Whether a spell or permanent of `card` that paid the costs `paid` is kicked for other objects: a kicker or multikicker of
+/// its own was paid, or a sticker kicker (`choices`), and not replicate or squad (CR 702.33d).
+pub(crate) fn kicked(card: &CardDefinition, paid: &[usize], choices: &Choices) -> bool {
+    payments(card, paid, OptionalKind::Kicker) > 0 || !choices.r114_stickers().is_empty()
+}
+
+/// The names of the optional costs a card prints, by index; empty for one without a keyword.
+pub(crate) fn printed_names(card: &CardDefinition) -> Vec<&'static str> {
+    printed(card).map(|cost| cost.name).collect()
+}
+
+/// The optional costs open to the spell `spell` as it is cast ([`read`]).
+pub(crate) fn optional_costs_of(
+    state: &GameState,
+    spell: mtg_core::ids::ObjectId,
+) -> Vec<Optional> {
+    read(state, &What::Spell(spell))
 }
 
 /// Whether the Kicker of `card` with this cost is among the optional costs `paid` names ("kicked with its {W} kicker").
@@ -310,8 +334,9 @@ pub(crate) fn r117_paid_with(card: &CardDefinition, paid: &[usize], cost: &Cost)
     paid.iter().filter(|index| matching.contains(index)).count()
 }
 
-/// The optional costs of a spell, in the order the card prints them, then the replicate costs static abilities give it
-/// that it does not print ("Each instant and sorcery spell you cast has replicate", CR 702.56b).
+/// The optional costs of a spell, in the order the card prints them, then the costs of the keywords static abilities give
+/// it that it does not print ("Each instant and sorcery spell you cast has replicate", CR 702.56b; casualty, conspire,
+/// offspring).
 pub(super) fn read(state: &GameState, what: &What) -> Vec<Optional> {
     let What::Spell(spell) = what else {
         return Vec::new();
@@ -328,16 +353,19 @@ pub(super) fn read(state: &GameState, what: &What) -> Vec<Optional> {
         .collect();
     let given = crate::spell_keywords::given_to_spell(state, object.controller(), *spell);
     for keyword in &given {
-        if matches!(keyword, Keyword::Replicate(_))
+        if let Some(counted) = crate::mp1_given_costs::counted(keyword)
             && !printed_keywords.contains(&keyword)
             && let Some(extra) = keywords::rules(keyword).additional_cost(keyword)
         {
-            costs.push(read_cost(Printed {
-                kind: extra.kind,
-                name: extra.name,
-                cost: extra.cost,
-                repeatable: extra.repeatable,
-            }));
+            costs.push(Optional {
+                given: Some(counted),
+                ..read_cost(Printed {
+                    kind: extra.kind,
+                    name: extra.name,
+                    cost: extra.cost,
+                    repeatable: extra.repeatable,
+                })
+            });
         }
     }
     // Each sticker kicker the caster's spells have is a cost of its own, paid at most once (the Wicker Picker rulings).
