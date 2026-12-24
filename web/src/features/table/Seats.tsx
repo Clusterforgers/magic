@@ -24,7 +24,6 @@ import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
 import { FOLD_LANDS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useBoardFade } from './useBoardFade'
-import { useBoxHeight } from './useBoxHeight'
 import { useEdgeFade } from './useEdgeFade'
 import { useLeadInView } from './useLeadInView'
 import { useContentBox } from './useZoneFit'
@@ -268,13 +267,15 @@ interface OpponentsProps {
   onFocusSeat: (seat: PlayerId) => void
   /** The large board folds its lands into a chip (a phone; a grid folds its own). */
   foldLands?: boolean
+  /** The height of the opponents' row and yours together in px, which the split of the two does not change. */
+  room: number
 }
 
 /**
  * The opponents' area. Grid mode: one opponent is a wide board beside a pod column, more are two or three columns of
  * a one-line pod over a board. Focus mode: a strip of tiles, two lines high, and the focused opponent's board below.
  */
-export function Opponents({ plan, size, pod, onFocusSeat, foldLands = false }: OpponentsProps) {
+export function Opponents({ plan, size, pod, onFocusSeat, foldLands = false, room }: OpponentsProps) {
   if (plan.shape === 'focus') {
     return (
       <div data-layout="focus" className="flex min-h-0 min-w-0 flex-col gap-2">
@@ -295,7 +296,7 @@ export function Opponents({ plan, size, pod, onFocusSeat, foldLands = false }: O
       </div>
     )
   }
-  return <OpponentGrid plan={plan} size={size} />
+  return <OpponentGrid plan={plan} size={size} room={room} />
 }
 
 /** The seat's result as a thin strip: its name and how it left the game. */
@@ -319,7 +320,7 @@ export function LeftStrip({ seat }: { seat: PlayerId }) {
  * The boards of several opponents, each in a bordered frame, all at one card size (`gridCard.ts`). A seat that left the game is a thin strip over the
  * grid, so the seats still playing share its space.
  */
-function OpponentGrid({ plan, size }: { plan: SeatPlan; size: CardSize }) {
+function OpponentGrid({ plan, size, room }: { plan: SeatPlan; size: CardSize; room: number }) {
   const gone = usePlay(
     useShallow((state) => plan.boards.filter((seat) => playerOf(state, seat)?.lost != null)),
   )
@@ -338,9 +339,8 @@ function OpponentGrid({ plan, size }: { plan: SeatPlan; size: CardSize }) {
   const zoom = useMemo(() => ({ zoomed, setZoomed }), [zoomed])
   const row = useRef<HTMLDivElement>(null)
   useZoomClose(zoom, row)
-  // So do the pods of frames too low for a wrapped pod over a row of cards (a short window, `gridPodsOneRow`).
-  const grid = useRef<HTMLDivElement>(null)
-  const oneRow = gridPodsOneRow(plan, playing.length, useBoxHeight(grid))
+  // So do the pods of a table too low for a wrapped pod over a row of cards (a short window, `gridPodsOneRow`).
+  const oneRow = gridPodsOneRow(plan, gone.length, room)
   return (
     <BoardZoomContext value={zoom}>
       <LandsShownContext value={shown}>
@@ -364,7 +364,6 @@ function OpponentGrid({ plan, size }: { plan: SeatPlan; size: CardSize }) {
               </div>
             )}
             <div
-              ref={grid}
               data-layout="grid"
               data-columns={columns}
               hidden={zoomed !== null}

@@ -126,7 +126,7 @@ export interface DevSearch {
   tour?: string
   /** Opens the rules lexicon, at this search; `1` with none. */
   lexicon?: string
-  /** Permanents for each seat of a crowded table (8 to 60): 40 when missing, about a mid-game Commander board at 20. */
+  /** Permanents for each seat of a crowded table (3 to 60): 40 when missing, about a mid-game Commander board at 20. */
   permanents?: number
   /** Seats in two teams, even against odd seats: `2v2` (`teams`) or `2hg` (Two-Headed Giant, shared life). */
   teams?: DevTeams
@@ -219,7 +219,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
     permanents:
       typeof search.permanents === 'number' &&
       Number.isInteger(search.permanents) &&
-      search.permanents >= 8 &&
+      search.permanents >= 3 &&
       search.permanents <= 60
         ? search.permanents
         : undefined,

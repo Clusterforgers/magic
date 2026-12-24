@@ -240,6 +240,7 @@ const Table = memo(function Table() {
                                           pod={table.opponentPod}
                                           onFocusSeat={setChosen}
                                           foldLands={regions.phone && foldsLands(plan, folding, true)}
+                                          room={table.regions.opponents + table.regions.own}
                                         />
                                       )
                                     }

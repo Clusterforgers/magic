@@ -85,14 +85,18 @@ export const crowdFoldsLands = (seats: SeatPlan): boolean =>
 /** The least height of a grid's frame that holds a pod wrapped over several lines and a row of the board's cards. */
 export const WRAPPED_POD_FRAME_PX = 260
 
+/** The strip a seat that left the game takes over a grid's frames (`LeftStrip`), with the gap under it. */
+export const LEFT_STRIP_PX = 32
+
 /**
- * Whether the pods of a grid of opponents keep to two lines (`SeatPanel`'s `oneRow`): a crowded grid, and any grid
- * whose frames, `height` px of rows together, are too low for a wrapped pod over a row of cards (a short window).
+ * Whether the pods of a grid of opponents keep to two lines (`SeatPanel`'s `oneRow`): a crowded grid, and any grid at
+ * a table whose board rows, `room` px together, are too low for a wrapped pod over a row of cards in half of them (a
+ * short window). The split shares the room out by the height of these pods, so the choice reads the room alone, never
+ * the height of the opponents' row, which follows from it. `gone` seats that left take a strip each.
  */
-export function gridPodsOneRow(seats: SeatPlan, playing: number, height: number | null): boolean {
+export function gridPodsOneRow(seats: SeatPlan, gone: number, room: number): boolean {
   if (crowdFoldsLands(seats)) return true
-  const rows = Math.ceil(Math.max(1, playing) / Math.max(1, seats.columns))
-  return height !== null && height / rows < WRAPPED_POD_FRAME_PX
+  return room - gone * LEFT_STRIP_PX < 2 * (WRAPPED_POD_FRAME_PX + 2 * ZONE_GAP_PX)
 }
 
 /** The most of a prompt sheet's overhang the split keeps free above the strip: two lines of a prompt. */
