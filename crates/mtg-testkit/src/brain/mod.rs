@@ -331,7 +331,8 @@ impl HeuristicBot {
         let mut search =
             Search::new(self.seat, self.settings, key).capped(clock::cap(self.started));
         let world;
-        let engine = if self.settings.fair && pending {
+        // Every level: the real table's hidden cards and coming coins are not the seat's to know.
+        let engine = if pending {
             let mut redealt = engine.clone();
             redealt.redeal(self.seat, key);
             world = redealt;
