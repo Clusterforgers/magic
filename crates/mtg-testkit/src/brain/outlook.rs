@@ -13,7 +13,7 @@ use super::threat::{engine_value, held_interaction, traits};
 pub const FEATURES: usize = NAMES.len();
 
 /// What each number of a player says.
-pub const NAMES: [&str; 39] = [
+pub const NAMES: [&str; 46] = [
     "life",
     "life_root",
     "low",
@@ -38,7 +38,7 @@ pub const NAMES: [&str; 39] = [
     "commander_hits",
     "library_low",
     "grave",
-    "grave_body",
+    "material",
     "active",
     "next",
     "threatened",
@@ -53,6 +53,39 @@ pub const NAMES: [&str; 39] = [
     "own_worth",
     "round",
     "tapped_power",
+    "flying",
+    "toughness",
+    "lifelink",
+    "invested",
+    "nontoken",
+    "rules",
+    "cards",
+];
+
+/// The most a number says, by its place in [`NAMES`]: a creature grown without end is worth no more than one that wins
+/// anyway, and a judgement fitted on games stays within what it saw.
+const MOST: [(usize, f64); 21] = [
+    (39, 40.0),
+    (40, 60.0),
+    (41, 20.0),
+    (42, 80.0),
+    (43, 25.0),
+    (44, 60.0),
+    (6, 14.0),
+    (7, 20.0),
+    (9, 20.0),
+    (10, 20.0),
+    (11, 200.0),
+    (12, 40.0),
+    (13, 60.0),
+    (14, 60.0),
+    (15, 60.0),
+    (16, 100.0),
+    (17, 20.0),
+    (18, 80.0),
+    (21, 1.0),
+    (3, 10.0),
+    (38, 60.0),
 ];
 
 /// One player's numbers, in the order of [`NAMES`].
@@ -61,6 +94,12 @@ pub type Reading = [f64; FEATURES];
 /// A small count as a float.
 fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
+}
+
+/// A count of sources back as a whole number.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+const fn sources_of(count: f64) -> usize {
+    count as usize
 }
 
 /// A truth as a number.
@@ -92,6 +131,17 @@ pub fn readings(seen: &Seen<'_>) -> Vec<(PlayerId, Reading)> {
             if *player == seen.seat() {
                 own(seen, out[7], &mut out);
             }
+            out[24] = (super::eval::CARD * out[4].min(8.0)
+                + super::eval::mana_value_of(sources_of(out[7]))
+                + out[11]
+                + out[16]
+                + out[17]
+                + out[18])
+                / 10.0;
+            for (at, most) in MOST {
+                out[at] = out[at].min(most);
+            }
+            out[45] = out[4] + out[43];
             (*player, out)
         })
         .collect()
@@ -114,6 +164,11 @@ fn standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], out: &mut Readin
         out[9] += is(source && !body.tapped);
         out[18] += engine_value(seen, body, bodies);
         out[19] += is(seen.is_commander(body.id));
+        if !body.is_land() {
+            out[42] += f64::from(body.mana_value);
+            out[43] += is(body.mana_value > 0);
+            out[44] += count(body.rules.min(4));
+        }
         if body.is_creature() {
             let worth = creature_value(body);
             let power = f64::from(body.power());
@@ -127,6 +182,9 @@ fn standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], out: &mut Readin
                 }
                 out[38] += power * is(body.tapped);
             }
+            out[39] += power * is(body.keys.flying);
+            out[40] += f64::from(body.toughness());
+            out[41] += power * is(body.keys.lifelink);
             out[15] += is(!body.cant_block && !body.tapped) * f64::from(body.toughness().min(6));
         } else if body.chars.types.contains(CardType::Planeswalker) {
             out[17] += f64::from(body.loyalty);

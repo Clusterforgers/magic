@@ -59,6 +59,18 @@ pub fn named(name: &str) -> Option<Config> {
         match name {
             "sense" => knobs.sense = value,
             "sims" => settings.sims = value as u32,
+            "eval" => settings.weights.outlook = value,
+            "rivals" => settings.weights.rivals = value,
+            "strongest" => settings.weights.strongest = value,
+            "life" => settings.weights.life = value,
+            "card" => settings.weights.card = value,
+            "early" => settings.weights.early_source = value,
+            "late" => settings.weights.late_source = value,
+            "defend" => settings.weights.defend = value,
+            "press" => settings.weights.press = value,
+            "lethal" => settings.weights.lethal_against = value,
+            "kill" => settings.weights.lethal_for = value,
+            "held" => settings.weights.held = value,
             _ => {
                 if let Some(deep) = &mut settings.deep {
                     change(deep, name, value);
