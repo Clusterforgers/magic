@@ -150,6 +150,7 @@ fn owl() -> std::sync::Arc<mtg_cards::CardDefinition> {
     let may = Effect::May {
         who: Ref::You,
         effects: vec![gain_life(3)],
+        bind: None,
     };
     watcher("Owl", when::any_creature_dies(), vec![may])
 }

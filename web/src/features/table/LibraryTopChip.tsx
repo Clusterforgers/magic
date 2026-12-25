@@ -1,4 +1,4 @@
-/** The chip beside your library chip that shows the top card you may look at, and opens it to cast or play it. */
+/** The chip beside a library chip that shows the top card you may look at, and opens it to cast or play it. */
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -6,7 +6,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId, PlayerView } from '@/protocol/generated'
 import { CardRow } from './CardRow'
-import { seenTop, topChipName, topDialogLine } from './libraryTop'
+import { seenTop, topChipName, topDialogLine, topWhere } from './libraryTop'
 import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { usePreviewStore } from './preview'
@@ -18,19 +18,21 @@ import { useClosesOnPlay } from './useClosesOnPlay'
 const THUMB_PX = 20
 
 interface LibraryTopChipProps {
-  /** Your own seat; the chip draws nothing for another seat or while no top card is seen. */
+  /** The seat whose library it is; the chip draws nothing while you see no top card of it. */
   player: PlayerView
+  /** The seat's name, for a library that is not yours. */
+  owner?: string
   density?: Exclude<ChipDensity, 'tile'>
   /** The width of the picture in px: 16 where the chip stands in a 28 px row (a pod panel). */
   thumb?: number
 }
 
 /**
- * The top card of your library while you may look at it: its picture and the library's icon, with the ring and mark of
+ * The top card of a library while you may look at it: its picture and the library's icon, with the ring and mark of
  * a legal card while a permission (Sigarda, Future Sight, Bolas's Citadel) lets you cast or play it now. The click opens
  * the card, and a click on it there casts or plays it, as a card of the graveyard does.
  */
-export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: LibraryTopChipProps) {
+export function LibraryTopChip({ player, owner, density = 'line', thumb = THUMB_PX }: LibraryTopChipProps) {
   const top = seenTop(player)
   const name = usePlay((state) => (top === undefined ? undefined : state.objectsById[top]?.name))
   const ids = useMemo(() => (top === undefined ? [] : [top]), [top])
@@ -53,8 +55,8 @@ export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: L
         variant="outline"
         size="xs"
         aria-haspopup="dialog"
-        aria-label={topChipName(name, legal)}
-        title={`Top of your library: ${name}`}
+        aria-label={topChipName(name, legal, owner)}
+        title={`Top of ${topWhere(owner)}: ${name}`}
         data-zone="library-top"
         data-legal={legal ? 1 : undefined}
         onClick={() => setOpenFor(top)}
@@ -77,9 +79,9 @@ export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: L
       </Button>
       <Dialog open={open} onOpenChange={change}>
         <DialogContent {...closes}>
-          <DialogTitle>Top of your library</DialogTitle>
+          <DialogTitle>Top of {topWhere(owner)}</DialogTitle>
           <DialogDescription>{topDialogLine(legal)}</DialogDescription>
-          <CardRow ids={ids} label="The top card of your library" size="normal" />
+          <CardRow ids={ids} label={`The top card of ${topWhere(owner)}`} size="normal" />
         </DialogContent>
       </Dialog>
     </>

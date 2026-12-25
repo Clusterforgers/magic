@@ -18,8 +18,14 @@
               }
             },
             "effects": [
-              { "Move": { "what": "Triggering", "to": { "Battlefield": {} } } },
-              { "PutCounters": { "on": "Triggering", "counter": { "Other": "death" } } }
+              {
+                "Move": {
+                  "what": "Triggering",
+                  "to": { "Battlefield": { "under": "You" } },
+                  "as": "returned"
+                }
+              },
+              { "PutCounters": { "on": { "Bound": "returned" }, "counter": { "Other": "death" } } }
             ]
           }
         },

@@ -24,6 +24,7 @@ impl Writer<'_> {
             Effect::May {
                 who: Ref::You,
                 effects: now,
+                bind: None,
             },
             Effect::If {
                 condition: Condition::Not(missed),

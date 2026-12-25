@@ -325,16 +325,16 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
         return face_down_only(state, player, card);
     }
     let allowed = match zone {
-        Zone::Hand(owner) | Zone::Command(owner) => owner == player,
-        // Another player's graveyard is open only to a permission that names its cards or their owner (`Cast::covers`).
-        Zone::Graveyard(owner) => {
-            owner == player
-                || cast_permissions(state)
-                    .iter()
-                    .any(|permission| permission.covers(state, player, card))
+        Zone::Command(owner) => owner == player,
+        // Another player's graveyard, hand or library is open only to a permission that names its cards or their owner
+        // (`Cast::covers`). Only the top card of a library may be cast, by a permission.
+        Zone::Graveyard(owner) | Zone::Hand(owner) | Zone::Library(owner) => {
+            (!matches!(zone, Zone::Library(_)) || state.zone(zone).last() == Some(&id))
+                && (owner == player
+                    || cast_permissions(state)
+                        .iter()
+                        .any(|permission| permission.covers(state, player, card)))
         }
-        // Only the top card of a library may be cast, by a permission.
-        Zone::Library(owner) => owner == player && state.zone(zone).last() == Some(&id),
         Zone::Exile => true,
         Zone::Battlefield | Zone::PhasedOut | Zone::Stack => false,
     };
@@ -350,7 +350,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     if both_halves(card) {
         return Vec::new();
     }
-    let in_hand = matches!(zone, Zone::Hand(_));
+    let in_hand = zone == Zone::Hand(player);
     // A commander is cast from its owner's command zone for its mana cost and the tax (CR 903.8), a Satchel card for its
     // mana cost like a card in hand.
     let from_command =
@@ -1785,22 +1785,31 @@ fn why_as_is(
     }
 }
 
-/// The cards `player` may be able to cast, in the zones other than the hand: their graveyard (and the other players'
-/// while a permission names the owner of the graveyard cards it covers), exile, the top of the library.
+/// The cards `player` may be able to cast, in the zones other than their hand: their graveyard, exile, the top of their
+/// library, and the graveyards, the hands or the top cards of the libraries of the other players while a permission names
+/// the cards of such a zone or their owner.
 pub(crate) fn elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
     let mut found: Vec<ObjectId> = state.zone(Zone::Graveyard(player)).to_vec();
-    if cast_permissions(state)
-        .iter()
-        .any(|cast| cast.from == Some(ZoneKind::Graveyard) && cast.names_owner())
-    {
-        for other in state
+    let opened = |zone: ZoneKind| {
+        cast_permissions(state)
+            .iter()
+            .any(|cast| cast.cle3_opens_others(zone))
+    };
+    let others = || {
+        state
             .players()
             .iter()
             .map(crate::player::Player::id)
             .filter(|p| *p != player)
-        {
-            found.extend(state.zone(Zone::Graveyard(other)).iter().copied());
-        }
+    };
+    if opened(ZoneKind::Graveyard) {
+        found.extend(others().flat_map(|other| state.zone(Zone::Graveyard(other)).iter().copied()));
+    }
+    if opened(ZoneKind::Hand) {
+        found.extend(others().flat_map(|other| state.zone(Zone::Hand(other)).iter().copied()));
+    }
+    if opened(ZoneKind::Library) {
+        found.extend(others().filter_map(|other| state.zone(Zone::Library(other)).last().copied()));
     }
     found.extend(state.zone(Zone::Exile).iter().copied());
     found.extend(state.zone(Zone::Library(player)).last().copied());

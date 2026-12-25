@@ -24,8 +24,8 @@
                     { "SetPT": { "power": 5, "toughness": 5 } },
                     { "SetColors": ["Black"] },
                     { "SetCreatureTypes": ["Phyrexian", "Horror"] },
-                    { "AddType": "Creature" },
                     { "AddType": "Artifact" },
+                    { "AddType": "Creature" },
                     { "AddKeyword": "Trample" }
                   ],
                   "duration": "UntilEndOfTurn"
@@ -37,6 +37,7 @@
         {
           "Triggered": {
             "when": { "Batch": { "DealsDamage": { "source": [], "to": "This" } } },
+            "if": { "Matches": { "subject": "This", "selector": [{ "Type": "Creature" }] } },
             "effects": [{ "Sacrifice": { "filter": [], "count": "Triggering" } }]
           }
         }

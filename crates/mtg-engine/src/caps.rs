@@ -543,6 +543,7 @@ const RUNS: &[&str] = &[
     "Effect.CreateToken.Card",
     "Effect.CreateToken.R4700OfChosen",
     "Effect.CreateToken.P158WithTriggersOf",
+    "Effect.CreateToken.EntersWith",
     "Effect.CopySpell",
     "Effect.CopyAbility",
     "Effect.ChangeTargets",
@@ -565,6 +566,7 @@ const RUNS: &[&str] = &[
     "Effect.R6401PassControl",
     "Effect.R1084ToDifferentOpponents",
     "Effect.R6602CreateAttached",
+    "Effect.DivideDamage",
     "Effect.R6702Distribute",
     "Effect.R6702CountersPerVote",
     "Effect.R110RemovePutThisWay",
@@ -759,6 +761,7 @@ const RUNS: &[&str] = &[
     "Rule.R6500CounterCap",
     "Rule.R6500ZeroLoyaltyStays",
     "Rule.LookAtTopAnyTime",
+    "Rule.LookAtTopOfAnyTime",
     "Rule.LookAtExiled",
     "Rule.LookAtFaceDown",
     "Rule.AdditionalLandPlays",
@@ -1100,6 +1103,10 @@ const RUNS: &[&str] = &[
     "Amount.Mutations",
     "Amount.Promised",
     "Amount.ResolvedThisTurn",
+    "Amount.ActivatedThisTurn",
+    "Amount.TallyTo",
+    "Amount.CountersPutOn",
+    "Amount.CardsEverExiledWith",
     "Amount.CastWith",
     "Amount.ColorsSpent",
     "Amount.PermanentsGraved",
@@ -1497,6 +1504,7 @@ const RUNS: &[&str] = &[
     "Pred.R6104TargetsOnly",
     "Pred.R114CouldTarget",
     "Pred.R114TargetsOnlyOne",
+    "Pred.CardIs",
     "Pred.R113CopyOf",
     "Pred.SingleTarget",
     "Pred.GreatestAmong",
@@ -2176,6 +2184,7 @@ mod tests {
     #[case::r377_blocked_by_all("Mod.BlockedByAll", true)]
     #[case::goaded_creatures("Mod.Goaded", true)]
     #[case::looking_at_the_top_any_time("Rule.LookAtTopAnyTime", true)]
+    #[case::looking_at_the_top_of_another_library("Rule.LookAtTopOfAnyTime", true)]
     #[case::looking_at_face_down_cards_in_exile("Rule.LookAtExiled", true)]
     #[case::additional_land_plays("Rule.AdditionalLandPlays", true)]
     #[case::commander_eligibility("Rule.CanBeCommander", true)]

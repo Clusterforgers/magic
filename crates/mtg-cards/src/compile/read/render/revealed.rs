@@ -42,6 +42,7 @@ fn steps(effects: &[Effect], held: &Ref) -> Option<String> {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             },
         ] => match effects.as_slice() {
             [Effect::Move { what, to, .. }] if what == held && bottom(to) => {

@@ -40,25 +40,13 @@
                   "as": "attachment",
                   "effects": [
                     {
-                      "CreateToken": {
+                      "R6602CreateAttached": {
                         "token": { "CopyOf": { "of": { "Bound": "attachment" } } },
+                        "to": { "Bound": "twin" },
                         "as": "copy"
                       }
                     },
-                    { "Attach": { "what": { "Bound": "copy" }, "to": { "Bound": "twin" } } },
-                    {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End" } },
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "filter": [{ "Is": { "Bound": "copy" } }],
-                              "count": { "Count": [{ "Is": { "Bound": "copy" } }] }
-                            }
-                          }
-                        ]
-                      }
-                    }
+                    { "Bind": { "what": { "Bound": "copy" }, "as": "copies", "adds": true } }
                   ]
                 }
               },
@@ -68,8 +56,24 @@
                   "effects": [
                     {
                       "Sacrifice": {
-                        "filter": [{ "Is": { "Bound": "twin" } }],
-                        "count": { "Count": [{ "Is": { "Bound": "twin" } }] }
+                        "filter": [
+                          {
+                            "AnyOf": [
+                              { "Is": { "Bound": "twin" } },
+                              { "Is": { "Bound": "copies" } }
+                            ]
+                          }
+                        ],
+                        "count": {
+                          "Count": [
+                            {
+                              "AnyOf": [
+                                { "Is": { "Bound": "twin" } },
+                                { "Is": { "Bound": "copies" } }
+                              ]
+                            }
+                          ]
+                        }
                       }
                     }
                   ]

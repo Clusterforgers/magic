@@ -44,7 +44,6 @@ settle
 zone exile Memnite; Ornithopter
 cannot Memnite
 until 5.Upkeep
-order 0,1
 until 5.Main1
 cast Memnite
 settle

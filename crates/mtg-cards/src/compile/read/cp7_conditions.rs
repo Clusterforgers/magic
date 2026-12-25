@@ -413,9 +413,14 @@ fn cp7_counted(key: &str, compare: &Value) -> bool {
         return true;
     }
     match compare.get("left") {
-        Some(Value::String(name)) => {
-            ["Kicks", "Promised", "ResolvedThisTurn", "ColorsSpent"].contains(&name.as_str())
-        }
+        Some(Value::String(name)) => [
+            "Kicks",
+            "Promised",
+            "ResolvedThisTurn",
+            "ActivatedThisTurn",
+            "ColorsSpent",
+        ]
+        .contains(&name.as_str()),
         Some(Value::Object(map)) => map.keys().next().is_some_and(|kind| {
             [
                 "Count",

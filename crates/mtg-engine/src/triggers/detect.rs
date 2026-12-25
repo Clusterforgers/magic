@@ -362,11 +362,12 @@ pub(super) enum Happened {
     },
     /// The final chapter ability of a Saga triggered or resolved.
     FinalChapter { saga: ObjectId, resolved: bool },
-    /// A Vehicle became crewed, the `nth` time of the turn.
+    /// A Vehicle became crewed by that many creatures, the `nth` time of the turn.
     Crewed {
         object: ObjectId,
         player: PlayerId,
         nth: u32,
+        creatures: u32,
     },
     /// A Mount became saddled, the `nth` time of the turn.
     Saddled {
@@ -447,6 +448,7 @@ impl Happened {
             | Happened::Cycled { x, .. }
             | Happened::TurnedFaceUp { x, .. } => *x,
             Happened::Cast { before, .. } => *before,
+            Happened::Crewed { creatures, .. } => *creatures,
             _ => 0,
         }
     }
@@ -1670,7 +1672,7 @@ fn about_players_and_permanents(
             object,
             player,
             saddle,
-            ..
+            creatures,
         } => {
             let nth = before(look, *object).map_or(0, |named| {
                 object_ordinal(look, named, None, crewed_tally(*saddle))
@@ -1687,6 +1689,7 @@ fn about_players_and_permanents(
                     object,
                     player,
                     nth,
+                    creatures: u32::try_from(creatures.len()).unwrap_or(u32::MAX),
                 }
             });
         }
@@ -1780,7 +1783,8 @@ fn cle2_against_its_target(
     what: &Selector,
     spell: ObjectRef,
 ) -> Cause {
-    if !what.0.contains(&Pred::SingleTarget) {
+    let one = |pred: &Pred| matches!(pred, Pred::SingleTarget | Pred::R114TargetsOnlyOne(_));
+    if !what.0.iter().any(one) {
         return cause;
     }
     cause.against = state

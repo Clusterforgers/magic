@@ -19,7 +19,7 @@
                       "from": "Exile",
                       "only": { "Bound": "impulse" },
                       "play": true,
-                      "once": true
+                      "limit": 1
                     }
                   },
                   "duration": "UntilYourNextEndStep"

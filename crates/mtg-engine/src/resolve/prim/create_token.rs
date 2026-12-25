@@ -9,7 +9,7 @@ use mtg_cards::definition::Layout;
 use mtg_cards::effect::{Effect, TokenRef};
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::Ref;
-use mtg_cards::value::Amount;
+use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::wrong_effect;
@@ -18,6 +18,7 @@ use crate::caps::caps;
 use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::combat::{AttackTarget, defenders_for};
 use crate::copies::copiable_values;
+use crate::counters::CountersChanged;
 use crate::events::Event;
 use crate::object::{GameObject, ObjectRef};
 use crate::resolve::{Cx, Next, ResolveError, Run};
@@ -277,6 +278,7 @@ pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, 
             except,
             no_mana_cost,
         } => copies_of(cx, of, except, *no_mana_cost)?,
+        TokenRef::EntersWith { token, .. } => made_from(cx, token)?,
         TokenRef::P158WithTriggersOf { token, of } => vec![(
             Arc::new(super::p158_triggers_of::p158_with_triggers_of(
                 cx, token, of,
@@ -290,6 +292,25 @@ pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, 
             vec![(Arc::new(token_definition(&spec, &caps())), None)]
         }
     })
+}
+
+/// The counters each token enters with (`TokenRef::EntersWith`), counted before any token enters.
+fn cle3_counters(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<(CounterKind, i32)>, ResolveError> {
+    let mut found = Vec::new();
+    let mut at = token;
+    while let TokenRef::EntersWith {
+        token,
+        counter,
+        count,
+    } = at
+    {
+        let count = i32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(i32::MAX);
+        if count > 0 {
+            found.push((counter.clone(), count));
+        }
+        at = token;
+    }
+    Ok(found)
 }
 
 /// The creature token of the colour and creature type the source chose as it entered, of the size counted now; none
@@ -323,6 +344,7 @@ mod ep31_card_token;
 ///
 /// The characteristics and abilities come from the description, with the abilities the engine runs; they are in the
 /// event, so a log folds with no card data at hand.
+#[allow(clippy::too_many_lines)] // the token, its copies and where it enters
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::CreateToken {
         who,
@@ -338,6 +360,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("CreateToken"));
     };
     let made_from = made_from(cx, token)?;
+    let counters = cle3_counters(cx, token)?;
     let state = cx.state();
     let number = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
     let players: Vec<PlayerId> = cx
@@ -411,6 +434,16 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     ObjectId(first + made),
                     definition,
                 ));
+                events.extend(counters.iter().map(|(counter, delta)| {
+                    Event::CountersChanged(CountersChanged {
+                        on: Target::Object(ObjectRef {
+                            id: ObjectId(first + made),
+                            counter: 0,
+                        }),
+                        counter: counter.clone(),
+                        delta: *delta,
+                    })
+                }));
                 made += 1;
             }
         }

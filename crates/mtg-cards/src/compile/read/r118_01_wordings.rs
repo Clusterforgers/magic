@@ -305,6 +305,7 @@ fn may_other(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<Str
         Effect::May {
             who,
             effects: optional,
+            bind: None,
         },
         Effect::If {
             condition,
@@ -422,6 +423,7 @@ fn each_player_may(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
         Effect::May {
             who: chooser,
             effects: optional,
+            bind: None,
         },
         Effect::If {
             condition: Condition::Performed,

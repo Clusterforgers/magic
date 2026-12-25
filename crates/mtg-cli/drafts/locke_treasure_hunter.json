@@ -47,7 +47,7 @@
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": { "from": "Graveyard", "only": { "Bound": "milled" }, "once": true }
+                    "MayCast": { "from": "Graveyard", "only": { "Bound": "milled" }, "limit": 1 }
                   },
                   "duration": "UntilEndOfTurn"
                 }

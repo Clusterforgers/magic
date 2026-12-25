@@ -13,7 +13,13 @@
             "when": { "Attacks": { "what": ["This"] } },
             "if": {
               "Compare": {
-                "left": { "Count": [{ "Subtype": "Assassin" }, { "Crewed": "This" }] },
+                "left": {
+                  "TallyTo": {
+                    "event": "Crewed",
+                    "to": "This",
+                    "filter": [{ "Subtype": "Assassin" }]
+                  }
+                },
                 "op": "Ge",
                 "right": 1
               }

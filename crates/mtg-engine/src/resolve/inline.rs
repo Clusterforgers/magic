@@ -57,17 +57,20 @@ pub(crate) type R114Replace<'a> =
 
 /// The events of `effects` run now for `player` as the controller of `source`, each as the effect proposes it.
 ///
-/// An effect that needs an answer is an error: a mana ability asks nobody anything (CR 605.3b).
+/// An effect that needs an answer is an error: a mana ability asks nobody anything (CR 605.3b). `ability` is the mana
+/// ability they are of, for the times it was activated.
 pub(crate) fn run_inline(
     state: &GameState,
     player: PlayerId,
     source: &GameObject,
     effects: &[Effect],
+    ability: Option<super::value::Cle3Ability>,
 ) -> Result<Vec<Event>, ResolveError> {
     let base = Base::Mana {
         state,
         player,
         source: source.reference(),
+        ability,
     };
     match drive(
         &base,
@@ -102,6 +105,7 @@ pub(crate) fn r114_run_bound(
         state,
         player,
         source,
+        ability: None,
     };
     match drive(
         &base,
@@ -362,6 +366,7 @@ enum Base<'s> {
         state: &'s GameState,
         player: PlayerId,
         source: ObjectRef,
+        ability: Option<super::value::Cle3Ability>,
     },
     /// A replacement effect of `source`, controlled by `player`, in place of the event `cause` describes; for an "as
     /// enters" replacement, the card it runs for and the permanent that card becomes.
@@ -417,7 +422,11 @@ impl Base<'_> {
                 state,
                 player,
                 source,
-            } => Scope::announcing(after.unwrap_or(state), *player, *source),
+                ability,
+            } => Scope {
+                cle3_mana: *ability,
+                ..Scope::announcing(after.unwrap_or(state), *player, *source)
+            },
             Base::Instead {
                 state,
                 player,

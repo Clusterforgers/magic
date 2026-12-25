@@ -14,6 +14,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         },
     ] = ability.effects()
     else {

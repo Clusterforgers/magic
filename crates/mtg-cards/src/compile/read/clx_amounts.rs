@@ -230,6 +230,7 @@ impl Script<'_> {
             found.extend(self.amount(value, place));
         }
         found.extend(self.measured(amount, place));
+        found.extend(self.cle3_put_into_graveyard(amount, place));
         if found.is_empty() {
             let frame = json!({ "GainLife": { "amount": amount } });
             found = self.leaf_after(&frame, &["you", "gain", "life", "equal", "to"], place);
@@ -393,6 +394,12 @@ impl Script<'_> {
 
     /// "It's a creature", "that card was red", "~ isn't tapped".
     fn is_a(&self, subject: &Value, sel: &[Value], yes: bool, place: &Place) -> Vec<Place> {
+        if yes
+            && let [one] = sel
+            && let Some(card) = one.get("CardIs").and_then(Value::as_array)
+        {
+            return self.cle3_is_card(subject, card, place);
+        }
         // A face-down permanent is a creature whatever card lies under it: its kind says nothing of the card.
         let hidden = self.words.iter().any(|word| word == "face-down");
         if hidden

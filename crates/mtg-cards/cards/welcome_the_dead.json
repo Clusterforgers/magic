@@ -26,10 +26,9 @@
                     }
                   },
                   "count": {
-                    "Count": [
-                      { "In": "Graveyard" },
-                      { "OwnedBy": "You" },
-                      { "AnyOf": [{ "ArrivedFrom": "Hand" }, { "ArrivedFrom": "Library" }] }
+                    "Sum": [
+                      { "Tallied": { "who": "You", "what": { "CardsGravedFrom": "Hand" } } },
+                      { "Tallied": { "who": "You", "what": { "CardsGravedFrom": "Library" } } }
                     ]
                   },
                   "tapped": true

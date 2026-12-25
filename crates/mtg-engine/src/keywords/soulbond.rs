@@ -71,6 +71,7 @@ impl KeywordRules for Soulbond {
                         with: Ref::Bound(PARTNER.to_owned()),
                     },
                 ],
+                bind: None,
             }],
         };
         let joined = Ability::Triggered {
@@ -101,6 +102,7 @@ impl KeywordRules for Soulbond {
                     what: Ref::This,
                     with: Ref::Triggering,
                 }],
+                bind: None,
             }],
         };
         vec![enters, joined]

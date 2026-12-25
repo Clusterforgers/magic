@@ -92,6 +92,16 @@ pub(crate) fn fold(state: &mut GameState, event: &CountersChanged) -> Result<(),
                     .or_insert(0);
                 *kind = kind.saturating_add(1);
                 let by = state.resolving_controller();
+                if let Some(player) =
+                    by.or_else(|| crate::characteristics::controller_of(state, named.id))
+                {
+                    let put = state
+                        .tallies
+                        .cle3_counters_by
+                        .entry((named, event.counter.clone(), player))
+                        .or_insert(0);
+                    *put = put.saturating_add(1);
+                }
                 state.record(
                     mtg_cards::value::TallyEvent::CountersPut,
                     by,

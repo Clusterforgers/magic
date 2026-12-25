@@ -272,7 +272,7 @@ impl<'a> Reader<'a> {
                 self.effects(effects);
             }
             // Whoever may do it does what helps them: the harm in it is their choice.
-            Effect::May { who, effects } => {
+            Effect::May { who, effects, .. } => {
                 let theirs = self.whose(who) == Whose::Theirs;
                 let share = if theirs { 0.5 } else { 1.0 };
                 self.within(

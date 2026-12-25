@@ -1,0 +1,26 @@
+=== Multiversal Passage: under Blood Moon it enters as a Mountain and asks nothing
+players 2
+at 5 0 Main1
+bf 1 Blood Moon
+hand 0 Multiversal Passage
+do
+land Multiversal Passage
+settle
+is Multiversal Passage Mountain
+isnt Multiversal Passage Island
+untapped Multiversal Passage
+life 0 20
+=== Multiversal Passage: it enters after Urborg, so its choice takes the Swamp away
+players 2
+at 5 0 Main1
+bf 1 Urborg, Tomb of Yawgmoth
+hand 0 Multiversal Passage
+do
+land Multiversal Passage
+replace 0
+opt Island
+n
+settle
+is Multiversal Passage Island
+isnt Multiversal Passage Swamp
+tapped Multiversal Passage

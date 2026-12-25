@@ -63,6 +63,7 @@ fn c5_dice_piles_sentence(effects: &[Effect]) -> Option<String> {
         Effect::May {
             who: Ref::You,
             effects: taken,
+            bind: None,
         },
         Effect::If {
             condition: Condition::Not(declined),

@@ -33,7 +33,8 @@
                                 "from": "Exile",
                                 "free": true,
                                 "play": true,
-                                "once": true
+                                "once": true,
+                                "any_turn": true
                               }
                             },
                             "duration": "UntilEndOfTurn"

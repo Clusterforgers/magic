@@ -3536,6 +3536,7 @@ impl Writer<'_> {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             } => self.may_effects(effects)?,
             Effect::Pay {
                 who,
@@ -3761,7 +3762,12 @@ impl Writer<'_> {
     /// A search another player may make: "its controller may search their library for a basic land card, put it onto
     /// the battlefield, then shuffle".
     fn controller_search(&mut self, effect: &Effect) -> Option<String> {
-        let Effect::May { who, effects } = effect else {
+        let Effect::May {
+            who,
+            effects,
+            bind: None,
+        } = effect
+        else {
             return None;
         };
         let owner = self.player(who)?;

@@ -221,10 +221,12 @@ fn mp1_optional(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<
         Effect::May {
             who: Ref::You,
             effects: inner,
+            bind: None,
         } => Mp1Shape::May { inner, after },
         Effect::May {
             who,
             effects: inner,
+            bind: None,
         } => Mp1Shape::Theirs { who, inner, after },
         Effect::Pay {
             who,

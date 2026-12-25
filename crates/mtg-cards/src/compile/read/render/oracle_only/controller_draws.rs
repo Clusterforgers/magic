@@ -22,6 +22,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         Effect::May {
             who,
             effects: steps,
+            bind: None,
         },
     ] = effects.as_slice()
     else {
@@ -47,6 +48,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 who: Ref::You,
                 count: count.clone(),
             }],
+            bind: None,
         }];
     }
     let (from, into) = (", you may draw ", ", its controller may draw ");

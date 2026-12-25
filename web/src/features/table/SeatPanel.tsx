@@ -371,7 +371,7 @@ export const SeatPanel = memo(function SeatPanel({
     )
     const rest = (
       <>
-        {flags.you ? <LibraryTopChip player={player} thumb={16} /> : null}
+        <LibraryTopChip player={player} {...(flags.you ? {} : { owner })} thumb={16} />
         <RevealedChip owner={owner} player={player} density="line" />
         <RingChip owner={owner} player={player} density="line" />
         <SpeedChip owner={owner} player={player} density="line" />
@@ -532,7 +532,7 @@ export const SeatPanel = memo(function SeatPanel({
   const extraChips = (
     <>
       <LandSummary seat={seat} owner={owner} density="line" short />
-      {flags.you ? <LibraryTopChip player={player} thumb={16} /> : null}
+      <LibraryTopChip player={player} {...(flags.you ? {} : { owner })} thumb={16} />
       {satchel}
       {/* One damage chip is the figure alone; with several each keeps the name of its commander. */}
       <DamageChips chips={chips.damage} density="line" compact={chips.damage.length === 1} />

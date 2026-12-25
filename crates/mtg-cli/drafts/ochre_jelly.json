@@ -40,12 +40,15 @@
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
                   "effects": [
-                    { "CreateToken": { "token": { "CopyOf": { "of": "This" } }, "as": "token" } },
                     {
-                      "PutCounters": {
-                        "on": { "Bound": "token" },
-                        "counter": "+1/+1",
-                        "count": { "Bound": "half" }
+                      "CreateToken": {
+                        "token": {
+                          "EntersWith": {
+                            "token": { "CopyOf": { "of": "This" } },
+                            "counter": "+1/+1",
+                            "count": { "Bound": "half" }
+                          }
+                        }
                       }
                     }
                   ]

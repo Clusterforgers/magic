@@ -116,6 +116,7 @@ pub(super) fn r4710_may_put_revealed(effects: &[Effect]) -> Option<(String, usiz
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         },
     ] = then.as_slice()
     else {

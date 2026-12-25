@@ -53,6 +53,8 @@ pub enum PlayerEffect {
     TopRevealed,
     /// The player may look at the top card of their library any time.
     LooksAtTop,
+    /// Another player may look at the top card of the player's library any time.
+    TopSeenByAnother,
     /// The colors in the costs of the player's spells stand for others this round (`cost_colors`): each color of their
     /// commanders' identity with the one it stands for, in color order.
     CostColorsDrawn(Vec<(Color, Color)>),
@@ -177,6 +179,13 @@ fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<Playe
             PlayerEffect::TopRevealed,
         ),
         (rules.look_top.contains(&player), PlayerEffect::LooksAtTop),
+        (
+            rules
+                .cle3_look_top_of
+                .iter()
+                .any(|(viewer, owner)| *owner == player && *viewer != player),
+            PlayerEffect::TopSeenByAnother,
+        ),
     ];
     out.extend(
         sight

@@ -44,7 +44,7 @@
                             "from": "Exile",
                             "free": true,
                             "only": { "Remembered": { "on": "This", "slot": "exiled" } },
-                            "once": true
+                            "limit": 1
                           }
                         },
                         "duration": "UntilEndOfTurn"

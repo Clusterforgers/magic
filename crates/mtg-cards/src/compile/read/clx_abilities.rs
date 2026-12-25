@@ -456,6 +456,7 @@ impl Script<'_> {
             found.push(said);
         }
         found.push(object);
+        found.extend(Self::cle3_lone_target(kind, what));
         // "Becomes blocked by a creature, ... that creature": the blocker is named last.
         let by = list(body, "by");
         if kind == "BecomesBlocked" && !by.is_empty() {

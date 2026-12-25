@@ -68,6 +68,7 @@ pub fn reveal_until(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             effects.push(Effect::May {
                 who: Ref::You,
                 effects: vec![move_to(FOUND, found)],
+                bind: None,
             });
             effects.push(move_to(REVEALED, rest));
         }
@@ -163,6 +164,7 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
             Effect::May {
                 who: Ref::You,
                 effects: put,
+                bind: None,
             },
             Effect::Move {
                 what: Ref::Bound(rest),

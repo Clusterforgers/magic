@@ -1146,7 +1146,10 @@ impl Table {
                 wanted.sort();
                 Table::holds(&got.join("; "), &wanted.join("; "), rest)
             }
-            // `size hand SEAT n`: how many cards.
+            // `size hand SEAT n`: how many cards; `size exile n`.
+            "size" if first == "exile" => {
+                Table::holds(&state.zone(Zone::Exile).len().to_string(), after, rest)
+            }
             "size" => {
                 let (seat, count) = after.split_once(' ').ok_or("size hand SEAT N")?;
                 let seat = PlayerId::from_index(number(seat)?);

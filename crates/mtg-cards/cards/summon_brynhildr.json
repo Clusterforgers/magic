@@ -21,7 +21,13 @@
                       "play": true,
                       "when": {
                         "Compare": {
-                          "left": { "Tallied": { "who": "This", "what": "CountersPut" } },
+                          "left": {
+                            "CountersPutOn": {
+                              "on": "This",
+                              "counter": { "Other": "lore" },
+                              "by": "You"
+                            }
+                          },
                           "op": "Gt",
                           "right": 0
                         }

@@ -1390,6 +1390,15 @@ pub enum GameRule {
     MayCast(CastPermission),
     /// The players may look at the top card of their own library any time; no one else sees it.
     LookAtTopAnyTime(Ref),
+    /// The players may look at the top card of other players' libraries any time ("you may look at the top card of their
+    /// library any time"); no one else sees it.
+    LookAtTopOfAnyTime {
+        /// Who looks.
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
+        /// Whose libraries.
+        whose: Ref,
+    },
     /// The players may look at the cards in exile the selector picks that lie face down (CR 406.3): "You may look at the
     /// cards exiled with ~".
     LookAtExiled {
@@ -2170,6 +2179,7 @@ mod tests {
     #[case(GameRule::SkipDrawStep(Ref::You), r#"{"SkipDrawStep":"You"}"#)]
     #[case(GameRule::RevealTop(Ref::You), r#"{"RevealTop":"You"}"#)]
     #[case(GameRule::LookAtTopAnyTime(Ref::You), r#"{"LookAtTopAnyTime":"You"}"#)]
+    #[case(GameRule::LookAtTopOfAnyTime { who: Ref::You, whose: Ref::Target(0) }, r#"{"LookAtTopOfAnyTime":{"whose":{"Target":0}}}"#)]
     #[case(
         GameRule::NoMaxHandSize(Ref::EachPlayer),
         r#"{"NoMaxHandSize":"EachPlayer"}"#

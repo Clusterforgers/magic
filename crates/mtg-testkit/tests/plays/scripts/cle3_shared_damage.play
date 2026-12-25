@@ -1,0 +1,32 @@
+=== Master of the Wild Hunt: the damaged creature's controller divides its damage among the Wolves tapped
+players 3
+at 5 0 Main1
+bf 0 Master of the Wild Hunt; Woodland Changeling*2; Skeletal Changeling !t
+bf 1 Craw Wurm
+do
+act Master of the Wild Hunt > Craw Wurm
+settle
+cards Woodland Changeling; Woodland Changeling
+num 5
+settle
+count 0 Woodland Changeling 1
+count 1 Craw Wurm 0
+=== Master of the Wild Hunt: a lone Wolf takes it all unasked
+players 2
+at 5 0 Main1
+bf 0 Master of the Wild Hunt; Woodland Changeling
+bf 1 Hill Giant
+do
+act Master of the Wild Hunt > Hill Giant
+settle
+count 0 Woodland Changeling 0
+count 1 Hill Giant 1
+=== Master of the Wild Hunt: no Wolf, no damage
+players 2
+at 5 0 Main1
+bf 0 Master of the Wild Hunt
+bf 1 Hill Giant
+do
+act Master of the Wild Hunt > Hill Giant
+settle
+count 1 Hill Giant 1

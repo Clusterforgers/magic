@@ -42,6 +42,7 @@ pub fn may_draw(name: &str) -> Arc<CardDefinition> {
         vec![Effect::May {
             who: Ref::You,
             effects: vec![draw(1)],
+            bind: None,
         }],
     )
 }
@@ -62,6 +63,7 @@ pub fn gift(name: &str) -> Arc<CardDefinition> {
                             who: Ref::Target(0),
                             count: Amount::Fixed(1),
                         }],
+                        bind: None,
                     },
                     gain_life(2),
                 ],

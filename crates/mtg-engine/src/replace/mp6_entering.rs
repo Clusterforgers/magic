@@ -7,14 +7,15 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::modify::Modification;
-use mtg_cards::refs::Selector;
+use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::trigger::ReplaceWhen;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Item, Pass, Unit, entering, is_self};
 use crate::abilities::AbilityRef;
-use crate::ability_reader::abilities_of;
+use crate::ability_reader::{abilities_of, cle3_without_changes};
 use crate::characteristics::controller_of_object;
+use crate::copies::BecameCopy;
 use crate::error::EngineError;
 use crate::events::Event;
 use crate::fold::apply_event;
@@ -31,6 +32,38 @@ pub(super) fn mp6_own_group(source: ObjectId, when: &ReplaceWhen, unit: &Unit) -
     matches!(unit, Unit::Enter { object, .. } if *object == source)
         && matches!(when, ReplaceWhen::Enters { .. })
         && !is_self(when)
+}
+
+/// Whether the ability makes its own land the type chosen as the land enters: until that choice it takes nothing away, so
+/// the choice and what is asked with it are still there to be made.
+fn cle3_waits_for_type(rules: &Ability) -> bool {
+    matches!(rules, Ability::Static { affected: Ref::This, mods, .. }
+    if mods.iter().any(|change| matches!(
+        change,
+        Modification::SetLandTypesChosen(_)
+            | Modification::SetLandTypesNthChosen(_)
+            | Modification::AddChosenSubtype
+    )))
+}
+
+/// Judges the entered `object` of `after` without what makes it the chosen type; what other cards do to it stays.
+fn cle3_without_chosen_type(after: &mut GameState, object: ObjectId) -> Option<()> {
+    let held = after.object(object)?;
+    let of = held.reference();
+    let values = cle3_without_changes(held.card(), cle3_waits_for_type);
+    let copy = BecameCopy {
+        object,
+        of,
+        definition: Arc::new(values),
+        until_end_of_turn: false,
+        until_next_turn_of: None,
+        attached_by: None,
+        r6104_while_tapped: None,
+        r115_until_face_down: false,
+        r513_until_end_step: false,
+        r707_static: None,
+    };
+    apply_event(after, &Event::BecameCopy(copy)).ok()
 }
 
 impl Pass<'_> {
@@ -82,24 +115,17 @@ impl Pass<'_> {
                 }
             )
         };
-        // "This land is the chosen type" takes nothing away before the type is chosen as the land enters.
-        let changes_itself = |(_, rules, _): &Own| {
-            matches!(&**rules, Ability::Static { mods, .. } if mods.iter().any(|change| matches!(
-                change,
-                Modification::SetLandTypes(_)
-                    | Modification::SetLandTypesChosen(_)
-                    | Modification::SetLandTypesNthChosen(_)
-            )))
+        if !self.state.possible.mp6_changes || !own.iter().any(enters) {
+            return own;
+        }
+        let Some(mut after) = self.mp6_as_entered(object) else {
+            return own;
         };
-        if !self.state.possible.mp6_changes
-            || !own.iter().any(enters)
-            || own.iter().any(changes_itself)
+        if own.iter().any(|(_, rules, _)| cle3_waits_for_type(rules))
+            && cle3_without_chosen_type(&mut after, object).is_none()
         {
             return own;
         }
-        let Some(after) = self.mp6_as_entered(object) else {
-            return own;
-        };
         let held = abilities_of(&after, object);
         own.into_iter()
             .filter(|(address, ..)| held.iter().any(|(kept, _)| kept == address))

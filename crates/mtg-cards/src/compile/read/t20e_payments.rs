@@ -420,6 +420,7 @@ pub(super) fn t20e_may_have(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     Some(vec![Effect::May {
         who: Ref::You,
         effects: found,
+        bind: None,
     }])
 }
 

@@ -451,6 +451,7 @@ fn scope_of<'a>(
         r614_enters: None,
         r118_by: crate::choose::r118_kind_of(Some(rules)),
         noted: None,
+        cle3_mana: None,
     }
 }
 

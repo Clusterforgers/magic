@@ -663,7 +663,7 @@ fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
                 &format!("{}: {}{how}", tokens(ctx, count), token_text(ctx, token)),
             )
         }
-        Effect::R6602CreateAttached { who, token, to } => act(
+        Effect::R6602CreateAttached { who, token, to, .. } => act(
             ctx,
             who,
             "create",
@@ -772,6 +772,16 @@ fn token_text(ctx: &Ctx, token: &TokenRef) -> String {
             }
             text
         }
+        TokenRef::EntersWith {
+            token,
+            counter,
+            count,
+        } => format!(
+            "{} that enters with {} {} counters",
+            token_text(ctx, token),
+            phrase::amount(ctx, count),
+            phrase::counter_text(counter)
+        ),
         TokenRef::P158WithTriggersOf { token, of } => format!(
             "{} with all triggered abilities of {}",
             spec_text(ctx, token),
@@ -863,7 +873,7 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
             }
         }
         Effect::Together { effects } => list(ctx, effects, depth, out),
-        Effect::May { who, effects } => {
+        Effect::May { who, effects, .. } => {
             out.push(Step::new(depth, format!("{} may:", phrase::who(ctx, who))));
             list(ctx, effects, depth + 1, out);
         }

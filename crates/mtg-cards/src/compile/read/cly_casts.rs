@@ -39,6 +39,8 @@ fn time_words(duration: &Value) -> &'static [&'static str] {
             "until end of your next turn",
         ],
         Some("UntilYourNextTurn") => &["until your next turn"],
+        // Only that turn, not the time before it.
+        Some("TheirNextTurn") => &["during your next turn"],
         Some("UntilYourNextEndStep") => &["until your next end step"],
         Some("WhileYouControlSource") => &["for as long as you control ~"],
         Some("WhileSourceOnBattlefield") => &["for as long as ~ remains on the battlefield"],
@@ -50,7 +52,7 @@ impl Script<'_> {
     /// A `Rule` step that is a permission to play or cast cards named before.
     pub(super) fn cast_step(&self, body: &Value, place: &Place) -> Vec<Place> {
         let known = [
-            "who", "what", "from", "only", "play", "free", "limit", "spend_as",
+            "who", "what", "from", "only", "play", "free", "limit", "spend_as", "when",
         ];
         let permission = &body["rule"]["MayCast"];
         let duration = &body["duration"];
@@ -73,8 +75,23 @@ impl Script<'_> {
             free: permission.get("free") == Some(&json!(true)),
         };
         let mut starts = vec![(place.clone(), left)];
+        if permission.get("when").is_some() {
+            // The condition says when, in place of a time.
+            let Some(on) = self.cle3_while_counted(body, place) else {
+                return Vec::new();
+            };
+            starts = vec![(
+                on,
+                Left {
+                    time: false,
+                    ..left
+                },
+            )];
+        }
         for on in self.for_time(duration, cards.name, place) {
-            if let Some(on) = self.lit(&on, ",") {
+            if permission.get("when").is_none()
+                && let Some(on) = self.lit(&on, ",")
+            {
                 starts.push((
                     on,
                     Left {

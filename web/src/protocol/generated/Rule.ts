@@ -377,7 +377,15 @@ counter: CounterKind,
 /**
  * The most they may have.
  */
-most: number, } } | { "R6500ZeroLoyaltyStays": Array<PlayerId> } | { "LookAtTop": Array<PlayerId> } | { "R605TapOthersLands": { 
+most: number, } } | { "R6500ZeroLoyaltyStays": Array<PlayerId> } | { "LookAtTop": Array<PlayerId> } | { "LookAtTopOf": { 
+/**
+ * Who looks.
+ */
+players: Array<PlayerId>, 
+/**
+ * Whose libraries.
+ */
+owners: Array<PlayerId>, } } | { "R605TapOthersLands": { 
 /**
  * The players.
  */

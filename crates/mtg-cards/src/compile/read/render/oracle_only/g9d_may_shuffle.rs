@@ -36,6 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         Effect::May {
             who: Ref::You,
             effects: optional,
+            bind: None,
         },
         rest @ ..,
     ] = effects.as_slice()

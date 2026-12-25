@@ -430,6 +430,7 @@ fn may(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                     vec![Effect::May {
                         who: Ref::You,
                         effects: found,
+                        bind: None,
                     }]
                 })
             })
@@ -460,6 +461,7 @@ fn may_life(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     Some(vec![Effect::May {
         who: Ref::You,
         effects: vec![effect],
+        bind: None,
     }])
 }
 
@@ -1297,6 +1299,7 @@ pub fn returns_itself(effects: &[Effect]) -> bool {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             },
         ] => returns_itself(effects),
         [

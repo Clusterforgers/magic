@@ -1,0 +1,53 @@
+=== Talent of the Telepath: with spell mastery two of the revealed cards are cast, in the order chosen
+players 2
+at 5 0 Main1
+bf 0 Island*4
+hand 0 Talent of the Telepath
+gy 0 Shock; Shock
+lib 0 Forest*6
+lib 1 Divination; Lava Spike; Memnite; Shock; Forest*6
+do
+cast Talent of the Telepath > p1
+settle
+cards Divination
+cards Lava Spike
+target p1
+settle
+size hand 0 2
+life 1 17
+size gy 1 7
+=== Invoke Calamity: a spell of the hand and one of the graveyard within six, both exiled after
+players 2
+at 5 0 Main1
+bf 0 Mountain*6
+hand 0 Invoke Calamity; Divination; Memnite
+gy 0 Lava Spike; Opportunity
+lib 0 Forest*6
+do
+cast Invoke Calamity
+resolve
+cards Lava Spike
+target p1
+cards Divination
+settle
+size hand 0 3
+life 1 17
+size exile 3
+size gy 0 1
+=== Kefka, Dancing Mad: the owner of each spell cast loses life equal to its mana value
+players 3
+at 5 0 Main1
+bf 0 Kefka, Dancing Mad
+gy 1 Divination
+gy 2 Lava Spike
+lib 0 Forest*6
+do
+until End
+settle
+cards Lava Spike
+target p0
+y
+settle
+life 0 17
+life 1 17
+life 2 19

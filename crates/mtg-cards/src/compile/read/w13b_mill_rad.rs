@@ -51,6 +51,7 @@ pub(super) fn w13b_may_get(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     Some(vec![Effect::May {
         who: Ref::You,
         effects: vec![got],
+        bind: None,
     }])
 }
 

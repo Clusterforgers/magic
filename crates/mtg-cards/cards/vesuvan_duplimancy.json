@@ -12,9 +12,8 @@
             "when": {
               "SpellCast": {
                 "what": [
-                  "SingleTarget",
                   {
-                    "Targeting": [
+                    "R114TargetsOnlyOne": [
                       { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
                       { "ControlledBy": "You" }
                     ]

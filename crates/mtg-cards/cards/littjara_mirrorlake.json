@@ -22,8 +22,17 @@
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],
             "effects": [
-              { "CreateToken": { "token": { "CopyOf": { "of": { "Target": 0 } } }, "as": "token" } },
-              { "PutCounters": { "on": { "Bound": "token" }, "counter": "+1/+1" } }
+              {
+                "CreateToken": {
+                  "token": {
+                    "EntersWith": {
+                      "token": { "CopyOf": { "of": { "Target": 0 } } },
+                      "counter": "+1/+1",
+                      "count": 1
+                    }
+                  }
+                }
+              }
             ]
           }
         }

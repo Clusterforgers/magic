@@ -37,7 +37,7 @@
                       "what": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
                       "from": "Exile",
                       "only": { "Bound": "exiled" },
-                      "once": true
+                      "limit": 1
                     }
                   },
                   "duration": "UntilEndOfYourNextTurn"

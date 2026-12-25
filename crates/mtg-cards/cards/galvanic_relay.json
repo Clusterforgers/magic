@@ -12,18 +12,11 @@
             "effects": [
               { "ExileTop": { "as": "card" } },
               {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
-                  "effects": [
-                    {
-                      "Rule": {
-                        "rule": {
-                          "MayCast": { "from": "Exile", "only": { "Bound": "card" }, "play": true }
-                        },
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                "Rule": {
+                  "rule": {
+                    "MayCast": { "from": "Exile", "only": { "Bound": "card" }, "play": true }
+                  },
+                  "duration": "TheirNextTurn"
                 }
               }
             ]

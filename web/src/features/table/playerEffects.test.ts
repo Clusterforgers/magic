@@ -31,6 +31,7 @@ const EVERY: PlayerEffect[] = [
   'HandRevealed',
   'TopRevealed',
   'LooksAtTop',
+  'TopSeenByAnother',
   {
     CostColorsDrawn: [
       ['Red', 'Green'],

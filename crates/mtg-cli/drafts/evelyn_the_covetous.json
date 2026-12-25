@@ -32,6 +32,7 @@
                 "from": "Exile",
                 "play": true,
                 "once": true,
+                "any_turn": true,
                 "spend_as": "AnyColor"
               }
             }

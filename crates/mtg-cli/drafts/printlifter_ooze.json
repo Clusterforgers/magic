@@ -17,29 +17,21 @@
               {
                 "CreateToken": {
                   "token": {
-                    "Custom": {
-                      "name": "Ooze",
-                      "colors": ["Green"],
-                      "types": ["Creature"],
-                      "subtypes": ["Ooze"],
-                      "power": 0,
-                      "toughness": 0,
-                      "abilities": [{ "Keyword": "Trample" }]
+                    "EntersWith": {
+                      "token": {
+                        "Custom": {
+                          "name": "Ooze",
+                          "colors": ["Green"],
+                          "types": ["Creature"],
+                          "subtypes": ["Ooze"],
+                          "power": 0,
+                          "toughness": 0,
+                          "abilities": [{ "Keyword": "Trample" }]
+                        }
+                      },
+                      "counter": "+1/+1",
+                      "count": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
                     }
-                  },
-                  "as": "token"
-                }
-              },
-              {
-                "PutCounters": {
-                  "on": { "Bound": "token" },
-                  "counter": "+1/+1",
-                  "count": {
-                    "Count": [
-                      { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      { "Not": { "Is": { "Bound": "token" } } }
-                    ]
                   }
                 }
               }

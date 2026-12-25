@@ -1,13 +1,14 @@
 {
-  "oracle_id": "705a1985-ed39-4a4b-812e-a677170b596e",
-  "name": "Dragon Whelp",
+  "oracle_id": "0887dc95-3e75-4f72-bf05-4067d3785376",
+  "name": "Nalathni Dragon",
   "impl_status": "Full",
   "faces": [
     {
-      "name": "Dragon Whelp",
-      "oracle_fingerprint": "12a9da2be2db46460c0b70836d2a0e24",
+      "name": "Nalathni Dragon",
+      "oracle_fingerprint": "e6d6e0f06115e3d4a576aed975108ec4",
       "abilities": [
         { "Keyword": "Flying" },
+        { "Keyword": "Banding" },
         {
           "Activated": {
             "cost": "{R}",
@@ -21,12 +22,14 @@
               },
               {
                 "If": {
-                  "condition": { "Compare": { "left": "ResolvedThisTurn", "op": "Ge", "right": 4 } },
+                  "condition": {
+                    "Compare": { "left": "ActivatedThisTurn", "op": "Ge", "right": 4 }
+                  },
                   "then": [
                     {
                       "DelayedTrigger": {
                         "when": { "StepBegins": { "step": "End" } },
-                        "effects": [{ "Sacrifice": { "filter": [{ "Is": "This" }] } }]
+                        "effects": [{ "Sacrifice": { "filter": ["This"] } }]
                       }
                     }
                   ]

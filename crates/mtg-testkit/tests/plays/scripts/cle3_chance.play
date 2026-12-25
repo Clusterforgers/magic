@@ -1,0 +1,36 @@
+=== Yusri: every coin is flipped before the first card is drawn
+players 2
+at 5 0 Main1
+seed 3
+bf 0 Yusri, Fortune's Flame
+lib 0 Forest*9
+do
+until Att
+attack Yusri, Fortune's Flame>1
+resolve
+num 5
+opt Heads
+opt Heads
+opt Heads
+opt Heads
+opt Heads
+settle
+size hand 0 3
+life 0 16
+=== Flock of Rabid Sheep: as many Sheep as flips won
+players 2
+at 5 0 Main1
+seed 3
+bf 0 Forest*7
+hand 0 Flock of Rabid Sheep
+do
+cast Flock of Rabid Sheep
+num 5
+settle
+opt Heads
+opt Heads
+opt Heads
+opt Heads
+opt Heads
+settle
+count 0 Rabid Sheep 3

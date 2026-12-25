@@ -132,22 +132,8 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r2db-a) Several statics, or a player rule and statics, in one sentence, and hexproof from the Aura controller's opponents; frees about 6 cards (Tenza, Godo's Maul, Nighthowler, Heron's Grace)
 - [ ] (clread8c) A choice of a creature type that two groups read ("each creature you control", "each permanent you control") is not written as "of that type": `another_group_is_never_said_so::case_3_two_groups` holds
 - [ ] (clread8d) Four `differs` drafts read back as printed: "If excess damage was dealt to a permanent this way, create that many tapped Treasure tokens" (Bottle-Cap Blast), "Choose a color. ... creatures of that color" (Searing Rays), "When this enchantment enters and whenever an opponent loses the game" (Share the Spoils), a rule of its own in the paragraph of the spell ("X can't be 0", Mind Grind)
-- [ ] (clread9a) What the card of a face-down permanent is, as a predicate: "If it's a creature card, you may turn it face up" turns a manifested land up too (Hauntwoods Shrieker)
-- [ ] (clread9b) The creatures of one crewing, not of the turn's: "if it was crewed by exactly two creatures" (Mighty Servant of Leuk-o)
-- [ ] (clread9c) Coins flipped together before any result is dealt with (Yusri, Fortune's Flame)
-- [ ] (clread9d) Tokens that enter with counters: `CreateToken` puts them on afterwards (Ochre Jelly, Printlifter Ooze)
-- [ ] (clread9e) Free casts in the order you choose where the spells are named for a later step, come from a library or are copies (`P160CastWithin` covers bound and exiled cards): Kefka, Dancing Mad, Talent of the Telepath, Gix, Yawgmoth Praetor, Brilliant Ultimatum, Invoke Calamity
-- [ ] (clread9f) A static of a group that reads the defending player reads the one each creature attacks (Tanglewalker with three players)
-- [ ] (clread9g) How many times an ability has been activated this turn, not resolved: "If this ability has been activated four or more times this turn" (Dragon Whelp, Nalathni Dragon, Farrelite Priest, Initiates of the Ebon Hand)
-- [ ] (clread11b) `CountersPut` read of an object names the counter kind: "during any turn you put a lore counter on this Saga" also counts any other counter (Summon: Brynhildr)
 - [ ] (clread11c) The writers say what follows a prevented hit and where a redirected one goes: "If damage is prevented this way, ~ deals that much damage to that source's controller" (Deflecting Palm, New Way Forward, Bone Mask), "to another target creature instead" (Kor Chant, Kor Dirge), "to that source's controller instead" (Reflect Damage), and "reveals X cards from their hand, where X is ..." (Thieving Sprite, Taster of Wares)
-- [ ] (clread10a) A player looks at the top card of another player's library any time: `LookAtTopAnyTime` is for the owner alone (Xanathar, Guild Kingpin)
-- [ ] (clread10b) How many cards have been exiled with a permanent, also those no longer in exile (Colfenor's Urn)
-- [ ] (clread10c) Cards put into a graveyard from anywhere other than the battlefield, or from a hand or library, this turn, counted as events and not as cards still there (Welcome the Dead)
-- [ ] (clread10d) "If a player does ... Otherwise" of a choice offered to several players reads who chose, not where the card is (Sin Prodder)
-- [ ] (clread10e) `R6602CreateAttached` names the tokens it creates, for a later "sacrifice all tokens created this way" (Stangg, Echo Warrior: a copied Aura asks what it enchants before it is attached)
 - [ ] (clread10f) Writers for right drafts that share a sentence: "That player exiles that card" and "puts that card into their library third from the top" after a revealed hand (Ghastlord of Fugue, Lost Hours), casting an exiled card by paying life or energy (Bismuth Mindrender, Amped Raptor), spells cast from the top of the library for a further cost (Into the Pit, Falco Spara)
-- [ ] (clread10g) A discard or sacrifice repeated over the players asks every player before anything moves (Pox); the drafts of Pox Plague and Fraying Omnipotence choose first and move after
 
 ## Compiler wordings
 
@@ -191,7 +177,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 ## Checker and proposals
 
 - [ ] (t17e) Slips the proposal repair still leaves: an ability whose printed line the abilities of its kind do not give one-to-one, a target used in an event, phrases the target reader does not read ("target player's library"), a group in a static (`ControllerOf` as `affected`), a player where an object is meant, an `X` standing for "the chosen number"
-- [ ] (mp6-a) A land that sets its own land types as it enters (Multiversal Passage) loses its "as it enters" to Blood Moon and Humility like any other (`replace/mp6_entering.rs`)
 - [ ] (mp6-b) The `differs` draft of Flawless Forgery reads back as printed: "Copy that card. You may cast the copy without paying its mana cost." of the card its own exile took
 - [ ] (t19d) `mtg-cli compile` counts the cards with no rules text outside reminder text (they play as printed, nothing to store) apart from the cards it cannot read
 - [ ] (t17f) Corpus cards and testkit scenarios for the attachment groups and counts of `t17b_attached.rs` (Kor Blademaster, Kor Spiritdancer, Civic Saber, Thran Power Suit): fixtures from the Scryfall cache, rules files, a scenario with an attachment moved and removed
@@ -254,7 +239,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clx2) Drafts whose nearest wording differs from the print in more than two places (352): one reading each decides between a wrong draft and a wording
 - [ ] (clx3) Small wordings `clx_*` has no words for: "the player or planeswalker it's attacking" (Rakdos Roustabout), "of their choice other than enchanted creature" (Sporogenic Infection), a power-up that puts two kinds of counters (Quicksilver, Brash Blur; Donald Blake), "using its mutate ability" where only the data has the cost (Brokkos), "from among them with mana value ..." (Cosmic Cube), "each player chooses ..., destroy the rest" (Divine Reckoning), "choose two target creatures controlled by the same player" (Cannibalize)
 - [ ] (clx4) A clause no writer reads costs `clx_says` up to twenty seconds in a debug build (Lammastide Weave, Kathril, The Biblioplex), nearly all of it in the other writers it asks
-- [ ] (clx5) Drafts whose rules look unlike the print and wait for a reading: `once` without `any_turn` (Galvanic Relay, Fire Lord Ozai, Flameskull), "activated four or more times" counted as resolved (Dragon Whelp and its like), a condition or target the data lacks (Batwing Brume, Coffin Queen, Bogardan Phoenix, Bill Ferny, Argent Sphinx, Phyrexian Totem)
 - [ ] (clx7) Older writers outside `clx_*` write "~'s power" for a target's power and the second step of a `May` as a sentence outside the option
 - [ ] (clx8) Three drafts read back whole but search for a card the corpus lacks (Dragonstorm Forecaster, Renowned Weaponsmith, Dark Supplicant); two more wait for a reading (Burning Sun Cavalry, Moonshadow)
 - [ ] (t20c-a) A card named like the source as an amount ("for each card named ~ in each graveyard") and the mana sentence "Add {R}{R}, then add {R} for each ...": Rite of Flame
@@ -302,10 +286,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r3w6a) The A to L mismatches left: "you may have it fight", "you and target opponent each create", "another target player", a token "that's all colors", one of two counter removals as a cost; Commodore Guff, Kazuul and Gyome need a rewrite
 - [ ] (r3w5a) Writers for the rules of the r3 samples: a type and a granted ability during your turn (Gourmand's Talent)
 
-- [ ] (clread12a) Damage that a player divides as they choose among a group as the ability resolves ("deals damage equal to its power divided as its controller chooses among any number of those Wolves", Master of the Wild Hunt)
-- [ ] (clread12b) The creatures that crewed a Vehicle this turn, judged as they were when they were tapped, also when they have left or changed ("if an Assassin crewed it this turn", Adrestia)
-- [ ] (clread12c) The casts of one commander from the command zone (`CommanderCasts` adds up both partners: Myth Unbound takes too much off each)
-- [ ] (clread12d) "A spell that targets only a single creature" with several targets that are that creature: `SingleTarget` in Loki, God of Lies and Vesuvan Duplimancy asks for one target, `R114TargetsOnlyOne` reads the words
 
 ## Layouts
 

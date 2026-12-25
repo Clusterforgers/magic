@@ -975,7 +975,9 @@ impl PlayerView {
             known_top: if seat == viewer {
                 mtg_engine::sight::known_top(state, seat)
             } else {
-                Vec::new()
+                mtg_engine::sight::cle3_top_seen_by(state, viewer, seat)
+                    .into_iter()
+                    .collect()
             },
             graveyard: zone_view(state, viewer, Zone::Graveyard(seat)),
             command: command_view(state, viewer, seat),

@@ -25,6 +25,7 @@ mod choose;
 mod choose_at_random;
 mod choose_value;
 mod chooser_words;
+mod cle3_divide_damage;
 mod cle_maker;
 mod cle_put_back;
 mod cle_room_half;
@@ -437,6 +438,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::ExchangeControl { .. } => w6e_exchange::run(cx, effect),
         Effect::R6401PassControl { .. } => r6401_pass_control::run(cx, effect),
         Effect::R1084ToDifferentOpponents { .. } => r1084_different_opponents::run(cx, effect),
+        Effect::DivideDamage { .. } => cle3_divide_damage::run(cx, effect),
         Effect::R6702Distribute { .. } => r6702_distribute::run(cx, effect),
         Effect::R6702CountersPerVote { .. } => r6702_per_vote::run(cx, effect),
         Effect::R110RemovePutThisWay { .. } => r110_remove_put::run(cx, effect),
@@ -548,6 +550,7 @@ mod tests {
         {"ExchangeControl":{"what":["This"],"duration":"Forever"}},
         {"R6401PassControl":{"side":"Left","what":[],"pick":"All"}},
         {"R1084ToDifferentOpponents":{"what":"This"}},
+        {"DivideDamage":{"among":"This","amount":3}},
         {"R6702Distribute":{"among":"This","counter":{"Other":"stun"},"count":3}},
         {"R6702CountersPerVote":{"tally":"votes","counter":{"Other":"stun"}}},
         {"R110ChooseSecretly":"Opponent"},
@@ -590,7 +593,7 @@ mod tests {
     #[test]
     fn the_capabilities_name_exactly_the_effects_that_run() {
         let effects: Vec<Effect> = serde_json::from_str(EFFECTS).unwrap();
-        assert_eq!(effects.len(), 189, "one sample for each variant of Effect");
+        assert_eq!(effects.len(), 190, "one sample for each variant of Effect");
         let game = state(
             vec![vec![], vec![]],
             vec![vec![creature("Bear", 2, 2)], vec![]],
@@ -761,6 +764,7 @@ mod tests {
         "Effect.ExchangeControl",
         "Effect.R6401PassControl",
         "Effect.R1084ToDifferentOpponents",
+        "Effect.DivideDamage",
         "Effect.R6702Distribute",
         "Effect.R6702CountersPerVote",
         "Effect.R110ChooseSecretly",

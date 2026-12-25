@@ -12,9 +12,7 @@
         {
           "Triggered": {
             "when": { "Nth": { "event": { "BecomesCrewed": { "what": ["This"] } }, "nth": 1 } },
-            "if": {
-              "Compare": { "left": { "Count": [{ "Crewed": "This" }] }, "op": "Eq", "right": 2 }
-            },
+            "if": { "Compare": { "left": "Triggering", "op": "Eq", "right": 2 } },
             "effects": [
               {
                 "Continuous": {

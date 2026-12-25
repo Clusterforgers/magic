@@ -11,30 +11,30 @@
           "Spell": {
             "effects": [
               {
-                "Choose": {
+                "P160CastWithin": {
                   "from": {
                     "Each": [
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                       { "AnyOf": [{ "In": "Graveyard" }, { "In": "Hand" }] },
-                      { "OwnedBy": "You" },
-                      { "TotalAtMost": { "stat": "ManaValue", "most": 6 } }
+                      { "OwnedBy": "You" }
                     ]
                   },
-                  "count": { "min": 0, "max": 2 },
-                  "as": "spells"
+                  "most": 2,
+                  "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
+                  "total": 6,
+                  "free": true,
+                  "as": "cast"
                 }
               },
               {
                 "RepeatEach": {
-                  "over": { "Bound": "spells" },
+                  "over": { "Bound": "cast" },
                   "as": "one",
                   "effects": [
-                    { "CastFromZone": { "what": { "Bound": "one" }, "free": true, "as": "cast" } },
                     {
                       "Shield": {
                         "when": {
                           "ZoneChange": {
-                            "what": [{ "In": "Stack" }, { "Is": { "Bound": "cast" } }],
+                            "what": [{ "In": "Stack" }, { "Is": { "Bound": "one" } }],
                             "from": "Stack",
                             "to": "Graveyard"
                           }

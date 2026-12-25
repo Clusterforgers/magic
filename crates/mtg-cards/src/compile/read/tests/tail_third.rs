@@ -40,6 +40,7 @@ fn the_controller_of_the_creature_that_entered_may_lose_life(
                 who: Ref::ControllerOf(Box::new(Ref::Triggering)),
                 amount: Amount::Fixed(lost),
             }],
+            bind: None,
         }],
         "{text}"
     );

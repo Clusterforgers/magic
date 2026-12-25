@@ -1,10 +1,11 @@
-//! `Effect::R6602CreateAttached`: an Aura token is created attached to a permanent or a player (CR 303.7, 111.1); when
-//! the host is gone or the token could not enchant it, no token is created (CR 303.4i).
+//! `Effect::R6602CreateAttached`: an Aura or Equipment token is created attached to a permanent or a player (CR 303.7,
+//! 111.1); when the host is gone or can't have it, no Aura token is created (CR 303.4i) and an Equipment token enters
+//! unattached.
 
 use mtg_cards::effect::Effect;
 use mtg_core::ids::ObjectId;
 
-use super::create_token::made_from;
+use super::create_token::{bound_tokens, made_from};
 use super::wrong_effect;
 use crate::attach::Host;
 use crate::events::Event;
@@ -14,13 +15,20 @@ use crate::zones::Zone;
 
 /// Runs the effect.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::R6602CreateAttached { who, token, to } = effect else {
+    let Effect::R6602CreateAttached {
+        who,
+        token,
+        to,
+        bind,
+    } = effect
+    else {
         return Err(wrong_effect("R6602CreateAttached"));
     };
     let state = cx.state();
-    let done = |events: Vec<Event>| Run::Done {
+    let first = state.next_object().get();
+    let done = |events: Vec<Event>, made: u64| Run::Done {
         events,
-        bound: Vec::new(),
+        bound: bound_tokens(bind.as_ref(), first, made),
         snapshots: Vec::new(),
         next: Next::Sibling,
     };
@@ -45,13 +53,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .players(who)?
         .into_iter()
         .find(|player| state.is_alive(*player));
-    let (Some(host), Some(controller)) = (host, controller) else {
-        return Ok(done(Vec::new()));
+    let Some(controller) = controller else {
+        return Ok(done(Vec::new(), 0));
     };
     let mut events = Vec::new();
-    let mut next = state.next_object().get();
+    let mut next = first;
     for (definition, copy_of) in made_from(cx, token)? {
         let object = ObjectId(next);
+        let is_aura = definition.subtypes.iter().any(|kind| kind.0 == "Aura");
         let created = Event::TokenCreated(TokenCreated {
             object,
             copy_of,
@@ -66,16 +75,21 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let mut judged = state.clone();
         let legal = crate::fold::apply_event(&mut judged, &created).is_ok()
             && match host {
-                Host::Object(on) => crate::attach::legal_host(&judged, object, on),
-                Host::Player(player) => crate::attach::legal_player_host(&judged, object, player),
+                Some(Host::Object(on)) => crate::attach::legal_host(&judged, object, on),
+                Some(Host::Player(player)) => {
+                    crate::attach::legal_player_host(&judged, object, player)
+                }
+                None => false,
             };
-        if legal {
+        // An Equipment that can't be attached enters unattached (CR 301.5); an Aura is not created (CR 303.4i).
+        if legal || !is_aura {
             events.push(created);
-            events.push(host.attach(object));
+            events.extend(host.filter(|_| legal).map(|host| host.attach(object)));
             next += 1;
         }
     }
-    Ok(done(events))
+    let made = next - first;
+    Ok(done(events, made))
 }
 
 #[cfg(test)]

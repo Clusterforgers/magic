@@ -24,7 +24,12 @@
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
                   "effects": [
-                    { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+                    {
+                      "Move": {
+                        "what": { "Bound": "exiled" },
+                        "to": { "Battlefield": { "under": "You" } }
+                      }
+                    }
                   ]
                 }
               }

@@ -45,6 +45,10 @@ describe('the words of the top card chip', () => {
     expect(topDialogLine(legal)).toBe(line)
   })
 
+  it('names the library of another seat by its owner', () => {
+    expect(topChipName('Serra Angel', false, 'Ann')).toBe("Top of Ann's library: Serra Angel, opens the card")
+  })
+
   it('takes the first card the owner sees, and none while it sees none', () => {
     const player = { known_top: [7, 8] } as unknown as PlayerView
     expect(seenTop(player)).toBe(7)

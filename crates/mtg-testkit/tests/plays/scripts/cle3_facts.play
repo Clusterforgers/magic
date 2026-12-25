@@ -1,0 +1,233 @@
+=== Adrestia: an Assassin that crewed it and died since crewed it
+players 2
+at 5 0 Main1
+bf 0 Adrestia; Skeletal Changeling; Viscera Seer
+lib 0 Forest*5
+do
+act Adrestia
+cards Skeletal Changeling
+settle
+act Viscera Seer
+cards Skeletal Changeling
+settle
+scry
+until Att
+attack Adrestia>1
+settle
+size hand 0 1
+is Adrestia Assassin
+=== Adrestia: a creature that is no Assassin gives no card
+players 2
+at 5 0 Main1
+bf 0 Adrestia; Grizzly Bears; Skeletal Changeling
+lib 0 Forest*5
+do
+act Adrestia
+cards Grizzly Bears
+settle
+until Att
+attack Adrestia>1
+settle
+size hand 0 0
+=== Mighty Servant: a second crewing in response counts apart, and one creature is not two
+players 2
+at 5 0 Main1
+bf 0 Mighty Servant of Leuk-o; Hill Giant*2; Craw Wurm
+lib 0 Forest*5
+do
+act Mighty Servant of Leuk-o
+cards Hill Giant; Hill Giant
+act Mighty Servant of Leuk-o
+settle
+until Att
+attack Mighty Servant of Leuk-o>1
+until Main2
+settle
+size hand 0 0
+=== Mighty Servant: exactly two creatures, and a later crewing by one takes nothing away
+players 2
+at 5 0 Main1
+bf 0 Mighty Servant of Leuk-o; Hill Giant*2; Craw Wurm
+lib 0 Forest*5
+do
+act Mighty Servant of Leuk-o
+cards Hill Giant; Hill Giant
+settle
+act Mighty Servant of Leuk-o
+settle
+until Att
+attack Mighty Servant of Leuk-o>1
+until Main2
+settle
+size hand 0 2
+=== Welcome the Dead: a card that was put there and is gone still counts, one that died does not
+players 2
+at 5 0 Main1
+bf 0 Swamp*8; Viscera Seer; Grizzly Bears
+hand 0 Welcome the Dead; Memnite
+lib 0 Forest*2; Island*6
+do
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+cast Welcome the Dead
+settle
+cards Memnite
+settle
+count 0 Zombie Druid 1
+=== Colfenor's Urn: cards that left exile since were exiled with it all the same
+players 2
+at 5 0 Main1
+bf 0 Colfenor's Urn; Viscera Seer; Craw Wurm*3
+do
+act Viscera Seer
+cards Craw Wurm~1
+resolve
+y
+settle
+scry
+size exile 1
+act Viscera Seer
+cards Craw Wurm~1
+resolve
+y
+settle
+scry
+act Viscera Seer
+cards Craw Wurm~1
+resolve
+y
+settle
+scry
+size exile 3
+until End
+settle
+count 0 Colfenor's Urn 0
+count 0 Craw Wurm 3
+=== Colfenor's Urn: two cards are not three
+players 2
+at 5 0 Main1
+bf 0 Colfenor's Urn; Viscera Seer; Craw Wurm*2
+do
+act Viscera Seer
+cards Craw Wurm~1
+resolve
+y
+settle
+scry
+act Viscera Seer
+cards Craw Wurm~1
+resolve
+y
+settle
+scry
+until End
+settle
+count 0 Colfenor's Urn 1
+size exile 2
+=== Ochre Jelly: the token is there with half the counters, and no state in between kills it
+players 2
+at 5 0 Main1
+bf 0 Ochre Jelly !p5; Viscera Seer
+do
+act Viscera Seer
+cards Ochre Jelly
+settle
+scry
+until End
+settle
+pt Ochre Jelly 2/2
+=== Ochre Jelly: two tokens under Doubling Season, each with twice the counters
+players 2
+at 5 0 Main1
+bf 0 Ochre Jelly !p5; Viscera Seer; Doubling Season
+do
+act Viscera Seer
+cards Ochre Jelly
+settle
+scry
+until End
+settle
+count 0 Ochre Jelly 2
+pt Ochre Jelly~1 4/4
+pt Ochre Jelly~2 4/4
+=== Printlifter Ooze: the creatures are counted before the token is there
+players 2
+at 5 0 Main1
+bf 0 Printlifter Ooze; Memnite; Island*3; Forest*2
+hand 0 Cloudform
+lib 0 Grizzly Bears; Forest*4
+do
+cast Cloudform
+settle
+faceup ?Grizzly Bears
+settle
+count 0 Ooze 1
+pt Ooze 3/3
+=== Littjara Mirrorlake: the copy enters with one counter beside its own
+players 2
+at 5 0 Main1
+bf 0 Littjara Mirrorlake; Forest*3; Island*2; Walking Ballista !p3
+do
+act Littjara Mirrorlake > Walking Ballista
+settle
+count 0 Walking Ballista 2
+pt Walking Ballista~2 1/1
+=== Hauntwoods Shrieker: a land card is revealed and stays face down
+players 2
+at 5 0 Main1
+bf 0 Hauntwoods Shrieker; Island*3; Forest*2
+hand 0 Cloudform
+lib 0 Swamp; Forest*4
+do
+cast Cloudform
+settle
+act Hauntwoods Shrieker > ?Swamp
+settle
+count 0 Swamp 0
+=== Hauntwoods Shrieker: a creature card may be turned up
+players 2
+at 5 0 Main1
+bf 0 Hauntwoods Shrieker; Island*3; Forest*2
+hand 0 Cloudform
+lib 0 Memnite; Forest*4
+do
+cast Cloudform
+settle
+act Hauntwoods Shrieker > ?Memnite
+settle
+y
+settle
+count 0 Memnite 1
+=== Summon Brynhildr: another kind of counter opens nothing
+players 2
+at 5 0 Main1
+bf 0 Mountain*6
+hand 0 Summon: Brynhildr
+lib 0 Memnite; Forest*5
+do
+cast Summon: Brynhildr
+settle
+can exile:Memnite
+until 6.Main1
+until 7.Upkeep
+cannot exile:Memnite
+until 7.Main1
+settle
+can exile:Memnite
+=== Tanglewalker: each attacker is judged by the player it attacks
+players 3
+at 5 0 Main1
+bf 0 Tanglewalker; Hill Giant*2
+bf 1 Darksteel Citadel; Grizzly Bears
+bf 2 Grizzly Bears
+do
+until Att
+attack Hill Giant~1>1; Hill Giant>2
+settle
+until Blk
+block Grizzly Bears>Hill Giant
+until Main2
+life 1 17
+life 2 20

@@ -1563,6 +1563,10 @@ impl Pick {
     pub(crate) fn text(&self) -> String {
         let text = self.r5518_kind_text();
         match self.alike {
+            // The words name the graveyard already: "Exile 2 creature cards from a single graveyard."
+            Some(Alike::R112SameOwner) => {
+                text.replace("from a graveyard", "from a single graveyard")
+            }
             Some(alike) => format!(
                 "{}{}",
                 text.trim_end_matches('.'),

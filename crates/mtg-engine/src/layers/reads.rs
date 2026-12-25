@@ -540,6 +540,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         Pred::Targeting(inner)
         | Pred::R6104TargetsOnly(inner)
         | Pred::R114TargetsOnlyOne(inner)
+        | Pred::CardIs(inner)
         | Pred::HasAttached(inner)
         | Pred::FromSource(inner)
         | Pred::AbilityFrom(inner) => reads_of_selector(inner),
@@ -592,6 +593,7 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         | Amount::KeywordPaid(_)
         | Amount::Promised
         | Amount::ResolvedThisTurn
+        | Amount::ActivatedThisTurn
         | Amount::Devoured
         | Amount::R6500DevouredMatching(_)
         | Amount::RemovedThisWay(_)
@@ -696,7 +698,12 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
             .or(reads_of_amount(then))
             .or(reads_of_amount(otherwise)),
         Amount::Tally { who, filter, .. } => reads_of_ref(who).or(reads_of_selector(filter)),
-        Amount::Remembered { on, .. }
+        Amount::TallyTo { to, filter, .. } => reads_of_ref(to).or(reads_of_selector(filter)),
+        Amount::CountersPutOn { on, by, .. } => {
+            reads_of_ref(on).or(by.as_ref().map_or(Traits::NONE, reads_of_ref))
+        }
+        Amount::CardsEverExiledWith(on)
+        | Amount::Remembered { on, .. }
         | Amount::R112MostAlike { on, .. }
         | Amount::R113Stored { on, .. }
         | Amount::R113SharesWithAnother { of: on, .. }

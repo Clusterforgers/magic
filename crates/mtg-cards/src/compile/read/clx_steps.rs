@@ -354,9 +354,11 @@ impl Script<'_> {
             "CreateToken" => {
                 let mut found = self.tapped_token(body, place);
                 found.extend(self.copy_tokens(body, place));
+                found.extend(self.cle3_enters_with(body, place));
                 found
             }
             "DealDamage" => self.divided(body, place),
+            "TurnFaceUp" => self.cle3_turned_up(body, place),
             "Draw" | "Mill" | "LoseLife" | "GainLife" => self.counted_step(kind, body, place),
             "BecomeCopy" => self.becomes_a_copy(body, place),
             "CopySpell" | "CopyAbility" => self.copies_a_spell(body, place),
@@ -394,6 +396,11 @@ impl Script<'_> {
                 found.push((2, on));
             }
         }
+        found.extend(
+            self.cle3_flips(effects, place)
+                .into_iter()
+                .map(|on| (2, on)),
+        );
         if kind == "LookAtTop" {
             found.extend(self.look(effects, place));
         }

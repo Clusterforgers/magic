@@ -56,6 +56,7 @@ impl KeywordRules for PartnerWith {
                             bind: None,
                         },
                     ],
+                    bind: None,
                 },
                 Effect::Shuffle { who: player() },
             ],

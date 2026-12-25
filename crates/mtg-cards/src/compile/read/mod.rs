@@ -69,6 +69,7 @@ mod chapters;
 mod choices;
 mod class;
 mod cle2_keep_if;
+mod cle3_toward;
 mod cle_died;
 mod cle_wholes;
 mod clread11_fights;

@@ -243,6 +243,8 @@ pub(crate) enum Tally {
     R287ToHand,
     /// A card put into the player's graveyard from anywhere but the battlefield (`TurnTally::CardsGravedNotFromBattlefield`).
     R287GravedElsewhere,
+    /// A card put into the player's graveyard from the zone (`TurnTally::CardsGravedFrom`).
+    Cle3GravedFrom(mtg_cards::refs::ZoneKind),
     /// A card the player played from exile, cast or as a land (`TurnTally::PlayedFromExile`).
     R287PlayedFromExile,
     /// A land the player played or a spell they cast from anywhere other than their hand (`TurnTally::PlayedNotFromHand`).
@@ -300,6 +302,8 @@ pub(crate) struct Tallies {
     pub(crate) modes: BTreeSet<(ObjectRef, AbilitySource, usize, usize)>,
     /// How many times each ability resolved, as (source, where the ability comes from, its index).
     pub(crate) resolved: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
+    /// How many times each ability was activated, keyed as `resolved` (a mana ability with {T} is not logged).
+    pub(crate) activated: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
     /// How many times each ability with a several-times limit was used, keyed as `resolved`.
     pub(crate) limit_uses: BTreeMap<(ObjectRef, AbilitySource, usize), u32>,
     /// The events of the logged kinds in the order they happened, each with the player it counts for and the object as it was.
@@ -320,6 +324,9 @@ pub(crate) struct Tallies {
     pub(crate) r117_surveilling: BTreeMap<ObjectId, PlayerId>,
     /// How many times counters of each kind were put on each object (`Nth` over `CountersPut` of one kind).
     pub(crate) r120_counter_kinds: BTreeMap<(ObjectRef, mtg_cards::value::CounterKind), u32>,
+    /// The same by the player who put them: the controller of the spell or ability that did, else of the object.
+    pub(crate) cle3_counters_by:
+        BTreeMap<(ObjectRef, mtg_cards::value::CounterKind, PlayerId), u32>,
 }
 
 /// A creature that dealt combat damage to a player this turn, as it was then (prowl, CR 702.76).
@@ -751,6 +758,11 @@ impl GameState {
             .get(&(source, origin, index))
             .copied()
             .unwrap_or(0)
+    }
+
+    /// How many times the ability at (source, where it comes from, its index) was activated this turn.
+    pub(crate) fn cle3_activations(&self, ability: &(ObjectRef, AbilitySource, usize)) -> u32 {
+        self.tallies.activated.get(ability).copied().unwrap_or(0)
     }
 
     /// Records a use of a limited ability; `false` when its limit was already spent.
@@ -1246,6 +1258,12 @@ impl Hash for GameState {
         }
         if !self.tallies.resolved.is_empty() {
             self.tallies.resolved.hash(state);
+        }
+        if !self.tallies.cle3_counters_by.is_empty() {
+            self.tallies.cle3_counters_by.hash(state);
+        }
+        if !self.tallies.activated.is_empty() {
+            self.tallies.activated.hash(state);
         }
         if !self.tallies.records.is_empty() {
             self.tallies.records.hash(state);

@@ -1249,7 +1249,11 @@ fn effect() -> impl Strategy<Value = Effect> {
                 then,
                 otherwise
             }),
-            (reference(), list()).prop_map(|(who, effects)| Effect::May { who, effects }),
+            (reference(), list()).prop_map(|(who, effects)| Effect::May {
+                who,
+                effects,
+                bind: None
+            }),
             (
                 reference(),
                 reference(),

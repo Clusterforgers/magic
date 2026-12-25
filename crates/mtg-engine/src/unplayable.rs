@@ -127,7 +127,8 @@ fn seen_by(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
     if card.face_down().is_some() && card.owner() != player {
         return false;
     }
-    !matches!(card.zone(), Zone::Library(_))
+    !(matches!(card.zone(), Zone::Library(_))
+        || matches!(card.zone(), Zone::Hand(owner) if owner != player))
         || crate::rules::cast_permissions(state)
             .iter()
             .any(|permission| permission.covers(state, player, card))

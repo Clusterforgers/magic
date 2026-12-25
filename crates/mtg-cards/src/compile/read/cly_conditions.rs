@@ -281,6 +281,7 @@ impl Script<'_> {
         };
         found.extend(self.done_this_turn(left, op, number, place));
         found.extend(self.tallied(left, op, number, place));
+        found.extend(self.cle3_counted(left, op, number, place));
         found.extend(self.lie_there(left, op, number, place));
         found.extend(self.one_player_has(left, op, number, place));
         found.extend(self.counters_on(left, op, number, place));

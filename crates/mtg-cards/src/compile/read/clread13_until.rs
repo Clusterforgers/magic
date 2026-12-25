@@ -285,6 +285,7 @@ fn placed(after: &[Effect], found: &str, all: &str, who: &Ref) -> Option<(Tail, 
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         },
         rest,
         ..,

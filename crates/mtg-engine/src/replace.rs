@@ -3511,6 +3511,7 @@ impl Pass<'_> {
     }
 
     /// Multiplies or increases the number in the event: the tokens, the damage, the counters, the life, the cards drawn.
+    #[allow(clippy::too_many_lines)] // one arm for each kind of number
     fn scale(&mut self, at: usize, by: &ReplaceBy, applied: &[Origin]) {
         let more = |amount: u32| match by {
             ReplaceBy::Multiply(times) => amount.saturating_mul(*times),
@@ -3521,15 +3522,17 @@ impl Pass<'_> {
             _ => amount,
         };
         let item = self.slots[at].item.clone();
+        let mut twins: Vec<(ObjectId, ObjectId)> = Vec::new();
         let rebuilt: Vec<Item> = match item {
             Item::Tokens(run) => {
                 let mut made: Vec<TokenCreated> = Vec::new();
-                let copy = |step: &mut Pass<'_>, token: &TokenCreated| {
+                let mut copy = |step: &mut Pass<'_>, token: &TokenCreated| {
                     let fresh = TokenCreated {
                         object: ObjectId(step.next_id),
                         ..token.clone()
                     };
                     step.next_id += 1;
+                    twins.push((token.object, fresh.object));
                     fresh
                 };
                 match by {
@@ -3551,7 +3554,10 @@ impl Pass<'_> {
                     }
                     _ => made = run,
                 }
-                vec![Item::Tokens(made)]
+                let counters = self.cle3_twin_counters(&twins);
+                std::iter::once(Item::Tokens(made))
+                    .chain(counters)
+                    .collect()
             }
             Item::One(Event::DamageDealt {
                 source,
@@ -3614,6 +3620,37 @@ impl Pass<'_> {
             })
             .collect();
         self.slots.splice(at..=at, slots);
+    }
+
+    /// The counters the tokens of the batch enter with and what they enter attached to, once more for each token made beside
+    /// them.
+    fn cle3_twin_counters(&self, twins: &[(ObjectId, ObjectId)]) -> Vec<Item> {
+        twins
+            .iter()
+            .flat_map(|(first, twin)| {
+                self.slots.iter().filter_map(move |slot| match &slot.item {
+                    Item::One(Event::Attached { object, to }) if object == first => {
+                        Some(Item::One(Event::Attached {
+                            object: *twin,
+                            to: *to,
+                        }))
+                    }
+                    Item::One(Event::AttachedToPlayer { object, player }) if object == first => {
+                        Some(Item::One(Event::AttachedToPlayer {
+                            object: *twin,
+                            player: *player,
+                        }))
+                    }
+                    Item::One(Event::CountersChanged(changed)) => {
+                        let on = changed.on.object().filter(|on| on.id == *first)?;
+                        let mut changed = changed.clone();
+                        changed.on = Target::Object(ObjectRef { id: *twin, ..on });
+                        Some(Item::One(Event::CountersChanged(changed)))
+                    }
+                    _ => None,
+                })
+            })
+            .collect()
     }
 
     /// The life a source with lifelink gains with the damage it deals is gained with the damage it deals now.

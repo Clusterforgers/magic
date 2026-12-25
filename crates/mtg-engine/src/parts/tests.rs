@@ -652,3 +652,23 @@ fn gn1k_a_pick_of_the_enchanted_permanent_is_only_that_one(
     };
     assert_eq!(names(&game, &pick.candidates(&payer(&game, &[]))), expected);
 }
+
+#[rstest]
+#[case::exiled(
+    r#"{"R112ExileFromOneGraveyard":{"filter":[{"Type":"Creature"}],"count":2}}"#,
+    "Exile 2 creature cards from a single graveyard."
+)]
+#[case::put_on_the_bottom(
+    r#"{"R113BottomFromOneGraveyard":{"filter":[],"count":2}}"#,
+    "Put 2 cards from a single graveyard on the bottom of their owner's library."
+)]
+#[case::of_one_name(
+    r#"{"AlikeFromHand":{"discard":true,"count":2,"filter":[],"alike":"SameName"}}"#,
+    "Discard 2 cards with the same name"
+)]
+fn cle3_a_part_names_each_clause_once(#[case] json: &str, #[case] words: &str) {
+    let Part::Pick(pick) = part(json) else {
+        panic!("a pick");
+    };
+    assert_eq!(pick.text(), words);
+}

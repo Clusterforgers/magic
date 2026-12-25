@@ -1025,6 +1025,10 @@ impl<'a> Walker<'a> {
                 self.uses("Pred", "R114CouldTarget");
                 self.reference(who, Kind::Object);
             }
+            Pred::CardIs(inner) => {
+                self.uses("Pred", "CardIs");
+                self.selector(inner);
+            }
             Pred::R114TargetsOnlyOne(inner) => {
                 self.uses("Pred", "R114TargetsOnlyOne");
                 self.selector(inner);
@@ -1259,6 +1263,7 @@ impl<'a> Walker<'a> {
             | Pred::R113CopyOf(_)
             | Pred::R114CouldTarget(_)
             | Pred::R114TargetsOnlyOne(_)
+            | Pred::CardIs(_)
             | Pred::FromSource(_)
             | Pred::SingleTarget
             | Pred::GreatestAmong { .. }
@@ -1686,6 +1691,27 @@ impl<'a> Walker<'a> {
             Amount::R110MostDamageToOne => self.uses("Amount", "R110MostDamageToOne"),
             Amount::R110RemovedThisWay(_) => self.uses("Amount", "R110RemovedThisWay"),
             Amount::R119PutThisWay(_) => self.uses("Amount", "R119PutThisWay"),
+            Amount::TallyTo { event, to, filter } => {
+                self.uses("Amount", "TallyTo");
+                if !event.keeps_whom() {
+                    self.problem(
+                        "the turn's log does not keep whom that kind of event was done to",
+                    );
+                }
+                self.at("to", |w| w.reference(to, Kind::Either));
+                self.at("filter", |w| w.selector(filter));
+            }
+            Amount::CountersPutOn { on, by, .. } => {
+                self.uses("Amount", "CountersPutOn");
+                self.at("on", |w| w.reference(on, Kind::Object));
+                if let Some(by) = by {
+                    self.at("by", |w| w.reference(by, Kind::Player));
+                }
+            }
+            Amount::CardsEverExiledWith(on) => {
+                self.uses("Amount", "CardsEverExiledWith");
+                self.reference(on, Kind::Object);
+            }
             Amount::Tally { who, filter, event } => {
                 self.player_amount("Tally", who);
                 // The turn's log keeps an activation under its own kind, never under a group of kinds.
@@ -1948,6 +1974,7 @@ impl<'a> Walker<'a> {
             | Amount::Kicks
             | Amount::Promised
             | Amount::ResolvedThisTurn
+            | Amount::ActivatedThisTurn
             | Amount::Devoured
             | Amount::R6500DevouredMatching(_)
             | Amount::RemovedThisWay(_)
@@ -4389,6 +4416,11 @@ impl Walker<'_> {
                 self.at("of", |w| w.reference(of, Kind::Object));
                 self.ep23_token_copy_exceptions(except);
             }
+            TokenRef::EntersWith { token, count, .. } => {
+                self.token(token);
+                self.at("count", |w| w.amount(count));
+                self.uses("Effect", "CreateToken.EntersWith");
+            }
             TokenRef::P158WithTriggersOf { token, of } => {
                 self.at("token", |w| w.token_spec(token, false));
                 for named in of {
@@ -5680,6 +5712,7 @@ impl Walker<'_> {
                 most,
                 spell,
                 total,
+                bind,
                 ..
             } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -5692,6 +5725,9 @@ impl Walker<'_> {
                 }
                 if let Some(total) = total {
                     w.at("total", |w| w.amount(total));
+                }
+                if let Some(name) = bind {
+                    w.bind(name, Kind::Object);
                 }
             }
             Effect::Bind { what, bind, adds } => {
@@ -6066,9 +6102,17 @@ impl Walker<'_> {
                 win,
                 lose,
                 won_as,
+                count,
+                until,
                 ..
             } => {
                 w.flip_coin(who, win, lose);
+                if let Some(count) = count {
+                    w.at("count", |w| w.amount(count));
+                    if *until || won_as.is_none() || !(win.is_empty() && lose.is_empty()) {
+                        w.problem("count goes with won_as alone, and no win, lose or until");
+                    }
+                }
                 if let Some(bind) = won_as {
                     w.at("won_as", |w| w.bind(bind, Kind::Either));
                     w.scope.numbers.insert(bind.clone());
@@ -6236,10 +6280,18 @@ impl Walker<'_> {
                 w.at("from", |w| w.reference(from, Kind::Object));
                 w.at("to", |w| w.reference(to, Kind::Object));
             }
-            Effect::R6602CreateAttached { who, token, to } => {
+            Effect::R6602CreateAttached {
+                who,
+                token,
+                to,
+                bind,
+            } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("token", |w| w.token(token));
                 w.at("to", |w| w.reference(to, Kind::Either));
+                if let Some(name) = bind {
+                    w.bind(name, Kind::Object);
+                }
             }
             Effect::CreateToken {
                 who,
@@ -6440,6 +6492,19 @@ impl Walker<'_> {
             Effect::R6702CountersPerVote { tally, .. } => {
                 w.at("tally", |w| w.reference(&Ref::Bound(tally.clone()), Kind::Either));
             }
+            Effect::DivideDamage {
+                who,
+                source,
+                among,
+                amount,
+            } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
+                if let Some(source) = source {
+                    w.at("source", |w| w.reference(source, Kind::Object));
+                }
+                w.at("among", |w| w.reference(among, Kind::Object));
+                w.at("amount", |w| w.amount(amount));
+            }
             Effect::R6702Distribute { among, count, .. } => {
                 w.at("among", |w| w.reference(among, Kind::Object));
                 w.at("count", |w| w.amount(count));
@@ -6568,9 +6633,10 @@ impl Walker<'_> {
                         }
                     )
                     // "can't cast instant or sorcery spells during that player's next turn" (Azor), and a requirement
-                    // to attack a planeswalker through that turn.
+                    // to attack a planeswalker through that turn; "During your next turn, you may play that card".
                     && !(*duration == Duration::TheirNextTurn
                         && (attack_at
+                            || matches!(rule, GameRule::MayCast(_))
                             || matches!(
                                 rule,
                                 GameRule::Cant {
@@ -6802,9 +6868,12 @@ impl Walker<'_> {
                 w.effect_list("otherwise", otherwise, false);
             }
             Effect::Together { effects } => w.effect_list("effects", effects, false),
-            Effect::May { who, effects } => {
+            Effect::May { who, effects, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.effect_list("effects", effects, false);
+                if let Some(name) = bind {
+                    w.at("as", |w| w.bind(name, Kind::Player));
+                }
             }
             Effect::PayAnyTimes { who, cost, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -7789,6 +7858,10 @@ impl Walker<'_> {
             | GameRule::LoyaltyCostsMore { who, .. } => {
                 self.at(tag, |w| w.reference(who, Kind::Player));
             }
+            GameRule::LookAtTopOfAnyTime { who, whose } => self.at(tag, |w| {
+                w.reference(who, Kind::Player);
+                w.reference(whose, Kind::Player);
+            }),
             GameRule::R119PlaysRevealed { who, card } => self.at(tag, |w| {
                 w.reference(who, Kind::Player);
                 w.reference(card, Kind::Object);

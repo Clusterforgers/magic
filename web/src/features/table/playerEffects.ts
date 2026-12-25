@@ -136,6 +136,12 @@ const FIXED: Record<Fixed, Omit<EffectFacts, 'key' | 'detail'> & { detail: (owne
     tone: 'help',
     detail: (o) => `${o} may look at the top card of their library any time.`,
   },
+  TopSeenByAnother: {
+    icon: 'eye',
+    label: 'Top card seen',
+    tone: 'hinder',
+    detail: (o) => `Another player may look at the top card of ${o}'s library any time.`,
+  },
 }
 
 /** The facts of one rule on the seat `owner`. */

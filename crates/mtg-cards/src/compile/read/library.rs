@@ -466,7 +466,11 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         searches
     };
     Some(if optional {
-        vec![Effect::May { who, effects }]
+        vec![Effect::May {
+            who,
+            effects,
+            bind: None,
+        }]
     } else {
         effects
     })
@@ -811,6 +815,7 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
             Effect::May {
                 who: Ref::You,
                 effects: inner,
+                bind: None,
             },
             ..,
         ] => {

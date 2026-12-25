@@ -12,8 +12,7 @@
             "when": {
               "SpellCast": {
                 "what": [
-                  "SingleTarget",
-                  { "Targeting": [{ "Type": "Creature" }, { "In": "Battlefield" }] }
+                  { "R114TargetsOnlyOne": [{ "Type": "Creature" }, { "In": "Battlefield" }] }
                 ],
                 "by": "You"
               }
@@ -26,11 +25,11 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "If": { "condition": "YourTurn", "then": [{ "Untap": { "what": "Against" } }] } },
               {
                 "If": {
                   "condition": "YourTurn",
                   "then": [
+                    { "Untap": { "what": "Against" } },
                     {
                       "Continuous": {
                         "affected": "Against",

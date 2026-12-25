@@ -71,6 +71,7 @@ fn cp6_candidate(steps: &[Effect]) -> bool {
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         } => opens(effects),
         Effect::Pay {
             who: Ref::You,

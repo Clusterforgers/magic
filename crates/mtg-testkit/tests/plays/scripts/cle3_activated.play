@@ -1,0 +1,110 @@
+=== Dragon Whelp: an activation counts while it still waits, so each of the four resolutions makes its trigger
+players 2
+at 5 0 Main1
+bf 0 Dragon Whelp; Mountain*4
+do
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+stack 4
+resolve
+event DelayedTriggerCreated
+settle
+pt Dragon Whelp 6/3
+until End
+order
+stack 4
+settle
+zone gy 0 Dragon Whelp
+=== Dragon Whelp: three activations cost it nothing
+players 2
+at 5 0 Main1
+bf 0 Dragon Whelp; Mountain*4
+do
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+settle
+noevent DelayedTriggerCreated
+until End
+settle
+count 0 Dragon Whelp 1
+=== Dragon Whelp: a countered activation was activated
+players 2
+at 5 0 Main1
+bf 0 Dragon Whelp; Mountain*4
+bf 1 Island*4
+hand 1 Voidmage Husher
+do
+act Dragon Whelp
+pass
+cast Voidmage Husher
+resolve
+target stack:ability of Dragon Whelp
+settle
+pt Dragon Whelp 2/3
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+settle
+pt Dragon Whelp 5/3
+until End
+settle
+zone gy 0 Dragon Whelp
+=== two of them count each their own
+players 3
+at 5 0 Main1
+bf 0 Dragon Whelp; Nalathni Dragon; Mountain*5
+do
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+act Nalathni Dragon
+act Nalathni Dragon
+settle
+noevent DelayedTriggerCreated
+=== the next turn counts anew
+players 2
+at 5 0 Main1
+bf 0 Dragon Whelp; Mountain*3
+do
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+settle
+until 7.Main1
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+settle
+noevent DelayedTriggerCreated
+=== one that left and came back is another object
+players 2
+at 5 0 Main1
+bf 0 Dragon Whelp; Mountain*4; Plains
+hand 0 Cloudshift
+do
+act Dragon Whelp
+act Dragon Whelp
+act Dragon Whelp
+settle
+cast Cloudshift > Dragon Whelp
+settle
+act Dragon Whelp
+settle
+noevent DelayedTriggerCreated
+=== Farrelite Priest: the mana ability counts the activation under way
+players 2
+at 5 0 Main1
+bf 0 Farrelite Priest; Plains*4
+do
+mana Farrelite Priest
+mana Farrelite Priest
+mana Farrelite Priest
+noevent DelayedTriggerCreated
+mana Farrelite Priest
+event DelayedTriggerCreated
+until End
+settle
+zone gy 0 Farrelite Priest
