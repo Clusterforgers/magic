@@ -18,7 +18,7 @@ use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::cards::{cost as mana, creature, forest, island, mountain, swamp};
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
-use mtg_testkit::scenario::ready;
+use mtg_testkit::scenario::{attached_to, ready};
 use mtg_testkit::{Scenario, commander_fuzz_setup};
 use rstest::rstest;
 
@@ -235,6 +235,21 @@ fn mana_an_answer_waits_for_is_not_left_over(#[case] lands: usize, #[case] spent
     let table = end_of_turn(outlets().swap_remove(2), lands, answer);
     let used = plays(table, 9, seated(Level::Normal, 99.0));
     assert_eq!(!used.is_empty(), spent, "{used:?}");
+}
+
+#[test]
+fn an_equipment_that_costs_nothing_to_move_stays_where_it_is() {
+    let bear = |name: &str| creature(name, 1, &[Color::Green], 2, 2);
+    let creatures = [ready(bear("Bear")), ready(bear("Bear"))];
+    let greaves = attached_to(ready(card("Lightning Greaves").unwrap()), 0, 0);
+    let table = Scenario::new(4)
+        .at(9, 0, Step::Main2)
+        .library(0, vec![island(); 40])
+        .battlefield(0, creatures.into_iter().chain([greaves]))
+        .build()
+        .unwrap();
+    let used = plays(table, 9, seated(Level::Normal, 99.0));
+    assert!(used.is_empty(), "{used:?}");
 }
 
 #[test]

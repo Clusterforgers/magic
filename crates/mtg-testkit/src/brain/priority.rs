@@ -1,7 +1,7 @@
 //! What the seat does with priority: the land that makes the most of its hand, then the play whose simulated outcome
 //! beats passing, in the windows where acting pays.
 
-use mtg_cards::ability::{Ability, LoyaltyCost};
+use mtg_cards::ability::{Ability, LoyaltyCost, Timing};
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Duration;
@@ -427,8 +427,9 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
     }
 }
 
-/// Whether the seat has mana left once its combat is over that no answer in its hand waits for, and `ability` taps no
-/// creature that could block.
+/// Whether `ability` could wait for an opponent's end step, and has nothing to wait for: the seat's combat is over, no
+/// answer in its hand needs the mana, and it taps no creature that could block. What a seat may only do in its own turn
+/// (equip) is judged there on its merits.
 fn left_over(seen: &Seen<'_>, window: Window, ability: AbilityRef) -> bool {
     if window != Window::Main || seen.turn().step() != Step::Main2 || !follows(Rule::Leftover) {
         return false;
@@ -436,14 +437,22 @@ fn left_over(seen: &Seen<'_>, window: Window, ability: AbilityRef) -> bool {
     let bodies = seen.bodies();
     let rule = (ability.source == AbilitySource::Printed)
         .then(|| seen.card(ability.object)?.rules.get(ability.ability))
-        .flatten();
-    let taps = rule.is_none_or(|rule| rules::costs(rule).contains(&CostItem::Tap));
+        .flatten()
+        .map(AsRef::as_ref);
+    let waits = match rule {
+        Some(Ability::Activated { timing, .. }) => *timing == Timing::Instant,
+        _ => seen.zone(ability.object) == Some(Zone::Hand(seen.seat())),
+    };
+    if !waits {
+        return false;
+    }
+    let taps = rule.is_some_and(|rule| rules::costs(rule).contains(&CostItem::Tap));
     let blocker = |body: &super::seen::Body| body.id == ability.object && body.is_creature();
     if taps && bodies.iter().any(blocker) {
         return false;
     }
     let open = threat::open_mana(seen, &bodies);
-    let left = rule.map_or(0, |rule| open.saturating_sub(rules::mana(rule)));
+    let left = open.saturating_sub(rule.map_or(0, rules::mana));
     let answers = threat::fast_interaction(seen, None);
     let kept = |(cost, _): &(u32, f64)| *cost <= left || *cost > open;
     answers.iter().all(kept)
