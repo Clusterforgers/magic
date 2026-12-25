@@ -51,7 +51,7 @@ fn loops(name: &str) -> (Vec<Arc<CardDefinition>>, Arc<CardDefinition>) {
     let drain = || {
         made(
             "Draining Growth",
-            r#"{"Triggered":{"when":{"Batch":{"CountersPut":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"counter":"+1/+1","each":true}}},"effects":[{"LoseLife":{"who":"Opponents","amount":1}}]}}"#,
+            r#"{"Triggered":{"when":{"Batch":{"CountersPut":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"counter":"+1/+1","each":true}}},"effects":[{"LoseLife":{"who":"Opponents","amount":1}},{"FlipCoin":{}}]}}"#,
         )
     };
     match name {
@@ -222,18 +222,16 @@ fn a_simulated_loop_makes_few_tokens(
     assert!((20..60).contains(&permanents), "{permanents} permanents");
 }
 
-/// Seat 0 has cast Venser, Fervent Forger beside an opponent's Venser: "When Venser enters, ... create two tokens that
-/// are copies of target permanent an opponent controls", with no way to say no, so each copy of the other Venser may
-/// copy it again.
-fn vensers(seats: usize) -> Engine {
+/// Seat 0 has cast Venser, Fervent Forger beside an opponent's Venser and `theirs`: "When Venser enters, ... create two
+/// tokens that are copies of target permanent an opponent controls", with no way to say no, so each copy of the other
+/// Venser may copy it again.
+fn vensers(seats: usize, theirs: Vec<Arc<CardDefinition>>) -> Engine {
     let venser = || card("Venser, Fervent Forger").unwrap();
-    let angel = creature("Angel", 4, &[Color::White], 6, 6);
-    let theirs = [angel, card("Thran Dynamo").unwrap()].map(ready);
     let mut scenario = Scenario::new(seats)
         .at(5, 0, Step::Main1)
         .hand(0, [venser()])
         .battlefield(0, (0..6).map(|_| ready(mountain())))
-        .battlefield(1, [ready(venser())].into_iter().chain(theirs));
+        .battlefield(1, [venser()].into_iter().chain(theirs).map(ready));
     for seat in 0..seats {
         scenario = scenario.library(seat, (0..20).map(|_| forest()));
     }
@@ -252,8 +250,58 @@ fn a_trigger_that_must_be_aimed_does_not_bring_itself_back_for_ever(
     #[values(Level::Easy, Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
     #[values(2, 4)] seats: usize,
 ) {
-    let end = played(vensers(seats), level, 3, 300);
+    let angel = creature("Angel", 4, &[Color::White], 6, 6);
+    let theirs = vec![angel, card("Thran Dynamo").unwrap()];
+    let end = played(vensers(seats, theirs), level, 3, 300);
     let copied = |event: &&Event| matches!(event, Event::TokenCreated(_));
     let tokens = end.events().iter().filter(copied).count();
     assert!(tokens >= 2, "{tokens} tokens");
+}
+
+/// The only thing the trigger may take is the Venser that brings it back.
+#[rstest]
+fn a_trigger_with_one_target_ends(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values(2, 4)] seats: usize,
+) {
+    played(vensers(seats, Vec::new()), level, 3, 300);
+}
+
+/// Seven creatures that cost nothing and each kill a token or take one of its own, beside something worse to take: a
+/// bot that means to does it seven times in a turn.
+#[rstest]
+#[case::removal(
+    r#"{"Destroy":{"what":{"Target":0}}}"#,
+    r#""targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}],"#,
+    1
+)]
+fn the_same_kind_of_target_is_taken_as_often_as_it_helps(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[case] effects: &str,
+    #[case] targets: &str,
+    #[case] side: usize,
+) {
+    let killer = entering("Killer", effects, targets);
+    let soldier = creature("Soldier", 3, &[Color::White], 3, 3);
+    let wall = creature("Wall", 1, &[Color::White], 0, 1);
+    let mut scenario = Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .hand(0, vec![killer; 7])
+        .battlefield(
+            side,
+            (0..7).map(|_| ready(soldier.clone())).chain([ready(wall)]),
+        );
+    for seat in 0..2 {
+        scenario = scenario.library(seat, (0..20).map(|_| forest()));
+    }
+    let end = played(scenario.build().unwrap(), level, 1, ANSWERS);
+    let left: Vec<_> = end
+        .state()
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter_map(|id| end.state().object(*id))
+        .map(|object| object.card().name.clone())
+        .filter(|name| name != "Killer")
+        .collect();
+    assert_eq!(left, ["Wall"]);
 }

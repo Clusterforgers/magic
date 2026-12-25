@@ -105,6 +105,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Faces and copies
 
+- [ ] (bt-lp1) A loop whose only choices change nothing (the order of two equal triggers, which of two equal legends stays) is mandatory and draws the game (CR 732.4): it is offered as optional now, with no draw. Smallest position: seat 0 resolves Venser, Fervent Forger and the only permanent of an opponent is another Venser, so each trigger has to copy it; `loops/watch.rs`
 - [ ] (n1d6) The day and night wordings left; frees about 10 corpus cards (Celestus Sanctifier, Angel of Eternal Dawn)
 - [ ] (n2b) Face-down remaining: face-up and face-down predicates, turn-up conditions, morph costs beyond mana; frees about 14 cards (Write into Being, Whisperwood Elemental, Fathom Seer)
 - [ ] (ep33a) Open families: a secretly chosen player, "you choose how each player votes", face-down permanents with set characteristics (a Forest land), "whenever you give a gift", spend on face-down creature spells, morphing up, equip, kicked spells and cumulative upkeep, and writers for the exile-memory drafts (Cemetery Protector, Wormfang Crab)

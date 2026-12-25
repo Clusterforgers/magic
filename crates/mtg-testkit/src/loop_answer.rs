@@ -6,6 +6,7 @@
 
 use std::hash::{Hash, Hasher};
 
+use mtg_core::card::Supertype;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{CardsChoice, Target, TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind};
@@ -28,7 +29,8 @@ pub const AGAIN: usize = 3;
 /// Offers of one source, by its name, a bot takes in a turn, not counting those that hurt its opponents.
 pub const OFFERS: usize = 30;
 
-/// Rounds a turn a seat aims triggers of one name at permanents of one name, when each comes from a new object.
+/// Rounds a turn a seat aims triggers of one name at permanents of one name, when each comes from a new object and what
+/// the one before was aimed at is still in play.
 pub const AIMS: usize = 5;
 
 /// Iterations of such a loop in a game a bot plays out in its head: enough to show what it is worth.
@@ -88,6 +90,12 @@ pub const BOSS_LOOP_CAP: u32 = 5;
 /// [`loop_answer`] for a seat of the game `state`: a seat on a boss's side (`spotlight::is_boss_side`) never draws the
 /// game and runs a loop at most [`BOSS_LOOP_CAP`] times, so a boss never wins or stalls a fight by a loop.
 pub fn loop_answer_in(state: &GameState, seat: PlayerId, options: &LoopOptions) -> Answer {
+    let mut options = options.clone();
+    options
+        .per_iteration
+        .tokens
+        .retain(|tokens| !legendary(state, &tokens.name));
+    let options = &options;
     if !mtg_engine::spotlight::is_boss_side(state, seat) {
         return loop_answer(seat, options);
     }
@@ -95,6 +103,15 @@ pub fn loop_answer_in(state: &GameState, seat: PlayerId, options: &LoopOptions) 
         return Answer::Loop(LoopAnswer::Stop);
     }
     Answer::Loop(LoopAnswer::Repeat(BOSS_LOOP_CAP.min(options.max)))
+}
+
+/// Whether a permanent called `name` is legendary: one more of it does not stay beside it.
+fn legendary(state: &GameState, name: &str) -> bool {
+    let objects = state.zone(Zone::Battlefield).iter();
+    objects.filter_map(|id| state.object(*id)).any(|object| {
+        let card = object.card();
+        card.name == name && card.supertypes.contains(&Supertype::Legendary)
+    })
 }
 
 /// [`loop_answer_in`] in a game played out in a bot's head: a loop that grows without end runs [`SIMULATED`] times.
@@ -146,7 +163,11 @@ struct Aimed {
     target: String,
     /// The source that asked last.
     from: ObjectId,
+    /// What it took.
+    took: ObjectId,
     rounds: usize,
+    /// The rounds that found the object of the round before still in play.
+    stood: usize,
     /// What had resolved this turn the last time: triggers that go on the stack together are one round.
     resolved: usize,
     /// The least the seat's opponents had left to lose: a round that takes more is not counted.
@@ -180,7 +201,7 @@ impl Again {
 
     /// The answer to `decision` when it makes its player take an object ([`forced`]) and may so bring itself back for
     /// ever, as sources of its name took objects of one name too often this turn: the best of the others on that side.
-    /// Without another a target is dropped after [`OFFERS`] rounds, and a choice goes on.
+    /// Without another a trigger goes without a target, which the table allows, and a choice goes on.
     pub fn elsewhere(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         let (id, open) = forced(decision)?;
         self.begin(engine);
@@ -190,15 +211,16 @@ impl Again {
             let known = |aimed: &&Aimed| aimed.target == target && aimed.source == source;
             held.iter().find(known)
         };
-        let rounds = |object: ObjectId| aimed(object).map_or(0, |aimed| aimed.rounds);
-        let worn = open.iter().copied().max_by_key(|object| rounds(*object))?;
-        // A new object of the name each round is how a trigger brings itself back; one that stays may have its reasons.
+        // A new source of the name each round, and what the last one took still there, is how a trigger brings itself
+        // back; removal that clears a table of tokens leaves none of them.
         let targets = matches!(decision.kind, DecisionKind::ChooseTargets(_));
-        let anew = aimed(worn).is_some_and(|aimed| aimed.from != id);
-        let most = if targets && anew { AIMS } else { OFFERS };
-        if rounds(worn) < most {
-            return None;
-        }
+        let spent = |object: ObjectId| {
+            aimed(object).is_some_and(|aimed| {
+                let anew = targets && aimed.from != id;
+                aimed.rounds >= OFFERS || anew && aimed.stood >= AIMS
+            })
+        };
+        let worn = open.iter().copied().find(|object| spent(*object))?;
         let seen = Seen::new(engine.state(), decision.player);
         let side = |object: ObjectId| {
             engine
@@ -206,20 +228,19 @@ impl Again {
                 .object(object)
                 .map(|object| seen.is_teammate(object.controller()))
         };
-        let left = |object: ObjectId| rounds(object) < most && side(object) == side(worn);
+        let left = |object: ObjectId| !spent(object) && side(object) == side(worn);
         match &decision.kind {
             DecisionKind::ChooseTargets(options) => {
                 let mut options = options.clone();
                 options
                     .legal
                     .retain(|target| matches!(target, Target::Object(object) if left(object.id)));
-                match rank_targets(&seen, &options).first() {
-                    Some(best) => Some(target_answer(&options, vec![*best])),
-                    None if rounds(worn) >= OFFERS => {
-                        Some(Answer::ChooseTargets(TargetChoice::Remove))
-                    }
-                    None => None,
-                }
+                let best = rank_targets(&seen, &options).first().copied();
+                Some(
+                    best.map_or(Answer::ChooseTargets(TargetChoice::Remove), |best| {
+                        target_answer(&options, vec![best])
+                    }),
+                )
             }
             DecisionKind::ChooseCards(options) => {
                 let mut options = options.clone();
@@ -244,8 +265,8 @@ impl Again {
             Answer::ChooseCards(CardsChoice(cards)) => cards.first().copied(),
             _ => None,
         };
-        let target = taken.and_then(|object| name(engine, object));
-        let (Some(source), Some(target)) = (name(engine, from), target) else {
+        let taken = taken.and_then(|object| Some((object, name(engine, object)?)));
+        let (Some(source), Some((took, target))) = (name(engine, from), taken) else {
             return;
         };
         self.begin(engine);
@@ -253,7 +274,11 @@ impl Again {
         let known = |aimed: &&mut Aimed| aimed.target == target && aimed.source == source;
         match self.aimed.iter_mut().find(known) {
             Some(aimed) => {
-                aimed.rounds += usize::from(aimed.resolved != resolved && left >= aimed.least);
+                if aimed.resolved != resolved && left >= aimed.least {
+                    aimed.rounds += 1;
+                    aimed.stood += usize::from(stands(engine, aimed.took));
+                }
+                aimed.took = took;
                 aimed.resolved = resolved;
                 aimed.from = from;
                 aimed.least = aimed.least.min(left);
@@ -262,12 +287,20 @@ impl Again {
                 source: source.to_owned(),
                 target: target.to_owned(),
                 from,
+                took,
                 rounds: 1,
+                stood: 0,
                 resolved,
                 least: left,
             }),
         }
     }
+}
+
+/// Whether `object` is in play.
+fn stands(engine: &Engine, object: ObjectId) -> bool {
+    let object = engine.state().object(object);
+    object.is_some_and(|object| object.zone() == Zone::Battlefield)
 }
 
 /// The object that asks and the objects it may take, when `decision` makes its player take one: the one target of a
