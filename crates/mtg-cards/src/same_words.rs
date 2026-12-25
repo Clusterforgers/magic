@@ -41,6 +41,9 @@ const NOUNS: &[&str] = &[
     "token",
 ];
 
+/// The clauses an ability is read from and the rules they share.
+type Said<'a> = (Vec<&'a str>, Vec<Value>);
+
 /// The clauses of a card that rules stand for: the words, with the card's name and "this creature" as `~`, and the rules
 /// in the normal form.
 pub fn clauses(card: &Card, printed: &PrintedCard) -> Vec<(String, String)> {
@@ -55,7 +58,7 @@ pub fn clauses(card: &Card, printed: &PrintedCard) -> Vec<(String, String)> {
     };
     // An ability may stand for several clauses, and several for one: those a clause does not name have its place, and one
     // without a place belongs to the one before it.
-    let mut read: BTreeMap<(usize, usize), (Vec<&str>, Vec<Value>)> = BTreeMap::new();
+    let mut read: BTreeMap<(usize, usize), Said> = BTreeMap::new();
     let mut starts: BTreeMap<(usize, u32), usize> = BTreeMap::new();
     for clause in &paired {
         if let Some(ability) = of(&clause.state) {
