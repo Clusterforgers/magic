@@ -5,7 +5,7 @@ import { Loading } from '@/components/Loading'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/context'
-import { gamesText } from '@/features/games/format'
+import { gamesText, turnsText } from '@/features/games/format'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { timeSince } from '@/lib/timeSince'
 import { listCache } from '@/net/listCache'
@@ -141,7 +141,7 @@ function LastGames({ between, now }: { between: StatsBetween; now: number }) {
                   {game.won ? `${first.user} won` : `${first.user} came ${placeText(game.place)}`}
                 </span>
                 <span className="text-muted-foreground">
-                  {game.seats} players, {game.turns} turns, {timeSince(game.date, now)}
+                  {game.seats} players, {turnsText(game.turns)}, {timeSince(game.date, now)}
                 </span>
               </span>
               <span className="text-muted-foreground">Replay</span>

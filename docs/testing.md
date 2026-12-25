@@ -70,7 +70,7 @@ End-to-end suites, in `crates/mtg-server/tests/it/` unless named otherwise.
 | Tournaments: sign-up, pairings, results, corrections, byes, drops, tiebreakers, elimination, team matches | `pg_tournaments.rs`, `src/tournaments/pairing.rs` |
 | Spectators, reconnects, replays, house rules, the tutorial | `pg_spectators.rs`, `reconnect.rs`, `ws_games.rs`, `pg_replay.rs`, `house_rules.rs`, `tutorial.rs` |
 | The Learn course: scripts and traces (server), steps, gate and placement (vitest), every lesson walked at 1920 × 1080, 1366 × 768 and 390 × 844 (Playwright) | `tutorial.rs`; `web/src/features/learn/*.test.ts`; `web/e2e/learn-course.spec.ts`, `web/e2e/learn-anchors.spec.ts` |
-| Browser flows on the accounts server (`E2E_DATABASE_URL`): a tournament, watching and replays, a Delves run to its first loot | `web/e2e/tournaments.spec.ts`, `web/e2e/watch-replay.spec.ts`, `web/e2e/delves.spec.ts` |
+| Browser flows on the accounts server (`E2E_DATABASE_URL`): a tournament, watching and replays, the stats of a finished game, a Delves run to its first loot | `web/e2e/tournaments.spec.ts`, `web/e2e/watch-replay.spec.ts`, `web/e2e/stats-live.spec.ts`, `web/e2e/delves.spec.ts` |
 
 A test that waits for another piece of work is `#[ignore = "<piece>"]` and runs with `--include-ignored` once it lands.
 

@@ -12,6 +12,7 @@ import {
   removeLabel,
   resultText,
   STATUS_LABEL,
+  turnsText,
 } from './format'
 
 describe('joinNames', () => {
@@ -123,6 +124,16 @@ describe('removeLabel', () => {
     const bo = { seat: 1, name: 'Bo', user: null }
     expect(removeLabel(listed({ status: 'failed', others: [bo] }))).toBe('Remove your failed game with Bo')
     expect(removeLabel(listed({ status: 'failed', others: [] }))).toBe('Remove your failed game')
+  })
+})
+
+describe('turnsText', () => {
+  it.each([
+    [1, '1 turn'],
+    [2, '2 turns'],
+    [39, '39 turns'],
+  ])('%i is %s', (count, text) => {
+    expect(turnsText(count)).toBe(text)
   })
 })
 

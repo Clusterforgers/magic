@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, MedalIcon, PlusIcon } from 'lucide-react'
 import { EmptyState } from '@/components/EmptyState'
 import { buttonVariants } from '@/components/ui/button'
-import { gamesText, joinNames } from '@/features/games/format'
+import { gamesText, joinNames, turnsText } from '@/features/games/format'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { timeSince } from '@/lib/timeSince'
 import { cn } from '@/lib/utils'
@@ -33,7 +33,7 @@ function LastGame({ game, you, now }: { game: GameStats; you: string; now: numbe
         <div className="grid min-w-0 gap-1">
           <p className="text-sm text-muted-foreground">Last game, {timeSince(game.date, now)}</p>
           <h2 id="last-title" className="font-display text-xl font-bold sm:text-2xl">
-            {drawn ? 'Nobody won' : `${joinNames(winners)} won`} after {game.turns} turns
+            {drawn ? 'Nobody won' : `${joinNames(winners)} won`} after {turnsText(game.turns)}
           </h2>
           <p className="text-sm text-muted-foreground">
             {drawn ? `At the table: ${joinNames(winners)}` : `Against ${joinNames(others)}`}
