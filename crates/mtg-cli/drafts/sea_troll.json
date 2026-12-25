@@ -13,9 +13,14 @@
             "condition": {
               "Any": [
                 {
-                  "CountOf": {
-                    "subject": { "Each": [{ "Type": "Creature" }, { "Color": "Blue" }] },
-                    "selector": [{ "DidThisTurn": { "event": "Blocked", "to": "This" } }],
+                  "Compare": {
+                    "left": {
+                      "TallyTo": {
+                        "event": "Blocked",
+                        "to": "This",
+                        "filter": [{ "Type": "Creature" }, { "Color": "Blue" }]
+                      }
+                    },
                     "op": "Ge",
                     "right": 1
                   }

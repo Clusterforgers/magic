@@ -25,17 +25,23 @@
                     {
                       "Search": {
                         "of": { "Target": 0 },
-                        "filter": [{ "SharesName": { "Bound": "perm" } }],
+                        "filter": [
+                          { "SharesName": { "Bound": "perm" } },
+                          { "Not": { "Is": { "Remembered": { "on": "This", "slot": "found" } } } }
+                        ],
                         "count": { "min": 0, "max": 1 },
                         "as": "found"
                       }
                     },
-                    { "Bind": { "what": { "Bound": "found" }, "as": "all", "adds": true } }
+                    { "Remember": { "what": { "Bound": "found" }, "slot": "found" } }
                   ]
                 }
               },
               {
-                "Move": { "what": { "Bound": "all" }, "to": { "Battlefield": { "under": "You" } } }
+                "Move": {
+                  "what": { "Remembered": { "on": "This", "slot": "found" } },
+                  "to": { "Battlefield": { "under": "You" } }
+                }
               },
               { "Shuffle": { "who": { "Target": 0 } } }
             ]

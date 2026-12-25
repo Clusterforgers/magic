@@ -39,7 +39,13 @@ pub(crate) fn r112_pays_for(
     player: PlayerId,
     ability_of: Option<mtg_core::ids::ObjectId>,
 ) -> Option<R111Pays> {
-    let mut rules = Vec::new();
+    let mut rules: Vec<(Color, Option<Color>, bool)> = state
+        .rules()
+        .clread24_spend_color_as
+        .iter()
+        .filter(|(holder, ..)| *holder == player)
+        .map(|(_, mana, as_color)| (*mana, *as_color, false))
+        .collect();
     let holders = crate::layers::picked(
         state,
         crate::layers::Reading::SpendRules,

@@ -17,13 +17,25 @@
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+              {
+                "Let": {
+                  "as": "power",
+                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                }
+              },
+              {
+                "Let": {
+                  "as": "toughness",
+                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Toughness" } }
+                }
+              },
+              { "Exile": { "what": { "Target": 0 } } },
               {
                 "CreateToken": {
                   "token": {
                     "Sized": {
-                      "size": { "Stat": { "of": { "Bound": "exiled" }, "stat": "Power" } },
-                      "toughness": { "Stat": { "of": { "Bound": "exiled" }, "stat": "Toughness" } },
+                      "size": { "Bound": "power" },
+                      "toughness": { "Bound": "toughness" },
                       "token": {
                         "name": "Zombie",
                         "colors": ["Black"],

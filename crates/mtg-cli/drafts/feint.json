@@ -12,10 +12,12 @@
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Attacking"] } }],
             "effects": [
               {
-                "Tap": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "Blocks": { "Target": 0 } }] }
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "Blocks": { "Target": 0 } }] },
+                  "as": "blockers"
                 }
               },
+              { "Tap": { "what": { "Bound": "blockers" } } },
               {
                 "Shield": {
                   "when": { "Damage": { "source": [{ "Is": { "Target": 0 } }], "combat": true } },
@@ -26,14 +28,7 @@
               {
                 "Shield": {
                   "when": {
-                    "Damage": {
-                      "source": [
-                        {
-                          "Is": { "Each": [{ "Type": "Creature" }, { "Blocks": { "Target": 0 } }] }
-                        }
-                      ],
-                      "combat": true
-                    }
+                    "Damage": { "source": [{ "Is": { "Bound": "blockers" } }], "combat": true }
                   },
                   "by": "Prevent",
                   "duration": "UntilEndOfTurn"

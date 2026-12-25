@@ -13,7 +13,11 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [{ "Named": "Advocate of the Beast" }, { "ControlledBy": "You" }]
+                  "Count": [
+                    { "Type": "Creature" },
+                    { "Named": "Advocate of the Beast" },
+                    { "ControlledBy": "You" }
+                  ]
                 },
                 "op": "Eq",
                 "right": 0

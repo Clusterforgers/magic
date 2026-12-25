@@ -183,7 +183,7 @@ fn evasion_for_a_turn_reads_back(#[case] json: &str, #[case] clause: &str) {
     "Whenever this creature blocks, it gets +1/+1 until end of turn for each creature it's blocking."
 )]
 #[case::beyond_the_first(
-    r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]}}}}}],"duration":"UntilEndOfTurn"}}]}}"#,
+    r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"When":{"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},"op":"Ge","right":1}},"then":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]},"otherwise":0}}}},"toughness":{"Times":{"by":-1,"of":{"When":{"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},"op":"Ge","right":1}},"then":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]},"otherwise":0}}}}}}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Whenever this creature becomes blocked, it gets -1/-1 until end of turn for each creature blocking it beyond the first."
 )]
 #[case::event_creature(
@@ -329,6 +329,18 @@ fn groups_and_word_order_read_back(#[case] json: &str, #[case] clause: &str) {
 #[case::evasion_this_combat(
     r#"{"Triggered":{"when":{"AttacksAlone":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":["CantBeBlocked"],"duration":"UntilEndOfCombat"}}]}}"#,
     "Whenever ~ attacks alone, it can't be blocked this turn."
+)]
+#[case::beyond_the_first_without_a_floor(
+    r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]}}}}}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "Whenever this creature becomes blocked, it gets -1/-1 until end of turn for each creature blocking it beyond the first."
+)]
+#[case::beyond_the_first_of_another_count(
+    r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"When":{"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"}]},"op":"Ge","right":1}},"then":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]},"otherwise":0}}}},"toughness":{"Times":{"by":-1,"of":{"When":{"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"}]},"op":"Ge","right":1}},"then":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]},"otherwise":0}}}}}}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "Whenever this creature becomes blocked, it gets -1/-1 until end of turn for each creature blocking it beyond the first."
+)]
+#[case::beyond_the_second(
+    r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"When":{"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},"op":"Ge","right":3}},"then":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]},"otherwise":0}}}},"toughness":{"Times":{"by":-1,"of":{"When":{"condition":{"Compare":{"left":{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},"op":"Ge","right":3}},"then":{"Sum":[{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},-1]},"otherwise":0}}}}}}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "Whenever this creature becomes blocked, it gets -1/-1 until end of turn for each creature blocking it beyond the first."
 )]
 #[case::counts_blocking_it(
     r#"{"Triggered":{"when":{"BecomesBlocked":{"what":["This"]}},"effects":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Creature"},{"Blocks":"This"}]},"toughness":{"Count":[{"Type":"Creature"},{"Blocks":"This"}]}}}],"duration":"UntilEndOfTurn"}}]}}"#,

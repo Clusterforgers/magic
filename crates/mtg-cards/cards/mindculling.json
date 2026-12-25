@@ -11,8 +11,8 @@
           "Spell": {
             "targets": [{ "what": "Opponent" }],
             "effects": [
-              { "Discard": { "who": { "Target": 0 }, "count": 2 } },
-              { "Draw": { "count": 2 } }
+              { "Draw": { "count": 2 } },
+              { "Discard": { "who": { "Target": 0 }, "count": 2 } }
             ]
           }
         }

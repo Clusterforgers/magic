@@ -11,15 +11,21 @@
           "Spell": {
             "effects": [
               {
-                "DealDamage": {
-                  "to": { "Each": [{ "Type": "Creature" }, { "HasKeyword": "Flying" }] },
-                  "amount": "X"
-                }
-              },
-              {
-                "DealDamage": {
-                  "to": { "Each": [{ "Type": "Creature" }, { "Color": "Blue" }] },
-                  "amount": 1
+                "Together": {
+                  "effects": [
+                    {
+                      "DealDamage": {
+                        "to": { "Each": [{ "Type": "Creature" }, { "HasKeyword": "Flying" }] },
+                        "amount": "X"
+                      }
+                    },
+                    {
+                      "DealDamage": {
+                        "to": { "Each": [{ "Type": "Creature" }, { "Color": "Blue" }] },
+                        "amount": 1
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -60,7 +60,7 @@
               },
               {
                 "Rule": {
-                  "rule": { "SpendManaAs": { "who": "You", "spend_as": "AnyColor" } },
+                  "rule": { "R111SpendColorAs": { "who": "You", "mana": "White" } },
                   "duration": "UntilEndOfTurn"
                 }
               },

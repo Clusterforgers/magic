@@ -44,20 +44,22 @@
               }
             },
             "if": {
-              "Any": [
-                {
-                  "All": [
-                    { "EnteredAs": "black" },
-                    { "Matches": { "subject": "Dealer", "selector": [{ "Color": "Black" }] } }
-                  ]
-                },
-                {
-                  "All": [
-                    { "EnteredAs": "red" },
-                    { "Matches": { "subject": "Dealer", "selector": [{ "Color": "Red" }] } }
-                  ]
-                }
-              ]
+              "AtTrigger": {
+                "Any": [
+                  {
+                    "All": [
+                      { "EnteredAs": "black" },
+                      { "Matches": { "subject": "Dealer", "selector": [{ "Color": "Black" }] } }
+                    ]
+                  },
+                  {
+                    "All": [
+                      { "EnteredAs": "red" },
+                      { "Matches": { "subject": "Dealer", "selector": [{ "Color": "Red" }] } }
+                    ]
+                  }
+                ]
+              }
             },
             "effects": [{ "DealDamage": { "to": "Dealer", "amount": "Triggering" } }]
           }

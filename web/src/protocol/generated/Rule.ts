@@ -2,6 +2,7 @@
 import type { AttackTarget } from "./AttackTarget";
 import type { AttackTax } from "./AttackTax";
 import type { BlockTax } from "./BlockTax";
+import type { Color } from "./Color";
 import type { CounterKind } from "./CounterKind";
 import type { DamageShield } from "./DamageShield";
 import type { DelayedId } from "./DelayedId";
@@ -591,7 +592,19 @@ by: unknown,
  * The players a draw shield covers, fixed as it began ("if target player would draw a card"); empty when its
  * event names them.
  */
-players?: Array<PlayerId>, } } | "GraveyardCardsUntargetable" | "DamageAsWither" | "ManaBurn" | { "AttackAsThoughHasteAt": Array<PlayerId> } | { "CantLoseGame": { 
+players?: Array<PlayerId>, } } | "GraveyardCardsUntargetable" | "DamageAsWither" | "ManaBurn" | { "AttackAsThoughHasteAt": Array<PlayerId> } | { "Clread24SpendColorAs": { 
+/**
+ * The players.
+ */
+players: Array<PlayerId>, 
+/**
+ * The color of the mana.
+ */
+mana: Color, 
+/**
+ * The color it may be spent as; any color when absent.
+ */
+as_color: Color | null, } } | { "CantLoseGame": { 
 /**
  * The players who can't lose.
  */

@@ -21,10 +21,24 @@
                           "Times": {
                             "by": -1,
                             "of": {
-                              "Sum": [
-                                { "Count": [{ "Type": "Creature" }, { "Blocks": "This" }] },
-                                -1
-                              ]
+                              "When": {
+                                "condition": {
+                                  "Compare": {
+                                    "left": {
+                                      "Count": [{ "Type": "Creature" }, { "Blocks": "This" }]
+                                    },
+                                    "op": "Ge",
+                                    "right": 1
+                                  }
+                                },
+                                "then": {
+                                  "Sum": [
+                                    { "Count": [{ "Type": "Creature" }, { "Blocks": "This" }] },
+                                    -1
+                                  ]
+                                },
+                                "otherwise": 0
+                              }
                             }
                           }
                         },
@@ -32,10 +46,24 @@
                           "Times": {
                             "by": -1,
                             "of": {
-                              "Sum": [
-                                { "Count": [{ "Type": "Creature" }, { "Blocks": "This" }] },
-                                -1
-                              ]
+                              "When": {
+                                "condition": {
+                                  "Compare": {
+                                    "left": {
+                                      "Count": [{ "Type": "Creature" }, { "Blocks": "This" }]
+                                    },
+                                    "op": "Ge",
+                                    "right": 1
+                                  }
+                                },
+                                "then": {
+                                  "Sum": [
+                                    { "Count": [{ "Type": "Creature" }, { "Blocks": "This" }] },
+                                    -1
+                                  ]
+                                },
+                                "otherwise": 0
+                              }
                             }
                           }
                         }

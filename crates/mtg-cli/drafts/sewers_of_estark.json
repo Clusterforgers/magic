@@ -34,6 +34,14 @@
                   },
                   "then": [
                     {
+                      "Bind": {
+                        "what": {
+                          "Each": [{ "Type": "Creature" }, { "BlockedBy": { "Target": 0 } }]
+                        },
+                        "as": "blocked"
+                      }
+                    },
+                    {
                       "Shield": {
                         "when": {
                           "Damage": {
@@ -41,7 +49,7 @@
                               {
                                 "AnyOf": [
                                   { "Is": { "Target": 0 } },
-                                  { "BlockedBy": { "Target": 0 } }
+                                  { "Is": { "Bound": "blocked" } }
                                 ]
                               }
                             ],

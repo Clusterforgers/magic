@@ -308,6 +308,7 @@ impl Script<'_> {
         found.extend(self.worded("cond", condition, place));
         found.extend(self.done_this_way(condition, place));
         found.extend(self.shares_with_held(condition, place));
+        found.extend(self.clread24_compared(condition, place));
         found.extend(self.has_the_chosen_name(condition, place));
         found.extend(self.on_a_creature(condition, place));
         // Of an enchanted or equipped creature it goes without saying that it is a creature.

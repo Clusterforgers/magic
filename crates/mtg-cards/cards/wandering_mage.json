@@ -28,7 +28,10 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "AnyOf": [{ "Subtype": "Cleric" }, { "Subtype": "Wizard" }] }]
+                  "Object": [
+                    { "Type": "Creature" },
+                    { "AnyOf": [{ "Subtype": "Cleric" }, { "Subtype": "Wizard" }] }
+                  ]
                 }
               }
             ],

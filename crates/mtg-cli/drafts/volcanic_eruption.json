@@ -20,25 +20,13 @@
               {
                 "DealDamage": {
                   "to": { "Each": [{ "Type": "Creature" }] },
-                  "amount": {
-                    "Count": [
-                      { "Subtype": "Mountain" },
-                      { "Is": { "Bound": "destroyed" } },
-                      { "In": "Graveyard" }
-                    ]
-                  }
+                  "amount": { "Count": [{ "Is": { "Bound": "destroyed" } }, { "In": "Graveyard" }] }
                 }
               },
               {
                 "DealDamage": {
                   "to": "EachPlayer",
-                  "amount": {
-                    "Count": [
-                      { "Subtype": "Mountain" },
-                      { "Is": { "Bound": "destroyed" } },
-                      { "In": "Graveyard" }
-                    ]
-                  }
+                  "amount": { "Count": [{ "Is": { "Bound": "destroyed" } }, { "In": "Graveyard" }] }
                 }
               }
             ]

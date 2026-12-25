@@ -774,6 +774,16 @@ pub enum Rule {
     ManaBurn,
     /// Creatures can attack the players and their planeswalkers as though they had haste (CR 302.6).
     AttackAsThoughHasteAt(Vec<PlayerId>),
+    /// The players may spend mana of the color as though it were mana of the other color, or of any color when none is
+    /// named, for as long as an effect of a spell or ability lasts (CR 609.4b).
+    Clread24SpendColorAs {
+        /// The players.
+        players: Vec<PlayerId>,
+        /// The color of the mana.
+        mana: mtg_core::color::Color,
+        /// The color it may be spent as; any color when absent.
+        as_color: Option<mtg_core::color::Color>,
+    },
     /// The players can't lose the game, and the other players can't win it (CR 104.3).
     CantLoseGame {
         /// The players who can't lose.
@@ -1271,6 +1281,12 @@ pub(crate) struct RulesInForce {
     pub(crate) mana_burn: bool,
     /// The players creatures can attack as though they had haste.
     pub(crate) haste_at: BTreeSet<PlayerId>,
+    /// The players who may spend mana of a color as another color, or as any color when none is named, by an effect.
+    pub(crate) clread24_spend_color_as: Vec<(
+        PlayerId,
+        mtg_core::color::Color,
+        Option<mtg_core::color::Color>,
+    )>,
 }
 
 /// A tax on attacking in force, with whose it is.
@@ -2199,6 +2215,14 @@ impl RulesInForce {
             | Rule::Replaces { .. } => {}
             Rule::DamageAsWither => self.damage_as_wither = true,
             Rule::ManaBurn => self.mana_burn = true,
+            Rule::Clread24SpendColorAs {
+                players,
+                mana,
+                as_color,
+            } => {
+                self.clread24_spend_color_as
+                    .extend(players.iter().map(|player| (*player, *mana, *as_color)));
+            }
             Rule::AttackAsThoughHasteAt(players) => {
                 self.haste_at
                     .extend(crate::r303b_haste_at::r303b_named(players));
@@ -2800,7 +2824,19 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::R110SacrificeTax { .. } => {
             return Err(ResolveError::Unsupported("Rule.R110SacrificeTax"));
         }
-        // Read off the battlefield as a payment is made (`r111_spend_as`), never lowered.
+        // An effect of a spell or ability holds it for a while ("Until end of turn, you may spend white mana as though it
+        // were mana of any color."); that of a permanent is read off the battlefield as a payment is made.
+        GameRule::R111SpendColorAs {
+            who,
+            mana,
+            as_color,
+            others_colorless: false,
+            r112_own_abilities: false,
+        } => Rule::Clread24SpendColorAs {
+            players: scope.players(who)?,
+            mana: *mana,
+            as_color: *as_color,
+        },
         GameRule::R111SpendColorAs { .. } => {
             return Err(ResolveError::Unsupported("Rule.R111SpendColorAs"));
         }
@@ -2971,6 +3007,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::OpponentsCantMakeSacrifice(players)
         | Rule::OpponentsCantMakeDiscardOrSacrifice(players)
         | Rule::SpendManaAs { players, .. }
+        | Rule::Clread24SpendColorAs { players, .. }
         | Rule::RevealTop(players)
         | Rule::RevealHand(players)
         | Rule::ControlSearches(players)
@@ -3315,6 +3352,7 @@ static NONE: RulesInForce = RulesInForce {
     damage_as_wither: false,
     mana_burn: false,
     haste_at: BTreeSet::new(),
+    clread24_spend_color_as: Vec::new(),
 };
 
 /// The rules of a state, built when first asked for and dropped when the state changes.

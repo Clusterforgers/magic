@@ -440,10 +440,10 @@ pub enum Duration {
     /// controller's next untap step", CR 502.3), or of a player an untap limit names ("creatures don't untap during
     /// target player's next untap step"): only those rules last this long.
     NextUntapStep,
-    /// For as long as every object the effect names is still on the battlefield with a counter of the kind ('Each of those
-    /// creatures can't attack you for as long as it has a vow counter on it'): it ends when one of them loses its last counter
-    /// of the kind or leaves, and a counter put on another permanent later changes nothing. Only a continuous effect that
-    /// names its objects (a reference, not a group) lasts this way.
+    /// For as long as an object the effect names is still on the battlefield with a counter of the kind ('Each of those
+    /// creatures can't attack you for as long as it has a vow counter on it'), each object alone: it ends for the one that
+    /// loses its last counter of the kind or leaves, and a counter put on another permanent later changes nothing. Only a
+    /// continuous effect that names its objects (a reference, not a group) lasts this way.
     WhileHasCounter(Box<CounterKind>),
     /// For as long as every object the effect names is still on the battlefield with an Aura attached ("gain control of
     /// target creature for as long as that creature is enchanted", CR 611.2b): it ends when one of them is no longer

@@ -1,0 +1,494 @@
+=== A source sacrificed as a cost still knows its blocker: Urborg Panther
+players 2
+bf 0 Urborg Panther; Swamp
+bf 1 Craw Wurm
+do
+until Att
+attack Urborg Panther>1
+until Blk
+block Craw Wurm>Urborg Panther
+act Urborg Panther > Craw Wurm
+settle
+zone gy 1 Craw Wurm
+=== A source sacrificed as a cost still knows what it blocked: Tinder Wall
+players 2
+bf 0 Grizzly Bears
+bf 1 Tinder Wall; Mountain
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Tinder Wall>Grizzly Bears
+pass
+act Tinder Wall#2 > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+=== A source sacrificed as a cost still knows what it blocked: Wall of Corpses
+players 2
+bf 0 Craw Wurm
+bf 1 Wall of Corpses; Swamp
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Wall of Corpses>Craw Wurm
+pass
+act Wall of Corpses > Craw Wurm
+settle
+zone gy 0 Craw Wurm
+=== Only the creature it blocked is a target: Tinder Wall
+players 2
+bf 0 Grizzly Bears; Hill Giant
+bf 1 Tinder Wall; Mountain
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+until Blk
+block Tinder Wall>Grizzly Bears
+pass
+refuse act Tinder Wall#2 > Hill Giant
+=== Its blocker goes with it though it has left: Vortex Elemental
+players 2
+bf 0 Vortex Elemental; Island; Mountain
+bf 1 Craw Wurm; Hill Giant
+hand 0 Shock
+do
+until Att
+attack Vortex Elemental>1
+until Blk
+block Craw Wurm>Vortex Elemental
+act Vortex Elemental#0
+cast Shock > Vortex Elemental
+settle
+zone gy 0 Shock; Vortex Elemental
+count 1 Craw Wurm 0
+count 1 Hill Giant 1
+=== A card in a graveyard is found by the damage dealt before it died: Krovikan Vampire
+players 2
+bf 0 Krovikan Vampire; Swamp*5
+bf 1 Grizzly Bears
+hand 0 Murder
+do
+until Att
+attack Krovikan Vampire>1
+until Blk
+block Grizzly Bears>Krovikan Vampire
+until End
+settle
+count 0 Grizzly Bears 1
+cast Murder > Krovikan Vampire
+settle
+settle
+count 0 Grizzly Bears 0
+=== A creature dealt no damage by it stays dead: Krovikan Vampire
+players 2
+bf 0 Krovikan Vampire; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+settle
+until End
+settle
+zone gy 1 Grizzly Bears
+=== Control of a source is lost as it leaves too: Seraph
+players 2
+at 5 1 Main1
+bf 0 Seraph; Swamp*8
+bf 1 Grizzly Bears
+hand 0 Murder
+do
+until Att
+attack Grizzly Bears>0
+until Blk
+block Seraph>Grizzly Bears
+until End
+settle
+count 0 Grizzly Bears 1
+until 6.Main1
+cast Murder > Seraph
+settle
+settle
+count 0 Grizzly Bears 0
+zone gy 1 Grizzly Bears
+=== Nothing is beyond the first once no blocker is left: Johtull Wurm
+players 2
+bf 0 Johtull Wurm; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+until Att
+attack Johtull Wurm>1
+until Blk
+block Memnite>Johtull Wurm
+cast Shock > Memnite
+resolve
+settle
+pt Johtull Wurm 6/6
+=== One blocker beyond the first: Johtull Wurm
+players 2
+bf 0 Johtull Wurm
+bf 1 Memnite; Grizzly Bears
+do
+until Att
+attack Johtull Wurm>1
+until Blk
+block Memnite>Johtull Wurm; Grizzly Bears>Johtull Wurm
+settle
+pt Johtull Wurm 4/5
+=== Nothing is beyond the first once no blocker is left: Jungle Wurm
+players 2
+bf 0 Jungle Wurm; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+until Att
+attack Jungle Wurm>1
+until Blk
+block Memnite>Jungle Wurm
+cast Shock > Memnite
+resolve
+settle
+pt Jungle Wurm 5/5
+=== A fact asked only as the ability is activated: Keeper of the Beasts
+players 2
+bf 0 Keeper of the Beasts; Forest; Mountain
+bf 1 Memnite; Hill Giant
+hand 0 Shock
+do
+act Keeper of the Beasts > p1
+cast Shock > Memnite
+resolve
+resolve
+settle
+count 0 Beast 1
+=== A fact asked only as the ability is activated: Keeper of the Light
+players 2
+life 0 5
+life 1 6
+bf 0 Keeper of the Light; Plains; Mountain
+hand 0 Shock
+do
+act Keeper of the Light > p1
+cast Shock > p1
+resolve
+settle
+life 0 8
+=== An opponent the fact does not hold for is no target: Keeper of the Flame
+players 3
+life 0 5
+life 1 5
+life 2 6
+bf 0 Keeper of the Flame; Mountain
+do
+refuse act Keeper of the Flame > p1
+target p2
+settle
+life 2 4
+=== Two cards more, two fewer: Keeper of the Mind and Keeper of the Dead
+players 3
+hand 1 Forest
+hand 2 Forest; Forest
+gy 0 Memnite; Memnite
+gy 1 Memnite
+bf 0 Keeper of the Mind; Keeper of the Dead; Island; Swamp
+bf 2 Hill Giant
+do
+refuse act Keeper of the Mind > p1
+target p2
+settle
+count 0 Hill Giant 0
+refuse act Keeper of the Dead > p1 | Hill Giant
+target p2 | Hill Giant
+settle
+zone gy 2 Hill Giant
+=== What blocked it this turn, once it is dead: Venomous Breath
+players 2
+bf 0 Grizzly Bears; Forest*4
+bf 1 Craw Wurm
+hand 0 Venomous Breath
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Craw Wurm>Grizzly Bears
+cast Venomous Breath > Grizzly Bears
+settle
+until Main2
+settle
+zone gy 1 Craw Wurm
+=== What blocked it this turn: Gaze of the Gorgon
+players 2
+bf 0 Grizzly Bears; Forest*4
+bf 1 Craw Wurm; Memnite
+hand 0 Gaze of the Gorgon
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Craw Wurm>Grizzly Bears
+cast Gaze of the Gorgon > Grizzly Bears
+settle
+until Main2
+settle
+zone gy 1 Craw Wurm
+count 1 Memnite 1
+=== White mana pays for red: False Dawn
+players 2
+bf 0 Plains*2; Plains; Island
+hand 0 False Dawn; Shock
+do
+cast False Dawn
+settle
+can Shock
+=== Mana of a land is white, but colorless mana buys no color: False Dawn
+players 2
+bf 0 Plains*2; Wastes
+hand 0 False Dawn; Shock
+do
+cast False Dawn
+settle
+cannot Shock
+=== A land with the chosen name can't be played: Conjurer's Ban
+players 2
+bf 0 Plains; Swamp
+hand 0 Conjurer's Ban; Mutavault; Forest
+do
+cast Conjurer's Ban
+settle
+name Mutavault
+cannot Mutavault
+can Forest
+=== The top card is a creature: Guiding Spirit
+players 2
+bf 0 Guiding Spirit
+gy 1 Shock; Grizzly Bears
+do
+act Guiding Spirit > p1
+settle
+zone gy 1 Shock
+=== The top card is no creature: Guiding Spirit
+players 2
+bf 0 Guiding Spirit
+gy 1 Grizzly Bears; Shock
+do
+act Guiding Spirit > p1
+settle
+zone gy 1 Grizzly Bears; Shock
+=== A card for each permanent, though two share a name: Dichotomancy
+players 2
+bf 0 Island*9
+bf 1 Memnite !t; Memnite !t; Grizzly Bears
+lib 1 Memnite; Memnite; Memnite; Forest
+hand 0 Dichotomancy
+do
+cast Dichotomancy > p1
+settle
+cards Memnite
+cards Memnite
+settle
+count 0 Memnite 2
+=== A card for each permanent, though some share a name: Clarion Ultimatum
+players 2
+bf 0 Forest*2; Plains*3; Island*2; Memnite*2
+lib 0 Forest; Forest; Forest; Memnite; Shock
+hand 0 Clarion Ultimatum
+do
+cast Clarion Ultimatum
+settle
+cards Forest; Forest; Memnite; Memnite; Plains
+cards Forest
+cards Forest
+cards Memnite
+settle
+count 0 Forest 4
+count 0 Memnite 3
+=== What blocked it this turn, once that has died: Sea Troll
+players 2
+bf 0 Sea Troll; Island; Mountain
+bf 1 Wind Drake
+hand 0 Shock
+do
+until Att
+attack Sea Troll>1
+until Blk
+block Wind Drake>Sea Troll
+cast Shock > Wind Drake
+settle
+zone gy 1 Wind Drake
+can Sea Troll
+=== Two lands or none are sacrificed: Worms of the Earth
+players 2
+at 5 0 End
+bf 0 Worms of the Earth; Forest
+bf 1 Island*3
+do
+until 6.Upkeep
+resolve
+n
+y
+settle
+=== A counter for each creature destroyed this way: Infinite Authority
+players 2
+bf 0 Giant Turtle; Infinite Authority !a0.0
+bf 1 Hill Giant
+do
+until Att
+attack Giant Turtle>1
+until Blk
+block Hill Giant>Giant Turtle
+settle
+until End
+settle
+on Giant Turtle +1/+1 1
+=== A shield knows each creature it names in "it and each creature it is blocking": Sewers of Estark
+players 2
+bf 0 Craw Wurm
+bf 1 Grizzly Bears; Swamp*4
+hand 1 Sewers of Estark
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+pass
+cast Sewers of Estark > Grizzly Bears
+settle
+until Main2
+damaged Craw Wurm 0
+count 1 Grizzly Bears 1
+=== A shield knows the creature it leaves out: Terrifying Presence
+players 2
+bf 0 Craw Wurm; Hill Giant; Forest*2
+bf 1 Memnite
+hand 0 Terrifying Presence
+do
+until Att
+attack Craw Wurm>1; Hill Giant>1
+until Blk
+block Memnite>Hill Giant
+cast Terrifying Presence > Craw Wurm
+settle
+until Main2
+life 1 14
+count 1 Memnite 1
+damaged Hill Giant 0
+=== Any amount of mana prevents as much damage: Errant Minion
+players 2
+at 5 0 End
+bf 1 Craw Wurm; Forest*3
+bf 0 Errant Minion !a1.0
+do
+until 6.Upkeep
+resolve
+num 2
+settle
+life 1 20
+=== One mana prevents one damage: Errant Minion
+players 2
+at 5 0 End
+bf 1 Craw Wurm; Forest*3
+bf 0 Errant Minion !a1.0
+do
+until 6.Upkeep
+resolve
+num 1
+settle
+life 1 19
+=== The chosen card and its namesakes go from three zones: Lobotomy
+players 2
+bf 0 Island*4; Swamp*4
+hand 0 Lobotomy
+hand 1 Memnite; Forest; Shock
+gy 1 Memnite
+lib 1 Memnite; Shock; Memnite
+do
+cast Lobotomy > p1
+settle
+cards Memnite
+settle
+cards Memnite; Memnite; Memnite
+settle
+count 1 Memnite 0
+zone hand 1 Forest; Shock
+zone exile Memnite; Memnite; Memnite; Memnite
+=== The exiled card's namesakes only with delirium: Pick the Brain
+players 2
+bf 0 Island*4; Swamp*4
+gy 0 Forest; Memnite; Shock; Divination
+hand 0 Pick the Brain
+hand 1 Memnite; Forest; Memnite
+gy 1 Memnite
+lib 1 Memnite; Shock
+do
+cast Pick the Brain > p1
+settle
+cards Memnite
+settle
+cards Memnite; Memnite; Memnite
+settle
+zone hand 1 Forest
+zone exile Memnite; Memnite; Memnite; Memnite
+=== A card for each exiled from the hand, not from elsewhere: The End
+players 2
+bf 0 Island*4; Swamp*4
+bf 1 Memnite
+hand 0 The End
+hand 1 Memnite; Forest
+gy 1 Memnite
+lib 1 Shock; Shock; Shock
+do
+cast The End > Memnite
+settle
+cards Memnite; Memnite
+settle
+zone hand 1 Forest; Shock
+=== The creature that shares no color with the most common one stays: Tsabo's Assassin
+players 2
+bf 0 Tsabo's Assassin; Swamp*3
+bf 1 Grizzly Bears; Hill Giant; Llanowar Elves
+do
+act Tsabo's Assassin > Hill Giant
+settle
+count 1 Hill Giant 1
+=== The creature of the most common color goes: Tsabo's Assassin
+players 2
+bf 0 Tsabo's Assassin; Swamp*3
+bf 1 Grizzly Bears; Hill Giant; Llanowar Elves
+do
+act Tsabo's Assassin > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== No bonus while it shares the most common color: Heroic Defiance
+players 2
+bf 0 Grizzly Bears; Hill Giant; Heroic Defiance !a0.0; Heroic Defiance !a0.1
+bf 1 Llanowar Elves; Grizzly Bears
+do
+settle
+pt Hill Giant 6/6
+=== Least power or tied: Wretched Banquet
+players 2
+bf 0 Swamp*2
+bf 1 Hill Giant; Memnite; Llanowar Elves
+hand 0 Wretched Banquet; Wretched Banquet
+do
+cast Wretched Banquet > Hill Giant
+settle
+count 1 Hill Giant 1
+cast Wretched Banquet > Memnite
+settle
+count 1 Memnite 0
+=== Another of that name on the battlefield: Winnow
+players 2
+bf 0 Plains*4
+bf 1 Hill Giant; Memnite; Memnite
+hand 0 Winnow; Winnow
+lib 0 Forest; Forest
+do
+cast Winnow > Hill Giant
+settle
+count 1 Hill Giant 1
+cast Winnow > Memnite~1
+settle
+count 1 Memnite 1
+zone hand 0 Forest; Forest

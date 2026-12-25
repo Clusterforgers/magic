@@ -31,7 +31,6 @@
                   "as": "chosen"
                 }
               },
-              { "Exile": { "what": { "Bound": "chosen" } } },
               {
                 "Exile": {
                   "what": {

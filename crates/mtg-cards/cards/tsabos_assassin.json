@@ -20,7 +20,6 @@
                         "CountOf": {
                           "of": { "Target": 0 },
                           "filter": [
-                            { "Type": "Creature" },
                             {
                               "AnyOf": [
                                 {

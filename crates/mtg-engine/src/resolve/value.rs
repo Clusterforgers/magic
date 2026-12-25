@@ -1410,22 +1410,10 @@ impl<'a> Scope<'a> {
         if self.specs.is_empty() {
             return self.choices.targets.get(index).cloned().unwrap_or_default();
         }
-        let (Some(set), Some(spec)) = (self.choices.targets.get(index), self.specs.get(index))
+        let (Some(set), Some(legal)) = (self.choices.targets.get(index), self.legal_for(index))
         else {
             return Vec::new();
         };
-        let legal = legal_from(
-            self.state,
-            &clread23_rechecked(spec),
-            self.source,
-            &self.snapshots,
-            self.controller,
-            self.cause,
-            Some(self.x_value()),
-            self.choices.modes_chooser(),
-            self.earlier(index),
-            self.r118_by,
-        );
         set.iter()
             .copied()
             .filter(|target| legal.contains(target) || self.departed(*target))
@@ -2833,6 +2821,7 @@ impl<'a> Scope<'a> {
             Pred::DamagedBy(named) => self.objects(named)?.iter().any(|source| {
                 state.damaged_by(reference, *source)
                     || state.damaged_by_departed(reference, *source)
+                    || state.clread24_damaged_before_it_died(reference, *source)
             }),
             Pred::SameCard(named) => self
                 .objects(named)?

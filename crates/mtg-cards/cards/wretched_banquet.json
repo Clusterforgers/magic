@@ -1,11 +1,11 @@
 {
-  "oracle_id": "80d233cc-7748-41a2-bfd6-2189d0136900",
-  "name": "Soul Rend",
+  "oracle_id": "dafd4385-e64f-4a4a-93c4-b0ac6bd30d41",
+  "name": "Wretched Banquet",
   "impl_status": "Full",
   "faces": [
     {
-      "name": "Soul Rend",
-      "oracle_fingerprint": "949b84fa4d2c13e4eaa66880d5579e1e",
+      "name": "Wretched Banquet",
+      "oracle_fingerprint": "e2b377b709b1d405052a1dfb1799a74f",
       "abilities": [
         {
           "Spell": {
@@ -16,18 +16,14 @@
                   "condition": {
                     "CountOf": {
                       "subject": { "Target": 0 },
-                      "selector": [{ "Type": "Creature" }, { "Color": "White" }],
+                      "selector": [
+                        { "LeastAmong": { "stat": "Power", "group": [{ "Type": "Creature" }] } }
+                      ],
                       "op": "Eq",
                       "right": 1
                     }
                   },
-                  "then": [{ "Destroy": { "what": { "Target": 0 }, "regenerate": false } }]
-                }
-              },
-              {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "then": [{ "Destroy": { "what": { "Target": 0 } } }]
                 }
               }
             ]

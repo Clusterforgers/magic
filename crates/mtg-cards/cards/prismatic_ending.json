@@ -17,7 +17,6 @@
                     "CountOf": {
                       "subject": { "Target": 0 },
                       "selector": [
-                        { "Not": { "Type": "Land" } },
                         { "Compare": { "stat": "ManaValue", "op": "Le", "to": "ColorsSpent" } }
                       ],
                       "op": "Eq",

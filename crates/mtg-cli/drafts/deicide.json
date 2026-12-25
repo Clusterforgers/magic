@@ -24,66 +24,16 @@
                   },
                   "then": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "SharesName": { "Bound": "exiled" } },
-                            { "In": "Graveyard" },
-                            { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                          ]
-                        },
-                        "count": {
-                          "min": 0,
-                          "max": {
-                            "Count": [
-                              { "In": "Graveyard" },
-                              { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                            ]
-                          }
-                        },
-                        "as": "picked2"
-                      }
-                    },
-                    { "Exile": { "what": { "Bound": "picked2" } } },
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "SharesName": { "Bound": "exiled" } },
-                            { "In": "Hand" },
-                            { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                          ]
-                        },
-                        "count": {
-                          "min": 0,
-                          "max": {
-                            "Count": [
-                              { "In": "Hand" },
-                              { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                            ]
-                          }
-                        },
-                        "as": "picked3"
-                      }
-                    },
-                    { "Exile": { "what": { "Bound": "picked3" } } },
-                    {
                       "Search": {
                         "of": { "ControllerOf": { "Target": 0 } },
+                        "zone": "Graveyard",
+                        "also": ["Hand", "Library"],
                         "filter": [{ "SharesName": { "Bound": "exiled" } }],
-                        "count": {
-                          "min": 0,
-                          "max": {
-                            "Count": [
-                              { "In": "Library" },
-                              { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
-                            ]
-                          }
-                        },
-                        "as": "found4"
+                        "count": { "min": 0, "max": null },
+                        "as": "found"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "found4" } } },
+                    { "Exile": { "what": { "Bound": "found" } } },
                     { "Shuffle": { "who": { "ControllerOf": { "Target": 0 } } } }
                   ]
                 }

@@ -12,19 +12,7 @@
             "when": {
               "State": {
                 "condition": {
-                  "Compare": {
-                    "left": {
-                      "When": {
-                        "condition": {
-                          "Compare": { "left": { "LowestHand": "You" }, "op": "Eq", "right": 0 }
-                        },
-                        "then": 0,
-                        "otherwise": { "LowestHand": "Opponents" }
-                      }
-                    },
-                    "op": "Eq",
-                    "right": 0
-                  }
+                  "Compare": { "left": { "LowestHand": "EachPlayer" }, "op": "Eq", "right": 0 }
                 }
               }
             },
