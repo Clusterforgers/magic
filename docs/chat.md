@@ -5,7 +5,7 @@ What players and spectators can say to each other during a game, and the rules t
 ## Who speaks
 
 - Players and spectators share one chat, in the lobby and at the table. A spectator's line carries the account's name and the mark "watching".
-- A spectator sees public information only, so nothing they write can give away a hidden card. Hands that are open to spectators are open to the table.
+- A spectator may see hands ([watching.md](watching.md)), so a line or a reaction of theirs could give something away: the mark says "watching, sees hands" while any hand is shown to them, and each player can hide their hand.
 - Each player can hide what spectators write and react with, and mute one person; it is their own setting and nobody is told.
 - The server keeps the last 100 lines of a running game in memory, so whoever joins or reconnects reads them. Nothing said is written to the database.
 

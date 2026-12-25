@@ -59,6 +59,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rp1) A finished game keeps its film: every step as each seat saw it, stored as the game ends and served without cards or rules; older games are folded once into a film (`docs/replays.md`)
 - [ ] (rp2) A replay shows its turns, each player's life and its moments, plays the highlights and opens at a step by its address (`docs/replays.md`)
 - [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
+- [ ] (sp1) A spectator changes sides and sees that player's hand unless the player hides it; players see who watches and hide with one press (`docs/watching.md`)
+- [ ] (sp2) A player who is out of the game watches the rest from any side as a spectator does
 - [ ] (ch1) Players and spectators talk in one chat with emoji by `:name:`, `@name`, reactions to lines and to the table, and speech bubbles (`docs/chat.md`)
 - [ ] (ch2) A line can hold a GIF from KLIPY, off until the server has a key (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
