@@ -22,7 +22,7 @@ use super::eval::{Weights, evaluate_with};
 use super::seen::Seen;
 use super::targets::{rank_targets, target_answer};
 use super::threat;
-use crate::bot::RandomBot;
+use crate::bot::{RandomBot, apply_answer};
 
 /// The most answers one simulation gives before it is scored where it stands.
 pub(crate) const SIM_STEPS: usize = 400;

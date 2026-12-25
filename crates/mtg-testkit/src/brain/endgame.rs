@@ -14,6 +14,7 @@ use super::eval::Weights;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Start, minimal, reached};
 use super::threat;
+use crate::bot::apply_answer;
 use mtg_engine::decision::{Answer, PriorityAction};
 
 /// Redealt worlds an answer must win in to count as a forced win.
