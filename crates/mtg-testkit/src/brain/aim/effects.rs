@@ -176,6 +176,7 @@ impl<'a> Reader<'a> {
             }
             Effect::RemoveFromCombat { what, .. } => self.to(what, -2.0),
             Effect::Goad { what } => self.to(what, -10.0),
+            Effect::EndGoad { what } => self.to(what, 3.0),
             Effect::Untap { what }
             | Effect::Connive { what, .. }
             | Effect::Explore { what }
@@ -183,13 +184,16 @@ impl<'a> Reader<'a> {
             Effect::TurnFaceDown { what } | Effect::R6701TurnFaceDownHorror { what } => {
                 self.to(what, -4.0);
             }
-            Effect::LoseUnspentMana { who } | Effect::VillainousChoice { who, .. } => {
+            Effect::LoseUnspentMana { who } => {
                 self.to(who, -4.0);
             }
             Effect::ControlPlayer { who, .. } | Effect::R6701ControlCombat { who } => {
                 self.to(who, STEERED);
             }
-            Effect::ExtraTurn { who, .. } => self.to(who, 15.0),
+            Effect::ExtraTurn { who, at_end, .. } => {
+                self.to(who, 15.0);
+                self.partly(0.5, at_end);
+            }
             Effect::LoseGame { who } => self.to(who, -100.0),
             Effect::WinGame { who } => self.to(who, 100.0),
             Effect::ReduceSpeed { who } => self.to(who, -2.0),
@@ -222,7 +226,13 @@ impl<'a> Reader<'a> {
             Effect::ExileUntil { who, bind, .. } | Effect::RevealUntil { who, bind, .. } => {
                 self.bind(bind, self.whose(who), true);
             }
-            Effect::CastFromZone { who, what, .. } => {
+            Effect::CastFromZone {
+                who,
+                what,
+                otherwise,
+                ..
+            } => {
+                self.partly(0.5, otherwise);
                 if self.whose(what) == Whose::Theirs && self.whose(who) != Whose::Theirs {
                     self.count(Whose::Theirs, -2.0);
                 } else {
@@ -251,12 +261,18 @@ impl<'a> Reader<'a> {
                 when,
                 targets,
                 effects,
+                unless_paid,
                 ..
             } => {
                 let hides = !targets.is_empty();
+                // Whoever may pay it off does when it hurts them.
+                let bought = unless_paid
+                    .as_ref()
+                    .is_some_and(|paid| self.whose(&paid.who) == Whose::Theirs);
+                let share = if bought { 0.125 } else { 0.25 };
                 self.within(
                     |place| {
-                        place.share *= 0.25;
+                        place.share *= share;
                         place.marked &= !hides;
                     },
                     |r| r.triggered(when, hides, effects),
@@ -317,6 +333,13 @@ impl<'a> Reader<'a> {
             Effect::FlipCoin { win, lose, .. } | Effect::Clash { win, lose, .. } => {
                 self.partly(0.5, win);
                 self.partly(0.5, lose);
+            }
+            Effect::VillainousChoice {
+                who, first, second, ..
+            } => {
+                self.to(who, -2.0);
+                self.partly(0.5, first);
+                self.partly(0.5, second);
             }
             Effect::Either { first, second } => {
                 self.partly(0.5, first);

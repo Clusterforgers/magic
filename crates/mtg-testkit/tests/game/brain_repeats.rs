@@ -174,16 +174,7 @@ fn moves(mut table: Engine, level: Level, seed: u64) -> Vec<Step> {
         if table.state().turn().number() != TURN {
             break;
         }
-        let old = std::env::var("SENSE")
-            .ok()
-            .map(|s| s.parse::<f64>().unwrap());
-        let knobs = mtg_testkit::brain::knobs::Knobs {
-            sense: old.unwrap_or(99.0),
-            ..mtg_testkit::brain::knobs::Knobs::default()
-        };
-        let answer = mtg_testkit::brain::knobs::with_knobs(knobs, || {
-            brains[decision.player.index()].choose(&decision, Some(&table))
-        });
+        let answer = brains[decision.player.index()].choose(&decision, Some(&table));
         if matches!(answer, Answer::Priority(PriorityAction::Activate(_))) {
             moves.push(table.state().turn().step());
         }

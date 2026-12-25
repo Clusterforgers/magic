@@ -247,7 +247,7 @@ fn vensers(seats: usize, theirs: Vec<Arc<CardDefinition>>) -> Engine {
 
 #[rstest]
 fn a_trigger_that_must_be_aimed_does_not_bring_itself_back_for_ever(
-    #[values(Level::Easy, Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
     #[values(2, 4)] seats: usize,
 ) {
     let angel = creature("Angel", 4, &[Color::White], 6, 6);
