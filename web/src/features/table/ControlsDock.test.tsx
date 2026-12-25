@@ -152,8 +152,8 @@ describe('the dock of the table', () => {
     expect(document.querySelector('[data-region="controls"] [data-slot="stop-ladder"]')).toBeNull()
     expect(document.querySelector('[data-region="controls"] [data-slot="full-control"]')).toBeNull()
     expect(document.querySelectorAll('[data-region="controls"] [data-slot="stops-button"]')).toHaveLength(1)
-    // The panel stays in the page while shut, so the Control keys go on working.
-    expect(document.querySelectorAll('[data-slot="full-control"]')).toHaveLength(1)
+    // The panel comes with the first press; the Control keys are the button's (`StopsDock.test.tsx`).
+    expect(document.querySelectorAll('[data-slot="full-control"]')).toHaveLength(0)
   })
 
   it('scrolls only the controls above the pass buttons when it holds more than it has room for, with the edge fade, never the page', () => {

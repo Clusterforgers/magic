@@ -1,4 +1,4 @@
-// Goal: the pictures loaded ahead are exactly the server's list in the sizes the table draws (each face of a double-faced card, each URL once), a few at a time at idle moments, and nothing at all for text faces, Save-Data or 2G.
+// Goal: the pictures loaded ahead are exactly the server's list in the sizes the table draws (each face of a double-faced card, each URL once), a few at a time at idle moments, at a table none before it drew its own, and nothing at all for text faces, Save-Data or 2G.
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PictureCard } from '@/protocol/generated'
 import {
@@ -11,6 +11,7 @@ import {
   onDrawnSize,
   prefetchUrls,
   resetDrawnSizes,
+  sizesAhead,
 } from './prefetch'
 import type { ImageSize } from './images'
 
@@ -74,6 +75,16 @@ describe('drawn sizes', () => {
     await Promise.resolve()
     expect(heard).toBe(2)
     off()
+  })
+})
+
+describe('the sizes loaded ahead', () => {
+  it('are the first guess in the waiting room, and at a table none before it drew a picture', () => {
+    expect([sizesAhead(true), sizesAhead(false)]).toEqual([[FIRST_SIZE], []])
+    noteDrawnSize('small')
+    expect([sizesAhead(true), sizesAhead(false)]).toEqual([['small'], ['small']])
+    noteDrawnSize('normal')
+    expect(sizesAhead(false)).toEqual(['small', 'normal'])
   })
 })
 

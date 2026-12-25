@@ -15,6 +15,7 @@ import { OpeningHand, openingHandIds } from '../OpeningHand'
 import { openingCardPx } from '../openingCard'
 import { PromptLayout } from '../PromptLayout'
 import { useDecisionHome } from '../useDecisionHome'
+import { CHOICE_OVER, useRootMark } from '../../useRootMark'
 import type { PromptComponent } from '../types'
 
 /**
@@ -56,6 +57,7 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
   const name = useSeatNamer()
   const others = usePlay(useShallow(othersDeciding))
   const host = useOpeningOverlay()
+  useRootMark(CHOICE_OVER, host !== null)
   const { home } = useDecisionHome()
   const room = useOverlayRoom()
   const cards = usePlay(useShallow(openingHandIds))

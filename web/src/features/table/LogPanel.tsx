@@ -2,7 +2,7 @@ import { anchor } from '@/features/learn/anchors'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
-import { KeywordText } from './Keyword'
+import { KeywordText } from './KeywordLater'
 
 /** The words of a log line between its symbols, keywords marked. */
 const keywords = (text: string) => <KeywordText text={text} />

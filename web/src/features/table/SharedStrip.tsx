@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { anchor } from '@/features/learn/anchors'
 import { usePlay } from '@/features/game/gameContext'
 import { useAfterDelay } from '@/hooks/useAfterDelay'
@@ -90,7 +91,7 @@ function StripMeta({ holder, className }: { holder: string; className?: string }
  * and the opening hands) and the ticker of the last batch. It asks nothing: a decision is answered
  * in its home (`prompt/home.ts`), never here.
  */
-export function SharedStrip({ inset = 0 }: { inset?: number }) {
+export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: number }) {
   const name = useSeatNamer()
   const stage = usePlay((state) => state.view?.stage ?? 'PreGame')
   const priority = usePlay((state) => state.view?.priority ?? null)
@@ -124,6 +125,7 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
         // The strip starts beside the pod column, which keeps the life of the seat above it in view.
         style={inset === 0 ? undefined : { left: inset }}
         // The edge takes the colour of the phase; on your turn the gold glow of `your-turn-cue` lies outside it.
+        data-phase-tokens=""
         data-themed=""
         className={cn(
           '@container/strip strip-room pointer-events-auto absolute inset-0 flex items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible plaque rounded-xl border-2 border-phase px-3 max-sm:px-2',
@@ -195,4 +197,4 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
       </div>
     </section>
   )
-}
+})

@@ -1,11 +1,11 @@
-// Goal: anchors are found in the page by the data attributes cards and seats carry (a card by its face, a seat by its panel, else its tile, a card that is not drawn by its controller's, a seat's tile scrolled out of its strip by the strip's edge, a stack item by its chip or the chip that holds it), measured relative to the overlay, hidden ones skipped; lines get a curve only when both ends are on screen with room between them and identical drawings are made once; the attacks of a seat that attacks with a crowd fold by target into counted bundles from the box around them, or from the first attacker that clears a target the box reaches over; and the scheduler runs its work once per frame however often it is asked.
+// Goal: anchors are found in the page by the data attributes cards and seats carry (a card by its face, a seat by its panel, else its tile, a card that is not drawn by its controller's, a seat's tile scrolled out of its strip by the strip's edge, a stack item by its chip or the chip that holds it), measured relative to the overlay wherever beside the table it stands, hidden ones skipped; lines get a curve only when both ends are on screen with room between them and identical drawings are made once; the attacks of a seat that attacks with a crowd fold by target into counted bundles from the box around them, or from the first attacker that clears a target the box reaches over; and the scheduler runs its work once per frame however often it is asked.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { must } from '@/test-utils/batches'
 import { fakeFrames } from '@/test-utils/frames'
 import type { Rect } from './geometry'
 import { anchorKey } from './plan'
 import type { Anchor, LineKind, LineSpec } from './plan'
-import { bundled, createScheduler, domRects, sameRects, selectorsOf, shapesOf } from './rects'
+import { bundled, createScheduler, domRects, sameRects, selectorsOf, shapesOf, tableOf } from './rects'
 import type { RectMap } from './rects'
 
 const card = (id: number, seat?: number): Anchor =>
@@ -88,6 +88,18 @@ describe('domRects', () => {
     child(button, 'span', { 'data-slot': face }, { x: 130, y: 90, width: 134, height: 96 })
     const found = domRects.measure([card(1)], origin)
     expect(found.get('card:1')).toEqual({ x: 30, y: 40, width: 134, height: 96 })
+  })
+
+  it.each([
+    ['right under the table', false],
+    ['in the parent of what comes and goes beside it', true],
+  ])('finds the cards of the table with the lines drawn %s', (_name, wrapped) => {
+    const { table, origin } = page()
+    child(table, 'button', { 'data-object-id': '1' }, { x: 120, y: 80, width: 60, height: 84 })
+    if (wrapped)
+      child(table, 'div', { 'data-beside': '' }, { x: 0, y: 0, width: 0, height: 0 }).append(origin)
+    expect(tableOf(origin)).toBe(table)
+    expect([...domRects.measure([card(1)], origin).keys()]).toEqual(['card:1'])
   })
 
   it('measures a card without a face by the card itself', () => {

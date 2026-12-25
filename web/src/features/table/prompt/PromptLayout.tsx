@@ -43,6 +43,7 @@ import { HomeSlotsContext, useDecisionHome } from './useDecisionHome'
 import { PickOnBoardContext, usePickOnBoardHost } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
 import { SymbolText } from '../SymbolText'
+import { CHOICE_OVER, useRootMark } from '../useRootMark'
 import { useDockStand } from '../dockNotch'
 
 /** The coach's anchors of a decision's home: its question and its primary answer. */
@@ -265,6 +266,7 @@ function DecisionWindow({
   // In a low window the dock's body grows over the foot of the boards: the window stands on it or beside it, never under it.
   const stand = useDockStand(box, home !== 'bar')
   const beside = stand.right > 0
+  useRootMark(CHOICE_OVER, !peek)
   usePromptKeys({ v: () => setPeek((was) => !was) })
   // Escape hides the window before it cancels: after a preview and a search, before the prompt's Cancel (`undo.ts`).
   useEffect(() => {

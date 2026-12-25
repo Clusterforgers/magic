@@ -1,16 +1,14 @@
 // Goal: the Commands panel is the first tab of a seat's side column, one press from the log it opens on and forward by itself when work by hand comes due, and absent for a viewer that is no seat; a command opens in place, shows the change it will make before anything is sent, sends the exact action on Apply or Enter, says it was sent, and closes on Escape with the focus back on its row; an inert command says why and sends nothing; the Mana row opens on a colour of the seat's commander identity.
 import { act, screen, within } from '@testing-library/react'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ManualResult } from '@/play/manualLedger'
 import type { PlayState } from '@/play/store'
 import type { Color, ManaCost, ManualAction } from '@/protocol/generated'
 import { card } from '@/test-utils/cards'
 import { renderTable } from '@/test-utils/tableHarness'
 import { CommandsPanel } from './CommandsPanel'
-import { preloadCommands } from '../../SideTabs'
 
 // The panel draws in the first pass once its code is in.
-beforeAll(preloadCommands)
 
 const WIDE = { width: 1600, height: 1000 }
 

@@ -27,13 +27,13 @@ import {
   toPayment,
   withoutSpend,
 } from '../payment'
-import type { LifeSymbols, Reach, Spend, Whole } from '../payment'
+import type { LifeSymbols, Spend, Whole } from '../payment'
 import { PaymentSummary } from '../PaymentSummary'
 import type { RestrictedEntry } from '../PaymentSummary'
 import { offersOf } from '../offers'
 import { lastTapOf, swapOptions, takenInstead, withSwap } from '../paySwap'
-import { spendAllows, usesWords } from '../spendRules'
-import { manaByPermanent } from '../priorityText'
+import { usesWords } from '../spendRules'
+import { insteadOf, NONE_PICKED, payableOf, payOpening, tapped } from '../payOpening'
 import { useCarryOver } from '../carryOver'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -52,8 +52,6 @@ interface Chosen {
   life: LifeSymbols
   note: string
 }
-const START: Chosen = { spends: [], life: [], note: '' }
-const NONE_PICKED: ReadonlySet<Spend> = new Set()
 
 /** Why "Pay for me" is off: the game found no payment (or only one that takes the last life). */
 export const AUTO_REASON = 'The game finds no way to pay this cost with what you have.'
@@ -77,30 +75,8 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   const { spell, cost, pool } = options
   const announced = useMemo(() => options.announced ?? [], [options.announced])
   const own = useOwnCardIds()
-  const byPermanent = useMemo(() => manaByPermanent(options.sources), [options.sources])
-  const inPool = useMemo<Spend[]>(
-    () =>
-      (pool.restricted ?? []).flatMap((restricted, index) =>
-        spendAllows(options.spend, restricted.only) ? [{ kind: 'restricted', index, restricted }] : [],
-      ),
-    [pool.restricted, options.spend],
-  )
-  const pieces = useMemo<Spend[]>(
-    () => [
-      ...(options.convoke ?? []).flatMap((one): Spend[] => [
-        { kind: 'convoke', creature: one.creature, pays: null },
-        ...one.colors.map((color): Spend => ({ kind: 'convoke', creature: one.creature, pays: color })),
-      ]),
-      ...(options.improvise ?? []).map((artifact): Spend => ({ kind: 'improvise', artifact })),
-      ...(options.delve ?? []).map((card): Spend => ({ kind: 'delve', card })),
-    ],
-    [options.convoke, options.improvise, options.delve],
-  )
-  const extras = useMemo(() => [...inPool, ...pieces], [inPool, pieces])
-  const reach = useMemo<Reach>(
-    () => ({ sources: options.sources, maxLife: options.max_life, spend: options.spend, extras }),
-    [options.sources, options.max_life, options.spend, extras],
-  )
+  const start = payOpening(options)
+  const { byPermanent, inPool, pieces, reach } = start
   const named = useMemo(
     () => [
       spell,
@@ -140,11 +116,12 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
 
   // The game's payment, laid out from the first look; none where the game found none.
   const [opening] = useState((): Chosen => {
-    const whole =
-      options.proposal === undefined ? undefined : fromPayment(options.proposal, cost, pool, options.sources)
-    return whole === undefined
-      ? START
-      : { spends: whole.spends, life: whole.life, note: proposalNote(whole, nameOf, isCreature) }
+    const { whole } = start
+    return {
+      spends: start.paying.spends,
+      life: start.paying.life,
+      note: whole === undefined ? '' : proposalNote(whole, nameOf, isCreature),
+    }
   })
   const [{ spends, life, note }, setChosen] = useState(opening)
   // The payment as laid out, while it stands so: its sources draw dashed and turned with "pays U".
@@ -186,41 +163,20 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   const chooser = choices.length > 1 ? choosing : undefined
 
   // While the game's payment stands, the sources that could be tapped instead of one of its own, each with its abilities that fit.
-  const instead = useMemo(() => {
-    const found = new Map<ObjectId, ManaOption[]>()
-    if (!proposed) return found
-    const used = new Set(
-      spends.flatMap((spend) => (spend.kind === 'tap' ? [spend.option.source.object] : [])),
-    )
-    for (const [id, abilities] of byPermanent) {
-      if (used.has(id)) continue
-      const kinds = new Map(abilities.map((option) => [optionKey(option), option]))
-      const fit = [...kinds.values()].filter(
-        (option) => takenInstead(cost, pool, spends, picked, option, life, reach) !== undefined,
-      )
-      if (fit.length > 0) found.set(id, fit)
-    }
-    return found
-  }, [proposed, spends, byPermanent, cost, pool, picked, life, reach])
+  const paying = useMemo(() => ({ spends, life, proposed, picked }), [spends, life, proposed, picked])
+  const opened = proposed && spends === start.paying.spends && picked === NONE_PICKED
+  const instead = useMemo(
+    () => (opened ? start.instead : insteadOf(options, start, paying)),
+    [opened, start, options, paying],
+  )
   const legal = useMemo(
-    () =>
-      [...byPermanent.keys()].filter(
-        (id) =>
-          instead.has(id) ||
-          fittingOptions(cost, pool, spends, byPermanent.get(id) ?? [], life, reach).length > 0,
-      ),
-    [byPermanent, cost, pool, spends, life, reach, instead],
+    () => (opened ? start.legal : payableOf(options, start, paying, instead)),
+    [opened, start, options, paying, instead],
   )
-  const taken = useMemo(
-    () => spends.flatMap((spend) => (spend.kind === 'tap' ? [spend.option.source.object] : [])),
-    [spends],
-  )
+  const taken = useMemo(() => tapped(spends), [spends])
   // A source whose mana ability does more than add mana (a roll, a discard) is activated at once, apart from the
   // payment, which is asked again with its mana in the pool.
-  const activatable = useMemo(
-    () => [...new Set(announced.map((ref) => ref.object))].filter((id) => !byPermanent.has(id)),
-    [announced, byPermanent],
-  )
+  const { activatable } = start
   const lines = usePlay(
     useShallow((state) => announced.map((ref) => abilityLine(ref, state.objectsById[ref.object]))),
   )

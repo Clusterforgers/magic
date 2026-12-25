@@ -11,6 +11,8 @@ node web/bench/readers.mjs prepare --run <dir>           # the pictures and goal
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
 ```
 
+How fast the pages load and answer is measured by `web/bench/speed.mjs` ([performance.md](performance.md), Web client).
+
 Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-handler`: it reserves address space for every WebAssembly memory. A single play varies by a few words; `--repeats 5 --only <flow>` tells whether a flow the whole set calls worse is.
 
 | Option             | Does                                                                      |

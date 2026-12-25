@@ -407,7 +407,8 @@
 
 /*
  * The "your turn" cue: a steady ring and glow that pulse twice, 5.6 s in all, where motion is welcome, and then rest
- * as they were; the pulse starts and ends at the resting shadow, so nothing jumps. It replaces the ring utilities of
+ * as they were; the pulse starts and ends at the resting shadow, so nothing jumps. It moves in steps of two thirds of
+ * a pixel, 9 a second: the browser paints a blurred shadow anew at every change, which a phone feels at 60 a second. It replaces the ring utilities of
  * the element (both set box-shadow), so put it there instead of them. An element that sets `--cue-edge` (a pod: 3px)
  * also gets that edge drawn inside, where a column that clips its overflow cannot hide it.
  */
@@ -417,7 +418,7 @@
     0 0 0 2px var(--turn-you-edge),
     0 0 14px 3px color-mix(in oklch, var(--turn-you-edge) 65%, transparent);
   @media (prefers-reduced-motion: no-preference) {
-    animation: your-turn-glow 2.8s ease-in-out 2;
+    animation: your-turn-glow 2.8s steps(12) 2;
   }
 }
 
@@ -432,8 +433,8 @@
   ) {
     background: none;
     border-color: transparent;
-    box-shadow: none;
-    animation-name: none;
+    /* Outweighs the pulse of `your-turn-cue` and leaves it running: taken away, it would start anew at every line. */
+    box-shadow: none !important;
     &::before {
       content: '';
       position: absolute;

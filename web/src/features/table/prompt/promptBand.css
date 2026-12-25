@@ -1037,9 +1037,7 @@
  * every source on it scrolls above the sheet's edge to be tapped there, and a card scrolled to lands in the board's
  * top band. The lanes keep their fit: the zone's box is the same.
  */
-[data-slot='table-main']:has([data-slot='decision-sheet']:not([data-folded]))
-  [data-coach-zone='board']
-  > [data-slot='battlefield-zone'] {
+:root[data-sheet-over] [data-coach-zone='board'] > [data-slot='battlefield-zone'] {
   scroll-padding-bottom: calc(100% - 6rem);
   &::after {
     content: '';

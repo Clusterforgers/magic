@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { cn } from '@/lib/utils'
 import type { ObjectId, PlayerId } from '@/protocol/generated'
 import { useCardForecast, useSeatForecast } from './forecast'
@@ -35,10 +36,10 @@ export function ForecastBadge({ words, place }: ForecastBadgeProps) {
 }
 
 /** The forecast badge of a card on the table; nothing when the top stack item leaves it as it is. */
-export function CardForecast({ id }: { id: ObjectId }) {
+export const CardForecast = memo(function CardForecast({ id }: { id: ObjectId }) {
   const words = useCardForecast(id)
   return words === null ? null : <ForecastBadge words={words} place="card" />
-}
+})
 
 /** The forecast chip of a seat's pod; nothing when the top stack item leaves the seat as it is. */
 export function SeatForecast({ seat }: { seat: PlayerId }) {

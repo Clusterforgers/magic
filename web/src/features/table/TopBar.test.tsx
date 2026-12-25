@@ -224,6 +224,8 @@ describe('the stop ladder and Full Control', () => {
     ).toEqual(['Layout', 'Theme', 'Card images', 'Lands', 'Hand order'])
     expect(within(menu()).getByRole('button', { name: 'Concede' })).toBeInTheDocument()
     // They are in the dock instead, once.
+    await user.keyboard('{Escape}')
+    await user.click(must(document.querySelector<HTMLElement>('[data-slot="stops-button"]')))
     expect(document.querySelectorAll('[data-slot="stop-ladder"]')).toHaveLength(1)
   })
 

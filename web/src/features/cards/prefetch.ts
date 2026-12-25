@@ -70,6 +70,14 @@ export function drawnSizes(): ImageSize[] {
   return drawn.length === 0 ? [FIRST_SIZE] : [...drawn]
 }
 
+/**
+ * The sizes to load ahead now: before a table (`room`, the waiting room) the first guess; at a table none until it drew
+ * a picture, so nothing competes with its code and its own pictures, and what loads then has the size it draws.
+ */
+export function sizesAhead(room: boolean): ImageSize[] {
+  return room ? drawnSizes() : [...drawn]
+}
+
 /** Runs `listener` whenever the table draws a new size; returns the unsubscribe. */
 export function onDrawnSize(listener: () => void): () => void {
   listeners.add(listener)

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import type { AuthStore } from '@/features/auth/store'
 import { GamePage } from '@/features/game/GamePage'
+import { loadScreens } from '@/features/game/screens'
 import type { SeatLink } from '@/lib/seatLink'
 import type { Api } from '@/net/api'
 import { FakeNetwork, FakeTimers } from './fakes'
@@ -30,6 +31,8 @@ export interface GameOptions {
   routed?: boolean
   /** The Delves client a boss fight's waiting room reads its run with. */
   delves?: DelvesApi
+  /** The screens' code is not loaded first, as on a first visit. */
+  screensLate?: boolean
 }
 
 /** A game page on fake sockets, a manual clock and an in-memory REST server, with the server's part in helpers. */
@@ -64,6 +67,8 @@ export const GAME_ID = '8f2c1a52-31de-4c77-9a35-0d1d3f6a7b10'
 
 /** Renders the game page and lets its first microtask run, which is when it connects. */
 export async function renderGame(options: GameOptions = {}): Promise<GameHarness> {
+  // The screens load apart from the page; here their code is in from the start (`screens.test.tsx` holds the wait).
+  if (options.screensLate !== true) await loadScreens()
   const timers = new FakeTimers()
   const net = new FakeNetwork(() => timers.now())
   const server = startServer(options.script)

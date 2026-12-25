@@ -1,5 +1,5 @@
 import { anchor } from '@/features/learn/anchors'
-import { useContext, useId } from 'react'
+import { memo, useContext, useId } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { DECISION_LABEL } from '../../turnText'
 import type { DecisionName } from '../../turnText'
@@ -9,6 +9,7 @@ import { ChoiceOverlayContext } from '../choiceOverlay'
 import { ownDecision } from '../ownDecision'
 import { kindKey, sheetTitle } from './asking'
 import { DecisionDetail } from './DecisionDetail'
+import { SHEET_OVER, useRootMark } from '../../useRootMark'
 import { useAsker } from './useAsker'
 
 /**
@@ -16,16 +17,18 @@ import { useAsker } from './useAsker'
  * grab handle that folds it to one line. It starts folded for a decision answered on the table, and is folded while the
  * centre overlay lays out a prompt's cards, whose band lies just above the hand.
  */
-export function DecisionSheet({ phone }: { phone: boolean }) {
+export const DecisionSheet = memo(function DecisionSheet({ phone }: { phone: boolean }) {
   const side = useSide()
   const pending = usePlay(ownDecision)
   const overlay = useContext(ChoiceOverlayContext)
   const asker = useAsker()
   const body = useId()
   // Only a phone's payment grows its bar into this sheet; every other decision stands in its home (`home.ts`).
-  if (!phone || pending === null || kindKey(pending.decision.kind) !== 'PayMana') return null
+  const stands = phone && pending !== null && kindKey(pending.decision.kind) === 'PayMana'
   const forced = overlay?.open === true
   const folded = forced || (side.sheetFolded ?? side.sheetStart)
+  useRootMark(SHEET_OVER, stands && !folded)
+  if (!stands) return null
   const kind = kindKey(pending.decision.kind)
   const label = Object.hasOwn(DECISION_LABEL, kind) ? DECISION_LABEL[kind as DecisionName] : kind
   return (
@@ -69,4 +72,4 @@ export function DecisionSheet({ phone }: { phone: boolean }) {
       </section>
     </div>
   )
-}
+})

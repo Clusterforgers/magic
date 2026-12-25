@@ -1,4 +1,4 @@
-// Goal: the production build keeps every page's code in its own chunk and each chunk within its gzip budget (the entry every page loads, React and the router in a vendor chunk, the table's chunk shared by the game, watch and replay pages, and every other chunk, so a heavy import that lands in the wrong place fails here), preloads the font and writes a gzip twin of every text file.
+// Goal: the production build keeps every page's code in its own chunk and each chunk within its gzip budget (so a heavy import that lands in the wrong place fails here), a first visit to Play and to a table loads few files within a budget of its own, asked for by the page itself before the entry has run, and the build preloads the font and writes a gzip twin of every text file.
 import { execFile } from 'node:child_process'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -28,14 +28,81 @@ async function chunks(): Promise<Map<string, number>> {
   return sizes
 }
 
-/** The gzip budget in kB of a chunk: about a tenth above its size when it was set, a ceiling for the entry. */
-function budgetOf(chunk: string): number {
-  if (chunk === 'index') return 65
-  // React and the router, which every page loads.
-  if (chunk === 'vendor') return 105
-  // The game, watch and replay pages share the table, in the chunk of `GamePage` or a chunk of its own.
-  if (chunk === 'GamePage' || chunk === 'GameTable') return 260
-  return 52
+/** The gzip budget in kB of a chunk: about a tenth above its size when it was set. */
+const BUDGETS: Readonly<Record<string, number>> = {
+  // React and the router, and the frame around every page.
+  vendor: 98,
+  app: 114,
+  // What the game, watch and replay pages share.
+  table: 240,
+  cards: 40,
+  // What the table loads right behind itself.
+  words: 36,
+  later: 60,
+}
+const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
+
+/**
+ * What a first visit may load before the page stands, in kB of gzipped script and in files, the names of what the table
+ * loads right behind itself, and what Play loads ahead for the game a player goes to next.
+ */
+const VISITS = [
+  { address: '/', kB: 255, files: 18, opens: [], behind: [], ahead: ['table', 'later'] },
+  { address: '/game/1', kB: 540, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
+  { address: '/watch/1', kB: 540, files: 12, opens: ['table'], behind: ['later', 'words'], ahead: [] },
+]
+
+/**
+ * What the built page asks for at `address` before any script of the app has run: the scripts it asks for at once, then
+ * those it asks for as the ones before them come in, and its requests. The connection is of type `effectiveType`.
+ */
+async function askedFor(
+  address: string,
+  effectiveType = '4g',
+): Promise<{ stages: string[][]; fetches: string[] }> {
+  const page = new DOMParser().parseFromString(await readFile(join(out, 'index.html'), 'utf8'), 'text/html')
+  const script = [...page.querySelectorAll('script:not([src])')].find((one) =>
+    one.textContent.includes('modulepreload'),
+  )
+  const idle = { requestIdleCallback: (task: () => void) => task(), addEventListener: () => undefined }
+  Object.defineProperty(page, 'readyState', { value: 'complete' })
+  // The script runs as the browser runs it, with an address and a page of its own.
+  new Function('location', 'document', 'navigator', 'window', script?.textContent ?? '')(
+    { pathname: address },
+    page,
+    { connection: { effectiveType } },
+    idle,
+  )
+  const hrefs = (selector: string) =>
+    [...page.head.querySelectorAll(selector)].map(
+      (one) => one.getAttribute('href') ?? one.getAttribute('src') ?? '',
+    )
+  const stages: string[][] = []
+  const known = new Set<string>()
+  const loaded = new Set<Element>()
+  for (;;) {
+    const names = hrefs('script[src], link[rel="modulepreload"]').map((href) => href.replace('/assets/', ''))
+    const fresh = [...new Set(names)].filter((name) => !known.has(name))
+    if (fresh.length === 0) break
+    stages.push(fresh)
+    for (const name of fresh) known.add(name)
+    for (const link of [...page.head.querySelectorAll('link')].filter((one) => !loaded.has(one))) {
+      loaded.add(link)
+      link.dispatchEvent(new Event('load'))
+    }
+  }
+  return { stages, fetches: hrefs('link[as="fetch"]') }
+}
+
+/** Every script `files` import, themselves included, as the browser follows them. */
+async function closureOf(files: readonly string[]): Promise<Set<string>> {
+  const all = new Set(files)
+  for (const file of all) {
+    const code = await readFile(join(out, 'assets', file), 'utf8')
+    for (const [, name] of code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g))
+      if (name !== undefined) all.add(name)
+  }
+  return all
 }
 
 afterAll(async () => {
@@ -54,7 +121,8 @@ describe('the production build', () => {
       'new',
       'game._gameId',
       'watch._gameId',
-      'GamePage',
+      'game',
+      'table',
     ])
       expect(names).toContain(page)
   }, 90_000)
@@ -81,6 +149,49 @@ describe('the production build', () => {
       const twin = gunzipSync(await readFile(join(out, `${file}.gz`)))
       expect(twin.equals(await readFile(join(out, file))), file).toBe(true)
     }
+  }, 90_000)
+
+  it.each(VISITS)(
+    'asks at $address for every file its page needs, within its budget',
+    async (visit) => {
+      const sizes = await built
+      const plain = (name: string) => name.replace(/-[\w-]{8}\.js$/, '')
+      const { stages, fetches } = await askedFor(visit.address)
+      expect(fetches).toContain('/api/auth/me')
+      // Nothing is found only once another file has loaded.
+      for (const upTo of stages.keys()) {
+        const all = stages.slice(0, upTo + 1).flat()
+        expect([...(await closureOf(all))].toSorted()).toEqual(all.toSorted())
+      }
+      // The table comes after what opens the socket, and what it does not show at once comes after the table.
+      const [first = [], ...rest] = stages.map((stage) => stage.map(plain))
+      const opening = [...first, ...(visit.opens.length > 0 ? (rest.shift() ?? []) : [])]
+      expect(first).not.toContain('table')
+      expect(opening).toEqual(expect.arrayContaining(visit.opens))
+      if (visit.behind.length > 0) expect(rest.shift()?.toSorted()).toEqual(visit.behind)
+      expect(rest.flat()).toEqual(expect.arrayContaining(visit.ahead))
+      expect(rest.length === 0).toBe(visit.ahead.length === 0)
+      expect(opening.length).toBeLessThanOrEqual(visit.files)
+      expect(opening.reduce((sum, name) => sum + (sizes.get(name) ?? 0), 0)).toBeLessThanOrEqual(visit.kB)
+    },
+    90_000,
+  )
+
+  it.each(['2g', 'slow-2g'])(
+    'loads nothing ahead of need on a connection of %s',
+    async (type) => {
+      await built
+      expect((await askedFor('/', type)).stages).toHaveLength(1)
+    },
+    90_000,
+  )
+
+  it('asks for no page at an address it does not know', async () => {
+    await built
+    const { stages, fetches } = await askedFor('/settings')
+    expect(fetches).toEqual([])
+    expect(stages).toHaveLength(1)
+    expect(stages.flat().length).toBeLessThanOrEqual(5)
   }, 90_000)
 
   it('keeps each chunk within its gzip budget', async () => {

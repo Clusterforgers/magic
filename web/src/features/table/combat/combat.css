@@ -178,7 +178,7 @@
  * A choice window stands over the boards: the lines run under it, and the faint copies that show where a line goes
  * under the strip are not drawn across its words. View table brings them back.
  */
-[data-slot='table-grid']:has([data-slot='choice-host']:not([hidden]) > :not([data-peek])) {
+:root[data-choice-over] {
   & .combat-stack {
     z-index: 10;
   }
