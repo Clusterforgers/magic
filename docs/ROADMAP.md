@@ -31,10 +31,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
-- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
+- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
-- Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
+- Interface measure: 93 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
 - Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, card jobs under 1 GiB, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
 ## Live game
@@ -62,6 +62,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ua7) The menu of a card shows a way back, not only Escape and a press beside it
 - [ ] (ua8) "None" on an optional copy as a permanent enters says what then enters
 - [ ] (ua9) Ninjutsu pressed before blocks answers when it can be used, not that the creature spell is sorcery speed
+- [ ] (us1) A graveyard's list says how far threshold, delirium and the like are for the cards that ask for them, from the server's count (`ZoneList.tsx`)
+- [ ] (us2) An opponent's tile names the effect that hinders it most, in place of the count of its effects (`SeatTile.tsx`)
+- [ ] (us3) A focused seat's second pod does not repeat the figures its tile shows (`Seats.tsx`)
+- [ ] (us4) A pod's marks are drawn 32 px high to a finger with a 44 px press area; `web/bench` counts the drawn box as a small control (`bench/lib/page.mjs`, `WordsMark.tsx`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards

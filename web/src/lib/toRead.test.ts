@@ -81,7 +81,7 @@ describe('the spelling', () => {
           !path.includes(join('protocol', 'generated')),
       )
       .filter((path) =>
-        /(?<!hold a )cards? to read|runs on reads/i.test(noComments(readFileSync(path, 'utf8'))),
+        /(?<!hold a )cards? to read(?! it)|runs on reads/i.test(noComments(readFileSync(path, 'utf8'))),
       )
       .map((path) => relative(WEB, path))
     expect(found).toEqual([])

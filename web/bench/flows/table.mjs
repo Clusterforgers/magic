@@ -10,6 +10,7 @@ import {
   aimAtNewest,
   always,
   attackAll,
+  attackSeat,
   attackWith,
   blockAll,
   castAt,
@@ -42,6 +43,14 @@ const OWN_COMBAT = [5, 0, 'BeginCombat']
 
 /** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
 const SPARED = '76b466c07'
+
+/** The commit from which a pod names the cards of its piles that can be used, and a press there uses them. */
+const PILES_READ = '4df519fff'
+/** The commit from which a press on a commander damage chip says whose damage it is. */
+const DAMAGE_SAID = '68eb7023e'
+
+const shown = async (page, selector, words) =>
+  (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0
 
 const FLOWS = [
   // The opening
@@ -537,6 +546,7 @@ const FLOWS = [
       {
         name: 'the list closes with the cast',
         since: '0220fba79',
+        until: PILES_READ,
         steps: [
           'button Graveyard* @0',
           'card Faithless Looting',
@@ -546,10 +556,100 @@ const FLOWS = [
           'button Confirm*',
         ],
       },
+      {
+        name: 'the pod names the card',
+        since: PILES_READ,
+        steps: [
+          'css [data-seat="0"] :is([data-pile-card], [data-slot="pile-use"])[aria-label^="Faithless Looting"]',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
     ],
+    also: ['button Graveyard* @0'],
     fewest: { clicks: 4, questions: 2 },
     done: ({ view }) =>
       view.objects.filter((one) => one.name === 'Mountain' && one.zone.Graveyard === 0).length === 2,
+  },
+  // What a seat's pod tells
+  {
+    id: 'why-no-life',
+    goal: 'You cannot gain life. Find out which card does that.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: duel(
+      { hand: ['Forest', 'Craw Wurm'], battlefield: ['Forest*3', 'Grizzly Bears'] },
+      { battlefield: ['Swamp*2', 'Mountain*2', 'Everlasting Torment', 'Hill Giant'] },
+    ),
+    steps: ['css [data-seat="0"] [data-effect="CantGainLife"]'],
+    also: ['card Everlasting Torment @1'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) => shown(page, '[data-slot="mark-words"]', 'Everlasting Torment'),
+  },
+  {
+    id: 'commander-damage',
+    goal: "Find out how much damage Cy's commander has dealt to you.",
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: {
+      format: 'commander',
+      at: [5, 1, 'Main1'],
+      seats: [
+        { hand: ['Forest', 'Craw Wurm'], battlefield: ['Forest*3'] },
+        { battlefield: ['Mountain*3'], commanders: ['Feldon, Ronom Excavator'] },
+        { battlefield: ['Swamp*4'], commanders: ['Mirri the Cursed'] },
+        { battlefield: ['Island*3'] },
+      ],
+    },
+    across: {
+      1: [...castAt('Feldon, Ronom Excavator'), attackSeat(0)],
+      2: [...castAt('Mirri the Cursed'), attackSeat(0)],
+    },
+    lead: { until: { kind: 'Priority', step: 'Main1', own: true } },
+    ways: [
+      {
+        name: 'the log tells each hit',
+        until: DAMAGE_SAID,
+        steps: ['tab Log'],
+        touch: ['button Commands, log, chat and stack*', 'tab Log'],
+      },
+      {
+        name: 'the chip says whose damage it is',
+        since: DAMAGE_SAID,
+        steps: ['css [data-seat="0"] [data-slot="commander-damage"][aria-label*="Mirri"]'],
+      },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) =>
+      shown(
+        page,
+        '[data-slot="mark-words"], [role="log"]',
+        /commander damage.*Mirri|Mirri the Cursed deals 3/,
+      ),
+  },
+  {
+    id: 'graveyard-watch',
+    goal: "Find the card in Bo's graveyard that Bo can still cast from there.",
+    asks: /land|cast|play|main/i,
+    weight: 2,
+    kinds: ['Priority'],
+    table: duel(
+      { hand: ['Forest', 'Craw Wurm'], battlefield: ['Forest*3'] },
+      {
+        ...bo,
+        graveyard: ['Hill Giant', 'Faithless Looting', 'Doom Blade', 'Swamp', 'Goblin Piker', 'Craw Wurm'],
+      },
+    ),
+    steps: ['button Graveyard* @1'],
+    also: [
+      'css [data-seat="1"] :is([data-pile-card], [data-slot="pile-use"])[aria-label^="Faithless Looting"]',
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) => shown(page, '[role="dialog"], [data-slot="card-preview"]', 'Faithless Looting'),
   },
   // Libraries
   {

@@ -43,14 +43,18 @@ describe('the short form of a commander chip', () => {
 })
 
 describe('commander chips in a line pod', () => {
-  const chip = { key: 1, text: 'Tymna the Weaver 6/21', figure: '6/21', brief: 'Tymna 6/21', words: 'words' }
+  const chip = {
+    key: 1,
+    text: 'Tymna the Weaver 6/21',
+    figure: '6/21',
+    name: 'Tymna',
+    brief: 'Tymna 6/21',
+    words: 'words',
+  }
 
-  it.each([
-    ['tax', TaxChips, 'commander-tax'],
-    ['damage', DamageChips, 'commander-damage'],
-  ] as const)('a %s chip with a short form never shrinks and draws both forms', (_, Chips, slot) => {
-    const { container } = render(<Chips chips={[chip]} density="line" brief />)
-    const drawn = container.querySelector(`[data-slot="${slot}"]`)
+  it('a tax chip with a short form never shrinks and draws both forms', () => {
+    const { container } = render(<TaxChips chips={[chip]} density="line" brief />)
+    const drawn = container.querySelector('[data-slot="commander-tax"]')
     expect(drawn).toHaveClass('shrink-0')
     const [full, short] = [...(drawn?.querySelectorAll('span[aria-hidden="true"]') ?? [])]
     expect(full).toHaveTextContent('Tymna the Weaver 6/21')
@@ -58,6 +62,19 @@ describe('commander chips in a line pod', () => {
     expect(full).not.toHaveClass('truncate')
     expect(short).toHaveTextContent('Tymna 6/21')
     expect(short).toHaveClass('hidden', '@max-md:inline')
+  })
+
+  it('a damage chip lets a long name give way, never its figure', () => {
+    const { container } = render(<DamageChips chips={[chip]} density="line" />)
+    const [name, figure] = [
+      ...(container
+        .querySelector('[data-slot="commander-damage"]')
+        ?.querySelectorAll('span[aria-hidden="true"]') ?? []),
+    ]
+    expect(name).toHaveTextContent('Tymna')
+    expect(name).toHaveClass('truncate')
+    expect(figure).toHaveTextContent('6/21')
+    expect(figure).toHaveClass('shrink-0')
   })
 
   it.each([

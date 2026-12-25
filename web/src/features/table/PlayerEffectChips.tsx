@@ -83,10 +83,12 @@ function EmblemChip({
   effect,
   object,
   density,
+  terse = false,
 }: {
   effect: EffectFacts
   object: ObjectId
   density: Exclude<ChipDensity, 'tile'>
+  terse?: boolean
 }) {
   const Icon = ICON[effect.icon]
   const handlers = usePreviewHandlers(object)
@@ -99,8 +101,11 @@ function EmblemChip({
       data-slot="player-effect"
       data-effect={effect.key}
       data-tone={effect.tone}
-      data-terse=""
-      className={cn(DENSITY[density].chip, 'max-w-36 min-w-6 shrink-0 text-foreground hover:brightness-110')}
+      data-terse={terse ? '' : undefined}
+      className={cn(
+        DENSITY[density].chip,
+        'max-w-full min-w-6 shrink-0 px-1 text-foreground hover:brightness-110',
+      )}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />
       <span aria-hidden="true" data-words="" className="truncate">
@@ -110,9 +115,17 @@ function EmblemChip({
   )
 }
 
-function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude<ChipDensity, 'tile'> }) {
+function EffectChip({
+  effect,
+  density,
+  terse = false,
+}: {
+  effect: EffectFacts
+  density: Exclude<ChipDensity, 'tile'>
+  terse?: boolean
+}) {
   if (effect.object !== undefined)
-    return <EmblemChip effect={effect} object={effect.object} density={density} />
+    return <EmblemChip effect={effect} object={effect.object} density={density} terse={terse} />
   const Icon = ICON[effect.icon]
   return (
     <WordsMark
@@ -122,14 +135,9 @@ function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude
       data={{
         'data-effect': effect.key,
         'data-tone': effect.tone,
-        'data-terse': effect.colors === undefined ? '' : undefined,
+        'data-terse': terse && effect.colors === undefined ? '' : undefined,
       }}
-      className={cn(
-        DENSITY[density].chip,
-        'shrink-0',
-        effect.colors === undefined && 'max-w-36',
-        'text-foreground',
-      )}
+      className={cn(DENSITY[density].chip, 'shrink-0', 'max-w-full px-1 text-foreground')}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />
       {effect.colors === undefined ? (
@@ -174,10 +182,13 @@ export function PlayerEffectChips({
   owner,
   player,
   density = 'line',
+  terse = false,
 }: {
   owner: string
   player: PlayerView
   density?: ChipDensity
+  /** A pod of two lines: where the row is full an effect stands as its sign, so what hinders is never the one left out. */
+  terse?: boolean
 }) {
   const namer = useSeatNamer()
   const barred = useContext(BossBarContext) && player.boss != null
@@ -191,7 +202,7 @@ export function PlayerEffectChips({
   if (density !== 'tile') {
     return effects
       .filter((effect) => effect.key !== BLESSING_KEY)
-      .map((effect) => <EffectChip key={effect.key} effect={effect} density={density} />)
+      .map((effect) => <EffectChip key={effect.key} effect={effect} density={density} terse={terse} />)
   }
   // A tile is one button: the figure is no control of its own, and the tile's name says the effects. The colours a
   // hero's costs stand for this round stay in sight as pips, since every cast hangs on them.

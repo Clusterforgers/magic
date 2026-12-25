@@ -1,9 +1,9 @@
-// Goal: the pods, their rows, their zone pictures and the tiles hold still: the development table comes to rest and then no layout box of them changes for seconds, on plain displays and ones scaled 1.25, 1.5, 2 and 3 times, in a duel, a grid, Two-Headed Giant, a focus table and a boss fight; after a resize and back they come to rest again; and through the thirty states of the layout script (mana floats, lands tap, cards move) a pod keeps its width, a panel changes its pictures only with its column and a line pod never changes its height.
+// Goal: the pods, their rows, the counts of their piles and the tiles hold still: the development table comes to rest and then no layout box of them changes for seconds, on plain displays and ones scaled 1.25, 1.5, 2 and 3 times, in a duel, a grid, Two-Headed Giant, a focus table and a boss fight; after a resize and back they come to rest again; and through the thirty states of the layout script (mana floats, lands tap, cards move) a pod keeps its width, a panel keeps the place of its piles while its column stays and a line pod never changes its height.
 import type { Page } from '@playwright/test'
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 
-/** The boxes that must hold still: every pod, its column, its rows and corner, the zone pictures and the tiles. */
+/** The boxes that must hold still: every pod, its column, its rows, the counts of its piles and the tiles. */
 const BOXES = [
   'section[data-seat]',
   '[data-slot="pod-column"]',
@@ -11,12 +11,12 @@ const BOXES = [
   '[data-slot="pod-life-row"]',
   '[data-slot="pod-mana"]',
   '[data-slot="pod-more"]',
-  '[data-slot="pod-counts"]',
+  '[data-slot="pod-marks"]',
   '[data-slot="pod-head"]',
   '[data-slot="pod-zones"]',
   '[data-slot="pod-figures"]',
   '[data-slot="seat-corner"]',
-  '[data-slot="corner-chips"]',
+  '[data-slot="corner-commander"]',
   '[data-slot="seat-corner"] [data-zone]',
   '[data-seat-tile]',
 ].join(', ')
@@ -190,22 +190,24 @@ interface PodBox {
   width: number
   height: number
   column: number | null
-  picture: string
+  /** Where the counts of a panel's piles stand under the top of the pod, in px. */
+  piles: number | null
 }
 
-/** Every pod's size, the height of its column (a panel's) and the width of its corner's pictures. */
+/** Every pod's size, the height of its column (a panel's) and the place of its piles. */
 async function pods(page: Page): Promise<PodBox[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('section[data-seat]')].map((pod) => {
       const rect = pod.getBoundingClientRect()
       const column = pod.closest<HTMLElement>('[data-slot="pod-column"]')
+      const piles = pod.querySelector('[data-slot="seat-corner"]')
       return {
         seat: pod.dataset['seat'] ?? '',
         variant: pod.dataset['variant'] ?? '',
         width: Math.round(rect.width),
         height: Math.round(rect.height),
         column: column === null ? null : column.clientHeight,
-        picture: pod.querySelector<HTMLElement>('[data-slot="seat-corner"]')?.dataset['picture'] ?? 'chips',
+        piles: piles === null ? null : Math.round(piles.getBoundingClientRect().top - rect.top),
       }
     }),
   )
@@ -240,9 +242,9 @@ for (const seats of [2, 4]) {
           if (was === undefined) continue
           const where = `state ${at}, seat ${pod.seat} (${pod.variant})`
           expect(pod.width, where).toBe(was.width)
-          // A panel follows its column and nothing else; the chips under its pictures may add their one row.
+          // A panel follows its column and nothing else: what it says never moves its piles.
           if (pod.column === was.column) {
-            expect(pod.picture, where).toBe(was.picture)
+            expect(pod.piles, where).toBe(was.piles)
             if (pod.variant === 'line') expect(pod.height, where).toBe(was.height)
           }
         }

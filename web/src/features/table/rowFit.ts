@@ -1,4 +1,4 @@
-/** Which chips of a one-line row stand whole in its room: pure, so the row (`PodRow`) only measures and hides. */
+/** Which chips of a row of one or more lines stand whole in its room: pure, so the row (`PodRow`) only measures and hides. */
 
 /** One chip of the row as it is measured. */
 export interface RowItem {
@@ -23,20 +23,37 @@ export interface RowFit {
 /**
  * The chips that fit `room` px whole, `gap` px apart. Empty zones give way first, then the words of chips with a shorter
  * form, the last first. Where the rest still does not fit, `reserve` px at the end are kept for its count and the chips
- * are placed by what they say: a chip too wide for what is left does not keep a narrower one after it out.
+ * are placed by what they say: a chip too wide for what is left does not keep a narrower one after it out. With more
+ * than one of `lines` the chips wrap in their order, and the count stands at the end of the last.
  */
-export function fitRow(items: readonly RowItem[], room: number, gap: number, reserve: number): RowFit {
+export function fitRow(
+  items: readonly RowItem[],
+  room: number,
+  gap: number,
+  reserve: number,
+  lines = 1,
+): RowFit {
   const kept = items.map(() => true)
   const short = items.map(() => false)
   const widthOf = (at: number): number => {
     const item = items[at]
     return item === undefined ? 0 : short[at] === true ? (item.short ?? item.width) : item.width
   }
-  const taken = (): number => {
-    const widths = items.flatMap((_, at) => (kept[at] === true ? [widthOf(at)] : []))
-    return widths.reduce((sum, width) => sum + width, 0) + Math.max(0, widths.length - 1) * gap
+  // Whether the chips that stand, wrapped as the browser wraps them, leave `spare` px free on the last line.
+  const fits = (spare = 0): boolean => {
+    let line = 1
+    let used = 0
+    for (const at of items.keys()) {
+      if (kept[at] !== true) continue
+      const width = widthOf(at)
+      if (used > 0 && used + gap + width > room) {
+        line += 1
+        used = width
+      } else used += used > 0 ? gap + width : width
+      if (line > lines || used > room - (line === lines ? spare : 0)) return false
+    }
+    return true
   }
-  const fits = (): boolean => taken() <= room
   const order = items.map((item, at) => ({ ...item, at })).sort((a, b) => a.give - b.give || a.at - b.at)
   const last = order.toReversed()
   for (const item of last.filter((one) => one.empty)) if (!fits()) kept[item.at] = false
@@ -45,12 +62,9 @@ export function fitRow(items: readonly RowItem[], room: number, gap: number, res
   if (fits()) return { kept, short: short.map((is, at) => is && kept[at] === true), more: 0 }
   const rest = order.filter((item) => !item.empty)
   for (const item of rest) kept[item.at] = false
-  let left = room - reserve
   for (const item of rest) {
-    const needs = widthOf(item.at) + gap
-    if (needs > left) continue
     kept[item.at] = true
-    left -= needs
+    if (!fits(reserve + gap)) kept[item.at] = false
   }
   const more = rest.filter((item) => kept[item.at] !== true).length
   return { kept, short: short.map((is, at) => is && kept[at] === true), more }

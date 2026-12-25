@@ -110,7 +110,9 @@ describe('the counter chips at a seat', () => {
       [{ Other: 'energy' }, 1],
     ])
     expect(chipsShown().map((chip) => chip.getAttribute('data-kind'))).toEqual(['poison', 'rad', 'energy'])
-    expect(chipsShown().map((chip) => chip.textContent)).toEqual(['9', '12', '1'])
+    expect(chipsShown().map((chip) => chip.textContent)).toEqual(
+      place === 'tile' ? ['9', '12', '1'] : ['9 poison', '12 rad', '1 energy'],
+    )
   })
 
   it.each(places)('the %s of a seat without counters draws no chip', (place) => {

@@ -1,6 +1,6 @@
 // Goal: "Pick a card" arms the table with a banner and Escape to cancel, a press on any card by mouse, keyboard or finger chooses it without acting on it, the Card group then lists the card's commands with the preview and Apply pattern, the card menu's "In the panel" fills it too, a refusal shows in the row of the command, and a card that leaves the table is forgotten.
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { ManualResult } from '@/play/manualLedger'
 import type { ManualAction } from '@/protocol/generated'
 import { indexById } from '@/play/view'
@@ -11,6 +11,10 @@ import { Card } from '../../Card'
 import { buildFixture } from '../../dev/fixture'
 import { ManualMenuProvider } from '../ManualMenu'
 import { CommandsPanel } from './CommandsPanel'
+import { preloadCommands } from '../../SideTabs'
+
+// The panel draws in the first pass once its code is in.
+beforeAll(preloadCommands)
 
 const MINE = 900
 const THEIRS = 901

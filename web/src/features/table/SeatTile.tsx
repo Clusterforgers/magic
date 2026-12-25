@@ -9,7 +9,7 @@ import { LiveManaPool } from './LiveManaPool'
 import { UntappedSources } from './UntappedSources'
 import { useSeatNamer } from './names'
 import { CrownMarks } from './CrownMarks'
-import { DamageChips, TaxChips, useCommanderChips } from './CommanderChips'
+import { DamageChips, TaxChips, nearLethal, useCommanderChips } from './CommanderChips'
 import { useEnchantChips } from './enchantChips'
 import { EnchantChips } from './EnchantChips'
 import { BankMark } from './BankMark'
@@ -24,7 +24,16 @@ import {
   SeatDot,
   seatHueStyle,
 } from './PodParts'
-import { chipZones, podCounts, podState, priorityName, showsPriorityDot, tileName } from './podFigures'
+import {
+  chipZones,
+  lifeFigure,
+  podCounts,
+  podState,
+  priorityName,
+  showsPriorityDot,
+  tileName,
+} from './podFigures'
+import { useRowFit } from './PodRow'
 import { PlayerCounterChips } from './PlayerCounterChips'
 import { playerCounterChips } from './playerCounters'
 import { RevealedFigure } from './RevealedChip'
@@ -74,6 +83,8 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
   const name = namer(seat)
   const button = useRef<HTMLButtonElement>(null)
   useKeepInView(button, focused)
+  const figures = useRef<HTMLSpanElement>(null)
+  const more = useRowFit(figures)
   const player = usePlay((state) => playerOf(state, seat))
   const exile = usePlay((state) => exileOf(state, seat).length)
   const flags = usePlay(
@@ -97,6 +108,8 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
   const eliminated = player.lost !== null
   const away = !eliminated && !player.connected
   const counts = podCounts(player, exile)
+  // The commander damage that is close to killing the seat leads its figures.
+  const threats = nearLethal(chips.damage)
   const shown = revealedOf(player).all
   return (
     <button
@@ -206,41 +219,50 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
               {player.spirit ? (
                 <GhostIcon aria-hidden="true" className="mr-1 inline size-4 text-spirit" />
               ) : null}
-              {player.life}
+              {lifeFigure(player.life).text}
             </LifeFx>
           )}
         </span>
       </span>
-      {/* A figure that does not fit the tile wraps to a line it hides, the last first, so none is cut across; the
-          spoken name has it all. */}
-      <span
-        data-slot="tile-figures"
-        className={cn(
-          // Every figure is as high as the row, so the line a figure wraps to lies wholly under the row's edge.
-          'flex h-5 flex-wrap content-start items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-muted-foreground [&>*]:h-5 [&>*]:shrink-0',
-          line && 'hidden',
+      {/* What does not fit is not drawn and the "+N" at the end counts it; the spoken name has it all. */}
+      <span data-slot="tile-row" className={cn('relative block h-5', line && 'hidden')}>
+        <span
+          ref={figures}
+          data-slot="tile-figures"
+          className="flex h-5 items-center gap-x-1 overflow-hidden whitespace-nowrap text-muted-foreground *:h-5 *:shrink-0"
+        >
+          {player.lost === null ? (
+            <DamageChips chips={threats} density="tile" />
+          ) : (
+            <span className="text-destructive">{describeLoss(player.lost)}</span>
+          )}
+          <PlayerCounterChips owner={name} player={player} density="tile" harmful />
+          <PlayerEffectChips owner={name} player={player} density="tile" />
+          {chipZones(counts).map((zone) => (
+            <Fragment key={zone}>
+              <CountChip zone={zone} count={counts[zone]} density="tile" />
+              {zone === 'library' ? <RevealedFigure player={player} /> : null}
+            </Fragment>
+          ))}
+          <PlayerCounterChips owner={name} player={player} density="tile" harmful={false} />
+          {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}
+          <BankMark seat={seat} />
+          <TurnTimeMark seat={seat} />
+          <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="tile" />
+          <TaxChips chips={chips.tax} density="tile" />
+          <EnchantChips chips={enchants} density="tile" />
+          <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
+          <UntappedSources seat={seat} className="shrink-0 flex-nowrap" />
+        </span>
+        {more === 0 ? null : (
+          <span
+            aria-hidden="true"
+            data-slot="tile-more"
+            className="absolute inset-y-0 right-0 flex min-w-7 items-center justify-end font-semibold text-foreground tabular-nums"
+          >
+            +{more}
+          </span>
         )}
-      >
-        {player.lost === null ? (
-          <DamageChips chips={chips.damage} density="tile" />
-        ) : (
-          <span className="text-destructive">{describeLoss(player.lost)}</span>
-        )}
-        <PlayerCounterChips owner={name} player={player} density="tile" />
-        {chipZones(counts).map((zone) => (
-          <Fragment key={zone}>
-            <CountChip zone={zone} count={counts[zone]} density="tile" />
-            {zone === 'library' ? <RevealedFigure player={player} /> : null}
-          </Fragment>
-        ))}
-        {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}
-        <BankMark seat={seat} />
-        <TurnTimeMark seat={seat} />
-        <TaxChips chips={chips.tax} density="tile" />
-        <EnchantChips chips={enchants} density="tile" />
-        <PlayerEffectChips owner={name} player={player} density="tile" />
-        <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
-        <UntappedSources seat={seat} className="shrink-0 flex-nowrap" />
       </span>
     </button>
   )

@@ -101,7 +101,7 @@ function quiet(kind, options) {
 
 /** One seat over its own socket: it readies, answers by the flow's `lines` and holds the newest view of the table. */
 export class Seat {
-  /** `until` (`{kind, step}`) names the question this seat leaves to the page. */
+  /** `until` (`{kind, step, own}`; `own` in the turn of your seat) names the question this seat leaves to the page. */
   constructor(url, name, lines = [], until = undefined) {
     this.name = name
     this.lines = [...lines]
@@ -156,7 +156,9 @@ export class Seat {
     const { id, decision } = this.asked
     const [kind, options] = kindOf(decision)
     const { until } = this
-    if (until?.kind === kind && (until.step === undefined || until.step === this.view.turn.step)) {
+    const turn = this.view.turn
+    const there = until?.step === undefined || until.step === turn.step
+    if (until?.kind === kind && there && (until.own !== true || turn.active === 0)) {
       this.leave()
       return
     }
@@ -213,6 +215,17 @@ export const attackAll = {
     DeclareAttackers: options.attackers.map((option) => [option.object, FIRST_DEFENDER(option)]),
   }),
 }
+
+/** Attacks seat `player` with every creature that may. */
+export const attackSeat = (player) => ({
+  on: 'DeclareAttackers',
+  answer: (options) => ({
+    DeclareAttackers: options.attackers.flatMap((option) => {
+      const seat = option.defenders.find((one) => one.Player === player)
+      return seat === undefined ? [] : [[option.object, seat]]
+    }),
+  }),
+})
 
 /** Blocks the first attacker with every creature that may. */
 export const blockAll = {

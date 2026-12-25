@@ -7,9 +7,9 @@ import { useShallow } from 'zustand/react/shallow'
 import { describeLoss } from '@/features/game/outcome'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
-import type { ObjectId, PlayerId } from '@/protocol/generated'
-import { DamageChips, TaxChips, useCommanderChips } from './CommanderChips'
-import { cornerSlots, planPod } from './cornerFit'
+import type { ManaPool, ObjectId, PlayerId } from '@/protocol/generated'
+import { DamageChips, TaxChips, nearLethal, useCommanderChips } from './CommanderChips'
+import { planPod } from './cornerFit'
 import { useEnchantChips } from './enchantChips'
 import { EnchantChips } from './EnchantChips'
 import { defenderOutline, useDefender } from './combat/defender'
@@ -42,7 +42,7 @@ import {
 } from './PodParts'
 import type { TurnOf } from './PodParts'
 import type { ZoneKey } from './podFigures'
-import { podCounts, podState, podStateWords, priorityName, showsPriorityDot } from './podFigures'
+import { lifeFigure, podCounts, podState, podStateWords, priorityName, showsPriorityDot } from './podFigures'
 import {
   commandCardsOf,
   exileOf,
@@ -55,7 +55,8 @@ import {
 } from './selectors'
 import { describeMulligan } from './turnText'
 import { useCoarsePointer } from './useCoarsePointer'
-import { SeatCorner } from './SeatCorner'
+import { SeatCommander } from './SeatCommander'
+import { PileUses, SeatPiles } from './SeatPiles'
 import { LibraryTopChip } from './LibraryTopChip'
 import { RevealedChip } from './RevealedChip'
 import { RingChip } from './RingChip'
@@ -88,6 +89,24 @@ interface SeatPanelProps {
 
 /** The floating mana of a pod: one line in a tinted pill, so it reads apart from the untapped sources beside it. */
 const POOL_PILL = 'h-5 flex-nowrap gap-x-1.5 rounded-full bg-primary/15 px-1.5 text-xs ring-1 ring-primary/30'
+
+/** The pool on a line of its own in a pod column: six kinds of mana stand in it. */
+const POOL_COLUMN =
+  'h-5 flex-nowrap gap-x-0.5 rounded-full bg-primary/15 px-1 text-xs ring-1 ring-primary/30 [&_[data-words]]:hidden [&_[data-mana]]:gap-px [&_[data-mana]>:first-child]:size-3.5'
+
+/** A pool too wide for that line: its kinds stand loose, those that do not fit in the count of the line. */
+const POOL_LOOSE =
+  'contents text-xs [&_[data-words]]:hidden [&_[data-mana]]:h-5 [&_[data-mana]]:gap-px [&_[data-mana]]:rounded-full [&_[data-mana]]:bg-primary/15 [&_[data-mana]]:px-0.5 [&_[data-mana]>:first-child]:size-3.5'
+
+/** Whether the pool of a column stands in one pill: a symbol takes 17 px, a digit 7, a mark (a lock, a rider) 14. */
+function poolFits(pool: ManaPool): boolean {
+  const counts = pool.counts.filter((count) => count > 0)
+  const extra = (pool.restricted?.length ?? 0) * 40
+  return counts.reduce((sum, count) => sum + 17 + 7 * String(count).length, extra) <= 142
+}
+
+/** From this many letters a name takes two lines of a pod column. */
+const LONG_NAME = 11
 
 /** The height of a row of chips: 2 px around a chip for its ring, more under a finger (`POD_ROW.line`). */
 const POD_LINE_H = 'h-7 pointer-coarse:h-9'
@@ -125,6 +144,7 @@ interface LifeProps {
 function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
   const shared = team != null && team.life !== 'own'
   const small = team?.life === 'teammate'
+  const figure = lifeFigure(life)
   const out = usePlay((state) => isOut(state, seat))
   if (out) return <SeatOut as={as} seat={seat} className={className} />
   return (
@@ -135,7 +155,7 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
         'shrink-0 font-display leading-none',
         small
           ? 'flex items-baseline gap-1 text-lg font-semibold text-muted-foreground tabular-nums'
-          : className,
+          : cn(className, figure.size !== 'full' && (figure.size === 'less' ? 'text-2xl' : 'text-xl')),
       )}
     >
       <span className="sr-only" data-shared-life={shared ? team.life : undefined}>
@@ -153,7 +173,16 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
         style={seatHueStyle(seat)}
         className={cn(spirit ? 'text-spirit' : life <= 5 ? 'text-destructive' : SEAT_LIFE)}
       >
-        {life}
+        {figure.text === String(life) ? (
+          life
+        ) : (
+          <>
+            <span aria-hidden="true" title={life.toLocaleString('en-US')}>
+              {figure.text}
+            </span>
+            <span className="sr-only">{life}</span>
+          </>
+        )}
       </span>
     </LifeFx>
   )
@@ -260,7 +289,12 @@ export const SeatPanel = memo(function SeatPanel({
   // The glow carries its own ring and edge, so it stands in for the ring classes instead of adding to them.
   const ring = cn(flags.cue ? YOUR_TURN_EDGE : 'ring-1 ring-foreground/10', attacked && ATTACKED_EDGE)
   const line = variant === 'line'
-  const mana = <LiveManaPool pool={player.mana} className={POOL_PILL} />
+  const mana = (
+    <LiveManaPool
+      pool={player.mana}
+      className={line ? POOL_PILL : poolFits(player.mana) ? POOL_COLUMN : POOL_LOOSE}
+    />
+  )
   const notes = (
     <>
       {player.boss && !barred ? <BossTrack boss={player.boss} /> : null}
@@ -282,32 +316,50 @@ export const SeatPanel = memo(function SeatPanel({
       <TurnTimeMark seat={seat} />
     </>
   )
+  // The commander damage that is close to killing the seat leads its marks.
+  const threats = nearLethal(chips.damage)
   const badged = team?.badge === true
+  // Beside the attacks at the seat a long word would break after its first letters: the name keeps one line then.
+  const twoLines =
+    owner.length > LONG_NAME && !(attacked && owner.split(/\s+/).some((word) => word.length > 9))
   // The name line is one row in every pod: a name too long for it is cut short, its title the whole name.
   const name = (
     <div data-slot="pod-name" className="flex min-w-0 flex-nowrap items-center gap-x-1.5">
-      <span data-slot="name-plate" className={cn(NAME_PLATE, turn !== null && TURN_PLATE[turn])}>
+      <span
+        data-slot="name-plate"
+        className={cn(NAME_PLATE, line && 'min-w-9', turn !== null && TURN_PLATE[turn])}
+      >
         <SeatDot seat={seat} className={turn === null ? undefined : 'ring-1 ring-current'} />
-        <h3 title={owner} className="truncate font-display text-sm leading-5 font-semibold">
+        <h3
+          title={owner}
+          className={cn(
+            'font-semibold',
+            // A column writes a long name on two lines of small type; a name too long for them ends between two words.
+            !line && twoLines
+              ? 'line-clamp-2 text-xs leading-[0.8125rem] break-words'
+              : cn(
+                  'truncate font-display leading-5',
+                  !line && owner.length > LONG_NAME ? 'text-xs' : 'text-sm',
+                ),
+          )}
+        >
           {owner}
         </h3>
       </span>
-      {/* A pod column's name row keeps one line, as in a duel: its badge is the dot and the number. */}
-      {team === null || !team.badge ? null : <TeamBadge team={team.team} size={line ? 'chip' : 'mini'} />}
+      {/* Where the name shares its row with the figures (a column, a pod of two lines) the badge is the dot and the number. */}
+      {team === null || !team.badge ? null : (
+        <TeamBadge team={team.team} size={line && !oneRow ? 'chip' : 'mini'} />
+      )}
       {player.boss ? <BossChip compact={!line} /> : null}
       {player.spirit ? <SpiritMark compact={line} /> : null}
       {defender.state === 'chosen' ? (
         <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       ) : null}
-      {/* A panel under attack gives the mark's room to the name: the pod at your own board needs no word for it. */}
+      {/* A column gives the mark's room to the name: the pod at your own board needs no word for it. */}
       {flags.you ? (
         <span
           data-slot="you-mark"
-          className={cn(
-            'shrink-0 text-xs text-muted-foreground',
-            line && '@max-sm:hidden',
-            !line && attacked && 'sr-only',
-          )}
+          className={cn('shrink-0 text-xs text-muted-foreground', line ? '@max-sm:hidden' : 'sr-only')}
         >
           you
         </span>
@@ -315,9 +367,8 @@ export const SeatPanel = memo(function SeatPanel({
       {showsPriorityDot(flags.active, flags.priority) ? (
         <PriorityDot label={priorityName(owner, flags.you)} />
       ) : null}
-      {/* A panel's name shares its row with the attacks at the seat, so its crowns stand at the row's end with them. */}
-      {line ? <CrownMarks seat={seat} owner={owner} /> : null}
-      {badged ? null : <BlessingMark player={player} owner={owner} />}
+      {/* Two lines keep the signs of the crowns in view beside the name; any other pod says them in words among its marks. */}
+      {line && oneRow ? <CrownMarks seat={seat} owner={owner} word={false} /> : null}
       {away ? <AwayMark /> : null}
       <WaitingMark seat={seat} />
       {line ? <ZoomButton seat={seat} owner={owner} /> : null}
@@ -325,14 +376,6 @@ export const SeatPanel = memo(function SeatPanel({
   )
 
   if (line) {
-    // The words of what marks the seat come before the small pictures of its zones.
-    const marksCount =
-      chips.tax.length +
-      chips.damage.length +
-      enchants.length +
-      (player.effects?.length ?? 0) +
-      Number(player.dungeon !== undefined)
-    const thumbs = oneRow ? false : marksCount > 2 ? 'wide' : true
     const hand =
       theirHand === null ? (
         <CountChip zone="hand" count={counts.hand} density="line" />
@@ -341,33 +384,30 @@ export const SeatPanel = memo(function SeatPanel({
       )
     const library = <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" />
     const grave = (
-      <ZoneButton
-        zone="graveyard"
-        owner={owner}
-        ids={graveyard}
-        density="line"
-        thumbs={thumbs}
-        coach={graveyardCoach}
-      />
+      <ZoneButton zone="graveyard" owner={owner} ids={graveyard} density="line" coach={graveyardCoach} />
     )
     // The cards a seat owns outside the game's piles, each chip opening its list.
     const zones = (
       <>
-        <ZoneButton zone="exile" owner={owner} ids={exile} density="line" thumbs={thumbs} />
+        <ZoneButton zone="exile" owner={owner} ids={exile} density="line" />
         {commanders.length > 0 ? (
-          <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={thumbs} />
+          <ZoneButton zone="command" owner={owner} ids={commanders} density="line" thumbs={!oneRow} />
         ) : null}
         {satchel}
       </>
     )
     const marksOfSeat = (
       <>
-        <TaxChips chips={chips.tax} density="line" brief />
-        <DamageChips chips={chips.damage} density="line" brief />
-        <PlayerCounterChips owner={owner} player={player} density="line" />
+        <DamageChips chips={threats} density="line" />
+        <PlayerCounterChips owner={owner} player={player} density="line" harmful />
+        <PlayerEffectChips owner={owner} player={player} density="line" terse={oneRow} />
+        {oneRow ? null : <CrownMarks seat={seat} owner={owner} word />}
+        <PileUses graveyard={graveyard} exile={exile} />
+        <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="line" />
+        <BlessingMark player={player} owner={owner} />
         <EnchantChips chips={enchants} density="line" />
-        {badged ? <BlessingMark player={player} owner={owner} /> : null}
-        <PlayerEffectChips owner={owner} player={player} density="line" />
+        <PlayerCounterChips owner={owner} player={player} density="line" harmful={false} />
+        <TaxChips chips={chips.tax} density="line" brief />
         {notes}
       </>
     )
@@ -513,17 +553,18 @@ export const SeatPanel = memo(function SeatPanel({
     )
   }
 
-  // The rows of a panel and its pictures follow from the column's height alone (`planPod`): nothing the pod shows
-  // resizes or moves them.
   const commandSlot = commanderGame && (player.commanders?.length ?? 0) > 0
-  const { tier, corner, chipsRow } = planPod({
+  // The parts of a panel follow from the column's height alone (`planPod`): nothing the pod shows resizes or moves them.
+  const height = room.height
+  const plan = planPod({
     // A boss's pod has a border all round: 2 px more than a seat's top edge.
-    height: room.height === null || !player.boss ? room.height : room.height - 2,
+    height: height === null || !player.boss ? height : height - 2,
     coarse,
     note: (player.boss != null && !barred) || player.lost !== null || flags.mulligan,
-    ...cornerSlots(commanders.length, flags.you, commandSlot),
+    commander: !flags.you && commandSlot,
+    cards: graveyard.length + exile.length,
   })
-  const roomy = tier === 'roomy'
+  const { tier, chipsRow } = plan
   // Beside the life the hand and library are quiet figures without a chip's background.
   const handChips = (
     <>
@@ -535,19 +576,28 @@ export const SeatPanel = memo(function SeatPanel({
       <LibraryChip seat={seat} owner={owner} count={counts.library} density="tile" />
     </>
   )
+  // What the seat has beyond its cards, what it needs to know first at the head: what may kill it and what binds it, then what it holds, then what it counts.
   const extraChips = (
     <>
-      <LandSummary seat={seat} owner={owner} density="line" short />
-      <LibraryTopChip player={player} {...(flags.you ? {} : { owner })} thumb={16} />
-      {satchel}
-      {/* One damage chip is the figure alone; with several each keeps the name of its commander. */}
-      <DamageChips chips={chips.damage} density="line" compact={chips.damage.length === 1} />
-      {/* What keeps the seat from acting stands before its counts, so a short row still shows it. */}
+      {tier === 'slim' ? <LandSummary seat={seat} owner={owner} density="line" short /> : null}
+      <DamageChips chips={threats} density="line" />
+      <PlayerCounterChips owner={owner} player={player} density="line" harmful />
       <PlayerEffectChips owner={owner} player={player} density="line" />
-      {badged ? <BlessingMark player={player} owner={owner} /> : null}
-      <TaxChips chips={taxLoose} density="line" compact />
-      <PlayerCounterChips owner={owner} player={player} density="line" />
+      <CrownMarks seat={seat} owner={owner} word />
+      <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="line" />
+      <BlessingMark player={player} owner={owner} />
+      <EnchantChips chips={enchants} density="line" />
+      <LibraryTopChip player={player} {...(flags.you ? {} : { owner })} thumb={16} />
       <RevealedChip owner={owner} player={player} density="line" />
+      {satchel}
+      <PlayerCounterChips owner={owner} player={player} density="line" harmful={false} />
+      <TaxChips
+        chips={tier === 'slim' ? taxLoose : flags.you ? chips.tax : []}
+        density="line"
+        compact={tier === 'slim'}
+        // Two commanders need their names, which leave a column no room for a sentence.
+        brief={tier === 'full' && (player.commanders?.length ?? 0) > 1}
+      />
       <RingChip owner={owner} player={player} density="line" />
       <SpeedChip owner={owner} player={player} density="line" />
       <CompanionChip owner={owner} player={player} />
@@ -558,7 +608,9 @@ export const SeatPanel = memo(function SeatPanel({
       {counts.contraptions > 0 ? (
         <CountChip zone="contraptions" count={counts.contraptions} density="line" />
       ) : null}
-      <EnchantChips chips={enchants} density="line" />
+      {tier === 'full' && plan.manaLines === 1 ? (
+        <LandSummary seat={seat} owner={owner} density="line" short />
+      ) : null}
     </>
   )
   const sources = <UntappedSources seat={seat} dense className="flex-nowrap" />
@@ -616,7 +668,6 @@ export const SeatPanel = memo(function SeatPanel({
             <AttackBadges seat={seat} />
             <WalkerForecast seat={seat} short />
             {loss}
-            <CrownMarks seat={seat} owner={owner} />
             <Life
               seat={seat}
               life={player.life}
@@ -671,34 +722,29 @@ export const SeatPanel = memo(function SeatPanel({
       </section>
     )
   }
+  const lands = <LandSummary seat={seat} owner={owner} density="line" short />
   return (
     <section
       {...marks}
       data-variant="panel"
       data-tier={tier}
-      style={seatHueStyle(seat)}
-      className={cn(
-        shell,
-        'p-2',
-        // A cramped pod's rows stand closer, so it fits the least column the split leaves (`POD_CRAMPED_PX`); a snug
-        // pod's too, so the mana's two lines come 6 px sooner (`POD_SNUG_PX`).
-        tier === 'cramped' || tier === 'snug' ? 'gap-1.5' : 'gap-2',
-      )}
+      // The pod is as high as its column, so its foot is the foot of the player's area.
+      style={{ ...seatHueStyle(seat), ...(height === null ? {} : { height }) }}
+      className={cn(shell, 'gap-1 p-2')}
     >
-      {/* Every row above the corner has one height and one line: a figure that changes never moves a row or a picture. */}
+      {/* Every part above the piles has one height and one place: a figure that changes never moves another. */}
       <div
         data-slot="pod-name-row"
-        className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5"
+        className="flex h-6.5 min-w-0 shrink-0 items-center justify-between gap-1.5"
       >
         <div className="flex min-w-0 flex-1">{name}</div>
-        {/* The attacks at the seat and what they would do stand at the end of its name row; the name gives way to them. */}
+        {/* The attacks at the seat stand at the end of its name row; the name gives way to them. */}
         <span className="flex shrink-0 items-center gap-1 empty:hidden">
           <AttackBadges seat={seat} />
           <WalkerForecast seat={seat} short />
-          <CrownMarks seat={seat} owner={owner} />
         </span>
       </div>
-      <div data-slot="pod-life-row" className="flex h-10 min-w-0 shrink-0 items-center justify-between gap-2">
+      <div data-slot="pod-life-row" className="flex h-10 min-w-0 shrink-0 items-center justify-between gap-1">
         <div className="flex min-w-0 shrink-0 items-center gap-1.5">
           <Life
             seat={seat}
@@ -716,7 +762,10 @@ export const SeatPanel = memo(function SeatPanel({
           className="grid min-w-0 grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden"
         >
           <span className="flex min-w-0 items-center gap-2">{handChips}</span>
-          <span className="flex min-w-0 items-center gap-1.5">{timers}</span>
+          {/* A clock the line cannot hold wraps out of it whole. */}
+          <span className="flex h-5 min-w-0 flex-row-reverse flex-wrap items-center gap-x-1 overflow-hidden *:h-5">
+            {timers}
+          </span>
         </div>
       </div>
       {words === '' ? null : <p className="sr-only">{words}</p>}
@@ -724,41 +773,48 @@ export const SeatPanel = memo(function SeatPanel({
       <div data-slot="pod-status" className="grid shrink-0 content-start gap-1 empty:hidden">
         {notes}
       </div>
-      {roomy || tier === 'snug' ? (
-        // The mana block: what the seat could still make over what floats, each on a line of its own that is always
-        // there, so tapping a land moves nothing and neither figure scrolls out of view. A snug pod's chips follow
-        // what floats on its line.
-        <div {...manaCoach} data-slot="pod-mana" className="grid shrink-0 grid-cols-[minmax(0,1fr)]">
-          <PodRow slot="mana-sources-row" owner={owner} className="h-5">
-            {sources}
-          </PodRow>
-          <PodRow slot="mana-slot" owner={owner} className={chipsRow ? 'h-6' : POD_LINE_H}>
+      {/* The mana keeps its lines with or without any, so tapping a land moves nothing: what the seat could still make,
+          then what floats; on one line what floats comes first, and the lands' button stands last among the marks. */}
+      <div {...manaCoach} data-slot="pod-mana" className="grid shrink-0 grid-cols-[minmax(0,1fr)]">
+        {plan.manaLines === 2 ? (
+          <>
+            <PodRow slot="mana-sources-row" owner={owner} className="h-6">
+              {sources}
+            </PodRow>
+            <PodRow slot="mana-slot" owner={owner} className="h-6">
+              {lands}
+              {mana}
+            </PodRow>
+          </>
+        ) : (
+          <PodRow slot="mana-slot" owner={owner} className="h-6">
             {mana}
-            {chipsRow ? null : extraChips}
+            {sources}
+            {plan.marks === 0 ? extraChips : null}
           </PodRow>
-        </div>
-      ) : (
-        // One row for the mana, what floats first; the pod's chips follow in it.
-        <PodRow coach={manaCoach} slot="pod-more" owner={owner} className={POD_LINE_H}>
-          {mana}
-          {sources}
-          {extraChips}
-        </PodRow>
-      )}
-      <SeatCorner
+        )}
+      </div>
+      {plan.commander ? (
+        <SeatCommander
+          owner={owner}
+          commanders={player.commanders ?? []}
+          zone={player.command.cards ?? NO_IDS}
+          tax={chips.tax}
+        />
+      ) : null}
+      <SeatPiles
         owner={owner}
-        graveyardCoach={graveyardCoach}
         graveyard={graveyard}
         exile={exile}
-        commanders={commanders}
-        inDock={flags.you}
-        commandSlot={commandSlot}
-        tax={taxOnCards}
-        plan={corner}
+        graveyardCoach={graveyardCoach}
+        command={
+          !flags.you && commandSlot && !plan.commander ? { ids: commanders, tax: chips.tax } : undefined
+        }
+        list={plan.list}
       />
-      {/* The chips under the pictures: the first of them lengthens the pod at its foot and moves nothing above it. */}
-      {chipsRow ? (
-        <PodRow slot="pod-counts" owner={owner} className={POD_LINE_H} folds>
+      {/* The marks grow up from the foot of the pod and take their room from the end of the list. */}
+      {plan.marks > 0 ? (
+        <PodRow slot="pod-marks" owner={owner} lines={plan.marks} folds>
           {extraChips}
         </PodRow>
       ) : null}

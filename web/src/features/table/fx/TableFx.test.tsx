@@ -352,9 +352,11 @@ describe('a permanent that dies', () => {
     expect(ghost).toHaveAttribute('aria-hidden', 'true')
     expect(ghost?.querySelector('[data-object-id], button, a, input, [tabindex]')).toBeNull()
     expect(within(myCreatures()).getAllByRole('listitem')).toHaveLength(2)
-    // The graveyard is a count and a list behind a button, so the dead card is on the table nowhere: the ghost is no copy of it.
+    // The dead card is named once, by the pod's line of its graveyard: the ghost is no copy of it.
     expect(container.querySelectorAll(`[data-object-id="${MY_BEAR}"]`)).toHaveLength(0)
-    expect(screen.queryAllByRole('button', { name: /Ash Bear/ })).toHaveLength(0)
+    const named = screen.getAllByRole('button', { name: /Ash Bear/ })
+    expect(named).toHaveLength(1)
+    expect(named[0]?.closest('[data-seat]')).not.toBeNull()
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Alice (you)' })).getByRole('button', {
         name: /^Graveyard 1 card/,
