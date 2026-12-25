@@ -15,6 +15,7 @@ use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Start, minimal, reached};
 use super::threat;
 use crate::bot::apply_answer;
+use crate::loop_answer::{Offers, SIMULATED_OFFERS};
 use mtg_engine::decision::{Answer, PriorityAction};
 
 /// Redealt worlds an answer must win in to count as a forced win.
@@ -102,6 +103,7 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
     }
     let mut rollout = Search::new(seat, rollout_settings(Weights::NORMAL), key);
     rollout.prime(&world);
+    let mut offers = Offers::default();
     for step in 1..SIM_STEPS {
         let Some(decision) = world.decision().cloned() else {
             break;
@@ -113,7 +115,9 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
         if clock::stopped() {
             return false;
         }
-        let quick = rollout.quick(&world, &decision);
+        let quick = offers
+            .refused(&world, &decision, SIMULATED_OFFERS)
+            .unwrap_or_else(|| rollout.quick(&world, &decision));
         if apply_answer(&mut world, &decision, quick).is_err() {
             let Some(fallback) = minimal(&decision) else {
                 break;
