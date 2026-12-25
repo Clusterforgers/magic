@@ -56,6 +56,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us9) A graveyard's goals cover cards that count an opponent's graveyard ("an opponent has eight or more cards in their graveyard", `pile_goals.rs`)
 - [ ] (us10) A reader who sees a tile for the first time knows the open mana as mana: the disc with its number is not read today (`UntappedSources.tsx`, `SeatTile.tsx`)
 - [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
+- [ ] (rp1) A finished game keeps its film: every step as each seat saw it, stored as the game ends and served without cards or rules; older games are folded once into a film (`docs/replays.md`)
+- [ ] (rp2) A replay shows its turns, each player's life and its moments, plays the highlights and opens at a step by its address (`docs/replays.md`)
+- [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
