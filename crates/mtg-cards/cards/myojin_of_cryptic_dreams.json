@@ -14,7 +14,11 @@
             "condition": {
               "Matches": {
                 "subject": "This",
-                "selector": [{ "WasCast": { "by": "You", "from": "Hand" } }]
+                "selector": [
+                  "This",
+                  { "WasCast": { "by": "You", "from": "Hand" } },
+                  { "OwnedBy": "You" }
+                ]
               }
             }
           }
