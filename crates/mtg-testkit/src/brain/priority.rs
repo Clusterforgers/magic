@@ -413,7 +413,6 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
         PriorityAction::Activate(ability) => {
             window == Window::EndStep
                 || searches::now(seen, window, play)
-                || left_over(seen, window, *ability)
                 || (window == Window::Main && follows(Rule::Idle) && costs_nothing(seen, *ability))
         }
         PriorityAction::CastSpell(id) if follows(Rule::SpareMana) => {
@@ -425,37 +424,6 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
         }
         _ => false,
     }
-}
-
-/// Whether `ability` could wait for an opponent's end step, and has nothing to wait for: the seat's combat is over, no
-/// answer in its hand needs the mana, and it taps no creature that could block. What a seat may only do in its own turn
-/// (equip) is judged there on its merits.
-fn left_over(seen: &Seen<'_>, window: Window, ability: AbilityRef) -> bool {
-    if window != Window::Main || seen.turn().step() != Step::Main2 || !follows(Rule::Leftover) {
-        return false;
-    }
-    let bodies = seen.bodies();
-    let rule = (ability.source == AbilitySource::Printed)
-        .then(|| seen.card(ability.object)?.rules.get(ability.ability))
-        .flatten()
-        .map(AsRef::as_ref);
-    let waits = match rule {
-        Some(Ability::Activated { timing, .. }) => *timing == Timing::Instant,
-        _ => seen.zone(ability.object) == Some(Zone::Hand(seen.seat())),
-    };
-    if !waits {
-        return false;
-    }
-    let taps = rule.is_some_and(|rule| rules::costs(rule).contains(&CostItem::Tap));
-    let blocker = |body: &super::seen::Body| body.id == ability.object && body.is_creature();
-    if taps && bodies.iter().any(blocker) {
-        return false;
-    }
-    let open = threat::open_mana(seen, &bodies);
-    let left = open.saturating_sub(rule.map_or(0, rules::mana));
-    let answers = threat::fast_interaction(seen, None);
-    let kept = |(cost, _): &(u32, f64)| *cost <= left || *cost > open;
-    answers.iter().all(kept)
 }
 
 /// Whether `ability` takes nothing the turn could still use: a loyalty ability that removes no counters, and after the
@@ -573,17 +541,9 @@ fn small_x(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
 /// What each step of X below [`FAIR_X`] costs.
 const SHORT_X: f64 = 3.0;
 
-/// Whether `play` gains nothing by waiting past this window: a permanent, a search for a land, or what only spends mana
-/// the turn leaves over.
+/// Whether `play` gains nothing by waiting past this window: a permanent, or a search for a land.
 pub(super) fn its_moment(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
-    let spends_the_rest = || {
-        follows(Rule::Leftover)
-            && window == Window::Main
-            && seen.turn().step() == Step::Main2
-            && hold_cost(true, seen, window, play) <= 0.0
-            && spare(seen, window, play)
-    };
-    last_chance(seen, window, play) || searches::now(seen, window, play) || spends_the_rest()
+    last_chance(seen, window, play) || searches::now(seen, window, play)
 }
 
 /// What a card in the hand is worth to the evaluation, and a little for what it reads in a permanent wrongly.
@@ -986,10 +946,7 @@ pub fn hold_cost(careful: bool, seen: &Seen<'_>, window: Window, play: &Priority
     let traits = threat::traits(card);
     let opponents = !seen.opponents().is_empty();
     let mut cost = 0.0;
-    // A live table asks no seat at the end steps of the others: a card that only finds others gains nothing by waiting.
-    let done = follows(Rule::Leftover) && seen.turn().step() == Step::Main2;
-    let gone = done && traits.finds && threat::interaction(card).is_none();
-    if opponents && traits.fast && !gone {
+    if opponents && traits.fast {
         cost += if traits.permanent {
             super::knobs::knobs().flash_wait
         } else {
