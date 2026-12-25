@@ -642,7 +642,9 @@ fn taken_attack(
         let spare = attack
             .iter()
             .rposition(|(attacker, _)| !options.required.contains(attacker));
-        let Some(at) = spare else { break };
+        let Some(at) = spare else {
+            return options.legal_attack();
+        };
         attack.remove(at);
     }
     if options.accepts(&attack) {
