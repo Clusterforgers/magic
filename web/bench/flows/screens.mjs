@@ -26,9 +26,9 @@ const WATCHED_BY = '74907b6fc'
 /** The commit from which Play on a deck starts at once against the opponents of the last game. */
 const ONE_PRESS = '07a14ea44'
 /** The commit from which a finished game with friends is played again at the same table. */
-const SAME_TABLE = '2adb522ab'
+const SAME_TABLE = '99ac3a1a2'
 /** The commit from which the sounds are one choice in the table menu. */
-const ONE_CHOICE = '4abbbcd30'
+const ONE_CHOICE = '99ac3a1a2'
 
 /** The commit from which the front page's main button plays the last deck again. */
 const LAST_DECK_FIRST = '07a14ea44'

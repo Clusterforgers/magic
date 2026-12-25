@@ -1383,12 +1383,12 @@ const BY_KEYS = {
 }
 
 /** The commit from which the opening hand has a key for each answer. */
-const OPENING_KEYS = '828474378'
+const OPENING_KEYS = '12acfa601'
 /** The commit from which a question lets go of the card that asked it: Enter answers and an arrow lands on a target. */
-const LETS_GO = '5a7fbe6d0'
+const LETS_GO = '12acfa601'
 
 /** The commit from which the opponents stand before the player themself: Bo is the first of two players. */
-const FOE_FIRST = '8f955d410'
+const FOE_FIRST = '12acfa601'
 
 /** Shorter ways by keyboard, with the commit that opened them; without one the number keys were there before. */
 const SHORT = {
