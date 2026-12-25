@@ -343,6 +343,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         {host ? <JoinInvite invites={invites} /> : null}
 
         <Invites game={game} invites={invites} mine={seat} />
+
+        {/* Set once, so it stands here and not in the bar, which takes its room from the decks. */}
+        {seat === null ? null : <ShowHandSwitch />}
       </div>
 
       {/* On a phone this wrapper takes no box of its own, so the Ready bar can stick to the bottom of the page. */}
@@ -375,7 +378,6 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
           onToggle={toggleReady}
           above={seat === null ? null : <LobbyChat />}
         >
-          <ShowHandSwitch />
           {refused ? (
             <Alert variant="destructive">
               <CircleAlertIcon aria-hidden="true" />

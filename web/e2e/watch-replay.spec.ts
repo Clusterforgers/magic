@@ -133,7 +133,9 @@ test('a stranger watches a running game to its end, and the finished game replay
       await eve.page.goto(`/replay/${game}`)
       await expect(eve.page.getByLabel('Replay', { exact: true })).toBeVisible()
       await expect(eve.page.getByLabel('Seen from')).toHaveValue('0')
-      await eve.page.getByRole('button', { name: 'Last step' }).click()
+      // A phone has no button for it: the end of the line of time is a key or a press away.
+      if (width > 640) await eve.page.getByRole('button', { name: 'Last step' }).click()
+      else await eve.page.keyboard.press('End')
       await expect(faceUp).not.toHaveCount(0)
       await eve.page.getByLabel('Seen from').selectOption('1')
       await expect(eve.page.getByText(/’s view…$/)).toHaveCount(0)
