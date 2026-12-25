@@ -529,7 +529,10 @@ fn a_creature_that_must_attack_does_not_wait_on_a_tax_no_one_can_pay(
 ) {
     let engine = Scenario::new(3)
         .at(5, 0, Step::DeclareAttackers)
-        .battlefield(0, (0..beasts).map(|_| ready(card("Juggernaut").unwrap())))
+        .battlefield(
+            0,
+            (0..beasts).map(|_| ready(card("Underworld Rage-Hound").unwrap())),
+        )
         .battlefield(1, [ready(card(tax).unwrap())])
         .life(0, 2)
         .life(1, 2)
