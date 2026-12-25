@@ -168,6 +168,8 @@ struct Aimed {
     rounds: usize,
     /// The rounds that found the object of the round before still in play.
     stood: usize,
+    /// Triggers of the name are aimed elsewhere for the rest of the turn.
+    worn: bool,
     /// What had resolved this turn the last time: triggers that go on the stack together are one round.
     resolved: usize,
     /// The least the seat's opponents had left to lose: a round that takes more is not counted.
@@ -201,7 +203,7 @@ impl Again {
 
     /// The answer to `decision` when it makes its player take an object ([`forced`]) and may so bring itself back for
     /// ever, as sources of its name took objects of one name too often this turn: the best of the others on that side.
-    /// Without another a trigger goes without a target, which the table allows, and a choice goes on.
+    /// Without another it goes on: a rule the player cannot turn down leaves no other answer.
     pub fn elsewhere(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         let (id, open) = forced(decision)?;
         self.begin(engine);
@@ -211,14 +213,8 @@ impl Again {
             let known = |aimed: &&Aimed| aimed.target == target && aimed.source == source;
             held.iter().find(known)
         };
-        // A new source of the name each round, and what the last one took still there, is how a trigger brings itself
-        // back; removal that clears a table of tokens leaves none of them.
-        let targets = matches!(decision.kind, DecisionKind::ChooseTargets(_));
         let spent = |object: ObjectId| {
-            aimed(object).is_some_and(|aimed| {
-                let anew = targets && aimed.from != id;
-                aimed.rounds >= OFFERS || anew && aimed.stood >= AIMS
-            })
+            aimed(object).is_some_and(|aimed| aimed.worn || aimed.rounds >= OFFERS)
         };
         let worn = open.iter().copied().find(|object| spent(*object))?;
         let seen = Seen::new(engine.state(), decision.player);
@@ -235,12 +231,8 @@ impl Again {
                 options
                     .legal
                     .retain(|target| matches!(target, Target::Object(object) if left(object.id)));
-                let best = rank_targets(&seen, &options).first().copied();
-                Some(
-                    best.map_or(Answer::ChooseTargets(TargetChoice::Remove), |best| {
-                        target_answer(&options, vec![best])
-                    }),
-                )
+                let best = rank_targets(&seen, &options).first().copied()?;
+                Some(target_answer(&options, vec![best]))
             }
             DecisionKind::ChooseCards(options) => {
                 let mut options = options.clone();
@@ -271,6 +263,13 @@ impl Again {
         };
         self.begin(engine);
         let (resolved, left) = (resolved(engine), left_to_lose(engine, decision.player));
+        let targets = matches!(decision.kind, DecisionKind::ChooseTargets(_));
+        // One name at a time: what was worn out first is what brought the triggers, and the others use them up.
+        let first = targets
+            && !self
+                .aimed
+                .iter()
+                .any(|aimed| aimed.worn && aimed.source == source);
         let known = |aimed: &&mut Aimed| aimed.target == target && aimed.source == source;
         match self.aimed.iter_mut().find(known) {
             Some(aimed) => {
@@ -278,6 +277,9 @@ impl Again {
                     aimed.rounds += 1;
                     aimed.stood += usize::from(stands(engine, aimed.took));
                 }
+                // A new source of the name each round, and what the last one took still there, is how a trigger brings
+                // itself back; removal that clears a table of tokens leaves none of them.
+                aimed.worn |= first && aimed.from != from && aimed.stood >= AIMS;
                 aimed.took = took;
                 aimed.resolved = resolved;
                 aimed.from = from;
@@ -290,6 +292,7 @@ impl Again {
                 took,
                 rounds: 1,
                 stood: 0,
+                worn: false,
                 resolved,
                 least: left,
             }),

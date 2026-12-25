@@ -27,6 +27,11 @@ impl Engine {
         taken: Taken,
         events: &mut Vec<Event>,
     ) -> Result<(), EngineError> {
+        // What the table does by hand, however often, is no loop of the rules.
+        if matches!(taken.answer, Answer::Priority(PriorityAction::Manual(_))) {
+            self.watch.clear();
+            return Ok(());
+        }
         self.watch.take(taken);
         let Some(decision) = self.decision.as_ref() else {
             return Ok(());

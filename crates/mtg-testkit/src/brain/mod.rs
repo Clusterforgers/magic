@@ -40,6 +40,7 @@ use std::time::Instant;
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::turn::Step;
 use mtg_engine::{Decision, Engine};
 
 pub use deep::Deep;
@@ -166,6 +167,9 @@ pub struct HeuristicBot {
     turn: u32,
     /// The plays made this turn.
     played: Vec<PriorityAction>,
+    /// The step of the last decision, and how many plays of the turn came before it.
+    step: Option<Step>,
+    earlier: usize,
     /// The share of the deep search's budget it may spend ([`SeatBrain::set_budget`]).
     budget: f64,
     /// What the tree search learnt about the seat's answers this game ([`deep::History`]).
@@ -200,6 +204,8 @@ impl HeuristicBot {
             random: RandomBot::new(seed, stream(seat)),
             turn: 0,
             played: Vec::new(),
+            step: None,
+            earlier: 0,
             budget: 1.0,
             history: deep::History::default(),
             started: Instant::now(),
@@ -255,8 +261,17 @@ impl HeuristicBot {
     }
 
     /// The plays this turn the bot will not make again.
-    fn held(&self) -> Vec<PriorityAction> {
+    fn held(&self, engine: &Engine) -> Vec<PriorityAction> {
         let mut held = Vec::new();
+        // An Equipment that was moved lies where it was wanted; one that fell off may be put on again.
+        for play in self.played.iter().skip(self.earlier) {
+            if let PriorityAction::Activate(ability) = play
+                && priority::equipment(engine.state(), ability.object) == Some(true)
+                && follows(Rule::EquipOnce)
+            {
+                held.push(play.clone());
+            }
+        }
         for play in &self.played {
             if self.played.iter().filter(|p| *p == play).count() >= REPEATS && !held.contains(play)
             {
@@ -272,6 +287,11 @@ impl HeuristicBot {
         if turn != self.turn {
             self.turn = turn;
             self.played.clear();
+        }
+        let step = engine.state().turn().step();
+        if self.step != Some(step) || self.earlier > self.played.len() {
+            self.step = Some(step);
+            self.earlier = self.played.len();
         }
         self.asked += 1;
         let key = self.seed ^ self.asked.wrapping_mul(0x9E37_79B9_7F4A_7C15);
@@ -290,7 +310,7 @@ impl HeuristicBot {
             && let Some(play) = satchel::plan(
                 &seen::Seen::new(engine.state(), self.seat),
                 options,
-                &self.held(),
+                &self.held(engine),
             )
         {
             self.played.push(play.clone());
@@ -324,7 +344,7 @@ impl HeuristicBot {
                 decision,
                 key,
                 self.settings.time.map(|_| self.started + ENDGAME_TIME),
-                &self.held(),
+                &self.held(engine),
             )
         {
             if let Answer::Priority(play) = &win
@@ -371,7 +391,8 @@ impl HeuristicBot {
                 if self.played.len() >= TURN_PLAYS {
                     return Answer::Priority(PriorityAction::Pass);
                 }
-                let play = priority::plan_priority(&mut search, engine, options, &self.held());
+                let play =
+                    priority::plan_priority(&mut search, engine, options, &self.held(engine));
                 if play != PriorityAction::Pass {
                     self.played.push(play.clone());
                 }
@@ -598,7 +619,7 @@ impl HeuristicBot {
         engine: &Engine,
         key: u64,
     ) -> (Answer, Vec<Answer>) {
-        let held = self.held();
+        let held = self.held(engine);
         let full = self.played.len() >= TURN_PLAYS;
         let prior = self.heuristic(decision, engine, key, true);
         if full {

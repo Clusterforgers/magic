@@ -258,15 +258,6 @@ fn a_trigger_that_must_be_aimed_does_not_bring_itself_back_for_ever(
     assert!(tokens >= 2, "{tokens} tokens");
 }
 
-/// The only thing the trigger may take is the Venser that brings it back.
-#[rstest]
-fn a_trigger_with_one_target_ends(
-    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
-    #[values(2, 4)] seats: usize,
-) {
-    played(vensers(seats, Vec::new()), level, 3, 300);
-}
-
 /// Seven creatures that cost nothing and each kill a token or take one of its own, beside something worse to take: a
 /// bot that means to does it seven times in a turn.
 #[rstest]

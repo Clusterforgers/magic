@@ -160,7 +160,16 @@ impl<'a> Reader<'a> {
             Effect::Unattach { what } | Effect::BecomeBlocked { what } => self.to(what, -3.0),
             // The player whose turn it is gets them.
             Effect::AddStep { .. } | Effect::AddPhase { .. } => self.count(self.place.by, 3.0),
-            Effect::Regenerate { what, .. } => self.to(what, 4.0),
+            Effect::Regenerate { what, then } => {
+                self.to(what, 4.0);
+                if !then.is_empty() {
+                    let when = mtg_cards::effect::regenerates(what);
+                    self.within(
+                        |place| place.share *= 0.25,
+                        |r| r.triggered(&when, false, then),
+                    );
+                }
+            }
             Effect::Tap { what, bind } => {
                 self.to(what, -4.0);
                 self.took(what, bind.as_ref());

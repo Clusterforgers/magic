@@ -1,4 +1,4 @@
-//! Goal: a Hard or Very Hard bot with an opponent in reach makes a play that changes nothing (Crypt Rats at X = 0 with every land tapped) no more often than the turn's repeat cap and then goes on to the attack that wins, the endgame search skips plays held for the turn, and the cap still lets the bot repeat plays that change the game (a firebreathing pump with real mana for lethal).
+//! Goal: a Hard or Very Hard bot with an opponent in reach makes a play that changes nothing (Crypt Rats at X = 0 with every land tapped) no more often than the turn's repeat cap and then goes on to the attack that wins, the endgame search skips plays held for the turn, the cap still lets the bot repeat plays that change the game (a firebreathing pump with real mana for lethal), and an Equipment that lies on a creature is moved once in a step.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -12,7 +12,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::endgame::forced_win;
-use mtg_testkit::brain::{Level, brain};
+use mtg_testkit::brain::{Level, brain, paced_brain};
 use mtg_testkit::cards::{free_creature, mountain, swamp};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Scenario, ready, tapped};
@@ -136,4 +136,66 @@ fn repeated_pumps_with_real_mana_for_lethal_still_happen(
     let (activations, table) = play_turn(table, level);
     assert!(table.result().is_some(), "the game goes on");
     assert_eq!(activations, 3, "three pumps make the lethal 4");
+}
+
+/// Seat 1 has `name`, six lands and `bodies` in its first main phase.
+fn armoury(name: &str, bodies: &[(i32, i32)]) -> Engine {
+    let mut boss = vec![ready(card(name).unwrap())];
+    boss.extend((0..6).map(|_| ready(mountain())));
+    boss.extend(bodies.iter().enumerate().map(|(at, (power, toughness))| {
+        ready(free_creature(&format!("Body {at}"), *power, *toughness))
+    }));
+    Scenario::new(2)
+        .at(TURN, BOSS, Step::Main1)
+        .battlefield(BOSS, boss)
+        .battlefield(0, vec![ready(free_creature("Tyrant", 6, 6))])
+        .library(BOSS, (0..20).map(|_| mountain()))
+        .build()
+        .unwrap()
+}
+
+#[rstest]
+fn an_equipment_on_a_creature_is_moved_once_in_a_step(
+    #[values(Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
+    #[values("Swiftfoot Boots", "Skullclamp", "Bonesplitter")] name: &str,
+    #[values(1, 2, 3, 4)] seed: u64,
+) {
+    let table = armoury(name, &[(3, 3), (2, 4), (4, 4)]);
+    let moves = moves(table, level, seed);
+    let steps: Vec<_> = moves.iter().collect();
+    assert!(steps.windows(2).all(|two| two[0] != two[1]), "{moves:?}");
+}
+
+/// The steps in which the seat of the armoury activated an ability this turn.
+fn moves(mut table: Engine, level: Level, seed: u64) -> Vec<Step> {
+    let mut brains = [0, 1].map(|seat| paced_brain(level, seed, pid(seat)));
+    let mut moves = Vec::new();
+    while let Some(decision) = table.decision().cloned() {
+        if table.state().turn().number() != TURN {
+            break;
+        }
+        let old = std::env::var("SENSE")
+            .ok()
+            .map(|s| s.parse::<f64>().unwrap());
+        let knobs = mtg_testkit::brain::knobs::Knobs {
+            sense: old.unwrap_or(99.0),
+            ..mtg_testkit::brain::knobs::Knobs::default()
+        };
+        let answer = mtg_testkit::brain::knobs::with_knobs(knobs, || {
+            brains[decision.player.index()].choose(&decision, Some(&table))
+        });
+        if matches!(answer, Answer::Priority(PriorityAction::Activate(_))) {
+            moves.push(table.state().turn().step());
+        }
+        apply_answer(&mut table, &decision, answer).unwrap();
+    }
+    moves
+}
+
+/// A Skullclamp that kills what it is put on is put on the next one.
+#[rstest]
+fn an_equipment_that_fell_off_is_put_on_again(#[values(1, 2, 3)] seed: u64) {
+    let table = armoury("Skullclamp", &[(1, 1), (1, 1), (1, 1), (1, 1)]);
+    let moves = moves(table, Level::Normal, seed);
+    assert!(moves.len() > 1, "{moves:?}");
 }
