@@ -94,7 +94,7 @@ describe('the labels of each kind', () => {
     [
       'a triggered ability that cannot be backed out of',
       targets({ triggered: true }),
-      ['Seat 0 (you)', 'Card 7', 'Remove the ability'],
+      ['Seat 0 (you)', 'Card 7'],
     ],
     ['a cast that can', targets({ can_cancel: true }), ['Seat 0 (you)', 'Card 7', 'Cancel the spell']],
     [
@@ -252,7 +252,6 @@ describe('the answers of each kind', () => {
     ],
     ['a player target', targets({}), 0, { ChooseTargets: { Targets: [{ Player: 0 }] } }],
     ['no target', targets({ min: 0 }), 2, { ChooseTargets: { Targets: [] } }],
-    ['the trigger removed', targets({ triggered: true }), 2, { ChooseTargets: 'Remove' }],
     ['the cast taken back', targets({ can_cancel: true }), 2, { ChooseTargets: 'Cancel' }],
     ['a number', { ChooseNumber: { source: 1, min: 2, max: 5 } }, 1, { ChooseNumber: { Number: 3 } }],
     [
