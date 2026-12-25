@@ -353,19 +353,18 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         check
     };
     let report = checker(&item.text, &item.printed, library, names, caps);
-    // An ability no clause is left for is a difference like a clause that reads back as other text.
-    let differs = !report.strays.is_empty()
-        || report
-            .clauses
-            .iter()
-            .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
+    let differs = report
+        .clauses
+        .iter()
+        .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
     // A draft that reads back as other text plays on, Unverified, once it is marked `differs`.
     if differs && !meta.differs {
         problems.push(format!(
             "{slug}: a clause reads back as other text, and the draft is not marked `differs`"
         ));
     }
-    if meta.differs && !differs {
+    // An ability no clause is left for may carry the mark too: the checker calls the draft a mismatch for it.
+    if meta.differs && !differs && report.strays.is_empty() {
         problems.push(format!(
             "{slug}: marked `differs`, but every clause reads back: drop the mark"
         ));
