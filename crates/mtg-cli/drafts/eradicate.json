@@ -13,12 +13,12 @@
               { "what": { "Object": [{ "Type": "Creature" }, { "Not": { "Color": "Black" } }] } }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+              { "Exile": { "what": { "Target": 0 } } },
               {
                 "Exile": {
                   "what": {
                     "Each": [
-                      { "SharesName": { "Bound": "exiled" } },
+                      { "SharesName": { "Target": 0 } },
                       { "In": "Graveyard" },
                       { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
                     ]
@@ -29,7 +29,7 @@
                 "Choose": {
                   "from": {
                     "Each": [
-                      { "SharesName": { "Bound": "exiled" } },
+                      { "SharesName": { "Target": 0 } },
                       { "In": "Hand" },
                       { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
                     ]
@@ -50,7 +50,7 @@
               {
                 "Search": {
                   "of": { "ControllerOf": { "Target": 0 } },
-                  "filter": [{ "SharesName": { "Bound": "exiled" } }],
+                  "filter": [{ "SharesName": { "Target": 0 } }],
                   "count": {
                     "min": 0,
                     "max": {

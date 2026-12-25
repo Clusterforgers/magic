@@ -9991,6 +9991,14 @@ fn check_face_printed(
             _ => {}
         });
     }
+    // Rules written for another text are reported once, by the fingerprint.
+    if face.oracle_fingerprint == now {
+        walker.at("abilities", |w| {
+            for finding in crate::causes::check_face(status, face, shown) {
+                w.problem(finding);
+            }
+        });
+    }
 }
 
 /// The other costs of an attack or block tax: permanents the payer sacrifices, returns or taps, a fixed number of each.
@@ -11882,9 +11890,9 @@ mod printed_keywords {
     )]
     #[case::a_full_card_has_no_clause_to_name_it(
         "Full",
-        &[(BIRD, "Flying", r#"{"Keyword":"Reach"}"#)],
-        &["Flying"],
-        &["Flying"]
+        &[(BIRD, "Fear", r#"{"Keyword":"Reach"}"#)],
+        &["Fear"],
+        &["Fear"]
     )]
     #[case::hexproof_from_is_listed_as_hexproof(
         "Full",

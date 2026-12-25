@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 2393d00ba4498bce3bea51bc2ccbe553190e79f35ee6093628f2f51f2cc3acae # shrinks to text = "LEVEL 2-3\n2/4\n{U}{U}, {T}: Draw a card.\nWhen ~ enters, draw a card.", type_line = "Enchantment — Aura"
+cc 55aeabb5cf898fd1416db6a528d3811d539bb2474a473c12347acc75c7f19631 # shrinks to front = "LEVEL 2-3\n2/4\n{U}{U}, {T}: Draw a card.\nWhenever you cast an instant or sorcery spell, copy it. You may choose new targets for the copy.", back = "", front_type = "Enchantment — Aura", back_type = "Creature — Elf"

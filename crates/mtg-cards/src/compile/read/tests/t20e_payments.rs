@@ -45,6 +45,7 @@ const SURVEIL: &str = r#"{"Surveilled":{"who":"You"}}"#;
         r#"[{"PayLife":3}]"#,
         r#"[{"Move":{"what":"This","to":"Hand"}}]"#
     )
+    .replacen(r#""from""#, r#""if":{"Compare":{"left":{"Count":["This",{"In":"Graveyard"}]},"op":"Ge","right":1}},"from""#, 1)
 )]
 fn returns_from_the_graveyard(#[case] text: &str, #[case] json: String) {
     reads_as(text, ClauseKind::Triggered, false, &json);

@@ -26,11 +26,8 @@
                 }
               },
               {
-                "Move": { "what": { "Bound": "land" }, "to": { "Battlefield": { "tapped": true } } }
-              },
-              {
                 "Move": {
-                  "what": { "Bound": "land2" },
+                  "what": { "Union": [{ "Bound": "land" }, { "Bound": "land2" }] },
                   "to": { "Battlefield": { "tapped": true } }
                 }
               },

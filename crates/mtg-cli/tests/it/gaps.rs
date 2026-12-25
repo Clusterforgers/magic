@@ -20,14 +20,14 @@ use sqlx::PgPool;
 use common::{fixture_cache, progress, put_ranks};
 
 const BOLT: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}}]}}]}]}"#;
-const BOLT_OF_FOUR: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":4}}]}}]}]}"#;
+const BOLT_AT_A_CREATURE: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}}]}}]}]}"#;
 /// Valid, and nothing contradicts the text of Shock, but no writer writes a Connive of a spell.
-const SHOCK_CONNIVES: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"Connive":{"what":{"Target":0}}}]}}]}]}"#;
+const SHOCK_CONNIVES: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"Connive":{"what":{"Target":0},"count":2}}]}}]}]}"#;
 /// Invalid: the spell has no target specification.
 const NO_TARGET: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}}]}}]}]}"#;
 const NO_TARGET_ONE: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[],"effects":[{"DealDamage":{"to":{"Target":1},"amount":3}}]}}]}]}"#;
 /// Two abilities that read back as other text than the two clauses of Aether Vial.
-const VIAL_CONNIVES: &str = r#"{"faces":[{"abilities":[{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"Connive":{"what":"This"}}]}},{"Activated":{"cost":["Tap"],"effects":[{"Connive":{"what":"This"}}]}}]}]}"#;
+const VIAL_WITHOUT_A_CHOICE: &str = r#"{"faces":[{"abilities":[{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"PutCounters":{"on":"This","counter":{"Other":"charge"}}}]}},{"Activated":{"cost":["Tap"],"effects":[{"May":{"effects":[{"PutCounters":{"on":"This","counter":{"Other":"charge"}}}]}}]}}]}]}"#;
 
 const HEADER: &str = "kind\treason\tblocked\tfreed\tweight\texamples\n";
 const NO_SUCH_TARGET: &str = "target N does not exist: this ability has N target specification(s)";
@@ -92,16 +92,16 @@ fn bundles(dir: &Path) -> (PathBuf, PathBuf) {
             ("Sol Ring", NO_TARGET_ONE),
             ("Arcane Signet", NO_TARGET),
             ("Atraxa, Praetors' Voice", NO_TARGET),
-            ("Æther Vial", VIAL_CONNIVES),
+            ("Æther Vial", VIAL_WITHOUT_A_CHOICE),
         ],
     );
-    let extra = bundle(dir, "extra.json", &[("Lightning Bolt", BOLT_OF_FOUR)]);
+    let extra = bundle(dir, "extra.json", &[("Lightning Bolt", BOLT_AT_A_CREATURE)]);
     (main, extra)
 }
 
 fn vial_rows() -> String {
-    "mismatch\twrote \"At the beginning of your upkeep, ~ connives.\" for \"At the beginning of your upkeep, you may put a charge counter on ~.\"\t1\t0\t0.000000\tÆther Vial\n\
-     mismatch\twrote \"{T}: ~ connives.\" for \"{T}: You may put a creature card with mana value equal to the number of charge counters on ~ from your hand onto the battlefield.\"\t1\t0\t0.000000\tÆther Vial\n".to_owned()
+    "mismatch\twrote \"At the beginning of your upkeep, put a charge counter on ~.\" for \"At the beginning of your upkeep, you may put a charge counter on ~.\"\t1\t0\t0.000000\tÆther Vial\n\
+     mismatch\twrote \"{T}: You may put a charge counter on ~.\" for \"{T}: You may put a creature card with mana value equal to the number of charge counters on ~ from your hand onto the battlefield.\"\t1\t0\t0.000000\tÆther Vial\n".to_owned()
 }
 
 #[sqlx::test]

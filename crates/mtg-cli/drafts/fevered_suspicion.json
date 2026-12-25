@@ -11,15 +11,13 @@
           "Spell": {
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "who": "Opponents",
                   "filter": [{ "Not": { "Type": "Land" } }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_exiled",
+                  "exiled_as": "revealed2"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_exiled" } },
-              { "Exile": { "what": { "Bound": "revealed2" } } },
               { "P160CastWithin": { "from": { "Bound": "found_exiled" }, "free": true } }
             ]
           }

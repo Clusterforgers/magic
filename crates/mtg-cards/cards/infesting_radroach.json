@@ -26,6 +26,13 @@
         {
           "Triggered": {
             "when": { "Milled": { "what": [{ "Not": { "Type": "Land" } }], "by": "Opponents" } },
+            "if": {
+              "Compare": {
+                "left": { "Count": ["This", { "In": "Graveyard" }] },
+                "op": "Ge",
+                "right": 1
+              }
+            },
             "from": "Graveyard",
             "effects": [{ "May": { "effects": [{ "Move": { "what": "This", "to": "Hand" } }] } }]
           }

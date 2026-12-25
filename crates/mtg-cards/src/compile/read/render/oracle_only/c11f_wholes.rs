@@ -156,7 +156,7 @@ const C11F_WHOLES: [(&str, &str); 98] = [
         "Whenever a land you control enters, this creature deals 1 damage to any target. If that land is a Mountain, this creature deals 2 damage instead.",
     ),
     (
-        r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"from":"Graveyard","effects":[{"RollDice":{"sides":4,"results":[{"from":1,"to":1,"effects":[{"Move":{"what":"This","to":{"Battlefield":{}}}}]}]}}]}}"#,
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"if":{"Compare":{"left":{"Count":["This",{"In":"Graveyard"}]},"op":"Ge","right":1}},"from":"Graveyard","effects":[{"RollDice":{"sides":4,"results":[{"from":1,"to":1,"effects":[{"Move":{"what":"This","to":{"Battlefield":{}}}}]}]}}]}}"#,
         "At the beginning of your upkeep, if ~ is in your graveyard, roll a four-sided die. If the result is 1, return ~ from your graveyard to the battlefield.",
     ),
     (

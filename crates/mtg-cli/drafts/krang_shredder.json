@@ -17,15 +17,13 @@
             },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "who": "Opponents",
                   "filter": [{ "Not": { "Type": "Land" } }],
                   "as": "found",
-                  "revealed_as": "revealed2"
+                  "exiled_as": "revealed2"
                 }
-              },
-              { "Exile": { "what": { "Bound": "found" } } },
-              { "Exile": { "what": { "Bound": "revealed2" } } }
+              }
             ]
           }
         },

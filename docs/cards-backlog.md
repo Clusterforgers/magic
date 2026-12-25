@@ -120,7 +120,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (c7l) The attacking player who chooses the target and the mode of a trigger the Curse controls (Curse of Inertia)
 - [ ] (c7m) Quoted abilities that are rules or make tokens (Nerd Rage)
 - [ ] (c7n) "they gain decayed" after a choice of a card in each player's graveyard (Ghouls' Night Out)
-- [ ] (clread15c) "Deals N damage to each creature and each player" (Pestilence and 31 more corpus cards) is one event dealt to all of them at once: one `DealDamage` to a `Ref::Union` in place of two in a row
 - [ ] (c7s) "If the creature an opponent controls would die this turn, exile it instead" after a fight of two targets (Unnatural Aggression)
 - [ ] (c7e) The rest of mutate: a merged permanent that returns, a token or face-down top
 - [ ] (c8jb) Prevention for "you and" a group, quoted static abilities given under a condition, and the Slivers' quoted abilities left (flip, becomes a type); frees about 20 cards (Rune of Flight, The Wanderer)
@@ -283,6 +282,11 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r3w6a) The A to L mismatches left: "you may have it fight", "you and target opponent each create", "another target player", a token "that's all colors", one of two counter removals as a cost; Commodore Guff, Kazuul and Gyome need a rewrite
 - [ ] (r3w5a) Writers for the rules of the r3 samples: a type and a granted ability during your turn (Gourmand's Talent)
 
+- [ ] (clchecks1) "Damage to each creature and each player" as one event (`Union`) in the readers, the renderer and the 44 cards that deal it in two steps (Pestilence, Crypt Rats, Flamebreak)
+- [ ] (clchecks3) Rules left by `causes/exceptions.rs`: attacking without tapping (Johan), a trigger that knows an exiled card as it comes back (Lagrella), damage that can't be prevented or dealt instead for one creature (Whippoorwill)
+- [ ] (clchecks6) Red Herring of the playtest cards (oracle id in its draft) has the rules of the Murders at Karlov Manor card of the same name: an exchange of a card in hand with a permanent or spell has no rule
+- [ ] (clchecks7) `causes/words.txt` asks for `win` where the text says "if you win the flip", once Desperate Gambit doubles its damage
+- [ ] (clchecks5) The smoke gate reports a step, a payment or a trigger that does nothing in all of a card's games at 2 and 4 seats, for the causes no check of text and rules sees (`research/causes.tsv`, "nothing"): a dead step, whose object it is, what happened in the turn, what moved on
 
 ## Layouts
 

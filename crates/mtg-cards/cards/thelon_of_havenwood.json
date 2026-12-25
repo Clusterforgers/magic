@@ -13,8 +13,8 @@
             "mods": [
               {
                 "ModifyPT": {
-                  "power": { "Counters": { "on": "This", "counter": { "Other": "spore" } } },
-                  "toughness": { "Counters": { "on": "This", "counter": { "Other": "spore" } } }
+                  "power": { "Counters": { "on": "Affected", "counter": { "Other": "spore" } } },
+                  "toughness": { "Counters": { "on": "Affected", "counter": { "Other": "spore" } } }
                 }
               }
             ]

@@ -25,7 +25,13 @@
               {
                 "Move": {
                   "what": "This",
-                  "to": { "BattlefieldAttached": { "to": { "Target": 0 } } }
+                  "to": {
+                    "BattlefieldAttached": {
+                      "to": { "Target": 0 },
+                      "transformed": true,
+                      "under": "You"
+                    }
+                  }
                 }
               }
             ]

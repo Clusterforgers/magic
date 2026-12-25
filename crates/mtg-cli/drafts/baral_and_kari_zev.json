@@ -59,7 +59,7 @@
                             "colors": ["Red"],
                             "supertypes": ["Legendary"],
                             "types": ["Creature"],
-                            "subtypes": ["Monkey"],
+                            "subtypes": ["Monkey", "Pirate"],
                             "power": 2,
                             "toughness": 1
                           }

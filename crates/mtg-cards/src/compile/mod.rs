@@ -41,7 +41,7 @@ pub(crate) use read::clread14_alone;
 pub use read::counts_targets;
 /// The limits a text sets on the spell cast, set on the spell.
 pub use read::mp1_spells::limited as mp1_limited;
-pub use read::subtypes::creature_types;
+pub use read::subtypes::{creature_types, plural_subtype, singular_subtype};
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,
     condition_text, counting_text, die_row, die_row_texts, either_way_pair_texts, ep23_three_texts,

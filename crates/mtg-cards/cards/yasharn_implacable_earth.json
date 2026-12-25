@@ -29,8 +29,12 @@
                   "as": "land2"
                 }
               },
-              { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "land2" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": { "Union": [{ "Bound": "land" }, { "Bound": "land2" }] },
+                  "to": "Hand"
+                }
+              },
               { "Shuffle": {} }
             ]
           }

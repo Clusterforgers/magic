@@ -1,8 +1,33 @@
 //! A trigger of a card in its graveyard that returns it for a payment: "At the beginning of your upkeep, if this card is
 //! in your graveyard, you may pay 1 life. If you do, return it to your hand."
 
+use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
-use crate::refs::Ref;
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::value::{Amount, Cmp, Condition};
+
+/// "If this card is in your graveyard".
+pub(in crate::compile::read) fn is_there() -> Condition {
+    Condition::Compare {
+        left: Amount::Count(Selector(vec![Pred::This, Pred::In(ZoneKind::Graveyard)])),
+        op: Cmp::Ge,
+        right: Amount::one(),
+    }
+}
+
+/// The trigger without its condition that the card is in the graveyard, whose wordings then have to say it.
+pub(super) fn without_is_there(ability: &Ability) -> Option<Ability> {
+    let mut plain = ability.clone();
+    let Ability::Triggered {
+        intervening_if,
+        from: ZoneKind::Graveyard,
+        ..
+    } = &mut plain
+    else {
+        return None;
+    };
+    (intervening_if.take()? == is_there()).then_some(plain)
+}
 
 /// Whether the effects are one payment after which the card returns to its owner's hand.
 pub(super) fn pays_to_return(effects: &[Effect]) -> bool {

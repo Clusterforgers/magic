@@ -30,14 +30,12 @@
             "cost": [{ "Mana": "{2}{R}" }, "Tap", { "Discard": {} }],
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [{ "Not": { "Type": "Land" } }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_exiled",
+                  "exiled_as": "revealed2"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_exiled" } },
-              { "Exile": { "what": { "Bound": "revealed2" } } },
               { "CastFromZone": { "what": { "Bound": "found_exiled" }, "free": true } }
             ]
           }

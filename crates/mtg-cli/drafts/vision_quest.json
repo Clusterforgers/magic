@@ -25,11 +25,12 @@
               {
                 "Move": {
                   "what": { "Bound": "found" },
-                  "to": { "Battlefield": {} },
+                  "to": {
+                    "R6502BattlefieldAs": { "becomes": [], "r110_counters": [["+1/+1", "X"]] }
+                  },
                   "as": "entered"
                 }
               },
-              { "PutCounters": { "on": { "Bound": "entered" }, "counter": "+1/+1", "count": "X" } },
               {
                 "If": {
                   "condition": { "Compare": { "left": "X", "op": "Ge", "right": 4 } },

@@ -240,6 +240,21 @@ Errors name the file and the path inside it; all are collected.
 | 2 Structure | File name is the slug; oracle id is a UUID; ids and names unique; face names unique and joined by ` // ` to the name; `impl_status` fits the abilities; a fingerprint on every face of a `Full` or `Partial` card; clause spans non-empty and disjoint; `Target(i)` in range and used; `Bound` bound earlier on the path; `PutCounters` of a player counter (poison, energy, experience, rad, ticket) on a player and of any other kind on an object; value nodes only where their context supplies them | `validate.rs` |
 | 3 Printed | Oracle id, name, face count and names; fingerprints (drift); Scryfall keywords present on some face as an ability, a grant or inside a `Manual` clause; `X` against the printed cost; ability kinds against the type line | `Library::check_generated` and the file tests |
 
+### Known causes
+
+`causes::check_face` holds every whole face against the causes of the faults readers have found (`research/causes.tsv`: cause, rule, cards, what sees it). It is part of level 3, so it runs in `compile`, on every draft and in the corpus tests; a finding is an error.
+
+| Module | Finds |
+|---|---|
+| `causes/words.rs` | Words of the text that nothing in the rules answers. Each line of `words.txt` is `cause \| words \| names that answer them`; `a/b` is either word, `_` any word, `*` any words of the sentence, `each:` asks for an answer for each time the words are said, `Key=value` and `Parent>Key` narrow an answer. |
+| `causes/vocabulary.rs` | Subtypes, keywords, colors, counters, costs and numbers that only the text or only the rules have. |
+| `causes/timing.rs` | When, how often, for whom and for how long an ability works: "your upkeep", "if" right after the event, the step an event happened in, "once each turn", "until end of turn, whenever", one trigger for one event, cards that enter together. |
+| `causes/shape.rs` | Rules that are wrong whatever the card says: what is asked of an object after it moved, a limit asked after the choice, counters put on after a card entered, a target whose controller only its group names. |
+
+- A new primitive that answers words of the table adds its name to their line. A new cause adds a line, or a shape with a wrong and a right case in `causes/tests.rs`.
+- `causes/exceptions.rs` lists the cards a check is wrong about or no rule can mend yet, each with its reason; a test fails when an exception is no longer needed.
+- The checks read words and shapes. A wrong player, a wrong count or an order of steps that uses the right words passes them.
+
 ## Compiler and Manual fallback
 
 - The oracle-text compiler (`compile/`) writes `Card`s with `mtg_cards::load::canonical`, validated by the same functions, with the fingerprint of the text it read.

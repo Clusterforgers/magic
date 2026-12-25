@@ -11,7 +11,24 @@
           "Activated": {
             "cost": [{ "Mana": "{1}{R}{R}" }, "Tap"],
             "effects": [
-              { "Search": { "filter": [{ "Subtype": "Dragon" }], "as": "found" } },
+              {
+                "Search": {
+                  "filter": [
+                    { "Subtype": "Dragon" },
+                    {
+                      "AnyOf": [
+                        { "Type": "Artifact" },
+                        { "Type": "Battle" },
+                        { "Type": "Creature" },
+                        { "Type": "Enchantment" },
+                        { "Type": "Land" },
+                        { "Type": "Planeswalker" }
+                      ]
+                    }
+                  ],
+                  "as": "found"
+                }
+              },
               {
                 "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} }, "as": "moved" }
               },

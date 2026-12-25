@@ -13,7 +13,7 @@
             "when": { "Did": { "action": "Mutated", "what": ["This"] } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [
                     {
                       "AnyOf": [
@@ -26,13 +26,11 @@
                       ]
                     }
                   ],
-                  "count": { "Mutations": "This" },
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "r120_count": { "Mutations": "This" },
+                  "as": "found_exiled",
+                  "exiled_as": "revealed2"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_exiled" } },
-              { "Exile": { "what": { "Bound": "revealed2" } } },
               { "Move": { "what": { "Bound": "found_exiled" }, "to": { "Battlefield": {} } } }
             ]
           }

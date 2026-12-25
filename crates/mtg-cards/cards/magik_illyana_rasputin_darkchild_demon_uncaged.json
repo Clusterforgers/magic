@@ -11,11 +11,11 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
-              { "ExileTop": { "as": "exiled" } },
+              { "ExileTop": { "as": "impulse" } },
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": { "from": "Exile", "only": { "Bound": "exiled" }, "play": true }
+                    "MayCast": { "from": "Exile", "only": { "Bound": "impulse" }, "play": true }
                   },
                   "duration": "UntilEndOfTurn"
                 }
@@ -47,13 +47,12 @@
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [{ "Not": { "Type": "Land" } }],
                   "as": "found",
-                  "revealed_as": "revealed2"
+                  "exiled_as": "revealed3"
                 }
               },
-              { "Exile": { "what": { "Bound": "revealed2" }, "as": "revealed3" } },
               {
                 "Rule": {
                   "rule": {

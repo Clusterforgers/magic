@@ -17,6 +17,14 @@
                   "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
                   "as": "chosen"
                 }
+              },
+              {
+                "CastFromZone": {
+                  "who": { "Target": 0 },
+                  "what": { "Bound": "chosen" },
+                  "play": true,
+                  "must": true
+                }
               }
             ]
           }

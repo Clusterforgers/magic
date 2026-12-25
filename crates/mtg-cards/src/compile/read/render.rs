@@ -29,7 +29,7 @@ mod exiled_cast;
 mod exiled_until;
 mod flicker_targets;
 mod free_casts;
-mod from_graveyard;
+pub(super) mod from_graveyard;
 mod g10d_colors;
 mod g11b_redirect;
 mod g11b_unpreventable;
@@ -231,6 +231,13 @@ pub fn variants(ability: &Ability) -> Vec<String> {
 
 /// [`variants`] without the table of abilities written already.
 fn variants_anew(ability: &Ability) -> Vec<String> {
+    if let Some(plain) = from_graveyard::without_is_there(ability) {
+        let mut texts = variants(&plain);
+        texts.retain(|text| text.contains("is in your graveyard, "));
+        if !texts.is_empty() {
+            return texts;
+        }
+    }
     // A permission with riders is worded only as the permission without them and its riders.
     if let Some(texts) = super::r401_riders::r401_rider_texts(ability, variants) {
         return texts;

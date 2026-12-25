@@ -10,7 +10,7 @@
         {
           "Triggered": {
             "when": { "Batch": { "Untapped": { "what": [{ "ControlledBy": "You" }] } } },
-            "if": { "All": ["YourTurn", { "Step": "Untap" }] },
+            "if": { "AtTrigger": { "All": ["YourTurn", { "Step": "Untap" }] } },
             "effects": [
               {
                 "PutCounters": {

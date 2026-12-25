@@ -135,11 +135,11 @@ async fn each_file_is_promoted_or_skipped_with_its_reason(pool: PgPool) {
     fs::write(out.join("cards/trynn_champion_of_freedom.json"), "{}").unwrap();
     let reservoir = stored_proposal("r2ca", "aetherflux_reservoir");
     let d = dir.path();
-    let forty = reservoir.replace("\"amount\":50", "\"amount\":40");
-    assert_ne!(forty, reservoir);
+    let at_a_creature = reservoir.replace("\"AnyTarget\"", r#"{"Object":[{"Type":"Creature"}]}"#);
+    assert_ne!(at_a_creature, reservoir);
     let files = vec![
         proposal(d, "b", "aetherflux_reservoir", INVALID),
-        proposal(d, "c", "aetherflux_reservoir", &forty),
+        proposal(d, "c", "aetherflux_reservoir", &at_a_creature),
         proposal(d, "d", "aetherflux_reservoir", &reservoir),
         proposal(d, "a", "aetherflux_reservoir", RESERVOIR_TRIGGER),
         proposal(d, "e", "aetherflux_reservoir", &reservoir),
