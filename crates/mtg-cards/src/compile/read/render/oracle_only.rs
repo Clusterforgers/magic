@@ -79,6 +79,7 @@ mod clread10_chain;
 mod clread10_grave_or_hand;
 mod clread10_hands;
 mod clread10_until;
+mod clread19_removed;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;
@@ -1383,6 +1384,8 @@ fn add_more(ability: &Ability, texts: &mut Vec<String>) {
     land_subtypes::add(ability, texts);
     pass(texts);
     performed_steps::add(ability, texts);
+    pass(texts);
+    clread19_removed::add(ability, texts);
     pass(texts);
     first_main::add(ability, texts);
     pass(texts);

@@ -55,13 +55,14 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
+              { "Bind": { "what": { "ControllerOf": "Attached" }, "as": "player" } },
               {
                 "Sacrifice": {
-                  "who": { "ControllerOf": "Attached" },
+                  "who": { "Bound": "player" },
                   "filter": [{ "Not": { "Type": "Land" } }]
                 }
               },
-              { "LoseLife": { "who": { "ControllerOf": "Attached" }, "amount": 1 } }
+              { "LoseLife": { "who": { "Bound": "player" }, "amount": 1 } }
             ]
           }
         }

@@ -265,6 +265,7 @@ fn faces_of(card: &Value) -> Vec<PrintedFace> {
 fn every_exception_is_still_needed() {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let read = |path: String| std::fs::read_to_string(crates.join(path)).ok();
+    let mut idle = Vec::new();
     for &(name, words, _) in EXCEPTIONS {
         // The one exception of a split card is about its second half.
         let slug = if name == "Release" {
@@ -295,8 +296,11 @@ fn every_exception_is_still_needed() {
                     .iter()
                     .any(|found| found.contains(words))
         });
-        assert!(needed, "{name}: nothing finds `{words}` any more");
+        if !needed {
+            idle.push(format!("{name}: nothing finds `{words}` any more"));
+        }
     }
+    assert!(idle.is_empty(), "{}", idle.join("\n"));
 }
 
 fn trigger(when: Value, fields: Value) -> Value {

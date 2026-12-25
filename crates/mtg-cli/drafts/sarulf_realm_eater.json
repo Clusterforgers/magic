@@ -34,12 +34,6 @@
                 "May": {
                   "effects": [
                     {
-                      "RememberValue": {
-                        "value": { "Counters": { "on": "This", "counter": "+1/+1" } },
-                        "slot": "remembered_number"
-                      }
-                    },
-                    {
                       "RemoveCounters": {
                         "from": "This",
                         "counter": "+1/+1",
@@ -47,22 +41,27 @@
                       }
                     },
                     {
-                      "Exile": {
-                        "what": {
-                          "Each": [
-                            { "Not": { "Type": "Land" } },
-                            "Other",
-                            {
-                              "Compare": {
-                                "stat": "ManaValue",
-                                "op": "Le",
-                                "to": {
-                                  "Remembered": { "on": "This", "slot": "remembered_number" }
-                                }
+                      "If": {
+                        "condition": "Performed",
+                        "then": [
+                          {
+                            "Exile": {
+                              "what": {
+                                "Each": [
+                                  { "Not": { "Type": "Land" } },
+                                  "Other",
+                                  {
+                                    "Compare": {
+                                      "stat": "ManaValue",
+                                      "op": "Le",
+                                      "to": { "R110RemovedThisWay": "+1/+1" }
+                                    }
+                                  }
+                                ]
                               }
                             }
-                          ]
-                        }
+                          }
+                        ]
                       }
                     }
                   ]

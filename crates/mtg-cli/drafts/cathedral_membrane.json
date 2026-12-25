@@ -15,7 +15,7 @@
             "effects": [
               {
                 "DealDamage": {
-                  "to": { "Each": [{ "Type": "Creature" }, { "BlockedBy": "This" }] },
+                  "to": { "Each": [{ "Type": "Creature" }, { "BlockedThisTurnBy": "This" }] },
                   "amount": 6
                 }
               }

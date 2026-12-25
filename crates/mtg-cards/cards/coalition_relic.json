@@ -24,12 +24,6 @@
             "when": { "StepBegins": { "step": "Main1", "whose": "You" } },
             "effects": [
               {
-                "RememberValue": {
-                  "value": { "Counters": { "on": "This", "counter": "charge" } },
-                  "slot": "remembered_number"
-                }
-              },
-              {
                 "RemoveCounters": {
                   "from": "This",
                   "counter": "charge",
@@ -38,11 +32,7 @@
               },
               {
                 "AddMana": {
-                  "mana": {
-                    "AnyCombination": {
-                      "count": { "Remembered": { "on": "This", "slot": "remembered_number" } }
-                    }
-                  }
+                  "mana": { "AnyCombination": { "count": { "R110RemovedThisWay": "charge" } } }
                 }
               }
             ]

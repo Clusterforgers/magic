@@ -988,6 +988,7 @@ impl<'a> Walker<'a> {
             Pred::SingleTarget => self.uses("Pred", "SingleTarget"),
             Pred::BottomOfLibrary => self.uses("Pred", "BottomOfLibrary"),
             Pred::TopOfGraveyard => self.uses("Pred", "TopOfGraveyard"),
+            Pred::Clread19BottomOfGraveyard => self.uses("Pred", "Clread19BottomOfGraveyard"),
             Pred::TopCreatureOfGraveyard => self.uses("Pred", "TopCreatureOfGraveyard"),
             Pred::BlockedBy(who) => {
                 self.uses("Pred", "BlockedBy");
@@ -1253,6 +1254,7 @@ impl<'a> Walker<'a> {
             | Pred::Ability(AbilityKind::Cle2Loyalty)
             | Pred::BottomOfLibrary
             | Pred::TopOfGraveyard
+            | Pred::Clread19BottomOfGraveyard
             | Pred::TopCreatureOfGraveyard
             | Pred::BlockedBy(_)
             | Pred::BlockedThisTurnBy(_)
@@ -8579,7 +8581,12 @@ impl Walker<'_> {
             {
                 self.at("R121PreventCountedNext", |w| w.amount(amount));
             }
-            ReplaceBy::Redirect { to, .. } => self.r6f_redirect(when, 1, to),
+            ReplaceBy::Redirect { to, optional, .. } => {
+                if *optional {
+                    self.uses("ReplaceBy", "Redirect.Optional");
+                }
+                self.r6f_redirect(when, 1, to);
+            }
             ReplaceBy::Plus(effects) => self.ep21_plus(when, effects),
             _ => {}
         }

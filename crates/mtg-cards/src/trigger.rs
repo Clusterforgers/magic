@@ -1496,6 +1496,10 @@ pub enum ReplaceBy {
         /// Only the next damage event.
         #[serde(default, skip_serializing_if = "is_false")]
         next: bool,
+        /// The shield's controller may decline it, asked at each damage event ("you may have that damage dealt to you
+        /// instead").
+        #[serde(default, skip_serializing_if = "is_false")]
+        optional: bool,
     },
     /// All of the damage is prevented (CR 615) and these effects happen, reading the event as `Instead` does ("prevent
     /// that damage and put that many +1/+1 counters on it").

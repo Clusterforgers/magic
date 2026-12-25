@@ -17,35 +17,22 @@
                   "condition": { "Compare": { "left": "ResolvedThisTurn", "op": "Eq", "right": 3 } },
                   "then": [
                     {
-                      "RememberValue": {
-                        "value": { "Counters": { "on": "This", "counter": "+1/+1" } },
-                        "slot": "remembered_number"
-                      }
-                    },
-                    {
                       "RemoveCounters": {
                         "from": "This",
                         "counter": "+1/+1",
                         "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": { "Compare": { "left": "ResolvedThisTurn", "op": "Eq", "right": 3 } },
-                  "then": [
+                    },
                     {
                       "DealDamage": {
                         "to": { "Each": [{ "Type": "Creature" }] },
-                        "amount": { "Remembered": { "on": "This", "slot": "remembered_number" } }
+                        "amount": { "R110RemovedThisWay": "+1/+1" }
                       }
                     },
                     {
                       "DealDamage": {
                         "to": "EachPlayer",
-                        "amount": { "Remembered": { "on": "This", "slot": "remembered_number" } }
+                        "amount": { "R110RemovedThisWay": "+1/+1" }
                       }
                     }
                   ]

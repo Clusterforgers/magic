@@ -448,6 +448,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::TopOfLibrary
         | Pred::BottomOfLibrary
         | Pred::TopOfGraveyard
+        | Pred::Clread19BottomOfGraveyard
         | Pred::TopCreatureOfGraveyard
         | Pred::R4700TopOfGraveyard { .. }
         | Pred::Kicked

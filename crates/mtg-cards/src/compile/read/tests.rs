@@ -1286,6 +1286,7 @@ mod clread14_stands_for;
 mod clread15_damage_to_either;
 mod clread15_put_there;
 mod clread16_named;
+mod clread19_removed;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;

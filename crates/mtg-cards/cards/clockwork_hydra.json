@@ -20,34 +20,10 @@
             },
             "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "RememberValue": {
-                  "value": {
-                    "When": {
-                      "condition": {
-                        "Compare": {
-                          "left": { "Counters": { "on": "This", "counter": "+1/+1" } },
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      "then": 1,
-                      "otherwise": { "Counters": { "on": "This", "counter": "+1/+1" } }
-                    }
-                  },
-                  "slot": "remembered_number"
-                }
-              },
               { "RemoveCounters": { "from": "This", "counter": "+1/+1" } },
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Remembered": { "on": "This", "slot": "remembered_number" } },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
+                  "condition": "Performed",
                   "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
                 }
               }

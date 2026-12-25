@@ -25,12 +25,7 @@
               }
             },
             "effects": [
-              {
-                "AddMana": {
-                  "mana": { "Fixed": ["Colorless"] },
-                  "times": { "Counters": { "on": "This", "counter": "charge" } }
-                }
-              },
+              { "Tap": { "what": "This" } },
               {
                 "RemoveCounters": {
                   "from": "This",
@@ -38,7 +33,12 @@
                   "count": { "Counters": { "on": "This", "counter": "charge" } }
                 }
               },
-              { "Tap": { "what": "This" } }
+              {
+                "AddMana": {
+                  "mana": { "Fixed": ["Colorless"] },
+                  "times": { "R110RemovedThisWay": "charge" }
+                }
+              }
             ]
           }
         }

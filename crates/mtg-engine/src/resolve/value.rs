@@ -2923,6 +2923,7 @@ impl<'a> Scope<'a> {
             | Pred::TopOfLibrary
             | Pred::BottomOfLibrary
             | Pred::TopOfGraveyard
+            | Pred::Clread19BottomOfGraveyard
             | Pred::TopCreatureOfGraveyard
             | Pred::R4700TopOfGraveyard { .. }
             | Pred::BlockedBy(_)

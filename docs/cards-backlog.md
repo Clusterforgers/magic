@@ -4,8 +4,10 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Generality
 
+- [ ] (clread19a) "Regenerates this way" tells the shield of one spell or ability from another's (Debt of Loyalty, Skeleton Scavengers, Soldevi Sentry, Matopi Golem): the event names no shield
+- [ ] (clread19d) A target group whose members all share one creature type chosen as they are targeted (Aphetto Dredging, Selective Snare): the drafts choose the type as the spell resolves
 - [ ] (gn1b2) Reader atoms and writers for the general amounts (`BasePower`, `Distinct` colors, `CommanderColors`, `TriggeringTargets`, `Tally`, `TurnNumber`, `StartingPlayer`) and damage prevented this way (War Room, Kutzil, Idol of Oblivion); `compile/read/amounts.rs`, `facts.rs`
-- [ ] (gn1e2) Mana abilities still `Ability.ManaAbility.Other`: an amount that depends on the chosen colour (Nykthos, Shrine to Nyx: devotion to that colour), effects before the mana beyond a counter on the source, a granted mana ability (Urza's Saga), and a mana-free cost without {T}; `mana_shape` in `mtg-cards/src/assemble.rs`, `mana_ability.rs`
+- [ ] (gn1e2) Mana abilities still `Ability.ManaAbility.Other`: an amount that depends on the chosen colour (Nykthos, Shrine to Nyx: devotion to that colour), effects before the mana beyond a counter on the source, a granted mana ability (Urza's Saga), a color it then becomes (Foraging Wickermaw), and a mana-free cost without {T}; `mana_shape` in `mtg-cards/src/assemble.rs`, `mana_ability.rs`
 - [ ] (gn1i) Zone statics: `Static.affected` on the stack, hand, graveyard or exile for cast keywords, `uses` for "the next spell" and `Shield.uses` for "the next time"; frees about 11 ledger cards (Imoti, Lier, Archway of Innovation, Words of Worship); `ability.rs`, `effect.rs`, engine casting
 - [ ] (gn1jc) Counted trigger conditions left: a token you created as `TokenCreated` in the translator (Bennie Bracks reads "entered"), a died subtype with no creature type (Phyrexian), sums and choices of tallies ("both a creature and a noncreature spell", "attacked with a Hero or a Hero entered"), attackers counted this combat, "all X are Y" (Quicksilver Fountain), and the same wordings in statics and activation conditions once the writers beside them read back whole; `compile/read/gn1ja_counts.rs`
 - [ ] (gn1qa2) Combat rules still unwritten: scried or surveilled (Surveillance Phantasm), the Ring-bearer (Frodo), and Pilot tokens "This token crews Vehicles as though its power were 2 greater" inside a token's abilities (Shorikai, Prodigy's Prototype); `compile/read/gn1q_combat.rs`
@@ -117,6 +119,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Statics, attachments and mutate
 
+- [ ] (clread19b) A static effect that continues until end of turn after its source leaves the battlefield (Titania's Song): the draft ends with its source
+- [ ] (clread19e) A bound object for the creature an Aura entered attached to: Infinite Reflection copies the creature it enchants as the trigger resolves, so moving the Aura in response changes the copy
+- [ ] (clread19f) The tests of `mtg-cards` agree with the checks of known causes: `partial::`, `proposal::`, `proposal_blocks::`, `proposal_names::` and `proposal_repair::` expect a mismatch where a check answers invalid, and Sowing Salt, Crumble to Dust, Curse of Misfortunes and Lynde, Cheerful Tormentor have no writer for their corrected rules (`r302_cards::`, `r5515_cards::`)
 - [ ] (c7l) The attacking player who chooses the target and the mode of a trigger the Curse controls (Curse of Inertia)
 - [ ] (c7m) Quoted abilities that are rules or make tokens (Nerd Rage)
 - [ ] (c7n) "they gain decayed" after a choice of a card in each player's graveyard (Ghouls' Night Out)

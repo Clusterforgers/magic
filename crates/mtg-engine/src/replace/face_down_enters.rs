@@ -1,6 +1,7 @@
 //! Goal: a card that enters with counters gets them on the permanent it becomes, also when the batch moves it before it
 //! enters (a face-down pile exiles it first), and gets none when it is manifested or cloaked, since a face-down permanent
-//! has no abilities (CR 708.2); at two to four seats.
+//! has no abilities (CR 708.2); an effect of another permanent about face-down creatures, or about what the hidden card
+//! is, judges the face-down permanent it becomes (CR 614.12, 708.2a); at two to four seats.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -102,4 +103,38 @@ fn a_manifested_or_cloaked_card_enters_without_the_counters_it_prints(
     };
     moves.push((from, Zone::Battlefield, cause));
     assert_eq!(counters_after(&game, &moves), Vec::<i32>::new());
+}
+
+#[rstest]
+#[case::face_down(r#"["FaceDown",{"ControlledBy":"You"}]"#, true)]
+#[case::a_creature(r#"[{"Type":"Creature"}]"#, true)]
+#[case::the_hidden_artifact(r#"[{"Type":"Artifact"}]"#, false)]
+#[case::the_hidden_land(r#"[{"Type":"Land"}]"#, false)]
+#[case::the_hidden_color(r#"[{"Color":"Green"}]"#, false)]
+fn an_effect_of_another_permanent_judges_the_face_down_creature(
+    #[case] what: &str,
+    #[case] applies: bool,
+    #[values(2, 3, 4)] seats: usize,
+    #[values(ZoneCause::Cloaked { by: ME }, ZoneCause::Manifested { by: ME })] cause: ZoneCause,
+) {
+    let watcher = format!(
+        r#"{{"Replacement":{{"when":{{"Enters":{{"what":{what}}}}},"by":{{"WithCounters":{{"counter":"+1/+1","count":1}}}}}}}}"#
+    );
+    let watcher = Arc::new(
+        CardDefinition::new("Ascension")
+            .with_type(CardType::Enchantment)
+            .with_rules(serde_json::from_str::<Ability>(&watcher).unwrap()),
+    );
+    let hidden = Arc::new(
+        CardDefinition::new("Arbor")
+            .with_type(CardType::Artifact)
+            .with_type(CardType::Land),
+    );
+    let mut hands = vec![vec![hidden]];
+    hands.resize(seats, Vec::new());
+    let mut boards = vec![vec![watcher]];
+    boards.resize(seats, Vec::new());
+    let moved = (Zone::Hand(ME), Zone::Battlefield, cause);
+    let expected = if applies { vec![1] } else { Vec::new() };
+    assert_eq!(counters_after(&state(hands, boards), &[moved]), expected);
 }

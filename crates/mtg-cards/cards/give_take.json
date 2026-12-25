@@ -29,21 +29,13 @@
             ],
             "effects": [
               {
-                "RememberValue": {
-                  "value": { "Counters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
-                  "slot": "remembered_number"
-                }
-              },
-              {
                 "RemoveCounters": {
                   "from": { "Target": 0 },
                   "counter": "+1/+1",
                   "count": { "Counters": { "on": { "Target": 0 }, "counter": "+1/+1" } }
                 }
               },
-              {
-                "Draw": { "count": { "Remembered": { "on": "This", "slot": "remembered_number" } } }
-              }
+              { "Draw": { "count": { "R110RemovedThisWay": "+1/+1" } } }
             ]
           }
         },

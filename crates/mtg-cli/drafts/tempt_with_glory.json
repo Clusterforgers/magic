@@ -44,10 +44,17 @@
                 }
               },
               {
-                "PutCounters": {
-                  "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                  "counter": "+1/+1",
-                  "count": { "Players": { "Bound": "accepted" } }
+                "RepeatEach": {
+                  "over": { "Bound": "accepted" },
+                  "as": "taker",
+                  "effects": [
+                    {
+                      "PutCounters": {
+                        "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "counter": "+1/+1"
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -18,7 +18,7 @@
                     "Each": [
                       { "In": "Graveyard" },
                       { "OwnedBy": { "Target": 0 } },
-                      "BottomOfLibrary"
+                      "Clread19BottomOfGraveyard"
                     ]
                   }
                 }

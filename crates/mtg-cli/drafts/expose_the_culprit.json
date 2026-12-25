@@ -46,13 +46,8 @@
                             "as": "chosen"
                           }
                         },
-                        { "ExileHidden": { "what": { "Bound": "chosen" }, "as": "pile" } },
                         {
-                          "Move": {
-                            "what": { "Bound": "pile" },
-                            "to": { "BattlefieldFaceDown": {} },
-                            "as": "cloaked"
-                          }
+                          "FaceDownPile": { "what": { "Bound": "chosen" }, "then": { "Cloak": {} } }
                         }
                       ]
                     }

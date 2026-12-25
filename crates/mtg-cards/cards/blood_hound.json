@@ -25,7 +25,13 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "effects": [
-              { "RemoveAllCounters": { "from": { "Each": ["This"] }, "counter": "+1/+1" } }
+              {
+                "RemoveCounters": {
+                  "from": "This",
+                  "counter": "+1/+1",
+                  "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
+                }
+              }
             ]
           }
         }

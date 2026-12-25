@@ -13,6 +13,13 @@
             "effects": [
               { "AddMana": { "mana": { "AnyColor": 1 } } },
               {
+                "Continuous": {
+                  "affected": "This",
+                  "mods": ["DoesntUntap"],
+                  "duration": "NextUntapStep"
+                }
+              },
+              {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Untap", "whose": "You" } },
                   "effects": [{ "Move": { "what": "This", "to": "Hand" } }]

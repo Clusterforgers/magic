@@ -768,6 +768,8 @@ pub enum Pred {
     BottomOfLibrary,
     /// Is the top card of its owner's graveyard.
     TopOfGraveyard,
+    /// Is the bottom card of its owner's graveyard ("exile the bottom card of target player's graveyard").
+    Clread19BottomOfGraveyard,
     /// Is the topmost creature card of its owner's graveyard.
     TopCreatureOfGraveyard,
     /// Is among the topmost `count` cards of its owner's graveyard that `among` selects ("the top three black cards of
@@ -1093,6 +1095,10 @@ mod tests {
     #[case::top(Pred::TopOfLibrary, r#""TopOfLibrary""#)]
     #[case::bottom(Pred::BottomOfLibrary, r#""BottomOfLibrary""#)]
     #[case::top_grave(Pred::TopOfGraveyard, r#""TopOfGraveyard""#)]
+    #[case::clread19_bottom_grave(
+        Pred::Clread19BottomOfGraveyard,
+        r#""Clread19BottomOfGraveyard""#
+    )]
     #[case::blocked_by(Pred::BlockedBy(Ref::This), r#"{"BlockedBy":"This"}"#)]
     #[case::blocks(Pred::Blocks(Ref::This), r#"{"Blocks":"This"}"#)]
     #[case::targeted_by(Pred::TargetedBy(Ref::Triggering), r#"{"TargetedBy":"Triggering"}"#)]

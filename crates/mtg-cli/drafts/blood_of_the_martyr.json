@@ -13,7 +13,7 @@
               {
                 "Shield": {
                   "when": { "Damage": { "to": { "Each": [{ "Type": "Creature" }] } } },
-                  "by": { "Redirect": { "to": "You" } },
+                  "by": { "Redirect": { "to": "You", "optional": true } },
                   "duration": "UntilEndOfTurn"
                 }
               }
