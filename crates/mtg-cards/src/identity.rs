@@ -327,7 +327,8 @@ static TWO_PAIRS: LazyLock<Option<Value>> =
     LazyLock::new(|| serde_json::to_value(crate::effect::Produce::two_pairs_of_colors()).ok());
 
 /// Adds the colors of the mana symbols in the strings of an ability's serialized form, and of the mana an effect
-/// names by type (`Fixed`, `OneOf`, `OneOfLists`, `OrChosenColor`), asks about or counts (`ManaSpent`,
+/// names by type (`Fixed`, `OneOf`, `OneOfLists`, `OrChosenColor`), a tap gives instead (`ManaProduced`), a rule asks
+/// about or counts (`ManaSpent`,
 /// `R119SpentOnTriggering`: "for each {R} spent" names {R}, CR 903.4).
 fn scan(value: &Value, set: &mut ColorSet) {
     match value {
@@ -369,6 +370,18 @@ fn scan(value: &Value, set: &mut ColorSet) {
                     && let Some(among) = inner.get("among")
                 {
                     named(among, set);
+                }
+                // "Plains produce {R} instead of any other type" names the type a tap gives.
+                if key == "ManaProduced"
+                    && let Some(change) = inner.get("change")
+                {
+                    match change {
+                        Value::Object(kinds) => kinds.values().for_each(|kind| match kind {
+                            Value::Object(ends) => ends.values().for_each(|end| named(end, set)),
+                            kind => named(kind, set),
+                        }),
+                        change => named(change, set),
+                    }
                 }
                 scan(inner, set);
             }
@@ -485,6 +498,12 @@ mod tests {
     #[case::mana_spent_to_cast(costing("{1}").with_rules(rules(r#"{"Triggered":{"when":{"ZoneChange":{"to":"Battlefield","what":["This"]}},"effects":[{"If":{"condition":{"Not":{"ManaSpent":"Green"}},"then":[{"Sacrifice":{"filter":["This"]}}]}}]}}"#)), "G")]
     #[case::mana_spent_counted(costing("{1}").with_rules(rules(r#"{"Spell":{"effects":[{"Draw":{"count":{"ManaSpent":{"of":"Red"}}}}]}}"#)), "R")]
     #[case::mana_spent_on_the_trigger_counted(costing("{1}").with_rules(rules(r#"{"Spell":{"effects":[{"Draw":{"count":{"R119SpentOnTriggering":["Black","Red"]}}}]}}"#)), "BR")]
+    #[case::a_tap_gives_another_type(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"OnlyType":"Red"}}}}}"#)), "R")]
+    #[case::a_tap_gives_one_mana_of_a_type(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"One":"Black"}}}}}"#)), "B")]
+    #[case::one_type_becomes_another(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"Convert":{"from":"White","to":"Blue"}}}}}}"#)), "WU")]
+    #[case::a_tap_gives_colorless(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"OnlyType":"Colorless"}}}}}"#)), "")]
+    #[case::a_tap_gives_a_chosen_color(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":"OnlyChosenColor"}}}}"#)), "")]
+    #[case::a_tap_gives_twice_as_much(costing("{1}").with_rules(rules(r#"{"Rule":{"rule":{"ManaProduced":{"what":[{"Subtype":"Plains"}],"who":"EachPlayer","change":{"Times":2}}}}}"#)), "")]
     #[case::rules_text_clause(costing("{1}").with_manual("{W}, {T}: Draw a card.", "not run"), "W")]
     #[case::reminder_text_is_no_rules_text(costing("{1}").with_manual("Flash (You may cast this for {W}.)", "not run"), "")]
     #[case::devoid_keeps_the_identity_of_its_cost(costing("{3}{U}{R}").with_rules(rules(r#"{"Keyword":"Devoid"}"#)), "UR")]
