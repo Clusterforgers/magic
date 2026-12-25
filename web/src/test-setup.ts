@@ -6,6 +6,7 @@ import { toReadClient } from '@/features/reads/useToReadCount'
 import { listCache } from '@/net/listCache'
 import { lexiconStore } from '@/features/table/lexicon/lexiconStore'
 import { tourStore } from '@/features/table/tour/tourStore'
+import { forgetSwallowed } from '@/lib/swallow'
 import { FULL_CONTROL_KEY, resetFlowPrefs } from '@/play/flowPrefs'
 import { scaled } from '@/test-utils/loadFactor'
 import { guardRenderLoops } from '@/test-utils/renderLoopGuard'
@@ -19,6 +20,9 @@ afterEach(() => {
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(cleanup)
+
+// A press that is being swallowed belongs to the test that made it.
+afterEach(forgetSwallowed)
 
 // The nav badge's count is cached per account, and the fake accounts have the same ids in every test.
 afterEach(() => toReadClient.clear())

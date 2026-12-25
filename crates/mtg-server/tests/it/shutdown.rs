@@ -3,10 +3,11 @@
 
 use crate::net;
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use mtg_protocol::{ClientMessage, ServerMessage};
 use mtg_server::ServerConfig;
+use mtg_testkit::stopwatch::Stopwatch;
 use net::{TestServer, bot_config};
 use serde_json::json;
 
@@ -43,7 +44,7 @@ async fn shutdown_says_going_away_to_every_socket_and_stops_listening() {
         }
     }
 
-    let started = Instant::now();
+    let started = Stopwatch::start();
     server.shutdown();
     assert_eq!(lobby.closed().await, Some(1001));
     assert_eq!(running.closed().await, Some(1001));
@@ -51,9 +52,9 @@ async fn shutdown_says_going_away_to_every_socket_and_stops_listening() {
     assert_eq!(deaf.closed().await, Some(1001));
     server.finished().await.unwrap();
     assert!(
-        started.elapsed() < Duration::from_secs(10),
+        started.awake() < Duration::from_secs(10),
         "shutdown took {:?}",
-        started.elapsed()
+        started.awake()
     );
 
     let refused = tokio::time::timeout(
@@ -71,13 +72,13 @@ async fn shutdown_says_going_away_to_every_socket_and_stops_listening() {
 async fn a_server_with_no_sockets_stops_at_once() {
     let mut server = TestServer::start(bot_config()).await;
     assert_eq!(net::get(server.addr, "/healthz").await.status, 200);
-    let started = Instant::now();
+    let started = Stopwatch::start();
     server.shutdown();
     server.finished().await.unwrap();
     assert!(
-        started.elapsed() < Duration::from_secs(2),
+        started.awake() < Duration::from_secs(2),
         "{:?}",
-        started.elapsed()
+        started.awake()
     );
 }
 
@@ -93,13 +94,13 @@ async fn a_stalled_request_cannot_keep_a_stopping_server_alive() {
     let mut stalled = tokio::net::TcpStream::connect(server.addr).await.unwrap();
     stalled.write_all(b"POST /api/games HTT").await.unwrap();
     tokio::time::sleep(Duration::from_millis(50)).await;
-    let started = Instant::now();
+    let started = Stopwatch::start();
     server.shutdown();
     server.finished().await.unwrap();
     assert!(
-        started.elapsed() < Duration::from_secs(5),
+        started.awake() < Duration::from_secs(5),
         "{:?}",
-        started.elapsed()
+        started.awake()
     );
 }
 

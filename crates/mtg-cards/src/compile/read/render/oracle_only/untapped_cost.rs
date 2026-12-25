@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::cost::CostItem;
+use crate::seek::Seek as _;
 
 /// Adds the wordings with "untapped" before the supertype for a cost that taps permanents.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -19,7 +20,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter(|text| text.contains("Tap a legendary untapped "))
-        .map(|text| text.replacen("Tap a legendary untapped ", "Tap an untapped legendary ", 1))
+        .map(|text| text.swap_once("Tap a legendary untapped ", "Tap an untapped legendary "))
         .collect();
     texts.extend(said);
 }

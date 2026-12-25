@@ -5,6 +5,7 @@
 //! graveyard, the bottom or shuffled into the library. Read from the wording and written back the same way; the other
 //! wordings of a sentence are listed by [`w20a_wordings`].
 
+use crate::seek::Seek as _;
 use std::fmt::Write as _;
 
 use mtg_core::card::Subtype;
@@ -642,31 +643,22 @@ pub fn w20a_wordings(texts: &[String]) -> Vec<String> {
         let mut variants = vec![text.clone()];
         let steps: [fn(&str) -> Option<String>; 8] = [
             |t| {
-                Some(t.replacen(
+                Some(t.swap_once(
                     ". Put the rest ",
                     ". Then put the rest of the cards revealed this way ",
-                    1,
                 ))
             },
-            |t| Some(t.replacen(". Put the rest ", ". Put the rest of those cards ", 1)),
-            |t| {
-                Some(t.replacen(
-                    " on the bottom of your library in ",
-                    " on the bottom in ",
-                    1,
-                ))
-            },
+            |t| Some(t.swap_once(". Put the rest ", ". Put the rest of those cards ")),
+            |t| Some(t.swap_once(" on the bottom of your library in ", " on the bottom in ")),
             |t| {
                 t.contains("onto the battlefield").then(|| {
-                    t.replacen(
+                    t.swap_once(
                         ". Put the rest into your graveyard",
-                        ". Then put all cards revealed this way that weren't put onto the battlefield into your graveyard",
-                        1,
-                    )
+                        ". Then put all cards revealed this way that weren't put onto the battlefield into your graveyard")
                 })
             },
-            |t| Some(t.replacen(". Put the rest ", " and the rest ", 1)),
-            |t| Some(t.replacen(". Put any number of ", ". You may put any number of ", 1)),
+            |t| Some(t.swap_once(". Put the rest ", " and the rest ")),
+            |t| Some(t.swap_once(". Put any number of ", ". You may put any number of ")),
             w20a_up_to_one,
             w20a_joined,
         ];

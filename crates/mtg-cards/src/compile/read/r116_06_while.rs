@@ -6,6 +6,7 @@ use super::subtypes::plural_subtype;
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition};
 
@@ -49,10 +50,10 @@ pub(super) fn r116_06_while_wordings(
         *intervening_if = Some((**held).clone());
     }
     for text in written(&plain) {
-        let Some((event, rest)) = text.split_once(", if ") else {
+        let Some((event, rest)) = text.cut_once(", if ") else {
             continue;
         };
-        let Some((condition, effect)) = rest.split_once(", ") else {
+        let Some((condition, effect)) = rest.cut_once(", ") else {
             continue;
         };
         let worded = format!("{event} while {condition}, {effect}");
@@ -87,7 +88,7 @@ fn none_other(held: &Condition, texts: &mut Vec<String>) {
         texts
             .iter()
             .filter(|text| text.contains(&from))
-            .map(|text| text.replacen(&from, &to, 1)),
+            .map(|text| text.swap_once(&from, &to)),
     );
     texts.extend(found);
 }

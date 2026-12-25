@@ -10,6 +10,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::compile::read::triggers::subject_text;
 use crate::effect::{Destination, Effect, Place};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind};
 use mtg_core::card::CardType;
@@ -460,7 +461,7 @@ fn draw_replaced(ability: &Ability) -> Vec<String> {
             continue;
         };
         let lower: String = first.to_lowercase().chain(chars).collect();
-        if let Some((head, rest)) = lower.split_once(". ") {
+        if let Some((head, rest)) = lower.cut_once(". ") {
             texts.push(format!("If you would draw a card, {head} instead. {rest}"));
             texts.push(format!("If you would draw a card, instead {head}. {rest}"));
         }
@@ -469,7 +470,7 @@ fn draw_replaced(ability: &Ability) -> Vec<String> {
             texts.push(format!("If you would draw a card, instead {whole}."));
             // "put one into your hand and the rest into your graveyard" (Underrealm Lich).
             if whole.contains(" put one of them into ") {
-                let short = whole.replace(" put one of them into ", " put one into ");
+                let short = whole.swap_all(" put one of them into ", " put one into ");
                 texts.push(format!("If you would draw a card, instead {short}."));
             }
         }

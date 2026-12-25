@@ -4,6 +4,7 @@
 //! are each equal to ..."").
 
 use crate::compile::read::distinct::once;
+use crate::seek::Seek as _;
 
 /// The opening of an ability in quotes that a token has.
 const W4F_QUOTED: &str = "token with \"";
@@ -65,18 +66,18 @@ fn w4f_this_token(text: &str) -> String {
         };
         out.push(
             opened
-                .replace(". ~", ". This token")
+                .swap_all(". ~", ". This token")
                 .replace('~', "this token"),
         );
     }
     // A sentence that ends in the quotes takes no period after them: `... opponent." Wizards you control ...`.
-    out.join("\"").replace(".\". ", ".\" ")
+    out.join("\"").swap_all(".\". ", ".\" ")
 }
 
 /// The text without the size "0/0" of a token whose ability in quotes sets its power and toughness.
 fn w4f_unsized(text: &str) -> String {
     if text.contains("power and toughness are each equal to") {
-        text.replacen(" a 0/0 ", " a ", 1)
+        text.swap_once(" a 0/0 ", " a ")
     } else {
         text.to_owned()
     }

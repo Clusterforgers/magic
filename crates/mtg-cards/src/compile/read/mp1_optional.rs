@@ -12,6 +12,7 @@ use crate::cost::Cost;
 use crate::cost::CostItem;
 use crate::effect::Effect;
 use crate::refs::{Ref, TargetSpec};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Condition};
 
 /// The most wordings of one part taken.
@@ -121,7 +122,7 @@ pub(super) fn mp1_wordings(
     let quoted: Vec<String> = found
         .iter()
         .filter(|text| text.contains(".\" "))
-        .map(|text| text.replace(".\" ", "\" "))
+        .map(|text| text.swap_all(".\" ", "\" "))
         .collect();
     // The player of an attack is "that attacking player" when its choice opens the steps (Curse of Chaos).
     let attacks = matches!(
@@ -134,7 +135,7 @@ pub(super) fn mp1_wordings(
     let attacking: Vec<String> = found
         .iter()
         .filter(|text| attacks && text.contains(", that player may "))
-        .map(|text| text.replacen(", that player may ", ", that attacking player may ", 1))
+        .map(|text| text.swap_once(", that player may ", ", that attacking player may "))
         .collect();
     texts.add_new(
         found
@@ -633,7 +634,7 @@ fn mp1_may_sentence(body: &str) -> Option<String> {
     }
     if let Some(rest) = step.strip_prefix("you ") {
         // "you draw a card and you lose 1 life": every verb of "you" is optional together.
-        return Some(format!("you may {}.", rest.replace(" and you ", " and ")));
+        return Some(format!("you may {}.", rest.swap_all(" and you ", " and ")));
     }
     let first = step.split(' ').next()?;
     if MP1_IMPERATIVE.contains(&first) {
@@ -647,7 +648,7 @@ fn mp1_have(step: &str) -> Option<String> {
     let (at, third, plain) = MP1_HAVE
         .iter()
         .filter_map(|(third, plain)| {
-            step.find(&format!(" {third} "))
+            step.place_of(&format!(" {third} "))
                 .map(|at| (at, *third, *plain))
         })
         .min_by_key(|(at, _, _)| *at)?;
@@ -663,7 +664,7 @@ fn mp1_have(step: &str) -> Option<String> {
     }
     let mut rest = step[at + third.len() + 2..].to_owned();
     for (third, plain) in MP1_HAVE {
-        rest = rest.replace(&format!(" and {third} "), &format!(" and {plain} "));
+        rest = rest.swap_all(&format!(" and {third} "), &format!(" and {plain} "));
     }
     Some(format!("{subject} {plain} {rest}"))
 }
@@ -769,7 +770,7 @@ fn mp1_cost_phrases(
         .iter()
         .filter_map(|phrase| {
             if phrase.contains('~') {
-                Some(phrase.replace("~'s", "its").replace('~', "it"))
+                Some(phrase.swap_all("~'s", "its").replace('~', "it"))
             } else {
                 mp1_replace_word(phrase, "it", "~")
             }
@@ -781,9 +782,9 @@ fn mp1_cost_phrases(
             .iter()
             .map(|phrase| {
                 phrase
-                    .replace(" you control", " they control")
-                    .replace(" your graveyard", " their graveyard")
-                    .replace(" your hand", " their hand")
+                    .swap_all(" you control", " they control")
+                    .swap_all(" your graveyard", " their graveyard")
+                    .swap_all(" your hand", " their hand")
             })
             .collect();
     }
@@ -916,7 +917,10 @@ fn mp1_renamed(body: &str, steps: &[Effect], nouns: &[&str]) -> Vec<String> {
         }
         (true, false) => {
             found.extend(mp1_replace_word(body, "it", "~"));
-            if let Some(last) = body.rfind(" ~").filter(|at| Some(*at) != body.find(" ~")) {
+            if let Some(last) = body
+                .rfind(" ~")
+                .filter(|at| Some(*at) != body.place_of(" ~"))
+            {
                 found.push(format!("{} it{}", &body[..last], &body[last + 2..]));
             }
         }
@@ -1029,7 +1033,7 @@ fn mp1_done<'a>(then: &[Effect], steps: &[Effect]) -> Option<Mp1Follow<'a>> {
             },
         ] if mp1_binds(steps, took) => {
             let json = serde_json::to_string(effects).ok()?;
-            let renamed = json.replace(
+            let renamed = json.swap_all(
                 &format!("{{\"Bound\":\"{bind}\"}}"),
                 &format!("{{\"Bound\":\"{took}\"}}"),
             );
@@ -1226,14 +1230,14 @@ fn mp1_search_forms(text: &str) -> Vec<String> {
         }
     }
     if text.contains(" cards with mana value ") {
-        found.push(text.replace(" cards with mana value ", " cards that have mana value "));
+        found.push(text.swap_all(" cards with mana value ", " cards that have mana value "));
     }
     found
 }
 
 /// The two kinds of "a X card or Y card" in a search, and where the words begin and end.
 fn mp1_either(text: &str) -> Option<(&str, &str, usize, usize)> {
-    let or = text.find(" card or ")?;
+    let or = text.place_of(" card or ")?;
     let head = &text[..or];
     let start = head
         .rfind(" a ")
@@ -1241,7 +1245,7 @@ fn mp1_either(text: &str) -> Option<(&str, &str, usize, usize)> {
         .max(head.rfind(" an ").map(|at| at + 1))?;
     let first = head[start..].split_once(' ')?.1;
     let rest = &text[or + " card or ".len()..];
-    let second_end = rest.find(" card")?;
+    let second_end = rest.place_of(" card")?;
     let second = rest[..second_end]
         .strip_prefix("a ")
         .or_else(|| rest[..second_end].strip_prefix("an "))

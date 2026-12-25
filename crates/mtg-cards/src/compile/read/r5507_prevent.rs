@@ -4,6 +4,7 @@
 use super::counters::kind_text;
 use crate::ability::Ability;
 use crate::refs::{Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 use crate::value::CounterKind;
 
@@ -37,13 +38,13 @@ pub(super) fn r5507_read(text: &str) -> Option<Ability> {
         .find_map(|name| rest.strip_prefix(name))?;
     let rest = rest.strip_prefix(", if it has ")?;
     let (_, rest) = rest.split_once(' ')?;
-    let (kind, _) = rest.split_once(" counter on it, ")?;
+    let (kind, _) = rest.cut_once(" counter on it, ")?;
     let counter: CounterKind =
         serde_json::from_value(serde_json::Value::String(kind.to_owned())).ok()?;
     let written = by_counters_text(kind_text(&counter)?);
     let tail = |sentence: &str| {
         sentence
-            .split_once(", if it has ")
+            .cut_once(", if it has ")
             .map(|(_, tail)| tail.to_owned())
     };
     (tail(&written)? == tail(text)?).then(|| by_counters(counter))

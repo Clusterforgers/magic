@@ -9,6 +9,7 @@ use super::subtypes::{is_subtype, singular_subtype};
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 
 /// The most wordings the rows add to one ability: a long text could otherwise multiply them.
 const LIMIT: usize = 48;
@@ -75,10 +76,10 @@ fn cant_unless(text: &str) -> Vec<String> {
     let body = text.strip_suffix('.').unwrap_or(text);
     let parts = body
         .strip_prefix("As long as you control ")
-        .and_then(|rest| rest.split_once(", ~ "))
+        .and_then(|rest| rest.cut_once(", ~ "))
         .or_else(|| {
             let rest = body.strip_prefix("~ ")?;
-            let (cant, held) = rest.split_once(" as long as you control ")?;
+            let (cant, held) = rest.cut_once(" as long as you control ")?;
             Some((held, cant))
         });
     let Some((held, cant)) = parts else {
@@ -107,7 +108,7 @@ fn unless_held(held: &str) -> Vec<String> {
         return singular(rest).map_or_else(Vec::new, |one| vec![format!("another {one}")]);
     }
     if let Some(rest) = held.strip_prefix("no ") {
-        if let Some((first, second)) = rest.split_once(" and ") {
+        if let Some((first, second)) = rest.cut_once(" and ") {
             let (Some(first), Some(second)) = (singular(first), singular(second)) else {
                 return Vec::new();
             };
@@ -123,7 +124,7 @@ fn unless_held(held: &str) -> Vec<String> {
         return singular(rest)
             .map_or_else(Vec::new, |one| vec![format!("{} {one}", article(&one))]);
     }
-    let Some((count, rest)) = held.split_once(" or fewer ") else {
+    let Some((count, rest)) = held.cut_once(" or fewer ") else {
         return Vec::new();
     };
     let Some(more) = number_word(count)
@@ -175,7 +176,7 @@ fn cost_if(text: &str) -> Vec<String> {
     let Some(rest) = text.strip_prefix("If ") else {
         return Vec::new();
     };
-    let Some((condition, cost)) = rest.split_once(", ~ costs ") else {
+    let Some((condition, cost)) = rest.cut_once(", ~ costs ") else {
         return Vec::new();
     };
     let Some(cost) = cost.strip_suffix(" to cast.") else {
@@ -186,7 +187,7 @@ fn cost_if(text: &str) -> Vec<String> {
     }
     let mut conditions = vec![condition.to_owned()];
     if let Some(cards) = condition.strip_prefix("there are ")
-        && let Some((count, rest)) = cards.split_once(" or more ")
+        && let Some((count, rest)) = cards.cut_once(" or more ")
         && rest.ends_with(" in your graveyard")
         && let Some(word) = count.parse().ok().and_then(count_word)
     {
@@ -220,7 +221,7 @@ const SYMBOLS: [&str; 6] = ["{W}", "{U}", "{B}", "{R}", "{G}", "{C}"];
 /// "Add {W} or {G}." is "Add {G} or {W}.", and "Add {W}, {U}, or {G}." names the same three colors in any order: a
 /// choice of one color among a list says nothing by its order.
 fn mana_colors(text: &str) -> Vec<String> {
-    let Some(at) = text.find("Add ") else {
+    let Some(at) = text.place_of("Add ") else {
         return Vec::new();
     };
     let rest = &text[at + "Add ".len()..];
@@ -259,9 +260,9 @@ fn mana_colors(text: &str) -> Vec<String> {
 /// "Add two mana in any combination of {W} and/or {B}." is "Add {W}{W}, {W}{B}, or {B}{B}.": the three pairs are every
 /// combination.
 fn filter_pairs(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("Add two mana in any combination of ")?;
+    let (head, rest) = text.cut_once("Add two mana in any combination of ")?;
     let (pair, tail) = rest.split_once('.')?;
-    let (one, two) = pair.split_once(" and/or ")?;
+    let (one, two) = pair.cut_once(" and/or ")?;
     (SYMBOLS.contains(&one) && SYMBOLS.contains(&two) && one != two)
         .then(|| format!("{head}Add {one}{one}, {one}{two}, or {two}{two}.{tail}"))
 }
@@ -300,10 +301,9 @@ fn they_pay(text: &str) -> Vec<String> {
     let paid = text.replacen(PAYS, " unless they pay ", 1);
     let mut out = vec![paid.clone()];
     if paid.contains(" sacrifices a permanent unless they pay ") {
-        out.push(paid.replacen(
+        out.push(paid.swap_once(
             " sacrifices a permanent unless",
             " sacrifices a permanent of their choice unless",
-            1,
         ));
     }
     out
@@ -339,7 +339,7 @@ fn changes_swapped(text: &str) -> Vec<String> {
             continue;
         };
         let rest = &text[at + gets.len()..];
-        let Some((bonus, tail)) = rest.split_once(" and") else {
+        let Some((bonus, tail)) = rest.cut_once(" and") else {
             continue;
         };
         let Some(tail) = tail.strip_prefix(gains) else {
@@ -366,10 +366,10 @@ fn changes_swapped(text: &str) -> Vec<String> {
             gets
         ));
     }
-    if let Some(at) = text.find(" has ")
-        && let Some((keyword, tail)) = text[at + " has ".len()..].split_once(" and is a ")
+    if let Some(at) = text.place_of(" has ")
+        && let Some((keyword, tail)) = text[at + " has ".len()..].cut_once(" and is a ")
         && keyword.chars().all(|c| c.is_ascii_lowercase())
-        && let Some((kind, after)) = tail.split_once(" in addition to its other creature types")
+        && let Some((kind, after)) = tail.cut_once(" in addition to its other creature types")
         && !kind.contains(' ')
     {
         out.push(format!(

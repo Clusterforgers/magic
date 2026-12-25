@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { useSeatNamer } from './names'
+import { teamIsOut } from './selectors'
 import { ShowHandSwitch } from './watching/ShowHandSwitch'
 import { answerNotice } from './watching/watchedStore'
 import { watchingText, whereWatches } from './watching/watcherWords'
@@ -10,13 +11,13 @@ import { watchingText, whereWatches } from './watching/watcherWords'
 /**
  * For a player, who watches the game: an eye with their number in the top bar, struck through while this player's hand
  * is hidden. A press names each spectator with the side they watch from and holds the switch "Spectators see my hand".
- * Nothing while nobody watches, and nothing for a spectator.
+ * Nothing while nobody watches, and nothing for a spectator or a player who is out.
  */
 export function SpectatorCount({ compact = false }: { compact?: boolean }) {
   const { game } = useGame()
   const name = useSeatNamer()
   const watchers = usePlay((state) => state.watchers)
-  const spectator = usePlay((state) => state.view?.spectator === true)
+  const spectator = usePlay((state) => state.view?.spectator === true || teamIsOut(state))
   const seat = usePlay((state) => state.seat)
   const hidden = usePlay((state) => state.handHidden)
   if (spectator || watchers.length === 0) return null

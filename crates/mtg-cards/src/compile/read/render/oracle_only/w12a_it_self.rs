@@ -2,6 +2,7 @@
 //! renderers name the source again ("untap ~").
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -17,7 +18,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let extra: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (event, rest) = text.split_once(", ")?;
+            let (event, rest) = text.cut_once(", ")?;
             // After a target is named, "it" is that target, never the source.
             if !event.contains('~')
                 || rest.starts_with('~')
@@ -26,7 +27,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             {
                 return None;
             }
-            let said = rest.replace(" ~.", " it.").replace(" ~ ", " it ");
+            let said = rest.swap_all(" ~.", " it.").swap_all(" ~ ", " it ");
             (said != rest).then(|| format!("{event}, {said}"))
         })
         .collect();

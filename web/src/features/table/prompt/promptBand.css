@@ -226,6 +226,24 @@
     font-size: 0.75rem;
     line-height: 0.9375rem;
   }
+  /*
+   * The opening hand: the answers keep their words and their place, and who is still deciding stands beside them in two
+   * lines at most, so nothing moves as the others decide.
+   */
+  &[data-home='bar'] > [data-slot='prompt-actions']:has(> [data-slot='mulligan-waiting']) > button {
+    flex: 0 0 auto;
+    min-width: 6.5rem;
+  }
+  &[data-home='bar'] > [data-slot='prompt-actions'] > [data-slot='mulligan-waiting'] {
+    display: -webkit-box;
+    flex: 1 1 0;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
   /* The players a target may be, beside Cancel; a crowd scrolls sideways. */
   &[data-home='bar'] > [data-slot='prompt-actions']:has(> [data-slot='player-answers']) > button {
     flex: 0 1 auto;

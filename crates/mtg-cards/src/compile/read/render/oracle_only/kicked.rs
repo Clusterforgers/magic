@@ -5,6 +5,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Condition};
 
 /// The pronouns a card uses for itself.
@@ -23,7 +24,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         }
         let said: Vec<String> = variants(&plain)
             .iter()
-            .filter_map(|text| text.split_once(", "))
+            .filter_map(|text| text.cut_once(", "))
             .flat_map(|(event, rest)| {
                 PRONOUNS.map(|pronoun| format!("{event}, if {pronoun} was kicked, {rest}"))
             })

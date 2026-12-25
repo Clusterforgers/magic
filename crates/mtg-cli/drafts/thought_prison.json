@@ -55,6 +55,13 @@
                 ]
               }
             },
+            "if": {
+              "Compare": {
+                "left": { "Count": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                "op": "Ge",
+                "right": 1
+              }
+            },
             "effects": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 2 } }]
           }
         }

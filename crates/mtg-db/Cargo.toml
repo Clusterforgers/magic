@@ -18,6 +18,7 @@ tokio.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+mtg-features.workspace = true
 flate2.workspace = true
 proptest.workspace = true
 rstest.workspace = true

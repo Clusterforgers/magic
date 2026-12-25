@@ -10,13 +10,13 @@ import { usePreviewHandlers } from '../usePreviewHandlers'
  */
 export function TargetFace({ id }: { id: ObjectId }) {
   const object = usePlay((state) => state.objectsById[id])
-  const preview = usePreviewHandlers(id)
+  // A click is the row's own; a hold or a right click reads the card.
+  const { onFocus: _focus, onBlur: _blur, onClick: _click, ...look } = usePreviewHandlers(id)
   return (
     <span
       data-slot="target-face"
       data-candidate={id}
-      onPointerEnter={preview.onPointerEnter}
-      onPointerLeave={preview.onPointerLeave}
+      {...look}
       className="relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-md ring-1 ring-border-strong [--card-h:3.85rem] [--card-w:2.75rem]"
     >
       {object === undefined ? (

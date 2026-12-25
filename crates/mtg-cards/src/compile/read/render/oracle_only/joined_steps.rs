@@ -5,6 +5,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
+use crate::seek::Seek as _;
 
 /// The effect the ability must hold, the wording the renderers write and the one the oracle uses, one line each.
 const EDITS: [(&str, &str, &str); 7] = [
@@ -70,8 +71,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "{2}, {T}, Sacrifice ~: If you control an artifact, draw a card. Then draw a card if you control an enchantment."
 /// as the two sentences the card prints.
 fn if_you_control(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(": If you control ")?;
-    let (first, tail) = rest.split_once(", draw a card. ")?;
+    let (head, rest) = text.cut_once(": If you control ")?;
+    let (first, tail) = rest.cut_once(", draw a card. ")?;
     let second = tail
         .strip_prefix("Then d")
         .map_or_else(|| tail.to_owned(), |after| format!("D{after}"));

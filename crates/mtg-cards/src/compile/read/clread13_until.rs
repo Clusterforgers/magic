@@ -10,6 +10,7 @@
 //! An ability that names one of the cards after the passage has no words here, nor has one whose later text says "it" or
 //! "that card": the plain step would hide which card is meant.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -357,7 +358,7 @@ impl Passage {
         let one = |verb: &str| {
             let step = format!("{verb} {}", PLAIN.1);
             (text.matches(&step).count() == 1)
-                .then(|| text.split_once(&step))
+                .then(|| text.cut_once(&step))
                 .flatten()
         };
         // "mills" is a player other than you, "Mill" and "mill" you, or a player who already did something else.
@@ -401,7 +402,7 @@ impl Passage {
         let is = if self.several.is_some() { "are" } else { "is" };
         let heads = [
             format!("{head} {they} {verb} {}", self.ending),
-            format!("{head} {} {is} {verb}ed", self.ending).replace("exileed", "exiled"),
+            format!("{head} {} {is} {verb}ed", self.ending).swap_all("exileed", "exiled"),
         ];
         let tails = self.tails(voice, s, their);
         heads
@@ -437,7 +438,7 @@ impl Passage {
                         format!("all {cards} revealed this way"),
                     ],
                 };
-                let to = to.replace("{their}", their);
+                let to = to.swap_all("{their}", their);
                 let rests: Vec<String> = match rest {
                     Rest::Shuffled => vec![
                         format!(", then shuffle{s} the rest into {their} library"),

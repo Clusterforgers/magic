@@ -1,4 +1,4 @@
-/** What each sign on a card says in plain words, for the key in the help menu (`CardSigns`). */
+/** What each sign on a card says in plain words, and the keys of the table, for the help menu (`CardSigns`). */
 import { BookDashed, BookOpenCheck, Crown, Hand, HeartCrack, Layers, Link as LinkIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { statusGlyph } from './narrowMarks'
@@ -41,4 +41,22 @@ export const SIGNS: readonly Sign[] = [
   { icon: Layers, text: '2', means: 'Merged from two cards' },
   status('Prepared', 'Prepared'),
   status('Phased out', 'Phased out: treated as if it were not there'),
+]
+
+/** A key or a press and what it does. */
+export interface KeyHelp {
+  press: string
+  means: string
+}
+
+/** The presses that hold for every card, then the keys of the table. */
+export const KEYS: readonly KeyHelp[] = [
+  { press: 'Hold a card', means: 'Read all of it; that never plays or chooses it' },
+  { press: 'Right-click', means: 'Read it, with its commands beside it' },
+  { press: 'R', means: 'Read the card under the mouse or the focus' },
+  { press: 'M', means: 'Commands of the card you read' },
+  { press: 'Esc', means: 'Close the card, or go back' },
+  { press: 'Space', means: 'Press the main button' },
+  { press: 'Enter', means: 'End your turn' },
+  { press: 'Arrows', means: 'Go from card to card' },
 ]

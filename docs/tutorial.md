@@ -59,7 +59,7 @@ A lesson is a list of steps in `web/src/features/learn/lessons/<id>.ts`, where t
 | Field | Meaning |
 |---|---|
 | `kind` | `read` (explains, left with Next), `do` (waits for the learner's presses), `watch` (the bot acts; moves on by itself) |
-| `title`, `text` | at most 28 and 160 characters (`TITLE_MAX`, `TEXT_MAX`); `{@anchor}` is the words on that anchor's element now, `{look}` is "Hover over" or "Press and hold", `{menu}` is "right-click it" or "press and hold it, then press the three dots", `[[term]]` links the lexicon |
+| `title`, `text` | at most 28 and 160 characters (`TITLE_MAX`, `TEXT_MAX`); `{@anchor}` is the words on that anchor's element now, `{look}` is "Hover over" or "Press and hold", `{read}` says how all of a card is read, `{menu}` is "right-click it" or "press and hold it, then press the three dots", `[[term]]` links the lexicon |
 | `lit` | a `read` or `watch` step's anchors, at most two |
 | `presses` | a `do` step's anchors in press order; the coach lights one at a time and moves on at a press inside it |
 | `allow` | the input that passes: `keep`, `land(name)`, `cast(name)`, `pass`, `pay('tap' \| 'auto')`, `endTurn`, `attack(names)`, `block(pairs)`, `target(name)`, `choose(answer)`, `stop(side, step)`, `manual` or `look` (no game input) |

@@ -312,7 +312,11 @@ impl Script<'_> {
         };
         let mut found: Vec<(usize, Place)> = Vec::new();
         let Some((kind, body)) = effects.first().and_then(entry) else {
-            return found;
+            // A step that is a name alone ("EndTurn") has only the words of the table.
+            return match effects.first() {
+                Some(Value::String(_)) => self.worded_steps(effects, place),
+                _ => found,
+            };
         };
         // "Return it to the battlefield. It's a Spirit in addition to its other types": one step, said as two.
         if let Some(two) = super::clread5_enters_as::entered_as(&effects[0]) {
@@ -481,6 +485,8 @@ impl Script<'_> {
             "CreateToken" => {
                 let mut found = self.tapped_token(body, place);
                 found.extend(self.a_number_of_tokens(body, place));
+                let sized = self.a_sized_token(body, place).into_iter();
+                found.extend(sized.map(|on| Self::told(&effects[..1], on)));
                 found.extend(self.copy_tokens(body, place));
                 found.extend(self.copies_of_each(body, place));
                 found.extend(self.copy_of_every(body, place));
@@ -508,7 +514,9 @@ impl Script<'_> {
             }
             _ => Vec::new(),
         };
-        found.extend(one.into_iter().map(|on| (1, on)));
+        // The card keeps the tokens in mind for "the tokens created with it": no words of their own.
+        let one_step = 1 + super::czd_instead::tokens_kept(effects);
+        found.extend(one.into_iter().map(|on| (one_step, on)));
         found.extend(self.instead(effects, place));
         found.extend(self.if_it_is(effects, place));
         found.extend(self.does_it(effects, place).into_iter().map(|on| (1, on)));
@@ -603,6 +611,8 @@ impl Script<'_> {
         found.extend(self.that_much(&raw[0], place).into_iter().map(|on| (1, on)));
         for (count, on) in &mut found {
             *on = Self::noted(&raw[..*count], place, on.clone());
+            // Whoever worded it, a joint would leave open what the "if" or "may" covers.
+            on.closed |= super::czd_joints::open(raw, *count);
         }
         self.tied(place, found)
     }
@@ -1353,7 +1363,7 @@ impl Script<'_> {
                     (nouns, many(body.get("count")), owner_in(sel).cloned())
                 }
                 "Mill" | "LookAtTop" | "RevealTop" | "ExileTop" | "Discard" | "Search" | "Draw"
-                | "Sacrifice" | "DiscardRandom" | "RevealUntil" => {
+                | "Sacrifice" | "SacrificeUpTo" | "DiscardRandom" | "RevealUntil" => {
                     let mut nouns = vec!["card".to_owned()];
                     let done = done(kind);
                     if !done.is_empty() {
@@ -1367,7 +1377,7 @@ impl Script<'_> {
                                 .map(str::to_lowercase),
                         );
                     }
-                    if kind == "Sacrifice" {
+                    if matches!(kind, "Sacrifice" | "SacrificeUpTo") {
                         nouns.push("permanent".to_owned());
                         let kinds: Vec<String> = nouns
                             .iter()
@@ -1472,7 +1482,7 @@ impl Script<'_> {
     }
 
     /// The places after the steps of an ability of its own, whose sentences all are its own (CR 603.12).
-    fn apart(&self, effects: &[Value], place: &Place) -> Vec<Place> {
+    pub(super) fn apart(&self, effects: &[Value], place: &Place) -> Vec<Place> {
         self.held(effects, place, None)
     }
 
@@ -1888,12 +1898,11 @@ impl Script<'_> {
             let mut on = on.clone();
             on.doer = None;
             // The later event takes the names of the first, whose objects keep those they were bound to.
-            for said in Self::event(&when) {
+            for said in super::cza_events::named(&when, Self::event(&when)) {
                 for old in &mut on.said {
                     old.now.retain(|name| !said.now.contains(name));
                 }
-                let step = when.get("StepBegins").is_some();
-                if !step {
+                if when.get("StepBegins").is_none() {
                     on = on.saying(said);
                 }
             }
@@ -1952,7 +1961,9 @@ impl Script<'_> {
         let trigger = json!({ "when": when, "effects": stand_in() });
         let mut stoods = Self::stood_events(&trigger, place);
         stoods.push(Self::stood_whole(&json!({ "Triggered": trigger })));
-        let mut found = Vec::new();
+        let happened = self.happens(&when, &place.on(1));
+        let closed = happened.iter().filter_map(|on| self.lit(on, close));
+        let mut found: Vec<Place> = closed.flat_map(|on| steps(&on)).collect();
         for stood in stoods {
             for (mut head, tail) in self.frames(&stood) {
                 if !tail.is_empty() || head.last().is_none_or(|word| word != ",") {
@@ -2621,7 +2632,7 @@ fn done(kind: &str) -> &'static str {
         "Mill" => "milled",
         "Discard" | "DiscardRandom" => "discarded",
         "RevealTop" | "RevealUntil" => "revealed",
-        "Sacrifice" => "sacrificed",
+        "Sacrifice" | "SacrificeUpTo" => "sacrificed",
         "ExileTop" | "Exile" => "exiled",
         "Destroy" => "destroyed",
         "Tap" => "tapped",

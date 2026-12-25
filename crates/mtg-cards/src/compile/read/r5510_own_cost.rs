@@ -7,6 +7,7 @@ use crate::ability::Ability;
 use crate::cost::{Cost, CostItem};
 use crate::keyword::Keyword;
 use crate::modify::Modification;
+use crate::seek::Seek as _;
 
 /// The keywords with a cost a static ability gives this way, by their words.
 const R5510_KEYWORDS: [&str; 6] = [
@@ -136,7 +137,7 @@ pub(super) fn r5510_wordings_twice(
 /// Reads the grant: the subject through a twin that gives flying, then the keyword with its cost read off the card.
 pub(super) fn r5510_read(text: &str, read: impl Fn(&str) -> Option<Ability>) -> Option<Ability> {
     let text = text.trim().trim_end_matches('.');
-    let (grant, sentence) = text.split_once(". ")?;
+    let (grant, sentence) = text.cut_once(". ")?;
     let (subject, name) = grant.rsplit_once(" has ")?;
     let name = name.trim();
     R5510_KEYWORDS.contains(&name).then_some(())?;

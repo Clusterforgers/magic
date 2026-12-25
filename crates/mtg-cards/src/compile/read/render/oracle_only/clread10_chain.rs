@@ -2,6 +2,7 @@
 //! that creature's controller may pay {U}{U}. If the player does, they may copy this spell and may choose a new target for
 //! that copy." The deed before it and the cost are said by the writers that know them.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -95,7 +96,7 @@ fn costs(cost: &Value) -> Vec<String> {
     let mut said: Vec<String> = wordings(&probe)
         .iter()
         .filter_map(|text| text.strip_prefix("You may "))
-        .filter_map(|text| text.split_once(". If you do, "))
+        .filter_map(|text| text.cut_once(". If you do, "))
         .map(|(cost, _)| cost.to_owned())
         .collect();
     let given = cost

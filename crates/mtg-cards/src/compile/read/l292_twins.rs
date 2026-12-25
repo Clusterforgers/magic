@@ -8,6 +8,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::GameRule;
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// A twin of the ability, the words it says that the ability says otherwise, and the ability's words.
@@ -75,11 +76,7 @@ pub(super) fn l292_twin_wordings(
             .iter()
             .filter(|text| text.matches(" from it and exile that card").count() == 1)
             .map(|text| {
-                text.replacen(
-                    " from it and exile that card",
-                    " from it. Exile that card",
-                    1,
-                )
+                text.swap_once(" from it and exile that card", " from it. Exile that card")
             }),
     );
     texts.extend(found);

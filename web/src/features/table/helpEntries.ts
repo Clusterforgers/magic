@@ -16,7 +16,7 @@ export interface HelpEntry {
 
 /** The signs on the cards (opened by `showSigns`), the rules lexicon and the table tour. */
 export const helpEntries = (showSigns: () => void): readonly HelpEntry[] => [
-  { label: 'Signs on the cards', Icon: TagsIcon, open: showSigns },
+  { label: 'Signs and keys', Icon: TagsIcon, open: showSigns },
   { label: 'Rules lexicon', Icon: BookOpenIcon, open: () => showLexicon(), mark: anchor('help.lexicon') },
   { label: 'Table tour', Icon: RouteIcon, open: startTour },
 ]

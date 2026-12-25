@@ -9,6 +9,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::compile::read::library;
 use crate::effect::{Destination, Effect, Place};
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 
 /// What the sentence says last about the cards: they were put there this turn, from the battlefield or from anywhere.
 const PUT_THERE: [&str; 2] = [
@@ -86,7 +87,7 @@ pub fn w22_graved_wordings(texts: &mut Vec<String>) {
                 ));
                 // The cards of your own graveyard are said by where they were put.
                 if let Some((kind, from)) =
-                    cards.split_once(" in your graveyard that were put there from ")
+                    cards.cut_once(" in your graveyard that were put there from ")
                 {
                     let alt = format!("{kind} that were put into your graveyard from {from}");
                     found.push(format!(
@@ -166,24 +167,24 @@ pub fn w22_library_wordings(ability: &Ability, texts: &mut Vec<String>) {
         .filter(|text| battlefield(text))
         .map(|text| {
             let mut text = text
-                .replace("put ~ into", "put ~ from your graveyard into")
-                .replace("Put ~ into", "Put ~ from your graveyard into");
+                .swap_all("put ~ into", "put ~ from your graveyard into")
+                .swap_all("Put ~ into", "Put ~ from your graveyard into");
             for owner in ["its", "her", "his"] {
                 let place = format!(" {owner} owner's library");
                 text = if text.contains("from your graveyard into") {
-                    text.replace(&place, " your library")
+                    text.swap_all(&place, " your library")
                 } else {
-                    text.replace(&place, " your library from your graveyard")
+                    text.swap_all(&place, " your library from your graveyard")
                 };
             }
             text
         })
         .flat_map(|text| {
             // The zone says it: the clause does not add that the ability works only there.
-            let plain = text.replace(", then activate only if it is in your graveyard", "");
+            let plain = text.swap_all(", then activate only if it is in your graveyard", "");
             let card = plain
-                .replace("put ~ ", "put this card ")
-                .replace("Put ~ ", "Put this card ");
+                .swap_all("put ~ ", "put this card ")
+                .swap_all("Put ~ ", "Put this card ");
             [text, plain, card]
         })
         .collect();

@@ -3,6 +3,7 @@
 //! end of turn. If the gift was promised, permanents you control also gain indestructible until end of turn.", the
 //! pair also before the spell's other steps.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{parts, with_effects};
@@ -90,7 +91,7 @@ fn you_and_group(
         let Some(rest) = text.strip_prefix("Permanents ") else {
             continue;
         };
-        let also = rest.replacen(" gain ", " also gain ", 1);
+        let also = rest.swap_once(" gain ", " also gain ");
         for head in &first {
             found.push(format!(
                 "{head} If the gift was promised, permanents {also}"

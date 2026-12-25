@@ -5,6 +5,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::amounts::count_word;
@@ -67,7 +68,7 @@ fn rewritten(texts: &[String], colored_source: bool) -> Vec<String> {
         }
         found.extend(WHOLE.iter().filter_map(|row| row(text)));
         if colored_source && text.contains(" permanent would deal damage") {
-            found.push(text.replace(" permanent would deal damage", " source would deal damage"));
+            found.push(text.swap_all(" permanent would deal damage", " source would deal damage"));
         }
     }
     found
@@ -140,8 +141,8 @@ fn lands_if_more(text: &str) -> Option<String> {
 /// A permanent entering as a copy is not on the battlefield yet: "a copy of any other creature on the battlefield" is
 /// "a copy of any creature on the battlefield".
 fn copy_on_battlefield(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" enter as a copy of any other ")?;
-    let (kind, rest) = tail.split_once(" on the battlefield")?;
+    let (head, tail) = text.cut_once(" enter as a copy of any other ")?;
+    let (kind, rest) = tail.cut_once(" on the battlefield")?;
     if kind.contains(['.', ',']) {
         return None;
     }
@@ -153,8 +154,8 @@ fn copy_on_battlefield(text: &str) -> Option<String> {
 /// The spell is on the stack while its cost is paid: "exile another red card from your hand rather than pay" is
 /// "exile a red card from your hand rather than pay".
 fn exiled_from_hand(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" exile another ")?;
-    let (kind, rest) = tail.split_once(" card from your hand rather than pay ")?;
+    let (head, tail) = text.cut_once(" exile another ")?;
+    let (kind, rest) = tail.cut_once(" card from your hand rather than pay ")?;
     if kind.contains(['.', ',', ' ']) {
         return None;
     }
@@ -166,7 +167,7 @@ fn exiled_from_hand(text: &str) -> Option<String> {
 /// Each target of divided damage gets at least 1 (CR 601.2d): "deals 4 damage divided as you choose among up to four"
 /// is "among any number of".
 fn divided_any_number(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" damage divided as you choose among up to ")?;
+    let (head, tail) = text.cut_once(" damage divided as you choose among up to ")?;
     let amount = head.rsplit(' ').next()?.parse::<u32>().ok()?;
     let (count, rest) = tail.split_once(' ')?;
     (count_word(amount)? == count)
@@ -192,7 +193,7 @@ fn blocked_except_by(text: &str) -> Option<String> {
 /// plus the number of lands you control".
 fn sum_constant_first(text: &str) -> Option<String> {
     let body = text.strip_suffix('.')?;
-    let (head, tail) = body.split_once(" the number of ")?;
+    let (head, tail) = body.cut_once(" the number of ")?;
     let (counted, constant) = tail.rsplit_once(" plus ")?;
     constant.parse::<u32>().ok()?;
     if counted.contains(['.', ',']) || !(head.ends_with(" equal to") || head.ends_with(" X is")) {
@@ -203,14 +204,14 @@ fn sum_constant_first(text: &str) -> Option<String> {
 
 /// "deals 3 damage to two target creatures" is "deals 3 damage to each of two target creatures".
 fn two_targets_each(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" damage to two target ")?;
+    let (head, tail) = text.cut_once(" damage to two target ")?;
     Some(format!("{head} damage to each of two target {tail}"))
 }
 
 /// Prevented damage is a numeral in Oracle text: "prevent two of that damage" is "prevent 2 of that damage".
 fn prevented_numeral(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once("prevent ")?;
-    let (count, rest) = tail.split_once(" of that damage")?;
+    let (head, tail) = text.cut_once("prevent ")?;
+    let (count, rest) = tail.cut_once(" of that damage")?;
     let number = super::amounts::number_word(count).filter(|_| count != "a" && count != "an")?;
     Some(format!("{head}prevent {number} of that damage{rest}"))
 }
@@ -250,8 +251,8 @@ fn additional_bonus(text: &str) -> Option<String> {
             ));
         }
     }
-    let (head, tail) = text.split_once(" and ")?;
-    let (amount, rest) = tail.split_once(" damage to each ")?;
+    let (head, tail) = text.cut_once(" and ")?;
+    let (amount, rest) = tail.cut_once(" damage to each ")?;
     amount.parse::<u32>().ok()?;
     Some(format!(
         "{head} and an additional {amount} damage to each {rest}"
@@ -268,7 +269,7 @@ fn colors_swapped(text: &str) -> Option<String> {
         for second in COLORS {
             let pair = format!(" {first} or {second} ");
             if first != second && text.contains(&pair) {
-                return Some(text.replacen(&pair, &format!(" {second} or {first} "), 1));
+                return Some(text.swap_once(&pair, &format!(" {second} or {first} ")));
             }
         }
     }
@@ -278,8 +279,8 @@ fn colors_swapped(text: &str) -> Option<String> {
 /// A count of cards in a condition is a word in Oracle text: "there are 7 or more cards" is "there are seven or more
 /// cards".
 fn count_in_words(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" there are ")?;
-    let (number, rest) = tail.split_once(" or more ")?;
+    let (head, tail) = text.cut_once(" there are ")?;
+    let (number, rest) = tail.cut_once(" or more ")?;
     let word = count_word(number.parse().ok()?)?;
     Some(format!("{head} there are {word} or more {rest}"))
 }
@@ -287,7 +288,7 @@ fn count_in_words(text: &str) -> Option<String> {
 /// A duration before the last sentence's subject is the same duration after it: "..., until end of turn, ~ gains double
 /// strike." is "..., ~ gains double strike until end of turn."
 fn duration_last(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(", until end of turn, ")?;
+    let (head, tail) = text.cut_once(", until end of turn, ")?;
     let effect = tail.strip_suffix('.')?;
     if effect.contains(['.', ',', '"']) {
         return None;

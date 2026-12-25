@@ -59,7 +59,7 @@ fn case(value: &Value, holds: bool, condition: &mut Option<Value>) -> Option<Val
             for (key, child) in map {
                 out.insert(key.clone(), case(child, holds, condition)?);
             }
-            Value::Object(out)
+            super::czd_instead::times(Value::Object(out))
         }
         Value::Array(items) => Value::Array(
             items
@@ -303,12 +303,17 @@ impl Script<'_> {
                     if let Some(mut on) = script.lit(&on, ",") {
                         on.doer = None;
                         ends.extend(script.more_damage(&trade.base, &trade.other, &on));
+                        ends.extend(script.again_of_those(&trade.base, &trade.other, &on));
                         ends.extend(script.inside(&trade.other, &on));
                     }
                 }
             }
             // "Draw two cards instead if it was kicked".
-            for on in script.inside(&trade.other, start) {
+            // "It deals 5 damage instead if that target is white".
+            let mut told = script.inside(&trade.other, start);
+            told.extend(script.more_damage(&trade.base, &trade.other, start));
+            told.extend(script.again_of_those(&trade.base, &trade.other, start));
+            for on in told {
                 if let Some(on) = script.lit(&on, "if") {
                     ends.extend(script.condition(&trade.condition, &on));
                 }

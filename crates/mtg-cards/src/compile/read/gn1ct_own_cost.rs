@@ -13,6 +13,7 @@ use crate::effect::Effect;
 use crate::keyword::Keyword;
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The name of a keyword whose cost a card's own mana cost can be, with that cost.
@@ -113,7 +114,7 @@ fn each_forms(text: &str, affected: Option<&Ref>) -> Vec<String> {
                 (format!(", {all} {many} "), format!(", each {count} {one} ")),
             ] {
                 if text.contains(&from) {
-                    found.push(text.replacen(&from, &to, 1));
+                    found.push(text.swap_once(&from, &to));
                 }
             }
         }
@@ -123,8 +124,8 @@ fn each_forms(text: &str, affected: Option<&Ref>) -> Vec<String> {
         .iter()
         .filter(|text| text.contains(" spell you control") || text.contains(" spells you control"))
         .map(|text| {
-            text.replace(" spell you control", " spell you cast")
-                .replace(" spells you control", " spells you cast")
+            text.swap_all(" spell you control", " spell you cast")
+                .swap_all(" spells you control", " spells you cast")
         })
         .collect();
     found.extend(cast);

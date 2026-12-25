@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The switch of every creature, and the size change of every creature the renderers write instead.
 const SWITCH: &str = r#"{"Continuous":{"affected":{"Each":[{"Type":"Creature"}]},"mods":["SwitchPT"],"duration":"UntilEndOfTurn"}}"#;
@@ -14,10 +15,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("All creatures get +1/+1 until end of turn."))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 "All creatures get +1/+1 until end of turn.",
                 "Switch each creature's power and toughness until end of turn.",
-                1,
             )
         })
         .collect();

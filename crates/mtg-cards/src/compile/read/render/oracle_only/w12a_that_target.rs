@@ -2,6 +2,7 @@
 //! damage equal to its power to that creature.", "Target creature gets +2/+0 until end of turn. Regenerate it. You lose
 //! 2 life.", "~ deals 2 damage to target player. That player discards two cards."
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, parts, with_effects, wordings};
@@ -84,8 +85,8 @@ fn w12a_said_again(tail: &[Value], targets: &[Value], noun: &str) -> Vec<String>
         }
         for form in &forms {
             let said = text
-                .replace(&named, form)
-                .replace(&capitalized(&named), &capitalized(form));
+                .swap_all(&named, form)
+                .swap_all(&capitalized(&named), &capitalized(form));
             out.push(capitalized(&said));
         }
     }

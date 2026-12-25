@@ -1,13 +1,14 @@
 //! Goal: boards past anything a table reaches by hand (counts of the whole board on every permanent, hundreds of triggers at once, a deep stack of questions, copies of copies, piles of Auras) never hold a game: every answer, the batches of all seats and a spectator, the view a seat joins with and the forecasts stay a small part of the time a game may take on the server, and the game restored from its log is the same.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::{Decision, Engine, replay};
 use mtg_protocol::{AskingView, StateView, project_events, project_window};
 use mtg_testkit::bot::apply_answer;
+use mtg_testkit::stopwatch::Stopwatch;
 use mtg_testkit::stress::Board;
 use mtg_testkit::{Driver, RandomBot};
 use rstest::rstest;
@@ -18,9 +19,9 @@ const LIMIT: Duration = Duration::from_secs(5);
 const SEATS: usize = 4;
 
 fn timed<T>(what: &str, run: impl FnOnce() -> T) -> T {
-    let begun = Instant::now();
+    let begun = Stopwatch::start();
     let value = run();
-    let took = begun.elapsed();
+    let took = begun.worked();
     assert!(took < LIMIT, "{what} took {took:?}");
     value
 }

@@ -9,6 +9,7 @@ use super::super::written_variants;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
 
@@ -45,9 +46,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let capital = format!("You gain {W5C_MARK} life");
     for text in written_variants(&twin) {
         if text.contains(&lower) {
-            texts.push(text.replacen(&lower, &sentence, 1));
+            texts.push(text.swap_once(&lower, &sentence));
         } else if text.contains(&capital) {
-            texts.push(text.replacen(&capital, &super::w4d_parts::capitalized(&sentence), 1));
+            texts.push(text.swap_once(&capital, &super::w4d_parts::capitalized(&sentence)));
         }
     }
 }

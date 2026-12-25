@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 /// The subtype of the union "Zombie and/or token" in the group's selector, taken out of the selector when `take` is set.
@@ -43,10 +44,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.starts_with("Creatures you control "))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 "Creatures you control ",
                 &format!("Creatures you control that are {name}s and/or tokens "),
-                1,
             )
         })
         .collect();

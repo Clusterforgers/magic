@@ -25,6 +25,10 @@ const WATCHED_BY = '74907b6fc'
 
 /** The commit from which Play on a deck starts at once against the opponents of the last game. */
 const ONE_PRESS = '07a14ea44'
+/** The commit from which a finished game with friends is played again at the same table. */
+const SAME_TABLE = '2adb522ab'
+/** The commit from which the sounds are one choice in the table menu. */
+const ONE_CHOICE = '4abbbcd30'
 
 /** The commit from which the front page's main button plays the last deck again. */
 const LAST_DECK_FIRST = '07a14ea44'
@@ -198,6 +202,28 @@ export const SCREENS = [
     steps: ['css main input = Ada', 'button Join*'],
     fewest: { clicks: 2, questions: 1 },
     done: ({ url }) => url.pathname.startsWith('/game/'),
+  },
+  {
+    id: 'late-watch',
+    goal: 'A friend sent you this link, but you are late: the game is on. See how it goes, as Ada.',
+    asks: /game|join|name|started|watch/i,
+    weight: 2,
+    path: '/join',
+    begun: true,
+    steps: ['css main input = Ada', 'button Join*', 'link Watch*'],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ url }) => url.pathname.startsWith('/watch/'),
+  },
+  {
+    id: 'out-watch',
+    goal: 'You are out of the game. Bo and Cy play on: look at the game from Cy’s side.',
+    asks: /out|watch|side/i,
+    weight: 2,
+    path: '/',
+    out: true,
+    steps: ["button Watch from Cy's side*"],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) => says(page, /Watching from Cy's side/),
   },
   {
     id: 'sign-in',
@@ -625,6 +651,45 @@ export const SCREENS = [
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,
   },
+  {
+    id: 'again-friends',
+    goal: 'You played with Bo and Bo is still there. Play the next game with Bo.',
+    asks: /game|play|again|lost|won|over/i,
+    weight: 3,
+    path: '/',
+    finished: true,
+    account: { signedIn: false },
+    shows: 'css #over-title',
+    ways: [
+      {
+        name: 'a new table and its link',
+        until: SAME_TABLE,
+        steps: ['link Create another game', 'button Create game', 'button Copy invite link'],
+      },
+      { name: 'the same table', since: SAME_TABLE, steps: ['button Play again'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    // Bo has the way in: a link to send, or a seat that waits.
+    done: async ({ page }) => (await says(page, 'Copied')) || (await says(page, /waiting for Bo to join/)),
+  },
+  {
+    id: 'sounds-off',
+    goal: 'Somebody sleeps next door. Turn the sounds of the game off.',
+    asks: /land|cast|play|main|menu/i,
+    weight: 1,
+    dev: true,
+    path: '/dev/table?seats=2&prompt=priority&turn=you',
+    ways: [
+      {
+        name: 'the menu of the stops',
+        until: ONE_CHOICE,
+        steps: ['button Stops*', 'button Full Control options', 'menuitemcheckbox Play sounds'],
+      },
+      { name: 'the table menu', since: ONE_CHOICE, steps: ['button Table menu', 'button Off'] },
+    ],
+    fewest: { clicks: 2, questions: 1 },
+    done: async ({ page }) => (await page.evaluate(() => localStorage.getItem('mtg.sounds'))) === 'off',
+  },
   // Feedback: a sentence from the start page, and one in the middle of a turn that waits for you.
   {
     id: 'feedback-send',
@@ -794,7 +859,7 @@ export const SCREENS = [
     path: '/dev/table?seats=4&result=won',
     dev: true,
     account: {},
-    shows: 'button Quick game',
+    shows: 'link Alice lives at 1*',
     ways: [{ name: 'beside the awards', since: END_MOMENTS, steps: ['link Alice lives at 1*'] }],
     fewest: { clicks: 1, questions: 1 },
     done: ({ url }) => url.pathname.startsWith('/replay/') && url.searchParams.get('step') === '277',

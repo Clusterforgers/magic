@@ -9,6 +9,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 
 /// The wordings of the objects whose abilities are had: "all creature cards in all graveyards", "each other creature
 /// with a +1/+1 counter on it", "the exiled card".
@@ -29,10 +30,10 @@ fn sources(of: &Selector) -> Vec<String> {
     let mut more = Vec::new();
     for text in &found {
         let every = text
-            .replace(" from a graveyard", " in all graveyards")
-            .replace(" from your graveyard", " in your graveyard");
-        let it = every.replace("exiled with ~", "exiled with it");
-        let name = every.replace(" not named ~", " that don't have the same name as ~");
+            .swap_all(" from a graveyard", " in all graveyards")
+            .swap_all(" from your graveyard", " in your graveyard");
+        let it = every.swap_all("exiled with ~", "exiled with it");
+        let name = every.swap_all(" not named ~", " that don't have the same name as ~");
         more.extend([every, it, name]);
     }
     found.add_new(more);

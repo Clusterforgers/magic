@@ -386,8 +386,8 @@ describe('the preview', () => {
     expect(screen.getByTestId('card-preview')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close preview' }))
     expect(screen.queryByTestId('card-preview')).toBeNull()
-    // The card takes the focus back, and that focus opens nothing.
-    expect(land).toHaveFocus()
+    // The keyboard is free again: Space is the main button and not the card just read.
+    expect(land).not.toHaveFocus()
     await user.click(land)
     expect(screen.getByTestId('card-preview')).toBeInTheDocument()
     await user.keyboard('{Escape}')

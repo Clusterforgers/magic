@@ -7,6 +7,7 @@ use super::bare::with_effects;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, TurnTally};
 
 /// Adds the wordings of damage whose amount is the number of spells the controller cast this turn.
@@ -46,7 +47,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             continue;
         };
         let said = format!("{sentence}, where X is the number of spells you've cast this turn.");
-        texts.push(said.replacen("creature or planeswalker", "creature and planeswalker", 1));
+        texts.push(said.swap_once("creature or planeswalker", "creature and planeswalker"));
         texts.push(said);
     }
 }

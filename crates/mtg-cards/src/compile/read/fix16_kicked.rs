@@ -4,6 +4,7 @@
 //! sentences before it and the token sentence for each target.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -77,7 +78,7 @@ pub(super) fn fix16_kicked_variants(
     let texts = variants(&plain);
     let pronouns: Vec<String> = (texts.iter())
         .filter(|text| text.contains("kicked, ~ "))
-        .map(|text| text.replace("kicked, ~ ", "kicked, it "))
+        .map(|text| text.swap_all("kicked, ~ ", "kicked, it "))
         .collect();
     Some(texts.into_iter().chain(pronouns).collect())
 }
@@ -124,7 +125,7 @@ pub(super) fn fix16_each_target_variants(
     // Oracle puts "other" before "target" ("destroy up to three other target nonland permanents").
     let heads: Vec<String> = (variants(&first).into_iter())
         .flat_map(|head| {
-            let other = head.replace(" target other ", " other target ");
+            let other = head.swap_all(" target other ", " other target ");
             [head, other]
         })
         .collect();

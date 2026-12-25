@@ -4,6 +4,7 @@
  * items are the same, so a batch that changes one card redraws that card and nothing around it.
  */
 import { sharesTurn, teamOf, teammates } from '@/lib/teams'
+import { mySeat } from '@/play/store'
 import type { PlayState } from '@/play/store'
 import type { ObjectId, ObjectView, PlayerId, PlayerView, StateView } from '@/protocol/generated'
 import { combatRoleOf, rowOf } from './cardModel'
@@ -170,6 +171,17 @@ export function canConcede(state: PlayState): boolean {
   if (view.stage === 'Finished' || view.result !== null) return false
   const player = playerOf(state, seat)
   return player !== undefined && player.lost === null
+}
+
+/** Whether this page's player and their whole team are out of a game that goes on, so they may look from any side. */
+export function teamIsOut(state: PlayState): boolean {
+  const { view } = state
+  const seat = mySeat(state)
+  if (view === null || seat === null || view.result !== null || view.stage === 'Finished') return false
+  if (view.spectator === true && state.heldSeat === null) return false
+  const team = teammates(view.house_rules?.teams, seat)
+  const mates = view.players.filter((player) => player.seat === seat || team.includes(player.seat))
+  return mates.length > 0 && mates.every((player) => player.lost !== null)
 }
 
 /** Whether stops and Full Control mean anything: the seat is still in a running game. */

@@ -2,6 +2,7 @@
 //! at its end ("Whenever ~ attacks, each other creature you control gets +X/+X until end of turn, where X is ~'s power.").
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -430,13 +431,13 @@ fn equal_to_forms(text: &str, said: &str) -> Vec<String> {
                 ));
             }
         }
-        if let Some((before, target)) = sentence.split_once(" deals X damage to ") {
+        if let Some((before, target)) = sentence.cut_once(" deals X damage to ") {
             forms.push(format!("{before} deals damage equal to {said} to {target}"));
             forms.push(format!("{before} deals damage to {target} equal to {said}"));
         }
         // The count follows the objects the verb makes: "put a number of +1/+1 counters on ~ equal to ...".
         for verb in ["Put", "put", "Create", "create"] {
-            if let Some((before, rest)) = sentence.split_once(&format!("{verb} X ")) {
+            if let Some((before, rest)) = sentence.cut_once(&format!("{verb} X ")) {
                 forms.push(format!("{before}{verb} a number of {rest} equal to {said}"));
             }
         }
@@ -491,7 +492,7 @@ fn counted_wordings(json: &Value) -> Vec<String> {
             texts
                 .iter()
                 .filter(|text| text.matches(" X ").count() == 1)
-                .map(|text| text.replacen(" X damage", " that much damage", 1))
+                .map(|text| text.swap_once(" X damage", " that much damage"))
                 .filter(|text| !text.contains(" X ")),
         );
     }

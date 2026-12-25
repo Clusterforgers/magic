@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a step trigger that works while the card is in the command zone.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -10,7 +11,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.starts_with("At the beginning of "))
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ")?;
+            let (head, rest) = text.cut_once(", ")?;
             Some(format!("{head}, if ~ is in the command zone, {rest}"))
         })
         .collect();

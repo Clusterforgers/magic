@@ -254,7 +254,7 @@ describe('the seats of a game with an open seat', () => {
     await hostLobby()
     const rows = within(screen.getByRole('list', { name: 'Seats' })).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent('Seat 1Anayou')
-    expect(rows[1]).toHaveTextContent('Seat 2Seat 2')
+    expect(rows[1]).toHaveTextContent(/^\D*Seat 2not joined yet/)
     expect(rows[1]).toHaveTextContent('not joined yet')
     expect(rows[1]).toHaveTextContent('Not here')
   })

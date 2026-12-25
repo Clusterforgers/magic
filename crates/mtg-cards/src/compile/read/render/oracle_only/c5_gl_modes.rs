@@ -5,6 +5,7 @@
 
 use crate::ability::Ability;
 use crate::effect::{Effect, Mode};
+use crate::seek::Seek as _;
 
 /// The most wordings one ability gets: the modes multiply their wordings.
 const C5_GL_MOST: usize = 512;
@@ -83,7 +84,7 @@ fn c5_gl_split(wordings: &[String]) -> Vec<(String, String)> {
     wordings
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ")?;
+            let (head, rest) = text.cut_once(", ")?;
             let mut chars = rest.chars();
             let first = chars.next()?.to_uppercase();
             Some((head.to_owned(), format!("\n• {first}{}", chars.as_str())))

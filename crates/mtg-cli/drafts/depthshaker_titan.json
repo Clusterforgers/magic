@@ -40,21 +40,13 @@
                 }
               },
               {
-                "RepeatEach": {
-                  "over": { "Target": 0 },
-                  "as": "pumped",
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "End" } },
                   "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End" } },
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "filter": [{ "Is": { "Bound": "pumped" } }],
-                              "count": { "Count": [{ "Is": { "Bound": "pumped" } }] }
-                            }
-                          }
-                        ]
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Target": 0 } }],
+                        "count": { "Count": [{ "Is": { "Target": 0 } }] }
                       }
                     }
                   ]

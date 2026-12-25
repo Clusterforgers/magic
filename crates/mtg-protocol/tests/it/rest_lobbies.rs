@@ -26,14 +26,17 @@ fn index(code: LobbyErrorCode) -> usize {
         LobbyErrorCode::Full => 6,
         LobbyErrorCode::Started => 7,
         LobbyErrorCode::NotClaimed => 8,
-        LobbyErrorCode::PayloadTooLarge => 9,
-        LobbyErrorCode::UnsupportedMediaType => 10,
-        LobbyErrorCode::TooManyAttempts => 11,
-        LobbyErrorCode::RateLimited => 12,
-        LobbyErrorCode::AccountsUnavailable => 13,
-        LobbyErrorCode::LobbiesUnavailable => 14,
-        LobbyErrorCode::Unavailable => 15,
-        LobbyErrorCode::Internal => 16,
+        LobbyErrorCode::NotOver => 9,
+        LobbyErrorCode::NotAgain => 10,
+        LobbyErrorCode::SeatGone => 11,
+        LobbyErrorCode::PayloadTooLarge => 12,
+        LobbyErrorCode::UnsupportedMediaType => 13,
+        LobbyErrorCode::TooManyAttempts => 14,
+        LobbyErrorCode::RateLimited => 15,
+        LobbyErrorCode::AccountsUnavailable => 16,
+        LobbyErrorCode::LobbiesUnavailable => 17,
+        LobbyErrorCode::Unavailable => 18,
+        LobbyErrorCode::Internal => 19,
     }
 }
 
@@ -376,7 +379,7 @@ fn every_error_code_has_one_spelling_for_serde_and_as_str() {
         );
         assert!(seen.insert(text), "{text} is spelled twice");
     }
-    assert_eq!(seen.len(), 17);
+    assert_eq!(seen.len(), 20);
 }
 
 #[test]
@@ -414,6 +417,8 @@ fn the_bindings_carry_the_game_browser_types() {
         "JoinRequest.ts",
         "JoinCodeRequest.ts",
         "Joined.ts",
+        "NextGame.ts",
+        "NextGameBody.ts",
         "Visibility.ts",
         "VisibilityBody.ts",
         "LobbyErrorCode.ts",
@@ -443,6 +448,15 @@ fn the_bindings_carry_the_game_browser_types() {
     assert!(files["Joined.ts"].contains("game: string"));
     assert!(files["Joined.ts"].contains("seat: PlayerId"));
     assert!(files["Joined.ts"].contains("token: string | null"));
+    for field in [
+        "game: string",
+        "seat: PlayerId",
+        "here: Array<string>",
+        "started: boolean",
+    ] {
+        assert!(files["NextGame.ts"].contains(field), "{field}");
+    }
+    assert!(files["NextGameBody.ts"].contains("next: NextGame | null"));
     assert!(files["VisibilityBody.ts"].contains("visibility: Visibility"));
     for field in [
         "format: string",

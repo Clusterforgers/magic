@@ -12,6 +12,7 @@ use crate::compile::read::selectors::{Form, keyword_text, phrase_text};
 use crate::effect::Effect;
 use crate::modify::{Duration, Modification};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// The X/X sentence as the renderers write it, around the types the permanent becomes.
 const SIZED: (&str, &str) = (
@@ -33,7 +34,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         let loyal: Vec<String> = match ability {
             Ability::Loyalty { .. } => texts
                 .iter()
-                .filter_map(|text| text.split_once(": "))
+                .filter_map(|text| text.cut_once(": "))
                 .map(|(cost, _)| format!("{cost}: {}.", super::super::capitalize(&sentence)))
                 .collect(),
             _ => with_effects(ability, &sentence),
@@ -157,8 +158,8 @@ fn any_source(ability: &Ability) -> bool {
 /// "If another red source you control would deal damage to a permanent or player, it deals that much damage plus 1 to
 /// that permanent or player instead."
 fn red_source(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(" permanent you control would deal damage to a permanent or player, it deals that much damage plus ")?;
-    let (amount, tail) = rest.split_once(" instead.")?;
+    let (head, rest) = text.cut_once(" permanent you control would deal damage to a permanent or player, it deals that much damage plus ")?;
+    let (amount, tail) = rest.cut_once(" instead.")?;
     (!amount.contains(' ')).then_some(())?;
     Some(format!(
         "{head} source you control would deal damage to a permanent or player, it deals that much damage plus {amount} to that permanent or player instead.{tail}"

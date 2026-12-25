@@ -142,6 +142,8 @@ pub(crate) struct NewGame {
     pub(crate) code_digest: Option<[u8; 32]>,
     /// The code and the seat links in clear, for the host until the lobby is over.
     pub(crate) invites: Invites,
+    /// The games whose table it goes on from.
+    pub(crate) follows: Vec<GameId>,
 }
 
 /// A seat to store with a new game.
@@ -201,6 +203,8 @@ pub struct GameRecord {
     pub age: Duration,
     /// The seats that could be read.
     pub seats: Vec<SeatRecord>,
+    /// The games whose table it goes on from (Play again).
+    pub follows: Vec<GameId>,
 }
 
 /// The `games` and `seats` tables; clones share the pool.
@@ -221,6 +225,7 @@ struct GameRow {
     failure: Option<String>,
     failure_reason: Option<String>,
     age_secs: f64,
+    follows: Vec<Uuid>,
 }
 
 impl GameRow {
@@ -244,6 +249,7 @@ impl GameRow {
             failure_reason: self.failure_reason,
             age: age(self.age_secs),
             seats,
+            follows: self.follows.into_iter().map(GameId).collect(),
         })
     }
 }
@@ -290,14 +296,17 @@ impl GameRecords {
             .collect();
         let code = game.code_digest.as_ref().map(<[u8; 32]>::as_slice);
 
+        let follows: Vec<Uuid> = game.follows.iter().map(|id| id.uuid()).collect();
+
         let mut tx = self.pool.begin().await?;
         sqlx::query!(
-            "INSERT INTO games (id, status, recipe, visibility, code_digest)
-             VALUES ($1, 'lobby', $2, $3, $4)",
+            "INSERT INTO games (id, status, recipe, visibility, code_digest, follows)
+             VALUES ($1, 'lobby', $2, $3, $4, $5)",
             id.uuid(),
             recipe,
             game.visibility.as_str(),
             code,
+            &follows[..],
         )
         .execute(&mut *tx)
         .await?;
@@ -326,7 +335,7 @@ impl GameRecords {
         let row = sqlx::query_as!(
             GameRow,
             r#"SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,
-                      failure_reason, extract(epoch FROM now() - created_at)::float8 AS "age_secs!"
+                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS "age_secs!"
                FROM games WHERE id = $1"#,
             id.uuid(),
         )
@@ -345,7 +354,7 @@ impl GameRecords {
         let rows = sqlx::query_as!(
             GameRow,
             r#"SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,
-                      failure_reason, extract(epoch FROM now() - created_at)::float8 AS "age_secs!"
+                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS "age_secs!"
                FROM games WHERE status IN ('lobby', 'running') ORDER BY created_at, id"#,
         )
         .fetch_all(&self.pool)

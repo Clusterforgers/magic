@@ -2,6 +2,7 @@
 //! phases end", "Players don't lose unspent mana as steps and phases end") or turned into one type ("If you would lose
 //! unspent mana, that mana becomes colorless instead"), and mana of one colour among objects.
 
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 use mtg_core::mana::ManaType;
 
@@ -45,7 +46,7 @@ fn among_words(among: &Selector) -> Option<String> {
     if among.0.len() == 2 && mine.iter().all(|pred| among.0.contains(pred)) {
         return Some("cards in your graveyard".to_owned());
     }
-    Some(phrase_text(among, Form::All)?.replace(" from your graveyard", " in your graveyard"))
+    Some(phrase_text(among, Form::All)?.swap_all(" from your graveyard", " in your graveyard"))
 }
 
 /// The first plural noun of `words` made singular: "legendary creature cards in your graveyard" is "legendary creature
@@ -96,7 +97,7 @@ pub(super) fn ep24_variants(ability: &Ability, texts: &mut Vec<String>) {
     let more: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(&added))
-        .map(|text| text.replacen(&added, &chosen, 1))
+        .map(|text| text.swap_once(&added, &chosen))
         .collect();
     texts.extend(more);
 }

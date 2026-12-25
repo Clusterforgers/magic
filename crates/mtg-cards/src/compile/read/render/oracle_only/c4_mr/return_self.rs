@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The return of the source as a cost, and the sacrifice of the source the renderers write.
 const RETURN: &str = r#"{"ReturnToHand":{"filter":["This"]}}"#;
@@ -13,7 +14,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = twin_variants(ability, RETURN, SACRIFICE)
         .iter()
         .filter(|text| text.contains(", Sacrifice ~:"))
-        .map(|text| text.replacen(", Sacrifice ~:", ", Return ~ to its owner's hand:", 1))
+        .map(|text| text.swap_once(", Sacrifice ~:", ", Return ~ to its owner's hand:"))
         .collect();
     texts.extend(said);
 }

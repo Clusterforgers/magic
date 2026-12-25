@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The sum of the power and the toughness of the target, and the 1 life the renderers write instead.
 const SUM: &str = r#"{"Sum":[{"Stat":{"of":{"Target":0},"stat":"Power"}},{"Stat":{"of":{"Target":0},"stat":"Toughness"}}]}"#;
@@ -13,10 +14,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(" loses 1 life."))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " loses 1 life.",
                 " loses life equal to its power plus its toughness.",
-                1,
             )
         })
         .collect();

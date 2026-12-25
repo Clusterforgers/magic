@@ -1,0 +1,40 @@
+[package]
+name = "mtg-features"
+description = "Asks shared libraries for the features the whole workspace gives them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# `scripts/tests/check_features.sh` names a library whose features differ between one crate and the workspace.
+[dependencies]
+digest = { version = "0.11", features = ["oid", "mac", "alloc"] }
+futures-core = "0.3"
+futures-io = "0.3"
+futures-sink = "0.3"
+futures-util = { version = "0.3", features = ["io", "sink"] }
+memchr = "2"
+once_cell = "1"
+rand = "0.10"
+regex-automata = { version = "0.4", features = ["dfa-build", "dfa-search"] }
+serde = { workspace = true, features = ["alloc"] }
+serde_core = { version = "1", features = ["alloc"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+sha2.workspace = true
+slab = "0.4"
+smallvec = { version = "1", features = ["const_generics", "const_new", "serde"] }
+thiserror.workspace = true
+
+# For the macros, which are built for the computer that builds.
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
+futures-core = "0.3"
+futures-io = "0.3"
+futures-sink = "0.3"
+futures-util = { version = "0.3", features = ["io", "sink"] }
+memchr = "2"
+syn = { version = "3", features = ["extra-traits", "fold", "full", "visit"] }
+
+# Nothing here is used but for its features.
+[lints.cargo]
+unused_dependencies = "allow"

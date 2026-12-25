@@ -12,6 +12,8 @@ import type {
   Joined,
   LobbyCommander,
   LobbyGame,
+  NextGame,
+  NextGameBody,
   TeamsBody,
   Visibility,
 } from '@/protocol/generated'
@@ -133,6 +135,21 @@ export function readHostInvites(body: unknown): HostInvites | null {
   const { code } = body
   if (code !== null && (!isText(code) || code === '')) return null
   return { code, seats: body.seats.map(({ seat, name, token }) => ({ seat, name, token })) }
+}
+
+/** The table `POST /api/games/{id}/again` answers with. */
+export function readNextGame(body: unknown): NextGame | null {
+  if (!isRecord(body) || !isText(body.game) || body.game === '' || !isCount(body.seat)) return null
+  if (!isListOf(body.here, isText) || !isFlag(body.started)) return null
+  return { game: body.game, seat: body.seat, here: body.here, started: body.started }
+}
+
+/** What `GET /api/games/{id}/next` answers: the table that follows, or null while there is none. */
+export function readNextGameBody(body: unknown): NextGameBody | null {
+  if (!isRecord(body)) return null
+  if (body.next === null) return { next: null }
+  const next = readNextGame(body.next)
+  return next === null ? null : { next }
 }
 
 /** The teams `PUT /api/games/{id}/teams` answers with: the ones now in force, or null for none. */

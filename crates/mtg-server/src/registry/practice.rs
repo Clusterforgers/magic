@@ -6,7 +6,7 @@ use std::sync::Arc;
 use mtg_core::ids::PlayerId;
 use mtg_engine::GameSetup;
 
-use super::{CreateError, Created, GameOptions, Registry, Removal};
+use super::{CreateError, Created, GameOptions, Registry, Removal, Seating};
 use crate::game_id::GameId;
 use crate::handle::GameHandle;
 use crate::pace::Pace;
@@ -48,7 +48,9 @@ impl Registry {
             pace: Some(pace),
             ..GameOptions::default()
         };
-        let (created, handle) = self.admit(setup, names, None, None, options, None).await?;
+        let (created, handle) = self
+            .admit(setup, Seating::guests(names), None, options, None)
+            .await?;
         if let Some(entry) = self.games().get_mut(&created.id) {
             entry.practice = Some(Practice { user });
             entry.bots = vec![bot];

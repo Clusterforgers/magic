@@ -1,6 +1,7 @@
 //! gn1j writer composition: steps that each write alone write together as the sentences of the steps before the last
 //! and the last step's own sentence, with its target named again by a pronoun ("Untap it.", "They each get +2/+2").
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -120,8 +121,8 @@ fn gn1j_said_again(sentence: &str, phrase: &str, entered: bool) -> Vec<String> {
         .into_iter()
         .map(|(object, subject)| {
             sentence
-                .replace(&upper, &gn1j_upper_first(&subject))
-                .replace(&format!(", {phrase}"), &format!(", {subject}"))
+                .swap_all(&upper, &gn1j_upper_first(&subject))
+                .swap_all(&format!(", {phrase}"), &format!(", {subject}"))
                 .replace(phrase, &object)
         })
         // A subject that keeps a capital after a comma, or a doubled "each", is not English.
@@ -334,12 +335,12 @@ pub(super) fn gn1j_permanent(noun: &str) -> Option<&'static str> {
 fn gn1j_named_again(heads: &[String], noun: &str) -> Vec<String> {
     let mut named = Vec::new();
     for head in heads {
-        let Some((first, rest)) = head.split_once(". ") else {
+        let Some((first, rest)) = head.cut_once(". ") else {
             continue;
         };
         let rest = rest
-            .replace(" it.", &format!(" that {noun}."))
-            .replace(" them.", &format!(" those {noun}."));
+            .swap_all(" it.", &format!(" that {noun}."))
+            .swap_all(" them.", &format!(" those {noun}."));
         let text = format!("{first}. {rest}");
         if text != *head && !heads.contains(&text) && !named.contains(&text) {
             named.push(text);

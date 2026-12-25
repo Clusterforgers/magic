@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::cost::CostItem;
+use crate::seek::Seek as _;
 
 /// Adds the wordings with "and sacrifice it" for counters removed from the card and the card sacrificed.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -20,7 +21,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.starts_with("Remove "))
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", Sacrifice ~: ")?;
+            let (head, rest) = text.cut_once(", Sacrifice ~: ")?;
             Some(format!("{head} and sacrifice it: {rest}"))
         })
         .collect();

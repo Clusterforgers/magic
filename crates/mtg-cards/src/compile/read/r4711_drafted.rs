@@ -8,6 +8,7 @@ use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
 use crate::compile::read::distinct::Distinct as _;
 use crate::r4711_noted::DraftNote;
+use crate::seek::Seek as _;
 
 /// The made-up subtype the twins use.
 const R4711_SUBTYPE: &str = "Brushwagg";
@@ -84,7 +85,7 @@ fn r4711_twin(ability: &Ability) -> Option<(Ability, DraftNote)> {
     if note == DraftNote::NotedPlayer {
         return None;
     }
-    let twin = serde_json::from_str(&text.replacen(&json, &r4711_sentinel(note), 1)).ok()?;
+    let twin = serde_json::from_str(&text.swap_once(&json, &r4711_sentinel(note))).ok()?;
     Some((twin, note))
 }
 
@@ -98,7 +99,7 @@ fn r4711_noted_text(text: &str, note: DraftNote) -> Option<String> {
             .then(|| text.replacen(R4711_CONDITION_WORDS, &words, 1)),
         R4711Role::Object => {
             let marker = format!("{R4711_SUBTYPE} ");
-            let (head, rest) = text.split_once(&marker)?;
+            let (head, rest) = text.cut_once(&marker)?;
             if rest.contains(R4711_SUBTYPE) {
                 return None;
             }
@@ -120,10 +121,10 @@ fn r4711_twin_text(text: &str, note: DraftNote) -> Option<String> {
         return None;
     }
     match role {
-        R4711Role::Amount => Some(text.replacen(&words, R4711_AMOUNT_WORDS, 1)),
-        R4711Role::Condition => Some(text.replacen(&words, R4711_CONDITION_WORDS, 1)),
+        R4711Role::Amount => Some(text.swap_once(&words, R4711_AMOUNT_WORDS)),
+        R4711Role::Condition => Some(text.swap_once(&words, R4711_CONDITION_WORDS)),
         R4711Role::Object => {
-            let (head, tail) = text.split_once(&format!(" {words}"))?;
+            let (head, tail) = text.cut_once(&format!(" {words}"))?;
             let head_noun = head.strip_suffix(" you control").unwrap_or(head);
             let control = &head[head_noun.len()..];
             let start = head_noun.rfind(' ').map_or(0, |space| space + 1);
@@ -167,7 +168,7 @@ pub(super) fn r4711_read(text: &str, read: impl Fn(&str) -> Option<Ability>) -> 
             if json.matches(&sentinel).count() != 1 {
                 return None;
             }
-            serde_json::from_str(&json.replacen(&sentinel, &r4711_json(note)?, 1)).ok()
+            serde_json::from_str(&json.swap_once(&sentinel, &r4711_json(note)?)).ok()
         })
 }
 

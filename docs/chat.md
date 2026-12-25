@@ -37,15 +37,15 @@ Somebody who left is not called. A bot is marked like a person and does nothing 
 
 ## Reactions to the table
 
-- A smiley in the top bar opens a set of eight without a taunt, for players and spectators. It says what it is about ("React to Lightning Bolt"), and the settings of the talk are one press behind it. A phone whose bar also holds what is in effect, the house rules or the eye of who watches has no room for it: there it stands over the lines of the Chat tab, in words.
-- A reaction stands for two seconds on the free end of the sender's name row, ringed in the colour of their seat, and goes. One made while something waits on the stack also stands on that spell's picture. An attack has no place of its own, since its arrows and cards are what a player reads then.
+- A smiley in the top bar opens a set of eight without a taunt, for players and spectators. While a spell waits it says what it is about ("React to Lightning Bolt"), and the settings of the talk are the last button of the set. On a phone what is in effect, the house rules or the eye of who watches takes the place of the help in the bar, not of the smiley; only where two of them stand there is it over the lines of the Chat tab, in words.
+- A reaction stands for three and a half seconds on the free end of the sender's name row, ringed in the colour of their seat, and goes. One made while something waits on the stack also stands on that spell's picture. An attack has no place of its own, since its arrows and cards are what a player reads then.
 - A spectator's stands with their name in the free part of the top bar; where there is none, as on a phone, only the one on the spell shows.
 - Four of one sender and 24 in all stand at once; the oldest goes first. They are drawn outside of React, so a burst redraws nothing.
 - It never covers a question, a card one can press, a pile or a life total, lets every press through, moves nothing, and is still under `prefers-reduced-motion`.
 
 ## Speech bubbles
 
-While the chat is closed a new line shows over the sender's own name up to the first figure beside it: one line, or two where the pod has the height, and one bubble per person, for four to nine seconds. The name is in the bubble, so nothing is lost under it. Where there is no room there is none, and the count on the chat's button says it. A bubble that calls the reader is ringed, stays until the chat is opened and opens it by a press.
+While the chat is closed a new line shows over the sender's own name up to the first figure beside it: one line, or two where the pod has the height, and one bubble per person, for four to nine seconds. The name is in the bubble, so nothing is lost under it. On a phone, whose names are short, a line that would be cut stands on the free part of the reader's own pod instead, right over the hand they think about. Where there is no room there is none, and the count on the chat's button says it. A bubble that calls the reader is ringed, stays until the chat is opened and opens it by a press.
 
 ## Settings
 

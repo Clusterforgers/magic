@@ -8,6 +8,7 @@
 use super::distinct::Distinct as _;
 use crate::ability::{Ability, Limit};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// The qualifiers a selector may say before or after "you control"; a qualifier ends where "you control" begins.
 const QUALIFIERS: [&str; 4] = [
@@ -146,9 +147,9 @@ fn plain_qualifier(qualifier: &str) -> bool {
 
 /// "creature that's white or black" said as "white or black creature".
 fn colors_first(text: &str) -> Option<String> {
-    let at = text.find("creature that's ")?;
+    let at = text.place_of("creature that's ")?;
     let rest = &text[at + "creature that's ".len()..];
-    let (first, tail) = rest.split_once(" or ")?;
+    let (first, tail) = rest.cut_once(" or ")?;
     let second = tail.split([' ', '.', ',']).next()?;
     if !COLORS.contains(&first) || !COLORS.contains(&second) {
         return None;
@@ -163,14 +164,14 @@ fn colors_first(text: &str) -> Option<String> {
 /// "creature artifacts" said as "artifact creatures": both types, in the order the card says them.
 fn artifact_creatures(text: &str) -> Option<String> {
     text.contains(" creature artifact").then(|| {
-        text.replace(" creature artifacts", " artifact creatures")
-            .replace(" creature artifact ", " artifact creature ")
+        text.swap_all(" creature artifacts", " artifact creatures")
+            .swap_all(" creature artifact ", " artifact creature ")
     })
 }
 
 /// "Draw a card and you put a counter ..." said without the "you" the instruction already implies.
 fn implied_you(text: &str) -> Option<String> {
-    let at = text.find(" and you ")?;
+    let at = text.place_of(" and you ")?;
     let verb = text[at + " and you ".len()..].split(' ').next()?;
     if !AND_VERBS.contains(&verb) {
         return None;
@@ -190,7 +191,7 @@ fn implied_you(text: &str) -> Option<String> {
     if !IMPERATIVES.contains(&opener) || clause.contains(['.', ',']) {
         return None;
     }
-    Some(text.replacen(" and you ", " and ", 1))
+    Some(text.swap_once(" and you ", " and "))
 }
 
 /// Two effects of one subject in one sentence: "~ gets +2/+0 until end of turn, then ~ deals 1 damage to you" said as
@@ -198,7 +199,7 @@ fn implied_you(text: &str) -> Option<String> {
 /// until end of turn" as "~ gains flying and loses trample until end of turn".
 fn joined(text: &str) -> Vec<String> {
     let mut found = Vec::new();
-    let Some((cost, effect)) = text.split_once(": ") else {
+    let Some((cost, effect)) = text.cut_once(": ") else {
         return found;
     };
     let effect = effect.strip_suffix('.').unwrap_or(effect);
@@ -206,7 +207,7 @@ fn joined(text: &str) -> Vec<String> {
         let Some(rest) = effect.strip_prefix(subject) else {
             continue;
         };
-        let Some((first, second)) = rest.split_once(" until end of turn, then ") else {
+        let Some((first, second)) = rest.cut_once(" until end of turn, then ") else {
             continue;
         };
         let Some(second) = second.strip_prefix(again) else {
@@ -238,17 +239,16 @@ fn joined(text: &str) -> Vec<String> {
 /// "becomes a 2/2 creature. It's still a land." said as "becomes a 2/2 creature that's still a land."
 fn still_a_land(text: &str) -> Option<String> {
     text.contains(" creature. It's still a land").then(|| {
-        text.replacen(
+        text.swap_once(
             " creature. It's still a land",
             " creature that's still a land",
-            1,
         )
     })
 }
 
 /// A token with a quoted ability said in a sentence of its own: "Create a white Avatar creature token. It has "..."."
 fn token_has(text: &str) -> Option<String> {
-    let at = text.find(" with \"")?;
+    let at = text.place_of(" with \"")?;
     let token = text[..at].rfind(" token")?;
     // The token, or the token and its name: "token named Goldmeadow Harrier".
     let name = &text[token + " token".len()..at];
@@ -315,9 +315,9 @@ fn exhaust(ability: &Ability, text: &str) -> Option<String> {
 
 /// "target creature with power 1 with toughness 1" said as "target 1/1 creature".
 fn size_first(text: &str) -> Option<String> {
-    let at = text.find("creature with power ")?;
+    let at = text.place_of("creature with power ")?;
     let rest = &text[at + "creature with power ".len()..];
-    let (power, rest) = rest.split_once(" with toughness ")?;
+    let (power, rest) = rest.cut_once(" with toughness ")?;
     let toughness = rest.split([' ', '.', ',']).next()?;
     if !digits(power) || !digits(toughness) {
         return None;
@@ -359,7 +359,7 @@ fn also(text: &str) -> Vec<String> {
         " discards ",
         " draws ",
     ];
-    let Some(first_end) = text.find(". ") else {
+    let Some(first_end) = text.place_of(". ") else {
         return Vec::new();
     };
     VERBS
@@ -388,7 +388,7 @@ fn bare_color(text: &str) -> Option<String> {
     COLORS.iter().find_map(|color| {
         ["becomes", "become"].into_iter().find_map(|verb| {
             let written = format!(" {verb} a {color}");
-            let at = text.find(&written)?;
+            let at = text.place_of(&written)?;
             let rest = &text[at + written.len()..];
             AFTER
                 .iter()
@@ -401,7 +401,7 @@ fn bare_color(text: &str) -> Option<String> {
 /// "a hour counter" said with the article of the vowel sound: "an hour counter".
 fn an_hour(text: &str) -> Option<String> {
     text.contains(" a hour counter")
-        .then(|| text.replace(" a hour counter", " an hour counter"))
+        .then(|| text.swap_all(" a hour counter", " an hour counter"))
 }
 
 /// Two parts of one list in the other order, the same list: "white and green" as "green and white", "Goblins and Orcs"
@@ -440,8 +440,8 @@ fn pair_swaps(text: &str) -> Vec<String> {
         }
     }
     // "get +X/+X and gain flying" as "gain flying and get +X/+X".
-    if let Some(at) = text.find(" get +")
-        && let Some(gain) = text[at..].find(" and gain ")
+    if let Some(at) = text.place_of(" get +")
+        && let Some(gain) = text[at..].place_of(" and gain ")
     {
         let stats = &text[at + " get ".len()..at + gain];
         let tail = &text[at + gain + " and gain ".len()..];
@@ -485,7 +485,7 @@ fn enchanted_object(ability: &Ability, text: &str) -> Option<String> {
     }
     let mut said = text.to_owned();
     for verb in ["tap", "untap", "Tap", "Untap"] {
-        said = said.replace(
+        said = said.swap_all(
             &format!("{verb} enchanted creature"),
             &format!("{verb} enchanted permanent"),
         );
@@ -496,16 +496,16 @@ fn enchanted_object(ability: &Ability, text: &str) -> Option<String> {
 /// "creature or artifact" said as "artifact or creature": either type.
 fn artifact_or_creature(text: &str) -> Option<String> {
     text.contains(" creature or artifact")
-        .then(|| text.replacen(" creature or artifact", " artifact or creature", 1))
+        .then(|| text.swap_once(" creature or artifact", " artifact or creature"))
 }
 
 /// "has lifelink and has flying" said as "has flying and lifelink" or "has lifelink and flying": two keywords.
 fn keyword_pairs(text: &str) -> Vec<String> {
-    let Some(at) = text.find(" has ") else {
+    let Some(at) = text.place_of(" has ") else {
         return Vec::new();
     };
     let rest = &text[at + " has ".len()..];
-    let Some((first, tail)) = rest.split_once(" and has ") else {
+    let Some((first, tail)) = rest.cut_once(" and has ") else {
         return Vec::new();
     };
     let end = tail.find(['.', ',']).unwrap_or(tail.len());
@@ -531,7 +531,7 @@ fn loses_first(text: &str) -> Option<String> {
     const BASE: &str = " has base power and toughness ";
     let at = text.find(BASE)?;
     let rest = &text[at + BASE.len()..];
-    let (size, tail) = rest.split_once(" and loses all abilities")?;
+    let (size, tail) = rest.cut_once(" and loses all abilities")?;
     let (power, toughness) = size.split_once('/')?;
     if !digits(power) || !digits(toughness) {
         return None;

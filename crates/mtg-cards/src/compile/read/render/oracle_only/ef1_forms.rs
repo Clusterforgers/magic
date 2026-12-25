@@ -8,6 +8,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Map, Value, json};
 
 use crate::ability::Ability;
@@ -43,7 +44,7 @@ pub(super) fn add(
 /// The wording with an article before the second card of an either-or: the cards print "a basic land card or Planet
 /// card" and "a basic land card or a Desert card" alike.
 fn articled(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" card or ")?;
+    let (head, tail) = text.cut_once(" card or ")?;
     if tail.starts_with("a ") || tail.starts_with("an ") {
         return None;
     }

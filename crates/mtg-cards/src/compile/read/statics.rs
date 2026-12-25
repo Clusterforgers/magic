@@ -5,6 +5,7 @@
 //! creatures gets a bonus or a keyword; spells cost more or less. Read from the wording and written back the same way.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::sync::Arc;
 
 use mtg_core::card::{CardType, Subtype};
@@ -2559,7 +2560,7 @@ pub(super) fn predicate_variants(
         };
         for inner in render::variants(ability) {
             if inner != plain {
-                written.push(first.replace(&format!("\"{plain}\""), &format!("\"{inner}\"")));
+                written.push(first.swap_all(&format!("\"{plain}\""), &format!("\"{inner}\"")));
             }
         }
     }
@@ -2598,7 +2599,7 @@ fn chosen_protection(mods: &[Modification]) -> bool {
 fn count_wordings(written: &mut Vec<String>) {
     let mut more = Vec::new();
     for text in written.iter() {
-        let Some(at) = text.find("for each ") else {
+        let Some(at) = text.place_of("for each ") else {
             continue;
         };
         let (head, count) = text.split_at(at);
@@ -2608,7 +2609,7 @@ fn count_wordings(written: &mut Vec<String>) {
             more.push(format!("{head}for each opponent you have{rest}"));
         }
         if count.contains(" or ") {
-            more.push(format!("{head}{}", count.replacen(" or ", " and/or ", 1)));
+            more.push(format!("{head}{}", count.swap_once(" or ", " and/or ")));
         }
     }
     written.extend(more);

@@ -5,13 +5,14 @@
 
 use crate::{common, net};
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use common::{capture_logs, passive};
 use mtg_db::{ChoiceKey, Database, Device};
 use mtg_protocol::{ClientMessage, PROTOCOL_VERSION, ServerMessage};
 use mtg_server::choice_times::{ChoiceCounts, WRITE_LIMIT};
 use mtg_server::{GameHandle, Server, ServerConfig, migrate, spawn_game_with};
+use mtg_testkit::stopwatch::Stopwatch;
 use net::{TestServer, WsClient, bot_config, two_seats};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
@@ -197,7 +198,7 @@ async fn a_failing_and_a_hanging_database_lose_the_counts_and_nothing_waits(pool
         .execute(&mut *lock)
         .await
         .unwrap();
-    let begun = Instant::now();
+    let begun = Stopwatch::start();
     let writing = tokio::spawn({
         let (counts, repo) = (counts.clone(), repo.clone());
         async move { counts.write(&repo, "v1").await }
@@ -208,7 +209,7 @@ async fn a_failing_and_a_hanging_database_lose_the_counts_and_nothing_waits(pool
     }
     assert!(!writing.is_finished(), "the moves went by a waiting write");
     writing.await.unwrap();
-    assert!(begun.elapsed() < WRITE_LIMIT + Duration::from_secs(2));
+    assert!(begun.awake() < WRITE_LIMIT + Duration::from_secs(2));
     let free = sqlx::query("SELECT 1").execute(&narrow);
     let free = tokio::time::timeout(Duration::from_secs(2), free).await;
     free.expect("the write left its connection").unwrap();

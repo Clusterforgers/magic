@@ -3,6 +3,7 @@
 //! is replaced by the wordings of the `If`, whose steps are written in place between two markers so that their
 //! references ("it", "that card", "those tokens") read as in the ability.
 
+use crate::seek::Seek as _;
 use std::collections::HashSet;
 
 use super::super::super::amounts::count_word;
@@ -123,7 +124,7 @@ fn w4a_if_wordings(ability: &Ability) -> Vec<String> {
 fn w4a_substitute(text: &str, number: i32, alternatives: &[String], after: bool) -> Vec<String> {
     let capital = format!("Draw {} cards.", w4a_word(number));
     let lower = format!("draw {} cards.", w4a_word(number));
-    if let Some((head, tail)) = text.split_once(&capital) {
+    if let Some((head, tail)) = text.cut_once(&capital) {
         let mut out = Vec::new();
         for alternative in alternatives {
             out.push(format!("{head}{}.{tail}", capitalize(alternative)));
@@ -133,7 +134,7 @@ fn w4a_substitute(text: &str, number: i32, alternatives: &[String], after: bool)
         }
         return out;
     }
-    let Some((head, tail)) = text.split_once(&lower) else {
+    let Some((head, tail)) = text.cut_once(&lower) else {
         return Vec::new();
     };
     if !(head.ends_with(", ") || head.ends_with(": ")) {
@@ -227,7 +228,7 @@ fn w4a_steps_texts(ability: &Ability, i: usize, steps: &[Effect]) -> Vec<String>
         .iter()
         .filter_map(|text| {
             let (_, rest) = text.rsplit_once(&open)?;
-            let (inner, _) = rest.split_once(&close)?;
+            let (inner, _) = rest.cut_once(&close)?;
             let inner = inner.strip_suffix('.')?;
             let mut sentences = inner.split(". ");
             let first = sentences.next()?;

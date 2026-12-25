@@ -8,6 +8,7 @@ use super::facts::{quantity, quantity_texts};
 use super::selectors::{Form, phrase, phrase_in, phrase_text, subtype, type_name};
 use super::tokens::Reader;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 use mtg_core::card::{CardType, Subtype};
 
@@ -206,7 +207,7 @@ pub(super) fn shared_spells(r: &mut Reader<'_>) -> Option<Selector> {
 
 /// "Creature spells with power 4 or greater you cast" worded as "Creature spells you cast with power 4 or greater".
 pub(super) fn cast_before_number(subject: &str) -> Option<String> {
-    let (head, number) = subject.split_once(" with ")?;
+    let (head, number) = subject.cut_once(" with ")?;
     let (number, cast) = number
         .strip_suffix(" you cast")
         .map(|number| (number, " you cast"))

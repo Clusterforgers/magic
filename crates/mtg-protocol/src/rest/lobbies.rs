@@ -244,6 +244,27 @@ impl fmt::Debug for HostInvite {
     }
 }
 
+/// The table a player finds when a finished game of theirs is played again: the answer of `POST /api/games/{id}/again`.
+/// The token or session of the old seat opens the new one, so it holds no secret.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct NextGame {
+    /// The id of the game to open.
+    pub game: String,
+    /// The asker's seat there.
+    pub seat: PlayerId,
+    /// What the other people who are at the table now are called, in seat order; bots are left out.
+    pub here: Vec<String>,
+    /// Whether the game there has begun.
+    pub started: bool,
+}
+
+/// The answer of `GET /api/games/{id}/next`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct NextGameBody {
+    /// The table that follows the game; null while nobody opened it and for a visitor without a seat there.
+    pub next: Option<NextGame>,
+}
+
 /// The body of `PATCH /api/games/{id}` and its answer: who may find the game.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
@@ -324,6 +345,17 @@ pub struct DeckBlockedBody {
     pub issues: Vec<Issue>,
 }
 
+/// The body of `POST /api/join` for a game that has started (409 `started`): whoever has the code may watch it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct StartedBody {
+    /// Always `started`.
+    pub error: LobbyErrorCode,
+    /// The refusal in plain words.
+    pub message: String,
+    /// The game the code names.
+    pub game: String,
+}
+
 /// The `error` code of a failed game browser request; the body is `{error, message}`.
 ///
 /// `message` is for people and may change, the code is for programs.
@@ -350,6 +382,12 @@ pub enum LobbyErrorCode {
     Started,
     /// 409: the seat was made with the game, not taken by a join, so it cannot be given back.
     NotClaimed,
+    /// 409: only a game that is over is played again.
+    NotOver,
+    /// 409: a lesson, a Delves fight or a tournament match is not played again.
+    NotAgain,
+    /// 409: the table is open again, and the caller's seat there was given up.
+    SeatGone,
     /// 413: the body is too large.
     PayloadTooLarge,
     /// 415: the body is not `application/json`.
@@ -370,7 +408,7 @@ pub enum LobbyErrorCode {
 
 impl LobbyErrorCode {
     /// Every code, in declaration order.
-    pub const ALL: [LobbyErrorCode; 17] = [
+    pub const ALL: [LobbyErrorCode; 20] = [
         LobbyErrorCode::InvalidRequest,
         LobbyErrorCode::InvalidName,
         LobbyErrorCode::Unauthenticated,
@@ -380,6 +418,9 @@ impl LobbyErrorCode {
         LobbyErrorCode::Full,
         LobbyErrorCode::Started,
         LobbyErrorCode::NotClaimed,
+        LobbyErrorCode::NotOver,
+        LobbyErrorCode::NotAgain,
+        LobbyErrorCode::SeatGone,
         LobbyErrorCode::PayloadTooLarge,
         LobbyErrorCode::UnsupportedMediaType,
         LobbyErrorCode::TooManyAttempts,
@@ -402,6 +443,9 @@ impl LobbyErrorCode {
             LobbyErrorCode::Full => "full",
             LobbyErrorCode::Started => "started",
             LobbyErrorCode::NotClaimed => "not_claimed",
+            LobbyErrorCode::NotOver => "not_over",
+            LobbyErrorCode::NotAgain => "not_again",
+            LobbyErrorCode::SeatGone => "seat_gone",
             LobbyErrorCode::PayloadTooLarge => "payload_too_large",
             LobbyErrorCode::UnsupportedMediaType => "unsupported_media_type",
             LobbyErrorCode::TooManyAttempts => "too_many_attempts",

@@ -15,6 +15,8 @@ import type { TableOptions } from '@/features/table/tableOptions'
 import { useViewport } from '@/features/table/useViewport'
 import { cn } from '@/lib/utils'
 import type { Fetch } from '@/net/api'
+import { AgainLink, useAgainOffer } from '@/features/again/AgainLink'
+import { api } from '@/net/api'
 import { createPlayStore, initialPlayState } from '@/play/store'
 import { indexById } from '@/play/view'
 import type { ObjectId, PlayerId, Replay, ReplayHead, ReplayMoment } from '@/protocol/generated'
@@ -83,6 +85,7 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   const [switching, setSwitching] = useState<Switch>(null)
   const shown = pages.get(seat)
   const steps = shown?.steps ?? first.steps
+  const offer = useAgainOffer(api, game)
   const cursor = useMemo(() => createCursor(steps), [steps])
   const last = first.total - 1
   // Steps grow in place as pages arrive; the table shows the wanted step once it has loaded, the last loaded till then.
@@ -210,7 +213,11 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   const flat = !phone && room.height < LANDSCAPE_MAX_HEIGHT && room.width > room.height
   const small = phone || flat
   const rows =
-    head === undefined || outline.moments.length > 0 || outline.rebuilt || outline.cutShort !== null
+    offer !== null ||
+    head === undefined ||
+    outline.moments.length > 0 ||
+    outline.rebuilt ||
+    outline.cutShort !== null
   const foot = small ? 0 : rows ? FOOT_PX : FOOT_LINE_PX
   const help = useMemo(
     () => (
@@ -319,6 +326,7 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
     onStep: go,
     onMoment: playMoment,
     highlights: flat ? null : <HighlightsButton playback={playback} />,
+    again: offer === null ? null : <AgainLink offer={offer} />,
     status: statusLine,
   }
   const seatSelect = (

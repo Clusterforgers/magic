@@ -2,6 +2,7 @@ import { XIcon } from 'lucide-react'
 import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { useGame, usePlay } from '@/features/game/gameContext'
+import { teamIsOut } from '../selectors'
 import { answerNotice, noticeAnswered, watchedNotices } from './watchedStore'
 import { mayLook, whoWatches } from './watcherWords'
 
@@ -14,7 +15,7 @@ export function WatchedNotice() {
   const { game, session } = useGame()
   const answered = useStore(watchedNotices, (state) => noticeAnswered(game, state.games))
   const who = usePlay((state) => whoWatches(mayLook(state.watchers)))
-  const quiet = usePlay((state) => state.handHidden || state.view?.spectator === true)
+  const quiet = usePlay((state) => state.handHidden || state.view?.spectator === true || teamIsOut(state))
   if (answered || quiet || who === '') return null
   return (
     <div

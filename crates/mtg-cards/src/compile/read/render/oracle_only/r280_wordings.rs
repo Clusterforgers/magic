@@ -10,6 +10,7 @@ use crate::effect::Effect;
 use crate::effect::ValueKind;
 use crate::modify::{Duration, Modification};
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Condition};
 use serde_json::{Value, json};
 
@@ -97,7 +98,7 @@ fn became_for_good(ability: &Ability, texts: &mut Vec<String>) {
     }
     let mut found = Vec::new();
     for text in crate::compile::written_variants(&twin) {
-        let Some((cost, rest)) = text.split_once(": ~ becomes ") else {
+        let Some((cost, rest)) = text.cut_once(": ~ becomes ") else {
             continue;
         };
         let Some(change) = rest.strip_suffix(" until end of turn.") else {
@@ -177,7 +178,7 @@ fn named_and_revealed(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (cost, rest) = text.split_once(": ")?;
+            let (cost, rest) = text.cut_once(": ")?;
             let (sentence, after) = rest.split_once('.')?;
             Some(format!(
                 "{cost}: Choose a card name, then reveal a card at random from your hand. If that card has the chosen name, {}.{after}",
@@ -227,7 +228,7 @@ fn x_not_zero(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter(|text| text.contains("{X}"))
-        .map(|text| match text.find(" Activate only") {
+        .map(|text| match text.place_of(" Activate only") {
             Some(at) => format!("{} X can't be 0.{}", &text[..at], &text[at..]),
             // A keyword's cost ("Kicker {X}. X can't be 0.") ends with no stop of its own.
             None if matches!(ability, Ability::Keyword(_)) => format!("{text}. X can't be 0."),
@@ -265,7 +266,7 @@ fn lost_while_tapped(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (cost, rest) = text.split_once(": ")?;
+            let (cost, rest) = text.cut_once(": ")?;
             let subject = rest.strip_suffix(" can't attack or block this turn.")?;
             let subject = super::twin_json::lowered(subject);
             Some(format!(
@@ -330,7 +331,7 @@ fn stolen_unless_paid(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (head, payer) = text.split_once(", draw a card unless that permanent's controller pays ")?;
+            let (head, payer) = text.cut_once(", draw a card unless that permanent's controller pays ")?;
             let head = head
                 .strip_suffix(" dies")
                 .or_else(|| head.strip_suffix(" is put into a graveyard from the battlefield"))?;
@@ -349,20 +350,20 @@ fn from_a_graveyard(ability: &Ability, texts: &mut Vec<String>) {
     let any = any.trim_start_matches('{').trim_end_matches('}');
     let twin = text_of(ability).and_then(|text| {
         text.contains(any)
-            .then(|| serde_json::from_str::<Ability>(&text.replace(&format!(",{any}"), "")).ok())
+            .then(|| serde_json::from_str::<Ability>(&text.swap_all(&format!(",{any}"), "")).ok())
             .flatten()
     });
     let Some(twin) = twin else {
         return;
     };
     for text in crate::compile::written_variants(&twin) {
-        let Some((cost, effect)) = text.split_once(": ") else {
+        let Some((cost, effect)) = text.cut_once(": ") else {
             continue;
         };
         if cost.matches(" from your graveyard").count() != 1 {
             continue;
         }
-        let cost = cost.replacen(" from your graveyard", " from a graveyard", 1);
+        let cost = cost.swap_once(" from your graveyard", " from a graveyard");
         let mut wordings = vec![format!("{cost}: {effect}")];
         let each_kind = effect
             .strip_suffix('.')
@@ -395,8 +396,8 @@ fn dies_this_turn(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (cost, rest) = text.split_once(": When target ")?;
-            let (object, _) = rest.split_once(" dies this turn, draw a card.")?;
+            let (cost, rest) = text.cut_once(": When target ")?;
+            let (object, _) = rest.cut_once(" dies this turn, draw a card.")?;
             Some(format!(
                 "{cost}: Choose target {object}. When that creature dies this turn, return that card to its owner's hand."
             ))
@@ -466,7 +467,7 @@ fn if_this_is_a_type(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ~ ")?;
+            let (head, rest) = text.cut_once(", ~ ")?;
             Some(format!("{head}, if ~ is {article} {noun}, it {rest}"))
         })
         .collect();
@@ -528,7 +529,7 @@ fn skip_after(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.matches(" and skip your next turn").count() == 1)
-        .map(|text| text.replacen(" and skip your next turn", ". Skip your next turn", 1))
+        .map(|text| text.swap_once(" and skip your next turn", ". Skip your next turn"))
         .collect();
     texts.extend(found);
 }
@@ -539,8 +540,8 @@ fn each_creature_cant(texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (cost, rest) = text.split_once(": Creatures with ")?;
-            let (filter, after) = rest.split_once(" can't ")?;
+            let (cost, rest) = text.cut_once(": Creatures with ")?;
+            let (filter, after) = rest.cut_once(" can't ")?;
             (!filter.contains(' ') || filter.starts_with("mana value"))
                 .then(|| format!("{cost}: Each creature with {filter} can't {after}"))
         })
@@ -558,7 +559,7 @@ fn several_lands_become(ability: &Ability, texts: &mut Vec<String>) {
     if !text.contains(x) || !text.contains("SetLandTypes") {
         return;
     }
-    let Some(twin) = serde_json::from_str::<Ability>(&text.replace(&format!(",{x}"), ""))
+    let Some(twin) = serde_json::from_str::<Ability>(&text.swap_all(&format!(",{x}"), ""))
         .ok()
         .or_else(|| serde_json::from_str(&text.replace(x, "")).ok())
     else {
@@ -576,7 +577,7 @@ fn several_lands_become(ability: &Ability, texts: &mut Vec<String>) {
             .into_iter()
             .filter(|text| text.matches(&single).count() == 1)
             .filter_map(|text| {
-                let at = text.find(&single)?.checked_sub(1)?;
+                let at = text.place_of(&single)?.checked_sub(1)?;
                 Some(format!(
                     "{}{several}{}",
                     &text[..at],
@@ -607,7 +608,7 @@ fn all_creature_types(ability: &Ability, texts: &mut Vec<String>) {
         .into_iter()
         .filter(|text| text.matches(" creature with ").count() == 1)
         .filter_map(|text| {
-            let at = text.find(" creature with ")?;
+            let at = text.place_of(" creature with ")?;
             let end = at + text[at..].find('.')?;
             let said = &text[at..end];
             (!said.contains(" until ") && !said.contains(" in addition "))
@@ -637,7 +638,7 @@ fn replaced(ability: &Ability, from: &Value, to: &Value) -> Option<Ability> {
     let text = text_of(ability)?;
     let (from, to) = (from.to_string(), to.to_string());
     text.contains(&from)
-        .then(|| serde_json::from_str(&text.replace(&from, &to)).ok())
+        .then(|| serde_json::from_str(&text.swap_all(&from, &to)).ok())
         .flatten()
 }
 

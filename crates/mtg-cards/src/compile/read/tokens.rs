@@ -6,6 +6,7 @@ mod forms;
 use super::subtypes::is_subtype;
 use crate::mana::ManaCostX;
 use crate::refs::{Ref, TargetSpec};
+use crate::seek::Seek as _;
 
 /// One token of a clause.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -194,7 +195,7 @@ fn pronoun(words: &[&str], at: usize, out: &[String]) -> Option<(String, usize)>
 fn then_as_sentence(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
-    while let Some((before, after)) = rest.split_once(", then ") {
+    while let Some((before, after)) = rest.cut_once(", then ") {
         out.push_str(before);
         out.push_str(". ");
         let mut chars = after.chars();

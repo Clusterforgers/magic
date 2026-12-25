@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings with "that creature" for counters put on the object of the trigger.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -22,7 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(" on it."))
-        .map(|text| text.replacen(" on it.", " on that creature.", 1))
+        .map(|text| text.swap_once(" on it.", " on that creature."))
         .collect();
     texts.extend(said);
 }

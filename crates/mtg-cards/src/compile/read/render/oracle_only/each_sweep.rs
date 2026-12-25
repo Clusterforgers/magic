@@ -2,6 +2,7 @@
 //! permanent with mana value X or less." A creature "that isn't all colors" is a comparison of its colors with five.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::super::{Form, phrase_text, variants};
@@ -56,7 +57,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 source
                     .iter()
                     .filter(|text| text.contains(&said))
-                    .map(|text| text.replacen(&said, &named, 1)),
+                    .map(|text| text.swap_once(&said, &named)),
             );
         }
     }

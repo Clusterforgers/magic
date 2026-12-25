@@ -1,24 +1,25 @@
-import { SmilePlusIcon } from 'lucide-react'
+import { Settings2Icon, SmilePlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { lazyPart } from '@/features/table/lazyPart'
-import { useFullBar } from '@/features/table/TableRules'
-import { ReactionRow } from './ReactionRow'
+import { useBarExtras } from '@/features/table/TableRules'
+import { REACTION_CELL, ReactionRow } from './ReactionRow'
 
 /** The settings, whose code comes as the panel opens, one press before they show. */
 const SETTINGS = lazyPart(() => import('./TalkSettings').then((module) => module.TalkMenu))
 
-/** What a reaction made now is about: the top of the stack by name, or the table. */
+/** What a reaction made now is about, while something waits on the stack: its top by name. */
 function About() {
   const spell = usePlay((state) => {
     const top = state.view?.stack.cards?.at(-1)
     return top === undefined ? null : state.objectsById[top]?.name || 'the stack'
   })
-  return (
+  return spell === null ? null : (
     <p data-slot="react-about" className="max-w-64 truncate px-2 pt-1 text-xs text-muted-foreground">
-      React to {spell ?? 'the table'}
+      React to {spell}
     </p>
   )
 }
@@ -33,7 +34,7 @@ export function ReactButton({ compact = false, inChat = false }: { compact?: boo
   const [open, setOpen] = useState(false)
   const [settings, setSettings] = useState(false)
   const gifs = usePlay((state) => state.gifKey !== null)
-  const full = useFullBar()
+  const full = useBarExtras() > 1
   const react = session.reactToTable
   if (react === undefined || (inChat && !full)) return null
   return (
@@ -62,7 +63,11 @@ export function ReactButton({ compact = false, inChat = false }: { compact?: boo
         <SmilePlusIcon aria-hidden="true" />
         {inChat ? 'React at the table' : null}
       </PopoverTrigger>
-      <PopoverContent aria-label="React" className={settings ? 'w-80 gap-1 p-3' : 'w-auto gap-1 p-1'}>
+      {/* It goes by fading alone, so the reactions stand still under the finger that pressed one. */}
+      <PopoverContent
+        aria-label="React"
+        className={cn('gap-1 data-[ending-style]:transform-none', settings ? 'w-80 p-3' : 'w-auto p-1')}
+      >
         {settings ? (
           <SETTINGS.Part offered={gifs} />
         ) : (
@@ -73,14 +78,17 @@ export function ReactButton({ compact = false, inChat = false }: { compact?: boo
                 react(emoji, session.store.getState().view?.stack.cards?.at(-1))
                 setOpen(false)
               }}
-            />
-            <button
-              type="button"
-              onClick={() => setSettings(true)}
-              className="h-8 rounded-md text-sm text-muted-foreground outline-primary hover:bg-muted focus-visible:outline-2 pointer-coarse:h-11"
             >
-              Chat settings
-            </button>
+              <button
+                type="button"
+                title="Chat settings"
+                aria-label="Chat settings"
+                onClick={() => setSettings(true)}
+                className={cn(REACTION_CELL, 'text-muted-foreground')}
+              >
+                <Settings2Icon aria-hidden="true" className="size-4" />
+              </button>
+            </ReactionRow>
           </>
         )}
       </PopoverContent>

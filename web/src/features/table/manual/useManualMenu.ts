@@ -6,6 +6,8 @@ import { clausesOf, opensClauses, showClauses } from './clauses'
 import { useMenuStore } from './menuStore'
 import type { MenuStore } from './menuStore'
 import { pressedByFinger } from '../pointerRest'
+import { anchorOf, usePreviewStore } from '../preview'
+import { fromKey } from '@/lib/cardHold'
 import { useArmed, usePickStore } from './panel/pick'
 
 /** The events that open the menu of one card; spread them on its element. Empty where there is no menu to open. */
@@ -38,13 +40,15 @@ function openBelow(store: MenuStore, id: ObjectId, element: HTMLElement): void {
 }
 
 /**
- * What opens the manual menu of a card: a right click and the keyboard (`m`, the Menu key, Shift+F10) while the
- * card is focused; a finger held on it opens its preview, which has a Commands button. A seat that only watches has none, and the browser's own menu stays. A card with
+ * What opens the manual menu of a card: a right click, which also keeps the card large beside it, and the keyboard
+ * (`m`, the Menu key, Shift+F10) while the card is focused; a card held opens its preview, which has a Commands button. A
+ * seat that only watches has none, and its right click reads the card. A card with
  * clauses left to the table also lists them on `h`, for a seat that plays and one that watches.
  */
 export function useManualMenu(id: ObjectId): ManualMenuHandlers {
   const store = useMenuStore()
   const picks = usePickStore()
+  const preview = usePreviewStore()
   const armed = useArmed()
   const plays = usePlay((state) => state.seat !== null && state.view?.spectator !== true)
   const clauses = usePlay((state) => {
@@ -73,11 +77,13 @@ export function useManualMenu(id: ObjectId): ManualMenuHandlers {
     return {
       onContextMenu(event) {
         event.preventDefault()
-        // A finger held on a card reads it (`fingerHold.ts`); the preview it opens leads on to this menu.
+        // A finger held on a card reads it (`lib/cardHold.ts`); the preview it opens leads on to this menu.
         if (pressedByFinger()) return
         // The Menu key and Shift+F10 report no position; the card's corner stands for it.
-        if (event.clientX === 0 && event.clientY === 0) openBelow(store, id, event.currentTarget)
-        else openAt(store, id, event.currentTarget, event.clientX, event.clientY)
+        if (fromKey(event)) return openBelow(store, id, event.currentTarget)
+        // The card stays large beside its commands (`useReading.ts`), so a right click reads it too.
+        preview.pin(id, anchorOf(event.currentTarget), undefined, undefined, true)
+        openAt(store, id, event.currentTarget, event.clientX, event.clientY)
       },
       onKeyDown(event) {
         if (lists(event) || event.target !== event.currentTarget || !opensMenu(event)) return
@@ -85,5 +91,5 @@ export function useManualMenu(id: ObjectId): ManualMenuHandlers {
         openBelow(store, id, event.currentTarget)
       },
     }
-  }, [store, picks, armed, plays, clauses, id])
+  }, [store, picks, preview, armed, plays, clauses, id])
 }

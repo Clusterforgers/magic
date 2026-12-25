@@ -5,6 +5,7 @@
 use super::{Effect, Ref, Writer};
 use crate::modify::{Duration, GameRule, Prohibited};
 use crate::refs::{Pred, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, StatKind};
 
 /// The words of an amount equal to the revealed card's mana value.
@@ -58,7 +59,7 @@ impl Writer<'_> {
                 sentences.push(format!("~ deals damage {EQUAL} to that player"));
                 continue;
             }
-            let as_x: Effect = serde_json::from_str(&text.replace(&valued, "\"X\"")).ok()?;
+            let as_x: Effect = serde_json::from_str(&text.swap_all(&valued, "\"X\"")).ok()?;
             let plain = self.effect(&as_x)?;
             sentences.push(said_of_the_revealed(&plain)?);
         }
@@ -84,7 +85,7 @@ fn said_of_the_revealed(plain: &str) -> Option<String> {
             return Some(format!("{who}{} life {EQUAL}", &verb[..verb.len() - 7]));
         }
     }
-    if let Some((source, to)) = plain.split_once(" deals X damage to ") {
+    if let Some((source, to)) = plain.cut_once(" deals X damage to ") {
         let to = if to.starts_with("target ") {
             "that player"
         } else {

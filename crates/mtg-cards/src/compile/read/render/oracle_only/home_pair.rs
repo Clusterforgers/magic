@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wording of a spell that returns its first and second target to their owners' hands.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -35,8 +36,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "Return target A to its owner's hand. Return target B to its owner's hand." as one sentence.
 fn paired(text: &str) -> Option<String> {
     let (first, second) = text
-        .split_once(". Return target ")
-        .or_else(|| text.split_once(". Then return target "))?;
+        .cut_once(". Return target ")
+        .or_else(|| text.cut_once(". Then return target "))?;
     let a = first
         .strip_prefix("Return target ")?
         .strip_suffix(" to its owner's hand")?;

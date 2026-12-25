@@ -8,6 +8,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::effect::{Effect, PhaseKind};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// Whether the ability adds one combat phase after an untap.
@@ -25,9 +26,9 @@ fn energy_then_pay(texts: &[String]) -> Vec<String> {
         .iter()
         .filter(|text| text.contains("{E} and you may pay "))
         .map(|text| {
-            text.replace("{E} and you may pay ", "{E}, then you may pay ")
-                .replace(". If you do, untap ", ". If you pay, untap ")
-                .replace(
+            text.swap_all("{E} and you may pay ", "{E}, then you may pay ")
+                .swap_all(". If you do, untap ", ". If you pay, untap ")
+                .swap_all(
                     " you control and after this phase",
                     " you control, and after this phase",
                 )
@@ -40,8 +41,8 @@ fn untap_it_and_all(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_once("untap ~. Untap all ")?;
-            let (group, rest) = tail.split_once(" you control. Then after this phase")?;
+            let (head, tail) = text.cut_once("untap ~. Untap all ")?;
+            let (group, rest) = tail.cut_once(" you control. Then after this phase")?;
             Some(format!(
                 "{head}untap it and all {group} you control. After this phase{rest}"
             ))
@@ -70,7 +71,7 @@ fn most_life(ability: &Ability) -> Option<Vec<String>> {
     let said = variants(&plain)
         .into_iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_once(", ")?;
+            let (head, tail) = text.cut_once(", ")?;
             Some(format!(
                 "{head}, if it's attacking the player with the most life or tied for most life, {tail}"
             ))
@@ -88,9 +89,9 @@ fn each_attacking(texts: &[String]) -> Vec<String> {
         .filter(|text| text.contains("an additional combat phase"))
         .filter_map(|text| {
             let said = text
-                .replace("untap all attacking creatures", "untap each attacking creature")
-                .replace(". Then after this phase,", ". After this phase,")
-                .replace(
+                .swap_all("untap all attacking creatures", "untap each attacking creature")
+                .swap_all(". Then after this phase,", ". After this phase,")
+                .swap_all(
                     "If it's the first combat phase of your turn, after this phase, there is an additional combat phase.",
                     "If it's the first combat phase of your turn, there is an additional combat phase after this phase.",
                 );

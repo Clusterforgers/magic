@@ -14,8 +14,9 @@ import { MOST_KEYS, useWatchKeys } from './useWatchKeys'
 const NO_SEATS: readonly PlayerId[] = []
 
 /** What a spectator sees from their side, in one line. */
-function sightWords({ side, tableOnly }: Watching, name: string, hidden: boolean): string {
+function sightWords({ side, tableOnly, out }: Watching, name: string, hidden: boolean): string {
   if (tableOnly) return 'You have had a seat in this game, so every hand stays hidden.'
+  if (side === null && out) return 'Watch from a side to see that hand.'
   if (side === null) return 'Every hand stays hidden from here.'
   return hidden ? `Only ${name} sees their cards.` : `You see ${name}'s hand.`
 }
@@ -65,14 +66,21 @@ function SideButton({ label, words, chosen, onPick, hint, seat, hidden = false }
 /**
  * What stands where a player has the pass controls, for a spectator of a running game: beside whom they sit, what they
  * see from there, the table's own side beside it, and one button for each player's. The keys 1 to 9 and 0 do the
- * same. An account that holds or held a seat of the game reads why it has no side to choose.
+ * same. A player who is out with their team has the same dock and chooses among those who still play. An account that holds or held a seat of the game reads why it has no side to choose.
  */
 export function WatchDock({ watching }: { watching: Watching }) {
-  const { side, tableOnly } = watching
+  const { side, tableOnly, out } = watching
   const namer = useSeatNamer()
   const go = useWatchFrom()
   const coarse = useCoarsePointer()
-  const seats = usePlay(useShallow((state) => state.view?.players.map((player) => player.seat) ?? NO_SEATS))
+  // A player who is out has no hand left to look at, so nobody who left the game with them is a side.
+  const seats = usePlay(
+    useShallow(
+      (state) =>
+        state.view?.players.filter((player) => !out || player.lost === null).map((player) => player.seat) ??
+        NO_SEATS,
+    ),
+  )
   const hiding = usePlay(useShallow((state) => seats.filter((seat) => hidesHand(state, seat))))
   useWatchKeys(tableOnly ? NO_SEATS : seats, go)
   const name = side === null ? '' : namer(side)
@@ -89,7 +97,11 @@ export function WatchDock({ watching }: { watching: Watching }) {
           <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
             <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
             <span className="truncate">
-              {side === null ? 'Watching the table' : `Watching from ${name}'s side`}
+              {side === null
+                ? out
+                  ? 'You are out of the game'
+                  : 'Watching the table'
+                : `Watching from ${name}'s side`}
             </span>
           </p>
           <p className="text-xs text-pretty text-muted-foreground">{sightWords(watching, name, hidden)}</p>

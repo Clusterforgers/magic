@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Adds the wordings of a trigger whose only step changes the creature of the event until end of turn.
@@ -27,7 +28,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     let said: Vec<String> = texts
         .iter()
-        .filter_map(|text| text.split_once(", Until end of turn, it "))
+        .filter_map(|text| text.cut_once(", Until end of turn, it "))
         .filter_map(|(event, step)| {
             let step = step.strip_suffix('.')?;
             Some(format!("{event}, that creature {step} until end of turn."))

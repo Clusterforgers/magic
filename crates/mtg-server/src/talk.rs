@@ -111,6 +111,11 @@ impl Room {
         }
     }
 
+    /// What `seat` is called; empty for a seat nobody holds.
+    pub(crate) fn seat_name(&self, seat: PlayerId) -> &str {
+        self.names.get(seat.index()).map_or("", String::as_str)
+    }
+
     /// Notes who holds `seat` now; what the one before them said stays under their name and is nobody's here.
     pub(crate) fn seat(&mut self, seat: PlayerId, name: &str) {
         if let Some(slot) = self.names.get_mut(seat.index()) {

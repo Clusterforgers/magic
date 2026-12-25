@@ -6,7 +6,7 @@ export interface TourStep {
   id: string
   /** At most 28 characters. */
   title: string
-  /** At most 160 characters; `{look}` is the verb of a look, as in a lesson's text. */
+  /** At most 160 characters; `{look}` and `{read}` stand for the device's own words, as in a lesson's text. */
   text: string
   /** The anchors that may be lit, the first drawn wins; none drawn centres the card. */
   at: readonly Target[]
@@ -75,7 +75,7 @@ export const TOUR: readonly TourStep[] = [
   {
     id: 'cards',
     title: 'Reading cards',
-    text: '{look} a card to see it large with its rules, its counters and what affects it.',
+    text: '{look} a card to see it large with its rules and what affects it. {read}',
     at: ['board:*', 'hand:*'],
   },
   {

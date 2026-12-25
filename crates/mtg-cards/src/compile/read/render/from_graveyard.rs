@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// "If this card is in your graveyard".
@@ -75,7 +76,7 @@ pub(super) fn from_your_graveyard(texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("return ~ to its owner's hand"))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 "return ~ to its owner's hand",
                 "return ~ from your graveyard to your hand",
             )
@@ -89,22 +90,22 @@ pub(super) fn say(texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (event, tail) = text.split_once(", ")?;
+            let (event, tail) = text.cut_once(", ")?;
             Some(format!(
                 "{event}, if this card is in your graveyard, {tail}"
             ))
         })
         .collect();
-    *texts = said
-        .iter()
-        .cloned()
-        .chain(
-            said.iter()
-                .map(|text| text.replace("return ~ to its owner's hand", "return it to your hand")),
-        )
-        .chain(
-            said.iter()
-                .map(|text| text.replace("return ~ to its owner's hand", "return ~ to your hand")),
-        )
-        .collect();
+    *texts =
+        said.iter()
+            .cloned()
+            .chain(said.iter().map(|text| {
+                text.swap_all("return ~ to its owner's hand", "return it to your hand")
+            }))
+            .chain(
+                said.iter().map(|text| {
+                    text.swap_all("return ~ to its owner's hand", "return ~ to your hand")
+                }),
+            )
+            .collect();
 }

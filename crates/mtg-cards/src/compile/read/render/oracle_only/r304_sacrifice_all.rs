@@ -7,6 +7,7 @@ use super::bare::with_effects;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Adds "sacrifice all <kind> you control" for a sacrifice whose count is the number of the permanents it sacrifices.
@@ -46,7 +47,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let meant = format!("acrifice all {all}");
     for text in variants(&bare) {
         if text.contains(&said) {
-            let text = text.replacen(&said, &meant, 1);
+            let text = text.swap_once(&said, &meant);
             if !texts.contains(&text) {
                 texts.push(text);
             }

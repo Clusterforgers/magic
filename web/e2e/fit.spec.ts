@@ -60,7 +60,7 @@ const THINGS = {
   primary: '[data-region="controls"] [data-slot="primary-action"]',
   keep: '[data-decision="Mulligan"] button',
   result: '#over-title',
-  again: 'main a[href="/new"]',
+  again: '[data-slot="table-again"] button',
 } as const
 
 type Thing = keyof typeof THINGS

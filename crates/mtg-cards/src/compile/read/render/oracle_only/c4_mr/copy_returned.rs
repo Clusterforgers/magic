@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The return of the copied spell, which the plain twin leaves out.
 const RETURN: &str = r#",{"Move":{"what":{"Target":0},"to":"Hand"}}"#;
@@ -12,7 +13,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = twin_variants(ability, RETURN, "")
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.strip_prefix("Copy target ")?.split_once(". ")?;
+            let (head, rest) = text.strip_prefix("Copy target ")?.cut_once(". ")?;
             Some(format!(
                 "Copy target {head}, then return it to its owner's hand. {rest}"
             ))

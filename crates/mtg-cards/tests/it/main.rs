@@ -34,6 +34,7 @@ mod generated;
 mod gf1_bindings;
 mod gf1_same_words;
 mod hand_written;
+mod kept_verdicts;
 mod l290_writers;
 mod l293_cards;
 mod l31a_logs;
@@ -189,3 +190,7 @@ mod transform_cards;
 mod un34_sheets;
 mod us38_mana_cost;
 mod vocabulary;
+
+/// Judging a card is many small texts, which this allocator serves sooner than the one of the system.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

@@ -2,6 +2,7 @@
 //! name is written as a subtype no card has ("each W16aname creature you control") and the words are swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -40,7 +41,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 (capitalized(from), capitalized(to)),
             ] {
                 if text.contains(&from) {
-                    texts.push(text.replace(&from, &to));
+                    texts.push(text.swap_all(&from, &to));
                 }
             }
         }

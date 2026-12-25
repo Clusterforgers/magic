@@ -7,6 +7,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The wordings of a reveal for mana, each the wording of the same ability with only the mana added and the reveal put
@@ -25,14 +26,14 @@ pub(super) fn r301b_wordings(
         .collect::<Vec<_>>();
     let mut found = Vec::new();
     for text in written(&plain) {
-        let Some((head, added)) = text.split_once(": Add ") else {
+        let Some((head, added)) = text.cut_once(": Add ") else {
             continue;
         };
         let Some(added) = added.strip_suffix('.') else {
             continue;
         };
         // A restriction on the mana follows as a sentence of its own ("Spend this mana only on costs that contain {X}.").
-        let (added, rest) = match added.split_once(". ") {
+        let (added, rest) = match added.cut_once(". ") {
             Some((added, rest)) => (added, format!(" {rest}.")),
             None => (added, String::new()),
         };

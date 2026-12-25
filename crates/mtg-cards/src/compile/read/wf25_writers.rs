@@ -4,6 +4,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::counters;
@@ -225,7 +226,7 @@ fn wf25_removed_wordings(
     };
     let removed = format!("Remove X {name}s from ~");
     for text in written(&twin) {
-        let Some((cost, add)) = text.split_once(": ") else {
+        let Some((cost, add)) = text.cut_once(": ") else {
             continue;
         };
         let Some(mana) = add
@@ -237,7 +238,7 @@ fn wf25_removed_wordings(
         if !cost.contains(&removed) || mana.contains(' ') {
             continue;
         }
-        let cost = cost.replacen(&removed, &format!("Remove any number of {name}s from ~"), 1);
+        let cost = cost.swap_once(&removed, &format!("Remove any number of {name}s from ~"));
         let each = format!("for each {name} removed this way");
         let said = if first {
             format!("{cost}: Add {mana}, then add an additional {mana} {each}.")
@@ -425,7 +426,7 @@ fn split_head<'t>(text: &'t str, heads: &[String]) -> Option<(&'t str, &'t str)>
         .filter_map(|head| {
             // "When" and "Whenever" are one head (CR 603.1).
             let (_, core) = head.split_once(' ')?;
-            let at = text.find(&format!("{core}, "))?;
+            let at = text.place_of(&format!("{core}, "))?;
             (at <= "Whenever ".len()).then(|| text.split_at(at + core.len()))
         })
         .max_by_key(|(head, _)| head.len())
@@ -491,7 +492,7 @@ fn wf25_event_object_wordings(
                     };
                     let step = format!(" {phrase}~");
                     whole &= rest.matches(&step).count() == 1;
-                    rest = rest.replacen(&step, &format!(" {phrase}{name}"), 1);
+                    rest = rest.swap_once(&step, &format!(" {phrase}{name}"));
                 }
                 if !whole {
                     continue;
@@ -516,17 +517,17 @@ const REWRITES: [fn(&str) -> Option<String>; 8] = [
     // "tap that creature and it doesn't untap during its controller's next untap step"
     |text| {
         let joined = text
-            .replace(
+            .swap_all(
                 ". That creature doesn't untap during",
                 " and it doesn't untap during",
             )
-            .replace(". It doesn't untap during", " and it doesn't untap during");
+            .swap_all(". It doesn't untap during", " and it doesn't untap during");
         (joined != text).then_some(joined)
     },
     |text| {
         text.contains(". That creature doesn't untap during")
             .then(|| {
-                text.replace(
+                text.swap_all(
                     ". That creature doesn't untap during",
                     ". It doesn't untap during",
                 )
@@ -535,7 +536,7 @@ const REWRITES: [fn(&str) -> Option<String>; 8] = [
     // The object of the event is one object.
     |text| {
         text.contains(". They can't be regenerated")
-            .then(|| text.replace(". They can't be regenerated", ". It can't be regenerated"))
+            .then(|| text.swap_all(". They can't be regenerated", ". It can't be regenerated"))
     },
     |text| {
         [". They can't be regenerated", ". It can't be regenerated"]
@@ -545,19 +546,19 @@ const REWRITES: [fn(&str) -> Option<String>; 8] = [
     },
     // "Whenever a permanent you control enters tapped": the state it enters in, said after the verb.
     |text| {
-        let (head, rest) = text.split_once(" enters, ")?;
-        let (opener, object) = head.split_once(" a tapped ")?;
+        let (head, rest) = text.cut_once(" enters, ")?;
+        let (opener, object) = head.cut_once(" a tapped ")?;
         Some(format!("{opener} a {object} enters tapped, {rest}"))
     },
     // A card put into your graveyard is yours: "put that card on top of your library".
     |text| {
-        let (head, rest) = text.split_once(", ")?;
+        let (head, rest) = text.cut_once(", ")?;
         if !head.contains(" into your graveyard") {
             return None;
         }
         let yours = rest
-            .replace(" its owner's library", " your library")
-            .replace(" its owner's hand", " your hand");
+            .swap_all(" its owner's library", " your library")
+            .swap_all(" its owner's hand", " your hand");
         (yours != rest).then(|| format!("{head}, {yours}"))
     },
     // "Whenever a land is tapped for mana": whoever taps it.
@@ -569,7 +570,7 @@ const REWRITES: [fn(&str) -> Option<String>; 8] = [
     |text| {
         text.contains(", after this phase, there is an additional combat phase")
             .then(|| {
-                text.replace(
+                text.swap_all(
                     ", after this phase, there is an additional combat phase",
                     ", there is an additional combat phase after this phase",
                 )
@@ -687,13 +688,13 @@ fn wf25_block_wordings(texts: &mut Vec<String>) {
     let mut more = Vec::new();
     for text in texts.iter() {
         if text.contains("can block any number of creatures") {
-            more.push(text.replace(
+            more.push(text.swap_all(
                 "can block any number of creatures",
                 "can block an additional ninety-nine creatures each combat",
             ));
         }
-        if let Some((before, after)) = text.split_once("can't block ")
-            && let Some((blocked, rest)) = after.split_once(" and can't be blocked by ")
+        if let Some((before, after)) = text.cut_once("can't block ")
+            && let Some((blocked, rest)) = after.cut_once(" and can't be blocked by ")
             && let Some(tail) = rest.strip_prefix(blocked)
         {
             more.push(format!(

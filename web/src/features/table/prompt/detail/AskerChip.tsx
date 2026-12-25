@@ -88,6 +88,7 @@ function Chip({
       ? light
       : {
           onClick: preview.onClick,
+          onContextMenu: preview.onContextMenu,
           onPointerEnter: (event: Parameters<typeof preview.onPointerEnter>[0]) => {
             light.onPointerEnter?.()
             preview.onPointerEnter(event)

@@ -20,6 +20,7 @@ ts-rs.workspace = true
 workspace = true
 
 [dev-dependencies]
+mtg-features.workspace = true
 mtg-import.workspace = true
 mtg-testkit.workspace = true
 proptest.workspace = true

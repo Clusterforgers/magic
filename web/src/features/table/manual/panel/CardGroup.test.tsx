@@ -115,19 +115,31 @@ describe('choosing the card', () => {
     expect(picked()).toContain('Wolf')
   })
 
-  it('takes a tap of a finger, and a long press does not open the card menu while it waits', () => {
+  it('takes a tap of a finger, while a finger held reads the card and picks nothing', () => {
     vi.useFakeTimers()
-    renderPick()
-    act(() => pickButton().click())
-    fireEvent.pointerDown(cardButton(MINE), { pointerType: 'touch', clientX: 10, clientY: 10 })
-    act(() => {
-      vi.advanceTimersByTime(800)
-    })
-    expect(screen.queryByRole('menu')).toBeNull()
-    fireEvent.pointerUp(cardButton(MINE), { pointerType: 'touch' })
-    fireEvent.click(cardButton(MINE))
-    expect(picked()).toContain('Grizzly Bears')
-    vi.useRealTimers()
+    try {
+      renderPick()
+      act(() => pickButton().click())
+      const touch = (ms: number): void => {
+        fireEvent.pointerDown(cardButton(MINE), { pointerType: 'touch', clientX: 10, clientY: 10 })
+        act(() => {
+          vi.advanceTimersByTime(ms)
+        })
+        fireEvent.pointerUp(cardButton(MINE), { pointerType: 'touch' })
+        fireEvent.click(cardButton(MINE))
+        act(() => {
+          vi.advanceTimersByTime(1000)
+        })
+      }
+      touch(800)
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(picked()).toBeNull()
+      expect(document.querySelector('[data-slot="pick-banner"]')).not.toBeNull()
+      touch(50)
+      expect(picked()).toContain('Grizzly Bears')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('takes a right click too, without opening the menu', async () => {

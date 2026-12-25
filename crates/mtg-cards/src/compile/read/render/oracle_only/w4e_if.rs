@@ -10,6 +10,7 @@ use super::super::super::facts;
 use super::super::pattern_text;
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, CounterKind, TurnTally};
 
 /// The wordings of a trigger with an intervening condition; `bodies` writes the trigger without it.
@@ -69,8 +70,8 @@ fn it_after_named(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", if ")?;
-            let (condition, effect) = rest.split_once(", ")?;
+            let (head, rest) = text.cut_once(", if ")?;
+            let (condition, effect) = rest.cut_once(", ")?;
             let effect = effect.strip_suffix(" ~.")?;
             condition
                 .contains('~')
@@ -84,7 +85,7 @@ fn you_draw(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter(|text| text.ends_with(", draw a card."))
-        .map(|text| text.replace(", draw a card.", ", you draw a card."))
+        .map(|text| text.swap_all(", draw a card.", ", you draw a card."))
         .collect()
 }
 

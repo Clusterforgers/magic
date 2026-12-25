@@ -14,6 +14,7 @@ use crate::compile::ClauseKind;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 use crate::value::{Amount, Cmp, Condition, CounterKind, DieResult};
 
@@ -268,14 +269,14 @@ fn read_roll(
         let end = rest.find(|c: char| !c.is_ascii_digit())?;
         (rest[..end].parse::<u32>().ok()?, &rest[end..])
     } else {
-        let (word, rest) = rest.split_once("-sided dice")?;
+        let (word, rest) = rest.cut_once("-sided dice")?;
         (number_word(word)?, rest)
     };
     if let Some(rest) = rest.strip_prefix(". ") {
         return Some((sides, Amount::X, rest.to_owned()));
     }
     let rest = rest.strip_prefix(", where X is ")?;
-    let (words, rest) = rest.split_once(". ")?;
+    let (words, rest) = rest.cut_once(". ")?;
     let twin = read(&format!("Draw cards equal to {words}."), ClauseKind::Spell)?;
     let Ability::Spell { effects, .. } = twin else {
         return None;
@@ -295,7 +296,7 @@ fn read_steps(
     let mut steps = Vec::new();
     for sentence in text.split_inclusive(". ").map(str::trim) {
         if let Some(rest) = sentence.strip_prefix("If you rolled ") {
-            let (result, rest) = rest.split_once(" exactly ")?;
+            let (result, rest) = rest.cut_once(" exactly ")?;
             let times = rest.strip_suffix(" times, you win the game.")?;
             steps.push(Effect::If {
                 condition: Condition::Compare {
@@ -314,7 +315,7 @@ fn read_steps(
             _ => None,
         };
         let (which, body) = if let Some(rest) = sentence.strip_prefix("For each ") {
-            let (words, body) = rest.split_once(", ")?;
+            let (words, body) = rest.cut_once(", ")?;
             (parity(words)?, capitalized(body))
         } else {
             let (body, words) = sentence.rsplit_once(" for each ")?;
@@ -349,7 +350,7 @@ pub(super) fn r5507_read(
     let found = if let Some(rest) = entering {
         let (sides, count, rest) = read_roll(rest, &mut read)?;
         let tail = rest.strip_prefix("It enters with a number of ")?;
-        let (kind, _) = tail.split_once(" counters on it equal to the total of those results")?;
+        let (kind, _) = tail.cut_once(" counters on it equal to the total of those results")?;
         let counter: CounterKind =
             serde_json::from_value(serde_json::Value::String(kind.to_owned())).ok()?;
         Ability::Replacement {
@@ -365,7 +366,9 @@ pub(super) fn r5507_read(
             from: ZoneKind::Battlefield,
         }
     } else {
-        let at = text.find("roll X ").or_else(|| text.find("Roll X "))?;
+        let at = text
+            .place_of("roll X ")
+            .or_else(|| text.place_of("Roll X "))?;
         let (head, rest) = text.split_at(at);
         let mut twin = read(
             &format!(

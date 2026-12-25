@@ -12,6 +12,7 @@ use crate::cost::{Cost, CostItem};
 use crate::keyword::Keyword;
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 
 /// The keywords a card in these zones can be given, as the words of the card: those with a mana cost and retrace.
 const GIVEN: [&str; 8] = [
@@ -79,8 +80,12 @@ pub(super) fn texts(affected: &Ref, mods: &[Modification]) -> Vec<String> {
         return Vec::new();
     };
     let each = phrase_text(selector, Form::Count).map(|cards| format!("Each {cards} has {given}"));
-    let all = phrase_text(selector, Form::All)
-        .map(|cards| format!("{} have {given}", cards.replace(" from your ", " in your ")));
+    let all = phrase_text(selector, Form::All).map(|cards| {
+        format!(
+            "{} have {given}",
+            cards.swap_all(" from your ", " in your ")
+        )
+    });
     each.into_iter().chain(all).collect()
 }
 

@@ -8,6 +8,7 @@ use super::bare::with_effects;
 use super::conditions::phrases;
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Condition};
 
 /// The blow of a branch: its recipient and amount, with no source of its own.
@@ -63,7 +64,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     );
     for first in variants(&base) {
         for second in variants(&high) {
-            let Some(at) = second.find(" damage") else {
+            let Some(at) = second.place_of(" damage") else {
                 continue;
             };
             let head = &second[..at + " damage".len()];

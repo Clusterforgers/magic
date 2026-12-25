@@ -8,6 +8,7 @@ use super::as_long_as;
 use super::statics::subjects;
 use crate::ability::Ability;
 use crate::modify::{Blocking, CombatQuirk, GameRule, Modification, TapPowerAs};
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use super::selectors::{Form, phrase_text};
@@ -103,7 +104,7 @@ fn unblocked(who: &Ref) -> Vec<(String, bool)> {
 
 /// "creatures you control" as "creature you control": the group's noun in the singular.
 fn singular(group: &str) -> String {
-    group.replacen("creatures", "creature", 1)
+    group.swap_once("creatures", "creature")
 }
 
 /// The text with its first letter in lower case.

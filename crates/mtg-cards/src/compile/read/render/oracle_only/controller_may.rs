@@ -7,6 +7,7 @@ use super::bare::with_effects;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a trigger whose effect is a draw the controller of the object of the event may make.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -37,12 +38,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         if !text.ends_with(", that permanent's controller draws a card.") {
             continue;
         }
-        let said = text.replacen(
+        let said = text.swap_once(
             ", that permanent's controller draws a card.",
             ", its controller may draw a card.",
-            1,
         );
-        texts.push(said.replacen(" to an opponent,", " to one of your opponents,", 1));
+        texts.push(said.swap_once(" to an opponent,", " to one of your opponents,"));
         texts.push(said);
     }
 }

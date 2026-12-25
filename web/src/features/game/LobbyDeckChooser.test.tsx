@@ -470,10 +470,8 @@ describe('Ready needs a deck', () => {
   it('disables Ready for a seat without a deck, with the reason beside it and the table told', async () => {
     await openChooser()
     expect(ready()).toBeDisabled()
-    expect(document.querySelector('[data-slot="ready-hint"]')).toHaveTextContent(
-      /^Ready needs a deck\. Choose one under Your deck\./,
-    )
-    expect(current()).toBe('You have no deck yet. Choose one to press Ready.')
+    expect(document.querySelector('[data-slot="ready-hint"]')).toHaveTextContent(/^Ready needs a deck\./)
+    expect(current()).toBe('No deck yet.')
     expect(document.querySelector('[data-slot="lobby-summary"]')).toHaveTextContent(
       '0 of 2 ready, waiting for you to choose a deck and Bo to press Ready',
     )

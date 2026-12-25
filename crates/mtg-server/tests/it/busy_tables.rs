@@ -7,7 +7,7 @@ use crate::common::{self, Client, FlakyStore, game_id, roomy};
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::{Answer, Decision, Engine};
@@ -18,6 +18,7 @@ use mtg_server::bots::{
 use mtg_server::registry::Removal;
 use mtg_server::{MemoryStore, spawn_game_with};
 use mtg_testkit::brain::SeatBrain;
+use mtg_testkit::stopwatch::Stopwatch;
 use tokio::sync::watch;
 
 /// How long a request may take while a table is busy.
@@ -73,10 +74,10 @@ async fn the_runtime_answers_while_a_bot_thinks() {
     .await;
 
     // The one runtime thread is free: a timer fires on time and the table answers at once.
-    let asked = Instant::now();
+    let asked = Stopwatch::start();
     tokio::time::sleep(Duration::from_millis(20)).await;
     let status = handle.status().await.unwrap();
-    let took = asked.elapsed();
+    let took = asked.awake();
     assert!(
         thinking.load(Ordering::SeqCst),
         "the bot was still thinking"
@@ -118,12 +119,12 @@ async fn a_list_takes_the_last_published_status_of_a_table_whose_write_stalls() 
     let waited = tokio::time::timeout(Duration::from_millis(500), handle.status()).await;
     assert!(waited.is_err(), "the actor answered during its write");
     // ... while a list's question comes back at once with what the table published.
-    let asked = Instant::now();
+    let asked = Stopwatch::start();
     let glanced = handle
         .status_within(Duration::from_millis(100))
         .await
         .unwrap();
-    let took = asked.elapsed();
+    let took = asked.awake();
     assert!(took < QUICK, "the list waited {took:?}");
     assert!(glanced.started);
     assert_eq!(glanced.connected, before.connected);

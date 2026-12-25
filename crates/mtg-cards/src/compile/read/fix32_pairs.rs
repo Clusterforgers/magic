@@ -6,6 +6,7 @@ use super::render::written_variants;
 use crate::ability::Ability;
 use crate::modify::GameRule;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 /// Every wording of the two abilities as one sentence; empty for any other two.
@@ -70,7 +71,7 @@ fn cant_both(first: &Ability, second: &Ability) -> Vec<String> {
     let backs = written_variants(second);
     let mut texts = Vec::new();
     for front in written_variants(first) {
-        let Some((subject, rest)) = front.split_once(" can't ") else {
+        let Some((subject, rest)) = front.cut_once(" can't ") else {
             continue;
         };
         for back in &backs {

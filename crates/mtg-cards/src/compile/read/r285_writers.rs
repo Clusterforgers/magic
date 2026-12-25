@@ -5,6 +5,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -53,7 +54,7 @@ pub(super) fn r285_wordings(ability: &Ability, texts: &mut Vec<String>) {
     let fights: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(", you may it fights "))
-        .map(|text| text.replace(", you may it fights ", ", you may have it fight "))
+        .map(|text| text.swap_all(", you may it fights ", ", you may have it fight "))
         .collect();
     texts.extend(fights);
     let creature_types: Vec<String> = texts
@@ -819,7 +820,7 @@ fn monarch_controls(value: &Value) -> Vec<String> {
 /// "except it's a Reflection in addition to its other creature types": the copy's added creature type said as the card
 /// says it.
 fn other_creature_types(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(" in addition to its other types")?;
+    let (head, tail) = text.cut_once(" in addition to its other types")?;
     let (_, word) = head.rsplit_once("except it's a ")?;
     let subtype: mtg_core::card::Subtype = serde_json::from_value(json!(word)).ok()?;
     subtype

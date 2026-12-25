@@ -6,6 +6,7 @@ use super::amounts::count_word;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// "Whenever one or more other Elves you control enter": a batch of moves between zones.
@@ -79,7 +80,7 @@ pub(super) fn attack_wordings(ability: &Ability, texts: &[String]) -> Vec<String
     let (Some(count), Some(group)) = (count_word(*at_least), phrase_text(what, Form::All)) else {
         return Vec::new();
     };
-    let plain = group.replacen(" you control", "", 1);
+    let plain = group.swap_once(" you control", "");
     let from = format!("Whenever {count} or more {group} attack,");
     let bare_creatures = *at_least == 1 && group == "creatures you control";
     let mut found = Vec::new();
@@ -104,7 +105,7 @@ pub(super) fn attack_wordings(ability: &Ability, texts: &[String]) -> Vec<String
     for text in texts.iter().chain(&found) {
         let each_of = each
             .as_ref()
-            .map(|one| text.replacen(&format!("each {one}"), "each of them", 1));
+            .map(|one| text.swap_once(&format!("each {one}"), "each of them"));
         let those = all
             .as_ref()
             .map(|many| text.replacen(many.as_str(), "those creatures", 1));

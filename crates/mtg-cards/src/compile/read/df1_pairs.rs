@@ -2,6 +2,7 @@
 //! spells and activate abilities only during their own turns.").
 
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// How many wordings of each rule the join compares.
 const DF1_PAIR_TAKE: usize = 4;
@@ -43,8 +44,8 @@ pub(super) fn df1_pair_texts(first: &Ability, second: &Ability) -> Vec<String> {
 /// The subject, the action and the time of "<subject> can <action> only <when>": one sentence with one "can" and one
 /// "only".
 fn parts(text: &str) -> Option<(&str, &str, &str)> {
-    let (subject, rest) = text.split_once(" can ")?;
-    let (action, when) = rest.split_once(" only ")?;
+    let (subject, rest) = text.cut_once(" can ")?;
+    let (action, when) = rest.cut_once(" only ")?;
     let one_sentence = !text.trim_end_matches('.').contains(['.', '\n']);
     (one_sentence && !rest.contains(" can ") && !when.contains(" only "))
         .then_some((subject, action, when))

@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The numbers of cards a card asks for, as the JSON of the check and as words.
 const COUNTS: [(u32, &str); 6] = [
@@ -24,12 +25,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             .iter()
             .filter(|text| text.contains("Activate only during your turn."))
             .map(|text| {
-                text.replacen(
+                text.swap_once(
                     "Activate only during your turn.",
                     &format!(
                         "Activate only if an opponent has {word} or more cards in their graveyard."
                     ),
-                    1,
                 )
             })
             .collect();

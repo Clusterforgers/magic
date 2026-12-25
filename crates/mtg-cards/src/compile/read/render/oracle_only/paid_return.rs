@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a trigger of a card in its graveyard that pays to return it to its owner's hand.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -32,10 +33,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 "return ~ to its owner's hand",
                 "return ~ from your graveyard to your hand",
-                1,
             )
         })
         .collect();

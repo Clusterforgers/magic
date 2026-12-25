@@ -5,6 +5,7 @@ use super::super::super::{capitalize, spec_text};
 use crate::ability::Ability;
 use crate::compile::read::selectors::type_name;
 use crate::refs::{Pred, Targetable};
+use crate::seek::Seek as _;
 
 /// Adds the wordings that drop the sentence which chooses the one target and name it where the group is compared.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -32,7 +33,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             let rest = text.strip_prefix(&opening)?;
             rest.starts_with(char::is_uppercase).then_some(())?;
             rest.contains(&that)
-                .then(|| capitalize(&rest.replacen(&that, &format!("{target}'s "), 1)))
+                .then(|| capitalize(&rest.swap_once(&that, &format!("{target}'s "))))
         })
         .collect();
     texts.extend(said);

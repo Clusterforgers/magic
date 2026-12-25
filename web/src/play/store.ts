@@ -233,6 +233,11 @@ export interface PlayState {
   handHidden: boolean
   /** For a spectator, the player beside whom they sit (`Watching`), or null on the table's side. */
   watchSide: PlayerId | null
+  /**
+   * The seat this page plays while it looks at the table as a spectator does, once its team is out; else null, and
+   * `seat` is the page's own (`mySeat`).
+   */
+  heldSeat: PlayerId | null
   /** Whether this spectator may watch from the table's side only: their account holds or held a seat of the game. */
   tableOnly: boolean
   /** What this seat may ask the table to take back (`TakeBackOffer`), or null while nothing. */
@@ -341,6 +346,7 @@ export function initialPlayState(): PlayState {
     watchers: [],
     handHidden: false,
     watchSide: null,
+    heldSeat: null,
     tableOnly: false,
     takeBackOffer: null,
     takeBackRequest: null,
@@ -423,3 +429,11 @@ export function mergeHistory(
 export function dropLogFrom(log: readonly LogEntry[], seq: number): readonly LogEntry[] {
   return log.some((entry) => entry.seq >= seq) ? log.filter((entry) => entry.seq < seq) : log
 }
+
+/** The seat this page plays, also while a player who is out looks from another side. */
+export const mySeat = (state: Pick<PlayState, 'seat' | 'heldSeat'>): PlayerId | null =>
+  state.heldSeat ?? state.seat
+
+/** The seat this page played in the game: null for a spectator, whichever side they sat on. */
+export const playedSeat = (state: Pick<PlayState, 'seat' | 'heldSeat' | 'view'>): PlayerId | null =>
+  state.heldSeat ?? (state.view?.spectator === true ? null : state.seat)

@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::{Effect, Mode};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Whether the effects destroy the first target and then the second.
 fn destroys_both(effects: &[Effect]) -> bool {
@@ -35,7 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(". Then destroy target "))
-        .map(|text| text.replacen(". Then destroy target ", " and target ", 1))
+        .map(|text| text.swap_once(". Then destroy target ", " and target "))
         .collect();
     texts.extend(said);
 }

@@ -3,6 +3,7 @@
 //! your opponents", "owners' hands", "sacrifice ~ unless ...").
 
 use super::w16b_labels::ENDS;
+use crate::seek::Seek as _;
 
 /// The text with each of the forms below written one way.
 pub(super) fn normal(text: &str) -> String {
@@ -53,7 +54,7 @@ const REPEATED: [&str; 7] = [
 
 /// The text before and after the first ": " when what comes before it is a cost.
 fn split_cost(text: &str) -> (&str, &str) {
-    match text.split_once(": ") {
+    match text.cut_once(": ") {
         Some((cost, _)) if !cost.contains(['.', '"', '\u{2014}']) => text.split_at(cost.len() + 2),
         _ => ("", text),
     }
@@ -79,7 +80,7 @@ fn repeat_verb(text: &str) -> Option<String> {
         format!(". Then {verb} "),
         format!(" and {verb} "),
     ] {
-        joined = joined.replace(&from, " and ");
+        joined = joined.swap_all(&from, " and ");
     }
     let joined = shared_zone(&joined);
     (joined != effect).then(|| format!("{cost}{joined}"))
@@ -98,7 +99,7 @@ fn shared_zone_sentence(text: &str) -> String {
     let Some((left, right)) = body.rsplit_once(" and ") else {
         return text.to_owned();
     };
-    let Some((_, zone)) = right.split_once(" from ") else {
+    let Some((_, zone)) = right.cut_once(" from ") else {
         return text.to_owned();
     };
     let zone = format!(" from {zone}");
@@ -117,8 +118,8 @@ fn cost_order(text: &str) -> Option<String> {
     }
     let cost = cost
         .trim_end_matches(": ")
-        .replace(", and a ", " and a ")
-        .replace(", a ", " and a ");
+        .swap_all(", and a ", " and a ")
+        .swap_all(", a ", " and a ");
     // The sort key is the part as the comparison reads it: the card as "~", the mana symbols in order.
     let key = |part: &str| super::tokens::symbols_sorted(&super::tokens::canonical(part));
     let mut parts: Vec<String> = cost
@@ -215,8 +216,8 @@ fn non_pairs(text: &str) -> Option<String> {
 /// The text before the lists of w16 sort: a two-word keyword is one word ("first strike" is "firststrike") and "Red
 /// spells and white spells" lists its colors in order.
 pub(super) fn before_lists(text: &str) -> Option<String> {
-    let mut changed = text.replace("first strike", "firststrike");
-    changed = changed.replace("double strike", "doublestrike");
+    let mut changed = text.swap_all("first strike", "firststrike");
+    changed = changed.swap_all("double strike", "doublestrike");
     let words: Vec<&str> = changed.split(' ').collect();
     let mut out: Vec<String> = Vec::with_capacity(words.len());
     let mut at = 0;
@@ -399,9 +400,9 @@ fn other_than(text: &str) -> Option<String> {
 /// "remove X +1/+1 counters from ~, where X is the number of +1/+1 counters on it" as "remove all +1/+1 counters from
 /// ~": the count is every counter of the kind.
 fn all_counters(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("emove X ")?;
-    let (kind, rest) = rest.split_once(" counters from ")?;
-    let (object, rest) = rest.split_once(", where X is the number of ")?;
+    let (head, rest) = text.cut_once("emove X ")?;
+    let (kind, rest) = rest.cut_once(" counters from ")?;
+    let (object, rest) = rest.cut_once(", where X is the number of ")?;
     let counted = rest.strip_prefix(kind)?.strip_prefix(" counters on ")?;
     let after = counted
         .strip_prefix("it")
@@ -471,7 +472,7 @@ fn comma_and(text: &str) -> Option<String> {
         }
     }
     let changed = out.join(" ");
-    let changed = changed.replace(" and and ", " and ");
+    let changed = changed.swap_all(" and and ", " and ");
     (changed != text).then_some(changed)
 }
 
@@ -480,8 +481,8 @@ fn comma_and(text: &str) -> Option<String> {
 fn each_of(text: &str) -> Option<String> {
     let mut changed = text.to_owned();
     for next in ["those ", "any number of ", "up to "] {
-        changed = changed.replace(&format!("each of {next}"), next);
-        changed = changed.replace(
+        changed = changed.swap_all(&format!("each of {next}"), next);
+        changed = changed.swap_all(
             &format!("Each of {next}"),
             &super::w17_wordings::capital_of(next),
         );
@@ -508,7 +509,7 @@ fn count_last(text: &str) -> Option<String> {
         return None;
     }
     let tail_at = half
-        .find(" [")
+        .place_of(" [")
         .unwrap_or_else(|| half.trim_end_matches('.').len());
     let (clause, tail) = half.split_at(tail_at);
     Some(format!("{}{clause}{phrase}{tail}", &text[..start]))
@@ -517,7 +518,7 @@ fn count_last(text: &str) -> Option<String> {
 /// "As long as X, Y" as "Y as long as X": a condition says the same first or last.
 fn condition_last(text: &str) -> Option<String> {
     let rest = text.strip_prefix("As long as ")?;
-    let (condition, effect) = rest.split_once(", ")?;
+    let (condition, effect) = rest.cut_once(", ")?;
     if effect.contains(". ") || condition.contains(',') {
         return None;
     }
@@ -598,9 +599,9 @@ fn joined_damage(text: &str) -> Option<String> {
         .next()
         .is_some_and(|first| first == "counter");
     if !BLOCKERS.iter().any(|word| lower.contains(word)) {
-        changed = changed.replace(", then ~ ", ". ~ ");
+        changed = changed.swap_all(", then ~ ", ". ~ ");
         if order {
-            changed = changed.replace(" and ~ deals ", ". ~ deals ");
+            changed = changed.swap_all(" and ~ deals ", ". ~ deals ");
         }
     }
     for from in [
@@ -612,7 +613,7 @@ fn joined_damage(text: &str) -> Option<String> {
         changed = changed.replace(from, " and can't ");
     }
     if changed.contains("Search your library for") {
-        changed = changed.replace(
+        changed = changed.swap_all(
             ", put it onto the battlefield",
             ". put it onto the battlefield",
         );
@@ -623,7 +624,7 @@ fn joined_damage(text: &str) -> Option<String> {
 /// "you may each Ally you control gains flying" as "you may have Allies you control gain flying": the choice stays, and
 /// "have" names the creatures of one type.
 fn may_each(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once("you may each ")?;
+    let (head, tail) = text.cut_once("you may each ")?;
     let (kind, rest) = tail.split_once(' ')?;
     if !kind.starts_with(char::is_uppercase) || !kind.chars().all(char::is_alphabetic) {
         return None;
@@ -654,7 +655,7 @@ const OBJECTS_IT_MAY_MEAN: [&str; 13] = [
 
 /// "As long as ... on ~, it has flying" as "..., ~ has flying": the only object the condition names is the card.
 fn self_it(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(", it ")?;
+    let (head, tail) = text.cut_once(", it ")?;
     // The card is "~" whether the text says "this creature" or "~".
     let head = super::tokens::canonical(head);
     let lower = head.to_ascii_lowercase();
@@ -693,13 +694,13 @@ fn small_forms(text: &str) -> Option<String> {
 /// "manifest dread, then attach this Equipment to that creature" as "manifest dread. Attach ~ to it": the card goes onto
 /// the manifested creature.
 fn attach_dread(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once("anifest dread")?;
+    let (head, tail) = text.cut_once("anifest dread")?;
     let tail = [", then attach ", ". Then attach ", ". Attach ", ". attach "]
         .iter()
         .find_map(|start| tail.strip_prefix(start))?;
     let (card, after) = tail
-        .split_once(" to that creature")
-        .or_else(|| tail.split_once(" to it"))?;
+        .cut_once(" to that creature")
+        .or_else(|| tail.cut_once(" to it"))?;
     let own = matches!(card, "~" | "it")
         || card
             .strip_prefix("this ")
@@ -709,9 +710,9 @@ fn attach_dread(text: &str) -> Option<String> {
 
 /// "..., if {W} wasn't spent to cast it, sacrifice ~." as "..., sacrifice ~ unless {W} was spent to cast it.".
 fn unless_spent(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(", if ")?;
-    let (condition, action) = rest.split_once(", sacrifice ")?;
-    let (spent, cast) = condition.split_once(" wasn't spent ")?;
+    let (head, rest) = text.cut_once(", if ")?;
+    let (condition, action) = rest.cut_once(", sacrifice ")?;
+    let (spent, cast) = condition.cut_once(" wasn't spent ")?;
     let action = action.trim_end_matches('.');
     Some(format!(
         "{head}, sacrifice {action} unless {spent} was spent {cast}."

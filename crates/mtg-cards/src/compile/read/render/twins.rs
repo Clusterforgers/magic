@@ -10,6 +10,7 @@ use crate::ability::Ability;
 use crate::compile::read::triggers::subject_text;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use crate::value::{Amount, Condition};
 
@@ -92,8 +93,8 @@ fn instead_when_more(ability: &Ability) -> Vec<String> {
     for usual in variants(&with_effects(ability, None, otherwise)) {
         for bigger in &more {
             if let Some((condition, step)) = bigger
-                .split_once(", if ")
-                .and_then(|(_, rest)| rest.split_once(", "))
+                .cut_once(", if ")
+                .and_then(|(_, rest)| rest.cut_once(", "))
             {
                 found.push(format!("{usual} If {condition}, instead {step}"));
             }
@@ -141,7 +142,7 @@ fn entered_from_a_graveyard(ability: &Ability) -> Option<Twin> {
         on_event(ability, without_graveyard(when)?),
         Box::new(|text| {
             text.contains(" enters,")
-                .then(|| text.replacen(" enters,", " enters from a graveyard,", 1))
+                .then(|| text.swap_once(" enters,", " enters from a graveyard,"))
         }),
     ))
 }
@@ -176,7 +177,7 @@ fn entered_untapped(ability: &Ability) -> Option<Twin> {
         plain,
         Box::new(|text| {
             text.contains(" enters,")
-                .then(|| text.replacen(" enters,", " enters untapped,", 1))
+                .then(|| text.swap_once(" enters,", " enters untapped,"))
         }),
     ))
 }
@@ -244,7 +245,7 @@ fn itself_and_a_group(ability: &Ability) -> Option<Twin> {
         plain,
         Box::new(|text| {
             let start = if text.starts_with("As long as ") {
-                text.find(", ")? + 2
+                text.place_of(", ")? + 2
             } else {
                 0
             };

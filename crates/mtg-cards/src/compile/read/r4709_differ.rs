@@ -2,6 +2,7 @@
 //! powers"): the ability is worded without the rule, and the rule follows the noun phrase of the choice.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use serde_json::json;
 
 use super::selectors::{self, Form};
@@ -75,13 +76,13 @@ fn either_type(text: &str) -> Option<String> {
     const LEAD: &str = "any number of ";
     let start = text.find(LEAD)? + LEAD.len();
     let rest = &text[start..];
-    let end = rest.find(" with different ")?;
+    let end = rest.place_of(" with different ")?;
     let phrase = &rest[..end];
     phrase.contains(" or ").then(|| {
         format!(
             "{}{}{}",
             &text[..start],
-            phrase.replacen(" or ", " and/or ", 1),
+            phrase.swap_once(" or ", " and/or "),
             &rest[end..]
         )
     })
@@ -110,7 +111,7 @@ fn chosen_as_targets(
         let mut said = Vec::new();
         for text in written(&single) {
             let copy = format!("reate a token that's a copy of target {one}");
-            if let Some(at) = text.find(&copy) {
+            if let Some(at) = text.place_of(&copy) {
                 let capital = text[..at].ends_with('C');
                 let lead = if capital {
                     capitalized(&lead)
@@ -123,17 +124,15 @@ fn chosen_as_targets(
                     &text[at + copy.len()..]
                 ));
             } else {
-                said.push(text.replacen(
-                    &format!("target {one} "),
-                    &format!("{lead}Each of them "),
-                    1,
-                ));
+                said.push(
+                    text.swap_once(&format!("target {one} "), &format!("{lead}Each of them ")),
+                );
             }
         }
         for text in written(&many) {
             let plural = format!("any number of target {several} ");
             if text.contains(&plural) && !several.contains(' ') {
-                said.push(text.replacen(&plural, &format!("{lead}Those {several} "), 1));
+                said.push(text.swap_once(&plural, &format!("{lead}Those {several} ")));
             }
         }
         // "that creature's power" after "Each of them" would name each chosen creature.
@@ -147,7 +146,7 @@ fn chosen_as_targets(
         let capitals: Vec<String> = said
             .iter()
             .filter(|text| text.contains(&format!("\u{2014} {lead}")))
-            .map(|text| text.replacen(&lead, &capitalized(&lead), 1))
+            .map(|text| text.swap_once(&lead, &capitalized(&lead)))
             .collect();
         said.extend(capitals);
         texts.extend(said);

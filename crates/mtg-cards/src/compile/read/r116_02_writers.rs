@@ -4,6 +4,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// Adds the wordings of a trigger whose condition the set says after the event.
@@ -36,8 +37,8 @@ fn life_total(texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (before, rest) = text.split_once("if you have ")?;
-            let (number, after) = rest.split_once(" or less life")?;
+            let (before, rest) = text.cut_once("if you have ")?;
+            let (number, after) = rest.cut_once(" or less life")?;
             number
                 .chars()
                 .all(|c| c.is_ascii_digit())
@@ -60,7 +61,7 @@ fn during_the_turn(
     let mut out = Vec::new();
     // The plain wordings give the effect in each of its forms ("investigate" as well as the Clue it makes).
     for text in written(&plain) {
-        let Some((head, rest)) = text.split_once(", ") else {
+        let Some((head, rest)) = text.cut_once(", ") else {
             continue;
         };
         if head.starts_with("When") && !head.contains(" if ") {

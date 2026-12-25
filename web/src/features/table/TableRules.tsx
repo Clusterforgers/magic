@@ -15,11 +15,16 @@ function useRuleWords(): string[] {
   return useMemo(() => describeRules(rules, format), [rules, format])
 }
 
-/** Whether the bar of a phone is full: what is in effect, the house rules or the eye of who watches has a button there. */
-export function useFullBar(): boolean {
+/**
+ * How many buttons what goes on puts into the top bar: one for what is in effect or the house rules, one for the eye of
+ * who watches. On an upright phone the first takes the place of the help, whose entries go to the table menu, and the
+ * second that of the reactions, which then stand over the chat.
+ */
+export function useBarExtras(): number {
   const rules = useRuleWords().length > 0
   const watched = useWatched()
-  return usePlay((state) => hasStanding(state.view)) || rules || watched
+  const standing = usePlay((state) => hasStanding(state.view))
+  return Number(rules || standing) + Number(watched)
 }
 
 /** The house rules at the foot of the list of what is in effect, on a phone, whose bar has room for one of the two buttons. */

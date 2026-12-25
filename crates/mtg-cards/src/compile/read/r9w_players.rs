@@ -3,6 +3,7 @@
 //! more poison counters", "if an opponent was dealt damage this turn" and "a player ... if it's not their turn". No
 //! template reads them: only the proposal checker writes them.
 
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use super::amounts::count_word;
@@ -341,11 +342,11 @@ pub(super) fn r9w_damage_them(texts: &[String]) -> Vec<String> {
                     || text.starts_with("At the beginning of each player's "))
         })
         .filter_map(|text| {
-            let at = text.find(" damage to that player")?;
+            let at = text.place_of(" damage to that player")?;
             let (head, tail) = text.split_at(at);
             Some(format!(
                 "{head}{}",
-                tail.replacen(" damage to that player", " damage to them", 1)
+                tail.swap_once(" damage to that player", " damage to them")
             ))
         })
         .collect()

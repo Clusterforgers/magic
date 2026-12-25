@@ -8,11 +8,12 @@ What a spectator sees, how they change whose side they sit on, and how a player 
 - A spectator starts beside the first player who shows their hand, else at the table.
 - From a player's side the spectator sees what that player sees: the hand and the cards only that player knows. The table's side shows public information only and is always there.
 - The bar says it in words: "Watching from Bo's side", "You see Bo's hand." The hand carries Bo's name, the turn is "Bo's turn" and the log tells every player by name.
+- A player who is out, with their whole team, has the same bar in place of their controls: "You are out of the game" and the sides of those who still play. They start on their own side with nobody's hand, and the server moves them only once they are out. They stay the player they were in the chat, the result and Play again, and the one they sit beside is told as with any spectator. The rewind of a take-back or a go-back never reaches past the loss of a player, so nobody who has seen a hand plays on.
 - A spectator sees no question's options, no forecast and nothing a player has not yet done; they see that a player is choosing, as everybody does.
 
 ## A hand kept to oneself
 
-- Each player says whether spectators see their hand: "Spectators see my hand", on unless changed. It is a setting of the account, which each new game starts with, a switch in the lobby beside Ready, and one in the game (the eye and the table menu). A switch in a game changes that game only and survives a restart; a guest has these alone.
+- Each player says whether spectators see their hand: "Spectators see my hand", on unless changed. It is a setting of the account, which each new game starts with, a switch in the lobby (under the invite, on a phone under the deck), and one in the game (the eye and the table menu). A switch in a game changes that game only and survives a restart; a guest has these alone.
 - The first time somebody who may see hands watches a game, a notice stands beside the hand, on the free part of the controls' head line: "Gina can see your hand", with Hide and a cross to close it. It covers nothing, moves nothing, gives way to a question's own line, and stays until it is answered.
 - While somebody watches, an eye with their number stands in the top bar, struck through once the hand is hidden. A press names each watcher with the side they watch from and holds the switch. It is not beside the hand: at 1280 and 390 px a full hand leaves no room there.
 - Hiding works at once: the hand is marked hidden before the game gets to the message, batches already made for that side are dropped, and every spectator is sent a new snapshot. A spectator on that side stays there and sees card backs and "Bo keeps their hand hidden".

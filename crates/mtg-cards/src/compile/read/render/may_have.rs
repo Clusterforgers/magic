@@ -4,6 +4,7 @@ use super::Writer;
 use crate::effect::Effect;
 use crate::modify::Duration;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 impl Writer<'_> {
     /// "you may have target creature get +2/+2 until end of turn": the pump the player may choose to give.
@@ -21,9 +22,9 @@ impl Writer<'_> {
         let pump = self.pump(affected, mods, &Duration::UntilEndOfTurn)?;
         Some(format!(
             "you may have {}",
-            pump.replacen(" gets ", " get ", 1)
-                .replacen(" gains ", " gain ", 1)
-                .replacen(" becomes ", " become ", 1)
+            pump.swap_once(" gets ", " get ")
+                .swap_once(" gains ", " gain ")
+                .swap_once(" becomes ", " become ")
         ))
     }
 

@@ -2,6 +2,7 @@
 //! written with the damage dealt to a second target of the same kind and the words of that target become "itself".
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -51,7 +52,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "X deals damage equal to A to target creature." as "X deals damage to itself equal to A."
 fn w13a_said(text: &str) -> Option<String> {
     let (lead, rest) = text.split_once(W13A_EQUAL)?;
-    let (amount, after) = rest.split_once(" to target ")?;
+    let (amount, after) = rest.cut_once(" to target ")?;
     let (_, tail) = after.split_once('.')?;
     if amount.contains("target") {
         return None;

@@ -5,6 +5,7 @@ use super::super::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::modify::{CastPermission, GameRule};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a rule that lets the controller cast the spells it names as though they had flash.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -59,7 +60,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     texts.push(format!("You may cast {group} as though they had flash."));
     // A union of subtypes is "Aura and Equipment spells", which the phrase writes with "or".
     if group.contains(" or ") {
-        let both = group.replace(" or ", " and ");
+        let both = group.swap_all(" or ", " and ");
         texts.push(format!("You may cast {both} as though they had flash."));
     }
 }

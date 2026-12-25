@@ -3,6 +3,8 @@
 //! white and blue Elemental creature with flying and vigilance."), "with all creature types", "with \"Whenever this
 //! creature attacks, ...\"" and "It can't be blocked this turn." read into one `Continuous` effect of the card.
 
+use crate::seek::Seek as _;
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -401,11 +403,13 @@ fn leading(sentence: &str) -> String {
 /// The wordings of an animated enchantment: each wording with "It's still a land." closes with "It's still an
 /// enchantment." instead; added after every other writer so it takes none of their room.
 pub(super) fn still_an_enchantment(texts: &[String]) -> Vec<String> {
+    // The list can be long enough that looking through it for each wording takes minutes.
+    let held: HashSet<&str> = texts.iter().map(String::as_str).collect();
     texts
         .iter()
         .filter(|text| text.contains(STILL_A_LAND))
         .map(|text| text.replace(STILL_A_LAND, STILL_AN_ENCHANTMENT))
-        .filter(|text| !texts.contains(text))
+        .filter(|text| !held.contains(text.as_str()))
         .collect()
 }
 
@@ -445,13 +449,7 @@ pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
         texts
             .iter()
             .filter(|text| text.contains("Enchanted creature becomes a"))
-            .map(|text| {
-                text.replacen(
-                    "Enchanted creature becomes a",
-                    "Enchanted land becomes a",
-                    1,
-                )
-            })
+            .map(|text| text.swap_once("Enchanted creature becomes a", "Enchanted land becomes a"))
             .collect()
     } else {
         Vec::new()
@@ -472,7 +470,7 @@ pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
         ];
         for text in texts.iter().filter(|text| text.contains(&closed)) {
             for form in &forms {
-                found.push(text.replacen(&closed, &format!("{form}."), 1).replace(
+                found.push(text.swap_once(&closed, &format!("{form}.")).swap_all(
                     &format!("{STILL_A_LAND}. ~ can't be blocked this turn"),
                     &format!("{STILL_A_LAND}. It can't be blocked this turn"),
                 ));
@@ -502,7 +500,7 @@ fn quoted_wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
         let first = format!("\"{first}\"");
         for text in texts.iter().filter(|text| text.contains(&first)) {
             for other in others {
-                found.push(text.replace(&first, &format!("\"{other}\"")));
+                found.push(text.swap_all(&first, &format!("\"{other}\"")));
             }
         }
     }

@@ -1,11 +1,13 @@
 //! Wordings of one meaning that the oracle text and the writers say differently (d14 triage of the `Differs` clauses):
 //! "until end of turn, whenever", "any number of target" and "add an additional". Both sides of a comparison are normalized, so a rule of another meaning still differs.
 
+use crate::seek::Seek as _;
+
 /// The text with each of the wordings below written one way.
 pub(super) fn normal(text: &str) -> String {
     let mut text = text.to_owned();
     if text.contains("add an additional {") {
-        text = text.replace("add an additional {", "add {");
+        text = text.swap_all("add an additional {", "add {");
     }
     if let Some(moved) = this_turn(&text) {
         text = moved;
@@ -28,7 +30,7 @@ fn this_turn(text: &str) -> Option<String> {
         let at = text.find(INNER)? + 2;
         (at, at + INNER.len() - 2, "whenever")
     };
-    let comma = text[after..].find(", ")? + after;
+    let comma = text[after..].place_of(", ")? + after;
     let event = &text[after..comma];
     if event.contains(" this turn") {
         return None;
@@ -61,7 +63,7 @@ fn any_number(text: &str) -> Option<String> {
         .find(['.', ',', '\n'])
         .map_or(text.len(), |end| end + after);
     let counted = &text[after..end];
-    let kind_in = kind.replace(" from ", " in ");
+    let kind_in = kind.swap_all(" from ", " in ");
     // The words after the pool are the verb of the spell ("phase out"); a pool ends at its owner or its zone.
     let ends_pool = [" you control", " in your graveyard", " on the battlefield"]
         .iter()

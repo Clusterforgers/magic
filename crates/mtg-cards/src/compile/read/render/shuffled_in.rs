@@ -6,6 +6,7 @@ use crate::compile::read::amounts::count_word;
 use crate::compile::read::selectors::{Form, phrase_text, spec_text};
 use crate::effect::{Destination, Place};
 use crate::refs::{Bounds, Pred, Ref, Selector, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The sentence for the cards of the second target, which the player of the first target shuffles into their library.
@@ -58,7 +59,7 @@ fn their_cards(spec: &TargetSpec) -> Option<String> {
             })
             .collect(),
     );
-    let phrase = phrase_text(&yours, Form::Targets)?.replace("your graveyard", "their graveyard");
+    let phrase = phrase_text(&yours, Form::Targets)?.swap_all("your graveyard", "their graveyard");
     let opening = match (count.fixed_min(), &count.max) {
         (Some(0), None) => "any number of".to_owned(),
         (Some(0), Some(Amount::Fixed(most))) => {
@@ -66,7 +67,7 @@ fn their_cards(spec: &TargetSpec) -> Option<String> {
         }
         _ if *count == Bounds::default() => {
             let one =
-                phrase_text(&yours, Form::Target)?.replace("your graveyard", "their graveyard");
+                phrase_text(&yours, Form::Target)?.swap_all("your graveyard", "their graveyard");
             return Some(format!("target {one}"));
         }
         _ => return None,

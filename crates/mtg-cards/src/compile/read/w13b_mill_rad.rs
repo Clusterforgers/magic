@@ -8,6 +8,7 @@ use super::tokens::Reader;
 use crate::ability::{Ability, Limit};
 use crate::effect::Effect;
 use crate::refs::{Bounds, Pred, Ref, TargetSpec, Targetable, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, TriggerPattern};
 use crate::value::{Amount, CounterKind};
 
@@ -159,11 +160,11 @@ pub(super) fn w13b_wordings(ability: &Ability, texts: &mut Vec<String>) {
     for text in texts.iter_mut() {
         // The counters by word are written with their subject ("you get"), which "you may" already says.
         if text.contains("you may you get ") {
-            *text = text.replace("you may you get ", "you may get ");
+            *text = text.swap_all("you may you get ", "you may get ");
         }
         // A card milled this turn lies "in a graveyard", said before when it was milled.
         if text.contains(" that was milled this turn from a graveyard ") {
-            *text = text.replace(
+            *text = text.swap_all(
                 " that was milled this turn from a graveyard ",
                 " in a graveyard that was milled this turn ",
             );
@@ -226,8 +227,8 @@ fn w13b_milled_targets_wordings(ability: &Ability) -> Vec<String> {
     super::render::variants(&twin)
         .iter()
         .filter_map(|text| {
-            let at = text.find("each of up to two target ")?;
-            let text = text.replacen("each of up to two target ", "each of up to X target ", 1);
+            let at = text.place_of("each of up to two target ")?;
+            let text = text.swap_once("each of up to two target ", "each of up to X target ");
             let end = at + text[at..].find('.')?;
             Some(format!("{}{tail}{}", &text[..end], &text[end..]))
         })

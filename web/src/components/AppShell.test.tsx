@@ -14,6 +14,7 @@ import { jsonResponse } from '@/test-utils/fakeFetch'
 
 beforeEach(() => {
   appTheme().setChoice('system')
+  window.localStorage.removeItem('mtg.sounds')
 })
 
 afterEach(() => {
@@ -345,29 +346,43 @@ describe('the way past the header', () => {
   })
 })
 
-describe('the theme menu', () => {
+describe('the menu of the theme and the sounds', () => {
   it('shows the choice in force and offers Light, Dark and System', async () => {
     const app = await open()
-    await app.user.click(screen.getByRole('button', { name: 'Theme: System' }))
+    await app.user.click(screen.getByRole('button', { name: 'Theme and sounds: System, with sounds' }))
     const items = await screen.findAllByRole('menuitemradio')
-    expect(items.map((item) => item.textContent)).toEqual(['Light', 'Dark', 'System'])
-    expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true'])
+    expect(items.map((item) => item.textContent)).toEqual([
+      ...['Light', 'Dark', 'System'],
+      ...['On', 'My turn only', 'Off'],
+    ])
+    expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual([
+      ...['false', 'false', 'true'],
+      ...['true', 'false', 'false'],
+    ])
+  })
+
+  it('turns the sounds off for a guest and says so on the button', async () => {
+    const app = await open()
+    await app.user.click(screen.getByRole('button', { name: /^Theme and sounds/ }))
+    await app.user.click(await screen.findByRole('menuitemradio', { name: 'Off' }))
+    expect(window.localStorage.getItem('mtg.sounds')).toBe('off')
+    expect(screen.getByRole('button', { name: 'Theme and sounds: System, silent' })).toBeInTheDocument()
   })
 
   it('puts the page in the dark theme, remembers it and shows it on the button', async () => {
     const app = await open()
     expect(document.documentElement).not.toHaveClass('dark')
-    await app.user.click(screen.getByRole('button', { name: 'Theme: System' }))
+    await app.user.click(screen.getByRole('button', { name: 'Theme and sounds: System, with sounds' }))
     await app.user.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
     expect(document.documentElement).toHaveClass('dark')
     expect(window.localStorage.getItem('theme')).toBe('dark')
-    expect(screen.getByRole('button', { name: 'Theme: Dark' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Theme and sounds: Dark, with sounds' })).toBeInTheDocument()
   })
 
   it('goes back to the system, which forgets the choice', async () => {
     const app = await open()
     appTheme().setChoice('dark')
-    await app.user.click(await screen.findByRole('button', { name: 'Theme: Dark' }))
+    await app.user.click(await screen.findByRole('button', { name: 'Theme and sounds: Dark, with sounds' }))
     await app.user.click(await screen.findByRole('menuitemradio', { name: 'System' }))
     expect(document.documentElement).not.toHaveClass('dark')
     expect(window.localStorage.getItem('theme')).toBeNull()
@@ -375,13 +390,13 @@ describe('the theme menu', () => {
 
   it('is operable from the keyboard', async () => {
     const app = await open()
-    screen.getByRole('button', { name: 'Theme: System' }).focus()
+    screen.getByRole('button', { name: 'Theme and sounds: System, with sounds' }).focus()
     await app.user.keyboard('{Enter}')
     const light = await screen.findByRole('menuitemradio', { name: 'Light' })
     await act(async () => light.focus())
     await app.user.keyboard('{Enter}')
     expect(appTheme().getChoice()).toBe('light')
-    expect(await screen.findByRole('button', { name: 'Theme: Light' })).toHaveFocus()
+    expect(await screen.findByRole('button', { name: 'Theme and sounds: Light, with sounds' })).toHaveFocus()
   })
 })
 

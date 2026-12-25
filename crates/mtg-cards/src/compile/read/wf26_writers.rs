@@ -5,6 +5,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::draws;
@@ -238,7 +239,7 @@ fn opponent_as_player(text: &str) -> Option<String> {
                 .any(|found| found == *word)
                 || (word.contains(' ') && text.to_lowercase().contains(word))
         });
-    once.then(|| text.replacen("that opponent", "that player", 1))
+    once.then(|| text.swap_once("that opponent", "that player"))
 }
 
 /// "Target opponent ... Destroy up to one target Attraction target player controls." as "... that player controls", and
@@ -293,7 +294,7 @@ fn adjectives_swapped(kind: &str) -> Option<String> {
     let (lead, rest) = ["a ", "an ", "all "]
         .iter()
         .find_map(|lead| kind.strip_prefix(lead).map(|rest| (*lead, rest)))?;
-    let at = rest.find(" card")?;
+    let at = rest.place_of(" card")?;
     let (first, second) = rest[..at].split_once(' ')?;
     let word = |w: &str| !w.is_empty() && w.chars().all(|c| c.is_ascii_lowercase() || c == '-');
     (word(first) && word(second)).then(|| {
@@ -369,7 +370,7 @@ fn wf26_revealed_wordings(
             })
             .collect();
         for tail in tails {
-            let wording = text.replacen(&from, &tail, 1);
+            let wording = text.swap_once(&from, &tail);
             if !texts.contains(&wording) && !found.contains(&wording) {
                 found.push(wording);
             }
@@ -395,7 +396,7 @@ fn wf26_kinship_wordings(
     };
     let mut found = Vec::new();
     for text in written(&twin) {
-        let Some((head, rest)) = text.split_once(", ") else {
+        let Some((head, rest)) = text.cut_once(", ") else {
             continue;
         };
         if !head.starts_with("At the beginning of ") {
@@ -650,7 +651,7 @@ fn top_or_bottom_twin(ability: &Ability) -> Option<Ability> {
 /// it. That player discards that card", the quality of the card also after "from it", "They" for "That player".
 fn chosen_tails(said: &str) -> Vec<String> {
     let mut kinds = vec![format!("{said} from it")];
-    if let Some((kind, quality)) = said.split_once(" card with ") {
+    if let Some((kind, quality)) = said.cut_once(" card with ") {
         kinds.push(format!("{kind} card from it with {quality}"));
     }
     let mut tails = Vec::new();
@@ -714,7 +715,7 @@ fn revealed_twin(ability: &Ability) -> Option<(Ability, String, String, bool)> {
             .or_else(|| said.strip_prefix("an "))?;
         let many = match one.strip_prefix("card") {
             Some(rest) => format!("cards{rest}"),
-            None => one.replacen(" card", " cards", 1),
+            None => one.swap_once(" card", " cards"),
         };
         format!("all {many}")
     } else {

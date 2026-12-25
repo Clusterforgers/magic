@@ -8,6 +8,7 @@ use super::clw_facts;
 use super::clw_groups as groups;
 use super::clw_sentences as more;
 use super::subtypes::{is_subtype, singular_subtype};
+use crate::seek::Seek as _;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
@@ -370,10 +371,10 @@ fn grammar(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     }
     let changed = text
-        .replace("you may you may ", "you may ")
-        .replace("Then then ", "Then ")
-        .replace(" also also ", " also ")
-        .replace(", then activate only ", ". Activate only ");
+        .swap_all("you may you may ", "you may ")
+        .swap_all("Then then ", "Then ")
+        .swap_all(" also also ", " also ")
+        .swap_all(", then activate only ", ". Activate only ");
     if changed == text {
         Vec::new()
     } else {
@@ -386,7 +387,7 @@ fn also(text: &str, _: &Told) -> Vec<String> {
     if !text.contains(" also ") {
         return Vec::new();
     }
-    let plain = text.replace(" also ", " ");
+    let plain = text.swap_all(" also ", " ");
     let mut parts = plain.split(". Then ");
     let mut out = parts.next().unwrap_or_default().to_owned();
     for part in parts {
@@ -449,11 +450,11 @@ fn attached(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     }
     let pronoun = text
-        .replace("it's the first ", "")
+        .swap_all("it's the first ", "")
         .split(|c: char| !c.is_alphanumeric())
         .any(|word| matches!(word, "it" | "It" | "its" | "Its"))
         || text
-            .split_once("fortified land")
+            .cut_once("fortified land")
             .is_some_and(|(_, rest)| rest.contains('~'));
     let land = text.contains(" that land");
     let mut out = Vec::new();
@@ -462,12 +463,12 @@ fn attached(text: &str, _: &Told) -> Vec<String> {
         if land && name != "enchanted land" {
             continue;
         }
-        out.push(text.replace("fortified land", name));
+        out.push(text.swap_all("fortified land", name));
         // An "it" the writers left may name the attachment: a second one would say both are one object.
         if !pronoun {
             out.push(
-                text.replacen("fortified land", name, 1)
-                    .replace("fortified land", "it"),
+                text.swap_once("fortified land", name)
+                    .swap_all("fortified land", "it"),
             );
         }
     }
@@ -619,7 +620,7 @@ fn plus(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     };
     let (sum, rest) = phrase(&text[at..]);
-    match sum.split_once(" plus ") {
+    match sum.cut_once(" plus ") {
         Some((count, number))
             if !number.is_empty() && number.bytes().all(|digit| digit.is_ascii_digit()) =>
         {
@@ -657,13 +658,13 @@ fn mana_value(text: &str, _: &Told) -> Vec<String> {
 /// number of artifacts, enchantments, and/or tokens".
 fn any_number(text: &str, _: &Told) -> Vec<String> {
     const EACH: &str = "any number of ";
-    let Some(at) = text.find("sacrifice any number of ").map(|at| at + 10) else {
+    let Some(at) = text.place_of("sacrifice any number of ").map(|at| at + 10) else {
         return Vec::new();
     };
     let end = text[at..].find('.').map_or(text.len(), |end| at + end);
     let list = text[at..end]
-        .replace(", and/or ", ", ")
-        .replace(" and/or ", ", ");
+        .swap_all(", and/or ", ", ")
+        .swap_all(" and/or ", ", ");
     let parts: Option<Vec<&str>> = list
         .split(", ")
         .map(|part| part.strip_prefix(EACH))
@@ -690,13 +691,13 @@ fn keyword_groups(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     };
     let after = at + 1 + HEAD.len();
-    let Some(end) = text[after..].find(" get ").map(|end| after + end) else {
+    let Some(end) = text[after..].place_of(" get ").map(|end| after + end) else {
         return Vec::new();
     };
     let list = text[after..end]
-        .replace(", and you control with ", ", ")
-        .replace(" and you control with ", ", ")
-        .replace(", you control with ", ", ");
+        .swap_all(", and you control with ", ", ")
+        .swap_all(" and you control with ", ", ")
+        .swap_all(", you control with ", ", ");
     let parts: Vec<&str> = list.split(", ").collect();
     if parts.iter().any(|part| part.contains([' ', '.'])) {
         return Vec::new();
@@ -724,7 +725,7 @@ fn counters_on(text: &str, _: &Told) -> Vec<String> {
     if !text.contains("ach creature you control with +1/+1 counters on them") {
         return Vec::new();
     }
-    vec![text.replace(
+    vec![text.swap_all(
         "ach creature you control with +1/+1 counters on them",
         "ach creature you control with a +1/+1 counter on it",
     )]
@@ -747,7 +748,7 @@ fn that_player(text: &str, told: &Told) -> Vec<String> {
                 format!(
                     "{}{}",
                     &text[..first],
-                    rest.replace(&format!("{name} controls"), "that player controls")
+                    rest.swap_all(&format!("{name} controls"), "that player controls")
                 )
             })
         })
@@ -763,7 +764,7 @@ fn same_player(text: &str, told: &Told) -> Vec<String> {
     if text.contains(" unless its controller pays ") {
         return swapped(text, ". That creature's controller ", ". That player ");
     }
-    let Some((first, second)) = text.split_once(". That player ") else {
+    let Some((first, second)) = text.cut_once(". That player ") else {
         return Vec::new();
     };
     let one = ["Target player ", "Target opponent "]
@@ -864,7 +865,7 @@ fn quotes(text: &str, _: &Told) -> Vec<String> {
     if !text.contains(".\"") {
         return Vec::new();
     }
-    let changed = text.replace(".\" and ", "\" and ").replace(".\".", ".\"");
+    let changed = text.swap_all(".\" and ", "\" and ").swap_all(".\".", ".\"");
     if changed == text {
         Vec::new()
     } else {
@@ -904,7 +905,7 @@ fn same_rule(text: &str, _: &Told) -> Vec<String> {
 
 /// "with flying where X is the result" as "with flying, where X is the result".
 fn value_after_comma(text: &str, _: &Told) -> Vec<String> {
-    match text.split_once(" where X is ") {
+    match text.cut_once(" where X is ") {
         Some((head, value)) if !head.ends_with([',', '.']) => {
             vec![format!("{head}, where X is {value}")]
         }
@@ -915,21 +916,21 @@ fn value_after_comma(text: &str, _: &Told) -> Vec<String> {
 /// "you may return a land you control to its owner's hand. Then sacrifice ~ if you can't" as "sacrifice ~ unless you
 /// return a land you control to its owner's hand".
 fn unless(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, tail)) = text.split_once("you may return ") else {
+    let Some((head, tail)) = text.cut_once("you may return ") else {
         return Vec::new();
     };
     ["it", "~"]
         .iter()
         .find_map(|object| {
             let (returned, rest) =
-                tail.split_once(&format!(". Then sacrifice {object} if you can't"))?;
+                tail.cut_once(&format!(". Then sacrifice {object} if you can't"))?;
             (!returned.contains([',', '.', '"']) && head.matches(". ").count() == 0)
                 .then(|| format!("{head}sacrifice ~ unless you return {returned}{rest}"))
         })
         .into_iter()
         .flat_map(|text| {
             [
-                text.replacen("sacrifice ~ unless", "sacrifice it unless", 1),
+                text.swap_once("sacrifice ~ unless", "sacrifice it unless"),
                 text,
             ]
         })
@@ -942,7 +943,7 @@ fn taps_for_mana(text: &str, _: &Told) -> Vec<String> {
     let changed = text
         .strip_prefix("Whenever a player taps ")
         .and_then(|rest| {
-            let (land, rest) = rest.split_once(" for mana, that player adds ")?;
+            let (land, rest) = rest.cut_once(" for mana, that player adds ")?;
             (!land.contains([',', '.']))
                 .then(|| format!("Whenever {land} is tapped for mana, its controller adds {rest}"))
         });
@@ -964,9 +965,9 @@ fn colored_subjects(text: &str, _: &Told) -> Vec<String> {
             }
             for (a, b) in [(a, b), (b, a)] {
                 let one = format!("Creatures that are {a} and/or {b} get ");
-                out.push(text.replacen(&pair, &one, 1));
+                out.push(text.swap_once(&pair, &one));
                 if text.starts_with("All creatures get ") {
-                    out.push(text.replacen(&pair, &format!("{one}an additional "), 1));
+                    out.push(text.swap_once(&pair, &format!("{one}an additional ")));
                 }
             }
         }

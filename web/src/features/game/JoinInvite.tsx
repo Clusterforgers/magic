@@ -31,14 +31,16 @@ export function JoinInvite({ invites }: { invites: HostInvites }) {
       aria-labelledby="invite-title"
       data-slot="join-invite"
       {...anchor('lobby.invite')}
-      className="surface grid gap-2 p-4"
+      className="surface grid gap-2 p-4 max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-x-3 max-sm:py-2"
     >
       <div>
-        <h2 id="invite-title" className="text-lg font-semibold">
+        <h2 id="invite-title" className="text-lg font-semibold max-sm:text-sm">
           Invite players
         </h2>
         {shown === null ? null : (
-          <p className="text-sm text-muted-foreground">Share the link, or the code to type on Play.</p>
+          <p className="text-sm text-muted-foreground max-sm:hidden">
+            Share the link, or the code to type on Play.
+          </p>
         )}
       </div>
       {shown === null || link === null ? (
@@ -51,9 +53,10 @@ export function JoinInvite({ invites }: { invites: HostInvites }) {
           </Button>
         </div>
       ) : (
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
-          <dt className="text-xs text-muted-foreground">Link</dt>
-          <dd className="min-w-0">
+        // On a phone the heading's Copy invite link is the one way to the link; the code is there to read out.
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 max-sm:grid-cols-[minmax(0,1fr)_auto]">
+          <dt className="text-xs text-muted-foreground max-sm:hidden">Link</dt>
+          <dd className="min-w-0 max-sm:hidden">
             <a
               data-slot="invite-link"
               href={link}
@@ -62,14 +65,14 @@ export function JoinInvite({ invites }: { invites: HostInvites }) {
               {link}
             </a>
           </dd>
-          <dd>
+          <dd className="max-sm:hidden">
             <CopyButton text={link} label="Copy link">
               Copy
             </CopyButton>
           </dd>
-          <dt className="text-xs text-muted-foreground">Code</dt>
-          <dd>
-            <span data-slot="invite-code" className="font-mono text-lg tracking-widest">
+          <dt className="text-xs text-muted-foreground max-sm:sr-only">Code</dt>
+          <dd className="max-sm:text-right">
+            <span data-slot="invite-code" className="font-mono text-lg tracking-widest max-sm:text-base">
               {shown}
             </span>
           </dd>

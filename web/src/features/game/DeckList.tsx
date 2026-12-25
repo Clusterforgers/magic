@@ -308,7 +308,8 @@ export function DeckList({
       <div
         ref={list}
         data-slot="deck-options"
-        className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto overscroll-contain pr-1 pb-1"
+        // On a phone the list keeps to a third of the page, however many decks it holds, and lets the page scroll on at its end.
+        className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto pr-1 pb-1 max-[999px]:max-h-76 min-[1000px]:overscroll-contain"
       >
         {grouped === null ? (
           <ul role="listbox" aria-label={label} className="grid content-start gap-2">

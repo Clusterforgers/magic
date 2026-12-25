@@ -9,13 +9,19 @@ import { Pill } from '@/components/Pill'
 import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
+import { saveLastTable } from '@/features/again/lastTable'
+import { TableAgain } from '@/features/again/TableAgain'
+import { peopleBeside } from '@/features/again/words'
 import { PlayAgain } from '@/features/quickplay/PlayAgain'
 import { loadSetup } from '@/features/quickplay/quickPlay'
 import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { formatTurnTime, turnTimeText } from '@/lib/turnTime'
 import { teamName, winningSeats } from '@/lib/teams'
 import { cn } from '@/lib/utils'
+import { api as sharedApi } from '@/net/api'
+import type { Api } from '@/net/api'
 import { useGame, usePlay } from './gameContext'
+import { playedSeat } from '@/play/store'
 import { describeResult, endKind, seatOutcomes } from './outcome'
 import type { EndKind } from './outcome'
 import { SeatFace } from './SeatFace'
@@ -49,23 +55,46 @@ const EYEBROW: Record<EndKind, string> = {
 
 /**
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
- * played it, its best moments in the replay, and the ways on: the same quick game again, or a quick game and a new one
- * after any other, then the looks back and the Play page. The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
+ * played it, its best moments in the replay, and the ways on: the same quick game again, the same table again after a
+ * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page. The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
-export function GameOver({ onReview }: { onReview?: () => void }) {
+export function GameOver({
+  onReview,
+  api = sharedApi,
+  token,
+  watch = false,
+}: {
+  onReview?: () => void
+  /** The client that opens the table again. */
+  api?: Pick<Api, 'nextGame' | 'playAgain'>
+  /** The token of this page's seat; left out for a seat of the signed-in session. */
+  token?: string
+  /** The page watched the game and holds no seat. */
+  watch?: boolean
+}) {
   useFitWindow()
   const { game, lookup } = useGame()
   const { result, seat, view } = usePlay(
-    useShallow((state) => ({ result: state.result, seat: state.seat, view: state.view })),
+    useShallow((state) => ({ result: state.result, seat: playedSeat(state), view: state.view })),
   )
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const { play, dialog } = useQuickPlay()
   // A quick game against bots of this tab is played again in one press; any other game offers the dialog.
-  const [setup] = useState(() => loadSetup(game))
+  const [setup] = useState(() => {
+    const quick = loadSetup(game)
+    return quick?.choice.against === 'bots' ? quick : null
+  })
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
+  // A table with others meets again. A tournament says who plays whom next, and a watcher sat at no table.
+  const meets = setup === null && seat !== null && !watch && lookup.game?.tournament_match !== true
+  const others = peopleBeside(lookup.game?.seats ?? [], seat)
+  const company = others.join('\n')
+  useEffect(() => {
+    if (meets && company !== '') saveLastTable({ game, token, others: company.split('\n'), at: Date.now() })
+  }, [meets, company, game, token])
 
   if (result === null) return null
   const name = (who: number): string => seatName(lookup, who)
@@ -156,7 +185,9 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
           </div>
         ) : null}
         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
-          {setup === null ? (
+          {meets ? (
+            <TableAgain api={api} finished={{ game, token }} others={others} />
+          ) : setup === null ? (
             <>
               <Button
                 size="lg"

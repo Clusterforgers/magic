@@ -207,6 +207,10 @@ mod czb_small;
 mod czb_ways;
 mod czc_done;
 mod czc_words;
+mod czd_dice;
+mod czd_instead;
+mod czd_joints;
+mod czd_sized;
 mod d14_wordings;
 mod damage;
 mod day_night;
@@ -410,6 +414,7 @@ mod r123_01_wholes;
 mod r123_02_wholes;
 mod table_work;
 mod un34s_wholes;
+use crate::seek::Seek as _;
 pub(crate) use r116_reminder_tokens::r116_is_reminder_token;
 mod dt1_damage;
 mod dt1_instead;
@@ -825,7 +830,10 @@ pub fn enchant_filter(text: &str) -> Option<Selector> {
         return Some(selector);
     }
     // An article in front keeps a subtype at the start from being read as the capital of a sentence.
-    let spelled = format!("a {}", text.replace(", or ", " or ").replace(", ", " or "));
+    let spelled = format!(
+        "a {}",
+        text.swap_all(", or ", " or ").swap_all(", ", " or ")
+    );
     let tokens = tokenize(&spelled);
     let mut reader = Reader::new(&tokens, false);
     reader.word("a").then_some(())?;
@@ -838,7 +846,7 @@ pub fn enchant_filter(text: &str) -> Option<Selector> {
 
 /// "Enchant creature or Vehicle": two kinds the phrase reader does not join, each read alone (a type and a subtype).
 fn wf26_enchant_either(text: &str) -> Option<Selector> {
-    let (first, second) = text.split_once(" or ")?;
+    let (first, second) = text.cut_once(" or ")?;
     let mut either = Vec::new();
     for part in [first, second] {
         if part.contains([',', ' ']) {

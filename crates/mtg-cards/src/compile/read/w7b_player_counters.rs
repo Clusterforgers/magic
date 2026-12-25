@@ -5,6 +5,7 @@ use super::counters;
 use super::tokens::Reader;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, CounterKind};
 
 /// The kinds of counter a player holds that the wording names by word (energy is written with its symbol).
@@ -42,7 +43,7 @@ pub(super) fn w7b_they_wordings(texts: &[String]) -> Vec<String> {
                 .any(|kind| text.contains(&format!(" {kind} counter")))
         })
         .filter(|text| text.contains(", that player gets "))
-        .map(|text| text.replacen(", that player gets ", ", they get ", 1))
+        .map(|text| text.swap_once(", that player gets ", ", they get "))
         .collect()
 }
 

@@ -1,5 +1,6 @@
 //! Stage 3: the shape of a clause, which decides how the compiler reads it.
 
+use crate::seek::Seek as _;
 use serde::{Deserialize, Serialize};
 
 use super::keywords;
@@ -180,7 +181,7 @@ pub fn classify(text: &str, spell: bool) -> ClauseKind {
 /// limited to this turn or this combat ("Whenever a creature blocks this turn, ...") or the next upkeep ("At the beginning of your next
 /// upkeep, pay {2}{B}. If you don't, you lose the game.").
 fn r6e_delayed(body: &str) -> bool {
-    let event = body.split_once(", ").map_or(body, |(event, _)| event);
+    let event = body.cut_once(", ").map_or(body, |(event, _)| event);
     body.starts_with("When you next cast ")
         || body.starts_with("At the beginning of your next ")
         || body.starts_with("At the beginning of the next ")
@@ -290,7 +291,7 @@ fn is_chapter(line: &str) -> bool {
 
 /// A saga chapter line "I, II — text" as its chapter numbers (ascending) and its text.
 pub(crate) fn chapter(line: &str) -> Option<(Vec<u32>, &str)> {
-    let (numbers, text) = line.split_once(" \u{2014} ")?;
+    let (numbers, text) = line.cut_once(" \u{2014} ")?;
     let numbers: Vec<u32> = numbers
         .split(", ")
         .map(|number| {

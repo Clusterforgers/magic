@@ -1,14 +1,11 @@
 //! Goal: whatever stands beside a name, what is drawn over it meets none of it and stays inside the pod.
 import { describe, expect, it } from 'vitest'
-import { barRoom, EDGE_PX, LEAST_PX, LINE_PX, nameRoom } from './place'
+import { barRoom, EDGE_PX, holds, LEAST_PX, LINE_PX, nameRoom, podRoom } from './place'
 import type { Box, Room } from './place'
 
-const box = (left: number, top: number, width: number, height: number): Box => ({
-  left,
-  top,
-  right: left + width,
-  bottom: top + height,
-})
+/** A box as the browser gives it: its sides are read from its kind, so a spread copies none. */
+const box = (left: number, top: number, width: number, height: number): Box =>
+  Object.create({ left, top, right: left + width, bottom: top + height }) as Box
 const boxOf = (room: Room): Box => box(room.left, room.top, room.width, room.lines * LINE_PX + EDGE_PX)
 const overlap = (a: Box, b: Box): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
@@ -70,4 +67,55 @@ describe('the free stretch of the bar', () => {
     const room = barRoom(bar, marks, least)
     expect(room === null ? null : [room.left, room.width]).toEqual(expected)
   })
+})
+
+describe('the room on a pod', () => {
+  const pod = box(8, 460, 374, 78)
+  it.each<[string, Box[], [number, number] | null]>([
+    [
+      'figures at the foot and a full head',
+      [box(16, 465, 200, 30), box(263, 465, 110, 30), box(16, 500, 160, 32)],
+      [180, 198],
+    ],
+    [
+      'a full foot and a free head',
+      [box(16, 465, 50, 30), box(16, 500, 170, 32), box(190, 500, 180, 32)],
+      [70, 308],
+    ],
+    [
+      'a row that holds the others',
+      [box(16, 463, 358, 32), box(16, 499, 358, 36), box(16, 500, 160, 32)],
+      [12, 366],
+    ],
+    [
+      'figures everywhere',
+      [0, 1, 2].flatMap((n) => [box(16 + n * 125, 465, 120, 30), box(16 + n * 125, 500, 120, 32)]),
+      null,
+    ],
+  ])('%s', (_name, marks, expected) => {
+    const room = podRoom(pod, marks, 150)
+    expect(room === null ? null : [room.left, room.width]).toEqual(expected)
+    if (room === null) return
+    expect(room.lines).toBe(2)
+    expect(boxOf(room).top).toBeGreaterThanOrEqual(pod.top)
+    expect(boxOf(room).bottom).toBeLessThanOrEqual(pod.bottom)
+  })
+
+  it('meets none of the marks, wherever they stand', () => {
+    const next = sequence(11)
+    for (let round = 0; round < 500; round += 1) {
+      const marks = Array.from({ length: next(8) }, () =>
+        box(8 + next(330), 460 + next(50), 10 + next(120), 10 + next(28)),
+      )
+      const room = podRoom(pod, marks, 60)
+      if (room !== null) expect(marks.filter((mark) => overlap(boxOf(room), mark))).toEqual([])
+    }
+  })
+
+  it.each([
+    [null, 1, false],
+    [{ left: 0, top: 0, width: 62, lines: 1 as const }, 10, true],
+    [{ left: 0, top: 0, width: 62, lines: 1 as const }, 11, false],
+    [{ left: 0, top: 0, width: 62, lines: 2 as const }, 20, true],
+  ])('%j holds %i letters: %s', (room, letters, fits) => expect(holds(room, letters)).toBe(fits))
 })

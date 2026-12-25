@@ -5,6 +5,7 @@ use super::amounts::count_word;
 use crate::ability::Ability;
 use crate::modify::{GameRule, Prohibited};
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// The wordings of a limit on the controller's casts of every spell, each without its period.
@@ -74,6 +75,6 @@ pub(super) fn gn1qb_pair_texts(first: &Ability, second: &Ability) -> Vec<String>
     if !only_turn || !counted {
         return Vec::new();
     }
-    let tail = tail.replacen("You ", "you ", 1);
+    let tail = tail.swap_once("You ", "you ");
     vec![format!("{head} and {tail}.")]
 }

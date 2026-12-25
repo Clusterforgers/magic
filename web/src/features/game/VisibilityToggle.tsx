@@ -38,8 +38,7 @@ export function VisibilityToggle({ shown, control, busy }: VisibilityToggleProps
         <span id="visibility-title" className="text-sm text-muted-foreground">
           Who can find this game
         </span>
-        {/* Two rows on a phone, where both words do not fit one line; side by side from `sm`. */}
-        <div className="grid w-full grid-cols-1 gap-1 rounded-lg bg-muted p-1 sm:inline-flex sm:w-auto">
+        <div className="flex w-full flex-wrap gap-1 rounded-lg bg-muted p-1 sm:inline-flex sm:w-auto">
           {VISIBILITY_CHOICES.map((choice) => {
             const selected = shown === choice
             const Icon = selected ? CheckIcon : ICONS[choice]
@@ -52,7 +51,7 @@ export function VisibilityToggle({ shown, control, busy }: VisibilityToggleProps
                 aria-pressed={selected}
                 loading={pending === choice}
                 disabled={busy && pending !== choice}
-                className={cn('justify-start sm:justify-center', selected && 'border-primary')}
+                className={cn('max-sm:grow max-sm:px-2', selected && 'border-primary')}
                 onClick={() => choose(choice)}
               >
                 {pending === choice ? null : <Icon aria-hidden="true" />}

@@ -4,6 +4,7 @@
 use super::super::variants;
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, StatKind};
 
 /// Adds the wordings of a trigger with an intervening "if" that the creature of the event has one size.
@@ -40,7 +41,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     let said: Vec<String> = variants(&plain)
         .iter()
-        .filter_map(|text| text.split_once(", "))
+        .filter_map(|text| text.cut_once(", "))
         .map(|(event, rest)| format!("{event}, if that creature is {power}/{toughness}, {rest}"))
         .collect();
     texts.extend(said);

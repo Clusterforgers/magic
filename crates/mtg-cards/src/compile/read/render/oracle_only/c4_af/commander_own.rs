@@ -4,6 +4,7 @@
 
 use super::text::json;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The subject as the renderers write it and as the card writes it.
 const SUBJECT: (&str, &str) = (
@@ -23,7 +24,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .flat_map(|text| {
             let owned = text.replacen(SUBJECT.0, SUBJECT.1, 1);
             [
-                owned.replacen(". Then draw a card.\"", " and draw a card.\"", 1),
+                owned.swap_once(". Then draw a card.\"", " and draw a card.\""),
                 owned,
             ]
         })

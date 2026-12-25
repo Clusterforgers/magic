@@ -6,6 +6,7 @@
 use super::selectors::{Form, phrase, phrase_text};
 use super::tokens::{Reader, tokenize};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The controller of the spell being cast: "its controller".
@@ -82,8 +83,8 @@ pub(super) fn r402_for_each_text(per: &Amount) -> Option<String> {
 /// "Artifact spells cost {1} more ..." as "Each artifact spell costs {1} more ...": the subject of one spell; `None`
 /// when the text does not open with a plural subject of spells before "cost".
 pub(super) fn r402_each_spell(text: &str) -> Option<String> {
-    let (subject, rest) = text.split_once(" cost ")?;
-    let (kinds, after) = subject.split_once("spells")?;
+    let (subject, rest) = text.cut_once(" cost ")?;
+    let (kinds, after) = subject.cut_once("spells")?;
     (!kinds.contains("spell") && !after.contains("spell")).then_some(())?;
     if kinds.is_empty() {
         // "Spells you cast cost" as "Each spell you cast costs".
@@ -101,8 +102,8 @@ pub(super) fn r402_each_spell(text: &str) -> Option<String> {
 /// [`r402_each_spell`] writes back; `None` for any other text.
 pub(super) fn r402_spells_twin(text: &str) -> Option<String> {
     let rest = text.strip_prefix("Each ")?;
-    let (subject, tail) = rest.split_once(" costs ")?;
-    let (kinds, after) = subject.split_once("spell")?;
+    let (subject, tail) = rest.cut_once(" costs ")?;
+    let (kinds, after) = subject.cut_once("spell")?;
     (after.is_empty() || after.starts_with(' ')).then_some(())?;
     (!after.contains("spell") && !after.contains(" a player")).then_some(())?;
     let mut chars = kinds.chars();

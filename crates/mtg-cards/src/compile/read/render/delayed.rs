@@ -4,6 +4,7 @@
 use super::{Destination, Effect, Ref, Writer};
 use crate::compile::read::effects::{LATER, dead_card, other_dead_card};
 use crate::refs::Bounds;
+use crate::seek::Seek as _;
 use crate::trigger::{Step, TriggerPattern};
 
 impl Writer<'_> {
@@ -71,7 +72,7 @@ impl Writer<'_> {
         let (cards, control) = if self.single(what) || self.at_most_one(what) {
             ("that card", control.to_owned())
         } else {
-            ("those cards", control.replace("its", "their"))
+            ("those cards", control.swap_all("its", "their"))
         };
         Some((
             vec![

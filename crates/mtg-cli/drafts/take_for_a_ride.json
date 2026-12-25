@@ -35,19 +35,7 @@
             "mods": [{ "AddKeyword": "Flash" }],
             "condition": {
               "Compare": {
-                "left": {
-                  "When": {
-                    "condition": {
-                      "Compare": {
-                        "left": { "Tallied": { "who": "You", "what": "Crimes" } },
-                        "op": "Ge",
-                        "right": 1
-                      }
-                    },
-                    "then": 1,
-                    "otherwise": 0
-                  }
-                },
+                "left": { "Tallied": { "who": "You", "what": "Crimes" } },
                 "op": "Ge",
                 "right": 1
               }

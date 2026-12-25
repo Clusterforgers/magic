@@ -12,8 +12,8 @@ import { CustomCardFrame } from '@/features/delves/CustomCardFrame'
 import { useKeepClear } from '../keepClear'
 import { usePreviewStore } from '../preview'
 import type { CustomShown, Dock, PreviewTarget } from '../preview'
-import { usePreviewFit } from '../previewReserve'
-import { usePreviewDismiss } from '../usePreviewDismiss'
+import { usePreviewFit } from '../previewPlace'
+import { useReading } from '../useReading'
 import { customPreviewId } from './customCards'
 
 // Whole class names, so Tailwind can see them.
@@ -73,13 +73,11 @@ export function CustomPreviewBody({ target, shown }: { target: PreviewTarget; sh
   const clear = useKeepClear()
   const fit = usePreviewFit(target, clear)
   const panel = useRef<HTMLDivElement>(null)
-  usePreviewDismiss(target, panel, store)
+  const done = useReading(target, panel, store)
   const { pinned } = target
   useEffect(() => {
     const close = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return
-      if (pinned) event.preventDefault()
-      store.dismiss()
+      if (event.key === 'Escape' && !pinned) store.dismiss()
     }
     document.addEventListener('keydown', close)
     return () => document.removeEventListener('keydown', close)
@@ -91,6 +89,7 @@ export function CustomPreviewBody({ target, shown }: { target: PreviewTarget; sh
       role="group"
       aria-label="Card preview"
       ref={panel}
+      tabIndex={pinned ? -1 : undefined}
       data-testid="card-preview"
       data-custom={card.kind}
       data-dock={dock}
@@ -103,7 +102,7 @@ export function CustomPreviewBody({ target, shown }: { target: PreviewTarget; sh
         maxHeight: fit.maxHeight,
       }}
       className={cn(
-        'fixed z-[60] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15',
+        'fixed z-[60] overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-3 outline-none text-popover-foreground shadow-lg ring-1 ring-foreground/15',
         DOCK[dock],
         beside ? 'flex gap-3' : null,
         pinned ? null : 'pointer-events-none',
@@ -136,7 +135,7 @@ export function CustomPreviewBody({ target, shown }: { target: PreviewTarget; sh
         {shown.place === undefined ? null : <p className="text-muted-foreground">{shown.place}.</p>}
         {pinned ? (
           <div className="sticky -bottom-3 -mb-3 flex flex-wrap gap-2 bg-popover pt-1 pb-3">
-            <Button variant="outline" size="sm" onClick={() => store.dismiss()}>
+            <Button variant="outline" size="sm" onClick={done}>
               <X aria-hidden="true" />
               Close preview
             </Button>

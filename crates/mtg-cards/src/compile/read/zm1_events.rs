@@ -8,6 +8,7 @@
 //! from a graveyard or a hand says so only when the ability works from that zone (CR 603.6d, 603.10a).
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::cell::Cell;
 
 use crate::ability::{Ability, Limit};
@@ -685,7 +686,7 @@ fn zm1_other_move(
             let heads = zm1_stand_heads(&stand_in, zone, written)
                 .into_iter()
                 .filter(|head| head.contains(" from a graveyard, "))
-                .map(|head| head.replacen(" from a graveyard, ", " from your graveyard, ", 1))
+                .map(|head| head.swap_once(" from a graveyard, ", " from your graveyard, "))
                 .collect();
             Some(Zm1Plan {
                 stand_in,
@@ -702,7 +703,7 @@ fn zm1_other_move(
                 .into_iter()
                 .filter(|head| head.contains(" is put into your graveyard from the battlefield, "))
                 .map(|head| {
-                    head.replacen(" into your graveyard ", " into an opponent's graveyard ", 1)
+                    head.swap_once(" into your graveyard ", " into an opponent's graveyard ")
                 })
                 .collect();
             Some(Zm1Plan {

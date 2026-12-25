@@ -4,6 +4,7 @@
 use super::super::variants;
 use crate::ability::Ability;
 use crate::refs::{Pred, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Condition;
 
@@ -26,7 +27,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     let said: Vec<String> = variants(&plain)
         .iter()
-        .filter_map(|text| text.split_once(", "))
+        .filter_map(|text| text.cut_once(", "))
         .map(|(event, rest)| format!("{event}, if it was kicked, {rest}"))
         .collect();
     texts.extend(said);

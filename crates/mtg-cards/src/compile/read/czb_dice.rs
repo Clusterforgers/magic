@@ -19,7 +19,11 @@ impl Script<'_> {
             dice.push("a six-sided die".to_owned());
         }
         let mut heads = Vec::new();
-        for on in self.doing(&who(body, "who"), "roll", place) {
+        let starts = self.chosen_for_the_roll(body, place);
+        let doer = who(body, "who");
+        let doing = (std::iter::once(place).chain(&starts))
+            .flat_map(|start| self.doing(&doer, "roll", start));
+        for on in doing {
             for on in dice.iter().filter_map(|die| self.lit(&on, die)) {
                 match fields.get("plus") {
                     None => heads.push(on),
@@ -74,7 +78,14 @@ impl Script<'_> {
                             doer: None,
                             ..head.clone()
                         };
-                        for on in self.inside(list(row, "effects"), &start) {
+                        // Every sentence up to the next range is the row's own.
+                        let mut said = self.apart(list(row, "effects"), &start);
+                        // "Create two of those tokens": as the first row does.
+                        if let Some(first) = rows.first().filter(|first| *first != row) {
+                            let (one, two) = (list(first, "effects"), list(row, "effects"));
+                            said.extend(self.again_of_those(one, two, &start));
+                        }
+                        for on in said {
                             if !next.iter().any(|known| known.at == on.at) {
                                 next.push(on);
                             }

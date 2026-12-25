@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeSet;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::combat::AttackTarget;
@@ -12,6 +12,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameSetup};
 use mtg_testkit::cards::{free_creature, plains};
+use mtg_testkit::stopwatch::Stopwatch;
 use mtg_testkit::{Driver, Scenario, ready};
 
 /// The tokens and the blockers of the table.
@@ -92,9 +93,9 @@ fn combat(engine: &mut Engine) {
             _ => Driver::passive_answer(&decision),
         };
         let attack = matches!(decision.kind, DecisionKind::DeclareAttackers(_));
-        let started = Instant::now();
+        let started = Stopwatch::start();
         answer(engine, next);
-        let took = started.elapsed();
+        let took = started.worked();
         assert!(!attack || took < ATTACK_BOUND, "the attack took {took:?}");
     }
 }
@@ -114,7 +115,7 @@ fn sweep(engine: &mut Engine) {
 #[test]
 fn a_turn_of_a_crowded_table_costs_time_in_proportion_to_the_table() {
     let setup = table();
-    let started = Instant::now();
+    let started = Stopwatch::start();
     let mut engine = Engine::new(setup.clone()).unwrap();
     make_tokens(&mut engine);
     idle_to_turn_three(&mut engine);
@@ -123,7 +124,7 @@ fn a_turn_of_a_crowded_table_costs_time_in_proportion_to_the_table() {
     assert_eq!(engine.state().zone(Zone::Battlefield).len(), battlefield);
     sweep(&mut engine);
     assert_eq!(engine.state().zone(Zone::Battlefield).len(), 4);
-    let took = started.elapsed();
+    let took = started.worked();
     assert!(took < BOUND, "the turn took {took:?}");
     let replayed = Engine::resume(setup, engine.events().to_vec()).unwrap();
     assert_eq!(replayed.state_hash(), engine.state_hash());

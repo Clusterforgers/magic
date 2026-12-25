@@ -7,6 +7,7 @@
 //! the card never words. "Up to one" chosen by the first step of "you may" is "a": choosing none is declining.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use std::borrow::Cow;
 
 use serde_json::{Value, json};
@@ -270,7 +271,7 @@ fn cp6_chosen_target(body: &mut Value) -> Named {
         Some(_) => json!("This"),
         None => json!({ "Target": 0 }),
     };
-    let renamed = after.replace(&bound.to_string(), &by.to_string());
+    let renamed = after.swap_all(&bound.to_string(), &by.to_string());
     let Ok(effects) = serde_json::from_str::<Value>(&renamed) else {
         return Named::Untouched;
     };
@@ -337,7 +338,7 @@ fn cp6_source_zone(selector: &Value) -> Option<&'static str> {
 /// from your graveyard", and the hand it returns to is "your hand"; `None` when the steps do not name the source.
 fn cp6_from_zone(text: &str, zone: &str) -> Option<String> {
     let (head, steps) = text
-        .split_once(", ")
+        .cut_once(", ")
         .filter(|(head, _)| head.starts_with("When") || head.starts_with("At "))
         .unwrap_or(("", text));
     let at = steps
@@ -389,6 +390,6 @@ fn cp6_your_hand(text: &str) -> String {
         .find(|said| text.contains(said.as_str()))
         .map_or_else(
             || text.to_owned(),
-            |said| text.replacen(&said, " to your hand", 1),
+            |said| text.swap_once(&said, " to your hand"),
         )
 }

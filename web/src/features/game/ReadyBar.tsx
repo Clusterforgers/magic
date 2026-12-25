@@ -54,7 +54,7 @@ export function ReadyBar({ onToggle, above, children, ...facts }: ReadyBarProps)
         <p
           id="ready-reason"
           data-slot="ready-hint"
-          className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground [overflow-wrap:anywhere]"
+          className="min-w-0 flex-1 basis-40 text-sm text-muted-foreground [overflow-wrap:anywhere]"
         >
           {state.hint}
         </p>

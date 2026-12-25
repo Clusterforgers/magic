@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::json;
 
 /// Adds the wordings of a trigger on a spell of the chosen color.
@@ -22,7 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = variants(&plain)
         .iter()
         .filter(|text| text.contains("casts a spell, "))
-        .map(|text| text.replacen("casts a spell, ", "casts a spell of the chosen color, ", 1))
+        .map(|text| text.swap_once("casts a spell, ", "casts a spell of the chosen color, "))
         .collect();
     texts.extend(said);
 }

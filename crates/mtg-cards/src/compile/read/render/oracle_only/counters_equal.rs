@@ -2,6 +2,7 @@
 //! The renderers write "X rad counters, where X is its power".
 
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The kinds of counter a player gets.
 const KINDS: [&str; 3] = ["rad", "poison", "experience"];
@@ -14,8 +15,7 @@ pub(super) fn add(_ability: &Ability, texts: &mut Vec<String>) {
             KINDS.iter().filter_map(move |kind| {
                 let said = format!("X {kind} counters, where X is ");
                 let wanted = format!("a number of {kind} counters equal to ");
-                text.contains(&said)
-                    .then(|| text.replacen(&said, &wanted, 1))
+                text.contains(&said).then(|| text.swap_once(&said, &wanted))
             })
         })
         .collect();

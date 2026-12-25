@@ -3,6 +3,7 @@
 //! is the number of artifacts you control", read into `Effect::CreateToken` and written back the same way.
 //! "Investigate" is "create a Clue token".
 
+use crate::seek::Seek as _;
 use mtg_core::card::{Subtype, Supertype};
 use mtg_core::color::Color;
 
@@ -217,10 +218,10 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
     let controllers = texts
         .iter()
         .filter(|text| text.contains("Its controller creates "))
-        .map(|text| text.replacen("Its controller", "That creature's controller", 1));
+        .map(|text| text.swap_once("Its controller", "That creature's controller"));
     // A list of two kinds may say the verb again: "create two Fish tokens and create two tapped Treasure tokens".
     let again = texts.iter().filter_map(|text| {
-        let at = text.find("create ")?;
+        let at = text.place_of("create ")?;
         let (head, tail) = text.split_at(at);
         let joint = [" token and ", " tokens and "]
             .into_iter()
@@ -235,7 +236,7 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
         .iter()
         .filter(|text| text.starts_with("Whenever ") || text.starts_with("When "))
         .filter(|text| text.contains(", create "))
-        .map(|text| text.replacen(", create ", ", you create ", 1));
+        .map(|text| text.swap_once(", create ", ", you create "));
     let have = texts.iter().filter_map(|text| quoted_in_a_sentence(text));
     controllers
         .chain(again)
@@ -248,11 +249,13 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
 /// The text with the one ability in quotes that a token has said in a sentence of its own: `create a 0/1 Spawn token
 /// with "Sacrifice this token: Add {C}."` is `create a 0/1 Spawn token. It has "Sacrifice this token: Add {C}."`.
 fn quoted_in_a_sentence(text: &str) -> Option<String> {
-    let at = text.find("create ").or_else(|| text.find("Create "))?;
+    let at = text
+        .place_of("create ")
+        .or_else(|| text.place_of("Create "))?;
     let rest = &text[at..];
     // "with \"...\"" alone, or the quote joined to keywords: "with flying and \"...\"".
     let (cut, joint) = rest
-        .find(" with \"")
+        .place_of(" with \"")
         .map(|with| (with, " with "))
         .or_else(|| rest.rfind(" and \"").map(|and| (and, " and ")))?;
     let (head, quoted) = (&text[..at + cut], &text[at + cut + joint.len()..]);
@@ -278,8 +281,8 @@ pub fn pronoun_wordings(texts: &[String]) -> Vec<String> {
         .filter(|text| text.contains("create "))
         .filter_map(|text| {
             let said = text
-                .replacen(" tokens equal to ~'s ", " tokens equal to its ", 1)
-                .replacen(" counters on ~", " counters on it", 1);
+                .swap_once(" tokens equal to ~'s ", " tokens equal to its ")
+                .swap_once(" counters on ~", " counters on it");
             (said != *text).then_some(said)
         })
         .collect()

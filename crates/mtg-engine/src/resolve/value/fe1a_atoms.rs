@@ -105,6 +105,7 @@ impl Scope<'_> {
     }
 
     /// Whether a predicate of this module holds for the object; false for any other predicate.
+    #[allow(clippy::too_many_lines)]
     pub(super) fn fe1a_pred(
         &self,
         pred: &Pred,

@@ -11,7 +11,7 @@ import { ChatText } from '../ChatText'
 import { gifWords, watchMark } from '../chatWords'
 import { REACTION_SET } from '../reactionSet'
 import { hearsPerson, useTalkPrefs } from '@/play/talkPrefs'
-import { roomOf } from './measure'
+import { wordRoom } from './measure'
 import { BUBBLE_PX, EDGE_PX, LINE_PX } from './place'
 import type { Room } from './place'
 import { keyOf, ReactionAir } from './reactions'
@@ -21,15 +21,17 @@ import type { Bubble } from './useBubbles'
 /** The least width of a watcher's bubble in the top bar, in px. */
 const BAR_LEAST_PX = 120
 
-/** One bubble over its speaker's name. Nothing is drawn where there is no room: the count on the chat's button says it. */
+/** One bubble over its speaker's name, or on the reader's own pod on a phone (`wordRoom`). Nothing is drawn where there is no room: the count on the chat's button says it. */
 function BubbleBox({ bubble, over, onOpen }: { bubble: Bubble; over: string; onOpen(): void }) {
   const { line, calls } = bubble
   const who = line.by?.who
+  const letters =
+    (line.by?.name.length ?? 0) + 2 + (line.gif === undefined ? line.text : gifWords(line.gif)).length
   const [room, setRoom] = useState<Room | null>(null)
   useLayoutEffect(() => {
     const table = document.querySelector('[data-region="bar"]')?.closest('section')
     if (table === null || table === undefined || who === undefined) return undefined
-    const measure = (): void => setRoom(roomOf(table, who, BAR_LEAST_PX))
+    const measure = (): void => setRoom(wordRoom(table, who, letters, BAR_LEAST_PX))
     measure()
     window.addEventListener('resize', measure)
     // A side column that folds or a pod that gets another shape changes the room without a new window.
@@ -45,7 +47,7 @@ function BubbleBox({ bubble, over, onOpen }: { bubble: Bubble; over: string; onO
       observer?.disconnect()
     }
     // `over` changes with what is open beside the table, which may lie on the name.
-  }, [who, over])
+  }, [who, letters, over])
   if (room === null || line.by === undefined) return null
   const seat = who !== undefined && who !== 'Gone' && 'Seat' in who ? who.Seat : null
   const mark = watchMark(line.by)

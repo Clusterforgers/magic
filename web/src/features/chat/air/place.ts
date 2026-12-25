@@ -1,4 +1,7 @@
-/** Where a bubble or a reaction may stand on the table: only on its speaker's own name, never on a figure. Pure. */
+/**
+ * Where a bubble or a reaction may stand on the table: on its speaker's own name or, on a phone, whose names are short,
+ * on the free part of the reader's own pod over their hand; never on a figure. Pure.
+ */
 
 /** A rectangle in the window, in px. */
 export interface Box {
@@ -80,3 +83,33 @@ export function barRoom(bar: Box, marks: readonly Box[], least: number): Room | 
   const height = lines * LINE_PX + EDGE_PX
   return { ...best, top: Math.round((bar.top + bar.bottom - height) / 2), lines }
 }
+
+/** The height of the stretch of a pod a bubble of two lines needs, in px. */
+const BAND_PX = 2 * LINE_PX + EDGE_PX
+
+/** The widest free stretch at the top or the foot of `pod` between `marks`; null when none is `least` wide. */
+export function podRoom(pod: Box, marks: readonly Box[], least: number): Room | null {
+  // A mark as wide as the pod is a row that holds others.
+  const single = marks.filter((mark) => mark.right - mark.left < (pod.right - pod.left) * 0.6)
+  // Written out: a spread copies nothing of a box the browser measured.
+  const { left, right, top, bottom } = pod
+  const bands = [
+    { left, right, top: bottom - BAND_PX, bottom },
+    { left, right, top, bottom: top + BAND_PX },
+  ]
+  const rooms = bands.map((band) =>
+    barRoom(
+      band,
+      single.filter((mark) => meets(mark, band.top, band.bottom)),
+      least,
+    ),
+  )
+  return rooms.reduce((best, room) => ((room?.width ?? 0) > (best?.width ?? 0) ? room : best), null)
+}
+
+/** About how wide a letter of a bubble is, in px. */
+const LETTER_PX = 6.2
+
+/** Whether `letters` letters fit into `room`. */
+export const holds = (room: Room | null, letters: number): boolean =>
+  room !== null && room.width * room.lines >= letters * LETTER_PX

@@ -8,6 +8,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::selectors::spec_text;
@@ -210,7 +211,7 @@ fn said_by(text: &str, player: &str) -> Option<String> {
     if text.matches("ain control of ").count() != 1 {
         return None;
     }
-    if let Some(at) = text.find("Gain control of ") {
+    if let Some(at) = text.place_of("Gain control of ") {
         let rest = &text[at + "Gain control of ".len()..];
         return Some(format!(
             "{}{} gains control of {rest}",
@@ -218,7 +219,7 @@ fn said_by(text: &str, player: &str) -> Option<String> {
             capital(player)
         ));
     }
-    let at = text.find("gain control of ")?;
+    let at = text.place_of("gain control of ")?;
     let rest = &text[at + "gain control of ".len()..];
     Some(format!("{}{player} gains control of {rest}", &text[..at]))
 }
@@ -262,7 +263,7 @@ fn several(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<Strin
         if text.matches(&single).count() != 1 {
             continue;
         }
-        let mut said = text.replacen(&single, &many, 1);
+        let mut said = text.swap_once(&single, &many);
         for (one, several) in AGAIN.iter().chain(VERBS.iter()) {
             said = said.replace(one, several);
         }

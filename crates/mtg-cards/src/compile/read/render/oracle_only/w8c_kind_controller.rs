@@ -3,6 +3,7 @@
 //! the type.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -23,8 +24,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             && text.contains("that permanent's controller")
         {
             texts.push(
-                text.replace("that permanent's controller", &named)
-                    .replacen("target permanent", &target, 1),
+                text.swap_all("that permanent's controller", &named)
+                    .swap_once("target permanent", &target),
             );
         }
     }

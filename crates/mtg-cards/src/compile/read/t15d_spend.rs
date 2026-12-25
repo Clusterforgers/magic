@@ -3,6 +3,7 @@
 //! ("Spend this mana only to activate abilities of land sources"), spells of a list joined by "and" ("instant and
 //! sorcery spells") and a count of one mana symbol ("Add six {G}").
 
+use crate::seek::Seek as _;
 use mtg_core::mana::ManaType;
 
 use super::amounts::{count_word, number_word};
@@ -131,8 +132,8 @@ pub(super) fn t15d_forms(text: &str) -> Vec<String> {
 
 /// "cast instant and sorcery spells" for "cast instant or sorcery spells": the spells of any of the kinds.
 fn and_list(text: &str) -> Option<String> {
-    let (head, nouns) = text.split_once("only to cast ")?;
-    let (kinds, tail) = nouns.split_once(" spells")?;
+    let (head, nouns) = text.cut_once("only to cast ")?;
+    let (kinds, tail) = nouns.cut_once(" spells")?;
     let plain = kinds.contains(" or ")
         && !kinds.contains("spell")
         && !kinds.contains("and/or")
@@ -141,14 +142,14 @@ fn and_list(text: &str) -> Option<String> {
     plain.then(|| {
         format!(
             "{head}only to cast {} spells{tail}",
-            kinds.replace(", or ", ", and ").replace(" or ", " and ")
+            kinds.swap_all(", or ", ", and ").swap_all(" or ", " and ")
         )
     })
 }
 
 /// "Add six {G}" for "Add {G}{G}{G}{G}{G}{G}": five or more of one symbol, as cards with that much mana word it.
 fn counted_symbol(text: &str) -> Option<String> {
-    let at = text.find("dd {")? + 3;
+    let at = text.place_of("dd {")? + 3;
     let symbols = &text[at..];
     let end = symbols
         .find(|c: char| c != '{' && c != '}' && !c.is_ascii_uppercase())

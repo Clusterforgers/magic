@@ -6,6 +6,7 @@
 //! creature it devoured") and puts the card's words back.
 
 use crate::compile::read::ability_json::text_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -163,14 +164,14 @@ fn split(text: &str) -> Option<(Verb, &str, &str, &str)> {
         .into_iter()
         .find_map(|verb| {
             let marker = format!("{} any number of ", verb.stem());
-            let at = text.find(&marker)?;
+            let at = text.place_of(&marker)?;
             let start = at.checked_sub(1)?;
             let head = text.get(..start)?;
             (head.is_empty() || head.ends_with(", ")).then_some(())?;
             let after = text.get(at + marker.len()..)?;
             let end = [
-                after.find(". "),
-                after.find(", then "),
+                after.place_of(". "),
+                after.place_of(", then "),
                 after.strip_suffix('.').map(str::len),
             ]
             .into_iter()
@@ -193,7 +194,7 @@ pub(super) fn l31d_any_number_read(
     }
     let (verb, head, phrase, tail) = split(text)?;
     let filter = match phrase_read(verb, phrase)
-        .or_else(|| phrase_read(verb, &phrase.replace("and/or", "and")))
+        .or_else(|| phrase_read(verb, &phrase.swap_all("and/or", "and")))
     {
         Some(filter) => filter,
         None => twin_filter(verb, phrase, &read)?,
@@ -202,7 +203,7 @@ pub(super) fn l31d_any_number_read(
         .strip_prefix(". ")
         .or_else(|| tail.strip_prefix(", then "))?;
     let rest = each_this_way(
-        &rest.replace("that many", "X").replace("that much", "X"),
+        &rest.swap_all("that many", "X").swap_all("that much", "X"),
         verb,
     );
     let rest = if head.is_empty() {
@@ -261,7 +262,7 @@ pub(super) fn l31d_any_number_variants(
             if !text.contains(&two) {
                 continue;
             }
-            let text = text.replacen(&two, &format!("{} any number of {phrase}", verb.stem()), 1);
+            let text = text.swap_once(&two, &format!("{} any number of {phrase}", verb.stem()));
             // The player of the step is the one of the ability: "Sacrifice ..." as well as "You sacrifice ...".
             let mut plain = Vec::new();
             for (from, to) in [
@@ -272,11 +273,9 @@ pub(super) fn l31d_any_number_variants(
             ] {
                 let words = format!("{from}{} any number of ", verb.stem());
                 if text.contains(&words) {
-                    plain.push(text.replacen(
-                        &words,
-                        &format!("{to}{} any number of ", verb.stem()),
-                        1,
-                    ));
+                    plain.push(
+                        text.swap_once(&words, &format!("{to}{} any number of ", verb.stem())),
+                    );
                 }
             }
             let mut found = Vec::new();
@@ -312,7 +311,7 @@ fn phrase(verb: Verb, filter: &Selector, written: fn(&Ability) -> Vec<String>) -
     };
     let marker = format!("{} two ", verb.stem());
     written(&alone).into_iter().find_map(|text| {
-        let at = text.find(&marker)?;
+        let at = text.place_of(&marker)?;
         let rest = text.get(at + marker.len()..)?;
         Some(rest.strip_suffix('.')?.to_owned())
     })
@@ -329,7 +328,7 @@ fn nouns(verb: Verb, filter: &Selector, written: fn(&Ability) -> Vec<String>) ->
         for article in ["a ", "an "] {
             let marker = format!("{} {article}", verb.stem());
             if let Some(noun) = text
-                .find(&marker)
+                .place_of(&marker)
                 .and_then(|at| text.get(at + marker.len()..))
                 .and_then(|rest| rest.strip_suffix('.'))
                 && !nouns.iter().any(|known| known == noun)
@@ -345,10 +344,9 @@ fn nouns(verb: Verb, filter: &Selector, written: fn(&Ability) -> Vec<String>) ->
 fn and_or(text: &str, phrase: &str) -> Option<String> {
     let at = phrase.rfind(" and ")?;
     let either = format!("{} and/or {}", &phrase[..at], &phrase[at + 5..]);
-    Some(text.replacen(
+    Some(text.swap_once(
         &format!("any number of {phrase}"),
         &format!("any number of {either}"),
-        1,
     ))
 }
 
@@ -367,7 +365,7 @@ fn phrase_read(verb: Verb, words: &str) -> Option<Selector> {
 fn each_this_way(text: &str, verb: Verb) -> String {
     let mut text = text.to_owned();
     let tail = format!(" {}", verb.this_way());
-    while let Some(end) = text.find(&tail) {
+    while let Some(end) = text.place_of(&tail) {
         let Some(start) = text[..end].rfind("for each ") else {
             break;
         };
@@ -383,7 +381,7 @@ fn twin_filter(
     read: &impl Fn(&str, ClauseKind, bool) -> Option<Ability>,
 ) -> Option<Selector> {
     let twin = match verb {
-        Verb::Sacrifice => format!("You sacrifice two {}.", phrase.replace("and/or", "and")),
+        Verb::Sacrifice => format!("You sacrifice two {}.", phrase.swap_all("and/or", "and")),
         Verb::Discard => format!("Discard two {phrase}."),
     };
     let Ability::Spell { targets, effects } = read(&twin, ClauseKind::Spell, false)? else {

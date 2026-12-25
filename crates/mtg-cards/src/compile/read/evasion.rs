@@ -1,6 +1,7 @@
 //! Evasion statics: creatures that can't be blocked except by some creatures, creatures that can't block some
 //! creatures (by power, relative to the source), and the wordings of both written back.
 
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use super::amounts::number_word;
@@ -167,7 +168,7 @@ pub(super) fn texts(
     let greater: Vec<String> = written
         .iter()
         .filter(|text| text.contains("with power greater than ~'s power"))
-        .map(|text| text.replace("with power greater than ~'s power", "with greater power"))
+        .map(|text| text.swap_all("with power greater than ~'s power", "with greater power"))
         .collect();
     written.extend(greater);
     written

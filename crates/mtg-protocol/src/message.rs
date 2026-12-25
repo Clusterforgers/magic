@@ -356,8 +356,9 @@ pub enum ClientMessage {
         #[ts(optional)]
         side: Option<WatchSide>,
     },
-    /// A spectator watches from another side; answered with [`ServerMessage::Watching`] and a fresh snapshot. A seat may
-    /// not send it, and it is the one message a spectator may send besides `Resync`.
+    /// A spectator watches from another side; answered with [`ServerMessage::Watching`] and a fresh snapshot. It is the
+    /// one message a spectator may send besides `Resync`. A seat may send it once its whole team is out of the game: it
+    /// then sees the game as a spectator does until it connects again.
     WatchFrom {
         /// The side to watch from.
         side: WatchSide,

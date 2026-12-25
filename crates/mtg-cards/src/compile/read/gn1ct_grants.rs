@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -281,7 +282,7 @@ pub(super) fn gn1ct_same_name_wordings(
             for target in ["target creature", "Target creature"] {
                 let from = format!("{target} {one} ");
                 if text.matches(&from).count() == 1 {
-                    more.push(text.replace(&from, &format!("{target} {group} {many} ")));
+                    more.push(text.swap_all(&from, &format!("{target} {group} {many} ")));
                 }
             }
         }

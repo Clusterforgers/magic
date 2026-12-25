@@ -1,6 +1,7 @@
 //! A group of up to X targets that each get the same: "Put a +1/+1 counter on each of up to X target creatures. Those
 //! creatures gain flying until end of turn." The renderers word one target ("on target creature", "It gains").
 
+use crate::seek::Seek as _;
 use serde_json::json;
 
 use super::super::variants;
@@ -24,13 +25,12 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(" on target creature"))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " on target creature",
                 " on each of up to X target creatures",
-                1,
             )
-            .replace(". It gains ", ". Those creatures gain ")
-            .replace(". It gets ", ". Those creatures get ")
+            .swap_all(". It gains ", ". Those creatures gain ")
+            .swap_all(". It gets ", ". Those creatures get ")
         })
         .collect();
     texts.extend(said);
