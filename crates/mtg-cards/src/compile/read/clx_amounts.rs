@@ -393,6 +393,20 @@ impl Script<'_> {
         found
     }
 
+    /// "It attacked this turn".
+    fn did_this_turn(&self, subject: &Value, what: &Value, place: &Place) -> Vec<Place> {
+        let words = match what.as_str() {
+            Some("AttackedThisTurn") => "attacked this turn",
+            Some("EnteredThisTurn") => "entered this turn",
+            Some("DamagedThisTurn") => "was dealt damage this turn",
+            _ => return Vec::new(),
+        };
+        let subjects = self.object(subject, place).into_iter();
+        subjects
+            .filter_map(|(on, _)| self.lit(&on, words))
+            .collect()
+    }
+
     /// "It's a creature", "that card was red", "~ isn't tapped".
     fn is_a(&self, subject: &Value, sel: &[Value], yes: bool, place: &Place) -> Vec<Place> {
         if yes
@@ -401,13 +415,8 @@ impl Script<'_> {
         {
             return self.cle3_is_card(subject, card, place);
         }
-        // "It isn't a creature or Vehicle": neither of them.
-        let not: Vec<Value> = sel
-            .iter()
-            .filter_map(|item| item.get("Not").cloned())
-            .collect();
-        if yes && sel.len() > 1 && not.len() == sel.len() {
-            return self.is_a(subject, &[json!({ "AnyOf": not })], false, place);
+        if yes && let Some(any) = neither(sel) {
+            return self.is_a(subject, &[any], false, place);
         }
         // A face-down permanent is a creature whatever card lies under it: its kind says nothing of the card.
         let hidden = self.words.iter().any(|word| word == "face-down");
@@ -447,17 +456,8 @@ impl Script<'_> {
             starts.extend(verbs.iter().filter_map(|verb| self.lit(&on, verb)));
         }
         let mut found = Vec::new();
-        // "It attacked this turn".
         if yes && let [one] = sel {
-            let words = match one.as_str() {
-                Some("AttackedThisTurn") => "attacked this turn",
-                Some("EnteredThisTurn") => "entered this turn",
-                Some("DamagedThisTurn") => "was dealt damage this turn",
-                _ => "?",
-            };
-            for (on, _) in self.object(subject, place) {
-                found.extend(self.lit(&on, words));
-            }
+            found.extend(self.did_this_turn(subject, one, place));
         }
         found.extend(self.has_it(subject, sel, yes, place));
         // The kind it was named by is no word of its own: "that creature is red".
@@ -671,4 +671,13 @@ fn everywhere(sel: &Value) -> Option<&Value> {
     ] });
     let all = *zones == everywhere;
     all.then_some(one.get("Is")?)
+}
+
+/// "It isn't a creature or Vehicle": what an object is none of, when `sel` only says what it is not.
+fn neither(sel: &[Value]) -> Option<Value> {
+    let not: Vec<Value> = sel
+        .iter()
+        .filter_map(|item| item.get("Not").cloned())
+        .collect();
+    (sel.len() > 1 && not.len() == sel.len()).then(|| json!({ "AnyOf": not }))
 }
