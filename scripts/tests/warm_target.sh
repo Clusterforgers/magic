@@ -170,9 +170,13 @@ equal "incremental state is copied" "$(stat -c %h "$wt/target/debug/incremental/
 equal "content is the same" "$(cat "$wt/target/debug/.fingerprint/a/fp.json")" fp
 echo changed >>"$wt/target/debug/.fingerprint/a/fp.json"
 equal "a private copy does not touch the entry" "$(cat "$entry/target/debug/.fingerprint/a/fp.json")" fp
+# Root writes past the mode of a file, so these cases need another user.
+if (($(id -u))); then
 check "an in-place write to a shared file is refused" "$(! (echo x >>"$wt/target/debug/deps/liba-1.rlib") 2>/dev/null && echo 0 || echo 1)"
 equal "the entry's shared file is unchanged" "$(cat "$entry/target/debug/deps/liba-1.rlib")" rlib
 check "a replaced shared file leaves the entry alone" "$(rm -f "$wt/target/debug/deps/liba-1.rlib" && echo new >"$wt/target/debug/deps/liba-1.rlib" && [[ $(cat "$entry/target/debug/deps/liba-1.rlib") == rlib ]] && echo 0 || echo 1)"
+
+fi
 
 # Use: source files equal to the entry's commit are older than its artifacts, changed ones are newer.
 equal "an unchanged source has the entry commit time" "$(stat -c %Y "$wt/Cargo.toml")" 1600000100
@@ -243,14 +247,13 @@ equal "the shim leaves a cold checkout alone" "$(cargo_in "$wt")" "real cargo in
 mv "$wt/target/.unmarked" "$wt/target/.warm-target"
 equal "the shim runs in place inside a namespace" "$(MTG_WARM_IN_NS=1 cargo_in "$wt")" "real cargo in $(cd "$wt" && pwd -P): build -p a"
 
-# The default build repeats the cargo calls of check.sh: clippy, then the Postgres crates and the others as two test builds.
+# The default build repeats the cargo calls of check.sh: clippy in its own target directory, then one build of every test.
 mkdir -p "$scratch/steps/crates/a" "$scratch/steps/crates/mtg-db" "$scratch/steps/crates/mtg-core" "$scratch/rec"
-printf '#!/usr/bin/env bash\necho "$*" >>"%s/calls"\n' "$scratch" >"$scratch/rec/cargo"
+printf '#!/usr/bin/env bash\necho "${CARGO_TARGET_DIR:-target} $*" >>"%s/calls"\n' "$scratch" >"$scratch/rec/cargo"
 chmod +x "$scratch/rec/cargo"
 (cd "$scratch/steps" && PATH="$scratch/rec:$PATH" "$script" build-steps)
-equal "the default build mirrors check.sh" "$(cat "$scratch/calls")" "clippy --workspace --all-targets --quiet
-test -p a -p mtg-core --no-run --quiet
-test -p mtg-db --no-run --quiet"
+equal "the default build mirrors check.sh" "$(cat "$scratch/calls")" "target/lint clippy --workspace --all-targets --quiet
+target build --workspace --tests --examples --quiet"
 
 # A refresh prunes only entries of its own cache: other directories survive, even when old.
 touch -d '2 days ago' "$MTG_WARM_CACHE/keepme"

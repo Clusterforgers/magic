@@ -35,7 +35,7 @@ slice_words() {
 
 # One line, because the words of a unit are kept one per line.
 # shellcheck disable=SC2016 # the script runs in a child shell
-web_script='pnpm --silent typecheck && pnpm --silent lint && pnpm --silent format && if [ "$1" = full ]; then pnpm --silent test; else pnpm exec vitest run --changed "$2" --passWithNoTests; fi'
+web_script='rc=0; pnpm --silent typecheck || rc=1; pnpm --silent lint || rc=1; pnpm --silent format || rc=1; if [ "$1" = full ]; then pnpm --silent test || rc=1; else pnpm exec vitest run --changed "$2" --passWithNoTests || rc=1; fi; exit $rc'
 
 # add_web_unit <web dir> <full|changed> <base>: the web checks, with every test or only those a diff against base touches.
 add_web_unit() {
@@ -48,12 +48,13 @@ add_web_unit() {
 unit_secs_file="${stamp_file%/*}/unit-secs.full"
 
 # record_unit_secs: remember how long each test binary of the run took, once the scheduler is done (the newest 500
-# runs are kept). Only units that passed are in unit_secs then: the first failure ends the check.
+# runs are kept). A unit that failed, and a binary with a failed shard, may have ended early: it is left out.
 record_unit_secs() {
   local name
   mkdir -p "${unit_secs_file%/*}"
   for name in "${!unit_secs[@]}"; do
-    [[ "$name" == web || "$name" == *"#"* ]] || echo "$name ${unit_secs[$name]}"
+    is_test_unit "$name" || continue
+    [[ -v unit_red[$name] || "$name" == *"#"* ]] || echo "$name ${unit_secs[$name]}"
   done >>"$unit_secs_file"
   if (($(wc -l <"$unit_secs_file") > 1000)); then
     tail -n 500 "$unit_secs_file" >"$unit_secs_file.tmp" && mv "$unit_secs_file.tmp" "$unit_secs_file"
@@ -64,11 +65,11 @@ record_unit_secs() {
 # (shared by every mode and worktree); it sizes the shards of a binary.
 test_secs_file="${stamp_file%/*}/test-secs"
 
-# record_test_history: keep the seconds of the tests of every unit that passed.
+# record_test_history: keep the seconds of every test that passed, also those of a unit that failed.
 record_test_history() {
   local name args=()
   for name in "${!unit_secs[@]}"; do
-    [[ "$name" == web || ! -s "${u_log[$name]:-}" ]] || args+=("${name%%#*}=${u_log[$name]}")
+    ! is_test_unit "$name" || [[ ! -s "${u_log[$name]:-}" ]] || args+=("${name%%#*}=${u_log[$name]}")
   done
   ((${#args[@]} == 0)) || record_test_secs "$test_secs_file" "${args[@]}"
 }
@@ -151,8 +152,9 @@ unit_name() {
 add_test_units() {
   local json="$1" root kind dir target tkind exe id crate ver name env_lines row weight
   local -A crate_of_dir=() bin_env=() last_secs=()
-  local -a rows=() sorted=() words
+  local -a rows=() sorted=() words all_skips
   shift
+  all_skips=("$@")
   root=$(pwd)
   for crate in "${all_crates[@]}"; do crate_of_dir["$root/${crate_dir[$crate]}"]="$crate"; done
   if [[ -s "$unit_secs_file" ]]; then
@@ -179,6 +181,8 @@ add_test_units() {
     ver="${ver##*@}"
     unit_name "$crate" "$target" "$tkind"
     name="$REPLY"
+    # A release runs the card crates with their slow tests.
+    if runs_whole "$crate"; then set --; else set -- "${all_skips[@]}"; fi
     # Shards weigh test-seconds: so does a whole binary with recorded tests, else the seconds of its last run.
     weight=$(history_total "$name" "$test_secs_file")
     if ((weight > 0)); then
@@ -212,6 +216,7 @@ add_test_units() {
     crate_left[$crate]=$((${crate_left[$crate]:-0} + 1))
   done
   order_queue
+  set -- "${all_skips[@]}"
   # Doc tests need cargo itself; no crate has any today.
   for crate in "${!crate_left[@]}"; do
     grep -rqE '^\s*//[/!]\s*```' "${crate_dir[$crate]}/src" 2>/dev/null || continue
