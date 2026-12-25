@@ -1,0 +1,5627 @@
+{
+ "description": "Six invented players as ada sees them: every answer of /api/stats, counted from the same invented games.",
+ "circle": {
+  "version": 1,
+  "sharing": true,
+  "players": [
+   {
+    "user": "ada",
+    "games": 40,
+    "wins": 24,
+    "together": 40,
+    "last_played": "2026-10-14T12:36:40Z",
+    "style": {
+     "key": "size",
+     "value": -45,
+     "sure": 82,
+     "games": 40
+    }
+   },
+   {
+    "user": "bela",
+    "games": 31,
+    "wins": 6,
+    "together": 31,
+    "last_played": "2026-10-14T12:36:40Z",
+    "style": {
+     "key": "answers",
+     "value": 42,
+     "sure": 77,
+     "games": 31
+    }
+   },
+   {
+    "user": "cleo",
+    "games": 22,
+    "wins": 2,
+    "together": 22,
+    "last_played": "2026-10-14T12:36:40Z",
+    "style": {
+     "key": "size",
+     "value": -63,
+     "sure": 85,
+     "games": 22
+    }
+   },
+   {
+    "user": "dario",
+    "games": 12,
+    "wins": 6,
+    "together": 12,
+    "last_played": "2026-10-13T07:20:00Z",
+    "style": {
+     "key": "attack",
+     "value": 48,
+     "sure": 75,
+     "games": 12
+    }
+   },
+   {
+    "user": "enid",
+    "games": 5,
+    "wins": 1,
+    "together": 5,
+    "last_played": "2026-09-29T20:14:00Z",
+    "style": {
+     "key": "focus",
+     "value": 18,
+     "sure": 41,
+     "games": 5
+    }
+   },
+   {
+    "user": "falk",
+    "games": 2,
+    "wins": 1,
+    "together": 2,
+    "last_played": "2026-09-13T03:23:27Z"
+   }
+  ],
+  "records": [
+   {
+    "key": "biggest_hit",
+    "value": 21,
+    "holder": "dario",
+    "game": "5ee00025-0000-4000-8000-000000000025",
+    "date": "2026-10-13T07:20:00Z",
+    "card": {
+     "name": "Cultivate",
+     "oracle_id": "b7000000-0000-4000-8000-000000000009"
+    }
+   },
+   {
+    "key": "most_damage",
+    "value": 108,
+    "holder": "ada",
+    "game": "5ee00002-0000-4000-8000-000000000002",
+    "date": "2026-09-08T22:49:11Z"
+   },
+   {
+    "key": "fastest_win",
+    "value": 7,
+    "holder": "dario",
+    "game": "5ee00018-0000-4000-8000-000000000018",
+    "date": "2026-10-06T00:51:35Z"
+   },
+   {
+    "key": "longest_game",
+    "value": 50,
+    "holder": "ada",
+    "game": "5ee0001d-0000-4000-8000-00000000001d",
+    "date": "2026-10-08T12:47:13Z"
+   },
+   {
+    "key": "lowest_life_won",
+    "value": 1,
+    "holder": "dario",
+    "game": "5ee00006-0000-4000-8000-000000000006",
+    "date": "2026-09-14T05:28:49Z"
+   },
+   {
+    "key": "most_knock_outs",
+    "value": 3,
+    "holder": "ada",
+    "game": "5ee00002-0000-4000-8000-000000000002",
+    "date": "2026-09-08T22:49:11Z"
+   },
+   {
+    "key": "most_creatures",
+    "value": 13,
+    "holder": "cleo",
+    "game": "5ee00014-0000-4000-8000-000000000014",
+    "date": "2026-09-29T22:24:33Z"
+   },
+   {
+    "key": "most_tokens",
+    "value": 20,
+    "holder": "cleo",
+    "game": "5ee00014-0000-4000-8000-000000000014",
+    "date": "2026-09-29T22:24:33Z"
+   },
+   {
+    "key": "most_extra_cards",
+    "value": 13,
+    "holder": "ada",
+    "game": "5ee00004-0000-4000-8000-000000000004",
+    "date": "2026-09-10T04:34:30Z"
+   },
+   {
+    "key": "most_life_gained",
+    "value": 13,
+    "holder": "cleo",
+    "game": "5ee00011-0000-4000-8000-000000000011",
+    "date": "2026-09-26T19:31:43Z"
+   },
+   {
+    "key": "most_spells",
+    "value": 18,
+    "holder": "ada",
+    "game": "5ee00015-0000-4000-8000-000000000015",
+    "date": "2026-09-30T00:49:20Z"
+   },
+   {
+    "key": "most_mana",
+    "value": 59,
+    "holder": "ada",
+    "game": "5ee00015-0000-4000-8000-000000000015",
+    "date": "2026-09-30T00:49:20Z"
+   },
+   {
+    "key": "most_counterspells",
+    "value": 3,
+    "holder": "bela",
+    "game": "5ee00008-0000-4000-8000-000000000008",
+    "date": "2026-09-14T10:21:24Z"
+   },
+   {
+    "key": "most_creatures_killed",
+    "value": 6,
+    "holder": "falk",
+    "game": "5ee00005-0000-4000-8000-000000000005",
+    "date": "2026-09-13T03:23:27Z"
+   },
+   {
+    "key": "win_streak",
+    "value": 4,
+    "holder": "ada",
+    "game": "5ee0000f-0000-4000-8000-00000000000f",
+    "date": "2026-09-20T23:07:02Z"
+   }
+  ]
+ },
+ "players": {
+  "ada": {
+   "version": 1,
+   "user": "ada",
+   "kind": "people",
+   "games": 40,
+   "wins": 24,
+   "games_by_kind": {
+    "people": 40,
+    "bots": 23,
+    "delves": 6
+   },
+   "waiting": 0,
+   "streak": 2,
+   "tables": [
+    {
+     "seats": 2,
+     "teams": false,
+     "games": 15,
+     "wins": 8,
+     "places": [
+      8,
+      7
+     ]
+    },
+    {
+     "seats": 3,
+     "teams": false,
+     "games": 18,
+     "wins": 11,
+     "places": [
+      11,
+      6,
+      1
+     ]
+    },
+    {
+     "seats": 4,
+     "teams": false,
+     "games": 7,
+     "wins": 5,
+     "places": [
+      5,
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "key": "damage_to_players",
+     "games": 40,
+     "total": 1776,
+     "best": 108,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 25.6
+    },
+    {
+     "key": "combat_damage",
+     "games": 40,
+     "total": 1576,
+     "best": 97,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 19.14
+    },
+    {
+     "key": "commander_damage",
+     "games": 40,
+     "total": 350,
+     "best": 26,
+     "best_game": "5ee00024-0000-4000-8000-000000000024",
+     "others": 4.62
+    },
+    {
+     "key": "damage_to_creatures",
+     "games": 40,
+     "total": 369,
+     "best": 17,
+     "best_game": "5ee00007-0000-4000-8000-000000000007",
+     "others": 8.21
+    },
+    {
+     "key": "damage_taken",
+     "games": 40,
+     "total": 959,
+     "best": 61,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 36.94
+    },
+    {
+     "key": "biggest_hit",
+     "games": 40,
+     "total": 319,
+     "best": 11,
+     "best_game": "5ee00004-0000-4000-8000-000000000004",
+     "others": 8.46
+    },
+    {
+     "key": "creatures_killed",
+     "games": 40,
+     "total": 113,
+     "best": 6,
+     "best_game": "5ee00023-0000-4000-8000-000000000023",
+     "others": 3.08
+    },
+    {
+     "key": "creatures_lost",
+     "games": 40,
+     "total": 185,
+     "best": 8,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 4.74
+    },
+    {
+     "key": "spells_cast",
+     "games": 40,
+     "total": 490,
+     "best": 18,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 11.57
+    },
+    {
+     "key": "creature_spells",
+     "games": 40,
+     "total": 218,
+     "best": 8,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 3.21
+    },
+    {
+     "key": "instant_spells",
+     "games": 40,
+     "total": 49,
+     "best": 2,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 3.17
+    },
+    {
+     "key": "sorcery_spells",
+     "games": 40,
+     "total": 65,
+     "best": 2,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 1.39
+    },
+    {
+     "key": "artifact_spells",
+     "games": 40,
+     "total": 75,
+     "best": 3,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 1.75
+    },
+    {
+     "key": "enchantment_spells",
+     "games": 40,
+     "total": 83,
+     "best": 3,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 2.06
+    },
+    {
+     "key": "planeswalker_spells",
+     "games": 40,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 0.0
+    },
+    {
+     "key": "commander_casts",
+     "games": 40,
+     "total": 74,
+     "best": 3,
+     "best_game": "5ee00007-0000-4000-8000-000000000007",
+     "others": 1.38
+    },
+    {
+     "key": "counterspells",
+     "games": 40,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 0.47
+    },
+    {
+     "key": "removal",
+     "games": 40,
+     "total": 54,
+     "best": 5,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 2.19
+    },
+    {
+     "key": "turns",
+     "games": 40,
+     "total": 371,
+     "best": 13,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 8.64
+    },
+    {
+     "key": "attack_turns",
+     "games": 40,
+     "total": 215,
+     "best": 7,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 3.32
+    },
+    {
+     "key": "attacks",
+     "games": 40,
+     "total": 447,
+     "best": 24,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 7.0
+    },
+    {
+     "key": "attacks_left",
+     "games": 40,
+     "total": 134,
+     "best": 8,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 7.24
+    },
+    {
+     "key": "blocks",
+     "games": 40,
+     "total": 82,
+     "best": 4,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 1.96
+    },
+    {
+     "key": "extra_cards",
+     "games": 40,
+     "total": 237,
+     "best": 13,
+     "best_game": "5ee00004-0000-4000-8000-000000000004",
+     "others": 4.71
+    },
+    {
+     "key": "lands_played",
+     "games": 40,
+     "total": 303,
+     "best": 12,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 7.04
+    },
+    {
+     "key": "lands_missed",
+     "games": 40,
+     "total": 28,
+     "best": 2,
+     "best_game": "5ee00003-0000-4000-8000-000000000003",
+     "others": 0.6
+    },
+    {
+     "key": "mana_spent",
+     "games": 40,
+     "total": 1637,
+     "best": 59,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 38.82
+    },
+    {
+     "key": "mana_lost",
+     "games": 40,
+     "total": 26,
+     "best": 2,
+     "best_game": "5ee00004-0000-4000-8000-000000000004",
+     "others": 0.49
+    },
+    {
+     "key": "lands_idle",
+     "games": 40,
+     "total": 157,
+     "best": 10,
+     "best_game": "5ee00016-0000-4000-8000-000000000016",
+     "others": 6.54
+    },
+    {
+     "key": "tokens",
+     "games": 40,
+     "total": 123,
+     "best": 6,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 4.38
+    },
+    {
+     "key": "most_creatures",
+     "games": 40,
+     "total": 193,
+     "best": 8,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 4.32
+    },
+    {
+     "key": "life_gained",
+     "games": 40,
+     "total": 36,
+     "best": 2,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 2.86
+    },
+    {
+     "key": "lowest_life",
+     "games": 40,
+     "total": 240,
+     "best": -9,
+     "best_game": "5ee00017-0000-4000-8000-000000000017",
+     "others": -1.4
+    },
+    {
+     "key": "knock_outs",
+     "games": 40,
+     "total": 43,
+     "best": 3,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.4
+    },
+    {
+     "key": "first_blood",
+     "games": 40,
+     "total": 18,
+     "best": 1,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.31
+    },
+    {
+     "key": "mulligans",
+     "games": 40,
+     "total": 10,
+     "best": 1,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.19
+    }
+   ],
+   "style": {
+    "needed": 5,
+    "axes": [
+     {
+      "key": "size",
+      "value": -45,
+      "sure": 82,
+      "games": 40
+     },
+     {
+      "key": "attack",
+      "value": 36,
+      "sure": 73,
+      "games": 40
+     },
+     {
+      "key": "pace",
+      "value": 28,
+      "sure": 65,
+      "games": 40
+     },
+     {
+      "key": "focus",
+      "value": 18,
+      "sure": 55,
+      "games": 40
+     },
+     {
+      "key": "answers",
+      "value": -15,
+      "sure": 51,
+      "games": 40
+     }
+    ]
+   },
+   "decks": [
+    {
+     "name": "Goblin Weather",
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ],
+     "colors": [
+      "Red"
+     ],
+     "games": 24,
+     "wins": 14,
+     "last_played": "2026-10-13T07:20:00Z"
+    },
+    {
+     "name": "Elves again",
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ],
+     "colors": [
+      "Black",
+      "Green"
+     ],
+     "games": 16,
+     "wins": 10,
+     "last_played": "2026-10-14T12:36:40Z"
+    }
+   ],
+   "cards": [
+    {
+     "name": "Goblin Chieftain",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000a",
+     "count": 102,
+     "games": 38
+    },
+    {
+     "name": "Sol Ring",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000b",
+     "count": 60,
+     "games": 31
+    },
+    {
+     "name": "Krenko, Mob Boss",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001",
+     "count": 43,
+     "games": 24
+    },
+    {
+     "name": "Lathril, Blade of the Elves",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002",
+     "count": 31,
+     "games": 16
+    },
+    {
+     "name": "Goblin Matron",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000c",
+     "count": 26,
+     "games": 20
+    },
+    {
+     "name": "Impact Tremors",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000d",
+     "count": 22,
+     "games": 18
+    },
+    {
+     "name": "Skullclamp",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000e",
+     "count": 20,
+     "games": 15
+    },
+    {
+     "name": "Lightning Bolt",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000f",
+     "count": 18,
+     "games": 14
+    }
+   ],
+   "hardest": {
+    "name": "Goblin Chieftain",
+    "oracle_id": "b7000000-0000-4000-8000-00000000000a",
+    "damage": 212,
+    "games": 19
+   },
+   "records": [
+    {
+     "key": "biggest_hit",
+     "value": 11,
+     "holder": "ada",
+     "game": "5ee00004-0000-4000-8000-000000000004",
+     "date": "2026-09-10T04:34:30Z",
+     "card": {
+      "name": "Lathril, Blade of the Elves",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+     }
+    },
+    {
+     "key": "most_damage",
+     "value": 108,
+     "holder": "ada",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "fastest_win",
+     "value": 7,
+     "holder": "ada",
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z"
+    },
+    {
+     "key": "longest_game",
+     "value": 50,
+     "holder": "ada",
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z"
+    },
+    {
+     "key": "lowest_life_won",
+     "value": 1,
+     "holder": "ada",
+     "game": "5ee0000f-0000-4000-8000-00000000000f",
+     "date": "2026-09-20T23:07:02Z"
+    },
+    {
+     "key": "most_knock_outs",
+     "value": 3,
+     "holder": "ada",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_creatures",
+     "value": 8,
+     "holder": "ada",
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z"
+    },
+    {
+     "key": "most_tokens",
+     "value": 6,
+     "holder": "ada",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "most_extra_cards",
+     "value": 13,
+     "holder": "ada",
+     "game": "5ee00004-0000-4000-8000-000000000004",
+     "date": "2026-09-10T04:34:30Z"
+    },
+    {
+     "key": "most_life_gained",
+     "value": 2,
+     "holder": "ada",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "most_spells",
+     "value": 18,
+     "holder": "ada",
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z"
+    },
+    {
+     "key": "most_mana",
+     "value": 59,
+     "holder": "ada",
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z"
+    },
+    {
+     "key": "most_creatures_killed",
+     "value": 6,
+     "holder": "ada",
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z"
+    },
+    {
+     "key": "win_streak",
+     "value": 4,
+     "holder": "ada",
+     "game": "5ee0000f-0000-4000-8000-00000000000f",
+     "date": "2026-09-20T23:07:02Z"
+    }
+   ],
+   "rivals": [
+    {
+     "user": "bela",
+     "games": 31,
+     "wins": 19,
+     "losses": 6,
+     "damage_to": 770,
+     "damage_from": 372,
+     "attacks_to": 190,
+     "attacks_from": 67,
+     "knocked_out": 19,
+     "knocked_out_by": 7
+    },
+    {
+     "user": "cleo",
+     "games": 22,
+     "wins": 16,
+     "losses": 2,
+     "damage_to": 600,
+     "damage_from": 225,
+     "attacks_to": 214,
+     "attacks_from": 80,
+     "knocked_out": 16,
+     "knocked_out_by": 2
+    },
+    {
+     "user": "dario",
+     "games": 12,
+     "wins": 5,
+     "losses": 6,
+     "damage_to": 212,
+     "damage_from": 261,
+     "attacks_to": 76,
+     "attacks_from": 93,
+     "knocked_out": 3,
+     "knocked_out_by": 5
+    },
+    {
+     "user": "enid",
+     "games": 5,
+     "wins": 4,
+     "losses": 1,
+     "damage_to": 153,
+     "damage_from": 68,
+     "attacks_to": 55,
+     "attacks_from": 24,
+     "knocked_out": 4,
+     "knocked_out_by": 1
+    },
+    {
+     "user": "falk",
+     "games": 2,
+     "wins": 1,
+     "losses": 1,
+     "damage_to": 41,
+     "damage_from": 33,
+     "attacks_to": 11,
+     "attacks_from": 15,
+     "knocked_out": 1,
+     "knocked_out_by": 1
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00027-0000-4000-8000-000000000027",
+     "date": "2026-10-14T12:36:40Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00026-0000-4000-8000-000000000026",
+     "date": "2026-10-14T09:43:10Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00025-0000-4000-8000-000000000025",
+     "date": "2026-10-13T07:20:00Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z",
+     "turns": 22,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00022-0000-4000-8000-000000000022",
+     "date": "2026-10-12T00:45:23Z",
+     "turns": 23,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00021-0000-4000-8000-000000000021",
+     "date": "2026-10-10T21:56:23Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00020-0000-4000-8000-000000000020",
+     "date": "2026-10-09T19:44:36Z",
+     "turns": 35,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001f-0000-4000-8000-00000000001f",
+     "date": "2026-10-09T17:29:24Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001e-0000-4000-8000-00000000001e",
+     "date": "2026-10-08T15:28:31Z",
+     "turns": 14,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z",
+     "turns": 50,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001c-0000-4000-8000-00000000001c",
+     "date": "2026-10-07T10:31:49Z",
+     "turns": 16,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001b-0000-4000-8000-00000000001b",
+     "date": "2026-10-07T08:26:50Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001a-0000-4000-8000-00000000001a",
+     "date": "2026-10-07T06:00:29Z",
+     "turns": 14,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00019-0000-4000-8000-000000000019",
+     "date": "2026-10-06T03:09:32Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00017-0000-4000-8000-000000000017",
+     "date": "2026-10-03T02:41:23Z",
+     "turns": 28,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00016-0000-4000-8000-000000000016",
+     "date": "2026-09-30T03:49:01Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z",
+     "turns": 47,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    }
+   ]
+  },
+  "bela": {
+   "version": 1,
+   "user": "bela",
+   "kind": "people",
+   "games": 31,
+   "wins": 6,
+   "games_by_kind": {
+    "people": 31
+   },
+   "waiting": 0,
+   "streak": 0,
+   "tables": [
+    {
+     "seats": 2,
+     "teams": false,
+     "games": 8,
+     "wins": 4,
+     "places": [
+      4,
+      4
+     ]
+    },
+    {
+     "seats": 3,
+     "teams": false,
+     "games": 16,
+     "wins": 1,
+     "places": [
+      1,
+      7,
+      8
+     ]
+    },
+    {
+     "seats": 4,
+     "teams": false,
+     "games": 7,
+     "wins": 1,
+     "places": [
+      1,
+      2,
+      2,
+      2
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "key": "damage_to_players",
+     "games": 31,
+     "total": 691,
+     "best": 98,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 36.15
+    },
+    {
+     "key": "combat_damage",
+     "games": 31,
+     "total": 401,
+     "best": 58,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 31.52
+    },
+    {
+     "key": "commander_damage",
+     "games": 31,
+     "total": 136,
+     "best": 20,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 6.75
+    },
+    {
+     "key": "damage_to_creatures",
+     "games": 31,
+     "total": 279,
+     "best": 17,
+     "best_game": "5ee00016-0000-4000-8000-000000000016",
+     "others": 8.41
+    },
+    {
+     "key": "damage_taken",
+     "games": 31,
+     "total": 1143,
+     "best": 57,
+     "best_game": "5ee00024-0000-4000-8000-000000000024",
+     "others": 30.57
+    },
+    {
+     "key": "biggest_hit",
+     "games": 31,
+     "total": 232,
+     "best": 11,
+     "best_game": "5ee0000a-0000-4000-8000-00000000000a",
+     "others": 8.59
+    },
+    {
+     "key": "creatures_killed",
+     "games": 31,
+     "total": 92,
+     "best": 6,
+     "best_game": "5ee0000a-0000-4000-8000-00000000000a",
+     "others": 3.0
+    },
+    {
+     "key": "creatures_lost",
+     "games": 31,
+     "total": 150,
+     "best": 8,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 4.64
+    },
+    {
+     "key": "spells_cast",
+     "games": 31,
+     "total": 358,
+     "best": 16,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 11.91
+    },
+    {
+     "key": "creature_spells",
+     "games": 31,
+     "total": 55,
+     "best": 3,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 4.86
+    },
+    {
+     "key": "instant_spells",
+     "games": 31,
+     "total": 169,
+     "best": 7,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 1.33
+    },
+    {
+     "key": "sorcery_spells",
+     "games": 31,
+     "total": 32,
+     "best": 2,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 1.64
+    },
+    {
+     "key": "artifact_spells",
+     "games": 31,
+     "total": 43,
+     "best": 2,
+     "best_game": "5ee00008-0000-4000-8000-000000000008",
+     "others": 1.95
+    },
+    {
+     "key": "enchantment_spells",
+     "games": 31,
+     "total": 59,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 2.12
+    },
+    {
+     "key": "planeswalker_spells",
+     "games": 31,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.0
+    },
+    {
+     "key": "commander_casts",
+     "games": 31,
+     "total": 38,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 1.67
+    },
+    {
+     "key": "counterspells",
+     "games": 31,
+     "total": 34,
+     "best": 3,
+     "best_game": "5ee00008-0000-4000-8000-000000000008",
+     "others": 0.0
+    },
+    {
+     "key": "removal",
+     "games": 31,
+     "total": 88,
+     "best": 12,
+     "best_game": "5ee00013-0000-4000-8000-000000000013",
+     "others": 1.53
+    },
+    {
+     "key": "turns",
+     "games": 31,
+     "total": 266,
+     "best": 12,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 8.98
+    },
+    {
+     "key": "attack_turns",
+     "games": 31,
+     "total": 67,
+     "best": 3,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 4.78
+    },
+    {
+     "key": "attacks",
+     "games": 31,
+     "total": 130,
+     "best": 12,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 10.14
+    },
+    {
+     "key": "attacks_left",
+     "games": 31,
+     "total": 282,
+     "best": 27,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 4.6
+    },
+    {
+     "key": "blocks",
+     "games": 31,
+     "total": 65,
+     "best": 4,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 1.95
+    },
+    {
+     "key": "extra_cards",
+     "games": 31,
+     "total": 202,
+     "best": 13,
+     "best_game": "5ee00027-0000-4000-8000-000000000027",
+     "others": 4.62
+    },
+    {
+     "key": "lands_played",
+     "games": 31,
+     "total": 216,
+     "best": 11,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 7.33
+    },
+    {
+     "key": "lands_missed",
+     "games": 31,
+     "total": 19,
+     "best": 2,
+     "best_game": "5ee00008-0000-4000-8000-000000000008",
+     "others": 0.64
+    },
+    {
+     "key": "mana_spent",
+     "games": 31,
+     "total": 1200,
+     "best": 52,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 39.9
+    },
+    {
+     "key": "mana_lost",
+     "games": 31,
+     "total": 16,
+     "best": 2,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 0.56
+    },
+    {
+     "key": "lands_idle",
+     "games": 31,
+     "total": 276,
+     "best": 20,
+     "best_game": "5ee00020-0000-4000-8000-000000000020",
+     "others": 4.35
+    },
+    {
+     "key": "tokens",
+     "games": 31,
+     "total": 9,
+     "best": 1,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 5.3
+    },
+    {
+     "key": "most_creatures",
+     "games": 31,
+     "total": 54,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 5.56
+    },
+    {
+     "key": "life_gained",
+     "games": 31,
+     "total": 32,
+     "best": 2,
+     "best_game": "5ee00003-0000-4000-8000-000000000003",
+     "others": 2.59
+    },
+    {
+     "key": "lowest_life",
+     "games": 31,
+     "total": -68,
+     "best": -9,
+     "best_game": "5ee00016-0000-4000-8000-000000000016",
+     "others": 2.56
+    },
+    {
+     "key": "knock_outs",
+     "games": 31,
+     "total": 13,
+     "best": 3,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 0.73
+    },
+    {
+     "key": "first_blood",
+     "games": 31,
+     "total": 5,
+     "best": 1,
+     "best_game": "5ee00015-0000-4000-8000-000000000015",
+     "others": 0.43
+    },
+    {
+     "key": "mulligans",
+     "games": 31,
+     "total": 6,
+     "best": 1,
+     "best_game": "5ee00009-0000-4000-8000-000000000009",
+     "others": 0.22
+    }
+   ],
+   "style": {
+    "needed": 5,
+    "axes": [
+     {
+      "key": "answers",
+      "value": 42,
+      "sure": 77,
+      "games": 31
+     },
+     {
+      "key": "focus",
+      "value": 30,
+      "sure": 66,
+      "games": 31
+     },
+     {
+      "key": "attack",
+      "value": -28,
+      "sure": 64,
+      "games": 31
+     },
+     {
+      "key": "pace",
+      "value": -8,
+      "sure": 43,
+      "games": 31
+     },
+     {
+      "key": "size",
+      "value": 4,
+      "sure": 40,
+      "games": 31
+     }
+    ]
+   },
+   "decks": [
+    {
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ],
+     "colors": [
+      "Blue"
+     ],
+     "games": 31,
+     "wins": 6,
+     "last_played": "2026-10-14T12:36:40Z"
+    }
+   ],
+   "cards": [
+    {
+     "name": "Counterspell",
+     "oracle_id": "b7000000-0000-4000-8000-000000000010",
+     "count": 83,
+     "games": 31
+    },
+    {
+     "name": "Sol Ring",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000b",
+     "count": 39,
+     "games": 21
+    },
+    {
+     "name": "Talrand, Sky Summoner",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003",
+     "count": 38,
+     "games": 31
+    },
+    {
+     "name": "Ponder",
+     "oracle_id": "b7000000-0000-4000-8000-000000000011",
+     "count": 35,
+     "games": 21
+    },
+    {
+     "name": "Cyclonic Rift",
+     "oracle_id": "b7000000-0000-4000-8000-000000000012",
+     "count": 21,
+     "games": 16
+    },
+    {
+     "name": "Arcane Denial",
+     "oracle_id": "b7000000-0000-4000-8000-000000000013",
+     "count": 14,
+     "games": 12
+    },
+    {
+     "name": "Pongify",
+     "oracle_id": "b7000000-0000-4000-8000-000000000014",
+     "count": 11,
+     "games": 9
+    },
+    {
+     "name": "Brainstorm",
+     "oracle_id": "b7000000-0000-4000-8000-000000000015",
+     "count": 8,
+     "games": 8
+    }
+   ],
+   "hardest": {
+    "name": "Talrand, Sky Summoner",
+    "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003",
+    "damage": 283,
+    "games": 31
+   },
+   "records": [
+    {
+     "key": "biggest_hit",
+     "value": 11,
+     "holder": "bela",
+     "game": "5ee0000a-0000-4000-8000-00000000000a",
+     "date": "2026-09-14T15:46:21Z",
+     "card": {
+      "name": "Talrand, Sky Summoner",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+     }
+    },
+    {
+     "key": "most_damage",
+     "value": 98,
+     "holder": "bela",
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z"
+    },
+    {
+     "key": "fastest_win",
+     "value": 9,
+     "holder": "bela",
+     "game": "5ee00017-0000-4000-8000-000000000017",
+     "date": "2026-10-03T02:41:23Z"
+    },
+    {
+     "key": "longest_game",
+     "value": 50,
+     "holder": "bela",
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z"
+    },
+    {
+     "key": "lowest_life_won",
+     "value": 1,
+     "holder": "bela",
+     "game": "5ee0001e-0000-4000-8000-00000000001e",
+     "date": "2026-10-08T15:28:31Z"
+    },
+    {
+     "key": "most_knock_outs",
+     "value": 3,
+     "holder": "bela",
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z"
+    },
+    {
+     "key": "most_creatures",
+     "value": 2,
+     "holder": "bela",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_tokens",
+     "value": 1,
+     "holder": "bela",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_extra_cards",
+     "value": 13,
+     "holder": "bela",
+     "game": "5ee00027-0000-4000-8000-000000000027",
+     "date": "2026-10-14T12:36:40Z"
+    },
+    {
+     "key": "most_life_gained",
+     "value": 2,
+     "holder": "bela",
+     "game": "5ee00003-0000-4000-8000-000000000003",
+     "date": "2026-09-10T01:34:44Z"
+    },
+    {
+     "key": "most_spells",
+     "value": 16,
+     "holder": "bela",
+     "game": "5ee0000e-0000-4000-8000-00000000000e",
+     "date": "2026-09-19T20:37:28Z"
+    },
+    {
+     "key": "most_mana",
+     "value": 52,
+     "holder": "bela",
+     "game": "5ee0000e-0000-4000-8000-00000000000e",
+     "date": "2026-09-19T20:37:28Z"
+    },
+    {
+     "key": "most_counterspells",
+     "value": 3,
+     "holder": "bela",
+     "game": "5ee00008-0000-4000-8000-000000000008",
+     "date": "2026-09-14T10:21:24Z"
+    },
+    {
+     "key": "most_creatures_killed",
+     "value": 6,
+     "holder": "bela",
+     "game": "5ee0000a-0000-4000-8000-00000000000a",
+     "date": "2026-09-14T15:46:21Z"
+    },
+    {
+     "key": "win_streak",
+     "value": 2,
+     "holder": "bela",
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z"
+    }
+   ],
+   "rivals": [
+    {
+     "user": "ada",
+     "games": 31,
+     "wins": 6,
+     "losses": 19,
+     "damage_to": 372,
+     "damage_from": 770,
+     "attacks_to": 67,
+     "attacks_from": 190,
+     "knocked_out": 7,
+     "knocked_out_by": 19
+    },
+    {
+     "user": "cleo",
+     "games": 16,
+     "wins": 2,
+     "losses": 1,
+     "damage_to": 167,
+     "damage_from": 179,
+     "attacks_to": 60,
+     "attacks_from": 64,
+     "knocked_out": 3,
+     "knocked_out_by": 2
+    },
+    {
+     "user": "dario",
+     "games": 9,
+     "wins": 1,
+     "losses": 3,
+     "damage_to": 132,
+     "damage_from": 154,
+     "attacks_to": 47,
+     "attacks_from": 55,
+     "knocked_out": 3,
+     "knocked_out_by": 3
+    },
+    {
+     "user": "enid",
+     "games": 4,
+     "wins": 0,
+     "losses": 1,
+     "damage_to": 18,
+     "damage_from": 15,
+     "attacks_to": 6,
+     "attacks_from": 5,
+     "knocked_out": 0,
+     "knocked_out_by": 0
+    },
+    {
+     "user": "falk",
+     "games": 1,
+     "wins": 0,
+     "losses": 1,
+     "damage_to": 2,
+     "damage_from": 25,
+     "attacks_to": 1,
+     "attacks_from": 9,
+     "knocked_out": 0,
+     "knocked_out_by": 1
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00027-0000-4000-8000-000000000027",
+     "date": "2026-10-14T12:36:40Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00026-0000-4000-8000-000000000026",
+     "date": "2026-10-14T09:43:10Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00025-0000-4000-8000-000000000025",
+     "date": "2026-10-13T07:20:00Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z",
+     "turns": 22,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00021-0000-4000-8000-000000000021",
+     "date": "2026-10-10T21:56:23Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00020-0000-4000-8000-000000000020",
+     "date": "2026-10-09T19:44:36Z",
+     "turns": 35,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001f-0000-4000-8000-00000000001f",
+     "date": "2026-10-09T17:29:24Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001e-0000-4000-8000-00000000001e",
+     "date": "2026-10-08T15:28:31Z",
+     "turns": 14,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z",
+     "turns": 50,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001c-0000-4000-8000-00000000001c",
+     "date": "2026-10-07T10:31:49Z",
+     "turns": 16,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001b-0000-4000-8000-00000000001b",
+     "date": "2026-10-07T08:26:50Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001a-0000-4000-8000-00000000001a",
+     "date": "2026-10-07T06:00:29Z",
+     "turns": 14,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00019-0000-4000-8000-000000000019",
+     "date": "2026-10-06T03:09:32Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00017-0000-4000-8000-000000000017",
+     "date": "2026-10-03T02:41:23Z",
+     "turns": 28,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00016-0000-4000-8000-000000000016",
+     "date": "2026-09-30T03:49:01Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z",
+     "turns": 47,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    },
+    {
+     "game": "5ee00013-0000-4000-8000-000000000013",
+     "date": "2026-09-29T20:14:00Z",
+     "turns": 34,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Talrand, Sky Summoner",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+      }
+     ]
+    }
+   ]
+  },
+  "cleo": {
+   "version": 1,
+   "user": "cleo",
+   "kind": "people",
+   "games": 22,
+   "wins": 2,
+   "games_by_kind": {
+    "people": 22
+   },
+   "waiting": 0,
+   "streak": 0,
+   "tables": [
+    {
+     "seats": 2,
+     "teams": false,
+     "games": 4,
+     "wins": 1,
+     "places": [
+      1,
+      3
+     ]
+    },
+    {
+     "seats": 3,
+     "teams": false,
+     "games": 11,
+     "wins": 1,
+     "places": [
+      1,
+      3,
+      7
+     ]
+    },
+    {
+     "seats": 4,
+     "teams": false,
+     "games": 7,
+     "wins": 0,
+     "places": [
+      0,
+      1,
+      4,
+      2
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "key": "damage_to_players",
+     "games": 22,
+     "total": 467,
+     "best": 49,
+     "best_game": "5ee00027-0000-4000-8000-000000000027",
+     "others": 35.02
+    },
+    {
+     "key": "combat_damage",
+     "games": 22,
+     "total": 409,
+     "best": 44,
+     "best_game": "5ee00027-0000-4000-8000-000000000027",
+     "others": 28.28
+    },
+    {
+     "key": "commander_damage",
+     "games": 22,
+     "total": 88,
+     "best": 19,
+     "best_game": "5ee00027-0000-4000-8000-000000000027",
+     "others": 6.61
+    },
+    {
+     "key": "damage_to_creatures",
+     "games": 22,
+     "total": 155,
+     "best": 16,
+     "best_game": "5ee0000a-0000-4000-8000-00000000000a",
+     "others": 8.94
+    },
+    {
+     "key": "damage_taken",
+     "games": 22,
+     "total": 896,
+     "best": 67,
+     "best_game": "5ee00013-0000-4000-8000-000000000013",
+     "others": 30.26
+    },
+    {
+     "key": "biggest_hit",
+     "games": 22,
+     "total": 157,
+     "best": 11,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 8.57
+    },
+    {
+     "key": "creatures_killed",
+     "games": 22,
+     "total": 73,
+     "best": 6,
+     "best_game": "5ee0000a-0000-4000-8000-00000000000a",
+     "others": 2.91
+    },
+    {
+     "key": "creatures_lost",
+     "games": 22,
+     "total": 112,
+     "best": 8,
+     "best_game": "5ee00008-0000-4000-8000-000000000008",
+     "others": 4.6
+    },
+    {
+     "key": "spells_cast",
+     "games": 22,
+     "total": 257,
+     "best": 16,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 11.84
+    },
+    {
+     "key": "creature_spells",
+     "games": 22,
+     "total": 79,
+     "best": 5,
+     "best_game": "5ee00007-0000-4000-8000-000000000007",
+     "others": 4.11
+    },
+    {
+     "key": "instant_spells",
+     "games": 22,
+     "total": 35,
+     "best": 2,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 2.69
+    },
+    {
+     "key": "sorcery_spells",
+     "games": 22,
+     "total": 40,
+     "best": 3,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 1.39
+    },
+    {
+     "key": "artifact_spells",
+     "games": 22,
+     "total": 50,
+     "best": 3,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 1.68
+    },
+    {
+     "key": "enchantment_spells",
+     "games": 22,
+     "total": 53,
+     "best": 3,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 1.98
+    },
+    {
+     "key": "planeswalker_spells",
+     "games": 22,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 0.0
+    },
+    {
+     "key": "commander_casts",
+     "games": 22,
+     "total": 37,
+     "best": 3,
+     "best_game": "5ee00008-0000-4000-8000-000000000008",
+     "others": 1.51
+    },
+    {
+     "key": "counterspells",
+     "games": 22,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 0.38
+    },
+    {
+     "key": "removal",
+     "games": 22,
+     "total": 46,
+     "best": 6,
+     "best_game": "5ee0001b-0000-4000-8000-00000000001b",
+     "others": 1.84
+    },
+    {
+     "key": "turns",
+     "games": 22,
+     "total": 190,
+     "best": 12,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 8.92
+    },
+    {
+     "key": "attack_turns",
+     "games": 22,
+     "total": 77,
+     "best": 5,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 4.19
+    },
+    {
+     "key": "attacks",
+     "games": 22,
+     "total": 157,
+     "best": 17,
+     "best_game": "5ee0001d-0000-4000-8000-00000000001d",
+     "others": 8.82
+    },
+    {
+     "key": "attacks_left",
+     "games": 22,
+     "total": 157,
+     "best": 17,
+     "best_game": "5ee0001d-0000-4000-8000-00000000001d",
+     "others": 5.53
+    },
+    {
+     "key": "blocks",
+     "games": 22,
+     "total": 35,
+     "best": 4,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 2.09
+    },
+    {
+     "key": "extra_cards",
+     "games": 22,
+     "total": 72,
+     "best": 6,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 5.6
+    },
+    {
+     "key": "lands_played",
+     "games": 22,
+     "total": 157,
+     "best": 11,
+     "best_game": "5ee0000e-0000-4000-8000-00000000000e",
+     "others": 7.26
+    },
+    {
+     "key": "lands_missed",
+     "games": 22,
+     "total": 11,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.67
+    },
+    {
+     "key": "mana_spent",
+     "games": 22,
+     "total": 865,
+     "best": 56,
+     "best_game": "5ee00011-0000-4000-8000-000000000011",
+     "others": 39.63
+    },
+    {
+     "key": "mana_lost",
+     "games": 22,
+     "total": 10,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.57
+    },
+    {
+     "key": "lands_idle",
+     "games": 22,
+     "total": 114,
+     "best": 9,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 5.71
+    },
+    {
+     "key": "tokens",
+     "games": 22,
+     "total": 288,
+     "best": 20,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 1.67
+    },
+    {
+     "key": "most_creatures",
+     "games": 22,
+     "total": 191,
+     "best": 13,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 3.48
+    },
+    {
+     "key": "life_gained",
+     "games": 22,
+     "total": 152,
+     "best": 13,
+     "best_game": "5ee00011-0000-4000-8000-000000000011",
+     "others": 1.0
+    },
+    {
+     "key": "lowest_life",
+     "games": 22,
+     "total": -65,
+     "best": -9,
+     "best_game": "5ee00026-0000-4000-8000-000000000026",
+     "others": 2.27
+    },
+    {
+     "key": "knock_outs",
+     "games": 22,
+     "total": 4,
+     "best": 1,
+     "best_game": "5ee00007-0000-4000-8000-000000000007",
+     "others": 0.76
+    },
+    {
+     "key": "first_blood",
+     "games": 22,
+     "total": 7,
+     "best": 1,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 0.37
+    },
+    {
+     "key": "mulligans",
+     "games": 22,
+     "total": 5,
+     "best": 1,
+     "best_game": "5ee00000-0000-4000-8000-000000000000",
+     "others": 0.21
+    }
+   ],
+   "style": {
+    "needed": 5,
+    "axes": [
+     {
+      "key": "size",
+      "value": -63,
+      "sure": 85,
+      "games": 22
+     },
+     {
+      "key": "focus",
+      "value": 15,
+      "sure": 49,
+      "games": 22
+     },
+     {
+      "key": "pace",
+      "value": 7,
+      "sure": 41,
+      "games": 22
+     },
+     {
+      "key": "attack",
+      "value": 0,
+      "sure": 34,
+      "games": 22
+     },
+     {
+      "key": "answers",
+      "value": 0,
+      "sure": 34,
+      "games": 22
+     }
+    ]
+   },
+   "decks": [
+    {
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ],
+     "colors": [
+      "White",
+      "Green"
+     ],
+     "games": 18,
+     "wins": 1,
+     "last_played": "2026-10-14T12:36:40Z"
+    },
+    {
+     "commanders": [
+      {
+       "name": "Meren of Clan Nel Toth",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0005"
+      }
+     ],
+     "colors": [
+      "Black",
+      "Green"
+     ],
+     "games": 4,
+     "wins": 1,
+     "last_played": "2026-10-12T04:45:59Z"
+    }
+   ],
+   "cards": [
+    {
+     "name": "Secure the Wastes",
+     "oracle_id": "b7000000-0000-4000-8000-000000000016",
+     "count": 66,
+     "games": 21
+    },
+    {
+     "name": "Swords to Plowshares",
+     "oracle_id": "b7000000-0000-4000-8000-000000000017",
+     "count": 34,
+     "games": 17
+    },
+    {
+     "name": "Rhys the Redeemed",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004",
+     "count": 29,
+     "games": 18
+    },
+    {
+     "name": "Sol Ring",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000b",
+     "count": 23,
+     "games": 16
+    },
+    {
+     "name": "Cultivate",
+     "oracle_id": "b7000000-0000-4000-8000-000000000009",
+     "count": 15,
+     "games": 11
+    },
+    {
+     "name": "March of the Multitudes",
+     "oracle_id": "b7000000-0000-4000-8000-000000000018",
+     "count": 10,
+     "games": 7
+    },
+    {
+     "name": "Meren of Clan Nel Toth",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0005",
+     "count": 8,
+     "games": 4
+    },
+    {
+     "name": "Beast Within",
+     "oracle_id": "b7000000-0000-4000-8000-000000000019",
+     "count": 6,
+     "games": 6
+    }
+   ],
+   "hardest": {
+    "name": "Secure the Wastes",
+    "oracle_id": "b7000000-0000-4000-8000-000000000016",
+    "damage": 97,
+    "games": 11
+   },
+   "records": [
+    {
+     "key": "biggest_hit",
+     "value": 11,
+     "holder": "cleo",
+     "game": "5ee0000d-0000-4000-8000-00000000000d",
+     "date": "2026-09-18T18:33:28Z",
+     "card": {
+      "name": "Rhys the Redeemed",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+     }
+    },
+    {
+     "key": "most_damage",
+     "value": 49,
+     "holder": "cleo",
+     "game": "5ee00027-0000-4000-8000-000000000027",
+     "date": "2026-10-14T12:36:40Z"
+    },
+    {
+     "key": "fastest_win",
+     "value": 9,
+     "holder": "cleo",
+     "game": "5ee00008-0000-4000-8000-000000000008",
+     "date": "2026-09-14T10:21:24Z"
+    },
+    {
+     "key": "longest_game",
+     "value": 50,
+     "holder": "cleo",
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z"
+    },
+    {
+     "key": "lowest_life_won",
+     "value": 1,
+     "holder": "cleo",
+     "game": "5ee00008-0000-4000-8000-000000000008",
+     "date": "2026-09-14T10:21:24Z"
+    },
+    {
+     "key": "most_knock_outs",
+     "value": 1,
+     "holder": "cleo",
+     "game": "5ee00007-0000-4000-8000-000000000007",
+     "date": "2026-09-14T07:29:19Z"
+    },
+    {
+     "key": "most_creatures",
+     "value": 13,
+     "holder": "cleo",
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z"
+    },
+    {
+     "key": "most_tokens",
+     "value": 20,
+     "holder": "cleo",
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z"
+    },
+    {
+     "key": "most_extra_cards",
+     "value": 6,
+     "holder": "cleo",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_life_gained",
+     "value": 13,
+     "holder": "cleo",
+     "game": "5ee00011-0000-4000-8000-000000000011",
+     "date": "2026-09-26T19:31:43Z"
+    },
+    {
+     "key": "most_spells",
+     "value": 16,
+     "holder": "cleo",
+     "game": "5ee0000e-0000-4000-8000-00000000000e",
+     "date": "2026-09-19T20:37:28Z"
+    },
+    {
+     "key": "most_mana",
+     "value": 56,
+     "holder": "cleo",
+     "game": "5ee00011-0000-4000-8000-000000000011",
+     "date": "2026-09-26T19:31:43Z"
+    },
+    {
+     "key": "most_creatures_killed",
+     "value": 6,
+     "holder": "cleo",
+     "game": "5ee0000a-0000-4000-8000-00000000000a",
+     "date": "2026-09-14T15:46:21Z"
+    },
+    {
+     "key": "win_streak",
+     "value": 2,
+     "holder": "cleo",
+     "game": "5ee00008-0000-4000-8000-000000000008",
+     "date": "2026-09-14T10:21:24Z"
+    }
+   ],
+   "rivals": [
+    {
+     "user": "ada",
+     "games": 22,
+     "wins": 2,
+     "losses": 16,
+     "damage_to": 225,
+     "damage_from": 600,
+     "attacks_to": 80,
+     "attacks_from": 214,
+     "knocked_out": 2,
+     "knocked_out_by": 16
+    },
+    {
+     "user": "bela",
+     "games": 16,
+     "wins": 1,
+     "losses": 2,
+     "damage_to": 179,
+     "damage_from": 167,
+     "attacks_to": 64,
+     "attacks_from": 60,
+     "knocked_out": 2,
+     "knocked_out_by": 3
+    },
+    {
+     "user": "dario",
+     "games": 5,
+     "wins": 0,
+     "losses": 2,
+     "damage_to": 34,
+     "damage_from": 78,
+     "attacks_to": 19,
+     "attacks_from": 35,
+     "knocked_out": 0,
+     "knocked_out_by": 0
+    },
+    {
+     "user": "enid",
+     "games": 4,
+     "wins": 0,
+     "losses": 0,
+     "damage_to": 29,
+     "damage_from": 51,
+     "attacks_to": 10,
+     "attacks_from": 18,
+     "knocked_out": 0,
+     "knocked_out_by": 1
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00027-0000-4000-8000-000000000027",
+     "date": "2026-10-14T12:36:40Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00026-0000-4000-8000-000000000026",
+     "date": "2026-10-14T09:43:10Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Meren of Clan Nel Toth",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0005"
+      }
+     ]
+    },
+    {
+     "game": "5ee00020-0000-4000-8000-000000000020",
+     "date": "2026-10-09T19:44:36Z",
+     "turns": 35,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z",
+     "turns": 50,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001b-0000-4000-8000-00000000001b",
+     "date": "2026-10-07T08:26:50Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00017-0000-4000-8000-000000000017",
+     "date": "2026-10-03T02:41:23Z",
+     "turns": 28,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Meren of Clan Nel Toth",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0005"
+      }
+     ]
+    },
+    {
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z",
+     "turns": 47,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00013-0000-4000-8000-000000000013",
+     "date": "2026-09-29T20:14:00Z",
+     "turns": 34,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00011-0000-4000-8000-000000000011",
+     "date": "2026-09-26T19:31:43Z",
+     "turns": 25,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000f-0000-4000-8000-00000000000f",
+     "date": "2026-09-20T23:07:02Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000e-0000-4000-8000-00000000000e",
+     "date": "2026-09-19T20:37:28Z",
+     "turns": 36,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Meren of Clan Nel Toth",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0005"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000d-0000-4000-8000-00000000000d",
+     "date": "2026-09-18T18:33:28Z",
+     "turns": 37,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000c-0000-4000-8000-00000000000c",
+     "date": "2026-09-15T20:17:01Z",
+     "turns": 31,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000a-0000-4000-8000-00000000000a",
+     "date": "2026-09-14T15:46:21Z",
+     "turns": 26,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00008-0000-4000-8000-000000000008",
+     "date": "2026-09-14T10:21:24Z",
+     "turns": 24,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00007-0000-4000-8000-000000000007",
+     "date": "2026-09-14T07:29:19Z",
+     "turns": 21,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Meren of Clan Nel Toth",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0005"
+      }
+     ]
+    },
+    {
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    },
+    {
+     "game": "5ee00004-0000-4000-8000-000000000004",
+     "date": "2026-09-10T04:34:30Z",
+     "turns": 17,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Rhys the Redeemed",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+      }
+     ]
+    }
+   ]
+  },
+  "dario": {
+   "version": 1,
+   "user": "dario",
+   "kind": "people",
+   "games": 12,
+   "wins": 6,
+   "games_by_kind": {
+    "people": 12
+   },
+   "waiting": 0,
+   "streak": 1,
+   "tables": [
+    {
+     "seats": 2,
+     "teams": false,
+     "games": 2,
+     "wins": 2,
+     "places": [
+      2,
+      0
+     ]
+    },
+    {
+     "seats": 3,
+     "teams": false,
+     "games": 6,
+     "wins": 3,
+     "places": [
+      3,
+      1,
+      2
+     ]
+    },
+    {
+     "seats": 4,
+     "teams": false,
+     "games": 4,
+     "wins": 1,
+     "places": [
+      1,
+      1,
+      0,
+      2
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "key": "damage_to_players",
+     "games": 12,
+     "total": 493,
+     "best": 71,
+     "best_game": "5ee00023-0000-4000-8000-000000000023",
+     "others": 31.26
+    },
+    {
+     "key": "combat_damage",
+     "games": 12,
+     "total": 438,
+     "best": 63,
+     "best_game": "5ee00023-0000-4000-8000-000000000023",
+     "others": 25.16
+    },
+    {
+     "key": "commander_damage",
+     "games": 12,
+     "total": 85,
+     "best": 22,
+     "best_game": "5ee00023-0000-4000-8000-000000000023",
+     "others": 5.98
+    },
+    {
+     "key": "damage_to_creatures",
+     "games": 12,
+     "total": 96,
+     "best": 17,
+     "best_game": "5ee00023-0000-4000-8000-000000000023",
+     "others": 8.64
+    },
+    {
+     "key": "damage_taken",
+     "games": 12,
+     "total": 378,
+     "best": 57,
+     "best_game": "5ee00024-0000-4000-8000-000000000024",
+     "others": 32.41
+    },
+    {
+     "key": "biggest_hit",
+     "games": 12,
+     "total": 165,
+     "best": 21,
+     "best_game": "5ee00025-0000-4000-8000-000000000025",
+     "others": 7.63
+    },
+    {
+     "key": "creatures_killed",
+     "games": 12,
+     "total": 32,
+     "best": 6,
+     "best_game": "5ee00018-0000-4000-8000-000000000018",
+     "others": 3.03
+    },
+    {
+     "key": "creatures_lost",
+     "games": 12,
+     "total": 50,
+     "best": 7,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 4.76
+    },
+    {
+     "key": "spells_cast",
+     "games": 12,
+     "total": 138,
+     "best": 16,
+     "best_game": "5ee00022-0000-4000-8000-000000000022",
+     "others": 11.85
+    },
+    {
+     "key": "creature_spells",
+     "games": 12,
+     "total": 70,
+     "best": 8,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 3.79
+    },
+    {
+     "key": "instant_spells",
+     "games": 12,
+     "total": 13,
+     "best": 2,
+     "best_game": "5ee00022-0000-4000-8000-000000000022",
+     "others": 2.64
+    },
+    {
+     "key": "sorcery_spells",
+     "games": 12,
+     "total": 17,
+     "best": 2,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 1.48
+    },
+    {
+     "key": "artifact_spells",
+     "games": 12,
+     "total": 18,
+     "best": 2,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 1.83
+    },
+    {
+     "key": "enchantment_spells",
+     "games": 12,
+     "total": 20,
+     "best": 2,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 2.11
+    },
+    {
+     "key": "planeswalker_spells",
+     "games": 12,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 0.0
+    },
+    {
+     "key": "commander_casts",
+     "games": 12,
+     "total": 13,
+     "best": 2,
+     "best_game": "5ee0001d-0000-4000-8000-00000000001d",
+     "others": 1.6
+    },
+    {
+     "key": "counterspells",
+     "games": 12,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 0.34
+    },
+    {
+     "key": "removal",
+     "games": 12,
+     "total": 8,
+     "best": 2,
+     "best_game": "5ee00018-0000-4000-8000-000000000018",
+     "others": 2.04
+    },
+    {
+     "key": "turns",
+     "games": 12,
+     "total": 105,
+     "best": 12,
+     "best_game": "5ee00022-0000-4000-8000-000000000022",
+     "others": 8.88
+    },
+    {
+     "key": "attack_turns",
+     "games": 12,
+     "total": 72,
+     "best": 8,
+     "best_game": "5ee00022-0000-4000-8000-000000000022",
+     "others": 3.82
+    },
+    {
+     "key": "attacks",
+     "games": 12,
+     "total": 158,
+     "best": 19,
+     "best_game": "5ee00024-0000-4000-8000-000000000024",
+     "others": 7.93
+    },
+    {
+     "key": "attacks_left",
+     "games": 12,
+     "total": 11,
+     "best": 2,
+     "best_game": "5ee00024-0000-4000-8000-000000000024",
+     "others": 6.44
+    },
+    {
+     "key": "blocks",
+     "games": 12,
+     "total": 25,
+     "best": 4,
+     "best_game": "5ee00018-0000-4000-8000-000000000018",
+     "others": 1.98
+    },
+    {
+     "key": "extra_cards",
+     "games": 12,
+     "total": 42,
+     "best": 6,
+     "best_game": "5ee00019-0000-4000-8000-000000000019",
+     "others": 5.34
+    },
+    {
+     "key": "lands_played",
+     "games": 12,
+     "total": 86,
+     "best": 11,
+     "best_game": "5ee00022-0000-4000-8000-000000000022",
+     "others": 7.24
+    },
+    {
+     "key": "lands_missed",
+     "games": 12,
+     "total": 7,
+     "best": 2,
+     "best_game": "5ee0000b-0000-4000-8000-00000000000b",
+     "others": 0.64
+    },
+    {
+     "key": "mana_spent",
+     "games": 12,
+     "total": 467,
+     "best": 50,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 39.65
+    },
+    {
+     "key": "mana_lost",
+     "games": 12,
+     "total": 7,
+     "best": 2,
+     "best_game": "5ee0000b-0000-4000-8000-00000000000b",
+     "others": 0.54
+    },
+    {
+     "key": "lands_idle",
+     "games": 12,
+     "total": 52,
+     "best": 8,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 5.76
+    },
+    {
+     "key": "tokens",
+     "games": 12,
+     "total": 6,
+     "best": 1,
+     "best_game": "5ee0000b-0000-4000-8000-00000000000b",
+     "others": 4.32
+    },
+    {
+     "key": "most_creatures",
+     "games": 12,
+     "total": 43,
+     "best": 5,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 4.61
+    },
+    {
+     "key": "life_gained",
+     "games": 12,
+     "total": 15,
+     "best": 2,
+     "best_game": "5ee00006-0000-4000-8000-000000000006",
+     "others": 2.27
+    },
+    {
+     "key": "lowest_life",
+     "games": 12,
+     "total": 41,
+     "best": -8,
+     "best_game": "5ee00014-0000-4000-8000-000000000014",
+     "others": 0.98
+    },
+    {
+     "key": "knock_outs",
+     "games": 12,
+     "total": 8,
+     "best": 2,
+     "best_game": "5ee00023-0000-4000-8000-000000000023",
+     "others": 0.64
+    },
+    {
+     "key": "first_blood",
+     "games": 12,
+     "total": 9,
+     "best": 1,
+     "best_game": "5ee00009-0000-4000-8000-000000000009",
+     "others": 0.31
+    },
+    {
+     "key": "mulligans",
+     "games": 12,
+     "total": 3,
+     "best": 1,
+     "best_game": "5ee0001d-0000-4000-8000-00000000001d",
+     "others": 0.21
+    }
+   ],
+   "style": {
+    "needed": 5,
+    "axes": [
+     {
+      "key": "attack",
+      "value": 48,
+      "sure": 75,
+      "games": 12
+     },
+     {
+      "key": "size",
+      "value": 60,
+      "sure": 75,
+      "games": 12
+     },
+     {
+      "key": "pace",
+      "value": 34,
+      "sure": 64,
+      "games": 12
+     },
+     {
+      "key": "answers",
+      "value": -24,
+      "sure": 54,
+      "games": 12
+     },
+     {
+      "key": "focus",
+      "value": 2,
+      "sure": 32,
+      "games": 12
+     }
+    ]
+   },
+   "decks": [
+    {
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ],
+     "colors": [
+      "Red",
+      "Green"
+     ],
+     "games": 12,
+     "wins": 6,
+     "last_played": "2026-10-13T07:20:00Z"
+    }
+   ],
+   "cards": [
+    {
+     "name": "Cultivate",
+     "oracle_id": "b7000000-0000-4000-8000-000000000009",
+     "count": 29,
+     "games": 12
+    },
+    {
+     "name": "Rampant Growth",
+     "oracle_id": "b7000000-0000-4000-8000-00000000001a",
+     "count": 19,
+     "games": 10
+    },
+    {
+     "name": "Sol Ring",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000b",
+     "count": 15,
+     "games": 7
+    },
+    {
+     "name": "Atarka, World Render",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006",
+     "count": 13,
+     "games": 12
+    },
+    {
+     "name": "Dragonlord's Servant",
+     "oracle_id": "b7000000-0000-4000-8000-00000000001b",
+     "count": 13,
+     "games": 8
+    },
+    {
+     "name": "Savage Ventmaw",
+     "oracle_id": "b7000000-0000-4000-8000-00000000001c",
+     "count": 8,
+     "games": 6
+    }
+   ],
+   "hardest": {
+    "name": "Cultivate",
+    "oracle_id": "b7000000-0000-4000-8000-000000000009",
+    "damage": 143,
+    "games": 8
+   },
+   "records": [
+    {
+     "key": "biggest_hit",
+     "value": 21,
+     "holder": "dario",
+     "game": "5ee00025-0000-4000-8000-000000000025",
+     "date": "2026-10-13T07:20:00Z",
+     "card": {
+      "name": "Cultivate",
+      "oracle_id": "b7000000-0000-4000-8000-000000000009"
+     }
+    },
+    {
+     "key": "most_damage",
+     "value": 71,
+     "holder": "dario",
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z"
+    },
+    {
+     "key": "fastest_win",
+     "value": 7,
+     "holder": "dario",
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z"
+    },
+    {
+     "key": "longest_game",
+     "value": 50,
+     "holder": "dario",
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z"
+    },
+    {
+     "key": "lowest_life_won",
+     "value": 1,
+     "holder": "dario",
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z"
+    },
+    {
+     "key": "most_knock_outs",
+     "value": 2,
+     "holder": "dario",
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z"
+    },
+    {
+     "key": "most_creatures",
+     "value": 5,
+     "holder": "dario",
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z"
+    },
+    {
+     "key": "most_tokens",
+     "value": 1,
+     "holder": "dario",
+     "game": "5ee0000b-0000-4000-8000-00000000000b",
+     "date": "2026-09-15T17:52:52Z"
+    },
+    {
+     "key": "most_extra_cards",
+     "value": 6,
+     "holder": "dario",
+     "game": "5ee00019-0000-4000-8000-000000000019",
+     "date": "2026-10-06T03:09:32Z"
+    },
+    {
+     "key": "most_life_gained",
+     "value": 2,
+     "holder": "dario",
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z"
+    },
+    {
+     "key": "most_spells",
+     "value": 16,
+     "holder": "dario",
+     "game": "5ee00022-0000-4000-8000-000000000022",
+     "date": "2026-10-12T00:45:23Z"
+    },
+    {
+     "key": "most_mana",
+     "value": 50,
+     "holder": "dario",
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z"
+    },
+    {
+     "key": "most_creatures_killed",
+     "value": 6,
+     "holder": "dario",
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z"
+    },
+    {
+     "key": "win_streak",
+     "value": 2,
+     "holder": "dario",
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z"
+    }
+   ],
+   "rivals": [
+    {
+     "user": "ada",
+     "games": 12,
+     "wins": 6,
+     "losses": 5,
+     "damage_to": 261,
+     "damage_from": 212,
+     "attacks_to": 93,
+     "attacks_from": 76,
+     "knocked_out": 5,
+     "knocked_out_by": 3
+    },
+    {
+     "user": "bela",
+     "games": 9,
+     "wins": 3,
+     "losses": 1,
+     "damage_to": 154,
+     "damage_from": 132,
+     "attacks_to": 55,
+     "attacks_from": 47,
+     "knocked_out": 3,
+     "knocked_out_by": 3
+    },
+    {
+     "user": "cleo",
+     "games": 5,
+     "wins": 2,
+     "losses": 0,
+     "damage_to": 78,
+     "damage_from": 34,
+     "attacks_to": 35,
+     "attacks_from": 19,
+     "knocked_out": 0,
+     "knocked_out_by": 0
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00025-0000-4000-8000-000000000025",
+     "date": "2026-10-13T07:20:00Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z",
+     "turns": 22,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00022-0000-4000-8000-000000000022",
+     "date": "2026-10-12T00:45:23Z",
+     "turns": 23,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001f-0000-4000-8000-00000000001f",
+     "date": "2026-10-09T17:29:24Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z",
+     "turns": 50,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00019-0000-4000-8000-000000000019",
+     "date": "2026-10-06T03:09:32Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z",
+     "turns": 47,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000b-0000-4000-8000-00000000000b",
+     "date": "2026-09-15T17:52:52Z",
+     "turns": 21,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00009-0000-4000-8000-000000000009",
+     "date": "2026-09-14T12:58:40Z",
+     "turns": 24,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    }
+   ]
+  },
+  "enid": {
+   "version": 1,
+   "user": "enid",
+   "kind": "people",
+   "games": 5,
+   "wins": 1,
+   "games_by_kind": {
+    "people": 5
+   },
+   "waiting": 0,
+   "streak": 0,
+   "tables": [
+    {
+     "seats": 3,
+     "teams": false,
+     "games": 2,
+     "wins": 1,
+     "places": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "seats": 4,
+     "teams": false,
+     "games": 3,
+     "wins": 0,
+     "places": [
+      0,
+      2,
+      0,
+      1
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "key": "damage_to_players",
+     "games": 5,
+     "total": 134,
+     "best": 45,
+     "best_game": "5ee00010-0000-4000-8000-000000000010",
+     "others": 32.57
+    },
+    {
+     "key": "combat_damage",
+     "games": 5,
+     "total": 79,
+     "best": 27,
+     "best_game": "5ee00010-0000-4000-8000-000000000010",
+     "others": 26.87
+    },
+    {
+     "key": "commander_damage",
+     "games": 5,
+     "total": 20,
+     "best": 9,
+     "best_game": "5ee00010-0000-4000-8000-000000000010",
+     "others": 6.2
+    },
+    {
+     "key": "damage_to_creatures",
+     "games": 5,
+     "total": 48,
+     "best": 16,
+     "best_game": "5ee00013-0000-4000-8000-000000000013",
+     "others": 8.52
+    },
+    {
+     "key": "damage_taken",
+     "games": 5,
+     "total": 200,
+     "best": 60,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 31.95
+    },
+    {
+     "key": "biggest_hit",
+     "games": 5,
+     "total": 43,
+     "best": 10,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 8.27
+    },
+    {
+     "key": "creatures_killed",
+     "games": 5,
+     "total": 18,
+     "best": 6,
+     "best_game": "5ee00013-0000-4000-8000-000000000013",
+     "others": 2.96
+    },
+    {
+     "key": "creatures_lost",
+     "games": 5,
+     "total": 25,
+     "best": 8,
+     "best_game": "5ee00010-0000-4000-8000-000000000010",
+     "others": 4.68
+    },
+    {
+     "key": "spells_cast",
+     "games": 5,
+     "total": 53,
+     "best": 13,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 11.87
+    },
+    {
+     "key": "creature_spells",
+     "games": 5,
+     "total": 16,
+     "best": 4,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 4.05
+    },
+    {
+     "key": "instant_spells",
+     "games": 5,
+     "total": 8,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 2.51
+    },
+    {
+     "key": "sorcery_spells",
+     "games": 5,
+     "total": 8,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 1.47
+    },
+    {
+     "key": "artifact_spells",
+     "games": 5,
+     "total": 10,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 1.79
+    },
+    {
+     "key": "enchantment_spells",
+     "games": 5,
+     "total": 11,
+     "best": 3,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 2.06
+    },
+    {
+     "key": "planeswalker_spells",
+     "games": 5,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.0
+    },
+    {
+     "key": "commander_casts",
+     "games": 5,
+     "total": 7,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 1.55
+    },
+    {
+     "key": "counterspells",
+     "games": 5,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.32
+    },
+    {
+     "key": "removal",
+     "games": 5,
+     "total": 15,
+     "best": 8,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 1.84
+    },
+    {
+     "key": "turns",
+     "games": 5,
+     "total": 42,
+     "best": 10,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 8.89
+    },
+    {
+     "key": "attack_turns",
+     "games": 5,
+     "total": 14,
+     "best": 3,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 4.11
+    },
+    {
+     "key": "attacks",
+     "games": 5,
+     "total": 41,
+     "best": 10,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 8.5
+    },
+    {
+     "key": "attacks_left",
+     "games": 5,
+     "total": 59,
+     "best": 15,
+     "best_game": "5ee0000d-0000-4000-8000-00000000000d",
+     "others": 5.57
+    },
+    {
+     "key": "blocks",
+     "games": 5,
+     "total": 10,
+     "best": 3,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 1.99
+    },
+    {
+     "key": "extra_cards",
+     "games": 5,
+     "total": 16,
+     "best": 7,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 5.23
+    },
+    {
+     "key": "lands_played",
+     "games": 5,
+     "total": 33,
+     "best": 8,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 7.26
+    },
+    {
+     "key": "lands_missed",
+     "games": 5,
+     "total": 4,
+     "best": 2,
+     "best_game": "5ee00013-0000-4000-8000-000000000013",
+     "others": 0.63
+    },
+    {
+     "key": "mana_spent",
+     "games": 5,
+     "total": 175,
+     "best": 47,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 39.79
+    },
+    {
+     "key": "mana_lost",
+     "games": 5,
+     "total": 2,
+     "best": 2,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 0.55
+    },
+    {
+     "key": "lands_idle",
+     "games": 5,
+     "total": 20,
+     "best": 7,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 5.68
+    },
+    {
+     "key": "tokens",
+     "games": 5,
+     "total": 8,
+     "best": 3,
+     "best_game": "5ee00013-0000-4000-8000-000000000013",
+     "others": 4.02
+    },
+    {
+     "key": "most_creatures",
+     "games": 5,
+     "total": 15,
+     "best": 4,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 4.57
+    },
+    {
+     "key": "life_gained",
+     "games": 5,
+     "total": 5,
+     "best": 2,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 2.21
+    },
+    {
+     "key": "lowest_life",
+     "games": 5,
+     "total": -14,
+     "best": -7,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 1.43
+    },
+    {
+     "key": "knock_outs",
+     "games": 5,
+     "total": 2,
+     "best": 1,
+     "best_game": "5ee0000c-0000-4000-8000-00000000000c",
+     "others": 0.65
+    },
+    {
+     "key": "first_blood",
+     "games": 5,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.37
+    },
+    {
+     "key": "mulligans",
+     "games": 5,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00002-0000-4000-8000-000000000002",
+     "others": 0.22
+    }
+   ],
+   "style": {
+    "needed": 5,
+    "axes": [
+     {
+      "key": "focus",
+      "value": 18,
+      "sure": 41,
+      "games": 5
+     },
+     {
+      "key": "attack",
+      "value": -8,
+      "sure": 31,
+      "games": 5
+     },
+     {
+      "key": "answers",
+      "value": 4,
+      "sure": 26,
+      "games": 5
+     },
+     {
+      "key": "size",
+      "value": 3,
+      "sure": 25,
+      "games": 5
+     },
+     {
+      "key": "pace",
+      "value": 0,
+      "sure": 22,
+      "games": 5
+     }
+    ]
+   },
+   "decks": [
+    {
+     "commanders": [
+      {
+       "name": "Kess, Dissident Mage",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+      }
+     ],
+     "colors": [
+      "Blue",
+      "Black",
+      "Red"
+     ],
+     "games": 5,
+     "wins": 1,
+     "last_played": "2026-09-29T20:14:00Z"
+    }
+   ],
+   "cards": [
+    {
+     "name": "Terminate",
+     "oracle_id": "b7000000-0000-4000-8000-00000000001d",
+     "count": 13,
+     "games": 4
+    },
+    {
+     "name": "Sol Ring",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000b",
+     "count": 12,
+     "games": 5
+    },
+    {
+     "name": "Kess, Dissident Mage",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007",
+     "count": 7,
+     "games": 5
+    },
+    {
+     "name": "Chaos Warp",
+     "oracle_id": "b7000000-0000-4000-8000-00000000001e",
+     "count": 6,
+     "games": 4
+    },
+    {
+     "name": "Preordain",
+     "oracle_id": "b7000000-0000-4000-8000-00000000001f",
+     "count": 4,
+     "games": 4
+    }
+   ],
+   "hardest": {
+    "name": "Kess, Dissident Mage",
+    "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007",
+    "damage": 62,
+    "games": 5
+   },
+   "records": [
+    {
+     "key": "biggest_hit",
+     "value": 10,
+     "holder": "enid",
+     "game": "5ee0000c-0000-4000-8000-00000000000c",
+     "date": "2026-09-15T20:17:01Z",
+     "card": {
+      "name": "Kess, Dissident Mage",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+     }
+    },
+    {
+     "key": "most_damage",
+     "value": 45,
+     "holder": "enid",
+     "game": "5ee00010-0000-4000-8000-000000000010",
+     "date": "2026-09-23T21:15:51Z"
+    },
+    {
+     "key": "fastest_win",
+     "value": 8,
+     "holder": "enid",
+     "game": "5ee00010-0000-4000-8000-000000000010",
+     "date": "2026-09-23T21:15:51Z"
+    },
+    {
+     "key": "longest_game",
+     "value": 39,
+     "holder": "enid",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "lowest_life_won",
+     "value": 3,
+     "holder": "enid",
+     "game": "5ee00010-0000-4000-8000-000000000010",
+     "date": "2026-09-23T21:15:51Z"
+    },
+    {
+     "key": "most_knock_outs",
+     "value": 1,
+     "holder": "enid",
+     "game": "5ee0000c-0000-4000-8000-00000000000c",
+     "date": "2026-09-15T20:17:01Z"
+    },
+    {
+     "key": "most_creatures",
+     "value": 4,
+     "holder": "enid",
+     "game": "5ee0000c-0000-4000-8000-00000000000c",
+     "date": "2026-09-15T20:17:01Z"
+    },
+    {
+     "key": "most_tokens",
+     "value": 3,
+     "holder": "enid",
+     "game": "5ee00013-0000-4000-8000-000000000013",
+     "date": "2026-09-29T20:14:00Z"
+    },
+    {
+     "key": "most_extra_cards",
+     "value": 7,
+     "holder": "enid",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_life_gained",
+     "value": 2,
+     "holder": "enid",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_spells",
+     "value": 13,
+     "holder": "enid",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_mana",
+     "value": 47,
+     "holder": "enid",
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z"
+    },
+    {
+     "key": "most_creatures_killed",
+     "value": 6,
+     "holder": "enid",
+     "game": "5ee00013-0000-4000-8000-000000000013",
+     "date": "2026-09-29T20:14:00Z"
+    },
+    {
+     "key": "win_streak",
+     "value": 1,
+     "holder": "enid",
+     "game": "5ee00010-0000-4000-8000-000000000010",
+     "date": "2026-09-23T21:15:51Z"
+    }
+   ],
+   "rivals": [
+    {
+     "user": "ada",
+     "games": 5,
+     "wins": 1,
+     "losses": 4,
+     "damage_to": 68,
+     "damage_from": 153,
+     "attacks_to": 24,
+     "attacks_from": 55,
+     "knocked_out": 1,
+     "knocked_out_by": 4
+    },
+    {
+     "user": "bela",
+     "games": 4,
+     "wins": 1,
+     "losses": 0,
+     "damage_to": 15,
+     "damage_from": 18,
+     "attacks_to": 5,
+     "attacks_from": 6,
+     "knocked_out": 0,
+     "knocked_out_by": 0
+    },
+    {
+     "user": "cleo",
+     "games": 4,
+     "wins": 0,
+     "losses": 0,
+     "damage_to": 51,
+     "damage_from": 29,
+     "attacks_to": 18,
+     "attacks_from": 10,
+     "knocked_out": 1,
+     "knocked_out_by": 0
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00013-0000-4000-8000-000000000013",
+     "date": "2026-09-29T20:14:00Z",
+     "turns": 34,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Kess, Dissident Mage",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+      }
+     ]
+    },
+    {
+     "game": "5ee00010-0000-4000-8000-000000000010",
+     "date": "2026-09-23T21:15:51Z",
+     "turns": 23,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Kess, Dissident Mage",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000d-0000-4000-8000-00000000000d",
+     "date": "2026-09-18T18:33:28Z",
+     "turns": 37,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Kess, Dissident Mage",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+      }
+     ]
+    },
+    {
+     "game": "5ee0000c-0000-4000-8000-00000000000c",
+     "date": "2026-09-15T20:17:01Z",
+     "turns": 31,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Kess, Dissident Mage",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+      }
+     ]
+    },
+    {
+     "game": "5ee00002-0000-4000-8000-000000000002",
+     "date": "2026-09-08T22:49:11Z",
+     "turns": 39,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Kess, Dissident Mage",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+      }
+     ]
+    }
+   ]
+  },
+  "falk": {
+   "version": 1,
+   "user": "falk",
+   "kind": "people",
+   "games": 2,
+   "wins": 1,
+   "games_by_kind": {
+    "people": 2
+   },
+   "waiting": 0,
+   "streak": 1,
+   "tables": [
+    {
+     "seats": 2,
+     "teams": false,
+     "games": 1,
+     "wins": 0,
+     "places": [
+      0,
+      1
+     ]
+    },
+    {
+     "seats": 3,
+     "teams": false,
+     "games": 1,
+     "wins": 1,
+     "places": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "key": "damage_to_players",
+     "games": 2,
+     "total": 58,
+     "best": 56,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 32.37
+    },
+    {
+     "key": "combat_damage",
+     "games": 2,
+     "total": 51,
+     "best": 50,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 26.39
+    },
+    {
+     "key": "commander_damage",
+     "games": 2,
+     "total": 4,
+     "best": 4,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 6.17
+    },
+    {
+     "key": "damage_to_creatures",
+     "games": 2,
+     "total": 13,
+     "best": 9,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 8.61
+    },
+    {
+     "key": "damage_taken",
+     "games": 2,
+     "total": 43,
+     "best": 31,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 32.51
+    },
+    {
+     "key": "biggest_hit",
+     "games": 2,
+     "total": 12,
+     "best": 10,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 8.33
+    },
+    {
+     "key": "creatures_killed",
+     "games": 2,
+     "total": 7,
+     "best": 6,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 2.98
+    },
+    {
+     "key": "creatures_lost",
+     "games": 2,
+     "total": 4,
+     "best": 2,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 4.75
+    },
+    {
+     "key": "spells_cast",
+     "games": 2,
+     "total": 27,
+     "best": 17,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 11.78
+    },
+    {
+     "key": "creature_spells",
+     "games": 2,
+     "total": 11,
+     "best": 7,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 3.98
+    },
+    {
+     "key": "instant_spells",
+     "games": 2,
+     "total": 3,
+     "best": 2,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 2.49
+    },
+    {
+     "key": "sorcery_spells",
+     "games": 2,
+     "total": 3,
+     "best": 2,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 1.47
+    },
+    {
+     "key": "artifact_spells",
+     "games": 2,
+     "total": 5,
+     "best": 3,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 1.78
+    },
+    {
+     "key": "enchantment_spells",
+     "games": 2,
+     "total": 5,
+     "best": 3,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 2.05
+    },
+    {
+     "key": "planeswalker_spells",
+     "games": 2,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.0
+    },
+    {
+     "key": "commander_casts",
+     "games": 2,
+     "total": 4,
+     "best": 3,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 1.54
+    },
+    {
+     "key": "counterspells",
+     "games": 2,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.31
+    },
+    {
+     "key": "removal",
+     "games": 2,
+     "total": 1,
+     "best": 1,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 1.92
+    },
+    {
+     "key": "turns",
+     "games": 2,
+     "total": 19,
+     "best": 11,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 8.85
+    },
+    {
+     "key": "attack_turns",
+     "games": 2,
+     "total": 9,
+     "best": 5,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 4.05
+    },
+    {
+     "key": "attacks",
+     "games": 2,
+     "total": 18,
+     "best": 12,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 8.48
+    },
+    {
+     "key": "attacks_left",
+     "games": 2,
+     "total": 12,
+     "best": 8,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 5.85
+    },
+    {
+     "key": "blocks",
+     "games": 2,
+     "total": 6,
+     "best": 3,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 1.97
+    },
+    {
+     "key": "extra_cards",
+     "games": 2,
+     "total": 7,
+     "best": 6,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 5.17
+    },
+    {
+     "key": "lands_played",
+     "games": 2,
+     "total": 15,
+     "best": 9,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 7.23
+    },
+    {
+     "key": "lands_missed",
+     "games": 2,
+     "total": 2,
+     "best": 1,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.63
+    },
+    {
+     "key": "mana_spent",
+     "games": 2,
+     "total": 88,
+     "best": 54,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 39.49
+    },
+    {
+     "key": "mana_lost",
+     "games": 2,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.55
+    },
+    {
+     "key": "lands_idle",
+     "games": 2,
+     "total": 9,
+     "best": 7,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 5.63
+    },
+    {
+     "key": "tokens",
+     "games": 2,
+     "total": 4,
+     "best": 3,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 3.95
+    },
+    {
+     "key": "most_creatures",
+     "games": 2,
+     "total": 8,
+     "best": 5,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 4.51
+    },
+    {
+     "key": "life_gained",
+     "games": 2,
+     "total": 2,
+     "best": 2,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 2.18
+    },
+    {
+     "key": "lowest_life",
+     "games": 2,
+     "total": 5,
+     "best": -3,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 1.22
+    },
+    {
+     "key": "knock_outs",
+     "games": 2,
+     "total": 2,
+     "best": 2,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 0.64
+    },
+    {
+     "key": "first_blood",
+     "games": 2,
+     "total": 1,
+     "best": 1,
+     "best_game": "5ee00005-0000-4000-8000-000000000005",
+     "others": 0.35
+    },
+    {
+     "key": "mulligans",
+     "games": 2,
+     "total": 0,
+     "best": 0,
+     "best_game": "5ee00001-0000-4000-8000-000000000001",
+     "others": 0.22
+    }
+   ],
+   "style": {
+    "needed": 5,
+    "axes": []
+   },
+   "decks": [
+    {
+     "commanders": [
+      {
+       "name": "Isamaru, Hound of Konda",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0008"
+      }
+     ],
+     "colors": [
+      "White"
+     ],
+     "games": 2,
+     "wins": 1,
+     "last_played": "2026-09-13T03:23:27Z"
+    }
+   ],
+   "cards": [
+    {
+     "name": "Sol Ring",
+     "oracle_id": "b7000000-0000-4000-8000-00000000000b",
+     "count": 10,
+     "games": 2
+    },
+    {
+     "name": "Isamaru, Hound of Konda",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0008",
+     "count": 4,
+     "games": 2
+    },
+    {
+     "name": "Serra Angel",
+     "oracle_id": "b7000000-0000-4000-8000-000000000020",
+     "count": 2,
+     "games": 2
+    },
+    {
+     "name": "Path to Exile",
+     "oracle_id": "b7000000-0000-4000-8000-000000000021",
+     "count": 2,
+     "games": 1
+    }
+   ],
+   "hardest": {
+    "name": "Isamaru, Hound of Konda",
+    "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0008",
+    "damage": 20,
+    "games": 1
+   },
+   "records": [
+    {
+     "key": "biggest_hit",
+     "value": 10,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z",
+     "card": {
+      "name": "Isamaru, Hound of Konda",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0008"
+     }
+    },
+    {
+     "key": "most_damage",
+     "value": 56,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "fastest_win",
+     "value": 8,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "longest_game",
+     "value": 22,
+     "holder": "falk",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "lowest_life_won",
+     "value": 8,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "most_knock_outs",
+     "value": 2,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "most_creatures",
+     "value": 5,
+     "holder": "falk",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "most_tokens",
+     "value": 3,
+     "holder": "falk",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "most_extra_cards",
+     "value": 6,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "most_life_gained",
+     "value": 2,
+     "holder": "falk",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "most_spells",
+     "value": 17,
+     "holder": "falk",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "most_mana",
+     "value": 54,
+     "holder": "falk",
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z"
+    },
+    {
+     "key": "most_creatures_killed",
+     "value": 6,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    },
+    {
+     "key": "win_streak",
+     "value": 1,
+     "holder": "falk",
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z"
+    }
+   ],
+   "rivals": [
+    {
+     "user": "ada",
+     "games": 2,
+     "wins": 1,
+     "losses": 1,
+     "damage_to": 33,
+     "damage_from": 41,
+     "attacks_to": 15,
+     "attacks_from": 11,
+     "knocked_out": 1,
+     "knocked_out_by": 1
+    },
+    {
+     "user": "bela",
+     "games": 1,
+     "wins": 1,
+     "losses": 0,
+     "damage_to": 25,
+     "damage_from": 2,
+     "attacks_to": 9,
+     "attacks_from": 1,
+     "knocked_out": 1,
+     "knocked_out_by": 0
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z",
+     "turns": 22,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Isamaru, Hound of Konda",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0008"
+      }
+     ]
+    },
+    {
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z",
+     "turns": 22,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Isamaru, Hound of Konda",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0008"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "empty": {
+  "version": 1,
+  "user": "falk",
+  "kind": "bots",
+  "games": 0,
+  "wins": 0,
+  "games_by_kind": {
+   "people": 2
+  },
+  "waiting": 1,
+  "streak": 0,
+  "tables": [],
+  "figures": [],
+  "style": {
+   "needed": 5,
+   "axes": []
+  },
+  "decks": [],
+  "cards": [],
+  "records": [],
+  "rivals": [],
+  "recent": []
+ },
+ "between": {
+  "ada/bela": {
+   "version": 1,
+   "games": 31,
+   "allied": 0,
+   "neither": 6,
+   "sides": [
+    {
+     "user": "ada",
+     "wins": 19,
+     "damage": 770,
+     "knock_outs": 19,
+     "attacks": 190,
+     "attacks_all": 372,
+     "attacks_even": 189.5,
+     "removal": 18
+    },
+    {
+     "user": "bela",
+     "wins": 6,
+     "damage": 372,
+     "knock_outs": 7,
+     "attacks": 67,
+     "attacks_all": 130,
+     "attacks_even": 67.7,
+     "removal": 58
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00027-0000-4000-8000-000000000027",
+     "date": "2026-10-14T12:36:40Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00026-0000-4000-8000-000000000026",
+     "date": "2026-10-14T09:43:10Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00025-0000-4000-8000-000000000025",
+     "date": "2026-10-13T07:20:00Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00023-0000-4000-8000-000000000023",
+     "date": "2026-10-12T02:45:52Z",
+     "turns": 22,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00021-0000-4000-8000-000000000021",
+     "date": "2026-10-10T21:56:23Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00020-0000-4000-8000-000000000020",
+     "date": "2026-10-09T19:44:36Z",
+     "turns": 35,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001f-0000-4000-8000-00000000001f",
+     "date": "2026-10-09T17:29:24Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001e-0000-4000-8000-00000000001e",
+     "date": "2026-10-08T15:28:31Z",
+     "turns": 14,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z",
+     "turns": 50,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001c-0000-4000-8000-00000000001c",
+     "date": "2026-10-07T10:31:49Z",
+     "turns": 16,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001b-0000-4000-8000-00000000001b",
+     "date": "2026-10-07T08:26:50Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001a-0000-4000-8000-00000000001a",
+     "date": "2026-10-07T06:00:29Z",
+     "turns": 14,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00019-0000-4000-8000-000000000019",
+     "date": "2026-10-06T03:09:32Z",
+     "turns": 27,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00017-0000-4000-8000-000000000017",
+     "date": "2026-10-03T02:41:23Z",
+     "turns": 28,
+     "seats": 3,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    },
+    {
+     "game": "5ee00016-0000-4000-8000-000000000016",
+     "date": "2026-09-30T03:49:01Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00015-0000-4000-8000-000000000015",
+     "date": "2026-09-30T00:49:20Z",
+     "turns": 24,
+     "seats": 2,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z",
+     "turns": 47,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00013-0000-4000-8000-000000000013",
+     "date": "2026-09-29T20:14:00Z",
+     "turns": 34,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Lathril, Blade of the Elves",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0002"
+      }
+     ]
+    }
+   ]
+  },
+  "dario/cleo": {
+   "version": 1,
+   "games": 5,
+   "allied": 0,
+   "neither": 3,
+   "sides": [
+    {
+     "user": "dario",
+     "wins": 2,
+     "damage": 78,
+     "knock_outs": 0,
+     "attacks": 35,
+     "attacks_all": 86,
+     "attacks_even": 31.7,
+     "removal": 1
+    },
+    {
+     "user": "cleo",
+     "wins": 0,
+     "damage": 34,
+     "knock_outs": 0,
+     "attacks": 19,
+     "attacks_all": 57,
+     "attacks_even": 20.5,
+     "removal": 4
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00024-0000-4000-8000-000000000024",
+     "date": "2026-10-12T04:45:59Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 2,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee0001d-0000-4000-8000-00000000001d",
+     "date": "2026-10-08T12:47:13Z",
+     "turns": 50,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00018-0000-4000-8000-000000000018",
+     "date": "2026-10-06T00:51:35Z",
+     "turns": 31,
+     "seats": 4,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00014-0000-4000-8000-000000000014",
+     "date": "2026-09-29T22:24:33Z",
+     "turns": 47,
+     "seats": 4,
+     "place": 4,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    },
+    {
+     "game": "5ee00006-0000-4000-8000-000000000006",
+     "date": "2026-09-14T05:28:49Z",
+     "turns": 25,
+     "seats": 3,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Atarka, World Render",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0006"
+      }
+     ]
+    }
+   ]
+  },
+  "ada/falk": {
+   "version": 1,
+   "games": 2,
+   "allied": 0,
+   "neither": 0,
+   "sides": [
+    {
+     "user": "ada",
+     "wins": 1,
+     "damage": 41,
+     "knock_outs": 1,
+     "attacks": 11,
+     "attacks_all": 14,
+     "attacks_even": 11.0,
+     "removal": 0
+    },
+    {
+     "user": "falk",
+     "wins": 1,
+     "damage": 33,
+     "knock_outs": 1,
+     "attacks": 15,
+     "attacks_all": 18,
+     "attacks_even": 12.0,
+     "removal": 1
+    }
+   ],
+   "recent": [
+    {
+     "game": "5ee00005-0000-4000-8000-000000000005",
+     "date": "2026-09-13T03:23:27Z",
+     "turns": 22,
+     "seats": 3,
+     "place": 3,
+     "won": false,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    },
+    {
+     "game": "5ee00001-0000-4000-8000-000000000001",
+     "date": "2026-09-07T20:43:33Z",
+     "turns": 22,
+     "seats": 2,
+     "place": 1,
+     "won": true,
+     "commanders": [
+      {
+       "name": "Krenko, Mob Boss",
+       "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "game": {
+  "version": 1,
+  "game": "5ee00002-0000-4000-8000-000000000002",
+  "kind": "people",
+  "date": "2026-09-08T22:49:11Z",
+  "turns": 39,
+  "seats": [
+   {
+    "seat": 0,
+    "name": "Enid",
+    "user": "enid",
+    "bot": false,
+    "place": 2,
+    "commanders": [
+     {
+      "name": "Kess, Dissident Mage",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+     }
+    ],
+    "out_on_turn": 39,
+    "out_by": 2,
+    "values": {
+     "damage_to_players": 10,
+     "combat_damage": 6,
+     "damage_to_creatures": 8,
+     "damage_taken": 60,
+     "biggest_hit": 8,
+     "creatures_lost": 5,
+     "spells_cast": 13,
+     "creature_spells": 4,
+     "instant_spells": 2,
+     "sorcery_spells": 2,
+     "artifact_spells": 2,
+     "enchantment_spells": 3,
+     "commander_casts": 2,
+     "removal": 1,
+     "turns": 9,
+     "attack_turns": 3,
+     "attacks": 6,
+     "attacks_left": 8,
+     "blocks": 2,
+     "extra_cards": 7,
+     "lands_played": 7,
+     "lands_missed": 1,
+     "mana_spent": 47,
+     "lands_idle": 2,
+     "tokens": 1,
+     "most_creatures": 3,
+     "life_gained": 2,
+     "lowest_life": -5
+    },
+    "against": [
+     {
+      "seat": 1,
+      "damage": 2,
+      "attacks": 2,
+      "removal": 0
+     },
+     {
+      "seat": 2,
+      "damage": 5,
+      "attacks": 2,
+      "removal": 1
+     },
+     {
+      "seat": 3,
+      "damage": 3,
+      "attacks": 2,
+      "removal": 0
+     }
+    ],
+    "hardest": {
+     "name": "Kess, Dissident Mage",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007",
+     "damage": 8,
+     "games": 1
+    },
+    "hurt_on_turn": 7,
+    "hit_card": {
+     "name": "Kess, Dissident Mage",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0007"
+    }
+   },
+   {
+    "seat": 1,
+    "name": "Cleo",
+    "user": "cleo",
+    "bot": false,
+    "place": 4,
+    "commanders": [
+     {
+      "name": "Rhys the Redeemed",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+     }
+    ],
+    "out_on_turn": 31,
+    "out_by": 2,
+    "values": {
+     "damage_to_players": 26,
+     "combat_damage": 23,
+     "damage_taken": 44,
+     "biggest_hit": 7,
+     "creatures_killed": 2,
+     "creatures_lost": 4,
+     "spells_cast": 9,
+     "creature_spells": 3,
+     "instant_spells": 1,
+     "sorcery_spells": 1,
+     "artifact_spells": 2,
+     "enchantment_spells": 2,
+     "commander_casts": 1,
+     "removal": 3,
+     "turns": 7,
+     "attack_turns": 3,
+     "attacks": 8,
+     "attacks_left": 8,
+     "blocks": 4,
+     "extra_cards": 6,
+     "lands_played": 4,
+     "lands_missed": 2,
+     "mana_spent": 29,
+     "mana_lost": 2,
+     "lands_idle": 3,
+     "tokens": 3,
+     "most_creatures": 3,
+     "life_gained": 4,
+     "lowest_life": -2
+    },
+    "against": [
+     {
+      "seat": 0,
+      "damage": 12,
+      "attacks": 1,
+      "removal": 0
+     },
+     {
+      "seat": 2,
+      "damage": 10,
+      "attacks": 3,
+      "removal": 1
+     },
+     {
+      "seat": 3,
+      "damage": 4,
+      "attacks": 4,
+      "removal": 2
+     }
+    ],
+    "hardest": {
+     "name": "Rhys the Redeemed",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004",
+     "damage": 7,
+     "games": 1
+    },
+    "hurt_on_turn": 8,
+    "hit_card": {
+     "name": "Rhys the Redeemed",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0004"
+    }
+   },
+   {
+    "seat": 2,
+    "name": "Ada",
+    "user": "ada",
+    "bot": false,
+    "place": 1,
+    "commanders": [
+     {
+      "name": "Krenko, Mob Boss",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+     }
+    ],
+    "values": {
+     "damage_to_players": 108,
+     "combat_damage": 97,
+     "commander_damage": 3,
+     "damage_to_creatures": 1,
+     "damage_taken": 20,
+     "biggest_hit": 6,
+     "creatures_killed": 5,
+     "creatures_lost": 6,
+     "spells_cast": 13,
+     "creature_spells": 6,
+     "instant_spells": 1,
+     "sorcery_spells": 2,
+     "artifact_spells": 2,
+     "enchantment_spells": 2,
+     "commander_casts": 1,
+     "removal": 5,
+     "turns": 9,
+     "attack_turns": 5,
+     "attacks": 20,
+     "attacks_left": 6,
+     "blocks": 3,
+     "extra_cards": 11,
+     "lands_played": 8,
+     "mana_spent": 47,
+     "lands_idle": 5,
+     "tokens": 4,
+     "most_creatures": 6,
+     "life_gained": 1,
+     "lowest_life": 27,
+     "knock_outs": 3,
+     "first_blood": 1
+    },
+    "against": [
+     {
+      "seat": 0,
+      "damage": 41,
+      "attacks": 8,
+      "removal": 2
+     },
+     {
+      "seat": 1,
+      "damage": 33,
+      "attacks": 6,
+      "removal": 2
+     },
+     {
+      "seat": 3,
+      "damage": 34,
+      "attacks": 6,
+      "removal": 1
+     }
+    ],
+    "hardest": {
+     "name": "Krenko, Mob Boss",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001",
+     "damage": 12,
+     "games": 1
+    },
+    "hurt_on_turn": 9,
+    "hit_card": {
+     "name": "Krenko, Mob Boss",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0001"
+    }
+   },
+   {
+    "seat": 3,
+    "name": "Bela",
+    "user": "bela",
+    "bot": false,
+    "place": 3,
+    "commanders": [
+     {
+      "name": "Talrand, Sky Summoner",
+      "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+     }
+    ],
+    "out_on_turn": 37,
+    "out_by": 2,
+    "values": {
+     "damage_to_players": 21,
+     "combat_damage": 12,
+     "commander_damage": 6,
+     "damage_to_creatures": 6,
+     "damage_taken": 41,
+     "biggest_hit": 6,
+     "creatures_killed": 5,
+     "creatures_lost": 8,
+     "spells_cast": 11,
+     "creature_spells": 2,
+     "instant_spells": 5,
+     "sorcery_spells": 1,
+     "artifact_spells": 1,
+     "enchantment_spells": 2,
+     "commander_casts": 2,
+     "counterspells": 2,
+     "removal": 3,
+     "turns": 9,
+     "attack_turns": 2,
+     "attacks": 3,
+     "attacks_left": 6,
+     "blocks": 3,
+     "extra_cards": 1,
+     "lands_played": 8,
+     "mana_spent": 37,
+     "lands_idle": 13,
+     "tokens": 1,
+     "most_creatures": 2,
+     "life_gained": 1,
+     "lowest_life": -8
+    },
+    "against": [
+     {
+      "seat": 0,
+      "damage": 7,
+      "attacks": 2,
+      "removal": 5
+     },
+     {
+      "seat": 1,
+      "damage": 9,
+      "attacks": 0,
+      "removal": 0
+     },
+     {
+      "seat": 2,
+      "damage": 5,
+      "attacks": 1,
+      "removal": 0
+     }
+    ],
+    "hardest": {
+     "name": "Talrand, Sky Summoner",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003",
+     "damage": 6,
+     "games": 1
+    },
+    "hurt_on_turn": 10,
+    "hit_card": {
+     "name": "Talrand, Sky Summoner",
+     "oracle_id": "a2c1b30a-6e4e-4a86-8a4f-1b5a1c2f0003"
+    }
+   }
+  ]
+ },
+ "sharing": {
+  "show": true
+ }
+}

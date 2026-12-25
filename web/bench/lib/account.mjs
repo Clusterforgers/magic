@@ -1,5 +1,13 @@
 /** A signed-in player's account in memory: the bench server has no database, so a flow's page is answered from here. */
 
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+/** The answers of the stats pages: the wire fixture's circle of Ada and her friends. */
+const STATS = JSON.parse(
+  readFileSync(path.join(import.meta.dirname, '../../src/protocol/fixtures/stats.json'), 'utf8'),
+)
+
 const NOW = Date.now()
 const ago = (days) => new Date(NOW - days * 86_400_000).toISOString().replace(/\.\d+/, '')
 const id = (name) => `oracle-${name.toLowerCase().replace(/\W+/g, '-')}`
@@ -140,6 +148,48 @@ function read(text) {
 
 const notFound = [404, { error: 'not_found', message: 'no such resource' }]
 
+/** The stats of the circle: the players, one of them, two of them, a game or the choice to share. */
+function stats([what, one, other]) {
+  const found =
+    what === 'players'
+      ? one === undefined
+        ? STATS.circle
+        : STATS.players[one]
+      : what === 'between'
+        ? between(one, other)
+        : what === 'games'
+          ? { ...STATS.game, game: one }
+          : STATS.sharing
+  return found === undefined ? notFound : [200, found]
+}
+
+/** Two of the circle: the fixture's own answer, else what the first holds about the other. */
+function between(one, other) {
+  const listed = STATS.between[`${one}/${other}`]
+  const rival = STATS.players[one]?.rivals.find((each) => each.user === other)
+  if (listed !== undefined || rival === undefined) return listed
+  const side = (user, wins, damage, knock_outs, attacks) => {
+    const rest = {
+      attacks,
+      attacks_all: attacks * 2,
+      attacks_even: attacks,
+      removal: Math.round(damage / 20),
+    }
+    return { ...rest, user, wins, damage, knock_outs }
+  }
+  return {
+    version: 1,
+    games: rival.games,
+    allied: 0,
+    neither: rival.games - rival.wins - rival.losses,
+    sides: [
+      side(one, rival.wins, rival.damage_to, rival.knocked_out, rival.attacks_to),
+      side(other, rival.losses, rival.damage_from, rival.knocked_out_by, rival.attacks_from),
+    ],
+    recent: [],
+  }
+}
+
 /**
  * What the account of one play answers: `[status, body]` of a call, or null for what the real server answers. A guest
  * (`signedIn: false`) has the precons alone. The bench server knows no precon, so a game made here is made there from
@@ -159,6 +209,7 @@ export function account({ signedIn = true } = {}) {
       if (path === '/api/auth/me')
         return signedIn ? [200, { id: 'ada', username: 'Ada', is_admin: false }] : guest
       if (!signedIn) return null
+      if (path.startsWith('/api/stats/')) return stats(path.slice('/api/stats/'.length).split('/'))
       if (path === '/api/me/games') return [200, { games: GAMES }]
       if (path === '/api/me/deck-groups') return [200, { groups: [] }]
       if (path === '/api/me/favourite-precons') return [200, { codes: [] }]

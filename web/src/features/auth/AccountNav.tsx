@@ -27,6 +27,7 @@ import { useAuth, useAuthStore } from './context'
 // Pages that only mean something while signed in: signing out there goes home instead of to the sign-in form.
 const SIGNED_IN_ONLY: ReadonlySet<string> = new Set([
   '/games',
+  '/stats',
   '/decks',
   '/settings',
   '/accounts',

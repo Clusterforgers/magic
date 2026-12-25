@@ -31,7 +31,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
-- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
+- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
 - Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).

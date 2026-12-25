@@ -13,9 +13,10 @@ import { cn } from '@/lib/utils'
 import { ChangePasswordForm } from './ChangePasswordForm'
 import { DeleteAccountSection } from './DeleteAccountSection'
 import { SoundToggle } from '@/features/sound/SoundToggle'
+import { StatsSharing } from '@/features/stats/StatsSharing'
 
 /**
- * `/settings`: the sound cues, change the password and delete the account. Without a session it sends the visitor to sign in and back
+ * `/settings`: the sound cues, who sees the account's stats, change the password and delete the account. Without a session it sends the visitor to sign in and back
  * here; a server without accounts says so. A deleted account leaves the page for the home page by itself.
  */
 export function SettingsPage() {
@@ -73,6 +74,7 @@ export function SettingsPage() {
         </p>
       </header>
       <SoundToggle />
+      <StatsSharing />
       <ChangePasswordForm />
       <DeleteAccountSection onDeleting={setDeleting} />
       <p className="text-sm text-muted-foreground">

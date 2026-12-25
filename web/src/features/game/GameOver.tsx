@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BotIcon, EyeIcon, FlagIcon, HandshakeIcon, PlusIcon, SwordsIcon, TrophyIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFitWindow } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
@@ -22,6 +22,11 @@ import { SeatFace } from './SeatFace'
 import { seatName } from './useGameInfo'
 import { WinBurst, WinnerBanner } from './WinBurst'
 
+// The awards load after the result is drawn, so the game's own code does not carry them.
+const EndAwards = lazy(() =>
+  import('@/features/stats/EndAwards').then((module) => ({ default: module.EndAwards })),
+)
+
 /** The picture of each ending: a trophy for a win, crossed swords for a loss, a handshake, a flag for a concession. */
 const ICON: Record<EndKind, LucideIcon> = {
   won: TrophyIcon,
@@ -39,8 +44,9 @@ const EYEBROW: Record<EndKind, string> = {
 }
 
 /**
- * The end of the game: who won and how, how each seat finished, and the ways on (the same quick game again, another
- * one, a new game, the Play page and, for an account, My games). `onReview` adds a button that closes the result for a look at the final table and log (see
+ * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
+ * played it, and the ways on (the same quick game again, another one, a new game, the Play page and, for an account, My
+ * games and Stats). `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
@@ -72,8 +78,12 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
   const won = seat !== null && winningSeats(result, teams).includes(seat)
 
   return (
-    <PageShell className="flex min-h-0 flex-1 flex-col gap-6 sm:py-6">
-      <section aria-labelledby="over-title" data-end={kind} className="flex min-h-0 flex-1 flex-col gap-6">
+    <PageShell className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6 sm:py-6">
+      <section
+        aria-labelledby="over-title"
+        data-end={kind}
+        className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6"
+      >
         {winner === null || won ? null : <WinnerBanner name={winner} />}
         {/* The words sit above the burst, so a piece flies behind the headline, never over it. */}
         <header className="isolate flex shrink-0 items-start gap-4">
@@ -106,7 +116,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             {seats.map((entry) => (
               <li
                 key={entry.seat}
-                className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
+                className="grid gap-0 px-4 pt-1 pb-2 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <SeatFace seat={entry.seat} />
@@ -126,7 +136,15 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             ))}
           </ul>
         )}
-        <div className="grid shrink-0 grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        {signedIn && seat !== null ? (
+          // The room of the awards stands from the start: they arrive a moment later and nothing moves.
+          <div data-slot="end-awards" className="h-19 shrink-0 sm:h-15">
+            <Suspense fallback={null}>
+              <EndAwards game={game} nameOf={name} />
+            </Suspense>
+          </div>
+        ) : null}
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
           {setup === null ? null : <PlayAgain setup={setup} />}
           <Button
             size="lg"
@@ -169,12 +187,14 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             Back to Play
           </Link>
           {signedIn ? (
-            <Link
-              to="/games"
-              className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'col-span-2 sm:col-auto')}
-            >
-              My games
-            </Link>
+            <>
+              <Link to="/games" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
+                My games
+              </Link>
+              <Link to="/stats" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
+                Stats
+              </Link>
+            </>
           ) : null}
         </div>
       </section>
