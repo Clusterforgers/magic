@@ -2336,6 +2336,11 @@ impl Script<'_> {
             }
             if let Some(owner) = &known {
                 found.extend(self.owner(owner, on));
+            } else if *what == json!("This")
+                && (place.zones.iter()).any(|(name, zone)| name == what && zone == "Graveyard")
+            {
+                // "When ~ dies, return this card to your hand": a card goes to its owner's zone whoever's is named (CR 400.3).
+                found.extend(self.owner(&you(), on));
             }
             // "Its owner shuffles it into their library".
             if verb == "shuffle" && *doer == its {

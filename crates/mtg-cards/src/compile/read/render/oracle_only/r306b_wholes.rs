@@ -68,7 +68,7 @@ const R306B_WHOLES: [(&str, &str); 26] = [
     ),
     // vorinclex_the_grand_evolution
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"GrantAbility":{"Activated":{"cost":"{1}","targets":[{"what":{"Object":[{"Type":"Creature"},{"Not":{"ControlledBy":"You"}}]}}],"effects":[{"Fight":{"what":"This","with":{"Target":0}}}]}}}],"duration":"UntilEndOfTurn"}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{}}}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"effects":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"GrantAbility":{"Activated":{"cost":"{1}","targets":[{"what":{"Object":[{"Type":"Creature"},{"Not":{"ControlledBy":"You"}}]}}],"effects":[{"Fight":{"what":"This","with":{"Target":0}}}]}}}],"duration":"UntilEndOfTurn"}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{"under":"You"}}}}]}}"#,
         r#"III — Until end of turn, creatures you control gain "{1}: This creature fights target creature you don't control." Exile this Saga, then return it to the battlefield."#,
     ),
     // urza_assembles_the_titans
@@ -88,7 +88,7 @@ const R306B_WHOLES: [(&str, &str); 26] = [
     ),
     // jin_gitaxias_the_great_synthesis
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"effects":[{"RepeatWhile":{"condition":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"},{"Not":{"Type":"Land"}}]},"op":"Ge","right":1}},"most":100,"ask":"You","effects":[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"Not":{"Type":"Land"}}]},"as":"spell"}},{"CastFromZone":{"what":{"Bound":"spell"},"free":true}}]}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{}}}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"effects":[{"RepeatWhile":{"condition":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"},{"Not":{"Type":"Land"}}]},"op":"Ge","right":1}},"most":100,"ask":"You","effects":[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"Not":{"Type":"Land"}}]},"as":"spell"}},{"CastFromZone":{"what":{"Bound":"spell"},"free":true}}]}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{"under":"You"}}}}]}}"#,
         r"III — You may cast any number of spells from your hand without paying their mana costs. Exile this Saga, then return it to the battlefield.",
     ),
     // quistis_trepe

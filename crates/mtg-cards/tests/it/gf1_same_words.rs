@@ -79,6 +79,10 @@ const SAME: &[(&str, &str)] = &[
         "one trigger on two events or a trigger on each",
     ),
     (
+        "you may cast ~ from your graveyard using its blitz ability.",
+        "the cost is that of each card's own blitz",
+    ),
+    (
         "you can't cast ~ during your first, second, or third turns",
         "not during the first three is after them or in another turn",
     ),

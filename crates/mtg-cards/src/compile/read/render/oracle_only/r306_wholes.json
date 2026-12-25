@@ -663,7 +663,7 @@
         "Bound": "exiled"
        },
        "to": {
-        "Battlefield": {}
+        "Battlefield": { "under": "You" }
        }
       }
      }
@@ -1747,7 +1747,7 @@
         "Bound": "exiled"
        },
        "to": {
-        "Battlefield": {}
+        "Battlefield": { "under": "You" }
        }
       }
      }
@@ -2015,7 +2015,7 @@
         "Bound": "exiled"
        },
        "to": {
-        "Battlefield": {}
+        "Battlefield": { "under": "You" }
        }
       }
      }

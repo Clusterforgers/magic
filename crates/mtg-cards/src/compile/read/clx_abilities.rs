@@ -323,11 +323,14 @@ impl Script<'_> {
                 on = on.owned(&json!("Triggering"), Some(owner));
             }
             on = super::cza_names::discarded(on, body);
-            // A card in its owner's graveyard is yours.
+            // A card that triggers in its owner's graveyard is yours; one that died may be another player's (CR 603.3a).
             let when = &body["when"]["ZoneChange"];
             let died = when["what"] == json!(["This"]) && when["to"] == "Graveyard";
-            if body.get("from") == Some(&json!("Graveyard")) || died {
+            let lies = body.get("from") == Some(&json!("Graveyard"));
+            if lies {
                 on = on.owned(&json!("This"), Some(&json!("You")));
+            }
+            if lies || died {
                 on.zones.push((json!("This"), "Graveyard".to_owned()));
             }
             let starts = match condition.filter(|_| !told) {

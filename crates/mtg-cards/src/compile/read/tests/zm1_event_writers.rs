@@ -313,6 +313,7 @@ fn zm1_other_rules_never_read_back(#[case] json: &str, #[case] clause: &str) {
 }
 
 const ZM1_TOLUZ_CLEVER_CONDUCTOR: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"to":"Hand"}}]}}"#;
+const ZM1_THE_EXILED_CARDS_BACK: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Move":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"to":{"Battlefield":{}}}}]}}"#;
 const ZM1_THREE_TREE_SCRIBE: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Hand"}},{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Library"}},{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Exile"}},{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Command"}}]},"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1"}}]}}"#;
 
 #[rstest]
@@ -327,6 +328,10 @@ const ZM1_THREE_TREE_SCRIBE: &str = r#"{"Triggered":{"when":{"AnyOf":[{"ZoneChan
 #[case::the_exiled_cards_to_hand(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"to":"Hand"}}]}}"#,
     "When this enchantment is put into a graveyard from the battlefield, return the exiled cards to their owner's hand."
+)]
+#[case::the_exiled_cards_put_back(
+    ZM1_THE_EXILED_CARDS_BACK,
+    "When this creature leaves the battlefield, put the exiled cards onto the battlefield under their owners' control."
 )]
 fn zm1_whole_drafts_read_back(#[case] json: &str, #[case] clause: &str) {
     assert!(

@@ -686,6 +686,7 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
+                super::czb_small::back_under_you(&mut texts);
             }
             texts
         })

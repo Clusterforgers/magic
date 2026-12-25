@@ -146,8 +146,14 @@ fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>>
                 ],
             ),
             Destination::Battlefield { under: None, .. } => (
-                ["return the exiled card to the battlefield under its owner's control"; 2],
-                ["return the exiled cards to the battlefield under their owners' control"; 2],
+                [
+                    "return the exiled card to the battlefield under its owner's control",
+                    "put the exiled card onto the battlefield under its owner's control",
+                ],
+                [
+                    "return the exiled cards to the battlefield under their owners' control",
+                    "put the exiled cards onto the battlefield under their owners' control",
+                ],
             ),
             _ => (
                 ["return the exiled card to the battlefield under your control"; 2],

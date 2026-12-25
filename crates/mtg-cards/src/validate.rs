@@ -524,6 +524,9 @@ struct Walker<'a> {
     /// The walk stands in the exceptions of an entering copy, whose granted static ability is acquired by a copy effect and
     /// so may define characteristics (CR 604.3a).
     r121_copy_grant: bool,
+    /// How many abilities deep an object has its own abilities: those of its card, of the effect that made it as a token and
+    /// of the copy effect it entered by (CR 604.3a), which define its characteristics.
+    own_depth: u32,
     /// The walk stands in the changes of a static ability that names spells, which may give a way to cast them
     /// (`Ability::AltCast`).
     r6701_spell_grant: bool,
@@ -587,6 +590,7 @@ impl<'a> Walker<'a> {
             cle_in_token: false,
             r6701_effect_grant: false,
             r121_copy_grant: false,
+            own_depth: 0,
             r6701_spell_grant: false,
             r4702_emblem_values: BTreeSet::new(),
             r6112_granted_outer: None,
@@ -4538,7 +4542,9 @@ impl Walker<'_> {
         for (i, modification) in except.iter().enumerate() {
             self.at(format!("except[{i}]"), |w| {
                 let held = std::mem::replace(&mut w.r121_copy_grant, true);
+                let own_depth = std::mem::replace(&mut w.own_depth, w.nested + 1);
                 w.modification(modification);
+                w.own_depth = own_depth;
                 w.r121_copy_grant = held;
                 if matches!(modification, Modification::SetPT { power, toughness }
                     if !matches!((power, toughness), (Amount::Fixed(_), Amount::Fixed(_))))
@@ -4585,9 +4591,11 @@ impl Walker<'_> {
         let saved = std::mem::take(&mut self.scope);
         let outside = std::mem::replace(&mut self.cle_in_token, true);
         self.nested += 1;
+        let own_depth = std::mem::replace(&mut self.own_depth, self.nested);
         for (i, ability) in spec.abilities.iter().enumerate() {
             self.at(format!("abilities[{i}]"), |w| w.ability(ability));
         }
+        self.own_depth = own_depth;
         self.nested -= 1;
         self.cle_in_token = outside;
         self.scope = saved;
@@ -7283,7 +7291,7 @@ impl Walker<'_> {
                     .is_some_and(|held| !not_on_battlefield(held)),
                 from,
             );
-        } else if self.nested == 0
+        } else if self.nested == self.own_depth
             && *affected == Ref::This
             && condition.is_none()
             && from == ZoneKind::Battlefield
@@ -9907,6 +9915,9 @@ fn mentions_keyword(ability: &Ability, keyword: &str) -> bool {
 /// Whether Scryfall lists `keyword` (any case) for a card that has the keyword `k`.
 fn lists(k: &Keyword, keyword: &str) -> bool {
     k.name().eq_ignore_ascii_case(keyword)
+        // "Modular—Sunburst": sunburst sets the number of the other keyword (CR 702.44c).
+        || (keyword.eq_ignore_ascii_case("Sunburst")
+            && matches!(k, Keyword::MacroX { x: Amount::ColorsSpent, .. }))
         // Scryfall lists `Partner` as well for a "Partner with" card and a "Partner—text" card (CR 702.124).
         || (matches!(k, Keyword::PartnerWith(_) | Keyword::PartnerGroup(_))
             && Keyword::Partner.name().eq_ignore_ascii_case(keyword))
@@ -12173,6 +12184,18 @@ mod printed_keywords {
         &[(BIRD, "Exile target spell. It becomes plotted.", r#"{"Manual":{"reason":"x","span":{"start":0,"end":39}}}"#)],
         &["Plot"],
         &[]
+    )]
+    #[case::sunburst_as_the_number_of_modular(
+        "Full",
+        &[(BIRD, "Modular—Sunburst", r#"{"Keyword":{"MacroX":{"name":"modular","x":"ColorsSpent"}}}"#)],
+        &["Modular", "Sunburst"],
+        &[]
+    )]
+    #[case::modular_counted_otherwise(
+        "Full",
+        &[(BIRD, "Modular 2", r#"{"Keyword":{"Macro":{"name":"modular","amount":2}}}"#)],
+        &["Sunburst"],
+        &["Sunburst"]
     )]
     #[case::enchanted_is_not_enchant(
         "Partial",
