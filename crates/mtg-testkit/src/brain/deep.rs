@@ -21,6 +21,7 @@ use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Settings, Start, minimal, reached};
 use super::{combat, priority, reading, targets};
 use crate::bot::apply_answer;
+use crate::loop_answer::{Offers, SIMULATED_OFFERS};
 
 /// How a deep search spends its budget on one decision.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -487,6 +488,7 @@ pub fn ismcts(
         // The hard stop ends a step under way too: on a crowded board one takes longer than the clock has left.
         let played = halt::caught(|| {
             halt::until(budget.hard.map_or_default(Halt::at), || {
+                let mut offers = Offers::default();
                 for step in 0..SIM_STEPS {
                     let Some(decision) = world.decision().cloned() else {
                         break;
@@ -612,7 +614,9 @@ pub fn ismcts(
                             }
                         }
                     }
-                    let answer = answer.unwrap_or_else(|| rollout.quick(&world, &decision));
+                    let answer = answer
+                        .or_else(|| offers.refused(&world, &decision, SIMULATED_OFFERS))
+                        .unwrap_or_else(|| rollout.quick(&world, &decision));
                     if node.is_none() {
                         world.set_reading(Some(reading::rollout(seat)));
                     }

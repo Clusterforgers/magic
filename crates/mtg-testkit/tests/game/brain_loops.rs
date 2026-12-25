@@ -1,32 +1,84 @@
-//! Goal: a bot that finds a loop that grows without end runs it once a turn, a hundred times, and then lets it end: it neither runs it again when it is offered anew nor keeps making the choice that drives it, in play and in the games it plays out in its head.
+//! Goal: no loop holds a table of bots, whether or not the engine sees it: a bot runs one that grows without end once a turn, a hundred times where the engine offers it and some dozens of times by hand, and then lets it end, one that brings the same position back stops after a few rounds, one that wins runs until it has won, and the games a bot plays out in its head cut each short.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use mtg_engine::Event;
+use std::sync::Arc;
+
+use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_core::card::CardType;
+use mtg_core::mana::ManaCost;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
+use mtg_engine::{Engine, Event, GameResult};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Horizon, Level, Search, Settings, brain, paced_brain};
 use mtg_testkit::cards::{forest, plains};
 use mtg_testkit::corpus::card;
-use mtg_testkit::loop_answer::GROWING;
+use mtg_testkit::loop_answer::{GROWING, OFFERS};
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
 
 use crate::common::pid;
 
 /// Most answers the table takes to the end of the turn: a hundred iterations are one answer.
-const ANSWERS: usize = 400;
+const ANSWERS: usize = 800;
 
-/// A table of `seats` whose seat 0 can start a loop a "may" drives: Enchanted Evening makes Ondu Spiritdancer an
-/// enchantment, so each copy it makes copies itself; two Felidar Guardians blink each other for nothing.
-fn table(seats: usize, starts: &str, beside: &str) -> Scenario {
-    let mut mine = vec![ready(card(beside).unwrap())];
+/// A permanent that costs nothing with this ability.
+fn made(name: &str, ability: &str) -> Arc<CardDefinition> {
+    let ability: Ability = serde_json::from_str(ability).unwrap();
+    let made = CardDefinition::new(name)
+        .with_type(CardType::Creature)
+        .with_mana_cost(ManaCost::parse("{0}").unwrap())
+        .with_power_toughness(1, 1)
+        .with_rules(ability);
+    Arc::new(made)
+}
+
+/// The loops: what is in play and what starts them.
+fn loops(name: &str) -> (Vec<Arc<CardDefinition>>, Arc<CardDefinition>) {
+    let seed = made(
+        "Seedling",
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}"#,
+    );
+    let grower = || {
+        made(
+            "Enduring Grower",
+            r#"{"Triggered":{"when":{"Batch":{"CountersPut":{"what":["Other",{"Type":"Creature"},{"ControlledBy":"You"}],"counter":"+1/+1","each":true}}},"effects":[{"May":{"effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}]}}"#,
+        )
+    };
+    let drain = || {
+        made(
+            "Draining Growth",
+            r#"{"Triggered":{"when":{"Batch":{"CountersPut":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"counter":"+1/+1","each":true}}},"effects":[{"LoseLife":{"who":"Opponents","amount":1}}]}}"#,
+        )
+    };
+    match name {
+        "copies" => (
+            vec![card("Enchanted Evening").unwrap()],
+            card("Ondu Spiritdancer").unwrap(),
+        ),
+        "blinks" => (
+            vec![card("Felidar Guardian").unwrap()],
+            card("Felidar Guardian").unwrap(),
+        ),
+        "counters" => (vec![grower(), grower()], seed),
+        "drain" => (vec![grower(), grower(), drain()], seed),
+        other => panic!("{other}"),
+    }
+}
+
+/// A table of `seats` whose seat 0 can start the loop `name`, a "you may" driving each: Enchanted Evening makes Ondu
+/// Spiritdancer an enchantment, so each copy it makes copies itself; two Felidar Guardians blink each other for
+/// nothing; two creatures put counters on themselves for each other's, for more and more power or for a life of each
+/// opponent's a time.
+fn table(seats: usize, name: &str) -> Scenario {
+    let (beside, starts) = loops(name);
+    let mut mine: Vec<_> = beside.into_iter().map(ready).collect();
     mine.extend((0..8).map(|_| ready(plains())));
-    mine.extend((0..8).map(|_| ready(forest())));
     let mut scenario = Scenario::new(seats)
         .at(5, 0, Step::Main1)
-        .hand(0, [card(starts).unwrap()])
+        .hand(0, [starts])
         .battlefield(0, mine);
     for seat in 0..seats {
         scenario = scenario.library(seat, (0..20).map(|_| forest()));
@@ -34,19 +86,9 @@ fn table(seats: usize, starts: &str, beside: &str) -> Scenario {
     scenario
 }
 
-#[rstest]
-fn a_bot_runs_a_growing_loop_once_and_lets_it_end(
-    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
-    #[values(
-        ("Ondu Spiritdancer", "Enchanted Evening"),
-        ("Felidar Guardian", "Felidar Guardian")
-    )]
-    cards: (&str, &str),
-    #[values(2, 4)] seats: usize,
-    #[values(1, 2)] seed: u64,
-) {
-    let mut table = table(seats, cards.0, cards.1).build().unwrap();
-    let mut bots: Vec<_> = (0..seats)
+/// Plays `table` to the end of the turn, all seats at `level`, within `most` answers.
+fn played(mut table: Engine, level: Level, seed: u64, most: usize) -> Engine {
+    let mut bots: Vec<_> = (0..table.state().players().len())
         .map(|seat| match level {
             Level::Hard => paced_brain(level, seed, pid(seat)),
             _ => brain(level, seed, pid(seat), false),
@@ -62,10 +104,21 @@ fn a_bot_runs_a_growing_loop_once_and_lets_it_end(
         answers += 1;
         let permanents = table.state().zone(Zone::Battlefield).len();
         assert!(
-            answers < ANSWERS && permanents < 150,
+            answers < most && permanents < 150,
             "{answers} answers, {permanents} permanents"
         );
     }
+    table
+}
+
+#[rstest]
+fn a_bot_runs_a_growing_loop_once_and_lets_it_end(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values("copies", "blinks", "counters")] name: &str,
+    #[values(2, 4)] seats: usize,
+    #[values(1, 2)] seed: u64,
+) {
+    let table = played(table(seats, name).build().unwrap(), level, seed, ANSWERS);
     let run: Vec<u32> = table
         .events()
         .iter()
@@ -78,9 +131,29 @@ fn a_bot_runs_a_growing_loop_once_and_lets_it_end(
         run.len() <= 1 && run.iter().all(|times| *times <= GROWING),
         "{run:?}"
     );
-    if level != Level::Easy && cards.0 == "Ondu Spiritdancer" {
+    if level != Level::Easy && name == "copies" {
         assert_eq!(run, [GROWING]);
     }
+}
+
+/// The engine does not see this loop, which takes more rounds to win than a bot takes offers that lead nowhere.
+#[rstest]
+fn a_loop_that_wins_is_run_until_it_has_won(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values(2, 3)] seats: usize,
+) {
+    let life = i32::try_from(2 * OFFERS).unwrap();
+    let start = (1..seats).fold(table(seats, "drain"), |table, seat| table.life(seat, life));
+    let end = played(start.build().unwrap(), level, 1, 4000);
+    let seen = end
+        .events()
+        .iter()
+        .any(|event| matches!(event, Event::LoopOffered(_)));
+    assert!(
+        !seen,
+        "the engine sees the loop: another one is wanted here"
+    );
+    assert_eq!(end.result(), Some(GameResult::Winner(pid(0))));
 }
 
 /// A loop played out in a simulation is cut short: a few rounds show what it is worth.
@@ -89,9 +162,7 @@ fn a_simulated_loop_makes_few_tokens(
     #[values(Settings::NORMAL, Settings::HARD)] settings: Settings,
     #[values(1, 2, 3)] seed: u64,
 ) {
-    let table = table(2, "Ondu Spiritdancer", "Enchanted Evening")
-        .build()
-        .unwrap();
+    let table = table(2, "copies").build().unwrap();
     let mut search = Search::new(pid(0), settings.untimed(), seed);
     let DecisionKind::Priority(options) = &table.decision().unwrap().kind else {
         panic!("{:?}", table.decision());

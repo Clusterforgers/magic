@@ -23,6 +23,7 @@ use super::seen::Seen;
 use super::targets::{rank_targets, target_answer};
 use super::threat;
 use crate::bot::{RandomBot, apply_answer};
+use crate::loop_answer::{Offers, SIMULATED_OFFERS};
 
 /// The most answers one simulation gives before it is scored where it stands.
 pub(crate) const SIM_STEPS: usize = 400;
@@ -419,6 +420,7 @@ impl Search {
         horizon: Horizon,
         depth: u8,
     ) -> Option<(Outcome, Engine)> {
+        let mut offers = Offers::default();
         for step in 0..SIM_STEPS {
             let Some(decision) = engine.decision().cloned() else {
                 break;
@@ -433,7 +435,9 @@ impl Search {
             if self.branches(&engine, &decision, depth) {
                 return self.branch(&engine, &decision, start, horizon, depth);
             }
-            let answer = self.quick(&engine, &decision);
+            let answer = offers
+                .refused(&engine, &decision, SIMULATED_OFFERS)
+                .unwrap_or_else(|| self.quick(&engine, &decision));
             if apply_answer(&mut engine, &decision, answer).is_err() {
                 let fallback = minimal(&decision)?;
                 apply_answer(&mut engine, &decision, fallback).ok()?;
@@ -672,6 +676,7 @@ impl Search {
                 turn: state.turn().number(),
             };
             let mut cut = false;
+            let mut offers = Offers::default();
             for step in 1..SIM_STEPS {
                 let Some(next) = copy.decision().cloned() else {
                     break;
@@ -684,7 +689,9 @@ impl Search {
                     cut = true;
                     break;
                 }
-                let answer = self.quick(&copy, &next);
+                let answer = offers
+                    .refused(&copy, &next, SIMULATED_OFFERS)
+                    .unwrap_or_else(|| self.quick(&copy, &next));
                 if apply_answer(&mut copy, &next, answer).is_err() {
                     let Some(fallback) = minimal(&next) else {
                         break;

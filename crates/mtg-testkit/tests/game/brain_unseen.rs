@@ -1,4 +1,4 @@
-//! Goal: a bot answers by what its seat knows alone: at tables that differ only in what the seat cannot see (which hidden cards lie where, the coming coins and dice) it gives the same answer through whole games, and it wins about half of the coin flips it calls.
+//! Goal: a bot answers by what its seat knows alone: at tables that differ only in what the seat cannot see (which hidden cards lie where, the coming coins and dice) it gives the same answer through whole games, it wins about half of the coin flips it calls, and the detectors of senseless plays blame it for nothing it could not foresee.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::house::HouseRules;
@@ -10,6 +10,7 @@ use mtg_testkit::brain::{Level, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::cards::island;
 use mtg_testkit::corpus::card;
+use mtg_testkit::sense::Watch;
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
 
@@ -21,16 +22,21 @@ fn says(engine: &Engine, level: Level, seat: PlayerId) -> mtg_engine::decision::
     brain(level, 3, seat, false).choose(&decision, Some(engine))
 }
 
+/// A deck for each of `seats`, others for each `seed`.
+fn decks(seats: usize, seed: u64) -> Vec<Duel> {
+    let first = usize::try_from(seed).unwrap() * 3;
+    (0..seats)
+        .map(|seat| Duel::ALL[(first + seat) % Duel::ALL.len()])
+        .collect()
+}
+
 #[rstest]
 fn an_answer_depends_on_nothing_the_seat_cannot_see(
     #[values(Level::Easy, Level::Normal)] level: Level,
     #[values(2, 4)] seats: usize,
     #[values(1, 2, 3, 4)] seed: u64,
 ) {
-    let decks: Vec<Duel> = (0..seats)
-        .map(|seat| Duel::ALL[(usize::try_from(seed).unwrap() * 3 + seat) % Duel::ALL.len()])
-        .collect();
-    let setup = duel_setup(&decks, seed, HouseRules::default()).unwrap();
+    let setup = duel_setup(&decks(seats, seed), seed, HouseRules::default()).unwrap();
     let mut table = Engine::new(setup).unwrap();
     for asked in 0..400u64 {
         let Some(decision) = table.decision().cloned() else {
@@ -45,6 +51,37 @@ fn an_answer_depends_on_nothing_the_seat_cannot_see(
         }
         apply_answer(&mut table, &decision, answer).unwrap();
     }
+}
+
+/// The slips of a game read beside it at tables that differ from it in what the seats cannot see.
+#[rstest]
+fn a_play_is_judged_by_nothing_its_seat_cannot_see(
+    #[values(2, 4)] seats: usize,
+    #[values(1, 2, 3, 4)] seed: u64,
+) {
+    let mut table =
+        Engine::new(duel_setup(&decks(seats, seed), seed, HouseRules::default()).unwrap()).unwrap();
+    let mut bots: Vec<_> = (0..seats)
+        .map(|seat| brain(Level::Easy, seed, pid(seat), false))
+        .collect();
+    let (mut here, mut there) = (Watch::default(), Watch::default());
+    for asked in 0..1200 {
+        let Some(decision) = table.decision().cloned() else {
+            break;
+        };
+        let answer = bots[decision.player.index()].choose(&decision, Some(&table));
+        let mut other = table.clone();
+        other.redeal(decision.player, asked);
+        here.answered(&table, &decision, &answer);
+        there.answered(&other, &decision, &answer);
+        apply_answer(&mut table, &decision, answer).unwrap();
+    }
+    let told = |watch: &Watch| format!("{:#?}", watch.findings());
+    assert!(
+        !here.findings().is_empty(),
+        "nothing was noted in this game"
+    );
+    assert_eq!(told(&here), told(&there));
 }
 
 /// Okaun flips "until you lose a flip" at each combat: a caller who knows nothing of the coin wins one of two.
