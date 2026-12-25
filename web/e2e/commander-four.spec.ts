@@ -43,15 +43,18 @@ interface Table {
   /** Entries in the game log; null while a decision has brought the Stack tab forward, so the log is not in the page. */
   log: number | null
   over: boolean
-  /** The viewer's own seat lost: its page keeps its pod at no life. */
+  /** The viewer's own seat lost: its page keeps its pod, which reads "Out". */
   out: boolean
 }
 
 /** Runs in the page: the turn badge, the life of each seat's pod or tile, and the number of log lines. */
 function tableOf(me: string): Table {
   const banner = document.querySelector('[data-slot="banner"]')?.textContent ?? ''
+  // A seat out of the game reads "Out" in the place of its life: no life at all.
   const lifeOf = (pod: Element | null): string =>
-    /-?\d+/.exec(pod?.querySelector('[data-slot="life"]')?.textContent ?? '')?.[0] ?? '?'
+    pod?.querySelector('[data-slot="seat-out"]') != null
+      ? '0'
+      : (/-?\d+/.exec(pod?.querySelector('[data-slot="life"]')?.textContent ?? '')?.[0] ?? '?')
   const own = lifeOf(document.querySelector('[data-you]'))
   const lives = Array.from(
     document.querySelectorAll<HTMLElement>('section[data-seat], button[data-tile-seat]'),
