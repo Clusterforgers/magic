@@ -111,10 +111,7 @@ export interface MarksStore {
    * and the prompt before it takes none of them away as it leaves.
    */
   open(opening: Opening): void
-  /**
-   * A click or key press on a marked card, with the element it was on; goes to the published handler. A card is offered
-   * from the opening on, before its prompt stands: a press in between is kept, the last one, and goes to that prompt.
-   */
+  /** A click or key press on a marked card, with the element it was on; goes to the published handler. */
   select(id: ObjectId, from?: HTMLElement): void
   /** True when a drop of the card on the table plays it: a land to play or a spell to cast, never an ability. */
   drops(id: ObjectId): boolean
@@ -135,10 +132,6 @@ export function createMarksStore(): MarksStore {
   let droppable: ReadonlySet<ObjectId> = NO_DROPS
   let dropper: CardSelect | undefined
   let writer: string | undefined
-  // The marks are those of an opening whose prompt has not published yet, and the last press on them.
-  let awaiting = false
-  let kept: { id: ObjectId; from?: HTMLElement } | undefined
-  const offered = (id: ObjectId): boolean => marks.get(id) === 'legal' || marks.get(id) === 'selected'
   const listeners = new Map<ObjectId, Set<() => void>>()
   const notify = (ids: Iterable<ObjectId>): void => {
     for (const id of ids) for (const listener of [...(listeners.get(id) ?? [])]) listener()
@@ -161,18 +154,18 @@ export function createMarksStore(): MarksStore {
   const replaceNotes = (next: CardNotes): void => {
     const before = notes
     // A note that reads the same keeps its object, so a card's snapshot stays the same value.
-    const same = new Map<ObjectId, CardNote>()
+    const kept = new Map<ObjectId, CardNote>()
     const changed: ObjectId[] = []
     for (const [id, note] of next) {
       const old = before.get(id)
-      if (old !== undefined && sameNote(old, note)) same.set(id, old)
+      if (old !== undefined && sameNote(old, note)) kept.set(id, old)
       else {
-        same.set(id, note)
+        kept.set(id, note)
         changed.push(id)
       }
     }
     for (const id of before.keys()) if (!next.has(id)) changed.push(id)
-    notes = same
+    notes = kept
     notify(changed)
   }
   return {
@@ -193,26 +186,13 @@ export function createMarksStore(): MarksStore {
     publish(next, onSelect, toggles) {
       handler = onSelect
       replace(next, toggles)
-      const press = kept
-      awaiting = false
-      kept = undefined
-      if (press === undefined || onSelect === undefined || !offered(press.id)) return
-      // After the prompt's own effects, and only while it still answers.
-      queueMicrotask(() => {
-        if (handler === onSelect) onSelect(press.id, press.from)
-      })
     },
     clear(onSelect) {
       if (onSelect !== undefined && onSelect !== handler) return
       handler = undefined
-      awaiting = false
-      kept = undefined
       replace(NO_MARKS, false)
     },
-    select(id, from) {
-      if (awaiting && offered(id)) kept = { id, from }
-      else handler?.(id, from)
-    },
+    select: (id, from) => handler?.(id, from),
     drops: (id) => dropper !== undefined && droppable.has(id),
     publishDrops(ids, onDrop) {
       droppable = ids
@@ -234,8 +214,6 @@ export function createMarksStore(): MarksStore {
     open(opening) {
       handler = undefined
       writer = undefined
-      awaiting = true
-      kept = undefined
       replace(opening.marks, opening.toggles)
       replaceNotes(opening.notes)
     },
