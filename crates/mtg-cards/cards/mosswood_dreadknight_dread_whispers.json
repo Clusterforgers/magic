@@ -18,8 +18,7 @@
                     "MayCast": {
                       "what": [{ "Subtype": "Adventure" }],
                       "from": "Graveyard",
-                      "only": "This",
-                      "play": true
+                      "only": "This"
                     }
                   },
                   "duration": "UntilEndOfYourNextTurn"

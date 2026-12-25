@@ -11,6 +11,22 @@ use crate::common;
 /// How the words begin and why their forms mean the same.
 const SAME: &[(&str, &str)] = &[
     (
+        "as long as your life total is less than or equal to half your starting life total, ~ has",
+        "twice the life against the start, or the life against half of it rounded down: life is a whole number",
+    ),
+    (
+        "each player exiles all creature cards from their graveyard, then sacrifices all creatures they control",
+        "one sacrifice of all creatures or one for each player, and nobody chooses",
+    ),
+    (
+        "if enchanted land would be destroyed, instead sacrifice ~ and that land gains indestructible",
+        "the land is fixed as the effect begins, before the Aura is gone",
+    ),
+    (
+        "when ~ enters, shuffle the cards from your hand into your library, then draw that many cards.",
+        "counted before they are shuffled or as they are",
+    ),
+    (
         "at the beginning of the end step, if there are two or more ki counters on ~",
         "the count of ~ with two ki counters is one exactly when it has two",
     ),

@@ -8,7 +8,7 @@
   "lang": "en",
   "released_at": "2023-05-06",
   "uri": "https://api.scryfall.com/cards/32e7bc06-504b-467c-9bff-51cc77f68c75",
-  "scryfall_uri": "https://scryfall.com/card/unk/RW02b/isamaru-and-yoshimaru?utm_source=api",
+  "scryfall_uri": "https://scryfall.com/card/unk/20230505/isamaru-and-yoshimaru?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
@@ -88,7 +88,7 @@
   "scryfall_set_uri": "https://scryfall.com/sets/unk?utm_source=api",
   "rulings_uri": "https://api.scryfall.com/cards/32e7bc06-504b-467c-9bff-51cc77f68c75/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac22cb20a-f280-4e47-9556-ca8b465f9b17&unique=prints",
-  "collector_number": "RW02b",
+  "collector_number": "20230505",
   "digital": false,
   "rarity": "rare",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
@@ -103,7 +103,7 @@
     "playtest"
   ],
   "prices": {
-    "usd": "89.99",
+    "usd": "94.99",
     "usd_foil": null,
     "usd_etched": null,
     "eur": null,
