@@ -1,4 +1,4 @@
-//! Goal: a land pressed again after a tap for mana is untapped by a log cut for every seat even without take-backs; a take-back the other seat approves cuts the stored log back to before the action, appends `TookBack` and sends every seat a `rewound` snapshot that identifies no card back in a hand to another seat; a decline, silence past the wait, a refusal by the engine (each sent to the asker alone), a second request and a stray vote change nothing; a cast backed out of after tapping mana for it is rewound the same way.
+//! Goal: a land pressed again after a tap for mana is untapped by a log cut for every seat even without take-backs; a take-back the other seat approves cuts the stored log back to before the action, appends `TookBack` and sends every seat a `rewound` snapshot that identifies no card back in a hand to another seat; a decline, silence past the wait, a refusal by the engine (each sent to the asker alone), a second request and a stray vote change nothing; a cast backed out of after tapping mana for it is rewound the same way; a spectator is shown the card back in the hand from its player's side alone, unless that player hides.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -10,9 +10,9 @@ use mtg_engine::decision::{DecisionKind, PayChoice, PriorityAction, PriorityOpti
 use mtg_engine::take_back::{TakeBackKind, TakeBackRefusal};
 use mtg_engine::{Answer, Decision, Event};
 use mtg_protocol::{
-    ClientMessage, DecisionId, ErrorCode, EventView, ServerMessage, TakeBackOutcome,
+    ClientMessage, DecisionId, ErrorCode, EventView, ServerMessage, TakeBackOutcome, WatchSide,
 };
-use mtg_server::{EventStore, GameHandle, MemoryStore, spawn_game_with};
+use mtg_server::{EventStore, GameHandle, MemoryStore, Watcher, spawn_game_with};
 use mtg_testkit::cards::{bear, forest};
 use mtg_testkit::{Scenario, ready};
 
@@ -166,6 +166,44 @@ async fn an_approved_take_back_rebuilds_the_game_without_the_cast_for_every_seat
         vec![card],
         "seat 0 has priority again"
     );
+}
+
+#[tokio::test]
+async fn a_card_taken_back_is_shown_beside_its_player_alone_and_not_while_they_hide() {
+    for hides in [false, true] {
+        let mut table = Table::new(HouseRules::default()).await;
+        table.poke(0, ClientMessage::HideHand { on: hides }).await;
+        let mut watching = Vec::new();
+        for side in [
+            WatchSide::Player(seat(0)),
+            WatchSide::Player(seat(1)),
+            WatchSide::Table,
+        ] {
+            let who = Watcher::default();
+            watching.push(table.handle.watch_as(who, Some(side)).await.unwrap().1);
+        }
+        let card = table.cast_bear().await;
+        table.poke(0, ClientMessage::TakeBack).await;
+        table
+            .poke(1, ClientMessage::TakeBackVote { approve: true })
+            .await;
+        for (side, inbox) in watching.iter_mut().enumerate() {
+            let mut last = None;
+            while let Ok(message) = inbox.try_recv() {
+                if let ServerMessage::Snapshot { state, rewound, .. } = message {
+                    last = Some((state, rewound));
+                }
+            }
+            let (state, rewound) = last.expect("every spectator is shown the table anew");
+            assert!(rewound, "side {side}");
+            let identifies = state.objects.iter().any(|object| object.id == card);
+            assert_eq!(
+                identifies,
+                side == 0 && !hides,
+                "side {side}, hides {hides}"
+            );
+        }
+    }
 }
 
 #[tokio::test]

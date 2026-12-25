@@ -153,6 +153,8 @@ const SCALAR_KEYS: &[&str] = &[
     // A team number: the team of each seat (`Teams::seats`) and the team that won (`GameResult::Team`).
     "Team",
     "seats",
+    // The players who keep their hand from a spectator (`TableView.hiding`).
+    "hiding",
 ];
 
 /// How often (in answers) a full snapshot is checked; events are checked after every answer.

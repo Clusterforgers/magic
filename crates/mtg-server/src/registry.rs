@@ -24,7 +24,7 @@ mod resume;
 mod stats;
 mod watching;
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -58,6 +58,7 @@ use crate::records::{
     Visibility,
 };
 use crate::seat_deck::SeatDecks;
+use crate::seats::Watcher;
 use crate::secret::{RandomError, SeatToken, TokenDigest, looks_like_token, random_seed};
 use crate::store::MemoryStore;
 use crate::throttle::{Blocked, Throttle};
@@ -208,8 +209,8 @@ pub struct SeatAccess {
     pub seat: PlayerId,
     /// Reports an error, or a change, once the registry drops the game; the value says why.
     pub removed: watch::Receiver<Removal>,
-    /// Whether the socket is a spectator's: the seat is then the spectator viewer, which holds no seat.
-    pub spectator: bool,
+    /// Who watches, for a spectator's socket: the seat is then the spectator viewer, which holds no seat.
+    pub watcher: Option<Watcher>,
 }
 
 /// What the registry knows about one seat.
@@ -327,6 +328,9 @@ struct Entry {
     practice: Option<Practice>,
     /// The Delves run the game is a boss fight of.
     delve: Option<String>,
+    /// The accounts that took a seat of the game or opened the link of one, whether or not they still hold it; none while
+    /// the records could not say.
+    holders: Option<BTreeSet<UserId>>,
 }
 
 impl Entry {
@@ -339,6 +343,7 @@ impl Entry {
             format: parts.format,
             house_rules: parts.house_rules,
             delve: parts.delve,
+            holders: Some(BTreeSet::new()),
             code: parts.code,
             invites: parts.invites,
             recorded: parts.recorded,
@@ -796,6 +801,11 @@ impl Registry {
         };
         self.games()
             .insert(id, Entry::new(handle.clone(), parts, Instant::now()));
+        for (seat, user) in users.iter().enumerate() {
+            if let Some(user) = user {
+                self.sits_down(id, PlayerId::from_index(seat), *user).await;
+            }
+        }
         let seats = tokens
             .into_iter()
             .enumerate()
@@ -1002,7 +1012,7 @@ impl Registry {
             handle: entry.handle.clone(),
             seat: PlayerId::from_index(found?),
             removed: entry.alive.subscribe(),
-            spectator: false,
+            watcher: None,
         })
     }
 
@@ -1020,7 +1030,7 @@ impl Registry {
             handle: entry.handle.clone(),
             seat: PlayerId::from_index(seat),
             removed: entry.alive.subscribe(),
-            spectator: false,
+            watcher: None,
         })
     }
 
@@ -1066,11 +1076,13 @@ impl Registry {
             }
         }
         let outcome = records.bind_user(game, seat, user).await?;
-        if outcome == Binding::Bound
-            && let Some(entry) = self.games().get_mut(&game)
-            && let Some(slot) = entry.seats.get_mut(seat.index())
-        {
-            slot.user = Some(user);
+        if outcome == Binding::Bound {
+            if let Some(entry) = self.games().get_mut(&game)
+                && let Some(slot) = entry.seats.get_mut(seat.index())
+            {
+                slot.user = Some(user);
+            }
+            self.sits_down(game, seat, user).await;
         }
         Ok(outcome)
     }

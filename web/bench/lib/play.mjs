@@ -152,7 +152,7 @@ export async function open(room, servers, flow, size) {
     seen.across = game.across
     if (flow.watch === true) {
       // The watcher holds no seat; the bench server has no accounts, so the page watches through your seat (`bridge`).
-      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket))
+      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket, game.across))
       await page.goto(game.watch)
       await page.locator('[data-region="table"], [data-seat]').first().waitFor({ timeout: 15_000 })
     } else {

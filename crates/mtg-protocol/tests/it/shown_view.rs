@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use crate::common::sides::project_events;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::compile;
@@ -15,7 +16,7 @@ use mtg_engine::GameState;
 use mtg_engine::choose::CardsChoice;
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::zones::Zone;
-use mtg_protocol::{EventBatch, project_events};
+use mtg_protocol::EventBatch;
 use mtg_testkit::cards::{cost, forest, free_creature, island, revealer};
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;

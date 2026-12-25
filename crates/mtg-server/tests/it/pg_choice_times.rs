@@ -41,6 +41,7 @@ async fn play(server: &TestServer, answers: usize) {
             game: game.clone(),
             name: "Ana Secret".into(),
             phone,
+            side: None,
         };
         seat.send(&join).await;
         seats.push(seat);

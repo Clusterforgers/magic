@@ -37,6 +37,7 @@ import { FIGHT_END, FIGHT_LOBBY, GAME_OVER, LESSON, LOBBY, TABLE } from './scree
 import { ServerNotice } from './ServerNotice'
 import { WorkingNotice } from './WorkingNotice'
 import { useGameInfo } from './useGameInfo'
+import { useCallNotice } from '@/features/chat/useCallNotice'
 import { useTurnTitle } from './useTurnTitle'
 
 /** The table options of a tutorial game: its coach, not the table tour, greets the player. */
@@ -273,7 +274,8 @@ function SeatedGame({
   const loaded = useReady(early ? null : part)
   if (early ? !LOBBY.ready() : !loaded) screen = null
   useScreensAhead(screen !== null, delve !== null && !watch ? FIGHT_END : GAME_OVER, lesson !== null)
-  usePageTitle(useTurnTitle(session.store, title, screen !== null && state.phase === 'playing'))
+  const called = useCallNotice(session.store, title)
+  usePageTitle(useTurnTitle(session.store, called, screen !== null && state.phase === 'playing'))
 
   const retry = (): void => {
     session.disconnect()

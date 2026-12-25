@@ -1094,13 +1094,19 @@ pub struct CombatView {
 /// Every event batch carries a fresh one, so a client never derives any of it from events.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TableView {
-    /// The seat this view was built for. A spectator's view names the number of seats, which is no seat (see `spectator`).
+    /// The seat this view was built for. A spectator's names the seat they sit beside, or the number of seats, which is no
+    /// seat, for one on the table's side (see `spectator`).
     pub viewer: PlayerId,
     /// Whether the viewer is a spectator, no seat of the table: every public zone is listed and no hand unless the table
     /// has open hands. Told in every table of that viewer, so a client never counts seats; left out for a seat.
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub spectator: bool,
+    /// The players who keep their hand from spectators, in seat order: told to spectators alone, so no seat learns who
+    /// does. Left out while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<PlayerId>>")]
+    pub hiding: Vec<PlayerId>,
     /// Name of the format being played.
     pub format: String,
     /// What the table's creator set in place of the format's values; left out when nothing is set.

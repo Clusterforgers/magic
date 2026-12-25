@@ -1,12 +1,13 @@
 //! Goal: a card a permanent hides with hideaway lies in exile for every seat to see that it is there, and only its owner sees which card it is: the other seats and a spectator get an object with no characteristics, the move is told to them without the card, nothing in their batches names the card or the cards put on the bottom, and the log never shows the choice.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use crate::common::sides::project_events;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::events::ZoneCause;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState};
-use mtg_protocol::{EventBatch, EventView, HiddenEvent, ObjectView, StateView, project_events};
+use mtg_protocol::{EventBatch, EventView, HiddenEvent, ObjectView, StateView};
 use mtg_testkit::cards::free_creature;
 use mtg_testkit::{Driver, Scenario};
 use rstest::rstest;

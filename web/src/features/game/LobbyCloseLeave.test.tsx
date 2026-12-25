@@ -254,7 +254,7 @@ describe('who gets which button', () => {
     await openLobby({ seat: 1 })
     const outsideChooser = screen
       .getAllByRole('button')
-      .filter((button) => button.closest('[data-slot="deck-chooser"]') === null)
+      .filter((button) => button.closest('[data-slot="deck-chooser"], [data-slot="lobby-chat"]') === null)
     expect(outsideChooser.map((button) => button.textContent)).toEqual(['Ready', 'Leave game'])
   })
 

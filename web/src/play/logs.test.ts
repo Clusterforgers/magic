@@ -1,11 +1,13 @@
 // Goal: the event log and the chat keep only their newest lines, in order and with the server's positions, a rewound Snapshot replaces the log from its first position on, and chat input is trimmed and bounded the way the server bounds it.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import type { EventView } from '@/protocol/generated'
 import { batchOf, must } from '@/test-utils/batches'
 import { startSession } from '@/test-utils/harness'
 import { lateJoin } from '@/test-utils/transcripts'
-import { CHAT_LIMIT, LOG_LIMIT } from './store'
-import { MAX_CHAT_CHARS } from './session'
+import { LOG_LIMIT } from './store'
+import { CHAT_LIMIT } from './talk'
+import { MAX_CHAT_CHARS } from './talk'
 
 const snapshot = must(
   lateJoin.messages.find((message) => message.type === 'Snapshot'),
@@ -232,17 +234,17 @@ describe('incoming chat', () => {
   it('keeps the lines in the order they came, with who said them', () => {
     const h = startSession()
     h.join()
-    h.deliver({ type: 'Chat', from: 1, text: 'hi' }, { type: 'Chat', from: 0, text: 'hello' })
-    expect(h.state().chat).toEqual([
-      { from: 1, text: 'hi' },
-      { from: 0, text: 'hello' },
+    h.deliver(chatLine(1, 'hi'), chatLine(0, 'hello'))
+    expect(h.state().chat).toMatchObject([
+      { from: 1, text: 'hi', by: { who: { Seat: 1 } } },
+      { from: 0, text: 'hello', by: { who: { Seat: 0 } } },
     ])
   })
 
   it('keeps only the newest lines', () => {
     const h = startSession()
     h.join()
-    for (let n = 0; n < CHAT_LIMIT + 50; n += 1) h.deliver({ type: 'Chat', from: n % 2, text: `line ${n}` })
+    for (let n = 0; n < CHAT_LIMIT + 50; n += 1) h.deliver(chatLine(n % 2, `line ${n}`))
     const chat = h.state().chat
     expect(chat).toHaveLength(CHAT_LIMIT)
     expect(chat[0]?.text).toBe('line 50')
@@ -286,11 +288,12 @@ describe('outgoing chat', () => {
   it.each([
     ['one character too many', 'a'.repeat(MAX_CHAT_CHARS + 1)],
     ['one emoji too many', '😀'.repeat(MAX_CHAT_CHARS + 1)],
-  ])('refuses %s with a notice instead of letting the server refuse it', (_name, text) => {
+  ])('refuses %s in the chat itself instead of letting the server refuse it', (_name, text) => {
     const h = startSession()
     h.join()
     expect(h.session.chat(text)).toBe(false)
     expect(h.sentOf('Chat')).toEqual([])
-    expect(h.state().notice).toContain(String(MAX_CHAT_CHARS))
+    expect(h.state().chatRefused?.reason).toBe('TooLong')
+    expect(h.state().notice).toBeNull()
   })
 })

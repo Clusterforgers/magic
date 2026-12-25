@@ -1,10 +1,11 @@
 //! Goal: while a seat controls another (CR 722) it sees the controlled seat's hand and the turn names it as the controller, every other seat and a spectator see neither the hand nor more than the public control, the scheduling event reaches every viewer whole, and once the turn is over the hand is hidden again, at 2, 3 and 4 seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use crate::common::sides::project_events;
 use mtg_core::ids::PlayerId;
 use mtg_engine::events::Event;
 use mtg_engine::turn::Step;
-use mtg_protocol::{EventView, StateView, project_events};
+use mtg_protocol::{EventView, StateView};
 use mtg_testkit::cards::free_creature;
 use mtg_testkit::control_cards::mindslave;
 use mtg_testkit::{Driver, Scenario};

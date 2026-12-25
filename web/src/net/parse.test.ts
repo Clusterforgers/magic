@@ -75,7 +75,20 @@ const samples: Record<string, Record<string, unknown>> = {
     ],
     needed: 1,
   },
-  Chat: { type: 'Chat', from: 1, text: 'good luck' },
+  Chat: { type: 'Chat', line: 7, from: 1, by: { who: { Seat: 1 }, name: 'Bo' }, text: 'good luck' },
+  ChatRoom: {
+    type: 'ChatRoom',
+    gif_key: 'key',
+    lines: [],
+    you: 0,
+  },
+  ChatReacted: {
+    type: 'ChatReacted',
+    line: 7,
+    reactions: [{ emoji: '👍', by: [{ who: { Seat: 1 }, name: 'Bo' }] }],
+  },
+  TableReacted: { type: 'TableReacted', emoji: '😮', by: { who: { Watcher: 0 }, name: 'Cy' }, about: 12 },
+  ChatRefused: { type: 'ChatRefused', reason: { TooManyLines: { wait_ms: 900 } } },
   Error: { type: 'Error', code: 'StaleDecision', message: 'that decision is not pending for you' },
   Yielding: { type: 'Yielding', until: 'EndOfTurn' },
   Stops: {
@@ -98,7 +111,13 @@ const samples: Record<string, Record<string, unknown>> = {
   Presence: { type: 'Presence', seat: 1, connected: false },
   Working: { type: 'Working', stage: 'Started' },
   Deciding: { type: 'Deciding', seats: [{ seat: 1, kind: 'ChooseTargets' }] },
-  Spectators: { type: 'Spectators', count: 2 },
+  Spectators: {
+    type: 'Spectators',
+    count: 3,
+    watchers: [{ name: 'Gina', side: 1 }, { name: 'Hal' }, { name: 'Ana', table_only: true }],
+  },
+  Watching: { type: 'Watching', side: 1 },
+  HandHidden: { type: 'HandHidden', on: true },
   DecksRevealed: { type: 'DecksRevealed', decks: [{ seat: 1, name: 'Adaptive Enchantment' }] },
   DeckPictures: {
     type: 'DeckPictures',
@@ -169,7 +188,7 @@ describe('parseFrame refuses what is not a message', () => {
   })
 
   it('drops a frame over the size limit without reading it, and accepts one exactly at the limit', () => {
-    const head = '{"type":"Chat","from":0,"text":"'
+    const head = '{"type":"Chat","line":1,"from":0,"by":{"who":{"Seat":0},"name":"A"},"text":"'
     const padded = (length: number): string => `${head}${'a'.repeat(length - head.length - 2)}"}`
     expect(parseFrame(padded(MAX_FRAME_CHARS)).ok).toBe(true)
     expect(parseFrame(padded(MAX_FRAME_CHARS + 1))).toMatchObject({ ok: false, error: { kind: 'too_large' } })
@@ -187,9 +206,13 @@ describe('parseFrame refuses what is not a message', () => {
 
 /** Fields an older server leaves out, which read as their default. */
 const MAY_BE_MISSING = new Set([
+  'Watching.side',
   'Welcome.end_turn_by_hand',
   'Welcome.auto_choices',
   'Welcome.auto_yields',
+  'ChatRoom.you',
+  'ChatRoom.gif_key',
+  'TableReacted.about',
   'Welcome.auto_skips',
 ])
 
@@ -386,6 +409,14 @@ describe('parseFrame checks the fields of each message', () => {
     ['Deciding', 'kind as a number', ['seats', '0', 'kind'], 3],
     ['Spectators', 'a negative count', ['count'], -1],
     ['Spectators', 'count as text', ['count'], '2'],
+    ['Spectators', 'watchers as text', ['watchers'], 'Gina'],
+    ['Spectators', 'a name as a number', ['watchers', '0', 'name'], 3],
+    ['Spectators', 'a side as text', ['watchers', '0', 'side'], '1'],
+    ['Spectators', 'table_only as text', ['watchers', '2', 'table_only'], 'yes'],
+    ['Watching', 'a side as text', ['side'], '1'],
+    ['Watching', 'a negative side', ['side'], -1],
+    ['Watching', 'table_only as text', ['table_only'], 'yes'],
+    ['HandHidden', 'on as text', ['on'], 'yes'],
     ['DecksRevealed', 'decks as text', ['decks'], 'Bob'],
     ['DecksRevealed', 'a seat as text', ['decks', '0', 'seat'], '1'],
     ['DecksRevealed', 'a name as a number', ['decks', '0', 'name'], 3],

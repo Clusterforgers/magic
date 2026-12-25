@@ -1,4 +1,5 @@
 // Goal: a batch whose from_seq is not the expected one sends exactly one Resync and applies nothing until the next Snapshot, which recovers the session.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import type { StateView } from '@/protocol/generated'
 import { asRecord, must } from '@/test-utils/batches'
@@ -92,12 +93,8 @@ describe('a batch that does not follow the last one', () => {
 
   it('still takes chat and the end of the game while it waits', () => {
     const { h, expected } = atGap()
-    h.deliver(
-      withSeq(expected + 1),
-      { type: 'Chat', from: 1, text: 'hello' },
-      { type: 'GameOver', result: 'Draw' },
-    )
-    expect(h.state().chat).toEqual([{ from: 1, text: 'hello' }])
+    h.deliver(withSeq(expected + 1), chatLine(1, 'hello'), { type: 'GameOver', result: 'Draw' })
+    expect(h.state().chat).toMatchObject([{ from: 1, text: 'hello' }])
     expect(h.state()).toMatchObject({ result: 'Draw', phase: 'over', pending: null })
     expect(h.sentOf('Resync')).toHaveLength(1)
   })

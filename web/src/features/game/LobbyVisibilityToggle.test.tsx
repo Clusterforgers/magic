@@ -53,6 +53,7 @@ describe('what the host sees', () => {
       'Change',
       'Random precon',
       'Use this deck',
+      'Chat Say something to the table',
       'Ready',
       'Close game',
     ])

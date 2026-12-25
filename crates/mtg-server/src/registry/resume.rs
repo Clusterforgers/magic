@@ -2,6 +2,7 @@
 
 use std::time::Instant;
 
+use mtg_core::ids::PlayerId;
 use mtg_engine::GameSetup;
 use tokio::task::JoinSet;
 
@@ -198,6 +199,12 @@ impl Registry {
             }
         };
         handle.time_choices(self.shared.choices.clone()).await;
+        for seat in record.seats.iter().filter(|seat| seat.hides_hand) {
+            // A game that stopped is found out right below.
+            let _ = handle
+                .start_hidden(PlayerId::from_index(seat.seat), true)
+                .await;
+        }
         let Ok(status) = handle.status().await else {
             let detail = "the game's task stopped while resuming".to_owned();
             return give_up(records, id, replay_failed(detail)).await;
@@ -242,8 +249,16 @@ impl Registry {
             bots: bots.0.iter().map(|bot| bot.seat).collect(),
             delve,
         };
-        self.games()
-            .insert(id, Entry::new(handle.clone(), parts, created));
+        let holders = records
+            .holders(id)
+            .await
+            .inspect_err(
+                |error| tracing::warn!(game = %id, %error, "could not load who held a seat"),
+            )
+            .ok();
+        let mut entry = Entry::new(handle.clone(), parts, created);
+        entry.holders = holders;
+        self.games().insert(id, entry);
         self.spawn_bots(id, &handle, &bots.0, bots.1);
         if checked {
             tracing::info!(game = %id, started = status.started, events = status.events, "game resumed");

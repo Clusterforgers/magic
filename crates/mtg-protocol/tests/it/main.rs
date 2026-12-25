@@ -166,3 +166,4 @@ mod trigger_view;
 mod unverified_wire;
 mod view_wordings;
 mod vote_hidden;
+mod watching_sides;

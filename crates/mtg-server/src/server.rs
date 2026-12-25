@@ -35,7 +35,7 @@ use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
     api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites, feedback,
-    fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, stats, tournaments,
+    fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, show_hand, stats, tournaments,
     tutorial, ws,
 };
 
@@ -617,6 +617,7 @@ pub(crate) fn router(state: AppState) -> Router {
         .merge(tournament_routes())
         .merge(stats_routes())
         .route("/api/me/prefs", get(prefs::get).put(prefs::put))
+        .route("/api/me/watching", get(show_hand::get).put(show_hand::put))
         .route("/api/me/games", get(my_games::list))
         .route("/api/me/games/{id}", delete(my_games::remove))
         .route("/ws/delves/{id}", get(delves::follow))

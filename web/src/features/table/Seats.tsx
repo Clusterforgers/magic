@@ -19,7 +19,7 @@ import type { PodPlace, SeatPlan } from './layout'
 import { useSeatNamer } from './names'
 import { SeatDot, TURN_FRAME } from './PodParts'
 import type { TurnOf } from './PodParts'
-import { isActiveSeat, playerOf } from './selectors'
+import { isActiveSeat, isYourTurn, playerOf } from './selectors'
 import { PodRoomContext, PodScaleContext } from './podRoom'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
@@ -125,7 +125,7 @@ export const SeatArea = memo(function SeatArea({
   )
   const owner = useSeatNamer()(seat)
   const turn = usePlay((state): TurnOf =>
-    isActiveSeat(state, seat) ? (state.seat === seat ? 'you' : 'them') : null,
+    isActiveSeat(state, seat) ? (isYourTurn(state) && state.seat === seat ? 'you' : 'them') : null,
   )
   return (
     <LandFoldContext value={fold}>

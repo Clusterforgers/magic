@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { Pill } from '@/components/Pill'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
-import { useSeatNamer } from './names'
+import { useSeatNamer, useViewerSeat } from './names'
 import { isYourTurn, turnLeft, turnParty, turnTeammate } from './selectors'
 import { PhaseTag } from './turn/PhaseTag'
 import { usePhase } from './turn/usePhase'
@@ -97,8 +97,8 @@ export function TurnBadge({ narrow = false }: { narrow?: boolean }) {
     })),
   )
   const replay = useIsReplay()
-  const storeSeat = usePlay((state) => state.seat)
-  const seat = replay ? null : storeSeat
+  const viewer = useViewerSeat()
+  const seat = replay ? null : viewer
   const yours = usePlay(isYourTurn) && !replay
   const phase = usePhase()
   const { who, rest } = badgeParts(badgeText({ ...input, party: partySeats(input.party) }, seat, name))

@@ -21,6 +21,7 @@ import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
 import { useEdgeFade } from './useEdgeFade'
 import { YieldIndicator } from './YieldIndicator'
+import { WatchedNotice } from './watching/WatchedNotice'
 
 // `undefined`: no dock around, controls draw where they are. `null`: the dock is there but not in the page yet.
 const SlotContext = createContext<HTMLElement | null | undefined>(undefined)
@@ -134,6 +135,7 @@ function Dock() {
       <div data-slot="yield-slot" className="max-w-full min-w-0 empty:hidden">
         <YieldIndicator />
       </div>
+      {lineTaken === null ? <WatchedNotice /> : null}
       {phone && lineTaken === null ? <HoldTip /> : null}
       <div
         data-slot="stops-slot"

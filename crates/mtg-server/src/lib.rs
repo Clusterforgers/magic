@@ -48,7 +48,7 @@
 //!   three turns of its own without a clock running out earns an extension (at most three, `Pace::extension`
 //!   long); at a deadline it spends one instead of being answered for. The countdown shows after
 //!   `Pace::grace`.
-//! - **Chat** is broadcast to connected seats and never stored.
+//! - **Chat** goes to every seat and spectator; the latest lines are kept in memory for whoever joins, never stored.
 //! - **Previews** (`ClientMessage::Preview`) are advice about a pending attack or block: the actor answers
 //!   each with one `Forecast` (empty when there is none or the seat is over its rate limit), never an
 //!   error, and writes nothing.
@@ -147,26 +147,29 @@ mod seats;
 mod secret;
 mod server;
 mod session;
+mod show_hand;
 mod stack_stops;
 mod stats;
 mod stops;
 mod store;
 mod table;
 mod take_backs;
+pub mod talk;
 mod throttle;
 mod tm1d_consult;
 mod tournaments;
 mod turn_time;
 pub mod tutorial;
 mod user_id;
+mod watching;
 mod windows;
 mod words_ahead;
 mod ws;
 mod yields;
 
 pub use actor::{
-    GameConfig, MAX_CHAT_CHARS, StartError, resume_game, resume_game_with, spawn_game,
-    spawn_game_on, spawn_game_with,
+    GameConfig, StartError, resume_game, resume_game_with, spawn_game, spawn_game_on,
+    spawn_game_with,
 };
 pub use api::{BODY_LIMIT, GAME_BODY_LIMIT, MAX_NAME_CHARS, MIN_SEATS};
 pub use cards::{CardSource, CatalogError, printed_card};
@@ -194,7 +197,7 @@ pub use records::{
     UserGameSeat, Visibility,
 };
 pub use registry::{Registry, ResumeReport};
-pub use seats::MIN_QUEUE;
+pub use seats::{MIN_QUEUE, WatchId, Watcher};
 pub use secret::{RandomError, SeatToken};
 pub use server::Server;
 pub use store::{EventStore, MemoryStore, StoreError};

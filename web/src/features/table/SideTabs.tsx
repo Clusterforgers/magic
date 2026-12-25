@@ -16,9 +16,10 @@ import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ChatBox } from '@/features/chat/ChatBox'
+import { ReactButton } from '@/features/chat/ReactButton'
 import { cn } from '@/lib/utils'
 import { SIDE_DECISION_MIN_PX } from './layout'
-import { ChatPanel } from './ChatPanel'
 import { LogPanel } from './LogPanel'
 import { COMMANDS } from './later'
 import { useSide } from './sideContext'
@@ -101,8 +102,11 @@ function Panels() {
       <TabsContent value="log" className="h-full">
         <LogPanel />
       </TabsContent>
-      <TabsContent value="chat" className="h-full">
-        <ChatPanel />
+      <TabsContent value="chat" className="flex h-full flex-col">
+        <ReactButton inChat />
+        <div className="min-h-0 flex-1">
+          <ChatBox />
+        </div>
       </TabsContent>
       <TabsContent value="stack" className="h-full overflow-y-auto">
         <StackPanel />

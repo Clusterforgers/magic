@@ -36,7 +36,7 @@ const ASKED: Record<NothingToDo, 'DeclareAttackers' | 'DeclareBlockers'> = {
 }
 
 /**
- * The newest `NothingToDo` for the viewer since the current turn began, or null; wrap in `useShallow`. A note shows
+ * The newest `NothingToDo` for the player at this page since the current turn began, or null, as for a spectator; wrap in `useShallow`. A note shows
  * only in the steps it speaks for and never beside the decision it denies.
  */
 export function latestNothingToDo(state: PlayState): NothingToDoNote | null {
@@ -49,7 +49,7 @@ export function latestNothingToDo(state: PlayState): NothingToDoNote | null {
 }
 
 function newestNote(state: PlayState): NothingToDoNote | null {
-  if (state.seat === null) return null
+  if (state.seat === null || state.view?.spectator === true) return null
   for (let index = state.log.length - 1; index >= 0; index -= 1) {
     const entry = state.log[index]
     if (entry === undefined || !('Public' in entry.event)) continue

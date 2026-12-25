@@ -3,7 +3,8 @@
  * and enchantments, some tapped, summoning sick or damaged), a graveyard and a commander; the viewer has a hand; an
  * attack is under way with blockers; three spells are on the stack and there are about 50 log events.
  */
-import type { ChatLine, LogEntry } from '@/play/store'
+import type { LogEntry } from '@/play/store'
+import type { ChatLine } from '@/play/talk'
 import type {
   CombatView,
   ManaPool,

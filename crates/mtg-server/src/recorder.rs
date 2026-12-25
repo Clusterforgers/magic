@@ -156,6 +156,13 @@ impl Recorder {
         }
     }
 
+    /// Notes whether `seat` keeps its hand from spectators, which a restart must not forget.
+    pub(crate) async fn hides_hand(&self, seat: PlayerId, on: bool) {
+        if let Err(error) = self.records.set_hides_hand(self.game, seat, on).await {
+            tracing::warn!(game = %self.game, %error, "could not record whether a seat hides its hand");
+        }
+    }
+
     /// Forgets that `seat` ever joined, for a seat given up in the lobby that somebody else may take.
     pub(crate) fn forget(&mut self, seat: PlayerId) {
         if let Some(flag) = self.joined.get_mut(seat.index()) {

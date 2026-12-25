@@ -5,6 +5,8 @@ import type { PlayerId } from '@/protocol/generated'
 import { LibraryChip } from './DeckListDialog'
 import { hasMore, listOf } from './deckLists'
 import { commandCardsOf, exileOf, NO_IDS, playerOf, shownHandOf } from './selectors'
+import { useWatchable } from './watching/useWatching'
+import { WatchFromButton } from './watching/WatchFromButton'
 import { ZoneButton } from './ZoneButton'
 
 /**
@@ -16,18 +18,20 @@ import { ZoneButton } from './ZoneButton'
 export function BoardZones({ seat, owner }: { seat: PlayerId; owner: string }) {
   const player = usePlay((state) => playerOf(state, seat))
   const you = usePlay((state) => state.seat === seat)
+  const watchable = useWatchable(seat)
   const graveyardCoach = useSeatAnchor(seat, 'graveyard')
   const exile = usePlay(useShallow((state) => exileOf(state, seat)))
   const commanders = usePlay(useShallow((state) => commandCardsOf(state, seat)))
   const decked = usePlay((state) => state.seat !== seat && hasMore(listOf(state.deckLists, seat)))
   if (player === undefined) return null
   const hand = shownHandOf(player, you)
+  const watch = watchable ? <WatchFromButton seat={seat} owner={owner} /> : null
   const graveyard = player.graveyard.cards ?? NO_IDS
   const satchel = player.satchel ?? NO_IDS
   const listed = !you && commanders.length > 0
   // Nothing to open draws nothing, so the board's top line stays empty and hidden.
   if (hand === null && graveyard.length + exile.length + satchel.length === 0 && !listed && !decked)
-    return null
+    return watch
   return (
     <div
       role="group"
@@ -35,6 +39,7 @@ export function BoardZones({ seat, owner }: { seat: PlayerId; owner: string }) {
       data-slot="board-zones"
       className="flex items-center gap-1"
     >
+      {watch}
       {hand === null ? null : <ZoneButton zone="hand" owner={owner} ids={hand} density="line" />}
       {/* Another seat's list the viewer may look through (a public one, its commander's tokens), from its library. */}
       {decked ? <LibraryChip seat={seat} owner={owner} count={player.library.count} density="line" /> : null}

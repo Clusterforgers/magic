@@ -116,12 +116,14 @@ impl<S: EventStore> GameActor<S> {
         // Emptying a seat returns its deck, and a person who comes with one changes it.
         let new_deck = name.is_none() || deck.is_some();
         if let Some(name) = name {
+            Arc::make_mut(&mut self.room).seat(seat, &name);
             *listed = name;
             if let Some(deck) = deck {
                 self.play(seat, deck);
             }
         } else {
             listed.clear();
+            Arc::make_mut(&mut self.room).seat(seat, "");
             *flag = false;
             self.seats.detach(seat);
             // Whoever takes the seat next starts from the server's defaults, not from these stops
@@ -281,7 +283,7 @@ impl<S: EventStore> GameActor<S> {
     /// Nobody says so, so it is looked for after every command (any of them may be the one that finds a closed queue
     /// first) and whenever a queue closes while the actor is idle.
     pub(crate) fn announce_departures(&mut self) {
-        self.tell_spectator_count();
+        self.tell_spectators();
         if !self.in_lobby() {
             self.push_presence();
             return;

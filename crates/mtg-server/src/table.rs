@@ -18,6 +18,7 @@ use crate::game_pool::{GameWork, Outcome};
 use crate::handle::{Command, GameStatus, JoinError};
 use crate::running::Rejection;
 use crate::store::EventStore;
+use crate::watching::Watch;
 
 /// How long the table waits before it answers again for a seat whose clock ran out while that answer took too long.
 const ANSWER_AGAIN: Duration = Duration::from_secs(60);
@@ -120,6 +121,7 @@ enum Waiting {
     /// The seat that asked for the forecast of an answer.
     Preview(PlayerId, DecisionId),
     Join(Reply<Result<mpsc::Receiver<ServerMessage>, JoinError>>),
+    Watch(Reply<Result<Watch, JoinError>>),
     Status(Reply<GameStatus>),
     Table(Reply<Option<Box<mtg_engine::Engine>>>),
 }
@@ -130,7 +132,8 @@ impl Task {
             return Waiting::Nobody;
         };
         match &**command {
-            Command::Join { reply, .. } | Command::Watch { reply } => Waiting::Join(reply.clone()),
+            Command::Join { reply, .. } => Waiting::Join(reply.clone()),
+            Command::Watch { reply, .. } => Waiting::Watch(reply.clone()),
             Command::Status { reply } => Waiting::Status(reply.clone()),
             Command::Table { reply } => Waiting::Table(reply.clone()),
             Command::Message {
@@ -164,6 +167,10 @@ impl Task {
                 Command::Message { message, .. } => !matches!(
                     message,
                     ClientMessage::Chat { .. }
+                        | ClientMessage::HideHand { .. }
+                        | ClientMessage::ChatGif { .. }
+                        | ClientMessage::ChatReact { .. }
+                        | ClientMessage::TableReact { .. }
                         | ClientMessage::Consult { .. }
                         | ClientMessage::NotReady
                         | ClientMessage::CancelYield
@@ -217,6 +224,7 @@ impl Waiting {
                 },
             ),
             Waiting::Join(reply) => reply.send(Err(JoinError::Busy)),
+            Waiting::Watch(reply) => reply.send(Err(JoinError::Busy)),
             Waiting::Status(reply) => {
                 if let Some(status) = status {
                     reply.send(status);

@@ -4,6 +4,7 @@
 use crate::net;
 
 use mtg_core::ids::PlayerId;
+use mtg_protocol::chat::ChatLine;
 use mtg_protocol::{ClientMessage, ServerMessage};
 use net::lobby::{self, Made, call, join, post_as};
 use net::{TestServer, WsClient, bot_config};
@@ -68,10 +69,11 @@ async fn the_host_removes_a_connected_player_and_that_socket_is_closed_with_4001
     roster_with(&mut cy, 1, "").await;
     cy.send(&ClientMessage::Chat {
         text: "still here".into(),
+        calls: vec![],
     })
     .await;
     loop {
-        if let ServerMessage::Chat { text, .. } = host.message().await {
+        if let ServerMessage::Chat(ChatLine { text, .. }) = host.message().await {
             assert_eq!(text, "still here");
             break;
         }
@@ -130,9 +132,13 @@ async fn a_removed_player_cannot_come_back_with_the_old_token_and_the_next_playe
     let next = join(server.addr, id, &json!({ "name": "Di" }), &[]).await;
     let token = next.json()["token"].as_str().unwrap().to_owned();
     let mut di = seated(&server, id, &token, 1).await;
-    di.send(&ClientMessage::Chat { text: "hi".into() }).await;
+    di.send(&ClientMessage::Chat {
+        text: "hi".into(),
+        calls: vec![],
+    })
+    .await;
     loop {
-        if let ServerMessage::Chat { from, .. } = di.message().await {
+        if let ServerMessage::Chat(ChatLine { from, .. }) = di.message().await {
             assert_eq!(from, PlayerId(1));
             break;
         }
@@ -155,6 +161,7 @@ async fn a_seat_that_is_cut_but_still_held_is_told_to_reconnect_not_that_it_was_
     again
         .send(&ClientMessage::Chat {
             text: "back".into(),
+            calls: vec![],
         })
         .await;
     let reply = call(server.addr, "GET", &format!("/api/games/{id}"), None, &[]).await;

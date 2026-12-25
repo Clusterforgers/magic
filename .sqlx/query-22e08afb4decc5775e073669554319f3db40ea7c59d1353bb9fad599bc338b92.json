@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT game_id, seat, name, token_digest, state, joined, user_id\n             FROM seats WHERE game_id = ANY($1) ORDER BY game_id, seat",
+  "query": "SELECT game_id, seat, name, token_digest, state, joined, user_id, hides_hand\n             FROM seats WHERE game_id = ANY($1) ORDER BY game_id, seat",
   "describe": {
     "columns": [
       {
@@ -79,6 +79,17 @@
             "name": "user_id"
           }
         }
+      },
+      {
+        "ordinal": 7,
+        "name": "hides_hand",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "seats",
+            "name": "hides_hand"
+          }
+        }
       }
     ],
     "parameters": {
@@ -93,8 +104,9 @@
       true,
       false,
       false,
+      true,
       true
     ]
   },
-  "hash": "b6128826b23909aeec23438c16c2ea46ffc866d6cb52b954f655aa2d7feaa417"
+  "hash": "22e08afb4decc5775e073669554319f3db40ea7c59d1353bb9fad599bc338b92"
 }

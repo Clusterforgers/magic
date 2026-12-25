@@ -8,14 +8,18 @@ use mtg_core::teams::Teams;
 use mtg_db::Device;
 use mtg_engine::Engine;
 use mtg_engine::state::GameResult;
-use mtg_protocol::{ClientMessage, SeatDeck, ServerMessage};
+use mtg_protocol::{ClientMessage, SeatDeck, ServerMessage, WatchSide};
 use thiserror::Error;
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::choice_times::ChoiceCounts;
 use crate::game_id::GameId;
 use crate::seat_deck::ChosenDeck;
+use crate::seats::{Seats, WatchId, Watcher};
 use crate::table::Reply;
+use crate::talk::Talk;
+use crate::user_id::UserId;
+use crate::watching::Watch;
 
 /// Why a seat could not be joined.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
@@ -94,11 +98,22 @@ pub(crate) enum Command {
     },
     /// Connects one more spectator.
     Watch {
-        reply: Reply<Result<mpsc::Receiver<ServerMessage>, JoinError>>,
+        who: Watcher,
+        side: Option<WatchSide>,
+        reply: Reply<Result<Watch, JoinError>>,
     },
+    /// Some spectator's side or view of a hand changed; the seats hold it already.
+    Turned,
     Message {
         seat: PlayerId,
         message: ClientMessage,
+    },
+    /// Something a spectator says.
+    WatcherSays {
+        /// The account of the spectator.
+        account: UserId,
+        /// What it says.
+        talk: Talk,
     },
     Leave {
         seat: PlayerId,
@@ -172,6 +187,8 @@ pub struct GameHandle {
     commands: mpsc::Sender<Command>,
     /// The status the actor published last, between two of its commands.
     glance: watch::Receiver<Option<GameStatus>>,
+    /// The connections of the game, for what must not wait until the actor is free: whose hand spectators see.
+    seats: Seats,
 }
 
 impl GameHandle {
@@ -179,11 +196,13 @@ impl GameHandle {
         id: GameId,
         commands: mpsc::Sender<Command>,
         glance: watch::Receiver<Option<GameStatus>>,
+        seats: Seats,
     ) -> GameHandle {
         GameHandle {
             id,
             commands,
             glance,
+            seats,
         }
     }
 
@@ -205,21 +224,79 @@ impl GameHandle {
         answer.await.map_err(|_| JoinError::Closed)?
     }
 
-    /// Connects a spectator once the game runs and returns its queue: `Welcome` naming the spectator viewer, a
-    /// snapshot of the spectator's view, then the spectators' batches. Bounded like a seat's queue.
+    /// Connects a nameless spectator on the table's side; see [`GameHandle::watch_as`].
     pub async fn watch(&self) -> Result<mpsc::Receiver<ServerMessage>, JoinError> {
+        let (_, queue) = self
+            .watch_as(Watcher::default(), Some(WatchSide::Table))
+            .await?;
+        Ok(queue)
+    }
+
+    /// Connects the spectator `who` once the game runs and returns its name in the game and its queue: `Welcome` naming the
+    /// spectator viewer, where it sits, a snapshot of what it may see from there, then the batches of that side. Without a
+    /// `side` it sits beside the first player who shows their hand. Bounded like a seat's queue.
+    pub async fn watch_as(
+        &self,
+        who: Watcher,
+        side: Option<WatchSide>,
+    ) -> Result<Watch, JoinError> {
         let (reply, answer) = Reply::new();
         self.commands
-            .send(Command::Watch { reply })
+            .send(Command::Watch { who, side, reply })
             .await
             .map_err(|_| JoinError::Closed)?;
         answer.await.map_err(|_| JoinError::Closed)?
     }
 
-    /// Delivers a client message on behalf of `seat`; replies arrive on the seat's queue.
+    /// Moves the spectator `id` to another side; the snapshot from there arrives on its queue.
+    pub async fn watch_from(&self, id: WatchId, side: WatchSide) -> Result<(), GameClosed> {
+        self.seats.turn_to(id, side.player());
+        self.turned().await
+    }
+
+    /// Leaves whoever watches as the account `user` the table's side only, since it holds a seat of the game now.
+    pub(crate) async fn table_only(&self, user: UserId) -> Result<(), GameClosed> {
+        self.seats.table_only(user);
+        self.turned().await
+    }
+
+    /// Sets whether `seat` keeps its hand from spectators, for the registry, which has stored it: the account's setting as
+    /// it takes the seat, or what a restart found.
+    pub(crate) async fn start_hidden(&self, seat: PlayerId, on: bool) -> Result<(), GameClosed> {
+        self.seats.hide_hand(seat, on);
+        self.commands
+            .send(Command::Message {
+                seat,
+                message: ClientMessage::HideHand { on },
+            })
+            .await
+            .map_err(|_| GameClosed)
+    }
+
+    /// Has the actor show the spectators what changed for them.
+    async fn turned(&self) -> Result<(), GameClosed> {
+        self.commands
+            .send(Command::Turned)
+            .await
+            .map_err(|_| GameClosed)
+    }
+
+    /// Delivers a client message on behalf of `seat`; replies arrive on the seat's queue. A hand is hidden before the
+    /// message is delivered, however long the game is busy: no card of it goes to a spectator from then on.
     pub async fn send(&self, seat: PlayerId, message: ClientMessage) -> Result<(), GameClosed> {
+        if let ClientMessage::HideHand { on } = message {
+            self.seats.hide_hand(seat, on);
+        }
         self.commands
             .send(Command::Message { seat, message })
+            .await
+            .map_err(|_| GameClosed)
+    }
+
+    /// Delivers what the spectator `account` says; a reply arrives on its queue.
+    pub async fn watcher_says(&self, account: UserId, talk: Talk) -> Result<(), GameClosed> {
+        self.commands
+            .send(Command::WatcherSays { account, talk })
             .await
             .map_err(|_| GameClosed)
     }
@@ -271,7 +348,12 @@ impl GameHandle {
     /// Empties `seat` of the lobby: its connection is closed, its `Ready` taken back and the table
     /// told. False, and nothing changed, once the game runs.
     pub(crate) async fn vacate(&self, seat: PlayerId) -> Result<bool, GameClosed> {
-        self.seat(seat, None, None).await
+        let emptied = self.seat(seat, None, None).await?;
+        if emptied {
+            // Whoever takes the seat next starts with their own setting.
+            self.seats.hide_hand(seat, false);
+        }
+        Ok(emptied)
     }
 
     async fn seat(

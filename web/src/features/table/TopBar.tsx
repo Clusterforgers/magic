@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Link, useRouter } from '@tanstack/react-router'
 import { SparklesIcon } from 'lucide-react'
 import { memo, useState } from 'react'
@@ -8,7 +9,9 @@ import { ConcedeDialog } from './ConcedeDialog'
 import { canConcede } from './selectors'
 import { HelpMenu } from './HelpMenu'
 import { SideSheetButton } from './SideTabs'
+import { ReactButton } from '@/features/chat/ReactButton'
 import { SpectatorCount } from './SpectatorCount'
+import { useWatched } from './watching/useWatched'
 import { TableMenu } from './TableMenu'
 import { TableStanding } from './TableStanding'
 import { TableRules } from './TableRules'
@@ -62,6 +65,9 @@ interface TopBarProps {
   bossFight?: boolean
 }
 
+/** A phone held upright, whose bar has no button to spare. */
+const UPRIGHT = '(max-width: 639px)'
+
 /**
  * The top bar of the table: home, the turn badge, the button of the side sheet on a narrow window, and the table menu
  * (layout, stops and Full Control where the dock has no room, theme, Concede). 44 px high, 32 px on a phone on its
@@ -80,6 +86,10 @@ export const TopBar = memo(function TopBar({
   const [conceding, setConceding] = useState(false)
   // The question goes with the right to concede, such as when the game ends while it is open.
   const allowed = usePlay(canConcede)
+  // The eye takes the place of the help there, whose entries go to the table menu, so whose turn it is stays whole.
+  const upright = useMediaQuery(UPRIGHT, false)
+  const watched = useWatched()
+  const helpInMenu = watched && upright
   return (
     // The 3 px rule under the bar takes the colour of the phase (`turn/phase.css`). A phone's 44 px buttons lie half of
     // it lower, over the rule, so none is cut by the window's top.
@@ -100,12 +110,14 @@ export const TopBar = memo(function TopBar({
       {/* Room in the bar's flow for a development tool (`dev/DevFxControls`), so it covers no control; empty in a game. */}
       <div data-slot="bar-tools" className="relative flex shrink-0 items-center empty:hidden" />
       <TableStanding compact={compact} />
-      <HelpMenu compact={compact} />
+      <ReactButton compact={compact} />
+      {helpInMenu ? null : <HelpMenu compact={compact} />}
       <TableRules />
-      <SpectatorCount />
+      <SpectatorCount compact={compact} />
       <SideSheetButton compact={compact} />
       <TableMenu
         compact={compact}
+        help={helpInMenu}
         mode={mode}
         onMode={onMode}
         bossFight={bossFight}

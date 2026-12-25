@@ -10,6 +10,7 @@ import type {
   AutoChoices,
   AutoSkip,
   AutoYield,
+  ChatGif,
   DecisionId,
   FullControlMode,
   ManualAction,
@@ -21,6 +22,7 @@ import type {
   Stop,
   StopSide,
   YieldUntil,
+  ChatWho,
 } from '@/protocol/generated'
 import { createManualLedger, isManualOf } from './manualLedger'
 import type { ManualReply } from './manualLedger'
@@ -41,15 +43,25 @@ import {
 } from './flowPrefs'
 import { mergeLogNames, rememberDeparted } from './rememberNames'
 import { dueLinesAfter, dueLinesAtSnapshot, owesByHand } from './byHand'
-import { appendChat, appendLog, createPlayStore, mergeHistory } from './store'
+import { appendLog, createPlayStore, mergeHistory } from './store'
+import { savedWatchSide, saveWatchSide } from './watchSide'
 import type { PlayState, PlayStore } from './store'
 import { applyBatch, batchEnd, fromFirstBatch, fromSnapshot, indexById, withBank, withPresence } from './view'
+import {
+  appendChat,
+  callsSelf,
+  lineOf,
+  MAX_CHAT_CHARS,
+  mergeRoom,
+  missedCall,
+  reactionsOf,
+  withReactions,
+} from './talk'
+import { hearsPerson, talkPrefs } from './talkPrefs'
+import type { TableReaction } from './talk'
 import { createAwayClocks } from './awayClocks'
 import { asAnswered, asShown } from './jointly'
 import { refusalNotice } from '@/features/table/whyWords'
-
-/** The longest chat line the server accepts, in characters (`MAX_CHAT_CHARS` in `crates/mtg-server/src/actor.rs`). */
-export const MAX_CHAT_CHARS = 500
 
 /** What a session needs: which game and seat to join, and optionally fakes for sockets and timers in tests. */
 /** What a session connects with; `savedPrefs: false` (a lesson) sends none of the saved table preferences. */
@@ -152,10 +164,25 @@ export interface Session {
   cancelGoBack(): boolean
   /** Clears the notice of how a go-back request ended. */
   dismissGoBackNotice(): void
-  /** Says `text` to the table (trimmed, at most `MAX_CHAT_CHARS` characters). */
-  chat(text: string): boolean
+  /** Says `text` to the table (trimmed, at most `MAX_CHAT_CHARS` characters). `calls` are the people picked from the list of names. */
+  chat(text: string, calls?: readonly ChatWho[]): boolean
+  /** Sends a GIF as a line of its own. */
+  sendGif?(gif: ChatGif): boolean
+  /** Puts an emoji on a line of the chat or takes one's own away; absent where nobody can talk, as in a replay. */
+  reactToLine?(line: number, emoji: string, on: boolean): boolean
+  /** Shows the table an emoji for a moment, about an object on the stack if one is named. */
+  reactToTable?(emoji: string, about?: ObjectId): boolean
+  /** Calls `listener` for every reaction to the table; the answer stops it. */
+  onTableReaction?(listener: (reaction: TableReaction) => void): () => void
   /** Advises teammate `to` on their opening decision (CR 805.3a). False when the socket is not open. */
   consult(to: PlayerId, advice: OpeningAdvice): boolean
+  /** For a spectator, moves to the side of `seat`, or to the table's (null). False when the socket is not open. */
+  watchFrom(seat: PlayerId | null): boolean
+  /**
+   * Keeps this seat's hand from spectators in this game, or shows it again; the store's `handHidden` follows when the
+   * server says so. False when the socket is not open.
+   */
+  hideHand(on: boolean): boolean
   /** Asks the server for a fresh snapshot; the escape hatch when the game looks stuck. */
   resync(): boolean
   /** Clears the notice. */
@@ -176,7 +203,6 @@ const NOTICES = {
     'The server hit an internal error and your last action may not have counted. Use resync if the game looks stuck.',
   illegal: (detail: string) => `That answer is not allowed: ${detail}`,
   refused: (detail: string) => `The server did not accept that: ${detail}`,
-  tooLong: `Chat lines are at most ${MAX_CHAT_CHARS} characters.`,
   lost: 'the connection was interrupted before the server answered; the log shows whether it counted.',
 }
 
@@ -205,6 +231,8 @@ export function createSession(deps: SessionDeps): Session {
   const manuals = createManualLedger()
   // The newest Answer sent and not yet followed by news from the server.
   let answeredAt: number | null = null
+  // Who draws the reactions to the table.
+  const tableReactions = new Set<(reaction: TableReaction) => void>()
   // False once an older server has refused a Preview as a message it does not know.
   let previewsKnown = true
   // True from a seat's Welcome until the connection drops: the server then holds settings the preferences can correct.
@@ -212,7 +240,10 @@ export function createSession(deps: SessionDeps): Session {
   // While connected, an account's preferences that arrive after the Welcome (a page loaded straight into a game)
   // still reach the seat before the decisions they cover.
   let stopReplaced: (() => void) | null = null
-  const socket = new GameSocket({ ...deps, onEvent })
+  // The side the snapshot under way is seen from (`Watching`), shown with it: one without the other would turn the table
+  // to a hand that is not there.
+  let nextSide: Of<'Watching'> | null = null
+  const socket = new GameSocket({ ...deps, onEvent, watchSide: () => savedWatchSide(deps.game) })
   const timers = deps.timers ?? browserTimers
   // The clocks of the seats that are away; a snapshot starts them afresh.
   const awayClocks = createAwayClocks(timers, (away) => setState({ away }))
@@ -298,8 +329,9 @@ export function createSession(deps: SessionDeps): Session {
         setState({
           seat: message.player,
           seatCount: message.seats,
-          // A joining seat is told the count again when some watch.
-          spectators: 0,
+          // A joining seat is told again who watches, and that it hides its hand.
+          watchers: [],
+          handHidden: false,
           yielding: message.yielding,
           stops: message.stops,
           fullControl: message.full_control,
@@ -380,7 +412,40 @@ export function createSession(deps: SessionDeps): Session {
         onForecast(message)
         return
       case 'Chat':
-        setState((state) => ({ chat: appendChat(state.chat, { from: message.from, text: message.text }) }))
+        setState((state) => {
+          const line = lineOf(message)
+          const called =
+            hearsPerson(talkPrefs(), line.by) &&
+            callsSelf(line, { seat: state.seat, watcher: state.chatSelf })
+          return { chat: appendChat(state.chat, line), ...(called ? { chatCalled: line } : {}) }
+        })
+        return
+      case 'ChatRoom':
+        setState((state) => ({
+          chat: mergeRoom(state.chat, message.lines),
+          chatCalled:
+            missedCall(
+              state.chat,
+              message.lines.filter((line) => hearsPerson(talkPrefs(), line.by)),
+              { seat: state.seat, watcher: message.you ?? null },
+            ) ?? state.chatCalled,
+          chatReactions: reactionsOf(message.lines),
+          chatSelf: message.you ?? null,
+          gifKey: message.gif_key ?? null,
+        }))
+        return
+      case 'ChatReacted':
+        setState((state) => ({
+          chatReactions: withReactions(state.chatReactions, message.line, message.reactions),
+        }))
+        return
+      case 'TableReacted':
+        // Not in the store: it is over in a moment, and nothing of the table is drawn again for it.
+        for (const listener of tableReactions)
+          listener({ emoji: message.emoji, by: message.by, about: message.about })
+        return
+      case 'ChatRefused':
+        setState({ chatRefused: { reason: message.reason, at: timers.now() } })
         return
       case 'Consulted':
         setState((state) => ({
@@ -482,7 +547,13 @@ export function createSession(deps: SessionDeps): Session {
         setState({ deciding: message.seats })
         return
       case 'Spectators':
-        setState({ spectators: message.count })
+        setState({ watchers: message.watchers })
+        return
+      case 'Watching':
+        nextSide = message
+        return
+      case 'HandHidden':
+        setState({ handHidden: message.on })
         return
       case 'DeckPictures':
         // Each sync repeats the list; an equal one keeps its reference, so the prefetch does not start over.
@@ -513,6 +584,18 @@ export function createSession(deps: SessionDeps): Session {
     }
   }
 
+  /** Where a spectator sits once `from` holds. */
+  function turnedTo(state: PlayState, from: Of<'Watching'>): Partial<PlayState> {
+    const side = from.side ?? null
+    return {
+      seat: side ?? state.seatCount,
+      watchSide: side,
+      tableOnly: from.table_only === true,
+      // What one side knew of a card is not told on another: the history comes anew with the snapshot.
+      ...(side === state.watchSide ? {} : { log: [], logNames: {} }),
+    }
+  }
+
   function onSnapshot(message: Of<'Snapshot'>): void {
     awaitingSnapshot = false
     resyncDone()
@@ -522,10 +605,15 @@ export function createSession(deps: SessionDeps): Session {
     // The snapshot follows every refusal of what was sent before the resync it answers, so no action is still in doubt.
     manuals.settleAll({ ok: true })
     awayClocks.clear()
-    setState((state) => {
+    const from = nextSide
+    nextSide = null
+    setState((held) => {
+      const turned = from === null ? {} : turnedTo(held, from)
+      const state = { ...held, ...turned }
       const view = fromSnapshot(state.view, message.state)
       const objectsById = view.objects === state.view?.objects ? state.objectsById : indexById(view.objects)
       return {
+        ...turned,
         view,
         viewAt: Date.now(),
         objectsById,
@@ -863,15 +951,35 @@ export function createSession(deps: SessionDeps): Session {
       return true
     },
     dismissTakeBackNotice: () => setState({ takeBackNotice: null }),
-    chat(text) {
+    chat(text, calls = []) {
       const line = text.trim()
       if (line === '') return false
       if ([...line].length > MAX_CHAT_CHARS) {
-        setState({ notice: NOTICES.tooLong })
+        setState({ chatRefused: { reason: 'TooLong', at: timers.now() } })
         return false
       }
-      return socket.send({ type: 'Chat', text: line })
+      const sent = socket.send({
+        type: 'Chat',
+        text: line,
+        ...(calls.length === 0 ? {} : { calls: [...calls] }),
+      })
+      if (sent) setState({ chatRefused: null })
+      return sent
     },
+    sendGif: (gif) => socket.send({ type: 'ChatGif', gif }),
+    reactToLine: (line, emoji, on) => socket.send({ type: 'ChatReact', line, emoji, on }),
+    reactToTable: (emoji, about) =>
+      socket.send({ type: 'TableReact', emoji, ...(about === undefined ? {} : { about }) }),
+    onTableReaction(listener) {
+      tableReactions.add(listener)
+      return () => void tableReactions.delete(listener)
+    },
+    watchFrom: (seat) => {
+      const side = seat === null ? ('Table' as const) : { Player: seat }
+      saveWatchSide(deps.game, side)
+      return socket.send({ type: 'WatchFrom', side })
+    },
+    hideHand: (on) => socket.send({ type: 'HideHand', on }),
     consult: (to, advice) => socket.send({ type: 'Consult', to, advice }),
     resync,
     dismissNotice: () => setState({ notice: null }),

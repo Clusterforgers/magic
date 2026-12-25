@@ -3,6 +3,7 @@ import { parseStopSpec } from './dev/stopSpec'
 import type { DevPanel } from './manual/panel/devPanel'
 import { panelOf } from './manual/panel/devPanel'
 import type { TableMode } from './layout'
+import { talkOf } from '@/features/chat/dev/talkOf'
 import { STEP_LABEL } from './turnText'
 
 /** The step `?step=` names by its protocol name, in any case; looked up when asked, so nothing runs as the module loads. */
@@ -96,6 +97,12 @@ export interface DevSearch {
   bare?: true
   /** `1` has every opponent but the last out of the game (conceded, then out of life) and leaves the last one's board empty (`withLastStanding`). */
   alone?: true
+  /** The table as a spectator sees it from the side of this seat, or `table` for the table's side, or `only` for an account that holds a seat (`dev/watchScene.ts`). */
+  watch?: number | 'table' | 'only'
+  /** With `watch`: a seat that keeps its hand from spectators. */
+  hides?: number
+  /** How many people watch the viewer's game (0 to 8). */
+  watched?: number
   /** `1` has the viewer's last creature phased out (`withPhasedOut`), to look at its ghost. */
   phased?: true
   /** `1` offers the viewer "Take back" for a spell, as the server does after a cast, to look at the fullest controls dock. */
@@ -144,6 +151,8 @@ export interface DevSearch {
   teams?: DevTeams
   /** `layout` exposes the layout script (`dev/layoutScript.ts`) as `window.__tableScript` to step through its states. */
   script?: 'layout'
+  /** What the chat holds (`features/chat/dev/talkScene.ts`), joined by dots: `room`, `long`, `refused`, `watch`. */
+  talk?: string
   /** Ends the game and shows the result page: the viewer `won`, `lost`, a `draw`, or the viewer's team won (`team`, with `teams`). */
   result?: DevResult
 }
@@ -177,7 +186,7 @@ const whole = (value: unknown): number | undefined =>
 
 const isDevFx = (value: unknown): value is DevFx => DEV_FX.some((name) => name === value)
 
-/** Reads `?seats=&boss=&board=&mode=&focus=&prompt=&turn=&step=&hand=&satchel=&fx=&newturn=&bar=&slow=&preview=&stops=&fc=&rules=&spirit=&rework=&bare=&alone=&states=&cards=&menu=&teams=&result=&permanents=&script=`, ignoring whatever does not make sense. The router has already parsed numbers. */
+/** Reads `?seats=&boss=&board=&mode=&focus=&prompt=&turn=&step=&hand=&satchel=&fx=&newturn=&bar=&slow=&preview=&stops=&fc=&rules=&spirit=&rework=&bare=&alone=&watch=&hides=&watched=&states=&cards=&menu=&teams=&result=&permanents=&script=`, ignoring whatever does not make sense. The router has already parsed numbers. */
 export function parseDevSearch(search: Record<string, unknown>): DevSearch {
   const seats = whole(search.seats)
   const focus = whole(search.focus)
@@ -235,6 +244,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
       search.permanents <= 60
         ? search.permanents
         : undefined,
+    talk: talkOf(search.talk),
     result: DEV_RESULTS.find((result) => result === search.result),
     side:
       search.side === 'open' || search.side === 'folded' || search.side === 'log' ? search.side : undefined,
@@ -244,6 +254,9 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
     rework: search.rework === 1 || search.rework === 2 ? search.rework : undefined,
     phased: search.phased === true || search.phased === 1 || search.phased === '1' ? true : undefined,
     bare: search.bare === true || search.bare === 1 || search.bare === '1' ? true : undefined,
+    watch: search.watch === 'table' || search.watch === 'only' ? search.watch : whole(search.watch),
+    hides: whole(search.hides),
+    watched: whole(search.watched),
     alone: search.alone === true || search.alone === 1 || search.alone === '1' ? true : undefined,
     takeback: search.takeback === true || search.takeback === 1 || search.takeback === '1' ? true : undefined,
     goback: search.goback === 'ask' || search.goback === 'wait' ? search.goback : undefined,

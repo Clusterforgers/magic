@@ -1,3 +1,4 @@
+import { useWatched } from './watching/useWatched'
 import { ScrollTextIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,13 @@ function useRuleWords(): string[] {
   const rules = usePlay((state) => state.view?.house_rules)
   const format = usePlay((state) => state.view?.format ?? 'normal')
   return useMemo(() => describeRules(rules, format), [rules, format])
+}
+
+/** Whether the bar of a phone is full: what is in effect, the house rules or the eye of who watches has a button there. */
+export function useFullBar(): boolean {
+  const rules = useRuleWords().length > 0
+  const watched = useWatched()
+  return usePlay((state) => hasStanding(state.view)) || rules || watched
 }
 
 /** The house rules at the foot of the list of what is in effect, on a phone, whose bar has room for one of the two buttons. */

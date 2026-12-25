@@ -6,6 +6,7 @@ use std::sync::Arc;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::Cause;
 use mtg_engine::apply_event;
+use mtg_engine::choose::Choice;
 use mtg_engine::events::{Counted, Event, ZoneCause};
 use mtg_engine::manual::{ManualAction, ManualZone};
 use mtg_engine::object::{GameObject, ObjectRef};
@@ -21,6 +22,7 @@ use crate::diff::{ObjectDiff, diff};
 use crate::error::ProtocolError;
 use crate::project::{OpenViews, zone_is_visible_in};
 use crate::view::{ObjectView, TableView};
+use crate::viewer::Viewer;
 
 /// What a viewer learns about an event that moved or revealed hidden cards: who and how many, never which.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -327,16 +329,14 @@ fn count(len: usize) -> u32 {
 ///
 /// Every variant is listed so a new event forces a decision about what it reveals.
 #[allow(clippy::too_many_lines)]
-fn redact(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenEvent> {
+fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEvent> {
     // A seat that sees the hand (its own, open hands, a teammate's) is told what is dealt, bottomed or drawn whole.
-    let own = |player: &PlayerId| {
-        *player == viewer || before.ruleset().open_hands() || before.sees_team_hand(viewer, *player)
-    };
+    let own = |player: &PlayerId| viewer.shares_hand(before, *player);
     match event {
         // A secret choice a permanent keeps is told to its controller alone until a cost reveals it (CR 706).
         Event::R110ChoseSecretly { object, .. } => {
             let chooser = before.object(*object).map(GameObject::controller)?;
-            (chooser != viewer).then_some(HiddenEvent::ChoiceMade { player: chooser })
+            (!viewer.is(chooser)).then_some(HiddenEvent::ChoiceMade { player: chooser })
         }
         // A pick among cards of a hand or a library names them only to a seat that sees them.
         Event::ChosenAtRandom { cards } if cards.iter().any(|card| !knows(before, *card, viewer)) => {
@@ -383,7 +383,8 @@ fn redact(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenE
         Event::CardConjured(card) if matches!(card.zone, Zone::Hand(_) | Zone::Library(_)) && !own(&card.owner) => {
             Some(HiddenEvent::CardConjured { player: card.owner })
         }
-        Event::AnnouncementRewound { player, .. } if *player != viewer => {
+        // What a player tried and took back is theirs; whoever watches from their side sees no unfinished move either.
+        Event::AnnouncementRewound { player, .. } if viewer.watches() || !viewer.is(*player) => {
             Some(HiddenEvent::AnnouncementRewound { player: *player })
         }
         // The cycle it carries can hold a choice among hidden cards; the question itself is the decision.
@@ -655,7 +656,7 @@ fn redact_manual(
     before: &GameState,
     player: PlayerId,
     action: &ManualAction,
-    viewer: PlayerId,
+    viewer: Viewer,
 ) -> Option<HiddenEvent> {
     if let ManualAction::ArrangeTop {
         top,
@@ -663,7 +664,7 @@ fn redact_manual(
         graveyard,
     } = action
     {
-        return (player != viewer).then(|| HiddenEvent::ManualArrange {
+        return (!viewer.is(player)).then(|| HiddenEvent::ManualArrange {
             player,
             top: count(top.len()),
             bottom: count(bottom.len()),
@@ -671,7 +672,7 @@ fn redact_manual(
         });
     }
     if let ManualAction::Tutor { .. } = action {
-        return (player != viewer).then_some(HiddenEvent::ManualTutor { player });
+        return (!viewer.is(player)).then_some(HiddenEvent::ManualTutor { player });
     }
     let ManualAction::Move { object, to } = action else {
         return None;
@@ -684,11 +685,7 @@ fn redact_manual(
 
 /// The hidden form of the steps of a replacement that go on as part of the resolution: a step, when a card they bound or
 /// an object they moved away is not open to the viewer.
-fn r115_redact_continued(
-    before: &GameState,
-    event: &Event,
-    viewer: PlayerId,
-) -> Option<HiddenEvent> {
+fn r115_redact_continued(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEvent> {
     let Event::R115Continued {
         position,
         bound,
@@ -713,18 +710,35 @@ fn r115_redact_continued(
     })
 }
 
+/// Whether the viewer is not told an answer. Whoever answers knows it; the others know it when everything it names is
+/// open to them, and never for a vote cast face down: the vote that is done shows the tally.
+fn answer_hidden(before: &GameState, player: PlayerId, choice: &Choice, viewer: Viewer) -> bool {
+    if viewer.is(player) {
+        return choice
+            .objects()
+            .iter()
+            .any(|card| viewer.kept_secret(before, *card));
+    }
+    matches!(choice, Choice::Vote(_) | Choice::SecretNumber(_))
+        || !choice.objects().iter().all(|id| knows(before, *id, viewer))
+}
+
 /// The hidden form of an event of the effect pipeline that may name cards or learn a player something private.
-fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenEvent> {
+fn redact_effects(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEvent> {
+    // A player who hides keeps their cards from a spectator beside whoever looked at them, too.
+    let kept = |cards: &[ObjectId]| cards.iter().any(|card| viewer.kept_secret(before, *card));
     match event {
         // What a player learned by looking is theirs alone.
-        Event::LibraryLooked(looked) if looked.player != viewer => {
+        Event::LibraryLooked(looked) if !viewer.is(looked.player) || kept(&looked.cards) => {
             Some(HiddenEvent::LibraryLooked {
                 player: looked.player,
                 count: count(looked.cards.len()),
             })
         }
         // The owner of a hand knows what is in it; nobody else learns it but the looker.
-        Event::HandLooked(looked) if looked.player != viewer && looked.of != viewer => {
+        Event::HandLooked(looked)
+            if (!viewer.is(looked.player) && !viewer.is(looked.of)) || kept(&looked.cards) =>
+        {
             Some(HiddenEvent::HandLooked {
                 player: looked.player,
                 of: looked.of,
@@ -733,7 +747,8 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
         }
         // A search of a zone the viewer sees into (a graveyard, a hand with open hands) tells the viewer which cards.
         Event::CardsFound(found)
-            if found.player != viewer && !zone_is_visible_in(before, found.zone, viewer) =>
+            if (!viewer.is(found.player) || kept(&found.cards))
+                && !zone_is_visible_in(before, found.zone, viewer) =>
         {
             Some(HiddenEvent::CardsFound {
                 player: found.player,
@@ -751,12 +766,20 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
                 count: count(change.objects.len()),
             })
         }
-        Event::Scried(scried) if scried.player != viewer => Some(HiddenEvent::Scried {
-            player: scried.player,
-            top: count(scried.top.len()),
-            bottom: count(scried.bottom.len()),
-        }),
-        Event::Surveilled(surveilled) if surveilled.player != viewer => {
+        Event::Scried(scried)
+            if !viewer.is(scried.player) || kept(&scried.top) || kept(&scried.bottom) =>
+        {
+            Some(HiddenEvent::Scried {
+                player: scried.player,
+                top: count(scried.top.len()),
+                bottom: count(scried.bottom.len()),
+            })
+        }
+        Event::Surveilled(surveilled)
+            if !viewer.is(surveilled.player)
+                || kept(&surveilled.top)
+                || kept(&surveilled.graveyard) =>
+        {
             Some(HiddenEvent::Surveilled {
                 player: surveilled.player,
                 top: count(surveilled.top.len()),
@@ -780,16 +803,7 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
                 cause: *cause,
             })
         }
-        // Whoever answers knows the answer; the others know it when everything it names is open to them, and never
-        // for a vote cast face down: the vote that is done shows the tally.
-        Event::ChoiceMade { player, choice }
-            if *player != viewer
-                && (matches!(
-                    choice,
-                    mtg_engine::choose::Choice::Vote(_)
-                        | mtg_engine::choose::Choice::SecretNumber(_)
-                ) || !choice.objects().iter().all(|id| knows(before, *id, viewer))) =>
-        {
+        Event::ChoiceMade { player, choice } if answer_hidden(before, *player, choice, viewer) => {
             Some(HiddenEvent::ChoiceMade { player: *player })
         }
         // A step is shown whole when every card it bound and every object it moved away is open to the viewer.
@@ -822,7 +836,7 @@ fn redact_effects(before: &GameState, event: &Event, viewer: PlayerId) -> Option
 ///
 /// A card is judged by the zone it is in as the event happens and by the zone it was in when it was photographed for
 /// the ability, so a card drawn is hidden from the other seats whether or not it has been played since.
-fn redact_triggers(before: &GameState, event: &Event, viewer: PlayerId) -> Option<HiddenEvent> {
+fn redact_triggers(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEvent> {
     let unseen_cause = |cause: &Cause| {
         cause
             .snapshots
@@ -906,36 +920,36 @@ fn redact_triggers(before: &GameState, event: &Event, viewer: PlayerId) -> Optio
 
 /// Whether `viewer` may identify the object in the state it is in before the event; an object that is not
 /// there is not known.
-fn knows(before: &GameState, object: ObjectId, viewer: PlayerId) -> bool {
+fn knows(before: &GameState, object: ObjectId, viewer: Viewer) -> bool {
     before
         .object(object)
         .is_some_and(|o| identified_in(before, object, o.zone(), viewer))
-        || before.is_shown_to(viewer, object)
+        || viewer.is_shown(before, object)
 }
 
 /// Whether the zone `zone` is open to `viewer` and no face-down rule hides the object `object` there from them.
-fn identified_in(before: &GameState, object: ObjectId, zone: Zone, viewer: PlayerId) -> bool {
-    zone_is_visible_in(before, zone, viewer) && before.may_look_at(viewer, object)
+fn identified_in(before: &GameState, object: ObjectId, zone: Zone, viewer: Viewer) -> bool {
+    zone_is_visible_in(before, zone, viewer) && viewer.may_look_at(before, object)
 }
 
 /// Whether `viewer` can tell which card arrives from a move for `cause`: not when it lies face down after the move and
 /// they may not look at it.
-fn arrives_known(before: &GameState, object: ObjectId, cause: ZoneCause, viewer: PlayerId) -> bool {
+fn arrives_known(before: &GameState, object: ObjectId, cause: ZoneCause, viewer: Viewer) -> bool {
     cause.face_down(before.turn().number()).is_none_or(|how| {
         before.object(object).is_some_and(|o| {
             // A manifested card is controlled by the player who manifested it, whose library it may not be.
             let controller = cause.enters_under().unwrap_or(o.controller());
-            before.may_look_as(how, o.owner(), controller, viewer)
+            viewer.may_look_as(before, how, o.owner(), controller)
         })
     })
 }
 
 /// Whether `viewer` could identify the object a snapshot describes where it was photographed.
-fn snapshot_known(before: &GameState, shot: &Snapshot, viewer: PlayerId) -> bool {
+fn snapshot_known(before: &GameState, shot: &Snapshot, viewer: Viewer) -> bool {
     zone_is_visible_in(before, shot.zone, viewer)
         && shot.face_down.is_none_or(|how| {
             how.shows_characteristics()
-                || before.may_look_as(how, shot.owner, shot.controller, viewer)
+                || viewer.may_look_as(before, how, shot.owner, shot.controller)
         })
 }
 
@@ -948,14 +962,15 @@ fn snapshot_known(before: &GameState, shot: &Snapshot, viewer: PlayerId) -> bool
 pub fn project_events(
     before: &GameState,
     events: &[Event],
-    viewers: &[PlayerId],
+    viewers: &[impl Into<Viewer> + Copy],
     from_seq: u64,
 ) -> Result<Vec<EventBatch>, ProtocolError> {
+    let viewers: Vec<Viewer> = viewers.iter().map(|viewer| (*viewer).into()).collect();
     project_after(
         before,
         None,
         events,
-        viewers,
+        &viewers,
         from_seq,
         &mut KeptViews::default(),
     )
@@ -968,7 +983,7 @@ pub fn project_events(
 pub struct KeptViews {
     /// The log position the views are of.
     at: u64,
-    seen: BTreeMap<PlayerId, Arc<Vec<Arc<ObjectView>>>>,
+    seen: BTreeMap<Viewer, Arc<Vec<Arc<ObjectView>>>>,
 }
 
 impl KeptViews {
@@ -978,7 +993,7 @@ impl KeptViews {
     }
 
     /// The view `viewer` had at `from_seq`, if it was kept.
-    fn of(&self, viewer: PlayerId, from_seq: u64) -> Option<Arc<Vec<Arc<ObjectView>>>> {
+    fn of(&self, viewer: Viewer, from_seq: u64) -> Option<Arc<Vec<Arc<ObjectView>>>> {
         (self.at == from_seq)
             .then(|| self.seen.get(&viewer).map(Arc::clone))
             .flatten()
@@ -991,11 +1006,12 @@ pub fn project_move(
     before: &GameState,
     after: Option<&GameState>,
     events: &[Event],
-    viewers: &[PlayerId],
+    viewers: &[impl Into<Viewer> + Copy],
     from_seq: u64,
     kept: &mut KeptViews,
 ) -> Result<Vec<EventBatch>, ProtocolError> {
-    project_after(before, after, events, viewers, from_seq, kept)
+    let viewers: Vec<Viewer> = viewers.iter().map(|viewer| (*viewer).into()).collect();
+    project_after(before, after, events, &viewers, from_seq, kept)
 }
 
 /// [`project_events`], the views of the state after read off `after` when it is given, else off the folded copy.
@@ -1003,7 +1019,7 @@ fn project_after(
     before: &GameState,
     after: Option<&GameState>,
     events: &[Event],
-    viewers: &[PlayerId],
+    viewers: &[Viewer],
     from_seq: u64,
     kept: &mut KeptViews,
 ) -> Result<Vec<EventBatch>, ProtocolError> {
@@ -1045,7 +1061,7 @@ fn project_after(
 /// kept as the next one's view before, so it is worked out once.
 pub struct StepProjector {
     state: GameState,
-    viewers: Vec<PlayerId>,
+    viewers: Vec<Viewer>,
     /// What each of `viewers` sees of `state`.
     seen: Vec<Vec<Arc<ObjectView>>>,
     from_seq: u64,
@@ -1053,7 +1069,8 @@ pub struct StepProjector {
 
 impl StepProjector {
     /// A projector for `viewers` from `state`, the state before the event at log position `from_seq`.
-    pub fn new(state: GameState, viewers: Vec<PlayerId>, from_seq: u64) -> StepProjector {
+    pub fn new(state: GameState, viewers: Vec<impl Into<Viewer>>, from_seq: u64) -> StepProjector {
+        let viewers: Vec<Viewer> = viewers.into_iter().map(Into::into).collect();
         let seen = {
             let _readings = state.keep_readings();
             let views = OpenViews::of(&state);
@@ -1114,7 +1131,7 @@ struct Folded {
 fn fold_for(
     state: &mut GameState,
     events: &[Event],
-    viewers: &[PlayerId],
+    viewers: &[Viewer],
 ) -> Result<Folded, ProtocolError> {
     let mut views: Vec<Vec<EventView>> = viewers.iter().map(|_| Vec::new()).collect();
     let mut sightings: Vec<Vec<ObjectView>> = viewers.iter().map(|_| Vec::new()).collect();
@@ -1157,7 +1174,7 @@ fn fold_for(
 /// The batch of `viewer` for a batch folded into `state`, whose view before it was `seen`, with its view of `state`.
 fn finish_batch(
     views: &OpenViews<'_>,
-    viewer: PlayerId,
+    viewer: Viewer,
     from_seq: u64,
     skipped: u64,
     events: Vec<EventView>,
@@ -1193,9 +1210,9 @@ pub const SNAPSHOT_LOG: usize = 500;
 pub fn project_log(
     before: &GameState,
     events: &[Event],
-    viewer: PlayerId,
+    viewer: impl Into<Viewer>,
 ) -> Result<Vec<EventView>, ProtocolError> {
-    fold_views(before, events, viewer, |_| {}).map(|(views, _, _)| views)
+    fold_views(before, events, viewer.into(), |_| {}).map(|(views, _, _)| views)
 }
 
 /// How many names a snapshot's log window carries at most; the oldest objects go first.
@@ -1246,8 +1263,9 @@ pub struct LogWindow {
 pub fn project_window(
     before: &GameState,
     events: &[Event],
-    viewer: PlayerId,
+    viewer: impl Into<Viewer>,
 ) -> Result<LogWindow, ProtocolError> {
+    let viewer = viewer.into();
     let mut names = BTreeMap::new();
     note_names(before, viewer, &mut names);
     let (log, state, hosts) = fold_views(before, events, viewer, |state| {
@@ -1274,7 +1292,7 @@ pub fn project_window(
 fn fold_views(
     before: &GameState,
     events: &[Event],
-    viewer: PlayerId,
+    viewer: Viewer,
     mut after_each: impl FnMut(&GameState),
 ) -> Result<(Vec<EventView>, GameState, Vec<LogHost>), ProtocolError> {
     let mut state = before.clone();
@@ -1297,7 +1315,7 @@ fn fold_views(
 
 /// Where the attachment of `event` (at `at` in the log) hangs in `state`, ahead of it; none for another event or for a
 /// permanent `viewer` may not identify.
-fn old_host(state: &GameState, event: &Event, viewer: PlayerId, at: usize) -> Option<LogHost> {
+fn old_host(state: &GameState, event: &Event, viewer: Viewer, at: usize) -> Option<LogHost> {
     let (Event::Attached { object, .. } | Event::AttachedToPlayer { object, .. }) = event else {
         return None;
     };
@@ -1313,7 +1331,7 @@ fn old_host(state: &GameState, event: &Event, viewer: PlayerId, at: usize) -> Op
 }
 
 /// Adds the name of every object `viewer` may identify in `state` that is not named yet.
-fn note_names(state: &GameState, viewer: PlayerId, names: &mut BTreeMap<ObjectId, String>) {
+fn note_names(state: &GameState, viewer: Viewer, names: &mut BTreeMap<ObjectId, String>) {
     for object in state.objects() {
         let id = object.id();
         if names.contains_key(&id) || !knows(state, id, viewer) {
@@ -1337,14 +1355,15 @@ fn shown_now(state: &GameState) -> Vec<Shown> {
 fn record_sightings(
     state: &GameState,
     known: &mut Vec<Shown>,
-    viewers: &[PlayerId],
+    viewers: &[Viewer],
     sightings: &mut [Vec<ObjectView>],
 ) {
     let now = shown_now(state);
     for shown in now.iter().filter(|shown| !known.contains(shown)) {
         for (list, viewer) in sightings.iter_mut().zip(viewers) {
             let id = shown.card.id;
-            if shown.to.is_some_and(|seat| seat != *viewer) || list.iter().any(|seen| seen.id == id)
+            if shown.to.is_some_and(|seat| !viewer.is(seat))
+                || list.iter().any(|seen| seen.id == id)
             {
                 continue;
             }
@@ -1411,8 +1430,12 @@ mod tests {
     }
 
     /// What `viewer` is told of `event`: `Err` with the hidden form, `Ok` when it is the event as logged.
-    fn told(state: &GameState, event: &Event, viewer: PlayerId) -> Result<(), HiddenEvent> {
-        redact(state, event, viewer).map_or(Ok(()), Err)
+    fn told(
+        state: &GameState,
+        event: &Event,
+        viewer: impl Into<Viewer>,
+    ) -> Result<(), HiddenEvent> {
+        redact(state, event, viewer.into()).map_or(Ok(()), Err)
     }
 
     /// A secret choice a permanent keeps is told to its controller only, others learn that a choice was made; its

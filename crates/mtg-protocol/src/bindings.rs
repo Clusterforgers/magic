@@ -22,7 +22,7 @@ use crate::rest::{
     PasswordReset, PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList, PreconErrorCode,
     PreconList, PreconView, PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody,
     ReadCard, ReadQueue, Replay, ReplayHead, SeatTeamBody, TeamsBody, UserPrefs, UserView,
-    VisibilityBody,
+    VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{CardSupport, MissingCards};
@@ -109,6 +109,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     DeckGroupOrder::export_all(&config)?;
     UserPrefs::export_all(&config)?;
     export_feedback(&config)?;
+    WatchingSetting::export_all(&config)?;
     FixMarkBody::export_all(&config)?;
     FixMarkList::export_all(&config)?;
     CardSupport::export_all(&config)?;

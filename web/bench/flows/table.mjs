@@ -42,6 +42,11 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
+/** The commit from which a spectator chooses whose side they watch from. */
+const SIDES = '655be48b1'
+/** The commit from which a press in the top bar shows the table an emoji. */
+const ONE_PRESS_REACTS = '61e86fb67'
+
 /** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
 const SPARED = '76b466c07'
 
@@ -1219,6 +1224,49 @@ const FLOWS = [
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Grizzly Bears', 2)[0]?.power === 5,
   },
+  // The talk at the table
+  {
+    id: 'chat-say',
+    goal: 'Tell the table: good game.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: four({ hand: ['Forest'], battlefield: ['Forest*2'] }),
+    steps: ['tab Chat', 'field Message to the table = good game', 'button Send'],
+    touch: [
+      'button Commands, log, chat and stack*',
+      'tab Chat',
+      'field Message to the table = good game',
+      'button Send',
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) =>
+      (await page.getByRole('log', { name: 'Chat' }).getByText('good game').count()) > 0,
+  },
+  {
+    id: 'chat-react',
+    goal: 'Show the table that you are amazed.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: four({ hand: ['Forest'], battlefield: ['Forest*2'] }),
+    ways: [
+      {
+        name: 'a line of chat',
+        until: ONE_PRESS_REACTS,
+        steps: ['tab Chat', 'field Message to the table = Wow', 'button Send'],
+        touch: [
+          'button Commands, log, chat and stack*',
+          'tab Chat',
+          'field Message to the table = Wow',
+          'button Send',
+        ],
+      },
+      { name: 'the smiley in the top bar', since: ONE_PRESS_REACTS, steps: ['button React', 'button Wow'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText(/: ?Wow$/).count()) > 0,
+  },
   // A table watched without a seat
   {
     id: 'feedback-table',
@@ -1261,6 +1309,20 @@ const FLOWS = [
     steps: ['button Graveyard* @1'],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.getByRole('dialog').getByText('Doom Blade').count()) > 0,
+  },
+  {
+    id: 'watch-side',
+    goal: "You are watching. Look at the cards in Bo's hand.",
+    asks: /watch|spectat|game|turn|side/i,
+    weight: 2,
+    kinds: ['Priority'],
+    watch: true,
+    account: {},
+    table: WATCHED,
+    lead: { until: { kind: 'Priority' } },
+    ways: [{ name: 'the side in the bar', since: SIDES, steps: ["button Watch from Bo's side"] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText("You see Bo's hand.").count()) > 0,
   },
   {
     id: 'watch-log',

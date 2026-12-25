@@ -18,6 +18,9 @@ import { HandOrderMenu } from './HandOrderMenu'
 import { LandsShownContext, setLandsShown } from './landPrefs'
 import type { TableMode } from './layout'
 import { canConcede } from './selectors'
+import { CardSigns } from './CardSigns'
+import { helpEntries } from './helpEntries'
+import { ShowHandSwitch } from './watching/ShowHandSwitch'
 
 const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
   { value: 'light', label: 'Light' },
@@ -57,6 +60,8 @@ interface TableMenuProps {
   onOpenChange: (open: boolean) => void
   /** The top bar is low (a phone on its side): a smaller button. */
   compact?: boolean
+  /** The help menu's entries stand here, where the bar has no room for its button. */
+  help?: boolean
   /** A fight against a boss: boss mode is offered beside grid and focus. */
   bossFight?: boolean
 }
@@ -78,16 +83,19 @@ export function TableMenu({
   open,
   onOpenChange,
   compact = false,
+  help = false,
   bossFight = false,
 }: TableMenuProps) {
   const modes: TableMode[] = bossFight ? ['boss', 'grid', 'focus'] : ['grid', 'focus']
   const { choice, setChoice } = useTheme()
   const concede = usePlay(canConcede)
+  const plays = usePlay((state) => state.view?.spectator !== true)
   const images = useImageChoice()
   const landsShown = useContext(LandsShownContext)
   const hasLists = usePlay((state) => state.deckLists.some(hasMore))
   // The seat whose list the menu opened; the dialog outlives the menu, which closes as it opens.
   const [listed, setListed] = useState<PlayerId | null>(null)
+  const [signs, setSigns] = useState(false)
   return (
     <>
       <Popover open={open} onOpenChange={onOpenChange}>
@@ -174,6 +182,11 @@ export function TableMenu({
               </span>
             </label>
           </Section>
+          {plays ? (
+            <Section title="Spectators">
+              <ShowHandSwitch />
+            </Section>
+          ) : null}
           <Section title="Hand order">
             <HandOrderMenu />
           </Section>
@@ -188,6 +201,26 @@ export function TableMenu({
             </Section>
           ) : null}
           <TableFeedback onOpen={() => onOpenChange(false)} />
+          {help ? (
+            <Section title="Help">
+              <div className="flex flex-wrap gap-2">
+                {helpEntries(() => setSigns(true)).map(({ label, Icon, open: show }) => (
+                  <Button
+                    key={label}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      onOpenChange(false)
+                      show()
+                    }}
+                  >
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </Section>
+          ) : null}
           {concede ? (
             <Button
               variant="outline"
@@ -200,6 +233,7 @@ export function TableMenu({
           ) : null}
         </PopoverContent>
       </Popover>
+      <CardSigns open={signs} onOpenChange={setSigns} />
       {listed === null ? null : (
         <DeckListDialog
           seat={listed}

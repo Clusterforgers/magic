@@ -380,11 +380,11 @@ async fn a_corrected_card_record_fails_the_game_at_boot(pool: PgPool) {
 #[sqlx::test(migrations = false)]
 async fn a_changed_rules_file_fails_the_game_at_boot(pool: PgPool) {
     seeded(&pool).await;
-    fails_with_the_deck_changed(
+    Box::pin(fails_with_the_deck_changed(
         pool.clone(),
         42,
         Some(CardSource::new(pool).with_rules(elves_make_red())),
-    )
+    ))
     .await;
 }
 
@@ -392,11 +392,11 @@ async fn a_changed_rules_file_fails_the_game_at_boot(pool: PgPool) {
 async fn a_change_in_what_the_engine_runs_fails_the_game_at_boot(pool: PgPool) {
     seeded(&pool).await;
     // The engine of the next deploy runs the elf's ability differently from this one: here, not at all.
-    fails_with_the_deck_changed(
+    Box::pin(fails_with_the_deck_changed(
         pool.clone(),
         43,
         Some(CardSource::new(pool).with_caps(Caps::none())),
-    )
+    ))
     .await;
 }
 

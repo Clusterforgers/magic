@@ -456,11 +456,16 @@ fn apply_work(
     Ok(())
 }
 
+/// A setting that lives as long as the process: read once at the start and shared by every game.
+fn for_the_process(text: &str) -> &'static str {
+    Box::leak(text.trim().to_owned().into_boxed_str())
+}
+
 impl ServerConfig {
     /// Reads `MTG_BIND`, `MTG_ALLOWED_ORIGINS`, `MTG_MAX_GAMES`, `MTG_BOT_THINKERS`, `MTG_GAME_THREADS`, `MTG_MOVE_LIMIT_SECS`, `MTG_IDLE_CLOSE_SECS`, `MTG_AUTO_PASS`, `MTG_RESPONSE_SECS`,
     /// `MTG_BLOCK_SECS`, `MTG_THINK_SECS`, `MTG_ACTIVE_SECS`, `MTG_EXTENSION_SECS`, `MTG_CLOCK_GRACE_SECS`,
     /// `MTG_DWELL_MS`, `MTG_REGISTRATION`, `MTG_ADMIN_USERNAME`, `MTG_COOKIE_SECURE`, `MTG_TRUSTED_PROXIES`, `MTG_SEED`,
-    /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
+    /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE`, `MTG_IMAGE_CACHE_MIB` and `KLIPY_KEY` from the process environment.
     pub fn from_env() -> Result<ServerConfig, ConfigError> {
         let mut config = ServerConfig::from_lookup(|key| {
             std::env::var_os(key).map(|value| value.to_string_lossy().into_owned())
@@ -539,6 +544,7 @@ impl ServerConfig {
         if let Some(text) = get("MTG_TEST_HOOKS") {
             config.test_hooks = switch(&text).ok_or(ConfigError::BadTestHooks(text))?;
         }
+        config.game.gif_key = get("KLIPY_KEY").map(|key| for_the_process(&key));
         if let Some(text) = get("MTG_RELEASE") {
             // Only a label, so an odd one is trimmed instead of refusing the start.
             config.release = crate::choice_times::release_name(&text);
@@ -1384,5 +1390,13 @@ mod tests {
     )]
     fn release_setting(#[case] text: &str, #[case] expected: &str) {
         assert_eq!(load(&[("MTG_RELEASE", text)]).unwrap().release, expected);
+    }
+
+    #[rstest]
+    #[case::a_key(" abc ", Some("abc"))]
+    #[case::blank("  ", None)]
+    fn the_gif_key_is_optional(#[case] text: &str, #[case] expected: Option<&str>) {
+        assert_eq!(load(&[("KLIPY_KEY", text)]).unwrap().game.gif_key, expected);
+        assert_eq!(load(&[]).unwrap().game.gif_key, None);
     }
 }

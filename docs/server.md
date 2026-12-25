@@ -7,8 +7,8 @@ The `mtg-server` crate: one actor per game behind an axum REST and WebSocket tra
 - `spawn_game(id, setup, store)` starts a game in its lobby and `resume_game(store, id, setup)` rebuilds one from its log; both return a cheap-clone `GameHandle`. `status()` carries the state hash, for tests and admin views only.
 - One task per game owns the `Engine`, the `EventStore` and a bounded queue per seat; a full or closed queue drops that client, which reconnects for a snapshot, so the actor never waits. The transport maps a credential to one seat and the actor trusts it.
 - A step checks the seat, the `DecisionId` and legality, applies the answer, projects for the connected seats, appends to the store, then sends the events, the next `Decision` (to its seat only) and `GameOver`. A store or projection failure restores the engine from its `Checkpoint` and answers `Error{Internal}` without details.
-- Snapshots and batches are built per `PlayerId`. The spectator viewer (`Seats::spectator`, the number of seats) gets `StateView::for_spectator`; while one watches, each batch is projected once and queued to every spectator (`Seats::watch`). A spectator is no seat: never in `connected`, no clock.
-- The lobby has no engine until every seat has sent `Ready` (not stored; it outlives a connection). The last `Ready` creates the engine and broadcasts the opening events from seq 0; on failure a repeated `Ready` retries. Chat (at most 500 characters) goes to the connected seats and is not stored.
+- Snapshots and batches are built per `PlayerId`. Each side somebody watches from (`Seats::followed`) is one more `Viewer`: a batch is projected once for it and queued to everyone there (`Seats::send_followers`). A spectator is no seat: never in `connected`, no clock.
+- The lobby has no engine until every seat has sent `Ready` (not stored; it outlives a connection). The last `Ready` creates the engine and broadcasts the opening events from seq 0; on failure a repeated `Ready` retries. Chat (`talk.rs`) goes to every connected seat and spectator and is not stored.
 - The roster (`ServerMessage::Lobby`) lists every seat after each change; an open seat has an empty name, is not ready and blocks the start.
 - `Presence` (`presence.rs`) goes to the other connected seats after each change; never stored or hashed. `Deciding` (`Running::deciding_news`) is broadcast when the pending decisions (a held-back dwell as `Priority`) differ from what the table was last told; a joining client hears it after its snapshot.
 - A game from a recipe keeps one deck per seat in the lobby (`SeatDecks`, Choosing a deck): `Ready` from a seat without one is `Error{BadMessage}` to that seat. A bare setup (`Registry::register`, `spawn_game`) needs no decks.
@@ -155,9 +155,11 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 
 ### Spectators
 
-- Any signed-in user watches any running game through `GET /ws/{game}/watch` (no permission or link); no session is 401, an unknown game 404 (`Registry::authenticate_spectator`); an unstarted game closes with 1001.
-- `Welcome.player` is the spectator viewer, then a snapshot of public information only. A message is `Error{BadMessage}`; `Resync` closes with 1013 so the client reconnects.
-- Seats hear `Spectators {count}` when the count changes (`Seats::spectator_news`) and on joining while some watch.
+- Any signed-in user watches any running game through `GET /ws/{game}/watch` (no permission or link); no session is 401, an unknown game 404 (`Registry::authenticate_spectator`); an unstarted game closes with 1001. An account that holds or held a seat (`seats.user_id`, `game_holders`) is `table_only`; one that sits down while it watches becomes so at once (`Registry::note_holder`).
+- `Welcome.player` is the spectator viewer, then `Watching` and the snapshot from that side. `WatchFrom` moves it; a message of the talk (`Chat`, `ChatGif`, `ChatReact`, `TableReact`) goes to the chat; any other is `Error{BadMessage}`; `Resync` closes with 1013 so the client reconnects.
+- Seats and spectators hear `Spectators {count, watchers}` when who watches or from where changes (`Seats::spectator_news`) and on joining while some watch.
+- `HideHand` marks the hand in the shared `Seats` before the actor gets the message; a batch or view made for a viewer that no longer holds is dropped, and `GameActor::show_watchers` sends a new snapshot to each spectator whose view changed. `seats.hides_hand` keeps it for a restart; `users.show_hand` (`GET`/`PUT /api/me/watching`) is what a seat the account takes starts with.
+- The talk (`Room`, `talk.rs`, [chat.md](chat.md)) keeps the last `KEPT_CHAT_LINES` (100) in the actor and sends them to whoever joins (`ChatRoom`). A spectator has one number per account and game, which their lines name (`ChatWho::Watcher`); two tabs of one account are one person. `Spectators` is the one list of who watches: it carries that number, and `sees_hands` once the account has sat on a player's side (`Seats::watcher_sees_hands`), which every line and reaction of theirs carries too. It stays when they move, leave or the player hides, and is set beside a player who hides as well, so it tells nobody who does. `ChatRefused` goes to the sender alone: `LINES_AT_ONCE` (5) in `LIMIT_WINDOW` (5 s).
 - `GET /api/lobbies` lists, to a signed-in visitor only, the running games of either visibility after the lobbies, each `running: true` (`Registry::running`); the answer varies by `Cookie`.
 
 ### Tutorial table
@@ -504,6 +506,7 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 | `DATABASE_URL` | unset | Postgres URL, never logged; unset keeps games in memory without accounts. `.cargo/config.toml` defaults it to the local database. |
 | `MTG_IMAGE_CACHE` | `$XDG_CACHE_HOME/mtg-server/images` | Picture cache directory (else `~/.cache/mtg-server/images`). |
 | `MTG_IMAGE_CACHE_MIB` | 2048 | Picture cache limit, 1 to 1 048 576. |
+| `KLIPY_KEY` | unset | The key pages ask KLIPY for GIFs with ([chat.md](chat.md), GIFs). It reaches every page at a table, as the service asks; unset, there is no GIF button and nothing is asked. |
 | `RUST_LOG` | `info` | Log filter. |
 
 ## Testing

@@ -14,6 +14,8 @@ import { headLabel, seenTop, TOP_WORDS } from './libraryTop'
 import { HandFan } from './HandFan'
 import type { HandCommander } from './HandFan'
 import { useSeatNamer } from './names'
+import { HiddenHand } from './watching/HiddenHand'
+import { hidesHand, useWatching } from './watching/useWatching'
 import { playerOf } from './selectors'
 import { useCoarsePointer } from './useCoarsePointer'
 import { useHandOrder } from './useHandOrder'
@@ -173,6 +175,9 @@ export const HandDock = memo(function HandDock({
   peek?: boolean
 }) {
   const owner = useSeatNamer()(seat)
+  const yours = usePlay((state) => state.view?.spectator !== true)
+  const watching = useWatching()
+  const hidden = usePlay((state) => hidesHand(state, seat))
   const player = usePlay((state) => playerOf(state, seat))
   const objects = usePlay((state) => state.objectsById)
   const cards = player?.hand.cards ?? null
@@ -248,7 +253,7 @@ export const HandDock = memo(function HandDock({
   const size = layout !== undefined && layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'
   return (
     <section
-      aria-label="Your hand"
+      aria-label={yours ? 'Your hand' : `${owner}'s hand`}
       data-region="hand"
       {...anchor('hand')}
       {...coachZone('hand')}
@@ -311,9 +316,18 @@ export const HandDock = memo(function HandDock({
           </div>
         )}
         {cards === null ? (
-          <HandBacks count={count} />
+          watching === null ? (
+            <HandBacks count={count} />
+          ) : (
+            <HiddenHand
+              count={count}
+              words={hidden ? `${owner} keeps their hand hidden` : `${owner}'s hand`}
+            />
+          )
         ) : cards.length === 0 ? (
-          <p className="self-center text-sm text-muted-foreground">Your hand is empty.</p>
+          <p className="self-center text-sm text-muted-foreground">
+            {yours ? 'Your' : `${owner}'s`} hand is empty.
+          </p>
         ) : (
           <HandFan
             ids={ordered}

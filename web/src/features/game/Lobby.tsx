@@ -16,6 +16,7 @@ import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
 import type { DecksApi } from '@/net/decks'
 import { preconsApi as sharedPrecons } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
+import { LobbyChat } from '@/features/chat/LobbyChat'
 import { DeckChooser } from './DeckChooser'
 import { useGame, usePlay } from './gameContext'
 import { Invites } from './Invites'
@@ -37,6 +38,7 @@ import type { LobbyApi } from './useLobbyControls'
 import { useSeatAccounts } from './useSeatAccounts'
 import { useTeams } from './useTeams'
 import { useVisibility } from './useVisibility'
+import { ShowHandSwitch } from '@/features/table/watching/ShowHandSwitch'
 import { VisibilityToggle } from './VisibilityToggle'
 
 /** The seat that made the game: the only one that hands out the invite link and the code, lists the game, closes it and removes players. */
@@ -373,7 +375,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
           needsDeck={needsDeck}
           previewing={previewing}
           onToggle={toggleReady}
+          above={seat === null ? null : <LobbyChat />}
         >
+          <ShowHandSwitch />
           {refused ? (
             <Alert variant="destructive">
               <CircleAlertIcon aria-hidden="true" />

@@ -93,7 +93,7 @@ pub use precons::{
 };
 pub use prefs::{
     HAND_GROUPS, HandGroup, HandSort, HandSortBy, MAX_AUTO_YIELDS, MAX_DEFAULT_STOPS, UserPrefs,
-    default_stops,
+    WatchingSetting, default_stops,
 };
 pub use reads::{CardDraft, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict};
 pub use stats::{

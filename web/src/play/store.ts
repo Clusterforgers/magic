@@ -31,8 +31,10 @@ import type {
   TakeBackOutcome,
   TakeBackRefusal,
   Teams,
+  WatcherView,
   YieldUntil,
 } from '@/protocol/generated'
+import type { ChatLine, ChatRefused, LineReactionMap } from './talk'
 import type { DueLine } from './byHand'
 import type { AwayTimes } from './awayClocks'
 import { sameJson } from './view'
@@ -43,8 +45,6 @@ import type { PreviewState } from './preview'
 
 /** How many of the most recent events `log` keeps. */
 export const LOG_LIMIT = 500
-/** How many of the most recent chat lines `chat` keeps. */
-export const CHAT_LIMIT = 200
 
 /** Where the game is: `lobby` until a state arrives, `playing`, then `over` once the server says so. */
 export type Phase = 'lobby' | 'playing' | 'over'
@@ -101,14 +101,6 @@ export interface LogEntry {
   seen?: readonly ObjectView[]
 }
 
-/** One line of table chat. */
-export interface ChatLine {
-  from: PlayerId
-  text: string
-  /** A line the table says about the seat (a deck drawn at random), not one the seat typed. */
-  table?: true
-}
-
 /** Everything a game screen reads. Treat it as immutable: the session replaces what changes and nothing else. */
 export interface PlayState {
   /** The connection; see `ConnectionStatus`. */
@@ -150,6 +142,16 @@ export interface PlayState {
   snapshots: number
   /** The most recent chat lines (at most `CHAT_LIMIT`), oldest first. */
   chat: readonly ChatLine[]
+  /** The key to ask KLIPY for GIFs with; null when the server has none, and then nothing offers them. */
+  gifKey: string | null
+  /** The reactions to the lines, apart from them, so a reaction redraws its own line alone. */
+  chatReactions: LineReactionMap
+  /** The last line that called this page's person and has not been in sight since; null when none waits. */
+  chatCalled: ChatLine | null
+  /** This page's number as a watcher in the chat; null for a seat and before the server said. */
+  chatSelf: number | null
+  /** Why the last thing this page said was not taken; null once the next one goes out. */
+  chatRefused: ChatRefused | null
   /** Lobby, playing or over. */
   phase: Phase
   /** The lobby roster the server pushed last; null before the first one, and again once the game has started. */
@@ -225,8 +227,14 @@ export interface PlayState {
   deckPictures: PictureCard[]
   /** Each seat's deck as this viewer may look through it, with the tokens it can make (`DeckPictures.decks`). */
   deckLists: SeatList[]
-  /** How many spectators watch the game, as the server last told this seat (`Spectators`); 0 before any word. */
-  spectators: number
+  /** Who watches the game and from which side, as the server last told this page (`Spectators`); empty before any word. */
+  watchers: readonly WatcherView[]
+  /** Whether this seat keeps its hand from spectators (`HandHidden`). */
+  handHidden: boolean
+  /** For a spectator, the player beside whom they sit (`Watching`), or null on the table's side. */
+  watchSide: PlayerId | null
+  /** Whether this spectator may watch from the table's side only: their account holds or held a seat of the game. */
+  tableOnly: boolean
   /** What this seat may ask the table to take back (`TakeBackOffer`), or null while nothing. */
   takeBackOffer: TakeBackOffer | null
   /** The take-back request the table is asked about, or null while none is open. */
@@ -306,6 +314,11 @@ export function initialPlayState(): PlayState {
     log: [],
     logNames: {},
     chat: [],
+    chatSelf: null,
+    chatCalled: null,
+    chatReactions: new Map(),
+    gifKey: null,
+    chatRefused: null,
     snapshots: 0,
     phase: 'lobby',
     lobby: null,
@@ -325,7 +338,10 @@ export function initialPlayState(): PlayState {
     deciding: [],
     deckPictures: [],
     deckLists: [],
-    spectators: 0,
+    watchers: [],
+    handHidden: false,
+    watchSide: null,
+    tableOnly: false,
     takeBackOffer: null,
     takeBackRequest: null,
     takeBackNotice: null,
@@ -406,9 +422,4 @@ export function mergeHistory(
 /** `log` without the entries at or after `seq`, which a snapshot at `seq` makes untrue. */
 export function dropLogFrom(log: readonly LogEntry[], seq: number): readonly LogEntry[] {
   return log.some((entry) => entry.seq >= seq) ? log.filter((entry) => entry.seq < seq) : log
-}
-
-/** `chat` with one line added, keeping only the newest `CHAT_LIMIT`. */
-export function appendChat(chat: readonly ChatLine[], line: ChatLine): readonly ChatLine[] {
-  return [...chat, line].slice(-CHAT_LIMIT)
 }

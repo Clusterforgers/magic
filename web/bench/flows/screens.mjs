@@ -20,8 +20,24 @@ const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=decla
 /** The commits from which players give feedback, and a planned title that looks alike takes a "Me too". */
 const FEEDBACK = 'db4da6bf4'
 const FEEDBACK_PLANNED = '7d5bd8be4'
+/** The commit from which a player sees who watches and hides their hand from them. */
+const WATCHED_BY = '7150ec8e1'
 
 export const SCREENS = [
+  {
+    id: 'watched-hide',
+    goal: 'Gina has started to watch your game. Keep Gina from seeing your cards.',
+    asks: /watch|hand|spectat/i,
+    weight: 2,
+    dev: true,
+    path: '/dev/table?seats=2&watched=1&prompt=priority&turn=you',
+    ways: [
+      { name: 'the notice at the hand', since: WATCHED_BY, steps: ['button Hide my hand from spectators'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) =>
+      (await page.getByRole('button', { name: /Your hand is hidden from spectators/ }).count()) > 0,
+  },
   {
     id: 'create-game',
     goal: 'Start a new game to play with a friend.',

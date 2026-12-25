@@ -189,8 +189,12 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::Decision { decision, .. } => format!("decision {}", decision.kind.name()),
         ServerMessage::Events(_) => "events".into(),
         ServerMessage::Snapshot { .. } => "snapshot".into(),
-        ServerMessage::Chat { .. } => "chat".into(),
+        ServerMessage::Chat(_) => "chat".into(),
         ServerMessage::Consulted { .. } => "consulted".into(),
+        ServerMessage::ChatRoom { .. }
+        | ServerMessage::ChatRefused { .. }
+        | ServerMessage::ChatReacted { .. }
+        | ServerMessage::TableReacted { .. } => "talk".into(),
         ServerMessage::Error { code, .. } => format!("error {code:?}"),
         ServerMessage::GameOver { .. } | ServerMessage::EndedByAdmin { .. } => "game over".into(),
         ServerMessage::Forecast { .. } => "forecast".into(),
@@ -207,6 +211,8 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::Working { .. } => "working".into(),
         ServerMessage::Deciding { .. } => "deciding".into(),
         ServerMessage::Spectators { .. } => "spectators".into(),
+        ServerMessage::Watching { .. } => "watching".into(),
+        ServerMessage::HandHidden { .. } => "hand hidden".into(),
         ServerMessage::DecksRevealed { .. } => "decks revealed".into(),
         ServerMessage::DeckPictures { .. } => "deck pictures".into(),
         ServerMessage::TakeBackOffer { .. }

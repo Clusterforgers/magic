@@ -60,6 +60,7 @@ async fn the_server_alone_creates_only_its_own_tables_and_can_rerun(pool: PgPool
                 "game_facts",
                 "game_film_pages",
                 "game_films",
+                "game_holders",
                 "game_invites",
                 "games",
                 "precon_judgements",
