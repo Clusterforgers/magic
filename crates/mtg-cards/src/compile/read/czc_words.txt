@@ -179,7 +179,7 @@ step [{"Move":{"what":{"Each":[{"OwnedBy":"You"},{"In":"Hand"}]},"to":{"Library"
   put the cards in your hand on the bottom of your library in any order , then draw that many cards
 each {"ManaSpent":{"of":null,"from":{"subtypes":["$t"]}}}
   mana from a <t kind> spent to cast ~
-step [{"Move":{"what":"This","to":{"Battlefield":{"under":"You"}},"as":"$m"}},{"Flip":{"what":{"Bound":"$m"}}}]
+step {"Move":{"what":"This","to":{"Battlefield":{"under":"You","transformed":true}}}}
   return it to the battlefield flipped
 clause {"CounterCount":{"kind":"$c","op":"Ge","to":1}}
   that has a <c ctr> counter on it
