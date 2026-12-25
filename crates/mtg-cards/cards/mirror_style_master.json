@@ -7,7 +7,51 @@
       "name": "Mirror-Style Master",
       "oracle_fingerprint": "d993168f0a2beede174d24ccc5412f1e",
       "abilities": [
-        { "Keyword": { "Backup": { "count": 1 } } },
+        {
+          "Keyword": {
+            "Backup": {
+              "count": 1,
+              "abilities": [
+                {
+                  "Triggered": {
+                    "when": { "Attacks": { "what": ["This"] } },
+                    "effects": [
+                      {
+                        "RepeatEach": {
+                          "over": {
+                            "Each": [
+                              { "Type": "Creature" },
+                              "Attacking",
+                              "Modified",
+                              { "ControlledBy": "You" }
+                            ]
+                          },
+                          "as": "c",
+                          "effects": [
+                            {
+                              "CreateToken": {
+                                "token": { "CopyOf": { "of": { "Bound": "c" } } },
+                                "tapped": true,
+                                "attacking": true,
+                                "as": "copy"
+                              }
+                            },
+                            {
+                              "DelayedTrigger": {
+                                "when": { "StepBegins": { "step": "EndCombat" } },
+                                "effects": [{ "Exile": { "what": { "Bound": "copy" } } }]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
         {
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },

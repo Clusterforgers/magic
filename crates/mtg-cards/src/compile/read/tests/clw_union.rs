@@ -94,6 +94,15 @@ const TO_A_PLAYER: &str = r#","to":"EachPlayer","combat":true"#;
         "Nonbasic creatures and lands your opponents control enter tapped.",
     ]
 )]
+#[case::a_word_of_the_first_alone(
+    r#"{"Spell":{"effects":[{"Search":{"filter":[{"Supertype":"Basic"},{"AnyOf":[{"Type":"Land"},{"Subtype":"Planet"}]}],"as":"found"}},{"Move":{"what":{"Bound":"found"},"to":"Hand"}},{"Shuffle":{}}]}}"#.to_owned(),
+    &[],
+    &[
+        "Search your library for a basic land card or Planet card, put it into your hand, then shuffle.",
+        "Search your library for a basic land card or Planet card, put that card into your hand, then shuffle.",
+        "Search your library for a basic land card or Planet card, put that card into your hand. Shuffle.",
+    ]
+)]
 #[case::spells_cost_more(
     r#"{"CostModifier":{"applies_to":["Spell",{"Type":"Creature"},{"AnyOf":[{"Color":"Red"},{"Color":"Green"}]}],"change":"Increase","mana":"{1}"}}"#.to_owned(),
     &["Red creature spells and green creature spells cost {1} more to cast."],

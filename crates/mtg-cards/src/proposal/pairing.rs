@@ -64,11 +64,23 @@ pub(crate) struct Paired {
 }
 
 impl Paired {
-    /// The clause the ability reads; an ability that shares one stands under the last ability before it.
+    /// The clause the ability reads: its own, the one it shares with another ability by its place, else, without a place,
+    /// that of the last ability before it.
     fn read_by(&mut self, face: usize, ability: usize) -> Option<&mut ClauseReport> {
+        let places = self.places.get(face);
+        let place = places.and_then(|places| places.get(ability).copied().flatten());
+        let own = |clause: &ClauseReport| clause.state == ClauseState::Reads { ability };
+        let has_own = (self.clauses.iter()).any(|clause| clause.face == face && own(clause));
         let of_face = self.clauses.iter_mut().filter(|clause| clause.face == face);
         let read = of_face.filter_map(|clause| match clause.state {
-            ClauseState::Reads { ability: of } if of <= ability => Some((of, clause)),
+            ClauseState::Reads { ability: of } => {
+                let its = match place {
+                    _ if has_own => of == ability,
+                    Some(start) => clause.span.start == start,
+                    None => of <= ability,
+                };
+                its.then_some((of, clause))
+            }
             _ => None,
         });
         read.max_by_key(|(of, _)| *of).map(|(_, clause)| clause)
@@ -85,6 +97,18 @@ impl Paired {
     fn calls_itself_that(&mut self, face: usize, at: usize, ability: &Ability) -> bool {
         self.read_by(face, at)
             .is_some_and(|clause| cza_calls_itself_that(ability, &clause.text))
+    }
+
+    /// What the ability gets wrong of its clause, whichever writer read it.
+    fn slip(
+        &mut self,
+        face: usize,
+        at: usize,
+        ability: &Ability,
+        host: Option<&str>,
+    ) -> Option<&'static str> {
+        let clause = self.read_by(face, at)?;
+        super::slips::slip(ability, &clause.text, host)
     }
 
     /// Whether the clause of the ability speaks of a player after its event.
@@ -179,6 +203,7 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
         paired.places.extend(found.places);
     }
     for (face, rules) in card.faces.iter().enumerate() {
+        let host = printed.faces.get(face).and_then(host_noun);
         for (ability, read) in rules.abilities.iter().enumerate() {
             let faults = crate::validate::misbound(read);
             let construct = if !faults.is_empty() {
@@ -193,6 +218,10 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
                 && !sized_as_printed(read, printed)
             {
                 "SetPT: the other side is not the printed one".to_owned()
+            } else if super::slips::gives_others(&rules.abilities, ability) {
+                "Backup: it gives other abilities than those after it".to_owned()
+            } else if let Some(slip) = paired.slip(face, ability, read, host.as_deref()) {
+                slip.to_owned()
             } else {
                 continue;
             };
@@ -210,6 +239,15 @@ fn attachment_word(type_line: &str) -> &'static str {
         "enchanted"
     } else {
         ""
+    }
+}
+
+/// The noun of what a card that is attached is attached to; nothing for any other card.
+fn host_noun(face: &PrintedFace) -> Option<String> {
+    match attachment_word(&face.type_line) {
+        "equipped" => Some("creature".to_owned()),
+        "enchanted" => Some(enchanted_noun(&face.oracle_text)),
+        _ => None,
     }
 }
 
@@ -1900,7 +1938,7 @@ pub(crate) fn haunt_pair_texts(enters: &Ability, haunted: &Ability) -> Vec<Strin
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after its clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone; an ability whose sentence stands in the clause of the one beside it is part of that clause, and stray where the clause does not say it.
+    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after it; an ability is held to the words of the clause it stands for, also one it sharess clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone; an ability whose sentence stands in the clause of the one beside it is part of that clause, and stray where the clause does not say it.
     use rstest::rstest;
 
     use super::*;
@@ -1930,6 +1968,34 @@ mod tests {
             .into_iter()
             .map(|clause| clause.state)
             .collect()
+    }
+
+    #[rstest]
+    #[case::its_own(1, 1)]
+    #[case::one_it_shares(2, 0)]
+    #[case::none_so_the_last_before_it(3, 1)]
+    fn an_ability_is_read_by_its_own_clause_or_the_one_it_shares(
+        #[case] ability: usize,
+        #[case] clause: usize,
+    ) {
+        let mut card = paired(
+            "Creature",
+            "Flying\nHaste",
+            r#"{"faces":[{"abilities":[{"Keyword":"Flying"},{"Keyword":"Haste"}]}]}"#,
+        );
+        let starts: Vec<u32> = card
+            .clauses
+            .iter()
+            .map(|clause| clause.span.start)
+            .collect();
+        card.places = vec![vec![
+            Some(starts[0]),
+            Some(starts[1]),
+            Some(starts[0]),
+            None,
+        ]];
+        let read = card.read_by(0, ability).map(|clause| clause.span.start);
+        assert_eq!(read, Some(starts[clause]));
     }
 
     /// A permission no writer words, then the trigger of its use.
