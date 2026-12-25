@@ -555,10 +555,14 @@ fn from_look(ability: &Ability, steps: &[Value], targets: &Value) -> Option<Vec<
         let bind = take.get("as").and_then(Value::as_str);
         (keys(take) == 2 + usize::from(bind.is_some()) && keys(put) == 2).then_some(())?;
         let to = take.get("to")?;
-        let rest_name = bound(put.get("what")?)?;
-        // Cards put on top are still of the library: only the rest by its own name leaves them there.
-        let whole = rest_name == top && to.get("Library").is_none();
-        (whole || Some(rest_name) == left).then_some(())?;
+        let others = put.get("what")?;
+        // Cards put on top are still of the library: the rest leaves them there. What a choice of one kind left over is
+        // not the rest: the cards of another kind were never chosen from.
+        let whole = bound(others) == Some(top) && to.get("Library").is_none();
+        let named = !pick.among && left.is_some() && bound(others) == left;
+        let isnt_kept = *others
+            == json!({ "Each": [{ "In": "Library" }, { "Is": { "Bound": top } }, { "Not": { "Is": { "Bound": kept } } }] });
+        (whole || named || isnt_kept).then_some(())?;
         moved = bind.filter(|_| *to == json!("Hand"));
         binds = vec![top, kept];
         binds.extend(left);

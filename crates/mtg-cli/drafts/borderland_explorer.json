@@ -22,16 +22,23 @@
                         "cost": [{ "Discard": {} }],
                         "paid": [
                           {
-                            "Search": {
+                            "May": {
                               "who": { "Bound": "player" },
-                              "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
-                              "count": { "min": 0, "max": 1 },
-                              "reveal": true,
-                              "as": "land"
+                              "effects": [
+                                {
+                                  "Search": {
+                                    "who": { "Bound": "player" },
+                                    "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
+                                    "count": { "min": 0, "max": 1 },
+                                    "reveal": true,
+                                    "as": "land"
+                                  }
+                                },
+                                { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
+                                { "Shuffle": { "who": { "Bound": "player" } } }
+                              ]
                             }
-                          },
-                          { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
-                          { "Shuffle": { "who": { "Bound": "player" } } }
+                          }
                         ]
                       }
                     }

@@ -1,0 +1,258 @@
+number	slug	verdict	fault	fixed
+3544	divine_intervention	edge	asks again as it resolves whether the last counter is gone	fixed
+3546	the_sea_devils	right		
+3548	intercessors_arrest	right		
+3549	homura_human_ascendant_homuras_essence	edge	enters as the Human and flips afterwards	clread20c
+3553	rampaging_growth	right		
+3555	gift_of_the_deity	right		
+3556	sheriff_of_safe_passage	right		
+3557	goblin_festival	right		
+3559	lithomantic_barrage	right		
+3562	savior_of_ollenbock	right		
+3570	you_come_to_the_gnoll_camp	right		
+3572	living_conundrum	right		
+3574	kaya_bane_of_the_dead	right		
+3575	xathrid_demon	right		
+3576	compel_brutality	right		
+3577	isperia_the_inscrutable	right		
+3580	necrotic_plague	edge	a teammate's creature could be chosen, and it returned under its owner's control	fixed
+3582	gem_of_becoming	right		
+3587	kylox_visionary_inventor	right		
+3588	fog_on_the_barrow_downs	right		
+3591	tunnel_ignus	right		
+3592	borderland_explorer	edge	a player who does not search shuffles all the same	fixed
+3594	predict	right		
+3595	ashlings_prerogative	right		
+3596	council_guardian	right		
+3599	etched_slith	right		
+3602	conjured_currency	right		
+3603	joyful_stormsculptor	right		
+3604	kav_landseeker	edge	the next turn is found with a trigger of its own on the stack	fixed
+3605	serpentine_curve	right		
+3606	outlaws_fury	right		
+3607	haktos_the_unscarred	right		
+3611	exile	right		
+3612	cloak_and_dagger_entwined	right		
+3613	meatsqueak_hoard_lord	right		
+3620	captain_rex_nebula	edge	the permanent keeps its other artifact types	fixed
+3627	cherished_hatchling	right		
+3628	stensia_uprising	right		
+3629	rogues_gallery	right		
+3630	skyship_weatherlight	right		
+3634	pack_attack	right		
+3635	necromantic_summons	right		
+3636	tokka_rahzar_terrible_twos	right		
+3637	riddle_of_lightning	right		
+3639	liberated_livestock	edge	Auras that cannot enchant the token are offered	fixed
+3641	golden_demise	right		
+3645	temporary_truce	edge	counts the number chosen, not the cards drawn	fixed
+3651	nightmares_and_daydreams	right		
+3652	hans_eriksson	right		
+3657	veterans_armaments	right		
+3659	discover_the_impossible	right		
+3661	borborygmos_and_fblthp	right		
+3662	flame_sweep	right		
+3663	celestial_convergence	right		
+3666	bloodfeather_phoenix	right		
+3667	gilt_leaf_winnower	right		
+3668	binding_negotiation	right		
+3670	immard_the_stormcleaver	right		
+3672	woolly_razorback	right		
+3675	wall_of_mourning	right		
+3676	sudden_salvation	right		
+3680	mondo_gecko	right		
+3681	meek_attack	right		
+3682	heirloom_mirror_inherited_fiend	right		
+3683	torment_of_venom	right		
+3685	keldon_flamesage	right		
+3688	vigor_mortis	right		
+3695	reincarnation	right		
+3699	ronin_shadow_stalker	right		
+3701	the_spot_living_portal	wrong	the card in the graveyard is not exiled, and an artifact land card can be a target	fixed
+3703	behind_the_mask	right		
+3706	gomazoa	right		
+3707	clinging_mists	right		
+3708	the_ravens_warning	right		
+3709	lands_edge	right		
+3710	infernal_darkness	right		
+3714	rofelloss_gift	right		
+3717	throw_from_the_saddle	right		
+3718	tajuru_paragon	edge	a kindred card that shares a type is not offered	fixed
+3720	sarkhan_the_mad	right		
+3722	myth_realized	right		
+3723	aleatory	right		
+3725	harness_infinity	right		
+3726	runed_halo	right		
+3727	batroc_the_leaper	right		
+3729	word_of_command	wrong	the card is played without the mana of its player	clx5
+3730	celestial_judgment	right		
+3733	breaking_point	right		
+3738	ashayas_enduring_bond	right		
+3739	sentinels_mark	right		
+3740	dryad_militant	right		
+3742	brightflame	right		
+3746	love_on_the_battlefield	right		
+3747	munda_ambush_leader	wrong	the looked at cards that are no Ally stay on top of the library	fixed
+3751	shard_convergence	right		
+3755	arcane_artisan	right		
+3756	kotose_the_silent_spider	wrong	only the card found last can be played, not any of the exiled ones	fixed
+3760	unleash_the_inferno	right		
+3761	torrent_elemental	right		
+3763	sungold_sentinel	right		
+3766	archery_training	right		
+3772	fugitive_of_the_judoon	wrong	with a Human alone it is exiled and the search follows	fixed
+3775	sea_gate_stormcaller	right		
+3777	telemin_performance	edge	the creature enters before the other cards are in the graveyard	fixed
+3778	serene_master	right		
+3781	cauldrons_gift	right		
+3783	tears_of_rage	right		
+3784	diaochan_artful_beauty	right		
+3786	induced_amnesia	right		
+3787	gather_the_pack	right		
+3789	distended_mindbender	right		
+3790	jiang_yanggu_alone	right		
+3791	firemane_angel	right		
+3793	triton_tactics	wrong	a creature already tapped, as an attacker is, untaps in its next untap step	fixed
+3795	frenzy_sliver	right		
+3796	seeds_of_innocence	right		
+3797	pako_arcane_retriever	right		
+3800	coiling_stalker	right		
+3801	fugitive_codebreaker	wrong	the disguise cost is never reduced	fixed
+3802	krumar_initiate	right		
+3803	blood_spatter_analysis	right		
+3809	dead_iron_sledge	right		
+3810	obscura_interceptor	right		
+3814	ravenous_trap	right		
+3816	quarantine_field	right		
+3818	avatar_of_might	right		
+3820	waste_management	right		
+3823	kaylas_music_box	right		
+3824	wand_of_denial	right		
+3825	vision_charm	right		
+3826	revoke_demise	right		
+3829	jesters_mask	wrong	the searcher may find fewer cards than the hand held	fixed
+3830	snow_devil	right		
+3831	odric_blood_cursed	right		
+3836	hold_for_ransom	wrong	nobody draws: the Aura is gone when its controller is read	fixed
+3839	bend_or_break	edge	a teammate can choose the pile	fixed
+3842	bomb_squad	right		
+3843	bronze_cudgels	right		
+3844	roots_of_life	right		
+3845	meandering_towershell	edge	returns in a second combat of the same turn	fixed
+3850	corpse_cobble	right		
+3851	lightning_coils	right		
+3853	pugnacious_pugilist	right		
+3856	oathsworn_knight	right		
+3858	nivix_aerie_of_the_firemind	right		
+3859	bludgeon_brawl	right		
+3860	lim_dul_the_necromancer	right		
+3862	storm_herald	right		
+3865	corruption_of_towashi	right		
+3866	lithoform_blight	right		
+3867	doubling_chant	right		
+3868	grim_contest	edge	the two damages are dealt one after the other	fixed
+3869	sacred_ground	right		
+3870	graveyard_shift	right		
+3871	outlaw_stitcher	right		
+3873	evolving_door	right		
+3875	maestros_diabolist	right		
+3877	iron_fist_living_weapon	right		
+3880	gruul_spellbreaker	right		
+3886	alex_wilder_runaway	right		
+3887	call_to_the_void	right		
+3888	mindwrack_demon	right		
+3889	lich	right		
+3890	regents_authority	right		
+3891	daredevil_dragster	right		
+3893	total_war	right		
+3895	dragonstorm_forecaster	right		
+3896	adamaro_first_to_desire	right		
+3897	arcbound_wanderer	wrong	the counters are not put on an artifact creature as it dies	fixed
+3899	invasion_of_pyrulea_gargantuan_slabhorn	right		
+3900	vine_gecko	right		
+3902	earnest_fellowship	right		
+3907	rhystic_cave	right		
+3909	sabertooth_cobra	wrong	{2} is paid as the next upkeep's trigger resolves, not before that step	clread20b
+3910	cellar_door	right		
+3913	case_of_the_pilfered_proof	right		
+3914	bloodbraid_marauder	right		
+3916	nyla_shirshu_sleuth	right		
+3917	cloudseeder	right		
+3918	fortunate_few	right		
+3919	sift_through_sands	right		
+3922	thunderous_orator	right		
+3923	ghostfire_blade	right		
+3924	betrothed_of_fire	right		
+3925	rites_of_initiation	right		
+3929	guild_feud	right		
+3930	dual_nature	right		
+3931	lullmages_domination	right		
+3933	cheering_fanatic	right		
+3935	knight_of_the_holy_nimbus	right		
+3940	kaboom	right		
+3942	mindsparker	right		
+3943	revival_experiment	right		
+3944	evils_thrall	right		
+3945	wake_to_slaughter	right		
+3947	dragonbroods_relic	right		
+3948	invader_parasite	right		
+3949	chainers_torment	right		
+3950	woodcaller_automaton	right		
+3951	calibrated_blast	right		
+3953	supply_demand	right		
+3956	chong_and_lily_nomads	right		
+3957	xenic_poltergeist	edge	ends as the turn begins, not at the upkeep	fixed
+3958	nick_fury_spymaster	right		
+3960	cultivator_drone	edge	the mana cannot pay a cost that contains {C}	clread20d
+3962	simic_guildmage	edge	an Aura attached to a player is a target	fixed
+3963	madame_vastra	right		
+3965	distant_memories	right		
+3966	flesh_blood	right		
+3969	write_into_being	right		
+3971	master_of_winds	right		
+3975	swallow_whole	right		
+3976	suncleanser	right		
+3977	aether_gust	right		
+3978	yannik_scavenging_sentinel	wrong	no counters are given: the power exiled is not known as the targets are chosen	fixed
+3979	livio_oathsworn_sentinel	right		
+3981	velukan_dragon	right		
+3984	flameblade_angel	right		
+3985	the_blackstaff_of_waterdeep	right		
+3986	lost_in_the_woods	right		
+3987	covenant_of_minds	edge	the cards are milled instead of put into the graveyard	fixed
+3990	heated_argument	right		
+3991	gilt_leaf_ambush	right		
+3993	paradox_surveyor	right		
+3998	unnatural_aggression	right		
+4001	ravaging_riftwurm	right		
+4002	sevinne_the_chronoclasm	right		
+4003	next_of_kin	wrong	no card is ever offered: the mana value of the creature that died is not read	fixed
+4005	warren_weirding	right		
+4008	spawnbroker	right		
+4011	rose_noble	right		
+4013	wardscale_dragon	right		
+4015	sphere_of_annihilation	right		
+4019	gideons_intervention	right		
+4020	collected_conjuring	right		
+4021	invoke_the_ancients	right		
+4023	monoist_circuit_feeder	right		
+4025	undercity_upheaval	right		
+4026	iname_life_aspect	right		
+4028	beckoning_will_o_wisp	right		
+4029	myr_servitor	right		
+4031	favorable_destiny	right		
+4032	deathless_behemoth	right		
+4034	balancing_act	right		
+4038	glint_raker	right		
+4039	soul_ransom	right		
+4040	hulkling_burgeoning_bruiser	right		
+4042	idris_soul_of_the_tardis	right		
+4043	fertile_imagination	right		
+4047	death_by_dragons	right		
+4049	serene_sleuth	wrong	the creatures stay goaded	clread20a
+4050	ion_storm	right		
+4052	treacherous_link	right		
+4054	blood_lust	right		
+4056	harmonious_emergence	right		
+4057	mangaras_tome	right		
+4059	split_the_party	right		

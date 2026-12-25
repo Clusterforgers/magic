@@ -18,12 +18,14 @@
               {
                 "what": {
                   "Object": [
+                    { "Not": { "Type": "Land" } },
                     {
                       "AnyOf": [
                         { "Type": "Artifact" },
                         { "Type": "Battle" },
                         { "Type": "Creature" },
                         { "Type": "Enchantment" },
+                        { "Type": "Land" },
                         { "Type": "Planeswalker" }
                       ]
                     },
@@ -34,13 +36,8 @@
               }
             ],
             "effects": [
-              {
-                "Exile": {
-                  "what": {
-                    "Each": [{ "AnyOf": [{ "Is": { "Target": 0 } }, { "Is": { "Target": 1 } }] }]
-                  }
-                }
-              }
+              { "Exile": { "what": { "Target": 0 } } },
+              { "Exile": { "what": { "Target": 1 } } }
             ]
           }
         },

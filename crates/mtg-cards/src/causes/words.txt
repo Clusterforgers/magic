@@ -12,6 +12,8 @@ as_it_enters | enters with | Enters EntersWithCounter EntersWith SpellEntersWith
 old_types_stay | loses/lose all abilities | LoseAbilities LoseAbilitiesExceptMana
 clause_missing | in a random order | Random
 duration | for as long as | duration Static held UntilLeaves forever Cant MayCast until ExileFound r406_held_by
+duration | until your next upkeep | UntilYourNextUpkeep
+duration | until the beginning of your next upkeep | UntilYourNextUpkeep
 duration | until your next turn | UntilYourNextTurn duration until_your_next_turn
 clause_missing | when you do | Reflexive r707_when_you_do Exert R8002UsedPermission Modes label AdditionalPaid
 comparison | x can't be 0 | XAtLeast
@@ -24,7 +26,8 @@ clause_missing | the monarch | BecomeMonarch Monarch
 clause_missing | take/takes an extra turn | ExtraTurn extra_turn
 clause_missing | legendary | Legendary SetTypes
 type_word_lost | nontoken | Token NontokenCreaturesDied R111CastOrPutLastTurn ExploitedNontoken
-type_word_lost | nonland | Land SpellsWarped NonlandPermanentsLeft ChosenName NonlandCardName Battle
+type_word_lost | nonland permanent card/cards | Not>Type
+type_word_lost | nonland | Land SpellsWarped NonlandPermanentsLeft ChosenName NonlandCardName
 type_word_lost | noncreature | Creature NoncreatureSpellsCast NoncreatureNonlandCardName
 type_word_lost | nonartifact | Artifact
 type_word_lost | nonbasic | Basic NonbasicLandCardName NonbasicLandType Cave

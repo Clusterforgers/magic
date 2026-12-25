@@ -14,23 +14,10 @@
               { "Scry": { "count": 3 } },
               { "LookAtTop": { "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
-              { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
-              { "Move": { "what": { "Bound": "kept2" }, "to": { "Library": { "place": "Top" } } } },
-              {
-                "Move": {
-                  "what": { "Bound": "rest3" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
-              },
               {
                 "DealDamage": {
                   "to": { "Target": 0 },
-                  "amount": {
-                    "Total": {
-                      "of": [{ "In": "Library" }, { "OwnedBy": "You" }, "TopOfLibrary"],
-                      "stat": "ManaValue"
-                    }
-                  }
+                  "amount": { "Stat": { "of": { "Bound": "top" }, "stat": "ManaValue" } }
                 }
               }
             ]

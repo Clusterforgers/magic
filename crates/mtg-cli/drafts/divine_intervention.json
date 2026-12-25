@@ -32,10 +32,12 @@
               }
             },
             "if": {
-              "Compare": {
-                "left": { "Counters": { "on": "This", "counter": { "Other": "intervention" } } },
-                "op": "Eq",
-                "right": 0
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Counters": { "on": "This", "counter": { "Other": "intervention" } } },
+                  "op": "Eq",
+                  "right": 0
+                }
               }
             },
             "effects": [{ "DrawGame": {} }]

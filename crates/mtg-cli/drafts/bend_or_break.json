@@ -18,12 +18,7 @@
                     {
                       "Choose": {
                         "who": { "Bound": "player" },
-                        "from": {
-                          "PlayersWhere": {
-                            "who": "EachPlayer",
-                            "test": { "Not": { "Among": { "Bound": "player" } } }
-                          }
-                        },
+                        "from": { "OpponentsOf": { "Bound": "player" } },
                         "as": "opponent"
                       }
                     },

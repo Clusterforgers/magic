@@ -38,7 +38,7 @@
                   "as": "grave"
                 }
               },
-              { "Exile": { "what": { "Bound": "grave" } } },
+              { "Exile": { "what": { "Bound": "grave" }, "as": "grave_exiled" } },
               {
                 "Choose": {
                   "from": {
@@ -52,7 +52,7 @@
                   "as": "hand"
                 }
               },
-              { "Exile": { "what": { "Bound": "hand" } } },
+              { "Exile": { "what": { "Bound": "hand" }, "as": "hand_exiled" } },
               {
                 "Search": {
                   "of": { "OwnerOf": { "Target": 0 } },
@@ -61,7 +61,7 @@
                   "as": "library"
                 }
               },
-              { "Exile": { "what": { "Bound": "library" } } },
+              { "Exile": { "what": { "Bound": "library" }, "as": "library_exiled" } },
               { "Shuffle": { "who": { "OwnerOf": { "Target": 0 } } } },
               {
                 "Rule": {
@@ -71,9 +71,9 @@
                       "only": {
                         "Union": [
                           { "Bound": "named" },
-                          { "Bound": "grave" },
-                          { "Bound": "hand" },
-                          { "Bound": "library" }
+                          { "Bound": "grave_exiled" },
+                          { "Bound": "hand_exiled" },
+                          { "Bound": "library_exiled" }
                         ]
                       },
                       "play": true,

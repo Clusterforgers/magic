@@ -24,7 +24,7 @@
                         "toughness": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                       }
                     },
-                    { "SetCreatureTypes": ["Vehicle"] },
+                    { "Cle2SetArtifactTypes": ["Vehicle"] },
                     { "SetTypes": ["Artifact"] },
                     { "AddKeyword": { "Crew": 2 } },
                     {

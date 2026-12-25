@@ -35,7 +35,7 @@ pub(crate) fn c11a_mana(
     // A cost without mana still takes the mana a modifier adds ("activated abilities cost {2} more").
     let own = c11a_own(
         state,
-        (player, source, rules),
+        (player, source, Some(rules)),
         price,
         price.mana.clone().unwrap_or(ManaCost::ZERO),
         announced,
@@ -67,10 +67,11 @@ pub(crate) fn loyalty_mana(
     (total != ManaCost::ZERO).then_some((total, price))
 }
 
-/// The mana of `price` with the changes the ability `rules` prints of its own cost applied.
-fn c11a_own(
+/// The mana of `price` with the changes it prints of itself applied, as `player` pays it for `source`; `rules` is the
+/// activated ability whose targets a count may read, none for a cost that announces nothing (a disguise cost).
+pub(crate) fn c11a_own(
     state: &GameState,
-    (player, source, rules): (PlayerId, ObjectId, &Ability),
+    (player, source, rules): (PlayerId, ObjectId, Option<&Ability>),
     price: &Price,
     mana: ManaCost,
     announced: Option<&Choices>,
@@ -112,7 +113,7 @@ fn c11a_own(
 /// so it is offered whenever some target makes it affordable.
 fn c11a_times(
     scope: &Scope<'_>,
-    rules: &Ability,
+    rules: Option<&Ability>,
     per: &Amount,
     announced: Option<&Choices>,
     reduces: bool,
@@ -130,7 +131,8 @@ fn c11a_times(
         return read(choices);
     }
     let unaimed = read(&Choices::default());
-    let Some(Targetable::Object(selector)) = rules.targets().first().map(|spec| &spec.what) else {
+    let first = rules.and_then(|rules| rules.targets().first());
+    let Some(Targetable::Object(selector)) = first.map(|spec| &spec.what) else {
         return unaimed;
     };
     let each = scope

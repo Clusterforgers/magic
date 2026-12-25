@@ -175,6 +175,60 @@ fn steps(effects: Value) -> Value {
     steps(json!([{"Move": {"what": {"Target": 0}, "to": {"R6502BattlefieldAs": {"mods": [{"AddSubtype": "Vampire"}]}}}}])),
     "CR 614.12"
 )]
+#[case::clread20_the_rest_of_one_kind(
+    "Look at the top four cards of your library. You may reveal a land card from among them and put it on top of your library. Put the rest on the bottom of your library in a random order.",
+    steps(json!([{"LookAtTop": {"as": "top"}}, {"Choose": {"from": {"Each": [{"In": "Library"}, {"Is": {"Bound": "top"}}, {"Type": "Land"}]}, "as": "kept", "rest_as": "rest"}}, {"Move": {"what": {"Bound": "rest"}, "to": {"Library": {"place": "Bottom"}}}}])),
+    steps(json!([{"LookAtTop": {"as": "top"}}, {"Choose": {"from": {"Each": [{"In": "Library"}, {"Is": {"Bound": "top"}}, {"Type": "Land"}]}, "as": "kept"}}, {"Move": {"what": {"Each": [{"In": "Library"}, {"Is": {"Bound": "top"}}, {"Not": {"Is": {"Bound": "kept"}}}]}, "to": {"Library": {"place": "Bottom"}}}}])),
+    "of another kind"
+)]
+#[case::clread20_the_rest_of_all_the_cards(
+    "Discard X cards. Look at the top cards.",
+    steps(json!([{"Choose": {"from": {"Each": [{"In": "Library"}, {"Is": {"Bound": "top"}}, "Other"]}, "as": "k", "rest_as": "r"}}, {"Move": {"what": {"Bound": "r"}, "to": "Hand"}}])),
+    steps(json!([{"Choose": {"from": {"Each": [{"In": "Library"}, {"Is": {"Bound": "top"}}]}, "as": "k", "rest_as": "r"}}, {"Move": {"what": {"Bound": "r"}, "to": "Hand"}}])),
+    "of another kind"
+)]
+#[case::clread20_a_vehicle_is_no_creature_type(
+    "It becomes a Vehicle artifact.",
+    json!([{"SetCreatureTypes": ["Vehicle"]}]),
+    json!([{"Cle2SetArtifactTypes": ["Vehicle"]}, {"SetCreatureTypes": ["Goblin"]}]),
+    "`Cle2SetArtifactTypes`"
+)]
+#[case::clread20_a_card_target_among_permanents(
+    "Exile up to one target nonland permanent and up to one target card from a graveyard.",
+    json!([{"Triggered": {"targets": [{"what": {"Object": [{"Not": {"Type": "Land"}}]}}, {"what": {"Object": [{"In": "Graveyard"}]}}], "effects": [{"Exile": {"what": {"Each": [{"AnyOf": [{"Is": {"Target": 0}}, {"Is": {"Target": 1}}]}]}}}]}}]),
+    json!([{"Triggered": {"targets": [{"what": {"Object": [{"Not": {"Type": "Land"}}]}}, {"what": {"Object": [{"In": "Graveyard"}]}}], "effects": [{"Exile": {"what": {"Target": 0}}}, {"Exile": {"what": {"Target": 1}}}]}}]),
+    "looked for on the battlefield"
+)]
+#[case::clread20_another_card_than_the_target(
+    "Return target card from your graveyard.",
+    json!([{"Spell": {"targets": [{"what": {"Object": [{"In": "Graveyard"}]}}], "effects": [{"Destroy": {"what": {"Each": [{"Is": {"Target": 0}}]}}}]}}]),
+    json!([{"Spell": {"targets": [{"what": {"Object": [{"In": "Graveyard"}]}}], "effects": [{"Destroy": {"what": {"Each": [{"Not": {"Is": {"Target": 0}}}]}}}, {"Exile": {"what": {"Each": [{"In": "Graveyard"}, {"Is": {"Target": 0}}]}}}]}}]),
+    "looked for on the battlefield"
+)]
+#[case::clread20_the_giver_is_sacrificed(
+    "Sacrifice this Aura. Its controller draws a card.",
+    steps(json!([{"Sacrifice": {"filter": [{"Is": "Granter"}]}}, {"Draw": {"who": {"ControllerOf": "Granter"}}}])),
+    steps(json!([{"Bind": {"what": {"ControllerOf": "Granter"}, "as": "h"}}, {"Sacrifice": {"who": {"Bound": "h"}, "filter": [{"Is": "Granter"}]}}, {"Draw": {"who": {"Bound": "h"}}}])),
+    "bind it before"
+)]
+#[case::clread20_as_many_as_it_can_find(
+    "Search target player's library for X cards and exile them.",
+    json!([{"Search": {"filter": [], "count": {"min": 0, "max": "X"}}}]),
+    json!([{"Search": {"filter": [], "count": {"min": "X", "max": "X"}}}]),
+    "CR 701.23d"
+)]
+#[case::clread20_what_was_tapped_already(
+    "Tap all creatures blocked by it. They don't untap during their controllers' next untap steps.",
+    steps(json!([{"Tap": {"as": "t"}}, {"Continuous": {"affected": {"Bound": "t"}, "mods": ["DoesntUntap"]}}])),
+    steps(json!([{"Bind": {"as": "t"}}, {"Tap": {"what": {"Bound": "t"}}}, {"Continuous": {"affected": {"Bound": "t"}, "mods": ["DoesntUntap"]}}])),
+    "already tapped"
+)]
+#[case::clread20_the_opponents_of_a_player(
+    "Each of its controller's opponents draws a card.",
+    json!([{"PlayersWhere": {"who": "EachPlayer", "test": {"Not": {"Among": {"ControllerOf": "Triggering"}}}}}]),
+    json!([{"OpponentsOf": {"ControllerOf": "Triggering"}}]),
+    "`OpponentsOf`"
+)]
 fn a_shape_is_found_in_wrong_rules_only(
     #[case] text: &str,
     #[case] wrong: Value,
@@ -445,4 +499,21 @@ fn a_wrong_time_is_found(
     let found = read(&wrong);
     assert!(found.iter().any(|one| one.contains(finding)), "{found:?}");
     assert_eq!(read(&right), Vec::<String>::new());
+}
+
+#[rstest]
+#[case::a_land_among_the_permanent_cards("Return target nonland permanent card from your graveyard to your hand.", json!([{"AnyOf": [{"Type": "Artifact"}, {"Type": "Battle"}]}]), json!([{"Not": {"Type": "Land"}}, {"AnyOf": [{"Type": "Artifact"}, {"Type": "Battle"}]}]), "nonland")]
+#[case::your_next_turn_is_before_the_upkeep("It's a creature until your next upkeep.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "until your next upkeep")]
+#[case::the_beginning_of_the_upkeep("Until the beginning of your next upkeep, you may play that card.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "next upkeep")]
+fn clread20_a_word_the_rules_leave_out_is_found(
+    #[case] text: &str,
+    #[case] wrong: Value,
+    #[case] right: Value,
+    #[case] finding: &str,
+) {
+    let found = |rules: &Value| words::check(&Text::of(&printed(text)), &Facts::of(rules));
+    let said = found(&wrong);
+    assert!(said.iter().any(|one| one.contains(finding)), "{said:?}");
+    let right = found(&right);
+    assert!(!right.iter().any(|one| one.contains(finding)), "{right:?}");
 }

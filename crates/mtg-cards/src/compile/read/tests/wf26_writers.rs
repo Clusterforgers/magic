@@ -277,7 +277,7 @@ fn wf26_that_opponent_is_that_player(#[case] text: &str, #[case] expected: Optio
     assert_eq!(texts.get(1).map(String::as_str), expected, "{text}");
 }
 
-const PERMANENT_CARD: &str = r#"{"Discard":{"who":{"Target":0},"filter":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"},{"Type":"Battle"}]}],"by":"You"}}"#;
+const PERMANENT_CARD: &str = r#"{"Discard":{"who":{"Target":0},"filter":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"Not":{"Type":"Land"}}],"by":"You"}}"#;
 
 #[rstest]
 #[case::nonland_permanent(&spell("Opponent", PERMANENT_CARD), "Target opponent reveals their hand. You choose a nonland permanent card from it. That player discards that card.", true)]

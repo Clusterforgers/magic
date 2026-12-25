@@ -6,7 +6,30 @@
     {
       "name": "Arcbound Wanderer",
       "oracle_fingerprint": "2f76bf004ea94732568c4514b33ee813",
-      "abilities": [{ "Keyword": "Sunburst" }]
+      "abilities": [
+        { "Keyword": "Sunburst" },
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
+            "targets": [{ "what": { "Object": [{ "Type": "Artifact" }, { "Type": "Creature" }] } }],
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "PutCounters": {
+                        "on": { "Target": 0 },
+                        "counter": "+1/+1",
+                        "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

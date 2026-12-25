@@ -185,3 +185,9 @@ engine: "exile that card instead" could not be applied before the exile of flash
 engine: a paradigm spell cast with flashback was exiled for good	CR 601.2b	Lier	1 plays	test
 engine: a grant to cards "not on the battlefield" reached none, and madness for its mana cost had no cost	CR 601.2b	Falkenrath Gorger	1 plays	test
 engine: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	CR 601.2b	Songcrafter Mage; Cursecloth Wrappings	5 plays	test
+the rest of a choice among cards of one kind is moved, so the cards of another kind stay on top	CR 608.2c	munda_ambush_leader planar_atlas silhana_wayfinder fertile_thicket turntimber_symbiosis_turntimber_serpentine_wood	5	validator (causes::shape)
+"nonland permanent card" is played as the permanent types but land, so an artifact land counts	CR 110.4a, 205.2a	restoration_seminar archangel_elspeth emeria_shepherd tinybones_the_pickpocket	9	reader; validator (causes::words)
+the number of targets or the divided amount of a "when you do" reads a name nothing kept	CR 603.12	loamcrafter_faun miasma_demon nyssa_of_traken swashbuckler_extraordinaire yannik_scavenging_sentinel	7	engine: `resolve/prim/reflexive.rs` writes the names in
+what a "dies" trigger saw leave is asked for by its past and found by nobody	CR 603.10a	next_of_kin cemetery_puca	2	engine: `Ref::Departed` reads the snapshots of the event
+a target card in a graveyard is looked for on the battlefield	CR 109.2a	the_spot_living_portal	1	validator (causes::shape)
+the permanent that gave the ability is asked for its controller after it is sacrificed	CR 608.2h	hold_for_ransom	1	validator (causes::shape)

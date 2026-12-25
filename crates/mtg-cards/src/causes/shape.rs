@@ -255,6 +255,102 @@ fn total_after_the_choice(value: &Value) -> bool {
         && value.pointer("/then/0/Move/what") == left
 }
 
+/// A choice among looked at cards of one kind only, whose rest a later step moves: the cards of another kind stay on top.
+fn rest_of_one_kind(rules: &Value) -> bool {
+    let mut hit = false;
+    lists(rules, &mut |steps| {
+        for (at, step) in steps.iter().enumerate() {
+            let Some(choice) = step.get("Choose") else {
+                continue;
+            };
+            let (Some(filters), Some(rest)) = (
+                choice.pointer("/from/Each").and_then(Value::as_array),
+                choice.get("rest_as").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            let place = |filter: &Value| {
+                filter.get("In").is_some()
+                    || filter.get("OwnedBy").is_some()
+                    || filter.pointer("/Is/Bound").is_some()
+            };
+            let moved = steps[at..]
+                .iter()
+                .any(|step| step.pointer("/Move/what") == Some(&bound(rest)));
+            hit = hit
+                || moved
+                    && filters.contains(&serde_json::json!({"In": "Library"}))
+                    && filters
+                        .iter()
+                        .any(|filter| filter.pointer("/Is/Bound").is_some())
+                    && !filters.iter().all(place);
+        }
+    });
+    hit
+}
+
+/// Whether the filter is met by the target `index` alone, or by it among others.
+fn is_the_target(filter: &Value, index: usize) -> bool {
+    filter.pointer("/Is/Target").and_then(Value::as_u64) == u64::try_from(index).ok()
+        || filter
+            .get("AnyOf")
+            .and_then(Value::as_array)
+            .is_some_and(|ways| ways.iter().any(|way| is_the_target(way, index)))
+}
+
+/// A target card in a graveyard that a step looks for among the permanents: a group without a zone is on the battlefield.
+fn card_target_among_permanents(ability: &Value) -> bool {
+    let Some(targets) = ability.get("targets").and_then(Value::as_array) else {
+        return false;
+    };
+    let in_a_graveyard = |spec: &Value| {
+        spec.pointer("/what/Object")
+            .and_then(Value::as_array)
+            .is_some_and(|filters| filters.contains(&serde_json::json!({"In": "Graveyard"})))
+    };
+    targets.iter().enumerate().any(|(index, spec)| {
+        in_a_graveyard(spec)
+            && ability.get("effects").is_some_and(|effects| {
+                any(effects, |key, value| {
+                    let filters = value.as_array().filter(|_| key == "Each");
+                    filters.is_some_and(|filters| {
+                        !filters.iter().any(|filter| has(filter, "In"))
+                            && filters.iter().any(|filter| is_the_target(filter, index))
+                    })
+                })
+            })
+    })
+}
+
+/// The permanent that gave the ability asked for its controller after a step sacrificed it: nobody controls it then.
+fn asks_the_gone_granter(rules: &Value) -> bool {
+    let gone = serde_json::json!([{"Is": "Granter"}]);
+    let asked = serde_json::json!({"ControllerOf": "Granter"});
+    let mut hit = false;
+    lists(rules, &mut |steps| {
+        let left = steps
+            .iter()
+            .position(|step| step.pointer("/Sacrifice/filter") == Some(&gone));
+        hit = hit || left.is_some_and(|at| steps[at + 1..].iter().any(|step| holds(step, &asked)));
+    });
+    hit
+}
+
+/// Subtypes of another card type given as creature types, so the permanent keeps what it was of that type.
+fn sets_types_of_no_creature(key: &str, value: &Value) -> bool {
+    const ARTIFACTS: [&str; 5] = ["Vehicle", "Equipment", "Treasure", "Food", "Clue"];
+    key == "SetCreatureTypes" && ARTIFACTS.iter().any(|name| has(value, name))
+}
+
+/// Permanents a step tapped that then don't untap: the name holds only those it turned.
+fn keeps_only_the_turned(first: &Value, second: &Value) -> bool {
+    let name = first.pointer("/Tap/as").and_then(Value::as_str);
+    name.is_some_and(|name| second.pointer("/Continuous/affected") == Some(&bound(name)))
+        && second
+            .pointer("/Continuous/mods")
+            .is_some_and(|mods| has(mods, "DoesntUntap"))
+}
+
 /// The shapes that are wrong by themselves.
 fn alone(rules: &Value, found: &mut Vec<String>) {
     let mut report = |wrong: bool, message: &str| {
@@ -287,6 +383,22 @@ fn alone(rules: &Value, found: &mut Vec<String>) {
         "what the permanent is as it enters is given after it entered (CR 614.12): `R6502BattlefieldAs`",
     );
     report(
+        rest_of_one_kind(rules),
+        "the rest of a choice among cards of one kind holds no card of another kind: move the cards looked at",
+    );
+    report(
+        any(rules, |_, value| card_target_among_permanents(value)),
+        "a target card in a graveyard is looked for on the battlefield: name the target itself or its zone",
+    );
+    report(
+        asks_the_gone_granter(rules),
+        "the controller of the permanent that gave the ability is asked after it is sacrificed: bind it before",
+    );
+    report(
+        any(rules, sets_types_of_no_creature),
+        "artifact types are set as creature types (CR 205.3g): `Cle2SetArtifactTypes`",
+    );
+    report(
         target_outside_its_group(rules),
         "a target with the greatest or least of a group names whose it is itself, not only in the group (CR 115.1)",
     );
@@ -299,6 +411,33 @@ fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
             found.push(message.to_owned());
         }
     };
+    report(
+        text.says("their/controller's/player's opponents")
+            && any(rules, |key, value| {
+                key == "PlayersWhere"
+                    && value.get("who").is_some_and(|who| who == "EachPlayer")
+                    && value.pointer("/test/Not/Among").is_some()
+            }),
+        "a player's opponents are played as everyone else: a teammate is no opponent (CR 102.3): `OpponentsOf`",
+    );
+    report(
+        text.says("search")
+            && !text.says("up to")
+            && !text.says("any number")
+            && any(rules, |key, value| {
+                key == "Search"
+                    && value
+                        .get("filter")
+                        .and_then(Value::as_array)
+                        .is_some_and(Vec::is_empty)
+                    && value.pointer("/count/min") == Some(&serde_json::json!(0))
+            }),
+        "a search for a number of cards of any kind may find fewer: it finds as many as it can (CR 701.23d)",
+    );
+    report(
+        !text.says("tapped this way") && in_a_row(rules, keeps_only_the_turned),
+        "what doesn't untap is only what the step turned: a permanent already tapped is meant too",
+    );
     report(
         has(rules, "AnyType") && !text.says("any type"),
         "mana of any type may be spent, the text allows any color (CR 609.4b)",

@@ -95,6 +95,7 @@ impl Script<'_> {
             }
             if kind == "CostModifier" {
                 found.extend(self.costs_less(body, place));
+                found.extend(self.equips_for_less(body, place));
                 if found.is_empty() {
                     found.extend(self.more_costs(body, place));
                 }

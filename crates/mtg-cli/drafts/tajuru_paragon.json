@@ -32,7 +32,6 @@
                     "Each": [
                       { "In": "Library" },
                       { "Is": { "Bound": "top" } },
-                      { "Type": "Creature" },
                       { "SharesSubtype": "This" }
                     ]
                   },

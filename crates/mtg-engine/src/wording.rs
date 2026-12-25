@@ -2289,6 +2289,10 @@ mod tests {
         r#"{"what":{"Object":[{"Not":{"Type":"Land"}},{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"},{"Type":"Battle"}]},{"In":"Graveyard"},{"OwnedBy":"You"}]}}"#,
         "target nonland permanent card in your graveyard"
     )]
+    #[case::a_nonland_permanent_card_as_the_compiler_writes_it(
+        r#"{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"Not":{"Type":"Land"}},{"In":"Graveyard"},{"OwnedBy":"You"}]}}"#,
+        "target nonland permanent card in your graveyard"
+    )]
     #[case::a_permanent_card_without_its_nonland(
         r#"{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"},{"Type":"Battle"}]},{"In":"Graveyard"}]}}"#,
         "target nonland permanent card in a graveyard"

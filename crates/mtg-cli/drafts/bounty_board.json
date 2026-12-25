@@ -33,24 +33,10 @@
               }
             },
             "effects": [
-              {
-                "Draw": {
-                  "who": {
-                    "PlayersWhere": {
-                      "who": "EachPlayer",
-                      "test": { "Not": { "Among": { "ControllerOf": "Triggering" } } }
-                    }
-                  }
-                }
-              },
+              { "Draw": { "who": { "OpponentsOf": { "ControllerOf": "Triggering" } } } },
               {
                 "GainLife": {
-                  "who": {
-                    "PlayersWhere": {
-                      "who": "EachPlayer",
-                      "test": { "Not": { "Among": { "ControllerOf": "Triggering" } } }
-                    }
-                  },
+                  "who": { "OpponentsOf": { "ControllerOf": "Triggering" } },
                   "amount": 2
                 }
               }

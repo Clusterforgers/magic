@@ -46,25 +46,24 @@
                   "as": "token"
                 }
               },
+              { "Bind": { "what": "You", "as": "next" } },
+              { "Let": { "as": "turn", "amount": "TurnNumber" } },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+                  "when": { "StepBegins": { "step": "End", "whose": "You" } },
+                  "once": false,
+                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
                   "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                        "this_turn": true,
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "filter": [{ "Is": { "Bound": "token" } }],
-                              "count": { "Count": [{ "Is": { "Bound": "token" } }] }
-                            }
-                          }
-                        ]
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "token" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "token" } }] }
                       }
                     }
-                  ]
+                  ],
+                  "intervening_if": {
+                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                  }
                 }
               }
             ]

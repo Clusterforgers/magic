@@ -59,9 +59,11 @@
                           { "Type": "Battle" },
                           { "Type": "Creature" },
                           { "Type": "Enchantment" },
+                          { "Type": "Land" },
                           { "Type": "Planeswalker" }
                         ]
                       },
+                      { "Not": { "Type": "Land" } },
                       { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } },
                       { "In": "Graveyard" },
                       { "OwnedBy": "You" }

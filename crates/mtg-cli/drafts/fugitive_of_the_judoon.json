@@ -57,41 +57,12 @@
             "when": { "Chapter": { "number": 3 } },
             "effects": [
               {
-                "May": {
-                  "effects": [
-                    {
-                      "Choose": {
-                        "from": { "Each": [{ "Subtype": "Human" }, { "ControlledBy": "You" }] },
-                        "as": "human"
-                      }
-                    },
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "Type": "Artifact" },
-                            { "ControlledBy": "You" },
-                            { "Not": { "Is": { "Bound": "human" } } }
-                          ]
-                        },
-                        "as": "artifact"
-                      }
-                    },
-                    {
-                      "Together": {
-                        "effects": [
-                          { "Exile": { "what": { "Bound": "human" } } },
-                          { "Exile": { "what": { "Bound": "artifact" } } }
-                        ]
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": "Performed",
-                  "then": [
+                "Pay": {
+                  "cost": [
+                    { "ExilePermanents": { "filter": [{ "Subtype": "Human" }] } },
+                    { "ExilePermanents": { "filter": [{ "Type": "Artifact" }] } }
+                  ],
+                  "paid": [
                     { "Search": { "filter": [{ "Subtype": "Doctor" }], "as": "doctor" } },
                     { "Move": { "what": { "Bound": "doctor" }, "to": { "Battlefield": {} } } },
                     { "Shuffle": {} }

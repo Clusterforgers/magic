@@ -117,13 +117,21 @@ fn rk4_one_card_of_each_kind(#[case] json: &str, #[case] same: bool) {
     assert_eq!(reads(json, GIFT_TEXT), same);
 }
 
-const ATLAS: &str = r#"{"Spell":{"effects":[{"May":{"effects":[{"LookAtTop":{"count":4,"as":"top"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Land"}]},"count":{"min":0,"max":1},"as":"kept","rest_as":"rest"}},{"Reveal":{"what":{"Bound":"kept"}}},{"Move":{"what":{"Bound":"kept"},"to":{"Library":{"place":"Top"}}}},{"Move":{"what":{"Bound":"rest"},"to":{"Library":{"place":"Bottom","order":"Random"}}}}]}}]}}"#;
+const ATLAS: &str = r#"{"Spell":{"effects":[{"May":{"effects":[{"LookAtTop":{"count":4,"as":"top"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Land"}]},"count":{"min":0,"max":1},"as":"kept"}},{"Reveal":{"what":{"Bound":"kept"}}},{"Move":{"what":{"Bound":"kept"},"to":{"Library":{"place":"Top"}}}},{"Move":{"what":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Not":{"Is":{"Bound":"kept"}}}]},"to":{"Library":{"place":"Bottom","order":"Random"}}}}]}}]}}"#;
+/// The cards of the look but the one kept.
+const BUT_THE_KEPT: &str =
+    r#"{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Not":{"Is":{"Bound":"kept"}}}]}"#;
 const ATLAS_TEXT: &str = "You may look at the top four cards of your library. If you do, reveal up to one land card from among them, then put that card on top of your library and the rest on the bottom in a random order.";
 
 #[rstest]
 #[case::printed(ATLAS, true)]
 // The cards looked at hold the one kept on top, which would go below with them.
-#[case::all_below(&ATLAS.replace(r#"{"Bound":"rest"}"#, r#"{"Bound":"top"}"#), false)]
+#[case::all_below(&ATLAS.replace(BUT_THE_KEPT, r#"{"Bound":"top"}"#), false)]
+// What the choice leaves are lands alone: a card of another kind would stay on top.
+#[case::clread20_the_other_lands_below(
+    &ATLAS.replace(r#""as":"kept"}"#, r#""as":"kept","rest_as":"rest"}"#).replace(BUT_THE_KEPT, r#"{"Bound":"rest"}"#),
+    false
+)]
 #[case::must(&ATLAS.replace(r#""min":0"#, r#""min":1"#), false)]
 fn rk4_a_look_you_may_take(#[case] json: &str, #[case] same: bool) {
     assert_eq!(reads(json, ATLAS_TEXT), same);

@@ -28,16 +28,20 @@
                   "this_turn": true,
                   "effects": [
                     {
-                      "Tap": {
+                      "Bind": {
                         "what": {
-                          "Each": [{ "Type": "Creature" }, { "BlockedBy": { "Bound": "those" } }]
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "BlockedThisTurnBy": { "Bound": "those" } }
+                          ]
                         },
-                        "as": "tapped"
+                        "as": "blocked"
                       }
                     },
+                    { "Tap": { "what": { "Bound": "blocked" } } },
                     {
                       "Continuous": {
-                        "affected": { "Bound": "tapped" },
+                        "affected": { "Bound": "blocked" },
                         "mods": ["DoesntUntap"],
                         "duration": "NextUntapStep"
                       }

@@ -388,7 +388,7 @@ Rules that change how the game is played (`Effect::Rule`, `Ability::Rule`; [card
 - A `MayCast` that names "it" after its source or subject left the battlefield covers the card it became, one zone change on (`rules.rs`, `clread13_permitted`). A move to the top or bottom of a library asks for no order when the next step shuffles that library (`move_to.rs`, `clread13_shuffled_next`).
 - Cast permissions: the uses of a `MayCast` with `once` or `limit` count for the effect that gives it, so each resolution brings a permission of its own; a static one counts on its source (`GameState::p158_limit_uses`). A use counts against the permission the card is played through (`rules::counted_permission`), one that counts nothing first; another player's graveyard, hand or top card is reached only when it names the owner or cards (`Cast::covers`). Pay-more-for-flash is an `AltCast`.
 - The Ring's levels are no objects: the layers give the bearer each level, and a level's ability is `Grant::Ring { player, level }`; delayed triggers keep their ability's origin (`DelayedCreated.origin`).
-- Morph, megamorph and disguise costs may have non-mana parts (`announce/turn_up.rs`); `ReplaceBy::PayOrGraveyard` (Mox Diamond) pays as the permanent enters.
+- Morph, megamorph and disguise costs may have non-mana parts (`announce/turn_up.rs`) and changes they print of themselves (`CostPart::Changed`: "This cost is reduced by {1} for each ..."); `ReplaceBy::PayOrGraveyard` (Mox Diamond) pays as the permanent enters.
 
 ## Phasing
 

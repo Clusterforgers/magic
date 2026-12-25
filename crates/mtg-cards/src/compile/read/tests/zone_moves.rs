@@ -119,7 +119,7 @@ fn abilities_that_move_cards_between_zones_read_and_write_back(#[case] text: &st
 #[rstest]
 #[case::a_nonland_permanent(
     "Return target nonland permanent card from your graveyard to your hand.",
-    r#"{"Spell":{"targets":[{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"}]},{"In":"Graveyard"},{"OwnedBy":"You"}]}}],"effects":[{"Move":{"what":{"Target":0},"to":"Hand"}}]}}"#
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"Not":{"Type":"Land"}},{"In":"Graveyard"},{"OwnedBy":"You"}]}}],"effects":[{"Move":{"what":{"Target":0},"to":"Hand"}}]}}"#
 )]
 #[case::with_a_mana_value(
     "Return target permanent card with mana value 3 or less from your graveyard to the battlefield.",

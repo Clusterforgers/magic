@@ -2196,13 +2196,22 @@ impl<'a> Scope<'a> {
     }
 
     /// The objects the reference named that moved once since, each as the object it was before the move, when the
-    /// resolution kept a record of it (CR 400.7, 608.2h). An object with no record is nobody.
+    /// resolution or the event that triggered kept a record of it (CR 400.7, 603.10a, 608.2h). An object with no record
+    /// is nobody.
     fn departed_of(&self, of: &Ref) -> Result<Vec<Target>, ResolveError> {
         let mut found: Vec<Target> = Vec::new();
         let left = |id, counter| {
-            self.departed
+            let gone = |id| {
+                self.state
+                    .object(id)
+                    .is_none_or(|now| now.counter() != counter)
+            };
+            let held = self.cause.into_iter().flat_map(|cause| &cause.snapshots);
+            (self
+                .departed
                 .iter()
-                .any(|shot| shot.id == id && shot.counter == counter)
+                .chain(held.filter(|shot| gone(shot.id))))
+            .any(|shot| shot.id == id && shot.counter == counter)
         };
         for named in self.objects(of)? {
             // A target that was destroyed is still named as what it was, so it is the object itself.
@@ -5624,6 +5633,20 @@ mod tests {
             [PlayerId(1)],
             "the card now in the graveyard answers to its owner"
         );
+        // CR 603.10a: a "dies" trigger reads the creature its event saw leave.
+        let mut cause = crate::abilities::Cause {
+            subjects: vec![Target::Object(new)],
+            snapshots: departed.to_vec(),
+            ..crate::abilities::Cause::default()
+        };
+        scope.departed = &[];
+        let seen = cause.clone();
+        scope.cause = Some(&seen);
+        let died = r#"{"ControllerOf":{"Departed":"Triggering"}}"#;
+        assert_eq!(seats(&scope, died), [PlayerId(0)]);
+        cause.snapshots.clear();
+        scope.cause = Some(&cause);
+        assert_eq!(seats(&scope, died), []);
     }
 
     #[test]

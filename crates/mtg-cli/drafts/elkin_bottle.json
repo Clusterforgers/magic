@@ -17,7 +17,7 @@
                   "rule": {
                     "MayCast": { "from": "Exile", "only": { "Bound": "exiled" }, "play": true }
                   },
-                  "duration": "UntilYourNextTurn"
+                  "duration": "UntilYourNextUpkeep"
                 }
               }
             ]

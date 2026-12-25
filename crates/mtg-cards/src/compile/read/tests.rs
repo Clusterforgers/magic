@@ -1291,6 +1291,7 @@ mod clread17_impulse;
 mod clread17_mana_value_size;
 mod clread18_suspended;
 mod clread19_removed;
+mod clread20_aimed;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;

@@ -566,11 +566,7 @@ impl Script<'_> {
                 &format!("~ costs {mana} {change} to cast if it targets"),
             )
         {
-            return self
-                .one_of(targets, false, &on)
-                .into_iter()
-                .map(|(on, _)| on)
-                .collect();
+            return self.aimed_at(targets, &on);
         }
         for on in &starts {
             let Some(per) = body.get("per") else {
