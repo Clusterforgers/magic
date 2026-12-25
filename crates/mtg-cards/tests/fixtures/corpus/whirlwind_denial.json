@@ -1,36 +1,35 @@
 {
   "object": "card",
-  "id": "9e127856-bedd-40a9-9e8e-d1f9fbefe07d",
+  "id": "83b68363-173e-4a2b-b5ed-7e759e2c3e33",
   "oracle_id": "ba9e129d-a3cf-431c-93af-f2e4902d40a0",
   "multiverse_ids": [
-    476332
+    682674
   ],
-  "mtgo_id": 79286,
-  "arena_id": 70592,
-  "tcgplayer_id": 206840,
-  "cardmarket_id": 430984,
+  "arena_id": 93170,
+  "tcgplayer_id": 590162,
+  "cardmarket_id": 796457,
   "name": "Whirlwind Denial",
   "lang": "en",
-  "released_at": "2020-01-24",
-  "uri": "https://api.scryfall.com/cards/9e127856-bedd-40a9-9e8e-d1f9fbefe07d",
-  "scryfall_uri": "https://scryfall.com/card/thb/81/whirlwind-denial?utm_source=api",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/83b68363-173e-4a2b-b5ed-7e759e2c3e33",
+  "scryfall_uri": "https://scryfall.com/card/j25/388/whirlwind-denial?utm_source=api",
   "layout": "normal",
   "highres_image": true,
   "image_status": "highres_scan",
-  "image_updated_at": "2026-07-13T08:32:53Z",
+  "image_updated_at": "2026-07-13T02:12:25Z",
   "image_uris": {
-    "small": "https://cards.scryfall.io/small/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.jpg?1783931573",
-    "normal": "https://cards.scryfall.io/normal/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.jpg?1783931573",
-    "large": "https://cards.scryfall.io/large/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.jpg?1783931573",
-    "png": "https://cards.scryfall.io/png/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.png?1783931573",
-    "art_crop": "https://cards.scryfall.io/art_crop/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.jpg?1783931573",
-    "border_crop": "https://cards.scryfall.io/border_crop/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.jpg?1783931573",
-    "thumb": "https://cards.scryfall.io/thumb/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.webp?1783931573",
-    "grid": "https://cards.scryfall.io/grid/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.webp?1783931573",
-    "display": "https://cards.scryfall.io/display/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.webp?1783931573",
-    "art": "https://cards.scryfall.io/art/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.webp?1783931573",
-    "crop": "https://cards.scryfall.io/crop/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.webp?1783931573",
-    "jpeg": "https://cards.scryfall.io/normal/front/9/e/9e127856-bedd-40a9-9e8e-d1f9fbefe07d.jpg?1783931573"
+    "small": "https://cards.scryfall.io/small/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.jpg?1783908745",
+    "normal": "https://cards.scryfall.io/normal/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.jpg?1783908745",
+    "large": "https://cards.scryfall.io/large/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.jpg?1783908745",
+    "png": "https://cards.scryfall.io/png/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.png?1783908745",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.jpg?1783908745",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.jpg?1783908745",
+    "thumb": "https://cards.scryfall.io/thumb/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.webp?1783908745",
+    "grid": "https://cards.scryfall.io/grid/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.webp?1783908745",
+    "display": "https://cards.scryfall.io/display/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.webp?1783908745",
+    "art": "https://cards.scryfall.io/art/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.webp?1783908745",
+    "crop": "https://cards.scryfall.io/crop/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.webp?1783908745",
+    "jpeg": "https://cards.scryfall.io/normal/front/8/3/83b68363-173e-4a2b-b5ed-7e759e2c3e33.jpg?1783908745"
   },
   "mana_cost": "{2}{U}",
   "cmc": 3.0,
@@ -69,35 +68,33 @@
     "tlr": "legal"
   },
   "games": [
-    "arena",
     "paper",
-    "mtgo"
+    "arena"
   ],
   "reserved": false,
   "game_changer": false,
-  "foil": true,
+  "foil": false,
   "nonfoil": true,
   "finishes": [
-    "nonfoil",
-    "foil"
+    "nonfoil"
   ],
   "oversized": false,
   "promo": false,
-  "reprint": false,
+  "reprint": true,
   "variation": false,
-  "set_id": "5f23a78d-cda1-462a-8be3-a62b40c34913",
-  "set": "thb",
-  "set_name": "Theros Beyond Death",
-  "set_type": "expansion",
-  "set_uri": "https://api.scryfall.com/sets/5f23a78d-cda1-462a-8be3-a62b40c34913",
-  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Athb&unique=prints",
-  "scryfall_set_uri": "https://scryfall.com/sets/thb?utm_source=api",
-  "rulings_uri": "https://api.scryfall.com/cards/9e127856-bedd-40a9-9e8e-d1f9fbefe07d/rulings",
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/83b68363-173e-4a2b-b5ed-7e759e2c3e33/rulings",
   "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aba9e129d-a3cf-431c-93af-f2e4902d40a0&unique=prints",
-  "collector_number": "81",
+  "collector_number": "388",
   "digital": false,
   "rarity": "uncommon",
-  "flavor_text": "\"No, no, and ... no.\"",
+  "flavor_text": "\"No, no, and . . . no.\"",
   "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
   "artist": "Lie Setiawan",
   "artist_ids": [
@@ -108,32 +105,27 @@
   "frame": "2015",
   "full_art": false,
   "textless": false,
-  "booster": true,
+  "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 6401,
-  "penny_rank": 3822,
-  "preview": {
-    "source": "PC Gamer",
-    "source_uri": "https://www.pcgamer.com/new-magic-the-gathering-card-threatens-to-shut-down-spellcasters/",
-    "previewed_at": "2020-01-06"
-  },
+  "edhrec_rank": 6491,
+  "penny_rank": 3887,
   "prices": {
-    "usd": "0.11",
-    "usd_foil": "0.31",
+    "usd": "0.32",
+    "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.13",
-    "eur_foil": "0.31",
-    "tix": "0.03"
+    "eur": "0.15",
+    "eur_foil": null,
+    "tix": null
   },
   "related_uris": {
-    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=476332&printed=false",
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=682674&printed=false",
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWhirlwind%2BDenial",
     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWhirlwind%2BDenial",
     "edhrec": "https://edhrec.com/route/?cc=Whirlwind+Denial"
   },
   "purchase_uris": {
-    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F206840%3Fpage%3D1",
-    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=430984&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-    "cardhoarder": "https://www.cardhoarder.com/cards/79286?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590162%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796457&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Whirlwind+Denial&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
   }
 }
