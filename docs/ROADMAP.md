@@ -64,6 +64,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ch1) Players and spectators talk in one chat with emoji by `:name:`, `@name`, reactions to lines and to the table, and speech bubbles (`docs/chat.md`)
 - [ ] (ch2) A line can hold a GIF from KLIPY, off until the server has a key (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
+- [ ] (fb1) Players give brief feedback with help in wording it and see what became of it; an admin reads and plans it, and nothing written acts by itself (`docs/feedback.md`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
