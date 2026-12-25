@@ -144,6 +144,7 @@ mod secret;
 mod server;
 mod session;
 mod stack_stops;
+mod stats;
 mod stops;
 mod store;
 mod table;

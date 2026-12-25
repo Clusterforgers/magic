@@ -31,10 +31,11 @@ use crate::delves::Delves;
 use crate::images::{self, Images};
 use crate::records::RecordError;
 use crate::registry::{Registry, ResumeReport};
+use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
     api, bulk_reads, client_errors, deck_groups, decks, delves, favourites, fix_marks, lobbies,
-    my_games, precon_api, prefs, printings, reads, tournaments, tutorial, ws,
+    my_games, precon_api, prefs, printings, reads, stats, tournaments, tutorial, ws,
 };
 
 struct Inner {
@@ -47,15 +48,18 @@ struct Inner {
     tournaments: Option<Tournaments>,
     /// The Delves runs; `None` without a database.
     delves: Option<Delves>,
+    /// The player statistics; `None` without a database.
+    stats: Option<Stats>,
     stop: watch::Receiver<bool>,
     sessions: mpsc::Sender<()>,
 }
 
-/// What a server keeps in its database besides games and accounts; both `None` without one.
+/// What a server keeps in its database besides games and accounts; all `None` without one.
 struct Stores {
     cards: Option<CardSource>,
     tournaments: Option<Tournaments>,
     delves: Option<Delves>,
+    stats: Option<Stats>,
 }
 
 /// What every handler can reach. Cheap to clone.
@@ -93,6 +97,11 @@ impl AppState {
         self.inner.delves.as_ref()
     }
 
+    /// The player statistics, for their endpoints; `None` on a server without a database.
+    pub(crate) fn stats(&self) -> Option<&Stats> {
+        self.inner.stats.as_ref()
+    }
+
     /// Whether shutdown has begun.
     pub(crate) fn stopping(&self) -> bool {
         *self.inner.stop.borrow()
@@ -128,6 +137,7 @@ impl Server {
             cards: None,
             tournaments: None,
             delves: None,
+            stats: None,
         };
         Server::with_registry(config, registry, auth, stores, ResumeReport::default())
     }
@@ -160,6 +170,7 @@ impl Server {
             .map_err(|error| RecordError::Unavailable(error.to_string()))?;
         let tournaments = Tournaments::new(pool.clone());
         let delves = Delves::new(pool.clone());
+        let stats = Stats::new(pool.clone());
         let late_delves = Delves::new(pool.clone());
         let registry = Registry::with_card_source(&config, pool, cards.clone());
         let (resumed, late) = registry.resume_and_late().await?;
@@ -187,6 +198,7 @@ impl Server {
             cards: Some(cards),
             tournaments: Some(tournaments),
             delves: Some(delves),
+            stats: Some(stats),
         };
         Ok(Server::with_registry(
             config, registry, auth, stores, resumed,
@@ -215,6 +227,7 @@ impl Server {
                 cards: stores.cards,
                 tournaments: stores.tournaments,
                 delves: stores.delves,
+                stats: stores.stats,
                 stop: stop_receiver,
                 sessions,
             }),
@@ -258,6 +271,8 @@ impl Server {
         let upkeep = state.auth().spawn_upkeep(state.stop());
         // Holds the state, so it ends on the stop signal before the sessions can drain.
         let settler = crate::delves::spawn_settler(state.clone());
+        // Holds the state too.
+        let counter = stats::spawn_writer(state.clone());
         // The first visitor should not wait for the card library; the build stays off the runtime's workers.
         let warming = state.cards().cloned().map(|cards| {
             tokio::spawn(async move {
@@ -306,6 +321,9 @@ impl Server {
         if let Some(settler) = settler {
             settler.abort();
         }
+        if let Some(counter) = counter {
+            counter.abort();
+        }
         // It stops by itself; a write it is in is let finish (`WRITE_LIMIT`).
         if let Some(writer) = choice_writer {
             let _ = writer.await;
@@ -330,6 +348,19 @@ fn deck_group_routes() -> Router<AppState> {
         .route(
             "/api/deck-groups/{id}",
             patch(deck_groups::change).delete(deck_groups::remove),
+        )
+}
+
+/// The player statistics: the circle, one player, two of them, one game, and who may see them.
+fn stats_routes() -> Router<AppState> {
+    Router::new()
+        .route("/api/stats/players", get(stats::circle))
+        .route("/api/stats/players/{user}", get(stats::player))
+        .route("/api/stats/between/{user}/{other}", get(stats::between))
+        .route("/api/stats/games/{id}", get(stats::game))
+        .route(
+            "/api/stats/sharing",
+            get(stats::sharing).put(stats::set_sharing),
         )
 }
 
@@ -524,6 +555,7 @@ pub(crate) fn router(state: AppState) -> Router {
         .merge(account_routes())
         .merge(delve_routes())
         .merge(tournament_routes())
+        .merge(stats_routes())
         .route("/api/me/prefs", get(prefs::get).put(prefs::put))
         .route("/api/me/games", get(my_games::list))
         .route("/api/me/games/{id}", delete(my_games::remove))

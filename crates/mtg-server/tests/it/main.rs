@@ -127,6 +127,7 @@ mod pg_resume_lobby_decks;
 mod pg_seat_decks;
 mod pg_slow_resume;
 mod pg_spectators;
+mod pg_stats;
 mod pg_store;
 mod pg_team_games;
 mod pg_tournaments;

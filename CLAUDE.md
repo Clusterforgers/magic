@@ -1,9 +1,9 @@
 # Magic web platform
 
-Browser-hosted Magic: The Gathering for friends. Rust backend + engine, React/TypeScript client, Postgres. Design: `docs/PLAN.md`. Work order: `docs/ROADMAP.md` (Order of work); card items: `docs/cards-backlog.md`; agent briefs: `docs/agents.md`. Design notes: `docs/engine.md`, `docs/cards-dsl.md`, `docs/protocol.md`, `docs/server.md`, `docs/web.md`, `docs/ui-design.md` (UX principles), `docs/ui-measure.md` (is a new interface better), `docs/deck-check.md`, `docs/tutorial.md`, `docs/delves.md`, `docs/bots.md`, `docs/data-sources.md`, `docs/deploy.md`, `docs/testing.md`, `docs/performance.md`.
+Browser-hosted Magic: The Gathering for friends. Rust backend + engine, React/TypeScript client, Postgres. Design: `docs/PLAN.md`. Work order: `docs/ROADMAP.md` (Order of work); card items: `docs/cards-backlog.md`; agent briefs: `docs/agents.md`. Design notes: `docs/engine.md`, `docs/cards-dsl.md`, `docs/protocol.md`, `docs/server.md`, `docs/web.md`, `docs/ui-design.md` (UX principles), `docs/ui-measure.md` (is a new interface better), `docs/deck-check.md`, `docs/tutorial.md`, `docs/delves.md`, `docs/bots.md`, `docs/player-stats.md`, `docs/data-sources.md`, `docs/deploy.md`, `docs/testing.md`, `docs/performance.md`.
 
 ## Layout
-- `crates/mtg-core` shared value types · `mtg-engine` rules engine (no IO) · `mtg-cards` card DSL and compiler · `mtg-import` Scryfall/MTGJSON/deck parsing · `mtg-db` Postgres schema + repositories · `mtg-cli` card data, compile, coverage · `mtg-protocol` wire types · `mtg-server` axum + sqlx · `mtg-campaign` Delves · `mtg-testkit` scenarios/invariants/bots
+- `crates/mtg-core` shared value types · `mtg-engine` rules engine (no IO) · `mtg-cards` card DSL and compiler · `mtg-import` Scryfall/MTGJSON/deck parsing · `mtg-db` Postgres schema + repositories · `mtg-cli` card data, compile, coverage · `mtg-protocol` wire types · `mtg-server` axum + sqlx · `mtg-campaign` Delves · `mtg-stats` player statistics · `mtg-testkit` scenarios/invariants/bots
 - `web/` React + Vite + Tailwind + shadcn/ui + TanStack Router client; live game state in a zustand store keyed by object id
 
 ## Rules of the house

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.version AS \"version?\", f.failure FROM games g\n               JOIN seats s ON s.game_id = g.id AND s.user_id = $2\n               LEFT JOIN game_facts f ON f.game_id = g.id\n               WHERE g.id = $1 AND g.status = 'finished'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_facts",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "failure",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game_facts",
+            "name": "failure"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "08e96ec6a3164c4c047e9805dca12d4712d4e8b05ad69e42754b9f94d77a6958"
+}

@@ -40,6 +40,8 @@ enum Key {
     FavouriteWrite(UserId),
     /// Requests to the read endpoints one account made, answered or not.
     ReadRequest(UserId),
+    /// Requests to the statistics one account made, answered or not.
+    StatsRequest(UserId),
     /// Marks and unmarks of cards to fix one account made.
     FixMarkWrite(UserId),
     /// Join code lookups from one network that were started and did not (yet) find a game.
@@ -59,6 +61,7 @@ fn window_of(limits: &AttemptLimits, key: &Key) -> Duration {
         Key::ListAddress(_)
         | Key::PreconAddress(_)
         | Key::ReadRequest(_)
+        | Key::StatsRequest(_)
         | Key::ClientErrorAddress(_) => limits.lobby_window,
         Key::LoginAddress(_)
         | Key::LoginName(_)
@@ -301,6 +304,12 @@ impl Throttle {
         self.admit(now, &wanted).map(|_| ())
     }
 
+    /// Counts a request of `user` for statistics, or says to wait. Every request counts and nothing hands it back.
+    pub(crate) fn begin_stats(&self, now: Instant, user: UserId) -> Result<(), Blocked> {
+        let wanted = [(Key::StatsRequest(user), self.limits.stats_requests_per_user)];
+        self.admit(now, &wanted).map(|_| ())
+    }
+
     /// Counts one attempt on every key in `wanted` if none is at its limit; returns the keys
     /// counted and whether any of them has now reached its limit. Nothing is counted when any key
     /// is full.
@@ -392,6 +401,7 @@ mod tests {
             precon_requests_per_ip: 3,
             favourite_writes_per_user: 3,
             read_requests_per_user: 3,
+            stats_requests_per_user: 3,
             fix_mark_writes_per_user: 3,
             client_errors_per_ip: 2,
         }

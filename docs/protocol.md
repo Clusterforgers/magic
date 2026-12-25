@@ -186,6 +186,7 @@ The account, card, deck, precon, game-browser, preference and tournament endpoin
 - `RANDOM_PRECON_DECK` (`random:precon`) and `RANDOM_OWN_DECK` (`random:mine[:<group id>]`) name a drawn deck ([server.md](server.md), Choosing a deck); `DecksRevealed { decks }` tells the real names at the start.
 - A deck with no known card answers `DeckBlockedBody` (`empty`); legality never refuses a deck. `SeatDeck.warnings` counts broken table rules, never which.
 - A deck line's `by_hand` makes the game host the card as manual and the check report it `manual` (`ReportCard.by_hand`).
+- `rest/stats.rs` holds the player statistics ([player-stats.md](player-stats.md), Facts), each answer with the `version` of its definitions. A game that is over and not counted yet is `404 not_counted` with `Retry-After`; `tests/fixtures/stats.json` is one answer of every kind.
 - Lobby rows and `GameInfo` carry no token, code or link; seat tokens travel as `Authorization: Bearer <token>`. `POST /api/games` has a hand-written body (`web/src/net/api.ts`); an out-of-range `house_rules` value is 400 `invalid_request` naming the `field`.
 - Picture endpoints answer bytes ([server.md](server.md), Pictures): `404 no_image` (draw the text face), `502 image_unavailable`. Clients never load Scryfall links from `ImageLinks` directly.
 - `rest_*.rs` and `seat_deck.rs` in `tests/it/` check round trips, keys, error codes and bindings.

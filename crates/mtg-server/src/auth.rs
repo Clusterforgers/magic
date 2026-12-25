@@ -100,6 +100,22 @@ impl Auth {
             })
     }
 
+    /// Counts a request of `user` for statistics against `AttemptLimits::stats_requests_per_user`, or says to wait with
+    /// 429 `rate_limited` and `Retry-After`.
+    pub(crate) fn admit_stats(&self, user: UserId) -> Result<(), ApiError> {
+        self.throttle
+            .begin_stats(Instant::now(), user)
+            .map_err(|blocked| {
+                let seconds = blocked.seconds();
+                ApiError::new(
+                    StatusCode::TOO_MANY_REQUESTS,
+                    DeckErrorCode::RateLimited.as_str(),
+                    format!("too many requests for statistics; try again in {seconds} seconds"),
+                )
+                .with_header(RETRY_AFTER, HeaderValue::from(seconds))
+            })
+    }
+
     /// Counts a star or an unstar of a precon by `user` against `AttemptLimits::favourite_writes_per_user`, or
     /// says to wait with 429 `rate_limited` and `Retry-After`.
     pub(crate) fn admit_favourite_write(&self, user: UserId) -> Result<(), ApiError> {

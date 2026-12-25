@@ -25,7 +25,7 @@ Nothing whose time depends on a card, a deck or a game runs on the runtime's wor
 | Moves, auto passes, clocks that run out, views, forecasts, the words of a question, snapshots, manual actions, take-backs | Game pool, as one work of the game (`table.rs`, `game_pool.rs`) |
 | Resume and the rebuild after a lost log or a given-up work | Game pool, with four times the limit (`RESUME_LIMITS`) |
 | Bot answers | Blocking threads under the thinking slots (`Thinkers`), each with a deadline |
-| Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight | Blocking threads (`cards::off_runtime`) |
+| Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight, counting an ended game | Blocking threads (`cards::off_runtime`) |
 | Replays | Threads of their own (`ReplayBuild`) |
 | Recipes, fingerprints and format checks when a game is made or loaded, Delves folds | Runtime workers: one pass over the deck or the run, with no words and no search |
 
@@ -288,6 +288,16 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 ### Account preferences
 
 `prefs.rs` and `PrefsRepo` keep across browsers the default stops, "End my turn by hand", the always-yield list (at most `MAX_AUTO_YIELDS`), the auto choices, the hand sort (`hand_sort`) and Full Control held (`full_control_held`). Unsaved stops default to the own declare attackers and postcombat main (`default_stops`); a saved empty list stays empty. `PUT /api/me/prefs` takes at most `MAX_DEFAULT_STOPS` stops, one per side and step; bodies at most 8 KiB.
+
+### Player statistics
+
+`stats.rs` and `stats/` answer `GET /api/stats/*` ([player-stats.md](player-stats.md), Facts). `game_facts` and `seat_facts` hold what `mtg-stats` counts in a finished game, with the version of the definitions; both are derived and can be dropped at any time.
+
+- The writer (`stats/writer.rs`) hears of each ended game as the Delves settler does, so the table never waits for it. `Registry::count_game` reads the recipe and the raw log, and builds the table and folds on a blocking thread; stored games are only read.
+- Older games, and all of them after `FACTS_VERSION` changed, are counted newest first, one at a time: a pause of 200 ms between two while nobody plays, 30 s while somebody does, 1 min after a database error. A game that cannot be counted keeps its reason in `game_facts.failure`, is awaited by nobody and is tried again at the next start.
+- A deck that changed since the game is no hindrance: the count ignores the recipe's fingerprints.
+- Facts read once stay in memory (at most 5,000 games); who sat where, usernames and the sharing switch (`users.show_stats`) are read for every request, so a switch or a removed account counts at once.
+- 401 without a session, 404 for an account that is not to be seen and for one that does not exist, 429 past `AttemptLimits::stats_requests_per_user`, 503 without a database.
 
 ### Fix marks
 

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO seat_facts (game_id, seat, bot, deck, deck_public, facts)\n             SELECT $1, t.seat, t.bot, t.deck, t.deck_public, t.facts\n             FROM unnest($2::int4[], $3::bool[], $4::text[], $5::bool[], $6::jsonb[])\n                  AS t(seat, bot, deck, deck_public, facts)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4Array",
+        "BoolArray",
+        "TextArray",
+        "BoolArray",
+        "JsonbArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2153565d3e906ff956dad799bb7140d684e11cb0601407eb4edd3650cfb1504f"
+}

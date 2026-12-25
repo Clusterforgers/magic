@@ -59,6 +59,16 @@ impl PgEventStore {
         Ok(events)
     }
 
+    /// The game's events in order as they are stored, for a reader that copes with those it does not know.
+    pub(crate) async fn read_raw(&self, game: GameId) -> Result<Vec<Value>, StoreError> {
+        Ok(sqlx::query_scalar!(
+            "SELECT event FROM game_events WHERE game_id = $1 ORDER BY seq",
+            game.uuid(),
+        )
+        .fetch_all(&self.pool)
+        .await?)
+    }
+
     async fn append_now(
         &self,
         game: GameId,

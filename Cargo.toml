@@ -17,6 +17,7 @@ mtg-db = { path = "crates/mtg-db" }
 mtg-protocol = { path = "crates/mtg-protocol" }
 mtg-testkit = { path = "crates/mtg-testkit" }
 mtg-campaign = { path = "crates/mtg-campaign" }
+mtg-stats = { path = "crates/mtg-stats" }
 
 serde = { version = "1", features = ["derive", "rc"] }
 thiserror = "2"

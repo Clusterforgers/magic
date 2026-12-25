@@ -171,6 +171,8 @@ pub struct AttemptLimits {
     pub favourite_writes_per_user: u32,
     /// Requests to the read endpoints one account may make inside `lobby_window`, lists, cards and verdicts alike.
     pub read_requests_per_user: u32,
+    /// Requests for player statistics one account may make inside `lobby_window`; every request counts.
+    pub stats_requests_per_user: u32,
     /// Marks and unmarks of cards to fix one account may make inside `window`; both count.
     pub fix_mark_writes_per_user: u32,
     /// Crash reports of the web client one address may send inside `lobby_window`; the rest are dropped.
@@ -192,6 +194,7 @@ impl Default for AttemptLimits {
             precon_requests_per_ip: 60,
             favourite_writes_per_user: 200,
             read_requests_per_user: 120,
+            stats_requests_per_user: 120,
             fix_mark_writes_per_user: 200,
             client_errors_per_ip: 10,
         }

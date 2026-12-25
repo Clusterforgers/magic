@@ -124,6 +124,7 @@ mod rest_lobbies;
 mod rest_precons;
 mod rest_prefs;
 mod rest_reads;
+mod rest_stats;
 mod rest_tournaments;
 mod restore_fuzz;
 mod rewound_view;

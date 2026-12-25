@@ -1617,6 +1617,7 @@ dependencies = [
  "mtg-engine",
  "mtg-import",
  "mtg-protocol",
+ "mtg-stats",
  "mtg-testkit",
  "proptest",
  "reqwest",
@@ -1633,6 +1634,22 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uuid",
+]
+
+[[package]]
+name = "mtg-stats"
+version = "0.1.0"
+dependencies = [
+ "mtg-cards",
+ "mtg-core",
+ "mtg-engine",
+ "mtg-protocol",
+ "mtg-testkit",
+ "proptest",
+ "rstest",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]
