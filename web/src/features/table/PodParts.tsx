@@ -3,7 +3,8 @@ import type { LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
-import { seatHue, zoneLabel } from './podFigures'
+import type { DamageLevel } from './commander'
+import { libraryLabel, libraryLevel, seatHue, zoneLabel } from './podFigures'
 import { AWAY_MARK } from './presenceText'
 import type { ZoneKey } from './podFigures'
 
@@ -137,6 +138,20 @@ export const DENSITY: Record<ChipDensity, { chip: string; icon: string }> = {
   tile: { chip: 'inline-flex shrink-0 items-center gap-0.5 text-xs font-medium', icon: 'size-3.5' },
 }
 
+/** The look of a figure that can end the game by how near it is: muted, the warning tone from 15 of 21, red from 18 and filled red at lethal. */
+export const LEVEL_TONE: Record<DamageLevel, string> = {
+  plain: 'bg-muted text-muted-foreground',
+  warn: 'bg-warning/15 text-warning ring-1 ring-warning/40',
+  danger: 'bg-destructive/15 text-destructive ring-1 ring-destructive/50',
+  lethal: 'bg-destructive text-white',
+}
+
+/** The tone of a library's figure: quiet, or the warning look of a chip that can end the game once it is nearly empty. */
+export function libraryTone(count: number): string {
+  const level = libraryLevel(count)
+  return level === 'plain' ? 'text-muted-foreground' : cn('rounded px-0.5 font-semibold', LEVEL_TONE[level])
+}
+
 interface CountChipProps {
   zone: ZoneKey
   count: number
@@ -147,14 +162,20 @@ interface CountChipProps {
 /** The number of cards in a zone nobody opens: an icon and the count, named in words ("Hand 7 cards"). */
 export function CountChip({ zone, count, density = 'panel', className }: CountChipProps) {
   const Icon = ZONE_ICON[zone]
-  const label = zoneLabel(zone, count)
+  const label = zone === 'library' ? libraryLabel(count) : zoneLabel(zone, count)
   return (
     <span
       role="img"
       aria-label={label}
       title={label}
       data-zone={zone}
-      className={cn(DENSITY[density].chip, 'text-muted-foreground', className)}
+      // An empty pile says the least of a row: it goes first and nothing counts it.
+      data-none={count === 0 && (zone === 'graveyard' || zone === 'exile') ? '' : undefined}
+      className={cn(
+        DENSITY[density].chip,
+        zone === 'library' ? libraryTone(count) : 'text-muted-foreground',
+        className,
+      )}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
       <span aria-hidden="true" className="tabular-nums">

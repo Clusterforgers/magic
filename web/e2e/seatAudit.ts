@@ -62,6 +62,10 @@ export function seatFaults(): string[] {
       }
       if (parseFloat(style.fontSize) < 12) found.push(`${seat}: ${label(part)} is under 12 px`)
     }
+    // Three letters and the sign tell a player from the others; one letter under a badge does not.
+    const called = pod.querySelector<HTMLElement>('[data-slot="name-plate"] > :last-child')
+    if (called && drawn(called) && called.scrollWidth > called.clientWidth + 1 && called.clientWidth < 28)
+      found.push(`${seat}: the name "${called.textContent ?? ''}" has ${called.clientWidth} px`)
     // Things that say something and lie beside each other never overlap.
     const atoms = parts.filter(
       (part) =>

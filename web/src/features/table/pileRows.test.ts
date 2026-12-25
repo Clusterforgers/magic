@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { card } from '@/test-utils/cards'
-import { cardTypesOf, fitPile, graveyardGroups, graveyardUse, pileRows } from './pileRows'
+import { cardTypesOf, fitPile, goalLine, graveyardGroups, graveyardUse, pileRows } from './pileRows'
 import type { PileRow } from './pileRows'
 
 const ability = (cost: string, effect: string) =>
@@ -156,5 +156,24 @@ describe('the groups of a graveyard’s list', () => {
   it('counts each card type once', () => {
     expect(cardTypesOf([looting, bear, relic, { id: 9 }])).toEqual(['Artifact', 'Creature', 'Sorcery'])
     expect(cardTypesOf([])).toEqual([])
+  })
+})
+
+describe('goalLine', () => {
+  const nameOf = (id: number): string => ['Beastie', 'Werebear', 'Fate', 'Mongoose', 'Beastie'][id] ?? ''
+  it.each([
+    [3, 4, 'card types', [0], '3 of 4 card types for Beastie'],
+    [0, 7, 'cards', [1, 2], '0 of 7 cards for Werebear, Fate'],
+    [7, 7, 'cards', [1], '7 cards reached for Werebear'],
+    [31, 7, 'cards', [0, 4], '7 cards reached for Beastie'],
+    [
+      1,
+      2,
+      'instant or sorcery cards',
+      [0, 1, 2, 3],
+      '1 of 2 instant or sorcery cards for Beastie, Werebear, Fate and 1 more',
+    ],
+  ])('%i of %i %s asked by %j', (have, need, what, cards, line) => {
+    expect(goalLine({ have, need, what, cards }, nameOf)).toBe(line)
   })
 })

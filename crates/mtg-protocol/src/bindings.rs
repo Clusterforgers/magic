@@ -19,7 +19,7 @@ use crate::rest::{
     JoinCodeRequest, JoinRequest, Joined, LinePrintingBody, LobbyErrorCode, LobbyList, MyGames,
     NewDeckGroup, PasswordChange, PasswordReset, PreconErrorCode, PreconList, PreconView,
     PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay,
-    SeatTeamBody, TeamsBody, UserPrefs, UserView, VisibilityBody,
+    ReplayHead, SeatTeamBody, TeamsBody, UserPrefs, UserView, VisibilityBody,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{CardSupport, MissingCards};
@@ -70,6 +70,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     AuthErrorCode::export_all(&config)?;
     MyGames::export_all(&config)?;
     Replay::export_all(&config)?;
+    ReplayHead::export_all(&config)?;
     CreateTournament::export_all(&config)?;
     TournamentCreated::export_all(&config)?;
     JoinTournament::export_all(&config)?;

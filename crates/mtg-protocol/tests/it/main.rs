@@ -99,6 +99,7 @@ mod paired_games;
 mod party_attack_view;
 mod pass_reads;
 mod phasing_view;
+mod pile_goals_view;
 mod player_aura_view;
 mod player_counter_kinds;
 mod player_effects_view;

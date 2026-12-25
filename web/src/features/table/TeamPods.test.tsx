@@ -85,7 +85,7 @@ describe('the words of a seat with a team', () => {
   it("names the team and the shared life in a tile's accessible name", () => {
     const counts = {
       hand: 1,
-      library: 2,
+      library: 20,
       graveyard: 0,
       exile: 0,
       command: 0,
@@ -103,7 +103,7 @@ describe('the words of a seat with a team', () => {
       focused: false,
     }
     expect(tileName({ ...facts, team: { label: 'Team 1', sharedWith: 'Ann' } })).toBe(
-      "Show Bo's board. Team 1, Life 30, shared with Ann, 1 card in hand, 2 in library, 0 in graveyard, 0 in exile",
+      "Show Bo's board. Team 1, Life 30, shared with Ann, 1 card in hand, 20 in library, 0 in graveyard, 0 in exile",
     )
     expect(tileName({ ...facts, team: { label: 'Team 2' } })).toMatch(/^Show Bo's board\. Team 2, Life 30,/)
   })

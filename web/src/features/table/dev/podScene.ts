@@ -143,6 +143,10 @@ export const POD_CASES: Readonly<Record<string, Case>> = {
     player.library = { count: 214, cards: null }
     if (player.hand.cards === null) player.hand = { count: 23, cards: null }
   },
+  // The last cards of a library: a draw from an empty one loses.
+  lastcards: (_, player) => {
+    player.library = { count: 2, cards: null }
+  },
   mana: (_, player) => {
     player.mana = { counts: [2, 1, 3, 12, 1, 4] }
   },
@@ -238,6 +242,19 @@ export const POD_CASES: Readonly<Record<string, Case>> = {
   one: (scene, player) => yard(scene, player, [COMMAND]),
   // A graveyard with uses in it, everybody's to see: a flashback and an ability that works from there.
   uses: (scene, player) => yard(scene, player, [LOOTING, PLAIN, SKELETON, COMMAND, LAND]),
+  // Cards that ask for a filled graveyard: delirium one type short, threshold reached.
+  goals: (scene, player) => {
+    yard(scene, player, [LOOTING, PLAIN, SKELETON, LAND, PLAIN, PLAIN, PLAIN])
+    const asking = scene.view.objects.filter(
+      ({ zone, controller, types }) =>
+        zone === 'Battlefield' && controller === player.seat && types.includes('Creature'),
+    )
+    const cards = asking.slice(0, 2).map(({ id }) => id)
+    player.graveyard_goals = [
+      { what: 'card types', have: 3, need: 4, cards: cards.slice(0, 1) },
+      { what: 'cards', have: 7, need: 7, cards: cards.slice(1) },
+    ]
+  },
   eighty: (scene, player) =>
     yard(
       scene,

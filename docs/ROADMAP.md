@@ -49,17 +49,21 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
-- [ ] (rg4) Every chip of a pod is 44 px to a finger in a window under 640 px high too, where the dock lies over the lower ones (now 34 to 42)
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (us1) A graveyard's list says how far threshold, delirium and the like are for the cards that ask for them, from the server's count (`ZoneList.tsx`)
-- [ ] (us2) An opponent's tile names the effect that hinders it most, in place of the count of its effects (`SeatTile.tsx`)
-- [ ] (us3) A focused seat's second pod does not repeat the figures its tile shows (`Seats.tsx`)
-- [ ] (us4) A pod's marks are drawn 32 px high to a finger with a 44 px press area; `web/bench` counts the drawn box as a small control (`bench/lib/page.mjs`, `WordsMark.tsx`)
-- [ ] (ua10) On a phone with a full hand a card to use from the graveyard or exile is one press away, as beside a smaller hand, without room from the hand (`besideHand.ts`)
-- [ ] (ua11) On a phone "Select all" of targets on the table stands whole in the bar: now its lower edge is cut and the area scrolls (`QuickSelect.tsx`)
 - [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a hand card tapped before it has risen it moves 25 to 32 px, so an early press meets the row below (`useBoxAt.ts`)
 - [ ] (ua13) A press on a marked card counts while the code of its question still loads (a page loaded anew in the middle of a question), shown first with a delayed load in a browser (`prompt/marks.ts`, `later.ts`)
+- [ ] (us9) A graveyard's goals cover cards that count an opponent's graveyard ("an opponent has eight or more cards in their graveyard", `pile_goals.rs`)
+- [ ] (us10) A reader who sees a tile for the first time knows the open mana as mana: the disc with its number is not read today (`UntappedSources.tsx`, `SeatTile.tsx`)
+- [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
+- [ ] (rp1) A finished game keeps its film: every step as each seat saw it, stored as the game ends and served without cards or rules; older games are folded once into a film (`docs/replays.md`)
+- [ ] (rp2) A replay shows its turns, each player's life and its moments, plays the highlights and opens at a step by its address (`docs/replays.md`)
+- [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
+- [ ] (sp1) A spectator changes sides and sees that player's hand unless the player hides it; players see who watches and hide with one press (`docs/watching.md`)
+- [ ] (sp2) A player who is out of the game watches the rest from any side as a spectator does
+- [ ] (ch1) Players and spectators talk in one chat with emoji by `:name:`, `@name`, reactions to lines and to the table, and speech bubbles (`docs/chat.md`)
+- [ ] (ch2) A line can hold a GIF from KLIPY, off until the server has a key (`docs/chat.md`, GIFs)
+- [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
@@ -99,7 +103,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf5c) A frame that changes a few elements of the table costs under 1 ms of style on a phone at 4x (1 to 2 ms now).
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
-- [ ] (um7) The attack scene of `/dev/table?boss=1` offers no teammate as a defender (`dev/prompts.ts`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
 - [ ] (pf2b) `POST /api/games`, `/api/tutorial` and replay builds have a limit per account, and requests for one replay at once share its build

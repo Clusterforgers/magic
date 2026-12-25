@@ -58,7 +58,7 @@ describe('the sources of an effect on a player', () => {
     const named = /can't gain life\. From Sulfuric Vortex\./
     const found =
       place === 'tile'
-        ? must(document.querySelector<HTMLElement>('[data-slot="player-effects"]')).getAttribute('title')
+        ? must(document.querySelector<HTMLElement>('[data-slot="player-effect"]')).getAttribute('title')
         : screen.getByRole('button', { name: named }).getAttribute('aria-label')
     expect(found).toMatch(named)
   })

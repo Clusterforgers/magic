@@ -374,7 +374,7 @@ function BarStack({
       type="button"
       data-slot="bar-stack"
       onClick={onOpen}
-      className="inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium text-muted-foreground outline-primary focus-visible:outline-2 pointer-coarse:h-11"
+      className="relative inline-flex hit-area h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium text-muted-foreground outline-primary focus-visible:outline-2 pointer-coarse:h-11"
     >
       Stack {count}
       <ChevronUp aria-hidden="true" className="size-3.5" />

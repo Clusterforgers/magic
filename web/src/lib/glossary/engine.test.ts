@@ -298,6 +298,7 @@ const PLAYER_FIELDS: Record<string, string> = {
   hand: 'Hand',
   library: 'Library',
   graveyard: 'Graveyard',
+  graveyard_goals: 'Graveyard',
   command: 'Command zone',
   revealed_top: 'Reveal',
   known_top: 'Reveal',

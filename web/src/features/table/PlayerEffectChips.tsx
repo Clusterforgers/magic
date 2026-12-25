@@ -1,7 +1,7 @@
 /**
  * The effects on a seat on its pod: one chip per emblem and per rule in force on the player (can't lose, hexproof,
- * no maximum hand size), each an icon and a few words, with what it does on hover or a press. A tile, which has no room
- * for words, shows one figure with the count and every effect in its detail.
+ * no maximum hand size), each an icon and a few words, with what it does on hover or a press. A tile names the
+ * effect that hinders its seat most and counts the others with what else it has no room for.
  */
 import {
   Award,
@@ -27,7 +27,7 @@ import { DENSITY } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { useContext } from 'react'
 import { BossBarContext } from './campaign/useBossAbilities'
-import { BLESSING_KEY, designationFacts, effectsName, seatEffects, withoutBossBar } from './playerEffects'
+import { BLESSING_KEY, designationFacts, seatEffects, tileEffects, withoutBossBar } from './playerEffects'
 import type { EffectFacts, EffectIcon, EffectTone } from './playerEffects'
 import { useStable } from './useStable'
 import { usePreviewHandlers } from './usePreviewHandlers'
@@ -204,10 +204,12 @@ export function PlayerEffectChips({
       .filter((effect) => effect.key !== BLESSING_KEY)
       .map((effect) => <EffectChip key={effect.key} effect={effect} density={density} terse={terse} />)
   }
-  // A tile is one button: the figure is no control of its own, and the tile's name says the effects. The colours a
-  // hero's costs stand for this round stay in sight as pips, since every cast hangs on them.
+  // A tile is one button: its marks are no controls of their own, and its name says every effect. The colours a hero's
+  // costs stand for this round stay in sight as pips, since every cast hangs on them.
   const drawn = effects.find((effect) => effect.colors !== undefined)
-  const others = effects.filter((effect) => effect !== drawn)
+  const [first, ...rest] = tileEffects(
+    effects.filter((effect) => effect !== drawn && effect.key !== BLESSING_KEY),
+  )
   return (
     <>
       {drawn?.colors === undefined ? null : (
@@ -215,33 +217,29 @@ export function PlayerEffectChips({
           <DrawnColors colors={drawn.colors} />
         </span>
       )}
-      {others.length === 0 ? null : <EffectCount owner={owner} effects={effects} count={others.length} />}
+      {first === undefined ? null : <TileEffect effect={first} />}
+      {rest.map((effect) => (
+        <TileEffect key={effect.key} effect={effect} later />
+      ))}
     </>
   )
 }
 
-/** A tile's figure for its effects: the count, with every effect named in the tile. */
-function EffectCount({
-  owner,
-  effects,
-  count,
-}: {
-  owner: string
-  effects: readonly EffectFacts[]
-  count: number
-}) {
+/** One effect of a tile in its few words; all but the first are the first of the row to give way (`later`). */
+function TileEffect({ effect, later = false }: { effect: EffectFacts; later?: boolean }) {
+  const Icon = ICON[effect.icon]
   return (
     <span
       role="img"
-      aria-label={effectsName(owner, effects)}
-      title={effects.map((effect) => effect.detail).join('\n')}
-      data-slot="player-effects"
-      className={cn(DENSITY.tile.chip, 'text-muted-foreground')}
+      aria-label={effect.detail}
+      title={effect.detail}
+      data-slot="player-effect"
+      data-effect={effect.key}
+      data-give={later ? '2' : undefined}
+      className={cn(DENSITY.tile.chip, 'text-foreground')}
     >
-      <Sparkles aria-hidden="true" className={cn('shrink-0', DENSITY.tile.icon)} />
-      <span aria-hidden="true" className="tabular-nums">
-        {count}
-      </span>
+      <Icon aria-hidden="true" className={cn('shrink-0', DENSITY.tile.icon, TONE[effect.tone])} />
+      <span aria-hidden="true">{effect.label}</span>
     </span>
   )
 }

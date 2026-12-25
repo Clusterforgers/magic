@@ -79,6 +79,20 @@ describe('the cards of the piles in a pod', () => {
   })
 })
 
+describe('a line pod', () => {
+  it.each(['uses', 'exile', 'uses.exile'])('of %s keeps the first card to use now to the last', (spec) => {
+    const { container, graveyard, exile, allow } = show(`quiet.${spec}`, true)
+    const kept = (): (string | null)[] =>
+      [...container.querySelectorAll<HTMLElement>('[data-slot="pile-use"]')].map((chip) =>
+        chip.getAttribute('data-give'),
+      )
+    expect(kept().filter(Boolean)).toEqual([])
+    allow([...graveyard, ...exile].slice(-2))
+    expect(kept().filter(Boolean)).toEqual(['-1'])
+    expect(kept()[0]).toBe('-1')
+  })
+})
+
 describe('the development scene', () => {
   const says = (spec: string): string => {
     const { view, names } = withPod(buildFixture({ seats: 2 }), spec)

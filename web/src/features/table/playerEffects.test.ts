@@ -1,14 +1,14 @@
-// Goal: a campaign seat says whether it is a Spirit, which boss phase by round it is in and the hero it eyes; every effect the server can name on a player has a short label, a sentence that names the player and a tone, each once per seat; the emblems of a seat's command zone come first and say their rules; what a card does to several players for a while is one sentence where they share it; and the effects' group name lists the labels.
+// Goal: a campaign seat says whether it is a Spirit, which boss phase by round it is in and the hero it eyes; every effect the server can name on a player has a short label, a sentence that names the player and a tone, each once per seat; the emblems of a seat's command zone come first and say their rules; what a card does to several players for a while is one sentence where they share it; and a tile names first what stops its seat most, then what stops the others.
 import { describe, expect, it } from 'vitest'
 import type { ObjectView, PlayerEffect, PlayerView } from '@/protocol/generated'
 import { card } from '@/test-utils/cards'
 import {
   campaignFacts,
   effectFacts,
-  effectsName,
   emblemFacts,
   lastingDetails,
   seatEffects,
+  tileEffects,
 } from './playerEffects'
 
 const EVERY: PlayerEffect[] = [
@@ -100,11 +100,10 @@ describe('emblemFacts and seatEffects', () => {
     expect(facts[0]?.detail).toBe('Bo has an emblem.')
   })
 
-  it('puts the rules before the emblems, so what hinders a player is not cut off, and names the group by the labels', () => {
+  it('puts the rules before the emblems, so what hinders a player is not cut off', () => {
     const seat = player({ command: { count: 1, cards: [70] }, effects: ['CantLose'] })
     const all = seatEffects(seat, objects, 'Bo')
     expect(all.map((fact) => fact.key)).toEqual(['CantLose', 'Emblem:70'])
-    expect(effectsName('Bo', all)).toBe("Effects on Bo: Can't lose, Emblem")
   })
 
   it('has nothing for a seat without effects', () => {
@@ -173,5 +172,20 @@ describe('what a card does to the players for a while', () => {
     ['nobody', [], []],
   ])('is said of %s', (_, players, lines) => {
     expect(lastingDetails('Silence', players, (at) => names[at] ?? '')).toEqual(lines)
+  })
+})
+
+describe('tileEffects', () => {
+  it.each<[PlayerEffect[], string]>([
+    [[{ ExtraLandPlays: 1 }, 'CantGainLife', 'CantCastSpells'], 'CantCastSpells'],
+    [['NoMaxHandSize', { Keyword: 'Hexproof' }, 'SkipsDrawStep'], 'SkipsDrawStep'],
+    [['NoMaxHandSize', { Keyword: 'Hexproof' }], 'Keyword:Hexproof'],
+    [[{ Keyword: 'Hexproof' }, 'CantLose'], 'CantLose'],
+    [['LooksAtTop', 'NoMaxHandSize'], 'LooksAtTop'],
+  ])('of %j names %s first and keeps every one', (effects, first) => {
+    const facts = effects.map((effect) => effectFacts(effect, 'Bo'))
+    const told = tileEffects(facts)
+    expect(told[0]?.key).toBe(first)
+    expect(new Set(told)).toEqual(new Set(facts))
   })
 })
