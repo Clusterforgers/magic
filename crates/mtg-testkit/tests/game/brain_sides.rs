@@ -540,9 +540,9 @@ fn an_effect_inside_an_effect_is_read() {
         })
     };
     let mut found = BTreeMap::new();
-    written()
-        .iter()
-        .for_each(|rule| fields(rule, &effects, &mut found));
+    for rule in written() {
+        fields(&rule, &effects, &mut found);
+    }
     let harm = json!({"Destroy": {"what": {"Target": 0}}});
     let help = json!({"PutCounters": {"on": {"Target": 0}, "counter": "+1/+1", "count": 5}});
     let unread: Vec<String> = found

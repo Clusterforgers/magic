@@ -176,8 +176,8 @@ impl<'a> Reader<'a> {
             }
             Effect::RemoveFromCombat { what, .. } => self.to(what, -2.0),
             Effect::Goad { what } => self.to(what, -10.0),
-            Effect::EndGoad { what } => self.to(what, 3.0),
-            Effect::Untap { what }
+            Effect::EndGoad { what }
+            | Effect::Untap { what }
             | Effect::Connive { what, .. }
             | Effect::Explore { what }
             | Effect::R112DoubleX { what } => self.to(what, 3.0),
