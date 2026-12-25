@@ -113,6 +113,17 @@ fn given_back(effects: &[Effect], index: u8) -> bool {
 
 /// What `ability` does to the target of its specification `spec`, one of the mode `mode` when it is modal.
 pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, spec: usize) -> Aim {
+    read_ability(card, ability, mode, spec, false)
+}
+
+/// [`of_ability`], for a specification that leaves no side to choose too when `any`.
+fn read_ability(
+    card: &CardDefinition,
+    ability: &Ability,
+    mode: Option<u8>,
+    spec: usize,
+    any: bool,
+) -> Aim {
     let (targets, effects) = match mode {
         None => (ability.targets(), ability.effects()),
         Some(mode) => {
@@ -130,7 +141,7 @@ pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, sp
         return Aim::Either;
     };
     let index = u8::try_from(spec).unwrap_or(u8::MAX);
-    if forced(&target.what) {
+    if !any && forced(&target.what) {
         let unsided = matches!(&target.what, Targetable::Object(selector) if !sided(selector));
         return if follows(Rule::Reads) && unsided && given_back(effects, index) {
             Aim::Good
@@ -214,6 +225,18 @@ fn targets_creature(what: &Targetable) -> bool {
 
 /// What the spell or ability choosing `options` does to its target.
 pub fn of_options(seen: &Seen<'_>, options: &TargetOptions) -> Aim {
+    read_options(seen, options, false)
+}
+
+/// Whether what chooses `options` harms a target that has to be the seat's own ("target opponent gains control of target
+/// permanent you control").
+pub fn takes_own(seen: &Seen<'_>, options: &TargetOptions) -> bool {
+    let mut legal = options.legal.iter();
+    legal.all(|target| own(seen, *target)) && read_options(seen, options, true) == Aim::Bad
+}
+
+/// [`of_options`], for a specification that leaves no side to choose too when `any`.
+fn read_options(seen: &Seen<'_>, options: &TargetOptions, any: bool) -> Aim {
     let Some(object) = seen.state().object(options.source) else {
         return Aim::Either;
     };
@@ -224,7 +247,7 @@ pub fn of_options(seen: &Seen<'_>, options: &TargetOptions) -> Aim {
     };
     if let Some(ability) = object.ability() {
         return lent(seen, options, ability.rules())
-            .unwrap_or_else(|| of_ability(card, ability.rules(), mode, spec));
+            .unwrap_or_else(|| read_ability(card, ability.rules(), mode, spec, any));
     }
     // A spell being announced lies where it is cast from until it is on the stack.
     if seen.zone(options.source) != Some(Zone::Battlefield) {
@@ -235,7 +258,8 @@ pub fn of_options(seen: &Seen<'_>, options: &TargetOptions) -> Aim {
             matches!(rule.as_ref(), Ability::Spell { targets, effects } if asks(targets, effects))
         });
         if let Some(rule) = spell {
-            return lent(seen, options, rule).unwrap_or_else(|| of_ability(card, rule, mode, spec));
+            return lent(seen, options, rule)
+                .unwrap_or_else(|| read_ability(card, rule, mode, spec, any));
         }
         if card
             .rules
@@ -263,7 +287,7 @@ pub fn of_options(seen: &Seen<'_>, options: &TargetOptions) -> Aim {
             if !fits {
                 continue;
             }
-            let aim = of_ability(card, rule, mode, spec);
+            let aim = read_ability(card, rule, mode, spec, any);
             if found.is_some_and(|held| held != aim) {
                 return Aim::Either;
             }

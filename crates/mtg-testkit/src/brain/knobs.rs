@@ -162,6 +162,8 @@ pub enum Rule {
     Sets = 50,
     /// An Equipment that lies on a creature is moved once in a step.
     EquipOnce = 51,
+    /// What harms a permanent of the seat's own that has to be named takes the least valuable one.
+    Given = 52,
 }
 
 /// Whether the current thread plays by `rule`.

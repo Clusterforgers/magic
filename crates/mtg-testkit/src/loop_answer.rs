@@ -315,7 +315,7 @@ fn forced(decision: &Decision) -> Option<(ObjectId, Vec<ObjectId>)> {
             let plain = options.together.is_none() && options.total.is_none();
             let objects = options.legal.iter().filter_map(|target| match target {
                 Target::Object(object) => Some(object.id),
-                _ => None,
+                Target::Player(_) => None,
             });
             (options.triggered && single && plain).then(|| (options.source, objects.collect()))
         }

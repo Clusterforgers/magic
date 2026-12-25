@@ -155,6 +155,9 @@ fn alternating(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
     for list in [&mut theirs, &mut ours, &mut their_players] {
         list.sort_by(|a, b| b.0.total_cmp(&a.0));
     }
+    if follows(Rule::Given) && aim::takes_own(seen, options) {
+        ours.reverse();
+    }
     // The seat itself before its teammates.
     our_players.sort_by_key(|(_, target)| target.player() != Some(seen.seat()));
     let mut ranked = Vec::new();
