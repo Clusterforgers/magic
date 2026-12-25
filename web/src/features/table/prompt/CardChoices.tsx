@@ -10,7 +10,7 @@ import { useEdgeFade } from '../useEdgeFade'
 import { useWheelSideways } from '../useWheelSideways'
 import { rovingTarget } from '../useRoving'
 import { CardSearchField } from './CardSearchField'
-import { FILTER_FROM, matchesFilter } from './cardsText'
+import { FILTER_FROM, SEARCH_FROM, matchesFilter } from './cardsText'
 import { BAND_HEAD_REM, SEARCH_ROW_REM, stripCardWidth } from './cardPrompts'
 import { ChoiceAnchorContext } from './choiceAnchor'
 import { useChoiceOverlay, useOverlayRoom } from './choiceOverlay'
@@ -92,7 +92,7 @@ export interface CardChoicesProps {
   rest?: number
   /** A short word on some cards about the choice ("Targeted"), by id. */
   badges?: ReadonlyMap<ObjectId, string>
-  /** A search of a library: the search box shows from two cards and takes focus when the prompt appears. */
+  /** A search of a library: the search box shows from fewer cards and takes focus when the prompt appears. */
   search?: boolean
   /**
    * The number of each card whose name another offered card shares, as the caller's labels number them; by default
@@ -159,7 +159,7 @@ export function CardChoices({
   const name = useContext(PromptContext)?.name
   const decisionId = useContext(PromptContext)?.id
   const [filter, setFilter] = useState('')
-  const filtering = total > FILTER_FROM || (search && total > 1)
+  const filtering = total > (search ? SEARCH_FROM : FILTER_FROM)
   const views = useMemo(
     () => (filtering ? cards.map((id) => objects.get(id)) : []),
     [filtering, cards, objects],
@@ -288,12 +288,13 @@ export function CardChoices({
     event.preventDefault()
     buttons[to]?.focus()
   }
-  usePromptKeys(
-    keys
-      ? Object.fromEntries(shown.slice(0, 10).map((id, place) => [numberKey(place) ?? '', () => press(id)]))
-      : {},
-    keys && !hidden,
-  )
+  const numbered = shown.slice(0, 10).map((id, place) => [numberKey(place) ?? '', () => press(id)] as const)
+  usePromptKeys(keys ? Object.fromEntries(numbered) : {}, keys && !hidden)
+  const pressKey = (digit: string): boolean => {
+    const at = numbered.find(([key]) => key === digit)
+    at?.[1]()
+    return at !== undefined
+  }
 
   // The strip draws a long list compact; the overlay draws whole cards at the width its layout picked.
   const size: PromptCardSize = host === null ? tileSizeFor(total) : 'normal'
@@ -334,6 +335,7 @@ export function CardChoices({
       shown={visible.length}
       total={total}
       hiddenChosen={hiddenChosen}
+      onDigit={keys ? (digit) => pressKey(digit) : undefined}
       onLeave={() => root.current?.querySelector<HTMLElement>('button[data-candidate]')?.focus()}
       focusOnOpen={search}
       className={host === null ? 'min-w-48 flex-1 basis-48' : toggle === null ? 'shrink-0' : 'min-w-0 flex-1'}

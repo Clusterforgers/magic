@@ -117,17 +117,14 @@ pub(super) fn bases(ctx: &Ctx<'_>, choices: &Choices, count: usize) -> Vec<usize
 
 /// The mode on the card the specification `index` (of `count`) is of, with its index among that mode's; `None` when
 /// the specifications do not come from the ability's modes.
-fn mode_place(ctx: &Ctx<'_>, choices: &Choices, count: usize, index: usize) -> Option<(u16, u16)> {
+fn mode_place(ctx: &Ctx<'_>, choices: &Choices, count: usize, index: usize) -> Option<(u8, u8)> {
     let modal = ctx.ability.and_then(crate::choose::modal_of)?;
     let mut before = 0;
     let mut place = None;
     for &mode in &choices.modes {
         let here = modal.modes.get(mode)?.targets.len();
         if place.is_none() && index < before + here {
-            place = Some((
-                u16::try_from(mode).ok()?,
-                u16::try_from(index - before).ok()?,
-            ));
+            place = Some((u8::try_from(mode).ok()?, u8::try_from(index - before).ok()?));
         }
         before += here;
     }

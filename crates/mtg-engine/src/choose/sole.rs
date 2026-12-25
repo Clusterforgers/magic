@@ -127,6 +127,7 @@ mod tests {
             paid: Box::default(),
             mode: None,
             divide: None,
+            keeps: false,
         })
     }
 

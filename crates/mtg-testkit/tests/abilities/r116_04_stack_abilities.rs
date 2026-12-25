@@ -2,8 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::value::CounterKind;
-use mtg_engine::choose::YesNoChoice;
-use mtg_engine::decision::{Answer, DecisionKind};
+use mtg_engine::decision::DecisionKind;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, replay};
@@ -60,9 +59,6 @@ fn settle(driver: &mut Driver, retarget: Option<usize>) -> Result<(), ScriptErro
             }
             DecisionKind::Priority(_) => {
                 driver.pass()?;
-            }
-            DecisionKind::YesNo(_) => {
-                driver.answer(Answer::YesNo(YesNoChoice(retarget.is_some())))?;
             }
             DecisionKind::ChooseTargets(_) if retarget.is_some() => {
                 let to = driver.target_player(retarget.unwrap());

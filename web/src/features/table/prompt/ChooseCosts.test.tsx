@@ -12,11 +12,15 @@ const sourceName = must(fixture.view.objects.find((o) => o.id === source)).name
 
 const KICKER: OptionalCost = { index: 0, label: 'Kicker {2}{R}' }
 const BUYBACK: OptionalCost = { index: 1, label: 'Buyback {3}' }
-const GIFT_A: OptionalCost = { index: SEAT_BASE + 1, label: 'Gift to player 2' }
-const GIFT_B: OptionalCost = { index: SEAT_BASE + 2, label: 'Gift to player 3' }
+const GIFT_A: OptionalCost = { index: SEAT_BASE + 1, label: 'Gift to Bo' }
+const GIFT_B: OptionalCost = { index: SEAT_BASE + 2, label: 'Gift to Seat 3' }
+
+/** The cost as the engine labels it: a gift by the number of the seat. */
+const sent = (cost: OptionalCost): OptionalCost =>
+  cost.index < SEAT_BASE ? cost : { ...cost, label: `Gift to player ${cost.index - SEAT_BASE + 1}` }
 
 function mount(optional: OptionalCost[], given: Partial<CostsOptions> = {}) {
-  const options: CostsOptions = { source, optional, ...given }
+  const options: CostsOptions = { source, optional: optional.map(sent), ...given }
   const table = renderDecision({ ChooseCosts: options })
   const root = table.container
   const toggle = (label: string): HTMLElement => screen.getByRole('button', { name: label })
@@ -98,10 +102,10 @@ describe('the extra cost', () => {
       [KICKER, GIFT_A],
       [KICKER.label, GIFT_A.label],
       'Extra mana: 2 generic, red',
-      'Gift to player 2',
-      ': {2}{R} and Gift to player 2',
+      'Gift to Bo',
+      ': {2}{R} and Gift to Bo',
     ],
-    ['a gift alone', [KICKER, GIFT_A], [GIFT_A.label], '', 'Gift to player 2', ': Gift to player 2'],
+    ['a gift alone', [KICKER, GIFT_A], [GIFT_A.label], '', 'Gift to Bo', ': Gift to Bo'],
   ])('%s', async (_what, optional, taken, pips, others, spoken) => {
     const { user, toggle, total, container } = mount(optional)
     for (const label of taken) await user.click(toggle(label))
@@ -119,7 +123,7 @@ describe('a second gift', () => {
     expect(problem()).toBeNull()
     await user.click(toggle(GIFT_B.label))
     expect(problem()).toBe(
-      'Only one gift can be promised: take back "Gift to player 2" to choose "Gift to player 3".',
+      'Only one gift can be promised: take back "Gift to Bo" to choose "Gift to Seat 3".',
     )
     expect(pressed()).toEqual([GIFT_A.label])
     expect(toggle(GIFT_B.label)).toHaveAttribute('aria-disabled', 'true')
@@ -189,5 +193,28 @@ describe('answers', () => {
     expect(within(container).queryByRole('button', { name: KICKER.label })).toBeNull()
     fireEvent.keyDown(document, { key: '2' })
     expect(pressed()).toEqual([])
+  })
+})
+
+describe('a gift alone', () => {
+  it.each([
+    ['one opponent', [GIFT_A], 1, [SEAT_BASE + 1]],
+    ['two opponents', [GIFT_A, GIFT_B], 2, [SEAT_BASE + 2]],
+  ])('to %s is a line each, by name, and a press answers', async (_who, optional, press, costs) => {
+    const { user, answer, container } = mount(optional, { can_cancel: true })
+    const lines = [...container.querySelectorAll<HTMLElement>('[data-slot="cost-list"] button')]
+    expect(lines.map((line) => line.getAttribute('aria-label'))).toEqual([
+      'No gift',
+      ...optional.map((cost) => cost.label),
+    ])
+    expect(container.querySelector('[data-slot="costs-confirm"]')).toBeNull()
+    await user.click(must(lines[press]))
+    expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: costs } }]])
+  })
+
+  it('may be left out with the first line', async () => {
+    const { user, answer } = mount([GIFT_A], { can_cancel: true })
+    await user.keyboard('1')
+    expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: [] } }]])
   })
 })

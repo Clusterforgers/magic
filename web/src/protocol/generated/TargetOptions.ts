@@ -71,4 +71,9 @@ mode?: [number, number],
  * For a specification whose targets share an amount (CR 601.2d), what is shared: the targets may be answered with
  * their shares (`TargetChoice::Shares`), which is then the whole division. `None` for any other.
  */
-divide?: SharedAmount, };
+divide?: SharedAmount, 
+/**
+ * Whether choosing none keeps the target the spell or ability has: a new target for a copy, or for a spell whose
+ * targets another effect lets change.
+ */
+keeps?: boolean, };

@@ -96,7 +96,7 @@ pub fn of_attached(card: &CardDefinition) -> Aim {
 }
 
 /// What `ability` does to the target of its specification `spec`, one of the mode `mode` when it is modal.
-pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u16>, spec: usize) -> Aim {
+pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, spec: usize) -> Aim {
     let (targets, effects) = match mode {
         None => (ability.targets(), ability.effects()),
         Some(mode) => {

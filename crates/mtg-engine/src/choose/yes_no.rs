@@ -46,6 +46,11 @@ pub struct YesNoOptions {
     #[serde(skip)]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub foreign: bool,
+    /// The words of Yes and No for a question whose answers are two things to do ("On top", "Under"). Not sent:
+    /// the asking view carries them.
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub either: Option<(&'static str, &'static str)>,
 }
 
 impl YesNoOptions {
@@ -58,6 +63,7 @@ impl YesNoOptions {
             unseen: false,
             commander_return: false,
             foreign: false,
+            either: None,
         }
     }
 

@@ -177,7 +177,7 @@ const TARGET_CHARM: &str = r#"{"Spell":{"effects":[{"Modal":{"choose":{"min":1,"
 #[case::each_mode_in_turn(&[0, 2], vec![Some((0, 0)), Some((2, 0)), Some((2, 1))])]
 fn a_target_of_a_mode_names_the_mode_on_the_card_and_its_place_in_it(
     #[case] modes: &[usize],
-    #[case] expected: Vec<Option<(u16, u16)>>,
+    #[case] expected: Vec<Option<(u8, u8)>>,
 ) {
     let mut driver = table(TARGET_CHARM);
     driver.begin_cast("Spell").expect("cast");

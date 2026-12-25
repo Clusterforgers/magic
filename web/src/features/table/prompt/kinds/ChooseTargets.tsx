@@ -489,7 +489,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             data-slot="no-target"
             onClick={() => answer({ ChooseTargets: { Targets: [] } })}
           >
-            No target
+            {options.keeps === true ? 'Keep the target' : 'No target'}
           </Button>
         ) : null
       ) : (

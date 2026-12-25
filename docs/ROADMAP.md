@@ -53,9 +53,16 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rg4) Every chip of a pod is 44 px to a finger in a window under 640 px high too, where the dock lies over the lower ones (now 34 to 42)
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
-- [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
-- [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs can be read at the question without standing there: as `asking.text` it is 13 to 16 words more (`mtg-protocol/src/asking.rs`)
-- [ ] (uw2a) The last 1.7 % of the corpus' triggers and 3.5 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
+- [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
+- [ ] (ua1) "You may pay {X}" (join forces) is one question: a number, or not to pay
+- [ ] (ua2) A choice made for each of several targets (Sepulchral Primordial) names the card it is about (`mtg-protocol/src/question.rs`)
+- [ ] (ua3) The total of a spell whose modes cost (spree, escalate) stands beside its modes while they are chosen
+- [ ] (ua4) X that counts targets follows from the targets chosen instead of being asked first
+- [ ] (ua5) A search with two places (Cultivate) shows both places in one question
+- [ ] (ua6) A card with an ability or a cast in the graveyard or in exile can be pressed without opening the zone first
+- [ ] (ua7) The menu of a card shows a way back, not only Escape and a press beside it
+- [ ] (ua8) "None" on an optional copy as a permanent enters says what then enters
+- [ ] (ua9) Ninjutsu pressed before blocks answers when it can be used, not that the creature spell is sorcery speed
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards

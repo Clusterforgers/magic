@@ -85,6 +85,22 @@ describe('one mode', () => {
   })
 })
 
+describe('up to one mode', () => {
+  it('answers with the press on a mode, and has a None instead of a Confirm', async () => {
+    const { user, mode, sent } = mount({ min: 0, max: 1 })
+    expect(screen.queryByRole('button', { name: 'Confirm modes' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'None' })).toBeInTheDocument()
+    await user.click(mode(1))
+    expect(sent()).toEqual({ ChooseMode: { Modes: [3] } })
+  })
+
+  it('takes none', async () => {
+    const { user, sent } = mount({ min: 0, max: 1 })
+    await user.click(screen.getByRole('button', { name: 'None' }))
+    expect(sent()).toEqual({ ChooseMode: { Modes: [] } })
+  })
+})
+
 describe('a mode that cannot be chosen', () => {
   const barred: ModeOptions['barred'] = [
     { index: 0, label: 'Destroy target land', why: 'NoTarget' },

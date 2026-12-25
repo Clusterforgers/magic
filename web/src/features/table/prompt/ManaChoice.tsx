@@ -17,6 +17,8 @@ export interface ManaChoiceProps {
   onCancel(): void
   /** Drawn inline beside a source chip: symbols only, the words for a screen reader. */
   compact?: boolean
+  /** One line across a phone's bar, in the place of the pass buttons: symbols only, each a thumb high. */
+  row?: boolean
   /** The first word of each button's name: "Add", or "Switch to" for a source already chosen. */
   verb?: string
 }
@@ -30,9 +32,11 @@ export function ManaChoice({
   options,
   onPick,
   onCancel,
-  compact = false,
+  compact: beside = false,
+  row = false,
   verb = 'Add',
 }: ManaChoiceProps) {
+  const compact = beside || row
   const name = usePlay((state) => state.objectsById[card]?.name ?? 'the permanent')
   const first = useRef<HTMLButtonElement>(null)
   useEffect(() => first.current?.focus(), [])
@@ -43,9 +47,11 @@ export function ManaChoice({
       aria-label={`Mana from ${name}`}
       data-slot="mana-choice"
       className={
-        compact
-          ? 'flex shrink-0 items-center gap-1 rounded-md border border-primary/60 bg-primary/10 px-1 py-0.5'
-          : 'flex flex-wrap items-center gap-2'
+        row
+          ? 'col-span-full flex w-full min-w-0 items-center gap-1'
+          : compact
+            ? 'flex shrink-0 items-center gap-1 rounded-md border border-primary/60 bg-primary/10 px-1 py-0.5'
+            : 'flex flex-wrap items-center gap-2'
       }
       onKeyDown={(event: KeyboardEvent) => {
         if (event.key !== 'Escape') return
@@ -67,18 +73,24 @@ export function ManaChoice({
             key={option.source.ability}
             ref={index === 0 ? first : undefined}
             variant="outline"
-            className={compact ? 'h-7 gap-0.5 px-1' : 'h-10 px-3'}
+            className={row ? 'h-11 min-w-0 flex-1 gap-0.5 px-1' : compact ? 'h-7 gap-0.5 px-1' : 'h-10 px-3'}
             aria-label={`${verb} ${label} mana`}
             title={compact ? `${verb} ${label} mana` : undefined}
             onClick={() => onPick(option)}
           >
-            <ManaMade gives={gives} sizeClass="size-4 text-xs" />
+            <ManaMade gives={gives} sizeClass={row ? 'size-6 text-sm' : 'size-4 text-xs'} />
             {compact ? null : label}
           </Button>
         )
       })}
       {compact ? (
-        <Button variant="ghost" className="h-7 px-1" aria-label="Cancel" title="Cancel" onClick={onCancel}>
+        <Button
+          variant="ghost"
+          className={row ? 'h-11 w-11 px-1' : 'h-7 px-1'}
+          aria-label="Cancel"
+          title="Cancel"
+          onClick={onCancel}
+        >
           <X aria-hidden="true" className="size-4" />
         </Button>
       ) : (

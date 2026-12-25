@@ -465,7 +465,10 @@ pub(crate) fn activation(
             .holds(condition)
             .unwrap_or(false)
     {
-        return Hindered(Unplayable::Restricted, Some(Why::OwnCondition));
+        return Hindered(
+            Unplayable::Restricted,
+            Some(crate::why::condition(object, condition)),
+        );
     }
     if let Some(why) = source_turns(state, object, &price) {
         return Hindered(Unplayable::Cost, Some(why));

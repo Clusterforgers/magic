@@ -13,6 +13,22 @@ export const SEAT_BASE = 1 << 16
 /** Whether the cost is a gift promised to an opponent. */
 export const isGift = (cost: OptionalCost): boolean => cost.index >= SEAT_BASE
 
+/** Whether the only optional cost is a gift, offered once for each opponent: the player picks one of them or none. */
+export const onlyGifts = (optional: readonly OptionalCost[]): boolean =>
+  optional.length > 0 && optional.every(isGift)
+
+/** The words of a gift ("Gift a card to player 2") with the name of the seat that gets it: "Gift a card to Bo". */
+export const giftWords = (label: string, seatName: (seat: number) => string): string =>
+  label.replace(
+    /^(Gift .*to) player (\d+)$/u,
+    (_, gift: string, player: string) => `${gift} ${seatName(Number(player) - 1)}`,
+  )
+
+/** The label of an optional cost, a gift with the name of the seat that gets it: "Gift a card to Bo". */
+export function costLabel(cost: OptionalCost, seatName: (seat: number) => string): string {
+  return isGift(cost) ? giftWords(cost.label, seatName) : cost.label
+}
+
 /** The keys that toggle the first ten costs, for a screen reader: "Press 1 to 3 to take a cost or leave it." */
 export function costKeysWords(count: number): string {
   if (count <= 1) return 'Press 1 to take the cost or leave it.'

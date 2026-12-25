@@ -17,7 +17,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Event;
 use mtg_engine::characteristics::characteristics;
-use mtg_engine::choose::YesNoChoice;
+use mtg_engine::choose::{TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::format::Commander;
 use mtg_engine::keywords::has_keyword;
@@ -72,9 +72,10 @@ fn named(driver: &Driver, seat: usize, name: &str) -> Vec<ObjectId> {
 
 fn resolve(driver: &mut Driver, events: &mut Vec<Event>) -> Result<(), ScriptError> {
     while !driver.state().stack().is_empty() {
-        if matches!(driver.decision()?.kind, DecisionKind::YesNo(_)) {
+        if matches!(&driver.decision()?.kind, DecisionKind::ChooseTargets(options) if options.keeps)
+        {
             // Keep the targets of a copy.
-            events.extend(driver.answer(Answer::YesNo(YesNoChoice(false)))?);
+            events.extend(driver.answer(Answer::ChooseTargets(TargetChoice::Targets(Vec::new())))?);
         } else {
             events.extend(driver.pass()?);
         }

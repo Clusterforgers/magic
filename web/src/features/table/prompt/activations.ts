@@ -261,6 +261,44 @@ export function abilityPlays(
 
 type Special = [ObjectId, string, PriorityAction]
 
+/** What a special action from the hand does, `cost` and `turns` read from the card's rules text where it is known. */
+const SPECIAL_WORDS: Readonly<Record<string, (text: string) => { label: string; detail: string }>> = {
+  Foretell: (text) => {
+    const later = /^Foretell ((?:\{[^}]+\})+)/mu.exec(text)?.[1]
+    return {
+      label: 'Foretell {2}',
+      detail: `Cast it later for ${later ?? 'less'}.`,
+    }
+  },
+  Suspend: (text) => {
+    const [, turns, cost] = /^Suspend (\d+)\u2014((?:\{[^}]+\})+)/mu.exec(text) ?? []
+    const when = turns === '1' ? 'next turn' : `in ${turns ?? 'some'} turns`
+    return {
+      label: cost === undefined ? 'Suspend' : `Suspend ${cost}`,
+      detail: `Cast it free ${when}.`,
+    }
+  },
+  Plot: (text) => {
+    const cost = /^Plot ((?:\{[^}]+\})+)/mu.exec(text)?.[1]
+    return {
+      label: cost === undefined ? 'Plot' : `Plot ${cost}`,
+      detail: 'Cast it free on a later turn.',
+    }
+  },
+  Station: () => ({
+    label: 'Station',
+    detail: 'Tap another creature: add counters equal to its power.',
+  }),
+}
+
+/** The play with what it costs and does, where its own line says only a name ("Foretell"), from the card's rules text. */
+export function toldPlay(play: Play, rulesText: string | null): Play {
+  if (play.detail !== undefined) return play
+  const cue = play.cue ?? ''
+  const said = Object.hasOwn(SPECIAL_WORDS, cue) ? SPECIAL_WORDS[cue]?.(rulesText ?? '') : undefined
+  return said === undefined ? play : { ...play, ...said }
+}
+
 /** The special actions of the offer as card, verb and the action it answers with. */
 function specialActions(options: PriorityOptions): Special[] {
   return [

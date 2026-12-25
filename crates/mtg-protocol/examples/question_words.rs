@@ -257,10 +257,8 @@ fn lines() -> Count {
                     if matches!(rules.effects(), [Effect::Modal { .. }]) {
                         for (at, target) in mode.targets.iter().enumerate() {
                             count.add(&format!("{from}: target question"), || {
-                                let place = Some((
-                                    u16::try_from(index).unwrap(),
-                                    u16::try_from(at).unwrap(),
-                                ));
+                                let place =
+                                    Some((u8::try_from(index).unwrap(), u8::try_from(at).unwrap()));
                                 target_question(face, rules, at, place)
                                     .is_none()
                                     .then(|| line(&spec_words(target)))

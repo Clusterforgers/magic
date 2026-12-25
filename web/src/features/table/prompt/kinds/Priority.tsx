@@ -20,6 +20,10 @@ import { usePrompt } from '../PromptContext'
 import { priorityMarks, priorityNotes } from '../priorityMarks'
 import { manaByPermanent, priorityLead, priorityText, topOfStack } from '../priorityText'
 import type { PromptComponent } from '../types'
+import { useDecisionHome } from '../useDecisionHome'
+
+/** The most kinds of mana one line of a phone holds; more stand in the window over the bar. */
+const BAR_COLORS = 6
 
 const focusCard = (id: ObjectId): void =>
   document.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)?.focus()
@@ -122,10 +126,18 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
     answer({ Priority: play.action })
   }
 
+  const { home } = useDecisionHome()
   const manaChoice = choosing !== undefined && choices !== undefined && choices.length > 1
-  const sentence = priorityText(options, top, decision.player, name, byHand)
+  // A phone's bar has one line of answers: the colors stand there for as long as they are asked.
+  const inBar = manaChoice && home === 'bar' && choices.length <= BAR_COLORS
+  const colors = manaChoice ? (
+    <ManaChoice card={choosing} options={choices} onPick={pick} onCancel={cancel} row={inBar} />
+  ) : null
+  const sentence = inBar
+    ? `Tap ${objectsById[choosing]?.name ?? 'the permanent'} for`
+    : priorityText(options, top, decision.player, name, byHand)
   // The spell answered leads the sentence as a part of its own: a sentence of one line leaves it out (`promptBand.css`).
-  const lead = byHand === null ? priorityLead(top, decision.player, name) : ''
+  const lead = byHand === null && !inBar ? priorityLead(top, decision.player, name) : ''
   return (
     <PromptLayout
       text={
@@ -138,13 +150,11 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
           </>
         )
       }
-      inline={ownSeat?.spirit !== true}
+      inline={ownSeat?.spirit !== true && !(manaChoice && home === 'bar')}
       choices={
-        manaChoice || ownSeat?.spirit === true ? (
+        (manaChoice && !inBar) || ownSeat?.spirit === true ? (
           <>
-            {choosing !== undefined && choices !== undefined && choices.length > 1 ? (
-              <ManaChoice card={choosing} options={choices} onPick={pick} onCancel={cancel} />
-            ) : null}
+            {inBar ? null : colors}
             {ownSeat?.spirit === true ? (
               <SpiritPanel
                 player={ownSeat}
@@ -166,8 +176,14 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
           onClose={() => setAsking(null)}
         />
       )}
-      <BringCompanion offered={options.companion === true} />
-      <PassControls canPass={options.can_pass} />
+      {inBar ? (
+        colors
+      ) : (
+        <>
+          <BringCompanion offered={options.companion === true} />
+          <PassControls canPass={options.can_pass} />
+        </>
+      )}
     </PromptLayout>
   )
 }

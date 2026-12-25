@@ -26,7 +26,7 @@ async function revealOf(count: number) {
   await act(async () => {
     await Promise.resolve()
   })
-  const panel = screen.getByRole('region', { name: /reveals$/ })
+  const panel = screen.getByRole('region', { name: /reveals?$/ })
   return { ...table, panel, tiles: [...panel.querySelectorAll<HTMLElement>('[data-slot="moment-card"]')] }
 }
 

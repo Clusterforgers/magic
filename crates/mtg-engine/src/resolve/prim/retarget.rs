@@ -44,11 +44,11 @@ pub(super) enum Retargeted {
 
 /// The choices of a copy of `original` made by `player`, who controls the copy.
 ///
-/// Nobody is asked when no target of the original could be another one. Otherwise the controller of the copy is asked
-/// whether to choose new targets (No keeps every target of the original, legal or not, CR 707.10c), then
-/// `ChooseTargets` for each specification that has another choice, for as many targets as the original had. The answers
-/// are read in order from `answers`, the rest of the journal of the step. The flag says whether the controller chose new
-/// targets (answered Yes), which the copy event records for "whenever a player chooses targets" (CR 115.1).
+/// Nobody is asked when no target of the original could be another one. Otherwise the controller of the copy gets
+/// `ChooseTargets` for each specification that has another choice, where choosing none keeps the target of the original,
+/// legal or not (CR 707.10c). When one of them holds several targets, the controller is asked first whether to choose
+/// new ones, and then for as many as the original had. The answers are read in order from `answers`, the rest of the
+/// journal of the step. The flag says whether the controller chose new targets, which the copy event records for "whenever a player chooses targets" (CR 115.1).
 pub(super) fn retarget(
     cx: &Cx<'_>,
     player: PlayerId,
@@ -63,12 +63,18 @@ pub(super) fn retarget(
     } else {
         Way::Keep
     };
-    let first = answers.clone().next();
-    let before = answers.len();
+    let given = answers.clone();
     let done = ask(cx, (player, player), answers, (original, 0), copy, way)?;
+    let read = given.len() - answers.len();
     let chose = matches!(done, Retargeted::Done(_))
-        && answers.len() < before
-        && first.is_some_and(|(who, answer)| *who == player && *answer == Choice::YesNo(true));
+        && given.take(read).any(|(who, answer)| {
+            *who == player
+                && match answer {
+                    Choice::YesNo(yes) => *yes,
+                    Choice::Targets(targets) => !targets.is_empty(),
+                    _ => false,
+                }
+        });
     Ok((done, chose))
 }
 
@@ -212,7 +218,15 @@ pub(super) fn ask(
             changeable,
         )));
     }
-    if !matches!(way, Way::Another | Way::AnotherPlayer)
+    // Where every choice is of one target, that choice itself offers to keep the target: nobody is asked first whether
+    // to choose.
+    let may = !matches!(way, Way::Another | Way::AnotherPlayer);
+    let keeps = may
+        && changeable
+            .iter()
+            .all(|(at, ..)| original.choices.targets[*at].len() == 1);
+    if may
+        && !keeps
         && let Some(done) = ask_to_change(player, answers, original, &copy, way)?
     {
         return Ok(done);
@@ -228,7 +242,7 @@ pub(super) fn ask(
                         source: original.id,
                         spec: at,
                         legal,
-                        min: wanted,
+                        min: if keeps { 0 } else { wanted },
                         max: wanted,
                         can_cancel: false,
                         wording,
@@ -239,9 +253,12 @@ pub(super) fn ask(
                         paid: Box::default(),
                         mode: None,
                         divide: None,
+                        keeps,
                     }),
                 }));
             }
+            Some((who, Choice::Targets(targets)))
+                if *who == player && keeps && targets.is_empty() => {}
             Some((who, Choice::Targets(targets)))
                 if *who == player && fits(targets, &legal, count) =>
             {
@@ -360,6 +377,7 @@ pub(super) fn one_to(
                         paid: Box::default(),
                         mode: None,
                         divide: None,
+                        keeps: false,
                     }),
                 }));
             }

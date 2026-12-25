@@ -149,6 +149,52 @@ fn a_may_is_answered_with_the_verb_of_its_clause(#[case] offer: &str, #[case] ye
     assert_eq!(question, format!("{offer}?"));
 }
 
+#[test]
+fn a_card_discovered_is_cast_or_put_into_the_hand() {
+    let finder = card("Finder", "Sorcery", "Discover 5.");
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .library(0, vec![free_creature("Found", 2, 2); 4])
+            .hand(0, [finder]),
+    )
+    .unwrap();
+    driver.cast("Finder").unwrap();
+    pass_to_question(&mut driver);
+    let asking = asking(&driver);
+    assert_eq!(asking.yes.as_deref(), Some("Cast it"));
+    assert_eq!(asking.no.as_deref(), Some("Put it into your hand"));
+}
+
+#[rstest]
+#[case::the_thing_or_not(None, Some("Draw a card"), None)]
+#[case::two_things(Some(("On top", "Under")), Some("On top"), Some("Under"))]
+fn a_no_that_does_something_has_words_of_its_own(
+    #[case] either: Option<(&'static str, &'static str)>,
+    #[case] yes: Option<&str>,
+    #[case] no: Option<&str>,
+) {
+    let herald = card(
+        "Herald",
+        "Creature — Bird",
+        "When Herald enters, you may draw a card.",
+    );
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .library(0, vec![forest(); 4])
+            .hand(0, [herald]),
+    )
+    .unwrap();
+    driver.cast("Herald").unwrap();
+    pass_to_question(&mut driver);
+    let mut decision = driver.decision().unwrap().clone();
+    let DecisionKind::YesNo(options) = &mut decision.kind else {
+        panic!("{:?}", decision.kind);
+    };
+    options.either = either;
+    let asking = AskingView::of(driver.state(), decision.player, &decision).unwrap();
+    assert_eq!((asking.yes.as_deref(), asking.no.as_deref()), (yes, no));
+}
+
 #[rstest]
 #[case::creature("Enchant creature", "Enchant target creature.")]
 #[case::your_creature("Enchant creature you control", "Enchant target creature you control.")]

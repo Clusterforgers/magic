@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
-import { useSeatNamer } from '../names'
+import { useVoicedNamer } from '../names'
+import { speak } from '../speech'
 import { useViewport } from '../useViewport'
 import { CoinFace } from './CoinFace'
 import { DieFace } from './DieFace'
@@ -49,7 +50,7 @@ function Reveal({
   crowded: boolean
   onDismiss(): void
 }) {
-  const seat = useSeatNamer()
+  const seat = useVoicedNamer()
   const viewport = useViewport()
   const width = revealWidth(moment.cards.length, viewport, crowded)
   const who = seat(moment.player)
@@ -57,10 +58,10 @@ function Reveal({
     <section
       data-slot="moment"
       data-kind="reveal"
-      aria-label={`${who} reveals`}
+      aria-label={speak(`${who} reveals`)}
       className="pointer-events-auto max-h-[calc(100dvh-5rem)] max-w-full overflow-y-auto rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15"
     >
-      <Heading words={`${who} reveals`} why={moment.why} onDismiss={onDismiss} />
+      <Heading words={speak(`${who} reveals`)} why={moment.why} onDismiss={onDismiss} />
       <ul
         aria-label="Revealed cards"
         data-slot="moment-cards"
@@ -76,16 +77,16 @@ function Reveal({
 
 /** A die rolled by a player: it tumbles and lands on the result, or shows the result at once under reduced motion. */
 function Roll({ moment, still, onDismiss }: { moment: RollMoment; still: boolean; onDismiss(): void }) {
-  const seat = useSeatNamer()
+  const seat = useVoicedNamer()
   const who = seat(moment.player)
   return (
     <section
       data-slot="moment"
       data-kind="roll"
-      aria-label={`${who} rolls a d${moment.sides}`}
+      aria-label={speak(`${who} rolls a d${moment.sides}`)}
       className="pointer-events-auto w-fit max-w-full rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15"
     >
-      <Heading words={`${who} rolls a d${moment.sides}`} why={moment.why} onDismiss={onDismiss} />
+      <Heading words={speak(`${who} rolls a d${moment.sides}`)} why={moment.why} onDismiss={onDismiss} />
       <div className="mt-1 grid place-items-center">
         <DieFace sides={moment.sides} result={moment.result} rollKey={moment.key} still={still} />
       </div>
@@ -95,7 +96,7 @@ function Roll({ moment, still, onDismiss }: { moment: RollMoment; still: boolean
 
 /** A coin a player flipped: it turns over and lands on its side, with the call and whether it won once it has landed. */
 function Coin({ moment, still, onDismiss }: { moment: CoinMoment; still: boolean; onDismiss(): void }) {
-  const seat = useSeatNamer()
+  const seat = useVoicedNamer()
   const who = seat(moment.player)
   const landed = useCoinLanded(still)
   const call = moment.call
@@ -103,10 +104,10 @@ function Coin({ moment, still, onDismiss }: { moment: CoinMoment; still: boolean
     <section
       data-slot="moment"
       data-kind="coin"
-      aria-label={`${who} flips a coin`}
+      aria-label={speak(`${who} flips a coin`)}
       className="pointer-events-auto w-fit max-w-full rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15"
     >
-      <Heading words={`${who} flips a coin`} why={moment.why} onDismiss={onDismiss} />
+      <Heading words={speak(`${who} flips a coin`)} why={moment.why} onDismiss={onDismiss} />
       <div className="mt-1 grid place-items-center gap-1">
         <CoinFace side={moment.side} still={still} landed={landed} />
         {call === null ? null : (

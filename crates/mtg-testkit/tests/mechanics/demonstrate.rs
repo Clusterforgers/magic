@@ -57,8 +57,10 @@ fn cast_and_answer(driver: &mut Driver, policy: Policy) -> Result<(), ScriptErro
                 driver.pass()?;
                 continue;
             }
-            DecisionKind::YesNo(options) if options.text.starts_with("Choose new targets") => {
-                Answer::YesNo(YesNoChoice(decision.player != pid(0) && policy.retarget))
+            DecisionKind::ChooseTargets(options)
+                if options.keeps && (decision.player == pid(0) || !policy.retarget) =>
+            {
+                Answer::ChooseTargets(TargetChoice::Targets(Vec::new()))
             }
             DecisionKind::YesNo(_) => {
                 assert_eq!(decision.player, pid(0), "the caster decides to copy");

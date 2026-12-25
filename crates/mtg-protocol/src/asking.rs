@@ -77,6 +77,10 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub yes: Option<String>,
+    /// The words of No where it is something to do of its own ("Under"); left out where No only leaves the thing be.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub no: Option<String>,
     /// Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
     /// such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
     /// source's text is marked, here or by the table.
@@ -223,9 +227,56 @@ impl AskingView {
         }
         if let DecisionKind::YesNo(options) = &decision.kind {
             view.yes = question::yes_label(view.question.as_deref().unwrap_or(&options.text));
+            if let Some((yes, no)) = options.either {
+                view.yes = Some(yes.to_owned());
+                view.no = Some(no.to_owned());
+            }
         }
+        view.asks_for_one_of_two(state, viewer, decision);
         view.as_one = as_one(state, decision);
         Some(view)
+    }
+
+    /// Words a yes or no whose No does something too: a card that goes elsewhere when it is not cast (discover), or one of
+    /// two piles (Fact or Fiction), with the question where they go and for each answer the cards of the pile it takes, as
+    /// far as `viewer` sees them.
+    fn asks_for_one_of_two(&mut self, state: &GameState, viewer: PlayerId, decision: &Decision) {
+        let (Some(resolving), DecisionKind::YesNo(_)) = (state.resolving(), &decision.kind) else {
+            return;
+        };
+        let stack = resolving.object();
+        let Some(at) = asked_at(state, stack, &decision.kind) else {
+            return;
+        };
+        let AskedPart::Effect(path) = &at.part else {
+            return;
+        };
+        let own = at_home(state, stack, decision.player);
+        let Some(effects) = effects_from(at.rules.effects(), path) else {
+            return;
+        };
+        if let Some(uncast) = question::uncast(effects, own) {
+            self.yes = Some("Cast it".to_owned());
+            self.no = Some(uncast);
+            return;
+        }
+        let Some((question, taken, other)) = question::piles(effects, own) else {
+            return;
+        };
+        let pile = |name: &str| {
+            let cards = resolving
+                .bindings()
+                .get(name)
+                .map_or(&[][..], Vec::as_slice);
+            question::pile_words(cards.iter().map(|card| {
+                let object = card.object()?;
+                let name = ObjectView::of(state, viewer, object.id)?.name;
+                (!name.is_empty()).then_some(name)
+            }))
+        };
+        self.yes = Some(pile(taken));
+        self.no = Some(pile(other));
+        self.question = Some(question);
     }
 
     /// The question in the words of the card, when it says more than the decision does.
@@ -243,7 +294,11 @@ impl AskingView {
             && !self.name.is_empty()
         {
             // Another spell or ability changes the targets of this one, or chooses those of its copy.
-            return Some(question::new_target(&self.name, &options.wording));
+            return Some(question::new_target(
+                &self.name,
+                &options.wording,
+                options.keeps,
+            ));
         }
         let controller = match (self.stack, announcing) {
             (Some(stack), _) => state.object(stack)?.controller(),
@@ -471,13 +526,20 @@ impl AskingView {
     }
 }
 
+/// Whether `player` controls the object `stack`.
+fn at_home(state: &GameState, stack: ObjectId, player: PlayerId) -> bool {
+    state
+        .object(stack)
+        .is_some_and(|object| object.controller() == player)
+}
+
 /// The question its controller is asked for the target `spec` of `rules`, an ability of `card`, or for the target at the
 /// second place of `mode` in its mode at the first; `None` where the decision's own words stand.
 pub fn target_question(
     card: &CardDefinition,
     rules: &Ability,
     spec: usize,
-    mode: Option<(u16, u16)>,
+    mode: Option<(u8, u8)>,
 ) -> Option<String> {
     let specs = match (mode, rules.effects()) {
         (Some((mode, _)), [Effect::Modal { modes, .. }]) => &modes.get(usize::from(mode))?.targets,
@@ -485,6 +547,7 @@ pub fn target_question(
     };
     let wanted = specs.get(mode.map_or(spec, |(_, at)| usize::from(at)))?;
     let options = TargetOptions {
+        keeps: false,
         source: ObjectId(0),
         spec,
         legal: Vec::new(),
@@ -876,7 +939,7 @@ mod tests {
         text: &str,
         rules: &str,
         spec: usize,
-        mode: Option<(u16, u16)>,
+        mode: Option<(u8, u8)>,
     ) -> Option<(u32, String)> {
         let place = mode.map(|(mode, index)| (usize::from(mode), usize::from(index)));
         let rules: Ability = serde_json::from_str(rules).expect("rules");
@@ -886,6 +949,7 @@ mod tests {
         };
         let index = place.map_or(spec, |(_, index)| index);
         let options = TargetOptions {
+            keeps: false,
             source: ObjectId(1),
             spec,
             legal: Vec::new(),
@@ -955,7 +1019,7 @@ mod tests {
         #[case] text: &str,
         #[case] rules: &str,
         #[case] spec: usize,
-        #[case] mode: Option<(u16, u16)>,
+        #[case] mode: Option<(u8, u8)>,
         #[case] words: &str,
         #[case] start: u32,
     ) {

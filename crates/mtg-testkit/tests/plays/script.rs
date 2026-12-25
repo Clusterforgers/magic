@@ -637,6 +637,11 @@ impl Table {
     }
 
     /// After a cast or an activation is begun: the targets given, then the payment; other questions wait for a line.
+    /// Whether new targets of a copy are asked for, where choosing none keeps the ones it has.
+    fn keeps_targets(&self) -> bool {
+        matches!(self.kind(), Ok(DecisionKind::ChooseTargets(options)) if options.keeps)
+    }
+
     fn announce(&mut self, targets: Option<&str>) -> Outcome<()> {
         if let Some(words) = targets {
             self.targets(words)?;
@@ -950,6 +955,13 @@ impl Table {
                 self.announce(None)?;
             }
             "drop" => self.give(Answer::ChooseTargets(TargetChoice::Remove))?,
+            // About new targets for a copy: y leaves the question to the `target` line after it, n keeps the targets.
+            "y" | "n" if self.keeps_targets() => {
+                if word == "n" {
+                    self.give(Answer::ChooseTargets(TargetChoice::Targets(Vec::new())))?;
+                    self.announce(None)?;
+                }
+            }
             "y" | "n" => {
                 self.give(Answer::YesNo(YesNoChoice(word == "y")))?;
                 self.announce(None)?;

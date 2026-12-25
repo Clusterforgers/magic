@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::Target;
+use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::object::ObjectKind;
 use mtg_engine::zones::Zone;
@@ -57,7 +57,7 @@ fn with_a_copy_on_the_stack(seats: usize) -> (Driver, ObjectId, ObjectId, GameSt
         driver.pass().unwrap();
     }
     driver
-        .answer(Answer::YesNo(mtg_engine::choose::YesNoChoice(false)))
+        .answer(Answer::ChooseTargets(TargetChoice::Targets(Vec::new())))
         .unwrap();
     let events = driver.engine().events()[before..].to_vec();
     let copy = *driver.state().stack().last().unwrap();

@@ -310,6 +310,9 @@ fn bullet(text: &str, range: Range<usize>, mode: usize) -> Option<Range<usize>> 
         .match_indices(super::super::modal::BULLET)
         .map(|(at, _)| range.start + at)
         .collect();
+    if starts.is_empty() {
+        return spree_line(text, range, mode);
+    }
     let start = *starts.get(mode)?;
     let end = starts.get(mode + 1).copied().unwrap_or(range.end);
     let line = text.get(start..end)?;
@@ -318,6 +321,22 @@ fn bullet(text: &str, range: Range<usize>, mode: usize) -> Option<Range<usize>> 
         .trim_start();
     let begin = end - words.len();
     Some(begin..begin + words.trim_end().len())
+}
+
+/// The span of the words of `mode` on its line of a spree spell, after its cost: "+ {1} \u{2014} Copy target spell."
+/// (CR 702.172).
+fn spree_line(text: &str, range: Range<usize>, mode: usize) -> Option<Range<usize>> {
+    const DASH: &str = " \u{2014} ";
+    let part = text.get(range.clone())?;
+    let mut from = range.start;
+    part.split_inclusive('\n')
+        .filter_map(|line| {
+            let start = from;
+            from += line.len();
+            let words = line.strip_prefix("+ {")?.find(DASH)? + "+ {".len() + DASH.len();
+            Some(start + words..start + line.trim_end().len())
+        })
+        .nth(mode)
 }
 
 #[cfg(test)]

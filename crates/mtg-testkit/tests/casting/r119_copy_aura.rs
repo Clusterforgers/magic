@@ -3,7 +3,7 @@
 
 use crate::common;
 
-use common::copying::{game, on_the_stack, replays, run, say, spell_copies};
+use common::copying::{game, may_change_target, on_the_stack, replays, run, spell_copies};
 use common::pid;
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
@@ -75,11 +75,7 @@ fn a_copy_of_an_aura_spell_may_choose_a_new_target(
     let spell = on_the_stack(&driver, "Ring");
     driver.cast_at("Copier", &[spell])?;
     run(&mut driver, seats)?;
-    let DecisionKind::YesNo(question) = &driver.decision()?.kind else {
-        panic!("{:?}", driver.decision()?.kind.name());
-    };
-    assert_eq!(question.text, "Choose new targets for the copy of Ring?");
-    say(&mut driver, new.is_some())?;
+    may_change_target(&mut driver, new.is_some())?;
     let landed = if let Some(new) = new {
         let new = driver.target_named(new)?;
         let decision = driver.decision()?;

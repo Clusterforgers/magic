@@ -174,6 +174,35 @@ fn no_permanents() -> Vec<PresetPermanent> {
     Vec::new()
 }
 
+/// An artifact that draws a card for {T}, while its charge counters are `op` `count`.
+fn charged(op: &str, count: u32) -> Arc<CardDefinition> {
+    Arc::new(
+        CardDefinition::new("Station")
+            .with_type(CardType::Artifact)
+            .with_rules(rule(&format!(
+                r#"{{"Activated":{{"cost":["Tap"],"condition":{{"Compare":{{"left":{{"Counters":{{"on":"This","counter":"charge"}}}},"op":"{op}","right":{count}}}}},"effects":[{{"Draw":{{}}}}]}}}}"#
+            ))),
+    )
+}
+
+#[rstest]
+#[case::twelve_or_more("Ge", 12, Why::Counters { counter: "charge".into(), needs: 12, has: 0 })]
+#[case::more_than_two("Gt", 2, Why::Counters { counter: "charge".into(), needs: 3, has: 0 })]
+#[case::no_fewest_number("Eq", 2, Why::OwnCondition)]
+fn an_ability_that_waits_for_counters_says_how_many(
+    #[values(2, 4)] players: usize,
+    #[case] op: &str,
+    #[case] count: u32,
+    #[case] why: Why,
+) {
+    let mine = vec![ready(charged(op, count))];
+    let driver = table(players, Step::Main1, Vec::new(), mine, Vec::new());
+    assert_eq!(
+        told_ability(&driver, "Station"),
+        Some((Unplayable::Restricted, Some(why)))
+    );
+}
+
 #[rstest]
 #[case::a_copy_spell_with_nothing_on_the_stack(Step::Main1, || vec![double_major()], || vec![ready(card("Grizzly Bears"))], "Double Major", Unplayable::Targets, Some(target("a creature spell you control on the stack", TargetZone::Stack)))]
 #[case::a_counterspell_with_an_empty_stack(Step::Main1, || vec![card("Counterspell")], || vec![ready(island()), ready(island())], "Counterspell", Unplayable::Targets, Some(target("a spell on the stack", TargetZone::Stack)))]

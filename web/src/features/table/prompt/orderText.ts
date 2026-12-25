@@ -92,12 +92,12 @@ export function whichWord(place: number, count: number): string {
   return PLACE_WORDS[place] ?? ordinal(place + 1)
 }
 
-/** The sentence of a touch screen, where the triggers are pressed in the order they resolve; `picked` have a place. */
+/** The sentence over a list pressed in order, `picked` of the triggers pressed so far. */
 export function pressSentence(count: number, picked: number): string {
-  if (picked >= count) {
-    return `Your ${countOf(count, 'trigger')} are in order. Confirm, or press one to take it out.`
-  }
-  return `Press your ${countOf(count, 'trigger')} in the order they resolve: now the one that resolves ${whichWord(picked, count)}.`
+  const head = `Order your ${countOf(count, 'trigger')}: number 1 resolves first.`
+  return picked === 0
+    ? `${head} Confirm, or press them in the order you want.`
+    : `${head} Confirm when the order is right.`
 }
 
 /** The sentence above the list. */

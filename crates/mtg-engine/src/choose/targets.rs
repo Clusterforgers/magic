@@ -190,12 +190,17 @@ pub struct TargetOptions {
     /// index among that mode's; `None` for any other.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    pub mode: Option<(u16, u16)>,
+    pub mode: Option<(u8, u8)>,
     /// For a specification whose targets share an amount (CR 601.2d), what is shared: the targets may be answered with
     /// their shares (`TargetChoice::Shares`), which is then the whole division. `None` for any other.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub divide: Option<Box<SharedAmount>>,
+    /// Whether choosing none keeps the target the spell or ability has: a new target for a copy, or for a spell whose
+    /// targets another effect lets change.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub keeps: bool,
 }
 
 /// An amount the targets of one specification share, each at least one (CR 601.2d).
@@ -659,6 +664,7 @@ pub(crate) fn options_for(
         paid: Box::default(),
         mode: None,
         divide: None,
+        keeps: false,
     })
 }
 
@@ -1325,6 +1331,7 @@ mod tests {
             paid: Box::default(),
             mode: None,
             divide: None,
+            keeps: false,
         }
     }
 

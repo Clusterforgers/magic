@@ -26,6 +26,10 @@ describe('the answers of a yes or no', () => {
   ])('with the verb %j are "%s" and "%s"', (verb, yes, no) => {
     expect(yesNoLabels(verb)).toEqual({ yes, no })
   })
+
+  it('take the words of a No that does something of its own', () => {
+    expect(yesNoLabels('On top', 'Under')).toEqual({ yes: 'On top', no: 'Under' })
+  })
 })
 
 describe('the questions', () => {
@@ -125,6 +129,8 @@ describe('how many modes', () => {
     [{ min: 1, max: 1, repeat: false, chosen: 0 }, 'Charm: choose one mode.'],
     [{ min: 2, max: 2, repeat: false, chosen: 0 }, 'Charm: choose two modes.'],
     [{ min: 0, max: 2, repeat: false, chosen: 0 }, 'Charm: choose up to two modes, or none.'],
+    [{ min: 1, max: 3, repeat: false, offered: 3, chosen: 0 }, 'Charm: choose one or more modes.'],
+    [{ min: 1, max: 2, repeat: false, offered: 3, chosen: 0 }, 'Charm: choose 1 to two modes.'],
     [
       { min: 3, max: 3, repeat: true, chosen: 0 },
       'Charm: choose three modes, a mode more than once if you like.',

@@ -201,11 +201,9 @@ describe('equal cards', () => {
     expect(answer.mock.calls[0]?.[0]).toEqual({ ChooseCards: [9001, 9004] })
   })
 
-  it('a choice of one takes one of them and gives it back on the next press', async () => {
-    const { user, tiles, button } = mount(1, 1)
-    await user.click(must(tiles()[0]))
-    expect(button('Confirm')).toBeEnabled()
-    await user.click(must(tiles()[0]))
-    expect(button('Confirm')).toBeDisabled()
+  it('a choice of one takes one of them with the press', async () => {
+    const { user, tiles, answer } = mount(1, 1)
+    await user.click(must(tiles()[1]))
+    expect(answer.mock.calls[0]?.[0]).toEqual({ ChooseCards: [9004] })
   })
 })

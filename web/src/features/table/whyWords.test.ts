@@ -113,6 +113,13 @@ describe('whyLine', () => {
       'Activate only if you have no cards in hand.',
     ],
     [
+      'counters still to come',
+      activate('Adagia'),
+      'Restricted',
+      { Counters: { counter: 'charge', needs: 12, has: 3 } },
+      'Needs 12 charge counters: Adagia has 3.',
+    ],
+    [
       'a permanent that forbids',
       cast('Opt'),
       'Restricted',

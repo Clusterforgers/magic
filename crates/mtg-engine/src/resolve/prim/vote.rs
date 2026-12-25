@@ -343,7 +343,7 @@ fn of(
                 from: objects.clone(),
                 min: usize::from(!again),
                 max: 1,
-                text: "Vote for a permanent or card.".to_owned(),
+                text: crate::wording::vote(of),
                 groups: Vec::new(),
             })
             .collect();

@@ -1,4 +1,4 @@
-/** Goal: a ChooseCards over library cards (a search) gets a search box from two cards that takes focus, matches every word in a card's name, type line or rules text, counts the cards in view, says when none matches, goes on to the cards with Arrow Down or Enter, clears with Escape before Escape undoes, and keeps a choice the search hides; a pick of a few cards elsewhere gets none. */
+/** Goal: a ChooseCards over library cards (a search) gets a search box from seven cards that takes focus, matches every word in a card's name, type line or rules text, counts the cards in view, says when none matches, goes on to the cards with Arrow Down or Enter, clears with Escape before Escape undoes, and keeps a choice the search hides; a pick of a few cards elsewhere gets none. */
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CardDetail, ObjectId, ObjectView } from '@/protocol/generated'
@@ -7,9 +7,9 @@ import { fixtureOf, renderDecision } from '@/test-utils/combatTable'
 import { setOracleFetcher } from './oracleWords'
 
 const base = fixtureOf(2)
-const field = base.view.objects.filter((o) => o.zone === 'Battlefield' && o.controller === 0).slice(0, 6)
+const field = base.view.objects.filter((o) => o.zone === 'Battlefield' && o.controller === 0).slice(0, 8)
 const first = Math.max(...base.view.objects.map((o) => o.id)) + 1
-/** Six cards of seat 0's library, copies of its permanents, each with a card of its own in the card database. */
+/** Eight cards of seat 0's library, copies of its permanents, each with a card of its own in the card database. */
 const library: ObjectView[] = field.map((o, at) => ({
   ...o,
   id: first + at,
@@ -52,9 +52,23 @@ function mount(from: ObjectId[], max = 2, cancel = false) {
 
 describe('a search of the library', () => {
   it('gets a search box that takes focus and counts every card', () => {
-    const { box, count } = mount(ids.slice(0, 2))
+    const { box, count } = mount(ids)
     expect(box()).toHaveFocus()
-    expect(count()).toBe('2 of 2')
+    expect(count()).toBe('8 of 8')
+  })
+
+  it.each([1, 2, 6])('has none for %i cards, which are all in sight', (many) => {
+    mount(ids.slice(0, many))
+    expect(screen.queryByRole('searchbox')).toBeNull()
+  })
+
+  it('takes the number of a card while the box is empty, and types it once the box holds words', async () => {
+    const { user, box, cards } = mount(ids)
+    await user.keyboard('2')
+    expect(cards()[1]).toHaveAttribute('aria-pressed', 'true')
+    expect(box()).toHaveValue('')
+    await user.keyboard('a2')
+    expect(box()).toHaveValue('a2')
   })
 
   /** The cards whose name or types hold every word, as the search box should keep them. */

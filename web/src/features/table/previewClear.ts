@@ -236,3 +236,11 @@ export function fitClear(
   }
   return best
 }
+
+/** How many of the marks of `clear`, the pods aside, the panel of `fit` covers. */
+export function marksCovered(fit: PreviewFit, viewport: Viewport, clear: readonly ClearBox[]): number {
+  const panel = panelBox(fit, viewport)
+  return clear.filter(
+    (box) => rankOf(box) !== 'pod' && box.width > 0 && box.height > 0 && meets(panel, boxOf(box)),
+  ).length
+}

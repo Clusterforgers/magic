@@ -197,6 +197,10 @@ function detailLine(subject: Subject, why: Why): string {
     if (limit !== undefined) return limitLine(source, limit)
     return source === undefined ? `An effect stops you ${it} now.` : `${source} stops you ${it} now.`
   }
+  if ('Counters' in why) {
+    const { counter, needs, has } = why.Counters
+    return `Needs ${needs} ${counter} ${needs === 1 ? 'counter' : 'counters'}: ${name} has ${has}.`
+  }
   return `${why.SplitSecond.name} has split second: nothing can be cast or activated until it resolves.`
 }
 

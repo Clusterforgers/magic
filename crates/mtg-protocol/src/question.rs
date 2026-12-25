@@ -6,7 +6,9 @@
 
 use mtg_cards::effect::{Destination, Effect, Place, branches};
 use mtg_cards::refs::Ref;
+use mtg_cards::value::Condition;
 use mtg_engine::DecisionKind;
+use mtg_engine::choose::CardsOptions;
 
 use crate::wording::target_spans;
 
@@ -105,7 +107,8 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
             target_question(asked).or_else(|| unnamed_target(asked, &options.wording))
         }
         DecisionKind::YesNo(options) if options.text.is_empty() => may_question(asked),
-        DecisionKind::ChooseCards(options) if says_little(&options.text) => clause_question(asked)
+        DecisionKind::ChooseCards(options) if says_little(&options.text) => parted(options, asked)
+            .or_else(|| clause_question(asked))
             .or_else(|| {
                 let purpose = chosen_for(asked)?;
                 let text = options.text.trim_end_matches('.');
@@ -117,9 +120,14 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
     }
 }
 
-/// The question of a spell or ability called `name` that gets another target of `wording`.
-pub(crate) fn new_target(name: &str, wording: &str) -> String {
-    format!("Choose a new target for {name}: {wording}.")
+/// The question of a spell or ability called `name` that gets another target of `wording`, or `keeps` the one it has.
+pub(crate) fn new_target(name: &str, wording: &str, keeps: bool) -> String {
+    let or_keep = if keeps {
+        ", or keep the one it has"
+    } else {
+        ""
+    };
+    format!("Choose a new target for {name}: {wording}{or_keep}.")
 }
 
 /// The words of Yes for the question `question`: its verb and what it is done to while a button beside "Don't" has room
@@ -531,6 +539,158 @@ fn chosen_for(asked: &Asked<'_>) -> Option<&'static str> {
         .find_map(|effect| purpose(effect, bind, asked.own))
 }
 
+/// The question of a choice that parts cards in two: "Choose a card to put onto the battlefield; the other goes to your
+/// hand.", or, when a later choice decides what happens to either part, that they are split in two piles.
+fn parted(options: &CardsOptions, asked: &Asked<'_>) -> Option<String> {
+    let (first, rest) = asked.effects.split_first()?;
+    let Effect::Choose {
+        bind,
+        rest_as: Some(others),
+        ..
+    } = first
+    else {
+        return None;
+    };
+    let lands = |name: &str| rest.iter().find_map(|effect| moved_to(effect, name));
+    match (lands(bind), lands(others)) {
+        (Some(chosen), Some(left)) => {
+            let text = options.text.trim_end_matches('.');
+            let head = if options.max == 1 {
+                "Choose a card"
+            } else {
+                text
+            };
+            let goes = if u32::try_from(options.from.len())
+                .is_ok_and(|offered| offered == options.max + 1)
+                && options.min == options.max
+            {
+                "the other goes"
+            } else {
+                "the rest go"
+            };
+            Some(format!(
+                "{head} to put {}; {goes} {}.",
+                place(chosen, asked.own)?,
+                place(left, asked.own)?
+            ))
+        }
+        (None, None)
+            if options.min == 0 && u32::try_from(options.from.len()) == Ok(options.max) =>
+        {
+            let [Effect::May { .. }, ..] = rest else {
+                return None;
+            };
+            Some("Split these cards into two piles: choose the cards of one pile.".to_owned())
+        }
+        _ => None,
+    }
+}
+
+/// What No does with a card that may be cast now and otherwise goes elsewhere (discover): "Put it into your hand".
+pub(crate) fn uncast(effects: &[Effect], own: bool) -> Option<String> {
+    let [
+        Effect::CastFromZone {
+            what: Ref::Bound(card),
+            otherwise,
+            ..
+        },
+        ..,
+    ] = effects
+    else {
+        return None;
+    };
+    let to = otherwise.iter().find_map(|effect| moved_to(effect, card))?;
+    Some(format!("Put it {}", place(to, own)?))
+}
+
+/// The question of a "may" that takes one of two piles, with the names both are bound under, that of Yes first: "Which
+/// pile do you put into your hand? The other goes into the graveyard." `None` unless No does the same the other way round.
+pub(crate) fn piles(effects: &[Effect], own: bool) -> Option<(String, &str, &str)> {
+    let [
+        Effect::May { effects: yes, .. },
+        Effect::If {
+            condition: Condition::Not(declined),
+            then: no,
+            ..
+        },
+        ..,
+    ] = effects
+    else {
+        return None;
+    };
+    let (taken, other) = match (yes.as_slice(), &**declined) {
+        (
+            [
+                Effect::Move {
+                    what: Ref::Bound(taken),
+                    ..
+                },
+                Effect::Move {
+                    what: Ref::Bound(other),
+                    ..
+                },
+            ],
+            Condition::Performed,
+        ) => (taken.as_str(), other.as_str()),
+        _ => return None,
+    };
+    let to = |effects: &[Effect], name: &str| {
+        effects
+            .iter()
+            .find_map(|effect| moved_to(effect, name))
+            .and_then(|to| place(to, own))
+    };
+    let (first, second) = (to(yes, taken)?, to(yes, other)?);
+    if first == second || to(no, other)? != first || to(no, taken)? != second {
+        return None;
+    }
+    let question = format!("Which pile do you put {first}? The other goes {second}.");
+    Some((question, taken, other))
+}
+
+/// The cards of a pile, by name while they can be seen: "Opt, Forest", "3 face-down cards", "No cards".
+pub(crate) fn pile_words(cards: impl Iterator<Item = Option<String>>) -> String {
+    let cards: Vec<Option<String>> = cards.collect();
+    let hidden = cards.iter().filter(|card| card.is_none()).count();
+    let mut words: Vec<String> = cards.into_iter().flatten().collect();
+    match hidden {
+        0 if words.is_empty() => words.push("No cards".to_owned()),
+        0 => {}
+        1 => words.push("1 face-down card".to_owned()),
+        _ => words.push(format!("{hidden} face-down cards")),
+    }
+    words.join(", ")
+}
+
+/// Where `effect` itself moves the cards bound as `bind`.
+fn moved_to<'a>(effect: &'a Effect, bind: &str) -> Option<&'a Destination> {
+    match effect {
+        Effect::Move {
+            what: Ref::Bound(name),
+            to,
+            ..
+        } if name == bind => Some(to),
+        _ => None,
+    }
+}
+
+/// The place `to` names, after "put" or "goes": "into your hand", "onto the battlefield tapped".
+fn place(to: &Destination, own: bool) -> Option<&'static str> {
+    Some(match to {
+        Destination::Hand if own => "into your hand",
+        Destination::Hand => "into its owner's hand",
+        Destination::Graveyard => "into the graveyard",
+        Destination::Battlefield { tapped: true, .. } => "onto the battlefield tapped",
+        Destination::Battlefield { .. } => "onto the battlefield",
+        Destination::Library { place, .. } => match place {
+            Place::Top => "on top of the library",
+            Place::Bottom => "on the bottom of the library",
+            _ => "into the library",
+        },
+        _ => return None,
+    })
+}
+
 /// What `effect` does to the cards bound as `bind`.
 fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<&'static str> {
     let reads = |what: &Ref| matches!(what, Ref::Bound(name) if name == bind);
@@ -560,7 +720,7 @@ fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<&'static str> {
 mod tests {
     //! Goal: a question says what happens to what is chosen, in the words of the card's clause, for every shape a clause takes (one target, a list, a trigger, an ability with a cost, a may, a choice of cards), its Yes is the verb of the clause, and a text that is not about the seat that answers keeps the decision's own words.
     use mtg_core::ids::ObjectId;
-    use mtg_engine::choose::{CardsOptions, TargetOptions, YesNoOptions};
+    use mtg_engine::choose::{TargetOptions, YesNoOptions};
     use rstest::rstest;
 
     use super::*;
@@ -594,6 +754,7 @@ mod tests {
             divide: None,
             paid: Box::default(),
             mode: None,
+            keeps: false,
         })
     }
 
@@ -836,6 +997,122 @@ mod tests {
     #[case("", None)]
     fn yes_is_the_verb_of_the_question(#[case] question: &str, #[case] expected: Option<&str>) {
         assert_eq!(yes_label(question).as_deref(), expected);
+    }
+
+    /// A choice of `max` of `of` cards, `least` at least, and the effects from it on.
+    #[rstest]
+    #[case::one_and_the_other(
+        (1, 1, 2),
+        r#"[{"Move":{"what":{"Bound":"a"},"to":{"Battlefield":{"tapped":true}}}},{"Move":{"what":{"Bound":"b"},"to":"Hand"}}]"#,
+        Some("Choose a card to put onto the battlefield tapped; the other goes into your hand.")
+    )]
+    #[case::one_and_the_rest(
+        (1, 1, 3),
+        r#"[{"Move":{"what":{"Bound":"a"},"to":"Hand"}},{"Move":{"what":{"Bound":"b"},"to":"Graveyard"}}]"#,
+        Some("Choose a card to put into your hand; the rest go into the graveyard.")
+    )]
+    #[case::two_and_the_rest(
+        (2, 2, 5),
+        r#"[{"Move":{"what":{"Bound":"a"},"to":"Hand"}},{"Move":{"what":{"Bound":"b"},"to":{"Library":{"place":"Bottom"}}}}]"#,
+        Some("Choose 2 cards to put into your hand; the rest go on the bottom of the library.")
+    )]
+    #[case::one_part_stays((1, 1, 2), r#"[{"Move":{"what":{"Bound":"a"},"to":"Hand"}}]"#, None)]
+    #[case::nothing_moves((1, 1, 2), r#"[{"GainLife":{"who":"You","amount":1}}]"#, None)]
+    fn a_choice_that_parts_cards_says_where_both_parts_go(
+        #[case] (min, max, of): (u32, u32, u32),
+        #[case] then: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        let text = if max == 1 {
+            "Choose a card.".to_owned()
+        } else {
+            format!("Choose {max} cards.")
+        };
+        let DecisionKind::ChooseCards(options) = cards(&text) else {
+            unreachable!()
+        };
+        let options = CardsOptions {
+            min,
+            max,
+            from: (0..u64::from(of)).map(ObjectId).collect(),
+            ..options
+        };
+        let mut effects: Vec<Effect> =
+            serde_json::from_str(r#"[{"Choose":{"from":{"Bound":"top"},"as":"a","rest_as":"b"}}]"#)
+                .unwrap();
+        effects.extend(serde_json::from_str::<Vec<Effect>>(then).unwrap());
+        let asked = Asked {
+            effects: &effects,
+            ..asked("Look at them.", "Look", true)
+        };
+        assert_eq!(parted(&options, &asked).as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::to_the_hand(true, Some("Put it into your hand"))]
+    #[case::nothing_of_its_own(false, None)]
+    fn a_card_not_cast_says_where_it_goes(#[case] elsewhere: bool, #[case] expected: Option<&str>) {
+        let mut effects = mtg_cards::effect::discover(mtg_cards::value::Amount::one());
+        for effect in &mut effects {
+            if let Effect::CastFromZone { otherwise, .. } = effect
+                && !elsewhere
+            {
+                otherwise.clear();
+            }
+        }
+        let at = effects
+            .iter()
+            .position(|effect| matches!(effect, Effect::CastFromZone { .. }))
+            .unwrap();
+        assert_eq!(uncast(&effects[at..], true).as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::fact_or_fiction(
+        "b",
+        "a",
+        Some("Which pile do you put into your hand? The other goes into the graveyard.")
+    )]
+    #[case::no_does_the_same("a", "b", None)]
+    fn a_may_that_takes_one_of_two_piles_asks_which(
+        #[case] kept: &str,
+        #[case] left: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        let moves = |hand: &str, graveyard: &str| {
+            format!(
+                r#"[{{"Move":{{"what":{{"Bound":"{hand}"}},"to":"Hand"}}}},{{"Move":{{"what":{{"Bound":"{graveyard}"}},"to":"Graveyard"}}}}]"#
+            )
+        };
+        let effects: Vec<Effect> = serde_json::from_str(&format!(
+            r#"[{{"May":{{"effects":{}}}}},{{"If":{{"condition":{{"Not":"Performed"}},"then":{}}}}}]"#,
+            moves("a", "b"),
+            moves(kept, left)
+        ))
+        .unwrap();
+        let found = piles(&effects, true);
+        assert_eq!(found.as_ref().map(|(text, ..)| text.as_str()), expected);
+        assert!(found.is_none_or(|(_, taken, other)| (taken, other) == ("a", "b")));
+    }
+
+    #[rstest]
+    #[case::none(&[], "No cards")]
+    #[case::seen(&[Some("Opt"), Some("Forest")], "Opt, Forest")]
+    #[case::one_hidden(&[None], "1 face-down card")]
+    #[case::some_hidden(&[Some("Opt"), None, None], "Opt, 2 face-down cards")]
+    fn a_pile_is_the_names_that_can_be_seen(#[case] cards: &[Option<&str>], #[case] words: &str) {
+        let cards = cards.iter().map(|card| card.map(str::to_owned));
+        assert_eq!(pile_words(cards), words);
+    }
+
+    #[rstest]
+    #[case::the_target_must_change(false, "Choose a new target for Bolt: any target.")]
+    #[case::the_target_may_stay(
+        true,
+        "Choose a new target for Bolt: any target, or keep the one it has."
+    )]
+    fn a_new_target_says_whether_the_old_one_may_stay(#[case] keeps: bool, #[case] expected: &str) {
+        assert_eq!(new_target("Bolt", "any target", keeps), expected);
     }
 
     /// Every question and label fits the panel, whatever the card says, and none cuts a word or panics on wide letters.

@@ -13,6 +13,7 @@ describe('stepWords', () => {
   const cases: [string, StepChoice, string, string][] = [
     ['a way', { Option: { Label: 'Overload {6}{U}' } }, 'Overload {6}{U}', 'Overload {6}{U}'],
     ['one cost', { Costs: ['Kicker {5}'] }, 'Kicker {5}', 'Kicker {5}'],
+    ['a gift', { Costs: ['Gift a card to player 2'] }, 'Gift a card to Bo', 'Gift a card to Bo'],
     ['no cost', { Costs: [] }, 'No extra cost', 'No extra cost'],
     ['two costs', { Costs: ['Kicker {1}', 'Buyback {3}'] }, 'two extra costs', 'Kicker {1}, Buyback {3}'],
     [

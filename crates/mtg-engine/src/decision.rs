@@ -351,6 +351,16 @@ pub enum Why {
     /// A condition the card or ability sets for itself does not hold ("Cast this spell only during combat", "Activate
     /// only if ...").
     OwnCondition,
+    /// The ability asks for counters its source does not hold yet ("12+ |" of a station card, "Activate only if ... has
+    /// three or more charge counters on it").
+    Counters {
+        /// The kind, as a card names it ("charge").
+        counter: String,
+        /// The fewest it takes.
+        needs: u32,
+        /// How many the source holds.
+        has: u32,
+    },
     /// A rule in force forbids it: the object that put it in force, with its name, when there is one the player can see.
     ForbiddenBy {
         /// The object.

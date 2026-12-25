@@ -34,7 +34,9 @@ import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { usePlay } from '@/features/game/gameContext'
-import { answersWhenFull } from '../home'
+import { useDrawnCards } from '../drawnCards'
+import { answersOnPress, answersWhenFull, WINDOW_FROM } from '../home'
+import { useDecisionHome } from '../useDecisionHome'
 import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
 
@@ -43,7 +45,8 @@ const NONE: readonly ObjectId[] = []
 /**
  * The pick of cards from a list (a discard, a sacrifice, a search). The cards on offer are drawn from the
  * views, in a grid that scrolls inside itself, and are chosen by a click, Enter or Space, or the number keys; the
- * cards of the table that are on offer are marked the way targets are. With room for one a press on another card
+ * cards of the table that are on offer are marked the way targets are, and permanents the table draws are pressed there
+ * and not listed again. One permanent, or up to one, answers with the press (`answersOnPress`). With room for one a press on another card
  * changes the choice, with room for several a full choice closes the rest, and Confirm waits until the number is
  * legal. A long list and a search of a library get a search box. The choice goes in the order it was made. The
  * server's answer at the deadline is the first `min` cards of the list, so focus starts on the first card, or on the
@@ -104,9 +107,22 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     [from, byId, badges],
   )
   const [warning, setWarning] = useState<ClashWarning | null>(null)
+  // One permanent to choose, or up to one, is answered by the press on it, as a target is; a card out of a list (a
+  // hand, a library, a graveyard) waits for Confirm, and so does a number the player may leave open.
+  const onPress =
+    answersOnPress(options) &&
+    total > 0 &&
+    cardsTotal == null &&
+    from.every((id) => byId.get(id)?.zone === 'Battlefield')
   const press = (id: ObjectId): void => {
     if (!fromSet.has(id) || sameName.has(id)) return
     setWarning(null)
+    if (onPress) {
+      latest.current = [id]
+      selection.set([id])
+      confirm([id])
+      return
+    }
     const next = pressedCard(latest.current, id, hi)
     if (next === latest.current) return
     latest.current = next
@@ -151,6 +167,23 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   )
   const marks = useMemo(() => markCards(own, open, chosen), [own, open, chosen])
   useCardMarks(marks, press, { toggles: true })
+
+  // Permanents are pressed where they lie; only what the table does not draw is a picture here. A phone's window covers
+  // the boards, so it holds all of the cards or none.
+  const drawn = useDrawnCards(from)
+  const { home } = useDecisionHome()
+  const listed = useMemo(() => {
+    // Of equal permanents in one stack the table draws the first, and one press takes any of them.
+    const stacked = new Set(
+      onPress
+        ? equalCards(from, byId, badges).flatMap(({ ids }) => (ids.some((id) => drawn.has(id)) ? ids : []))
+        : [],
+    )
+    const away = from.filter(
+      (id) => !stacked.has(id) && (!drawn.has(id) || byId.get(id)?.zone !== 'Battlefield'),
+    )
+    return total > WINDOW_FROM || (home === 'bar' && away.length > 0) ? from : away
+  }, [total, from, drawn, byId, home, onPress, badges])
 
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
@@ -204,7 +237,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         <>
           <CardChoices
             quick={<QuickSelect row={quick} onSet={setQuick} />}
-            cards={from}
+            cards={listed}
             chosen={chosen}
             closed={closed}
             shut={sameName}
@@ -230,22 +263,37 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         />
       ) : (
         <>
-          <Button className="h-9 px-4" disabled={!legal} onClick={() => confirm(chosen)}>
-            Confirm
-          </Button>
+          {onPress ? (
+            min === 0 ? (
+              <Button
+                variant="outline"
+                className="h-10 px-4"
+                data-slot="no-card"
+                onClick={() => void answer({ ChooseCards: [] })}
+              >
+                None
+              </Button>
+            ) : null
+          ) : (
+            <Button className="h-9 px-4" disabled={!legal} onClick={() => confirm(chosen)}>
+              Confirm
+            </Button>
+          )}
           {options.can_cancel === true ? (
             <UndoButton zone={source?.zone} className="h-9 px-4" onUndo={() => void answer('Undo')} />
           ) : null}
         </>
       )}
-      <p
-        data-slot="cards-count"
-        aria-hidden="true"
-        className="text-xs font-medium text-muted-foreground tabular-nums"
-      >
-        {cardsRule(bounds, total)}
-        {progress}
-      </p>
+      {onPress ? null : (
+        <p
+          data-slot="cards-count"
+          aria-hidden="true"
+          className="text-xs font-medium text-muted-foreground tabular-nums"
+        >
+          {cardsRule(bounds, total)}
+          {progress}
+        </p>
+      )}
     </PromptLayout>
   )
 }

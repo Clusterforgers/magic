@@ -54,6 +54,9 @@ fn play_out(
                 return Ok(events);
             }
             DecisionKind::ChooseMode(_) => Answer::ChooseMode(ModeChoice::Modes(vec![mode])),
+            DecisionKind::ChooseTargets(options) if options.keeps => {
+                Answer::ChooseTargets(TargetChoice::Targets(Vec::new()))
+            }
             DecisionKind::ChooseTargets(options) => {
                 let wanted = target.and_then(|name| driver.target_named(name).ok());
                 let pick = wanted

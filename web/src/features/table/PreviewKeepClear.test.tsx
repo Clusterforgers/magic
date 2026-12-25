@@ -1,5 +1,5 @@
-// Goal: the table's card preview keeps its full size and moves off the elements marked `data-keep-clear` (the decision's home, its sentence and answers, the hand dock, the controls) to the side they leave free, also from a mark that comes or goes while it stands; each mark carries its rank, the answers measured button by button with the primary one marked, and the strip is marked only while a decision is owed.
-import { screen, waitFor } from '@testing-library/react'
+// Goal: the table's card preview keeps its full size and moves off the elements marked `data-keep-clear` (the decision's home, its sentence and answers, the hand dock, the controls) to the side they leave free, also from a mark that comes while it stands, and keeps its place as a mark goes; each mark carries its rank, the answers measured button by button with the primary one marked, and the strip is marked only while a decision is owed.
+import { act, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEV_PROMPTS } from '@/features/table/dev/prompts'
 import { buildFixture } from '@/features/table/dev/fixture'
@@ -59,7 +59,7 @@ describe('the preview beside a strip', () => {
   })
 
   it.each(['', 'text'])(
-    'moves off a mark (%o) that comes while it stands, as a question asked after a card is chosen',
+    'moves off a mark (%o) that comes while it stands, as a question asked after a card is chosen, and stays as it goes',
     async (rank) => {
       const { user, container } = renderTable({ seats: 2 })
       await user.hover(firstCard(container))
@@ -68,8 +68,13 @@ describe('the preview beside a strip', () => {
       const late = mark(620, 100, 1000, 500)
       late.setAttribute('data-keep-clear', rank)
       await waitFor(() => expect(preview).toHaveAttribute('data-dock', 'left'))
+      // As the question goes it keeps its place, and a new look at the card finds one anew.
       late.remove()
-      await waitFor(() => expect(preview).toHaveAttribute('data-dock', 'right'))
+      await act(async () => new Promise((done) => setTimeout(done, 50)))
+      expect(preview).toHaveAttribute('data-dock', 'left')
+      await user.unhover(firstCard(container))
+      await user.hover(firstCard(container))
+      expect(screen.getByTestId('card-preview')).toHaveAttribute('data-dock', 'right')
     },
   )
 })

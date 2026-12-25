@@ -16,7 +16,7 @@ use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
 use mtg_engine::Event;
-use mtg_engine::choose::YesNoChoice;
+use mtg_engine::choose::{TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::format::Commander;
 use mtg_engine::manual::{ManualAction, ManualZone};
@@ -291,8 +291,9 @@ fn prismatic_chaos_names_only_the_heroes(
 /// Lets the stack resolve, keeping the targets of any copy.
 fn settle(driver: &mut Driver) -> Result<(), ScriptError> {
     while !driver.state().stack().is_empty() {
-        if matches!(driver.decision()?.kind, DecisionKind::YesNo(_)) {
-            driver.answer(Answer::YesNo(YesNoChoice(false)))?;
+        if matches!(&driver.decision()?.kind, DecisionKind::ChooseTargets(options) if options.keeps)
+        {
+            driver.answer(Answer::ChooseTargets(TargetChoice::Targets(Vec::new())))?;
         } else {
             driver.pass()?;
         }

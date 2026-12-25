@@ -127,6 +127,21 @@ pub fn say(driver: &mut Driver, yes: bool) -> Result<Vec<Event>, ScriptError> {
     driver.answer(Answer::YesNo(YesNoChoice(yes)))
 }
 
+/// Answers the question about new targets: where each choice is of one target it is asked at once and may be left at the
+/// target there is, and `change` leaves it open; where one is of several, a yes or no comes first.
+pub fn may_change_target(driver: &mut Driver, change: bool) -> Result<(), ScriptError> {
+    let options = match &driver.decision()?.kind {
+        DecisionKind::ChooseTargets(options) => options,
+        DecisionKind::YesNo(_) => return say(driver, change).map(|_| ()),
+        other => panic!("{}", other.name()),
+    };
+    assert_eq!((options.keeps, options.min, options.max), (true, 0, 1));
+    if !change {
+        driver.answer(Answer::ChooseTargets(TargetChoice::Targets(Vec::new())))?;
+    }
+    Ok(())
+}
+
 /// The log of the driver replays to the live state.
 pub fn replays(driver: &Driver, setup: &GameSetup) {
     let replayed = replay(setup, driver.engine().events()).unwrap();

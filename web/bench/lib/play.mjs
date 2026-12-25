@@ -56,8 +56,8 @@ async function settled(page, seen) {
 }
 
 /** Waits until the target can be pressed where it stands, and holds still there. */
-async function reach(page, locator, target) {
-  const until = Date.now() + COMES_MS
+async function reach(page, locator, target, comes = COMES_MS) {
+  const until = Date.now() + comes
   let last = null
   let seen = null
   let hidden = 0
@@ -324,7 +324,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
       }
       const step = stepOf(line === 'pass' ? 'css [data-slot="primary-action"]' : line)
       const locator = locate(page, step.target)
-      const spot = step.key === undefined ? await reach(page, locator, step.target) : {}
+      const spot = step.key === undefined ? await reach(page, locator, step.target, flow.comes) : {}
       const marks = await page.evaluate(() => ({ ...window.__bench }))
       if (step.key !== undefined) {
         await page.keyboard.press(step.key)

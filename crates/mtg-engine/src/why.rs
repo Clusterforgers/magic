@@ -4,7 +4,8 @@
 use std::collections::BTreeMap;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::value::CastWay;
+use mtg_cards::refs::Ref;
+use mtg_cards::value::{Amount, CastWay, Cmp, Condition};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 
@@ -25,6 +26,33 @@ pub(crate) fn target(
     let spec = crate::choose::unmet_target(state, player, source, rules)?;
     let (needs, zone) = crate::wording::target_need(spec);
     Some(Why::Target { needs, zone })
+}
+
+/// The condition of an ability of `object` that does not hold: the counters it still asks for, else only that it has one.
+pub(crate) fn condition(object: &GameObject, condition: &Condition) -> Why {
+    if let Condition::Compare {
+        left: Amount::Counters {
+            on: Ref::This,
+            counter,
+        },
+        op,
+        right: Amount::Fixed(at_least),
+    } = condition
+        && let Some(permanent) = object.permanent()
+        && let Some(least) = match op {
+            Cmp::Ge => Some(*at_least),
+            Cmp::Gt => at_least.checked_add(1),
+            _ => None,
+        }
+        && let Ok(needs) = u32::try_from(least)
+    {
+        return Why::Counters {
+            counter: counter.name().to_owned(),
+            needs,
+            has: permanent.counters_of(counter),
+        };
+    }
+    Why::OwnCondition
 }
 
 /// The rule found by [`crate::prohibit::forbidder`], named by the object that put it in force while every player can

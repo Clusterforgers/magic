@@ -184,6 +184,16 @@ fn state_word(pred: &Pred) -> Option<&'static str> {
 /// A noun phrase for what a selector matches, split into the part that is pluralised and the part after it:
 /// ("tapped creature", "you control").
 pub(crate) fn phrase(selector: &Selector) -> (String, String) {
+    phrase_of(selector, false)
+}
+
+/// [`phrase`] of cards of a zone the sentence names itself: ("white card", ""), ("creature card", "with flying").
+fn card_phrase(selector: &Selector) -> (String, String) {
+    phrase_of(selector, true)
+}
+
+/// [`phrase`], of `cards` when the zone they lie in is said elsewhere.
+fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
     let (mut adjectives, mut nouns, mut tail) = (Vec::new(), Vec::new(), Vec::new());
     let (mut zone, mut yours, mut theirs, mut this) = (None, false, false, false);
     let nonland_said = selector
@@ -240,6 +250,9 @@ pub(crate) fn phrase(selector: &Selector) -> (String, String) {
             Pred::Blocked => adjectives.push("blocked".to_owned()),
             Pred::ControlledBy(Ref::You) => tail.push("you control".to_owned()),
             Pred::ControlledBy(Ref::Opponents) => tail.push("an opponent controls".to_owned()),
+            Pred::Not(inner) if **inner == Pred::ControlledBy(Ref::You) => {
+                tail.push("you don't control".to_owned());
+            }
             Pred::OwnedBy(Ref::You) => yours = true,
             Pred::OwnedBy(Ref::Opponents) => theirs = true,
             Pred::In(kind) => zone = Some(*kind),
@@ -275,7 +288,12 @@ pub(crate) fn phrase(selector: &Selector) -> (String, String) {
     tail.extend(owner_and_zone(zone, yours, theirs));
     // "instant or sorcery spell": the type stands before what it is a kind of.
     nouns.sort_by_key(|noun| noun == "spell");
-    adjectives.push(head_noun(&nouns, zone, this));
+    let lies = if cards {
+        zone.or(Some(ZoneKind::Exile))
+    } else {
+        zone
+    };
+    adjectives.push(head_noun(&nouns, lies, this));
     (adjectives.join(" "), tail.join(" "))
 }
 
@@ -571,7 +589,7 @@ fn spec_words(spec: &TargetSpec) -> String {
         if any {
             "targets".to_owned()
         } else if head.contains(" or ") && !head.ends_with(" spell") {
-            join(&format!("target {head}"), &tail)
+            join(&format!("target {}", plural(head)), &tail)
         } else {
             join(&format!("target {head}s"), &tail)
         }
@@ -589,8 +607,10 @@ fn spec_words(spec: &TargetSpec) -> String {
             format!("{n} {}", several(&head))
         }
         Some(Amount::Fixed(n)) if min == 0 => format!("up to {n} {}", several(&head)),
+        Some(Amount::Fixed(2)) if min == 1 => format!("one or two {}", several(&head)),
         Some(Amount::Fixed(n)) => format!("{min} to {n} {}", several(&head)),
         _ if min == 0 => format!("any number of {}", several(&head)),
+        _ if min == 1 => format!("one or more {}", several(&head)),
         _ => format!("{min} or more {}", several(&head)),
     }
 }
@@ -1441,12 +1461,11 @@ pub(crate) fn discard(count: usize) -> String {
 
 /// What a discard of cards that match a filter asks: "Discard a creature card.", "Discard 2 land cards."
 pub(crate) fn discard_matching(filter: &Selector, count: usize) -> String {
-    let noun = noun(filter);
-    let noun = noun.strip_suffix(" card").unwrap_or(&noun);
+    let (head, tail) = card_phrase(filter);
     if count == 1 {
-        format!("Discard {} {noun} card.", article(noun))
+        format!("Discard {}.", one(&join(&head, &tail)))
     } else {
-        format!("Discard {count} {noun} cards.")
+        format!("Discard {count} {}.", join(&format!("{head}s"), &tail))
     }
 }
 
@@ -1457,6 +1476,23 @@ pub(crate) fn sacrifice(filter: &Selector, count: usize) -> String {
     }
     let (head, tail) = phrase(filter);
     format!("Sacrifice {count} {}.", join(&plural(&head), &tail))
+}
+
+/// What a vote on objects asks: "Vote for a nonland permanent an opponent controls."
+pub(crate) fn vote(from: &Ref) -> String {
+    match from {
+        // What lies on the battlefield is a permanent: the word says where it is.
+        Ref::Each(selector) => {
+            let named = selector
+                .0
+                .iter()
+                .filter(|pred| **pred != Pred::In(ZoneKind::Battlefield))
+                .cloned()
+                .collect();
+            format!("Vote for {}.", subject(&Selector(named)))
+        }
+        _ => "Vote for one.".to_owned(),
+    }
 }
 
 /// "Choose 2 lands to keep; you sacrifice the rest.": the question of a balance of permanents.
@@ -1508,12 +1544,7 @@ pub(crate) fn reveal_from_hand(filter: &Selector, count: usize) -> String {
 
 /// "Exile a creature card from your graveyard.": `count` cards that match `filter` from `place`, a zone of the payer.
 fn take_cards(verb: &str, filter: &Selector, count: usize, place: &str) -> String {
-    let (head, _) = phrase(filter);
-    let kind = if head == "permanent" {
-        "card".to_owned()
-    } else {
-        format!("{head} card")
-    };
+    let (kind, _) = card_phrase(filter);
     let what = if count == 1 {
         one(&kind)
     } else {
@@ -1610,14 +1641,7 @@ pub(crate) fn search_zones(
             .cloned()
             .collect(),
     );
-    let (head, tail) = phrase(&described);
-    let kind = if head == "permanent" {
-        "card".to_owned()
-    } else if head.contains("card named") {
-        head
-    } else {
-        format!("{head} card")
-    };
+    let (kind, tail) = card_phrase(&described);
     let what = if most == 1 {
         one(&join(&kind, &tail))
     } else {
@@ -2008,6 +2032,61 @@ mod tests {
     #[case::many(7, "Discard 7 cards.")]
     fn a_discard_asks_for_the_cards_it_takes(#[case] count: usize, #[case] expected: &str) {
         assert_eq!(discard(count), expected);
+    }
+
+    #[rstest]
+    #[case::a_colour(r#"[{"Color":"White"}]"#, 1, "Discard a white card.")]
+    #[case::two_of_a_type(r#"[{"Type":"Land"}]"#, 2, "Discard 2 land cards.")]
+    #[case::any(r"[]", 1, "Discard a card.")]
+    fn a_discard_of_some_cards_calls_them_cards(
+        #[case] filter: &str,
+        #[case] count: usize,
+        #[case] expected: &str,
+    ) {
+        let filter = serde_json::from_str(filter).unwrap();
+        assert_eq!(discard_matching(&filter, count), expected);
+        assert_eq!(
+            exile_words(&filter, count),
+            expected
+                .replace("Discard", "Exile")
+                .replace('.', " from your hand.")
+        );
+    }
+
+    fn exile_words(filter: &Selector, count: usize) -> String {
+        take_cards("Exile", filter, count, "hand")
+    }
+
+    #[rstest]
+    #[case::not_yours(
+        r#"{"Each":[{"Not":{"Type":"Land"}},{"Not":{"ControlledBy":"You"}}]}"#,
+        "Vote for a nonland permanent you don't control."
+    )]
+    #[case::a_creature(r#"{"Each":[{"Type":"Creature"}]}"#, "Vote for a creature.")]
+    #[case::on_the_battlefield(
+        r#"{"Each":[{"Not":{"Type":"Land"}},{"In":"Battlefield"}]}"#,
+        "Vote for a nonland permanent."
+    )]
+    #[case::no_words(r#"{"Bound":"x"}"#, "Vote for one.")]
+    fn a_vote_says_what_is_voted_for(#[case] from: &str, #[case] expected: &str) {
+        assert_eq!(vote(&serde_json::from_str(from).unwrap()), expected);
+    }
+
+    #[rstest]
+    #[case::one_or_two(1, "2", "one or two target creatures or planeswalkers")]
+    #[case::one_or_more(1, "null", "one or more target creatures or planeswalkers")]
+    #[case::two_or_more(2, "null", "2 or more target creatures or planeswalkers")]
+    fn several_targets_of_two_kinds_are_plural(
+        #[case] min: u32,
+        #[case] max: &str,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(
+            target(&format!(
+                r#"{{"what":{{"Object":[{{"AnyOf":[{{"Type":"Creature"}},{{"Type":"Planeswalker"}}]}}]}},"bounds":{{"min":{min},"max":{max}}}}}"#
+            )),
+            expected
+        );
     }
 
     #[rstest]

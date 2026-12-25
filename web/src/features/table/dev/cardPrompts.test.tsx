@@ -52,9 +52,14 @@ describe.each(CARDS.flatMap((prompt) => [prompt, `${prompt}-clock`]))('?prompt=%
     expect(document.querySelector(`[data-decision="${name}"]`)).not.toBeNull()
     if (ordering) {
       await user.click(must(screen.getAllByRole('button', { name: 'Confirm order' })[0]))
+    } else if (prompt.startsWith('cards-battlefield')) {
+      // Permanents are pressed where they lie, and the press on the one wanted answers.
+      const kind = must(game.session.store.getState().pending).decision.kind
+      const wanted = 'ChooseCards' in kind ? must(kind.ChooseCards.from[0]) : 0
+      await user.click(must(document.querySelector<HTMLElement>(`[data-object-id="${wanted}"]`)))
     } else {
       const group = screen.getByRole('group', { name: 'Cards to choose from' })
-      const wanted = prompt.startsWith('cards-many') ? 0 : prompt.startsWith('cards-battlefield') ? 1 : 2
+      const wanted = prompt.startsWith('cards-many') ? 0 : 2
       for (const card of within(group).getAllByRole('button').slice(0, wanted)) await user.click(card)
       await user.click(must(screen.getAllByRole('button', { name: 'Confirm' })[0]))
     }

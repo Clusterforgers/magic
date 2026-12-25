@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import type { CostsOptions, OptionalCost } from '@/protocol/generated'
 import { costPips, costText } from '../../cardModel'
 import { SIZE } from '../../cardSize'
+import { useSeatNamer } from '../../names'
 import { ManaPips } from '../../ManaPips'
 import { askerWords, numberKey } from '../choiceText'
 import {
@@ -11,9 +12,11 @@ import {
   costsAnswer,
   costsSentence,
   extraCost,
+  costLabel,
   extraCostWords,
   isSplice,
   labelPieces,
+  onlyGifts,
   refusal,
   wholeCost,
   withCostLine,
@@ -48,7 +51,8 @@ function CostLabel({ label }: { label: string }) {
 }
 
 /**
- * ChooseCosts: the optional costs of a spell or ability (kicker, buyback, a gift) the player can pay for, each a
+ * ChooseCosts: the optional costs of a spell or ability (kicker, buyback, a gift) the player can pay for. One of them, or
+ * a gift, is a line without it and a line with it, and a press answers (`OneCost`); several are each a
  * toggle that shows the cost as the card prints it and a check when it is taken. The line under them adds up what the
  * choice costs extra, and Confirm costs sends the chosen set, none included. The engine accepts one gift: a second is
  * refused with the reason in words until the first is taken back. The number keys toggle the first ten. A cast can be
@@ -56,31 +60,60 @@ function CostLabel({ label }: { label: string }) {
  * response clock gives where the cast cannot be taken back.
  */
 export const ChooseCostsPrompt: PromptComponent<'ChooseCosts'> = ({ options }) => {
-  const [only, ...others] = options.optional
-  return options.can_cancel === true && only !== undefined && others.length === 0 ? (
-    <OneCost options={options} cost={only} />
+  const seatName = useSeatNamer()
+  // A gift is told by the name of the seat it goes to.
+  const named = useMemo(
+    () => ({
+      ...options,
+      optional: options.optional.map((cost) => ({ ...cost, label: costLabel(cost, seatName) })),
+    }),
+    [options, seatName],
+  )
+  return options.can_cancel === true && (named.optional.length === 1 || onlyGifts(named.optional)) ? (
+    <OneCost options={named} />
   ) : (
-    <SeveralCosts options={options} />
+    <SeveralCosts options={named} />
   )
 }
 
 /**
- * One optional cost of a spell or ability being announced: without it or with it, two lines a press answers, the plain
- * way first. The chip of the step takes the answer back.
+ * One optional cost of a spell or ability being announced: without it or with it, lines a press answers, the plain way
+ * first. A gift has a line for each opponent it can go to. The chip of the step takes the answer back.
  */
-function OneCost({ options, cost }: { options: CostsOptions; cost: OptionalCost }) {
+function OneCost({ options }: { options: CostsOptions }) {
   const { answer } = usePrompt()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
   const send = (costs: number[]) => () => void answer({ ChooseCosts: { Costs: costs } })
-  usePromptKeys({ '1': send([]), '2': send([cost.index]) })
+  const { optional } = options
+  const gifts = onlyGifts(optional)
+  const plain = optional[0]
+  const lines = [
+    {
+      label: gifts
+        ? 'No gift'
+        : plain === undefined
+          ? 'No extra cost'
+          : withoutCostLine(plain, wholeCost(options, [])),
+      costs: [] as number[],
+    },
+    ...optional.map((cost) => ({
+      label: gifts ? cost.label : withCostLine(cost, wholeCost(options, [cost.index])),
+      costs: [cost.index],
+    })),
+  ].map((line, place) => ({ ...line, key: String(place + 1) }))
+  usePromptKeys(Object.fromEntries(lines.map((line) => [line.key, send(line.costs)])))
   return (
     <PromptLayout
       text={
         <>
-          {`${askerWords(source?.name)}: pay the extra cost?`}
-          <span className="sr-only"> Press 1 for no extra cost, 2 to pay it.</span>
+          {`${askerWords(source?.name)}: ${gifts ? 'promise a gift?' : 'pay the extra cost?'}`}
+          <span className="sr-only">
+            {gifts
+              ? ` Press 1 for no gift, ${lines.length > 2 ? `2 to ${lines.length}` : '2'} to promise it.`
+              : ' Press 1 for no extra cost, 2 to pay it.'}
+          </span>
         </>
       }
       choices={
@@ -90,18 +123,7 @@ function OneCost({ options, cost }: { options: CostsOptions; cost: OptionalCost 
           data-slot="cost-list"
           className="grid basis-full gap-1 p-0.5"
         >
-          {[
-            {
-              key: '1',
-              label: withoutCostLine(cost, wholeCost(options, [])),
-              costs: [],
-            },
-            {
-              key: '2',
-              label: withCostLine(cost, wholeCost(options, [cost.index])),
-              costs: [cost.index],
-            },
-          ].map((line, place) => (
+          {lines.map((line, place) => (
             <Button
               key={line.key}
               ref={place === 0 ? first : undefined}
@@ -109,7 +131,7 @@ function OneCost({ options, cost }: { options: CostsOptions; cost: OptionalCost 
               className="h-auto min-h-9 justify-start whitespace-normal px-3 py-0.5 text-left text-sm leading-snug pointer-coarse:min-h-11"
               aria-label={line.label}
               aria-keyshortcuts={line.key}
-              data-cost={place === 0 ? undefined : cost.index}
+              data-cost={line.costs[0]}
               onClick={send(line.costs)}
             >
               <KeyHint>{line.key}</KeyHint>

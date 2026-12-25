@@ -1,11 +1,11 @@
 /** The part of the window a pinned card preview takes over the boards, which every board keeps its cards out of. */
-import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { RefObject } from 'react'
 import { anchorOf } from './preview'
 import type { Anchor, PreviewTarget } from './preview'
 import { GAP_PX } from './previewFit'
 import type { FitRoom, PreviewFit } from './previewFit'
-import { boxOf, fitClear, meets, panelBox } from './previewClear'
+import { boxOf, fitClear, marksCovered, meets, panelBox } from './previewClear'
 import type { Box, ClearBox } from './previewClear'
 
 /** The least width in px a board keeps for its cards beside a pinned preview; past it the preview overlays the rest. */
@@ -80,7 +80,8 @@ const sideDock = (fit: PreviewFit): boolean => fit.dock === 'left' || fit.dock =
 
 /**
  * Where the preview of `target` stands (`fitClear`). A hovered card's panel looks for empty room beside the board's
- * cards each time it draws. A pinned one is placed once for its card, window and `clear`: over empty room where there
+ * cards, and stays there while it shows that card and no further mark comes under it, so it never jumps over the table as a
+ * question closes. A pinned one is placed once for its card, window and `clear`: over empty room where there
  * is some, and otherwise its panel is reserved (`reservePreview`), so the boards it lies over narrow beside it.
  */
 export function usePreviewFit(
@@ -102,7 +103,28 @@ export function usePreviewFit(
   }, [target, width, height, clear, room])
   useLayoutEffect(() => reservePreview(placed?.reserve ?? null), [placed])
   useLayoutEffect(() => () => reservePreview(null), [])
-  return placed?.fit ?? fitClear(target.anchor, { width, height }, clear, boardCardBoxes())
+  const last = useRef<{
+    target: PreviewTarget
+    width: number
+    height: number
+    fit: PreviewFit
+    covers: number
+  } | null>(null)
+  const was = last.current
+  const stays =
+    was !== null &&
+    was.target === target &&
+    was.width === width &&
+    was.height === height &&
+    marksCovered(was.fit, { width, height }, clear) <= was.covers
+  const fit =
+    placed?.fit ?? (stays ? was.fit : fitClear(target.anchor, { width, height }, clear, boardCardBoxes()))
+  useLayoutEffect(() => {
+    last.current = target.pinned
+      ? null
+      : { target, width, height, fit, covers: marksCovered(fit, { width, height }, clear) }
+  })
+  return fit
 }
 
 const sameInset = (a: BoardInset, b: BoardInset): boolean => a.left === b.left && a.right === b.right

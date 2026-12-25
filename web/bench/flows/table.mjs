@@ -15,26 +15,9 @@ import {
   castAt,
   choose,
 } from '../lib/table.mjs'
+import { ABILITIES } from './abilities.mjs'
+import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
-const answered = (kind) => (answers) =>
-  answers.filter((one) => typeof one === 'object' && one[kind] !== undefined)
-const last = (answers, kind) => answered(kind)(answers).at(-1)?.[kind]
-const on = (view, name, seat) =>
-  view.objects.filter(
-    (one) =>
-      one.zone === 'Battlefield' && one.name === name && (seat === undefined || one.controller === seat),
-  )
-const tapped = (one) => one.permanent?.tapped === true
-const life = (view, seat) => view.players[seat].life
-const gone = (view, name, seat) => on(view, name, seat).length === 0
-
-/** Bo's side of a quiet duel. */
-const bo = { hand: ['Forest*3'], battlefield: ['Forest*4', 'Centaur Courser', 'Grizzly Bears'] }
-const duel = (you, across = bo, rest = {}) => ({ seats: [you, across], ...rest })
-/** Four seats: you, then Bo, Cy and Di with nothing on their boards to do. */
-const four = (you, across = { hand: ['Forest'], battlefield: ['Forest*2'] }) => ({
-  seats: [you, across, across, across],
-})
 /** Two-Headed Giant: you and Cy against Bo and Di. */
 const heads = (you, at) => ({
   seats: [
@@ -511,8 +494,14 @@ const FLOWS = [
       {
         name: 'the first press on a phone picks',
         since: '1647ade9a',
+        until: 'a7be9acaa',
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'button Confirm*'],
+      },
+      {
+        name: 'pressed on the board of a phone too',
+        since: 'a7be9acaa',
+        steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
       },
     ],
     fewest: { clicks: 2, questions: 2 },
@@ -662,8 +651,15 @@ const FLOWS = [
       until: { kind: 'OrderTriggers' },
       lines: [...activate('Goblin Bombardment', 0, 1), choose('Llanowar Elves')],
     },
-    steps: ['button Confirm*'],
-    touch: ['row Blood Artist', 'button Confirm*'],
+    ways: [
+      {
+        name: 'on a phone pressed one after another',
+        until: '46d6c07b3',
+        steps: ['button Confirm*'],
+        touch: ['row Blood Artist', 'button Confirm*'],
+      },
+      { name: 'the default order laid out', since: '46d6c07b3', steps: ['button Confirm*'] },
+    ],
     also: ['row Blood Artist'],
     fewest: { clicks: 1, questions: 1 },
     done: ({ answers }) => String(last(answers, 'OrderTriggers')) === '0,1',
@@ -1185,4 +1181,4 @@ function byKeys(flow) {
 
 const PLAYED = FLOWS.map(withPaymentLaidOut)
 
-export const TABLE = [...PLAYED, ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys)]
+export const TABLE = [...PLAYED, ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys), ...ABILITIES]

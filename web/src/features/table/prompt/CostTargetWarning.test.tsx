@@ -107,11 +107,15 @@ describe.each(PROMPTS)('$name', (prompt) => {
   })
 })
 
-describe('the cost pick grid', () => {
-  it('reads the badge after the card name', () => {
-    renderDecision({
-      ChooseCards: { source, from: [clash, fine], min: 1, max: 1, targeted: [clash] },
-    })
+describe('cards out of a list', () => {
+  const listed = fixture.view.objects
+    .filter((one) => typeof one.zone === 'object' && 'Graveyard' in one.zone)
+    .slice(0, 2)
+    .map((one) => one.id)
+
+  it('read the badge after the card name', () => {
+    const taken = must(listed[0])
+    renderDecision({ ChooseCards: { source, from: listed, min: 1, max: 1, targeted: [taken] } })
     const badged = document.querySelectorAll('[data-candidate] [data-slot="card-badge"]')
     expect(badged).toHaveLength(1)
     expect(must(badged[0]).textContent).toBe(TARGETED_BADGE)
