@@ -109,8 +109,12 @@ export const RECORDS: Record<RecordKey, RecordWords> = {
   },
 }
 
-/** True for a record this page has words for; a newer server may send others. */
-export const isKnownRecord = (record: StatsRecord): boolean => Object.hasOwn(RECORDS, record.key)
+/** A winner whose life never fell to this had no close call. */
+const CLOSE_CALL = 10
+
+/** True for a record worth telling: one this page has words for (a newer server may send others), and a call that was close. */
+export const isKnownRecord = (record: StatsRecord): boolean =>
+  Object.hasOwn(RECORDS, record.key) && (record.key !== 'lowest_life_won' || record.value <= CLOSE_CALL)
 
 /** "21 damage with Cultivate". */
 export const recordText = (record: StatsRecord): string =>

@@ -18,6 +18,7 @@ import { PlayerCard } from './PlayerCard'
 import { StatsFrame } from './StatsFrame'
 import type { StatsPageProps } from './StatsFrame'
 import { titlesOf } from './titles'
+import { isKnownRecord } from './words'
 
 /** The latest game: who won, who was there and what was special about it. */
 function LastGame({ game, you, now }: { game: GameStats; you: string; now: number }) {
@@ -224,7 +225,7 @@ export function CirclePage({ api, clock = Date.now }: StatsPageProps) {
                 <AttackTable circle={circle} />
               </div>
             )}
-            {circle.records.length === 0 ? null : (
+            {circle.records.filter(isKnownRecord).length === 0 ? null : (
               <section aria-labelledby="records-title" className="grid gap-3">
                 <h2 id="records-title" className="text-lg font-semibold">
                   Records

@@ -54,6 +54,15 @@ describe('records', () => {
   it('leaves out a record a newer server sends', () => {
     expect(isKnownRecord({ ...WIRE.circle.records[0]!, key: 'most_hats' as never })).toBe(false)
   })
+
+  it.each([
+    [1, true],
+    [10, true],
+    [11, false],
+    [40, false],
+  ])('a win after falling to %i life is a close call: %s', (value, told) => {
+    expect(isKnownRecord({ ...WIRE.circle.records[0]!, key: 'lowest_life_won', value })).toBe(told)
+  })
 })
 
 describe('styles', () => {
