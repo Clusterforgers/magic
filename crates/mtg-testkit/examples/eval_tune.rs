@@ -113,7 +113,6 @@ fn from_vec(v: &[f64; 14]) -> Weights {
         lethal_for: v[11],
         power: v[12],
         evasion: v[13],
-        outlook: 0.0,
     }
 }
 

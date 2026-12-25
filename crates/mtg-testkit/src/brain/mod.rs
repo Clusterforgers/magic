@@ -20,7 +20,6 @@ pub mod haunt;
 pub mod knobs;
 pub mod naming;
 pub mod needs;
-pub mod outlook;
 pub mod priority;
 mod race;
 pub mod reading;

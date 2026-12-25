@@ -17,7 +17,7 @@ const HELD_SHARE: f64 = 1.0;
 pub const DECIDED: f64 = 1_000_000.0;
 
 /// What a card in hand is worth.
-pub(super) const CARD: f64 = 2.2;
+const CARD: f64 = 2.2;
 
 /// Mana sources counted at the higher rate; past them a source is worth [`LATE_SOURCE`].
 const RAMP_SOURCES: usize = 6;
@@ -174,8 +174,6 @@ pub struct Weights {
     pub power: f64,
     /// What each point of evasive (flying, menace, trample) power adds.
     pub evasion: f64,
-    /// The points one of the outlook's log odds ([`super::outlook::odds`]) is worth; 0 judges by the terms.
-    pub outlook: f64,
 }
 
 impl Weights {
@@ -195,7 +193,6 @@ impl Weights {
         lethal_for: 8.0,
         power: 0.0,
         evasion: 0.0,
-        outlook: 0.0,
     };
 
     /// The weights of [`evaluate`].
@@ -317,13 +314,6 @@ pub fn evaluate(seen: &Seen<'_>) -> f64 {
 
 /// [`evaluate`] with `weights`.
 pub fn evaluate_with(seen: &Seen<'_>, weights: Weights) -> f64 {
-    if weights.outlook > 0.0
-        && seen.over().is_none()
-        && seen.is_alive(seen.seat())
-        && let Some(odds) = super::outlook::odds(seen)
-    {
-        return weights.outlook * odds;
-    }
     terms(seen).score(&weights)
 }
 
@@ -610,7 +600,9 @@ mod tests {
     }
 
     #[rstest]
-    fn another_opponent_is_harder_but_not_twice_as_hard(#[values(20.0, 60.0, 200.0)] standing: f64) {
+    fn another_opponent_is_harder_but_not_twice_as_hard(
+        #[values(20.0, 60.0, 200.0)] standing: f64,
+    ) {
         let one = against(&[standing]);
         let two = against(&[standing, standing]);
         assert!(two < one && two > 2.0 * one);

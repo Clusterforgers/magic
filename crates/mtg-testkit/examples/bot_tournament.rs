@@ -1,7 +1,7 @@
 //! Seeded tournaments between bot levels on the duel decks: `cargo run --release -p mtg-testkit --example
 //! bot_tournament -- <strong> <weak> [games] [mode] [first seed] [threads]`, a level being `easy`, `normal`, `hard` or
-//! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating) or `cpod` (a pod of
-//! random Commander decks) or `tables` (a pod of the detectors' precon lists, themed and random decks). Games are untimed, so
+//! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating), `cpod` (a pod of
+//! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks). Games are untimed, so
 //! each result replays with its seed (`TIMED=1` times them). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
@@ -46,6 +46,10 @@ mod config;
 
 #[path = "probe/mod.rs"]
 mod probe;
+
+#[allow(dead_code)]
+#[path = "precons/mod.rs"]
+mod precons;
 
 /// A brain that times its answers.
 struct Timed {
@@ -405,7 +409,7 @@ fn main() {
         "1v1" => (2, None),
         "2v2" => (4, Some(Teams::even(TeamMode::Teams, 2, 2))),
         "3ffa" => (3, None),
-        "4ffa" | "pod" | "cpod" | "tables" => (4, None),
+        "4ffa" | "pod" | "cpod" | "tables" | "precon" => (4, None),
         other => panic!("unknown mode {other}"),
     };
     let next = AtomicU64::new(0);
@@ -474,7 +478,7 @@ fn main() {
                         break;
                     }
                     // Each deal is played once with the strong side in each place, so both sides get the same luck.
-                    let pod = matches!(mode.as_str(), "pod" | "cpod" | "tables");
+                    let pod = matches!(mode.as_str(), "pod" | "cpod" | "tables" | "precon");
                     let rotations = if pod { 2 } else { seats };
                     let seed = first + game / rotations as u64;
                     let pairing = pairings[usize::try_from(seed).unwrap() % pairings.len()];
@@ -489,6 +493,9 @@ fn main() {
                     // A Commander pod deals each seat a random corpus Commander deck.
                     let setup = if mode == "cpod" {
                         mtg_testkit::commander_cards::commander_fuzz_setup(seats, seed).unwrap()
+                    } else if mode == "precon" {
+                        let decks = precons::seats(seed, seats);
+                        precons::pod(seed, decks.into_iter().map(precons::precon).collect())
                     } else if mode == "tables" {
                         mtg_testkit::sense::decks::table(mtg_testkit::sense::decks::Mode::Pod, seed)
                             .unwrap()

@@ -55,8 +55,6 @@ pub struct Deep {
     /// buys at a live table, shared on a crowded board as the clock is (a paced search, [`super::Settings::paced`]);
     /// `None` counts iterations alone.
     pub work: Option<u32>,
-    /// How the end of a rollout is judged: 0 the evaluation, 1 the outlook's gain, 2 the outlook's chance to win.
-    pub leaf: u8,
 }
 
 impl Deep {
@@ -75,7 +73,6 @@ impl Deep {
         guard: 0.05,
         judged: true,
         work: None,
-        leaf: 0,
     };
 
     /// A light budget for Hard: up to 150 iterations, about 0.6 s for a decision of ordinary importance.
@@ -280,16 +277,6 @@ pub fn reward(score: f64, base: f64, scale: f64) -> f64 {
     1.0 / (1.0 + (-(score - base) / scale).exp())
 }
 
-/// The reward of a rollout that ends as `seen` reads it by the outlook ([`super::outlook::odds`]): the chance to win, or
-/// with `base`, the log odds where it started, the gain over them; `cost` in points of `scale` is taken off the odds.
-fn outlook_reward(seen: &Seen<'_>, base: f64, cost: f64, scale: f64) -> Option<f64> {
-    if seen.over().is_some() || !seen.is_alive(seen.seat()) {
-        return None;
-    }
-    let odds = super::outlook::odds(seen)?;
-    Some(1.0 / (1.0 + (base - odds + cost / scale).exp()))
-}
-
 /// The settings of one rollout: no searching inside it, every seat playing its lands and spells.
 pub fn rollout_settings(weights: Weights) -> Settings {
     Settings {
@@ -449,11 +436,6 @@ pub fn ismcts(
         return root.first().cloned();
     }
     let base = evaluate_with(&Seen::new(engine.state(), seat), weights);
-    let odds = if deep.leaf == 1 {
-        super::outlook::odds(&Seen::new(engine.state(), seat)).unwrap_or(0.0)
-    } else {
-        0.0
-    };
     let settings = rollout_settings(weights);
     let root_keys: Vec<String> = root.iter().map(|a| answer_key(engine, a)).collect();
     // The heuristic answer first, then the others in the history's order.
@@ -649,14 +631,9 @@ pub fn ismcts(
         if cut {
             break;
         }
-        let after = Seen::new(world.state(), seat);
-        let cost = root_cost(&path, costs);
-        let gained = if deep.leaf > 0 {
-            outlook_reward(&after, odds, cost, deep.scale)
-        } else {
-            None
-        }
-        .unwrap_or_else(|| reward(evaluate_with(&after, weights) - cost, base, deep.scale));
+        let score =
+            evaluate_with(&Seen::new(world.state(), seat), weights) - root_cost(&path, costs);
+        let gained = reward(score, base, deep.scale);
         scored += 1;
         depth = depth.max(path.len());
         for (at, pick) in path {

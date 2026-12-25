@@ -59,7 +59,6 @@ pub fn named(name: &str) -> Option<Config> {
         match name {
             "sense" => knobs.sense = value,
             "sims" => settings.sims = value as u32,
-            "eval" => settings.weights.outlook = value,
             "rivals" => settings.weights.rivals = value,
             "strongest" => settings.weights.strongest = value,
             "life" => settings.weights.life = value,
@@ -98,7 +97,6 @@ pub fn change(deep: &mut Deep, name: &str, value: f64) {
         "scale" => deep.scale = value,
         "explore" => deep.explore = value,
         "turns" => deep.turns = value as u32,
-        "leaf" => deep.leaf = value as u8,
         "work" => deep.work = Some(value as u32),
         "judged" => deep.judged = value > 0.0,
         other => panic!("unknown setting {other}"),
