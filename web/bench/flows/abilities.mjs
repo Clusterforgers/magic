@@ -6,10 +6,10 @@ import { castAt } from '../lib/table.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
 /** The commits that changed how a kind is answered. */
-const PRESSED_ON_THE_BOARD = 'a7be9acaa'
-const GIFT_IN_ONE_PRESS = '3223fc4b8'
-const ONE_MODE_ANSWERS = '6889b0efd'
-const TARGET_KEPT = '39fcc51ae'
+const PRESSED_ON_THE_BOARD = '59ef17671'
+const GIFT_IN_ONE_PRESS = '59ef17671'
+const ONE_MODE_ANSWERS = '59ef17671'
+const TARGET_KEPT = '59ef17671'
 
 const rich = {
   hand: ['Forest*3'],
