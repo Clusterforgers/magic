@@ -86,14 +86,7 @@ impl<S: EventStore> GameActor<S> {
 
     /// Records the result, if the rebuilt game has one, and shows every client the table with `notices`.
     async fn shown_again(&mut self, notices: Vec<(PlayerId, ServerMessage)>) {
-        let result = match &self.phase {
-            Phase::Running(running) => running.engine.result(),
-            Phase::Lobby { .. } => None,
-        };
-        // Before anyone hears `GameOver`, so a client that saw it can trust the record.
-        if let (Some(recorder), Some(result)) = (&self.recorder, result) {
-            recorder.finished(result).await;
-        }
+        self.record_result().await;
         self.announce_cut(notices);
     }
 

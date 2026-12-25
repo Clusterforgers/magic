@@ -90,11 +90,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
+- [ ] (pf4a) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
+- [ ] (pf4b) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (um7) The attack scene of `/dev/table?boss=1` offers no teammate as a defender (`dev/prompts.ts`)
-- [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
 - [ ] (pf2b) `POST /api/games`, `/api/tutorial` and replay builds have a limit per account, and requests for one replay at once share its build

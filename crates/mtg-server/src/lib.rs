@@ -112,6 +112,7 @@ mod go_backs;
 mod handle;
 mod images;
 pub mod join_code;
+mod judging;
 mod limit;
 mod lobbies;
 mod lobby;

@@ -513,6 +513,7 @@ impl<S: EventStore> GameActor<S> {
                 self.warm_images();
                 self.reveal_decks();
                 self.announce(batches, Vec::new(), if idle { Vec::new() } else { first });
+                self.announce_result();
                 self.tell_deck_pictures();
                 if idle {
                     return self.start_up().await;

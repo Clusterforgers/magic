@@ -49,6 +49,8 @@ pub struct BulkReads {
     pub rules: Vec<BulkRule>,
     /// The cards, pending drafts the account has not judged.
     pub cards: Vec<BulkCard>,
+    /// How many more drafts are still being judged, some of which may join the list; 0 when it is whole.
+    pub judging: u32,
 }
 
 /// One card of an approval: the draft the page showed.

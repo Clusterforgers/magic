@@ -5,7 +5,7 @@
  */
 import type { BulkApprovalBody, BulkApprovalResult, BulkReads } from '@/protocol/generated'
 import type { Fetch } from './api'
-import { isListOf, isRecord, isText } from './check'
+import { isCount, isListOf, isRecord, isText } from './check'
 import { DeckError, isDeckErrorCode } from './decks'
 
 /** Options for `createBulkReadsApi`. */
@@ -38,7 +38,9 @@ function bulkReads(body: unknown): BulkReads | null {
       return isRecord(clause) && isText(clause.printed) && isText(clause.engine) && isTexts(clause.rules)
     })
   })
-  return rules && cards ? (body as BulkReads) : null
+  if (!rules || !cards) return null
+  // A server of the release before says nothing of judging.
+  return { ...(body as unknown as BulkReads), judging: isCount(body.judging) ? body.judging : 0 }
 }
 
 function approvalResult(body: unknown): BulkApprovalResult | null {

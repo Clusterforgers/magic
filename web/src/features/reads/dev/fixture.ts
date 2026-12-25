@@ -30,6 +30,7 @@ export function fixtureReadBulkApi(): BulkReadsApi {
     list: async () => ({
       rules: [{ name: 'implied_you', title: 'Implied "you"', summary: 'An instruction names its doer.' }],
       cards,
+      judging: 0,
     }),
     approve: async ({ cards: picked }) => {
       const ids = picked.map((c) => c.oracle_id)
@@ -173,6 +174,7 @@ export const READ_QUEUE: ReadQueue = {
     rank: at === 2 ? null : ([14, 1204][at] ?? null),
     in_decks: at !== 1,
   })),
+  judging: 0,
 }
 
 /** A name far wider than the review's list, which the list must cut short. */
@@ -223,6 +225,7 @@ export function fixtureReadsApi(options: ReadFixtureOptions = {}): ReadsApi {
             oracle_id: value.oracle_id,
             name: value.name,
           })),
+          judging: 0,
         }
       : READ_QUEUE
   const wait = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, options.delayMs ?? 0))
@@ -236,7 +239,7 @@ export function fixtureReadsApi(options: ReadFixtureOptions = {}): ReadsApi {
         target === null
           ? { ...deck, title: '' }
           : 'mine' in target
-            ? { title: '', cards: deck.cards.filter((card) => card.in_decks) }
+            ? { ...deck, title: '', cards: deck.cards.filter((card) => card.in_decks) }
             : deck
       return options.empty === true ? { ...queue, cards: [] } : structuredClone(queue)
     },

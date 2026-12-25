@@ -16,12 +16,12 @@ use std::time::Duration;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::Teams;
 use mtg_engine::state::GameResult;
-use sqlx::PgPool;
+use sqlx::{PgPool, Postgres, Transaction};
 use thiserror::Error;
 use uuid::Uuid;
 
 use crate::game_id::GameId;
-use crate::pg_store::PgEventStore;
+use crate::pg_store::{PgEventStore, unflushed};
 use crate::recipe::GameRecipe;
 use crate::registry::Invites;
 use crate::user_id::UserId;
@@ -393,23 +393,31 @@ impl GameRecords {
         Ok(by_game)
     }
 
+    /// A transaction whose commit does not wait for the disk, for a write somebody at a table waits for and whose loss
+    /// a restart makes good. A database crash loses the end of its log and nothing before, so such a write is lost only
+    /// with everything written after it, a game's events among them.
+    async fn unflushed(&self) -> Result<Transaction<'static, Postgres>, RecordError> {
+        Ok(unflushed(&self.pool).await?)
+    }
+
     /// Notes that somebody connected to `seat`.
     pub(crate) async fn mark_joined(&self, id: GameId, seat: PlayerId) -> Result<(), RecordError> {
         let seat = i32::try_from(seat.index()).unwrap_or(i32::MAX);
+        let mut tx = self.unflushed().await?;
         sqlx::query!(
             "UPDATE seats SET joined = true WHERE game_id = $1 AND seat = $2 AND NOT joined",
             id.uuid(),
             seat,
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
-        Ok(())
+        Ok(tx.commit().await?)
     }
 
     /// Stores what a game that is still in its lobby starts with: the recipe when the seats chose
     /// other decks than it names (none leaves it as it is) and whether the table plays with manual
     /// cards. An error if the game is not in its lobby, since a game that began runs under the
-    /// recipe it began with.
+    /// recipe it began with. The commit does not wait for the disk: no event of the game outlives it.
     pub(crate) async fn set_start(
         &self,
         id: GameId,
@@ -420,6 +428,7 @@ impl GameRecords {
             .map(serde_json::to_value)
             .transpose()
             .map_err(|e| RecordError::Encode(e.to_string()))?;
+        let mut tx = self.unflushed().await?;
         let updated = sqlx::query!(
             "UPDATE games SET recipe = COALESCE($2, recipe), manual_play = $3
              WHERE id = $1 AND status = 'lobby'",
@@ -427,8 +436,9 @@ impl GameRecords {
             recipe,
             manual_play,
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
+        tx.commit().await?;
         if updated.rows_affected() == 1 {
             Ok(())
         } else {
@@ -447,13 +457,15 @@ impl GameRecords {
     ) -> Result<bool, RecordError> {
         let recipe =
             serde_json::to_value(recipe).map_err(|e| RecordError::Encode(e.to_string()))?;
+        let mut tx = self.unflushed().await?;
         let updated = sqlx::query!(
             "UPDATE games SET recipe = $2 WHERE id = $1 AND status = 'lobby'",
             id.uuid(),
             recipe,
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
+        tx.commit().await?;
         Ok(updated.rows_affected() == 1)
     }
 
@@ -468,6 +480,7 @@ impl GameRecords {
             .map(serde_json::to_value)
             .transpose()
             .map_err(|e| RecordError::Encode(e.to_string()))?;
+        let mut tx = self.unflushed().await?;
         let updated = sqlx::query!(
             r#"UPDATE games SET recipe = CASE
                  WHEN $2::jsonb IS NULL THEN recipe #- '{house_rules,teams}'
@@ -478,24 +491,27 @@ impl GameRecords {
             id.uuid(),
             teams,
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
+        tx.commit().await?;
         Ok(updated.rows_affected() == 1)
     }
 
     /// Notes that the lobby is over and the engine runs.
     pub(crate) async fn mark_running(&self, id: GameId) -> Result<(), RecordError> {
+        let mut tx = self.unflushed().await?;
         sqlx::query!(
             "UPDATE games SET status = 'running', started_at = now()
              WHERE id = $1 AND status = 'lobby'",
             id.uuid(),
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
-        Ok(())
+        Ok(tx.commit().await?)
     }
 
-    /// Notes the result; a game already finished, expired or failed keeps its status.
+    /// Notes the result; a game already finished, expired or failed keeps its status. The commit waits for the disk, and
+    /// the events of the game written before it are on the disk with it.
     pub(crate) async fn mark_finished(
         &self,
         id: GameId,

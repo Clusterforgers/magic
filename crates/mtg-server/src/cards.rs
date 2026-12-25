@@ -31,8 +31,8 @@ use tokio::sync::Mutex;
 use uuid::Uuid;
 
 use crate::images::{Images, Warmer};
+use crate::judging::{ReadTo, Sheets, WaitingReads, decide_cards, forget_old_read_backs, judged};
 use crate::precons::{Page, PreconCache, PreconError, PreconIndex, Served};
-use crate::reads::PendingReads;
 use crate::recipe::{Catalog, GameRecipe};
 
 /// Why the cards of a deck could not be had.
@@ -237,7 +237,7 @@ pub struct CardSource {
     caps: Caps,
     names: Arc<NameIndex>,
     precons: Arc<PreconCache>,
-    pending: Arc<PendingReads>,
+    waiting: Arc<WaitingReads>,
     stored: Arc<StoredRules>,
     images: Option<Images>,
     /// The build the precon judgements are kept under across starts ([`server_build`]); none for other rules files.
@@ -246,6 +246,9 @@ pub struct CardSource {
     gate: Option<Arc<tests::BuildGate>>,
     #[cfg(test)]
     precon_gate: Option<Arc<tests::BuildGate>>,
+    /// Where the judging of the waiting draft of the named card stops.
+    #[cfg(test)]
+    draft_gate: Option<(String, Arc<tests::BuildGate>)>,
 }
 
 /// The library of the hand-written rules and the rows of `card_rules`, built when the rows change, and the same with
@@ -253,6 +256,10 @@ pub struct CardSource {
 #[derive(Debug, Default)]
 struct StoredRules {
     built: Mutex<Option<Built>>,
+    /// Which read-backs of the database the table the libraries share holds.
+    read_to: ReadTo,
+    /// The sheets of the drafts opened last.
+    sheets: Sheets,
 }
 
 /// What [`StoredRules`] holds.
@@ -335,7 +342,7 @@ impl CardSource {
             caps: mtg_engine::caps(),
             names: Arc::default(),
             precons: Arc::default(),
-            pending: Arc::default(),
+            waiting: Arc::default(),
             stored: Arc::default(),
             images: None,
             kept: Some(server_build()),
@@ -343,6 +350,8 @@ impl CardSource {
             gate: None,
             #[cfg(test)]
             precon_gate: None,
+            #[cfg(test)]
+            draft_gate: None,
         }
     }
 
@@ -374,7 +383,7 @@ impl CardSource {
         // What the library and the index hold was built from the old rules.
         self.stored = Arc::default();
         self.precons = Arc::default();
-        self.pending = Arc::default();
+        self.waiting = Arc::default();
         self
     }
 
@@ -383,7 +392,7 @@ impl CardSource {
     pub fn with_caps(mut self, caps: Caps) -> CardSource {
         self.caps = caps;
         self.precons = Arc::default();
-        self.pending = Arc::default();
+        self.waiting = Arc::default();
         self
     }
 
@@ -433,16 +442,28 @@ impl CardSource {
             .as_ref()
             .filter(|held| held.rules == rules)
             .map(|held| (held.base.clone(), held.drafts.clone(), held.full.clone()));
-        let base = match &held {
-            Some((base, _, _)) => base.clone(),
-            None => Arc::new(self.compiled_library(&repo).await?),
+        let same = held
+            .as_ref()
+            .is_some_and(|(_, held_drafts, _)| held_drafts.as_ref() == Some(&drafts));
+        if !same {
+            // Before anything is decided, so that only what no process of this build read is read back.
+            self.load_read_backs(self.hand_written()?).await;
+        }
+        let base = if let Some((base, _, _)) = &held {
+            base.clone()
+        } else {
+            let base = self.compiled_library(&repo).await?;
+            if let Some(before) = built.as_ref() {
+                base.inherit_decisions(&before.base);
+            }
+            Arc::new(base)
         };
         let (full, cached) = match held {
             Some((_, held_drafts, full)) if held_drafts.as_ref() == Some(&drafts) => {
                 (full, Some(drafts.clone()))
             }
-            previous => match self
-                .with_current_drafts(base.clone(), previous.map(|(_, _, full)| full))
+            _ => match self
+                .with_current_drafts(base.clone(), built.as_ref().map(|held| held.full.clone()))
                 .await
             {
                 Some(library) => (Arc::new(library), Some(drafts.clone())),
@@ -506,9 +527,9 @@ impl CardSource {
         Ok(library)
     }
 
-    /// `base` with the current drafts and the state of their reads; none if they cannot be read. What `previous`, a
-    /// library over the same base, decided of a card whose draft and verdicts did not change is taken over, so a
-    /// verdict makes the card endpoints, the deck checks and the precon index decide only the cards it changed.
+    /// `base` with the current drafts and the state of their reads; none if they cannot be read. What `previous`, the
+    /// library before it, decided of a card whose compiled row, draft and verdicts did not change is taken over, so a
+    /// row or a verdict makes the card endpoints, the deck checks and the precon index decide only the cards it changed.
     async fn with_current_drafts(
         &self,
         base: Arc<Library>,
@@ -543,9 +564,9 @@ impl CardSource {
         Some(library)
     }
 
-    /// Builds the library, decides the cards of the stored decks and then builds the precon index once, so the first
-    /// request does not wait for them and a deck list after a start finds its cards decided; a failure is logged and a
-    /// later request tries again.
+    /// Builds the library, decides the cards of the stored decks, builds the precon index and judges the drafts that
+    /// wait for a read once, so no request waits for them and a deck list after a start finds its cards decided; a
+    /// failure is logged and a later request tries again.
     pub(crate) async fn warm(&self) {
         self.precons.load_kept(self).await;
         match self.layers().await {
@@ -561,9 +582,13 @@ impl CardSource {
         if let Err(error) = self.precon_index().await {
             tracing::warn!(%error, "the precon index could not be warmed");
         }
+        if let Err(error) = self.waiting.warm(self).await {
+            tracing::warn!(%error, "the drafts waiting for a read could not be judged");
+        }
+        forget_old_read_backs(&self.db).await;
     }
 
-    /// Decides every card of the stored decks on a few threads: a card's first decision takes milliseconds, and a
+    /// Decides every card of the stored decks on the judging cores: a card's first decision takes milliseconds, and a
     /// deck list judges all of its owner's cards.
     async fn decide_deck_cards(&self) -> Result<(), CatalogError> {
         let database = |error: DbError| CatalogError::Database(error.to_string());
@@ -572,9 +597,9 @@ impl CardSource {
         let cards = self.db.cards().get_many(&ids).await.map_err(database)?;
         let started = Instant::now();
         let decided = cards.len();
-        off_runtime(move || {
+        judged(self, &rules, move |rules| {
             let printed: Vec<PrintedCard> = cards.iter().map(printed_card).collect();
-            crate::precons::decide_cards(&rules, &printed);
+            decide_cards(rules, &printed);
         })
         .await?;
         tracing::info!(
@@ -721,10 +746,20 @@ impl CardSource {
         Ok(index)
     }
 
-    /// The cards waiting for a first read, kept until the stored rules, the drafts, the verdicts or the cards change
-    /// (`reads.rs`).
-    pub(crate) fn pending_reads(&self) -> &PendingReads {
-        &self.pending
+    /// The cards whose draft waits for a first read, judged once per state of the rules, the drafts, the verdicts and
+    /// the cards (`judging.rs`).
+    pub(crate) fn waiting_reads(&self) -> &WaitingReads {
+        &self.waiting
+    }
+
+    /// The sheets of the drafts opened last.
+    pub(crate) fn sheets(&self) -> &Sheets {
+        &self.stored.sheets
+    }
+
+    /// Which read-backs of the database the libraries of this source hold.
+    pub(crate) fn read_to(&self) -> &ReadTo {
+        &self.stored.read_to
     }
 
     /// The index of every stored precon with its deck check, kept until the precons, the cards or
@@ -1257,6 +1292,21 @@ pub(crate) mod tests {
         pub(crate) fn with_precon_gate(mut self, gate: Arc<BuildGate>) -> CardSource {
             self.precon_gate = Some(gate);
             self
+        }
+
+        /// The same source whose judging of the waiting draft of `card` stops at `gate`.
+        pub(crate) fn with_draft_gate(mut self, card: &str, gate: Arc<BuildGate>) -> CardSource {
+            self.draft_gate = Some((card.to_owned(), gate));
+            self
+        }
+
+        /// Waits at the gate of the draft of `card`, if any.
+        pub(crate) fn pass_draft_gate(&self, card: &str) {
+            if let Some((held, gate)) = &self.draft_gate
+                && held == card
+            {
+                gate.pass();
+            }
         }
 
         /// Waits at the gate of the precon index build, if any.

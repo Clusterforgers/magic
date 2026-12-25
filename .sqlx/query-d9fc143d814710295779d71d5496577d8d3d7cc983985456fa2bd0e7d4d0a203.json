@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM read_backs WHERE version <> $1 AND made_at < now() - make_interval(secs => $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d9fc143d814710295779d71d5496577d8d3d7cc983985456fa2bd0e7d4d0a203"
+}

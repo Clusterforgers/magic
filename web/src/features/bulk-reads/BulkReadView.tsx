@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import { CheckCheckIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
 import { Loading } from '@/components/Loading'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { describeDeckError } from '@/features/decks/errors'
+import { JUDGING_RETRY_MS } from '@/features/precons/usePrecons'
+import { JudgingNote } from '@/features/reads/JudgingNote'
 import { forgetToReadCount } from '@/features/reads/useToReadCount'
 import type { BulkReadsApi } from '@/net/bulkReads'
 import type { BulkCard, BulkReads, BulkRule } from '@/protocol/generated'
@@ -144,20 +146,31 @@ export function BulkReadView({ api }: { api: BulkReadsApi }) {
   const [sending, setSending] = useState(false)
   const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
 
+  // The cards on show, so that a list read again checks the new ones and leaves the others as the reader set them;
+  // an approval starts over.
+  const listed = useRef<ReadonlySet<string>>(new Set())
+
   useEffect(() => {
     let live = true
+    let again: ReturnType<typeof setTimeout> | undefined
     api.list().then(
       (reads) => {
         if (!live) return
+        const before = listed.current
+        const ids = reads.cards.map((card) => card.oracle_id)
+        listed.current = new Set(ids)
         setLoad({ status: 'ready', reads })
-        setChosen(new Set(reads.cards.map((card) => card.oracle_id)))
+        setChosen((was) => new Set(ids.filter((id) => !before.has(id) || was.has(id))))
+        if (reads.judging > 0) again = setTimeout(() => setAttempt((n) => n + 1), JUDGING_RETRY_MS)
       },
       (error: unknown) => {
-        if (live) setLoad({ status: 'error', error })
+        // A list on show stays when reading it again fails.
+        if (live) setLoad((was) => (was.status === 'ready' ? was : { status: 'error', error }))
       },
     )
     return () => {
       live = false
+      clearTimeout(again)
     }
   }, [api, attempt])
 
@@ -222,6 +235,7 @@ export function BulkReadView({ api }: { api: BulkReadsApi }) {
             ok: true,
             text: `${wordingOnly(result.approved.length, 'approved')}.${stale === 0 ? '' : ` ${wordingOnly(stale, 'changed since the page loaded and left alone')}.`}`,
           })
+          listed.current = new Set()
           setAttempt((n) => n + 1)
           forgetToReadCount()
         },
@@ -253,7 +267,8 @@ export function BulkReadView({ api }: { api: BulkReadsApi }) {
       >
         {said?.text ?? ''}
       </p>
-      {cards.length === 0 ? (
+      <JudgingNote count={load.reads.judging} />
+      {cards.length === 0 && load.reads.judging > 0 ? null : cards.length === 0 ? (
         <EmptyState icon={CheckCheckIcon} title="Nothing to approve in bulk">
           Every wording-only draft has your read, or none waits for one.
         </EmptyState>

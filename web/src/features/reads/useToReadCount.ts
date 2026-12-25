@@ -1,6 +1,7 @@
 /** How many distinct cards of the account's decks wait for a first read, for the nav badge and the home notice. */
 import { QueryClient, useQuery } from '@tanstack/react-query'
 import { readsApi } from '@/net/reads'
+import { JUDGING_RETRY_MS } from '@/features/precons/usePrecons'
 import type { ReadsApi } from '@/net/reads'
 import type { ReadQueue } from '@/protocol/generated'
 
@@ -30,16 +31,20 @@ export function forgetToReadCount(): void {
 
 /**
  * The distinct cards of `account`'s decks whose draft waits for a read, from `GET /api/reads` (`in_decks`); 0 for no
- * account, while it loads and when the server cannot say.
+ * account, while it loads and when the server cannot say. A list the server is still judging is asked for again.
  */
 export function useToReadCount(account: string | null, api: Pick<ReadsApi, 'queue'> = readsApi): number {
   const query = useQuery(
     {
       queryKey: [KEY, account],
-      queryFn: async () => myToRead(await api.queue(null)),
+      queryFn: async () => {
+        const queue = await api.queue(null)
+        return { count: myToRead(queue), judging: queue.judging > 0 }
+      },
       enabled: account !== null,
+      refetchInterval: (read) => (read.state.data?.judging === true ? JUDGING_RETRY_MS : false),
     },
     toReadClient,
   )
-  return account === null ? 0 : (query.data ?? 0)
+  return account === null ? 0 : (query.data?.count ?? 0)
 }

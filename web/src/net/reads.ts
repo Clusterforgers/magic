@@ -98,7 +98,8 @@ function readQueue(body: unknown): ReadQueue | null {
       isFlag(card.in_decks)
     )
   })
-  return fits ? (body as ReadQueue) : null
+  // A server of the release before says nothing of judging.
+  return fits ? { ...(body as ReadQueue), judging: isCount(body.judging) ? body.judging : 0 } : null
 }
 
 function parseJson(text: string): unknown {

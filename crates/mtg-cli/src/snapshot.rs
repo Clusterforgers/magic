@@ -82,6 +82,10 @@ pub async fn take_snapshot(
         .collect();
     let (library, _skipped) = draft_library(db).await?;
     let report = analyze_with(&cards, &library, &mtg_engine::caps());
+    // The report stands without them: a failure costs the server only the reading.
+    if let Err(error) = crate::read_backs::keep(db, &library).await {
+        eprintln!("the read-backs could not be kept: {error}");
+    }
     let ids: Vec<OracleId> = report
         .cards
         .iter()

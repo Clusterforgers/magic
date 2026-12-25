@@ -3,14 +3,12 @@
 //! verdict per card on the hash the page showed (`docs/server.md`, Bulk reads).
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, OnceLock};
 
 use axum::Json;
 use axum::extract::{Request, State};
 use axum::http::HeaderMap;
-use mtg_cards::ReadState;
-use mtg_cards::wording::{ClauseMatch, Rule, bulk_candidate};
-use mtg_db::{Card, DraftKey, Verdict};
+use mtg_cards::wording::{ClauseMatch, Rule};
+use mtg_db::{DraftKey, Verdict};
 use mtg_import::ids::OracleId;
 use mtg_protocol::rest::{
     BulkApprovalBody, BulkApprovalResult, BulkCard, BulkClause, BulkReads, BulkRule,
@@ -19,39 +17,12 @@ use mtg_protocol::rest::{
 
 use crate::api::{ApiError, read_json_limited};
 use crate::card_api::failed;
-use crate::cards::{Rules, printed_card};
-use crate::reads::{Session, card_draft, session};
+use crate::judging::WaitingCard;
+use crate::reads::{Session, session};
 use crate::server::AppState;
 
 /// Largest body of an approval: [`MAX_BULK_APPROVALS`] cards of an oracle id and a hash each.
 const BODY_LIMIT: usize = MAX_BULK_APPROVALS * 128;
-
-/// The match of each draft by `read_hash`, which fixes both the rules and the printed text, so it never goes stale.
-type Matches = Mutex<HashMap<String, Option<Arc<Vec<ClauseMatch>>>>>;
-
-fn matches() -> &'static Matches {
-    static MATCHES: OnceLock<Matches> = OnceLock::new();
-    MATCHES.get_or_init(Matches::default)
-}
-
-/// The match of the draft with `read_hash`, from the cache or worked out once.
-fn matched(
-    read_hash: &str,
-    work: impl FnOnce() -> Option<Vec<ClauseMatch>>,
-) -> Option<Arc<Vec<ClauseMatch>>> {
-    let known = matches()
-        .lock()
-        .ok()
-        .and_then(|map| map.get(read_hash).cloned());
-    if let Some(found) = known {
-        return found;
-    }
-    let found = work().map(Arc::new);
-    if let Ok(mut map) = matches().lock() {
-        map.insert(read_hash.to_owned(), found.clone());
-    }
-    found
-}
 
 /// The wire form of one candidate.
 fn wire_card(id: &str, name: &str, read_hash: &str, clauses: &[ClauseMatch]) -> BulkCard {
@@ -80,19 +51,23 @@ fn wire_card(id: &str, name: &str, read_hash: &str, clauses: &[ClauseMatch]) -> 
 }
 
 impl Session<'_> {
-    /// The candidates: drafts marked `differs` that decide their card, pending, not judged by this account on the
-    /// current hash, and whose every differing clause matches; by name.
-    async fn candidates(&self) -> Result<Vec<BulkCard>, ApiError> {
-        let rules = self.cards.rules().await?;
-        let ids: Vec<OracleId> = rules
-            .library()
-            .drafts()
-            .map(|(_, draft)| draft)
-            .filter(|draft| draft.differs && draft.proof.is_none())
-            .map(|draft| OracleId(draft.card.oracle_id.clone()))
+    /// The candidates judged so far: drafts marked `differs` that decide their card, pending, not judged by this
+    /// account on the current hash, and whose every differing clause matches; by name. With them, how many marked drafts
+    /// are still being judged.
+    async fn candidates(&self) -> Result<(Vec<BulkCard>, u32), ApiError> {
+        let served = self.cards.waiting_reads().served(self.cards).await?;
+        let candidates: Vec<(&WaitingCard, &[ClauseMatch])> = served
+            .cards
+            .iter()
+            .filter_map(|card| Some((&**card, card.wording.as_ref()?.as_slice())))
             .collect();
-        let db = self.cards.database();
-        let waiting: HashSet<String> = db
+        let ids: Vec<OracleId> = candidates
+            .iter()
+            .map(|(card, _)| card.oracle_id.clone())
+            .collect();
+        let waiting: HashSet<String> = self
+            .cards
+            .database()
             .reads()
             .queue(self.user, &ids)
             .await
@@ -101,46 +76,21 @@ impl Session<'_> {
             .filter(|row| row.state == mtg_db::ReadState::Pending)
             .map(|row| row.read_hash)
             .collect();
-        let stored = db
-            .cards()
-            .get_many(&ids)
-            .await
-            .map_err(|error| failed(&error))?;
-        // Reading back every draft takes seconds to minutes; it runs on the blocking pool so requests and
-        // `/healthz` keep answering.
-        tokio::task::spawn_blocking(move || judge(&rules, &stored, &waiting))
-            .await
-            .map_err(|error| failed(&error))
+        let mut cards: Vec<BulkCard> = candidates
+            .into_iter()
+            .filter(|(card, _)| waiting.contains(&card.read_hash))
+            .map(|(card, clauses)| {
+                wire_card(
+                    card.oracle_id.as_str(),
+                    &card.name,
+                    &card.read_hash,
+                    clauses,
+                )
+            })
+            .collect();
+        cards.sort_by(|a, b| a.name.cmp(&b.name).then(a.oracle_id.cmp(&b.oracle_id)));
+        Ok((cards, served.judging_marked))
     }
-}
-
-/// The candidates among `stored`: pending on a hash in `waiting`, every differing clause matched; by name.
-fn judge(rules: &Rules, stored: &[Card], waiting: &HashSet<String>) -> Vec<BulkCard> {
-    let mut cards = Vec::new();
-    for card in stored {
-        let Some(current) = card_draft(rules, card) else {
-            continue;
-        };
-        if current.state != ReadState::Pending || !waiting.contains(&current.read_hash) {
-            continue;
-        }
-        let Some(draft) = rules.library().draft(card.oracle_id.as_str()) else {
-            continue;
-        };
-        let found = matched(&current.read_hash, || {
-            bulk_candidate(&draft.differs(&printed_card(card)))
-        });
-        if let Some(clauses) = found {
-            cards.push(wire_card(
-                card.oracle_id.as_str(),
-                &card.name,
-                &current.read_hash,
-                &clauses,
-            ));
-        }
-    }
-    cards.sort_by(|a, b| a.name.cmp(&b.name).then(a.oracle_id.cmp(&b.oracle_id)));
-    cards
 }
 
 /// The rules the listed cards need, in their fixed order.
@@ -167,10 +117,11 @@ pub(crate) async fn list(
     headers: HeaderMap,
 ) -> Result<Json<BulkReads>, ApiError> {
     let s = session(&app, &headers).await?;
-    let cards = s.candidates().await?;
+    let (cards, judging) = s.candidates().await?;
     Ok(Json(BulkReads {
         rules: rules_of(&cards),
         cards,
+        judging,
     }))
 }
 
@@ -194,6 +145,7 @@ pub(crate) async fn approve(
     let current: HashMap<String, String> = s
         .candidates()
         .await?
+        .0
         .into_iter()
         .map(|card| (card.oracle_id, card.read_hash))
         .collect();

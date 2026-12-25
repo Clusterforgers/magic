@@ -195,13 +195,10 @@ impl<S: EventStore> GameActor<S> {
                 notices.extend(self.stops.replace(stops));
                 let mut next = running.settle(keep_unchanged, halt);
                 next.extend(running.settle_team(&self.stops, &self.yields));
-                let result = running.engine.result();
-                // Before anyone hears `GameOver`, so a client that saw it can trust the record.
-                let started = Instant::now();
-                if let (Some(recorder), Some(result)) = (&self.recorder, result) {
-                    recorder.finished(result).await;
+                if cut {
+                    // The snapshot after a cut says the result itself.
+                    self.record_result().await;
                 }
-                self.times.records += started.elapsed();
                 let started = Instant::now();
                 if cut {
                     self.announce_cut(notices);
@@ -209,6 +206,11 @@ impl<S: EventStore> GameActor<S> {
                     self.announce(batches, notices, next);
                 }
                 self.times.announce += started.elapsed();
+                if !cut {
+                    // The table sees the last move at once; the record waits for the disk.
+                    self.record_result().await;
+                    self.announce_result();
+                }
                 Ok(true)
             }
             Err(error) => {
@@ -367,9 +369,33 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
+    /// Records how the game ended, if it did, before anyone hears `GameOver`: a client that saw it can trust the record.
+    pub(crate) async fn record_result(&mut self) {
+        let result = match &self.phase {
+            Phase::Running(running) => running.engine.result(),
+            Phase::Lobby { .. } => None,
+        };
+        let started = Instant::now();
+        if let (Some(recorder), Some(result)) = (&self.recorder, result) {
+            recorder.finished(result).await;
+        }
+        self.times.records += started.elapsed();
+    }
+
+    /// Tells the table how the game ended, if it did.
+    pub(crate) fn announce_result(&mut self) {
+        let result = match &self.phase {
+            Phase::Running(running) => running.engine.result(),
+            Phase::Lobby { .. } => None,
+        };
+        if let Some(result) = result {
+            self.seats.broadcast(&ServerMessage::GameOver { result });
+        }
+    }
+
     /// Sends saved events to their seats, then each notice of a change (yields, then stops and Full Control, then what each
     /// seat may take back), then
-    /// each next decision to the seat it names, then the result.
+    /// each next decision to the seat it names; the result comes after them ([`announce_result`](GameActor::announce_result)).
     ///
     /// A yield that ended is told before the decision that ended it, so the prompt never appears under a
     /// "passing" notice; the stops are told in the same place.
@@ -412,13 +438,6 @@ impl<S: EventStore> GameActor<S> {
             && let Some(seats) = running.deciding_news()
         {
             self.seats.broadcast(&ServerMessage::Deciding { seats });
-        }
-        let result = match &self.phase {
-            Phase::Running(running) => running.engine.result(),
-            Phase::Lobby { .. } => None,
-        };
-        if let Some(result) = result {
-            self.seats.broadcast(&ServerMessage::GameOver { result });
         }
     }
 }

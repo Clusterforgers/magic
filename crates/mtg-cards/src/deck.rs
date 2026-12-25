@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::draft::ReadState;
 use crate::load::Library;
+use crate::proposal::{ClauseReport, ClauseState};
 use crate::support::{Caps, PrintedCard, Reason, Support, SupportRecord, by_owner_hand};
 
 pub use hashes::{coverage_hash, deck_hash};
@@ -391,31 +392,27 @@ fn judge(
     (supports, drafts)
 }
 
-/// The clauses a card's draft marked as differing reads back as other text, from its read sheet (kept per library by
+/// The clauses a card's draft marked as differing reads back as other text, as its read sheet shows them (kept per library by
 /// [`Library::read_differs`]).
 pub fn differs_of(library: &Library, printed: &PrintedCard, caps: &Caps) -> Vec<ReadDiffers> {
     library.read_differs(printed, caps)
 }
 
-/// What [`differs_of`] answers, worked out again.
-pub(crate) fn differs_now(library: &Library, printed: &PrintedCard) -> Vec<ReadDiffers> {
-    let Some(draft) = library
-        .draft(&printed.oracle_id)
-        .filter(|draft| draft.differs)
-    else {
-        return Vec::new();
-    };
-    crate::read::sheet(&draft.card, printed)
-        .rows
+/// The clauses a draft reads back as other text in the words of the deck check: the printed stretch and the wording.
+pub(crate) fn shown_differs(printed: &PrintedCard, clauses: Vec<ClauseReport>) -> Vec<ReadDiffers> {
+    clauses
         .into_iter()
-        .filter_map(|row| match row.state {
-            crate::read::RowState::Differs { written } => Some(ReadDiffers {
-                face: row.face,
-                span: row.span,
-                printed: row.printed,
-                written,
-            }),
-            _ => None,
+        .filter_map(|clause| {
+            let words = crate::read::printed_words(printed, &clause);
+            match clause.state {
+                ClauseState::Differs { written, .. } => Some(ReadDiffers {
+                    face: clause.face,
+                    span: clause.span,
+                    printed: words,
+                    written,
+                }),
+                _ => None,
+            }
         })
         .collect()
 }

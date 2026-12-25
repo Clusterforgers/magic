@@ -8,8 +8,16 @@ use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
-/// Connections the game records and event logs share.
+/// A read-back is many small texts: this allocator takes about a fifth off its processor time (`docs/performance.md`, Cards to read).
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+/// Connections the accounts, decks, cards and pages share.
 const DB_CONNECTIONS: u32 = 10;
+
+/// Connections the game records and event logs share, apart from the others, so a move never waits for one of those.
+const GAME_CONNECTIONS: u32 = 6;
+
 /// How long a query waits for a free connection before the game it belongs to sees a failure.
 const DB_ACQUIRE_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -70,16 +78,20 @@ async fn build(config: ServerConfig) -> Result<Server, String> {
         return Ok(Server::new(config));
     };
     // The URL holds the password, so it is never logged.
-    let pool = PgPoolOptions::new()
-        .max_connections(DB_CONNECTIONS)
-        .acquire_timeout(DB_ACQUIRE_TIMEOUT)
-        .connect(&url)
-        .await
-        .map_err(|error| format!("cannot connect to the database: {error}"))?;
+    let connect = async |most: u32| {
+        PgPoolOptions::new()
+            .max_connections(most)
+            .acquire_timeout(DB_ACQUIRE_TIMEOUT)
+            .connect(&url)
+            .await
+            .map_err(|error| format!("cannot connect to the database: {error}"))
+    };
+    let pool = connect(DB_CONNECTIONS).await?;
+    let games = connect(GAME_CONNECTIONS).await?;
     migrate(&pool)
         .await
         .map_err(|error| format!("cannot migrate the database: {error}"))?;
-    Server::open(config, pool)
+    Server::open_beside(config, pool, games)
         .await
         .map_err(|error| format!("cannot load the stored games: {error}"))
 }

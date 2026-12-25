@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { BulkCardRow } from '@/features/bulk-reads/BulkReadView'
 import { wordingOnly } from '@/features/bulk-reads/model'
 import { describeDeckError } from '@/features/decks/errors'
+import { JUDGING_RETRY_MS } from '@/features/precons/usePrecons'
 import { forgetToReadCount } from './useToReadCount'
 import type { BulkReadsApi } from '@/net/bulkReads'
 import type { BulkCard } from '@/protocol/generated'
@@ -35,15 +36,19 @@ export function BulkApprove({ api, open, onApproved, onOpenChange }: BulkApprove
 
   useEffect(() => {
     let live = true
+    let again: ReturnType<typeof setTimeout> | undefined
     api.list().then(
       (reads) => {
-        if (live) setCards(reads.cards)
+        if (!live) return
+        setCards(reads.cards)
+        if (reads.judging > 0) again = setTimeout(() => setRound((n) => n + 1), JUDGING_RETRY_MS)
       },
       // Without the list the cards are read one by one, as before.
       () => undefined,
     )
     return () => {
       live = false
+      clearTimeout(again)
     }
   }, [api, round])
 

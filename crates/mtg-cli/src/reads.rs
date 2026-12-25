@@ -303,6 +303,7 @@ pub(crate) async fn drafts_onto(
         })
         .collect();
     let (library, left_out) = base.with_drafts(&rows);
+    crate::read_backs::load(db, &library).await;
     let skipped = left_out
         .iter()
         .map(|error| error.file.as_str())

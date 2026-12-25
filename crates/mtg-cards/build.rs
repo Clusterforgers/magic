@@ -1,6 +1,7 @@
 //! Lists the rules files under `cards/` so that the crate can embed them (`builtin`), and rebuilds
 //! the crate when one changes. It also digests the sources of the compiler and of the rules data
-//! types into the compiler's version (`generated::COMPILER_VERSION`).
+//! types into the compiler's version (`generated::COMPILER_VERSION`), and everything that decides what rules read back
+//! as into the version read-backs are kept under (`read_backs::READ_BACK_VERSION`).
 
 use std::env;
 use std::error::Error;
@@ -39,12 +40,20 @@ const VERSIONED: &[&str] = &[
     "src/value.rs",
 ];
 
-fn sources(path: &Path, found: &mut Vec<PathBuf>) -> Result<(), Box<dyn Error>> {
+/// What a read-back hangs on besides the rules and the printed card: this crate, the shared value types and the
+/// predefined tokens the writers name.
+const READ_BACK: &[&str] = &["src", "../mtg-core/src", "cards/tokens"];
+
+fn sources(path: &Path, kinds: &[&str], found: &mut Vec<PathBuf>) -> Result<(), Box<dyn Error>> {
     if path.is_dir() {
         for entry in fs::read_dir(path)? {
-            sources(&entry?.path(), found)?;
+            sources(&entry?.path(), kinds, found)?;
         }
-    } else if path.extension().is_some_and(|extension| extension == "rs") {
+    } else if path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| kinds.contains(&extension))
+    {
         found.push(path.to_path_buf());
     }
     Ok(())
@@ -56,12 +65,12 @@ fn is_test(path: &Path) -> bool {
         .any(|part| part.as_os_str() == "tests" || part.as_os_str() == "tests.rs")
 }
 
-/// FNV-1a over the relative path and the text of every versioned source, in path order.
-fn compiler_version(manifest: &Path) -> Result<String, Box<dyn Error>> {
+/// FNV-1a over the relative path and the text of every file of these kinds under `roots`, tests aside, in path order.
+fn version(manifest: &Path, roots: &[&str], kinds: &[&str]) -> Result<String, Box<dyn Error>> {
     let mut files = Vec::new();
-    for versioned in VERSIONED {
-        println!("cargo:rerun-if-changed={versioned}");
-        sources(&manifest.join(versioned), &mut files)?;
+    for root in roots {
+        println!("cargo:rerun-if-changed={root}");
+        sources(&manifest.join(root), kinds, &mut files)?;
     }
     files.retain(|path| !is_test(path.strip_prefix(manifest).unwrap_or(path)));
     files.sort();
@@ -82,7 +91,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
     println!(
         "cargo:rustc-env=MTG_COMPILER_VERSION={}",
-        compiler_version(&manifest)?
+        version(&manifest, VERSIONED, &["rs"])?
+    );
+    println!(
+        "cargo:rustc-env=MTG_READ_BACK_VERSION={}",
+        version(&manifest, READ_BACK, &["rs", "json"])?
     );
     let root = manifest.join("cards");
     println!("cargo:rerun-if-changed=cards");

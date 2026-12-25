@@ -51,6 +51,10 @@ pub async fn coverage_all(
         .collect();
     let (library, skipped) = draft_library(db).await?;
     let report = analyze_with(&cards, &library, &mtg_engine::caps());
+    // The report stands without them: a failure costs the server only the reading.
+    if let Err(error) = crate::read_backs::keep(db, &library).await {
+        eprintln!("the read-backs could not be kept: {error}");
+    }
     let entries = entries(&report, &popularity);
     let mut text = render(&report, &entries, args.top);
     if skipped > 0 {

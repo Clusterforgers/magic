@@ -1,6 +1,6 @@
 /** The review screen's items, progress, states and keys, pure (docs/web.md, Reviewing cards). */
 import type { FlaggedCard } from '@/features/decks/unvalidated/model'
-import type { ReadQueueCard, ReadVerdict } from '@/protocol/generated'
+import type { ReadQueue, ReadQueueCard, ReadVerdict } from '@/protocol/generated'
 import { BY_HAND, BY_HAND_TITLE, PARTLY_BY_HAND } from '@/lib/byHand'
 import { STATE_WORDS } from './model'
 
@@ -27,6 +27,15 @@ export function reviewItems(reads: readonly ReadQueueCard[], checks: readonly Fl
     items.push({ kind: 'check', id: card.oracleId, name: card.name, card })
   }
   return items
+}
+
+/**
+ * The queue `before` on show once the server judged more cards (`after`): the cards on show keep their places and stay
+ * when a verdict took them off the server's list, the new ones follow.
+ */
+export function grownQueue(before: ReadQueue, after: ReadQueue): ReadQueue {
+  const shown = new Set(before.cards.map((card) => card.oracle_id))
+  return { ...after, cards: [...before.cards, ...after.cards.filter((card) => !shown.has(card.oracle_id))] }
 }
 
 /** The item after `current` that has no outcome yet, wrapping around; null when none is left. */

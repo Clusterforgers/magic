@@ -100,7 +100,7 @@ fn state_of(state: &ClauseState) -> RowState {
 }
 
 /// The clause as printed: the stretch of the face's oracle text, else the clause as the compiler split it.
-fn printed_words(printed: &PrintedCard, clause: &ClauseReport) -> String {
+pub(crate) fn printed_words(printed: &PrintedCard, clause: &ClauseReport) -> String {
     printed
         .faces
         .get(clause.face)

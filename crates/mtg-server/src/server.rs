@@ -152,11 +152,31 @@ impl Server {
         Server::open_with(config, pool, cards).await
     }
 
+    /// Like [`Server::open`] with connections of their own for the games (`games`, to the same database), so a move
+    /// never waits for one that a page or the judging of cards holds.
+    pub async fn open_beside(
+        config: ServerConfig,
+        pool: PgPool,
+        games: PgPool,
+    ) -> Result<Server, RecordError> {
+        let cards = CardSource::new(pool.clone());
+        Server::open_on(config, pool, games, cards).await
+    }
+
     /// Like [`Server::open`] with the card source given, so the games, the card endpoints and the
     /// deck check share one set of rules and one idea of what the engine runs.
     pub async fn open_with(
         config: ServerConfig,
         pool: PgPool,
+        cards: CardSource,
+    ) -> Result<Server, RecordError> {
+        Server::open_on(config, pool.clone(), pool, cards).await
+    }
+
+    async fn open_on(
+        config: ServerConfig,
+        pool: PgPool,
+        games: PgPool,
         cards: CardSource,
     ) -> Result<Server, RecordError> {
         let cards = if cards.images().is_some() {
@@ -172,7 +192,7 @@ impl Server {
         let delves = Delves::new(pool.clone());
         let stats = Stats::new(pool.clone());
         let late_delves = Delves::new(pool.clone());
-        let registry = Registry::with_card_source(&config, pool, cards.clone());
+        let registry = Registry::with_card_source(&config, games, cards.clone());
         let (resumed, late) = registry.resume_and_late().await?;
         tracing::info!(
             resumed = resumed.resumed,

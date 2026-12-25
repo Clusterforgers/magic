@@ -68,6 +68,7 @@ export function fixtureBulkReadsApi(options: BulkFixtureOptions = {}): BulkReads
   const list = async (): Promise<BulkReads> => ({
     rules: BULK_RULES.filter((rule) => cards.some((c) => c.rule === rule.name)),
     cards,
+    judging: 0,
   })
   return {
     list,

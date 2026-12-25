@@ -31,6 +31,7 @@ pub mod pacer;
 pub mod popularity;
 pub mod progress;
 pub mod propose;
+pub mod read_backs;
 pub mod read_candidates;
 pub mod reads;
 pub mod refresh;
