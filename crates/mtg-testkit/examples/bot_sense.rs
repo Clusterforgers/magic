@@ -286,6 +286,7 @@ fn main() {
         Some("veryhard") => Level::VeryHard,
         _ => Level::Normal,
     };
+    let bots = args.get(1).map_or("normal", String::as_str);
     let number = |at: usize, default: u64| args.get(at).map_or(default, |a| a.parse().unwrap());
     let (mut games, mut first, threads) = (number(2, 30), number(3, 1), number(4, 4));
     let trace = std::env::var("TRACE")
@@ -448,7 +449,7 @@ fn main() {
     });
     let (played, failed, turns) = *ends.lock().unwrap();
     println!(
-        "{mode:?} {level:?}: {played} games from seed {first}, {failed} without a result, {:.1} turns each, {:.0} s",
+        "{mode:?} {bots}: {played} games from seed {first}, {failed} without a result, {:.1} turns each, {:.0} s",
         turns as f64 / played as f64,
         started.elapsed().as_secs_f64()
     );

@@ -158,10 +158,10 @@ pub enum Rule {
     Sources = 48,
     /// A land is searched for in the seat's own turn as soon as nothing is lost by it, first for a colour it lacks.
     Searches = 49,
+    /// No search for an ability that changes nothing, or that moves an Equipment a second time in a step.
+    Undone = 50,
     /// Several targets are taken as whole sets in a search and in the games it plays out too, not one alone.
-    Sets = 50,
-    /// An Equipment that lies on a creature is moved once in a step.
-    EquipOnce = 51,
+    Sets = 51,
     /// What harms a permanent of the seat's own that has to be named takes the least valuable one.
     Given = 52,
 }

@@ -13,6 +13,7 @@ use mtg_core::house::HouseRules;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 use mtg_core::teams::{TeamMode, Teams};
+use mtg_engine::choose::Target;
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
@@ -20,6 +21,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, PresetPermanent};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::choices::{keep, least_useful};
+use mtg_testkit::brain::targets::rank_targets;
 use mtg_testkit::brain::{Horizon, Level, Search, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::cards::{creature, forest, free_creature, keyworded, mountain};
@@ -225,13 +227,9 @@ fn several_targets_are_taken_together(
     #[values(1, 2, 3, 4)] seed: u64,
 ) {
     let rules = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"bounds":{"min":0,"max":3}}],"effects":[{"Destroy":{"what":{"Target":0}}}]}}"#;
-    let purge = CardDefinition::new("Purge")
-        .with_type(CardType::Sorcery)
-        .with_mana_cost(ManaCost::parse("{0}").unwrap())
-        .with_rules(serde_json::from_str(rules).unwrap());
     let table = Scenario::new(2)
         .at(3, 0, Step::Main1)
-        .hand(0, [Arc::new(purge)])
+        .hand(0, [free_sorcery("Purge", rules)])
         .battlefield(
             1,
             bodies("Theirs", &[(1, 1, NONE), (3, 3, NONE), (2, 2, NONE)]),
@@ -256,6 +254,50 @@ fn several_targets_are_taken_together(
     let mut brain = brain(level, seed, pid(0), false);
     play_out(&mut asked, &mut brain, 0, 40);
     assert_eq!(creatures_of(&asked, 1), []);
+}
+
+/// A card that has to name a creature of the seat's own: what harms it takes the least of them, what helps it the best.
+#[rstest]
+#[case::given_away(r#"{"Continuous":{"affected":{"Target":0},"mods":[{"SetController":"Opponents"}],"duration":"Forever"}}"#, 1)]
+#[case::destroyed(r#"{"Destroy":{"what":{"Target":0}}}"#, 1)]
+#[case::returned(r#"{"Move":{"what":{"Target":0},"to":"Hand"}}"#, 1)]
+#[case::grown(r#"{"PutCounters":{"on":{"Target":0},"counter":"+1/+1"}}"#, 5)]
+fn a_creature_of_its_own_is_named_by_what_happens_to_it(#[case] effect: &str, #[case] named: i32) {
+    let rules = format!(
+        r#"{{"Spell":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"ControlledBy":"You"}}]}}}}],"effects":[{effect}]}}}}"#
+    );
+    let mut table = Scenario::new(2)
+        .at(3, 0, Step::Main1)
+        .hand(0, [free_sorcery("Bargain", &rules)])
+        .battlefield(
+            0,
+            bodies("Ours", &[(3, 3, NONE), (5, 5, NONE), (1, 1, NONE)]),
+        )
+        .build()
+        .unwrap();
+    let DecisionKind::Priority(options) = &table.decision().unwrap().kind else {
+        panic!("{:?}", table.decision());
+    };
+    let cast = Answer::Priority(PriorityAction::CastSpell(options.castable[0]));
+    table.apply(cast).unwrap();
+    let DecisionKind::ChooseTargets(options) = &table.decision().unwrap().kind else {
+        panic!("{:?}", table.decision());
+    };
+    let seen = Seen::new(table.state(), pid(0));
+    let Target::Object(first) = rank_targets(&seen, options)[0] else {
+        panic!("a player");
+    };
+    assert_eq!(seen.body(first.id).unwrap().power(), named);
+}
+
+/// A sorcery that costs nothing with these `rules`.
+fn free_sorcery(name: &str, rules: &str) -> Arc<CardDefinition> {
+    Arc::new(
+        CardDefinition::new(name)
+            .with_type(CardType::Sorcery)
+            .with_mana_cost(ManaCost::parse("{0}").unwrap())
+            .with_rules(serde_json::from_str(rules).unwrap()),
+    )
 }
 
 #[rstest]

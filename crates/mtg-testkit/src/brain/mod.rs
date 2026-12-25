@@ -267,7 +267,7 @@ impl HeuristicBot {
         for play in self.played.iter().skip(self.earlier) {
             if let PriorityAction::Activate(ability) = play
                 && priority::equipment(engine.state(), ability.object) == Some(true)
-                && follows(Rule::EquipOnce)
+                && follows(Rule::Undone)
             {
                 held.push(play.clone());
             }
@@ -637,9 +637,23 @@ impl HeuristicBot {
             return (prior, answers);
         }
         answers.retain(|answer| *answer != prior);
+        if follows(Rule::Undone) && answers.iter().any(activates) {
+            // Judged in a world whose hidden cards are redealt, so it reads nothing the seat cannot see.
+            let mut world = engine.clone();
+            world.redeal(self.seat, key);
+            answers.retain(|answer| !activates(answer) || !self.undone(&world, answer, key));
+        }
         answers.insert(0, prior.clone());
         let answers = deep::distinct(engine, answers);
         (prior, answers)
+    }
+
+    /// Whether the ability `answer` activates on an empty stack leaves the table of `world` as it is once it has resolved.
+    fn undone(&self, world: &Engine, answer: &Answer, key: u64) -> bool {
+        world.state().stack().is_empty()
+            && Search::new(self.seat, self.settings, key)
+                .play_out(world.clone(), answer.clone(), Horizon::Settle)
+                .is_some_and(|(_, done)| table::same_table(world, &done, self.seat))
     }
 
     /// What the policy charges each of `answers` for what the evaluation does not see: mana kept for held interaction,
@@ -665,6 +679,11 @@ impl HeuristicBot {
             })
             .collect()
     }
+}
+
+/// Whether `answer` activates an ability.
+const fn activates(answer: &Answer) -> bool {
+    matches!(answer, Answer::Priority(PriorityAction::Activate(_)))
 }
 
 /// `attack` as far as the engine takes it: a taxed attack loses its last creatures until what is left can be paid for (an

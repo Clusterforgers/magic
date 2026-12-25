@@ -10,7 +10,6 @@ use mtg_engine::choose::{
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, AttackOptions, DecisionKind, PriorityAction, PriorityOptions};
-use mtg_engine::object::PermanentState;
 use mtg_engine::state::GameState;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -21,7 +20,7 @@ use crate::bot::apply_answer;
 use crate::brain::combat::{Attack, eats, greedy_blocks, sure_damage};
 use crate::brain::eval::{Weights, creature_value, evaluate_with, player_standing};
 use crate::brain::seen::{Body, Seen};
-use crate::brain::table::alike;
+use crate::brain::table::same_table;
 use crate::brain::targets::{rank_targets, target_answer};
 use crate::brain::threat::{self, traits};
 use crate::brain::{Search, Settings};
@@ -162,70 +161,6 @@ fn won(engine: &Engine, seat: PlayerId) -> bool {
 /// What stands on the table for `seat` in `engine`.
 pub(super) fn standing(engine: &Engine, seat: PlayerId) -> f64 {
     evaluate_with(&Seen::new(engine.state(), seat), PLAIN)
-}
-
-/// Whether nothing a player would see differs between `idle` and `done` but the seat's own mana, taps and spent card.
-fn same_table(idle: &Engine, done: &Engine, seat: PlayerId) -> bool {
-    if !alike(idle, done, seat) {
-        return false;
-    }
-    let (a, b) = (idle.state(), done.state());
-    if a.effects().len() != b.effects().len()
-        || a.rule_effects().len() != b.rule_effects().len()
-        || a.delayed().len() != b.delayed().len()
-        || a.extra_turns().len() != b.extra_turns().len()
-        || a.combat() != b.combat()
-        || a.rng_index() != b.rng_index()
-    {
-        return false;
-    }
-    for player in a.players() {
-        let id = player.id();
-        if a.zone(Zone::Library(id)) != b.zone(Zone::Library(id))
-            || b.player(id).is_none_or(|now| now.mana() != player.mana())
-        {
-            return false;
-        }
-    }
-    // Damage before blocks or the combat damage adds to it.
-    let fighting = matches!(
-        b.turn().step(),
-        Step::DeclareAttackers | Step::DeclareBlockers | Step::CombatDamage
-    );
-    let hurt = |state: &GameState, id: ObjectId| {
-        state
-            .object(id)
-            .and_then(|found| found.permanent().map(PermanentState::damage))
-    };
-    if fighting
-        && a.zone(Zone::Battlefield)
-            .iter()
-            .any(|id| hurt(a, *id) != hurt(b, *id))
-    {
-        return false;
-    }
-    let (old, new) = (Seen::new(a, seat), Seen::new(b, seat));
-    let kept: BTreeSet<ObjectId> = new.own_hand().iter().copied().collect();
-    if new.own_hand().len() == old.own_hand().len()
-        && !old.own_hand().iter().all(|id| kept.contains(id))
-    {
-        return false;
-    }
-    old.battlefield().iter().all(|id| {
-        let (Some(was), Some(is)) = (old.body(*id), new.body(*id)) else {
-            return false;
-        };
-        let tapped = if was.controller == seat {
-            // The seat's own taps pay for the play; only an untap is something gained.
-            was.tapped && !is.tapped
-        } else {
-            was.tapped != is.tapped
-        };
-        !tapped
-            && was.chars == is.chars
-            && was.cant_attack == is.cant_attack
-            && was.cant_block == is.cant_block
-    })
 }
 
 /// What a play that has been announced whole does with no reply: `now` holds it on the stack, `before` is the game it

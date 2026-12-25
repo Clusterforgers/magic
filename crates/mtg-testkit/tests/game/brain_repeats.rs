@@ -158,9 +158,10 @@ fn armoury(name: &str, bodies: &[(i32, i32)]) -> Engine {
 fn an_equipment_on_a_creature_is_moved_once_in_a_step(
     #[values(Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
     #[values("Swiftfoot Boots", "Skullclamp", "Bonesplitter")] name: &str,
+    #[values(&[(3, 3), (2, 4), (4, 4)], &[(3, 3)])] bodies: &[(i32, i32)],
     #[values(1, 2, 3, 4)] seed: u64,
 ) {
-    let table = armoury(name, &[(3, 3), (2, 4), (4, 4)]);
+    let table = armoury(name, bodies);
     let moves = moves(table, level, seed);
     let steps: Vec<_> = moves.iter().collect();
     assert!(steps.windows(2).all(|two| two[0] != two[1]), "{moves:?}");
