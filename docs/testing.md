@@ -72,6 +72,8 @@ End-to-end suites, in `crates/mtg-server/tests/it/` unless named otherwise.
 | The Learn course: scripts and traces (server), steps, gate and placement (vitest), every lesson walked at 1920 × 1080, 1366 × 768 and 390 × 844 (Playwright) | `tutorial.rs`; `web/src/features/learn/*.test.ts`; `web/e2e/learn-course.spec.ts`, `web/e2e/learn-anchors.spec.ts` |
 | Browser flows on the accounts server (`E2E_DATABASE_URL`): a tournament, watching and replays, the stats of a finished game, a Delves run to its first loot | `web/e2e/tournaments.spec.ts`, `web/e2e/watch-replay.spec.ts`, `web/e2e/stats-live.spec.ts`, `web/e2e/delves.spec.ts` |
 
+Specs run side by side with ports of their own (`E2E_WEB_PORT`, `E2E_SERVER_PORT`, `E2E_DEV_WEB_PORT`, `E2E_ACCOUNTS_WEB_PORT`, `E2E_ACCOUNTS_SERVER_PORT`) and one client: `pnpm build` once, then `E2E_BUILT=1 pnpm exec playwright test <spec>` for each.
+
 A test that waits for another piece of work is `#[ignore = "<piece>"]` and runs with `--include-ignored` once it lands.
 
 ## Costs
