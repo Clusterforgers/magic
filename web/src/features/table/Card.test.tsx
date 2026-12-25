@@ -147,7 +147,7 @@ describe('permanent state is drawn as words, not colour alone', () => {
   it('says "Sick" for a summoning-sick creature', () => {
     const { container } = renderCard({ object: permanent({ summoning_sick: true }) })
     expect(within(face(container)).getByText('Sick')).toBeInTheDocument()
-    expect(button()).toHaveAccessibleName(expect.stringContaining('summoning sick'))
+    expect(button()).toHaveAccessibleName(expect.stringMatching(/, sick, /))
   })
 
   it('counts the damage on a creature', () => {
@@ -221,10 +221,47 @@ describe('compact cards', () => {
 
   it('still say everything to a screen reader', () => {
     renderCard({ object: card(), props: { size: 'compact' } })
-    expect(button()).toHaveAccessibleName(
-      'Grizzly Bears, cost 1 generic, green, Creature — Bear, power 2, toughness 2',
-    )
+    expect(button()).toHaveAccessibleName('Grizzly Bears, 2/2, cost 1 generic, green, Creature — Bear')
   })
+})
+
+describe('the spoken name', () => {
+  // Every word drawn on a face stands in the name, so a player who speaks to the page finds a card by what it shows.
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+  const drawn = (container: HTMLElement) =>
+    [...face(container).querySelectorAll('*')]
+      .filter((node) => node.closest('.sr-only, [role="img"], svg') === null)
+      .flatMap((node) => [...node.childNodes])
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => words(node.textContent ?? ''))
+      .filter((text) => text !== '')
+  const faces: [string, ObjectView][] = [
+    ['an untapped creature', permanent({})],
+    ['a creature that came this turn', permanent({ summoning_sick: true })],
+    ['a tapped creature', permanent({ tapped: true })],
+    ['a creature with keywords', permanent({}, { keywords: ['Flying', 'First strike'] })],
+    ['a token', permanent({}, { kind: 'Token', name: 'Soldier', subtypes: ['Soldier'] })],
+    [
+      'a land',
+      permanent({}, { name: 'Forest', types: ['Land'], subtypes: ['Forest'], power: null, toughness: null }),
+    ],
+  ]
+  const sizes = ['full', 'compact'] as const
+
+  it.each(faces.flatMap(([what, object]) => sizes.map((size) => [what, size, object] as const)))(
+    'of %s at size %s holds every word on it',
+    (_what, size, object) => {
+      const { container } = renderCard({ object, props: size === 'compact' ? { size } : {} })
+      const name = ` ${words(button().getAttribute('aria-label') ?? '')} `
+      const seen = drawn(container)
+      expect(seen.length).toBeGreaterThan(0)
+      for (const text of seen) expect(name).toContain(` ${text} `)
+    },
+  )
 })
 
 describe('seams for the decision layer', () => {

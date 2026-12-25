@@ -16,9 +16,8 @@ import { FxStrikes } from './fx/FxStrikes'
 import { EFFECTS_BY_DEFAULT, useTableFx } from './fx/useTableFx'
 import { HandDock } from './HandDock'
 import { MomentsContext } from './moment/store'
-import { TableMoments } from './moment/TableMoments'
 import { useTableMoments } from './moment/useTableMoments'
-import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, TALK_LAYER, TOUR } from './later'
+import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, MOMENTS, TALK_LAYER, TOUR } from './later'
 import { ManualMenuProvider } from './manual/ManualMenu'
 import {
   alliesBandPx,
@@ -32,8 +31,8 @@ import {
 } from './layout'
 import type { TableMode } from './layout'
 import { PodScaleContext } from './podRoom'
-import { useTableArrows } from './prompt/useTableArrows'
-import { ChoiceOverlayContext, useChoiceOverlayHost } from './prompt/choiceOverlay'
+import { useLetGo, useTableArrows } from './prompt/useTableArrows'
+import { ChoiceOverlayProvider } from './prompt/ChoiceOverlayProvider'
 import { createMarksStore, MarksContext } from './prompt/marks'
 import { followDecisions } from './prompt/opening'
 import { PromptHost } from './prompt/PromptHost'
@@ -172,21 +171,12 @@ const Table = memo(function Table() {
   }, [screenHint])
   useEffect(loadLater, [])
   useTableArrows()
+  useLetGo()
   // A short phone keeps the boss's pod and the party's strip to one line each, so your row keeps a band of your cards.
   const short = regions.phone && shortPhone(regions.main.height)
   const folding = options.foldLands ?? FOLD_LANDS_BY_DEFAULT
   const fx = useTableFx(options.effects ?? EFFECTS_BY_DEFAULT, options.effectsSlow)
   const moments = useTableMoments(options.effects ?? EFFECTS_BY_DEFAULT)
-  // The opening-hand decision floats in the overlay at every table but a phone's, upright or on its side: a phone's
-  // low room holds no row of cards with its answers, so the hand stays in its dock.
-  const choice = useChoiceOverlayHost(
-    regions.phone,
-    viewport,
-    !regions.landscape,
-    regions.side !== 'column',
-    regions.phone || regions.landscape,
-  )
-
   return (
     <PodScaleContext value={podScale(regions.main)}>
       <AttackLinesContext value={party}>
@@ -216,7 +206,15 @@ const Table = memo(function Table() {
                           <SideProvider kind={regions.side} foldable={regions.foldable}>
                             <HomeSlotsProvider phone={regions.phone}>
                               <BoardContexts phone={regions.phone}>
-                                <ChoiceOverlayContext value={choice.value}>
+                                {/* The opening hand floats in the overlay at every table but a phone's, upright or on its side: a
+                                  phone's low room holds no row of cards with its answers, so the hand stays in its dock. */}
+                                <ChoiceOverlayProvider
+                                  phone={regions.phone}
+                                  viewport={viewport}
+                                  opening={!regions.landscape}
+                                  every={regions.side !== 'column'}
+                                  small={regions.phone || regions.landscape}
+                                >
                                   <TableGrid
                                     regions={regions}
                                     foot={foot}
@@ -310,7 +308,6 @@ const Table = memo(function Table() {
                                       </>
                                     }
                                     sheet={spectator ? null : <DecisionSheet phone={regions.phone} />}
-                                    choice={choice}
                                     podCorner={
                                       table.pod === 'aside' && plan.shape !== 'boss'
                                         ? podColumnPx(regions.main) + ZONE_GAP_PX
@@ -319,7 +316,7 @@ const Table = memo(function Table() {
                                   />
                                   {/* Once at the table: the prompt draws into the decision's home (`useDecisionHome`). */}
                                   {spectator ? null : <PromptHost />}
-                                </ChoiceOverlayContext>
+                                </ChoiceOverlayProvider>
                               </BoardContexts>
                               <SideSheet />
                             </HomeSlotsProvider>
@@ -339,7 +336,7 @@ const Table = memo(function Table() {
                   <div data-beside="" className="contents">
                     <CARD_PREVIEW.Part />
                     <BlockedTell />
-                    <TableMoments />
+                    <MOMENTS.Part aside={Math.max(0, viewport.width - regions.main.width)} />
                     <LEXICON.Part />
                   </div>
                 </ManualMenuProvider>

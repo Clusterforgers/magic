@@ -36,6 +36,35 @@ export interface Rect {
   bottom: number
 }
 
+/**
+ * Where `card` stands once nothing of it moves any more. A hand card rises under the pointer and lies down again as it
+ * leaves, so its place is all the room it takes either way, read off its slot, which stays put; a card that slides or
+ * grows is read where it ends.
+ */
+export function restingRect(card: Element): Rect {
+  const slot = card.closest<HTMLElement>('[data-slot="hand-slot"]')
+  const held: { animation: Animation; at: Animation['currentTime'] }[] = []
+  for (let part: Element | null = slot ?? card; part !== null; part = part.parentElement) {
+    for (const animation of part.getAnimations?.() ?? []) {
+      const end = animation.effect?.getComputedTiming().endTime
+      if (animation.playState !== 'running' || typeof end !== 'number' || !Number.isFinite(end)) continue
+      held.push({ animation, at: animation.currentTime })
+      // Just before its end, which would finish it.
+      animation.currentTime = Math.max(0, end - 0.01)
+    }
+  }
+  const at = (slot ?? card).getBoundingClientRect()
+  for (const { animation, at: time } of held) animation.currentTime = time
+  const { left, right, top } = at
+  if (slot === null) return { left, right, top, bottom: at.bottom }
+  const lift =
+    slot.dataset['lifts'] === undefined
+      ? 0
+      : Number.parseFloat(getComputedStyle(slot).getPropertyValue('--hand-lift')) || 0
+  const height = card instanceof HTMLElement ? card.offsetHeight : at.height
+  return { left, right, top: top - lift, bottom: top + height }
+}
+
 /** The space between the box and its card, and between the box and the window's edges, in px. */
 const GAP = 8
 

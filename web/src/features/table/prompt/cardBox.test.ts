@@ -1,6 +1,6 @@
-// Goal: a question of an announcement opens at its card and no other does, and the box goes over a hand card, beside a permanent, inside the window at every size, and off the card and the pass buttons wherever there is room.
-import { describe, expect, it } from 'vitest'
-import { askedAtCard, boxPlace } from './cardBox'
+// Goal: a question of an announcement opens at its card and no other does, and the box goes over a hand card, beside a permanent, inside the window at every size, off the card and the pass buttons wherever there is room, and at the place where a moving card ends up.
+import { describe, expect, it, vi } from 'vitest'
+import { askedAtCard, boxPlace, restingRect } from './cardBox'
 import type { Rect } from './cardBox'
 
 const rect = (left: number, top: number, width: number, height: number): Rect => ({
@@ -69,5 +69,46 @@ describe('the place of the box', () => {
     const pass = rect(720, 740, 330, 150)
     expect(boxPlace(rect(600, 760, 100, 140), size, view, [pass])).toEqual({ left: 348, top: 552 })
     expect(boxPlace(rect(300, 450, 100, 140), size, view).left).toBe(408)
+  })
+})
+
+describe('restingRect', () => {
+  const placed = (left: number, top: number, width: number, height: number) =>
+    new DOMRect(left, top, width, height)
+
+  /** A card in a hand slot; the slot stands at 100, 700 and the card is 80 by 112. */
+  function inHand(lifts: boolean, cardTop: number): HTMLElement {
+    document.body.innerHTML = `<ul style="--hand-lift: 30px"><li data-slot="hand-slot" ${lifts ? 'data-lifts="true"' : ''}><button></button></li></ul>`
+    const card = document.querySelector<HTMLElement>('button') as HTMLElement
+    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(placed(100, cardTop, 80, 112))
+    vi.spyOn(card, 'offsetHeight', 'get').mockReturnValue(112)
+    vi.spyOn(card.parentElement as HTMLElement, 'getBoundingClientRect').mockReturnValue(
+      placed(100, 700, 80, 112),
+    )
+    return card
+  }
+
+  it.each([
+    ['lying', true, 700, 670],
+    ['on its way up', true, 684, 670],
+    ['risen', true, 670, 670],
+    ['of a row that does not rise', false, 700, 700],
+  ])('is the same room for a hand card %s', (_how, lifts, cardTop, top) => {
+    expect(restingRect(inHand(lifts, cardTop))).toEqual({ left: 100, right: 180, top, bottom: 812 })
+  })
+
+  it('reads a card that slides where it ends, and lets it slide on', () => {
+    const card = document.createElement('button')
+    const slide = {
+      playState: 'running',
+      currentTime: 40,
+      effect: { getComputedTiming: () => ({ endTime: 220 }) },
+    }
+    card.getAnimations = () => [slide as unknown as Animation]
+    vi.spyOn(card, 'getBoundingClientRect').mockImplementation(() =>
+      placed(slide.currentTime > 200 ? 300 : 340, 200, 80, 112),
+    )
+    expect(restingRect(card).left).toBe(300)
+    expect(slide.currentTime).toBe(40)
   })
 })

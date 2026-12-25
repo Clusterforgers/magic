@@ -34,6 +34,10 @@ export const LEXICON = laterPart('LexiconDialog')
 export const COMMANDS = laterPart('CommandsPanel')
 /** The chat's bubbles and reactions over the table. */
 export const TALK_LAYER = laterPart('TalkLayer')
+/** The cards a player revealed, a die rolled and a coin flipped, over the boards. */
+export const MOMENTS = laterPart('TableMoments')
+/** The panel the Stops button opens. */
+export const STOPS_BAR = laterPart('StopsBar')
 /** The notice that spectators see your hand. */
 export const WATCHED_NOTICE = laterPart('WatchedNotice')
 /** The tour of a first table. */

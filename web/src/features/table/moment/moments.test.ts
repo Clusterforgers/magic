@@ -1,4 +1,4 @@
-// Goal: a batch's public reveals and rolls become moments for every seat (a look or a hidden event never does), a reveal is sized to the window, and a roll's faces end on the result.
+// Goal: a batch's public reveals and rolls become moments for every seat (a look or a hidden event never does, nor what the viewer holds in hand), a reveal is sized to the window, and a roll's faces end on the result.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { ObjectView } from '@/protocol/generated'
@@ -25,7 +25,7 @@ describe('momentsOf', () => {
       'roll',
     ],
   ] as const)('%s makes one %s moment', (_, logged, kind) => {
-    const moments = momentsOf({ entries: [logged], nameOf })
+    const moments = momentsOf({ entries: [logged], nameOf, viewer: 0 })
     expect(moments.map((m) => m.kind)).toEqual([kind])
   })
 
@@ -43,7 +43,42 @@ describe('momentsOf', () => {
       entry(3, { Public: { DieRolled: { player: 0, sides: 0, result: 0 } } }),
     ],
   ])('%s makes none', (_, logged) => {
-    expect(momentsOf({ entries: [logged], nameOf })).toEqual([])
+    expect(momentsOf({ entries: [logged], nameOf, viewer: 0 })).toEqual([])
+  })
+
+  it.each([
+    ['their own hand', 0, ['Hand', 'Hand'], 0, 0],
+    ["another's hand", 1, ['Hand', 'Hand'], 0, 1],
+    ['their own library', 0, ['Library', 'Library'], 0, 1],
+    ['their hand and library', 0, ['Hand', 'Library'], 0, 1],
+    ['a hand, to a spectator', 0, ['Hand', 'Hand'], null, 1],
+  ] as const)('a reveal of %s', (_, owner, zones, viewer, count) => {
+    const shown = zones.map((zone): ObjectView => ({
+      ...card,
+      owner,
+      zone: zone === 'Hand' ? { Hand: owner } : { Library: owner },
+    }))
+    const logged = entry(
+      1,
+      { Public: { Revealed: { player: owner, cards: shown.map((one) => one.id) } } },
+      shown,
+    )
+    expect(momentsOf({ entries: [logged], nameOf, viewer })).toHaveLength(count)
+  })
+
+  it.each([
+    ['in the batch', true],
+    ['before a question in between', false],
+  ])('a reveal says the spell that began to resolve %s', (_, inside) => {
+    const began = entry(1, { Public: { ResolutionBegan: { object: 70 } } } as LogEntry['event'])
+    const shown = entry(2, { Public: { Revealed: { player: 1, cards: [card.id] } } }, [card])
+    const [moment] = momentsOf({
+      entries: inside ? [began, shown] : [shown],
+      earlier: inside ? [] : [began],
+      nameOf: (id) => (id === 70 ? 'Cultivate' : undefined),
+      viewer: 0,
+    })
+    expect(moment).toMatchObject({ kind: 'reveal', key: '2', why: 'Cultivate' })
   })
 
   it.each([
@@ -55,6 +90,7 @@ describe('momentsOf', () => {
     const [moment] = momentsOf({
       entries: [entry(6, { Public: { CoinFlipped: { player: 1, won, call, side } } })],
       nameOf,
+      viewer: 0,
     })
     expect(moment).toEqual({ kind: 'coin', key: '6', player: 1, side, call: { side: call, won }, why: null })
   })
@@ -66,6 +102,7 @@ describe('momentsOf', () => {
     const [moment] = momentsOf({
       entries: [entry(7, { Public: { ManualRolled: { player: 0, kind: { Coin: {} }, result } } })],
       nameOf,
+      viewer: 0,
     })
     expect(moment).toMatchObject({ kind: 'coin', player: 0, side, call: null })
   })
@@ -74,6 +111,7 @@ describe('momentsOf', () => {
     const [moment] = momentsOf({
       entries: [entry(5, { Public: { DieRolled: { player: 1, sides: 20, result: 13 } } })],
       nameOf,
+      viewer: 0,
     })
     expect(moment).toMatchObject({ kind: 'roll', player: 1, sides: 20, result: 13, key: '5' })
   })
@@ -103,7 +141,8 @@ describe('revealWidth', () => {
     [3, { width: 1024, height: 768 }, 133, false],
     [1, { width: 1400, height: 500 }, 82, false],
     [8, { width: 1400, height: 900 }, 150, false],
-    [3, { width: 390, height: 844 }, 106, false],
+    [3, { width: 390, height: 844 }, 96, false],
+    [1, { width: 390, height: 844 }, 96, false],
     [8, { width: 390, height: 844 }, 72, false],
     [30, { width: 390, height: 700 }, 72, false],
   ])('%i cards in %j are %i px wide', (count, window, expected, crowded) => {

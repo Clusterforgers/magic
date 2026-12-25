@@ -592,6 +592,8 @@ export const SeatPanel = memo(function SeatPanel({
     cards: graveyard.length + exile.length,
   })
   const { tier, chipsRow } = plan
+  // A low pod has one line for its mana and its marks, and at most a line of names for its piles.
+  const low = tier !== 'slim' && plan.marks === 0
   // Beside the life the hand and library are quiet figures without a chip's background.
   const handChips = (
     <>
@@ -607,7 +609,8 @@ export const SeatPanel = memo(function SeatPanel({
   const extraChips = (
     <>
       {tier === 'slim' ? <LandSummary seat={seat} owner={owner} density="line" short /> : null}
-      <DamageChips chips={threats} density="line" />
+      {/* On the one line of a low pod a commander's name gives way, so every way to lose stands beside the other. */}
+      <DamageChips chips={threats} density="line" terse={low} />
       <PlayerCounterChips owner={owner} player={player} density="line" harmful />
       <PlayerEffectChips owner={owner} player={player} density="line" />
       <CrownMarks seat={seat} owner={owner} word />
@@ -647,6 +650,7 @@ export const SeatPanel = memo(function SeatPanel({
       dense
       className="flex-nowrap"
       total={tier === 'slim' || (plan.manaLines === 1 && plan.marks === 0)}
+      bare={threats.length > 0}
     />
   )
   const loss = (
@@ -765,7 +769,7 @@ export const SeatPanel = memo(function SeatPanel({
       data-tier={tier}
       // The pod is as high as its column, so its foot is the foot of the player's area.
       style={{ ...seatHueStyle(seat), ...(height === null ? {} : { height }) }}
-      className={cn(shell, 'gap-1 p-2')}
+      className={cn(shell, 'p-2', plan.names ? 'gap-0.5 pb-1' : 'gap-1')}
     >
       {/* Every part above the piles has one height and one place: a figure that changes never moves another. */}
       <div
@@ -846,6 +850,7 @@ export const SeatPanel = memo(function SeatPanel({
           !flags.you && commandSlot && !plan.commander ? { ids: commanders, tax: chips.tax } : undefined
         }
         list={plan.list}
+        names={plan.names}
       />
       {/* The marks grow up from the foot of the pod and take their room from the end of the list. */}
       {plan.marks > 0 ? (

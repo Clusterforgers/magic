@@ -2,11 +2,11 @@
 import { bo, duel, last, on } from './told.mjs'
 
 /** The commit from which a mouse held on a card reads it and the press that closes it does nothing else. */
-const HELD = '9380e75ff'
+const HELD = '153eb2800'
 /** The commit from which a right click keeps the card large beside its commands. */
-const RIGHT = '64ab1cab0'
+const RIGHT = '153eb2800'
 /** The commit from which R reads a card and the wheel over it scrolls its text. */
-const WHEEL = '5e9f85434'
+const WHEEL = '153eb2800'
 
 /** The rest of a card's text comes up under a finger. */
 const SWIPE = 'swipe css [data-testid="card-preview"]'

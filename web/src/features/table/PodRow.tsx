@@ -190,6 +190,8 @@ export function PodRow({
         data-lines={lines > 1 ? lines : undefined}
         className={cn(
           'flex min-w-0 items-center gap-1 whitespace-nowrap *:shrink-0',
+          // While the seat can be picked, a press on its chips picks it, as one on the lines of its piles does.
+          'in-data-defender:pointer-events-none',
           lines > 1 ? 'flex-wrap' : 'h-full',
         )}
       >

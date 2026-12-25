@@ -107,7 +107,7 @@ test('a counterspell, a combat trick and a sacrifice by hand, both seats reading
     await tutor(ada, 'Silvercoat Lion')
     await addMana(ada, 'White', 2)
     await cast(ada, 'Silvercoat Lion')
-    const lion = 'Silvercoat Lion, cost 1 generic, white, Creature, power 2, toughness 2, cast by Ada'
+    const lion = 'Silvercoat Lion, 2/2, cost 1 generic, white, Creature, cast by Ada'
     await expect.poll(() => stack(ada)).toEqual([`Top of the stack: ${lion}`])
     await pass(ada)
     await expect(sentence(bo)).toContainText("Responding to Ada's Silvercoat Lion")

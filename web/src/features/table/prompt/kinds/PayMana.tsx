@@ -550,6 +550,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
         data-slot="pay-confirm"
         {...anchor('pay.confirm')}
         aria-label="Confirm payment"
+        aria-keyshortcuts="Enter"
         // Drawn as ready while it waits: it takes no press for a moment, which nobody aiming at it notices.
         disabled={!covered || waiting}
         data-waiting={(covered && waiting) || undefined}

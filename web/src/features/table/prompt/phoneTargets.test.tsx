@@ -1,4 +1,4 @@
-// Goal: on a phone the players a spell may target stand among the answers where one press answers, for 2 to 6 seats; where several targets are chosen the bar holds no list, the board and the pods take the presses.
+// Goal: on a phone the players a spell may target stand among the answers where one press answers, the opponents before the viewer, for 2 to 6 seats; where several targets are chosen the bar holds no list, the board and the pods take the presses.
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -68,7 +68,8 @@ describe('one target', () => {
       const players = within(within(bar()).getByRole('group', { name: 'Players' })).getAllByRole('button')
       expect(players).toHaveLength(seats)
       expect(screen.getAllByRole('group', { name: 'Players' })).toHaveLength(1)
-      await user.click(must(players[1]))
+      expect(players.at(-1)).toHaveAccessibleName(/\(you\)/)
+      await user.click(must(players[0]))
       expect(answer.mock.calls).toEqual([[{ ChooseTargets: { Targets: [{ Player: 1 }] } }]])
     },
   )

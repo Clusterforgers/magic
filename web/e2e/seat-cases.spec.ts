@@ -168,6 +168,26 @@ test('a tile near its end by one thing says the hand too, and by two says both',
   await expect(page.locator('[data-tile-seat] [data-zone="hand"]').first()).toBeVisible()
 })
 
+test('a low pod in focus says both ways to lose and names a card to use again', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&mode=focus&pod=quiet.uses.poison.damage`)
+  const pod = page.locator('[data-variant="panel"][data-seat="1"]')
+  await expect(pod.locator('[data-slot="commander-damage"]').first()).toBeVisible()
+  await expect(pod.locator('[data-slot="player-counter"]').first()).toBeVisible()
+  await expect(pod.locator('[data-slot="pile-names"]')).toContainText('Reassembling Skeleton')
+  // Its foot is in the pod: nothing is cut.
+  const [foot, line] = await Promise.all(
+    [pod, pod.locator('[data-slot="pile-names"]')].map((one) => one.boundingBox()),
+  )
+  expect((line?.y ?? 0) + (line?.height ?? 0)).toBeLessThanOrEqual((foot?.y ?? 0) + (foot?.height ?? 0))
+})
+
+test('the open mana of a tile is called mana', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&mode=focus&pod=quiet.poison`)
+  await expect(page.locator('[data-tile-seat="2"] [data-slot="mana-total"]')).toHaveText(/^\d+mana$/)
+})
+
 for (const [width, height] of [
   [390, 844],
   [390, 600],
@@ -202,5 +222,29 @@ for (const [width, height] of [
       await expect.poll(low, { message: pod }).toEqual([])
     }
     await context.close()
+  })
+}
+
+for (const [width, height] of [
+  [1400, 900],
+  [1280, 720],
+] as const) {
+  test(`a press on a chip of a pod picks its seat while a defender is chosen, at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers`)
+    await page
+      .getByRole('button', { name: /Attack with all/ })
+      .first()
+      .waitFor()
+    const pod = page.locator('section[data-seat="2"][data-defender]')
+    const chip = pod.locator('[data-slot="commander-damage"]').first()
+    await chip.waitFor()
+    const box = await chip.boundingBox()
+    if (box === null) throw new Error('the pod shows its commander damage')
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await expect(pod).toHaveAttribute('data-defender', 'chosen')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 }

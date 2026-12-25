@@ -22,6 +22,21 @@ export function distinctTargets(legal: readonly Target[]): Target[] {
   return [...seen.values()]
 }
 
+/**
+ * The players among targets as their buttons stand: the opponents in turn order from the seat after `self`, then the
+ * `allies`, then `self`, so the first button of a spell that hurts is never the caster's own.
+ */
+export function opponentsFirst<T extends { Player: PlayerId }>(
+  players: readonly T[],
+  self: PlayerId | null,
+  allies: readonly PlayerId[] = [],
+): T[] {
+  if (self === null) return [...players]
+  const side = (seat: PlayerId): number => (seat === self ? 2 : allies.includes(seat) ? 1 : 0)
+  const place = ({ Player: seat }: T): number => side(seat) * 1000 + (seat > self ? seat - 500 : seat)
+  return players.toSorted((a, b) => place(a) - place(b))
+}
+
 /** How many targets are asked for: "1 target", "2 targets", "up to 2 targets", "1 to 3 targets". */
 export function boundsWords(min: number, max: number): string {
   if (min === max) return countOf(max, 'target')
