@@ -6,19 +6,46 @@ use super::blame;
 use super::blocks;
 use super::{ClauseReport, ClauseState, Stray};
 use crate::ability::Ability;
+
 use crate::card::{Card, Span};
 use crate::compile::{
-    Clause, ClauseKind, block_plan, clx_says, creature_at, die_row, die_row_texts,
-    either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
+    Clause, ClauseKind, block_plan, clx_says, creature_at, cza_calls_itself_that, cza_pair_says,
+    die_row, die_row_texts, either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
     r4708_reveal_group_texts, read_keyword, read_keywords, same_written_text, static_pair_texts,
     written_variants,
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
-use crate::modify::GameRule;
+use crate::modify::{GameRule, Modification};
 use crate::refs::{Pred, ZoneKind};
-use crate::support::PrintedCard;
+use crate::support::{PrintedCard, PrintedFace};
 use crate::trigger::TriggerPattern;
+use crate::value::Amount;
+
+/// Whether the side a defining ability leaves alone is the printed one: "~'s power is equal to ..." says no toughness.
+fn sized_as_printed(ability: &Ability, printed: &PrintedFace) -> bool {
+    let Ability::Static {
+        mods,
+        defining: true,
+        ..
+    } = ability
+    else {
+        return true;
+    };
+    mods.iter().all(|one| {
+        let Modification::SetPT { power, toughness } = one else {
+            return true;
+        };
+        [(power, &printed.power), (toughness, &printed.toughness)]
+            .iter()
+            .all(|(side, text)| match (side, text) {
+                (Amount::Fixed(side), Some(text)) => {
+                    text.parse::<i32>().is_ok_and(|text| text == *side)
+                }
+                _ => true,
+            })
+    })
+}
 
 /// The pairing of a whole card.
 #[derive(Debug, Default)]
@@ -47,6 +74,12 @@ impl Paired {
         if let Some(clause) = self.read_by(face, ability) {
             clause.state = ClauseState::Unwritten { ability, construct };
         }
+    }
+
+    /// Whether the clause of the ability says "that creature" where the ability means the card itself.
+    fn calls_itself_that(&mut self, face: usize, at: usize, ability: &Ability) -> bool {
+        self.read_by(face, at)
+            .is_some_and(|clause| cza_calls_itself_that(ability, &clause.text))
     }
 
     /// Whether the clause of the ability speaks of a player after its event.
@@ -149,6 +182,12 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
                 "Triggering: the event is about a player".to_owned()
             } else if counts_tokens(read) && paired.says_card(face, ability) {
                 "ZoneChange: a token is no card".to_owned()
+            } else if paired.calls_itself_that(face, ability, read) {
+                "Triggering: the event is about the card itself".to_owned()
+            } else if let Some(printed) = printed.faces.get(face)
+                && !sized_as_printed(read, printed)
+            {
+                "SetPT: the other side is not the printed one".to_owned()
             } else {
                 continue;
             };
@@ -1026,16 +1065,28 @@ impl<'a> Pairer<'a> {
                 continue;
             }
             let written = either_way_pair_texts(&abilities[at - 1], &abilities[at]);
-            if written.is_empty() {
-                continue;
-            }
-            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, None) {
+            let kinds = kinds_of(&abilities[at - 1]);
+            let slot = self
+                .find_text(kinds, &written, None)
+                .filter(|_| !written.is_empty())
+                .or_else(|| self.pair_slot(at));
+            if let Some(slot) = slot {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
                 self.places[at] = self.places[at - 1];
             }
         }
+    }
+
+    /// The open sentence that names the events of two adjacent triggers, each of which reads as it with its own.
+    fn pair_slot(&self, at: usize) -> Option<usize> {
+        let (first, second) = (&self.abilities[at - 1], &self.abilities[at]);
+        let triggers = [first, second]
+            .iter()
+            .all(|ability| matches!(ability, Ability::Triggered { .. }));
+        let mut open = self.open_slots(kinds_of(first)).into_iter();
+        open.find(|&slot| triggers && cza_pair_says(first, second, unflavored(&self.slots[slot])))
     }
 
     /// Two statics under one condition are one sentence of the card.
@@ -2157,5 +2208,74 @@ mod written_tests {
             assert_eq!(kept, written_variants(ability));
             assert_eq!(pairer.written(at), kept);
         }
+    }
+}
+
+#[cfg(test)]
+mod cza_tests {
+    //! Goal: what a sentence leaves to the printed card is checked against it: the size a defining ability does not
+    //! say, and "that creature" for the card itself.
+
+    use rstest::rstest;
+
+    use super::{Ability, PrintedFace, cza_calls_itself_that, sized_as_printed};
+
+    fn read(json: &str) -> Ability {
+        serde_json::from_str(json).expect("an ability")
+    }
+
+    #[rstest]
+    #[case::the_printed_side(r#"{"Count":["Tapped"]}"#, "3", true)]
+    #[case::another_side(r#"{"Count":["Tapped"]}"#, "2", false)]
+    #[case::power_said_only(r#"{"Count":["Tapped"]}"#, "0", false)]
+    #[case::a_star_is_no_number(r#"{"Count":["Tapped"]}"#, "*", false)]
+    fn the_side_left_alone_is_the_printed_one(
+        #[case] power: &str,
+        #[case] toughness: &str,
+        #[case] fits: bool,
+    ) {
+        let ability = read(&format!(
+            r#"{{"Static":{{"affected":"This","defining":true,"mods":[{{"SetPT":{{"power":{power},"toughness":3}}}}]}}}}"#
+        ));
+        let printed = PrintedFace {
+            power: Some("*".to_owned()),
+            toughness: Some(toughness.to_owned()),
+            ..PrintedFace::default()
+        };
+        assert_eq!(sized_as_printed(&ability, &printed), fits);
+    }
+
+    #[test]
+    fn an_ability_that_defines_nothing_is_not_measured() {
+        let ability =
+            read(r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":1,"toughness":1}}]}}"#);
+        let printed = PrintedFace {
+            toughness: Some("4".to_owned()),
+            ..PrintedFace::default()
+        };
+        assert!(sized_as_printed(&ability, &printed));
+    }
+
+    const ITSELF: &str = r#"["This"]"#;
+    const ANOTHER: &str = r#"[{"Type":"Creature"}]"#;
+
+    #[rstest]
+    #[case::itself(ITSELF, "Whenever ~ attacks, destroy that creature.", true)]
+    #[case::it(ITSELF, "Whenever ~ attacks, destroy it.", false)]
+    #[case::another(ANOTHER, "Whenever a creature attacks, destroy that creature.", false)]
+    #[case::a_target(
+        ITSELF,
+        "Whenever ~ attacks, target player sacrifices that creature.",
+        false
+    )]
+    fn that_creature_is_not_the_card_itself(
+        #[case] what: &str,
+        #[case] clause: &str,
+        #[case] wrong: bool,
+    ) {
+        let ability = read(&format!(
+            r#"{{"Triggered":{{"when":{{"Attacks":{{"what":{what}}}}},"effects":[{{"Destroy":{{"what":"Triggering"}}}}]}}}}"#
+        ));
+        assert_eq!(cza_calls_itself_that(&ability, clause), wrong);
     }
 }

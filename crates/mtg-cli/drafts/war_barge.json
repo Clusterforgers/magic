@@ -23,7 +23,7 @@
                 "DelayedTrigger": {
                   "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
                   "this_turn": true,
-                  "effects": [{ "Destroy": { "what": "Triggering", "regenerate": false } }]
+                  "effects": [{ "Destroy": { "what": { "Target": 0 }, "regenerate": false } }]
                 }
               }
             ]

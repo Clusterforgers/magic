@@ -2,10 +2,11 @@
 //! that is not read back (draft, how many such clauses it has, state, printed clause, nearest wording or the construct
 //! without a writer, the ability as JSON), then a line for each draft the checker accepts.
 //!
-//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [SLUG...]`: every draft or those named; `--from` names a file with one
+//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [--dir DIR] [SLUG...]`: every draft or those named; `--from` names a file with one
 //! slug a line, `--all` adds the shortest wordings of each ability whose clause is not read back, `--reach` a line with
 //! where the writer toward a clause stops: the words after the last whole step up to the last one said, those that
-//! follow, and the step no words were found for.
+//! follow, and the step no words were found for, `--dir` another folder laid out as `drafts/`, such as cards of the
+//! corpus with their fixtures.
 #![allow(
     clippy::print_stdout,
     clippy::print_stderr,
@@ -132,12 +133,14 @@ fn lines(slug: &str, report: &Report, extra: Extra) -> String {
 
 fn main() {
     let mut args = std::env::args().skip(1);
+    let mut dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("drafts");
     let (mut out, mut extra, mut slugs) = (None, Extra::default(), Vec::new());
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--out" => out = args.next(),
             "--all" => extra.all = true,
             "--reach" => extra.reach = true,
+            "--dir" => dir = args.next().expect("a folder").into(),
             "--from" => {
                 let text = std::fs::read_to_string(args.next().expect("a file")).unwrap();
                 slugs.extend(text.split_whitespace().map(str::to_owned));
@@ -145,7 +148,6 @@ fn main() {
             _ => slugs.push(arg),
         }
     }
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("drafts");
     let every: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(Result::ok)

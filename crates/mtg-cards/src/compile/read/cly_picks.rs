@@ -143,7 +143,8 @@ impl Script<'_> {
         let said = &self.words[..place.at.min(self.words.len())];
         let from = said.iter().rposition(|word| word == ".").unwrap_or(0);
         let said = said[from..].join(" ");
-        said.contains("search your") && said.contains(" and library for ")
+        said.contains("search your")
+            && (said.contains(" and library for ") || said.contains(" library and graveyard for "))
     }
 
     /// Two kinds of counters put at once: "put two +1/+1 counters and a flying counter on ~", "put a +1/+1 counter on
@@ -505,11 +506,25 @@ impl Script<'_> {
     pub(super) fn may_and_if(&self, body: &Value, place: &Place) -> Vec<Place> {
         let effects = list(body, "effects");
         let mut found = Vec::new();
+        // A player can always search their own library, whatever they find.
+        let searched = effects.first().is_some_and(|step| {
+            step.get("Search").is_some_and(|search| {
+                Self::fields(search, &["who", "filter", "count", "reveal", "as"]).is_some()
+                    && who(search, "who") == who(body, "who")
+            })
+        });
         let sure = |step: &Value| {
             let Some((kind, body)) = entry(step) else {
                 return false;
             };
             match kind {
+                "Search" | "Shuffle" => searched,
+                "Move" if searched && body["what"].get("Bound").is_some() => true,
+                // Without a choice the steps about the chosen one do nothing.
+                "Choose" => body.get("as").is_some_and(|name| {
+                    let name = json!({ "Bound": name });
+                    effects.len() > 1 && effects[1..].iter().all(|next| mentions(next, &name))
+                }),
                 "LookAtTop" | "Reveal" | "DealDamage" => true,
                 // A change lasts, and counters are put, whatever else is so.
                 "Continuous" | "PutCounters" => {

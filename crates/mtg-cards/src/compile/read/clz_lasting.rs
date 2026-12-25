@@ -7,10 +7,32 @@ use serde_json::{Value, json};
 use super::clx_names::plain;
 use super::clx_steps::list;
 use super::clx_text::{Place, Said};
-use super::clx_toward::{Script, Whole};
+use super::clx_toward::Script;
 
-/// Where the number of an earthbend stands in the steps the other writers word.
-const SEVEN: u64 = 7;
+/// The steps of an earthbend of a land by an amount (CR 701.66a).
+fn earthbend(land: &Value, amount: &Value) -> [Value; 4] {
+    let leaves = |zone: &str| json!({ "ZoneChange": { "what": [{ "Is": land }], "from": "Battlefield", "to": zone } });
+    [
+        json!({ "Continuous": {
+            "affected": land,
+            "mods": [
+                { "AddType": "Creature" },
+                { "SetPT": { "power": 0, "toughness": 0 } },
+                { "AddKeyword": "Haste" },
+            ],
+            "duration": "Forever",
+        } }),
+        json!({ "PutCounters": { "on": land, "counter": "+1/+1", "count": amount } }),
+        json!({ "DelayedTrigger": {
+            "when": { "AnyOf": [leaves("Graveyard"), leaves("Exile")] },
+            "effects": [{ "Move": {
+                "what": "Triggering",
+                "to": { "Battlefield": { "tapped": true, "under": "You" } },
+            } }],
+        } }),
+        json!({ "Performed": { "action": "Earthbent" } }),
+    ]
+}
 
 impl Script<'_> {
     /// The places after the subject of a change, with whether it is several: something named, "~ and" another, "creatures
@@ -115,27 +137,34 @@ impl Script<'_> {
         let Some(steps) = effects.get(..4) else {
             return found;
         };
+        let land = &steps[0]["Continuous"]["affected"];
         let amount = &steps[1]["PutCounters"]["count"];
-        if amount.is_null()
-            || amount.is_number()
-            || *amount == "X"
-            || steps[3] != json!({ "Performed": { "action": "Earthbent" } })
-        {
+        let spec = land["Target"]
+            .as_u64()
+            .and_then(|at| self.targets.get(usize::try_from(at).ok()?));
+        let yours = json!({ "Object": [{ "Type": "Land" }, { "ControlledBy": "You" }] });
+        let known = spec.is_some_and(|spec| *spec == json!({ "what": yours }));
+        if !known || place.find(land, false).is_some() || *steps != earthbend(land, amount) {
             return found;
         }
-        let mut plain = steps.to_vec();
-        plain[1]["PutCounters"]["count"] = json!(SEVEN);
-        let Some(stood) = self.stood(&plain, place, Whole::Said) else {
-            return found;
+        let words = if amount.is_number() || amount == "X" {
+            "earthbend"
+        } else {
+            "earthbend x , where x is"
         };
-        let said = ["earthbend", "7"];
-        if !self.leaf(&stood.ability).iter().any(|words| *words == said) {
-            return found;
-        }
-        let words = ["earthbend", "x", ",", "where", "x", "is"].map(str::to_owned);
-        for on in self.follow(&words, &stood, place, true) {
-            let on = Self::with_reals(on, &stood.reals);
-            found.extend(self.amount(amount, &on).into_iter().map(|on| (4, on)));
+        if let Some(on) = self.lit(place, words) {
+            for on in self.amount(amount, &on) {
+                found.push((
+                    4,
+                    on.saying(Said {
+                        now: vec![land.clone()],
+                        was: Vec::new(),
+                        nouns: vec!["land".to_owned()],
+                        many: false,
+                        player: false,
+                    }),
+                ));
+            }
         }
         found
     }

@@ -31,38 +31,20 @@
                         },
                         "then": [
                           {
-                            "If": {
-                              "condition": {
-                                "Compare": {
-                                  "left": {
-                                    "Stat": { "of": { "Bound": "sacrificed" }, "stat": "Toughness" }
-                                  },
-                                  "op": "Ge",
-                                  "right": 1
+                            "CreateToken": {
+                              "token": {
+                                "Custom": {
+                                  "name": "Wolf",
+                                  "colors": ["Green"],
+                                  "types": ["Creature"],
+                                  "subtypes": ["Wolf"],
+                                  "power": 2,
+                                  "toughness": 2
                                 }
                               },
-                              "then": [
-                                {
-                                  "CreateToken": {
-                                    "token": {
-                                      "Custom": {
-                                        "name": "Wolf",
-                                        "colors": ["Green"],
-                                        "types": ["Creature"],
-                                        "subtypes": ["Wolf"],
-                                        "power": 2,
-                                        "toughness": 2
-                                      }
-                                    },
-                                    "count": {
-                                      "Stat": {
-                                        "of": { "Bound": "sacrificed" },
-                                        "stat": "Toughness"
-                                      }
-                                    }
-                                  }
-                                }
-                              ]
+                              "count": {
+                                "Stat": { "of": { "Bound": "sacrificed" }, "stat": "Toughness" }
+                              }
                             }
                           }
                         ]

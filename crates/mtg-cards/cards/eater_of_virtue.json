@@ -1,7 +1,7 @@
 {
   "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80",
   "name": "Eater of Virtue",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Eater of Virtue",
@@ -32,9 +32,30 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this static ability by hand",
-            "span": { "start": 73, "end": 316 }
+          "Static": {
+            "affected": "Attached",
+            "mods": [
+              {
+                "KeywordsOf": {
+                  "from": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "keywords": [
+                    "Flying",
+                    "FirstStrike",
+                    "DoubleStrike",
+                    "Deathtouch",
+                    "Haste",
+                    "Hexproof",
+                    "Indestructible",
+                    "Lifelink",
+                    "Menace",
+                    { "Protection": [] },
+                    "Reach",
+                    "Trample",
+                    "Vigilance"
+                  ]
+                }
+              }
+            ]
           }
         },
         { "Keyword": { "Equip": "{1}" } }

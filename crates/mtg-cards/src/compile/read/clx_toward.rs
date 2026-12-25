@@ -25,12 +25,12 @@ const LEAVES: usize = 400;
 /// The most places kept between two steps.
 const PLACES: usize = 48;
 /// The most abilities one clause asks the other writers for.
-const ASKED: usize = 64;
+const ASKED: usize = 32;
 /// The most wordings one ability may have for the others to be asked for as well.
 const WORDED: usize = 40_000;
 /// The most work of the other writers for one part, and the work of each ability they write anew for it: what they word
 /// at all they word within it.
-const PART: (usize, usize) = (6_000, 60);
+const PART: (usize, usize) = (6_000, 30);
 /// The asks one part costs that they have no words for within that work: its longer runs would cost the same again.
 const DEAR: usize = 32;
 /// The most steps of a part that is asked for still when longer parts were too dear.
@@ -657,6 +657,7 @@ impl Script<'_> {
         };
         found.extend(self.things(amount, false, &on));
         found.extend(self.deeds(amount, &on));
+        found.extend(self.each_of_one(amount, &on));
         if let Some(sel) = amount.get("Count").and_then(Value::as_array) {
             found.extend(self.group(sel, false, &on).into_iter().map(|(on, _)| on));
             found.extend(self.those_again(sel, "of ", &on));
@@ -1788,6 +1789,19 @@ impl Walk<'_, '_> {
                         *self.known = false;
                         return;
                     }
+                    self.named(value);
+                    return;
+                }
+                // "You may exile it" of a card that died: the writers of costs word it as it arrived.
+                let cost = map.get("ExileFromGraveyard").map(|cost| &cost["filter"]);
+                if one && cost.is_some_and(|filter| {
+                    *filter
+                        == json!([{ "Is": { "Arrived": { "of": "This", "zone": "Graveyard" } } }])
+                }) {
+                    return;
+                }
+                if let Some(name) = Script::arrived(&Value::Object(map.clone()), self.place) {
+                    *value = name.clone();
                     self.named(value);
                     return;
                 }

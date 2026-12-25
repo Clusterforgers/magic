@@ -67,7 +67,13 @@
                     },
                     {
                       "Choose": {
-                        "from": { "Each": [{ "Type": "Artifact" }, { "ControlledBy": "You" }] },
+                        "from": {
+                          "Each": [
+                            { "Type": "Artifact" },
+                            { "ControlledBy": "You" },
+                            { "Not": { "Is": { "Bound": "human" } } }
+                          ]
+                        },
                         "as": "artifact"
                       }
                     },

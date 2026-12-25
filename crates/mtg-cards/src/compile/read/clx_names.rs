@@ -90,6 +90,8 @@ impl Script<'_> {
             }
         }
         found.extend(self.all_revealed(name, place));
+        found.extend(self.whole_zone(name, place));
+        found.extend(self.just_that(name, place));
         let name = plain(place.still(name).unwrap_or(name));
         if name == "This"
             && let Some(on) = self.lit(place, "~")
@@ -130,6 +132,8 @@ impl Script<'_> {
                 found.push((on.again(index), false));
             }
             found.extend(self.again(index, place));
+            let more = self.out_of_its_zone(name, &found);
+            found.extend(more);
             return found;
         }
         // What moved is another object now: only its owner and its qualities are still asked by the old name.
@@ -303,6 +307,13 @@ impl Script<'_> {
             _ => {}
         }
         found.extend(self.attacking_player(name, place).map(|on| (on, false)));
+        found.extend(self.beside(name, place));
+        if let Some(holder) = self
+            .known_controller(name)
+            .filter(|holder| *holder != you())
+        {
+            found.extend(self.player(&holder, place));
+        }
         if name.get("PlayersWhere").is_some() && place.find(name, false).is_none() {
             found.extend(self.players_where(name, place));
         }
@@ -346,7 +357,8 @@ impl Script<'_> {
 
     /// The places after the possessive of the object or player: "its", "that creature's", "your".
     pub(super) fn owner(&self, name: &Value, place: &Place) -> Vec<Place> {
-        let name = plain(name);
+        // As it was before it left is what its words mean (CR 608.2h).
+        let name = plain(name.get("Departed").unwrap_or(name));
         if *name == you() {
             return self.lit(place, "your").into_iter().collect();
         }
@@ -678,6 +690,7 @@ impl Script<'_> {
             .map(|(mut on, many)| {
                 on = on.owned(&name, owner.as_ref());
                 on.did.push(owed.name.clone());
+                on = Self::took(owed, on);
                 if let Some(zone) =
                     sel.and_then(|sel| sel.iter().find_map(|item| item.get("In")?.as_str()))
                 {

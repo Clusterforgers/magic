@@ -44,12 +44,12 @@ pub use read::mp1_spells::limited as mp1_limited;
 pub use read::subtypes::{creature_types, plural_subtype, singular_subtype};
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,
-    condition_text, counting_text, die_row, die_row_texts, either_way_pair_texts, ep23_three_texts,
-    equip_line, escalate_cost, escalate_reads, forecast_lines, form_text, keyword_grant,
-    keyword_text, mode_line, r304b_triple_texts, r4708_reveal_group_texts, reinforce_line,
-    render_ability, render_cost, render_mode, render_variants, rules_words, same_text,
-    same_written_text, static_pair_texts, subject_group, table_words, target_phrases,
-    without_header, written_variants,
+    condition_text, counting_text, cza_calls_itself_that, cza_pair_says, die_row, die_row_texts,
+    either_way_pair_texts, ep23_three_texts, equip_line, escalate_cost, escalate_reads,
+    forecast_lines, form_text, keyword_grant, keyword_text, mode_line, r304b_triple_texts,
+    r4708_reveal_group_texts, reinforce_line, render_ability, render_cost, render_mode,
+    render_variants, rules_words, same_text, same_written_text, static_pair_texts, subject_group,
+    table_words, target_phrases, without_header, written_variants,
 };
 pub use read::{ClxReach, clx_says, clx_walk};
 

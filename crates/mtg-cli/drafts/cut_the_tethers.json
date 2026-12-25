@@ -17,7 +17,7 @@
                   "effects": [
                     {
                       "Pay": {
-                        "who": { "ControllerOf": { "Bound": "each" } },
+                        "who": { "OwnerOf": { "Bound": "each" } },
                         "cost": "{3}",
                         "unpaid": [{ "Move": { "what": { "Bound": "each" }, "to": "Hand" } }]
                       }

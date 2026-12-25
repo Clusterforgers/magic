@@ -40,44 +40,23 @@
                             }
                           },
                           {
-                            "If": {
-                              "condition": {
-                                "CountOf": {
-                                  "subject": { "Bound": "sacrificed2" },
-                                  "selector": [],
-                                  "op": "Ge",
-                                  "right": 1
+                            "Choose": {
+                              "from": {
+                                "Each": [{ "Type": "Land" }, { "In": "Hand" }, { "OwnedBy": "You" }]
+                              },
+                              "count": {
+                                "min": 0,
+                                "max": {
+                                  "Stat": { "of": { "Bound": "sacrificed2" }, "stat": "Power" }
                                 }
                               },
-                              "then": [
-                                {
-                                  "Choose": {
-                                    "from": {
-                                      "Each": [
-                                        { "Type": "Land" },
-                                        { "In": "Hand" },
-                                        { "OwnedBy": "You" }
-                                      ]
-                                    },
-                                    "count": {
-                                      "min": 0,
-                                      "max": {
-                                        "Stat": {
-                                          "of": { "Bound": "sacrificed2" },
-                                          "stat": "Power"
-                                        }
-                                      }
-                                    },
-                                    "as": "picked"
-                                  }
-                                },
-                                {
-                                  "Move": {
-                                    "what": { "Bound": "picked" },
-                                    "to": { "Battlefield": { "tapped": true } }
-                                  }
-                                }
-                              ]
+                              "as": "picked"
+                            }
+                          },
+                          {
+                            "Move": {
+                              "what": { "Bound": "picked" },
+                              "to": { "Battlefield": { "tapped": true } }
                             }
                           }
                         ]

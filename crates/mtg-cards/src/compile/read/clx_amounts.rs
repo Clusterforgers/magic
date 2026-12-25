@@ -63,6 +63,9 @@ impl Script<'_> {
         if amount == "X" {
             return if on.x.is_none() { vec![on] } else { Vec::new() };
         }
+        if on.x.is_none() && Self::x_is(&on, amount) {
+            return vec![on];
+        }
         match &on.x {
             Some(known) if known != amount => Vec::new(),
             _ => {
@@ -85,6 +88,9 @@ impl Script<'_> {
         };
         on.x = None;
         self.amount(amount, &on)
+            .into_iter()
+            .map(|on| Self::x_was(on, amount))
+            .collect()
     }
 
     /// An amount in words: "the number of creatures you control", "its power", "twice X".
@@ -232,6 +238,11 @@ impl Script<'_> {
         found.extend(self.measured(amount, place));
         found.extend(self.cle3_put_into_graveyard(amount, place));
         found.extend(self.more_amounts(amount, place));
+        if let Some(of) = amount.get("AnyCounters")
+            && let Some(on) = self.lit(place, "the number of counters on")
+        {
+            found.extend(Self::places(self.object(of, &on)));
+        }
         if found.is_empty() {
             let frame = json!({ "GainLife": { "amount": amount } });
             found = self.leaf_after(&frame, &["you", "gain", "life", "equal", "to"], place);
@@ -355,6 +366,7 @@ impl Script<'_> {
             found.extend(places);
         }
         found.extend(self.told_condition(condition, place));
+        found.extend(self.hurt_this_way(condition, place));
         let frame = json!({ "If": { "condition": condition, "then": [{ "Proliferate": {} }] } });
         found.extend(self.leaf_between(&frame, &["if"], &[",", "proliferate"], place));
         found.extend(self.leaf_between(&frame, &["proliferate", "if"], &[], place));
@@ -452,6 +464,7 @@ impl Script<'_> {
             };
             starts.extend(verbs.iter().filter_map(|verb| self.lit(&on, verb)));
         }
+        starts.extend(self.it_was(subject, yes, place));
         let mut found = match neither(sel) {
             Some(any) if yes => self.is_a(subject, &[any], false, place),
             _ => Vec::new(),
@@ -517,7 +530,11 @@ impl Script<'_> {
         if let Some(sel) = left.get("Count").and_then(Value::as_array) {
             found.extend(self.controls(sel, op, right, place));
         }
-        for on in self.amount(left, place) {
+        // "If X is three or more" after "where X is ...".
+        let known = (left != "X" && Self::x_is(place, left)).then(|| self.lit(place, "x"));
+        let mut starts = self.amount(left, place);
+        starts.extend(known.flatten());
+        for on in starts {
             let Some(on) = self.lit(&on, "is") else {
                 continue;
             };

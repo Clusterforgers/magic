@@ -21,7 +21,6 @@
             ]
           }
         },
-        { "Keyword": { "Equip": "{2}" } },
         {
           "Triggered": {
             "when": {
@@ -35,7 +34,8 @@
               { "Destroy": { "what": "Dealer" } }
             ]
           }
-        }
+        },
+        { "Keyword": { "Equip": "{2}" } }
       ]
     }
   ]

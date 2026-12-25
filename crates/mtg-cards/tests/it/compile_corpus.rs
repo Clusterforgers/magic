@@ -10,8 +10,8 @@ use serde_json::Value;
 use mtg_cards::ability::Ability;
 use mtg_cards::card::{Card, ImplStatus};
 use mtg_cards::compile::{
-    ClauseKind, Compiled, clx_says, compile, either_way_pair_texts, equip_line, escalate_cost,
-    escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
+    ClauseKind, Compiled, clx_says, compile, cza_pair_says, either_way_pair_texts, equip_line,
+    escalate_cost, escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
     same_written_text, static_pair_texts, written_variants,
 };
 use mtg_cards::cost::CostItem;
@@ -521,6 +521,13 @@ fn pair_is_written(
     first: &Ability,
     second: &Ability,
 ) -> Option<bool> {
+    let sentence = |clause: &&mtg_cards::compile::Clause| {
+        clause.face == face && clause.kind == ClauseKind::Triggered
+    };
+    let mut sentences = compiled.clauses.iter().filter(sentence);
+    if sentences.any(|clause| cza_pair_says(first, second, unworded(&clause.text))) {
+        return Some(true);
+    }
     let mut pair = static_pair_texts(first, second);
     pair.extend(either_way_pair_texts(first, second));
     texts_are_written(printed, compiled, face, &pair)

@@ -263,6 +263,7 @@ impl Script<'_> {
                 for on in script.condition(&trade.condition, &on) {
                     if let Some(mut on) = script.lit(&on, ",") {
                         on.doer = None;
+                        ends.extend(script.more_damage(&trade.base, &trade.other, &on));
                         ends.extend(script.inside(&trade.other, &on));
                     }
                 }

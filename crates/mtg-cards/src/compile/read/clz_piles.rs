@@ -346,6 +346,8 @@ impl Script<'_> {
         found.extend(self.investigate(effects, place));
         found.extend(self.enters_so(effects, place));
         found.extend(self.earthbends(effects, place));
+        found.extend(self.three_searched(effects, place));
+        found.extend(self.next_time(effects, place));
         found
     }
 
