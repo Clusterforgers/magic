@@ -842,6 +842,7 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
         }
         [Effect::RevealUntil { .. }, ..] => super::e17b_exile_until::sequence(effects)
             .or_else(|| super::reveal_until::sequence(effects)),
+        [Effect::ExileUntil { .. }, ..] => super::e17b_exile_until::sequence(effects),
         [Effect::LookAtTop { .. }, ..] => look_sequence(effects)
             .or_else(|| super::among::sequence(effects))
             .or_else(|| super::w20a_look_pick::w20a_sequence(effects)),

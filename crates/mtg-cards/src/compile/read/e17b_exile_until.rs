@@ -1,5 +1,5 @@
-//! "Exile cards from the top of your library until you exile a legendary card", written from a reveal that exiles the card
-//! found and then the rest under names of their own, what the player may do with the card found, and where the rest go.
+//! "Exile cards from the top of your library until you exile a legendary card", written from an exiling or from a reveal that
+//! exiles the card found and then the rest under names of their own, what the player may do with the card found, and where the rest go.
 
 use serde_json::{Value, json};
 
@@ -15,23 +15,41 @@ const REST_MOVED: &str = "rest_moved";
 
 /// The sentences the effects at the front of the list are, and how many effects they take; `None` for another shape.
 pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
-    let [reveal, found, rest, after @ ..] = effects else {
-        return None;
+    let (who, filter, after, held) = match effects {
+        [
+            Effect::RevealUntil {
+                who,
+                filter,
+                count,
+                most: None,
+                bind,
+                revealed_as,
+            },
+            found,
+            rest,
+            after @ ..,
+        ] => {
+            count.is_one().then_some(())?;
+            exiles(found, bind, FOUND_MOVED)?;
+            exiles(rest, revealed_as, REST_MOVED)?;
+            (who, filter, after, Rest::Others)
+        }
+        [
+            Effect::ExileUntil {
+                who,
+                filter,
+                total: None,
+                r120_count: None,
+                bind,
+                exiled_as,
+            },
+            after @ ..,
+        ] => {
+            (plain(bind) == FOUND_MOVED && plain(exiled_as) == REST_MOVED).then_some(())?;
+            (who, filter, after, Rest::All)
+        }
+        _ => return None,
     };
-    let Effect::RevealUntil {
-        who,
-        filter,
-        count,
-        most: None,
-        bind,
-        revealed_as,
-    } = reveal
-    else {
-        return None;
-    };
-    count.is_one().then_some(())?;
-    exiles(found, bind, FOUND_MOVED)?;
-    exiles(rest, revealed_as, REST_MOVED)?;
     let voice = Voice::of(who)?;
     let card = card_text(filter)?;
     let head = format!(
@@ -43,12 +61,12 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
     );
     let (middle, used) = middle(after, filter)?;
     let tail = after.get(used)?;
-    let tails = tails(tail, &voice, matches!(middle, Middle::Put))?;
+    let tails = tails(tail, &voice, matches!(middle, Middle::Put), held)?;
     let text = match middle {
         Middle::Put => format!("{head}. {tails}"),
         Middle::Sentence(said) => format!("{head}. {said}. {tails}"),
     };
-    Some((text, 3 + used + 1))
+    Some((text, effects.len() - after.len() + used + 1))
 }
 
 /// "Choose up to three Doctors. You may exile all other creatures. If you do, ~ deals 13 damage to you.": up to a number
@@ -85,6 +103,15 @@ pub fn chosen_spared(effects: &[Effect]) -> Option<(String, usize)> {
         ),
         2,
     ))
+}
+
+/// Which cards the name of the exiled ones holds.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Rest {
+    /// Every card but the one found.
+    Others,
+    /// The one found too, so "the rest" must leave it out.
+    All,
 }
 
 /// Who exiles, in the words of the sentence.
@@ -254,7 +281,7 @@ fn middle(after: &[Effect], filter: &Selector) -> Option<(Middle, usize)> {
 }
 
 /// Where the other cards go: the bottom of the library in a random order, in the words the cards use for them.
-fn tails(step: &Effect, voice: &Voice, put: bool) -> Option<String> {
+fn tails(step: &Effect, voice: &Voice, put: bool, held: Rest) -> Option<String> {
     let step = serde_json::to_value(step).ok()?;
     let moved = step.get("Move")?;
     (moved.as_object()?.len() == 2
@@ -275,7 +302,10 @@ fn tails(step: &Effect, voice: &Voice, put: bool) -> Option<String> {
                 return (voice.puts == "put")
                     .then(|| format!("Put that card onto the battlefield and the rest {place}"));
             }
-            Some(format!("{} the rest {place}", capital(voice.puts)))
+            Some(match held {
+                Rest::Others => format!("{} the rest {place}", capital(voice.puts)),
+                Rest::All => uncast(voice, &place),
+            })
         }
         [rest, not_found, exile]
             if !put
@@ -285,19 +315,22 @@ fn tails(step: &Effect, voice: &Voice, put: bool) -> Option<String> {
         {
             Some(format!("{} the rest {place}", capital(voice.puts)))
         }
-        [both, exile] if !put && *exile == json!({"In": "Exile"}) => {
+        [both, exile] if !put && held == Rest::Others && *exile == json!({"In": "Exile"}) => {
             let [one, other] = both.get("AnyOf")?.as_array()?.as_slice() else {
                 return None;
             };
-            (name(one, REST_MOVED) && name(other, FOUND_MOVED)).then(|| {
-                format!(
-                    "Then {} the exiled cards that weren't cast this way {place}",
-                    voice.puts
-                )
-            })
+            (name(one, REST_MOVED) && name(other, FOUND_MOVED)).then(|| uncast(voice, &place))
         }
         _ => None,
     }
+}
+
+/// The move of every card still in exile, the one found included.
+fn uncast(voice: &Voice, place: &str) -> String {
+    format!(
+        "Then {} the exiled cards that weren't cast this way {place}",
+        voice.puts
+    )
 }
 
 fn capital(words: &str) -> String {

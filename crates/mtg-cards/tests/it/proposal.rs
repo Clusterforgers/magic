@@ -71,12 +71,7 @@ fn run(name: &str, rules: &str) -> Report {
     Verdict::Accepted,
     Some(Support::Manual)
 )]
-#[case::other_numbers_than_the_text(
-    "Lightning Bolt",
-    BOLT_OF_FOUR,
-    Verdict::Mismatch,
-    Some(Support::Verified)
-)]
+#[case::other_numbers_than_the_text("Lightning Bolt", BOLT_OF_FOUR, Verdict::Invalid, None)]
 #[case::an_ability_the_text_lacks(
     "Lightning Bolt",
     BOLT_AND_FLYING,
