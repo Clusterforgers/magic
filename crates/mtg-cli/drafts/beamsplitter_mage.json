@@ -20,7 +20,14 @@
             },
             "if": {
               "CountOf": {
-                "subject": { "Each": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }] },
+                "subject": {
+                  "Each": [
+                    { "Type": "Creature" },
+                    "Other",
+                    { "ControlledBy": "You" },
+                    { "R114CouldTarget": "Triggering" }
+                  ]
+                },
                 "selector": [],
                 "op": "Ge",
                 "right": 1
@@ -29,7 +36,14 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Each": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }] },
+                  "from": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      "Other",
+                      { "ControlledBy": "You" },
+                      { "R114CouldTarget": "Triggering" }
+                    ]
+                  },
                   "as": "chosen"
                 }
               },

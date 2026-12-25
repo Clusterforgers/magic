@@ -609,6 +609,8 @@ pub enum Pred {
     /// Has the land type at this place among the basic land types the controller of the source chose as it entered
     /// ("lands of the first chosen type", Illusionary Terrain).
     NthChosenLandType(u8),
+    /// Has one of the card names the source noted (`Effect::R112NoteChosen`): "a name chosen for this enchantment".
+    Clread17NotedName,
     /// Has the card name the controller of the source chose as the source entered the battlefield.
     ChosenName,
     /// Matches the value the resolution remembered under the name (`Effect::ChooseValue`): has the colour, the creature,

@@ -13,7 +13,7 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "Type": "Enchantment" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                  "Object": [{ "Type": "Enchantment" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                 }
               }
             ],

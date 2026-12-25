@@ -20,14 +20,9 @@
         {
           "Triggered": {
             "when": {
-              "Batch": {
-                "Attacks": {
-                  "what": [
-                    { "Type": "Creature" },
-                    { "ControlledBy": "Opponents" },
-                    { "AttackingPlaneswalkerOf": "You" }
-                  ]
-                }
+              "Clread17GroupAttacksWalker": {
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                "of": "You"
               }
             },
             "effects": [

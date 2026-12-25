@@ -767,6 +767,7 @@ pub(super) fn duration(value: &Duration) -> String {
         }
         Duration::UntilOpponentBecomesMonarch => "until an opponent becomes the monarch".to_owned(),
         Duration::NextUntapStep => "until the next untap step".to_owned(),
+        Duration::Clread17UntilExilesAnother => "until another card is exiled with this".to_owned(),
         Duration::UntilTurnSkipped => "until the turn is skipped".to_owned(),
         Duration::UntilSkipped => "until it is skipped".to_owned(),
         Duration::UntilSkippedThisTurn => "until it is skipped this turn".to_owned(),

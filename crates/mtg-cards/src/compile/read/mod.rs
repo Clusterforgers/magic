@@ -79,6 +79,7 @@ mod clread13_same_is_true;
 mod clread13_until;
 mod clread14_stands_for;
 mod clread16_named;
+mod clread17_bans;
 mod clread18_suspended;
 mod clread5_enters_as;
 mod clw_choose;

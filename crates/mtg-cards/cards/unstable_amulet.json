@@ -27,31 +27,11 @@
             "effects": [
               { "ExileTop": { "as": "impulse" } },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "impulse" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
+                "Rule": {
+                  "rule": {
+                    "MayCast": { "from": "Exile", "only": { "Bound": "impulse" }, "play": true }
                   },
-                  "then": [
-                    { "Forget": { "slot": "amulet" } },
-                    { "Remember": { "what": { "Bound": "impulse" }, "slot": "amulet" } },
-                    {
-                      "Rule": {
-                        "rule": {
-                          "MayCast": {
-                            "from": "Exile",
-                            "only": { "Remembered": { "on": "This", "slot": "amulet" } },
-                            "play": true
-                          }
-                        },
-                        "duration": "Forever"
-                      }
-                    }
-                  ]
+                  "duration": "Clread17UntilExilesAnother"
                 }
               }
             ]

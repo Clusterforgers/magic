@@ -65,6 +65,9 @@ const C7_UNTAP_ONLY: &str =
 
 /// Only a continuous effect waits for the next turn of the controller of what it changes.
 const L294_TURN_ONLY: &str = "only a continuous effect applies during its controller's next turn";
+/// The problem of `Duration::Clread17UntilExilesAnother` on anything but a permission.
+const CLREAD17_PLAY_ONLY: &str =
+    "only the permission to cast or play named cards ends with the next card exiled";
 /// `UntilItsControllersNextCombatEnds` lasts only for a requirement that a creature attacks.
 const R5502_COMBAT_ONLY: &str =
     "only a rule that a creature attacks lasts until its controller's next combat phase ends";
@@ -984,6 +987,7 @@ impl<'a> Walker<'a> {
             Pred::CastWith(_) => self.uses("Pred", "CastWith"),
             Pred::TopOfLibrary => self.uses("Pred", "TopOfLibrary"),
             Pred::HasAdventure => self.uses("Pred", "HasAdventure"),
+            Pred::Clread17NotedName => self.uses("Pred", "Clread17NotedName"),
             Pred::Ability(AbilityKind::Cle2Loyalty) => self.uses("Pred", "Ability.Cle2Loyalty"),
             Pred::SingleTarget => self.uses("Pred", "SingleTarget"),
             Pred::BottomOfLibrary => self.uses("Pred", "BottomOfLibrary"),
@@ -1251,6 +1255,7 @@ impl<'a> Walker<'a> {
             | Pred::CastWith(_)
             | Pred::TopOfLibrary
             | Pred::HasAdventure
+            | Pred::Clread17NotedName
             | Pred::Ability(AbilityKind::Cle2Loyalty)
             | Pred::BottomOfLibrary
             | Pred::TopOfGraveyard
@@ -1795,6 +1800,7 @@ impl<'a> Walker<'a> {
                     TurnTally::CountersPut
                         | TurnTally::DamageDealtTo
                         | TurnTally::DungeonsCompleted
+                        | TurnTally::Clread17DungeonsNamed
                         | TurnTally::SpellsCastThisGame
                         | TurnTally::R115AttackPower
                 ) {
@@ -3861,6 +3867,7 @@ impl<'a> Walker<'a> {
             TriggerPattern::Unattached { what, from } => self.w11b_attached(what, from),
             TriggerPattern::GroupAttacks { .. }
             | TriggerPattern::GroupAttacksAt { .. }
+            | TriggerPattern::Clread17GroupAttacksWalker { .. }
             | TriggerPattern::Chapter { .. }
             | TriggerPattern::NthCounterPut { .. } => {
                 self.w2e_counted(pattern);
@@ -3944,6 +3951,10 @@ impl<'a> Walker<'a> {
     /// The patterns that count: the attackers of a `GroupAttacks` and the number of a `Chapter`.
     fn w2e_counted(&mut self, pattern: &TriggerPattern) {
         match pattern {
+            TriggerPattern::Clread17GroupAttacksWalker { what, of } => {
+                self.at("of", |w| w.reference(of, Kind::Player));
+                self.at("what", |w| w.selector(what));
+            }
             TriggerPattern::GroupAttacksAt {
                 what,
                 at,
@@ -4061,6 +4072,7 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::SpellCast { .. }
                 | TriggerPattern::GroupAttacks { .. }
                 | TriggerPattern::GroupAttacksAt { .. }
+                | TriggerPattern::Clread17GroupAttacksWalker { .. }
                 | TriggerPattern::Chapter { .. }
                 | TriggerPattern::NthCounterPut { .. }
         ) {
@@ -6592,6 +6604,9 @@ impl Walker<'_> {
                 if *duration == Duration::UntilTurnSkipped {
                     w.problem(SKIP_ONLY);
                 }
+                if *duration == Duration::Clread17UntilExilesAnother {
+                    w.problem(CLREAD17_PLAY_ONLY);
+                }
                 if matches!(duration, Duration::UntilSkipped | Duration::UntilSkippedThisTurn | Duration::TheirNextTurn) {
                     w.problem(RMT3_SKIP_ONLY);
                 }
@@ -6656,6 +6671,12 @@ impl Walker<'_> {
                     w.uses("Rule", "Duration.UntilItsControllersNextCombatEnds");
                     if !matches!(rule, GameRule::MustAttack(_)) {
                         w.problem(R5502_COMBAT_ONLY);
+                    }
+                }
+                if *duration == Duration::Clread17UntilExilesAnother {
+                    w.uses("Rule", "Duration.Clread17UntilExilesAnother");
+                    if !matches!(rule, GameRule::MayCast(permission) if permission.only.is_some()) {
+                        w.problem(CLREAD17_PLAY_ONLY);
                     }
                 }
                 if *duration == Duration::UntilTurnSkipped && !matches!(rule, GameRule::Cant { action: Prohibited::SkipTurn, .. }) {
@@ -6813,6 +6834,9 @@ impl Walker<'_> {
                 }
                 if *duration == Duration::UntilTurnSkipped {
                     w.problem(SKIP_ONLY);
+                }
+                if *duration == Duration::Clread17UntilExilesAnother {
+                    w.problem(CLREAD17_PLAY_ONLY);
                 }
                 if matches!(duration, Duration::UntilSkipped | Duration::UntilSkippedThisTurn | Duration::TheirNextTurn) {
                     w.problem(RMT3_SKIP_ONLY);

@@ -22,7 +22,36 @@
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "duration": "WhileSourceOnBattlefield" } }
+              {
+                "Exile": {
+                  "what": { "Target": 0 },
+                  "as": "exiled",
+                  "duration": "WhileSourceOnBattlefield"
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "exiled" },
+                  "as": "card",
+                  "effects": [
+                    {
+                      "DelayedTrigger": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "SameCard": { "Bound": "card" } }, { "ControlledBy": "You" }],
+                            "from": "Exile",
+                            "to": "Battlefield"
+                          }
+                        },
+                        "until": "Forever",
+                        "effects": [
+                          { "PutCounters": { "on": "Triggering", "counter": "+1/+1", "count": 2 } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
             ]
           }
         }

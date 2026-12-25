@@ -947,7 +947,17 @@ impl RuleEffect {
             self.controller,
             self.source,
         ) && !self.spent(state)
-            && (self.duration != Duration::WhileTapped || self.r5509_stays_tapped(state)))
+            && (self.duration != Duration::WhileTapped || self.r5509_stays_tapped(state))
+            && !self.clread17_followed(state))
+    }
+
+    /// Whether the source has made a later rule that lasts until it exiles another card
+    /// (`Duration::Clread17UntilExilesAnother`), which ends this one.
+    fn clread17_followed(&self, state: &GameState) -> bool {
+        self.duration == Duration::Clread17UntilExilesAnother
+            && state.rule_effects().iter().any(|later| {
+                later.duration == self.duration && later.source == self.source && later.id > self.id
+            })
     }
 
     /// Whether every object a prohibition names is still tapped on the battlefield (`Duration::WhileTapped`); a rule

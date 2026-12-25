@@ -21,18 +21,16 @@
                 "May": {
                   "effects": [
                     { "ExileTop": { "as": "impulse" } },
-                    { "Forget": { "slot": "foes" } },
-                    { "Remember": { "what": { "Bound": "impulse" }, "slot": "foes" } },
                     {
                       "Rule": {
                         "rule": {
                           "MayCast": {
                             "from": "Exile",
-                            "only": { "Remembered": { "on": "This", "slot": "foes" } },
+                            "only": { "Bound": "impulse" },
                             "play": true
                           }
                         },
-                        "duration": "Forever"
+                        "duration": "Clread17UntilExilesAnother"
                       }
                     }
                   ]

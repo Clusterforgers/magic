@@ -245,6 +245,11 @@ pub(super) enum Happened {
         attackers: Vec<ObjectId>,
         at: PlayerId,
     },
+    /// Attackers were declared together at one planeswalker, once for each planeswalker.
+    Clread17AttackedWalker {
+        attackers: Vec<ObjectId>,
+        controller: PlayerId,
+    },
     /// An Aura, Equipment or Fortification became attached to a permanent.
     Attached { attachment: ObjectId, to: ObjectId },
     /// An Aura, Equipment or Fortification stopped being attached to the permanent `from`; `left` when it left the
@@ -798,6 +803,7 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                     });
                 }
                 found.extend(r5502_at_or_walkers(post, attackers));
+                found.extend(clread17_at_walkers(post, attackers));
             }
             Event::SpellCast {
                 player,
@@ -2982,6 +2988,30 @@ fn matching_permanents(
             })
         }
         (
+            TriggerPattern::Clread17GroupAttacksWalker { what, of },
+            Happened::Clread17AttackedWalker {
+                attackers,
+                controller,
+            },
+        ) => {
+            if !scope.players(of).ok()?.contains(controller) {
+                return None;
+            }
+            let mut picked = Vec::new();
+            for attacker in attackers {
+                if let Some(attacker) = object(*attacker)
+                    && picks(what, attacker)?
+                {
+                    picked.push(Target::Object(attacker));
+                }
+            }
+            let count = u32::try_from(picked.len()).unwrap_or(u32::MAX);
+            (!picked.is_empty()).then(|| Cause {
+                against: Some(Target::Player(*controller)),
+                ..counted(state, picked, count)
+            })
+        }
+        (
             TriggerPattern::GroupAttacksAt {
                 what,
                 at,
@@ -4033,6 +4063,35 @@ fn r5502_at_or_walkers(post: &GameState, attackers: &[(ObjectId, AttackTarget)])
         .map(|(at, attackers)| Happened::R5502AttackedAtOrWalkers { attackers, at })
         .collect()
 }
+
+/// The attackers of each planeswalker, in the order the planeswalkers are first attacked (CR 508.1b); a battle is none.
+fn clread17_at_walkers(post: &GameState, attackers: &[(ObjectId, AttackTarget)]) -> Vec<Happened> {
+    let mut groups: Vec<(ObjectId, Vec<ObjectId>)> = Vec::new();
+    for (attacker, to) in attackers {
+        let AttackTarget::Planeswalker(walker) = to else {
+            continue;
+        };
+        if crate::battle::is_battle(post, *walker) {
+            continue;
+        }
+        match groups.iter_mut().find(|(held, _)| held == walker) {
+            Some((_, group)) => group.push(*attacker),
+            None => groups.push((*walker, vec![*attacker])),
+        }
+    }
+    groups
+        .into_iter()
+        .filter_map(|(walker, attackers)| {
+            let controller =
+                crate::combat::defending_player(post, AttackTarget::Planeswalker(walker))?;
+            Some(Happened::Clread17AttackedWalker {
+                attackers,
+                controller,
+            })
+        })
+        .collect()
+}
+
 /// "Whenever you face a dilemma": the dilemma of a player the pattern names.
 fn r116_dilemma_matching(
     pattern: &TriggerPattern,

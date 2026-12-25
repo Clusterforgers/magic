@@ -35,15 +35,11 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "Counter": { "what": { "Target": 0 } } },
+              { "Counter": { "what": { "Target": 0 }, "as": "countered" } },
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": {
-                      "what": [{ "SameCard": { "Target": 0 } }, { "In": "Exile" }],
-                      "from": "Exile",
-                      "free": true
-                    }
+                    "MayCast": { "from": "Exile", "free": true, "only": { "Bound": "countered" } }
                   },
                   "duration": "Forever"
                 }

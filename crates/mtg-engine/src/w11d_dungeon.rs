@@ -85,6 +85,11 @@ impl GameState {
         self.w11d.completed.get(&player).copied().unwrap_or(0)
     }
 
+    /// How many differently named dungeons the player has completed.
+    pub fn clread17_dungeons_named(&self, player: PlayerId) -> usize {
+        (self.w11d.completed_named.get(&player)).map_or(0, BTreeSet::len)
+    }
+
     /// Whether the player has completed the dungeon of this name this game.
     pub fn r5521_completed_named(&self, player: PlayerId, dungeon: &str) -> bool {
         self.w11d.completed_named.get(&player).is_some_and(|done| {

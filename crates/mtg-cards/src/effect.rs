@@ -2856,7 +2856,7 @@ pub enum Effect {
     /// The source notes the type and amount of the mana spent to pay this activation cost, in place of what it noted
     /// before ("Note the type of mana spent to pay this activation cost"); `Produce::R112Noted` reads it.
     R112NoteManaSpent,
-    /// The source notes the word the resolution chose under this name ("Note a creature type that hasn't been noted for
+    /// The source notes the word or card name the resolution chose under this name ("Note a creature type that hasn't been noted for
     /// this Saga"): the notes stay with the permanent until it leaves (`ValueKind::R112CreatureTypeNotNoted` reads them).
     R112NoteChosen(String),
     /// Changes a rule of the game for a while.

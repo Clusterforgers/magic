@@ -425,6 +425,15 @@ pub enum TriggerPattern {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         walkers: bool,
     },
+    /// One or more creatures matching the selector are declared as attackers of one planeswalker together ("whenever an
+    /// opponent attacks a planeswalker you control with one or more creatures"): it triggers once for each planeswalker
+    /// attacked, with the attackers of that planeswalker.
+    Clread17GroupAttacksWalker {
+        /// The attackers.
+        what: Selector,
+        /// Who controls the planeswalker.
+        of: Ref,
+    },
     /// Counters are put on a permanent.
     CountersPut {
         /// What receives them; any permanent when empty.

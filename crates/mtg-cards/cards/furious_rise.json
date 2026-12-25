@@ -25,18 +25,12 @@
             },
             "effects": [
               { "ExileTop": { "as": "impulse" } },
-              { "Forget": { "slot": "furious" } },
-              { "Remember": { "what": { "Bound": "impulse" }, "slot": "furious" } },
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": {
-                      "from": "Exile",
-                      "only": { "Remembered": { "on": "This", "slot": "furious" } },
-                      "play": true
-                    }
+                    "MayCast": { "from": "Exile", "only": { "Bound": "impulse" }, "play": true }
                   },
-                  "duration": "Forever"
+                  "duration": "Clread17UntilExilesAnother"
                 }
               }
             ]

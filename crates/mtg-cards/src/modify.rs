@@ -460,6 +460,10 @@ pub enum Duration {
     /// becomes a Swamp until its controller's next untap step"): it ends as that player's next turn begins. Only a
     /// continuous effect lasts this way.
     UntilItsControllersNextUntapStep,
+    /// Until the ability's source exiles another card and lets it be played the same way ("until you exile another card
+    /// with ~"): a rule with this duration ends as the same source begins the next one, whether or not the source is
+    /// still where it was. Only the permission to cast or play lasts this way.
+    Clread17UntilExilesAnother,
     /// Until the turn it makes a player skip has been skipped ("skip your next turn", CR 614.10): only the rule that a
     /// player skips a turn lasts this long.
     UntilTurnSkipped,

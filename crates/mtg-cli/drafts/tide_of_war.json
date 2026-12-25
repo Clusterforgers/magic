@@ -15,33 +15,19 @@
                 "FlipCoin": {
                   "win": [
                     {
-                      "RepeatEach": {
-                        "over": { "Each": [{ "Type": "Creature" }, "Blocking"] },
-                        "as": "blocker",
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "who": { "ControllerOf": { "Bound": "blocker" } },
-                              "filter": [{ "Is": { "Bound": "blocker" } }]
-                            }
-                          }
-                        ]
+                      "Sacrifice": {
+                        "who": "EachPlayer",
+                        "filter": [{ "Type": "Creature" }, "Blocking"],
+                        "count": { "Count": [{ "Type": "Creature" }, "Blocking"] }
                       }
                     }
                   ],
                   "lose": [
                     {
-                      "RepeatEach": {
-                        "over": { "Each": [{ "Type": "Creature" }, "Blocked"] },
-                        "as": "blocked",
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "who": { "ControllerOf": { "Bound": "blocked" } },
-                              "filter": [{ "Is": { "Bound": "blocked" } }]
-                            }
-                          }
-                        ]
+                      "Sacrifice": {
+                        "who": "EachPlayer",
+                        "filter": [{ "Type": "Creature" }, "Blocked"],
+                        "count": { "Count": [{ "Type": "Creature" }, "Blocked"] }
                       }
                     }
                   ]

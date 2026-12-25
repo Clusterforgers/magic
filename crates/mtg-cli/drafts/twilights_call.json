@@ -24,8 +24,7 @@
               }
             ]
           }
-        },
-        { "AltCast": { "way": "Alternative", "cost": "{6}{B}{B}", "flash": true } }
+        }
       ]
     }
   ]

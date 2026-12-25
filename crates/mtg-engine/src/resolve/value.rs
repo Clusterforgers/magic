@@ -659,6 +659,7 @@ impl<'a> Scope<'a> {
             && matches!(
                 what,
                 TurnTally::DungeonsCompleted
+                    | TurnTally::Clread17DungeonsNamed
                     | TurnTally::SpellsCastThisGame
                     | TurnTally::DamageDealtTo
                     | TurnTally::CountersPut
@@ -692,6 +693,12 @@ impl<'a> Scope<'a> {
             TurnTally::R116Dilemmas => Tally::R116Dilemmas,
             TurnTally::CardsGraved => Tally::G10cCardsGraved,
             TurnTally::CreatureCardsGraved => Tally::G10cCreatureCardsGraved,
+            TurnTally::Clread17DungeonsNamed => {
+                let total: usize = (self.players(who)?.into_iter())
+                    .map(|player| self.state.clread17_dungeons_named(player))
+                    .sum();
+                return Ok(i64::try_from(total).unwrap_or(i64::MAX));
+            }
             TurnTally::DungeonsCompleted => {
                 let total: u32 = (self.players(who)?.into_iter())
                     .map(|player| self.state.w11d_completed(player))
@@ -2762,9 +2769,14 @@ impl<'a> Scope<'a> {
                 let nth = state.object_tallied(reference, None, Tally::R5500DrawnNth);
                 nth > 0 && state.tallied(seen.owner, Tally::Drawn) == nth
             }
-            Pred::HasAdventure => seen
-                .card
-                .is_some_and(|c| c.whole_card().layout == Layout::Adventure),
+            Pred::Clread17NotedName => crate::memory::r112_noted_words(state, self.source)
+                .into_iter()
+                .any(|name| Self::is_chosen(seen, &Chosen::Name(name))),
+            // A spell cast as an Adventure has no Adventure itself (CR 715.3b).
+            Pred::HasAdventure => seen.card.is_some_and(|c| {
+                c.whole_card().layout == Layout::Adventure
+                    && !(seen.zone == Zone::Stack && c.face() == Some(1))
+            }),
             Pred::DamagedThisTurn => state.object_tallied(reference, None, Tally::Damaged) > 0,
             Pred::DamagedThisTurnBy(who) => self
                 .players(who)?

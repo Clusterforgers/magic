@@ -60,6 +60,10 @@ pub(super) fn read(r: &mut Reader<'_>) -> Option<Vec<Ability>> {
 /// abilities.
 #[allow(clippy::too_many_lines)]
 pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
+    let bans = super::clread17_bans::clread17_pair_texts(first, second);
+    if !bans.is_empty() {
+        return bans;
+    }
     let whole_pair = super::render::r6001_pair_texts(first, second);
     if !whole_pair.is_empty() {
         return whole_pair;

@@ -434,6 +434,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::Named(_)
         | Pred::OriginallyPrintedIn(_)
         | Pred::ChosenName
+        | Pred::Clread17NotedName
         | Pred::FaceDown
         | Pred::SpentFrom { .. }
         | Pred::R113SnowOfOwnColor

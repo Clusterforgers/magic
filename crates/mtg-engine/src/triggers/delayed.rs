@@ -274,6 +274,7 @@ impl Delayed {
             | Duration::NextUntapStep
             | Duration::UntilPaid(_)
             | Duration::UntilTurnSkipped
+            | Duration::Clread17UntilExilesAnother
             | Duration::UntilSkipped
             | Duration::UntilSkippedThisTurn
             | Duration::TheirNextTurn

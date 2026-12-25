@@ -14,27 +14,6 @@
           }
         },
         {
-          "Triggered": {
-            "when": { "Attacks": { "what": ["This"] } },
-            "effects": [
-              {
-                "CreateToken": {
-                  "token": {
-                    "Custom": {
-                      "name": "Soldier",
-                      "types": ["Artifact", "Creature"],
-                      "subtypes": ["Soldier"],
-                      "power": 1,
-                      "toughness": 1
-                    }
-                  },
-                  "count": { "Count": [{ "Subtype": "Soldier" }, { "ControlledBy": "You" }] }
-                }
-              }
-            ]
-          }
-        },
-        {
           "Rule": {
             "rule": {
               "Cant": {
@@ -56,6 +35,27 @@
               }
             },
             "condition": "YourTurn"
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "effects": [
+              {
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Soldier",
+                      "types": ["Artifact", "Creature"],
+                      "subtypes": ["Soldier"],
+                      "power": 1,
+                      "toughness": 1
+                    }
+                  },
+                  "count": { "Count": [{ "Subtype": "Soldier" }, { "ControlledBy": "You" }] }
+                }
+              }
+            ]
           }
         }
       ]

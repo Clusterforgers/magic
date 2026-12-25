@@ -26,25 +26,27 @@
                   },
                   "then": [
                     { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
-                      "CastFromZone": {
-                        "who": { "OwnerOf": { "Bound": "exiled" } },
-                        "what": { "Bound": "exiled" },
-                        "free": true
+                      "If": {
+                        "condition": {
+                          "CountOf": {
+                            "subject": { "Bound": "exiled" },
+                            "selector": [],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
+                          {
+                            "CastFromZone": {
+                              "who": { "OwnerOf": { "Bound": "exiled" } },
+                              "what": { "Bound": "exiled" },
+                              "free": true
+                            }
+                          }
+                        ]
                       }
                     }
                   ]

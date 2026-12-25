@@ -1279,6 +1279,38 @@ fn a_permanent_becoming_tapped_triggers_what_names_it(
 }
 
 #[rstest]
+#[case::one_walker(&[0, 0], "Opponents", 1)]
+#[case::two_walkers(&[0, 1], "Opponents", 2)]
+#[case::of_someone_else(&[0, 1], "You", 0)]
+#[case::the_player_themself(&[], "Opponents", 0)]
+fn clread17_each_planeswalker_attacked_triggers_once(
+    #[case] at: &[usize],
+    #[case] of: &str,
+    #[case] expected: usize,
+) {
+    let pre = board(&format!(
+        r#"{{"Clread17GroupAttacksWalker":{{"what":[{{"ControlledBy":"You"}}],"of":"{of}"}}}}"#
+    ));
+    let walkers = ["Ogre", "Their Forest"].map(|name| id(&pre, name));
+    let attackers = ["Bear", "Watcher"]
+        .iter()
+        .enumerate()
+        .map(|(place, name)| {
+            let target = at.get(place).map_or(AttackTarget::Player(FOE), |walker| {
+                AttackTarget::Planeswalker(walkers[*walker])
+            });
+            (id(&pre, name), target)
+        })
+        .collect();
+    let declared = Event::AttackersDeclared {
+        player: ME,
+        attackers,
+    };
+    let causes = detect(&pre, &[declared], &pre);
+    assert_eq!(causes.len(), expected);
+}
+
+#[rstest]
 #[case::at_an_opponent(
     r#"{"GroupAttacksAt":{"what":[{"ControlledBy":"You"}],"at":"Opponents"}}"#,
     2,

@@ -1362,6 +1362,17 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
                 false,
             )
         }
+        TriggerPattern::Clread17GroupAttacksWalker { what, of } => {
+            let (head, tail) = phrase(what);
+            let (whom, _) = who(of);
+            (
+                format!(
+                    "{} attack a planeswalker {whom} controls",
+                    join(&format!("one or more {}", plural(&head)), &tail)
+                ),
+                false,
+            )
+        }
         TriggerPattern::CountersPut { what, .. } => {
             let on = if what.is_empty() {
                 "a permanent".to_owned()
