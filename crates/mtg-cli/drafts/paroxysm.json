@@ -24,20 +24,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Destroy": { "what": "Attached" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "top" },
-                      "selector": [{ "Type": "Land" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [
+                  "then": [{ "Destroy": { "what": "Attached" } }],
+                  "otherwise": [
                     {
                       "Continuous": {
                         "affected": "Attached",

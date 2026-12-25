@@ -14,14 +14,14 @@
               {
                 "Search": {
                   "filter": [
-                    { "AnyOf": [{ "Type": "Creature" }, { "Type": "Artifact" }] },
+                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
                     { "OwnedBy": "You" }
                   ],
                   "count": {
                     "min": 0,
                     "max": {
                       "Count": [
-                        { "AnyOf": [{ "Type": "Creature" }, { "Type": "Artifact" }] },
+                        { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
                         { "OwnedBy": "You" },
                         { "In": "Library" }
                       ]

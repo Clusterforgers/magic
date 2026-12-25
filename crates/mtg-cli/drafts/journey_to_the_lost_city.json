@@ -86,7 +86,22 @@
                       "effects": [
                         {
                           "Move": {
-                            "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                            "what": {
+                              "Each": [
+                                { "ExiledWith": "This" },
+                                { "In": "Exile" },
+                                {
+                                  "AnyOf": [
+                                    { "Type": "Artifact" },
+                                    { "Type": "Battle" },
+                                    { "Type": "Creature" },
+                                    { "Type": "Enchantment" },
+                                    { "Type": "Land" },
+                                    { "Type": "Planeswalker" }
+                                  ]
+                                }
+                              ]
+                            },
                             "to": { "Battlefield": {} }
                           }
                         },

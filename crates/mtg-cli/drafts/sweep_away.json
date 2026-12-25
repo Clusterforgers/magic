@@ -25,24 +25,8 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "CountOf": {
-                          "of": { "Target": 0 },
-                          "filter": [{ "Type": "Creature" }, "Attacking"]
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }],
+                  "otherwise": [
                     {
                       "Either": {
                         "first": [

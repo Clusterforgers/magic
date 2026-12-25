@@ -48,6 +48,15 @@ pub(super) fn plainer(effects: &[Value]) -> Option<Vec<Value>> {
         let Some(choose) = steps[at].get("Choose") else {
             continue;
         };
+        // As many as there are is no bound.
+        let sel = list(&choose["from"], "Each");
+        let most = list(&choose["count"]["max"], "Count");
+        if !sel.is_empty() && sel.len() == most.len() && sel.iter().all(|item| most.contains(item))
+        {
+            steps[at]["Choose"]["count"]["max"] = Value::Null;
+            changed = true;
+            continue;
+        }
         let taken = host["what"]["Bound"] == choose["as"] && host["what"]["Bound"].is_string();
         let sel = list(&choose["from"], "Each");
         let aura = sel.contains(&json!({ "Subtype": "Aura" }));
@@ -474,6 +483,21 @@ impl Script<'_> {
             .iter()
             .filter_map(|that| self.lit(place, &format!("{head} {that} {kind}")))
             .collect()
+    }
+
+    /// "The chosen color" or "that color", when a color is all that was chosen.
+    pub(super) fn the_chosen_color(&self, name: &str, place: &Place) -> Option<Place> {
+        let mut kinds = place
+            .lets
+            .iter()
+            .filter(|(known, _)| known.starts_with(KIND));
+        let (known, kind) = kinds.next()?;
+        if kinds.next().is_some() || *known != format!("{KIND}{name}") || kind != "color" {
+            return None;
+        }
+        ["the chosen color", "that color"]
+            .iter()
+            .find_map(|words| self.lit(place, words))
     }
 
     /// "You may look at the top four cards of your library. If you do, ...": the first steps are always done when the

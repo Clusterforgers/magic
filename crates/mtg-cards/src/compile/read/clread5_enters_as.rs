@@ -148,6 +148,23 @@ fn split_move(step: &mut Value) -> Option<(Value, Option<String>)> {
     Some((change, name))
 }
 
+/// The move and the change said after it, for a step that puts something onto the battlefield as something, with the name
+/// the step gives the permanent.
+pub(super) fn entered_as(step: &Value) -> Option<[Value; 2]> {
+    let mut moved = step.clone();
+    let (mut change, name) = split_move(&mut moved)?;
+    if let Some(name) = name {
+        rename_to(&mut change, &name);
+        moved["Move"]["as"] = json!(name);
+    }
+    Some([moved, change])
+}
+
+/// Names the permanent of the two steps as the card does.
+fn rename_to(change: &mut Value, name: &str) {
+    change["Continuous"]["affected"] = json!({ "Bound": name });
+}
+
 /// Names the permanent as the two steps do wherever the data names it `name`.
 fn rename(value: &mut Value, name: &str) {
     match value {

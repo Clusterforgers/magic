@@ -16,7 +16,7 @@
                 "Choose": {
                   "from": {
                     "Each": [
-                      { "AnyOf": [{ "Type": "Creature" }, { "Type": "Artifact" }] },
+                      { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
                       { "OwnedBy": "You" },
                       { "In": "Hand" }
                     ]

@@ -11,7 +11,24 @@
         {
           "Triggered": {
             "when": {
-              "TurnedFaceUp": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "TurnedFaceUp": {
+                "what": [
+                  {
+                    "AnyOf": [
+                      "This",
+                      {
+                        "Not": {
+                          "AnyOf": [
+                            { "Not": { "Type": "Creature" } },
+                            { "Not": "Other" },
+                            { "Not": { "ControlledBy": "You" } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             },
             "effects": [
               {

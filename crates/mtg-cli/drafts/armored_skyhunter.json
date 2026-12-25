@@ -71,7 +71,7 @@
                     }
                   },
                   "then": [
-                    { "Attach": { "what": { "Bound": "kept2" }, "to": { "Bound": "card4" } } }
+                    { "Attach": { "what": { "Bound": "kept2_moved" }, "to": { "Bound": "card4" } } }
                   ]
                 }
               }

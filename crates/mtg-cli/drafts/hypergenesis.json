@@ -21,8 +21,8 @@
                         "Count": [
                           {
                             "AnyOf": [
-                              { "Type": "Creature" },
                               { "Type": "Artifact" },
+                              { "Type": "Creature" },
                               { "Type": "Enchantment" },
                               { "Type": "Land" }
                             ]
@@ -40,8 +40,8 @@
                           "Count": [
                             {
                               "AnyOf": [
-                                { "Type": "Creature" },
                                 { "Type": "Artifact" },
+                                { "Type": "Creature" },
                                 { "Type": "Enchantment" },
                                 { "Type": "Land" }
                               ]
@@ -63,8 +63,8 @@
                                 "Each": [
                                   {
                                     "AnyOf": [
-                                      { "Type": "Creature" },
                                       { "Type": "Artifact" },
+                                      { "Type": "Creature" },
                                       { "Type": "Enchantment" },
                                       { "Type": "Land" }
                                     ]

@@ -13,40 +13,11 @@
             "effects": [
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": { "CitysBlessing": "You" },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
+                  "condition": { "Not": { "CitysBlessing": "You" } },
                   "then": [
                     { "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Creature" }] } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": { "CitysBlessing": "You" },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "RepeatEach": {
                         "over": "Opponents",

@@ -31,20 +31,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled2" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
+                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }],
+                  "otherwise": [{ "Sacrifice": { "filter": ["This"] } }]
                 }
               }
             ]

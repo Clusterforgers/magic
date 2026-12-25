@@ -27,24 +27,8 @@
                   },
                   "then": [
                     { "Move": { "what": { "Target": 0 }, "to": { "Library": { "place": "Top" } } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "CountOf": {
-                          "of": { "Target": 0 },
-                          "filter": [{ "Type": "Creature" }, { "Color": "Red" }]
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "Either": {
                         "first": [

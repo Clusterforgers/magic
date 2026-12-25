@@ -20,14 +20,15 @@
               {
                 "Move": {
                   "what": { "Bound": "found" },
-                  "to": { "Battlefield": { "tapped": true } }
+                  "to": { "Battlefield": { "tapped": true } },
+                  "as": "moved"
                 }
               },
               { "Shuffle": {} },
               {
                 "Pay": {
                   "cost": [{ "Behold": { "filter": [{ "Subtype": "Elf" }] } }],
-                  "paid": [{ "Untap": { "what": { "Bound": "found" } } }]
+                  "paid": [{ "Untap": { "what": { "Bound": "moved" } } }]
                 }
               }
             ]

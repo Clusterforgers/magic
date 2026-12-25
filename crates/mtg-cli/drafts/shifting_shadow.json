@@ -26,14 +26,20 @@
                           "revealed_as": "revealed2"
                         }
                       },
-                      { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
+                      {
+                        "Move": {
+                          "what": { "Bound": "found" },
+                          "to": { "Battlefield": {} },
+                          "as": "moved"
+                        }
+                      },
                       {
                         "Move": {
                           "what": { "Bound": "revealed2" },
                           "to": { "Library": { "place": "Bottom", "order": "Random" } }
                         }
                       },
-                      { "Attach": { "what": "Granter", "to": { "Bound": "found" } } }
+                      { "Attach": { "what": "Granter", "to": { "Bound": "moved" } } }
                     ]
                   }
                 }

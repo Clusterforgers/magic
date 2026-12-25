@@ -13,10 +13,39 @@
             "when": { "DealsDamage": { "source": ["This"], "to": "Opponents", "combat": true } },
             "effects": [
               { "Draw": {} },
+              { "Bind": { "what": "TriggeringPlayer", "as": "player" } },
               {
                 "May": {
-                  "who": "TriggeringPlayer",
-                  "effects": [{ "Draw": { "who": "TriggeringPlayer" } }]
+                  "who": { "Bound": "player" },
+                  "effects": [{ "Draw": { "who": { "Bound": "player" } } }]
+                }
+              },
+              {
+                "If": {
+                  "condition": "Performed",
+                  "then": [
+                    {
+                      "DelayedTrigger": {
+                        "when": {
+                          "StepBegins": { "step": "Upkeep", "whose": { "Bound": "player" } }
+                        },
+                        "effects": [
+                          {
+                            "Continuous": {
+                              "affected": {
+                                "Each": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": { "Bound": "player" } }
+                                ]
+                              },
+                              "mods": [{ "CantAttackYou": "Both" }],
+                              "duration": "UntilEndOfTurn"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               },
               {

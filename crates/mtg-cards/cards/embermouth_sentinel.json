@@ -1,0 +1,63 @@
+{
+  "oracle_id": "b5208c2c-b839-42f6-8717-ee4bbaf1385b",
+  "name": "Embermouth Sentinel",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Embermouth Sentinel",
+      "oracle_fingerprint": "d9db83dd465c26a5425b630260e9f452",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Search": {
+                        "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                        "reveal": true,
+                        "as": "found2"
+                      }
+                    },
+                    { "Shuffle": {} },
+                    {
+                      "If": {
+                        "condition": {
+                          "Compare": {
+                            "left": {
+                              "Count": [{ "Subtype": "Dragon" }, { "ControlledBy": "You" }]
+                            },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
+                          {
+                            "Move": {
+                              "what": { "Bound": "found2" },
+                              "to": { "Battlefield": { "tapped": true } }
+                            }
+                          }
+                        ],
+                        "otherwise": [
+                          {
+                            "Move": {
+                              "what": { "Bound": "found2" },
+                              "to": { "Library": { "place": "Top" } }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

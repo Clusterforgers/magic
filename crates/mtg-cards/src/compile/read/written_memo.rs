@@ -43,7 +43,7 @@ type Plain = (bool, Rc<str>);
 
 /// The abilities written so far in the outer call, by the joins around them and their JSON, with whether each is local;
 /// how deep the calls are; the whole writes kept, which outer call is open and whether its table holds a local write,
-/// how many whole writes are open and whether the write under way is local; what the plain writers worded while a write
+/// how many whole writes are open, how many of them only keep what several outer writes share, and whether the write under way is local; what the plain writers worded while a write
 /// lasts, and how often the other writers were asked.
 #[derive(Default)]
 struct Table {
@@ -54,6 +54,7 @@ struct Table {
     call: usize,
     tainted: bool,
     open: usize,
+    around: usize,
     local: bool,
     plain: HashMap<Plain, Vec<String>>,
     sentences: HashMap<Plain, Vec<Vec<String>>>,
@@ -103,19 +104,31 @@ thread_local! {
     static LEFT: Cell<Option<usize>> = const { Cell::new(None) };
 }
 
-/// Restores the work left to the write around a bounded one, also when the writer panics.
-struct Unbound(Option<usize>);
+thread_local! {
+    /// The work of writing one ability anew, beside its wordings.
+    static ANEW: Cell<usize> = const { Cell::new(1) };
+}
+
+/// Restores the work left to the write around a bounded one, and what a write costs it, also when the writer panics.
+struct Unbound(Option<usize>, usize);
 
 impl Drop for Unbound {
     fn drop(&mut self) {
         LEFT.set(self.0);
+        ANEW.set(self.1);
     }
 }
 
 /// `write()`, or `None` when it takes more than `most` work: one for each ability written anew and one for each wording
 /// that gives. The work hangs on the ability alone, so every machine words the same abilities.
 pub(super) fn bounded<T>(most: usize, write: impl FnOnce() -> T) -> Option<T> {
-    let _unbound = Unbound(LEFT.replace(Some(most)));
+    bounded_by(most, 1, write)
+}
+
+/// [`bounded`] with `anew` work for each ability written anew: it is the writers asked that take the time, and few of
+/// them are asked for a part they have words for.
+pub(super) fn bounded_by<T>(most: usize, anew: usize, write: impl FnOnce() -> T) -> Option<T> {
+    let _unbound = Unbound(LEFT.replace(Some(most)), ANEW.replace(anew));
     let written = write();
     (LEFT.get() != Some(0)).then_some(written)
 }
@@ -127,7 +140,10 @@ fn spent() -> bool {
 
 /// Takes the work of one ability written anew into `wordings` from what is left.
 fn charge(wordings: usize) {
-    LEFT.set(LEFT.get().map(|left| left.saturating_sub(wordings + 1)));
+    LEFT.set(
+        LEFT.get()
+            .map(|left| left.saturating_sub(wordings + ANEW.get())),
+    );
 }
 
 /// What `write` words for the data of `json`, kept in the table `kept` picks while a write lasts: the plain writers are asked for the
@@ -248,6 +264,10 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
     });
     let found = TABLE.with_borrow_mut(|table| {
         let key = key.as_ref()?;
+        // What leaves the writers is judged, and what was written on the way to another ability was not.
+        if table.open == table.around {
+            return None;
+        }
         let kept = table.kept.get(key)?;
         if key.0 && kept.call != table.call && (kept.local || table.tainted) {
             return None;
@@ -277,7 +297,8 @@ pub(super) fn whole(ability: &Ability, write: impl FnOnce(&Ability) -> Vec<Strin
         let local = table.local;
         table.local = outer || local;
         if let Some(key) = key
-            && table.open > 1
+            && table.open > table.around + 1
+            && !spent()
         {
             // Between outer calls the table is empty: what is written there holds wherever it is asked again. Inside
             // a call whose table holds a local write, what the table holds besides may hang on it.
@@ -359,7 +380,32 @@ pub(super) fn or_last_resort(
 
 /// Whether the write under way is one asked from outside the writers, not one a writer makes on its way to another.
 pub(super) fn outer() -> bool {
-    TABLE.with_borrow(|table| table.open <= 1)
+    TABLE.with_borrow(|table| table.open <= table.around + 1)
+}
+
+/// Ends the time several outer writes share what they keep, also when a writer panics.
+struct Apart;
+
+impl Drop for Apart {
+    fn drop(&mut self) {
+        TABLE.with_borrow_mut(|table| table.around = table.around.saturating_sub(1));
+    }
+}
+
+/// `writes()`, with the parts its outer writes have in common written once for all of them.
+pub(super) fn sharing<T>(writes: impl FnOnce() -> T) -> T {
+    // Inside another write its own table serves.
+    if TABLE.with_borrow(|table| table.open > 0 || table.depth > 0) {
+        return writes();
+    }
+    TABLE.with_borrow_mut(|table| {
+        table.open += 1;
+        table.around += 1;
+    });
+    // Dropped in the other order: the table empties once nothing is around it.
+    let _leave = LeaveWhole;
+    let _apart = Apart;
+    writes()
 }
 
 /// Whether the wordings written now may join parts of their own.

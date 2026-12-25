@@ -34,11 +34,11 @@
             ],
             "effects": [
               { "Draw": { "who": { "Target": 0 }, "count": 3 } },
-              { "Tap": { "what": { "Target": 1 } } },
               {
                 "If": {
                   "condition": { "Compare": { "left": "Promised", "op": "Eq", "right": 1 } },
                   "then": [
+                    { "Tap": { "what": { "Target": 1 } } },
                     { "PutCounters": { "on": { "Target": 1 }, "counter": { "Other": "stun" } } }
                   ]
                 }

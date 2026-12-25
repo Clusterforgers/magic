@@ -25,7 +25,9 @@
                   "as": "kept2"
                 }
               },
-              { "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} } } },
+              {
+                "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} }, "as": "moved" }
+              },
               {
                 "Move": {
                   "what": { "Bound": "top" },
@@ -34,7 +36,7 @@
               },
               {
                 "Continuous": {
-                  "affected": { "Bound": "kept2" },
+                  "affected": { "Bound": "moved" },
                   "mods": [
                     {
                       "GrantAbility": {

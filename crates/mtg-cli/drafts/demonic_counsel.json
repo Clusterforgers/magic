@@ -13,22 +13,12 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
-                              "op": "Ge",
-                              "right": 4
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 0
+                    "Not": {
+                      "Compare": {
+                        "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
+                        "op": "Ge",
+                        "right": 4
+                      }
                     }
                   },
                   "then": [
@@ -41,31 +31,8 @@
                     },
                     { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
                     { "Shuffle": {} }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
-                              "op": "Ge",
-                              "right": 4
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     { "Search": { "filter": [], "as": "found2" } },
                     { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
                     { "Shuffle": {} }

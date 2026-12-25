@@ -231,6 +231,7 @@ impl Script<'_> {
         }
         found.extend(self.measured(amount, place));
         found.extend(self.cle3_put_into_graveyard(amount, place));
+        found.extend(self.more_amounts(amount, place));
         if found.is_empty() {
             let frame = json!({ "GainLife": { "amount": amount } });
             found = self.leaf_after(&frame, &["you", "gain", "life", "equal", "to"], place);
@@ -400,6 +401,14 @@ impl Script<'_> {
         {
             return self.cle3_is_card(subject, card, place);
         }
+        // "It isn't a creature or Vehicle": neither of them.
+        let not: Vec<Value> = sel
+            .iter()
+            .filter_map(|item| item.get("Not").cloned())
+            .collect();
+        if yes && sel.len() > 1 && not.len() == sel.len() {
+            return self.is_a(subject, &[json!({ "AnyOf": not })], false, place);
+        }
         // A face-down permanent is a creature whatever card lies under it: its kind says nothing of the card.
         let hidden = self.words.iter().any(|word| word == "face-down");
         if hidden
@@ -410,9 +419,15 @@ impl Script<'_> {
         }
         let mut starts: Vec<Place> = Vec::new();
         let short = if yes {
-            &["it's"][..]
+            &["it's", "he's", "she's"][..]
         } else {
-            &["it isn't", "it's not", "it wasn't"][..]
+            &[
+                "it isn't",
+                "it's not",
+                "it wasn't",
+                "he wasn't",
+                "she wasn't",
+            ][..]
         };
         // "It's" is one word: the name must be the one "it" can stand for.
         for words in short {
@@ -463,6 +478,13 @@ impl Script<'_> {
         {
             for on in &starts {
                 found.extend(self.adjective_alone(one, on));
+            }
+        }
+        // "It's an enchantment" of an enchanted creature.
+        if !named.is_empty() && named.len() < sel.len() {
+            for on in &starts {
+                let ends = self.one_of(&named, false, on).into_iter();
+                found.extend(ends.map(|(on, _)| on));
             }
         }
         for on in starts {
@@ -599,7 +621,18 @@ impl Script<'_> {
 }
 
 /// The words of a keyword that is a name alone, or a name and a number: "first strike", "toxic 1".
-fn plain_keyword(keyword: &Value) -> Option<String> {
+pub(super) fn plain_keyword(keyword: &Value) -> Option<String> {
+    if let Some(cost) = keyword.get("Equip").and_then(Value::as_str) {
+        return Some(format!("equip {}", cost.to_lowercase()));
+    }
+    if let Some(to) = keyword.get("EquipTo")
+        && let [kind] = super::clx_steps::list(to, "to")
+        && let (Some(kind), Some(cost)) = (kind.get("Subtype"), to["cost"].as_str())
+        && to.as_object().is_some_and(|fields| fields.len() == 2)
+    {
+        let kind = kind.as_str()?.to_lowercase();
+        return Some(format!("equip {kind} {}", cost.to_lowercase()));
+    }
     let (name, number) = match (keyword.as_str(), super::clx_steps::entry(keyword)) {
         (Some(name), _) => (name, None),
         (None, Some((name @ ("Toxic" | "Annihilator" | "Bushido" | "Rampage"), number))) => {

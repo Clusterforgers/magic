@@ -8,7 +8,7 @@
       "oracle_fingerprint": "4e3d7bc85696ee91e72fe7d60d79075a",
       "abilities": [
         {
-          "Keyword": { "Enchant": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Artifact" }] }] }
+          "Keyword": { "Enchant": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] }] }
         },
         {
           "Rule": {

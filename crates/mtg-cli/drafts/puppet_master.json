@@ -24,7 +24,7 @@
                   "condition": {
                     "CountOf": {
                       "subject": { "Bound": "moved" },
-                      "selector": [{ "Type": "Creature" }],
+                      "selector": [],
                       "op": "Ge",
                       "right": 1
                     }

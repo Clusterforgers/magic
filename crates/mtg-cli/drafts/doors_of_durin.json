@@ -31,16 +31,11 @@
                           {
                             "Move": {
                               "what": { "Bound": "top" },
-                              "to": { "Battlefield": { "tapped": true } }
+                              "to": { "Battlefield": { "tapped": true } },
+                              "as": "moved"
                             }
                           },
-                          {
-                            "JoinAttack": {
-                              "what": {
-                                "Arrived": { "of": { "Bound": "top" }, "zone": "Battlefield" }
-                              }
-                            }
-                          },
+                          { "JoinAttack": { "what": { "Bound": "moved" } } },
                           {
                             "If": {
                               "condition": {
@@ -55,9 +50,7 @@
                               "then": [
                                 {
                                   "Continuous": {
-                                    "affected": {
-                                      "Arrived": { "of": { "Bound": "top" }, "zone": "Battlefield" }
-                                    },
+                                    "affected": { "Bound": "moved" },
                                     "mods": [{ "AddKeyword": "Trample" }],
                                     "duration": "UntilYourNextTurn"
                                   }
@@ -79,9 +72,7 @@
                               "then": [
                                 {
                                   "Continuous": {
-                                    "affected": {
-                                      "Arrived": { "of": { "Bound": "top" }, "zone": "Battlefield" }
-                                    },
+                                    "affected": { "Bound": "moved" },
                                     "mods": [{ "AddKeyword": "Hexproof" }],
                                     "duration": "UntilYourNextTurn"
                                   }

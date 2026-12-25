@@ -37,25 +37,8 @@
                         "duration": "UntilEndOfTurn"
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" },
-                          { "Named": "Bogbrew Witch" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "Continuous": {
                         "affected": { "Target": 0 },

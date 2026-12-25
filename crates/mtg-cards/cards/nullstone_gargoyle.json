@@ -1,7 +1,7 @@
 {
   "oracle_id": "7b175a33-a05c-49fa-802a-36f7013c892a",
   "name": "Nullstone Gargoyle",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Nullstone Gargoyle",
@@ -9,7 +9,25 @@
       "abilities": [
         { "Keyword": "Flying" },
         {
-          "Manual": { "reason": "you apply this clause by hand", "span": { "start": 7, "end": 82 } }
+          "Triggered": {
+            "when": { "SpellCast": { "what": [{ "Not": { "Type": "Creature" } }] } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "Tally": {
+                      "event": "SpellCast",
+                      "who": "EachPlayer",
+                      "filter": [{ "Not": { "Type": "Creature" } }]
+                    }
+                  },
+                  "op": "Eq",
+                  "right": 1
+                }
+              }
+            },
+            "effects": [{ "Counter": { "what": "Triggering" } }]
+          }
         }
       ]
     }

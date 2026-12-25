@@ -21,9 +21,12 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "DidThisTurn": { "event": "Damaged", "to": { "Target": 0 } } }]
+                    "Compare": {
+                      "left": { "DamageDealers": { "to": { "Target": 0 }, "by": [] } },
+                      "op": "Gt",
+                      "right": {
+                        "DamageDealers": { "to": { "Target": 0 }, "by": [], "combat": true }
+                      }
                     }
                   },
                   "then": [

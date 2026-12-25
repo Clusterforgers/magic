@@ -15,7 +15,7 @@
             "targets": [
               {
                 "what": {
-                  "Object": ["Spell", { "AnyOf": [{ "Color": "Green" }, { "Color": "Red" }] }]
+                  "Object": ["Spell", { "AnyOf": [{ "Color": "Red" }, { "Color": "Green" }] }]
                 }
               }
             ],
@@ -29,7 +29,7 @@
             "targets": [
               {
                 "what": {
-                  "Object": ["Spell", { "AnyOf": [{ "Color": "Green" }, { "Color": "Red" }] }]
+                  "Object": ["Spell", { "AnyOf": [{ "Color": "Red" }, { "Color": "Green" }] }]
                 }
               }
             ],

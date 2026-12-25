@@ -20,7 +20,8 @@
                 {
                   "SpellCast": {
                     "what": [
-                      { "SharesName": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
+                      { "SharesName": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
+                      { "Not": "Token" }
                     ],
                     "by": "You"
                   }

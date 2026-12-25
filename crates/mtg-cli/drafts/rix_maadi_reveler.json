@@ -35,20 +35,8 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "Draw": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [{ "CastWith": "Spectacle" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  "then": [{ "Draw": {} }],
+                  "otherwise": [
                     {
                       "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } }
                     }

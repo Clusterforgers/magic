@@ -23,7 +23,8 @@
                           "op": "Ge",
                           "right": 2
                         }
-                      }
+                      },
+                      { "Not": "Token" }
                     ],
                     "by": "You"
                   }

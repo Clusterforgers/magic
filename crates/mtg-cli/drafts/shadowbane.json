@@ -33,7 +33,21 @@
                       "source": [{ "Is": { "Bound": "source" } }]
                     }
                   },
-                  "by": "PreventNext",
+                  "by": {
+                    "PreventNextAnd": [
+                      {
+                        "If": {
+                          "condition": {
+                            "Matches": {
+                              "subject": { "Bound": "source" },
+                              "selector": [{ "Color": "Black" }]
+                            }
+                          },
+                          "then": [{ "GainLife": { "amount": "Triggering" } }]
+                        }
+                      }
+                    ]
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               }

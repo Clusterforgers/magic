@@ -25,22 +25,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "top" },
-                      "selector": [
-                        { "SharesName": { "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] } }
-                      ],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Draw": {} }]
+                  "then": [{ "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } }],
+                  "otherwise": [{ "Draw": {} }]
                 }
               }
             ]

@@ -1,0 +1,425 @@
+slug	verdict	fault_or_missing_wording	fixed
+absorbing_man	right	"becomes a copy of ..., except his name is ~, he's a legendary 4/4 ... creature"	
+aerial_extortionist	edge	"another player" is played as an opponent (mate of night_dealings)	yes
+all_suns_dawn	right	"for each color, ... target card of that color"	
+an_havva_inn	right	"X plus 1 life, where X is"	
+analyze_the_pollen	right	"instead search ..." with the steps after shared	
+ancient_bronze_dragon	right	"where X is the result" of a roll before a when-you-do	
+anoint_with_affliction	right	a second condition with "instead" said after the first	
+anowon_the_ruin_thief	right	"a card for each 1 damage dealt to them"	
+ao_the_dawn_sky	right	"any number of" for as many as were looked at, a total mana value	
+arcade_gannon	right	"with mana value less than or equal to" after the zone	
+ardyn_the_usurper	right	"If you exiled a card this way"	
+argent_sphinx	right	the order of the two sentences	
+arni_metalbrow	right	"attacks or enters attacking"	
+arwen_mortal_queen	right	two counters on each of two objects in one sentence	
+assassins_ink	right	two reductions in one sentence	
+astral_drift	right	"cycle this card or cycle another card while"	
+aurelia_the_law_above	right	"a player attacks with five or more creatures"	
+bag_of_devouring	right	"where X is the result" of a roll	
+balduvian_atrocity	right	a delayed sacrifice of what returned, as one of a group	
+baloth_packhunter	wrong	counters on every player's other creatures of the name	yes
+banes_contingency	right	"If that spell targets ..., instead"	
+banish_into_fable	right	"copy it if ..., then copy it if ... for the copies"	
+bard_class	right	"legendary creatures you control enter with"	
+batwing_brume	right	Each player loses 1 life for each ... they control if {B} was spent	
+beastmasters_magemark	right	"a creature you control that's enchanted"	
+beckett_mariner_impetuous_ensign	right	"remove those counters"	
+behind_the_mask	right	"evidence was collected", a size changed "instead"	
+bello_bard_of_the_brambles	right	two kinds each without a subtype before a shared quality	
+bill_ferny_bree_swindler	right	"If they do" of a change of control	
+bind_the_monster	right	"It deals damage to you equal to its power"	
+blizzard_brawl	right	"the creature you control", "those creatures fight each other"	
+blood_hypnotist	right	"sacrifice one or more" once each turn	
+bloodfire_enforcers	right	two counts of one zone in one condition	
+bloodspore_thrinax	right	"an additional X +1/+1 counters on it, where X is"	
+boarded_window	wrong	life lost for any reason counts as damage dealt	yes
+body_launderer	right	"equal or lesser power"	
+bogardan_phoenix	edge	returns under its owner's control where the print says yours	yes
+bone_shaman	right	a rule granted to itself in quotes	
+bonny_pall_clearcutter	right	a token named by its name in quotes	
+bottle_cap_blast	right	"If excess damage was dealt to a permanent this way"	
+brave_the_wilds	right	"creature with haste that's still a land"	
+break_of_day	right	"those creatures" of a group a step before changed	
+breeches_brazen_plunderer	right	"the top card of each of those opponents' libraries"	
+brothers_yamazaki	right	its own name after "each other creature named"	
+bruce_banner_the_incredible_hulk	right	"If he's attacking, untap him and there is"	
+call_damage_control	right	"Return those cards" before modes that are targets	
+case_of_the_gorgons_kiss	right	"This Case is a 4/4 Gorgon creature" once solved	
+cauldrons_gift	right	"You may choose ... If you do, return it"	
+chandras_defeat	right	"red creature or red planeswalker"	
+chandras_phoenix	right	"is dealt damage by" two kinds of source	
+chandras_regulator	right	"a Mountain card or a red card" as a cost	
+charmed_stray	wrong	counters on every player's other creatures of the name	yes
+chlorophant	right	"another +1/+1 counter"	
+chocobo_kick	right	"the creature you control deals twice that much damage instead"	
+chong_and_lily_nomads	right	"any number of target ... each of", counters among a group	
+cinderslash_ravager	right	"with oil counters on it" of one	
+circle_of_affliction	right	"a source of the chosen color"	
+clavile_o_first_of_the_blessed	right	"attacking Vampire that isn't a Demon"	
+cleopatra_exiled_pharaoh	right	"with counters on it dies, draw a card for each counter on it"	
+clinging_mists	right	"Those creatures don't untap" in the condition of the step before	
+cloud_planets_champion	right	"During your turn, as long as"	
+coffin_queen	edge	one memory for all activations, and only a creature is exiled	no
+colossal_growth	right	"instead" with the whole change for the difference	
+combat_calligrapher	right	"a player attacks one of your opponents, that attacking player"	
+commander_mustard	wrong	the granted trigger makes the player lose life; it deals damage	yes
+compound_fracture	wrong	counted the name in every graveyard	yes
+concussive_bolt	right	"controlled by that player or by that planeswalker's controller"	
+cone_of_flame	right	"2 damage to another target, and 3 damage to a third target"	
+consuming_blob	right	"its toughness is equal to that number plus 1" in quotes	
+crop_sigil	right	two targets of one verb	
+crowd_control_warden	right	"enters or is turned face up" as two abilities	
+cry_of_the_carnarium	right	"put there from the battlefield this turn"	
+cursed_recording	right	"remove those counters and it deals"	
+cut_propulsion	right	"it deals twice that much damage to itself instead"	
+cyclone_summoner	right	"all permanents ... except for Giants, Wizards, and lands"	
+cyclops_gladiator	right	"you may have it deal damage"	
+daretti_rocketeer_engineer	right	"choose target ... return the chosen card"	
+dawn_evangel	right	"if an Aura you controlled was attached to it"	
+defiling_tears	right	a color, a size and a granted ability of one subject	
+definitely_not_a_turtle	right	"a land or legendary Turtle card"	
+delifs_cone	edge	"when" is said once, the data triggers at each attack of the turn	yes
+demonic_counsel	right	"instead search" under a condition of card types	
+deserts_due	right	"an additional -1/-1 for each"	
+dewdrop_cure	right	a count of targets changed "instead"	
+diabolical_salvation	right	a quote inside a quote, a Treasure in words	
+dimir_charm	right	"Put one back and the rest into"	
+dion_bahamuts_dominant_bahamut_warden_of_light	right	"Exile ~, then return it" after another object	
+discerning_financier	right	"Choose another player. That player gains control"	
+dominarias_judgment	right	five conditions of one subject	
+donatello_mutant_mechanic	right	"if it had counters on it, put those counters on"	
+doorkeeper_thrull	right	"entering don't cause"	
+draconic_destiny	right	"It's a Dragon in addition" as a sentence of its own	
+dragonbroods_relic	right	"that's all colors. It has"	
+dragonclaw_strike	right	"double the power and toughness"	
+dragons_rage_channeler	right	a change and "attacks each combat" as two abilities	
+dragonsoul_knight	right	"becomes a Dragon, gets, and gains"	
+dragonspark_reactor	right	"and that much damage to up to one target creature"	
+draugr_necromancer	edge	mana from snow sources does not pay for any color	no
+druidic_ritual	right	"up to one creature card and up to one land card"	
+dungeoneers_pack	right	"take the initiative, gain" of one subject	
+earthshape	right	"that land's power" after Earthbend	
+eater_of_days	right	"skip your next two turns"	
+edgar_charmed_groom_edgar_markovs_coffin	right	"remove those counters and transform it"	
+edifice_of_authority	right	"can't attack or block and its activated abilities"	
+eidolon_of_countless_battles	right	"~ and enchanted creature each get", two counts	
+elder_spawn	right	"unless you sacrifice ..., sacrifice ~ and it deals"	
+elemental_my_dear	right	"counters on that token equal to the number of"	
+elesh_norn_the_argent_etchings	right	"all other permanents except for"	
+elfhame_sanctuary	right	"you skip your draw step this turn"	
+ellie_brick_master	right	"a player attacks one of your opponents, that attacking player"	
+ember_fist_zubera	right	"the number of Zubera that died this turn"	
+embermouth_sentinel	wrong	with a Dragon the card is put down before the shuffle and never revealed	yes
+emissary_green	right	"twice the number of profit votes"	
+endemic_plague	wrong	the creatures could be regenerated	yes
+essence_burn	wrong	a planeswalker that would die is exiled as well (CR 700.4)	yes
+euroakus	right	"They each get" of a group counted before	
+evelyn_the_covetous	edge	does not ask who controlled the ability that exiled the card	no
+exile	right	its own name as the verb	
+expel_the_unworthy	right	"instead choose target creature"	
+eye_of_jace	right	one condition over three steps kept as three	
+fangs_of_kalonia	right	"each creature that had a +1/+1 counter put on it this way"	
+fateful_tempest	right	"the total mana value of cards milled this way"	
+fear_of_burning_alive	right	"that amount of damage"	
+ferocity	right	"blocks or becomes blocked" as two abilities	
+festering_newt	right	"That creature gets ... instead if you control"	
+fiery_annihilation	right	steps in another order	
+finneas_ace_archer	right	"creature you control that's a token or a Rabbit"	
+fire_lord_ozai	right	an amount of {R} equal to ...	
+firemane_commando	edge	"another player" is played as an opponent (mate of night_dealings)	yes
+flamehold_grappler	right	"copy the next spell you cast this turn when you cast it"	
+flameskull	right	play one of those cards	
+galufs_final_act	right	"a number of +1/+1 counters equal to its power"	
+galvanic_relay	edge	the card can be played from the upkeep trigger on, not in answer to it	no
+garruk_relentless_garruk_the_veil_cursed	wrong	the sacrifice is a choice; it is not	yes
+geistlight_snare	right	"It also costs {1} less"	
+genju_of_the_fields	right	"enchanted Plains", "its controller gains that much life"	
+genku_future_shaper	right	"Create a creature token with those characteristics" before modes	
+giant_shark	right	"blocks or becomes blocked by a creature that has been dealt damage"	
+gift_of_the_woods	right	"blocks or becomes blocked" as two abilities	
+glimmer_seeker	right	"If you don't control" for otherwise	
+glint_raker	right	"Put an artifact card revealed this way"	
+goblin_lyre	right	"controlled by that opponent or that planeswalker's controller"	
+god_pharaohs_faithful	right	a list of three colors before "spell"	
+gogo_mysterious_mime	right	"~ and that creature each get ... and attack this turn if able"	
+gray_harbor_merfolk	right	"a commander that's a creature or planeswalker"	
+great_hall_of_starnheim	right	"Sacrifice this land and a creature you control"	
+griffin_canyon	wrong	pumps the Griffin without asking whether it is a creature	yes
+grim_captains_call	right	"then do the same for"	
+grim_giganotosaurus	right	"all artifacts and creatures other than ~"	
+grisly_sigil	wrong	asked whether the target dealt damage, not whether it was dealt noncombat damage (a source that dealt both kinds counts as combat)	yes
+growth_charm	right	modes named by cards	
+growth_cycle	wrong	counted the name in every graveyard	yes
+hamlet_vanguard	edge	"each other": the card itself is not excluded	yes
+haunt_the_network	right	"Choose target opponent ... the chosen player"	
+heirloom_mirror_inherited_fiend	right	"remove them and transform it"	
+helldozer	right	"If that land was nonbasic"	
+honk	right	names of modes the data lacks	
+hostile_hostel_creeping_inn	right	"remove those counters, transform it, then untap it"	
+hostile_investigator	right	"one or more players discard one or more cards"	
+hydroblast	right	"if it's red" of a spell	
+icingdeath_frost_tyrant	right	a token with several quotes and equip last	
+illuminating_lash	right	"You get a one-time boon with"	
+imaginary_threats	right	"During that player's next untap step"	
+incite_hysteria	right	a restriction granted in quotes	
+induce_paranoia	right	"where X is the spell's mana value"	
+infantry_shield	right	"mobilize X, where X is its power"	
+inspire_awe	right	"except combat damage that would be dealt by"	
+intercessors_arrest	wrong	only the activated abilities were forbidden	yes
+isamaru_and_yoshimaru	right	"enters the battlefield under your control"	
+isengard_unleashed	right	"an opponent or a permanent an opponent controls" as two shields	
+jagged_poppet	right	"discards cards equal to the damage"	
+jill_shivas_dominant_shiva_warden_of_ice	right	"Exile ~, then return it" after another object	
+johan	edge	vigilance given at the start of combat for a rule asked as attackers are declared	no
+jolene_the_plunder_queen	right	"a player attacks one or more of your opponents"	
+journey_to_the_lost_city	edge	"all permanent cards": the others move too	yes
+joust	right	"The creature you control gets", "those creatures fight each other"	
+juvenile_mist_dragon	right	"Each of those creatures" after "for each opponent"	
+ka_zar_of_the_savage_land	right	a token named by its name in quotes, an ability word	
+kain_traitorous_dragoon	right	"If they do" after a change of control	
+kamahls_sledge	right	"instead ~ deals 4 damage to that creature and 4 damage to"	
+kamigawa_charm	right	modes named by cards	
+karplusan_giant	right	"Tap an untapped snow land you control"	
+katilda_dawnhart_martyr_katildas_rising_dawn	right	"permanents you control that are Spirits and/or enchantments"	
+kaya_intangible_slayer	right	"If it wasn't an Aura"	
+kharis_the_beholder	right	"make a charisma check", results as a list	
+kill_switch	right	"They don't untap" of a group a step before tapped	
+kimahri_valiant_guardian	right	"become a copy of that creature, except its name is"	
+kitsune_mystic_autumn_tail_kitsune_sage	right	"is enchanted by two or more Auras"	
+koma_and_toski_compleated	right	"Its activated abilities can't be activated this turn"	
+kookus	right	"deals 3 damage to you and attacks this turn if able"	
+kraken_of_the_straits	wrong	"less than" is played as less than or equal to	yes
+kratos_stoic_father	right	"a number of ... equal to" after the target	
+krazy_kow	right	"If you roll a 1", "each creature and each player"	
+krovikan_vampire	wrong	kept the creature after the Vampire was lost	yes
+kytheons_tactics	right	"those creatures" of a group a step before changed	
+laquatuss_creativity	right	then discards that many cards, of the hand before the draw	
+lazav_dimir_mastermind	right	"except its name is ~" with a list	
+leaders_talent	right	"if it had a counter on it" of what left	
+lesser_werewolf	right	"If this creature's power is 1 or more"	
+life_matrix	right	"on target creature and that creature gains"	
+lilianas_defeat	right	"black creature or black planeswalker", "her controller"	
+living_artifact	edge	asks a vitality counter as the step begins, which the print does not	yes
+loading_zone	right	"twice that many of each of those kinds of counters"	
+loki_lord_of_misrule	right	"other than the chosen creature becomes a copy"	
+longstalk_brawl	right	"the creature you control", "those creatures fight each other"	
+madame_null_power_broker	right	"pay life equal to its power"	
+maester_seymour	right	"another target" after an amount of the card	
+maestros_diabolist	right	"a tapped and attacking" before the size	
+marath_will_of_the_wild	right	"X can't be 0" in each mode	
+marjhan	right	two steps of one subject in another order	
+master_of_winds	right	"become 4/1 or 1/4"	
+mazes_mantle	right	"if enchanted creature has toxic, that creature"	
+mechanized_warfare	right	"an opponent or a permanent an opponent controls" as two rules	
+mega_flare	right	"for each opponent, choose ... each of the chosen creatures"	
+megatron_tyrant_megatron_destructive_force	right	"If excess damage would be dealt ..., instead"	
+midnight_ritual	edge	makes X tokens when a target is gone, not one for each card exiled	yes
+miles_morales_ultimate_spider_man	right	"gains hexproof and becomes colorless"	
+mindblade_render	right	"if any of that damage was dealt by"	
+mindsparker	right	"a white or blue instant or sorcery spell"	
+mine_raider	right	"another outlaw"	
+mishra_eminent_one	right	"a 4/4 Construct artifact creature in addition"	
+mistbreath_elder	right	"If you do ... Otherwise, you may"	
+monkey_cage	edge	the tokens hang on the sacrifice, which the print does not ask	yes
+monoist_circuit_feeder	right	one X for two changes said at the end	
+moth_herb_elixir	right	a counter whose name has a space	
+mr_monopoly_on_the_go	right	"mana of any type can be spent to cast them"	
+nahiri_the_lithomancer	right	"It has indestructible, ..., and equip"	
+nahiris_wrath	right	"the total mana value of the discarded cards"	
+natures_wrath	right	"a player puts ... onto the battlefield, that player"	
+necromancers_magemark	right	"a creature you control that's enchanted would die"	
+nether_spirit	right	"if this card is the only creature card in your graveyard"	
+nettling_nuisance	right	"goaded for the rest of the game"	
+night_dealings	edge	"another player" is played as an opponent	yes
+nightshade_assassin	right	"reveal X black cards"	
+nissa_revane	right	"a card named ~'s Chosen"	
+nissas_triumph	right	"instead" for a search under a condition	
+no_one_left_behind	right	"if it targets a creature card" without its zone	
+noble_benefactor	right	"Then each player who searched their library this way shuffles"	
+non_human_cannonball	right	"If the result is 4 or less"	
+norns_fetchling	right	"you may seek a nonland card instead"	
+nyla_shirshu_sleuth	right	"you lose X life and create X" with X said at the end	
+obscura_ascendancy	wrong	the "if" is asked at the cast only, not again as the trigger resolves	yes
+on_serras_wings	right	"is legendary, gets +1/+1, and has"	
+orca_siege_demon	right	"damage equal to its power divided as you choose among any number of targets"	
+orcish_mine	right	"When the last ore counter is removed"	
+origin_of_spider_man	wrong	the creature of chapter II becomes legendary too	yes
+osgood_operation_double	edge	copies the spell on the stack where the print makes a token at once	yes
+otarian_juggernaut	right	"gets +3/+0 and attacks each combat if able" as two statics	
+outlaws_merriment	right	"Create a creature token with those characteristics"	
+painbringer	right	"where X is the number of cards exiled this way"	
+paired_tactician	right	"Whenever ~ and at least one other Warrior attack"	
+paragon_of_the_amesha	right	two effects of one subject in another order	
+park_heights_pegasus	right	"if you had two or more creatures enter the battlefield under your control"	
+pendelhaven_elder	right	"Each 1/1 creature"	
+phyrexian_splicer	right	"Choose flying, first strike, trample, or shadow" as four abilities	
+phyrexian_totem	edge	"if it's a creature" is not asked	yes
+pia_nalaar_consul_of_revival	right	"play a land from exile or cast a spell from exile"	
+pirated_copy	right	"another creature with the same name"	
+pit_automaton	right	"that isn't a mana ability"	
+plague_spores	right	"Destroy target A and target B. They can't be regenerated"	
+planewide_celebration	right	"that's all colors"	
+pollywog_symbiote	right	"if it has mutate"	
+predators_hour	right	"exile the top card face down. You may look at and play that card"	
+prishes_wanderings	right	"When you search your library this way"	
+prismatic_ending	right	"if its mana value is less than or equal to"	
+pugnacious_pugilist	right	"a tapped and attacking" before the size	
+pumpkin_bombs	right	"They gain control" of an opponent	
+puppet_master	edge	a returned card that is no creature card pays nothing	yes
+pyromancers_gauntlet	right	"a red instant or sorcery spell you control or a red planeswalker you control"	
+quarantine_field	right	"for each isolation counter on it, exile up to one target"	
+quicksilver_brash_blur	right	"Put a +1/+1 counter and a double strike counter on"	
+rampaging_yao_guai	right	"any number of target" with a total	
+ran_and_shaw	right	"if you cast them and there are"	
+raul_trouble_shooter	right	"from among cards in your graveyard that were milled this turn"	
+ravenous_tyrannosaurus	right	"Excess damage is dealt to that creature's controller instead"	
+ray_of_frost	right	"if enchanted creature is red"	
+reach_the_horizon	right	"basic land cards and/or Town cards"	
+reclusive_wight	edge	counts two nonland permanents instead of another one, which differs while the Wight is a land	no
+reclusive_wight	right	"if you control another nonland permanent"	
+red_herring	right	an ability from the hand the data lacks	
+redcap_melee	right	"If a nonred permanent is dealt damage this way"	
+reflective_rimekin	right	"you get a one-time boon with"	
+relentless_rats	right	"on the battlefield named ~"	
+relic_robber	right	two quoted abilities in another order	
+rem_karolus_stalwart_slayer	right	"to an opponent or a permanent an opponent controls" as two rules	
+repeated_reverberation	right	"copy that spell or ability twice"	
+return_of_the_mole_man	right	"The tokens have" as a sentence of its own	
+return_to_dust	right	"If you cast this spell during your main phase, you may exile up to one other"	
+revelation_of_power	wrong	asked whether any permanent has a counter, not the target	yes
+revoke_demise	right	"if it targets a creature card" without its zone	
+riders_of_the_mark	right	"a number of ... tokens equal to its toughness"	
+riku_and_riku	right	cost {U}{G} for {G}{U}	
+rise_and_shine	right	"each artifact that became a creature this way"	
+rix_maadi_reveler	right	"If its spectacle cost was paid, instead"	
+rogues_gallery	right	"For each color, return up to one target"	
+ruthless_technomancer	right	"a number of Treasure tokens equal to that creature's power"	
+saheeli_filigree_master	edge	"Artifact creatures" is played as artifacts	yes
+saheeli_radiant_creator	right	"and has haste"	
+samurai_of_the_pale_curtain	right	"a permanent would be put into a graveyard"	
+sanctifier_en_vec	right	"permanent, spell, or card not on the battlefield"	
+sanctum_of_shattered_heights	right	"a land card or Shrine card"	
+sanguine_praetor	right	"with the same mana value as"	
+saprazzan_bailiff	right	"all artifact and enchantment cards from all graveyards"	
+sauron_dino_devotee	right	"It's a green Dinosaur" after another step	
+savage_punch	right	"gets +2/+2 before it fights if"	
+savage_summoning	right	"That spell can't be countered. That creature enters with"	
+searing_rays	right	"creatures of that color that player controls"	
+selfless_police_captain	right	"put its +1/+1 counters on"	
+sentry_oak	right	"gets +2/+0 and loses defender" as two effects	
+shackle_slinger	right	"If it's tapped ... Otherwise"	
+shadow_urchin	right	"exile that many cards"	
+shadowbane	wrong	never gained the life for a black source	yes
+shadows_verdict	right	"from the battlefield and all ... cards from all graveyards"	
+shagrat_loot_bearer	right	"Then amass Orcs X, where X"	
+share_the_spoils	right	"When ~ enters and whenever an opponent loses the game"	
+sheriff_of_safe_passage	right	"a +1/+1 counter on it plus an additional ... for each"	
+shilgengar_sire_of_famine	right	"If you sacrificed an Angel this way"	
+shower_of_coals	right	"to each of those permanents and/or players instead if"	
+shriveling_rot	right	"Until end of turn, whenever"	
+silver_bolt	right	"If a Werewolf is dealt damage this way"	
+sita_varma_masked_racer	right	"have the base power and toughness of each ... become equal to"	
+skyfisher_spider	right	"exile this card from your graveyard"	
+slash_the_ranks	right	"except for commanders"	
+slimefoots_survey	right	"that each have a basic land type"	
+smite_the_deathless	right	the steps stand in another order	
+smugglers_surprise	right	"from among the milled cards", "You may put up to two"	
+solphim_mayhem_dominus	right	"an opponent or a permanent an opponent controls" as two rules	
+soul_rend	right	"if it's white", "A creature destroyed this way can't be regenerated"	
+sparkspitter	right	"It has trample, haste, and" after the token	
+sphere_of_annihilation	right	three groups under one "exile"	
+spinerock_tyrant	right	"those spells gain wither"	
+spire_mechcycle	right	"for each Mount and/or Vehicle you control other than ~"	
+spore_cloud	right	the steps stand in another order	
+spotlight_falcon	right	"if evidence was collected"	
+squirming_emergence	right	"Return to the battlefield target"	
+steamcore_scholar	right	"unless you discard an instant or sorcery card or a creature card with flying"	
+street_urchin	right	"another creature or an artifact" as a cost	
+subdue	right	the steps stand in another order	
+suleimans_legacy	right	"all Djinns and Efreets"	
+sumala_sentry	right	"put a +1/+1 counter on it and a +1/+1 counter on ~"	
+summon_knights_of_round	right	"on each of them" of a group a step before changed	
+summon_leviathan	right	"each creature that isn't a Kraken, ..."	
+swarmyard_massacre	edge	counts permanents of the types where the print counts creatures	yes
+syr_carah_the_bold	right	"~ or an instant or sorcery spell you control"	
+syr_vondam_sunstar_exemplar	right	"dies or is put into exile"	
+tail_swipe	right	"the creature you control gets", "those creatures fight each other"	
+take_for_a_ride	right	"has flash as long as you've committed a crime"	
+talon_of_pain	right	"a source you control other than ~"	
+tamanoa	edge	one trigger for all sources that deal damage at once	no
+tangle	right	"Each attacking creature doesn't untap"	
+tarkir_charm	right	modes named by cards	
+tawnoss_tinkering	right	"that permanent. If it isn't a creature, it becomes"	
+tax_collector	right	the name of a mode the data lacks	
+tek	right	one line for five statics	
+tenacious_hunter	right	"As long as a creature has a -1/-1 counter on it"	
+tezzeret_agent_of_bolas	right	"becomes an artifact creature with base power and toughness 5/5"	
+the_blackstaff_of_waterdeep	right	"becomes a 4/4 artifact creature for as long as"	
+the_crafter	right	"enters the battlefield", a token with quotes and no type line	
+the_destined_warrior	right	"Cleric, Rogue, Warrior, and Wizard spells"	
+the_skullspore_nexus	right	"with base power and toughness each equal to"	
+the_spear_of_leonidas	right	names of modes the data lacks	
+the_spike_cactus	right	"equal to the amount of mana spent to cast it"	
+the_wandering_minstrel	right	"that's all colors"	
+the_war_in_heaven	right	"Choose up to three target. Return each of them"	
+their_number_is_legion	right	"You may cast this card from your graveyard" as a second line	
+thelons_chant	edge	"a player puts a Swamp onto the battlefield" is played as a Swamp entering	no
+theros_charm	right	modes named by cards	
+thieving_sprite	right	"X cards from their hand, where X is", "one of those cards"	
+thor_asgards_avenger	right	"an opponent or a permanent an opponent controls" as two rules	
+thunderbolts_conspiracy	right	"That creature is a Hero in addition"	
+thurid_mare_of_destiny	wrong	a Pegasus or Unicorn spell that is no creature is copied too	yes
+tidal_control	right	"Pay 2 life or {2}" as two abilities	
+tidebinder_mage	wrong	"for as long as you control this creature" is played as while it is on the battlefield	yes
+timber_paladin	right	"is enchanted by exactly two Auras"	
+time_elemental	right	"at end of combat" before its steps	
+tokka_rahzar_terrible_twos	wrong	the mana spent is compared with the mana value of the card itself, not of the spell	yes
+tom_bert_and_william	right	"if they were a creature, return them", "They're an artifact"	
+tomik_izzet_sparkmage	right	"an opponent or a permanent an opponent controls" as two rules	
+torbran_thane_of_red_fell	right	"an opponent or a permanent an opponent controls" as two rules	
+torch_the_tower	right	"If a permanent dealt damage by ~ would die this turn" as a second line	
+tori_davenant_fury_rider	right	"all other attacking creatures you control"	
+tourachs_chant	edge	"a player puts a Forest onto the battlefield" is played as a Forest entering	no
+treasure_chest	right	the lines of a roll beside its ability	
+treasure_map_treasure_cove	right	"remove those counters, transform ~, and"	
+tuktuk_scrapper	right	"If that artifact is put into a graveyard this way", "deals damage ... equal to"	
+twilights_call	right	"Each player returns all ... cards from their graveyard"	
+twinferno	right	"your next instant or sorcery spell"	
+twinflame_tyrant	right	"an opponent or a permanent an opponent controls" as two rules	
+tzaangor_shaman	right	"copy the next instant or sorcery spell you cast this turn when you cast it"	
+unbreakable_formation	right	"each of those creatures and they gain" of a group a step before changed	
+undercity_upheaval	right	"as you cast this spell" after a count	
+unforgiving_overtake	right	"If you weren't the starting player"	
+unruly_krasis	right	"have the base power and toughness of ... become X/X"	
+unyielding_gatekeeper	wrong	returned untapped, and asked for the controller of a card in exile	yes
+urza_lord_high_artificer	right	"exile the top card"	
+valduk_keeper_of_the_flame	right	"for each Aura and Equipment attached to ~"	
+valkyries_call	right	"It has flying and is an Angel in addition"	
+vampire_lacerator	right	"unless an opponent has 10 or less life"	
+velukan_dragon	right	"the result minus 1"	
+venerable_warsinger	right	"where X is the amount of damage this creature dealt"	
+vengeful_rebirth	right	"If you return a nonland card to your hand this way"	
+vesuvan_doppelganger	right	"except it doesn't copy that creature's color"	
+veterans_armaments	right	"attacks or blocks" as two granted abilities	
+vigor	right	"for each 1 damage prevented this way"	
+vigor_mortis	right	"that creature enters with an additional"	
+volcanic_wind	right	"as you cast this spell" after a count	
+volition_reins	right	"if enchanted permanent is tapped"	
+wall_of_mourning	right	"a card from the top of your library face down for each opponent"	
+wedding_security	edge	asks a Blood token as it attacks, which the print does not	yes
+weftwalking	right	"shuffle your hand and graveyard into your library"	
+whipgrass_entangler	right	"can't attack or block unless" as two rules	
+whiplash_vengeful_engineer	right	"if he's equipped"	
+wild_research	right	the discard stands before the shuffle	
+wild_shape	right	"has that base power and toughness, becomes that creature type"	
+willie_lumpkin_postman	wrong	the player who drew could still attack	yes
+witch_engine	right	the removal from combat goes unsaid	
+woodland_weavemaster	right	"cast Elf spells and activate abilities of Elf sources"	
+woolly_razorback	right	"prevent all combat damage it would deal and it has defender" as two abilities	
+word_of_command	wrong	ends after the choice; playing the card under control is not played	no
+wrenn_and_seven	right	a token of */* said as a quote	
+zariel_archduke_of_avernus	right	"At the end of the first combat phase on your turn"	
+blink	wrong	the Alien Angel token is black	yes
+vengeful_pharaoh	wrong	"if this card is in your graveyard" is not asked again as it resolves	yes
+welcome_to_the_fold	wrong	X of a paid madness cost is counted from the mana spent	yes

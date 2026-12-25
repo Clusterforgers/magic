@@ -22,15 +22,8 @@
                       }
                     }
                   },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "ManaSpent": { "of": "Red" } }, "op": "Ge", "right": 7 }
-                  },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 7 } }]
+                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } }],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 7 } }]
                 }
               }
             ]

@@ -21,11 +21,17 @@
                       }
                     },
                     { "Search": { "filter": [{ "ChosenAs": "name" }], "as": "found2" } },
-                    { "Move": { "what": { "Bound": "found2" }, "to": { "Battlefield": {} } } },
+                    {
+                      "Move": {
+                        "what": { "Bound": "found2" },
+                        "to": { "Battlefield": {} },
+                        "as": "moved"
+                      }
+                    },
                     { "Shuffle": {} },
                     {
                       "Continuous": {
-                        "affected": { "Bound": "found2" },
+                        "affected": { "Bound": "moved" },
                         "mods": [{ "AddKeyword": "Haste" }],
                         "duration": "Forever"
                       }
@@ -33,7 +39,7 @@
                     {
                       "DelayedTrigger": {
                         "when": { "StepBegins": { "step": "End" } },
-                        "effects": [{ "Exile": { "what": { "Bound": "found2" } } }]
+                        "effects": [{ "Exile": { "what": { "Bound": "moved" } } }]
                       }
                     }
                   ]

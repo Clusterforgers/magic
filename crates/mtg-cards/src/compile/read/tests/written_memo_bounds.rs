@@ -192,7 +192,7 @@ fn hold_to(card: &str, most_writes: usize, most_wordings: usize) {
 /// wording for each pair of its head's and its steps' wordings.
 #[rstest]
 #[case::archghoul_of_thraben(corpus_card!("archghoul_of_thraben"), 200, 1_000)]
-#[case::arcane_proxy(draft!("arcane_proxy"), 400, 1_000)]
+#[case::arcane_proxy(corpus_card!("arcane_proxy"), 400, 1_000)]
 #[case::cosmic_rebirth(draft!("cosmic_rebirth"), 90, 1_000)]
 #[case::counterbalance(draft!("counterbalance"), 50, 1_000)]
 #[case::deicide(draft!("deicide"), 175, 1_000)]

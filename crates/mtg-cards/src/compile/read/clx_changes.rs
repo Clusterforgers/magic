@@ -36,17 +36,20 @@ impl Script<'_> {
         if Self::fields(body, &known).is_none() {
             return Vec::new();
         }
-        self.changes(body, &[], place, |changed| {
-            let ability = json!({ "Static": changed });
-            let mut all = vec![Self::stood_whole(&ability)];
-            for swap in Swap::of(&ability).into_iter().filter(|swap| !swap.each) {
-                let mut stood = Self::stood_whole(&swap.data);
-                stood.group = swap.group;
-                stood.amounts = swap.amounts;
-                all.push(stood);
-            }
-            all
-        })
+        self.changes(body, &[], place, None, Self::static_stoods)
+    }
+
+    /// What the other writers are asked for a static ability with one change.
+    pub(super) fn static_stoods(changed: &Value) -> Vec<Stood> {
+        let ability = json!({ "Static": changed });
+        let mut all = vec![Self::stood_whole(&ability)];
+        for swap in Swap::of(&ability).into_iter().filter(|swap| !swap.each) {
+            let mut stood = Self::stood_whole(&swap.data);
+            stood.group = swap.group;
+            stood.amounts = swap.amounts;
+            all.push(stood);
+        }
+        all
     }
 
     /// The places after the changes of a step for a time, without the words of the time.
@@ -59,7 +62,7 @@ impl Script<'_> {
         .split(' ')
         .map(str::to_owned)
         .collect();
-        self.changes(body, &tail, place, |changed| {
+        self.changes(body, &tail, place, None, |changed| {
             let steps = [json!({ "Continuous": changed })];
             [Whole::Said, Whole::All]
                 .into_iter()
@@ -94,14 +97,39 @@ impl Script<'_> {
         found
     }
 
-    /// The changes of a body, each with its wordings by the other writers as `stoods` asks for them, without `tail`.
+    /// A keyword no other writer words of this subject, by its own words: the same change with flying in its place.
+    fn other_keyword(
+        body: &Value,
+        change: &Value,
+        tail: &[String],
+        stoods: &impl Fn(&Value) -> Vec<Stood>,
+    ) -> Vec<(Stood, Vec<String>)> {
+        let Some(words) = change
+            .get("AddKeyword")
+            .filter(|_| tail.is_empty())
+            .and_then(super::clx_amounts::plain_keyword)
+        else {
+            return Vec::new();
+        };
+        let words: Vec<String> = words.split(' ').map(str::to_owned).collect();
+        let mut one = body.clone();
+        one["mods"] = json!([{ "AddKeyword": "Flying" }]);
+        stoods(&one)
+            .into_iter()
+            .map(|stood| (stood, words.clone()))
+            .collect()
+    }
+
+    /// The changes of a body, each with its wordings by the other writers as `stoods` asks for them, without `tail`;
+    /// after `said` the subject is read already.
     #[allow(clippy::too_many_lines)]
-    fn changes(
+    pub(super) fn changes(
         &self,
         body: &Value,
         tail: &[String],
         place: &Place,
-        stoods: impl Fn(Value) -> Vec<Stood>,
+        said: Option<&Place>,
+        stoods: impl Fn(&Value) -> Vec<Stood>,
     ) -> Vec<Place> {
         let mods = list(body, "mods");
         // What takes abilities away says nothing of those the same step gives, so their order would go unsaid.
@@ -119,14 +147,16 @@ impl Script<'_> {
             let mut one = body.clone();
             one["mods"] = json!([change]);
             // "~ gets +2/+2" for good is on no card, so the card is asked for as what it is attached to.
-            let host = one["affected"] == "This" && !change.to_string().contains("\"Attached\"");
-            let mut asked: Vec<(Stood, bool)> = stoods(one.clone())
+            let host = said.is_none()
+                && one["affected"] == "This"
+                && !change.to_string().contains("\"Attached\"");
+            let mut asked: Vec<(Stood, bool)> = stoods(&one)
                 .into_iter()
                 .map(|stood| (stood, false))
                 .collect();
             if host {
                 one["affected"] = json!("Attached");
-                asked.extend(stoods(one).into_iter().map(|stood| (stood, true)));
+                asked.extend(stoods(&one).into_iter().map(|stood| (stood, true)));
             }
             let mut wordings = Vec::new();
             for (stood, host) in asked {
@@ -152,6 +182,32 @@ impl Script<'_> {
                 }
             }
             if wordings.is_empty() {
+                wordings = Self::other_keyword(body, change, tail, &stoods)
+                    .into_iter()
+                    .flat_map(|(stood, words)| {
+                        let leaf = self.leaf(&stood.ability);
+                        let mut found = Vec::new();
+                        for said in leaf.iter() {
+                            // The words of flying, said last, are where the keyword's own go.
+                            if let Some(head) = said
+                                .strip_suffix(tail)
+                                .and_then(|said| said.strip_suffix(&["flying".to_owned()]))
+                                && let Some((verb, subject)) = head.split_last()
+                                && VERBS.contains(&verb.as_str())
+                            {
+                                found.push(Change {
+                                    stood: stood.clone(),
+                                    subject: subject.to_vec(),
+                                    verb: verb.clone(),
+                                    rest: words.clone(),
+                                });
+                            }
+                        }
+                        found
+                    })
+                    .collect();
+            }
+            if wordings.is_empty() {
                 return Vec::new();
             }
             worded.push(wordings);
@@ -159,7 +215,10 @@ impl Script<'_> {
         let mut found = Vec::new();
         // (the changes left, the last verb, the place)
         let mut ways: Vec<(Vec<usize>, Option<String>, Place)> = Vec::new();
-        for change in worded.iter().flatten() {
+        if let Some(said) = said {
+            ways.push(((0..mods.len()).collect(), None, said.clone()));
+        }
+        for change in worded.iter().flatten().filter(|_| said.is_none()) {
             for on in self.follow(&change.subject, &change.stood, place, !tail.is_empty()) {
                 let on = Self::with_reals(on, &change.stood.reals);
                 if !ways.iter().any(|(_, _, known)| known.at == on.at) {

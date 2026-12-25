@@ -274,6 +274,14 @@ fn stripped(text: &str) -> &str {
     if ability_word { rest } else { text }
 }
 
+/// The clause without its ability word, unless that word is a rule of the ability: how often it may be activated, and when.
+fn unflavored(text: &str) -> &str {
+    let rule = ["Exhaust", "Power-up", "Boast", "Forecast"]
+        .iter()
+        .any(|word| (text.strip_prefix(word)).is_some_and(|rest| rest.starts_with(" \u{2014} ")));
+    if rule { text } else { stripped(text) }
+}
+
 /// The clause without the ability words that open a later sentence ("Draw three cards. Adamant — If ..."), which are
 /// flavor too (CR 207.2c); `None` when it has none (r7c).
 fn r7c_unworded(text: &str) -> Option<String> {
@@ -1279,7 +1287,7 @@ impl<'a> Pairer<'a> {
                     }
                 }
             } else if let Some(slot) = (open.into_iter())
-                .find(|&slot| self.clx_reads(ability, stripped(self.slots[slot].text)))
+                .find(|&slot| self.clx_reads(ability, unflavored(self.slots[slot].text)))
             {
                 self.settle(at, slot, ClauseState::Reads { ability: at });
             }

@@ -53,20 +53,8 @@
                   },
                   "then": [
                     { "Exile": { "what": { "Target": 0 }, "duration": "WhileSourceOnBattlefield" } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [{ "CastWith": "Sneak" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Exile": { "what": { "Target": 0 } } }]
+                  ],
+                  "otherwise": [{ "Exile": { "what": { "Target": 0 } } }]
                 }
               }
             ]

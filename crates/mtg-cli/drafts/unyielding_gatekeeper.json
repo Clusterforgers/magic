@@ -13,38 +13,29 @@
             "when": { "TurnedFaceUp": { "what": ["This"] } },
             "targets": [{ "what": { "Object": [{ "Not": { "Type": "Land" } }, "Other"] } }],
             "effects": [
+              {
+                "Let": {
+                  "as": "mine",
+                  "amount": {
+                    "CountOf": { "of": { "Target": 0 }, "filter": [{ "ControlledBy": "You" }] }
+                  }
+                }
+              },
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [{ "ControlledBy": "You" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
+                    "Compare": { "left": { "Bound": "mine" }, "op": "Ge", "right": 1 }
                   },
                   "then": [
                     {
                       "Move": {
                         "what": { "Bound": "exiled" },
-                        "to": { "Battlefield": { "under": "You" } }
+                        "to": { "Battlefield": { "tapped": true, "under": "You" } }
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [{ "ControlledBy": "You" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "CreateToken": {
                         "who": { "ControllerOf": { "Target": 0 } },
