@@ -8,7 +8,7 @@ import { castCostLine } from './commander'
 import { HandBacks } from './Hand'
 import { dockLayouts, HAND_GAP_PX, handDockNeed, settleKey, settleNeed } from './handFit'
 import type { SettledNeed } from './handFit'
-import type { HandLayout } from './handFit'
+import type { DockLayouts, HandLayout } from './handFit'
 import { HAND_GROW_VAR, handSink } from './layout'
 import { headLabel, seenTop, TOP_WORDS } from './libraryTop'
 import { HandFan } from './HandFan'
@@ -108,6 +108,46 @@ function useBeside(): ReadonlyMap<ObjectId, HandCommander> {
   )
 }
 
+/** A fan whose dock hides `sink` px of each card: a lifted card rises by that too, so it shows whole. */
+const sunkBy = (fan: HandLayout, sink: number): HandLayout =>
+  sink === 0 ? fan : { ...fan, lift: fan.lift + sink }
+
+/**
+ * The cards you can use from a graveyard or from exile, out of the hand's line, in its free edge: the hand neither moves
+ * nor shrinks for them. They follow every question on their own, so a question does not draw the hand again.
+ */
+const CardsBeside = memo(function CardsBeside({
+  layouts,
+  width,
+  hand,
+  commanders,
+  sink,
+}: {
+  layouts: DockLayouts
+  width: number
+  hand: number
+  commanders: number
+  sink: number
+}) {
+  const beside = useBeside()
+  if (beside.size === 0) return null
+  const { shown, layout } = besideRoom(layouts, { width, hand, commanders, count: beside.size })
+  if (shown === 0) return null
+  return (
+    <div data-slot="hand-beside" className="absolute bottom-0 left-0 flex h-full items-end">
+      <HandFan
+        ids={[...beside.keys()].slice(0, shown)}
+        label={BESIDE_LABEL}
+        size={layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'}
+        cost
+        layout={sunkBy(layout, sink)}
+        commanders={beside}
+        plays
+      />
+    </div>
+  )
+})
+
 /** Where a Satchel card at the head of the dock is, in the words of its spoken name. */
 const SATCHEL_WORDS = 'in your Satchel'
 
@@ -200,21 +240,11 @@ export const HandDock = memo(function HandDock({
       main.style.removeProperty(HAND_GROW_VAR)
     }
   }, [need])
-  const beside = useBeside()
   const sink = room === null ? 0 : handSink(room.height, peek)
   // A card of a peek row rises by its lift and by what the dock's edge hides of it, so a lifted card shows whole.
   const sunk = (fan: HandLayout | undefined): HandLayout | undefined =>
-    fan === undefined || sink === 0 ? fan : { ...fan, lift: fan.lift + sink }
+    fan === undefined ? undefined : sunkBy(fan, sink)
   const layout = sunk(layouts?.hand)
-  const aside =
-    layouts === undefined || cards === null || beside.size === 0
-      ? undefined
-      : besideRoom(layouts, {
-          width: lineWidth,
-          hand: cards.length,
-          commanders: waiting.size,
-          count: beside.size,
-        })
   const size = layout !== undefined && layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'
   return (
     <section
@@ -244,19 +274,14 @@ export const HandDock = memo(function HandDock({
           floating && 'invisible',
         )}
       >
-        {aside === undefined || aside.shown === 0 ? null : (
-          // Out of the line, in its free edge: the hand neither moves nor shrinks for it.
-          <div data-slot="hand-beside" className="absolute bottom-0 left-0 flex h-full items-end">
-            <HandFan
-              ids={[...beside.keys()].slice(0, aside.shown)}
-              label={BESIDE_LABEL}
-              size={aside.layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'}
-              cost
-              layout={sunk(aside.layout)}
-              commanders={beside}
-              plays
-            />
-          </div>
+        {layouts === undefined || cards === null ? null : (
+          <CardsBeside
+            layouts={layouts}
+            width={lineWidth}
+            hand={cards.length}
+            commanders={waiting.size}
+            sink={sink}
+          />
         )}
         {cards === null || waiting.size === 0 ? null : (
           // As high as the dock and no higher: the fan inside stands taller (the room for a lifted card) and the
