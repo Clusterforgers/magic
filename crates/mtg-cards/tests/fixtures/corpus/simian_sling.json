@@ -113,8 +113,8 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 12591,
-  "penny_rank": 6731,
+  "edhrec_rank": 12910,
+  "penny_rank": 6852,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://magic.wizards.com/en/articles/archive/feature/kamigawa-neon-dynasty-mechanics-2022-01-27",
@@ -122,10 +122,10 @@
   },
   "prices": {
     "usd": "0.22",
-    "usd_foil": "0.38",
+    "usd_foil": "0.33",
     "usd_etched": null,
-    "eur": "0.04",
-    "eur_foil": "0.19",
+    "eur": "0.10",
+    "eur_foil": "0.14",
     "tix": "0.03"
   },
   "related_uris": {

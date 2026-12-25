@@ -18,8 +18,8 @@
                   "per": {
                     "Count": [
                       { "Type": "Creature" },
-                      { "ControlledBy": "Opponents" },
-                      { "Compare": { "stat": "Power", "op": "Ge", "to": 4 } }
+                      { "Compare": { "stat": "Power", "op": "Ge", "to": 4 } },
+                      { "ControlledBy": "Opponents" }
                     ]
                   }
                 }
