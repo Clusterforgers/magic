@@ -1,14 +1,18 @@
 //! Bot games read by the detectors of `mtg_testkit::sense`: `cargo run --release -p mtg-testkit --example bot_sense --
-//! <pod|duel|giant> <normal|hard|veryhard> [games] [first seed] [threads]` plays the tables and prints each slip's
+//! <pod|duel|giant|precon> <normal|hard|veryhard> [games] [first seed] [threads]` plays the tables and prints each slip's
 //! count per 100 games, by count times harm, with where to find it. `SHOW=n` lists up to n findings of each slip (3),
 //! `ONLY=<slip>` lists that slip alone, `TRACE=<seed>` prints the whole game of that seed (`EVENTS=1` with its events), `SENSE=n` plays the policy
-//! without the common-sense rules (`Knobs::sense`). Untimed but for Very Hard, which is paced (`paced_brain`).
+//! without the common-sense rules (`Knobs::sense`). `precon` deals the Commander precons of the local card data
+//! (`MTG_CACHE_DIR`), each once a round (`DECK=<name>/<name>` seats those in turn), and adds a line per precon; `LOG=<dir>` writes each game there as a player
+//! would retell it. Hard and Very Hard are paced (`paced_brain`), Normal untimed.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::print_stdout,
     clippy::pedantic
 )]
+
+mod precons;
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -17,15 +21,94 @@ use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::events::Event;
 use mtg_engine::zones::Zone;
-use mtg_engine::{Decision, Engine};
+use mtg_engine::{Decision, Engine, GameResult};
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
 use mtg_testkit::brain::{Level, SeatBrain, Seen, brain, paced_brain};
 use mtg_testkit::sense::decks::{Mode, table};
+use mtg_testkit::sense::log::Log;
 use mtg_testkit::sense::{Finding, Slip, watch_game};
 
 /// The most answers one game takes: a long four-player game gives 3,000, one stuck in triggers has no result.
 const ANSWERS: usize = 12_000;
+
+/// The precons of the game of `seed`. `DECK=<name>/<name>` seats those named one after the other, a game each, among
+/// the others.
+fn dealt(seed: u64, seats: usize) -> Vec<usize> {
+    let mut decks = precons::seats(seed, seats);
+    let named: Vec<usize> = std::env::var("DECK").map_or_else(
+        |_| Vec::new(),
+        |names| {
+            let at =
+                |name: &str| (0..precons::count()).find(|at| precons::precon(*at).name == name);
+            names.split('/').map(|name| at(name).unwrap()).collect()
+        },
+    );
+    if !named.is_empty() {
+        let turn = seed as usize;
+        let chosen = named[turn % named.len()];
+        if !decks.contains(&chosen) {
+            decks[turn / named.len() % seats] = chosen;
+        }
+    }
+    decks
+}
+
+/// How one seat fared in a game.
+#[derive(Default, Clone)]
+struct Fared {
+    spells: u32,
+    commanders: u32,
+    /// The turn its commander was first cast.
+    led: Option<u32>,
+    lost: Option<u32>,
+}
+
+/// How every seat of a game fares, read from its events.
+#[derive(Default)]
+struct Standings {
+    told: usize,
+    seats: Vec<Fared>,
+}
+
+impl Standings {
+    fn read(&mut self, engine: &Engine) {
+        let state = engine.state();
+        self.seats.resize(state.players().len(), Fared::default());
+        let turn = state.turn().number();
+        for event in &engine.events()[self.told..] {
+            match event {
+                Event::SpellCast { player, object, .. } => {
+                    let seat = &mut self.seats[player.index()];
+                    seat.spells += 1;
+                    if Seen::new(state, *player).is_commander(*object) {
+                        seat.commanders += 1;
+                        seat.led.get_or_insert(turn);
+                    }
+                }
+                Event::PlayerLost { player, .. } => self.seats[player.index()].lost = Some(turn),
+                _ => {}
+            }
+        }
+        self.told = engine.events().len();
+    }
+}
+
+/// How a precon fared over its games.
+#[derive(Default)]
+struct Piloted {
+    games: u32,
+    wins: u32,
+    /// Opponents outlasted.
+    outlasted: u32,
+    /// Games in which its commander was cast, and the sum of the rounds that took.
+    led: u32,
+    rounds: u32,
+    spells: u32,
+    turns: u32,
+    slips: u32,
+}
 
 /// Prints an answer that is not a pass or a payment, with the board it was given on.
 fn show(engine: &Engine, decision: &Decision, answer: &Answer, told: &mut usize) {
@@ -103,6 +186,7 @@ fn show(engine: &Engine, decision: &Decision, answer: &Answer, told: &mut usize)
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let precon = args.first().is_some_and(|mode| mode == "precon");
     let mode = match args.first().map(String::as_str) {
         Some("duel") => Mode::Duel,
         Some("giant") => Mode::Giant,
@@ -127,6 +211,11 @@ fn main() {
     let next = AtomicU64::new(0);
     let all: Mutex<BTreeMap<Slip, Vec<(u64, Finding)>>> = Mutex::new(BTreeMap::new());
     let ends = Mutex::new((0u64, 0u64, 0usize));
+    let log_dir = std::env::var("LOG").ok();
+    let piloted: Mutex<BTreeMap<usize, Piloted>> = Mutex::new(BTreeMap::new());
+    if precon {
+        eprintln!("{} precons", precons::count());
+    }
     let started = Instant::now();
     std::thread::scope(|scope| {
         for _ in 0..threads.min(games) {
@@ -142,7 +231,7 @@ fn main() {
                     let mut brains: Vec<Box<dyn SeatBrain>> = (0..seats)
                         .map(|at| {
                             let seat = PlayerId::from_index(at);
-                            if level == Level::VeryHard {
+                            if level != Level::Normal {
                                 paced_brain(level, seed, seat)
                             } else {
                                 brain(level, seed, seat, false)
@@ -150,13 +239,29 @@ fn main() {
                         })
                         .collect();
                     let begun = Instant::now();
-                    let setup = table(mode, seed).unwrap();
+                    let setup = if precon {
+                        {
+                            let decks = dealt(seed, seats)
+                                .into_iter()
+                                .map(precons::precon)
+                                .collect();
+                            precons::pod(seed, decks)
+                        }
+                    } else {
+                        table(mode, seed).unwrap()
+                    };
+                    let mut log = Log::default();
+                    let mut standings = Standings::default();
                     let mut told = 0;
                     let watched = with_knobs(knobs, || {
                         watch_game(setup, ANSWERS, &mut brains, |e, d, a| {
                             if trace.is_some() {
                                 show(e, d, a, &mut told);
                             }
+                            if log_dir.is_some() {
+                                log.answered(e, d, a);
+                            }
+                            standings.read(e);
                         })
                     });
                     eprintln!(
@@ -167,6 +272,63 @@ fn main() {
                         watched.findings.len(),
                         begun.elapsed().as_secs_f64()
                     );
+                    if let Some(dir) = &log_dir {
+                        let mut text = String::new();
+                        if precon {
+                            for (seat, at) in dealt(seed, seats).into_iter().enumerate() {
+                                let deck = precons::precon(at);
+                                text += &format!(
+                                    "s{seat}: {} ({}), by hand: {}\n",
+                                    deck.name,
+                                    deck.code,
+                                    deck.by_hand.join(", ")
+                                );
+                            }
+                        }
+                        if let Some(end) = &watched.end {
+                            log.catch_up(end);
+                        }
+                        text += log.text();
+                        text += &format!("result: {:?}\n", watched.result);
+                        for found in &watched.findings {
+                            text += &format!(
+                                "slip T{} s{} {:?}: {}\n",
+                                found.turn,
+                                found.seat.index(),
+                                found.slip,
+                                found.note
+                            );
+                        }
+                        std::fs::write(format!("{dir}/{seed}.log"), text).unwrap();
+                    }
+                    if let Some(end) = &watched.end {
+                        standings.read(end);
+                    }
+                    if precon && watched.result.is_ok() {
+                        let mut piloted = piloted.lock().unwrap();
+                        for (seat, at) in dealt(seed, seats).into_iter().enumerate() {
+                            let fared = &standings.seats[seat];
+                            let row = piloted.entry(at).or_default();
+                            let id = PlayerId::from_index(seat);
+                            row.games += 1;
+                            row.wins += u32::from(watched.result == Ok(GameResult::Winner(id)));
+                            let end = fared.lost.unwrap_or(u32::MAX);
+                            row.outlasted += standings
+                                .seats
+                                .iter()
+                                .filter(|other| other.lost.is_some_and(|lost| lost < end))
+                                .count() as u32;
+                            row.led += u32::from(fared.led.is_some());
+                            row.rounds += fared.led.map_or(0, |turn| turn.div_ceil(seats as u32));
+                            row.spells += fared.spells;
+                            row.turns += fared.lost.unwrap_or(watched.turns).div_ceil(seats as u32);
+                            row.slips += watched
+                                .findings
+                                .iter()
+                                .filter(|found| found.seat == id)
+                                .count() as u32;
+                        }
+                    }
                     let mut ends = ends.lock().unwrap();
                     ends.0 += 1;
                     ends.2 += watched.turns as usize;
@@ -217,5 +379,25 @@ fn main() {
                 finding.note
             );
         }
+    }
+    let piloted = piloted.lock().unwrap();
+    let mut rows: Vec<(&usize, &Piloted)> = piloted.iter().collect();
+    rows.sort_by(|(_, a), (_, b)| (a.outlasted * b.games).cmp(&(b.outlasted * a.games)));
+    for (at, row) in rows {
+        let deck = precons::precon(*at);
+        let of = |sum: u32| f64::from(sum) / f64::from(row.games);
+        println!(
+            "{:<34} {:<4} games {} wins {} outlasts {:.2} commander {:.0}% round {:.1} spells a round {:.2} slips {:.1} by hand {}",
+            deck.name,
+            deck.code,
+            row.games,
+            row.wins,
+            of(row.outlasted),
+            100.0 * of(row.led),
+            f64::from(row.rounds) / f64::from(row.led.max(1)),
+            f64::from(row.spells) / f64::from(row.turns.max(1)),
+            of(row.slips),
+            deck.by_hand.len()
+        );
     }
 }

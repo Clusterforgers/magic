@@ -18,10 +18,10 @@ use mtg_engine::{Decision, Engine, GameResult};
 
 use super::Slip;
 use crate::bot::apply_answer;
-use crate::brain::combat::{Attack, greedy_blocks, sure_damage};
+use crate::brain::combat::{Attack, eats, greedy_blocks, sure_damage};
 use crate::brain::eval::{Weights, creature_value, evaluate_with, player_standing};
 use crate::brain::seen::{Body, Seen};
-use crate::brain::sim::durable;
+use crate::brain::table::alike;
 use crate::brain::targets::{rank_targets, target_answer};
 use crate::brain::threat::{self, traits};
 use crate::brain::{Search, Settings};
@@ -51,7 +51,7 @@ pub(super) fn name(engine: &Engine, object: ObjectId) -> String {
 }
 
 /// The names of `objects`, in one string.
-fn names(engine: &Engine, objects: impl IntoIterator<Item = ObjectId>) -> String {
+pub(super) fn names(engine: &Engine, objects: impl IntoIterator<Item = ObjectId>) -> String {
     let all: Vec<String> = objects.into_iter().map(|id| name(engine, id)).collect();
     all.join(", ")
 }
@@ -137,7 +137,7 @@ fn settled_within(mut engine: Engine, seat: PlayerId, depth: u8) -> Engine {
 }
 
 /// `engine` once `answer` is given and everything has settled; `None` when the answer is refused.
-fn after(engine: &Engine, decision: &Decision, answer: &Answer) -> Option<Engine> {
+pub(super) fn after(engine: &Engine, decision: &Decision, answer: &Answer) -> Option<Engine> {
     let mut copy = engine.clone();
     apply_answer(&mut copy, decision, answer.clone()).ok()?;
     Some(settled(copy, decision.player))
@@ -160,13 +160,13 @@ fn won(engine: &Engine, seat: PlayerId) -> bool {
 }
 
 /// What stands on the table for `seat` in `engine`.
-fn standing(engine: &Engine, seat: PlayerId) -> f64 {
+pub(super) fn standing(engine: &Engine, seat: PlayerId) -> f64 {
     evaluate_with(&Seen::new(engine.state(), seat), PLAIN)
 }
 
 /// Whether nothing a player would see differs between `idle` and `done` but the seat's own mana, taps and spent card.
 fn same_table(idle: &Engine, done: &Engine, seat: PlayerId) -> bool {
-    if durable(idle, seat) != durable(done, seat) {
+    if !alike(idle, done, seat) {
         return false;
     }
     let (a, b) = (idle.state(), done.state());
@@ -284,23 +284,14 @@ pub(super) fn outcome(
     let spell = matches!(play, PriorityAction::CastSpell(_));
     let card = seen.card(played_object(play).unwrap_or(ObjectId(0)));
     let read = card.map_or_default(traits);
-    // A counterspell: what it answers.
-    if spell
-        && read.counter
-        && let Some(top) = before.state().stack().last()
-        && aimed
-            .iter()
-            .any(|target| target.object().is_some_and(|aim| aim.id == *top))
-    {
-        let what = name(before, *top);
-        if seen.controller(*top).is_some_and(|p| seen.is_teammate(p)) {
-            slips.push((Slip::CountersItself, note(String::new())));
-        } else if seen.mana_value(*top) <= 2
-            && threat::spell_threat(&seen, *top) < 6.0
-            && !aims_at_us(before, *top, seat)
-        {
-            slips.push((Slip::CountersHarmless, format!("{played} on {what}")));
-        }
+    if spell && read.counter {
+        slips.extend(countered(
+            before,
+            &seen,
+            &aimed,
+            played,
+            &note(String::new()),
+        ));
     }
     if same_table(&idle, &done, seat) {
         slips.push((
@@ -316,6 +307,10 @@ pub(super) fn outcome(
     if spell && read.removal && wasted_removal(before, &idle, &seen, &aimed) {
         slips.push((Slip::RemovalOfTheDying, note(String::new())));
     }
+    let library = |engine: &Engine| engine.state().zone(Zone::Library(seat)).len();
+    if library(&done) == 0 && library(&idle) > 0 {
+        slips.push((Slip::EmptiesLibrary, note(String::new())));
+    }
     let (had, has) = (standing(&idle, seat), standing(&done, seat));
     if has < had - 6.0 {
         let slip = if read.wipe {
@@ -325,10 +320,54 @@ pub(super) fn outcome(
         };
         slips.push((slip, note(format!(": {had:.0} to {has:.0}"))));
     }
+    let (ours, theirs) = power_lost(&idle, &done, seat);
+    if read.wipe && ours > theirs && has >= had - 6.0 {
+        slips.push((
+            Slip::WipesItself,
+            note(format!(": {ours} power lost for {theirs}")),
+        ));
+    }
     if let Some(change) = hurts_a_mate(&idle, &done, &seen) {
         slips.push((Slip::HurtsTeammate, note(format!(": {change:.1}"))));
     }
     slips
+}
+
+/// What is wrong with the counterspell `played` at `aimed`: it answers its own side, or a spell that does no harm.
+fn countered(
+    before: &Engine,
+    seen: &Seen<'_>,
+    aimed: &[Target],
+    played: &str,
+    note: &str,
+) -> Option<(Slip, String)> {
+    let top = before.state().stack().last()?;
+    let answers = |target: &Target| target.object().is_some_and(|aim| aim.id == *top);
+    if !aimed.iter().any(answers) {
+        return None;
+    }
+    if seen.controller(*top).is_some_and(|p| seen.is_teammate(p)) {
+        return Some((Slip::CountersItself, note.to_owned()));
+    }
+    let harmless = seen.mana_value(*top) <= 2
+        && threat::spell_threat(seen, *top) < 6.0
+        && !aims_at_us(before, *top, seen.seat());
+    let on = || format!("{played} on {}", name(before, *top));
+    harmless.then(|| (Slip::CountersHarmless, on()))
+}
+
+/// The power on the table that the side of `seat` and all its opponents have in `idle` and no more in `done`.
+fn power_lost(idle: &Engine, done: &Engine, seat: PlayerId) -> (i32, i32) {
+    let power = |engine: &Engine, own: bool| -> i32 {
+        let seen = Seen::new(engine.state(), seat);
+        let bodies = seen.bodies();
+        let side = bodies
+            .iter()
+            .filter(|body| body.is_creature() && seen.is_teammate(body.controller) == own);
+        side.map(|body| body.power().max(0)).sum()
+    };
+    let lost = |own| power(idle, own) - power(done, own);
+    (lost(true), lost(false))
 }
 
 /// Whether removal at `aimed` in `before` takes an opponent's creature that dies anyway: with the stack settled in
@@ -496,7 +535,7 @@ fn life_paid(engine: &Engine, decision: &Decision, answer: &Answer) -> Vec<(Slip
 }
 
 /// Whether `id` is a land as `seen` reads it.
-fn is_land(seen: &Seen<'_>, id: ObjectId) -> bool {
+pub(super) fn is_land(seen: &Seen<'_>, id: ObjectId) -> bool {
     seen.chars(id)
         .is_some_and(|chars| chars.types.contains(CardType::Land))
 }
@@ -621,19 +660,6 @@ fn win_held(engine: &Engine, decision: &Decision, options: &PriorityOptions) -> 
         }
     }
     None
-}
-
-/// Whether `blocker` can block `attacker`, kill it and live.
-fn eats(blocker: &Body, attacker: &Body) -> bool {
-    let first = |body: &Body| body.keys.first_strike || body.keys.double_strike;
-    let kills = |a: &Body, b: &Body| {
-        !b.keys.indestructible && a.power() > 0 && (a.keys.deathtouch || a.power() >= b.toughness())
-    };
-    attacker.blockable_by(blocker)
-        && !attacker.keys.menace
-        && !blocker.cant_block
-        && kills(blocker, attacker)
-        && (!kills(attacker, blocker) || (first(blocker) && !first(attacker)))
 }
 
 /// The slips of a declaration of attackers.

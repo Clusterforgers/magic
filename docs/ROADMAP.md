@@ -125,14 +125,11 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai61) The race wins four-seat pods of the duel decks on a live clock too, with the margin that takes (`Deep::doubt`: 46 ± 10% at 1, 56 ± 13% at 2) (`brain/race.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
-- [ ] (ai59) A bot picks the modes of a modal spell by the side each mode's target is on (`brain/aim`, `brain/choices.rs`)
-- [ ] (ai59a) Normal attacks the open player rather than one whose lone blocker has deathtouch, and double-blocks to kill (`brain/suite.rs`: `swing_at_the_open_player`, `double_block_to_kill`)
-- [ ] (ai59b) An ability that guesses (Cursed Scroll's name) or costs a card for a small swing is used only when it gains on average; `bot_sense` counts them as `AbilityForNothing` and `HurtsItself`
+- [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
-- [ ] (ai59d) `bot_sense` also reads a turn's mana spent before the main phase and a draw from an empty library (`sense/read.rs`)
-- [ ] (ai59e) Normal attacks an open player with creatures the aimed player's blockers hold off, without losing Commander pods (`bot_sense`: `SparesOpenPlayer`; `walls_elsewhere_do_not_stop_an_attack`; `examples/bot_tournament.rs`)
 - [ ] (st1a) One answer holds the `PlayerStats` of every circle member, in place of one request each (`docs/player-stats.md`, Wanted facts)
 - [ ] (st1b) `GameStats` answers a guest of that table by the seat's token (`docs/player-stats.md`, Wanted facts)
+- [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves
 

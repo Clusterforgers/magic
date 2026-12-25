@@ -84,6 +84,76 @@ pub enum Rule {
     SameLuck = 11,
     /// An optional cost is paid only when it changes something for the better.
     CostsLast = 12,
+    /// Cards a question shows are read, and kept, found, drawn or buried by what the seat needs.
+    Shown = 13,
+    /// A permanent that finds a card once, at the cost of itself or as it enters, is no engine.
+    FindsOnce = 14,
+    /// A permanent returned to hand is a tapped land first and never the one that asks.
+    Returns = 15,
+    /// Mana left over is spent on cards that replace themselves, and a source that pays for itself comes first.
+    SpareMana = 16,
+    /// A permanent counts as the same whatever the number the engine gave it.
+    SameTable = 17,
+    /// Blocks and attacks weigh engines and commanders beyond their bodies.
+    Keepers = 18,
+    /// Any number of permanents or targets are taken by side, and each is tapped or untapped by whose it is.
+    Sides = 19,
+    /// Several modes are chosen together, by the side their targets are on.
+    Modes = 20,
+    /// The land played is one that stays, by what it lets the seat cast and the colours it lacks.
+    Lands = 21,
+    /// A creature the attacked player's blockers hold off goes at a player who is open to it.
+    OpenPlayer = 22,
+    /// Two creatures block together when that kills.
+    Gangs = 23,
+    /// A second new hand goes back with a single land as well.
+    OneLand = 24,
+    /// What a sure kill does not need attacks another opponent.
+    Surplus = 25,
+    /// Life that the opponents' next attacks can take is not paid for a play.
+    ShortLife = 26,
+    /// A card chosen from a graveyard, a library or exile, or to be cast free, is the best of each tried, none by chance.
+    Singles = 27,
+    /// A target is chosen for each player that has one, and as many as a total allows.
+    EachPlayer = 28,
+    /// A planeswalker's ability that loses nothing is used, and an Equipment lying about is put on with the mana left.
+    Idle = 29,
+    /// A Vehicle is crewed, and a Mount saddled, by the least that is enough.
+    Crew = 30,
+    /// Cards of the hand are given where that may be none: the dearest onto the battlefield, spares for new cards.
+    Rummage = 31,
+    /// Cards a play lets the seat play from exile count for it.
+    FromExile = 32,
+    /// Mana held for an answer keeps a seat among several opponents from its own plays by a share of its worth.
+    Develop = 33,
+    /// A permanent whose worth the evaluation does not see is cast with mana nothing else uses.
+    Unspent = 34,
+    /// A spell that exiles itself is no wipe, and one that lets its caster play more is no fog.
+    Reads = 35,
+    /// An engine or a commander does not attack where a far lesser creature stops it.
+    Engines = 36,
+    /// A spell with X in its cost waits for an X worth its card.
+    SmallX = 37,
+    /// An artifact with nothing left to do is spent for its card or land with mana that is left over.
+    CashIn = 38,
+    /// The seat does not sweep the creatures away while most of them are its own.
+    OwnWipe = 39,
+    /// Every number of a short range is tried, not the ends and the middle alone.
+    Numbers = 40,
+    /// A process that may be repeated is looked at one time after the other, never to the end of the library.
+    Enough = 41,
+    /// Each opposing player a spell may hit is tried beside its likeliest targets.
+    Faces = 42,
+    /// A mana source or a search for lands is kept while the seat has few lands.
+    Ramp = 43,
+    /// A spell with any number of targets is tried with a few of them beside all.
+    Fewer = 44,
+    /// Cards parted into two piles for an opponent are parted evenly.
+    Piles = 45,
+    /// The tree search does not overrule the cast of a permanent that has no reason to wait.
+    Late = 46,
+    /// A sorcery that lasts for the turn alone is judged by the attack it makes.
+    Strikes = 47,
 }
 
 /// Whether the current thread plays by `rule`.

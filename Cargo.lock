@@ -1677,6 +1677,7 @@ name = "mtg-testkit"
 version = "0.1.0"
 dependencies = [
  "dhat",
+ "flate2",
  "mtg-cards",
  "mtg-core",
  "mtg-engine",

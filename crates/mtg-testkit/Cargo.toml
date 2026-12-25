@@ -19,5 +19,6 @@ workspace = true
 
 [dev-dependencies]
 dhat.workspace = true
+flate2.workspace = true
 proptest.workspace = true
 rstest.workspace = true

@@ -7,6 +7,7 @@ use mtg_engine::zones::Zone;
 
 use super::aim;
 use super::eval::{creature_value, permanent_value};
+use super::knobs::{Rule, follows};
 use super::seen::Seen;
 use crate::bot::rmt1_within_total;
 
@@ -266,4 +267,66 @@ pub fn target_answer(options: &TargetOptions, mut picked: Vec<Target>) -> Answer
     }
     picked.truncate(options.max.max(options.min) as usize);
     Answer::ChooseTargets(TargetChoice::Targets(rmt1_within_total(options, picked)))
+}
+
+/// `picked` with the first target alone of each player, for a specification that takes one for each of several players.
+fn kept_apart(options: &TargetOptions, picked: Vec<Target>) -> Vec<Target> {
+    let whose = |target: &Target| {
+        let at = options.legal.iter().position(|legal| legal == target)?;
+        options.apart.get(at).copied()
+    };
+    let mut taken = Vec::new();
+    picked
+        .into_iter()
+        .filter(|target| {
+            let Some(player) = whose(target) else {
+                return true;
+            };
+            let first = !taken.contains(&player);
+            taken.push(player);
+            first
+        })
+        .collect()
+}
+
+/// The most targets a set of the likeliest few is made of.
+const FEW: usize = 3;
+
+/// The sets of targets worth trying when more than one may be chosen: every one on the right side, or where either may
+/// be right the likeliest few alone, every one of the seat's side, every opposing one, and none where none is needed.
+/// Empty for a specification of one target or one whose targets share an amount or a trait.
+pub fn target_sets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Answer> {
+    let plain = options.max > 1
+        && options.together.is_none()
+        && options.divide.is_none()
+        && (follows(Rule::EachPlayer) || (options.apart.is_empty() && options.total.is_none()));
+    if !follows(Rule::Sides) || !plain {
+        return Vec::new();
+    }
+    let ranked = rank_targets(seen, options);
+    let all = |own: Option<bool>| {
+        let side = |target: &Target| own.is_none_or(|own| aim::own(seen, *target) == own);
+        let picked = kept_apart(options, ranked.iter().copied().filter(side).collect());
+        (picked.len() >= options.min as usize).then(|| target_answer(options, picked))
+    };
+    let likeliest = |count: usize| {
+        let picked = ranked.iter().copied().take(count.max(options.min as usize));
+        target_answer(options, picked.collect())
+    };
+    // The ranking holds the wrong side only as far as the least count needs it. Each target may cost mana or take its
+    // share of the damage: a few are tried beside them all.
+    if aim::of_options(seen, options).wants_own().is_some() {
+        let few = if follows(Rule::Fewer) { FEW } else { 0 };
+        let few = (1..ranked.len().min(few + 1)).map(likeliest);
+        return all(None).into_iter().chain(few).collect();
+    }
+    let first = likeliest(1);
+    let none = (options.min == 0).then(|| target_answer(options, Vec::new()));
+    std::iter::once(first)
+        .chain(
+            [all(Some(true)), all(Some(false)), none]
+                .into_iter()
+                .flatten(),
+        )
+        .collect()
 }

@@ -30,6 +30,10 @@ pub struct Traits {
     pub tokens_once: bool,
     /// It searches a library.
     pub tutor: bool,
+    /// Every ability of it that searches one does so once.
+    pub tutor_once: bool,
+    /// A spell that draws cards, searches a library or takes from the top of one.
+    pub finds: bool,
     /// A spell that counters a spell or ability.
     pub counter: bool,
     /// It destroys, exiles or damages one target.
@@ -49,22 +53,33 @@ pub struct Traits {
 }
 
 thread_local! {
-    /// Traits by card name, read once per thread.
-    static TRAITS: RefCell<HashMap<String, Traits>> = RefCell::new(HashMap::new());
+    /// Traits by card name, read once per thread, without and with [`Rule::Reads`].
+    static TRAITS: RefCell<[HashMap<String, Traits>; 2]> = RefCell::new(Default::default());
 }
 
 /// The traits of `card`, read from its rules (and kept by name).
 pub fn traits(card: &CardDefinition) -> Traits {
-    if let Some(found) = TRAITS.with(|cache| cache.borrow().get(&card.name).copied()) {
+    let reads = follows(Rule::Reads);
+    let at = usize::from(reads);
+    if let Some(found) = TRAITS.with(|cache| cache.borrow()[at].get(&card.name).copied()) {
         return found;
     }
-    let read = read_traits(card);
-    TRAITS.with(|cache| cache.borrow_mut().insert(card.name.clone(), read));
+    let read = read_traits(card, reads);
+    TRAITS.with(|cache| cache.borrow_mut()[at].insert(card.name.clone(), read));
     read
 }
 
+/// The rules of a spell that keep its caster or their team from harm, as they are written.
+const PROTECTS: [&str; 5] = [
+    "PlayersHave",
+    "LifeTotalCantChange",
+    "CantLose",
+    "LifeFloor",
+    "Cant {",
+];
+
 /// [`traits`] read afresh.
-fn read_traits(card: &CardDefinition) -> Traits {
+fn read_traits(card: &CardDefinition, reads: bool) -> Traits {
     let instant = card.types.contains(&CardType::Instant);
     let mut traits = Traits {
         permanent: !instant && !card.types.contains(&CardType::Sorcery),
@@ -77,11 +92,22 @@ fn read_traits(card: &CardDefinition) -> Traits {
             Ability::Keyword(Keyword::Flash) => traits.fast = true,
             Ability::Spell { targets, .. } => {
                 traits.counter |= has("Counter {");
+                traits.finds |= has("Search {") || has("Draw {") || has("LookAtTop {");
                 traits.tutor |= has("Search {");
                 traits.burn |= has("DealDamage");
                 if targets.is_empty() {
-                    traits.wipe |= has("Destroy {") || has("Exile {");
-                    traits.fog |= has("Rule") || has("Shield");
+                    let itself = if reads {
+                        text.matches("Exile { what: This").count()
+                    } else {
+                        0
+                    };
+                    traits.wipe |= has("Destroy {") || text.matches("Exile {").count() > itself;
+                    let protects = if reads {
+                        PROTECTS.iter().any(|word| has(word))
+                    } else {
+                        has("Rule")
+                    };
+                    traits.fog |= protects || has("Shield");
                 } else {
                     traits.removal |= has("Destroy {") || has("Exile {") || has("DealDamage");
                     traits.trick |= has("Continuous");
@@ -99,7 +125,10 @@ fn read_traits(card: &CardDefinition) -> Traits {
                     traits.tokens_once = once && (!traits.tokens || traits.tokens_once);
                     traits.tokens = true;
                 }
-                traits.tutor |= has("Search {");
+                if has("Search {") {
+                    traits.tutor_once = once && (!traits.tutor || traits.tutor_once);
+                    traits.tutor = true;
+                }
                 if !targets.is_empty() {
                     traits.removal |= has("Destroy {") || has("Exile {") || has("DealDamage");
                 }
@@ -188,7 +217,7 @@ pub fn engine_value(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     if traits.tokens && !(one_shot && traits.tokens_once) {
         value += 4.0;
     }
-    if traits.tutor {
+    if traits.tutor && !(follows(Rule::FindsOnce) && traits.tutor_once) {
         value += 3.0;
     }
     if traits.removal && traits.permanent {
