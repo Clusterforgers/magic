@@ -24,9 +24,23 @@
                 }
               },
               {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": { "count": 2 } }]
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "moved2" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    {
+                      "DelayedTrigger": {
+                        "when": { "StepBegins": { "step": "Upkeep" } },
+                        "effects": [{ "Draw": { "count": 2 } }]
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -1879,7 +1879,9 @@ impl Walk<'_, '_> {
                 *self.known = false;
                 return;
             }
-            if self.whole == Whole::Targets && spec["what"].get("Object").is_some() {
+            let object = spec["what"].get("Object").is_some()
+                || super::clread18_suspended::permanent_or(&spec["what"]).is_some();
+            if self.whole == Whole::Targets && object {
                 *value = self.stand(&name, false);
                 return;
             }

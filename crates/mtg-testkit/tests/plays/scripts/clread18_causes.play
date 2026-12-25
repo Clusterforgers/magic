@@ -1,0 +1,333 @@
+=== Corrosive Ooze: destroyed in answer, the Equipment still goes at end of combat
+players 2
+at 5 1 Main1
+bf 0 Corrosive Ooze; Mountain
+bf 1 Grizzly Bears; Bonesplitter !a1.0; Mountain
+hand 1 Shock
+do
+until Att
+attack Grizzly Bears>0
+until Blk
+block Corrosive Ooze>Grizzly Bears
+cast Shock > Corrosive Ooze
+settle
+count 1 Bonesplitter 1
+until Main2
+count 1 Bonesplitter 0
+=== Corrosive Ooze: only the Equipment on the blocker that has it goes
+players 2
+at 5 0 Main1
+bf 0 Corrosive Ooze; Loxodon Warhammer
+bf 1 Grizzly Bears; Bonesplitter !a1.0; Hill Giant; Loxodon Warhammer
+do
+until Att
+attack Corrosive Ooze>1
+until Blk
+block Grizzly Bears>Corrosive Ooze; Hill Giant>Corrosive Ooze
+until Dmg
+damage Grizzly Bears=0; Hill Giant=2
+until Main2
+count 1 Bonesplitter 0
+count 1 Loxodon Warhammer 1
+count 0 Loxodon Warhammer 1
+=== Fight or Flight: a land that becomes a creature after the piles can't attack
+players 2
+at 5 1 Main1
+bf 0 Fight or Flight
+bf 1 Grizzly Bears; Hill Giant; Mutavault; Mountain
+do
+until Begin
+settle
+cards Grizzly Bears
+settle
+opt 0
+settle
+act Mutavault
+settle
+until Att
+refuse attack Hill Giant>0
+refuse attack Mutavault>0
+attack Grizzly Bears>0
+=== Stand or Fall: a land that becomes a creature after the piles can't block
+players 2
+at 5 0 Main1
+bf 0 Stand or Fall; Serra Paladin
+bf 1 Grizzly Bears; Hill Giant; Mutavault; Mountain
+do
+until Begin
+settle
+cards Grizzly Bears
+settle
+opt 0
+settle
+pass
+act Mutavault
+settle
+until Att
+attack Serra Paladin>1
+until Blk
+refuse block Hill Giant>Serra Paladin
+refuse block Mutavault>Serra Paladin
+block Grizzly Bears>Serra Paladin
+=== Foreboding Steamboat: the attack puts the card into the graveyard without asking, and only then investigates
+players 2
+at 5 0 Main1
+bf 0 Swamp*5; Grizzly Bears; Hill Giant; Serra Angel
+bf 1 Mogg Fanatic
+hand 0 Foreboding Steamboat
+do
+cast Foreboding Steamboat
+settle
+cards Grizzly Bears; Hill Giant
+settle
+zone exile Grizzly Bears; Hill Giant; Mogg Fanatic
+until 7.Main1
+act Foreboding Steamboat
+settle
+until Att
+attack Foreboding Steamboat>1
+settle
+cards Mogg Fanatic
+settle
+zone gy 1 Mogg Fanatic
+zone exile Grizzly Bears; Hill Giant
+count 0 Clue 1
+=== Hallowed Respite: a permanent that comes back as no creature gets a counter
+players 2
+bf 0 Plains; Island*3; Mutavault
+hand 0 Hallowed Respite
+do
+act Mutavault
+settle
+cast Hallowed Respite > Mutavault
+settle
+on Mutavault +1/+1 1
+untapped Mutavault
+=== Hallowed Respite: theirs is tapped and gets none
+players 2
+bf 0 Plains; Island
+bf 1 Hill Giant
+hand 0 Hallowed Respite
+do
+cast Hallowed Respite > Hill Giant
+settle
+on Hill Giant +1/+1 0
+tapped Hill Giant
+=== Truce: life for each card not drawn, a stopped draw counts as not drawn
+players 2
+bf 0 Plains*3
+bf 1 Spirit of the Labyrinth
+hand 0 Truce
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Truce
+resolve
+num 2
+num 1
+settle
+size hand 0 1
+size hand 1 1
+life 0 22
+life 1 22
+=== Temporary Truce: the same
+players 2
+bf 0 Plains*2
+bf 1 Spirit of the Labyrinth
+hand 0 Temporary Truce
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Temporary Truce
+resolve
+num 2
+num 0
+settle
+size hand 0 1
+size hand 1 0
+life 0 22
+life 1 24
+=== Lat-Nam's Legacy: nothing to shuffle, nothing drawn
+players 2
+bf 0 Island*2
+hand 0 Lat-Nam's Legacy
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Lat-Nam's Legacy
+settle
+until 2.Draw
+size hand 0 0
+=== Lat-Nam's Legacy: a card shuffled away draws two at the next upkeep
+players 2
+bf 0 Island*2
+hand 0 Lat-Nam's Legacy; Swamp
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Lat-Nam's Legacy
+settle
+until 2.Draw
+size hand 0 2
+=== Catti-brie of Mithral Hall: the counters are the cost
+players 2
+at 5 0 Main1
+bf 0 Catti-brie of Mithral Hall !p3; Plains*2
+bf 1 Hill Giant
+do
+until Att
+attack Catti-brie of Mithral Hall>1
+until Blk
+block Hill Giant>Catti-brie of Mithral Hall
+act Catti-brie of Mithral Hall > Hill Giant
+on Catti-brie of Mithral Hall +1/+1 0
+settle
+count 1 Hill Giant 0
+=== Drain Life: no more life than the creature's toughness
+players 2
+bf 0 Swamp*6
+bf 1 Hill Giant
+hand 0 Drain Life
+do
+cast Drain Life
+num 4
+target Hill Giant
+settle
+life 0 23
+=== Drain Life: no more life than the planeswalker's loyalty
+players 2
+bf 0 Swamp*6
+bf 1 Kaya, Ghost Assassin !l2
+hand 0 Drain Life
+do
+cast Drain Life
+num 4
+target Kaya, Ghost Assassin
+settle
+life 0 22
+=== Collision of Realms: who shuffled no nontoken creature reveals nothing
+players 2
+bf 0 Mountain*7; Grizzly Bears
+bf 1 Plains*2
+hand 0 Collision of Realms
+hand 1 Raise the Alarm
+lib 0 Forest*3
+lib 1 Mogg Fanatic; Forest*3
+do
+pass
+cast Raise the Alarm
+settle
+cast Collision of Realms
+settle
+count 0 Grizzly Bears 1
+count 1 Mogg Fanatic 0
+=== Collision of Realms: a commander put into the command zone was not shuffled
+players 2
+commander
+at 5 1 Main1
+bf 0 Mountain*7; Grizzly Bears
+cmd 1 Isamaru, Hound of Konda
+bf 1 Plains
+hand 0 Collision of Realms
+lib 0 Forest*3
+lib 1 Mogg Fanatic; Forest*3
+do
+cast Isamaru, Hound of Konda
+settle
+until 6.Main1
+cast Collision of Realms
+settle
+y
+settle
+count 0 Grizzly Bears 1
+count 1 Mogg Fanatic 0
+=== Cryptic Pursuit: a face-down instant card that dies is exiled and may be cast
+players 2
+bf 0 Cryptic Pursuit; Mountain*4
+hand 0 Shock; Shock
+lib 0 Lava Spike; Forest
+do
+cast Shock > p1
+settle
+cast Shock > ?Lava Spike
+settle
+can exile:Lava Spike
+=== Cryptic Pursuit: a face-down creature card stays in the graveyard
+players 2
+bf 0 Cryptic Pursuit; Mountain*4
+hand 0 Shock; Shock
+lib 0 Hill Giant; Forest
+do
+cast Shock > p1
+settle
+cast Shock > ?Hill Giant
+settle
+zone gy 0 Shock; Shock; Hill Giant
+=== Diabolic Servitude: the creature that died is exiled, the enchantment comes back
+players 2
+bf 0 Swamp*4; Mountain
+gy 0 Grizzly Bears
+hand 0 Diabolic Servitude; Shock
+do
+cast Diabolic Servitude
+settle
+target Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+zone exile Grizzly Bears
+zone hand 0 Diabolic Servitude
+=== Diabolic Servitude: destroyed, it takes the creature along
+players 2
+bf 0 Swamp*4; Plains*2
+gy 0 Grizzly Bears
+hand 0 Diabolic Servitude; Disenchant
+do
+cast Diabolic Servitude
+settle
+target Grizzly Bears
+settle
+cast Disenchant > Diabolic Servitude
+settle
+zone exile Grizzly Bears
+zone gy 0 Diabolic Servitude; Disenchant
+=== Frantic Scapegoat: the suspicion moves to the other creature
+players 2
+bf 0 Mountain*2; Forest*2
+hand 0 Frantic Scapegoat; Grizzly Bears
+do
+cast Frantic Scapegoat
+settle
+cast Grizzly Bears
+settle
+y
+settle
+is Grizzly Bears Menace
+isnt Frantic Scapegoat Menace
+=== Frantic Scapegoat: the other creature is gone, the goat stays suspected
+players 2
+bf 0 Mountain*3; Forest*2
+hand 0 Frantic Scapegoat; Grizzly Bears; Shock
+do
+cast Frantic Scapegoat
+settle
+cast Grizzly Bears
+resolve
+cast Shock > Grizzly Bears
+settle
+y
+settle
+is Frantic Scapegoat Menace
+=== Timecrafting: X time counters come off a suspended card
+players 2
+bf 0 Island*3; Mountain*3
+hand 0 Deep-Sea Kraken; Timecrafting
+do
+suspend Deep-Sea Kraken
+settle
+cast Timecrafting
+mode 0
+num 2
+target exile:Deep-Sea Kraken
+settle
+on exile:Deep-Sea Kraken time 7

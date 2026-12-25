@@ -510,6 +510,24 @@ impl Script<'_> {
                     found.push((on.saying(said), false));
                 }
             }
+            // "Target permanent with a time counter on it or suspended card".
+            if !many
+                && let Some(sel) = super::clread18_suspended::permanent_or(what)
+                && let Some(on) = self.lit(&on, "target")
+            {
+                for (on, _) in self.group(sel, false, &on) {
+                    if let Some(on) = self.lit(&on, "or suspended card") {
+                        let said = Said {
+                            now: vec![name.clone()],
+                            was: Vec::new(),
+                            nouns: Vec::new(),
+                            many,
+                            player: false,
+                        };
+                        found.push((on.saying(said), false));
+                    }
+                }
+            }
             // Several cards of one graveyard: "two target cards from an opponent's graveyard".
             let one_grave = what
                 .get("Together")

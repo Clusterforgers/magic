@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 use super::blame;
 use super::blocks;
+use super::clread18_joined::{joined_parts, said_alike};
 use super::{ClauseReport, ClauseState, Stray};
 use crate::ability::Ability;
 
@@ -560,6 +561,7 @@ impl<'a> Pairer<'a> {
         self.exact();
         self.blocks();
         self.clx_toward();
+        self.clread18_joined();
         self.leftovers();
         self.tables();
         self.r5g_escalate();
@@ -1403,6 +1405,63 @@ impl<'a> Pairer<'a> {
         let attached =
             || serde_json::to_string(ability).is_ok_and(|data| data.contains("\"Attached\""));
         !(named && attached()) && clx_says(ability, text)
+    }
+
+    /// A clause that joins static abilities stands for them together: each sentence it comes apart into is one of them.
+    fn clread18_joined(&mut self) {
+        let abilities = self.abilities;
+        let free: Vec<usize> = (0..abilities.len())
+            .filter(|&at| {
+                !self.taken[at]
+                    && matches!(
+                        abilities[at],
+                        Ability::Static { .. }
+                            | Ability::Rule { .. }
+                            | Ability::CostModifier { .. }
+                            | Ability::Replacement { .. }
+                    )
+            })
+            .collect();
+        if free.len() < 2 {
+            return;
+        }
+        for slot in self.open_slots(&[ClauseKind::Static]) {
+            if self.is_block_slot(slot) {
+                continue;
+            }
+            let text = unflavored(&self.slots[slot]).to_owned();
+            for parts in joined_parts(&text) {
+                let mut held: Vec<usize> = Vec::new();
+                for part in &parts {
+                    let ways = said_alike(part);
+                    let one = free.iter().copied().find(|at| {
+                        !self.taken[*at] && !held.contains(at) && {
+                            let written = self.written(*at);
+                            ways.iter().any(|way| {
+                                written.iter().any(|variant| self.same(variant, way))
+                                    || self.clx_reads(&abilities[*at], way)
+                            })
+                        }
+                    });
+                    let Some(at) = one else {
+                        break;
+                    };
+                    held.push(at);
+                }
+                if held.len() < parts.len() {
+                    continue;
+                }
+                held.sort_unstable();
+                let first = held[0];
+                self.settle(first, slot, ClauseState::Reads { ability: first });
+                for &at in &held[1..] {
+                    self.taken[at] = true;
+                    self.slot_of[at] = Some(slot);
+                    self.places[at] = self.places[first];
+                }
+                break;
+            }
+        }
     }
 
     /// The line that names the chapter of an ability and says what the ability does; another of its chapters may read it

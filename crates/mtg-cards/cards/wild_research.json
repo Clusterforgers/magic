@@ -13,8 +13,8 @@
             "effects": [
               { "Search": { "filter": [{ "Type": "Enchantment" }], "reveal": true, "as": "found" } },
               { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-              { "Shuffle": {} },
-              { "Discard": { "random": true } }
+              { "Discard": { "random": true } },
+              { "Shuffle": {} }
             ]
           }
         },
@@ -24,8 +24,8 @@
             "effects": [
               { "Search": { "filter": [{ "Type": "Instant" }], "reveal": true, "as": "found" } },
               { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-              { "Shuffle": {} },
-              { "Discard": { "random": true } }
+              { "Discard": { "random": true } },
+              { "Shuffle": {} }
             ]
           }
         }

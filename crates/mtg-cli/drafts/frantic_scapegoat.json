@@ -29,9 +29,34 @@
               {
                 "May": {
                   "effects": [
-                    { "Choose": { "from": "Triggering", "as": "scapegoat" } },
-                    { "Suspect": { "what": { "Bound": "scapegoat" } } },
-                    { "Unsuspect": { "what": "This" } }
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "Is": "Triggering" },
+                            { "Type": "Creature" },
+                            { "Not": "Suspected" }
+                          ]
+                        },
+                        "as": "scapegoat"
+                      }
+                    },
+                    {
+                      "If": {
+                        "condition": {
+                          "CountOf": {
+                            "subject": { "Bound": "scapegoat" },
+                            "selector": [],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
+                          { "Suspect": { "what": { "Bound": "scapegoat" } } },
+                          { "Unsuspect": { "what": "This" } }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

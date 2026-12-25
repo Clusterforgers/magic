@@ -614,6 +614,33 @@ fn beheld_words(listed: &[(usize, &Ability)], face: usize) -> Option<String> {
     })
 }
 
+/// The abilities one clause joins are held to it together: each is a part of the clause, and one that says something
+/// else leaves the clause to nobody.
+#[rstest::rstest]
+#[case::two_subjects("Gruul Spellbreaker", "Hexproof", "Shroud", 2)]
+#[case::two_conditions("Geistlight Snare", "Spirit", "Zombie", 2)]
+#[case::two_verbs("Dragon's Rage Channeler", "\"right\":4", "\"right\":5", 2)]
+#[case::a_list("Tek", "Swamp", "Desert", 5)]
+fn a_clause_that_joins_abilities_is_held_to_each_part(
+    #[case] name: &str,
+    #[case] word: &str,
+    #[case] other: &str,
+    #[case] parts: usize,
+) {
+    let library = hand_written();
+    let printed = printed()
+        .into_iter()
+        .find(|card| card.name == name)
+        .unwrap();
+    let rules = library.card(&printed.oracle_id).unwrap();
+    let held = |rules: &Card| mtg_cards::proposal::joined_abilities(rules, &printed).len();
+    assert_eq!(held(rules), parts, "as printed");
+    let text = serde_json::to_string(rules).unwrap();
+    assert!(text.contains(word), "{word} is in {text}");
+    let wrong: Card = serde_json::from_str(&text.replacen(word, other, 1)).unwrap();
+    assert_eq!(held(&wrong), 0, "with {other} for {word}");
+}
+
 /// How many abilities of the hand-written card the renderer writes, and each one not written as a clause of the card.
 #[allow(clippy::too_many_lines)]
 fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usize, Vec<String>) {
@@ -866,6 +893,10 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
                 same_written_text(variant, text) || same_written_text(&shown(variant), text)
             })
         }) && !wanted.iter().any(|text| written_toward(ability, text))
+            // The abilities one clause joins are held to its parts by the checker (Gruul Spellbreaker).
+            && !mtg_cards::proposal::joined_abilities(by_hand, printed)
+                .iter()
+                .any(|each| std::ptr::eq(*each, ability))
         {
             missing.push(format!(
                 "{}: none of {written:?} is in {wanted:?}",

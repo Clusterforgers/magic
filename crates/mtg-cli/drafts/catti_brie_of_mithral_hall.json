@@ -25,7 +25,15 @@
         },
         {
           "Activated": {
-            "cost": "{1}",
+            "cost": [
+              { "Mana": "{1}" },
+              {
+                "RemoveCounters": {
+                  "counter": "+1/+1",
+                  "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
+                }
+              }
+            ],
             "targets": [
               {
                 "what": {
@@ -38,20 +46,7 @@
               }
             ],
             "effects": [
-              {
-                "Let": {
-                  "as": "removed",
-                  "amount": { "Counters": { "on": "This", "counter": "+1/+1" } }
-                }
-              },
-              { "RemoveAllCounters": { "from": "This", "counter": "+1/+1" } },
-              {
-                "DealDamage": {
-                  "source": "This",
-                  "to": { "Target": 0 },
-                  "amount": { "Bound": "removed" }
-                }
-              }
+              { "DealDamage": { "to": { "Target": 0 }, "amount": { "RemovedThisWay": "+1/+1" } } }
             ]
           }
         }

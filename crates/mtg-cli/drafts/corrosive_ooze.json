@@ -33,9 +33,8 @@
                 "Bind": {
                   "what": {
                     "Each": [
-                      { "Type": "Creature" },
-                      { "HasAttached": [{ "Subtype": "Equipment" }] },
-                      { "AnyOf": [{ "BlockedBy": "This" }, { "Blocks": "This" }] }
+                      { "AnyOf": [{ "Is": "Triggering" }, { "Is": "Against" }] },
+                      { "Not": "This" }
                     ]
                   },
                   "as": "that_creature"

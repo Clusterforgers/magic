@@ -14,7 +14,7 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }, { "Not": "Token" }],
+                "what": [{ "Type": "Creature" }, { "Not": "Token" }, { "ControlledBy": "You" }],
                 "to": "Battlefield"
               }
             },

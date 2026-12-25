@@ -44,11 +44,21 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": "DamageDealtThisWay",
-                      "op": "Le",
-                      "right": { "Bound": "cap" }
-                    }
+                    "Any": [
+                      {
+                        "Matches": {
+                          "subject": { "Target": 0 },
+                          "selector": [{ "Type": "Battle" }]
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": "DamageDealtThisWay",
+                          "op": "Le",
+                          "right": { "Bound": "cap" }
+                        }
+                      }
+                    ]
                   },
                   "then": [{ "GainLife": { "amount": "DamageDealtThisWay" } }],
                   "otherwise": [{ "GainLife": { "amount": { "Bound": "cap" } } }]

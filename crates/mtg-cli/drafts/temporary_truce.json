@@ -22,12 +22,21 @@
                         "as": "n"
                       }
                     },
-                    { "Draw": { "who": { "Bound": "player" }, "count": { "ChosenAs": "n" } } },
+                    {
+                      "Draw": {
+                        "who": { "Bound": "player" },
+                        "count": { "ChosenAs": "n" },
+                        "as": "drawn"
+                      }
+                    },
                     {
                       "GainLife": {
                         "who": { "Bound": "player" },
                         "amount": {
-                          "Times": { "by": 2, "of": { "Difference": [2, { "ChosenAs": "n" }] } }
+                          "Times": {
+                            "by": 2,
+                            "of": { "Difference": [2, { "Bound": "drawn~moved" }] }
+                          }
                         }
                       }
                     }
