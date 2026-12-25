@@ -71,9 +71,9 @@ fn a_clause_that_reads_back_as_other_text_is_not_offered_or_drafted(
         true,
         false,
     );
-    let whole = match marked {
-        Ok(true) => Err(W2aSkip::Differs),
-        other => other,
+    let whole = match refused {
+        Some(_) => Err(W2aSkip::Differs),
+        None => Ok(false),
     };
     assert_eq!(drafted.map(|promotion| promotion.differs), whole);
     // With `--differs` the same card is a draft, marked exactly when a clause reads back as other text; rules the checks
