@@ -206,6 +206,7 @@ fn main() {
                             .collect();
                         let options = PlayOptions {
                             max_answers: 30_000,
+                            auto_pass: true,
                             ..PlayOptions::default()
                         };
                         let result =

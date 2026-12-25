@@ -7,12 +7,17 @@ use std::collections::HashMap;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::GameRule;
+use mtg_cards::refs::{Ref, Selector};
+use mtg_cards::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::eval::{creature_value, permanent_value};
 use super::knobs::{Rule, follows};
+use super::rules;
 use super::seen::{Body, Seen};
 
 /// What a card does, read once from its rules.
@@ -69,14 +74,18 @@ pub fn traits(card: &CardDefinition) -> Traits {
     read
 }
 
-/// The rules of a spell that keep its caster or their team from harm, as they are written.
-const PROTECTS: [&str; 5] = [
-    "PlayersHave",
-    "LifeTotalCantChange",
-    "CantLose",
-    "LifeFloor",
-    "Cant {",
-];
+/// Whether `rule` keeps a spell's caster or their team from harm.
+fn protects(rule: &GameRule) -> bool {
+    matches!(
+        rule,
+        GameRule::PlayersHave { .. }
+            | GameRule::LifeTotalCantChange(_)
+            | GameRule::CantLoseLife { .. }
+            | GameRule::CantLoseGame { .. }
+            | GameRule::LifeFloor { .. }
+            | GameRule::Cant { .. }
+    )
+}
 
 /// [`traits`] read afresh.
 fn read_traits(card: &CardDefinition, reads: bool) -> Traits {
@@ -86,51 +95,52 @@ fn read_traits(card: &CardDefinition, reads: bool) -> Traits {
         ..Traits::default()
     };
     for rule in &card.rules {
-        let text = format!("{:?}", rule.effects());
-        let has = |word: &str| text.contains(word);
+        let has = |look: &dyn Fn(&Effect) -> bool| rules::any(rule.effects(), look);
         match rule.as_ref() {
             Ability::Keyword(Keyword::Flash) => traits.fast = true,
             Ability::Spell { targets, .. } => {
-                traits.counter |= has("Counter {");
-                traits.finds |= has("Search {") || has("Draw {") || has("LookAtTop {");
-                traits.tutor |= has("Search {");
-                traits.burn |= has("DealDamage");
+                traits.counter |= has(&|effect| matches!(effect, Effect::Counter { .. }));
+                traits.finds |= has(&|effect| {
+                    rules::searches(effect)
+                        || rules::draws(effect)
+                        || matches!(effect, Effect::LookAtTop { .. })
+                });
+                traits.tutor |= has(&rules::searches);
+                traits.burn |= has(&|effect| matches!(effect, Effect::DealDamage { .. }));
                 if targets.is_empty() {
-                    let itself = if reads {
-                        text.matches("Exile { what: This").count()
-                    } else {
-                        0
-                    };
-                    traits.wipe |= has("Destroy {") || text.matches("Exile {").count() > itself;
-                    let protects = if reads {
-                        PROTECTS.iter().any(|word| has(word))
-                    } else {
-                        has("Rule")
-                    };
-                    traits.fog |= protects || has("Shield");
+                    traits.wipe |= has(&|effect| match effect {
+                        Effect::Destroy { .. } => true,
+                        Effect::Exile { what, .. } => !(reads && *what == Ref::This),
+                        _ => false,
+                    });
+                    traits.fog |= has(&|effect| match effect {
+                        Effect::Rule { rule, .. } => !reads || protects(rule),
+                        Effect::Shield { .. } => true,
+                        _ => false,
+                    });
                 } else {
-                    traits.removal |= has("Destroy {") || has("Exile {") || has("DealDamage");
-                    traits.trick |= has("Continuous");
+                    traits.removal |= has(&rules::removes);
+                    traits.trick |= has(&|effect| matches!(effect, Effect::Continuous { .. }));
                 }
             }
             Ability::Triggered { targets, .. } | Ability::Activated { targets, .. }
                 if !rule.is_mana_ability() =>
             {
                 let once = happens_once(rule);
-                if has("Draw {") {
+                if has(&rules::draws) {
                     traits.draws_once = once && (!traits.draws || traits.draws_once);
                     traits.draws = true;
                 }
-                if has("CreateToken") {
+                if has(&rules::makes_tokens) {
                     traits.tokens_once = once && (!traits.tokens || traits.tokens_once);
                     traits.tokens = true;
                 }
-                if has("Search {") {
+                if has(&rules::searches) {
                     traits.tutor_once = once && (!traits.tutor || traits.tutor_once);
                     traits.tutor = true;
                 }
                 if !targets.is_empty() {
-                    traits.removal |= has("Destroy {") || has("Exile {") || has("DealDamage");
+                    traits.removal |= has(&rules::removes);
                 }
             }
             _ => {}
@@ -144,12 +154,11 @@ fn read_traits(card: &CardDefinition, reads: bool) -> Traits {
 /// to enter or leave.
 fn happens_once(rule: &Ability) -> bool {
     match rule {
-        Ability::Activated { cost, .. } => format!("{cost:?}").contains("SacrificeSelf"),
-        Ability::Triggered { when, .. } => {
-            let when = format!("{when:?}");
-            (when.starts_with("Enters") || when.starts_with("ZoneChange"))
-                && when.contains("[This]")
-        }
+        Ability::Activated { .. } => rules::gives_itself_up(rule),
+        Ability::Triggered {
+            when: TriggerPattern::ZoneChange { what, .. },
+            ..
+        } => *what == Selector::this(),
         _ => false,
     }
 }

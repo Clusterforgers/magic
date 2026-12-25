@@ -306,6 +306,7 @@ fn fight(plan: &FightPlan, cards: &[Vec<String>], seed: u64, heroes: Level) -> F
         .collect();
     let options = PlayOptions {
         max_answers: 60_000,
+        auto_pass: true,
         runaway_fails: true,
         ..PlayOptions::default()
     };

@@ -1,14 +1,21 @@
 //! What the seat needs from its hand and library: how much a land or a spell is worth to it, by the lands it has in
 //! play and in hand, the colours they lack and what it can cast soon; and where the cards it is asked about go.
 
-use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_cards::cost::CostItem;
+use mtg_cards::effect::{Destination, Effect, Produce};
+use mtg_cards::keyword::Keyword;
+use mtg_cards::refs::Pred;
+use mtg_cards::trigger::ReplaceBy;
+use mtg_cards::{AbilityDef, CardDefinition};
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
+use mtg_core::mana::ManaType;
 use mtg_engine::zones::Zone;
 
 use super::knobs::{Rule, follows};
+use super::rules;
 use super::seen::Seen;
 use super::threat::traits;
 
@@ -34,7 +41,7 @@ pub enum Goes {
 }
 
 /// The effects of what resolves now and of `source`, as their rules write them.
-fn asking<'s>(seen: &'s Seen<'_>, source: ObjectId) -> impl Iterator<Item = String> + 's {
+fn asking<'s>(seen: &'s Seen<'_>, source: ObjectId) -> impl Iterator<Item = Vec<&'s Effect>> {
     let state = seen.state();
     let last = seen.stack().last().copied();
     let objects = last.into_iter().chain(std::iter::once(source));
@@ -42,20 +49,31 @@ fn asking<'s>(seen: &'s Seen<'_>, source: ObjectId) -> impl Iterator<Item = Stri
         .filter_map(|id| state.object(id))
         .filter_map(|object| {
             if let Some(ability) = object.ability() {
-                return Some(format!("{:?}", ability.rules().effects()));
+                return Some(rules::each(ability.rules().effects()));
             }
             let mut rules = object.card().rules.iter();
             let spell = rules.find(|rule| matches!(rule.as_ref(), Ability::Spell { .. }))?;
-            Some(format!("{:?}", spell.effects()))
+            Some(rules::each(spell.effects()))
         })
+}
+
+/// Whether `effect` makes a player discard, as the price of what follows included.
+fn discards(effect: &Effect) -> bool {
+    match effect {
+        Effect::Discard { .. } => true,
+        Effect::Pay { cost, .. } => {
+            let discard = |item: &CostItem| matches!(item, CostItem::Discard { .. });
+            cost.0.iter().any(discard)
+        }
+        _ => false,
+    }
 }
 
 /// Whether what resolves now draws cards after it asked for discards: as many again, or so.
 pub fn redraws(seen: &Seen<'_>, source: ObjectId) -> bool {
     asking(seen, source).any(|effects| {
-        effects
-            .split_once("Discard {")
-            .is_some_and(|(_, then)| then.contains("Draw {"))
+        let mut then = effects.into_iter().skip_while(|effect| !discards(effect));
+        then.any(rules::draws)
     })
 }
 
@@ -68,56 +86,99 @@ pub fn waits(seen: &Seen<'_>, id: ObjectId) -> bool {
     if card.subtypes.iter().any(|kind| kind.0 == "Aura") {
         return super::aim::of_attached(card).wants_own().is_none();
     }
-    let mut rules = card.rules.iter().map(|rule| format!("{rule:?}"));
-    let enters = rules.any(|rule| {
-        let itself = rule.split_once("ZoneChange {").is_some_and(|(_, moved)| {
-            moved
-                .split_once("to: Some(Battlefield)")
-                .is_some_and(|(what, _)| what.contains("This"))
-        });
-        rule.contains("AsCopy")
-            || rule.contains("Devour")
-            || (rule.starts_with("Triggered") && itself)
-    });
     let again = seen.battlefield().iter().any(|other| {
         seen.controller(*other) == Some(seen.seat())
             && seen.card(*other).is_some_and(|out| out.name == card.name)
     });
-    enters || again
+    works_as_it_enters(card) || again
+}
+
+/// Whether `card` does its work as it enters: it triggers on itself, copies something or devours.
+fn works_as_it_enters(card: &CardDefinition) -> bool {
+    card.rules.iter().any(|rule| match rule.as_ref() {
+        Ability::Triggered { when, .. } => {
+            rules::waits_for_entry(when, &|what| rules::asks(what, &|pred| *pred == Pred::This))
+        }
+        Ability::Replacement { by, .. } => {
+            matches!(
+                by,
+                ReplaceBy::AsCopy { .. }
+                    | ReplaceBy::R7071ExileTwoAsCopy { .. }
+                    | ReplaceBy::Devour { .. }
+            )
+        }
+        Ability::Keyword(Keyword::Devour { .. }) => true,
+        _ => false,
+    })
 }
 
 /// Where the first cards that what resolves now moves go, read from its rules; `source` is what asks.
 pub fn goes(seen: &Seen<'_>, source: ObjectId) -> Goes {
     for effects in asking(seen, source) {
-        let Some((_, moved)) = effects.split_once("Move {") else {
-            continue;
-        };
-        let to = moved.split_once("to: ").map_or("", |(_, to)| to);
-        for (word, goes) in [
-            ("Hand", Goes::Hand),
-            ("Battlefield", Goes::Battlefield),
-            ("Graveyard", Goes::Graveyard),
-        ] {
-            if to.starts_with(word) {
-                return goes;
-            }
+        let to = effects.into_iter().find_map(|effect| match effect {
+            Effect::Move { to, .. } => Some(to),
+            _ => None,
+        });
+        match to {
+            Some(Destination::Hand) => return Goes::Hand,
+            Some(Destination::Battlefield { .. }) => return Goes::Battlefield,
+            Some(Destination::Graveyard) => return Goes::Graveyard,
+            _ => {}
         }
     }
     Goes::Elsewhere
 }
 
+/// The colours some mana abilities make.
+#[derive(Default)]
+struct Made {
+    /// Any colour, or one the table decides.
+    any: bool,
+    /// Those they name.
+    colors: Vec<Color>,
+}
+
+impl Made {
+    /// Adds mana of `kinds`.
+    fn add<'k>(&mut self, kinds: impl IntoIterator<Item = &'k ManaType>) {
+        let colors = kinds.into_iter().filter_map(|kind| kind.color());
+        self.colors.extend(colors);
+    }
+
+    /// Adds what `mana` gives.
+    fn read(&mut self, mana: &Produce) {
+        match mana {
+            Produce::Fixed(kinds) | Produce::OneOf(kinds) => self.add(kinds),
+            Produce::AnyCombination { among, .. } | Produce::R112OneOfCount { among, .. } => {
+                self.add(among);
+            }
+            Produce::OneOfLists(lists) => self.add(lists.iter().flatten()),
+            Produce::Instead { base, instead, .. } => {
+                self.read(base);
+                self.read(instead);
+            }
+            Produce::R6501UnspentDoubled | Produce::R112Noted { .. } => {}
+            _ => self.any = true,
+        }
+    }
+}
+
 /// The colours the mana abilities of `card` make, as its rules name them.
 fn colors_made(card: &CardDefinition) -> impl Iterator<Item = Color> {
-    let made = card.rules.iter().filter(|rule| rule.is_mana_ability());
-    let text: String = std::iter::once(format!("{:?}", card.abilities))
-        .chain(made.map(|rule| format!("{:?}", rule.effects())))
-        .collect();
-    let any = ["AnyColor", "CommanderIdentity", "ProducedBy", "ChosenColor"]
-        .iter()
-        .any(|word| text.contains(word));
+    let mut made = Made::default();
+    for AbilityDef::Mana(ability) in &card.abilities {
+        made.add([&ability.produces]);
+    }
+    for rule in card.rules.iter().filter(|rule| rule.is_mana_ability()) {
+        for effect in rules::each(rule.effects()) {
+            if let Effect::AddMana { mana, .. } = effect {
+                made.read(mana);
+            }
+        }
+    }
     Color::ALL
         .into_iter()
-        .filter(move |color| any || text.contains(&format!("{color:?}")))
+        .filter(move |color| made.any || made.colors.contains(color))
 }
 
 /// Whether `card` makes mana once it is out, or finds lands.
@@ -126,10 +187,8 @@ fn ramps(card: &CardDefinition) -> bool {
         && (!card.abilities.is_empty() || card.rules.iter().any(|rule| rule.is_mana_ability()));
     source
         || card.rules.iter().any(|rule| {
-            let text = format!("{:?}", rule.effects());
             matches!(rule.as_ref(), Ability::Spell { .. })
-                && text.contains("Search {")
-                && text.contains("Type(Land)")
+                && rules::any(rule.effects(), &rules::finds_land)
         })
 }
 

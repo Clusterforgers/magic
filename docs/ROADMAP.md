@@ -151,6 +151,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (dl3e) Generation 22 measured over 30 fights in the open cells (Warrens with three heroes, Spire with four and six, Gloamwood with six, Foundry with four) and at a deeper depth
 - [ ] (dl3h) The most pressed of two heroes takes less than 60 % of a fight's pressure (`docs/delves.md`, Tuning)
 - [ ] (dl3i) The Delves roster shows a Warrens boss's life against two heroes, not only 40 and 15 per hero
+- [ ] (dl3j) The balance of the Delves is measured at the windows of a live table, where `delve_sim` asks its seats; the numbers in `docs/delves.md` come from games that ask every seat at every priority
 - [ ] (dl4b) Bot allies see their deck list, so they can give up a deck card for an event's cost
 - [ ] (dl5) Campfire upgrades put a sticker on a card of the hero's deck for the rest of the run
 - [ ] (dl7) The scouts' forecast: background bot fights measure each boss of a new ladder and the ladder shows the win rate
