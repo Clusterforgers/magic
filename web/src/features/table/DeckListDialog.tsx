@@ -13,9 +13,9 @@ import type { PlayerId, SeatList } from '@/protocol/generated'
 import { hasMore, listOf, listWords } from './deckLists'
 import { lazyPart } from './lazyPart'
 import { useSeatNamer, useViewerSeat } from './names'
-import { DENSITY, ZONE_ICON } from './PodParts'
+import { DENSITY, libraryTone, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
-import { zoneLabel } from './podFigures'
+import { libraryLabel, libraryLevel } from './podFigures'
 
 /** The list of `seat` as the server last told it, or null. */
 function useSeatList(seat: PlayerId): SeatList | null {
@@ -65,7 +65,7 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
   const [open, setOpen] = useState(false)
   useEffect(() => whenIdle(() => void BODY.load()), [])
   const Icon = ZONE_ICON.library
-  const label = zoneLabel('library', count)
+  const label = libraryLabel(count)
   if (!hasMore(list)) {
     return (
       <span
@@ -73,8 +73,8 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
         aria-label={label}
         title={label}
         data-zone="library"
-        data-give="1"
-        className={cn(DENSITY[density].chip, 'text-muted-foreground')}
+        data-give={libraryLevel(count) === 'plain' ? '1' : undefined}
+        className={cn(DENSITY[density].chip, libraryTone(count))}
       >
         <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
         <span aria-hidden="true" className="tabular-nums">
@@ -93,10 +93,14 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
         aria-label={`${label}, ${opens}`}
         title={`${label} · Deck list`}
         data-zone="library"
-        data-give="1"
+        data-give={libraryLevel(count) === 'plain' ? '1' : undefined}
         data-list={list.whole ? 'whole' : 'public'}
         onClick={() => setOpen(true)}
-        className={cn('min-w-0 text-xs', density === 'panel' ? 'gap-1 px-1.5' : 'gap-0.5 px-0.5')}
+        className={cn(
+          'min-w-0 text-xs',
+          density === 'panel' ? 'gap-1 px-1.5' : 'gap-0.5 px-0.5',
+          libraryLevel(count) !== 'plain' && libraryTone(count),
+        )}
       >
         <Icon aria-hidden="true" className={DENSITY[density].icon} />
         <span aria-hidden="true" className="tabular-nums">

@@ -196,8 +196,8 @@ function usePileRows(
   return { rows, legal }
 }
 
-/** One card a line pod names because it can be used where it lies. */
-function PileUse({ row }: { row: PileRow }) {
+/** One card a line pod names because it can be used where it lies; `first`: the last chip of its row to give way. */
+function PileUse({ row, first }: { row: PileRow; first: boolean }) {
   const marks = useMarksStore()
   const preview = usePreviewStore()
   const play = (from: HTMLElement): void => {
@@ -213,11 +213,12 @@ function PileUse({ row }: { row: PileRow }) {
       type="button"
       {...handlers}
       data-slot="pile-use"
+      data-give={first ? '-1' : undefined}
       data-legal={row.now || undefined}
       aria-label={row.now ? `${words}, can be played or used` : words}
       title={words}
       className={cn(
-        'relative hit-area flex h-6 pointer-coarse:h-8 max-w-40 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs outline-offset-[-2px] outline-primary focus-visible:outline-2',
+        'relative hit-area flex h-6 pointer-coarse:h-8 max-w-40 pointer-coarse:max-w-32 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs outline-offset-[-2px] outline-primary focus-visible:outline-2',
         row.now ? 'bg-primary/15 font-semibold text-foreground' : 'bg-muted text-foreground',
       )}
     >
@@ -229,7 +230,10 @@ function PileUse({ row }: { row: PileRow }) {
   )
 }
 
-/** The cards of a line pod's graveyard and exile that can be used from there, each by its name. */
+/**
+ * The cards of a line pod's graveyard and exile that can be used from there, each by its name. The first that can be used
+ * now stays in a crowded row: under a full hand it is the one press to that card.
+ */
 export function PileUses({
   graveyard,
   exile,
@@ -238,7 +242,10 @@ export function PileUses({
   exile: readonly ObjectId[]
 }) {
   const { rows } = usePileRows(graveyard, exile)
-  return rows.filter((row) => row.now || row.use).map((row) => <PileUse key={row.id} row={row} />)
+  const first = rows.find((row) => row.now)?.id
+  return rows
+    .filter((row) => row.now || row.use)
+    .map((row) => <PileUse key={row.id} row={row} first={row.id === first} />)
 }
 
 interface PileListProps {

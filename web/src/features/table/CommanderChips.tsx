@@ -13,7 +13,7 @@ import {
   taxWords,
 } from './commander'
 import type { DamageLevel } from './commander'
-import { CHIP } from './PodParts'
+import { CHIP, LEVEL_TONE } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { playerOf } from './selectors'
 import { SymbolText } from './SymbolText'
@@ -33,14 +33,6 @@ export interface CommanderChip {
   brief: string
   words: string
   level?: DamageLevel
-}
-
-/** The look of a damage chip by level: muted, the warning tone from 15 of 21, red from 18 and filled red at lethal. */
-export const LEVEL_TONE: Record<DamageLevel, string> = {
-  plain: 'bg-muted text-muted-foreground',
-  warn: 'bg-warning/15 text-warning ring-1 ring-warning/40',
-  danger: 'bg-destructive/15 text-destructive ring-1 ring-destructive/50',
-  lethal: 'bg-destructive text-white',
 }
 
 const SHAPE: Record<ChipDensity, string> = {
@@ -115,6 +107,8 @@ interface ChipsProps {
   compact?: boolean
   /** A line pod: the chip never shrinks and writes its short form (`CommanderChip.brief`) in a pod under 28 rem. */
   brief?: boolean
+  /** In a crowded row the figure stands without the name, for a seat that something else may kill too. */
+  terse?: boolean
 }
 
 /** The words of a chip that has a short form: both are drawn and the pod's width shows one. */
@@ -153,7 +147,14 @@ export function TaxChips({ chips, density, className, compact = false, brief = f
 }
 
 /** Commander damage chips, toned by how close each is to lethal and named in words. */
-export function DamageChips({ chips, density, className, compact = false, brief = false }: ChipsProps) {
+export function DamageChips({
+  chips,
+  density,
+  className,
+  compact = false,
+  brief = false,
+  terse = false,
+}: ChipsProps) {
   return chips.map((chip) => {
     const level = chip.level ?? 'plain'
     return (
@@ -164,7 +165,12 @@ export function DamageChips({ chips, density, className, compact = false, brief 
         // What the chip shows comes first, so it can be called by it.
         name={density === 'tile' ? chip.words : `${chip.name} ${chip.figure}: ${chip.words}`}
         slot="commander-damage"
-        data={{ 'data-level': level }}
+        // One hit from the end, it is the last chip of its row to give way.
+        data={{
+          'data-level': level,
+          'data-give': level === 'danger' ? '-2' : undefined,
+          'data-terse': terse ? '' : undefined,
+        }}
         plain={density === 'tile'}
         className={cn(
           SHAPE[density],

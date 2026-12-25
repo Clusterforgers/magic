@@ -124,6 +124,20 @@ describe.each(SCENARIOS)('$name', ({ seats, viewport, drawn }) => {
         kind === 'tile' || zone === 'hand' || zone === 'library'
           ? within(root).getByRole('img', { name: zoneLabel(zone, counts[zone]) })
           : within(root).getByRole('button', { name: new RegExp(`^${zoneLabel(zone, counts[zone])}`) })
+      // A tile says them all aloud; what the board or the pod under it lists is not drawn twice (`SeatTile.test.tsx`).
+      if (kind === 'tile') {
+        const words = must(
+          root.closest('[data-seat-tile]') ?? root.querySelector('[data-seat-tile]'),
+        ).ariaLabel
+        for (const [zone, says] of [
+          ['hand', ' in hand'],
+          ['library', ' in library'],
+          ['graveyard', ' in graveyard'],
+          ['exile', ' in exile'],
+        ] as const)
+          expect(words, `${kind} ${seat} ${zone}`).toMatch(new RegExp(`${counts[zone]}( cards?)?${says}`))
+        continue
+      }
       for (const zone of ['hand', 'library', 'graveyard', 'exile'] as const) {
         expect(chip(zone), `${kind} ${seat} ${zone}`).toHaveTextContent(String(counts[zone]))
       }

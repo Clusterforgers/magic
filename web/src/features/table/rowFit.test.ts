@@ -13,6 +13,7 @@ describe('fitRow', () => {
     ['an empty zone goes first and is not counted', [chip(40), chip(24, 0, true), chip(40)], 84, '101', 0],
     ['a chip that gives way goes before the last', [chip(40, 1), chip(40), chip(40)], 127, '011', 1],
     ['of two that give way the last goes first', [chip(40, 1), chip(40, 1), chip(40)], 127, '101', 1],
+    ['a chip that must stay outlasts those before it', [chip(40), chip(40), chip(40, -1)], 110, '001', 2],
     [
       'a chip too wide for what is left does not keep a narrower one out',
       [chip(120), chip(30), chip(30)],

@@ -187,6 +187,7 @@ mod party;
 mod party_attacks;
 pub mod phases;
 pub mod phasing;
+pub mod pile_goals;
 pub mod player;
 pub mod player_control;
 pub mod priority;

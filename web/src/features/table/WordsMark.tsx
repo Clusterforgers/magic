@@ -6,7 +6,7 @@ import { SymbolText } from './SymbolText'
 
 /** A 44 px place for a finger around a small mark, which takes no room in its row. */
 const FINGER =
-  'pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2'
+  'pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:top-[calc(50%+var(--hit-shift,0px))] pointer-coarse:after:left-1/2 pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-1/2'
 
 /**
  * `children` is what the mark draws, `words` the sentences that explain it, `title` the name over them, `slot` its

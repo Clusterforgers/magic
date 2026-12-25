@@ -336,6 +336,7 @@ export type { Payment } from "./Payment";
 export type { PermanentView } from "./PermanentView";
 export type { Pick } from "./Pick";
 export type { PictureCard } from "./PictureCard";
+export type { PileGoalView } from "./PileGoalView";
 export type { PlayableView } from "./PlayableView";
 export type { PlayerEffect } from "./PlayerEffect";
 export type { PlayerEffectSourceView } from "./PlayerEffectSourceView";

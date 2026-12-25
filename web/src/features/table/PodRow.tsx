@@ -24,8 +24,9 @@ function chipsOf(row: Element): HTMLElement[] {
  * Hides the chips of `row` that its width does not hold whole (`data-past`) and counts them; before that a chip with a
  * shorter form (`data-terse`) takes it (`data-short`, `podRow.css`). It measures again whenever
  * the row or any chip in it changes its size and whenever chips come, go or change their words, before the next paint.
+ * `sign` is the width in px of a count that is no button.
  */
-export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1): number {
+export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1, sign?: number): number {
   const [more, setMore] = useState(0)
   useLayoutEffect(() => {
     const element = row.current
@@ -68,7 +69,7 @@ export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1): number
         }),
         room,
         GAP_PX,
-        coarse ? MORE_COARSE_PX : MORE_PX,
+        sign ?? (coarse ? MORE_COARSE_PX : MORE_PX),
         lines,
       )
       delete element.dataset['measuring']
@@ -93,7 +94,7 @@ export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1): number
       sizes?.disconnect()
       changes?.disconnect()
     }
-  }, [row, lines])
+  }, [row, lines, sign])
   return more
 }
 

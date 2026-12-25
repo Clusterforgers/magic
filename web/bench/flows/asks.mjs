@@ -14,6 +14,9 @@ export const BESIDE_HAND = 'ac4b1da1d'
 /** The last share of a cast answers, the rest goes where it destroys. */
 export const SHARES_ANSWER = 'ac4b1da1d'
 
+/** A graveyard's list says how far it is for the cards that count it. */
+const GOALS_SAID = '4da0c3525'
+
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
 const rich = {
@@ -162,6 +165,68 @@ export const ASKS = [
     ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Cityscape Leveler', 0).length === 1,
+  },
+  {
+    id: 'graveyard-full-hand',
+    goal: 'Your hand is full. Unearth Cityscape Leveler from your graveyard.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'PayMana'],
+    table: duel({
+      hand: ['Hill Giant*7'],
+      battlefield: ['Island*8'],
+      graveyard: ['Opt', 'Cityscape Leveler', 'Hill Giant'],
+    }),
+    steps: [
+      'css :is([data-slot="hand-beside"] button, [data-slot="pile-use"], [data-pile-card])[aria-label^="Cityscape Leveler"]',
+      PAY,
+      'pass',
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => on(view, 'Cityscape Leveler', 0).length === 1,
+  },
+  {
+    id: 'graveyard-goals',
+    goal: 'Patchwork Beastie may attack once your graveyard has enough card types. Find out how many it asks for and how many there are.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority'],
+    table: duel({
+      hand: ['Forest', 'Craw Wurm'],
+      battlefield: ['Forest*3', 'Patchwork Beastie'],
+      graveyard: ['Opt', 'Hill Giant', 'Faithless Looting'],
+    }),
+    ways: [
+      {
+        name: 'the card says how many it asks for, the list how many there are',
+        until: GOALS_SAID,
+        steps: ['card Patchwork Beastie', 'button Graveyard* @0'],
+        // On a phone the card covers the board and its pods.
+        touch: ['card Patchwork Beastie', 'button Close*', 'button Graveyard* @0'],
+      },
+      { name: 'the list says both', since: GOALS_SAID, steps: ['button Graveyard* @0'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) =>
+      (await page
+        .locator('[role="dialog"]')
+        .filter({ hasText: /3 (of 4 )?card types/, visible: true })
+        .count()) > 0,
+  },
+  {
+    id: 'quick-targets',
+    goal: 'Cast Coordinated Assault on both of your own creatures.',
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: duel({
+      hand: ['Coordinated Assault'],
+      battlefield: ['Mountain*2', 'Hill Giant', 'Grizzly Bears'],
+    }),
+    steps: ['hand Coordinated Assault', 'button Select all owned', 'button Confirm targets', PAY, 'pass'],
+    fewest: { clicks: 4, questions: 3 },
+    done: ({ view }) =>
+      on(view, 'Hill Giant', 0)[0]?.power === 4 && on(view, 'Grizzly Bears', 0)[0]?.power === 3,
   },
   {
     id: 'graveyard-cast',

@@ -24,3 +24,13 @@ export function sourceCounts(objects: Iterable<ObjectView | undefined>, seat: Pl
   }
   return counts
 }
+
+/** How many untapped permanents of a seat can make mana at all, each counted once whatever it makes. */
+export function sourceTotal(objects: Iterable<ObjectView | undefined>, seat: PlayerId): number {
+  let total = 0
+  for (const object of objects) {
+    const gives = object === undefined ? null : givesNow(object, seat)
+    if (gives !== null && (gives.any || gives.ways.some((way) => way.made.length > 0))) total += 1
+  }
+  return total
+}
