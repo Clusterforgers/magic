@@ -19,7 +19,7 @@ use tokio::sync::{mpsc, watch};
 
 use crate::game_id::GameId;
 use crate::game_pool::{GamePool, GameWork, Outcome, WorkLimits};
-use crate::handle::{Command, GameHandle, GameStatus, JoinError};
+use crate::handle::{Command, Commands, GameHandle, GameStatus, JoinError};
 use crate::move_times::MoveTimes;
 use crate::pace::Pace;
 use crate::presence::{self, Presence};
@@ -307,7 +307,7 @@ fn launch<S: EventStore>(
     decks: Option<SeatDecks>,
     work: GameWork,
 ) -> GameHandle {
-    let (commands, inbox) = mpsc::channel(config.command_queue.max(1));
+    let (commands, inbox) = Commands::new(config.command_queue);
     let (glance, glanced) = watch::channel(None);
     let mut actor = Box::new(GameActor {
         id,

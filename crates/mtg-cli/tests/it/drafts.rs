@@ -353,10 +353,12 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         check
     };
     let report = checker(&item.text, &item.printed, library, names, caps);
-    let differs = report
-        .clauses
-        .iter()
-        .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
+    // An ability no clause is left for is a difference like a clause that reads back as other text.
+    let differs = !report.strays.is_empty()
+        || report
+            .clauses
+            .iter()
+            .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
     // A draft that reads back as other text plays on, Unverified, once it is marked `differs`.
     if differs && !meta.differs {
         problems.push(format!(

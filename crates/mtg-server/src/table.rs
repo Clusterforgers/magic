@@ -15,7 +15,7 @@ use tokio::time::Instant;
 
 use crate::actor::{Fatal, GameActor, Phase, RESUME_LIMITS};
 use crate::game_pool::{GameWork, Outcome};
-use crate::handle::{Command, GameStatus, JoinError};
+use crate::handle::{Command, GameStatus, JoinError, Sent};
 use crate::running::Rejection;
 use crate::store::EventStore;
 use crate::watching::Watch;
@@ -238,16 +238,17 @@ impl Waiting {
 /// Runs a game until every handle is gone or it can no longer trust its own state.
 pub(crate) async fn play<S: EventStore>(
     mut actor: Box<GameActor<S>>,
-    mut inbox: mpsc::Receiver<Command>,
+    mut inbox: mpsc::Receiver<Sent>,
     glance: watch::Sender<Option<GameStatus>>,
     work: GameWork,
 ) {
     let seats = actor.seats.clone();
     let mut next = Some(Task::StartUp);
+    let mut early = None;
     loop {
         let task = match next.take() {
             Some(task) => task,
-            None => match actor.next_task(&mut inbox).await {
+            None => match actor.next_task(&mut inbox, &mut early).await {
                 Some(task) => task,
                 None => break,
             },
@@ -442,8 +443,13 @@ impl<S: EventStore> Kept<S> {
 
 impl<S: EventStore> GameActor<S> {
     /// Waits for the next thing to do: a command, a clock that runs out or a client that hung up; `None` once every
-    /// handle is gone.
-    async fn next_task(&mut self, inbox: &mut mpsc::Receiver<Command>) -> Option<Task> {
+    /// handle is gone. What came first is done first, however long the table was busy: a command sent once a clock had
+    /// run out waits in `early` until that clock is dealt with, so no flood of commands holds a clock up.
+    async fn next_task(
+        &mut self,
+        inbox: &mut mpsc::Receiver<Sent>,
+        early: &mut Option<Sent>,
+    ) -> Option<Task> {
         let due = self.due();
         let clock = async {
             match due {
@@ -451,15 +457,23 @@ impl<S: EventStore> GameActor<S> {
                 None => std::future::pending().await,
             }
         };
-        // Biased: a command already waiting was sent before the clock ran out, so it goes first.
-        tokio::select! {
-            biased;
-            command = inbox.recv() => command.map(|command| Task::Command(Box::new(command))),
-            // A client that hung up without a word closed its queue: the lobby, or the table that plays, hears of it as
-            // of a `Leave`.
-            () = self.seats.client_gone() => Some(Task::Departures),
-            () = clock => Some(Task::Expire),
+        let sent = match early.take() {
+            Some(sent) => sent,
+            // Biased: a command already waiting may have been sent before the clock ran out.
+            None => tokio::select! {
+                biased;
+                sent = inbox.recv() => sent?,
+                // A client that hung up without a word closed its queue: the lobby, or the table that plays, hears of
+                // it as of a `Leave`.
+                () = self.seats.client_gone() => return Some(Task::Departures),
+                () = clock => return Some(Task::Expire),
+            },
+        };
+        if due.is_some_and(|due| due <= sent.at) {
+            *early = Some(sent);
+            return Some(Task::Expire);
         }
+        Some(Task::Command(Box::new(sent.command)))
     }
 
     /// How many events the engine's log holds; none in the lobby.
