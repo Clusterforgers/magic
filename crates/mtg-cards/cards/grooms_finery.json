@@ -1,11 +1,11 @@
 {
-  "oracle_id": "63e6c80a-a7c7-4c98-b760-271c36425dd1",
-  "name": "Bride's Gown",
+  "oracle_id": "b7d2feda-1a0e-4b62-be6d-a8dec7d8ea31",
+  "name": "Groom's Finery",
   "impl_status": "Full",
   "faces": [
     {
-      "name": "Bride's Gown",
-      "oracle_fingerprint": "6002f1eecba4df9e5b25892d1b86d5da",
+      "name": "Groom's Finery",
+      "oracle_fingerprint": "50ce160126989e1dfe68f7921704bef4",
       "abilities": [
         {
           "Static": {
@@ -13,14 +13,10 @@
             "mods": [{ "ModifyPT": { "power": 2, "toughness": 0 } }]
           }
         },
-        { "Keyword": { "Equip": "{2}" } },
         {
           "Static": {
             "affected": "Attached",
-            "mods": [
-              { "ModifyPT": { "power": 0, "toughness": 2 } },
-              { "AddKeyword": "FirstStrike" }
-            ],
+            "mods": [{ "ModifyPT": { "power": 0, "toughness": 2 } }, { "AddKeyword": "Deathtouch" }],
             "condition": {
               "Compare": {
                 "left": {
@@ -29,7 +25,7 @@
                     {
                       "AttachedTo": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
                     },
-                    { "Named": "Groom's Finery" }
+                    { "Named": "Bride's Gown" }
                   ]
                 },
                 "op": "Ge",
@@ -37,7 +33,8 @@
               }
             }
           }
-        }
+        },
+        { "Keyword": { "Equip": "{2}" } }
       ]
     }
   ]

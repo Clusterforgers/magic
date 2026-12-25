@@ -8,6 +8,7 @@
       "oracle_fingerprint": "c194089a01604086d130531944d50bb8",
       "abilities": [
         { "Rule": { "rule": { "CantDraw": "EachPlayer" } } },
+        { "Rule": { "rule": { "CantGainLife": "EachPlayer" } } },
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Draw" } },
@@ -18,8 +19,7 @@
               { "Shuffle": { "who": "Triggering" } }
             ]
           }
-        },
-        { "Rule": { "rule": { "CantGainLife": "EachPlayer" } } }
+        }
       ]
     }
   ]

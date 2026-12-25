@@ -20,6 +20,7 @@
           "Static": {
             "affected": "Attached",
             "mods": [
+              { "AddKeyword": "Menace" },
               {
                 "ModifyPT": {
                   "power": {
@@ -30,8 +31,7 @@
                   },
                   "toughness": 0
                 }
-              },
-              { "AddKeyword": "Menace" }
+              }
             ]
           }
         },

@@ -28,6 +28,13 @@
           }
         },
         {
+          "Rule": {
+            "rule": {
+              "MustAttack": { "Each": [{ "Subtype": "Skeleton" }, { "ControlledBy": "You" }] }
+            }
+          }
+        },
+        {
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "effects": [
@@ -60,13 +67,6 @@
                 }
               }
             ]
-          }
-        },
-        {
-          "Rule": {
-            "rule": {
-              "MustAttack": { "Each": [{ "Subtype": "Skeleton" }, { "ControlledBy": "You" }] }
-            }
           }
         }
       ]

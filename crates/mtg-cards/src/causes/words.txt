@@ -93,7 +93,7 @@ clause_missing | prevent | Prevent Shield PreventDamage Damage Pay
 clause_missing | exchange/exchanges | Exchange ExchangeControl ExchangeLife ExchangeLifeWithToughness R612MayExchangeTextBoxes R612ExchangeTextBoxes TradeAfterDraft R113ExchangeRoll SetPower Library Hand
 clause_missing | gain/gains control | GainControl SetController R6401PassControl R1084ToDifferentOpponents ControlPlayer R1012ControlKept
 clause_missing | end step | End ExileTop at_end
-clause_missing | beginning of * upkeep | Upkeep CumulativeUpkeep UntilYourNextTurn
+clause_missing | beginning of * upkeep | Upkeep CumulativeUpkeep UntilYourNextUpkeep
 clause_missing | draw step | Draw SkipDrawStep
 clause_missing | day/night | Day Night DayNightChanges DayIfNeither IsNight IsDay night Supertype Spirit+of+the+Night
 clause_missing | venture | Venture VentureLimit
