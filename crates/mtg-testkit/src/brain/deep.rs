@@ -201,7 +201,11 @@ pub fn candidates(
                 .collect()
         }
         DecisionKind::ChooseTargets(options) if options.min.max(1) == 1 => {
-            targets::likely(&seen, options, most_targets.max(2))
+            targets::rank_targets(&seen, options)
+                .into_iter()
+                .take(most_targets.max(2))
+                .map(|target| targets::target_answer(options, vec![target]))
+                .collect()
         }
         _ => Vec::new(),
     };

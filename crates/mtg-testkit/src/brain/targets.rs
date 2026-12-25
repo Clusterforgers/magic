@@ -292,24 +292,6 @@ fn kept_apart(options: &TargetOptions, picked: Vec<Target>) -> Vec<Target> {
 /// The most targets a set of the likeliest few is made of.
 const FEW: usize = 3;
 
-/// The answers worth trying for `options`, the likeliest first: sets of targets where several may be chosen, at most
-/// `most` single ones otherwise.
-pub fn likely(seen: &Seen<'_>, options: &TargetOptions, most: usize) -> Vec<Answer> {
-    let sets = if follows(Rule::Sets) {
-        target_sets(seen, options)
-    } else {
-        Vec::new()
-    };
-    if !sets.is_empty() {
-        return sets;
-    }
-    let ranked = rank_targets(seen, options).into_iter();
-    ranked
-        .take(most)
-        .map(|target| target_answer(options, vec![target]))
-        .collect()
-}
-
 /// The sets of targets worth trying when more than one may be chosen: every one on the right side, or where either may
 /// be right the likeliest few alone, every one of the seat's side, every opposing one, and none where none is needed.
 /// Empty for a specification of one target or one whose targets share an amount or a trait.
