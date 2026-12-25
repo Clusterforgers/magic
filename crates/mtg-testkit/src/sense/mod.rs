@@ -1,5 +1,6 @@
 //! Detectors for plays no person would make: a [`Watch`] follows a game of bots, reads every answer against the board it
-//! was given on, and notes each [`Slip`] with the words to find it again. `examples/bot_sense.rs` plays the tables of
+//! was given on, and notes each [`Slip`] with the words to find it again. What an answer leads to is played out in
+//! worlds redealt from what its seat knows, so no one is blamed for a card or a coin they could not foresee. `examples/bot_sense.rs` plays the tables of
 //! [`decks`] and counts them.
 
 pub mod decks;
@@ -21,6 +22,9 @@ use crate::harness::CROWDED_TABLE;
 
 /// Permanents on the table above which answers are no longer read: one reading would take minutes.
 const READABLE_TABLE: usize = 120;
+
+/// Redealt worlds an answer is read in; a slip is noted when it shows in each.
+const WORLDS: u64 = 3;
 
 /// A play that hurts the seat that makes it, by a rule a player would agree with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -203,9 +207,35 @@ struct Announced {
     name: String,
 }
 
+/// `engine` as `seat` may imagine it: its hidden cards, coins and dice dealt anew from `key`.
+fn imagined(engine: &Engine, seat: PlayerId, key: u64) -> Engine {
+    let mut world = engine.clone();
+    world.redeal(seat, key);
+    world
+}
+
+/// The slips `read` finds in every one of the worlds of the answer numbered `answer`, as the first world words them.
+fn in_every_world(
+    answer: u64,
+    mut read: impl FnMut(u64) -> Vec<(Slip, String)>,
+) -> Vec<(Slip, String)> {
+    let mut keys = (0..WORLDS).map(|world| answer * WORLDS + world);
+    let mut slips = keys.next().map_or_default(&mut read);
+    for key in keys {
+        if slips.is_empty() {
+            break;
+        }
+        let also = read(key);
+        slips.retain(|(slip, _)| also.iter().any(|(other, _)| other == slip));
+    }
+    slips
+}
+
 /// Follows one game and notes the slips of every seat.
 #[derive(Default)]
 pub struct Watch {
+    /// Answers read so far.
+    read: u64,
     findings: Vec<Finding>,
     announced: Option<Announced>,
     /// Equipment moved so far, by turn, step and Equipment.
@@ -234,8 +264,13 @@ impl Watch {
     pub fn answered(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
         self.resolve_announced(engine, decision);
         let seat = decision.player;
-        let mut slips = read::slips(engine, decision, answer);
-        slips.extend(picks::slips(engine, decision, answer));
+        self.read += 1;
+        let mut slips = in_every_world(self.read, |key| {
+            let world = imagined(engine, seat, key);
+            let mut slips = read::slips(&world, decision, answer);
+            slips.extend(picks::slips(&world, decision, answer));
+            slips
+        });
         slips.extend(self.habits.read(engine, decision, answer));
         for (slip, note) in slips {
             self.note(engine, slip, seat, note);
@@ -264,13 +299,16 @@ impl Watch {
             return;
         };
         let turn = engine.state().turn().number();
-        for (slip, note) in read::outcome(
-            &played.before,
-            engine,
-            played.seat,
-            &played.play,
-            &played.name,
-        ) {
+        let slips = in_every_world(self.read, |key| {
+            read::outcome(
+                &imagined(&played.before, played.seat, key),
+                &imagined(engine, played.seat, key),
+                played.seat,
+                &played.play,
+                &played.name,
+            )
+        });
+        for (slip, note) in slips {
             self.note(engine, slip, played.seat, note);
         }
         if let PriorityAction::Activate(ability) = &played.play
