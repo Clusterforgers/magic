@@ -15,7 +15,7 @@ export const BESIDE_HAND = 'ac4b1da1d'
 export const SHARES_ANSWER = 'ac4b1da1d'
 
 /** A graveyard's list says how far it is for the cards that count it. */
-const GOALS_SAID = '4da0c3525'
+const GOALS_SAID = '5c2b74949'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
