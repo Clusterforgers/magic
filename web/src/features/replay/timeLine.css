@@ -1,0 +1,89 @@
+/* The time line of a replay (`TimeLine.tsx`): bands, life lines, marks and the slider over them, in the seats' hues. */
+.replay-band {
+  fill: oklch(0.6 0.14 var(--seat-hue) / 0.16);
+}
+.replay-life {
+  fill: none;
+  stroke: oklch(0.5 0.16 var(--seat-hue));
+  stroke-width: 1.75px;
+}
+.replay-turn {
+  color: oklch(0.42 0.12 var(--seat-hue));
+  background-color: oklch(0.6 0.14 var(--seat-hue) / 0.28);
+  box-shadow: inset 1px 0 0 var(--background);
+}
+/* A number may be wider than its turn: it lies over the turns beside it. */
+.replay-turn-number {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+.replay-mark {
+  color: var(--background);
+  background-color: oklch(0.5 0.16 var(--seat-hue));
+  box-shadow: 0 0 0 2px var(--background);
+}
+.dark .replay-life {
+  stroke: oklch(0.76 0.14 var(--seat-hue));
+}
+.dark .replay-turn {
+  color: oklch(0.9 0.07 var(--seat-hue));
+}
+.dark .replay-mark {
+  background-color: oklch(0.8 0.12 var(--seat-hue));
+}
+.replay-mark:hover,
+.replay-mark[data-now] {
+  z-index: 1;
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--foreground);
+}
+
+/* The slider is the line itself: its track shows nothing, its thumb is the playhead. */
+.replay-slider {
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.replay-slider::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+.replay-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--background);
+}
+.replay-slider::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+.replay-slider::-moz-range-thumb {
+  width: 3px;
+  height: 100%;
+  border: 0;
+  border-radius: 2px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 1px var(--background);
+}
+.replay-slider:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.replay-moment-icon {
+  color: oklch(0.45 0.16 var(--seat-hue));
+}
+.dark .replay-moment-icon {
+  color: oklch(0.8 0.12 var(--seat-hue));
+}
+.replay-moment[data-now] {
+  border-color: oklch(0.6 0.14 var(--seat-hue));
+  background-color: oklch(0.6 0.14 var(--seat-hue) / 0.2);
+}

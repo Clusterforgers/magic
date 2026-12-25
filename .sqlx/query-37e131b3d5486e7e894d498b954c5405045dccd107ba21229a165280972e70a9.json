@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.format, f.steps, p.steps AS \"packed?\" FROM game_films f\n               LEFT JOIN game_film_pages p ON p.game_id = f.game_id AND p.viewer = $2 AND p.page = $3\n               WHERE f.game_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "format",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "steps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "steps"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "packed?",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "game_film_pages",
+            "name": "steps"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "37e131b3d5486e7e894d498b954c5405045dccd107ba21229a165280972e70a9"
+}

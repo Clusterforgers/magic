@@ -1040,47 +1040,64 @@ fn project_after(
         .collect())
 }
 
-/// Projects consecutive steps of a log for one viewer, folding one state through them: each step gets the batch
-/// [`project_events`] gives for it from the state before it, and the viewer's view of the state after a step is kept as
-/// the next one's view before, so it is worked out once.
+/// Projects consecutive steps of a log for one or more viewers, folding one state through them once: each step gets the
+/// batches [`project_events`] gives for it from the state before it, and each viewer's view of the state after a step is
+/// kept as the next one's view before, so it is worked out once.
 pub struct StepProjector {
     state: GameState,
-    seen: Vec<Arc<ObjectView>>,
-    viewer: PlayerId,
+    viewers: Vec<PlayerId>,
+    /// What each of `viewers` sees of `state`.
+    seen: Vec<Vec<Arc<ObjectView>>>,
     from_seq: u64,
 }
 
 impl StepProjector {
-    /// A projector for `viewer` from `state`, the state before the event at log position `from_seq`.
-    pub fn new(state: GameState, viewer: PlayerId, from_seq: u64) -> StepProjector {
-        let seen = OpenViews::of(&state).seen_by(viewer);
+    /// A projector for `viewers` from `state`, the state before the event at log position `from_seq`.
+    pub fn new(state: GameState, viewers: Vec<PlayerId>, from_seq: u64) -> StepProjector {
+        let seen = {
+            let _readings = state.keep_readings();
+            let views = OpenViews::of(&state);
+            viewers
+                .iter()
+                .map(|viewer| views.seen_by(*viewer))
+                .collect()
+        };
         StepProjector {
             state,
+            viewers,
             seen,
-            viewer,
             from_seq,
         }
     }
 
-    /// The batch of the next step, `events`, folded in.
-    pub fn step(&mut self, events: &[Event]) -> Result<EventBatch, ProtocolError> {
-        let Folded {
-            views,
-            sightings,
-            skipped,
-        } = fold_for(&mut self.state, events, &[self.viewer])?;
-        let (batch, now) = finish_batch(
-            &OpenViews::of(&self.state),
-            self.viewer,
-            self.from_seq,
-            skipped.into_iter().sum(),
-            views.into_iter().flatten().collect(),
-            sightings.into_iter().flatten().collect(),
-            &self.seen,
-        );
-        self.seen = now;
+    /// The batches of the next step, `events`, folded in: one for each viewer, in their order.
+    pub fn step(&mut self, events: &[Event]) -> Result<Vec<EventBatch>, ProtocolError> {
+        let folded = fold_for(&mut self.state, events, &self.viewers)?;
+        let _readings = self.state.keep_readings();
+        let views = OpenViews::of(&self.state);
+        let batches = self
+            .viewers
+            .iter()
+            .zip(&mut self.seen)
+            .zip(folded.views)
+            .zip(folded.sightings)
+            .zip(folded.skipped)
+            .map(|((((viewer, seen), events), sighted), skipped)| {
+                let (batch, now) = finish_batch(
+                    &views,
+                    *viewer,
+                    self.from_seq,
+                    skipped,
+                    events,
+                    sighted,
+                    seen,
+                );
+                *seen = now;
+                batch
+            })
+            .collect();
         self.from_seq += events.len() as u64;
-        Ok(batch)
+        Ok(batches)
     }
 }
 

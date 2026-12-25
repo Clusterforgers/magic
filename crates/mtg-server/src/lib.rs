@@ -105,6 +105,7 @@ mod delves;
 pub mod demo;
 mod dwell;
 mod favourites;
+mod films;
 mod fix_marks;
 mod game_id;
 mod game_pool;

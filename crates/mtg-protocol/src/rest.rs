@@ -381,6 +381,10 @@ pub struct MyGame {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub deck: Option<String>,
+    /// Whether the game ended and can be watched again; left out while not.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub replay: bool,
 }
 
 /// The answer of `GET /api/me/games`: the user's games, newest first, at most 100.
@@ -436,7 +440,7 @@ pub struct ReplayLife {
 /// Where the steps of a replay come from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub enum ReplaySource {
-    /// They were stored as the game ended.
+    /// They were stored as the game ended, or later under the very cards it was played with.
     Recorded,
     /// They were folded later, under the cards of that day.
     Rebuilt,
@@ -459,6 +463,8 @@ pub struct ReplayMoment {
     pub amount: Option<u32>,
     /// The card that did it, by name.
     pub card: Option<String>,
+    /// The card it happened to, by name: the spell countered or the permanent taken.
+    pub on: Option<String>,
     /// How much it is worth seeing, 0 to 100.
     pub weight: u32,
 }
@@ -480,7 +486,7 @@ pub enum MomentKind {
     CloseCall,
     /// A turn of many spells.
     SpellStorm,
-    /// Many creatures or tokens entered at once.
+    /// Many creatures entered at once.
     Swarm,
     /// Many cards were drawn at once.
     BigDraw,

@@ -36,31 +36,41 @@ fn deck() -> Vec<Arc<CardDefinition>> {
     ]
 }
 
+/// A setup of `seats` seats that each play `deck`.
+pub(crate) fn setup_of(
+    deck: &[Arc<CardDefinition>],
+    seats: usize,
+    mode: Option<TeamMode>,
+) -> GameSetup {
+    let mut setup = GameSetup::new(Arc::new(Normal), 1, vec![deck.to_vec(); seats]);
+    setup.validate_decks = false;
+    if let Some(mode) = mode {
+        setup = setup.with_house_rules(HouseRules {
+            teams: Some(Teams::even(mode, 2, 2)),
+            ..HouseRules::default()
+        });
+    }
+    setup
+}
+
 /// A table of `seats` seats with the ids of its cards.
-struct Seats {
-    setup: GameSetup,
+pub(crate) struct Seats {
+    pub(crate) setup: GameSetup,
     state: GameState,
 }
 
-fn p(seat: usize) -> PlayerId {
+pub(crate) fn p(seat: usize) -> PlayerId {
     PlayerId::from_index(seat)
 }
 
 impl Seats {
-    fn new(seats: usize, mode: Option<TeamMode>) -> Seats {
-        let mut setup = GameSetup::new(Arc::new(Normal), 1, vec![deck(); seats]);
-        setup.validate_decks = false;
-        if let Some(mode) = mode {
-            setup = setup.with_house_rules(HouseRules {
-                teams: Some(Teams::even(mode, 2, 2)),
-                ..HouseRules::default()
-            });
-        }
+    pub(crate) fn new(seats: usize, mode: Option<TeamMode>) -> Seats {
+        let setup = setup_of(&deck(), seats, mode);
         let state = GameState::from_setup(&setup).unwrap();
         Seats { setup, state }
     }
 
-    fn id(&self, seat: usize, card: &str) -> ObjectId {
+    pub(crate) fn id(&self, seat: usize, card: &str) -> ObjectId {
         assert!(CARDS.contains(&card));
         self.state
             .objects()
@@ -84,7 +94,7 @@ impl Seats {
     }
 
     /// The card is on the battlefield since before the game's first turn.
-    fn there(&self, seat: usize, card: &str) -> Event {
+    pub(crate) fn there(&self, seat: usize, card: &str) -> Event {
         Event::ZoneChanged {
             object: self.id(seat, card),
             from: Zone::Library(p(seat)),
@@ -93,7 +103,14 @@ impl Seats {
         }
     }
 
-    fn hits(&self, seat: usize, card: &str, other: usize, amount: u32, form: DamageForm) -> Event {
+    pub(crate) fn hits(
+        &self,
+        seat: usize,
+        card: &str,
+        other: usize,
+        amount: u32,
+        form: DamageForm,
+    ) -> Event {
         Event::DamageDealt {
             source: self.id(seat, card),
             target: DamageTarget::Player(p(other)),
@@ -105,11 +122,11 @@ impl Seats {
         }
     }
 
-    fn hit(&self, seat: usize, card: &str, other: usize, amount: u32) -> Event {
+    pub(crate) fn hit(&self, seat: usize, card: &str, other: usize, amount: u32) -> Event {
         self.hits(seat, card, other, amount, DamageForm::Normal)
     }
 
-    fn cast(&self, seat: usize, card: &str) -> Event {
+    pub(crate) fn cast(&self, seat: usize, card: &str) -> Event {
         Event::SpellCast {
             player: p(seat),
             object: self.id(seat, card),
@@ -117,20 +134,20 @@ impl Seats {
         }
     }
 
-    fn begins(&self, seat: usize, card: &str) -> Event {
+    pub(crate) fn begins(&self, seat: usize, card: &str) -> Event {
         Event::ResolutionBegan {
             object: self.id(seat, card),
         }
     }
 
-    fn ends(&self, seat: usize, card: &str, outcome: ResolutionOutcome) -> Event {
+    pub(crate) fn ends(&self, seat: usize, card: &str, outcome: ResolutionOutcome) -> Event {
         Event::ResolutionEnded {
             object: self.id(seat, card),
             outcome,
         }
     }
 
-    fn dies(&self, seat: usize, card: &str, cause: DeathCause) -> Event {
+    pub(crate) fn dies(&self, seat: usize, card: &str, cause: DeathCause) -> Event {
         Event::CreatureDied {
             object: self.id(seat, card),
             cause,
@@ -138,7 +155,7 @@ impl Seats {
     }
 }
 
-fn turn(number: u32, active: usize) -> Event {
+pub(crate) fn turn(number: u32, active: usize) -> Event {
     Event::TurnBegan {
         number,
         active: p(active),
@@ -146,18 +163,18 @@ fn turn(number: u32, active: usize) -> Event {
     }
 }
 
-fn step(step: Step) -> Event {
+pub(crate) fn step(step: Step) -> Event {
     Event::StepBegan { step }
 }
 
-fn out(seat: usize, reason: LossReason) -> Event {
+pub(crate) fn out(seat: usize, reason: LossReason) -> Event {
     Event::PlayerLost {
         player: p(seat),
         reason,
     }
 }
 
-fn won(seat: usize) -> Event {
+pub(crate) fn won(seat: usize) -> Event {
     Event::GameEnded {
         result: GameResult::Winner(p(seat)),
     }

@@ -1,11 +1,18 @@
-// Goal: the replay page meets WCAG A and AA by axe-core in the dark and the light theme, at the opening hands, in the middle of a game and at its end, for a duel and a four-seat table, at 1400x900 and 390x844; the line of opening decisions never scrolls, so it needs no stop of the keyboard, and names every seat to a screen reader.
+// Goal: the replay page meets WCAG A and AA by axe-core in the dark and the light theme, at the opening hands, in the middle of a game and at its end, for a duel and a four-seat table, with and without moments, at 1400x900 and 390x844; the line of opening decisions never scrolls, so it needs no stop of the keyboard, and names every seat to a screen reader.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
-const PLACES = ['game=duel&step=0', 'game=duel&step=20', 'game=duel&step=last', 'game=commander&step=0']
+const PLACES = [
+  'game=duel&step=0',
+  'game=duel&step=20',
+  'game=duel&step=last',
+  'game=commander&step=0',
+  'game=long&step=276',
+  'game=cut&step=last',
+]
 
 interface AxeRun {
   run(
@@ -27,6 +34,7 @@ for (const colorScheme of ['dark', 'light'] as const)
         const page = await context.newPage()
         await page.goto(`${DEV_WEB_URL}/dev/replay?${place}`)
         await expect(page.getByRole('toolbar', { name: 'Replay' })).toBeVisible()
+        if (/long|cut/.test(place)) await expect(page.getByRole('list', { name: 'Moments' })).toBeVisible()
         await page.evaluate(AXE)
         const faults = await page.evaluate(async () => {
           const { axe } = window as unknown as { axe: AxeRun }

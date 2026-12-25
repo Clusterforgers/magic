@@ -22,6 +22,8 @@ import { usePhase } from './turn/usePhase'
 
 interface TableGridProps {
   regions: Regions
+  /** The px of the window under the table (`TableOptions.foot`). */
+  foot?: number
   /** The top bar. */
   bar: ReactNode
   /** The opponents' area. */
@@ -84,6 +86,7 @@ function Area({
  */
 export function TableGrid({
   regions,
+  foot = 0,
   bar,
   opponents,
   shared,
@@ -126,7 +129,7 @@ export function TableGrid({
         data-slot="table-main"
         style={
           {
-            gridTemplateRows: gridRows(regions, swap),
+            gridTemplateRows: gridRows(regions, swap, foot),
             gridTemplateColumns: mainColumns(regions),
             gridTemplateAreas: tableAreas(regions.phone, swap),
             ...(lift === null

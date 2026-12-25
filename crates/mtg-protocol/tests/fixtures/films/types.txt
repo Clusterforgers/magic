@@ -1,0 +1,2685 @@
+format 1
+AbilityCopy
+AbilityCopy.choices?: Choices
+AbilityCopy.controller: PlayerId
+AbilityCopy.object: ObjectId
+AbilityCopy.of: ObjectRef
+AbilityDef
+AbilityDef.Mana: ManaAbility
+AbilityRef
+AbilityRef.ability: number
+AbilityRef.object: ObjectId
+AbilityRef.source?: AbilitySource
+AbilitySource|Granted: Grant
+AbilitySource|GrantedKeyword: Grant
+AbilitySource|Printed
+AbilitySource|PrintedKeyword: number
+AbilitySource|R111WayRider
+ActivatedView
+ActivatedView.ability?: AbilityRef
+ActivatedView.announced?: boolean
+ActivatedView.cost: string
+ActivatedView.effect: string
+ActivatedView.keyword?: string
+ActivatedView.loyalty?: LoyaltyCost
+ActivatedView.mana?: boolean
+ActivatedView.targets?: Array<string>
+ActivatedView.unworded?: boolean
+ActivatedView.ways?: Array<ManaWayView>
+AimWhy|Deadly
+AimWhy|Deadly.boss: PlayerId
+AimWhy|Futile
+AimWhy|Lethal
+AimWhy|Overwhelming
+AimWhy|Unreachable
+AttackRange|any
+AttackRange|left
+AttackRange|neighbours
+AttackTarget|Planeswalker: ObjectId
+AttackTarget|Player: PlayerId
+AttackTax
+AttackTax.attacked|Both
+AttackTax.attacked|Planeswalkers
+AttackTax.attacked|Player
+AttackTax.costs?: unknown
+AttackTax.creatures: unknown
+AttackTax.life: number
+AttackTax.mana: ManaCost
+AttackTax.per_counter?: boolean
+AttackTax.players: Array<PlayerId>
+AttackerForecast
+AttackerForecast.attacker: ObjectId
+AttackerForecast.blocked: boolean
+AttackerForecast.blockers: Array<ObjectId>
+AttackerForecast.deals: Array<ForecastDamage>
+AttackerForecast.receives: Array<ForecastDamage>
+AttackerForecast.target: AttackTarget
+AttackerView
+AttackerView.blocked: boolean
+AttackerView.blockers: Array<ObjectId>
+AttackerView.object: ObjectId
+AttackerView.target: AttackTarget
+BecameCopy
+BecameCopy.attached_by?: ObjectRef
+BecameCopy.object: ObjectId
+BecameCopy.of: ObjectRef
+BecameCopy.r115_until_face_down?: boolean
+BecameCopy.r513_until_end_step?: boolean
+BecameCopy.r6104_while_tapped?: ObjectRef
+BecameCopy.r707_static?: ObjectRef
+BecameCopy.until_end_of_turn?: boolean
+BecameCopy.until_next_turn_of?: PlayerId
+Bending|Air
+Bending|Earth
+Bending|Fire
+Bending|Water
+BlockTax
+BlockTax.attackers: unknown
+BlockTax.blockers: unknown
+BlockTax.costs?: unknown
+BlockTax.life: number
+BlockTax.mana: ManaCost
+Borrowed
+Borrowed.body: unknown
+Borrowed.donor: ObjectId
+Borrowed.index: number
+Borrowed.r111_current?: boolean
+BossPartView
+BossPartView.name: string
+BossPartView.text: string
+BossSatchelView
+BossSatchelView.name: string
+BossSatchelView.object?: ObjectId
+BossSatchelView.reusable: boolean
+BossSatchelView.tax: number
+BossView
+BossView.begun: number
+BossView.innate?: InnateView
+BossView.modifier?: BossPartView
+BossView.personality?: BossPartView
+BossView.phase_in?: number
+BossView.phases: Array<string>
+BossView.relics?: Array<BossPartView>
+BossView.round_phases?: Array<RoundPhaseView>
+BossView.satchel?: Array<BossSatchelView>
+ByHandDue
+ByHandDue.controller: PlayerId
+ByHandDue.source: ObjectRef
+ByHandDue.text: string
+CardConjured
+CardConjured.name: string
+CardConjured.object: ObjectId
+CardConjured.owner: PlayerId
+CardConjured.zone: Zone
+CardCopy
+CardCopy.object: ObjectId
+CardCopy.of: ObjectRef
+CardCopy.outside?: boolean
+CardCopy.owner: PlayerId
+CardIdentity
+CardIdentity.oracle_id: string
+CardIdentity.printing_id?: string
+CardTypes: number
+CardType|Artifact
+CardType|Battle
+CardType|Creature
+CardType|Enchantment
+CardType|Instant
+CardType|Kindred
+CardType|Land
+CardType|Planeswalker
+CardType|Sorcery
+CardsFound
+CardsFound.cards: Array<ObjectId>
+CardsFound.player: PlayerId
+CardsFound.zone: Zone
+CastRecord
+CastRecord.by: PlayerId
+CastRecord.from: ZoneKind
+CastWay|Alternative
+CastWay|Awaken
+CastWay|Bestow
+CastWay|Blitz
+CastWay|Cleave
+CastWay|Dash
+CastWay|Disturb
+CastWay|Emerge
+CastWay|Escape
+CastWay|Evoke
+CastWay|FaceDown
+CastWay|Flashback
+CastWay|Foretold
+CastWay|Free
+CastWay|Freerunning
+CastWay|Harmonize
+CastWay|Impending
+CastWay|JumpStart
+CastWay|Madness
+CastWay|Mayhem
+CastWay|Miracle
+CastWay|Mutate
+CastWay|Offering
+CastWay|Overload
+CastWay|Plotted
+CastWay|Prototype
+CastWay|Prowl
+CastWay|R116BeamMeUp
+CastWay|R122SuspendCost
+CastWay|R6008FaceDown
+CastWay|Retrace
+CastWay|Sneak
+CastWay|Spectacle
+CastWay|Surge
+CastWay|Suspend
+CastWay|Warp
+CastWay|WebSlinging
+Cause
+Cause.ability?: AbilityRef
+Cause.against?: Target
+Cause.amount?: number
+Cause.counters?: Array<[CounterKind, number]>
+Cause.dealers?: Array<ObjectRef>
+Cause.event?: R111CauseEvent
+Cause.r111_paid?: Array<Target>
+Cause.r113_spent_from?: Array<SpentFrom>
+Cause.r115_causer?: PlayerId
+Cause.r121_made?: Array<ManaType>
+Cause.snapshots: Array<Snapshot>
+Cause.source?: ObjectRef
+Cause.subjects: Array<Target>
+Change|Control
+Change|Control.controller: PlayerId
+Change|Counters
+Change|Counters.count: [number, number]
+Change|Counters.kind: CounterKind
+Change|Damage
+Change|Damage.amount: number
+Change|Leaves
+Change|Leaves.fate: Fate
+Change|Life
+Change|Life.life: number
+Change|Life.life_after: number
+Change|Stats
+Change|Stats.power: [number, number]
+Change|Stats.toughness: [number, number]
+Change|Tapped
+Change|Untapped
+Characteristics
+Characteristics.abilities: Array<AbilityDef>
+Characteristics.all_creature_types?: boolean
+Characteristics.artifact_types_set?: boolean
+Characteristics.colors: ColorSet
+Characteristics.creature_types_set?: boolean
+Characteristics.land_types_set?: boolean
+Characteristics.name_set?: string
+Characteristics.name_words?: Array<string>
+Characteristics.power: number | null
+Characteristics.r2013_names?: R2013Names
+Characteristics.subtypes?: Array<Subtype>
+Characteristics.subtypes_removed?: Array<Subtype>
+Characteristics.supertypes?: Array<Supertype>
+Characteristics.supertypes_removed?: Array<Supertype>
+Characteristics.toughness: number | null
+Characteristics.types: CardTypes
+Choices
+Choices.cost_taken?: CostTaken
+Choices.division?: Array<[Target, number]>
+Choices.face?: number
+Choices.modes?: Array<number>
+Choices.modes_by?: number
+Choices.optional_costs?: Array<number>
+Choices.random_modes?: boolean
+Choices.random_targets?: number
+Choices.spent?: Array<ManaType>
+Choices.targets?: Array<Array<Target>>
+Choices.way?: CastWay
+Choices.x?: number
+Choice|Cards: Array<ObjectId>
+Choice|Name: string
+Choice|Number: number
+Choice|Option: number
+Choice|Order: Array<ObjectId>
+Choice|Replacement: number
+Choice|Scry: ScryChoice
+Choice|SecretNumber: number
+Choice|Targets: Array<Target>
+Choice|Vote: number
+Choice|YesNo: boolean
+Chosen|CardType: CardType
+Chosen|Chapter: number
+Chosen|Color: Color
+Chosen|ColorAndType: [Color, Subtype]
+Chosen|Colors: Array<Color>
+Chosen|CreatureType: Subtype
+Chosen|LandType: Subtype
+Chosen|LandTypes: Array<Subtype>
+Chosen|Name: string
+Chosen|Number: number
+Chosen|Player: PlayerId
+Chosen|Players: Array<PlayerId>
+Chosen|R111Names: Array<string>
+Chosen|R111PlayerAndName: [PlayerId, string]
+Chosen|R115ColorAndPlayer: [Color, PlayerId]
+Chosen|R121NameAndType: [string, Subtype]
+Chosen|R6700PlaneswalkerType: Subtype
+Chosen|Word: string
+Chosen|Words: Array<string>
+CoinSide|Heads
+CoinSide|Tails
+ColorSet: number
+Color|Black
+Color|Blue
+Color|Green
+Color|Red
+Color|White
+CombatForecast
+CombatForecast.attacked?: Array<CreatureForecast>
+CombatForecast.attackers: Array<AttackerForecast>
+CombatForecast.creatures: Array<CreatureForecast>
+CombatForecast.depends_on_choice?: boolean
+CombatForecast.players: Array<PlayerForecast>
+CombatView
+CombatView.attackers: Array<AttackerView>
+CombatView.attackers_declared: boolean
+CombatView.blockers_declared: Array<PlayerId>
+CommanderDamageLimit|lethal: number
+CommanderDamageLimit|off
+CommanderDamageView
+CommanderDamageView.commander: ObjectId
+CommanderDamageView.damage: number
+CommanderDamageView.name: string
+CommanderView
+CommanderView.casts: number
+CommanderView.object: ObjectId
+CommanderView.tax: number
+CommonToken|Angel
+CommonToken|Beast
+CommonToken|Bird
+CommonToken|Clue
+CommonToken|Dragon
+CommonToken|Food
+CommonToken|Goblin
+CommonToken|Human
+CommonToken|Insect
+CommonToken|Saproling
+CommonToken|Servo
+CommonToken|Soldier
+CommonToken|Spirit
+CommonToken|Squirrel
+CommonToken|Thopter
+CommonToken|Treasure
+CommonToken|Wolf
+CommonToken|Zombie
+CompanionStage|Brought
+CompanionStage|Hidden
+CompanionStage|Revealed
+CompanionView
+CompanionView.name?: string
+CompanionView.object?: ObjectId
+CompanionView.stage: CompanionStage
+ContinuousEffect
+ContinuousEffect.anchor?: PlayerId
+ContinuousEffect.controller: PlayerId
+ContinuousEffect.duration: Duration
+ContinuousEffect.entering?: boolean
+ContinuousEffect.id: EffectId
+ContinuousEffect.layer?: Layer
+ContinuousEffect.modification: Modification
+ContinuousEffect.selector: Selector
+ContinuousEffect.source: ObjectRef | null
+ContinuousEffect.timestamp: number
+ContinuousEffect.turn: number
+CopyView
+CopyView.of?: ObjectId
+CopyView.printed?: string
+CopyView.printed_identity?: CardIdentity
+CostTaken
+CostTaken.convoked?: Array<ObjectRef>
+CostTaken.delved?: Array<ObjectRef>
+CostTaken.kinds?: Array<CounterKind>
+CostTaken.phyrexian_life?: number
+CostTaken.picks?: Array<Array<ObjectId>>
+CostTaken.players?: Array<PlayerId>
+CostTaken.r110_chosen?: Chosen
+CostTaken.r114_stickers?: Array<R114StickerKick>
+CostTaken.r6012f_paid?: Array<number>
+CostTaken.removed?: number
+CostTaken.shots?: Array<Snapshot>
+CostTaken.sources?: Array<SpentFrom>
+CostTaken.spliced?: Array<ObjectId>
+CostTaken.variant?: number
+Counted
+Counted.reason: string
+Counted.value: number
+CounterKind|+1/+1
+CounterKind|-1/-1
+CounterKind|Other: string
+CounterKind|charge
+CounterKind|loyalty
+CounterKind|poison
+CountersChanged
+CountersChanged.counter: CounterKind
+CountersChanged.delta: number
+CountersChanged.on: Target
+CreatureForecast
+CreatureForecast.damage: number
+CreatureForecast.dealt?: number
+CreatureForecast.dies: boolean
+CreatureForecast.object: ObjectId
+CustomToken
+CustomToken.colors: Array<Color>
+CustomToken.keywords?: Array<ManualKeyword>
+CustomToken.name: string
+CustomToken.power?: number
+CustomToken.subtypes: Array<string>
+CustomToken.toughness?: number
+CustomToken.types: Array<CardType>
+CycleAnswer
+CycleAnswer.answer: unknown
+CycleAnswer.kind: string
+CycleAnswer.player: PlayerId
+DamageForm|CountersApart
+DamageForm|Infect
+DamageForm|LossTimes: number
+DamageForm|NoLifeLoss
+DamageForm|Normal
+DamageForm|Wither
+DamageShield
+DamageShield.combat: boolean | null
+DamageShield.each?: unknown
+DamageShield.from?: Array<Target>
+DamageShield.instead?: unknown
+DamageShield.left: number | null
+DamageShield.once: boolean
+DamageShield.r123_by_targeting?: boolean
+DamageShield.redirect?: Target
+DamageShield.source: unknown
+DamageShield.then?: unknown
+DamageShield.to: Array<Target> | null
+DamageTarget|Object: ObjectId
+DamageTarget|Player: PlayerId
+DayNight|Day
+DayNight|Night
+DeathCause|Deathtouch
+DeathCause|LethalDamage
+DeathCause|ZeroToughness
+DeckRules
+DeckRules.color_identity?: boolean
+DeckRules.deck_size?: number
+DeckRules.max_copies?: number
+DeckRules.singleton?: boolean
+DelayedCreated
+DelayedCreated.ability: number
+DelayedCreated.bindings: Array<[string, Array<Target>]>
+DelayedCreated.controller: PlayerId
+DelayedCreated.effects: unknown
+DelayedCreated.id: DelayedId
+DelayedCreated.intervening_if?: unknown
+DelayedCreated.once: boolean
+DelayedCreated.origin?: AbilitySource
+DelayedCreated.snapshot: Snapshot
+DelayedCreated.source: ObjectRef
+DelayedCreated.targets?: unknown
+DelayedCreated.this_turn: boolean
+DelayedCreated.until?: Duration
+DelayedCreated.when: unknown
+DelayedId: number
+DungeonView
+DungeonView.name: string
+DungeonView.next?: Array<string>
+DungeonView.object: ObjectId
+DungeonView.room: string
+DungeonView.text: string
+Duration|DuringItsControllersNextTurn
+Duration|Forever
+Duration|NextUntapStep
+Duration|R109ThatCombat: number
+Duration|R113UntilTheirNextEndStep
+Duration|R113While: unknown
+Duration|R122WhilePlayerHasCounter: [unknown, CounterKind]
+Duration|R513UntilNextEndStep
+Duration|R6112bWhileAttached: unknown
+Duration|R6700UntilEndOfTheirNextTurn: unknown
+Duration|TheirNextTurn
+Duration|UntilCastFromExile
+Duration|UntilCreatureSpellCast
+Duration|UntilEndOfCombat
+Duration|UntilEndOfCombatOnYourNextTurn
+Duration|UntilEndOfTurn
+Duration|UntilEndOfTurnOrRolled: number
+Duration|UntilEndOfYourNextTurn
+Duration|UntilEndOfYourNextUpkeep
+Duration|UntilItsControllersNextCombatEnds
+Duration|UntilItsControllersNextUntapStep
+Duration|UntilOpponentBecomesMonarch
+Duration|UntilPaid: string
+Duration|UntilSkipped
+Duration|UntilSkippedThisTurn
+Duration|UntilTheirNextTurn
+Duration|UntilTurnSkipped
+Duration|UntilYourNextEndStep
+Duration|UntilYourNextTurn
+Duration|UntilYourNextUpkeep
+Duration|WhileEnchanted
+Duration|WhileHasCounter: CounterKind
+Duration|WhileMonarch: unknown
+Duration|WhileSourceAttached
+Duration|WhileSourceOnBattlefield
+Duration|WhileSourceTapped
+Duration|WhileTapped
+Duration|WhileYouControlSource
+Duration|WhileYouControlSourceTapped
+EffectId: number
+EmblemCreated
+EmblemCreated.object: ObjectId
+EmblemCreated.owner: PlayerId
+EmblemCreated.this_turn?: boolean
+EmptyLibrary|lose
+EmptyLibrary|reshuffle_graveyard
+EntersBonus
+EntersBonus.counters?: number
+EntersBonus.keyword?: unknown
+EntersBonus.per_command_cast?: boolean
+EntersBonus.spell: SpendFilter
+EntersBonus.this_turn?: boolean
+EntersBonus.until_your_next_turn?: boolean
+EventBatch
+EventBatch.events: Array<EventView>
+EventBatch.folded?: number
+EventBatch.from_seq: number
+EventBatch.gone: Array<ObjectId>
+EventBatch.objects: Array<ObjectView>
+EventBatch.shown?: Array<ObjectView>
+EventBatch.table: TableView
+EventView|Hidden: HiddenEvent
+EventView|Public: Event
+Event|AbilityActivated
+Event|AbilityActivated.ability: number
+Event|AbilityActivated.origin?: AbilitySource
+Event|AbilityActivated.player: PlayerId
+Event|AbilityActivated.source: ObjectRef
+Event|AbilityCopied: AbilityCopy
+Event|AbilityLeftToTable: LeftToTable
+Event|AbilityPutOnStack: PutOnStack
+Event|AbilityTriggered: Triggered
+Event|Adapted
+Event|Adapted.object: ObjectId
+Event|Adapted.player: PlayerId
+Event|Amassed
+Event|Amassed.object: ObjectId
+Event|Amassed.player: PlayerId
+Event|AnnouncementRewound
+Event|AnnouncementRewound.activated?: boolean
+Event|AnnouncementRewound.object: ObjectId
+Event|AnnouncementRewound.player: PlayerId
+Event|AnnouncementRewound.reason: Unplayable
+Event|AnnouncementRewound.why?: Why
+Event|Attached
+Event|Attached.object: ObjectId
+Event|Attached.to: ObjectId
+Event|AttachedToPlayer
+Event|AttachedToPlayer.object: ObjectId
+Event|AttachedToPlayer.player: PlayerId
+Event|AttackChoicesRefused
+Event|AttackChoicesRefused.reason: string
+Event|AttackRedirected
+Event|AttackRedirected.object: ObjectId
+Event|AttackRedirected.target: AttackTarget
+Event|AttackersBlocked
+Event|AttackersBlocked.attackers: Array<ObjectId>
+Event|AttackersChosen
+Event|AttackersChosen.attackers: Array<[ObjectId, AttackTarget]>
+Event|AttackersChosen.bands?: Array<Array<ObjectId>>
+Event|AttackersChosen.exert?: Array<ObjectId>
+Event|AttackersChosen.player: PlayerId
+Event|AttackersChosen.r114_enlist?: Array<[ObjectId, ObjectId]>
+Event|AttackersDeclared
+Event|AttackersDeclared.attackers: Array<[ObjectId, AttackTarget]>
+Event|AttackersDeclared.player: PlayerId
+Event|AttractionDeckShuffled
+Event|AttractionDeckShuffled.order: Array<ObjectId>
+Event|AttractionDeckShuffled.player: PlayerId
+Event|BandFormed
+Event|BandFormed.attackers: Array<ObjectId>
+Event|BandFormed.player: PlayerId
+Event|BecameCopy: BecameCopy
+Event|BecameSpirit
+Event|BecameSpirit.emblem: ObjectId
+Event|BecameSpirit.player: PlayerId
+Event|Bent
+Event|Bent.element: Bending
+Event|Bent.player: PlayerId
+Event|BlockersDeclared
+Event|BlockersDeclared.blocks: Array<[ObjectId, ObjectId]>
+Event|BlockersDeclared.player: PlayerId
+Event|Bolstered
+Event|Bolstered.object: ObjectId
+Event|Bolstered.player: PlayerId
+Event|ByHandDue: ByHandDue
+Event|CardConjured: CardConjured
+Event|CardCopied: CardCopy
+Event|CardDiscarded
+Event|CardDiscarded.object: ObjectId
+Event|CardDiscarded.player: PlayerId
+Event|CardDrawn
+Event|CardDrawn.object: ObjectId
+Event|CardDrawn.player: PlayerId
+Event|CardParted
+Event|CardParted.card: ObjectId
+Event|CardParted.permanent: ObjectId
+Event|CardParted.to: Zone
+Event|CardsBottomed
+Event|CardsBottomed.cards: Array<ObjectId>
+Event|CardsBottomed.player: PlayerId
+Event|CardsFound: CardsFound
+Event|ChoiceMade
+Event|ChoiceMade.choice: Choice
+Event|ChoiceMade.player: PlayerId
+Event|ChosenAsAttached
+Event|ChosenAsAttached.chosen: Chosen
+Event|ChosenAsAttached.object: ObjectId
+Event|ChosenAtRandom
+Event|ChosenAtRandom.cards: Array<ObjectId>
+Event|CitysBlessingGained
+Event|CitysBlessingGained.player: PlayerId
+Event|Clashed
+Event|Clashed.opponent: PlayerId
+Event|Clashed.player: PlayerId
+Event|Clashed.won: boolean
+Event|ClassLevelGained
+Event|ClassLevelGained.level: number
+Event|ClassLevelGained.object: ObjectId
+Event|ClassLevelGained.player: PlayerId
+Event|CoinFlipped
+Event|CoinFlipped.call: CoinSide
+Event|CoinFlipped.coins?: Array<CoinSide>
+Event|CoinFlipped.player: PlayerId
+Event|CoinFlipped.side: CoinSide
+Event|CoinFlipped.uncalled?: boolean
+Event|CoinFlipped.won: boolean
+Event|ColorsCircled
+Event|ColorsCircled.colors: Array<Color>
+Event|ColorsCircled.object: ObjectId
+Event|ColorsCircled.player: PlayerId
+Event|CombatEnded
+Event|CommanderColorChosen
+Event|CommanderColorChosen.color: Color
+Event|CommanderColorChosen.object: ObjectId
+Event|CommanderColorChosen.player: PlayerId
+Event|CommanderStayed
+Event|CommanderStayed.object: ObjectId
+Event|CompanionBrought
+Event|CompanionBrought.object: ObjectId
+Event|CompanionBrought.player: PlayerId
+Event|CompanionRevealed
+Event|CompanionRevealed.player: PlayerId
+Event|ConditionsFailed
+Event|ConditionsFailed.conditions?: Array<string>
+Event|ConditionsFailed.object: ObjectId
+Event|Connived
+Event|Connived.object: ObjectId
+Event|Connived.player: PlayerId
+Event|CopyCeased
+Event|CopyCeased.object: ObjectId
+Event|CopyEnded
+Event|CopyEnded.attached_by?: ObjectRef
+Event|CopyEnded.next_turn_of?: PlayerId
+Event|CopyEnded.object: ObjectId
+Event|CopyEnded.r513_end_step?: boolean
+Event|CopyEnded.r6104_tapped?: ObjectRef
+Event|CopyEnded.r707_static?: ObjectRef
+Event|CountersChanged: CountersChanged
+Event|CreatureDied
+Event|CreatureDied.cause: DeathCause
+Event|CreatureDied.object: ObjectId
+Event|Crewed
+Event|Crewed.creatures: Array<ObjectId>
+Event|Crewed.object: ObjectId
+Event|Crewed.player: PlayerId
+Event|Crewed.saddle?: boolean
+Event|Cycled
+Event|Cycled.object: ObjectId
+Event|Cycled.player: PlayerId
+Event|Cycled.x?: number
+Event|DamageAssigned
+Event|DamageAssigned.assignment: Array<[ObjectId, number]>
+Event|DamageAssigned.attacker: ObjectId
+Event|DamageCleared
+Event|DamageDealt
+Event|DamageDealt.amount: number
+Event|DamageDealt.deathtouch?: boolean
+Event|DamageDealt.form?: DamageForm
+Event|DamageDealt.source: ObjectId
+Event|DamageDealt.target: DamageTarget
+Event|DamageDealt.toxic?: number
+Event|DamageDealt.unpreventable?: boolean
+Event|DamagePrevented
+Event|DamagePrevented.amount: number
+Event|DamagePrevented.source: ObjectId
+Event|DamagePrevented.target: DamageTarget
+Event|DamageRemoved
+Event|DamageRemoved.object: ObjectId
+Event|DayNightChanged
+Event|DayNightChanged.to: DayNight
+Event|DelayedTriggerCreated: DelayedCreated
+Event|DelayedTriggerExpired
+Event|DelayedTriggerExpired.id: DelayedId
+Event|Devoured
+Event|Devoured.count: number
+Event|Devoured.devoured?: Array<ObjectId>
+Event|Devoured.object: ObjectId
+Event|DieRolled
+Event|DieRolled.natural?: number
+Event|DieRolled.player: PlayerId
+Event|DieRolled.result: number
+Event|DieRolled.sides: number
+Event|Discovered
+Event|Discovered.card: ObjectId | null
+Event|Discovered.player: PlayerId
+Event|Discovered.value: number
+Event|DoorLocked
+Event|DoorLocked.door: number
+Event|DoorLocked.object: ObjectId
+Event|DoorLocked.player: PlayerId
+Event|DoorUnlocked
+Event|DoorUnlocked.door: number
+Event|DoorUnlocked.object: ObjectId
+Event|DoorUnlocked.player: PlayerId
+Event|DreadManifested
+Event|DreadManifested.card: ObjectId | null
+Event|DreadManifested.player: PlayerId
+Event|DrewFromEmptyLibrary
+Event|DrewFromEmptyLibrary.player: PlayerId
+Event|DungeonCompleted
+Event|DungeonCompleted.object: ObjectId
+Event|DungeonCompleted.player: PlayerId
+Event|EffectCreated
+Event|EffectCreated.effect: ContinuousEffect
+Event|EffectExpired
+Event|EffectExpired.id: EffectId
+Event|EmblemCreated: EmblemCreated
+Event|EnduringStoryGained
+Event|EnduringStoryGained.player: PlayerId
+Event|Enlisted
+Event|Enlisted.enlisted: ObjectId
+Event|Enlisted.object: ObjectId
+Event|Enlisted.player: PlayerId
+Event|Entered
+Event|Entered.chosen?: Chosen
+Event|Entered.controller: PlayerId
+Event|Entered.object: ObjectId
+Event|Entered.tapped: boolean
+Event|EvidenceCollected
+Event|EvidenceCollected.player: PlayerId
+Event|ExertEnded
+Event|ExertEnded.object: ObjectId
+Event|ExertEnded.player: PlayerId
+Event|Exerted
+Event|Exerted.object: ObjectId
+Event|Exerted.player: PlayerId
+Event|Exploited
+Event|Exploited.object: ObjectId
+Event|Exploited.player: PlayerId
+Event|Exploited.sacrificed: ObjectId
+Event|Explored
+Event|Explored.land?: boolean
+Event|Explored.object: ObjectId
+Event|Explored.player: PlayerId
+Event|ExtraTurnAdded
+Event|ExtraTurnAdded.no_power_up?: boolean
+Event|ExtraTurnAdded.player: PlayerId
+Event|ExtraTurnAdded.r109_unpreventable?: boolean
+Event|ExtraTurnAdded.r6703_end?: DelayedCreated
+Event|ExtraTurnAdded.skip_untap?: boolean
+Event|ExtraTurnSkipped
+Event|ExtraTurnSkipped.player: PlayerId
+Event|FaceDownLooked
+Event|FaceDownLooked.object: ObjectId
+Event|FaceDownLooked.player: PlayerId
+Event|FirstDrawRevealed
+Event|FirstDrawRevealed.card: ObjectId
+Event|FirstDrawRevealed.player: PlayerId
+Event|FirstDrawRevealed.sources: Array<ObjectId>
+Event|FirstPlayerChosen
+Event|FirstPlayerChosen.player: PlayerId
+Event|Flipped
+Event|Flipped.object: ObjectId
+Event|FocusShifted
+Event|FocusShifted.eyed: PlayerId
+Event|FocusShifted.instead: PlayerId
+Event|FocusShifted.player: PlayerId
+Event|FocusShifted.source?: ObjectId
+Event|FocusShifted.why: AimWhy
+Event|Foraged
+Event|Foraged.player: PlayerId
+Event|Fought
+Event|Fought.object: ObjectId
+Event|Fought.other: ObjectId
+Event|GameEnded
+Event|GameEnded.result: GameResult
+Event|GameRestarted
+Event|GameRestarted.by: PlayerId
+Event|GameRestarted.kept: Array<ObjectId>
+Event|GiftGiven
+Event|GiftGiven.player: PlayerId
+Event|GiftGiven.to: PlayerId
+Event|HandDealt
+Event|HandDealt.cards: Array<ObjectId>
+Event|HandDealt.player: PlayerId
+Event|HandLooked: HandLooked
+Event|Harnessed
+Event|Harnessed.object: ObjectId
+Event|IgnoredEffect
+Event|IgnoredEffect.player: PlayerId
+Event|IgnoredEffect.source: ObjectRef
+Event|InitiativeTaken
+Event|InitiativeTaken.object: ObjectId
+Event|InitiativeTaken.player: PlayerId
+Event|Investigated
+Event|Investigated.player: PlayerId
+Event|JoinedAttack
+Event|JoinedAttack.object: ObjectId
+Event|JoinedAttack.target: AttackTarget
+Event|KindChosenAtRandom
+Event|KindChosenAtRandom.kind: CounterKind
+Event|KindChosenAtRandom.object: ObjectId
+Event|LandPlayed
+Event|LandPlayed.face?: number
+Event|LandPlayed.object: ObjectId
+Event|LandPlayed.player: PlayerId
+Event|Learned
+Event|Learned.player: PlayerId
+Event|LibraryBottomed
+Event|LibraryBottomed.cards: Array<ObjectId>
+Event|LibraryBottomed.player: PlayerId
+Event|LibraryBottomed.random: boolean
+Event|LibraryInserted
+Event|LibraryInserted.below: number
+Event|LibraryInserted.cards: Array<ObjectId>
+Event|LibraryInserted.player: PlayerId
+Event|LibraryLooked: LibraryLooked
+Event|LibraryRefilled
+Event|LibraryRefilled.order: Array<ObjectId>
+Event|LibraryRefilled.player: PlayerId
+Event|LibraryShuffled
+Event|LibraryShuffled.order: Array<ObjectId>
+Event|LibraryShuffled.player: PlayerId
+Event|LifeGained
+Event|LifeGained.amount: number
+Event|LifeGained.player: PlayerId
+Event|LifeLost
+Event|LifeLost.amount: number
+Event|LifeLost.player: PlayerId
+Event|LifePaid
+Event|LifePaid.amount: number
+Event|LifePaid.beyond?: number
+Event|LifePaid.player: PlayerId
+Event|LoopDrawn
+Event|LoopDrawn.cards: Array<string>
+Event|LoopOffered: LoopOffer
+Event|LoopRepeated: LoopSummary
+Event|LoopStopped
+Event|LoopStopped.player: PlayerId
+Event|ManaAbilityActivated
+Event|ManaAbilityActivated.player: PlayerId
+Event|ManaAbilityActivated.r113_spent_from?: Array<SpentFrom>
+Event|ManaAbilityActivated.r114_made?: number
+Event|ManaAbilityActivated.source: ObjectRef
+Event|ManaAbilityActivated.tapped?: boolean
+Event|ManaAdded
+Event|ManaAdded.lasts?: ManaLasts
+Event|ManaAdded.mana: ManaType
+Event|ManaAdded.only?: Array<SpendOn>
+Event|ManaAdded.player: PlayerId
+Event|ManaAdded.source: ObjectId | null
+Event|ManaBurned
+Event|ManaBurned.amount: number
+Event|ManaBurned.player: PlayerId
+Event|ManaPoolEmptied
+Event|ManaPoolEmptied.becomes?: ManaType
+Event|ManaPoolEmptied.kept?: Array<ManaType>
+Event|ManaPoolEmptied.player: PlayerId
+Event|ManaPoolEmptied.through?: ManaLasts
+Event|ManaSpent
+Event|ManaSpent.mana: Array<ManaType>
+Event|ManaSpent.player: PlayerId
+Event|ManaSpent.restricted?: Array<Restricted>
+Event|ManaUndone
+Event|ManaUndone.player: PlayerId
+Event|ManaUndone.source: ObjectId
+Event|ManualAction
+Event|ManualAction.action: ManualAction
+Event|ManualAction.player: PlayerId
+Event|ManualRolled
+Event|ManualRolled.kind: ManualRoll
+Event|ManualRolled.player: PlayerId
+Event|ManualRolled.result: number
+Event|Melded: Melded
+Event|MonarchChanged
+Event|MonarchChanged.player: PlayerId
+Event|Monstrous
+Event|Monstrous.object: ObjectId
+Event|Monstrous.player: PlayerId
+Event|Monstrous.x?: number
+Event|MulliganDeclared
+Event|MulliganDeclared.player: PlayerId
+Event|MulliganKept
+Event|MulliganKept.player: PlayerId
+Event|MulliganPhaseBegan
+Event|MulliganPhaseEnded
+Event|MulliganTaken
+Event|MulliganTaken.library_order: Array<ObjectId>
+Event|MulliganTaken.player: PlayerId
+Event|Mutated
+Event|Mutated.object: ObjectId
+Event|Mutated.over: boolean
+Event|Mutated.player: PlayerId
+Event|Mutated.spell: ObjectId
+Event|NothingToDo
+Event|NothingToDo.kind: NothingToDo
+Event|NothingToDo.player: PlayerId
+Event|ObjectLeftGame
+Event|ObjectLeftGame.object: ObjectId
+Event|OpeningCardsPlayed
+Event|OpeningCardsPlayed.cards: Array<ObjectId>
+Event|OpeningCardsPlayed.player: PlayerId
+Event|P170aSectorsAssigned
+Event|P170aSectorsAssigned.player: PlayerId
+Event|P170aSectorsAssigned.sectors: Array<[ObjectId, Sector]>
+Event|P170aSectorsLost
+Event|P170bAssembled
+Event|P170bAssembled.contraption: ObjectId
+Event|P170bAssembled.player: PlayerId
+Event|P170bAssembled.sprocket: number
+Event|P170bContraptionDeckShuffled
+Event|P170bContraptionDeckShuffled.order: Array<ObjectId>
+Event|P170bContraptionDeckShuffled.player: PlayerId
+Event|P170bCranked
+Event|P170bCranked.contraptions: Array<ObjectId>
+Event|P170bCranked.player: PlayerId
+Event|P170bCranked.sprocket: number
+Event|P170bReassembled
+Event|P170bReassembled.moved: [ObjectId, number] | null
+Event|P170bReassembled.player: PlayerId
+Event|P170bSprocketMoved
+Event|P170bSprocketMoved.player: PlayerId
+Event|P170bSprocketMoved.sprocket: number
+Event|Paired
+Event|Paired.object: ObjectId
+Event|Paired.with: ObjectId
+Event|PermanentPhasedIn
+Event|PermanentPhasedIn.object: ObjectId
+Event|PermanentPhasedOut
+Event|PermanentPhasedOut.controller: PlayerId
+Event|PermanentPhasedOut.indirect?: boolean
+Event|PermanentPhasedOut.object: ObjectId
+Event|PermanentPhasedOut.r112_visit?: [PlayerId, number]
+Event|PermanentPhasedOut.tapped?: boolean
+Event|PermanentPhasedOut.until?: ObjectRef
+Event|PermanentTapped
+Event|PermanentTapped.object: ObjectId
+Event|PermanentUntapped
+Event|PermanentUntapped.object: ObjectId
+Event|PhaseBegan
+Event|PhaseBegan.emblem: ObjectId
+Event|PhaseBegan.player: PlayerId
+Event|PhasesAdded
+Event|PhasesAdded.lone?: boolean
+Event|PhasesAdded.r110_after_first_combat?: boolean
+Event|PhasesAdded.steps: Array<Step>
+Event|PlayerControlGained
+Event|PlayerControlGained.by: PlayerId
+Event|PlayerControlGained.combat?: boolean
+Event|PlayerControlGained.extra_turn?: boolean
+Event|PlayerControlGained.player: PlayerId
+Event|PlayerLost
+Event|PlayerLost.player: PlayerId
+Event|PlayerLost.reason: LossReason
+Event|PlayersChosenAtRandom
+Event|PlayersChosenAtRandom.players: Array<PlayerId>
+Event|Prepared
+Event|Prepared.object: ObjectId
+Event|PriorityGranted
+Event|PriorityGranted.player: PlayerId
+Event|PriorityPassed
+Event|PriorityPassed.player: PlayerId
+Event|PrizeClaimed
+Event|PrizeClaimed.attraction: ObjectId
+Event|PrizeClaimed.player: PlayerId
+Event|Proliferated
+Event|Proliferated.player: PlayerId
+Event|R109DrawReplaced
+Event|R109DrawReplaced.player: PlayerId
+Event|R110ChoiceRevealed
+Event|R110ChoiceRevealed.chosen: Chosen
+Event|R110ChoiceRevealed.object: ObjectId
+Event|R110ChoseSecretly
+Event|R110ChoseSecretly.chosen: Chosen
+Event|R110ChoseSecretly.object: ObjectId
+Event|R111ChoiceKept
+Event|R111ChoiceKept.chosen: Chosen
+Event|R111ChoiceKept.object: ObjectId
+Event|R111GraveyardOrdered
+Event|R111GraveyardOrdered.order: Array<ObjectId>
+Event|R111GraveyardOrdered.player: PlayerId
+Event|R112Grouped
+Event|R112Grouped.object: ObjectId
+Event|R112UntapTypeChosen
+Event|R112UntapTypeChosen.kind: CardType
+Event|R112UntapTypeChosen.player: PlayerId
+Event|R112XChanged
+Event|R112XChanged.object: ObjectRef
+Event|R112XChanged.x: number
+Event|R115BlockMoved
+Event|R115BlockMoved.blocker: ObjectId
+Event|R115BlockMoved.from?: ObjectId
+Event|R115BlockMoved.to: ObjectId
+Event|R115Continued
+Event|R115Continued.bound: Array<[string, Array<Target>]>
+Event|R115Continued.controller: PlayerId
+Event|R115Continued.effects: unknown
+Event|R115Continued.position: Array<number>
+Event|R115Continued.snapshots: Array<Snapshot>
+Event|R115Continued.source: ObjectRef
+Event|R115CountersPutBy
+Event|R115CountersPutBy.player: PlayerId
+Event|R115HandExiled
+Event|R115HandExiled.drawn: Array<ObjectId>
+Event|R115HandExiled.exiled: Array<ObjectId>
+Event|R115HandExiled.player: PlayerId
+Event|R406TurnedUp
+Event|R406TurnedUp.object: ObjectId
+Event|R5081AttackersChosen
+Event|R5081AttackersChosen.attackers: Array<ObjectId>
+Event|R5081AttackersChosen.chooser: PlayerId
+Event|R509PilesAssigned
+Event|R509PilesAssigned.piles: Array<[ObjectId, Array<ObjectId>]>
+Event|R509PilesAssigned.player: PlayerId
+Event|R6008Listed: R6008Listed
+Event|R6051EmblemEnded
+Event|R6051EmblemEnded.object: ObjectId
+Event|R6400Blocks
+Event|R6400Blocks.attacker: ObjectId
+Event|R6400Blocks.blocker: ObjectId
+Event|R6400Unblocked
+Event|R6400Unblocked.attacker: ObjectId
+Event|R6401Mentored
+Event|R6401Mentored.mentor: ObjectId
+Event|R6401Mentored.mentored: ObjectId
+Event|R6401Mentored.player: PlayerId
+Event|R6402DieChanged
+Event|R6402DieChanged.from: number
+Event|R6402DieChanged.player: PlayerId
+Event|R6402DieChanged.source: ObjectRef
+Event|R6402DieChanged.to: number
+Event|R706DiceRerolled
+Event|R706DiceRerolled.from: Array<number>
+Event|R706DiceRerolled.player: PlayerId
+Event|R706DiceRerolled.source: ObjectRef
+Event|R706DieIgnored
+Event|R706DieIgnored.chooser: PlayerId
+Event|R706DieIgnored.effect: EffectId
+Event|R706DieIgnored.result: number
+Event|R706DieIgnored.roller: PlayerId
+Event|R706VisitAsks
+Event|R706VisitAsks.player: PlayerId
+Event|R707Kept: R707Kept
+Event|R707PutBack
+Event|R707PutBack.object: ObjectId
+Event|R707PutBack.player: PlayerId
+Event|Regenerated
+Event|Regenerated.object: ObjectId
+Event|Remembered: Remembered
+Event|RemovedFromCombat
+Event|RemovedFromCombat.object: ObjectId
+Event|Renowned
+Event|Renowned.object: ObjectId
+Event|Renowned.player: PlayerId
+Event|ResolutionBegan
+Event|ResolutionBegan.object: ObjectId
+Event|ResolutionEnded
+Event|ResolutionEnded.object: ObjectId
+Event|ResolutionEnded.outcome: ResolutionOutcome
+Event|Revealed: Revealed
+Event|RingBearerLost
+Event|RingBearerLost.player: PlayerId
+Event|RingTempted
+Event|RingTempted.bearer?: ObjectId
+Event|RingTempted.level: number
+Event|RingTempted.player: PlayerId
+Event|RolledToVisit
+Event|RolledToVisit.player: PlayerId
+Event|RolledToVisit.result: number
+Event|RolledToVisit.visited: Array<ObjectId>
+Event|RuleCreated
+Event|RuleCreated.effect: RuleEffect
+Event|RuleExpired
+Event|RuleExpired.id: EffectId
+Event|SchemeSetInMotion
+Event|SchemeSetInMotion.emblem: ObjectId
+Event|SchemeSetInMotion.player: PlayerId
+Event|Scried: Scried
+Event|ShieldUsed
+Event|ShieldUsed.id: EffectId
+Event|ShieldUsed.left: number
+Event|Solved
+Event|Solved.object: ObjectId
+Event|Sought
+Event|Sought.count: number
+Event|Sought.player: PlayerId
+Event|SpeedChanged
+Event|SpeedChanged.player: PlayerId
+Event|SpeedChanged.speed: number
+Event|SpellCast
+Event|SpellCast.choices?: Choices
+Event|SpellCast.object: ObjectId
+Event|SpellCast.player: PlayerId
+Event|SpellControlGained
+Event|SpellControlGained.object: ObjectId
+Event|SpellControlGained.player: PlayerId
+Event|SpellCopied: SpellCopy
+Event|SpellPaid
+Event|SpellPaid.object: ObjectId
+Event|SpellPaid.words: Array<string>
+Event|SpellResolved
+Event|SpellResolved.object: ObjectId
+Event|SpiritRevived
+Event|SpiritRevived.life: number
+Event|SpiritRevived.player: PlayerId
+Event|StepAdded
+Event|StepAdded.step: Step
+Event|StepBegan
+Event|StepBegan.step: Step
+Event|StepDone
+Event|StepDone.amounts?: Array<Counted>
+Event|StepDone.bound: Array<[string, Array<Target>]>
+Event|StepDone.branch?: string
+Event|StepDone.position: Array<number>
+Event|StepDone.snapshots: Array<Snapshot>
+Event|StickerPut
+Event|StickerPut.object: ObjectId
+Event|StickerPut.player: PlayerId
+Event|StickerPut.sheet: number
+Event|StickerPut.sticker: number
+Event|StickerSheetsChosen
+Event|StickerSheetsChosen.player: PlayerId
+Event|StickerSheetsChosen.sheets: Array<number>
+Event|Surveilled: Surveilled
+Event|Suspected
+Event|Suspected.object: ObjectId
+Event|TargetsChanged: TargetsChanged
+Event|TokenCreated: TokenCreated
+Event|TookBack
+Event|TookBack.kind: TakeBackKind
+Event|TookBack.name: string
+Event|TookBack.player: PlayerId
+Event|Transformed
+Event|Transformed.face?: number
+Event|Transformed.object: ObjectId
+Event|TriggerRemoved
+Event|TriggerRemoved.ability: number
+Event|TriggerRemoved.cause: Cause
+Event|TriggerRemoved.delayed?: DelayedId
+Event|TriggerRemoved.origin?: AbilitySource
+Event|TriggerRemoved.source: ObjectRef
+Event|TriggersOrdered
+Event|TriggersOrdered.order: Array<number>
+Event|TriggersOrdered.player: PlayerId
+Event|TurnBegan
+Event|TurnBegan.active: PlayerId
+Event|TurnBegan.extra?: boolean
+Event|TurnBegan.number: number
+Event|TurnedFaceDown
+Event|TurnedFaceDown.horror?: boolean
+Event|TurnedFaceDown.object: ObjectId
+Event|TurnedFaceDown.player: PlayerId
+Event|TurnedFaceUp
+Event|TurnedFaceUp.object: ObjectId
+Event|TurnedFaceUp.player: PlayerId
+Event|TurnedFaceUp.x?: number
+Event|Unattached
+Event|Unattached.object: ObjectId
+Event|Unpaired
+Event|Unpaired.object: ObjectId
+Event|Unpaired.with: ObjectId
+Event|Unprepared
+Event|Unprepared.object: ObjectId
+Event|Unsuspected
+Event|Unsuspected.object: ObjectId
+Event|UpkeepSettled
+Event|UpkeepSettled.echo: boolean
+Event|UpkeepSettled.object: ObjectId
+Event|UpkeepSettled.paid: boolean
+Event|UpkeepSettled.player: PlayerId
+Event|UpkeepSettled.r119_mana?: Array<ManaType>
+Event|Ventured: W11dVentured
+Event|VotesFinished
+Event|VotesFinished.ballots: Array<[PlayerId, number]>
+Event|WentBack
+Event|WentBack.active: PlayerId
+Event|WentBack.player: PlayerId
+Event|WentBack.step: Step
+Event|ZoneChanged
+Event|ZoneChanged.cause: ZoneCause
+Event|ZoneChanged.from: Zone
+Event|ZoneChanged.object: ObjectId
+Event|ZoneChanged.to: Zone
+FaceDown|Attraction
+FaceDown|Cloak
+FaceDown|Contraption
+FaceDown|Disguise
+FaceDown|Foretold
+FaceDown|Foretold.turn: number
+FaceDown|Held
+FaceDown|Held.by: ObjectRef
+FaceDown|Held.looker: PlayerId
+FaceDown|Hideaway
+FaceDown|Hideaway.by: ObjectRef
+FaceDown|Manifest
+FaceDown|Morph
+FaceDown|R6008Listed
+FaceDown|R6008Masked
+FaceDown|R6701Horror
+FaceDown|Sealed
+FaceDown|Sealed.by: ObjectRef
+Fate|Countered
+Fate|Destroyed
+Fate|Dies
+Fate|Exiled
+Fate|Graveyard
+Fate|Hand
+Fate|Library
+Fate|Sacrificed
+ForecastChange
+ForecastChange.change: Change
+ForecastChange.subject: Forecasted
+ForecastDamage
+ForecastDamage.amount: number
+ForecastDamage.source: ObjectId
+ForecastDamage.target: DamageTarget
+Forecasted|Object: ObjectId
+Forecasted|Player: PlayerId
+GameResult|Draw
+GameResult|Team: number
+GameResult|Winner: PlayerId
+GivenRule|BlockerLimit
+GivenRule|BlocksAdditional
+GivenRule|CanBlockOnly
+GivenRule|CantActivate
+GivenRule|CantAttack
+GivenRule|CantAttackYou
+GivenRule|CantBeBlocked
+GivenRule|CantBeBlockedBy
+GivenRule|CantBeTurnedFaceUp
+GivenRule|CantBlock
+GivenRule|CantCastSpells
+GivenRule|CantDraw
+GivenRule|CantGainLife
+GivenRule|CastLimit
+GivenRule|ChangeText
+GivenRule|ChangeTypes
+GivenRule|DoesntUntap
+GivenRule|GainAbility
+GivenRule|Goaded
+GivenRule|LoseAbilities
+GivenRule|LoseKeyword
+GivenRule|PlayerCant
+GivenRule|R119CantBeBeamedUp
+GivenRule|R6700KeepsLastLoyalty
+GivenRule|SetColors
+GivenRule|SetController
+GivenRule|SkipsDrawStep
+GivenRule|SwitchPowerToughness
+GivenRule|UmbraArmor
+GivesView
+GivesView.keywords?: Array<string>
+GivesView.power?: number
+GivesView.rules?: Array<GivenRule>
+GivesView.set?: [number, number]
+GivesView.toughness?: number
+Granter
+Granter.Ring
+Granter.Ring.level: number
+Grant|Borrowed
+Grant|Borrowed.ability: number
+Grant|Borrowed.donor: ObjectId
+Grant|Effect: EffectId
+Grant|Mp6Counter
+Grant|Mp6Counter.decayed: boolean
+Grant|Mp6Counter.nth: number
+Grant|R111Lent
+Grant|R111Lent.donor: ObjectId
+Grant|R111Lent.nth: number
+Grant|R114Sticker: StickerAt
+Grant|R6701Nested
+Grant|R6701Nested.effect: EffectId
+Grant|R6701Nested.index: number
+Grant|Ring
+Grant|Ring.level: number
+Grant|Ring.player: PlayerId
+Grant|Static
+Grant|Static.index: number
+Grant|Static.rule: number
+Grant|Static.source: ObjectId
+HandLimit|cards: number
+HandLimit|unlimited
+HandLooked
+HandLooked.cards: Array<ObjectId>
+HandLooked.of: PlayerId
+HandLooked.player: PlayerId
+Handicap
+Handicap.opening_hand_size?: number
+Handicap.seat: PlayerId
+Handicap.starting_life?: number
+Held|Number: number
+Held|Object: ObjectRef
+Held|Player: PlayerId
+Held|R112Word: string
+HiddenEvent|AbilityLeftToTable
+HiddenEvent|AbilityLeftToTable.controller: PlayerId
+HiddenEvent|AbilityLeftToTable.source?: ObjectRef
+HiddenEvent|AbilityPutOnStack
+HiddenEvent|AbilityPutOnStack.controller: PlayerId
+HiddenEvent|AbilityPutOnStack.object: ObjectId
+HiddenEvent|AbilityPutOnStack.source?: ObjectRef
+HiddenEvent|AbilityTriggered
+HiddenEvent|AbilityTriggered.ability: number
+HiddenEvent|AbilityTriggered.controller: PlayerId
+HiddenEvent|AbilityTriggered.source?: ObjectRef
+HiddenEvent|AnnouncementRewound
+HiddenEvent|AnnouncementRewound.player: PlayerId
+HiddenEvent|AttractionDeckShuffled
+HiddenEvent|AttractionDeckShuffled.player: PlayerId
+HiddenEvent|CardConjured
+HiddenEvent|CardConjured.player: PlayerId
+HiddenEvent|CardDrawn
+HiddenEvent|CardDrawn.player: PlayerId
+HiddenEvent|CardsBottomed
+HiddenEvent|CardsBottomed.count: number
+HiddenEvent|CardsBottomed.player: PlayerId
+HiddenEvent|CardsFound
+HiddenEvent|CardsFound.count: number
+HiddenEvent|CardsFound.player: PlayerId
+HiddenEvent|CardsInserted
+HiddenEvent|CardsInserted.below: number
+HiddenEvent|CardsInserted.count: number
+HiddenEvent|CardsInserted.player: PlayerId
+HiddenEvent|ChoiceMade
+HiddenEvent|ChoiceMade.player: PlayerId
+HiddenEvent|DelayedTriggerCreated
+HiddenEvent|DelayedTriggerCreated.controller: PlayerId
+HiddenEvent|DelayedTriggerCreated.source: ObjectRef
+HiddenEvent|HandDealt
+HiddenEvent|HandDealt.count: number
+HiddenEvent|HandDealt.player: PlayerId
+HiddenEvent|HandLooked
+HiddenEvent|HandLooked.count: number
+HiddenEvent|HandLooked.of: PlayerId
+HiddenEvent|HandLooked.player: PlayerId
+HiddenEvent|LibraryLooked
+HiddenEvent|LibraryLooked.count: number
+HiddenEvent|LibraryLooked.player: PlayerId
+HiddenEvent|LibraryRefilled
+HiddenEvent|LibraryRefilled.count: number
+HiddenEvent|LibraryRefilled.player: PlayerId
+HiddenEvent|LibraryShuffled
+HiddenEvent|LibraryShuffled.player: PlayerId
+HiddenEvent|LoopOffered
+HiddenEvent|LoopOffered.player: PlayerId
+HiddenEvent|ManualArrange
+HiddenEvent|ManualArrange.bottom: number
+HiddenEvent|ManualArrange.graveyard: number
+HiddenEvent|ManualArrange.player: PlayerId
+HiddenEvent|ManualArrange.top: number
+HiddenEvent|ManualMove
+HiddenEvent|ManualMove.player: PlayerId
+HiddenEvent|ManualMove.to: ManualZone
+HiddenEvent|ManualTutor
+HiddenEvent|ManualTutor.player: PlayerId
+HiddenEvent|MulliganTaken
+HiddenEvent|MulliganTaken.player: PlayerId
+HiddenEvent|ObjectLeftGame
+HiddenEvent|P170bContraptionDeckShuffled
+HiddenEvent|P170bContraptionDeckShuffled.player: PlayerId
+HiddenEvent|PickedAtRandom
+HiddenEvent|PickedAtRandom.count: number
+HiddenEvent|R115HandExiled
+HiddenEvent|R115HandExiled.count: number
+HiddenEvent|R115HandExiled.exiled: Array<ObjectId>
+HiddenEvent|R115HandExiled.player: PlayerId
+HiddenEvent|Remembered
+HiddenEvent|Remembered.count: number
+HiddenEvent|Scried
+HiddenEvent|Scried.bottom: number
+HiddenEvent|Scried.player: PlayerId
+HiddenEvent|Scried.top: number
+HiddenEvent|StepDone
+HiddenEvent|StepDone.amounts?: Array<Counted>
+HiddenEvent|StepDone.branch?: string
+HiddenEvent|StepDone.position: Array<number>
+HiddenEvent|Surveilled
+HiddenEvent|Surveilled.graveyard: number
+HiddenEvent|Surveilled.player: PlayerId
+HiddenEvent|Surveilled.top: number
+HiddenEvent|TriggerRemoved
+HiddenEvent|TriggerRemoved.ability: number
+HiddenEvent|TriggerRemoved.source: ObjectRef
+HiddenEvent|ZoneChanged
+HiddenEvent|ZoneChanged.cause: ZoneCause
+HiddenEvent|ZoneChanged.from: Zone
+HiddenEvent|ZoneChanged.to: Zone
+HostBy|Bestow
+HostBy|Enchant
+HostBy|Mutate
+HouseRules
+HouseRules.attack_range?: AttackRange
+HouseRules.blocker_timer?: boolean
+HouseRules.commander_damage?: CommanderDamageLimit
+HouseRules.commander_tax?: number
+HouseRules.commanders_per_seat?: number
+HouseRules.deck?: DeckRules
+HouseRules.draw_step_cards?: number
+HouseRules.empty_library?: EmptyLibrary
+HouseRules.free_mulligans?: number
+HouseRules.handicaps?: Array<Handicap>
+HouseRules.land_plays_per_turn?: number
+HouseRules.mana_burn?: boolean
+HouseRules.max_hand_size?: HandLimit
+HouseRules.mulligan_cap?: number
+HouseRules.mulligan_style?: MulliganStyle
+HouseRules.open_decks?: boolean
+HouseRules.open_hands?: boolean
+HouseRules.opening_hand_size?: number
+HouseRules.opening_hand_smoothing?: boolean
+HouseRules.poison_threshold?: number
+HouseRules.revealed_library_top?: boolean
+HouseRules.skip_first_draw?: SkipFirstDraw
+HouseRules.starting_life?: number
+HouseRules.take_backs?: boolean
+HouseRules.team_hands?: boolean
+HouseRules.teams?: Teams
+HouseRules.timers?: Timers
+HouseRules.turn_limit?: number
+HouseRules.winning_life?: number
+InnateView
+InnateView.level: number
+InnateView.name: string
+InnateView.text: string
+Kept
+Kept.combat_end: [number, number, number, number, number, number]
+Kept.turn_end: [number, number, number, number, number, number]
+LastingView
+LastingView.about?: Array<ObjectId>
+LastingView.controller: PlayerId
+LastingView.duration?: string
+LastingView.id?: ObjectId
+LastingView.source: string
+LastingView.text?: string
+LastingView.waits?: boolean
+LaterArrivals
+LaterArrivals.controller: PlayerId
+LaterArrivals.source: ObjectRef
+LaterArrivals.what: unknown
+Layer|Ability
+Layer|Color
+Layer|Control
+Layer|Copy
+Layer|PtCharacteristicDefining
+Layer|PtModify
+Layer|PtSet
+Layer|PtSwitch
+Layer|Text
+Layer|Type
+LeftToTable
+LeftToTable.controller: PlayerId
+LeftToTable.source: ObjectRef
+LeftToTable.text: string
+LibraryLooked
+LibraryLooked.cards: Array<ObjectId>
+LibraryLooked.player: PlayerId
+LoopCycle
+LoopCycle.answers: Array<CycleAnswer>
+LoopCycle.start: number
+LoopLife
+LoopLife.change: number
+LoopLife.player: PlayerId
+LoopOffer
+LoopOffer.cycle: LoopCycle
+LoopOffer.options: LoopOptions
+LoopOffer.player: PlayerId
+LoopOptions
+LoopOptions.asked: number
+LoopOptions.bounded: boolean
+LoopOptions.can_draw: boolean
+LoopOptions.cards: Array<string>
+LoopOptions.mandatory: boolean
+LoopOptions.max: number
+LoopOptions.per_iteration: LoopStep
+LoopStep
+LoopStep.life?: Array<LoopLife>
+LoopStep.tokens?: Array<LoopTokens>
+LoopSummary
+LoopSummary.cards: Array<string>
+LoopSummary.events: number
+LoopSummary.iterations: number
+LoopSummary.player?: PlayerId
+LoopSummary.total: LoopStep
+LoopTokens
+LoopTokens.controller: PlayerId
+LoopTokens.count: number
+LoopTokens.name: string
+LossReason|CommanderDamage
+LossReason|Conceded
+LossReason|EmptyLibrary
+LossReason|Format: string
+LossReason|LeaderFell
+LossReason|OpponentReachedLife
+LossReason|Poison
+LossReason|ZeroLife
+LoyaltyAbilityView
+LoyaltyAbilityView.ability: AbilityRef
+LoyaltyAbilityView.cost: LoyaltyCost
+LoyaltyCost|Minus: number
+LoyaltyCost|MinusX
+LoyaltyCost|Plus: number
+LoyaltyCost|Zero
+ManaAbility
+ManaAbility.produces: ManaType
+ManaCost: Array<ManaSymbol>
+ManaLasts|Combat
+ManaLasts|Step
+ManaLasts|Turn
+ManaPool
+ManaPool.counts: [number, number, number, number, number, number]
+ManaPool.kept?: Kept
+ManaPool.restricted?: Array<Restricted>
+ManaPool.sources?: Array<Pooled>
+ManaSymbol|Colored: Color
+ManaSymbol|Colorless
+ManaSymbol|ColorlessHybrid: Color
+ManaSymbol|ColorlessPhyrexian
+ManaSymbol|Generic: number
+ManaSymbol|Hybrid: [Color, Color]
+ManaSymbol|HybridPhyrexian: [Color, Color]
+ManaSymbol|MonoHybrid: Color
+ManaSymbol|Phyrexian: Color
+ManaSymbol|Snow
+ManaType|Black
+ManaType|Blue
+ManaType|Colorless
+ManaType|Green
+ManaType|Red
+ManaType|White
+ManaWayView
+ManaWayView.cost?: ManaCost
+ManaWayView.mana: Array<ManaType>
+ManaWayView.sacrifice?: boolean
+ManaWayView.tapless?: boolean
+ManualAction|AddMana
+ManualAction|AddMana.count: number
+ManualAction|AddMana.mana: ManaType
+ManualAction|ArrangeTop
+ManualAction|ArrangeTop.bottom: Array<ObjectId>
+ManualAction|ArrangeTop.graveyard: Array<ObjectId>
+ManualAction|ArrangeTop.top: Array<ObjectId>
+ManualAction|Attach
+ManualAction|Attach.object: ObjectId
+ManualAction|Attach.to: ObjectId
+ManualAction|AttackDespiteDefender
+ManualAction|AttackDespiteDefender.object: ObjectId
+ManualAction|BlockAdditional
+ManualAction|BlockAdditional.count: number
+ManualAction|BlockAdditional.object: ObjectId
+ManualAction|CopyToken
+ManualAction|CopyToken.count: number
+ManualAction|CopyToken.object: ObjectId
+ManualAction|Counters
+ManualAction|Counters.counter: CounterKind
+ManualAction|Counters.delta: number
+ManualAction|Counters.object: ObjectId
+ManualAction|CreateToken
+ManualAction|CreateToken.count: number
+ManualAction|CreateToken.token: ManualToken
+ManualAction|Damage
+ManualAction|Damage.amount: number
+ManualAction|Damage.source: ObjectId
+ManualAction|Damage.target: DamageTarget
+ManualAction|Discard
+ManualAction|Discard.object: ObjectId
+ManualAction|Draw
+ManualAction|Draw.count: number
+ManualAction|GiveControl
+ManualAction|GiveControl.object: ObjectId
+ManualAction|GiveControl.to: PlayerId
+ManualAction|GrantAbility
+ManualAction|GrantAbility.grant: ManualGrant
+ManualAction|GrantAbility.object: ObjectId
+ManualAction|GrantAbility.until_end_of_turn: boolean
+ManualAction|Life
+ManualAction|Life.delta: number
+ManualAction|Life.player: PlayerId
+ManualAction|LookTop
+ManualAction|LookTop.count: number
+ManualAction|Move
+ManualAction|Move.object: ObjectId
+ManualAction|Move.to: ManualZone
+ManualAction|MoveBack
+ManualAction|MoveBack.object: ObjectId
+ManualAction|MoveTop
+ManualAction|MoveTop.count: number
+ManualAction|MoveTop.library?: PlayerId
+ManualAction|MoveTop.to: ManualZone
+ManualAction|Note
+ManualAction|Note.object: ObjectId
+ManualAction|Note.text: string
+ManualAction|PlayerCounters
+ManualAction|PlayerCounters.counter: CounterKind
+ManualAction|PlayerCounters.delta: number
+ManualAction|PlayerCounters.player: PlayerId
+ManualAction|Pump
+ManualAction|Pump.object: ObjectId
+ManualAction|Pump.power: number
+ManualAction|Pump.toughness: number
+ManualAction|RemoveSickness
+ManualAction|RemoveSickness.object: ObjectId
+ManualAction|Reveal
+ManualAction|Reveal.what: ManualReveal
+ManualAction|Roll
+ManualAction|Roll.kind: ManualRoll
+ManualAction|Sacrifice
+ManualAction|Sacrifice.object: ObjectId
+ManualAction|Search: Record<symbol, never>
+ManualAction|Shuffle: Record<symbol, never>
+ManualAction|Tap
+ManualAction|Tap.object: ObjectId
+ManualAction|Transform
+ManualAction|Transform.object: ObjectId
+ManualAction|Tutor
+ManualAction|Tutor.object: ObjectId
+ManualAction|Unattach
+ManualAction|Unattach.object: ObjectId
+ManualAction|Untap
+ManualAction|Untap.object: ObjectId
+ManualClause
+ManualClause.reason: string
+ManualClause.text: string
+ManualGrant|Keyword: ManualKeyword
+ManualGrant|Text: string
+ManualKeyword|Deathtouch
+ManualKeyword|Defender
+ManualKeyword|DoubleStrike
+ManualKeyword|FirstStrike
+ManualKeyword|Flash
+ManualKeyword|Flying
+ManualKeyword|Haste
+ManualKeyword|Hexproof
+ManualKeyword|Indestructible
+ManualKeyword|Lifelink
+ManualKeyword|Menace
+ManualKeyword|Reach
+ManualKeyword|Shroud
+ManualKeyword|Trample
+ManualKeyword|Vigilance
+ManualReveal|Hand
+ManualReveal|Hand.object: ObjectId
+ManualReveal|Top: Record<symbol, never>
+ManualRoll|Coin: Record<symbol, never>
+ManualRoll|Die
+ManualRoll|Die.sides: number
+ManualToken|Card
+ManualToken|Card.card: string
+ManualToken|Card.index: number
+ManualToken|Common: CommonToken
+ManualToken|Custom: CustomToken
+ManualZone|Battlefield
+ManualZone|Command
+ManualZone|Exile
+ManualZone|Graveyard
+ManualZone|Hand
+ManualZone|LibraryBottom
+ManualZone|LibraryTop
+Melded
+Melded.name: string
+Melded.object: ObjectId
+Melded.with: ObjectId
+MergedCardView
+MergedCardView.id: ObjectId
+MergedCardView.identity?: CardIdentity
+MergedCardView.name: string
+Modification|AddAllCreatureTypes
+Modification|AddColors: ColorSet
+Modification|AddKeyword: unknown
+Modification|AddKeywords: unknown
+Modification|AddNameWords: string
+Modification|AddSubtype: Subtype
+Modification|AddSupertype: Supertype
+Modification|AddType: CardType
+Modification|BlockedByAll
+Modification|BlocksAdditional: number
+Modification|CanBlockOnly
+Modification|CanBlockOnly.controller: PlayerId
+Modification|CanBlockOnly.only: unknown
+Modification|CanBlockOnly.source: ObjectRef
+Modification|CantAttack
+Modification|CantAttackOwner
+Modification|CantAttackOwner.attacked|Both
+Modification|CantAttackOwner.attacked|Planeswalkers
+Modification|CantAttackOwner.attacked|Player
+Modification|CantAttackYou
+Modification|CantAttackYou.attacked|Both
+Modification|CantAttackYou.attacked|Planeswalkers
+Modification|CantAttackYou.attacked|Player
+Modification|CantAttackYou.you: PlayerId
+Modification|CantBeBlocked
+Modification|CantBeBlockedBy
+Modification|CantBeBlockedBy.by: unknown
+Modification|CantBeBlockedBy.controller: PlayerId
+Modification|CantBeBlockedBy.source: ObjectRef
+Modification|CantBeBlockedUnlessAttackingOwner
+Modification|CantBeTurnedFaceUp
+Modification|CantBlock
+Modification|ChangeText
+Modification|ChangeText.from: TextWord
+Modification|ChangeText.to: TextWord
+Modification|Cle2SetArtifactTypes: Array<Subtype>
+Modification|DoesntUntap
+Modification|GainAbilities: Array<Borrowed>
+Modification|Goaded
+Modification|Goaded.by: PlayerId
+Modification|GrantAbility: unknown
+Modification|GrantText: string
+Modification|LockKeyword: unknown
+Modification|LoseAbilities
+Modification|LoseAbilitiesExceptMana
+Modification|LoseAbility: AbilityRef
+Modification|MaxBlockers: number
+Modification|MinBlockers: number
+Modification|ModifyPowerToughness
+Modification|ModifyPowerToughness.power: number
+Modification|ModifyPowerToughness.toughness: number
+Modification|R1012ControlKept
+Modification|R114StickerAbilities: Array<R114StickerGiven>
+Modification|R119CantBeBeamedUp
+Modification|R2013AllCreatureNames
+Modification|R2051RemoveSubtype: Subtype
+Modification|R3034CantBeEnchanted
+Modification|R612ExchangeTextBoxes
+Modification|R612TextBoxOf: R612TextBox
+Modification|R6601CantAttackPlayers
+Modification|R6601CantAttackPlayers.players: Array<PlayerId>
+Modification|R6700KeepsLastLoyalty
+Modification|RemoveKeyword: unknown
+Modification|RemoveKeywordKind|BandsWithOther
+Modification|RemoveKeywordKind|Landwalk
+Modification|RemoveKeywordKind|Protection
+Modification|RemoveKeywordKind|Ward
+Modification|RemoveSupertype: Supertype
+Modification|RemoveType: CardType
+Modification|SetColors: ColorSet
+Modification|SetController: PlayerId
+Modification|SetCreatureTypes: Array<Subtype>
+Modification|SetLandTypes: Array<Subtype>
+Modification|SetName: string
+Modification|SetPower: number
+Modification|SetPowerToughness
+Modification|SetPowerToughness.power: number
+Modification|SetPowerToughness.toughness: number
+Modification|SetToughness: number
+Modification|SetTypes: CardTypes
+Modification|SwitchPowerToughness
+ModifierView
+ModifierView.by?: PlayerId
+ModifierView.count: number
+ModifierView.duration?: string
+ModifierView.effect: string
+ModifierView.players?: Array<PlayerId>
+ModifierView.source: string
+ModifierView.sources?: Array<ObjectId>
+MomentKind|BigDraw
+MomentKind|BigHit
+MomentKind|BoardWipe
+MomentKind|CloseCall
+MomentKind|Comeback
+MomentKind|Commander
+MomentKind|Denied
+MomentKind|End
+MomentKind|Knockout
+MomentKind|SpellStorm
+MomentKind|Swarm
+MomentKind|Theft
+MulliganStatus|Bottoming: number
+MulliganStatus|Deciding
+MulliganStatus|Kept
+MulliganStatus|Mulliganing
+MulliganStatus|NeedsHand
+MulliganStatus|Opening
+MulliganStatus|Scrying
+MulliganStyle|london
+MulliganStyle|paris
+MulliganStyle|vancouver
+NothingToDo|Attack
+NothingToDo|Block
+ObjectId: number
+ObjectKind|Ability
+ObjectKind|Card
+ObjectKind|Dungeon
+ObjectKind|Emblem
+ObjectKind|Initiative
+ObjectKind|Token
+ObjectRef
+ObjectRef.counter: number
+ObjectRef.id: ObjectId
+ObjectView
+ObjectView.abilities: Array<AbilityDef>
+ObjectView.activated?: Array<ActivatedView>
+ObjectView.amounts?: Array<Counted>
+ObjectView.attached_player?: PlayerId
+ObjectView.attached_to?: ObjectId
+ObjectView.attachments?: Array<ObjectId>
+ObjectView.chosen?: Chosen
+ObjectView.chosen_object?: ObjectId
+ObjectView.chosen_secretly?: boolean
+ObjectView.colors: Array<Color>
+ObjectView.controller: PlayerId
+ObjectView.copy?: CopyView
+ObjectView.cost_now?: ManaCost
+ObjectView.counters?: Array<[CounterKind, number]>
+ObjectView.exiled_until?: ObjectId
+ObjectView.exiled_with?: Array<ObjectId>
+ObjectView.face?: number
+ObjectView.face_down?: boolean
+ObjectView.forecast?: Array<ForecastChange>
+ObjectView.gives?: GivesView
+ObjectView.granted?: Array<string>
+ObjectView.granter?: Granter
+ObjectView.id: ObjectId
+ObjectView.identity?: CardIdentity
+ObjectView.keywords?: Array<string>
+ObjectView.kind?: ObjectKind
+ObjectView.lights?: Array<number>
+ObjectView.loyalty_abilities?: Array<LoyaltyAbilityView>
+ObjectView.mana_cost: ManaCost | null
+ObjectView.manual?: Array<ManualClause>
+ObjectView.manual_owed?: boolean
+ObjectView.merged?: Array<MergedCardView>
+ObjectView.modifiers?: Array<ModifierView>
+ObjectView.name: string
+ObjectView.note?: string
+ObjectView.owner: PlayerId
+ObjectView.paired_with?: ObjectId
+ObjectView.partial?: boolean
+ObjectView.permanent: PermanentView | null
+ObjectView.playable?: Array<PlayableView>
+ObjectView.power: number | null
+ObjectView.printed_power?: number
+ObjectView.printed_toughness?: number
+ObjectView.protector?: PlayerId
+ObjectView.read?: boolean
+ObjectView.rules_text?: string
+ObjectView.source?: ObjectId
+ObjectView.stickers?: Array<string>
+ObjectView.subtypes: Array<Subtype>
+ObjectView.supertypes: Array<Supertype>
+ObjectView.targets?: Array<Array<Target>>
+ObjectView.targets_legal?: Array<Array<boolean>>
+ObjectView.token_rules?: Array<string>
+ObjectView.toughness: number | null
+ObjectView.trigger?: TriggerView
+ObjectView.types: Array<CardType>
+ObjectView.unverified?: boolean
+ObjectView.zone: Zone
+PermanentView
+PermanentView.damage: number
+PermanentView.doors?: [boolean, boolean]
+PermanentView.exerted?: boolean
+PermanentView.level?: number
+PermanentView.phased_out?: boolean
+PermanentView.prepared?: boolean
+PermanentView.sector?: Sector
+PermanentView.solved?: boolean
+PermanentView.sprocket?: number
+PermanentView.summoning_sick: boolean
+PermanentView.suspected?: boolean
+PermanentView.tapped: boolean
+PileGoalView
+PileGoalView.cards: Array<ObjectId>
+PileGoalView.have: number
+PileGoalView.need: number
+PileGoalView.what: string
+PlayableView
+PlayableView.by?: PlayerId
+PlayableView.duration?: string
+PlayableView.free?: boolean
+PlayableView.id?: ObjectId
+PlayableView.player: PlayerId
+PlayableView.source: string
+PlayerEffectSourceView
+PlayerEffectSourceView.by?: PlayerId
+PlayerEffectSourceView.duration?: string
+PlayerEffectSourceView.effect: PlayerEffect
+PlayerEffectSourceView.id?: ObjectId
+PlayerEffectSourceView.source: string
+PlayerEffect|CantCastSpells
+PlayerEffect|CantDraw
+PlayerEffect|CantGainLife
+PlayerEffect|CantLose
+PlayerEffect|CantLoseLife
+PlayerEffect|CantSearch
+PlayerEffect|CantWin
+PlayerEffect|CostColorsDrawn: Array<[Color, Color]>
+PlayerEffect|ExtraLandPlays: number
+PlayerEffect|HandRevealed
+PlayerEffect|Keyword: string
+PlayerEffect|LifeCantChange
+PlayerEffect|LifeFloor: number
+PlayerEffect|LifeSpared
+PlayerEffect|LooksAtTop
+PlayerEffect|MaxHandSize: number
+PlayerEffect|NoLifeLossFromDamage
+PlayerEffect|NoMaxHandSize
+PlayerEffect|SkipsDrawStep
+PlayerEffect|SkipsExtraTurns
+PlayerEffect|TopRevealed
+PlayerEffect|TopSeenByAnother
+PlayerForecast
+PlayerForecast.damage: number
+PlayerForecast.lethal: boolean
+PlayerForecast.life: number
+PlayerForecast.life_after: number
+PlayerForecast.player: PlayerId
+PlayerId: number
+PlayerView
+PlayerView.attraction_deck?: number
+PlayerView.bank: number
+PlayerView.boss?: BossView
+PlayerView.citys_blessing?: boolean
+PlayerView.command: ZoneView
+PlayerView.commander_damage?: Array<CommanderDamageView>
+PlayerView.commander_lethal?: number
+PlayerView.commanders?: Array<CommanderView>
+PlayerView.companion?: CompanionView
+PlayerView.connected: boolean
+PlayerView.contraption_deck?: number
+PlayerView.counters?: Array<[CounterKind, number]>
+PlayerView.dungeon?: DungeonView
+PlayerView.dungeons_completed?: number
+PlayerView.effects?: Array<PlayerEffect>
+PlayerView.enchanted_by?: Array<ObjectId>
+PlayerView.enduring_story?: boolean
+PlayerView.eyes?: PlayerId
+PlayerView.graveyard: ZoneView
+PlayerView.graveyard_goals?: Array<PileGoalView>
+PlayerView.hand: ZoneView
+PlayerView.known_top?: Array<ObjectId>
+PlayerView.library: ZoneView
+PlayerView.life: number
+PlayerView.lost: LossReason | null
+PlayerView.mana: ManaPool
+PlayerView.mulligan: MulliganStatus
+PlayerView.mulligans: number
+PlayerView.revealed_hand?: Array<ObjectId>
+PlayerView.revealed_top?: ObjectId
+PlayerView.ring_bearer?: ObjectId
+PlayerView.ring_level?: number
+PlayerView.satchel?: Array<ObjectId>
+PlayerView.seat: PlayerId
+PlayerView.sources?: Array<PlayerEffectSourceView>
+PlayerView.speed?: number
+PlayerView.spirit?: boolean
+PlayerView.sprocket_marker?: number
+PlayerView.sticker_sheets?: Array<StickerSheetView>
+PlayerView.turn_time_ms: number
+PlayerView.turn_time_running?: boolean
+Pooled
+Pooled.from: SpendTraits
+Pooled.mana: ManaType
+PriorityView
+PriorityView.holder: PlayerId
+PriorityView.passed: Array<PlayerId>
+PriorityView.team?: Array<PlayerId>
+PutOnStack
+PutOnStack.ability: number
+PutOnStack.cause?: Cause
+PutOnStack.choices?: Choices
+PutOnStack.controller: PlayerId
+PutOnStack.delayed?: DelayedId
+PutOnStack.object: ObjectId
+PutOnStack.origin?: AbilitySource
+PutOnStack.snapshot: Snapshot
+PutOnStack.source: ObjectRef
+R111CauseEvent|Attacked
+R111CauseEvent|Attacked.at: AttackTarget
+R111CauseEvent|Attacked.attacker: ObjectId
+R111CauseEvent|Created
+R111CauseEvent|Created.object: ObjectId
+R111CauseEvent|Moved
+R111CauseEvent|Moved.object: ObjectId
+R111CauseEvent|Moved.to: Zone
+R114StickerGiven
+R114StickerGiven.at: StickerAt
+R114StickerGiven.body: unknown
+R114StickerKick
+R114StickerKick.cost: number
+R114StickerKick.sticker?: StickerAt
+R2013Names|AllCreatureNames
+R2013Names|Own
+R6008Listed
+R6008Listed.noted?: string | null
+R6008Listed.object: ObjectId
+R612TextBox
+R612TextBox.donor: ObjectId
+R612TextBox.given: Array<Borrowed>
+R612TextBox.mana: Array<AbilityDef>
+R707Kept
+R707Kept.controller: PlayerId
+R707Kept.object: ObjectId
+Remembered
+Remembered.objects: Array<ObjectRef>
+Remembered.replace: boolean
+Remembered.slot: string
+Remembered.source: ObjectRef
+Remembered.values: Array<Held>
+ReplayLife
+ReplayLife.life: number
+ReplayLife.step: number
+ReplayMoment
+ReplayMoment.against: PlayerId | null
+ReplayMoment.amount: number | null
+ReplayMoment.card: string | null
+ReplayMoment.from: number
+ReplayMoment.kind: MomentKind
+ReplayMoment.seat: PlayerId
+ReplayMoment.to: number
+ReplayMoment.weight: number
+ReplayTurn
+ReplayTurn.seat: PlayerId
+ReplayTurn.step: number
+ReplayTurn.turn: number
+ResolutionOutcome|Countered
+ResolutionOutcome|Fizzled
+ResolutionOutcome|Lapsed
+ResolutionOutcome|Resolved
+Restricted
+Restricted.lasts?: ManaLasts
+Restricted.mana: ManaType
+Restricted.only: Array<SpendOn>
+Revealed
+Revealed.cards: Array<ObjectId>
+Revealed.player: PlayerId
+RoundPhaseView
+RoundPhaseView.begun: boolean
+RoundPhaseView.name: string
+RoundPhaseView.round: number
+RoundPhaseView.text: string
+RuleEffect
+RuleEffect.controller: PlayerId
+RuleEffect.duration|Forever
+RuleEffect.duration|UntilEndOfCombat
+RuleEffect.duration|UntilEndOfCombatOnYourNextTurn
+RuleEffect.duration|UntilEndOfTurn
+RuleEffect.duration|UntilEndOfYourNextTurn
+RuleEffect.duration|UntilItsControllersNextCombatEnds
+RuleEffect.duration|UntilYourNextEndStep
+RuleEffect.duration|UntilYourNextTurn
+RuleEffect.duration|WhileSourceOnBattlefield
+RuleEffect.id: EffectId
+RuleEffect.rule: Rule
+RuleEffect.source: ObjectRef | null
+RuleEffect.turn: number
+Rule|AbilitiesAsThoughHaste: unknown
+Rule|AdditionalLandPlays: Array<[PlayerId, number]>
+Rule|Arriving
+Rule|Arriving.attacked: PlayerId | null
+Rule|Arriving.group: LaterArrivals
+Rule|Arriving.or_attacked?: Array<PlayerId>
+Rule|Arriving.rule: Rule
+Rule|AttackAsThoughHasteAt: Array<PlayerId>
+Rule|AttackLimit: number
+Rule|AttackLimitAt
+Rule|AttackLimitAt.at: Array<AttackTarget>
+Rule|AttackLimitAt.most: number
+Rule|AttackOnlyNearest: boolean | null
+Rule|AttackTax: AttackTax
+Rule|BlockLimit: number
+Rule|BlockLimitEach
+Rule|BlockLimitEach.most: number
+Rule|BlockLimitEach.who: Array<PlayerId>
+Rule|BlockTax: BlockTax
+Rule|BoastTwice: Array<PlayerId>
+Rule|Cant
+Rule|Cant.action: unknown
+Rule|Cant.who: Array<Target>
+Rule|CantBeCountered: Array<ObjectRef>
+Rule|CantBeRegenerated: Array<ObjectRef>
+Rule|CantCastSpells
+Rule|CantCastSpells.turn: PlayerId | null
+Rule|CantCastSpells.who: Array<PlayerId>
+Rule|CantDraw: Array<PlayerId>
+Rule|CantGainLife: Array<PlayerId>
+Rule|CantLoseGame
+Rule|CantLoseGame.life_only?: boolean
+Rule|CantLoseGame.who: Array<PlayerId>
+Rule|CantLoseGame.winless: Array<PlayerId>
+Rule|CantLoseLife: Array<PlayerId>
+Rule|CantSearch: Array<PlayerId>
+Rule|Clread13LoyaltyAnyTimeOf: unknown
+Rule|Combat
+Rule|Combat.creatures: Array<ObjectRef>
+Rule|Combat.quirk: unknown
+Rule|ControlSearches: Array<PlayerId>
+Rule|CostColorsDrawn: Array<PlayerId>
+Rule|DamageAsInfect: Array<PlayerId>
+Rule|DamageAsWither
+Rule|DamageCantBePrevented
+Rule|DamageCantBePrevented.combat: boolean | null
+Rule|DamageCantBePrevented.source: unknown
+Rule|DevotionIncreased
+Rule|DevotionIncreased.by: number
+Rule|DevotionIncreased.who: Array<PlayerId>
+Rule|DiesInstead
+Rule|DiesInstead.cast?: boolean
+Rule|DiesInstead.countered?: boolean
+Rule|DiesInstead.leaves?: boolean
+Rule|DiesInstead.objects: Array<ObjectRef>
+Rule|DiesInstead.place?: unknown
+Rule|DiesInstead.to: unknown
+Rule|DrawFromBottom: Array<PlayerId>
+Rule|DrawLimit: [Array<PlayerId>, number]
+Rule|EchoRather
+Rule|EchoRather.cost: unknown
+Rule|EchoRather.players: Array<PlayerId>
+Rule|EntersWith
+Rule|EntersWith.counters: number
+Rule|EntersWith.keyword: unknown
+Rule|EntersWith.spell: ObjectRef
+Rule|EntersWith.this_turn: boolean
+Rule|EntersWith.until_your_next_turn?: boolean
+Rule|ExileFound: Array<PlayerId>
+Rule|ExtraDie: Array<PlayerId>
+Rule|ExtraVote: Array<PlayerId>
+Rule|FlipOrExiled: Array<PlayerId>
+Rule|FlipOrNoLifeGain: Array<PlayerId>
+Rule|FlipOrStayTapped
+Rule|FlipOrStayTapped.held: Array<ObjectRef>
+Rule|FlipOrStayTapped.players: Array<PlayerId>
+Rule|FlipTwoCoins: Array<PlayerId>
+Rule|GraveyardCardsUntargetable
+Rule|HandSizeChange: Array<[PlayerId, number]>
+Rule|IgnoreHexproof
+Rule|IgnoreHexproof.by: Array<PlayerId>
+Rule|IgnoreHexproof.players: Array<PlayerId>
+Rule|IgnoreHexproof.shroud: boolean
+Rule|IgnoreHexproof.what: Array<ObjectRef>
+Rule|KeepUnspentMana: [Array<PlayerId>, ManaType | null]
+Rule|LethalByPower: Array<PlayerId>
+Rule|LifeFloor
+Rule|LifeFloor.floor: number
+Rule|LifeFloor.players: Array<PlayerId>
+Rule|LifeTotalCantChange: Array<PlayerId>
+Rule|LookAtExiled
+Rule|LookAtExiled.only: Array<ObjectRef> | null
+Rule|LookAtExiled.what: unknown
+Rule|LookAtExiled.who: Array<PlayerId>
+Rule|LookAtFaceDown
+Rule|LookAtFaceDown.what: unknown
+Rule|LookAtFaceDown.who: Array<PlayerId>
+Rule|LookAtTop: Array<PlayerId>
+Rule|LookAtTopOf
+Rule|LookAtTopOf.owners: Array<PlayerId>
+Rule|LookAtTopOf.players: Array<PlayerId>
+Rule|LoyaltyAnyTime: Array<PlayerId>
+Rule|LoyaltyCostsMore: Array<[PlayerId, number]>
+Rule|LoyaltyTwice: Array<PlayerId>
+Rule|ManaBurn
+Rule|ManaProduced
+Rule|ManaProduced.change: unknown
+Rule|ManaProduced.what: unknown
+Rule|ManaProduced.who: Array<PlayerId>
+Rule|MaxHandSize: Array<[PlayerId, number]>
+Rule|MayCast
+Rule|MayCast.additional?: unknown
+Rule|MayCast.any_cast?: boolean
+Rule|MayCast.any_turn?: boolean
+Rule|MayCast.flash: boolean
+Rule|MayCast.free: boolean
+Rule|MayCast.from: unknown
+Rule|MayCast.limit?: number
+Rule|MayCast.once?: boolean
+Rule|MayCast.only: Array<ObjectRef> | null
+Rule|MayCast.play: boolean
+Rule|MayCast.rather?: unknown
+Rule|MayCast.riders?: unknown
+Rule|MayCast.spend_as?: unknown
+Rule|MayCast.what: unknown
+Rule|MayCast.when?: unknown
+Rule|MayCast.who: Array<PlayerId>
+Rule|MayCastRather
+Rule|MayCastRather.casts: Array<[PlayerId, ObjectRef]>
+Rule|MayCastRather.cost: ManaCost
+Rule|MustAttack: Array<ObjectRef>
+Rule|MustAttackAt
+Rule|MustAttackAt.at: ObjectRef
+Rule|MustAttackAt.creatures: Array<ObjectRef>
+Rule|MustAttackAt.players: Array<PlayerId>
+Rule|MustAttackAt.turn_of: Array<PlayerId>
+Rule|MustAttackPlayers: Array<[ObjectRef, PlayerId]>
+Rule|MustAttackWithOne
+Rule|MustAttackWithOne.at: Array<AttackTarget>
+Rule|MustAttackWithOne.players: Array<PlayerId>
+Rule|MustBlock: Array<ObjectRef>
+Rule|MustBlockAttacker
+Rule|MustBlockAttacker.attacker: ObjectRef
+Rule|MustBlockAttacker.blockers: Array<ObjectRef>
+Rule|NextSpell
+Rule|NextSpell.benefit: unknown
+Rule|NextSpell.what: unknown
+Rule|NoCommanderTax: Array<PlayerId>
+Rule|NoLegendRule: Array<PlayerId>
+Rule|NoLegendRuleFor: unknown
+Rule|NoLifeLossFromDamage: Array<PlayerId>
+Rule|NoMaxHandSize: Array<PlayerId>
+Rule|OpponentsCantMakeDiscardOrSacrifice: Array<PlayerId>
+Rule|OpponentsCantMakeSacrifice: Array<PlayerId>
+Rule|OwnSpellsCantSearch: Array<PlayerId>
+Rule|P158LoyaltyTwiceThis: ObjectRef
+Rule|P170aSectorBlocks
+Rule|PayLifeForMana: [Array<PlayerId>, unknown]
+Rule|PayLifeForOneSymbol
+Rule|PayLifeForOneSymbol.color: unknown
+Rule|PayLifeForOneSymbol.players: Array<PlayerId>
+Rule|PayLifeForOneSymbol.spells: unknown
+Rule|PayToIgnore: ManaCost
+Rule|PayToIgnoreBy
+Rule|PayToIgnoreBy.cost: unknown
+Rule|PayToIgnoreBy.payers: Array<PlayerId>
+Rule|Planar
+Rule|PlayersHave
+Rule|PlayersHave.keyword: unknown
+Rule|PlayersHave.who: Array<PlayerId>
+Rule|PowerUpAgain: Array<ObjectRef>
+Rule|PreventDamage: DamageShield
+Rule|R111RevealDraws: Array<PlayerId>
+Rule|R112SpellsGain
+Rule|R112SpellsGain.keyword: unknown
+Rule|R112SpellsGain.what: unknown
+Rule|R112UntapChosenType: Array<PlayerId>
+Rule|R113ExchangeRoll
+Rule|R113ExchangeRoll.players: Array<PlayerId>
+Rule|R113ExchangeRoll.sides: number
+Rule|R113ExchangeRoll.slot: string
+Rule|R113ExchangeRoll.source: ObjectRef
+Rule|R113NoteExiled
+Rule|R113NoteExiled.source: ObjectRef
+Rule|R114PayToDo
+Rule|R114PayToDo.cost: ManaCost
+Rule|R114PayToDo.effects: unknown
+Rule|R114PayToDo.fixed: Array<Target>
+Rule|R114StickerKicker
+Rule|R114StickerKicker.cost: unknown
+Rule|R114StickerKicker.players: Array<PlayerId>
+Rule|R114StickerKicker.source: ObjectRef
+Rule|R114StickerKicker.spells: unknown
+Rule|R119PlaysRevealed: Array<ObjectRef>
+Rule|R122CascadeLand: Array<PlayerId>
+Rule|R5081ChoosesAttackers: PlayerId
+Rule|R509BlockPiles
+Rule|R6007ExhaustAgain: Array<PlayerId>
+Rule|R6012fPayAnyAmount
+Rule|R6012fPayAnyAmount.players: Array<PlayerId>
+Rule|R6012fPayAnyAmount.source: ObjectRef
+Rule|R6012fPayAnyAmount.spells: unknown
+Rule|R605TapOthersLands
+Rule|R605TapOthersLands.only: Array<SpendOn>
+Rule|R605TapOthersLands.players: Array<PlayerId>
+Rule|R6097ColorlessDamage: unknown
+Rule|R6400ChoosesBlocks
+Rule|R6400ChoosesBlocks.chooser: PlayerId
+Rule|R6400ChoosesBlocks.whose: Array<PlayerId>
+Rule|R6400ChoosesVotes: PlayerId
+Rule|R6402ChangeRoll
+Rule|R6402ChangeRoll.by: number
+Rule|R6402ChangeRoll.once: boolean
+Rule|R6402ChangeRoll.pay: unknown
+Rule|R6402ChangeRoll.players: Array<PlayerId>
+Rule|R6402ChangeRoll.source: ObjectRef
+Rule|R6500CounterCap
+Rule|R6500CounterCap.counter: CounterKind
+Rule|R6500CounterCap.most: number
+Rule|R6500CounterCap.named: Array<ObjectRef>
+Rule|R6500ZeroLoyaltyStays: Array<PlayerId>
+Rule|R6503ResolvesInstead
+Rule|R6503ResolvesInstead.by: unknown
+Rule|R6503ResolvesInstead.objects: Array<ObjectRef>
+Rule|R6600AdaptsFresh: Array<ObjectRef>
+Rule|R6600LoyaltyOnceMore: Array<PlayerId>
+Rule|R6603LoyaltyAgain
+Rule|R6603LoyaltyAgain.ability: number
+Rule|R6603LoyaltyAgain.permanent: ObjectRef
+Rule|R6603LoyaltyAgain.times: number
+Rule|R6700FirstFlipsHeads: Array<PlayerId>
+Rule|R6700VillainousAgain: Array<PlayerId>
+Rule|R706IgnoreChosen: Array<PlayerId>
+Rule|R706Reroll
+Rule|R706Reroll.cost: string
+Rule|R706Reroll.once: boolean
+Rule|R706Reroll.players: Array<PlayerId>
+Rule|R706Reroll.source: ObjectRef
+Rule|RadiationGainsLife: Array<PlayerId>
+Rule|Regenerate: ObjectRef
+Rule|Replaces
+Rule|Replaces.by: unknown
+Rule|Replaces.players?: Array<PlayerId>
+Rule|Replaces.when: unknown
+Rule|RevealFirstDraw
+Rule|RevealFirstDraw.may: boolean
+Rule|RevealFirstDraw.your_turns: boolean
+Rule|RevealHand: Array<PlayerId>
+Rule|RevealTop: Array<PlayerId>
+Rule|ReverseTurnOrder
+Rule|SameNameLimit
+Rule|SameNameLimit.most: number
+Rule|SameNameLimit.players: Array<PlayerId>
+Rule|SearchTop
+Rule|SearchTop.count: number
+Rule|SearchTop.players: Array<PlayerId>
+Rule|SkipDrawStep: Array<PlayerId>
+Rule|SkipExtraTurns: Array<PlayerId>
+Rule|SpellCost
+Rule|SpellCost.applies_to: unknown
+Rule|SpellCost.change: unknown
+Rule|SpellCost.mana: unknown
+Rule|SpellCost.per?: unknown
+Rule|SpendManaAs
+Rule|SpendManaAs.abilities: unknown
+Rule|SpendManaAs.players: Array<PlayerId>
+Rule|SpendManaAs.spells: unknown
+Rule|SpendManaAs.spend_as: unknown
+Rule|ToughnessAssignsDamage: Array<PlayerId>
+Rule|TriggerAgain
+Rule|TriggerAgain.cause?: unknown
+Rule|TriggerAgain.source: unknown
+Rule|UnspentManaBecomes: [Array<PlayerId>, ManaType]
+Rule|UntapDuring
+Rule|UntapDuring.what: unknown
+Rule|UntapDuring.whose: Array<PlayerId>
+Rule|UntapLimit
+Rule|UntapLimit.count: number
+Rule|UntapLimit.what: unknown
+Rule|UntapLimit.who: Array<PlayerId>
+Rule|UntapRemovesCounters: CounterKind
+Rule|VentureLimit
+Rule|VentureLimit.per_turn: number
+Rule|VentureLimit.who: Array<PlayerId>
+Rule|VoteAgain: Array<PlayerId>
+Scried
+Scried.bottom: Array<ObjectId>
+Scried.player: PlayerId
+Scried.top: Array<ObjectId>
+ScryChoice
+ScryChoice.bottom: Array<ObjectId>
+ScryChoice.top: Array<ObjectId>
+Sector|Alpha
+Sector|Beta
+Sector|Gamma
+Selector|AllCreatures
+Selector|Arriving: LaterArrivals
+Selector|CreaturesControlledBy: PlayerId
+Selector|Objects: Array<ObjectRef>
+SkipFirstDraw|always
+SkipFirstDraw|never
+Snapshot
+Snapshot.attachments: Array<ObjectId>
+Snapshot.cast?: CastRecord
+Snapshot.characteristics: Characteristics
+Snapshot.controller: PlayerId
+Snapshot.convoked?: Array<ObjectRef>
+Snapshot.counter: number
+Snapshot.counters: Array<[CounterKind, number]>
+Snapshot.face?: number
+Snapshot.face_down?: FaceDown
+Snapshot.host?: ObjectRef
+Snapshot.id: ObjectId
+Snapshot.keywords?: Array<unknown>
+Snapshot.owner: PlayerId
+Snapshot.paid?: Array<number>
+Snapshot.spent?: Array<ManaType>
+Snapshot.spent_from?: Array<SpentFrom>
+Snapshot.way?: CastWay
+Snapshot.x?: number
+Snapshot.zone: Zone
+SpecialAction|Foretell
+SpecialAction|TurnFaceUp
+SpecialAction|Unlock
+SpellCopy
+SpellCopy.choices?: Choices
+SpellCopy.controller: PlayerId
+SpellCopy.object: ObjectId
+SpellCopy.of: ObjectRef
+SpendFact|Colored
+SpendFact|Colorless
+SpendFact|Devoid
+SpendFact|Disturb
+SpendFact|Equip
+SpendFact|FaceDown
+SpendFact|Flashback
+SpendFact|Foretell
+SpendFact|Freerunning
+SpendFact|FromExile
+SpendFact|FromGraveyard
+SpendFact|FromYourGraveyard
+SpendFact|Kicked
+SpendFact|Monocolored
+SpendFact|NoAbilities
+SpendFact|NoXInCost
+SpendFact|NotFromHand
+SpendFact|NotOwned
+SpendFact|OnBattlefield
+SpendFact|R6103PowerUp
+SpendFact|R6103ThreeColors
+SpendFact|SharesCommanderType
+SpendFact|XInCost
+SpendFact|YourCommander
+SpendFilter
+SpendFilter.chosen_color?: boolean
+SpendFilter.chosen_type?: boolean
+SpendFilter.colors?: Array<Color>
+SpendFilter.facts?: Array<SpendFact>
+SpendFilter.min_value?: number
+SpendFilter.multicolored?: boolean
+SpendFilter.not_subtypes?: Array<Subtype>
+SpendFilter.subtypes?: Array<Subtype>
+SpendFilter.supertypes?: Array<Supertype>
+SpendFilter.types?: Array<CardType>
+SpendFilter.without?: Array<CardType>
+SpendOn|Ability: SpendFilter
+SpendOn|CostWithX
+SpendOn|CumulativeUpkeep
+SpendOn|Enters: EntersBonus
+SpendOn|OtherCosts
+SpendOn|R112NotGeneric
+SpendOn|R114LastExiled
+SpendOn|R114LastExiled.card?: [ObjectId, number]
+SpendOn|Snow
+SpendOn|Special: SpecialAction
+SpendOn|Spell: SpendFilter
+SpendOn|Uncounterable: SpendFilter
+SpendOn|When: WhenSpent
+SpendTraits
+SpendTraits.color_set?: ColorSet
+SpendTraits.colors: number
+SpendTraits.devoid?: boolean
+SpendTraits.disturb?: boolean
+SpendTraits.equip?: boolean
+SpendTraits.face_down?: boolean
+SpendTraits.flashback?: boolean
+SpendTraits.foretell?: boolean
+SpendTraits.freerunning?: boolean
+SpendTraits.from_exile?: boolean
+SpendTraits.from_graveyard?: boolean
+SpendTraits.kicked?: boolean
+SpendTraits.made_by?: [ObjectId, number]
+SpendTraits.no_abilities?: boolean
+SpendTraits.not_from_hand?: boolean
+SpendTraits.not_owned?: boolean
+SpendTraits.on_battlefield?: boolean
+SpendTraits.power_up?: boolean
+SpendTraits.r114_card?: [ObjectId, number]
+SpendTraits.shares_commander_type?: boolean
+SpendTraits.subtypes?: Array<Subtype>
+SpendTraits.supertypes?: Array<Supertype>
+SpendTraits.types: CardTypes
+SpendTraits.value?: number
+SpendTraits.x_in_cost?: boolean
+SpendTraits.your_commander?: boolean
+SpentFrom
+SpentFrom.count: number
+SpentFrom.r113_mana?: Array<ManaType>
+SpentFrom.traits: SpendTraits
+Stage|Finished
+Stage|Mulligan
+Stage|PreGame
+Stage|Turns
+StateRule|Died: DeathCause
+StateRule|ExtraRole
+StateRule|LegendRule
+StateRule|UnattachedAura
+StateRule|Unnamed
+StateRule|ZeroDefense
+StateRule|ZeroLoyalty
+Step|BeginCombat
+Step|Cleanup
+Step|CombatDamage
+Step|DeclareAttackers
+Step|DeclareBlockers
+Step|Draw
+Step|End
+Step|EndCombat
+Step|FirstStrikeDamage
+Step|Main1
+Step|Main2
+Step|Untap
+Step|Upkeep
+StickerAt
+StickerAt.player: PlayerId
+StickerAt.sheet: number
+StickerAt.sticker: number
+StickerSheetView
+StickerSheetView.name: string
+StickerSheetView.stickers: Array<StickerView>
+StickerView
+StickerView.text: string
+StickerView.tickets: number
+StickerView.used: boolean
+Subtype: string
+Supertype|Basic
+Supertype|Legendary
+Supertype|Snow
+Supertype|World
+Surveilled
+Surveilled.graveyard: Array<ObjectId>
+Surveilled.player: PlayerId
+Surveilled.top: Array<ObjectId>
+TableView
+TableView.battlefield: ZoneView
+TableView.combat: CombatView
+TableView.combat_forecast: CombatForecast | null
+TableView.exile: ZoneView
+TableView.first_player: PlayerId
+TableView.format: string
+TableView.house_rules?: HouseRules
+TableView.lasting?: Array<LastingView>
+TableView.loop_draw?: Array<string>
+TableView.phased_out?: Array<ObjectId>
+TableView.players: Array<PlayerView>
+TableView.priority: PriorityView | null
+TableView.result: GameResult | null
+TableView.spectator?: boolean
+TableView.stack: ZoneView
+TableView.stage: Stage
+TableView.tokens?: Array<TokenOfferView>
+TableView.turn: TurnView
+TableView.viewer: PlayerId
+TakeBackKind|Activation
+TakeBackKind|Cast
+TakeBackKind|Land
+TargetZone|Battlefield
+TargetZone|Elsewhere
+TargetZone|Exile
+TargetZone|Graveyard
+TargetZone|Player
+TargetZone|Stack
+TargetsChanged
+TargetsChanged.added: Array<Target>
+TargetsChanged.choices?: Choices
+TargetsChanged.controller: PlayerId
+TargetsChanged.object: ObjectRef
+Target|Object: ObjectRef
+Target|Player: PlayerId
+TeamMode|shared_turns
+TeamMode|teams
+TeamMode|two_headed_giant
+Teams
+Teams.mode: TeamMode
+Teams.seats: Array<number>
+TextWord|Color: Color
+TextWord|Lc4EveryColor
+TextWord|Subtype: Subtype
+Timers|off
+Timers|quick
+Timers|relaxed
+TokenCreated
+TokenCreated.attacking?: AttackTarget
+TokenCreated.blocking?: ObjectId
+TokenCreated.controller: PlayerId
+TokenCreated.copy_of?: ObjectRef
+TokenCreated.name: string
+TokenCreated.object: ObjectId
+TokenCreated.tapped?: boolean
+TokenOfferView
+TokenOfferView.card: string
+TokenOfferView.colors?: Array<Color>
+TokenOfferView.index: number
+TokenOfferView.name: string
+TokenOfferView.power?: number | null
+TokenOfferView.rules?: Array<string>
+TokenOfferView.subtypes?: Array<Subtype>
+TokenOfferView.toughness?: number | null
+TokenOfferView.types: Array<CardType>
+TriggerView
+TriggerView.amount?: number
+TriggerView.objects?: Array<string>
+TriggerView.players?: Array<PlayerId>
+Triggered
+Triggered.ability: number
+Triggered.cause: Cause
+Triggered.controller: PlayerId
+Triggered.delayed?: DelayedId
+Triggered.origin?: AbilitySource
+Triggered.snapshot: Snapshot
+Triggered.source: ObjectRef
+TurnView
+TurnView.active: PlayerId
+TurnView.active_left?: boolean
+TurnView.controlled_by?: PlayerId
+TurnView.day_night?: DayNight
+TurnView.extra?: boolean
+TurnView.extra_turns?: Array<PlayerId>
+TurnView.initiative?: PlayerId
+TurnView.lands_played: number
+TurnView.monarch?: PlayerId
+TurnView.number: number
+TurnView.round: number
+TurnView.step: Step
+Unplayable|Cost
+Unplayable|LandPlayed
+Unplayable|Mana
+Unplayable|Restricted
+Unplayable|Targets
+Unplayable|Timing
+W11dVentured
+W11dVentured.dungeon: string
+W11dVentured.object: ObjectId
+W11dVentured.player: PlayerId
+W11dVentured.room: number
+W11dVentured.room_name: string
+WhenSpent
+WhenSpent.abilities?: boolean
+WhenSpent.effects: unknown
+WhenSpent.source?: ObjectId
+WhenSpent.spell: SpendFilter
+Why|ChosenColor
+Why|ChosenColor.at_hand: number
+Why|ChosenColor.color?: Color
+Why|ChosenColor.cost?: ManaCost
+Why|Counters
+Why|Counters.counter: string
+Why|Counters.has: number
+Why|Counters.needs: number
+Why|ForbiddenBy
+Why|ForbiddenBy.limit?: number
+Why|ForbiddenBy.name?: string
+Why|ForbiddenBy.source?: ObjectId
+Why|Host
+Why|Host.by: HostBy
+Why|Host.needs: string
+Why|LeastX
+Why|LeastX.at_hand?: number
+Why|LeastX.cost?: ManaCost
+Why|LeastX.least: number
+Why|LimitSpent
+Why|Mana
+Why|Mana.at_hand: number
+Why|Mana.cost: ManaCost
+Why|Mana.missing?: Array<ManaType>
+Why|Mana.tax?: number
+Why|NoWay
+Why|OtherCost
+Why|OwnCondition
+Why|SorcerySpeed
+Why|SplitSecond
+Why|SplitSecond.name: string
+Why|SplitSecond.spell: ObjectId
+Why|SummoningSick
+Why|Tapped
+Why|Target
+Why|Target.needs: string
+Why|Target.zone: TargetZone
+Why|XTarget
+Why|XTarget.least: number
+Why|XTarget.most: number
+Why|XTarget.needs: string
+Why|XTarget.zone: TargetZone
+ZoneCause|Adventure
+ZoneCause|Buried
+ZoneCause|Cloaked
+ZoneCause|Cloaked.by: PlayerId
+ZoneCause|Countered
+ZoneCause|Destroyed
+ZoneCause|Discarded
+ZoneCause|Encoded
+ZoneCause|Encoded.by: ObjectRef
+ZoneCause|Exiled
+ZoneCause|ExiledUntil
+ZoneCause|ExiledUntil.by: ObjectRef
+ZoneCause|ExiledUntilMonarch
+ZoneCause|ExiledUntilMonarch.by: PlayerId
+ZoneCause|Foretold
+ZoneCause|Haunting
+ZoneCause|Haunting.of: ObjectRef
+ZoneCause|Held
+ZoneCause|Held.by: ObjectRef
+ZoneCause|Held.looker: PlayerId
+ZoneCause|Hideaway
+ZoneCause|Hideaway.by: ObjectRef
+ZoneCause|LandPlayed
+ZoneCause|Manifested
+ZoneCause|Manifested.by: PlayerId
+ZoneCause|Milled
+ZoneCause|Moved
+ZoneCause|Plotted
+ZoneCause|PutFaceDown
+ZoneCause|PutFaceDown.by: PlayerId
+ZoneCause|Sacrificed
+ZoneCause|Sealed
+ZoneCause|Sealed.by: ObjectRef
+ZoneCause|StateBased: StateRule
+ZoneKind|Battlefield
+ZoneKind|Command
+ZoneKind|Exile
+ZoneKind|Graveyard
+ZoneKind|Hand
+ZoneKind|Library
+ZoneKind|Outside
+ZoneKind|Stack
+ZoneView
+ZoneView.cards: Array<ObjectId> | null
+ZoneView.count: number
+Zone|Battlefield
+Zone|Command: PlayerId
+Zone|Exile
+Zone|Graveyard: PlayerId
+Zone|Hand: PlayerId
+Zone|Library: PlayerId
+Zone|PhasedOut
+Zone|Stack
++ ReplayMoment.on: string | null # a head stored before lists no moments, and a missing name reads as none

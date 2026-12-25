@@ -88,7 +88,8 @@ function Watching() {
 
 const Table = memo(function Table() {
   const options = useContext(TableOptionsContext)
-  const viewport = useViewport(options.viewport)
+  const foot = options.foot ?? 0
+  const viewport = useViewport(options.viewport, foot)
   useFullBleed()
   const { session } = useGame()
   useSoundCues(session.store, options.sounds ?? SOUNDS_BY_DEFAULT)
@@ -197,7 +198,12 @@ const Table = memo(function Table() {
                         aria-label="Game table"
                         data-mode={plan.mode}
                         className="relative h-dvh w-full overflow-clip bg-table"
-                        style={fx.slow === 1 ? undefined : ({ '--fx-slow': fx.slow } as CSSProperties)}
+                        style={
+                          {
+                            ...(foot === 0 ? null : { height: `calc(100dvh - ${foot}px)` }),
+                            ...(fx.slow === 1 ? null : { '--fx-slow': fx.slow }),
+                          } as CSSProperties
+                        }
                       >
                         <h1 className="sr-only">Game table</h1>
                         {!ready || seat === null ? (
@@ -209,6 +215,7 @@ const Table = memo(function Table() {
                                 <ChoiceOverlayContext value={choice.value}>
                                   <TableGrid
                                     regions={regions}
+                                    foot={foot}
                                     bar={
                                       <TopBar
                                         mode={plan.mode}

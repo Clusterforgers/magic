@@ -1,4 +1,4 @@
-// Goal: the My games page sends a visitor who is not signed in to the sign-in form and back, and every state of the signed-in page is designed in the Play page's wide column: a skeleton only after 300 ms, an empty state with two ways on, an error with Retry that keeps old rows dimmed, and a table (stacked rows on a narrow screen) of state badges, results and a Continue link only where a game can be continued, a Replay link for a finished game, and a failed game shows its reason beside a Remove button that takes it off the list and no link into it.
+// Goal: the My games page sends a visitor who is not signed in to the sign-in form and back, and every state of the signed-in page is designed in the Play page's wide column: a skeleton only after 300 ms, an empty state with two ways on, an error with Retry that keeps old rows dimmed, and a table (stacked rows on a narrow screen) of state badges, results and a Continue link only where a game can be continued, a Replay link for a finished game that has one and words where it has none, and a failed game shows its reason beside a Remove button that takes it off the list and no link into it.
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { scaled } from '@/test-utils/loadFactor'
@@ -406,7 +406,7 @@ describe('each game', () => {
   ])(
     'shows a game that was %s as “%s” and offers its replay, no way back in',
     async (_how, result, words) => {
-      await openRows([listed({ game: 'done', status: 'finished', result, others: [bo] })])
+      await openRows([listed({ game: 'done', status: 'finished', replay: true, result, others: [bo] })])
       const row = within(rows()[0] as HTMLElement)
       expect(row.getByText('Finished')).toBeInTheDocument()
       expect(row.getByText(words)).toBeInTheDocument()
@@ -415,6 +415,13 @@ describe('each game', () => {
       expect(row.queryByRole('button')).toBeNull()
     },
   )
+
+  it('offers no replay where the server has none to show', async () => {
+    await openRows([listed({ status: 'finished', result: 'Draw', others: [bo] })])
+    const row = within(rows()[0] as HTMLElement)
+    expect(row.getByText('No replay')).toBeInTheDocument()
+    expect(row.queryByRole('link')).toBeNull()
+  })
 
   it('writes an old game as a date', async () => {
     await openRows([listed({ status: 'finished', result: 'Draw', created_at: '2026-08-02T09:30:00Z' })])
@@ -568,6 +575,7 @@ describe('on a narrow screen', () => {
       listed({
         game: 'won',
         status: 'finished',
+        replay: true,
         result: { Winner: 0 },
         created_at: ago(5),
         deck: 'Goblins',

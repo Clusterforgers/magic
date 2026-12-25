@@ -26,7 +26,7 @@ Nothing whose time depends on a card, a deck or a game runs on the runtime's wor
 | Resume and the rebuild after a lost log or a given-up work | Game pool, with four times the limit (`RESUME_LIMITS`) |
 | Bot answers | Blocking threads under the thinking slots (`Thinkers`), each with a deadline |
 | Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight, counting an ended game | Blocking threads (`cards::off_runtime`) |
-| Replays | Threads of their own (`ReplayBuild`) |
+| Films of ended games | A thread of its own each, one at a time (`films/shoot.rs`) |
 | Recipes, fingerprints and format checks when a game is made or loaded, Delves folds | Runtime workers: one pass over the deck or the run, with no words and no search |
 
 - The loop of a game (`table::play`) stays on the runtime and does one task at a time: a command, a clock that ran out, a held-back manual action, clients that left. The actor goes to the pool whole, as a future; each poll takes one of the pool's slots (`MTG_GAME_THREADS`, handed out in the order games ask) and runs on a blocking thread. A wait for the database holds no slot.
@@ -75,6 +75,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 | Events (`append`, `rewind`) | does not wait | the last moves; the game resumes before them |
 | Lobby decks and teams, the start (`set_start`, `mark_running`), a seat's first join | does not wait | the change; boot repairs a status behind its log |
 | The server's own `wrong` verdict | does not wait | the verdict; the next failure writes it again |
+| The film of an ended game | does not wait | the film; the next start makes it again |
 | The result (`mark_finished`), an end by an admin, a failure | waits | nothing; every event before it is on the disk with it |
 | A new game, a seat taken or left, accounts, decks, a player's verdicts | waits | nothing |
 
@@ -134,7 +135,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 
 - `seats.user_id` is unique per game. A signed-in create binds seat 0 to the creator and the first signed-in join through an unbound seat's link binds that seat. One guarded `UPDATE` decides (`Registry::bind_seat`), so a bound seat never changes hands; a failed binding is logged and never stops the join. Old links keep working, and another account using a bound seat's token plays like a guest.
 - `GET /ws/{game}` answers, after the origin check, 404 for a non-id, 503 `accounts_unavailable`, 401 `unauthenticated`, then one 404 for an unknown game and for a game the user holds no seat in.
-- `GET /api/me/games` lists the user's `lobby`, `running`, `finished` and `failed` games, newest first, at most 100, with each seat's `team` so a team's win reads as won for each member, and the name of the user's own `deck` (a deck drawn at random or a built-in one only once the game has started). A failed game shows its `failure_reason` to its seat holders only.
+- `GET /api/me/games` lists the user's `lobby`, `running`, `finished` and `failed` games, newest first, at most 100, with each seat's `team` so a team's win reads as won for each member, and the name of the user's own `deck` (a deck drawn at random or a built-in one only once the game has started). A failed game shows its `failure_reason` to its seat holders only. `replay` says that a finished one can be watched again.
 - `DELETE /api/me/games/{id}` hides a failed game from the user's list (204) by marking their seat `hidden`; anything else is 404.
 
 ## Open games
@@ -176,10 +177,13 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 
 ### Replays
 
-- `GET /api/games/{id}/replay?seat=N&page=P` (`Registry::replay`) answers a `finished` recorded game as one page of `Replay {seat, viewer, names, result, total, first, steps}`; it needs a session (401; 503 without accounts); a non-number is 400; an unknown or unfinished game, a missing seat or page, and a server without records are one 404. The game is rebuilt from recipe and log as a resume does.
+- `GET /api/games/{id}/replay?seat=N&page=P` (`Registry::replay`) answers a `finished` recorded game as one page of `Replay {seat, viewer, names, result, total, first, steps}`; it needs a session (401; 503 without accounts); a non-number is 400; an unknown or unfinished game, a missing seat or page, and a server without records are one 404. `seat=table` shows the table without any hand.
+- `GET /api/games/{id}/replay/head` (`Registry::replay_head`) answers a `ReplayHead`: where each turn begins, each seat's life where it changed, the moments, the source and why the replay stops early. It is refused as a page is.
+- Both read the game's film (`game_films`, `game_film_pages`; [replays.md](replays.md)): the steps as every seat saw them, stored as the game ends, so neither cards nor rules nor the log are asked. A game without a film is filmed when first asked for, else by a job after the start; one of which nothing folds is a 404 and `MyGame.replay` is left out.
 - A finished game hides nothing from its own seat's view: any signed-in account gets any seat's steps as that seat saw them (`viewer`), never another seat's hidden cards. Without `seat` the steps are the asker's own seat's, else the first seat's.
 - `replay::cut` ends a step where a player gets priority after an event that is not bookkeeping, so every step shows a change. `StepProjector` projects each step with `project_events`'s rules, folding into the viewer's final view exactly as the live batches did.
-- A seat's replay is built once in the background (`ReplayBuild`): pages of `PAGE_STEPS` (50), as JSON, by up to four threads; a page is answered as soon as it is built. `ReplayCache` keeps builds per game and seat, least recently asked dropped past 64 MiB.
+- A page holds `PAGE_STEPS` (50) steps and is stored compressed; one of an older format is brought up to today's as it is served (`film::page_of_today`).
+- The films are derived from the log: a deleted `game_films` row is made again after the next start or when asked for, as `Rebuilt` if a card of its decks changed since.
 
 ### Game browser endpoints
 

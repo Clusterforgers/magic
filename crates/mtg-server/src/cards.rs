@@ -638,13 +638,7 @@ impl CardSource {
     /// drafts, each running whatever the verdicts are now, labelled `Read` or `Forge` once approved, else `Unverified`.
     async fn pinned_library(&self, reads: &Reads) -> Result<Arc<Library>, CatalogError> {
         let base = self.base_library().await?;
-        let keys: Vec<DraftKey> = reads
-            .iter()
-            .map(|(card, hash)| DraftKey {
-                oracle_id: OracleId(canonical(card)),
-                read_hash: hash.clone(),
-            })
-            .collect();
+        let keys = draft_keys(reads);
         let stored = self
             .db
             .drafts()
@@ -1018,14 +1012,53 @@ impl CardSource {
     /// drafts, running whatever the verdicts are now, one that pinned none gets no draft. A recipe with no deck of
     /// oracle ids needs none and does not touch the database, so games with demo decks resume on a server whose database has no cards.
     pub async fn catalog_for(&self, recipe: &GameRecipe) -> Result<Catalog, CatalogError> {
+        self.catalog_under(recipe, &recipe.reads).await
+    }
+
+    /// [`CardSource::catalog_for`] for a game that is over: a card whose pinned draft is no longer stored has the rules of
+    /// today, so that its log can still be read.
+    pub(crate) async fn catalog_then_or_now(
+        &self,
+        recipe: &GameRecipe,
+    ) -> Result<Catalog, CatalogError> {
+        let database = |error: DbError| CatalogError::Database(error.to_string());
+        let keys = draft_keys(&recipe.reads);
+        let stored = self.db.drafts().get(&keys).await.map_err(database)?;
+        let mut reads = recipe.reads.clone();
+        if stored.len() < keys.len() {
+            let kept: Vec<&str> = stored
+                .iter()
+                .map(|draft| draft.oracle_id.as_str())
+                .collect();
+            let current = self.db.drafts().current().await.map_err(database)?;
+            reads.retain(|card, _| kept.contains(&canonical(card).as_str()));
+            reads.extend(
+                current
+                    .into_iter()
+                    .map(|draft| (draft.oracle_id.as_str().to_owned(), draft.read_hash))
+                    .filter(|(card, _)| {
+                        !kept.contains(&card.as_str())
+                            && keys.iter().any(|key| key.oracle_id.as_str() == card)
+                    }),
+            );
+        }
+        self.catalog_under(recipe, &reads).await
+    }
+
+    /// The definitions `recipe` needs with exactly the drafts of `reads`.
+    async fn catalog_under(
+        &self,
+        recipe: &GameRecipe,
+        reads: &Reads,
+    ) -> Result<Catalog, CatalogError> {
         let ids = recipe.oracle_ids();
         if ids.is_empty() {
             return Ok(Catalog::default());
         }
-        let rules = if recipe.reads.is_empty() {
+        let rules = if reads.is_empty() {
             self.base_library().await?
         } else {
-            self.pinned_library(&recipe.reads).await?
+            self.pinned_library(reads).await?
         };
         let (assembled, _) = self.assemble_in(&rules, &ids).await?;
         let catalog = catalog_of(assembled);
@@ -1037,6 +1070,17 @@ impl CardSource {
         let by_hand = self.by_hand_in(&rules, &recipe.by_hand_ids()).await?;
         Ok(catalog.with_conjured(conjured).with_by_hand(by_hand))
     }
+}
+
+/// The keys of the drafts `reads` pins.
+fn draft_keys(reads: &Reads) -> Vec<DraftKey> {
+    reads
+        .iter()
+        .map(|(card, hash)| DraftKey {
+            oracle_id: OracleId(canonical(card)),
+            read_hash: hash.clone(),
+        })
+        .collect()
 }
 
 /// The definitions of assembled cards, each named as the card it is.

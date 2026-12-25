@@ -18,6 +18,7 @@ pub mod asking;
 pub mod bindings;
 pub mod error;
 pub mod events;
+pub mod film;
 pub mod message;
 pub mod pictures;
 pub mod project;

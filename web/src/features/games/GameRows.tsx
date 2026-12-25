@@ -48,7 +48,7 @@ function Age({ game, now }: { game: MyGame; now: number }) {
 
 /**
  * The one action of a row: Continue opens the game page with no seat link, which connects through the session.
- * A finished game cannot be continued, since the server forgets it soon after it ends: its row offers its replay. A failed game cannot
+ * A finished game cannot be continued, since the server forgets it soon after it ends: its row offers its replay, or says that there is none. A failed game cannot
  * be played, so it has no link, only Remove, which takes it off the list.
  */
 function Action({
@@ -57,6 +57,7 @@ function Action({
   onRemove,
 }: { game: MyGame } & Pick<GameRowsProps, 'removing' | 'onRemove'>) {
   if (game.status === 'finished') {
+    if (game.replay !== true) return <span className="text-sm text-muted-foreground">No replay</span>
     return (
       <Link
         to="/replay/$gameId"

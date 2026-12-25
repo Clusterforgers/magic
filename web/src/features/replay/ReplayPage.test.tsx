@@ -10,7 +10,8 @@ import { lobbyStart } from '@/test-utils/transcripts'
 import { bannerText, STEP_LABEL } from '@/features/table/turnText'
 import { commanderReplay, duelReplay } from './dev/fixture'
 import { createCursor } from './replayModel'
-import { PLAY_STEP_MS, ReplayPage } from './ReplayPage'
+import { ReplayPage } from './ReplayPage'
+import { PLAY_STEP_MS } from './usePlayback'
 
 const steps: EventBatch[] = lobbyStart.messages.flatMap((message) =>
   message.type === 'Events' ? [message] : [],
@@ -39,6 +40,9 @@ async function open(
 }
 
 const at = () => screen.getByText(/^\d+ \/ \d+$/).textContent
+/** The requests for steps: all but the one for the head. */
+const stepCalls = (calls: readonly FetchCall[]) =>
+  calls.map((call) => call.url).filter((url) => !url.endsWith('/head'))
 const button = (name: string) => screen.getByRole('button', { name })
 
 describe('the replay page', () => {
@@ -109,7 +113,7 @@ describe('the replay page', () => {
     release()
     await waitFor(() => expect(screen.queryByText('Loading steps…')).toBeNull())
     const pages = Math.ceil(steps.length / 2)
-    expect(server.calls.map((call) => call.url)).toEqual([
+    expect(stepCalls(server.calls)).toEqual([
       `/api/games/${GAME}/replay`,
       ...Array.from({ length: pages - 1 }, (_, page) => `/api/games/${GAME}/replay?seat=0&page=${page + 1}`),
     ])
@@ -162,15 +166,12 @@ describe('the replay page', () => {
     expect(await screen.findByText('Loading Bo’s view…')).toBeInTheDocument()
     release()
     await waitFor(() => expect(screen.queryByText('Loading Bo’s view…')).toBeNull())
-    expect(server.calls.map((call) => call.url)).toEqual([
-      `/api/games/${GAME}/replay`,
-      `/api/games/${GAME}/replay?seat=1`,
-    ])
+    expect(stepCalls(server.calls)).toEqual([`/api/games/${GAME}/replay`, `/api/games/${GAME}/replay?seat=1`])
     expect(at()).toBe(`2 / ${steps.length}`)
     fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '0' } })
     fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '1' } })
     expect(screen.getByLabelText('Seen from')).toHaveValue('1')
-    expect(server.calls).toHaveLength(2)
+    expect(stepCalls(server.calls)).toHaveLength(2)
   })
 
   it('says when a seat’s view did not load and tries again', async () => {
@@ -188,7 +189,7 @@ describe('the replay page', () => {
     fail = false
     fireEvent.click(button('Try again'))
     await waitFor(() => expect(screen.queryByText('Bo’s view did not load.')).toBeNull())
-    expect(server.calls).toHaveLength(3)
+    expect(stepCalls(server.calls)).toHaveLength(3)
     expect(screen.getByLabelText('Seen from')).toHaveValue('1')
   })
 

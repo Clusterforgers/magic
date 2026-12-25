@@ -56,6 +56,7 @@ mod exiled_view;
 mod extra_turn_view;
 mod faces_view;
 mod fd1_face_down_view;
+mod film_types;
 mod foretell_view;
 mod forge_wire;
 mod gives_view;

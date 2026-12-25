@@ -1,7 +1,5 @@
 //! Counting one recorded game: its recipe and log in, its facts out.
 
-use std::collections::BTreeMap;
-
 use mtg_protocol::rest::StatsGames;
 use mtg_stats::{GameFacts, Table, fold_stored};
 use serde_json::Value;
@@ -71,12 +69,11 @@ fn seats_of(recipe: &GameRecipe) -> Vec<CountedSeat> {
 /// Counts the game `recipe` made with the cards of `catalog` from its stored `events`. A card that changed since is no
 /// hindrance: the facts read names, types and who did what, which the log fixes.
 pub(crate) fn count(
-    mut recipe: GameRecipe,
+    recipe: GameRecipe,
     catalog: &Catalog,
     events: Vec<Value>,
 ) -> Result<Counted, NotCounted> {
-    recipe.fingerprints = Vec::new();
-    recipe.conjured = BTreeMap::new();
+    let recipe = recipe.unchecked();
     let failed = |error: &dyn std::fmt::Display| NotCounted::Failed(error.to_string());
     let setup = recipe.build_with(catalog).map_err(|error| failed(&error))?;
     let table = Table::from_setup(&setup).map_err(|error| failed(&error))?;

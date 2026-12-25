@@ -293,6 +293,7 @@ impl Server {
         let settler = crate::delves::spawn_settler(state.clone());
         // Holds the state too.
         let counter = stats::spawn_writer(state.clone());
+        let filmer = state.registry().spawn_filmer(state.stop());
         // The first visitor should not wait for the card library; the build stays off the runtime's workers.
         let warming = state.cards().cloned().map(|cards| {
             tokio::spawn(async move {
@@ -344,6 +345,7 @@ impl Server {
         if let Some(counter) = counter {
             counter.abort();
         }
+        filmer.abort();
         // It stops by itself; a write it is in is let finish (`WRITE_LIMIT`).
         if let Some(writer) = choice_writer {
             let _ = writer.await;
@@ -486,6 +488,7 @@ fn game_routes() -> Router<AppState> {
         )
         .route("/api/games/{id}/join", post(lobbies::join_game))
         .route("/api/games/{id}/replay", get(api::replay))
+        .route("/api/games/{id}/replay/head", get(api::replay_head))
         .route("/api/games/{id}/leave", post(lobbies::leave))
         .route(
             "/api/games/{id}/seats/{seat}/release",

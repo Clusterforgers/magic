@@ -26,6 +26,7 @@ use mtg_engine::{Event, GameResult};
 use mtg_protocol::rest::{StatKey, StatsCard};
 
 use crate::facts::{Against, CardFacts, FACTS_VERSION, GameFacts, SeatFacts, StyleFacts};
+use crate::notes::{Note, Notes};
 use crate::table::{Table, named};
 
 /// Own turns in which a missing land counts.
@@ -89,6 +90,12 @@ impl Thing {
             && (self.since < turn || self.has(&Keyword::Haste))
             && !self.has(&Keyword::Defender)
             && (self.face_down || self.definition().power.is_some_and(|power| power > 0))
+    }
+
+    /// What it is worth to who watches: its mana value, a commander at least that of a heavy card.
+    fn worth(&self) -> u32 {
+        let value = self.definition().mana_value();
+        if self.commander { value.max(5) } else { value }
     }
 
     /// Its name, unless it is face down.
@@ -176,6 +183,8 @@ pub struct Fold<'a> {
     group_open: bool,
     result: Option<GameResult>,
     skipped: u32,
+    /// What the moments are found in, when they are asked for.
+    notes: Option<Notes>,
 }
 
 /// Folds `events` of a game at `table` to its facts.
@@ -239,7 +248,44 @@ impl<'a> Fold<'a> {
             group_open: false,
             result: None,
             skipped: 0,
+            notes: None,
         }
+    }
+
+    /// A fold that also keeps what the moments of the game are found in.
+    pub(crate) fn with_notes(table: &'a Table) -> Fold<'a> {
+        Fold {
+            notes: Some(Notes::default()),
+            ..Fold::new(table)
+        }
+    }
+
+    /// The facts once the log is over, with the notes taken on the way.
+    pub(crate) fn finish_with_notes(mut self) -> (GameFacts, Notes) {
+        let notes = self.notes.take().unwrap_or_default();
+        (self.finish(), notes)
+    }
+
+    /// Notes something that may be part of a moment.
+    fn note(&mut self, note: Note) {
+        if let Some(notes) = &mut self.notes {
+            notes.push(self.resolving.map(|now| now.object), note);
+        }
+    }
+
+    /// The name of the card a spell or ability comes from, unless it is face down.
+    fn name_of(&self, object: ObjectId) -> Option<String> {
+        let source = self
+            .abilities
+            .get(&object)
+            .map_or(object, |ability| ability.1);
+        let thing = self.things.get(&source)?;
+        thing.shown().map(|card| card.name)
+    }
+
+    /// The name of the card whose spell or ability resolves.
+    fn doing(&self) -> Option<String> {
+        self.resolving.and_then(|now| self.name_of(now.source))
     }
 
     /// Counts an event that could not be read.
@@ -251,6 +297,9 @@ impl<'a> Fold<'a> {
     // One arm per event the facts read.
     #[allow(clippy::too_many_lines)]
     pub fn event(&mut self, event: &Event) {
+        if let Some(notes) = &mut self.notes {
+            notes.next(event);
+        }
         if !matches!(
             event,
             Event::PlayerLost { .. } | Event::ObjectLeftGame { .. }
@@ -317,6 +366,7 @@ impl<'a> Fold<'a> {
             Event::AbilityPutOnStack(put) => {
                 let ability = (put.controller.index(), put.source.id);
                 self.abilities.insert(put.object, ability);
+                self.on_the_stack(put.object);
             }
             Event::AbilityCopied(copy) => {
                 let source = self
@@ -348,6 +398,10 @@ impl<'a> Fold<'a> {
                     seat,
                     source,
                 });
+                if self.notes.is_some() {
+                    let card = self.doing();
+                    self.note(Note::Resolves { seat, card });
+                }
             }
             Event::ResolutionEnded { object, outcome } => self.resolution_ended(*object, *outcome),
             Event::DamageDealt {
@@ -366,6 +420,7 @@ impl<'a> Fold<'a> {
             Event::LifeLost { player, amount } => {
                 self.change_life(player.index(), -signed(*amount));
                 self.blow(player.index());
+                self.drained(player.index(), *amount);
             }
             Event::LifePaid {
                 player,
@@ -385,6 +440,7 @@ impl<'a> Fold<'a> {
                 if let Some(seat) = self.players.get_mut(player.index()) {
                     seat.life = *life;
                 }
+                self.note_life(player.index());
             }
             Event::DrewFromEmptyLibrary { player } => self.blow(player.index()),
             Event::CountersChanged(change) => match change.on {
@@ -456,6 +512,7 @@ impl<'a> Fold<'a> {
                     thing.base = controller.index();
                     thing.tapped = *tapped;
                 }
+                self.note_entry(*object);
                 self.count_creatures(controller.index());
             }
             Event::TokenCreated(token) => {
@@ -464,6 +521,7 @@ impl<'a> Fold<'a> {
                 thing.since = self.turn;
                 thing.tapped = token.tapped;
                 self.things.insert(token.object, thing);
+                self.note_entry(token.object);
                 self.add(token.controller, StatKey::Tokens, 1);
                 self.count_creatures(seat);
             }
@@ -506,7 +564,10 @@ impl<'a> Fold<'a> {
                 self.things.remove(object);
             }
             Event::PlayerLost { player, reason } => self.lost(player.index(), reason),
-            Event::GameEnded { result } => self.result = Some(*result),
+            Event::GameEnded { result } => {
+                self.result = Some(*result);
+                self.note(Note::Ended { result: *result });
+            }
             _ => {}
         }
     }
@@ -630,6 +691,7 @@ impl<'a> Fold<'a> {
         self.active = active;
         self.attack_seen = false;
         self.resolving = None;
+        self.note(Note::Turn { seat: active });
         for seat in 0..self.players.len() {
             if !self.on_turn(seat) || !self.is_in(seat) {
                 continue;
@@ -695,6 +757,8 @@ impl<'a> Fold<'a> {
         .map(|(_, key)| key)
         .collect();
         let (commander, card) = (thing.commander, thing.shown());
+        self.on_the_stack(object);
+        self.note(Note::Cast { seat });
         let Some(player) = self.players.get_mut(seat) else {
             return;
         };
@@ -720,6 +784,15 @@ impl<'a> Fold<'a> {
             && self.table.opposed(now.seat, caster)
         {
             self.add_to(now.seat, StatKey::Counterspells, 1);
+            let spell = self.things.get(&object);
+            let note = Note::Countered {
+                by: now.seat,
+                caster,
+                card: self.doing(),
+                spell: spell.and_then(Thing::shown).map(|card| card.name),
+                worth: spell.map_or(0, Thing::worth),
+            };
+            self.note(note);
             if let Some(against) = self.against(now.seat, caster) {
                 against.removal += 1;
             }
@@ -753,6 +826,16 @@ impl<'a> Fold<'a> {
         self.set_blow(seat, Some(dealer));
         if amount == 0 {
             return;
+        }
+        if self.notes.is_some() {
+            let card = self.name_of(source);
+            self.note(Note::Hit {
+                by: dealer,
+                seat,
+                amount,
+                card,
+                combat: self.resolving.is_none(),
+            });
         }
         let combat = self.resolving.is_none()
             && matches!(self.step, Step::FirstStrikeDamage | Step::CombatDamage);
@@ -828,6 +911,54 @@ impl<'a> Fold<'a> {
                 }
             }
         }
+        self.note_life(seat);
+    }
+
+    fn note_life(&mut self, seat: usize) {
+        if let Some(life) = self.players.get(seat).map(|player| player.life) {
+            self.note(Note::Life { seat, life });
+        }
+    }
+
+    /// Life an opponent's spell or ability took without damage is a hit as well to who watches.
+    fn drained(&mut self, seat: usize, amount: u32) {
+        let by = self.players.get(seat).and_then(|player| player.blow);
+        if let (true, Some(by)) = (self.notes.is_some() && amount > 0, by) {
+            let card = self.doing();
+            self.note(Note::Hit {
+                by,
+                seat,
+                amount,
+                card,
+                combat: false,
+            });
+        }
+    }
+
+    fn on_the_stack(&mut self, object: ObjectId) {
+        if let Some(notes) = &mut self.notes {
+            notes.on_the_stack(object);
+        }
+    }
+
+    /// Notes a creature or a commander that is on the battlefield now, for who controls it.
+    fn note_entry(&mut self, object: ObjectId) {
+        if self.notes.is_none() {
+            return;
+        }
+        let Some(thing) = self.things.get(&object) else {
+            return;
+        };
+        let note = Note::Entered {
+            object,
+            seat: thing.controller(),
+            creature: thing.is(CardType::Creature),
+            land: thing.is(CardType::Land),
+            commander: thing.commander && !thing.face_down,
+            card: thing.shown().map(|card| card.name),
+            by: self.doing(),
+        };
+        self.note(note);
     }
 
     /// Notes who is behind what just happened to `seat`: the opponent whose spell or ability resolves, else nobody.
@@ -854,11 +985,18 @@ impl<'a> Fold<'a> {
             player.drew_for_turn = true;
         } else {
             player.add(StatKey::ExtraCards, 1);
+            if self.notes.is_some() && self.turn > 0 {
+                let card = self.doing();
+                self.note(Note::Drew { seat, card });
+            }
         }
     }
 
     fn attackers(&mut self, declared_by: usize, attackers: &[(ObjectId, AttackTarget)]) {
         self.attack_due = false;
+        if let Some(notes) = &mut self.notes {
+            notes.attacked();
+        }
         let shared = self.shares_turns();
         let mut by_seat: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
         for (attacker, target) in attackers {
@@ -985,6 +1123,7 @@ impl<'a> Fold<'a> {
                 thing.face_down = false;
             }
             let seat = thing.controller();
+            self.note_entry(object);
             self.count_creatures(seat);
         } else {
             thing.base = if to == Zone::Stack {
@@ -1006,6 +1145,7 @@ impl<'a> Fold<'a> {
         };
         let holder = thing.controller();
         let by_rule = matches!(cause, ZoneCause::StateBased(_));
+        let land = thing.is(CardType::Land);
         // The rule of dying creatures says it is one, whatever its printed types say.
         let by_damage = matches!(cause, ZoneCause::StateBased(StateRule::Died(_)));
         let died = matches!(to, Zone::Graveyard(_)) && (thing.is(CardType::Creature) || by_damage);
@@ -1014,6 +1154,15 @@ impl<'a> Fold<'a> {
         } else {
             self.resolving.map(|now| now.seat)
         };
+        if self.notes.is_some() {
+            let note = Note::Left {
+                object,
+                holder,
+                land,
+                by_rule,
+            };
+            self.note(note);
+        }
         let killer = killer.filter(|by| self.table.opposed(*by, holder));
         if died {
             self.add_to(holder, StatKey::CreaturesLost, 1);
@@ -1039,6 +1188,7 @@ impl<'a> Fold<'a> {
         match &effect.modification {
             Modification::SetController(player) => {
                 for object in objects {
+                    self.note_theft(object.id, player.index());
                     if let Some(thing) = self.things.get_mut(&object.id) {
                         thing.control.push((effect.id, player.index()));
                         thing.since = self.turn;
@@ -1055,6 +1205,28 @@ impl<'a> Fold<'a> {
             }
             _ => {}
         }
+    }
+
+    /// Notes a permanent `thief` takes from an opponent.
+    fn note_theft(&mut self, object: ObjectId, thief: usize) {
+        if self.notes.is_none() {
+            return;
+        }
+        let Some(thing) = self.things.get(&object) else {
+            return;
+        };
+        let from = thing.controller();
+        if thing.zone != Zone::Battlefield || !self.table.opposed(thief, from) {
+            return;
+        }
+        let note = Note::Taken {
+            by: thief,
+            from,
+            card: self.doing(),
+            taken: thing.shown().map(|card| card.name),
+            worth: thing.worth(),
+        };
+        self.note(note);
     }
 
     fn effect_expired(&mut self, id: EffectId) {
@@ -1129,6 +1301,8 @@ impl<'a> Fold<'a> {
             LossReason::Conceded | LossReason::OpponentReachedLife | LossReason::LeaderFell => None,
         };
         player.out = Some(Out { turn, by, group });
+        let conceded = matches!(reason, LossReason::Conceded);
+        self.note(Note::Out { seat, by, conceded });
     }
 
     /// The place of `seat` and whether it won.

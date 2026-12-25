@@ -60,6 +60,8 @@ pub struct UserGame {
     pub teams: Option<Teams>,
     /// The name of the deck the user's seat plays; none before one is chosen.
     pub deck: Option<String>,
+    /// Whether it ended and can be watched again: false only once its log was found to show nothing.
+    pub replay: bool,
 }
 
 impl GameRecords {
@@ -146,9 +148,11 @@ impl GameRecords {
                                          g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'name'])
                       END AS deck,
                       g.recipe -> 'decks' -> s.seat ->> 'id' AS built_in,
+                      g.status = 'finished' AND f.steps IS DISTINCT FROM 0 AS "replay!",
                       to_char(g.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
                           AS "created_at!"
                FROM seats s JOIN games g ON g.id = s.game_id
+               LEFT JOIN game_films f ON f.game_id = g.id
                WHERE s.user_id = $1
                  AND (g.status IN ('lobby', 'running', 'finished')
                       OR (g.status = 'failed' AND NOT s.hidden))
@@ -197,6 +201,7 @@ impl GameRecords {
                     // A result this server cannot read only matters for display.
                     result: game.result.and_then(|v| serde_json::from_value(v).ok()),
                     reason: game.failure_reason,
+                    replay: game.replay,
                     seats: seats.remove(&game.id).unwrap_or_default(),
                     // Teams this server cannot read only matter for display.
                     teams: game.teams.and_then(|v| serde_json::from_value(v).ok()),

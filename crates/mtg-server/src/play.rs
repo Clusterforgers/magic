@@ -383,13 +383,11 @@ impl<S: EventStore> GameActor<S> {
 
     /// Records how the game ended, if it did, before anyone hears `GameOver`: a client that saw it can trust the record.
     pub(crate) async fn record_result(&mut self) {
-        let result = match &self.phase {
-            Phase::Running(running) => running.engine.result(),
-            Phase::Lobby { .. } => None,
-        };
         let started = Instant::now();
-        if let (Some(recorder), Some(result)) = (&self.recorder, result) {
-            recorder.finished(result).await;
+        if let (Some(recorder), Phase::Running(running)) = (&self.recorder, &self.phase)
+            && let Some(result) = running.engine.result()
+        {
+            recorder.finished(result, running.engine.setup()).await;
         }
         self.times.records += started.elapsed();
     }

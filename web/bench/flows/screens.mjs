@@ -11,6 +11,10 @@ const checked = async (page, role, name) => {
   return states.includes('true')
 }
 
+/** The commit from which a replay has its time line. */
+const TIME_LINE = '09365c479'
+/** The commit from which the end screen offers the moments of the game. */
+const END_MOMENTS = '974e0a7a1'
 const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers'
 
 export const SCREENS = [
@@ -387,6 +391,80 @@ export const SCREENS = [
         .first()
         .inputValue()
         .catch(() => '0')) !== '0',
+  },
+  {
+    id: 'replay-turn',
+    goal: 'You are watching a finished game. Go on to the start of the next turn, Ada’s.',
+    asks: /replay|step|turn|watch|game/i,
+    weight: 1,
+    path: '/replay/g1',
+    account: {},
+    shows: 'button Step forward',
+    ways: [
+      {
+        name: 'step by step',
+        until: TIME_LINE,
+        steps: Array.from({ length: 5 }, () => 'button Step forward'),
+      },
+      { name: 'turn by turn', since: TIME_LINE, steps: ['button Turn forward'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) => says(page, "Ada's turn"),
+  },
+  {
+    id: 'replay-moment',
+    goal: 'You are watching a finished game. See how Ada nearly lost: she was down to 1 life.',
+    asks: /replay|moment|highlight|watch|game/i,
+    weight: 1,
+    path: '/replay/g1',
+    account: {},
+    shows: 'button Step forward',
+    ways: [{ name: 'the moment', since: TIME_LINE, steps: ['button Ada lives at 1*'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.searchParams.get('step') === '277',
+  },
+  {
+    id: 'replay-highlights',
+    goal: 'You are watching a finished game and have a minute. Play only its best moments.',
+    asks: /replay|moment|highlight|watch|game/i,
+    weight: 1,
+    path: '/replay/g1',
+    account: {},
+    shows: 'button Step forward',
+    ways: [{ name: 'the highlights', since: TIME_LINE, steps: ['button Highlights'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.searchParams.get('play') === 'highlights',
+  },
+  {
+    id: 'replay-link',
+    goal: 'Copy a link for a friend that shows how Ada nearly lost, at 1 life.',
+    asks: /replay|moment|link|watch|game/i,
+    weight: 1,
+    path: '/replay/g1',
+    account: {},
+    shows: 'button Step forward',
+    ways: [
+      {
+        name: 'beside the moment',
+        since: TIME_LINE,
+        steps: ['button Copy link to this moment: Ada lives at 1'],
+      },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) => says(page, 'Link copied'),
+  },
+  {
+    id: 'end-moment',
+    goal: 'Your game is over and you won. See again how you nearly lost, at 1 life.',
+    asks: /replay|moment|over|won|watch/i,
+    weight: 1,
+    path: '/dev/table?seats=4&result=won',
+    dev: true,
+    account: {},
+    shows: 'button Quick game',
+    ways: [{ name: 'beside the awards', since: END_MOMENTS, steps: ['link Alice lives at 1*'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.pathname.startsWith('/replay/') && url.searchParams.get('step') === '277',
   },
   // The boss table of a Delve: the real table over a made-up fight, since a real one needs an account and its run
   {

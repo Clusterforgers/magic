@@ -27,6 +27,10 @@ const EndAwards = lazy(() =>
   import('@/features/stats/EndAwards').then((module) => ({ default: module.EndAwards })),
 )
 
+const EndMoments = lazy(() =>
+  import('@/features/replay/EndMoments').then((module) => ({ default: module.EndMoments })),
+)
+
 /** The picture of each ending: a trophy for a win, crossed swords for a loss, a handshake, a flag for a concession. */
 const ICON: Record<EndKind, LucideIcon> = {
   won: TrophyIcon,
@@ -45,7 +49,7 @@ const EYEBROW: Record<EndKind, string> = {
 
 /**
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
- * played it, and the ways on (the same quick game again, another one, a new game, the Play page and, for an account, My
+ * played it, its best moments in the replay, and the ways on (the same quick game again, another one, a new game, the Play page and, for an account, My
  * games and Stats). `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
@@ -82,7 +86,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
       <section
         aria-labelledby="over-title"
         data-end={kind}
-        className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6"
+        className="flex min-h-0 flex-1 flex-col gap-4 sm:[@media(min-height:760px)]:gap-6"
       >
         {winner === null || won ? null : <WinnerBanner name={winner} />}
         {/* The words sit above the burst, so a piece flies behind the headline, never over it. */}
@@ -116,7 +120,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             {seats.map((entry) => (
               <li
                 key={entry.seat}
-                className="grid gap-0 px-4 pt-1 pb-2 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
+                className="grid gap-0 px-4 pb-1 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <SeatFace seat={entry.seat} />
@@ -125,7 +129,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
                   {entry.you ? <Pill>you</Pill> : null}
                   {entry.team === null ? null : <TeamBadge team={entry.team} />}
                 </span>
-                <span className="text-left sm:text-right">
+                <span className="-mt-1 text-left sm:mt-0 sm:text-right">
                   <span className={cn(entry.status === 'Winner' && 'font-medium text-success')}>
                     {entry.status}
                   </span>
@@ -141,6 +145,13 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
           <div data-slot="end-awards" className="h-19 shrink-0 sm:h-15">
             <Suspense fallback={null}>
               <EndAwards game={game} nameOf={name} />
+            </Suspense>
+          </div>
+        ) : null}
+        {signedIn ? (
+          <div data-slot="end-moments" className="h-11 shrink-0">
+            <Suspense fallback={null}>
+              <EndMoments game={game} teams={teams} nameOf={name} />
             </Suspense>
           </div>
         ) : null}

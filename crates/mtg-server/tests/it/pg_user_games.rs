@@ -460,16 +460,18 @@ async fn the_list_has_lobbies_running_and_finished_games_newest_first_with_the_o
     let bobs: Vec<&str> = bobs.iter().map(|g| g["game"].as_str().unwrap()).collect();
     assert_eq!(bobs, [g5.as_str(), g4.as_str(), g1.as_str()]);
 
-    // Every item has exactly the documented keys; a lobby without a chosen deck leaves `deck` out.
+    // Every item has exactly the documented keys; a lobby without a chosen deck leaves `deck` out, and only a game that
+    // ended has a replay.
     for game in &games {
         assert_eq!(game.get("deck").is_none(), game["status"] == "lobby");
+        assert_eq!(game.get("replay").is_some(), game["status"] == "finished");
         let mut keys: Vec<&str> = game
             .as_object()
             .unwrap()
             .keys()
             .map(String::as_str)
             .collect();
-        keys.retain(|key| *key != "deck");
+        keys.retain(|key| !["deck", "replay"].contains(key));
         keys.sort_unstable();
         assert_eq!(
             keys,

@@ -3,6 +3,7 @@
 
 pub mod bot;
 pub mod cdn;
+pub mod ended;
 pub mod logs;
 pub mod store;
 pub mod tape;

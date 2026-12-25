@@ -115,6 +115,7 @@ fn view(game: UserGame) -> Option<MyGame> {
         reason,
         team,
         deck: game.deck,
+        replay: game.replay,
     })
 }
 
@@ -153,6 +154,7 @@ mod tests {
             seats,
             teams: None,
             deck: None,
+            replay: matches!(status, RecordStatus::Finished),
         }
     }
 

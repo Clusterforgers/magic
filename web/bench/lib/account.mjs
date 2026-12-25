@@ -2,11 +2,33 @@
 
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { gunzipSync } from 'node:zlib'
 
 /** The answers of the stats pages: the wire fixture's circle of Ada and her friends. */
 const STATS = JSON.parse(
   readFileSync(path.join(import.meta.dirname, '../../src/protocol/fixtures/stats.json'), 'utf8'),
 )
+
+/** The recorded game of `/dev/replay?game=long` as the server answers it: the replay and its head. */
+const FILM = (() => {
+  const file = path.join(import.meta.dirname, '../../src/features/replay/dev/films/long.txt')
+  const { result, moments, steps } = JSON.parse(gunzipSync(Buffer.from(readFileSync(file, 'utf8'), 'base64')))
+  const names = ['Ada', 'Bo', 'Cy', 'Dee']
+  const turns = []
+  const life = names.map(() => [])
+  for (const [step, { table }] of steps.entries()) {
+    const { number, active } = table.turn
+    if (table.stage === 'Turns' && turns.at(-1)?.turn !== number)
+      turns.push({ turn: number, seat: active, step })
+    for (const [seat, player] of table.players.entries())
+      if (life[seat].at(-1)?.life !== player.life) life[seat].push({ step, life: player.life })
+  }
+  const total = steps.length
+  return {
+    replay: { seat: 0, viewer: 0, names, result, total, first: 0, steps },
+    head: { seat: 0, names, result, total, turns, life, moments, source: 'Recorded', cut_short: null },
+  }
+})()
 
 const NOW = Date.now()
 const ago = (days) => new Date(NOW - days * 86_400_000).toISOString().replace(/\.\d+/, '')
@@ -121,6 +143,7 @@ const GAMES = [
   others: [{ seat: 1, name: other, user: other.toLowerCase() }],
   result,
   reason: null,
+  ...(status === 'finished' ? { replay: true } : {}),
   deck: 'Mono-Red Burn',
 }))
 
@@ -211,6 +234,8 @@ export function account({ signedIn = true } = {}) {
       if (!signedIn) return null
       if (path.startsWith('/api/stats/')) return stats(path.slice('/api/stats/'.length).split('/'))
       if (path === '/api/me/games') return [200, { games: GAMES }]
+      if (path.endsWith('/replay')) return [200, FILM.replay]
+      if (path.endsWith('/replay/head')) return [200, FILM.head]
       if (path === '/api/me/deck-groups') return [200, { groups: [] }]
       if (path === '/api/me/favourite-precons') return [200, { codes: [] }]
       if (path === '/api/decks/import') return [200, read(body.text)]

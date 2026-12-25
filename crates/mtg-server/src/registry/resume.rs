@@ -173,7 +173,8 @@ impl Registry {
         let recorder = Recorder::new(records.clone(), id, joined, record.manual_play)
             .with_warmer(self.warmer(), Vec::new())
             .with_reads(self.read_repo(), reads)
-            .with_ended(self.shared.ended.clone());
+            .with_ended(self.shared.ended.clone())
+            .with_films(self.shared.films.clone());
         // Replaying a log is where a bug would panic or never end; that must cost one game, not the boot, so it runs on the
         // game's threads.
         let resuming = resume_named(
