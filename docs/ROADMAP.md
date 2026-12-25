@@ -58,7 +58,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us4) A pod's marks are drawn 32 px high to a finger with a 44 px press area; `web/bench` counts the drawn box as a small control (`bench/lib/page.mjs`, `WordsMark.tsx`)
 - [ ] (ua10) On a phone with a full hand a card to use from the graveyard or exile is one press away, as beside a smaller hand, without room from the hand (`besideHand.ts`)
 - [ ] (ua11) On a phone "Select all" of targets on the table stands whole in the bar: now its lower edge is cut and the area scrolls (`QuickSelect.tsx`)
-- [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a pressed hand card it moves 25 to 32 px once the card has settled, so an early press meets the row below (`useBoxAt.ts`)
+- [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a hand card tapped before it has risen it moves 25 to 32 px, so an early press meets the row below (`useBoxAt.ts`)
 - [ ] (ua13) A press on a marked card counts while the code of its question still loads (a page loaded anew in the middle of a question), shown first with a delayed load in a browser (`prompt/marks.ts`, `later.ts`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
