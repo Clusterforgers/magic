@@ -24,13 +24,13 @@ const FEEDBACK_PLANNED = 'e3fa215da'
 const WATCHED_BY = '74907b6fc'
 
 /** The commit from which Play on a deck starts at once against the opponents of the last game. */
-const ONE_PRESS = '60f896204'
+const ONE_PRESS = '07a14ea44'
 
 /** The commit from which the front page's main button plays the last deck again. */
-const LAST_DECK_FIRST = 'e506c6e56'
+const LAST_DECK_FIRST = '07a14ea44'
 
 /** The commit from which a phone saves a deck from the search. */
-const SAVE_BY_SEARCH = '5dc6497b2'
+const SAVE_BY_SEARCH = '07a14ea44'
 
 /** What the browser kept of a player whose last game was Mono-Red Burn against two bots. */
 const PLAYED_BEFORE = {
