@@ -45,9 +45,9 @@ const OWN_COMBAT = [5, 0, 'BeginCombat']
 const SPARED = '76b466c07'
 
 /** The commit from which a pod names the cards of its piles that can be used, and a press there uses them. */
-const PILES_READ = '4df519fff'
+const PILES_READ = 'fdfb4a003'
 /** The commit from which a press on a commander damage chip says whose damage it is. */
-const DAMAGE_SAID = '68eb7023e'
+const DAMAGE_SAID = 'fdfb4a003'
 
 const shown = async (page, selector, words) =>
   (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0
