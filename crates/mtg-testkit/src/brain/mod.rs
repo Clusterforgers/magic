@@ -24,6 +24,7 @@ pub mod priority;
 mod race;
 pub mod reading;
 pub mod satchel;
+mod searches;
 pub mod seen;
 pub mod sim;
 pub mod spotlight;
@@ -31,6 +32,7 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod windows;
 
 use std::time::Instant;
 
@@ -560,7 +562,9 @@ impl HeuristicBot {
             }
             // What a permanent does over many turns shows in no rollout: one that has no reason to wait is cast.
             (Answer::Priority(PriorityAction::Pass), Answer::Priority(play))
-                if follows(Rule::Late) && priority::last_chance(&seen, window, play) =>
+                if follows(Rule::Late)
+                    && (priority::last_chance(&seen, window, play)
+                        || searches::now(&seen, window, play)) =>
             {
                 prior.clone()
             }

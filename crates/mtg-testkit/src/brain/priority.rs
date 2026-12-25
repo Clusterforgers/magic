@@ -13,6 +13,7 @@ use mtg_engine::zones::Zone;
 use super::aim;
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
+use super::searches;
 use super::seen::Seen;
 use super::sim::{Horizon, Search};
 use super::table::alike;
@@ -289,7 +290,9 @@ pub fn plan_priority(
         judge_plays(search, engine, &seen, window, &plays, horizon, follow_ups);
     // What a permanent does over many turns shows in no look at the next one: it is judged by the table it makes.
     let late: Vec<PriorityAction> = if follows(Rule::Late) && horizon == Horizon::NextTurn {
-        let last = |play: &&PriorityAction| last_chance(&seen, window, play);
+        let last = |play: &&PriorityAction| {
+            last_chance(&seen, window, play) || searches::now(&seen, window, play)
+        };
         plays.iter().filter(last).cloned().collect()
     } else {
         Vec::new()
@@ -310,6 +313,23 @@ pub fn plan_priority(
         play = again.play;
         if again.cut && play == PriorityAction::Pass && window == Window::Main {
             play = super::sim::walker_play(&seen, options);
+        }
+    }
+    // What grows as a land enters is cast before the land is searched for.
+    if searches::now(&seen, window, &play) {
+        let growing = searches::growing(&seen, &plays);
+        let mut quick = Search::new(search.seat(), search.settings().quick(), 0x51_E77E);
+        let first = judge_plays(
+            &mut quick,
+            engine,
+            &seen,
+            window,
+            &growing,
+            Horizon::Settle,
+            false,
+        );
+        if first.play != PriorityAction::Pass {
+            play = first.play;
         }
     }
     CUTS.with(|cell| {
@@ -377,6 +397,7 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
     match play {
         PriorityAction::Activate(ability) => {
             window == Window::EndStep
+                || searches::now(seen, window, play)
                 || (window == Window::Main && follows(Rule::Idle) && costs_nothing(seen, *ability))
         }
         PriorityAction::CastSpell(id) if follows(Rule::SpareMana) => {
@@ -690,7 +711,7 @@ fn judge_plays(
 
 /// What `play` is worth beside its outcome: what the simulation cannot see of holding back, aiming and X.
 fn beside(careful: bool, seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
-    cashed_in(seen, window, play)
+    cashed_in(seen, window, play) + searches::colors(seen, window, play)
         - hold_cost(careful, seen, window, play)
         - aim::misaim_cost(seen, play)
         - small_x(seen, window, play)

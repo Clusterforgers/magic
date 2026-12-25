@@ -154,6 +154,10 @@ pub enum Rule {
     Late = 46,
     /// A sorcery that lasts for the turn alone is judged by the attack it makes.
     Strikes = 47,
+    /// A land that makes no mana is no mana source until it has found one.
+    Sources = 48,
+    /// A land is searched for in the seat's own turn as soon as nothing is lost by it, first for a colour it lacks.
+    Searches = 49,
 }
 
 /// Whether the current thread plays by `rule`.

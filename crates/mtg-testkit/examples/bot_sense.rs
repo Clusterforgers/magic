@@ -4,7 +4,9 @@
 //! `ONLY=<slip>` lists that slip alone, `TRACE=<seed>` prints the whole game of that seed (`EVENTS=1` with its events), `SENSE=n` plays the policy
 //! without the common-sense rules (`Knobs::sense`). `precon` deals the Commander precons of the local card data
 //! (`MTG_CACHE_DIR`), each once a round (`DECK=<name>/<name>` seats those in turn), and adds a line per precon; `LOG=<dir>` writes each game there as a player
-//! would retell it. Hard and Very Hard are paced (`paced_brain`), Normal untimed.
+//! would retell it. The seats are asked at the windows of a live table; `WINDOWS=all` asks them at
+//! every priority and tells what they play where a live table does not ask.
+//! Hard and Very Hard are paced (`paced_brain`), Normal untimed; `config` names other settings (`hard*0.2`).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -12,6 +14,8 @@
     clippy::pedantic
 )]
 
+#[allow(dead_code)]
+mod config;
 mod precons;
 
 use std::collections::BTreeMap;
@@ -25,6 +29,8 @@ use mtg_engine::events::Event;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, GameResult};
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::threat::traits;
+use mtg_testkit::brain::windows::{Seated, Windows, asked};
 use mtg_testkit::brain::{Level, SeatBrain, Seen, brain, paced_brain};
 use mtg_testkit::sense::decks::{Mode, table};
 use mtg_testkit::sense::log::Log;
@@ -184,6 +190,82 @@ fn show(engine: &Engine, decision: &Decision, answer: &Answer, told: &mut usize)
     );
 }
 
+/// What `answer` plays at a window a live table does not ask at: its kind and the card.
+fn unasked(
+    engine: &Engine,
+    decision: &Decision,
+    answer: &Answer,
+) -> Option<(&'static str, String)> {
+    let Answer::Priority(play) = answer else {
+        return None;
+    };
+    if *play == PriorityAction::Pass || asked(engine.state(), decision, Windows::Live) {
+        return None;
+    }
+    let seen = Seen::new(engine.state(), decision.player);
+    let (kind, object) = match play {
+        PriorityAction::CastSpell(id) => {
+            let read = traits(seen.card(*id)?);
+            let kind = match () {
+                () if read.permanent => "a permanent with flash",
+                () if read.counter => "a counterspell",
+                () if read.removal || read.wipe || read.burn => "a spell that removes",
+                () if read.finds || read.draws => "a spell that finds cards",
+                () => "another spell",
+            };
+            (kind, *id)
+        }
+        PriorityAction::Activate(ability) => {
+            let rule = seen.card(ability.object)?.rules.get(ability.ability);
+            let text = rule.map_or_default(|rule| format!("{rule:?}"));
+            let kind = match () {
+                () if text.contains("SacrificeSelf") && text.contains("Search {") => {
+                    "an ability that searches and is gone"
+                }
+                () if text.contains("Draw {") => "an ability that draws",
+                () if text.contains("CreateToken") => "an ability that makes tokens",
+                () if text.contains("PutCounters") => "an ability that adds counters",
+                () if text.contains("Destroy")
+                    || text.contains("DealDamage")
+                    || text.contains("Exile") =>
+                {
+                    "an ability that removes"
+                }
+                () if text.contains("LoseLife") || text.contains("GainLife") => {
+                    "an ability that moves life"
+                }
+                () => "another ability",
+            };
+            (kind, ability.object)
+        }
+        _ => return Some(("another play", format!("{play:?}"))),
+    };
+    let name = seen.card(object).map_or_default(|card| card.name.clone());
+    Some((kind, name))
+}
+
+/// Prints the plays of [`unasked`] per 100 of `played` games, the `shown` cards of each kind played most.
+fn tell_unasked(lost: &BTreeMap<(&'static str, String), usize>, played: u64, shown: usize) {
+    let mut kinds: BTreeMap<&str, Vec<(usize, &str)>> = BTreeMap::new();
+    for ((kind, name), times) in lost {
+        kinds.entry(kind).or_default().push((*times, name));
+    }
+    for (kind, mut cards) in kinds {
+        cards.sort_by_key(|(times, _)| std::cmp::Reverse(*times));
+        let all: usize = cards.iter().map(|(times, _)| times).sum();
+        let most: Vec<String> = cards
+            .iter()
+            .take(shown)
+            .map(|(times, name)| format!("{name} {times}"))
+            .collect();
+        println!(
+            "unasked: {kind:<40} {:>6.1} per 100: {}",
+            100.0 * all as f64 / played as f64,
+            most.join(", ")
+        );
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let precon = args.first().is_some_and(|mode| mode == "precon");
@@ -192,6 +274,7 @@ fn main() {
         Some("giant") => Mode::Giant,
         _ => Mode::Pod,
     };
+    let changed = args.get(1).and_then(|name| config::named(name));
     let level = match args.get(1).map(String::as_str) {
         Some("hard") => Level::Hard,
         Some("veryhard") => Level::VeryHard,
@@ -216,6 +299,10 @@ fn main() {
     if precon {
         eprintln!("{} precons", precons::count());
     }
+    let windows = std::env::var("WINDOWS").map_or(Windows::Live, |name| {
+        Windows::named(&name).expect("live or all")
+    });
+    let lost: Mutex<BTreeMap<(&'static str, String), usize>> = Mutex::new(BTreeMap::new());
     let started = Instant::now();
     std::thread::scope(|scope| {
         for _ in 0..threads.min(games) {
@@ -231,11 +318,14 @@ fn main() {
                     let mut brains: Vec<Box<dyn SeatBrain>> = (0..seats)
                         .map(|at| {
                             let seat = PlayerId::from_index(at);
-                            if level != Level::Normal {
+                            let inner = if let Some(config) = &changed {
+                                config::make(config, seed, seat)
+                            } else if level != Level::Normal {
                                 paced_brain(level, seed, seat)
                             } else {
                                 brain(level, seed, seat, false)
-                            }
+                            };
+                            Box::new(Seated { inner, windows }) as Box<dyn SeatBrain>
                         })
                         .collect();
                     let begun = Instant::now();
@@ -262,6 +352,9 @@ fn main() {
                                 log.answered(e, d, a);
                             }
                             standings.read(e);
+                            if let Some(play) = unasked(e, d, a) {
+                                *lost.lock().unwrap().entry(play).or_default() += 1;
+                            }
                         })
                     });
                     eprintln!(
@@ -380,6 +473,7 @@ fn main() {
             );
         }
     }
+    tell_unasked(&lost.lock().unwrap(), played, shown);
     let piloted = piloted.lock().unwrap();
     let mut rows: Vec<(&usize, &Piloted)> = piloted.iter().collect();
     rows.sort_by(|(_, a), (_, b)| (a.outlasted * b.games).cmp(&(b.outlasted * a.games)));
