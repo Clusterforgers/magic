@@ -1145,7 +1145,7 @@ function withPaymentLaidOut(flow) {
 }
 
 /** The commit from which an arrow key lands on your cards while nothing has the keyboard. */
-const ARROWS = 'ab2b804c4'
+const ARROWS = '3a4672626'
 
 /**
  * The flows also played by keyboard alone: every target is walked to (`walk` in lib/play.mjs), `key` presses one key.
