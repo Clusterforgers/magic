@@ -176,6 +176,7 @@ impl Text {
     pub(super) fn lacks(&self, cue: &str) -> bool {
         cue.split_whitespace().any(|word| {
             !matches!(word, "_" | "*" | "." | ",")
+                && !word.starts_with('!')
                 && !word.contains('~')
                 && !word.split('/').any(|word| self.has(word))
         })

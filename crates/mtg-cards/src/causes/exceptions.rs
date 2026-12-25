@@ -18,11 +18,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
         "the rules are those of another card of the name: docs/cards-backlog.md",
     ),
     (
-        "Draugr Necromancer",
-        "as though it were mana",
-        "mana from snow sources: docs/cards-backlog.md",
-    ),
-    (
         "Scaled Destruction",
         "the stat",
         "small, medium and large are power and toughness together",
