@@ -31,8 +31,11 @@
                 "Discard": {
                   "filter": [
                     { "Supertype": "Legendary" },
-                    { "SharesName": { "Each": [{ "Supertype": "Legendary" }] } },
-                    { "ControlledBy": "You" }
+                    {
+                      "SharesName": {
+                        "Each": [{ "Supertype": "Legendary" }, { "ControlledBy": "You" }]
+                      }
+                    }
                   ]
                 }
               }

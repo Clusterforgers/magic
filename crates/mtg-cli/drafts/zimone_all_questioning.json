@@ -99,6 +99,104 @@
                         "op": "Eq",
                         "right": 31
                       }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 37
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 41
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 43
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 47
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 53
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 59
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 61
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 67
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 71
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 73
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 79
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 83
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 89
+                      }
+                    },
+                    {
+                      "Compare": {
+                        "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "op": "Eq",
+                        "right": 97
+                      }
                     }
                   ]
                 }

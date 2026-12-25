@@ -17,11 +17,13 @@
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },
             "if": {
-              "CountOf": {
-                "subject": { "Each": ["Other", { "Type": "Creature" }, "Attacking"] },
-                "selector": [{ "Not": { "AttackingPlayer": "Against" } }],
-                "op": "Ge",
-                "right": 1
+              "AtTrigger": {
+                "CountOf": {
+                  "subject": { "Each": ["Other", { "Type": "Creature" }, "Attacking"] },
+                  "selector": [{ "Not": { "AttackingPlayer": "Against" } }],
+                  "op": "Ge",
+                  "right": 1
+                }
               }
             },
             "effects": [

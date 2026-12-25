@@ -8555,6 +8555,7 @@ impl Walker<'_> {
         if matches!(
             by,
             ReplaceBy::PreventNext
+                | ReplaceBy::MultiplyNext(_)
                 | ReplaceBy::PreventNextAnd(_)
                 | ReplaceBy::InsteadNext(_)
                 | ReplaceBy::RedirectUpTo { .. }

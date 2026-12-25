@@ -20,7 +20,25 @@
                   "count": {
                     "min": 0,
                     "max": {
-                      "Count": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }]
+                      "When": {
+                        "condition": {
+                          "Compare": {
+                            "left": {
+                              "Count": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }]
+                            },
+                            "op": "Le",
+                            "right": {
+                              "Count": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 1 } }]
+                            }
+                          }
+                        },
+                        "then": {
+                          "Count": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }]
+                        },
+                        "otherwise": {
+                          "Count": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 1 } }]
+                        }
+                      }
                     }
                   },
                   "as": "first"

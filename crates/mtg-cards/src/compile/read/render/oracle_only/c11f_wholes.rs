@@ -248,7 +248,7 @@ const C11F_WHOLES: [(&str, &str); 98] = [
         "Whenever a creature deals combat damage to one of your opponents, its controller may pay 1 life. If they do, they draw a card.",
     ),
     (
-        r#"{"Triggered":{"when":{"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}],"at_least":2}},"if":{"Matches":{"subject":"Attached","selector":["Attacking"]}},"effects":[{"Draw":{}}]}}"#,
+        r#"{"Triggered":{"when":{"Attacks":{"what":[{"Is":"Attached"}]}},"if":{"AtTrigger":{"Compare":{"left":{"Count":[{"Type":"Creature"},"Attacking",{"Not":{"Is":"Attached"}}]},"op":"Ge","right":1}}},"effects":[{"Draw":{}}]}}"#,
         "Whenever equipped creature and at least one other creature attack, draw a card.",
     ),
     (

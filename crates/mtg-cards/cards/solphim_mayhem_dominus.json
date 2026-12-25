@@ -11,7 +11,7 @@
           "Replacement": {
             "when": {
               "Damage": {
-                "to": { "Each": [{ "ControlledBy": "Opponents" }] },
+                "to": { "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }] },
                 "source": [{ "ControlledBy": "You" }],
                 "combat": false
               }
@@ -25,18 +25,6 @@
             "effects": [
               { "PutCounters": { "on": "This", "counter": { "Other": "indestructible" } } }
             ]
-          }
-        },
-        {
-          "Replacement": {
-            "when": {
-              "Damage": {
-                "to": "Opponents",
-                "source": [{ "ControlledBy": "You" }],
-                "combat": false
-              }
-            },
-            "by": { "Multiply": 2 }
           }
         }
       ]

@@ -27,19 +27,15 @@
                       "FlipCoin": {
                         "who": { "Bound": "player" },
                         "lose": [
-                          {
-                            "Sacrifice": {
-                              "who": { "Bound": "player" },
-                              "filter": [{ "Type": "Creature" }]
-                            }
-                          }
+                          { "Bind": { "what": { "Bound": "player" }, "as": "tails", "adds": true } }
                         ],
                         "heads": true
                       }
                     }
                   ]
                 }
-              }
+              },
+              { "Sacrifice": { "who": { "Bound": "tails" }, "filter": [{ "Type": "Creature" }] } }
             ]
           }
         }

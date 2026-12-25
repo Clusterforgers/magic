@@ -9,11 +9,14 @@
       "abilities": [
         { "Keyword": "Flash" },
         { "Keyword": "Flying" },
-        { "Replacement": { "when": { "Damage": { "to": "You" } }, "by": { "PreventAllBut": 1 } } },
         {
           "Replacement": {
             "when": {
-              "Damage": { "to": { "Each": [{ "Subtype": "Hero" }, { "ControlledBy": "You" }] } }
+              "Damage": {
+                "to": {
+                  "Union": ["You", { "Each": [{ "Subtype": "Hero" }, { "ControlledBy": "You" }] }]
+                }
+              }
             },
             "by": { "PreventAllBut": 1 }
           }

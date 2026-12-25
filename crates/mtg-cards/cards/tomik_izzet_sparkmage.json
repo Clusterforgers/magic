@@ -12,19 +12,7 @@
           "Replacement": {
             "when": {
               "Damage": {
-                "to": { "Each": [{ "ControlledBy": "Opponents" }] },
-                "source": [{ "ControlledBy": "You" }],
-                "combat": false
-              }
-            },
-            "by": { "Add": 1 }
-          }
-        },
-        {
-          "Replacement": {
-            "when": {
-              "Damage": {
-                "to": "Opponents",
+                "to": { "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }] },
                 "source": [{ "ControlledBy": "You" }],
                 "combat": false
               }

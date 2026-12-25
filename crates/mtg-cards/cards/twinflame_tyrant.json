@@ -10,15 +10,9 @@
         { "Keyword": "Flying" },
         {
           "Replacement": {
-            "when": { "Damage": { "to": "Opponents", "source": [{ "ControlledBy": "You" }] } },
-            "by": { "Multiply": 2 }
-          }
-        },
-        {
-          "Replacement": {
             "when": {
               "Damage": {
-                "to": { "Each": [{ "ControlledBy": "Opponents" }] },
+                "to": { "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }] },
                 "source": [{ "ControlledBy": "You" }]
               }
             },

@@ -11,15 +11,9 @@
         { "Keyword": "Haste" },
         {
           "Replacement": {
-            "when": { "Damage": { "to": "You", "source": ["Spell"] } },
-            "by": "Prevent"
-          }
-        },
-        {
-          "Replacement": {
             "when": {
               "Damage": {
-                "to": { "Each": [{ "ControlledBy": "You" }, "Other"] },
+                "to": { "Union": ["You", { "Each": [{ "ControlledBy": "You" }, "Other"] }] },
                 "source": ["Spell"]
               }
             },
@@ -29,14 +23,11 @@
         {
           "Replacement": {
             "when": {
-              "Damage": { "to": { "Each": [{ "ControlledBy": "Opponents" }] }, "source": ["Spell"] }
+              "Damage": {
+                "to": { "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }] },
+                "source": ["Spell"]
+              }
             },
-            "by": { "Add": 1 }
-          }
-        },
-        {
-          "Replacement": {
-            "when": { "Damage": { "to": "Opponents", "source": ["Spell"] } },
             "by": { "Add": 1 }
           }
         }

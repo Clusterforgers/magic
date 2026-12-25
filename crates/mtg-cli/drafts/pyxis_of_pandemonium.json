@@ -29,33 +29,35 @@
             "cost": [{ "Mana": "{7}" }, "Tap", "SacrificeSelf"],
             "effects": [
               {
-                "RepeatEach": {
-                  "over": "EachPlayer",
-                  "as": "player",
-                  "effects": [
-                    {
-                      "Move": {
-                        "what": {
-                          "Each": [
-                            { "Is": { "Remembered": { "on": "This", "slot": "pyxis" } } },
-                            { "In": "Exile" },
-                            { "OwnedBy": { "Bound": "player" } },
-                            {
-                              "AnyOf": [
-                                { "Type": "Artifact" },
-                                { "Type": "Creature" },
-                                { "Type": "Enchantment" },
-                                { "Type": "Land" },
-                                { "Type": "Planeswalker" },
-                                { "Type": "Battle" }
-                              ]
-                            }
-                          ]
-                        },
-                        "to": { "Battlefield": { "under": { "Bound": "player" } } }
+                "R406TurnUpExiled": {
+                  "what": {
+                    "Each": [
+                      { "Is": { "Remembered": { "on": "This", "slot": "pyxis" } } },
+                      { "In": "Exile" }
+                    ]
+                  },
+                  "as": "turned"
+                }
+              },
+              {
+                "Move": {
+                  "what": {
+                    "Each": [
+                      { "Is": { "Remembered": { "on": "This", "slot": "pyxis" } } },
+                      { "In": "Exile" },
+                      {
+                        "AnyOf": [
+                          { "Type": "Artifact" },
+                          { "Type": "Creature" },
+                          { "Type": "Enchantment" },
+                          { "Type": "Land" },
+                          { "Type": "Planeswalker" },
+                          { "Type": "Battle" }
+                        ]
                       }
-                    }
-                  ]
+                    ]
+                  },
+                  "to": { "Battlefield": {} }
                 }
               }
             ]

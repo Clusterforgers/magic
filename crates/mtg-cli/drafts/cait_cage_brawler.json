@@ -20,16 +20,48 @@
             "effects": [
               { "Draw": {} },
               { "Draw": { "who": "Defending" } },
-              { "Discard": { "as": "mine" } },
-              { "Discard": { "who": "Defending", "as": "theirs" } },
+              {
+                "Together": {
+                  "effects": [
+                    { "Discard": { "as": "mine" } },
+                    { "Discard": { "who": "Defending", "as": "theirs" } }
+                  ]
+                }
+              },
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": { "Stat": { "of": { "Bound": "mine" }, "stat": "ManaValue" } },
-                      "op": "Ge",
-                      "right": { "Stat": { "of": { "Bound": "theirs" }, "stat": "ManaValue" } }
-                    }
+                    "All": [
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "mine" },
+                          "selector": [],
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      },
+                      {
+                        "Any": [
+                          {
+                            "CountOf": {
+                              "subject": { "Bound": "theirs" },
+                              "selector": [],
+                              "op": "Eq",
+                              "right": 0
+                            }
+                          },
+                          {
+                            "Compare": {
+                              "left": { "Stat": { "of": { "Bound": "mine" }, "stat": "ManaValue" } },
+                              "op": "Ge",
+                              "right": {
+                                "Stat": { "of": { "Bound": "theirs" }, "stat": "ManaValue" }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
                   "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } }]
                 }

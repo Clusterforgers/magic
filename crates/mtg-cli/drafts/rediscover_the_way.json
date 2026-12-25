@@ -34,25 +34,15 @@
                   },
                   "once": false,
                   "this_turn": true,
+                  "targets": [
+                    { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
+                  ],
                   "effects": [
                     {
-                      "Reflexive": {
-                        "targets": [
-                          {
-                            "what": {
-                              "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                            }
-                          }
-                        ],
-                        "effects": [
-                          {
-                            "Continuous": {
-                              "affected": { "Target": 0 },
-                              "mods": [{ "AddKeyword": "DoubleStrike" }],
-                              "duration": "UntilEndOfTurn"
-                            }
-                          }
-                        ]
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "AddKeyword": "DoubleStrike" }],
+                        "duration": "UntilEndOfTurn"
                       }
                     }
                   ]

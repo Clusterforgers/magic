@@ -11,18 +11,7 @@
           "Replacement": {
             "when": {
               "Damage": {
-                "to": "Opponents",
-                "source": [{ "Color": "Red" }, { "ControlledBy": "You" }]
-              }
-            },
-            "by": { "Add": 2 }
-          }
-        },
-        {
-          "Replacement": {
-            "when": {
-              "Damage": {
-                "to": { "Each": [{ "ControlledBy": "Opponents" }] },
+                "to": { "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }] },
                 "source": [{ "Color": "Red" }, { "ControlledBy": "You" }]
               }
             },

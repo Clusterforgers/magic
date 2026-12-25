@@ -1,0 +1,174 @@
+number	slug	verdict	fault	fixed
+2141	priority_boarding	edge	the second "whenever you reveal" is no trigger of its own	fixed
+2143	desperate_measures	right		
+2145	cut_propulsion	right		
+2146	ich_tekik_salvage_splicer	edge	one counter in place of two when Ich-Tekik itself is a Golem	fixed
+2147	ecstatic_beauty	right		
+2148	built_to_smash	right		
+2149	emergent_sequence	right		
+2150	woodland_weavemaster	right		
+2152	mask_of_the_schemer	right		
+2153	daredevil_man_without_fear	wrong	the permission to play the exiled card stands inside the Hero condition	fixed
+2154	daretti_ingenious_iconoclast	right		
+2155	psychic_possession	right		
+2157	gylwain_casting_director	edge	a token copy does not trigger for itself ("~ or another nontoken")	fixed
+2159	gloom_ripper	right		
+2160	indulge_excess	right		
+2161	eye_of_the_storm	edge	the copies are cast in a fixed order	fixed
+2162	haldan_avid_arcanist	edge	cards an opponent exiled with the same permanent count as "cards you exiled"	open (clread15a)
+2163	manabond	right		
+2164	trailblazers_torch	edge	"creature it blocks" reads the equipped creature after the Equipment moved	fixed
+2166	collectors_cage	right		
+2170	egon_god_of_death_throne_of_death	right		
+2173	falkenrath_gorger	right		
+2174	stardew_valley	right		
+2175	dakra_mystic	right		
+2176	expedited_inheritance	wrong	the creature's controller may play the cards until the end of your next turn, not of theirs	fixed (a rule lasts R6700UntilEndOfTheirNextTurn; also suspend_aggression)
+2177	judgment_of_alexander	right		
+2178	zethi_arcane_blademaster	right		
+2180	zaffai_thunder_conductor	right		
+2181	read_the_runes	right		
+2185	bumis_feast_lecture	right		
+2186	anoint_with_affliction	right		
+2188	patient_rebuilding	right		
+2189	estrid_the_masked	right		
+2190	pyxis_of_pandemonium	edge	cards that are no permanent cards are never turned face up	fixed
+2192	spellweaver_helix	right		
+2196	kami_of_transience	right		
+2197	mana_web	right		
+2198	tui_and_la_moon_and_ocean	right		
+2200	tenacious_underdog	right		
+2201	liege_of_the_tangle	wrong	engine: one land that loses its counter ends the effect for all (also dread_wight)	fixed
+2202	myriad_construct	edge	no tokens when the creature was not sacrificed by this trigger	fixed
+2204	rhinos_rampage	edge	the fight is written as two damages	open (clread15b)
+2205	insidious_dreams	right		
+2207	krenkos_buzzcrusher	right		
+2208	web_of_inertia	right		
+2209	gluttonous_hellkite	wrong	the +1/+1 counters for the creatures sacrificed are missing	fixed
+2210	saruman_of_many_colors	right		
+2213	genku_future_shaper	right		
+2216	smoky_lounge_misty_salon	edge	the mana also pays costs that unlock no door	fixed
+2217	blessing_of_frost	right		
+2219	the_first_tyrannic_war	edge	the counters are put on after the creature entered	fixed
+2221	valiant_endeavor	right		
+2222	wernog_riders_chaplain	right		
+2223	vault_101_birthday_party	right		
+2224	scourge_of_the_skyclaves	right		
+2225	kianne_corrupted_memory	right		
+2226	elsewhere_flask	right		
+2228	kemba_kha_enduring	right		
+2229	teachings_of_the_archaics	right		
+2230	curse_of_silence	right		
+2231	durnan_of_the_yawning_portal	wrong	the spell cast has no undaunted	fixed
+2232	megatron_tyrant_megatron_destructive_force	right		
+2233	desperate_gambit	wrong	winning the flip does nothing	fixed (ReplaceBy MultiplyNext; also impulsive_maneuvers)
+2234	lutri_the_spellchaser	right		
+2235	thor_asgards_avenger	right		
+2236	cataclysmic_prospecting	right		
+2237	applied_geometry	right		
+2238	dragonclaw_strike	right		
+2240	chaotic_transformation	right		
+2241	face_of_divinity	right		
+2242	zimone_all_questioning	edge	prime numbers above 31 missing	fixed
+2243	heroic_sacrifice	right		
+2244	hymn_of_the_faller	right		
+2246	tales_of_the_ancestors	right		
+2247	key_to_the_side_door	wrong	"you control" asked of the discarded card, not of the legendary permanent	fixed
+2250	fall_of_the_impostor	right		
+2251	hollow_marauder	right		
+2252	fumble	right		
+2253	goldbug_humanitys_ally_goldbug_scrappy_scout	edge	"and at least one Human attack" asked again on resolution	fixed (also glimmer_lens, tajic_blade_of_the_legion, canal_courier, alluring_suitor_deadly_dancer, love_on_the_battlefield, mob_mentality)
+2254	intet_the_dreamer	right		
+2256	rift_elemental	right		
+2257	krang_shredder	right		
+2258	flamescroll_celebrant_revel_in_silence	right		
+2259	chronomantic_escape	right		
+2260	eater_of_days	right		
+2262	jacob_hauken_inspector_haukens_insight	right		
+2264	tyrant_of_discord	right		
+2267	commander_mustard	wrong	the player loses life, the creature deals no damage	fixed
+2268	burn_at_the_stake	right		
+2275	reckless_crew	right		
+2276	goblin_assassin	edge	the players sacrifice one after another	fixed
+2278	procrastinate	right		
+2281	draconic_destiny	right		
+2282	convergence_of_dominion	right		
+2283	parallel_evolution	right		
+2285	return_from_extinction	right		
+2287	urge_to_feed	edge	"Vampire creatures" takes Vampire permanents that are no creatures	fixed
+2288	flamehold_grappler	right		
+2289	ingenious_mastery	right		
+2290	awakening_of_vitu_ghazi	right		
+2293	nezumi_graverobber_nighteyes_the_desecrator	right		
+2294	myojin_of_grim_betrayal	right		
+2295	gorex_the_tombshell	right		
+2296	dwarven_armorer	edge	the kind of counter is chosen on activation, not on resolution	fixed
+2297	shaile_dean_of_radiance_embrose_dean_of_shadow	right		
+2299	fiery_annihilation	right		
+2300	mindclaw_shaman	right		
+2301	thawing_glaciers	right		
+2302	braidss_frightful_return	right		
+2304	three_dog_galaxy_news_dj	right		
+2308	timber_paladin	right		
+2309	skanos_dragonheart	right		
+2310	king_of_the_oathbreakers	right		
+2313	see_the_unwritten	right		
+2316	eccentric_apprentice	right		
+2318	whirlpool_rider	right		
+2322	princess_yue	right		
+2325	amareth_the_lustrous	right		
+2326	bolg_of_the_north	right		
+2328	spirit_of_resilience	right		
+2329	decree_of_annihilation	right		
+2331	the_brothers_war	right		
+2332	venom_deadly_devourer	right		
+2335	the_great_aurora	right		
+2336	duelists_flame	right		
+2338	scrapheap	edge	"your graveyard" read as cards you controlled, not cards you own	fixed (also magus_of_the_bridge)
+2339	ecological_appreciation	right		
+2341	evin_waterdeep_opportunist	right		
+2342	plargg_dean_of_chaos_augusta_dean_of_order	right		
+2343	the_eighth_doctor	right		
+2344	cephalid_constable	wrong	counts the power of the creature, not the damage dealt	fixed
+2345	ward_of_bones	right		
+2346	instrument_of_the_bards	right		
+2347	the_beamtown_bullies	edge	the opponent is no target	fixed
+2348	black_widow_super_spy	wrong	"if you don't" can never be true: the card can never be cast	fixed
+2350	ashling_the_pilgrim	right		
+2352	oko_the_ringleader	right		
+2353	dream_halls	right		
+2357	academy_loremaster	wrong	engine: the player of the tax is not kept after the resolution, so no spell costs more	fixed
+2361	wild_defiance	right		
+2365	heaven_sent	right		
+2367	overburden	right		
+2368	cemetery_illuminator	right		
+2369	guided_passage	right		
+2371	choice_of_damnations	right		
+2372	rediscover_the_way	edge	the delayed trigger's targets are chosen one trigger later	fixed (also fatal_fissure, nightmares_and_daydreams, origin_of_thor, ride_the_avalanche, the_sea_devils)
+2375	the_master_gallifreys_end	right		
+2376	precursor_golem	right		
+2377	zuko_conflicted	right		
+2379	supper_for_spiders	right		
+2385	sinister_waltz	right		
+2386	festival_of_embers	right		
+2387	cultural_exchange	edge	more creatures may be chosen of the first player than the second has	fixed
+2389	dollhouse_of_horrors	right		
+2391	cait_cage_brawler	edge	the players discard one after another	fixed
+2392	fatal_grudge	right		
+2393	consuming_blob	right		
+2394	ziatoras_envoy	right		
+2395	lukka_coppercoat_outcast	right		
+2396	fervent_mastery	right		
+2398	chandra_heart_of_fire	right		
+2399	kindle_the_inner_flame	right		
+2400	plunge_into_darkness	right		
+2401	lorcan_warlock_collector	right		
+2403	kang_dynasty	right		
+2404	noble_benefactor	right		
+2406	unexpected_request	right		
+2412	from_the_ashes	right		
+2414	stonesplitter_bolt	right		
+2416	verdant_mastery	right		
+2417	donatello_mutant_mechanic	right		
+2419	vislor_turlough	edge	goaded also under another player's control	fixed
+2420	helm_of_obedience	edge	with the cards exiled instead it stops after X cards	fixed

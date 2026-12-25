@@ -15,12 +15,14 @@
               }
             },
             "if": {
-              "Compare": {
-                "left": {
-                  "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
-                },
-                "op": "Eq",
-                "right": 2
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
+                  },
+                  "op": "Eq",
+                  "right": 2
+                }
               }
             },
             "effects": [

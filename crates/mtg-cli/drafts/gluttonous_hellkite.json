@@ -16,7 +16,14 @@
                 "Sacrifice": {
                   "who": "EachPlayer",
                   "filter": [{ "Type": "Creature" }],
-                  "count": "X"
+                  "count": "X",
+                  "as": "sacrificed"
+                }
+              },
+              {
+                "SpellEntersWith": {
+                  "spell": "This",
+                  "count": { "Times": { "by": 2, "of": { "Bound": "sacrificed~moved" } } }
                 }
               }
             ]

@@ -10,13 +10,16 @@
         { "Keyword": "Indestructible" },
         {
           "Triggered": {
-            "when": {
-              "GroupAttacks": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
-                "at_least": 3
+            "when": { "Attacks": { "what": ["This"] } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Count": [{ "Type": "Creature" }, "Attacking", "Other"] },
+                  "op": "Ge",
+                  "right": 2
+                }
               }
             },
-            "if": { "Matches": { "subject": "This", "selector": ["Attacking"] } },
             "effects": [
               {
                 "Continuous": {

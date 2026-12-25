@@ -12,16 +12,16 @@
             "cost": [{ "Mana": "{R}" }, "Tap", { "Discard": {} }],
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
-              { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "+1/+0" } } }
-            ]
-          }
-        },
-        {
-          "Activated": {
-            "cost": [{ "Mana": "{R}" }, "Tap", { "Discard": {} }],
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-            "effects": [
-              { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "+0/+1" } } }
+              {
+                "Either": {
+                  "first": [
+                    { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "+0/+1" } } }
+                  ],
+                  "second": [
+                    { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "+1/+0" } } }
+                  ]
+                }
+              }
             ]
           }
         }

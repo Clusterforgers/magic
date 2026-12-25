@@ -37,6 +37,17 @@
                   "rule": { "MayCast": { "from": "Exile", "only": { "Bound": "gone" } } },
                   "duration": "Forever"
                 }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "NextSpell": {
+                      "what": [{ "SameCard": { "Bound": "gone" } }],
+                      "benefit": { "Keyword": "Undaunted" }
+                    }
+                  },
+                  "duration": "Forever"
+                }
               }
             ]
           }

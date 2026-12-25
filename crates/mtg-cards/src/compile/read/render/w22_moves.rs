@@ -10,18 +10,50 @@ use crate::compile::read::library;
 use crate::effect::{Destination, Effect, Place};
 use crate::refs::{Pred, Ref, ZoneKind};
 
-/// What the sentence says last about the cards: they were put there from the battlefield this turn.
-const PUT_THERE: &str = " put there from the battlefield this turn";
+/// What the sentence says last about the cards: they were put there this turn, from the battlefield or from anywhere.
+const PUT_THERE: [&str; 2] = [
+    " put there from the battlefield this turn",
+    " put there from anywhere this turn",
+];
+
+/// All cards of every graveyard are "in all graveyards" and of each opponent's "in your opponents' graveyards", where
+/// the phrase of one card says "in a graveyard" and "in an opponent's graveyard".
+fn clread15_all_graveyards(texts: &mut [String]) {
+    for text in texts {
+        for (one, all) in [
+            (
+                " cards in a graveyard that were put there from ",
+                " cards in all graveyards that were put there from ",
+            ),
+            (
+                " cards in an opponent's graveyard that were put there from ",
+                " cards in your opponents' graveyards that were put there from ",
+            ),
+        ] {
+            let Some(at) = text.find(one) else {
+                continue;
+            };
+            let sentence = text[..at].rfind(['.', ',', ':']).map_or(0, |end| end + 1);
+            if text[sentence..at].contains(" all ") {
+                text.replace_range(at..at + one.len(), all);
+            }
+        }
+    }
+}
 
 /// The other wordings of a return of cards that were put into a graveyard from the battlefield this turn: the
 /// destination before the cards, and the cards chosen in a sentence before the move.
 pub fn w22_graved_wordings(texts: &mut Vec<String>) {
+    clread15_all_graveyards(texts);
     let mut found = Vec::new();
     for text in texts.iter() {
-        let Some(at) = text.find(PUT_THERE) else {
+        let Some((at, put_there)) = PUT_THERE
+            .iter()
+            .find_map(|words| text.find(words).map(|at| (at, *words)))
+        else {
             continue;
         };
-        let end = at + PUT_THERE.len();
+        let end = at + put_there.len();
         let (before, tail) = (&text[..end], &text[end..]);
         let lower = before[..at].to_lowercase();
         let Some((start, verb)) = ["return ", "put "]
@@ -53,11 +85,10 @@ pub fn w22_graved_wordings(texts: &mut Vec<String>) {
                     lead("return", opens)
                 ));
                 // The cards of your own graveyard are said by where they were put.
-                let own = " in your graveyard that were put there from the battlefield this turn";
-                if let Some(kind) = cards.strip_suffix(own) {
-                    let alt = format!(
-                        "{kind} that were put into your graveyard from the battlefield this turn"
-                    );
+                if let Some((kind, from)) =
+                    cards.split_once(" in your graveyard that were put there from ")
+                {
+                    let alt = format!("{kind} that were put into your graveyard from {from}");
                     found.push(format!(
                         "{head}{} to {dest} {alt}{after}",
                         lead("return", opens)

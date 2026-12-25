@@ -123,6 +123,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (c7l) The attacking player who chooses the target and the mode of a trigger the Curse controls (Curse of Inertia)
 - [ ] (c7m) Quoted abilities that are rules or make tokens (Nerd Rage)
 - [ ] (c7n) "they gain decayed" after a choice of a card in each player's graveyard (Ghouls' Night Out)
+- [ ] (clread15a) "Cards you exiled that have fetch counters on them" leaves out the cards another player exiled the same way (Haldan, Avid Arcanist): a card in exile keeps who exiled it, for a `Pred` beside `R114ExiledByThem` that names the player and no permanent; `object.rs`, `refs.rs`
+- [ ] (clread15b) `Effect.Fight` binds the excess damage dealt to one of the two creatures, so that Rhino's Rampage and The Last Agni Kai fight (abilities that watch a fight, and no damage when one of them is gone) in place of two damages dealt together; `effect.rs`, `resolve/prim`
+- [ ] (clread15c) "Deals N damage to each creature and each player" (Pestilence and 31 more corpus cards) is one event dealt to all of them at once: one `DealDamage` to a `Ref::Union` in place of two in a row
 - [ ] (c7s) "If the creature an opponent controls would die this turn, exile it instead" after a fight of two targets (Unnatural Aggression)
 - [ ] (c7e) The rest of mutate: a merged permanent that returns, a token or face-down top
 - [ ] (c8jb) Prevention for "you and" a group, quoted static abilities given under a condition, and the Slivers' quoted abilities left (flip, becomes a type); frees about 20 cards (Rune of Flight, The Wanderer)
@@ -288,7 +291,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread14a) `SpendAs` by what made the mana ("mana from snow sources as though it were mana of any color"): Draugr Necromancer
 - [ ] (clread14c) An Aura card that could enchant another object than the source (`CanEnchantSource` with a reference), so that a search offers no other: Sovereigns of Lost Alara
 - [ ] (clread14d) "When you do" after a permission, a trigger of its own (`R8002UsedPermission`), pairs with the sentence that gives the permission: The Fourth Doctor and Share the Spoils leave it a stray
-- [ ] (clread14e) Drafts that play as printed but read back as other text without the mark `differs`: Blood on the Snow, Feast of the Victorious Dead, Shield of Kaldra
 - [ ] (clread14f) `MayCast.limit` counts by the permission, not by its source and the first card it names: a second use of an ability over the same exiled cards on a later turn finds the count of the first (Lobelia, Defender of Bag End says `once` with `any_turn` for it)
 
 ## Layouts

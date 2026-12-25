@@ -30,7 +30,7 @@
           "Triggered": {
             "when": { "BecomesTarget": { "what": ["This"], "by": ["Spell"] } },
             "effects": [
-              { "Sacrifice": { "filter": ["This"], "as": "sacrificed" } },
+              { "Sacrifice": { "filter": ["This"] } },
               {
                 "CreateToken": {
                   "token": {
@@ -42,7 +42,7 @@
                       "toughness": 1
                     }
                   },
-                  "count": { "Stat": { "of": { "Bound": "sacrificed" }, "stat": "Power" } }
+                  "count": { "Stat": { "of": "This", "stat": "Power" } }
                 }
               }
             ]

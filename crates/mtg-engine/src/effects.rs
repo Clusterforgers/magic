@@ -663,7 +663,8 @@ pub(crate) fn lasts(
         | Duration::UntilCreatureSpellCast
         // `UntilEndOfTurnOrRolled` ends with the cleanup step or a roll after its own timestamp (`lasts_by`).
         | Duration::UntilEndOfTurnOrRolled(_)
-        // Only a delayed trigger lasts until the end of a named player's next turn (`triggers/delayed.rs`).
+        // Until the end of a named player's next turn lasts a delayed trigger (`triggers/delayed.rs`), and a rule as that
+        // player's own next turn (`resolve/prim/rule.rs`).
         | Duration::R6700UntilEndOfTheirNextTurn(_)
         | Duration::R122WhilePlayerHasCounter(..)
         // The condition of `R113While` is read by the housekeeping (`ContinuousEffect::ended`), outside the layers.

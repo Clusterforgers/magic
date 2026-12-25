@@ -118,6 +118,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         ReplaceWhen::Damage { to, source, combat },
         ReplaceBy::Prevent
         | ReplaceBy::PreventNext
+        | ReplaceBy::MultiplyNext(_)
         | ReplaceBy::PreventNextAnd(_)
         | ReplaceBy::PreventHalfNext
         | ReplaceBy::PreventAllButNext(_)
@@ -153,6 +154,21 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }
 }
 
+/// Whether the shield covers the next damage alone and is used up by it.
+const fn covers_only_the_next(by: &ReplaceBy) -> bool {
+    matches!(
+        by,
+        ReplaceBy::PreventNext
+            | ReplaceBy::MultiplyNext(_)
+            | ReplaceBy::PreventNextAnd(_)
+            | ReplaceBy::InsteadNext(_)
+            | ReplaceBy::Redirect { next: true, .. }
+            | ReplaceBy::PreventHalfNext
+            | ReplaceBy::PreventAllButNext(_)
+            | ReplaceBy::R121PreventCountedNext(_)
+    )
+}
+
 /// The shield over damage to the recipients `to` names now from the sources of the selector; none when it would
 /// redirect to nothing.
 pub(super) fn damage_shield(
@@ -160,16 +176,6 @@ pub(super) fn damage_shield(
     (to, source, combat): (Option<&Ref>, &Selector, Option<bool>),
     by: &ReplaceBy,
 ) -> Result<Option<DamageShield>, ResolveError> {
-    let once = matches!(
-        by,
-        ReplaceBy::PreventNext
-            | ReplaceBy::PreventNextAnd(_)
-            | ReplaceBy::InsteadNext(_)
-            | ReplaceBy::Redirect { next: true, .. }
-            | ReplaceBy::PreventHalfNext
-            | ReplaceBy::PreventAllButNext(_)
-            | ReplaceBy::R121PreventCountedNext(_)
-    );
     let instead = match by {
         ReplaceBy::PreventHalfNext
         | ReplaceBy::PreventAllButNext(_)
@@ -178,6 +184,7 @@ pub(super) fn damage_shield(
         | ReplaceBy::Instead(_)
         | ReplaceBy::RedirectUpTo { .. }
         | ReplaceBy::Redirect { .. } => Some(by.clone()),
+        ReplaceBy::MultiplyNext(times) => Some(ReplaceBy::Multiply(*times)),
         ReplaceBy::InsteadNext(effects) => Some(ReplaceBy::Instead(effects.clone())),
         // "Plus X" of a shield is fixed as it begins, X of the activation that made it (CR 611.2c).
         ReplaceBy::AddAmount(amount) => Some(ReplaceBy::Add(
@@ -258,7 +265,7 @@ pub(super) fn damage_shield(
         combat,
         left,
         then,
-        once,
+        once: covers_only_the_next(by),
         instead,
         redirect,
         bound,

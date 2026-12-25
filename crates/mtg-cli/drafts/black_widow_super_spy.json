@@ -25,9 +25,7 @@
               { "May": { "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }] } },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": { "subject": "This", "selector": [], "op": "Eq", "right": 0 }
-                  },
+                  "condition": { "Not": "Performed" },
                   "then": [
                     {
                       "Rule": {

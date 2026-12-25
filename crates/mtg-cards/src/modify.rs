@@ -487,9 +487,10 @@ pub enum Duration {
     /// Until end of turn, or until any player rolls this number on a die after the effect began, whichever comes first
     /// ("until end of turn, or until any player rolls a 1, whichever comes first"). Only a continuous effect lasts this way.
     UntilEndOfTurnOrRolled(u32),
-    /// Until the end of the next turn of the player the reference names, a name the resolution bound to that player
-    /// ("until the end of defending player's next turn, that player gets two rad counters whenever they cast a spell"):
-    /// it ends with the first turn of theirs that ends after the turn it began in. Only a delayed trigger lasts this way.
+    /// Until the end of the next turn of the player the reference names, in a delayed trigger a name the resolution bound to
+    /// that player ("until the end of defending player's next turn, that player gets two rad counters whenever they cast a
+    /// spell", "They may play those cards until the end of their next turn"): it ends with the first turn of theirs that
+    /// ends after the turn it began in. Only a delayed trigger and a rule last this way.
     R6700UntilEndOfTheirNextTurn(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Ref),
     /// For as long as the player the reference names, a name the resolution bound to that player, has a counter of the
     /// kind ("For as long as they have a contract counter, when they lose the game, ..."): it ends the first time they have
