@@ -3,7 +3,7 @@
 //! detection is held to in debug builds.
 
 use crate::did::Action;
-use crate::refs::Ref;
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::trigger::TriggerPattern;
 
 /// The objects an event is about.
@@ -144,6 +144,16 @@ const fn action(done: Action) -> Binds {
     }
 }
 
+/// Whether a trigger on what enters is about what it entered attached to: the source itself, or an Aura or Equipment.
+/// "Whenever a creature enters" names nothing it could be attached to.
+pub fn enters_attached(what: &Selector) -> bool {
+    what.0.iter().any(|pred| match pred {
+        Pred::This => true,
+        Pred::Subtype(subtype) => matches!(subtype.0.as_str(), "Aura" | "Equipment"),
+        _ => false,
+    })
+}
+
 /// What each event `pattern` waits for binds; more than one for a pattern of several events ("enters or attacks"), whose
 /// ability must find what it names in whichever of them happened.
 #[must_use]
@@ -163,7 +173,9 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
         T::State { .. } | T::DayNightChanges { .. } => Binds::NOTHING,
         T::R120DealsExactly { .. } => Binds::NOTHING.by_a_dealer(),
         T::PlayerAttacks { .. } => Binds::PLAYER.against_one(),
-        T::ZoneChange { to, .. } if *to == Some(crate::refs::ZoneKind::Battlefield) => {
+        T::ZoneChange { what, to, .. }
+            if *to == Some(ZoneKind::Battlefield) && enters_attached(what) =>
+        {
             Binds::OBJECT.against_one()
         }
         T::ZoneChange { .. }

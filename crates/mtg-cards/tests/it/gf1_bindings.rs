@@ -19,6 +19,9 @@ use crate::common;
 /// in a trigger on this event.
 #[rstest]
 #[case::enters(json!({"ZoneChange": {"what": [{"Type": "Creature"}], "to": "Battlefield"}}), [true, true, false, false])]
+#[case::enters_itself(json!({"ZoneChange": {"what": ["This"], "to": "Battlefield"}}), [true, true, false, true])]
+#[case::an_aura_enters(json!({"ZoneChange": {"what": [{"Subtype": "Aura"}], "to": "Battlefield"}}), [true, true, false, true])]
+#[case::an_aura_leaves(json!({"ZoneChange": {"what": [{"Subtype": "Aura"}], "from": "Battlefield"}}), [true, true, false, false])]
 #[case::attacks(json!({"Attacks": {"what": [{"Type": "Creature"}]}}), [true, true, false, true])]
 #[case::blocks(json!({"Blocks": {"what": [{"Type": "Creature"}]}}), [true, true, true, true])]
 #[case::damage_to_a_player(json!({"DealsDamage": {"source": [{"Type": "Creature"}], "to": "EachPlayer", "combat": true}}), [true, false, true, false])]

@@ -1797,14 +1797,22 @@ fn seen_too(mut cause: Cause, state: &GameState, other: ObjectRef) -> Cause {
     cause
 }
 
-/// The cause of a trigger on `entered` entering the battlefield from the zone `from`: it goes against what it entered
-/// attached to, whatever it is moved to later, and names the player who put it there when that is not its controller.
-fn entered_by(mut cause: Cause, scope: &Scope<'_>, entered: ObjectRef, from: Zone) -> Cause {
+/// The cause of a trigger on `entered` entering the battlefield from the zone `from`: that of an Aura or an Equipment goes
+/// against what it entered attached to, whatever it is moved to later. It names the player who put it there when that is
+/// not its controller.
+fn entered_by(
+    mut cause: Cause,
+    scope: &Scope<'_>,
+    what: &Selector,
+    entered: ObjectRef,
+    from: Zone,
+) -> Cause {
     let state = scope.state;
     let Some(object) = state.object(entered.id) else {
         return cause;
     };
-    let host = object.permanent().and_then(PermanentState::attached_to);
+    let host = (object.permanent().and_then(PermanentState::attached_to))
+        .filter(|_| mtg_cards::binds::enters_attached(what));
     let host = host.and_then(|host| state.object(host.id));
     if let Some(host) = host {
         cause.against = Some(Target::Object(host.reference()));
@@ -1938,7 +1946,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                     let cause = cause(state, vec![Target::Object(reference)]);
                     let cause = cle2_with_attached(cause, state, what);
                     if *to == Zone::Battlefield {
-                        entered_by(cause, scope, reference, *from)
+                        entered_by(cause, scope, what, reference, *from)
                     } else {
                         cause
                     }
