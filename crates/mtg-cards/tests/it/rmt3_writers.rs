@@ -88,7 +88,7 @@ const CREATURE: &str = r#"{"SetTypes":["Creature"]}"#;
 fn printed_plus() -> String {
     format!(
         "[{FLASH},{}]",
-        &shield("You", "+1/+1", 1, "UntilYourNextTurn")[1..].trim_end_matches(']')
+        shield("You", "+1/+1", 1, "UntilYourNextTurn")[1..].trim_end_matches(']')
     )
 }
 

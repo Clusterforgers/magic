@@ -43,10 +43,6 @@ const SAME: &[(&str, &str)] = &[
         "one or more is more than none",
     ),
     (
-        "read ahead",
-        "the first chapter of two cards has no line of its own and stands with the line above it",
-    ),
-    (
         "revolt \u{2014} ~ enters with two +1/+1 counters",
         "a count that is one when the condition holds",
     ),

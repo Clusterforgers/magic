@@ -22,14 +22,14 @@ const ITSELF: [&str; 7] = [
 /// The words for what a card is attached to, in the texts of cards that are attached.
 const HOST: [&str; 4] = ["enchanted ", "equipped ", "fortified ", "attached "];
 
-/// Where the card lies while the ability works, by the words that say so.
-const PLACES: [(&str, &str); 6] = [
-    ("this card from your graveyard", "Graveyard"),
-    ("~ from your graveyard", "Graveyard"),
-    ("this card is in your graveyard", "Graveyard"),
-    ("~ is in your graveyard", "Graveyard"),
-    ("this card is suspended", "Exile"),
-    ("~ is suspended", "Exile"),
+/// The words that say the card is in a graveyard or in exile while the ability works.
+const ELSEWHERE: [&str; 6] = [
+    "this card from your graveyard",
+    "~ from your graveyard",
+    "this card is in your graveyard",
+    "~ is in your graveyard",
+    "this card is suspended",
+    "~ is suspended",
 ];
 
 /// The labels of an activated ability with the limit each stands for (CR 702.177a).
@@ -118,7 +118,7 @@ fn elsewhere(rules: &Value, clause: &str) -> bool {
     let moved = body
         .get("when")
         .is_some_and(|when| holds(when, &json!("This")) || holds(when, &json!("Attached")));
-    body.get("from").is_none() && !moved && PLACES.iter().any(|(words, _)| clause.contains(words))
+    body.get("from").is_none() && !moved && ELSEWHERE.iter().any(|words| clause.contains(words))
 }
 
 /// Whether the clause has a label of a limit the ability does not have.
