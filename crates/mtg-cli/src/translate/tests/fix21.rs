@@ -30,22 +30,30 @@ fn printed() -> PrintedCard {
 }
 
 #[rstest]
-#[case::reads(json!({"Draw": {}}), Verdict::Accepted, None)]
-#[case::another_count(json!({"Draw": {"count": 2}}), Verdict::Mismatch, Some("offer:readback:Differs"))]
+#[case::reads(json!({"Draw": {}}), Verdict::Accepted, None, Ok(false))]
+#[case::another_count(
+    json!({"Draw": {"count": 2}}),
+    Verdict::Invalid,
+    Some("offer:invalid:the rules have the number # (`_`), which the text does not name"),
+    Err(W2aSkip::Rejected(Verdict::Unchecked))
+)]
 #[case::another_player(
     json!({"Draw": {"who": "EachPlayer"}}),
     Verdict::Mismatch,
-    Some("offer:readback:Differs")
+    Some("offer:readback:Differs"),
+    Ok(true)
 )]
 #[case::unwritten(
     json!({"Draw": {"count": {"Count": [{"Named": "Alpha"}, {"In": "Graveyard"}]}}}),
     Verdict::Unchecked,
-    None
+    None,
+    Ok(false)
 )]
 fn a_clause_that_reads_back_as_other_text_is_not_offered_or_drafted(
     #[case] draw: Value,
     #[case] verdict: Verdict,
     #[case] refused: Option<&str>,
+    #[case] marked: Result<bool, W2aSkip>,
 ) {
     let card = printed();
     let caps = mtg_engine::caps();
@@ -63,12 +71,14 @@ fn a_clause_that_reads_back_as_other_text_is_not_offered_or_drafted(
         true,
         false,
     );
-    match refused {
-        Some(_) => assert!(matches!(drafted, Err(W2aSkip::Differs)), "{drafted:?}"),
-        None => assert!(drafted.is_ok(), "{drafted:?}"),
-    }
-    // With `--differs` the same card is a draft, marked exactly when a clause reads back as other text.
-    let marked = decide(
+    let whole = match marked {
+        Ok(true) => Err(W2aSkip::Differs),
+        other => other,
+    };
+    assert_eq!(drafted.map(|promotion| promotion.differs), whole);
+    // With `--differs` the same card is a draft, marked exactly when a clause reads back as other text; rules the checks
+    // of known causes find wrong never are one.
+    let kept = decide(
         &card,
         "alpha".into(),
         report,
@@ -76,8 +86,5 @@ fn a_clause_that_reads_back_as_other_text_is_not_offered_or_drafted(
         true,
         true,
     );
-    assert_eq!(
-        marked.map(|promotion| promotion.differs).ok(),
-        Some(refused.is_some())
-    );
+    assert_eq!(kept.map(|promotion| promotion.differs), marked);
 }

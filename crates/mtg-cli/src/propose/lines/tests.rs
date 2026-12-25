@@ -404,7 +404,8 @@ fn a_repair_round_carries_the_checkers_words_and_there_are_at_most_two() {
     let repair = &requests[1].messages[2].text;
     assert!(repair.contains("fails the checker"), "{repair}");
     assert!(repair.contains("Reply with the corrected JSON"), "{repair}");
-    assert!(ran.summary.contains("mismatch: 1"), "{}", ran.summary);
+    // The rules sacrifice a creature and the line says no such word, so the checks of known causes find them wrong.
+    assert!(ran.summary.contains("invalid: 1"), "{}", ran.summary);
     assert_eq!(record(&env.out, "test_drake").requests, 3);
 }
 

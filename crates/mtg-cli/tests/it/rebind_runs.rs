@@ -1,4 +1,4 @@
-//! Goal: drafts that exile a found card and use it afterwards play it through: the card an exile names stays reachable by the steps after it (CR 400.7), and a delayed sacrifice takes every token it was set for.
+//! Goal: cards that exile a found card and use it afterwards play it through: the card an exile names stays reachable by the steps after it (CR 400.7), and a delayed sacrifice takes every token it was set for.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -79,7 +79,7 @@ fn fevered_suspicion_casts_the_card_it_exiled() {
 
 #[test]
 fn hoarding_dragon_remembers_the_artifact_it_exiled() {
-    let dragon = draft("hoarding_dragon");
+    let dragon = mtg_testkit::corpus::card("Hoarding Dragon").unwrap();
     let name = dragon.name.clone();
     let rock = mtg_testkit::corpus::card("Sol Ring").unwrap();
     let scenario = Scenario::new(2)

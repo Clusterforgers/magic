@@ -1,5 +1,5 @@
 //! Goal: every atom of the filter grammar that round 20 maps reads as its selector, reads back as the Oracle text that
-//! says it, and reads `Differs` beside a text with a narrower or wider selector (a kicked target
+//! says it, and is `Mismatch` or `Invalid` beside a text with a narrower or wider selector (a kicked target
 //! spell has no writer yet and stays `Unchecked`, never `Accepted`); every atom of the table of gaps stays a
 //! gap named by its row.
 use std::collections::BTreeSet;
@@ -311,13 +311,13 @@ const KASSANDRA: &str = "Name:Alpha\nTypes:Enchantment\nT:Mode$ DamageDone | Val
     ASSASSIN,
     "Creature — Elf",
     "{T}: Destroy target creature with swampwalk.",
-    Verdict::Mismatch
+    Verdict::Invalid
 )]
 #[case::any_creature(
     ASSASSIN,
     "Creature — Elf",
     "{T}: Destroy target creature.",
-    Verdict::Mismatch
+    Verdict::Invalid
 )]
 #[case::lowest(
     SCALES,
@@ -349,7 +349,7 @@ const KASSANDRA: &str = "Name:Alpha\nTypes:Enchantment\nT:Mode$ DamageDone | Val
     "Each artifact with the greatest mana value has flying.",
     Verdict::Mismatch
 )]
-#[case::every_creature(FAVOR, "Enchantment", "Each creature has flying.", Verdict::Mismatch)]
+#[case::every_creature(FAVOR, "Enchantment", "Each creature has flying.", Verdict::Invalid)]
 #[case::kicked(KICKED, "Instant", "Counter target kicked spell.", Verdict::Unchecked)]
 #[case::any_spell(KICKED, "Instant", "Counter target spell.", Verdict::Unchecked)]
 #[case::multicolored_spell(
@@ -457,14 +457,36 @@ fn an_extreme_beside_a_controller_reads_back_only_as_printed(
     assert_eq!(verdict("Enchantment", oracle, &abilities(PADEEM)), expected);
 }
 
-#[test]
-fn an_extreme_of_power_has_no_words() {
-    let script = "Name:Alpha\nTypes:Sorcery\nA:SP$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Creature.greatestPower\n";
-    assert_eq!(gaps(script), Vec::<String>::new());
-    let oracle =
-        "Exile target creature with the greatest power among creatures on the battlefield.";
+#[rstest]
+#[case::power(
+    "Power",
+    "with the greatest power among creatures on the battlefield",
+    Verdict::Accepted
+)]
+#[case::toughness(
+    "Toughness",
+    "with the greatest power among creatures on the battlefield",
+    Verdict::Invalid
+)]
+#[case::of_no_group("Power", "with the greatest power", Verdict::Unchecked)]
+#[case::of_your_group(
+    "Power",
+    "with the greatest power among creatures you control",
+    Verdict::Unchecked
+)]
+fn an_extreme_reads_back_only_as_its_own_stat_and_group(
+    #[case] stat: &str,
+    #[case] quality: &str,
+    #[case] expected: Verdict,
+) {
+    let script = format!(
+        "Name:Alpha\nTypes:Sorcery\nA:SP$ ChangeZone | Origin$ Battlefield | Destination$ Exile | ValidTgts$ Creature.greatest{stat}\n"
+    );
+    assert_eq!(gaps(&script), Vec::<String>::new());
+    let oracle = format!("Exile target creature {quality}.");
     assert_eq!(
-        verdict("Sorcery", oracle, &abilities(script)),
-        Verdict::Unchecked
+        verdict("Sorcery", &oracle, &abilities(&script)),
+        expected,
+        "{oracle}"
     );
 }
