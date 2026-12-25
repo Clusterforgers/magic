@@ -69,6 +69,23 @@ impl Scope<'_> {
             .is_some_and(|keyword| named_keyword(&keyword, name))
     }
 
+    /// Whether the object attacks a player or a planeswalker among `who`.
+    fn attacks_one_of(
+        &self,
+        who: &Ref,
+        reference: ObjectRef,
+        seen: &Seen<'_>,
+    ) -> Result<bool, ResolveError> {
+        Ok(match self.mp6_attacked(reference, seen) {
+            Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
+            Some(AttackTarget::Planeswalker(attacked)) => self
+                .refs(who)?
+                .iter()
+                .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
+            None => false,
+        })
+    }
+
     /// Whether a predicate of this module holds for the object; false for any other predicate.
     pub(super) fn fe1a_pred(
         &self,
@@ -82,16 +99,7 @@ impl Scope<'_> {
             },
             Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
             Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
-            Pred::AttackingPlayer(who) => {
-                match self.mp6_attacked(reference, seen) {
-                    Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
-                    Some(AttackTarget::Planeswalker(attacked)) => self
-                        .refs(who)?
-                        .iter()
-                        .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
-                    None => false,
-                }
-            }
+            Pred::AttackingPlayer(who) => self.attacks_one_of(who, reference, seen)?,
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?
             }

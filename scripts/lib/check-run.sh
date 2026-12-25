@@ -314,10 +314,10 @@ shard_done() {
 
 # finished_unit <pid> <exit code>: record a finished unit; a failure is kept for the end, or stops the run (stop_early).
 finished_unit() {
-  local pid="$1" rc="$2" name secs
+  local pid="$1" rc="$2" name took
   name="${running[$pid]}"
   unset "running[$pid]"
-  secs=$((SECONDS - u_start[$name]))
+  took=$((SECONDS - u_start[$name]))
   used=$((used - u_need[$name]))
   unit_memory "$name"
   mem_used=$((mem_used - REPLY))
@@ -328,12 +328,12 @@ finished_unit() {
       lock_held=0 lock_base=""
     fi
   fi
-  unit_secs[$name]="$secs"
+  unit_secs[$name]="$took"
   if ((rc != 0)); then
     unit_red[$name]=1
     red_units+=("$name")
     [[ "$name" != *"#"* ]] || shard_red[${name%%#*}]=1
-    unit_failed "$name" "$rc" "$secs"
+    unit_failed "$name" "$rc" "$took"
     shard_done "$name" || true
     if ((stop_early)); then
       kill_units
@@ -341,7 +341,7 @@ finished_unit() {
       exit 1
     fi
   else
-    shard_done "$name" || echo "[${u_kind[$name]}] $name ok (${secs}s)"
+    shard_done "$name" || echo "[${u_kind[$name]}] $name ok (${took}s)"
     if declare -F on_unit_ok >/dev/null; then on_unit_ok "$name"; fi
   fi
   if declare -F on_unit_end >/dev/null; then on_unit_end "$name"; fi
