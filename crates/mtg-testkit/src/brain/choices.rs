@@ -1,28 +1,24 @@
 //! The seat's answers to every question besides priority and combat: mulligans by land count, the least useful cards
 //! bottomed or discarded, scry by what the seat needs, and the other choices searched among a few candidates.
 
-use mtg_core::card::CardType;
+use mtg_cards::value::CounterKind;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, ModeChoice, NumberChoice, OptionChoice,
-    ScryChoice, ScryOptions, YesNoChoice,
+    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, ModeChoice, ModeOptions, NumberChoice,
+    NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
 };
 use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PayChoice};
+use mtg_engine::object::GameObject;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
 use super::aim;
 use super::eval::permanent_value;
 use super::knobs::{Rule, follows};
+use super::needs::{self, Goes, Needs, is_land};
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use crate::bot::RandomBot;
-
-/// Whether `id` is a land, as the seat reads it.
-fn is_land(seen: &Seen<'_>, id: ObjectId) -> bool {
-    seen.chars(id)
-        .is_some_and(|chars| chars.types.contains(CardType::Land))
-}
 
 /// The lands the seat controls.
 fn lands_out(seen: &Seen<'_>) -> usize {
@@ -33,8 +29,8 @@ fn lands_out(seen: &Seen<'_>) -> usize {
 }
 
 /// Whether to keep the opening hand, by a small opening book: three to five lands in seven cards, two only with a
-/// spell of mana value two or less to cast early (fewer cards ask for fewer lands); always after two mulligans or when
-/// no mulligan is offered.
+/// spell of mana value two or less to cast early (fewer cards ask for fewer lands); always when no mulligan
+/// is offered, and after two mulligans unless it has at most one land, or lands alone, with six cards left.
 pub fn keep(seen: &Seen<'_>, options: &MulliganOptions) -> bool {
     if !options.can_mulligan {
         return true;
@@ -42,7 +38,8 @@ pub fn keep(seen: &Seen<'_>, options: &MulliganOptions) -> bool {
     let lands = options.hand.iter().filter(|id| is_land(seen, **id)).count();
     let kept = options.hand.len().saturating_sub(options.bottom_if_keep);
     if options.mulligans_taken >= 2 {
-        let hopeless = lands == 0 || lands == options.hand.len();
+        let few = usize::from(follows(Rule::OneLand));
+        let hopeless = lands <= few || lands == options.hand.len();
         return !(follows(Rule::BadHand) && hopeless && kept > 5);
     }
     if kept >= 7 {
@@ -83,6 +80,9 @@ fn count(n: usize) -> f64 {
 /// The `n` least useful cards of `hand`: lands go once the lands in hand and in play are enough, else the spells
 /// furthest out of reach. Each card taken changes what the rest are worth.
 pub fn least_useful(seen: &Seen<'_>, hand: &[ObjectId], n: usize) -> Vec<ObjectId> {
+    if follows(Rule::Shown) {
+        return needs::least(seen, hand, n);
+    }
     let mut kept: Vec<ObjectId> = hand.to_vec();
     let mut out = Vec::new();
     for _ in 0..n.min(hand.len()) {
@@ -110,6 +110,11 @@ pub fn least_useful(seen: &Seen<'_>, hand: &[ObjectId], n: usize) -> Vec<ObjectI
 
 /// Scry: lands stay on top while the seat wants lands, spells while it can cast them soon; the rest go to the bottom.
 pub fn scry(seen: &Seen<'_>, options: &ScryOptions) -> ScryChoice {
+    if follows(Rule::Shown) {
+        let needs = Needs::of(seen);
+        let (top, bottom) = options.cards.iter().partition(|id| needs.wants(seen, **id));
+        return ScryChoice { top, bottom };
+    }
     let lands = lands_out(seen)
         + seen
             .own_hand()
@@ -123,11 +128,249 @@ pub fn scry(seen: &Seen<'_>, options: &ScryOptions) -> ScryChoice {
     ScryChoice { top, bottom }
 }
 
+/// The most cards whose every split into two piles is looked at.
+const SPLIT: usize = 10;
+
+/// One of two piles as even as they get, when the seat separates cards of another player's library into the pile that
+/// is kept and the rest. `None` for any other question.
+fn split_evenly(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
+    let cards = &options.from;
+    let theirs = |id: &ObjectId| matches!(seen.zone(*id), Some(Zone::Library(owner)) if !seen.is_teammate(owner));
+    if !follows(Rule::Piles)
+        || options.min > 0
+        || !(2..=SPLIT).contains(&cards.len())
+        || (options.max as usize) < cards.len()
+        || !cards.iter().all(theirs)
+        || !seen.card(options.source).is_some_and(|card| {
+            card.rules
+                .iter()
+                .any(|rule| format!("{:?}", rule.effects()).contains("rest_as: Some"))
+        })
+    {
+        return None;
+    }
+    let worth = |id: &ObjectId| {
+        2 + if is_land(seen, *id) {
+            0
+        } else {
+            seen.mana_value(*id).min(7)
+        }
+    };
+    let all: u32 = cards.iter().map(worth).sum();
+    let pile = |set: usize| {
+        let taken = move |(at, _): &(usize, &ObjectId)| set & (1 << at) != 0;
+        cards.iter().enumerate().filter(taken).map(|(_, id)| *id)
+    };
+    let even = |set: &usize| (2 * pile(*set).map(|id| worth(&id)).sum::<u32>()).abs_diff(all);
+    let best = (0..1_usize << cards.len()).min_by_key(even)?;
+    Some(pile(best).collect())
+}
+
+/// The cards taken from the seat's own library, by what it needs: into the graveyard those it would rather not draw,
+/// else those worth most where they go, each judged with the ones before it taken. `None` when the cards lie elsewhere
+/// or go nowhere the seat can judge.
+fn from_library(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
+    let library = Some(Zone::Library(seen.seat()));
+    if !follows(Rule::Shown)
+        || options.from.is_empty()
+        || options.can_cancel
+        || !options.from.iter().all(|id| seen.zone(*id) == library)
+    {
+        return None;
+    }
+    let mut needs = Needs::of(seen);
+    let (least, most) = (options.min as usize, options.max as usize);
+    if options.text.contains("into your graveyard") {
+        let mut order = options.from.clone();
+        order.sort_by_key(|id| needs.wants(seen, *id));
+        let unwanted = order.iter().filter(|id| !needs.wants(seen, **id)).count();
+        order.truncate(unwanted.clamp(least, most.max(least)));
+        return Some(order);
+    }
+    let goes = needs::goes(seen, options.source);
+    if goes == Goes::Elsewhere {
+        return None;
+    }
+    let mut left = options.from.clone();
+    let mut taken = Vec::new();
+    while taken.len() < most.max(least) {
+        let worth = |id: ObjectId| match goes {
+            Goes::Hand => needs.worth(seen, id),
+            _ => needs.land_or_cost(seen, id),
+        };
+        let best = left
+            .iter()
+            .copied()
+            .enumerate()
+            .max_by(|a, b| worth(a.1).total_cmp(&worth(b.1)).then(b.0.cmp(&a.0)));
+        let Some((at, id)) = best else { break };
+        left.remove(at);
+        needs.take(seen, id, goes == Goes::Hand);
+        taken.push(id);
+    }
+    Some(taken)
+}
+
+/// Counters that do their permanent harm.
+fn harmful(kind: &CounterKind) -> bool {
+    match kind {
+        CounterKind::MinusOneMinusOne => true,
+        CounterKind::Other(name) => matches!(name.as_str(), "stun" | "doom" | "bounty" | "rust"),
+        _ => false,
+    }
+}
+
+/// The permanents to proliferate: the seat's side's with a counter that does no harm, the opponents' with only harmful
+/// ones. `None` for any other question.
+fn proliferated(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
+    if !follows(Rule::Sides) || !options.text.contains("proliferate") {
+        return None;
+    }
+    let helped = |id: &ObjectId| {
+        let own = seen.controller(*id).is_some_and(|p| seen.is_teammate(p));
+        let object = seen.state().object(*id);
+        object
+            .and_then(GameObject::permanent)
+            .is_some_and(|permanent| {
+                let mut kinds = permanent.counters().map(|(kind, _)| harmful(kind));
+                if own {
+                    kinds.any(|harm| !harm)
+                } else {
+                    kinds.all(|harm| harm)
+                }
+            })
+    };
+    let picked: Vec<ObjectId> = options.from.iter().copied().filter(helped).collect();
+    (picked.len() >= options.min as usize && picked.len() <= options.max as usize).then_some(picked)
+}
+
+/// Whether the cards of `options` are asked for to cast them now without their cost.
+fn cast_free(options: &CardsOptions) -> bool {
+    follows(Rule::Singles) && options.text.contains(" to cast without paying")
+}
+
+/// The offered cards by what they cost, the dearest first and no name twice.
+fn dearest(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
+    let mut order = options.from.clone();
+    order.sort_by_key(|id| std::cmp::Reverse(seen.mana_value(*id)));
+    let mut names: Vec<&str> = Vec::new();
+    order.retain(|id| {
+        let name = seen.card(*id).map_or("", |card| card.name.as_str());
+        let new = name.is_empty() || !names.contains(&name);
+        names.push(name);
+        new
+    });
+    order
+}
+
+/// The most cards tried one at a time.
+const SINGLES: usize = 8;
+
+/// The offered cards one at a time, and none when `options` allows it.
+fn singles(seen: &Seen<'_>, options: &CardsOptions) -> Vec<Answer> {
+    let one = |id: ObjectId| Answer::ChooseCards(CardsChoice(vec![id]));
+    let none = (options.min == 0).then(|| Answer::ChooseCards(CardsChoice(Vec::new())));
+    dearest(seen, options)
+        .into_iter()
+        .take(SINGLES)
+        .map(one)
+        .chain(none)
+        .collect()
+}
+
+/// The total power a question for creatures to tap asks for ("with total power 3 or more").
+pub fn crew_asked(options: &CardsOptions) -> Option<i32> {
+    let (_, rest) = options.text.split_once("with total power ")?;
+    let (number, _) = rest.split_once(" or more")?;
+    number.parse().ok()
+}
+
+/// The creatures that are enough together for the power `options` asks for: those that cannot attack this turn first,
+/// then the least valuable, none that the others make needless.
+fn least_crew(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
+    let asked = crew_asked(options)?;
+    let mut able: Vec<Body> = options
+        .from
+        .iter()
+        .filter_map(|id| seen.body(*id))
+        .collect();
+    let field = seen.bodies();
+    able.sort_by_cached_key(|body| {
+        let idle = body.cant_attack || mtg_engine::keywords::summoning_sick(seen.state(), body.id);
+        let worth = permanent_value(body) + super::threat::engine_value(seen, body, &field);
+        (!idle, ordered(worth), body.id)
+    });
+    let power = |crew: &[Body]| -> i32 { crew.iter().map(|body| body.power().max(0)).sum() };
+    let mut crew: Vec<Body> = Vec::new();
+    for body in able {
+        if power(&crew) < asked {
+            crew.push(body);
+        }
+    }
+    if power(&crew) < asked {
+        return None;
+    }
+    // The dearest goes first when the rest are enough without it.
+    for at in (0..crew.len()).rev() {
+        let mut without = crew.clone();
+        without.remove(at);
+        if power(&without) >= asked {
+            crew = without;
+        }
+    }
+    Some(crew.into_iter().map(|body| body.id).collect())
+}
+
+/// The cards of the seat's own hand it gives gladly: the dearest onto the battlefield, and up to a number the spares
+/// where each brings another card.
+fn from_hand(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
+    let hand = seen.own_hand();
+    let own = !options.from.is_empty() && options.from.iter().all(|id| hand.contains(id));
+    if !follows(Rule::Rummage) || !own {
+        return None;
+    }
+    let most = options.max as usize;
+    let chosen = options.text.starts_with("Choose");
+    if chosen && needs::goes(seen, options.source) == Goes::Battlefield {
+        let mut dear = options.from.clone();
+        dear.sort_by_key(|id| std::cmp::Reverse(seen.mana_value(*id)));
+        dear.truncate(most);
+        return Some(dear);
+    }
+    if options.max == options.min || !needs::redraws(seen, options.source) {
+        return None;
+    }
+    let spares = Needs::of(seen).spares(seen, &options.from);
+    let few = options.min as usize;
+    (spares.len() >= few).then(|| spares.into_iter().take(most).collect())
+}
+
 /// Cards chosen from `options` without a search: the seat's own permanents least valuable first (a sacrifice), its
 /// hand least useful first (a discard), anything else most valuable first; as many as the least count asks, or as
 /// many as allowed when they are not the seat's own.
 pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
+    let known = split_evenly(seen, options)
+        .or_else(|| from_library(seen, options))
+        .or_else(|| proliferated(seen, options));
+    if let Some(picked) = known {
+        return picked;
+    }
+    if cast_free(options) {
+        return dearest(seen, options)
+            .into_iter()
+            .take(options.max as usize)
+            .collect();
+    }
+    if follows(Rule::Crew)
+        && let Some(crew) = least_crew(seen, options)
+    {
+        return crew;
+    }
+    if let Some(given) = from_hand(seen, options) {
+        return given;
+    }
     let bodies = seen.bodies();
+    let returned = follows(Rule::Returns) && needs::goes(seen, options.source) == Goes::Hand;
     let sources = bodies
         .iter()
         .filter(|body| body.controller == seen.seat() && (body.is_land() || body.makes_mana))
@@ -143,19 +386,29 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
         } else {
             0.6
         };
-        permanent_value(body) + super::threat::engine_value(seen, body, &bodies) + mana
+        // A land returned to hand is played again: the tapped one has given its mana, the asking one just came.
+        let fresh = if returned && body.id == options.source {
+            6.0
+        } else if follows(Rule::Returns) && body.is_land() && !body.tapped {
+            0.5
+        } else {
+            0.0
+        };
+        fresh + permanent_value(body) + super::threat::engine_value(seen, body, &bodies) + mana
     };
     let own = |id: ObjectId| match seen.zone(id) {
         Some(Zone::Battlefield) => seen.controller(id).is_some_and(|p| seen.is_teammate(p)),
         Some(Zone::Hand(owner)) => owner == seen.seat(),
         _ => false,
     };
+    let needs = Needs::of(seen);
     let mut scored: Vec<(f64, ObjectId)> = options
         .from
         .iter()
         .map(|id| {
             let worth = match seen.zone(*id) {
                 Some(Zone::Battlefield) => seen.body(*id).map_or(0.0, |body| held(&body)),
+                Some(Zone::Hand(_)) if follows(Rule::Shown) => needs.worth(seen, *id),
                 Some(Zone::Hand(_)) => usefulness(seen, *id, lands_out(seen)),
                 _ => 1.0 + count(seen.mana_value(*id) as usize),
             };
@@ -237,7 +490,9 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
             ))
         }
         DecisionKind::YesNo(options) => Answer::YesNo(YesNoChoice(
-            !options.only_no && !pays_the_last_life(engine, decision),
+            !(options.only_no
+                || (follows(Rule::Enough) && options.text.starts_with("Repeat this process"))
+                || pays_the_last_life(engine, decision)),
         )),
         DecisionKind::PayMana(options) if options.auto_available => {
             Answer::PayMana(PayChoice::Auto)
@@ -252,6 +507,7 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
         DecisionKind::ChooseOption(options) => super::naming::kinds(&seen, options)
             .first()
             .copied()
+            .or_else(|| tap_or_untap(&seen, &options.options))
             .or_else(|| super::naming::own_color(&seen, options))
             .or_else(|| threatening_color(&seen, &options.options))
             .map_or_else(
@@ -265,6 +521,24 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
         DecisionKind::R509BlockPiles(options) => Answer::R509BlockPiles(safe_piles(&seen, options)),
         _ => random.choose_in(decision, engine.state()),
     }
+}
+
+/// Whether the permanent the ability resolving now targets is tapped or untapped, when that is the question: an
+/// opponent's is tapped, the seat's own untapped.
+fn tap_or_untap(seen: &Seen<'_>, options: &[ChoiceOption]) -> Option<usize> {
+    if !follows(Rule::Sides) || options.len() != 2 {
+        return None;
+    }
+    let at = |word: &str| {
+        options
+            .iter()
+            .position(|option| matches!(option, ChoiceOption::Label(label) if label == word))
+    };
+    let (tap, untap) = (at("Tap")?, at("Untap")?);
+    let asking = seen.state().object(*seen.stack().last()?)?;
+    let target = asking.choices().targets.first()?.first()?.object()?.id;
+    let own = seen.controller(target).is_some_and(|p| seen.is_teammate(p));
+    Some(if own { untap } else { tap })
 }
 
 /// Piles of the creatures that survive blocking any of the attackers (toughness above each attacker's power), spread
@@ -348,6 +622,118 @@ fn from_own_hand(engine: &Engine, decision: &Decision, options: &CardsOptions) -
     options.from.iter().all(|id| zone(*id) == Some(hand))
 }
 
+/// The most modes a set is made of, and the most sets tried.
+const MODES: usize = 6;
+const MODE_SETS: usize = 14;
+
+/// The sets of modes worth trying, larger ones first: none with a target only on the wrong side while others are
+/// enough, and with modes that cost mana the cheapest ones together.
+fn mode_sets(engine: &Engine, decision: &Decision, options: &ModeOptions) -> Vec<Answer> {
+    let (least, most) = (options.min.max(1) as usize, options.max.max(1) as usize);
+    let modes = |set: Vec<usize>| Answer::ChooseMode(ModeChoice::Modes(set));
+    if !options.cheapest.is_empty() {
+        let sizes = least..=most.min(options.cheapest.len());
+        return sizes
+            .rev()
+            .map(|n| modes(options.cheapest[..n].to_vec()))
+            .chain(options.cheapest.iter().map(|mode| modes(vec![*mode])))
+            .take(MODE_SETS)
+            .collect();
+    }
+    let seen = Seen::new(engine.state(), decision.player);
+    let offered: Vec<usize> = options.modes.iter().map(|mode| mode.index).collect();
+    let mut fit: Vec<usize> = offered
+        .iter()
+        .copied()
+        .filter(|mode| !aim::mode_misaimed(&seen, options.source, *mode))
+        .collect();
+    if fit.len() < least {
+        fit = offered;
+    }
+    fit.truncate(MODES);
+    let mut sets: Vec<Vec<usize>> = (1_u32..1 << fit.len())
+        .map(|set| {
+            let chosen = fit.iter().enumerate();
+            let chosen = chosen.filter(|(at, _)| set & (1 << at) != 0);
+            chosen.map(|(_, mode)| *mode).collect()
+        })
+        .filter(|set: &Vec<usize>| (least..=most).contains(&set.len()))
+        .collect();
+    sets.sort_by_key(|set| std::cmp::Reverse(set.len()));
+    sets.into_iter().take(MODE_SETS).map(modes).collect()
+}
+
+/// Whether `options` offers permanents alone.
+fn on_the_table(engine: &Engine, options: &CardsOptions) -> bool {
+    options.from.iter().all(|id| {
+        engine
+            .state()
+            .object(*id)
+            .is_some_and(|object| object.zone() == Zone::Battlefield)
+    })
+}
+
+/// A worth as a whole number of hundredths, to sort by.
+// In range: worths are small.
+#[allow(clippy::cast_possible_truncation)]
+fn ordered(worth: f64) -> i64 {
+    (worth * 100.0) as i64
+}
+
+/// `set` without the cards that share a group or a name with one before them, when `options` keeps those apart.
+fn apart(seen: &Seen<'_>, options: &CardsOptions, set: Vec<ObjectId>) -> Vec<ObjectId> {
+    let group = |id: ObjectId| {
+        let at = options.from.iter().position(|card| *card == id)?;
+        options.groups.get(at).copied()
+    };
+    let name = |id: ObjectId| seen.card(id).map(|card| card.name.as_str());
+    let mut kept: Vec<ObjectId> = Vec::new();
+    for id in set {
+        let shares = kept.iter().any(|other| {
+            (group(id).is_some() && group(*other) == group(id))
+                || (options.one_per_name && name(*other) == name(id))
+        });
+        if !shares {
+            kept.push(id);
+        }
+    }
+    kept
+}
+
+/// Every permanent of the seat's side, every one of the opponents' and none, as far as `options` allows, the most
+/// valuable first.
+fn sides(seen: &Seen<'_>, options: &CardsOptions) -> Vec<Answer> {
+    let of = |own: bool| -> Vec<ObjectId> {
+        let side = |id: &ObjectId| seen.controller(*id).is_some_and(|p| seen.is_teammate(p)) == own;
+        let mut set: Vec<ObjectId> = options.from.iter().copied().filter(side).collect();
+        set.sort_by_cached_key(|id| {
+            let worth = seen.body(*id).map_or(0.0, |body| permanent_value(&body));
+            std::cmp::Reverse(ordered(worth))
+        });
+        let mut set = apart(seen, options, set);
+        set.truncate(options.max as usize);
+        set
+    };
+    [of(true), of(false), Vec::new()]
+        .into_iter()
+        .filter(|set| set.len() >= options.min as usize)
+        .map(|set| Answer::ChooseCards(CardsChoice(options.within_total(set))))
+        .collect()
+}
+
+/// The numbers of `options` worth trying: the ends and the middle, and every one of a short range.
+fn numbers(options: &NumberOptions) -> Vec<Answer> {
+    let top = options.max.unwrap_or(options.min.saturating_add(3));
+    let mut numbers = vec![top, options.min, options.min.midpoint(top)];
+    // Each step may spare or strike other permanents.
+    if follows(Rule::Numbers) && top.saturating_sub(options.min) <= NUMBERS {
+        numbers.extend(options.min..=top);
+    }
+    numbers.retain(|number| !options.except.contains(number));
+    let answer = |number| Answer::ChooseNumber(NumberChoice::Number(number));
+    numbers.into_iter().map(answer).collect()
+}
+
 /// A few candidate answers to a choice that a search can tell apart: the quick answer, then each simple alternative.
 fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Vec<Answer> {
     // Where an Aura goes is known from what it does.
@@ -371,7 +757,29 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
     let mut answers = vec![quick_choice(engine, decision, random)];
     match &decision.kind {
         DecisionKind::YesNo(options) if !options.only_no => {
+            // What is paid for nothing is not paid.
+            if follows(Rule::SpareMana) && options.text.starts_with("Pay ") {
+                answers = vec![
+                    Answer::YesNo(YesNoChoice(false)),
+                    Answer::YesNo(YesNoChoice(true)),
+                ];
+            }
             answers.push(Answer::YesNo(YesNoChoice(false)));
+        }
+        DecisionKind::ChooseMode(options) if follows(Rule::Modes) => {
+            answers.extend(mode_sets(engine, decision, options));
+        }
+        DecisionKind::ChooseCards(options)
+            if follows(Rule::Sides)
+                && options.max > options.min
+                && !options.can_cancel
+                && on_the_table(engine, options) =>
+        {
+            let seen = Seen::new(engine.state(), decision.player);
+            // Cards kept apart by a name or a group have only a random quick answer: it comes last.
+            let guessed = options.one_per_name || !options.groups.is_empty();
+            let at = if guessed { 0 } else { answers.len() };
+            answers.splice(at..at, sides(&seen, options));
         }
         DecisionKind::ChooseMode(options) if options.min <= 1 && options.cheapest.is_empty() => {
             for mode in options.modes.iter().take(6) {
@@ -379,11 +787,10 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
             }
         }
         DecisionKind::ChooseNumber(options) => {
-            let top = options.max.unwrap_or(options.min.saturating_add(3));
-            for number in [top, options.min, options.min.midpoint(top)] {
-                if !options.except.contains(&number) {
-                    answers.push(Answer::ChooseNumber(NumberChoice::Number(number)));
-                }
+            answers.extend(numbers(options));
+            // The quick answer is a number at random: where nothing tells them apart the largest is taken.
+            if follows(Rule::Numbers) && answers.len() > 1 {
+                answers.rotate_left(1);
             }
         }
         DecisionKind::ChooseOption(options) => {
@@ -395,7 +802,25 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
         }
         // Which cards leave the hand shows nowhere on the table: the least useful, never one at random.
         DecisionKind::ChooseCards(options)
-            if follows(Rule::LeastLoss) && from_own_hand(engine, decision, options) => {}
+            if follows(Rule::LeastLoss)
+                && from_own_hand(engine, decision, options)
+                && !cast_free(options) => {}
+        // How the owner of two piles picks between them shows in no simulation.
+        DecisionKind::ChooseCards(options)
+            if split_evenly(&Seen::new(engine.state(), decision.player), options).is_some() => {}
+        // What a card does when it comes back, is cast or enters is on the table: each is worth a look.
+        DecisionKind::ChooseCards(options)
+            if follows(Rule::Singles)
+                && options.min <= 1
+                && options.max >= 1
+                && !options.can_cancel
+                && !on_the_table(engine, options) =>
+        {
+            answers.extend(singles(
+                &Seen::new(engine.state(), decision.player),
+                options,
+            ));
+        }
         // A card of the seat's own hand, for an ability that checks the name against it.
         DecisionKind::ChooseName(_) if follows(Rule::Naming) => {
             let seen = Seen::new(engine.state(), decision.player);
@@ -421,6 +846,9 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
     }
     unique
 }
+
+/// The widest range of which each number is tried.
+const NUMBERS: u32 = 12;
 
 /// The seat's answer to a choice, searched among [`candidates`] played on until what asked it has resolved; the quick
 /// answer when there is one candidate or no search is possible.

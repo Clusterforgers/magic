@@ -8,9 +8,12 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of, sidelined};
 use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::GameObject;
+use mtg_engine::sight::offered_to;
 use mtg_engine::state::{GameResult, GameState};
 use mtg_engine::turn::TurnState;
 use mtg_engine::zones::Zone;
+
+use super::knobs::{Rule, follows};
 
 /// One seat's reading of a game state: every accessor answers only what that seat may know.
 #[derive(Debug, Clone, Copy)]
@@ -245,15 +248,21 @@ impl<'a> Seen<'a> {
     }
 
     /// Whether the seat may identify `id`: it is on the battlefield, the stack, in a graveyard, in exile face up, in a
-    /// command zone or in the seat's own hand.
+    /// command zone or in the seat's own hand, or a question or a rule shows it.
     pub fn visible(&self, id: ObjectId) -> bool {
+        let shown = || {
+            follows(Rule::Shown)
+                && (self.state.is_shown_to(self.seat, id)
+                    || offered_to(self.state, self.seat).contains(&id))
+        };
         self.state
             .object(id)
             .is_some_and(|object| match object.zone() {
                 Zone::Battlefield | Zone::Stack | Zone::Graveyard(_) | Zone::Command(_) => true,
                 Zone::Exile => object.face_down().is_none(),
-                Zone::Hand(owner) => owner == self.seat,
-                Zone::Library(_) | Zone::PhasedOut => false,
+                Zone::Hand(owner) => owner == self.seat || shown(),
+                Zone::Library(_) => shown(),
+                Zone::PhasedOut => false,
             })
     }
 

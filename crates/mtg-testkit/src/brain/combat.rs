@@ -129,8 +129,19 @@ fn kills(attacker: &Body, blocker: &Body) -> bool {
         && (attacker.keys.deathtouch || attacker.power() >= blocker.toughness())
 }
 
-/// Whether `blocker` can block `attacker`, kill it and live: the block that makes an attack a loss.
-fn punishes(blocker: &Body, attacker: &Body) -> bool {
+/// What the creature `body` is worth when it may die in a fight: its body, and what it does beyond it.
+fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
+    let beyond = if follows(Rule::Keepers) {
+        threat::engine_value(seen, body, bodies)
+    } else {
+        0.0
+    };
+    creature_value(body) + beyond
+}
+
+/// Whether `blocker` can block `attacker`, kill it and live, or be worth far less by `worth`: the block that makes an
+/// attack a loss.
+fn punishes(blocker: &Body, attacker: &Body, worth: impl Fn(&Body) -> f64) -> bool {
     if !attacker.blockable_by(blocker) || !kills(blocker, attacker) {
         return false;
     }
@@ -140,7 +151,15 @@ fn punishes(blocker: &Body, attacker: &Body) -> bool {
     // trades far up.
     blocker_first
         || !kills(attacker, blocker)
-        || creature_value(blocker) < super::knobs::knobs().trade_up * creature_value(attacker)
+        || worth(blocker) < super::knobs::knobs().trade_up * worth(attacker)
+}
+
+/// Whether `blocker` can block `attacker`, dies with it and is worth less by `worth`: an open player is a better target.
+fn trades_up(blocker: &Body, attacker: &Body, worth: impl Fn(&Body) -> f64) -> bool {
+    follows(Rule::OpenPlayer)
+        && attacker.blockable_by(blocker)
+        && kills(blocker, attacker)
+        && worth(blocker) < worth(attacker)
 }
 
 /// Every permanent `seen` reads, by id.
@@ -233,6 +252,7 @@ pub fn focus(
         .map(Body::power)
         .sum();
     let all: Vec<Body> = bodies.values().cloned().collect();
+    let worth = |body: &Body| worth_in_fight(seen, body, &all);
     let mut best: Option<(f64, PlayerId)> = None;
     let boss = super::spotlight::boss_seat(seen);
     // A boss's side aims at the heroes the spotlight allows, at any of them when it allows none.
@@ -290,7 +310,8 @@ pub fn focus(
                 bodies.values().any(|attacker| {
                     attacker.controller == seen.seat()
                         && attacker.is_creature()
-                        && punishes(blocker, attacker)
+                        && (punishes(blocker, attacker, worth)
+                            || trades_up(blocker, attacker, worth))
                 })
             })
             .count();
@@ -460,6 +481,8 @@ pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
             return all;
         }
     }
+    let field: Vec<Body> = bodies.values().cloned().collect();
+    let worth = |body: &Body| worth_in_fight(seen, body, &field);
     let free_at = |id: &ObjectId, target: &AttackTarget| {
         let defending = match target {
             AttackTarget::Player(player) => Some(*player),
@@ -469,7 +492,7 @@ pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
             attacker.power() > 0
                 && !defenders
                     .iter()
-                    .any(|b| blocks_for(defending, b) && punishes(b, attacker))
+                    .any(|b| blocks_for(defending, b) && punishes(b, attacker, worth))
         })
     };
     let attack: Attack = all
@@ -507,13 +530,59 @@ pub fn crack_back(seen: &Seen<'_>, attack: &Attack) -> i32 {
         .sum()
 }
 
+/// `attack` with the creatures it leaves home sent at other opponents none of whose untapped creatures punishes them,
+/// each as long as the opposing teams' next attacks take less than half the seat's life.
+fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> Attack {
+    if !follows(Rule::OpenPlayer) || super::spotlight::boss_seat(seen) {
+        return attack;
+    }
+    let field = seen.bodies();
+    let worth = |body: &Body| worth_in_fight(seen, body, &field);
+    let open = |sent: &Body, player: PlayerId| {
+        !field.iter().any(|wall| {
+            wall.is_creature()
+                && !wall.tapped
+                && seen.same_team(wall.controller, player)
+                && punishes(wall, sent, worth)
+        })
+    };
+    for option in &options.attackers {
+        let Some(sent) = field.iter().find(|body| body.id == option.object) else {
+            continue;
+        };
+        if sent.power() < 1 || attack.iter().any(|(id, _)| *id == option.object) {
+            continue;
+        }
+        let target = option
+            .defenders
+            .iter()
+            .filter_map(|target| match target {
+                AttackTarget::Player(player) => Some(*player),
+                AttackTarget::Planeswalker(_) => None,
+            })
+            .filter(|player| !seen.is_teammate(*player) && open(sent, *player))
+            .map(|player| (threat::aim_worth(seen, player, &field), player))
+            .max_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((_, player)) = target else { continue };
+        attack.push((option.object, AttackTarget::Player(player)));
+        let kept = 2 * crack_back(seen, &attack) < seen.life(seen.seat());
+        if !kept || !options.accepts(&attack) {
+            attack.pop();
+        }
+    }
+    attack
+}
+
 /// [`quick_attack`] that keeps enough creatures home to survive the opposing teams' next attacks
 /// ([`crack_back`]), its best blockers first, unless the attack is lethal itself.
 pub fn safe_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     let mut attack = quick_attack(seen, options);
     let life = seen.life(seen.seat());
-    if lethal(seen, &attack) || crack_back(seen, &attack) < life {
+    if lethal(seen, &attack) {
         return attack;
+    }
+    if crack_back(seen, &attack) < life {
+        return at_the_open(seen, options, attack);
     }
     let bodies = bodies_by_id(seen);
     let mut keep: Vec<(i32, ObjectId)> = attack
@@ -616,7 +685,7 @@ pub fn sure_kill(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
                 blocker.is_creature()
                     && !blocker.tapped
                     && seen.same_team(blocker.controller, player)
-                    && punishes(blocker, body)
+                    && punishes(blocker, body, |body| worth_in_fight(seen, body, &field))
             })
         })
     };
@@ -629,7 +698,83 @@ pub fn sure_kill(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
             attack = without;
         }
     }
+    let attack = surplus(seen, options, &field, attack, player);
     (crack_back(seen, &attack) < seen.life(seen.seat())).then_some(attack)
+}
+
+/// How far past the life of its player an attack goes that spares nobody for another: a trick may stop some of it.
+const TO_SPARE: i32 = 4;
+
+/// `attack`, which kills `player`, with the creatures it can spare sent at the other opponent they harm most: one they
+/// kill as well, or one with nothing that punishes them.
+fn surplus(
+    seen: &Seen<'_>,
+    options: &AttackOptions,
+    field: &[Body],
+    attack: Attack,
+    player: PlayerId,
+) -> Attack {
+    if !follows(Rule::Surplus) {
+        return attack;
+    }
+    let worth = |body: &Body| worth_in_fight(seen, body, field);
+    let dealt = |attack: &Attack, player: PlayerId| {
+        let sent: Vec<ObjectId> = attack
+            .iter()
+            .filter(|(_, target)| *target == AttackTarget::Player(player))
+            .map(|(id, _)| *id)
+            .collect();
+        sure_damage(seen, field, &sent, player)
+    };
+    let mut order: Vec<&Body> = field
+        .iter()
+        .filter(|body| attack.iter().any(|(id, _)| *id == body.id))
+        .collect();
+    order.sort_by_key(|body| (body.power(), body.id));
+    let sent_at = |other: PlayerId, all: bool| -> Attack {
+        let mut split = attack.clone();
+        for body in &order {
+            let may = options.attackers.iter().any(|option| {
+                option.object == body.id && option.defenders.contains(&AttackTarget::Player(other))
+            });
+            let safe = !field.iter().any(|wall| {
+                wall.is_creature()
+                    && !wall.tapped
+                    && seen.same_team(wall.controller, other)
+                    && punishes(wall, body, worth)
+            });
+            if !may || !(all || safe) {
+                continue;
+            }
+            let mut moved = split.clone();
+            for (id, target) in &mut moved {
+                if *id == body.id {
+                    *target = AttackTarget::Player(other);
+                }
+            }
+            if dealt(&moved, player) >= seen.life(player) + TO_SPARE {
+                split = moved;
+            }
+        }
+        split
+    };
+    let mut best = (0, attack.clone());
+    for other in seen.opponents() {
+        if seen.same_team(other, player) {
+            continue;
+        }
+        for all in [true, false] {
+            let split = sent_at(other, all);
+            let harm = dealt(&split, other);
+            let kills = harm >= seen.life(other);
+            // Past a kill nothing counts but the kill; creatures a blocker eats go along for one alone.
+            let worth = if kills { 1000 - seen.life(other) } else { harm };
+            if (kills || !all) && worth > best.0 && options.accepts(&split) {
+                best = (worth, split);
+            }
+        }
+    }
+    best.1
 }
 
 /// [`sure_kill`] when `engine` takes it as declared: an attack may cost mana, life or permanents the seat has not.
@@ -686,11 +831,22 @@ pub fn greedy_blocks(
     budget: &mut u32,
     gangs: bool,
 ) -> Blocks {
+    scored_blocks(engine, player, options, budget, gangs).1
+}
+
+/// [`greedy_blocks`] with what their forecast is worth.
+fn scored_blocks(
+    engine: &Engine,
+    player: PlayerId,
+    options: &BlockOptions,
+    budget: &mut u32,
+    gangs: bool,
+) -> (f64, Blocks) {
     let seen = Seen::new(engine.state(), player);
-    let values: BTreeMap<ObjectId, f64> = seen
-        .bodies()
+    let bodies = seen.bodies();
+    let values: BTreeMap<ObjectId, f64> = bodies
         .iter()
-        .map(|body| (body.id, creature_value(body)))
+        .map(|body| (body.id, worth_in_fight(&seen, body, &bodies)))
         .collect();
     let mut score = |blocks: &Blocks| -> Option<f64> {
         if *budget == 0 || super::clock::stopped() || !options.accepts(blocks) {
@@ -752,7 +908,7 @@ pub fn greedy_blocks(
             None => break,
         }
     }
-    blocks
+    (best, blocks)
 }
 
 /// [`greedy_blocks`] without gangs, within `budget` forecasts: the blocks every seat makes in a simulation.
@@ -807,7 +963,15 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
     }
     let seat = search.seat();
     if !search.settings().combat_search {
-        return greedy_blocks(engine, seat, options, &mut budget, false);
+        if !follows(Rule::Gangs) {
+            return greedy_blocks(engine, seat, options, &mut budget, false);
+        }
+        // Two on the best attacker may leave the others none: both ways are built and the better one stands.
+        let mut half = budget.div_ceil(2);
+        let (alone, single) = scored_blocks(engine, seat, options, &mut half, false);
+        let mut rest = budget / 2 + half;
+        let (together, pairs) = scored_blocks(engine, seat, options, &mut rest, true);
+        return if together > alone { pairs } else { single };
     }
     let candidates = block_candidates(engine, seat, options, budget);
     let fallback = candidates[0].clone();
@@ -878,11 +1042,73 @@ pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack
     unique
 }
 
+/// What an engine must be worth beyond the creature that would trade with it to stay at home.
+const DEARER: f64 = 5.0;
+
+/// Whether `blocker` can block `attacker`, kill it and live.
+pub fn eats(blocker: &Body, attacker: &Body) -> bool {
+    let first = |body: &Body| body.keys.first_strike || body.keys.double_strike;
+    attacker.blockable_by(blocker)
+        && !attacker.keys.menace
+        && !blocker.cant_block
+        && kills(blocker, attacker)
+        && (!kills(attacker, blocker) || (first(blocker) && !first(attacker)))
+}
+
+/// The untapped creature of `player`'s team that can eat the engine or commander `sent`, or trade with it at far less
+/// worth; none for a creature that only fights.
+pub fn risked<'b>(
+    seen: &Seen<'_>,
+    field: &'b [Body],
+    sent: &Body,
+    player: PlayerId,
+) -> Option<&'b Body> {
+    if threat::engine_value(seen, sent, field) < 4.0 || sent.keys.indestructible {
+        return None;
+    }
+    let worth = threat::object_threat(seen, sent, field);
+    field.iter().find(|wall| {
+        let trades = kills(wall, sent) && !sent.keys.first_strike;
+        seen.same_team(wall.controller, player)
+            && wall.is_creature()
+            && !wall.tapped
+            && !wall.cant_block
+            && sent.blockable_by(wall)
+            && !sent.keys.menace
+            && (eats(wall, sent) || trades)
+            && threat::object_threat(seen, wall, field) + DEARER < worth
+    })
+}
+
+/// `attack` without the engines and commanders a far lesser creature stops ([`risked`]), unless it kills.
+fn engines_home(seen: &Seen<'_>, options: &AttackOptions, attack: Attack) -> Attack {
+    if !follows(Rule::Engines) || lethal(seen, &attack) {
+        return attack;
+    }
+    let field = seen.bodies();
+    let mut safe = attack.clone();
+    safe.retain(|(id, target)| {
+        let AttackTarget::Player(player) = target else {
+            return true;
+        };
+        let sent = field.iter().find(|body| body.id == *id);
+        options.required.contains(id)
+            || sent.is_none_or(|sent| risked(seen, &field, sent, *player).is_none())
+    });
+    if options.accepts(&safe) { safe } else { attack }
+}
+
+/// The seat's attack: the one it finds ([`best_attack`]) without the engines it would lose for little.
+pub fn plan_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) -> Attack {
+    let attack = best_attack(search, engine, options);
+    engines_home(&Seen::new(engine.state(), search.seat()), options, attack)
+}
+
 /// The seat's attack: candidates (no attack, every creature, the quick attack, and one creature more or less than the
 /// best so far) simulated through the defenders' likely blocks to the end of combat, or through the next turn's combat
 /// when the search looks ahead, the best kept. When it looks ahead at a table of several opponents it also tries
 /// attacking each of them.
-pub fn plan_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) -> Attack {
+fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) -> Attack {
     let seat = search.seat();
     let seen = Seen::new(engine.state(), seat);
     if let Some(kill) = payable_kill(engine, &seen, options) {

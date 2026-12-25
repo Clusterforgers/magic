@@ -13,7 +13,7 @@ mod statics;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Destination, Effect, Place};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Bounds, Pred, Ref, Selector, TargetSpec, Targetable};
 use mtg_cards::value::Amount;
@@ -26,6 +26,7 @@ use mtg_engine::zones::Zone;
 use self::effects::lies_in;
 pub use self::place::{Narrowed, narrowed, placed};
 use self::reader::{Mark, Reader};
+use super::knobs::{Rule, follows};
 use super::seen::Seen;
 
 /// What a targeted card does to the side its target is on.
@@ -95,6 +96,21 @@ pub fn of_attached(card: &CardDefinition) -> Aim {
     }
 }
 
+/// Whether `effects` give the lying card they take as target `index` back to its owner: to the hand or on top of the
+/// library.
+fn given_back(effects: &[Effect], index: u8) -> bool {
+    effects.iter().any(|effect| {
+        matches!(
+            effect,
+            Effect::Move {
+                what: Ref::Target(at),
+                to: Destination::Hand | Destination::Library { place: Place::Top, .. },
+                ..
+            } if *at == index
+        )
+    })
+}
+
 /// What `ability` does to the target of its specification `spec`, one of the mode `mode` when it is modal.
 pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, spec: usize) -> Aim {
     let (targets, effects) = match mode {
@@ -113,10 +129,15 @@ pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, sp
     let Some(target) = targets.get(spec) else {
         return Aim::Either;
     };
-    if forced(&target.what) {
-        return Aim::Either;
-    }
     let index = u8::try_from(spec).unwrap_or(u8::MAX);
+    if forced(&target.what) {
+        let unsided = matches!(&target.what, Targetable::Object(selector) if !sided(selector));
+        return if follows(Rule::Reads) && unsided && given_back(effects, index) {
+            Aim::Good
+        } else {
+            Aim::Either
+        };
+    }
     // An Aura or Equipment that moves itself does to its new host what it does to any.
     if effects.iter().any(|effect| {
         matches!(effect, Effect::Attach { what: Ref::This, to: Ref::Target(at), .. } if *at == index)
@@ -381,4 +402,29 @@ pub const MISAIMED: f64 = 20.0;
 /// [`MISAIMED`] for a play that is, else 0.
 pub fn misaim_cost(seen: &Seen<'_>, play: &PriorityAction) -> f64 {
     if misaimed(seen, play) { MISAIMED } else { 0.0 }
+}
+
+/// Whether the mode `mode` of the spell or ability announced from `source` must take a target it can take only on the
+/// wrong side.
+pub fn mode_misaimed(seen: &Seen<'_>, source: ObjectId, mode: usize) -> bool {
+    let Some(object) = seen.state().object(source) else {
+        return false;
+    };
+    let card = object.card();
+    let bad = |rule: &Ability| {
+        let targets = rule.effects().iter().find_map(|effect| match effect {
+            Effect::Modal { modes, .. } => modes.get(mode).map(|mode| &mode.targets),
+            _ => None,
+        });
+        let index = u8::try_from(mode).ok();
+        targets.is_some_and(|targets| {
+            targets.iter().enumerate().any(|(at, spec)| {
+                wrong_side_only(seen, source, spec, of_ability(card, rule, index, at))
+            })
+        })
+    };
+    match object.ability() {
+        Some(ability) => bad(ability.rules()),
+        None => card.rules.iter().any(|rule| bad(rule)),
+    }
 }

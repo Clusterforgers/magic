@@ -238,7 +238,7 @@ fn the_same_play_meets_the_same_luck(
 }
 
 #[rstest]
-fn a_hand_of_no_land_or_lands_alone_goes_back(
+fn a_hand_of_one_land_or_lands_alone_goes_back(
     #[values(0, 1, 2, 3, 4, 5, 6, 7)] lands: usize,
     #[values(0, 1, 2, 3)] taken: u32,
 ) {
@@ -268,7 +268,7 @@ fn a_hand_of_no_land_or_lands_alone_goes_back(
         r115_powders: Vec::new(),
     };
     let kept = keep(&seen, &options);
-    let hopeless = lands == 0 || lands == 7;
+    let hopeless = lands <= 1 || lands == 7;
     if hopeless && taken <= 2 {
         assert!(!kept);
     }
@@ -594,4 +594,117 @@ fn damage_is_prevented_whenever_that_is_offered(
     assert_eq!(asked, 1);
     let left = driver.engine().state().player(pid(0)).unwrap().life();
     assert_eq!(left, life - 1, "one of the two damage is prevented");
+}
+
+/// Seat 0's attack with `ours` 5/5 at a table where seat 1 has 13 life and seat 2 `second`, neither with a creature.
+fn two_open(ours: usize, second: i32) -> Engine {
+    Scenario::new(3)
+        .at(9, 0, Step::DeclareAttackers)
+        .battlefield(
+            0,
+            (0..ours)
+                .map(|n| ready(creature(&format!("Ours {n}"), 5, &[], 5, 5)))
+                .collect::<Vec<_>>(),
+        )
+        .life(1, 13)
+        .life(2, second)
+        .build()
+        .unwrap()
+}
+
+#[test]
+fn a_sure_kill_sends_what_it_does_not_need_at_the_next_player() {
+    for ours in 3..10 {
+        for second in [10, 25, 40] {
+            let engine = two_open(ours, second);
+            let sent = |sense: f64| -> [i32; 2] {
+                let mut knobs = Knobs::TUNED;
+                knobs.sense = sense;
+                with_knobs(knobs, || {
+                    let mut bot = brain(Level::Normal, 7, pid(0), false);
+                    let answer = bot.choose(engine.decision().unwrap(), Some(&engine));
+                    let Answer::DeclareAttackers(attack) = answer else {
+                        panic!("no attack");
+                    };
+                    [1, 2].map(|seat| {
+                        let at = AttackTarget::Player(pid(seat));
+                        5 * i32::try_from(attack.iter().filter(|(_, to)| *to == at).count())
+                            .unwrap()
+                    })
+                })
+            };
+            let (alone, split) = (sent(24.0), sent(99.0));
+            assert!(
+                split[0] >= 13 || split[1] >= second,
+                "{ours} at {second}: {split:?} kills nobody"
+            );
+            assert_eq!(
+                split[0] + split[1],
+                5 * i32::try_from(ours).unwrap(),
+                "{ours} at {second}: some stay home"
+            );
+            assert!(split[0].min(split[1]) >= alone[0].min(alone[1]));
+            if ours >= 6 {
+                assert!(
+                    split[0].min(split[1]) > 0,
+                    "{ours} at {second}: all at one player"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn twice_a_kill_beside_an_open_player_is_named() {
+    let engine = two_open(8, 40);
+    let Some(DecisionKind::DeclareAttackers(options)) = engine.decision().map(|d| &d.kind) else {
+        panic!("no attack");
+    };
+    let at = |second: usize| {
+        let target = |n: usize| AttackTarget::Player(pid(if n < second { 2 } else { 1 }));
+        let attack = options
+            .attackers
+            .iter()
+            .enumerate()
+            .map(|(n, option)| (option.object, target(n)));
+        Answer::DeclareAttackers(attack.collect())
+    };
+    assert_eq!(read(&engine, &at(0)), vec![Slip::Overkill]);
+    assert_eq!(read(&engine, &at(4)), Vec::new());
+}
+
+#[test]
+fn life_the_next_attacks_need_is_not_paid_for_cards() {
+    for (life, theirs, paid) in [
+        (20, 0, true),
+        (20, 2, true),
+        (8, 6, false),
+        (6, 0, false),
+        (12, 11, false),
+    ] {
+        let mut hand = vec![card("Night's Whisper").unwrap()];
+        hand.push(swamp());
+        let engine = Scenario::new(2)
+            .at(9, 0, Step::Main2)
+            .hand(0, hand)
+            .library(0, vec![swamp(); 20])
+            .battlefield(0, vec![ready(swamp()); 5])
+            .battlefield(1, vec![ready(creature("Attacker", 3, &[], 1, 1)); theirs])
+            .life(0, life)
+            .build()
+            .unwrap();
+        let mut driver = Driver::new(engine).unwrap();
+        let mut bot = brain(Level::Normal, 7, pid(0), false);
+        while driver.engine().state().turn().number() == 9 {
+            let decision = driver.decision().unwrap().clone();
+            let answer = if decision.player == pid(0) {
+                bot.choose(&decision, Some(driver.engine()))
+            } else {
+                Driver::passive_answer(&decision)
+            };
+            driver.answer(answer).unwrap();
+        }
+        let left = driver.engine().state().player(pid(0)).unwrap().life();
+        assert_eq!(left < life, paid, "{life} life against {theirs} attackers");
+    }
 }

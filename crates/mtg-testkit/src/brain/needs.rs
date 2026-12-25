@@ -1,0 +1,331 @@
+//! What the seat needs from its hand and library: how much a land or a spell is worth to it, by the lands it has in
+//! play and in hand, the colours they lack and what it can cast soon; and where the cards it is asked about go.
+
+use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_core::card::CardType;
+use mtg_core::color::Color;
+use mtg_core::ids::ObjectId;
+use mtg_engine::zones::Zone;
+
+use super::knobs::{Rule, follows};
+use super::seen::Seen;
+use super::threat::traits;
+
+/// Lands, in play and in hand, past which another is a spare.
+const PLENTY: usize = 7;
+/// Lands in play below which a seat with none in hand looks for lands alone.
+const SHORT: usize = 4;
+
+/// What a card from the library is worth to a seat that has not seen it, by [`Needs::worth`].
+const UNSEEN: f64 = 3.5;
+
+/// Where an effect puts the cards it asks about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Goes {
+    /// To the hand.
+    Hand,
+    /// To the battlefield.
+    Battlefield,
+    /// To the graveyard.
+    Graveyard,
+    /// Elsewhere, or nothing says.
+    Elsewhere,
+}
+
+/// The effects of what resolves now and of `source`, as their rules write them.
+fn asking<'s>(seen: &'s Seen<'_>, source: ObjectId) -> impl Iterator<Item = String> + 's {
+    let state = seen.state();
+    let last = seen.stack().last().copied();
+    let objects = last.into_iter().chain(std::iter::once(source));
+    objects
+        .filter_map(|id| state.object(id))
+        .filter_map(|object| {
+            if let Some(ability) = object.ability() {
+                return Some(format!("{:?}", ability.rules().effects()));
+            }
+            let mut rules = object.card().rules.iter();
+            let spell = rules.find(|rule| matches!(rule.as_ref(), Ability::Spell { .. }))?;
+            Some(format!("{:?}", spell.effects()))
+        })
+}
+
+/// Whether what resolves now draws cards after it asked for discards: as many again, or so.
+pub fn redraws(seen: &Seen<'_>, source: ObjectId) -> bool {
+    asking(seen, source).any(|effects| {
+        effects
+            .split_once("Discard {")
+            .is_some_and(|(_, then)| then.contains("Draw {"))
+    })
+}
+
+/// Whether the permanent card `id` may rightly wait in the hand: it does its work as it enters (a target, something to
+/// copy), the seat has the same card out, or it is an Aura that helps and harms.
+pub fn waits(seen: &Seen<'_>, id: ObjectId) -> bool {
+    let Some(card) = seen.card(id) else {
+        return true;
+    };
+    if card.subtypes.iter().any(|kind| kind.0 == "Aura") {
+        return super::aim::of_attached(card).wants_own().is_none();
+    }
+    let mut rules = card.rules.iter().map(|rule| format!("{rule:?}"));
+    let enters = rules.any(|rule| {
+        let itself = rule.split_once("ZoneChange {").is_some_and(|(_, moved)| {
+            moved
+                .split_once("to: Some(Battlefield)")
+                .is_some_and(|(what, _)| what.contains("This"))
+        });
+        rule.contains("AsCopy")
+            || rule.contains("Devour")
+            || (rule.starts_with("Triggered") && itself)
+    });
+    let again = seen.battlefield().iter().any(|other| {
+        seen.controller(*other) == Some(seen.seat())
+            && seen.card(*other).is_some_and(|out| out.name == card.name)
+    });
+    enters || again
+}
+
+/// Where the first cards that what resolves now moves go, read from its rules; `source` is what asks.
+pub fn goes(seen: &Seen<'_>, source: ObjectId) -> Goes {
+    for effects in asking(seen, source) {
+        let Some((_, moved)) = effects.split_once("Move {") else {
+            continue;
+        };
+        let to = moved.split_once("to: ").map_or("", |(_, to)| to);
+        for (word, goes) in [
+            ("Hand", Goes::Hand),
+            ("Battlefield", Goes::Battlefield),
+            ("Graveyard", Goes::Graveyard),
+        ] {
+            if to.starts_with(word) {
+                return goes;
+            }
+        }
+    }
+    Goes::Elsewhere
+}
+
+/// The colours the mana abilities of `card` make, as its rules name them.
+fn colors_made(card: &CardDefinition) -> impl Iterator<Item = Color> {
+    let made = card.rules.iter().filter(|rule| rule.is_mana_ability());
+    let text: String = std::iter::once(format!("{:?}", card.abilities))
+        .chain(made.map(|rule| format!("{:?}", rule.effects())))
+        .collect();
+    let any = ["AnyColor", "CommanderIdentity", "ProducedBy", "ChosenColor"]
+        .iter()
+        .any(|word| text.contains(word));
+    Color::ALL
+        .into_iter()
+        .filter(move |color| any || text.contains(&format!("{color:?}")))
+}
+
+/// Whether `card` makes mana once it is out, or finds lands.
+fn ramps(card: &CardDefinition) -> bool {
+    let source = !card.types.contains(&CardType::Land)
+        && (!card.abilities.is_empty() || card.rules.iter().any(|rule| rule.is_mana_ability()));
+    source
+        || card.rules.iter().any(|rule| {
+            let text = format!("{:?}", rule.effects());
+            matches!(rule.as_ref(), Ability::Spell { .. })
+                && text.contains("Search {")
+                && text.contains("Type(Land)")
+        })
+}
+
+/// The seat's lands and what they lack.
+#[derive(Debug, Clone)]
+pub struct Needs {
+    /// Lands it controls.
+    pub out: usize,
+    /// Lands in its hand.
+    pub held: usize,
+    /// Colours of its cards in hand and commanders that none of its mana sources makes.
+    pub lacking: Vec<Color>,
+}
+
+impl Needs {
+    /// What the seat of `seen` needs.
+    pub fn of(seen: &Seen<'_>) -> Needs {
+        let seat = seen.seat();
+        let own: Vec<ObjectId> = seen
+            .battlefield()
+            .iter()
+            .copied()
+            .filter(|id| seen.controller(*id) == Some(seat))
+            .collect();
+        let land = |id: &&ObjectId| is_land(seen, **id);
+        let mut made = Vec::new();
+        for id in own.iter().chain(seen.own_hand()) {
+            if let Some(card) = seen.card(*id) {
+                made.extend(colors_made(card));
+            }
+        }
+        let commanders = seen.state().zone(Zone::Command(seat)).iter();
+        let wanted = seen
+            .own_hand()
+            .iter()
+            .chain(commanders)
+            .filter_map(|id| seen.chars(*id));
+        let mut lacking = Vec::new();
+        for chars in wanted {
+            for color in chars.colors.iter() {
+                if !made.contains(&color) && !lacking.contains(&color) {
+                    lacking.push(color);
+                }
+            }
+        }
+        Needs {
+            out: own.iter().filter(land).count(),
+            held: seen.own_hand().iter().filter(land).count(),
+            lacking,
+        }
+    }
+
+    /// Whether the seat has few lands and none in hand.
+    fn short(&self) -> bool {
+        self.held == 0 && self.out < SHORT
+    }
+
+    /// The mana the seat can count on next turn.
+    fn reach(&self) -> u32 {
+        u32::try_from(self.out + 1).unwrap_or(u32::MAX)
+    }
+
+    /// What the land `id` is worth beside `others` lands in hand.
+    fn land(&self, seen: &Seen<'_>, id: ObjectId, others: usize) -> f64 {
+        let all = self.out + others;
+        let mut worth = match all {
+            0..=2 => 10.0,
+            3 => 8.5,
+            4 => 7.0,
+            5 => 5.5,
+            6 => 4.5,
+            _ => 1.0,
+        };
+        if others == 0 && all <= PLENTY {
+            worth += 1.0;
+        }
+        // A hand with land drops for the turns to come wants spells.
+        if others >= 3 {
+            worth = f64::min(worth, if others > 3 { 2.0 } else { 4.0 });
+        }
+        let fixes = seen
+            .card(id)
+            .is_some_and(|card| colors_made(card).any(|color| self.lacking.contains(&color)));
+        worth + if fixes { 1.0 } else { 0.0 }
+    }
+
+    /// What the spell `id` is worth: more the more mana it uses of what the seat has soon, less the further out of
+    /// reach.
+    fn spell(&self, seen: &Seen<'_>, id: ObjectId) -> f64 {
+        let cost = seen.mana_value(id);
+        let reach = self.reach() + u32::from(self.held > 0);
+        let ramp = self.out + self.held <= SHORT
+            && follows(Rule::Ramp)
+            && seen.card(id).is_some_and(ramps);
+        if cost > reach {
+            let worth = 5.0 - 0.8 * f64::from(cost - reach);
+            return worth + if ramp { 1.0 } else { 0.0 };
+        }
+        let extra = seen.card(id).map_or(0.0, |card| {
+            let read = traits(card);
+            if ramp {
+                return 2.5;
+            }
+            let engine = (read.draws && !read.draws_once) || (read.tokens && !read.tokens_once);
+            if engine || read.removal || read.wipe {
+                1.0
+            } else {
+                0.0
+            }
+        });
+        5.0 + 0.3 * f64::from(cost.min(7)) + extra
+    }
+
+    /// What the card `id` is worth in the seat's hand, where it lies or once it gets there.
+    pub fn worth(&self, seen: &Seen<'_>, id: ObjectId) -> f64 {
+        if is_land(seen, id) {
+            let itself = usize::from(seen.own_hand().contains(&id));
+            self.land(seen, id, self.held.saturating_sub(itself))
+        } else {
+            self.spell(seen, id)
+        }
+    }
+
+    /// The cards of `hand` worth less to the seat than one it has not seen, the worst first.
+    pub fn spares(&self, seen: &Seen<'_>, hand: &[ObjectId]) -> Vec<ObjectId> {
+        let mut spares: Vec<(f64, ObjectId)> = hand
+            .iter()
+            .map(|id| (self.worth(seen, *id), *id))
+            .filter(|(worth, _)| *worth < UNSEEN)
+            .collect();
+        spares.sort_by(|a, b| a.0.total_cmp(&b.0));
+        spares.into_iter().map(|(_, id)| id).collect()
+    }
+
+    /// What the card `id` is worth put onto the battlefield: a land by the colours it brings, anything else by its cost.
+    pub fn land_or_cost(&self, seen: &Seen<'_>, id: ObjectId) -> f64 {
+        if !is_land(seen, id) {
+            return 1.0 + f64::from(seen.mana_value(id));
+        }
+        let fixes = seen.card(id).map_or(0, |card| {
+            colors_made(card)
+                .filter(|color| self.lacking.contains(color))
+                .count()
+        });
+        if fixes > 0 { 1.5 } else { 1.0 }
+    }
+
+    /// Whether the land `card` makes a colour the seat lacks.
+    pub fn fixes(&self, card: &CardDefinition) -> bool {
+        colors_made(card).any(|color| self.lacking.contains(&color))
+    }
+
+    /// Counts `id` as taken, to the hand or to the battlefield.
+    pub fn take(&mut self, seen: &Seen<'_>, id: ObjectId, to_hand: bool) {
+        if is_land(seen, id) {
+            if to_hand {
+                self.held += 1;
+            } else {
+                self.out += 1;
+            }
+            if let Some(card) = seen.card(id) {
+                let made: Vec<Color> = colors_made(card).collect();
+                self.lacking.retain(|color| !made.contains(color));
+            }
+        }
+    }
+
+    /// Whether `id` is a card the seat wants to draw next.
+    pub fn wants(&self, seen: &Seen<'_>, id: ObjectId) -> bool {
+        if is_land(seen, id) {
+            return self.out + self.held < PLENTY;
+        }
+        !self.short() && self.spell(seen, id) >= 4.0
+    }
+}
+
+/// Whether `id` is a land, as the seat reads it.
+pub fn is_land(seen: &Seen<'_>, id: ObjectId) -> bool {
+    seen.chars(id)
+        .is_some_and(|chars| chars.types.contains(CardType::Land))
+}
+
+/// The `n` cards of `hand` worth least to the seat, each judged with those before it gone.
+pub fn least(seen: &Seen<'_>, hand: &[ObjectId], n: usize) -> Vec<ObjectId> {
+    let mut kept: Vec<ObjectId> = hand.to_vec();
+    let mut needs = Needs::of(seen);
+    let mut out = Vec::new();
+    for _ in 0..n.min(hand.len()) {
+        needs.held = kept.iter().filter(|id| is_land(seen, **id)).count();
+        let found = kept
+            .iter()
+            .enumerate()
+            .map(|(at, id)| (at, needs.worth(seen, *id)))
+            .min_by(|a, b| a.1.total_cmp(&b.1));
+        let Some((at, _)) = found else { break };
+        out.push(kept.remove(at));
+    }
+    out
+}

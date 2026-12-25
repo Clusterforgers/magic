@@ -18,6 +18,8 @@ impl Engine {
     /// For searches on a copy: the log no longer replays to the state, and the pending decision must be `viewer`'s.
     pub fn redeal(&mut self, viewer: PlayerId, seed: u64) {
         let mut rng = GameRng::substream(seed, 0x0005_EA1E);
+        // The cards a question offers the viewer lie where it saw them.
+        let offered = crate::sight::offered_to(self.state(), viewer);
         let state = self.state_mut();
         let players: Vec<PlayerId> = state
             .players()
@@ -27,8 +29,9 @@ impl Engine {
         for player in players {
             let hand = Zone::Hand(player);
             let library = Zone::Library(player);
-            let hidden =
-                |state: &crate::state::GameState, id: ObjectId| !state.is_shown_to(viewer, id);
+            let hidden = |state: &crate::state::GameState, id: ObjectId| {
+                !state.is_shown_to(viewer, id) && !offered.contains(&id)
+            };
             let mut slots: Vec<(Zone, usize)> = Vec::new();
             let mut pool: Vec<ObjectId> = Vec::new();
             if player != viewer {

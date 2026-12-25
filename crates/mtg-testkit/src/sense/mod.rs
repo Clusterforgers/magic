@@ -3,6 +3,9 @@
 //! [`decks`] and counts them.
 
 pub mod decks;
+mod habits;
+pub mod log;
+mod picks;
 mod read;
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -13,6 +16,7 @@ use mtg_engine::{Decision, Engine, GameResult, GameSetup};
 
 use crate::bot::apply_answer;
 use crate::brain::SeatBrain;
+use crate::brain::knobs::{Knobs, with_knobs};
 use crate::harness::CROWDED_TABLE;
 
 /// Permanents on the table above which answers are no longer read: one reading would take minutes.
@@ -79,6 +83,48 @@ pub enum Slip {
     HoldsWin,
     /// A spell or ability that leaves a teammate worse off and no opponent.
     HurtsTeammate,
+    /// The commander left uncast at the end of two turns in a row that could pay for it.
+    CommanderHeld,
+    /// A spell that draws or finds cards left in hand the same way.
+    CardsHeld,
+    /// The same permanent castable at the end of turn after turn, with no answer held.
+    PermanentHeld,
+    /// A land that gives itself up for another left on the table the same way.
+    FetchIdle,
+    /// An Equipment left lying, or on a far worse creature than the best, the same way.
+    EquipmentIdle,
+    /// A planeswalker that used none of its abilities in a turn.
+    WalkerIdle,
+    /// An ability never used in the six turns that could pay for it.
+    AbilityForgotten,
+    /// Lands tapped before the main phase that a permanent in hand needed.
+    ManaSpentEarly,
+    /// Life paid for an ability at ten life or less while behind.
+    SpendsShortLife,
+    /// A land buried, or an expensive card kept on top, with too few lands.
+    BuriesLand,
+    /// An untapped land, or the one just played, returned to hand instead of a tapped one.
+    ReturnsBetter,
+    /// A search that finds a land late or a card far out of reach.
+    TutorsBadly,
+    /// 0 chosen for an X that could have been more.
+    ZeroForX,
+    /// Removal spent on next to nothing beside a real threat.
+    SmallTarget,
+    /// Cards, targets or modes worth clearly less than another set of those offered.
+    WorsePick,
+    /// Treasure spent with lands left untapped.
+    TreasureSpent,
+    /// An engine or a commander that attacks into an even trade with far less.
+    RisksEngine,
+    /// Spare cards kept where each one given draws another.
+    KeepsSpares,
+    /// More creatures tapped for a total power than it asks.
+    OverCrews,
+    /// Twice the damage a kill needs sent at one player, with another open to the rest.
+    Overkill,
+    /// The last card of its own library drawn or milled.
+    EmptiesLibrary,
 }
 
 impl Slip {
@@ -90,7 +136,7 @@ impl Slip {
             | Slip::DiesUnblocked
             | Slip::HoldsWin
             | Slip::LetsWinThrough => 10,
-            Slip::WipesItself | Slip::MissesKill => 7,
+            Slip::WipesItself | Slip::MissesKill | Slip::EmptiesLibrary => 7,
             Slip::HurtsItself
             | Slip::CountersItself
             | Slip::HurtsTeammate
@@ -102,14 +148,35 @@ impl Slip {
             | Slip::ChumpAttack
             | Slip::SacrificesBetter
             | Slip::PointlessChump
+            | Slip::CommanderHeld
+            | Slip::SpendsShortLife
+            | Slip::BuriesLand
+            | Slip::RisksEngine
             | Slip::PermanentNotCast => 4,
             Slip::CountersHarmless
             | Slip::DiscardsBetter
             | Slip::WorseChoice
             | Slip::EmptyName
             | Slip::PicksOnTheWeakest
+            | Slip::CardsHeld
+            | Slip::FetchIdle
+            | Slip::WalkerIdle
+            | Slip::ManaSpentEarly
+            | Slip::ReturnsBetter
+            | Slip::TutorsBadly
+            | Slip::ZeroForX
+            | Slip::SmallTarget
+            | Slip::Overkill
+            | Slip::OverCrews
+            | Slip::PermanentHeld
+            | Slip::KeepsSpares
+            | Slip::WorsePick
             | Slip::LandNotPlayed => 3,
-            Slip::SparesOpenPlayer | Slip::CostForNothing => 2,
+            Slip::SparesOpenPlayer
+            | Slip::CostForNothing
+            | Slip::EquipmentIdle
+            | Slip::AbilityForgotten
+            | Slip::TreasureSpent => 2,
             Slip::AbilityForNothing | Slip::EquipShuffle => 1,
         }
     }
@@ -145,6 +212,7 @@ pub struct Watch {
     moved: Vec<(u32, Step, ObjectId)>,
     /// By seat: the player far behind it last hit and in how many of its turns in a row.
     bullied: Vec<(PlayerId, PlayerId, u32, u32)>,
+    habits: habits::Habits,
 }
 
 impl Watch {
@@ -166,7 +234,10 @@ impl Watch {
     pub fn answered(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
         self.resolve_announced(engine, decision);
         let seat = decision.player;
-        for (slip, note) in read::slips(engine, decision, answer) {
+        let mut slips = read::slips(engine, decision, answer);
+        slips.extend(picks::slips(engine, decision, answer));
+        slips.extend(self.habits.read(engine, decision, answer));
+        for (slip, note) in slips {
             self.note(engine, slip, seat, note);
         }
         if let Some(weakest) = read::picks_on(engine, decision, answer) {
@@ -245,6 +316,8 @@ pub struct Watched {
     pub answers: usize,
     /// The turn it ended on.
     pub turns: u32,
+    /// The game where it stopped, if it began.
+    pub end: Option<Box<Engine>>,
 }
 
 /// Plays `setup` with one brain per seat, at most `most` answers, and reads every answer; `shown` is handed each
@@ -258,10 +331,12 @@ pub fn watch_game(
     let mut watch = Watch::default();
     let mut answers = 0;
     let mut turns = 0;
+    let mut end = None;
     let result = (|| {
         let mut engine = Engine::new(setup).map_err(|fault| fault.to_string())?;
         while let Some(decision) = engine.decision().cloned() {
             if answers >= most {
+                end = Some(Box::new(engine));
                 return Err(format!("no result after {answers} answers"));
             }
             let permanents = engine.state().zone(Zone::Battlefield).len();
@@ -276,19 +351,23 @@ pub fn watch_game(
                     .choose(&decision, Some(&engine))
             };
             if permanents <= READABLE_TABLE {
-                watch.answered(&engine, &decision, &answer);
+                // The detectors read alike whatever the seats play by.
+                with_knobs(Knobs::TUNED, || watch.answered(&engine, &decision, &answer));
             }
             shown(&engine, &decision, &answer);
             apply_answer(&mut engine, &decision, answer).map_err(|fault| fault.to_string())?;
             answers += 1;
             turns = engine.state().turn().number();
         }
-        engine.result().ok_or_else(|| "no decision left".to_owned())
+        let result = engine.result();
+        end = Some(Box::new(engine));
+        result.ok_or_else(|| "no decision left".to_owned())
     })();
     Watched {
         result,
         findings: watch.findings,
         answers,
         turns,
+        end,
     }
 }

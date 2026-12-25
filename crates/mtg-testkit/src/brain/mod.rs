@@ -20,6 +20,7 @@ mod glance;
 pub mod haunt;
 pub mod knobs;
 pub mod naming;
+pub mod needs;
 pub mod priority;
 mod race;
 pub mod satchel;
@@ -27,18 +28,22 @@ pub mod seen;
 pub mod sim;
 pub mod spotlight;
 pub mod suite;
+pub mod table;
 pub mod targets;
 pub mod threat;
 
 use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
+use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::{Decision, Engine};
 
 pub use deep::Deep;
 pub use seen::Seen;
 pub use sim::{Horizon, PACED_WORK, Search, Settings};
+
+use knobs::{Rule, follows};
 
 use crate::bot::RandomBot;
 
@@ -191,13 +196,15 @@ impl HeuristicBot {
     /// `answer` as the table can take it under an attack tax (CR 508.1h): a declaration of attackers is cut back to the
     /// mana the seat surely has, and after backing out of paying for one the next declaration does only what the rules
     /// require, so the seat never declares the same attack again and again.
-    fn payable(&mut self, decision: &Decision, answer: Answer) -> Answer {
+    fn payable(&mut self, decision: &Decision, answer: Answer, table: Option<&Engine>) -> Answer {
         match (&decision.kind, answer) {
             (DecisionKind::DeclareAttackers(options), Answer::DeclareAttackers(attack)) => {
                 if std::mem::take(&mut self.backed_out) {
                     Answer::DeclareAttackers(options.legal_attack())
                 } else {
-                    Answer::DeclareAttackers(crate::bot::affordable_attack(options, &attack))
+                    let attack = crate::bot::affordable_attack(options, &attack);
+                    let answer = Answer::DeclareAttackers;
+                    answer(taken_attack(table, decision, options, attack, answer))
                 }
             }
             (
@@ -206,16 +213,20 @@ impl HeuristicBot {
                     attackers, exert, ..
                 },
             ) => {
+                let exerting = |attack: combat::Attack| {
+                    let sent = |object: &&mtg_core::ids::ObjectId| {
+                        attack.iter().any(|(id, _)| id == *object)
+                    };
+                    let exert = exert.iter().filter(sent).copied().collect();
+                    crate::bot::w11a_declaration(attack, exert)
+                };
                 let attack = if std::mem::take(&mut self.backed_out) {
                     options.legal_attack()
                 } else {
-                    crate::bot::affordable_attack(options, &attackers)
+                    let attack = crate::bot::affordable_attack(options, &attackers);
+                    taken_attack(table, decision, options, attack, exerting)
                 };
-                let exert = exert
-                    .into_iter()
-                    .filter(|object| attack.iter().any(|(attacker, _)| attacker == object))
-                    .collect();
-                crate::bot::w11a_declaration(attack, exert)
+                exerting(attack)
             }
             (DecisionKind::PayMana(options), answer @ Answer::PayMana(PayChoice::Cancel))
                 if options.attack =>
@@ -393,12 +404,28 @@ impl HeuristicBot {
         most: usize,
     ) -> Answer {
         let seen = Seen::new(engine.state(), search.seat());
+        let mut sets = targets::target_sets(&seen, options);
+        if !sets.is_empty() {
+            let fallback = sets[0].clone();
+            if sets.len() == 1 {
+                return sets.swap_remove(0);
+            }
+            return search
+                .best(engine, sets, Horizon::Settle)
+                .map_or(fallback, |(answer, _)| answer);
+        }
         let ranked = targets::rank_targets(&seen, options);
         let wanted = options.min.max(1) as usize;
+        // A player the ranking puts behind the creatures may be one the spell kills.
+        let face = |target: &Target| {
+            follows(Rule::Faces)
+                && matches!(target, Target::Player(player) if !seen.is_teammate(*player))
+        };
         let tries: Vec<Answer> = if wanted == 1 {
-            ranked
+            let (likely, others) = ranked.split_at(most.max(2).min(ranked.len()));
+            likely
                 .iter()
-                .take(most.max(2))
+                .chain(others.iter().filter(|target| face(target)))
                 .map(|target| targets::target_answer(options, vec![*target]))
                 .collect()
         } else {
@@ -521,6 +548,12 @@ impl HeuristicBot {
             {
                 prior.clone()
             }
+            // What a permanent does over many turns shows in no rollout: one that has no reason to wait is cast.
+            (Answer::Priority(PriorityAction::Pass), Answer::Priority(play))
+                if follows(Rule::Late) && priority::last_chance(&seen, window, play) =>
+            {
+                prior.clone()
+            }
             _ => chosen,
         };
         deep::count_search(chosen != prior);
@@ -589,6 +622,36 @@ impl HeuristicBot {
     }
 }
 
+/// `attack` as far as the engine takes it: a taxed attack loses its last creatures until what is left can be paid for (an
+/// attacker taps before its mana could pay); `declared` makes the answer of it.
+fn taken_attack(
+    table: Option<&Engine>,
+    decision: &Decision,
+    options: &mtg_engine::decision::AttackOptions,
+    mut attack: combat::Attack,
+    declared: impl Fn(combat::Attack) -> Answer,
+) -> combat::Attack {
+    let Some(engine) = table.filter(|engine| engine.decision() == Some(decision)) else {
+        return attack;
+    };
+    while !options.cost_of(&attack).symbols().is_empty() {
+        let answer = declared(attack.clone());
+        if crate::bot::apply_answer(&mut engine.clone(), decision, answer).is_ok() {
+            return attack;
+        }
+        let spare = attack
+            .iter()
+            .rposition(|(attacker, _)| !options.required.contains(attacker));
+        let Some(at) = spare else { break };
+        attack.remove(at);
+    }
+    if options.accepts(&attack) {
+        attack
+    } else {
+        options.legal_attack()
+    }
+}
+
 /// Whether `attack` loses the seat the game to the opponents' next attack without winning it first.
 fn exposed(seen: &Seen<'_>, attack: &combat::Attack) -> bool {
     !combat::lethal(seen, attack) && combat::crack_back(seen, attack) >= seen.life(seen.seat())
@@ -628,6 +691,6 @@ impl SeatBrain for HeuristicBot {
             Some(engine) => self.answer(decision, engine),
             None => self.random.choose(decision),
         };
-        self.payable(decision, answer)
+        self.payable(decision, answer, table)
     }
 }
