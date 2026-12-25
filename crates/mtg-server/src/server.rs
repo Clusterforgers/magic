@@ -35,8 +35,8 @@ use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
     api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites, feedback,
-    fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, show_hand, stats, tournaments,
-    tutorial, ws,
+    fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, show_hand, stats,
+    tournaments, tutorial, ws,
 };
 
 struct Inner {
