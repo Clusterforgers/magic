@@ -23,7 +23,12 @@
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Main2" } },
+                  "when": {
+                    "AnyOf": [
+                      { "StepBegins": { "step": "Main1" } },
+                      { "StepBegins": { "step": "Main2" } }
+                    ]
+                  },
                   "this_turn": true,
                   "effects": [
                     {

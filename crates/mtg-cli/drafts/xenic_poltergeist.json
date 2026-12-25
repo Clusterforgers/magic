@@ -27,7 +27,7 @@
                     { "AddType": "Creature" },
                     { "AddType": "Artifact" }
                   ],
-                  "duration": "UntilYourNextTurn"
+                  "duration": "UntilYourNextUpkeep"
                 }
               }
             ]

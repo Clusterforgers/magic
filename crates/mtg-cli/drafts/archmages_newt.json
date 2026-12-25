@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "DealsDamage": { "source": ["This"], "combat": true } },
+            "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "targets": [
               {
                 "what": {

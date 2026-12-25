@@ -40,7 +40,9 @@
         {
           "Activated": {
             "cost": "{1}{U}",
-            "targets": [{ "what": { "Object": [{ "Subtype": "Aura" }] } }],
+            "targets": [
+              { "what": { "Object": [{ "Subtype": "Aura" }, { "AttachedTo": { "Each": [] } }] } }
+            ],
             "effects": [
               {
                 "Choose": {

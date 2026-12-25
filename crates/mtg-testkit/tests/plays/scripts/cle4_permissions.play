@@ -1,0 +1,58 @@
+=== Lobelia: each activation lets one card be played, also when the cards are the same as on an earlier turn
+players 3
+at 5 0 Main1
+bf 0 Mountain*6; Memnite*3; Swamp*4
+hand 0 Lobelia, Defender of Bag End
+lib 1 Shock; Forest*5
+lib 2 Lightning Bolt; Forest*5
+lib 0 Forest*5
+do
+cast Lobelia, Defender of Bag End
+settle
+until 8.Main1
+act Lobelia, Defender of Bag End
+mode 0
+cards Memnite
+settle
+cast exile:Shock > p1
+settle
+cannot exile:Lightning Bolt
+until 9.Main1
+cannot exile:Lightning Bolt
+until 11.Main1
+cannot exile:Lightning Bolt
+act Lobelia, Defender of Bag End
+mode 0
+cards Memnite
+settle
+cast exile:Lightning Bolt > p2
+settle
+life 2 17
+=== Lobelia: a land played is the one card
+players 3
+at 5 0 Main1
+bf 0 Mountain*6; Memnite*3; Swamp*4
+hand 0 Lobelia, Defender of Bag End
+lib 1 Shock; Forest*5
+lib 2 Island; Forest*5
+lib 0 Forest*5
+do
+cast Lobelia, Defender of Bag End
+settle
+until 8.Main1
+act Lobelia, Defender of Bag End
+mode 0
+cards Memnite
+settle
+land exile:Island
+cannot exile:Shock
+=== Serra Paragon: a cast for a dash cost is the one card of the turn
+players 2
+at 5 0 Main1
+bf 0 Mountain*6; Serra Paragon
+gy 0 Zurgo Bellstriker; Memnite
+lib 1 Forest*5
+lib 0 Forest*5
+do
+can gy:Memnite
+cast gy:Zurgo Bellstriker

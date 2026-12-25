@@ -17,8 +17,8 @@
             },
             "if": {
               "All": [
-                "YourTurn",
-                { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] },
+                { "AtTrigger": "YourTurn" },
+                { "AtTrigger": { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] } },
                 {
                   "Any": [
                     { "Matches": { "subject": "This", "selector": [{ "Saddled": "Triggering" }] } },

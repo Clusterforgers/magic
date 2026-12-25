@@ -137,6 +137,7 @@ fn what_they_do(effect: &Effect) -> Option<&'static str> {
         Effect::Fight {
             what: Ref::Target(0),
             with: Ref::Target(1),
+            excess_as: None,
         } => Some("fights"),
         Effect::DealDamage {
             source: Some(Ref::Target(0)),

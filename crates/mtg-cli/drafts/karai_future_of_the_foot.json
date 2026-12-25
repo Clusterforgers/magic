@@ -48,17 +48,13 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
+                    "Matches": {
                       "subject": "This",
-                      "selector": ["EnteredThisTurn", { "CastWith": "Sneak" }],
-                      "op": "Eq",
-                      "right": 0
+                      "selector": ["EnteredThisTurn", { "CastWith": "Sneak" }]
                     }
                   },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }],
-                  "otherwise": [
-                    { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
-                  ]
+                  "then": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }],
+                  "otherwise": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
                 }
               }
             ]

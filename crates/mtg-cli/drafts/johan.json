@@ -17,31 +17,23 @@
                     {
                       "Continuous": {
                         "affected": "This",
-                        "mods": ["CantAttack"],
-                        "duration": "UntilEndOfCombat"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": "Performed",
-                  "then": [
-                    {
-                      "If": {
-                        "condition": { "Matches": { "subject": "This", "selector": ["Untapped"] } },
-                        "then": [
+                        "mods": [
+                          "CantAttack",
                           {
-                            "Continuous": {
-                              "affected": {
-                                "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                              },
-                              "mods": [{ "AddKeyword": "Vigilance" }],
-                              "duration": "UntilEndOfCombat"
+                            "GrantAbility": {
+                              "Static": {
+                                "affected": {
+                                  "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                                },
+                                "mods": [{ "AddKeyword": "Vigilance" }],
+                                "condition": {
+                                  "Matches": { "subject": "This", "selector": ["Untapped"] }
+                                }
+                              }
                             }
                           }
-                        ]
+                        ],
+                        "duration": "UntilEndOfCombat"
                       }
                     }
                   ]

@@ -5,6 +5,9 @@ import { renderForecastTable } from '@/test-utils/forecastTable'
 import type { TableOptions } from '../tableOptions'
 import { withBoss, withBossAttack } from '../dev/devGame'
 import { buildFixture } from '../dev/fixture'
+import { renderTable } from '@/test-utils/tableHarness'
+import { AttackBadges } from './AttackBadges'
+import { CombatProviders } from './CombatProviders'
 
 const PHONE = { width: 390, height: 844 }
 
@@ -99,6 +102,33 @@ describe('an attack at the party in boss mode', () => {
       table.unmount()
     }
   })
+})
+
+describe('the badges of a pod without room for one per attacker', () => {
+  it.each([1, 2])(
+    'count the creatures of all seats in one, each seat in its words, with %i minions',
+    (minions) => {
+      const fixture = withBossAttack(withBoss(buildFixture({ seats: 3 + minions }), minions))
+      const badges = (merged: boolean): HTMLElement[] => {
+        const { container } = renderTable({
+          fixture,
+          options: { attackBadges: true },
+          ui: (
+            <CombatProviders>
+              <AttackBadges seat={0} merged={merged} />
+            </CombatProviders>
+          ),
+        })
+        return [...container.querySelectorAll<HTMLElement>('[data-slot="attack-badge"]')]
+      }
+      const apart = badges(false)
+      const [one, ...others] = badges(true)
+      expect(others).toEqual([])
+      expect(Number(one?.textContent)).toBe(apart.reduce((sum, badge) => sum + Number(badge.textContent), 0))
+      for (const badge of apart)
+        expect(one?.getAttribute('aria-label')).toContain(badge.getAttribute('aria-label') ?? 'none')
+    },
+  )
 })
 
 describe('an attack at the viewer on a table without a boss', () => {

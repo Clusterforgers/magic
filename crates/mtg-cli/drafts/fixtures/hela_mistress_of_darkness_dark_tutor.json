@@ -132,14 +132,17 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 30113,
+  "promo_types": [
+    "universesbeyond"
+  ],
+  "edhrec_rank": 23950,
   "preview": {
     "source": "TheGamer",
     "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
     "previewed_at": "2026-10-09"
   },
   "prices": {
-    "usd": null,
+    "usd": "49.99",
     "usd_foil": null,
     "usd_etched": null,
     "eur": null,

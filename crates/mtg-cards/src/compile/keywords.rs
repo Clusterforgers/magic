@@ -345,7 +345,12 @@ fn plausible(params: Params, rest: &str) -> bool {
 
 /// Whether the text is one keyword with a parameter of its shape.
 fn is_item(item: &str) -> bool {
-    find(item).is_some_and(|found| plausible(found.params, found.rest))
+    find(item).is_some_and(|found| plausible(found.params, found.rest) || modular_sunburst(&found))
+}
+
+/// Whether the keyword is "Modular—Sunburst", modular whose number sunburst counts.
+fn modular_sunburst(found: &Found<'_>) -> bool {
+    found.name == "modular" && found.rest.eq_ignore_ascii_case("\u{2014}sunburst")
 }
 
 /// The pieces of a line between commas and semicolons, as character ranges without the spaces around them.
@@ -463,6 +468,13 @@ pub fn hexproof_quality(word: &str) -> Option<Selector> {
 pub fn read(item: &str) -> Option<Keyword> {
     let found = find(item)?;
     let rest = found.rest;
+    // Sunburst only sets the number of the other ability (CR 702.44c).
+    if modular_sunburst(&found) {
+        return Some(Keyword::MacroX {
+            name: found.name.to_owned(),
+            x: crate::value::Amount::ColorsSpent,
+        });
+    }
     if !plausible(found.params, rest) {
         return None;
     }
@@ -1535,6 +1547,10 @@ mod tests {
         "Kicker {W} and/or {2}{B}",
         &[Keyword::Kicker(mana("{W}")), Keyword::Kicker(mana("{2}{B}"))]
     )]
+    #[case::modular_counted_by_sunburst(
+        "Modular\u{2014}Sunburst",
+        &[Keyword::MacroX { name: "modular".to_owned(), x: crate::value::Amount::ColorsSpent }]
+    )]
     fn an_item_reads_into_a_keyword_for_each_quality(
         #[case] item: &str,
         #[case] expected: &[Keyword],
@@ -1610,6 +1626,8 @@ mod tests {
     #[case::one_mana_value("Protection from odd mana value")]
     #[case::three_creature_types("Protection from creatures with three or more creature types")]
     #[case::noncreature_spells("Protection from noncreature permanent")]
+    #[case::modular_by_another_word("Modular\u{2014}Converge")]
+    #[case::another_keyword_by_sunburst("Bushido\u{2014}Sunburst")]
     fn an_item_with_a_quality_it_does_not_model_reads_as_no_keyword(#[case] item: &str) {
         assert_eq!(read_all(item), None);
     }

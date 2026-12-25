@@ -288,16 +288,17 @@ bf 2 Bog Wraith
 hand 0 Call to the Void
 do
 cast Call to the Void
-settle
-cards Grizzly Bears
-settle
-cards Grizzly Bears
-settle
-cards Bog Wraith
-settle
-cards Grizzly Bears
-settle
-cards Memnite
+resolve
+ask choose-option 1
+opt 0
+ask choose-option 0
+opt 0
+ask choose-option 1
+opt 1
+ask choose-option 2
+opt 1
+ask choose-option 3
+opt 0
 settle
 zone gy 0 Memnite; Call to the Void
 zone gy 1 Grizzly Bears

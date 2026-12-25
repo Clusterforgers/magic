@@ -20,47 +20,22 @@
                 }
               },
               {
-                "RepeatEach": {
-                  "over": { "Each": [{ "Type": "Artifact" }] },
-                  "as": "each",
-                  "effects": [
-                    {
-                      "If": {
-                        "condition": {
-                          "Compare": {
-                            "left": {
-                              "Counters": {
-                                "on": { "Bound": "each" },
-                                "counter": { "Other": "rust" }
-                              }
-                            },
-                            "op": "Ge",
-                            "right": {
-                              "Total": {
-                                "of": [
-                                  { "Is": { "Bound": "each" } },
-                                  {
-                                    "AnyOf": [
-                                      { "In": "Battlefield" },
-                                      { "In": "Hand" },
-                                      { "In": "Library" },
-                                      { "In": "Graveyard" },
-                                      { "In": "Exile" },
-                                      { "In": "Stack" }
-                                    ]
-                                  }
-                                ],
-                                "stat": "ManaValue"
-                              }
-                            }
+                "Destroy": {
+                  "what": {
+                    "Each": [
+                      { "Type": "Artifact" },
+                      {
+                        "Test": {
+                          "left": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                          "op": "Le",
+                          "right": {
+                            "Counters": { "on": "Candidate", "counter": { "Other": "rust" } }
                           }
-                        },
-                        "then": [
-                          { "Destroy": { "what": { "Bound": "each" }, "regenerate": false } }
-                        ]
+                        }
                       }
-                    }
-                  ]
+                    ]
+                  },
+                  "regenerate": false
                 }
               }
             ]

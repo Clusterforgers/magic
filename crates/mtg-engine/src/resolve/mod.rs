@@ -47,7 +47,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-pub use as_one::{AsOne, as_one};
+pub use as_one::{AsOne, Then, as_one};
 pub use asked::{
     AskedAt, AskedPart, asked_at, effect_on_card, effects_from, modes_asked, stack_rules,
 };
@@ -415,6 +415,7 @@ fn scope_of<'a>(
     if let Some(ability) = ability {
         snapshots.push(ability.snapshot());
         snapshots.extend(ability.cause().iter().flat_map(|c| c.snapshots.iter()));
+        snapshots.extend(&ability.attached);
     }
     // A modal ability announced the targets of the modes it chose, one mode after the other; inside a mode
     // `Target(0)` is that mode's first.

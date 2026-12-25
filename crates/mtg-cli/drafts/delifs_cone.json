@@ -17,6 +17,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "Unblocked": { "what": [{ "Is": { "Target": 0 } }] } },
+                  "once": false,
                   "this_turn": true,
                   "effects": [
                     {

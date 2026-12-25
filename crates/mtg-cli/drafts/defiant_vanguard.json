@@ -17,15 +17,13 @@
                   "this_turn": true,
                   "effects": [
                     {
-                      "Together": {
-                        "effects": [
-                          { "Destroy": { "what": "This" } },
-                          {
-                            "Destroy": {
-                              "what": { "Each": [{ "Type": "Creature" }, { "BlockedBy": "This" }] }
-                            }
-                          }
-                        ]
+                      "Destroy": {
+                        "what": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "AnyOf": ["This", { "BlockedThisTurnBy": "This" }] }
+                          ]
+                        }
                       }
                     }
                   ]

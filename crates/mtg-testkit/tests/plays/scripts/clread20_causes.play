@@ -1,0 +1,601 @@
+=== Fertile Thicket: a card of another kind goes to the bottom too
+players 2
+lib 0 Serra Angel; Forest; Shock; Opt; Hill Giant; Island; Island
+hand 0 Fertile Thicket
+do
+land Fertile Thicket
+settle
+y
+cards Forest
+settle
+cards Serra Angel; Shock; Opt; Hill Giant
+settle
+zone lib 0 Forest; Island; Island; Serra Angel; Shock; Opt; Hill Giant
+=== Planar Atlas: only the land stays on top
+players 2
+bf 0 Island*2
+lib 0 Shock; Forest; Opt; Hill Giant; Island
+hand 0 Planar Atlas
+do
+cast Planar Atlas
+settle
+y
+cards Forest
+settle
+until 3.Draw
+settle
+zone hand 0 Forest
+=== Planar Atlas: with no land taken none of the four is drawn next
+players 2
+bf 0 Island*2
+lib 0 Shock; Forest; Opt; Hill Giant; Island; Mountain
+hand 0 Planar Atlas
+do
+cast Planar Atlas
+settle
+y
+cards -
+settle
+until 3.Draw
+settle
+zone hand 0 Island
+=== Silhana Wayfinder: the instant on top goes to the bottom
+players 2
+bf 0 Forest*2
+lib 0 Shock; Grizzly Bears; Opt; Forest; Island; Mountain
+hand 0 Silhana Wayfinder
+do
+cast Silhana Wayfinder
+settle
+cards -
+settle
+until 3.Draw
+settle
+zone hand 0 Island
+=== Munda, Ambush Leader: the cards that are no Ally go to the bottom
+players 2
+bf 0 Mountain*2; Plains*2
+lib 0 Shock; Serra Angel; Opt; Forest; Island; Mountain
+hand 0 Munda, Ambush Leader
+do
+cast Munda, Ambush Leader
+settle
+y
+settle
+cards Shock; Serra Angel; Opt; Forest
+settle
+zone lib 0 Island; Mountain; Shock; Serra Angel; Opt; Forest
+=== Emeria Shepherd: an artifact land in the graveyard is no nonland permanent card
+players 2
+bf 0 Emeria Shepherd
+gy 0 Darksteel Citadel
+hand 0 Forest
+do
+land Forest
+settle
+stack 0
+zone gy 0 Darksteel Citadel
+=== Emeria Shepherd: an artifact is one
+players 2
+bf 0 Emeria Shepherd
+gy 0 Darksteel Citadel; Memnite
+hand 0 Forest
+do
+land Forest
+settle
+refuse target gy:Darksteel Citadel
+target gy:Memnite
+settle
+y
+zone hand 0 Memnite
+=== Archangel Elspeth: an artifact land stays in the graveyard
+players 2
+bf 0 Archangel Elspeth !l8
+gy 0 Darksteel Citadel; Memnite
+do
+act Archangel Elspeth#2
+settle
+count 0 Memnite 1
+zone gy 0 Darksteel Citadel
+=== The Spot, Living Portal: an artifact land is no nonland permanent card
+players 2
+bf 0 Plains*4; Swamp
+gy 0 Darksteel Citadel; Memnite
+hand 0 The Spot, Living Portal
+do
+cast The Spot, Living Portal
+settle
+refuse target - | gy:Darksteel Citadel
+=== Jester's Mask: the hand it gives has as many cards as the one it took
+players 2
+bf 0 Jester's Mask; Island
+hand 1 Shock; Opt
+lib 1 Forest*4
+do
+act Jester's Mask > p1
+settle
+cards Shock; Opt
+settle
+refuse cards Forest
+cards Forest; Forest
+settle
+size hand 1 2
+size lib 1 4
+=== Neverending Torment: it finds as many cards as there are in the hand
+players 2
+bf 0 Swamp*6
+hand 0 Neverending Torment; Shock; Opt
+lib 1 Forest*4
+do
+cast Neverending Torment > p1
+settle
+refuse cards Forest
+cards Forest; Forest
+settle
+size lib 1 2
+=== Triton Tactics: an attacker already tapped stays tapped through its next untap step
+players 2
+at 4 1 Main1
+bf 0 Island; Fog Bank
+bf 1 Hill Giant; Grizzly Bears
+do
+until Att
+attack Hill Giant>0; Grizzly Bears>0
+until Blk
+block Fog Bank>Hill Giant
+settle
+until 6.Main1
+untapped Hill Giant
+=== Triton Tactics: what a target blocked stays tapped, what it did not block untaps
+players 2
+at 4 1 Main1
+bf 0 Island; Fog Bank
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Triton Tactics
+do
+until Att
+attack Hill Giant>0; Grizzly Bears>0
+until Blk
+block Fog Bank>Hill Giant
+pass
+cast Triton Tactics > Fog Bank
+settle
+until 6.Main1
+tapped Hill Giant
+untapped Grizzly Bears
+until 8.Main1
+untapped Hill Giant
+=== Fugitive Codebreaker: its disguise cost is less for each instant and sorcery card in your graveyard
+players 2
+bf 0 Mountain*5
+gy 0 Shock; Shock; Opt; Divination; Grizzly Bears
+lib 0 Island*6
+hand 0 Fugitive Codebreaker; Hill Giant
+do
+cast Fugitive Codebreaker
+opt face down
+settle
+taps 0 3
+faceup ?Fugitive Codebreaker
+settle
+taps 0 5
+size hand 0 3
+=== Xenic Poltergeist: the artifact is a creature through your untap step, no longer
+players 2
+bf 0 Xenic Poltergeist; Rod of Ruin; Hill Giant
+do
+act Xenic Poltergeist > Rod of Ruin
+settle
+pt Rod of Ruin 4/4
+until 2.Main1
+is Rod of Ruin Creature
+until 3.Draw
+isnt Rod of Ruin Creature
+=== Kav Landseeker: the token stays at the end of this turn and goes at the end of your next
+players 2
+bf 0 Mountain*4
+hand 0 Kav Landseeker
+do
+cast Kav Landseeker
+settle
+until 2.Main1
+count 0 Lander 1
+until 3.Main2
+count 0 Lander 1
+until 3.End
+settle
+count 0 Lander 0
+=== Suppress: the cards come back at the end of the next turn of the target, not of this one
+players 2
+bf 0 Swamp*3
+hand 0 Suppress; Grizzly Bears
+do
+cast Suppress > p0
+settle
+size hand 0 0
+until 2.Main1
+size hand 0 0
+until 3.End
+settle
+zone hand 0 Forest; Grizzly Bears
+=== Meandering Towershell: it is back in the attack of your next turn
+players 2
+bf 0 Meandering Towershell
+do
+until Att
+attack Meandering Towershell>1
+settle
+zone exile Meandering Towershell
+until 2.Main1
+zone exile Meandering Towershell
+until 3.Att
+settle
+tapped Meandering Towershell
+attacking Meandering Towershell>1
+until 3.Main2
+life 1 15
+=== Covenant of Minds: the cards go to the graveyard as they are, not milled
+players 2
+bf 0 Island*5
+lib 0 Shock; Opt; Hill Giant; Island*6
+hand 0 Covenant of Minds
+do
+cast Covenant of Minds > p1
+settle
+opt 1
+settle
+zone gy 0 Covenant of Minds; Shock; Opt; Hill Giant
+size hand 0 5
+=== Temporary Truce: two life for each card not drawn
+players 2
+bf 0 Plains*2
+lib 0 Island*5
+lib 1 Island*5
+hand 0 Temporary Truce
+do
+cast Temporary Truce
+settle
+num 1
+settle
+num 0
+settle
+life 0 22
+life 1 24
+size hand 0 1
+=== Captain Rex Nebula: an Equipment becomes a Vehicle and no longer an Equipment
+players 2
+bf 0 Captain Rex Nebula; Basilisk Collar
+do
+until Begin
+target Basilisk Collar
+settle
+is Basilisk Collar Vehicle
+isnt Basilisk Collar Equipment
+=== Borderland Explorer: a player who does not search keeps the library as it is
+players 2
+bf 0 Forest*2
+lib 0 Island*3
+lib 1 Forest*3
+hand 0 Borderland Explorer; Shock
+hand 1 Opt
+do
+cast Borderland Explorer
+settle
+y
+settle
+y
+settle
+n
+settle
+n
+noevent Shuffled
+=== Grim Contest: both deal their damage at once
+players 2
+bf 0 Forest*2; Swamp; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Grim Contest
+do
+cast Grim Contest > Hill Giant | Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+damaged Hill Giant 2
+=== Telemin Performance: the other cards are in the graveyard as the creature enters
+players 2
+bf 0 Island*5
+lib 1 Shock; Opt; Hill Giant; Island
+hand 0 Telemin Performance
+do
+cast Telemin Performance > p1
+settle
+count 0 Hill Giant 1
+zone gy 1 Shock; Opt
+size lib 1 1
+=== Necrotic Plague: only a creature of an opponent, not of a teammate, takes it
+players 4
+teams teams
+at 5 0 Main1
+bf 0 Swamp
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+bf 3 Serra Angel
+bf 0 Necrotic Plague !a1.0
+do
+until 6.Upkeep
+settle
+refuse target Serra Angel
+target Hill Giant
+settle
+attached Necrotic Plague to Hill Giant
+count 0 Necrotic Plague 1
+=== Bend or Break: an opponent of each player chooses, never a teammate
+players 4
+teams teams
+bf 0 Mountain*4
+bf 1 Island*2
+hand 0 Bend or Break
+do
+cast Bend or Break
+settle
+refuse opt 2
+opt 0
+settle
+=== Simic Guildmage: an Aura on a player is no target, one on a permanent is
+players 2
+bf 0 Simic Guildmage; Island*2; Swamp*5; Hill Giant; Wild Growth !a0.1
+bf 1 Grizzly Bears
+hand 0 Curse of Thirst
+do
+cast Curse of Thirst > p1
+settle
+act Simic Guildmage
+refuse target Curse of Thirst
+target Wild Growth
+settle
+=== Tajuru Paragon: a kindred card shares its type
+players 2
+bf 0 Forest*5
+lib 0 Shock; Crib Swap; Island*6
+hand 0 Tajuru Paragon
+do
+cast Tajuru Paragon
+costs 0
+settle
+refuse cards Shock
+cards Crib Swap
+settle
+zone hand 0 Crib Swap
+=== Yannik, Scavenging Sentinel: X is the power the creature had
+players 2
+bf 0 Forest*2; Plains*3; Grizzly Bears !p2; Hill Giant
+hand 0 Yannik, Scavenging Sentinel
+do
+cast Yannik, Scavenging Sentinel
+settle
+target p0
+settle
+cards Grizzly Bears
+settle
+target Hill Giant
+settle
+on Hill Giant +1/+1 4
+=== Fugitive of the Judoon: without an artifact the Human stays and nothing is searched
+players 2
+bf 0 Fugitive of the Judoon; Mountain*2
+do
+until 3.Main1
+settle
+act Clue
+settle
+until 5.Main1
+settle
+count 0 Human 1
+count 0 Alien Rhino 1
+noevent Shuffled
+=== Fugitive of the Judoon: a Human and an artifact are exiled together for the search
+players 2
+bf 0 Fugitive of the Judoon
+do
+until 3.Main1
+settle
+until 5.Main1
+settle
+y
+settle
+count 0 Human 0
+count 0 Clue 0
+event Shuffled
+=== Arcbound Wanderer: its counters go on an artifact creature as it dies
+players 2
+bf 0 Plains; Island; Swamp; Mountain; Forest*2; Memnite; Mountain*2
+hand 0 Arcbound Wanderer; Shatter
+do
+cast Arcbound Wanderer
+settle
+on Arcbound Wanderer +1/+1 5
+cast Shatter > Arcbound Wanderer
+settle
+target Memnite
+settle
+y
+settle
+on Memnite +1/+1 5
+=== Divine Intervention: the game is a draw as the last counter goes
+players 2
+bf 0 Plains*8
+hand 0 Divine Intervention
+do
+cast Divine Intervention
+settle
+until 3.Upkeep
+settle
+until 5.Upkeep
+settle
+left 0
+left 1
+=== Liberated Livestock: only an Aura that can enchant the token is offered
+players 2
+bf 0 Liberated Livestock; Swamp*3
+hand 0 Murder; Holy Strength; Curse of Thirst
+do
+cast Murder > Liberated Livestock
+settle
+y
+settle
+=== Kotose, the Silent Spider: any of the exiled cards may be played, one of them
+players 2
+bf 0 Swamp*3; Island*5; Mountain
+gy 1 Shock
+hand 1 Shock; Opt
+lib 1 Shock; Forest*3
+hand 0 Kotose, the Silent Spider
+do
+cast Kotose, the Silent Spider
+settle
+target gy:Shock
+settle
+cards Shock
+settle
+cards Shock
+settle
+size exile 3
+can exile:Shock~1
+can exile:Shock~2
+can exile:Shock~3
+cast exile:Shock~2 > p1
+settle
+life 1 18
+cannot exile:Shock
+=== Hold for Ransom: its controller draws as they sacrifice it
+players 2
+at 4 1 Main1
+bf 0 Hold for Ransom !a1.0
+bf 1 Grizzly Bears; Forest*7
+lib 0 Island*4
+do
+act Grizzly Bears
+settle
+size hand 0 1
+zone gy 0 Hold for Ransom
+=== The Spot, Living Portal: the permanent and the card in the graveyard are both exiled, and both come back
+players 2
+bf 0 Plains*4; Swamp; Mountain*3
+bf 1 Grizzly Bears
+gy 0 Memnite
+hand 0 The Spot, Living Portal; Lightning Bolt; Shock
+do
+cast The Spot, Living Portal
+settle
+target Grizzly Bears | gy:Memnite
+settle
+size exile 2
+cast Lightning Bolt > The Spot, Living Portal
+settle
+cast Shock > The Spot, Living Portal
+settle
+zone hand 1 Grizzly Bears
+zone hand 0 Memnite
+=== Next of Kin: a creature card of lesser mana value comes, and the Aura follows at the end step
+players 2
+bf 0 Hill Giant; Next of Kin !a0.0; Mountain
+hand 0 Lightning Bolt; Grizzly Bears; Serra Angel
+do
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+count 0 Grizzly Bears 1
+count 0 Next of Kin 0
+until End
+settle
+attached Next of Kin to Grizzly Bears
+=== Next of Kin: with nothing lesser to put, the Aura stays in the graveyard
+players 2
+bf 0 Hill Giant; Next of Kin !a0.0; Mountain
+hand 0 Lightning Bolt; Serra Angel
+do
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+until End
+settle
+zone gy 0 Hill Giant; Next of Kin; Lightning Bolt
+=== Suppress: another player has the cards back at the end of their next turn, and only once
+players 2
+bf 0 Swamp*3
+hand 0 Suppress
+hand 1 Grizzly Bears; Hill Giant
+do
+cast Suppress > p1
+settle
+size hand 1 0
+until 2.Main2
+size exile 2
+until 2.End
+settle
+zone hand 1 Grizzly Bears; Hill Giant; Forest
+size exile 0
+=== Cemetery Puca: it becomes a copy of the creature that died
+players 2
+bf 0 Cemetery Puca; Mountain; Island
+bf 1 Hill Giant
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+count 0 Hill Giant 1
+count 0 Cemetery Puca 0
+=== Loamcrafter Faun: as many cards come back as lands were discarded
+players 2
+bf 0 Forest*3
+hand 0 Loamcrafter Faun; Forest; Island
+gy 0 Grizzly Bears; Hill Giant; Shock
+do
+cast Loamcrafter Faun
+settle
+cards Forest; Island
+settle
+target gy:Grizzly Bears; gy:Hill Giant
+settle
+size hand 0 2
+=== Miasma Demon: as many creatures shrink as cards were discarded
+players 2
+bf 0 Swamp*6
+bf 1 Grizzly Bears; Memnite; Hill Giant
+hand 0 Miasma Demon; Forest; Island
+do
+cast Miasma Demon
+settle
+cards Forest; Island
+settle
+target Grizzly Bears; Memnite
+settle
+count 1 Grizzly Bears 0
+count 1 Memnite 0
+pt Hill Giant 3/3
+=== Turntimber Symbiosis: a cheap creature comes with three counters, and every other card goes to the bottom
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Shock; Grizzly Bears; Opt; Hill Giant; Island*3; Divination; Mountain
+do
+cast Turntimber Symbiosis
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+until 3.Main1
+zone hand 0 Divination
+=== Turntimber Symbiosis: a creature of mana value four comes without them
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Shock; Grizzly Bears; Opt; Hill Giant; Island*3; Divination; Mountain
+do
+cast Turntimber Symbiosis
+settle
+cards Hill Giant
+settle
+pt Hill Giant 3/3

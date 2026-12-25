@@ -21,7 +21,13 @@
               },
               {
                 "Continuous": {
-                  "affected": { "Bound": "rest" },
+                  "affected": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "ControlledBy": "Triggering" },
+                      { "Not": { "Is": { "Bound": "chosen" } } }
+                    ]
+                  },
                   "mods": ["CantAttack"],
                   "duration": "UntilEndOfTurn"
                 }

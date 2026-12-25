@@ -176,6 +176,7 @@ fn our_event(name: &str) -> Option<&'static str> {
         | "AttacksPlayer"
         | "PlayerAttacks"
         | "GroupAttacksAt"
+        | "Clread17GroupAttacksWalker"
         | "AttacksPlayerOrPlaneswalker" => "attack",
         "SpellCast" => "cast",
         "DealsDamage" | "Damage" => "dmg",

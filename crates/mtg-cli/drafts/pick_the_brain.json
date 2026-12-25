@@ -55,20 +55,7 @@
                         "as": "picked3"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "picked3" } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
-                      "op": "Ge",
-                      "right": 4
-                    }
-                  },
-                  "then": [
+                    { "Exile": { "what": { "Bound": "picked3" } } },
                     {
                       "Choose": {
                         "from": {
@@ -85,20 +72,7 @@
                         "as": "picked4"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "picked4" } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
-                      "op": "Ge",
-                      "right": 4
-                    }
-                  },
-                  "then": [
+                    { "Exile": { "what": { "Bound": "picked4" } } },
                     {
                       "Search": {
                         "of": { "Target": 0 },

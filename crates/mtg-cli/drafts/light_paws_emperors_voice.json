@@ -27,7 +27,7 @@
                       "Search": {
                         "filter": [
                           { "Subtype": "Aura" },
-                          "CanEnchantSource",
+                          { "CanEnchant": "This" },
                           {
                             "Compare": {
                               "stat": "ManaValue",

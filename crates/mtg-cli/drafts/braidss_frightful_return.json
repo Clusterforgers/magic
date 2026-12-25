@@ -63,20 +63,7 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "Draw": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }]
+                  "then": [{ "Draw": {} }, { "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }]
                 }
               }
             ]

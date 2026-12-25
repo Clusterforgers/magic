@@ -1,4 +1,4 @@
-// Goal: a permanent or a card of the viewer's hand, graveyard or command zone with an activatable ability is marked legal like a hand card and named "Activate <ability>", a click activates it or, when the card has several plays, opens a chooser at the card that picks one by mouse or keyboard and closes on Escape, Tab, a press outside or a second click on the card; a mana ability the payment taps is no play while an announced one (a d20 roll) is, an opponent's card is never marked.
+// Goal: a permanent or a card of the viewer's hand, graveyard or command zone with an activatable ability is marked legal like a hand card and named "Activate <ability>", a click activates it or, when the card has several plays, opens a chooser at the card that picks one by mouse or keyboard and closes on Back, Escape, Tab, a press outside or a second click on the card; a mana ability the payment taps is no play while an announced one (a d20 roll) is, an opponent's card is never marked.
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { indexById } from '@/play/view'
@@ -259,6 +259,7 @@ describe('a permanent with several abilities', () => {
   type Table = ReturnType<typeof renderAbilities>
   const CLOSES: [string, (table: Table) => Promise<void>][] = [
     ['Escape', async ({ user }) => user.keyboard('{Escape}')],
+    ['Back', async ({ user }) => user.click(screen.getByRole('button', { name: 'Back' }))],
     ['Tab', async ({ user }) => user.keyboard('{Tab}')],
     ['a second click on the card', async ({ user, card }) => user.click(card(creature.id))],
   ]

@@ -28,14 +28,12 @@
                   "then": [
                     {
                       "DelayedTrigger": {
-                        "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-                        "until": "Forever",
-                        "effects": [{ "Destroy": { "what": { "Target": 0 }, "regenerate": false } }]
-                      }
-                    },
-                    {
-                      "DelayedTrigger": {
-                        "when": { "Untapped": { "what": ["This"] } },
+                        "when": {
+                          "AnyOf": [
+                            { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+                            { "Untapped": { "what": ["This"] } }
+                          ]
+                        },
                         "until": "Forever",
                         "effects": [{ "Destroy": { "what": { "Target": 0 }, "regenerate": false } }]
                       }

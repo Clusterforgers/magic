@@ -7,7 +7,48 @@
       "name": "Archpriest of Shadows",
       "oracle_fingerprint": "b0e7da7c6e1d0e6a826896947b749fc5",
       "abilities": [
-        { "Keyword": { "Backup": { "count": 1 } } },
+        {
+          "Keyword": {
+            "Backup": {
+              "count": 1,
+              "abilities": [
+                { "Keyword": "Deathtouch" },
+                {
+                  "Triggered": {
+                    "when": {
+                      "AnyOf": [
+                        {
+                          "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true }
+                        },
+                        {
+                          "DealsDamage": {
+                            "source": ["This"],
+                            "to": { "Each": [{ "Type": "Battle" }] },
+                            "combat": true
+                          }
+                        }
+                      ]
+                    },
+                    "targets": [
+                      {
+                        "what": {
+                          "Object": [
+                            { "Type": "Creature" },
+                            { "OwnedBy": "You" },
+                            { "In": "Graveyard" }
+                          ]
+                        }
+                      }
+                    ],
+                    "effects": [
+                      { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
         { "Keyword": "Deathtouch" },
         {
           "Triggered": {

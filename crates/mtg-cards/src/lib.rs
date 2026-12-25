@@ -10,6 +10,7 @@ pub mod assemble;
 pub mod binds;
 pub mod builtin;
 pub mod card;
+pub mod causes;
 pub mod companion;
 pub mod compile;
 pub mod cost;

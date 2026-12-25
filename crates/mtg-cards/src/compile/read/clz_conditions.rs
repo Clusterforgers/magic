@@ -67,6 +67,12 @@ impl Script<'_> {
         };
         let (left, op, right) = (&compare["left"], &compare["op"], &compare["right"]);
         let one = some(op, right);
+        let excess = |(known, what): &(String, Value)| {
+            known == super::clz_amounts::EXCESS && *left == json!({ "Bound": what })
+        };
+        if one && place.lets.iter().any(excess) {
+            found.extend(self.lit(place, "excess damage was dealt this way"));
+        }
         if let Some(sel) = left.get("Count").and_then(Value::as_array) {
             if one || (op == "Eq" && *right == json!(1)) {
                 found.extend(self.where_it_is(sel, place));

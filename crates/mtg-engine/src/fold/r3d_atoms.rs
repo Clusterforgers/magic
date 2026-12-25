@@ -123,6 +123,28 @@ fn completed_dungeons_are_read_for_each_player(#[case] mine: u32, #[case] theirs
     assert_eq!(completed(Ref::Opponents), i64::from(theirs));
 }
 
+#[rstest]
+#[case::none(&[], 0)]
+#[case::the_same_one_twice(&[1, 1], 1)]
+#[case::three_of_two_names(&[0, 1, 0], 2)]
+fn clread17_a_dungeon_completed_again_is_no_other_name(#[case] done: &[u8], #[case] names: i64) {
+    let mut game = table();
+    for dungeon in done {
+        *game.w11d.completed.entry(ME).or_insert(0) += 1;
+        game.w11d
+            .completed_named
+            .entry(ME)
+            .or_default()
+            .insert(*dungeon);
+    }
+    let read = |what| tallied(&game, Ref::You, what);
+    assert_eq!(read(TurnTally::Clread17DungeonsNamed), names);
+    assert_eq!(
+        read(TurnTally::DungeonsCompleted),
+        i64::try_from(done.len()).unwrap()
+    );
+}
+
 /// The creatures that attacked the reader in this combat: attacks counted, filtered to those that attacked "you".
 fn attacked_you(state: &GameState, reader: PlayerId) -> i64 {
     let filter = Selector(vec![Pred::DidThisTurn {

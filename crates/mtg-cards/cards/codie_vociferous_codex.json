@@ -43,7 +43,7 @@
                   "this_turn": true,
                   "effects": [
                     {
-                      "RevealUntil": {
+                      "ExileUntil": {
                         "filter": [
                           { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                           {
@@ -54,12 +54,10 @@
                             }
                           }
                         ],
-                        "as": "found",
-                        "revealed_as": "revealed2"
+                        "as": "found_moved3",
+                        "exiled_as": "rest_moved4"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "found" }, "as": "found_moved3" } },
-                    { "Exile": { "what": { "Bound": "revealed2" }, "as": "rest_moved4" } },
                     {
                       "Rule": {
                         "rule": {
@@ -76,7 +74,11 @@
                     {
                       "Move": {
                         "what": {
-                          "Each": [{ "Is": { "Bound": "rest_moved4" } }, { "In": "Exile" }]
+                          "Each": [
+                            { "Is": { "Bound": "rest_moved4" } },
+                            { "Not": { "Is": { "Bound": "found_moved3" } } },
+                            { "In": "Exile" }
+                          ]
                         },
                         "to": { "Library": { "place": "Bottom", "order": "Random" } }
                       }

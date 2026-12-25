@@ -13,8 +13,7 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               { "Choose": { "from": { "Each": [{ "In": "Graveyard" }] }, "as": "card" } },
-              { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } },
-              { "Remember": { "what": { "Bound": "exiled" }, "slot": "exiled" } }
+              { "Exile": { "what": { "Bound": "card" } } }
             ]
           }
         },
@@ -29,7 +28,9 @@
             "if": {
               "Matches": {
                 "subject": "Triggering",
-                "selector": [{ "SharesType": { "Remembered": { "on": "This", "slot": "exiled" } } }]
+                "selector": [
+                  { "SharesType": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
+                ]
               }
             },
             "effects": [

@@ -1,0 +1,51 @@
+=== Evelyn: the cards another player's Evelyn exiled are not yours
+players 3
+at 5 0 Main1
+bf 0 Vampire Bats; Swamp*6; Evelyn, the Covetous
+bf 1 Evelyn, the Covetous; Island*6
+hand 0 Vampire Nighthawk
+lib 0 Shock; Swamp*5
+lib 1 Lightning Bolt; Island*5
+lib 2 Giant Growth; Forest*5
+do
+cast Vampire Nighthawk
+settle
+size exile 3
+can exile:Shock
+can exile:Lightning Bolt
+until 6.Main1
+cannot exile:Shock
+cannot exile:Lightning Bolt
+=== Evelyn: back on the battlefield as another one, she lets you play what the first one exiled
+players 2
+at 5 0 Main1
+bf 0 Swamp*9; Island; Evelyn, the Covetous
+hand 0 Vampire Nighthawk; Unsummon; Swamp
+lib 0 Forest*5
+lib 1 Lightning Bolt; Island*5
+do
+cast Vampire Nighthawk
+settle
+can exile:Lightning Bolt
+cast Unsummon > Evelyn, the Covetous
+settle
+cannot exile:Lightning Bolt
+cast Evelyn, the Covetous
+settle
+can exile:Lightning Bolt
+=== Haldan: only what you exiled
+players 3
+at 5 0 Main1
+bf 0 Haldan, Avid Arcanist; Island*3; Pako, Arcane Retriever
+bf 1 Haldan, Avid Arcanist; Island*3
+lib 0 Forest*5
+lib 1 Lightning Bolt; Island*5
+lib 2 Shock; Forest*5
+do
+until Att
+attack Pako, Arcane Retriever>1
+until 5.Main2
+can exile:Lightning Bolt
+until 6.Main1
+cannot exile:Lightning Bolt
+cannot exile:Shock

@@ -401,6 +401,10 @@ function durationWords(
         : ` while its controller controls ${n.card(source.id)} and it stays tapped`,
     UntilOpponentBecomesMonarch: ' until an opponent becomes the monarch',
     NextUntapStep: " through its controller's next untap step",
+    Clread17UntilExilesAnother:
+      source === null
+        ? ' until its source exiles another card'
+        : ` until another card is exiled with ${n.card(source.id)}`,
     UntilTurnSkipped: ' until the turn it skips',
     UntilSkipped: ' until the step or combat it skips',
     UntilSkippedThisTurn: ' until the step or combat it skips this turn',

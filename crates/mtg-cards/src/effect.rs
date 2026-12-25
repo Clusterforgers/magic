@@ -1573,6 +1573,10 @@ pub enum Effect {
         what: Ref,
         /// The creature it fights.
         with: Ref,
+        /// The name the excess damage dealt to the creatures `with` names is kept under, for `Amount::Bound` in the steps
+        /// after it ("When excess damage is dealt to the creature an opponent controls this way").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        excess_as: Option<String>,
     },
     /// "Venture into the dungeon" (CR 701.49): the player enters the first room of a dungeon they choose, or moves one
     /// room down along an arrow; "venture into Undercity" (`undercity`) enters only Undercity.
@@ -2451,6 +2455,22 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         about: Option<Ref>,
     },
+    /// Each player `who` names chooses one of the objects face down, in turn order from the active player, and the choices
+    /// are revealed together once all are made ("you and target opponent each secretly choose a creature that player
+    /// controls. Then those choices are revealed", CR 101.4). A player with nothing to choose from chooses nothing.
+    ChooseObjectsSecretly {
+        /// Who chooses.
+        #[serde(
+            default = "Ref::each_player",
+            skip_serializing_if = "Ref::is_each_player"
+        )]
+        who: Ref,
+        /// The objects chosen from; `Ref::Chooser` in it is the player who chooses.
+        from: Ref,
+        /// The name the chosen objects are bound to, each once.
+        #[serde(rename = "as")]
+        bind: String,
+    },
     /// Each player `who` names chooses a whole number from `min` up, the controller first and the others in turn order;
     /// secret numbers are chosen face down and revealed together ("each player secretly chooses a number 0 or greater").
     /// The highest number is remembered under `bind` (`Amount::ChosenAs`), the players who chose it are bound to
@@ -2836,7 +2856,7 @@ pub enum Effect {
     /// The source notes the type and amount of the mana spent to pay this activation cost, in place of what it noted
     /// before ("Note the type of mana spent to pay this activation cost"); `Produce::R112Noted` reads it.
     R112NoteManaSpent,
-    /// The source notes the word the resolution chose under this name ("Note a creature type that hasn't been noted for
+    /// The source notes the word or card name the resolution chose under this name ("Note a creature type that hasn't been noted for
     /// this Saga"): the notes stay with the permanent until it leaves (`ValueKind::R112CreatureTypeNotNoted` reads them).
     R112NoteChosen(String),
     /// Changes a rule of the game for a while.

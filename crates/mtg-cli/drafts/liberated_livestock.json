@@ -82,7 +82,8 @@
                                 "Each": [
                                   { "AnyOf": [{ "In": "Hand" }, { "In": "Graveyard" }] },
                                   { "OwnedBy": "You" },
-                                  { "Subtype": "Aura" }
+                                  { "Subtype": "Aura" },
+                                  { "CanEnchant": { "Bound": "token" } }
                                 ]
                               },
                               "as": "aura"

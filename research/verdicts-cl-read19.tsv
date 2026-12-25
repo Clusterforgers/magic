@@ -1,0 +1,147 @@
+number	slug	verdict	fault	fixed
+3261	dance_of_many	right		
+3262	nezumi_shortfang_stabwhisker_the_odious	right		
+3263	dust_of_moments	right		
+3265	long_rest	right		
+3268	demilich	right		
+3269	tempt_with_glory	edge	the counters of the opponents who accepted are put on at once, not once for each	fixed
+3273	brave_the_wilds	right		
+3275	qasali_ambusher	right		
+3277	lumbering_battlement	right		
+3280	veiled_ascension	wrong	a face-down permanent that enters was not judged face down, so it got no flying counter (engine)	fixed (replace/mp6_entering.rs)
+3281	triumph_of_gerrard	right		
+3282	april_oneil_hacktivist	right		
+3283	false_cure	right		
+3287	raving_dead	right		
+3288	conundrum_sphinx	right		
+3290	caterwauling_boggart	right		
+3293	titanias_song	edge	the effect does not last to the end of the turn once the Song has left	open (clread19b)
+3295	the_three_seasons	right		
+3296	toluz_clever_conductor	right		
+3298	outmaneuver	right		
+3300	kill_switch	edge	artifacts that come later stay tapped as well	fixed
+3302	epicenter	right		
+3311	the_dragon_kami_reborn_dragon_kamis_egg	right		
+3312	viral_spawning	right		
+3314	devouring_greed	right		
+3318	expose_the_culprit	wrong	the cards are turned face down without ward and can not be turned up for their mana cost: they are not cloaked	fixed
+3320	debt_of_loyalty	edge	regenerating by another shield this turn gives control as well	open (clread19a)
+3321	foraging_wickermaw	edge	its mana ability uses the stack	open (gn1e2)
+3322	aetherborn_marauder	right		
+3323	midnight_oil	right		
+3324	armored_kincaller	right		
+3325	rakdos_the_defiler	right		
+3328	magus_of_the_jar	right		
+3329	counterlash	right		
+3330	spelljack	right		
+3332	blood_hypnotist	right		
+3333	neyam_shai_murad	right		
+3335	nyleas_presence	right		
+3337	whirlpool_drake	right		
+3338	desdemona_freedoms_edge	right		
+3340	absorbing_man	right		
+3343	graveyard_trespasser_graveyard_glutton	right		
+3346	nihiloor	right		
+3348	nahiri_the_unforgiving	edge	the creature may attack a planeswalker or battle instead of a player	fixed
+3350	mirror_of_fate	right		
+3351	reweave	right		
+3352	blue_dragon	right		
+3353	psychotic_episode	right		
+3355	rampaging_raptor	right		
+3356	xanders_pact	right		
+3358	parnesse_the_subtle_brush	right		
+3359	undiscovered_paradise	wrong	returns with a trigger in the upkeep, untapped, so it makes mana once more	fixed: it stays tapped until the trigger returns it
+3360	fatal_fissure	right		
+3361	say_its_name	right		
+3365	samurai_of_the_pale_curtain	right		
+3367	reckless_velocitaur	right		
+3368	goblin_bangchuckers	right		
+3373	emrakuls_evangel	wrong	the creature itself is not counted among the sacrificed ones: one token too few	fixed
+3375	song_of_inspiration	right		
+3376	compelling_deterrence	right		
+3377	all_suns_dawn	right		
+3379	mega_flare	right		
+3381	lim_duls_hex	right		
+3382	souls_of_the_faultless	right		
+3383	spore_cloud	right		
+3385	ral_izzet_viceroy	right		
+3386	steamcore_scholar	right		
+3390	tawnos_urzas_apprentice	right		
+3391	blast_of_genius	right		
+3393	sway_of_the_stars	right		
+3394	circu_dimir_lobotomist	right		
+3395	skyway_robber	right		
+3396	jaya_ballard_task_mage	right		
+3397	pinnacle_starcage	right		
+3400	incriminate	right		
+3401	vengevine	right		
+3403	rose_tyler	right		
+3404	sauron_dino_devotee	right		
+3405	cybernetica_datasmith	right		
+3406	moment_of_glory	right		
+3407	possessed_portal	right		
+3410	bloodbond_march	right		
+3412	way_of_the_warlord	right		
+3414	trench_gorger	right		
+3415	skeletal_swarming	right		
+3417	raphael_most_attitude	right		
+3419	bag_of_devouring	right		
+3421	electric_seaweed	right		
+3422	getaway_barrel	right		
+3424	agonizing_remorse	right		
+3425	greenbelt_rampager	right		
+3427	urzas_rage	right		
+3428	mercurial_transformation	right		
+3429	secret_invasion	wrong	the enchanted creature never becomes a copy	fixed; the copy ends when the Aura moves as well
+3431	turtles_in_time	right		
+3432	vesuvan_doppelganger	right		
+3434	exotic_pets	right		
+3435	phenomenon_investigators	right		
+3436	faces_of_the_past	right		
+3438	sasaya_orochi_ascendant_sasayas_essence	right		
+3440	path_of_mettle_metzali_tower_of_triumph	right		
+3442	allure_of_the_unknown	right		
+3448	slimefoots_survey	right		
+3449	xathrid_gorgon	right		
+3451	angrath_minotaur_pirate	right		
+3452	death_or_glory	right		
+3456	keldon_firebombers	right		
+3457	melira_the_living_cure	right		
+3458	selective_adaptation	right		
+3460	wildfire_howl	right		
+3461	aphetto_dredging	edge	the creature type is chosen as the spell resolves, so targets of different types are allowed	open (clread19d); selective_snare has the same
+3462	muse_vortex	right		
+3466	winters_chill	right		
+3468	phyrexian_furnace	wrong	the bottom card of a graveyard was looked for in a library: nothing is exiled	fixed (Pred Clread19BottomOfGraveyard)
+3470	rites_of_spring	right		
+3475	skull_rend	right		
+3478	unwilling_vessel	right		
+3479	tsagan_raider_warlord	right		
+3481	nascent_metamorph	right		
+3482	skullcage	right		
+3483	conduit_of_storms_conduit_of_emrakul	right		
+3484	infinite_reflection	edge	copies the creature enchanted as the trigger resolves, not the one it entered attached to	open (clread19e)
+3486	obsidian_fireheart	right		
+3487	alpha_brawl	right		
+3493	ray_of_command	right		
+3498	cathedral_membrane	wrong	the attackers it blocked are looked for after it died, so no damage is dealt	fixed
+3499	blood_of_the_martyr	wrong	all damage goes to you, with no choice	fixed (Redirect.optional)
+3500	curse_of_the_werefox	right		
+3501	the_archimandrite	right		
+3512	hour_of_eternity	right		
+3514	ascent_of_the_worthy	right		
+3515	kaima_the_fractured_calm	right		
+3520	nahiri_storm_of_stone	right		
+3521	goddric_cloaked_reveler	right		
+3522	nahiris_wrath	right		
+3523	vengeful_strangler_strangling_grasp	edge	the player who loses life is looked up after the enchanted permanent was sacrificed	fixed
+3524	freelance_muscle	right		
+3525	nemesis_phoenix	right		
+3526	diminishing_returns	right		
+3528	isu_the_abominable	right		
+3529	clockwork_hydra	edge	deals the damage although the Hydra has left and no counter was removed	fixed, with exemplar_of_strength, noosegraf_mob, ashling_the_pilgrim, coalition_relic, sarulf_realm_eater, dawn_of_a_new_age, cocoon and woeleecher
+3531	eureka	right		
+3532	blinding_powder	right		
+3534	wolf_strike	right		
+3537	wanderwine_farewell	right		
+3539	the_super_hero_civil_war	right		

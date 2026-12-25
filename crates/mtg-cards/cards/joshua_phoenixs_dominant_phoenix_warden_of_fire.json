@@ -70,9 +70,14 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
+              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": { "under": "You" } } } },
               { "Exile": { "what": "This", "as": "exiled" } },
-              { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "under": "You" } }
+                }
+              }
             ]
           }
         },

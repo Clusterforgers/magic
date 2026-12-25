@@ -1,6 +1,7 @@
 //! Goal: the read-back of round 15 pack e15c says "you may blight 1" for an optional blight, and "if this spell's
 //! additional cost was paid", "if a Dragon was beheld" and "if evidence was collected" for the paid additional cost of a
-//! spell whose one additional cost is that cost; another count, cost, subtype or a negated condition reads `Differs`.
+//! spell whose one additional cost is that cost; another count or a negated
+//! condition reads `Differs`, and a cost or a subtype the text does not name is `Invalid`.
 use std::collections::BTreeSet;
 
 use rstest::rstest;
@@ -60,7 +61,7 @@ const EVIDENCE: &str = "As an additional cost to cast this spell, you may collec
     json!({"Not": "AdditionalCostPaid"}),
     Verdict::Mismatch
 )]
-#[case::evidence_for_a_blight(EVIDENCE, json!([{"Blight": 1}]), json!("AdditionalCostPaid"), Verdict::Mismatch)]
+#[case::evidence_for_a_blight(EVIDENCE, json!([{"Blight": 1}]), json!("AdditionalCostPaid"), Verdict::Invalid)]
 #[case::beheld(
     BEHELD,
     json!([{"Behold": {"filter": [{"Subtype": "Dragon"}]}}]),
@@ -71,7 +72,7 @@ const EVIDENCE: &str = "As an additional cost to cast this spell, you may collec
     BEHELD,
     json!([{"Behold": {"filter": [{"Subtype": "Goblin"}]}}]),
     json!("AdditionalCostPaid"),
-    Verdict::Mismatch
+    Verdict::Invalid
 )]
 #[case::beheld_and_exiled(
     BEHELD,

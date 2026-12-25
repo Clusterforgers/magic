@@ -4481,6 +4481,9 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::IntoLibrary { optional: true, .. }) => {
                 self.r6008_library_wanted(at, candidate)
             }
+            Action::Replace(ReplaceBy::Redirect { optional: true, .. }) => {
+                self.clread19_redirect_wanted(at, candidate)
+            }
             _ if matches!(candidate.origin, Origin::Commander(_)) => {
                 self.may_go_to_command_zone(at, candidate)
             }
@@ -5032,6 +5035,7 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod clread19_redirect;
 mod clread7_barred;
 mod copied_counters;
 mod cost_counters;

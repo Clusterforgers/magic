@@ -7,7 +7,38 @@
       "name": "Bright-Palm, Soul Awakener",
       "oracle_fingerprint": "8fbf05403ca3d48658f98c881299846c",
       "abilities": [
-        { "Keyword": { "Backup": { "count": 1 } } },
+        {
+          "Keyword": {
+            "Backup": {
+              "count": 1,
+              "abilities": [
+                {
+                  "Triggered": {
+                    "when": { "Attacks": { "what": ["This"] } },
+                    "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+                    "effects": [
+                      { "MultiplyCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
+                      {
+                        "Continuous": {
+                          "affected": { "Target": 0 },
+                          "mods": [
+                            {
+                              "CantBeBlockedBy": [
+                                { "Type": "Creature" },
+                                { "Compare": { "stat": "Power", "op": "Le", "to": 2 } }
+                              ]
+                            }
+                          ],
+                          "duration": "UntilEndOfTurn"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
         {
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },

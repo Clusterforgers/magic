@@ -28,24 +28,9 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "Is": { "Bound": "exiled_moved" } },
-                          {
-                            "AnyOf": [
-                              { "In": "Battlefield" },
-                              { "In": "Hand" },
-                              { "In": "Library" },
-                              { "In": "Graveyard" },
-                              { "In": "Exile" },
-                              { "In": "Stack" }
-                            ]
-                          },
-                          { "Type": "Creature" },
-                          { "ControlledBy": "You" }
-                        ]
-                      },
+                    "CountOf": {
+                      "subject": { "Bound": "exiled_moved" },
+                      "selector": [{ "ControlledBy": "You" }],
                       "op": "Ge",
                       "right": 1
                     }

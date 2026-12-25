@@ -382,8 +382,9 @@ pub enum Pred {
         /// The card types that count.
         types: Vec<mtg_core::card::CardType>,
     },
-    /// Is an Aura card that could enchant the source ("an Aura card in your hand that could enchant this creature", CR 303.4).
-    CanEnchantSource,
+    /// Is an Aura card that could enchant one of the objects the reference names ("an Aura card in your hand that
+    /// could enchant this creature", "that could enchant that creature", CR 303.4).
+    CanEnchant(Ref),
     /// Is a permanent that one of the Auras the reference names could be attached to now ("another permanent it can
     /// enchant", CR 303.4, 701.3b).
     EnchantableBy(Ref),
@@ -413,6 +414,9 @@ pub enum Pred {
     /// reference names (CR 607.2a), as its `exiled` memory kept for that player holds it (`Effect::Remember` with `per`): "cards
     /// they exiled with ~"; outside a permission or a look, the player is the controller.
     R114ExiledByThem(Ref),
+    /// Is a card in exile that one of the players the reference names exiled: the controller of the spell or ability that
+    /// exiled it ("if it was exiled by an ability you controlled", "cards you exiled"), whatever becomes of its source.
+    ExiledBy(Ref),
     /// Is a creature on the battlefield that one of the cards the reference names is encoded on, which has not left since (cipher, CR 702.99).
     EncodedWith(Ref),
     /// Is the creature one of the cards the reference names haunts (CR 702.55b): the card lies in exile, exiled haunting
@@ -431,6 +435,9 @@ pub enum Pred {
     /// Is a creature that one of the creatures the reference names enlisted this combat (CR 702.154a): "add its power to
     /// this creature's".
     R114EnlistedBy(Ref),
+    /// Is a card in a graveyard that its owner discarded this turn, cycled ones and one whose madness was not used
+    /// included ("all cards in your graveyard that you cycled or discarded this turn").
+    DiscardedThisTurn,
     /// Is a card in a graveyard that a mill put there this turn ("a land card in a graveyard that was milled this turn").
     MilledThisTurn,
     /// Is a card in a graveyard that a surveil by a player the reference names put there this turn ("cards in your
@@ -602,6 +609,8 @@ pub enum Pred {
     /// Has the land type at this place among the basic land types the controller of the source chose as it entered
     /// ("lands of the first chosen type", Illusionary Terrain).
     NthChosenLandType(u8),
+    /// Has one of the card names the source noted (`Effect::R112NoteChosen`): "a name chosen for this enchantment".
+    Clread17NotedName,
     /// Has the card name the controller of the source chose as the source entered the battlefield.
     ChosenName,
     /// Matches the value the resolution remembered under the name (`Effect::ChooseValue`): has the colour, the creature,
@@ -761,6 +770,8 @@ pub enum Pred {
     BottomOfLibrary,
     /// Is the top card of its owner's graveyard.
     TopOfGraveyard,
+    /// Is the bottom card of its owner's graveyard ("exile the bottom card of target player's graveyard").
+    Clread19BottomOfGraveyard,
     /// Is the topmost creature card of its owner's graveyard.
     TopCreatureOfGraveyard,
     /// Is among the topmost `count` cards of its owner's graveyard that `among` selects ("the top three black cards of
@@ -1086,6 +1097,10 @@ mod tests {
     #[case::top(Pred::TopOfLibrary, r#""TopOfLibrary""#)]
     #[case::bottom(Pred::BottomOfLibrary, r#""BottomOfLibrary""#)]
     #[case::top_grave(Pred::TopOfGraveyard, r#""TopOfGraveyard""#)]
+    #[case::clread19_bottom_grave(
+        Pred::Clread19BottomOfGraveyard,
+        r#""Clread19BottomOfGraveyard""#
+    )]
     #[case::blocked_by(Pred::BlockedBy(Ref::This), r#"{"BlockedBy":"This"}"#)]
     #[case::blocks(Pred::Blocks(Ref::This), r#"{"Blocks":"This"}"#)]
     #[case::targeted_by(Pred::TargetedBy(Ref::Triggering), r#"{"TargetedBy":"Triggering"}"#)]

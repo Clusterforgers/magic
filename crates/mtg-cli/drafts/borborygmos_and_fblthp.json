@@ -39,26 +39,7 @@
                     {
                       "Let": {
                         "as": "number2",
-                        "amount": {
-                          "Times": {
-                            "by": 2,
-                            "of": {
-                              "Count": [
-                                { "Is": { "Bound": "discarded" } },
-                                {
-                                  "AnyOf": [
-                                    { "In": "Battlefield" },
-                                    { "In": "Hand" },
-                                    { "In": "Library" },
-                                    { "In": "Graveyard" },
-                                    { "In": "Exile" },
-                                    { "In": "Stack" }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
+                        "amount": { "Times": { "by": 2, "of": { "Bound": "discarded~moved" } } }
                       }
                     },
                     {

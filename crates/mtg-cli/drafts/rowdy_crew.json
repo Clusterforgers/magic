@@ -13,7 +13,88 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               { "Draw": { "count": 3 } },
-              { "Discard": { "count": 2, "random": true, "as": "discarded" } }
+              { "Discard": { "count": 2, "random": true, "as": "discarded" } },
+              {
+                "If": {
+                  "condition": {
+                    "Any": [
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Artifact" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Battle" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Creature" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Enchantment" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Instant" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Kindred" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Land" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Planeswalker" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "Type": "Sorcery" }],
+                          "op": "Ge",
+                          "right": 2
+                        }
+                      }
+                    ]
+                  },
+                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } }]
+                }
+              }
             ]
           }
         }

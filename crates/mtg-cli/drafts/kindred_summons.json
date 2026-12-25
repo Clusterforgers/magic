@@ -49,7 +49,7 @@
                     {
                       "Move": {
                         "what": { "Bound": "revealed3" },
-                        "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                        "to": { "Library": { "place": "Shuffled" } }
                       }
                     },
                     { "Shuffle": {} }

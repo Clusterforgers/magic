@@ -502,7 +502,7 @@ fn ep24_rule_costs(
         let cost = way.cost(printed).map(|cost| match spend_as {
             SpendAs::AnyType => cost.paid_by_any_mana(),
             SpendAs::AnyColor => cost.paid_by_any_color(),
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor => cost,
+            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => cost,
         });
         // A next-spell rule lets any mana pay the mana cost itself, not a cost paid in its place.
         let cost = match way.alternative {
@@ -1150,7 +1150,7 @@ fn granted_before_required(
                 SpendAs::AnyType => Some(cost.paid_by_any_mana()),
                 SpendAs::AnyColor => Some(cost.paid_by_any_color()),
                 // The payment itself carries which mana pays what (`Spend::r111_pays`).
-                SpendAs::Normal | SpendAs::ColorlessAsAnyColor => None,
+                SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => None,
             },
             instant: true,
             variant: 0,

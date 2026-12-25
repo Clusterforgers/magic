@@ -1,0 +1,332 @@
+=== Archmage's Newt: combat damage to a player gives flashback, damage to a creature does not
+players 2
+bf 0 Archmage's Newt; Mountain
+bf 1 Memnite
+gy 0 Shock
+do
+until Att
+attack Archmage's Newt>1
+pass
+pass
+block Memnite>Archmage's Newt
+until 1.Main2
+cannot gy:Shock
+until 3.Att
+attack Archmage's Newt>1
+pass
+pass
+pass
+pass
+target gy:Shock
+settle
+can gy:Shock
+=== Grand Abolisher: a cycling ability of a card in a hand stays open
+players 2
+bf 0 Grand Abolisher
+bf 1 Island*2; Mogg Fanatic
+hand 1 Cloud of Faeries
+do
+pass
+refuse act Mogg Fanatic#0 > p0
+act hand:Cloud of Faeries#0
+=== Yuriko: during combat an opponent and its controller cast nothing and activate no ability but one for mana
+players 2
+bf 0 Yuriko, Blade of the Mighty; Mountain; Mogg Fanatic; Mind Stone
+hand 0 Shock
+do
+can Shock
+until Begin
+cannot Shock
+refuse act Mogg Fanatic#0 > p1
+mana Mind Stone
+until 1.Main2
+can Shock
+=== Hawkeye: each payment is one mode and the targets follow the payment
+players 2
+bf 0 Hawkeye, Master Marksman; Mountain*2
+bf 1 Memnite
+do
+until Att
+attack Hawkeye, Master Marksman>1
+settle
+ask choose-number 0
+num 2
+settle
+ask choose-mode 0
+=== Lagrella: your own creature comes back with two counters, an opponent's without
+players 3
+bf 0 Grizzly Bears; Forest; Plains; Island; Swamp*3
+bf 1 Hill Giant
+hand 0 Lagrella, the Magpie; Murder
+do
+cast Lagrella, the Magpie
+settle
+target Grizzly Bears; Hill Giant
+settle
+count 0 Grizzly Bears 0
+count 1 Hill Giant 0
+cast Murder > Lagrella, the Magpie
+settle
+on Grizzly Bears +1/+1 2
+on Hill Giant +1/+1 0
+count 1 Hill Giant 1
+=== Oath of Kaya: two planeswalkers attacked by three creatures are two attacks
+players 2
+at 2 1 Main1
+bf 0 Oath of Kaya; Ajani, Valiant Protector; Liliana, Death Mage
+bf 1 Grizzly Bears; Hill Giant; Memnite
+do
+until Att
+attack Grizzly Bears>Ajani, Valiant Protector; Memnite>Ajani, Valiant Protector; Hill Giant>Liliana, Death Mage
+settle
+life 1 16
+life 0 24
+=== Ludevic: a teammate's lost life counts and its controller's does not
+players 4
+teams teams
+bf 0 Ludevic, Necro-Alchemist; Mountain*2
+hand 0 Shock*2
+lib 0 Forest; Forest
+do
+cast Shock > p0
+settle
+until 1.End
+settle
+size hand 0 1
+=== Merieke Ri Berit: the creature is destroyed when she leaves
+players 2
+bf 0 Merieke Ri Berit; Swamp*3
+bf 1 Hill Giant
+hand 0 Murder
+do
+act Merieke Ri Berit#1 > Hill Giant
+settle
+count 0 Hill Giant 1
+cast Murder > Merieke Ri Berit
+settle
+zone gy 1 Hill Giant
+=== Creeping Dread: a teammate that shares a type loses no life
+players 4
+teams teams
+at 4 3 End
+bf 0 Creeping Dread
+hand 0 Shock
+hand 1 Shock
+hand 2 Shock
+hand 3 Forest
+do
+until 5.Upkeep
+settle
+size hand 2 0
+life 1 17
+life 2 20
+life 3 20
+=== Feather and Beamsplitter Mage: only what the spell could target is offered
+players 2
+bf 0 Beamsplitter Mage; Grizzly Bears; White Knight; Swamp*3
+hand 0 Doom Blade
+do
+cast Doom Blade > Beamsplitter Mage
+settle
+refuse cards White Knight
+=== Manifold Insights: each opponent chooses a card not chosen before
+players 3
+bf 0 Island*3
+hand 0 Manifold Insights
+lib 0 Shock; Grizzly Bears; Memnite; Forest*7; Mountain
+do
+cast Manifold Insights
+settle
+ask choose-cards 1
+cards Shock
+ask choose-cards 2
+refuse cards Shock
+cards Grizzly Bears
+settle
+size hand 0 2
+size lib 0 9
+=== Tunnel Vision: the named card is on top and the cards above it in the graveyard
+players 2
+bf 0 Island*6
+hand 0 Tunnel Vision
+lib 1 Shock; Forest; Hill Giant; Memnite; Mountain
+do
+cast Tunnel Vision > p1
+settle
+name Hill Giant
+settle
+zone gy 1 Shock; Forest
+size lib 1 3
+=== Thranduil's Decree: a permanent spell is exiled and free, an instant is countered alone
+players 2
+bf 0 Island*12
+bf 1 Mountain*8
+hand 0 Thranduil's Decree*2
+hand 1 Hill Giant; Shock
+at 2 1 Main1
+do
+cast Hill Giant
+pass
+cast Thranduil's Decree > stack:Hill Giant
+settle
+zone exile Hill Giant
+cast Shock > p0
+pass
+cast Thranduil's Decree > stack:Shock
+settle
+zone gy 1 Shock
+until 3.Main1
+can exile:Hill Giant
+=== Mimeoplasm, Revered One: three counters for each card, then a copy that is 0/0
+players 2
+bf 0 Swamp*4; Forest*5; Island
+gy 0 Hill Giant; Memnite; Grizzly Bears
+hand 0 Mimeoplasm, Revered One
+do
+cast Mimeoplasm, Revered One
+num 2
+settle
+cards Hill Giant; Memnite
+settle
+pt Mimeoplasm, Revered One 6/6
+act Mimeoplasm, Revered One#1 > exile:Hill Giant
+settle
+pt Hill Giant 6/6
+=== Dermotaxi: it becomes the card exiled as it entered
+players 2
+bf 0 Island*2; Memnite; Grizzly Bears
+gy 0 Hill Giant
+hand 0 Dermotaxi
+do
+cast Dermotaxi
+settle
+act Dermotaxi#1
+settle
+pt Hill Giant 3/3
+=== Sutured Ghoul: it is as big as the cards exiled as it entered
+players 2
+bf 0 Swamp*7
+gy 0 Hill Giant; Memnite
+hand 0 Sutured Ghoul
+do
+cast Sutured Ghoul
+settle
+cards Hill Giant; Memnite
+settle
+pt Sutured Ghoul 4/4
+=== Superior Foes of Spider-Man: the card stays playable when they are gone
+players 2
+bf 0 Superior Foes of Spider-Man; Mountain*8; Swamp*3
+hand 0 Hill Giant; Murder
+lib 0 Memnite; Forest
+do
+cast Hill Giant
+settle
+y
+settle
+can exile:Memnite
+cast Murder > Superior Foes of Spider-Man
+settle
+can exile:Memnite
+=== Superior Foes of Spider-Man: the next card exiled ends the permission for the first
+players 2
+bf 0 Superior Foes of Spider-Man; Mountain*8
+hand 0 Hill Giant*2
+lib 0 Memnite; Ornithopter; Island
+do
+cast Hill Giant
+settle
+y
+settle
+can exile:Memnite
+cast Hill Giant
+settle
+y
+settle
+cannot exile:Memnite
+can exile:Ornithopter
+=== Superior Foes of Spider-Man: a second one's card ends nothing of the first
+players 2
+bf 0 Superior Foes of Spider-Man*2; Mountain*8
+hand 0 Hill Giant
+lib 0 Memnite; Ornithopter; Island
+do
+cast Hill Giant
+settle
+y
+settle
+y
+settle
+can exile:Memnite
+can exile:Ornithopter
+=== Decoy Gambit: each controller decides for the creature it controls
+players 3
+bf 0 Island*3
+bf 1 Hill Giant
+bf 2 Memnite
+hand 0 Decoy Gambit
+lib 0 Forest; Forest; Forest
+do
+cast Decoy Gambit > Hill Giant; Memnite
+settle
+ask choose-option 1
+opt 0
+ask choose-option 2
+opt 1
+settle
+size hand 0 1
+count 1 Hill Giant 1
+count 2 Memnite 0
+=== Beluna Grandsquall: the Adventure side costs its price
+players 2
+bf 0 Beluna Grandsquall // Seek Thrills; Mountain
+hand 0 Bonecrusher Giant // Stomp
+do
+cannot Bonecrusher Giant
+=== Day of the Moon: each chapter goads the creatures of every name chosen
+players 2
+bf 0 Mountain*3
+bf 1 Hill Giant; Grizzly Bears; Memnite
+hand 0 Day of the Moon
+do
+cast Day of the Moon
+settle
+name Hill Giant
+settle
+until 3.Main1
+settle
+name Grizzly Bears
+settle
+until 4.Att
+refuse attack Grizzly Bears>0
+attack Hill Giant>0; Grizzly Bears>0
+=== Animate Artifact: the artifact is a creature of its mana value for as long as it is enchanted
+players 2
+bf 0 Mind Stone; Island*4
+hand 0 Animate Artifact
+do
+cast Animate Artifact > Mind Stone
+settle
+pt Mind Stone 2/2
+is Mind Stone Artifact
+until 2.Main1
+pt Mind Stone 2/2
+=== Opalescence: each other enchantment is as big as its mana value
+players 2
+bf 0 Opalescence; Oath of Kaya
+bf 1 Tide of War
+do
+pt Oath of Kaya 3/3
+pt Tide of War 6/6
+=== Furious Rise: the card exiled stays playable in a later turn until the next one
+players 2
+bf 0 Furious Rise; Craw Wurm
+lib 0 Memnite; Forest; Ornithopter; Forest
+do
+until 2.Main1
+until 3.Main1
+can exile:Memnite
+until 4.Main1
+until 5.Main1
+cannot exile:Memnite
+can exile:Ornithopter

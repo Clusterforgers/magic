@@ -2,7 +2,8 @@
 //! drops `Other`, a trigger whose printed text has no "may" is not optional, a cost count relative to the caster stays a
 //! gap; and the read-back accepts the Oracle wordings of the same rules ("If you do", "an additional counter", "another
 //! card", "a commander", an alternative cost from hand, a token's name, "the power of", "its owner", "your combat step",
-//! "enchanted land") while a rule of another meaning still reads `Mismatch`.
+//! "enchanted land") while a rule of another meaning still reads `Mismatch`, and
+//! one with a number or a counter the text lacks is `Invalid`.
 use std::collections::BTreeSet;
 
 use rstest::rstest;
@@ -250,7 +251,7 @@ fn venom(target: &str) -> Value {
 #[case::bones(SORCERY, BONES, bones(&json!("Hand")), Verdict::Accepted)]
 #[case::bones_both_back(SORCERY, BONES, bones(&json!({"Battlefield": {}})), Verdict::Mismatch)]
 #[case::fury(SORCERY, FURY, fury(2), Verdict::Accepted)]
-#[case::fury_three(SORCERY, FURY, fury(3), Verdict::Mismatch)]
+#[case::fury_three(SORCERY, FURY, fury(3), Verdict::Invalid)]
 #[case::lita(
     "Artifact Creature \u{2014} Artificer",
     LITA,
@@ -277,10 +278,10 @@ fn venom(target: &str) -> Value {
     "Legendary Planeswalker \u{2014} Jeska",
     JESKA,
     jeska("+1/+1"),
-    Verdict::Mismatch
+    Verdict::Invalid
 )]
 #[case::wombat(CREATURE, WOMBAT, wombat(1), Verdict::Accepted)]
-#[case::wombat_two(CREATURE, WOMBAT, wombat(2), Verdict::Mismatch)]
+#[case::wombat_two(CREATURE, WOMBAT, wombat(2), Verdict::Invalid)]
 #[case::cinnamon(CREATURE, CINNAMON, cinnamon(0), Verdict::Accepted)]
 #[case::cinnamon_one(CREATURE, CINNAMON, cinnamon(1), Verdict::Mismatch)]
 #[case::berta(CREATURE, BERTA, berta(false), Verdict::Accepted)]

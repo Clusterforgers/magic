@@ -40,8 +40,8 @@ use crate::modifiers::{
 use crate::view::{
     AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView, CopyView,
     DungeonView, GivesView, Granter, LoyaltyAbilityView, MergedCardView, ObjectView, PermanentView,
-    PlayerView, PriorityView, StateView, StickerSheetView, StickerView, TableView, TokenOfferView,
-    TriggerView, TurnView, ZoneView,
+    PileGoalView, PlayerView, PriorityView, StateView, StickerSheetView, StickerView, TableView,
+    TokenOfferView, TriggerView, TurnView, ZoneView,
 };
 use crate::wording::activated_views;
 use crate::wording_memo::{row_words, rules_words_of};
@@ -1006,6 +1006,15 @@ impl PlayerView {
                     .collect()
             },
             graveyard: zone_view(state, viewer, Zone::Graveyard(seat)),
+            graveyard_goals: mtg_engine::pile_goals::pile_goals(state, seat, seat == viewer)
+                .into_iter()
+                .map(|goal| PileGoalView {
+                    what: goal.what,
+                    have: goal.have,
+                    need: goal.need,
+                    cards: goal.cards,
+                })
+                .collect(),
             command: command_view(state, viewer, seat),
             satchel: state.satchel(seat),
             attraction_deck: count(state.attraction_deck(seat).len()),

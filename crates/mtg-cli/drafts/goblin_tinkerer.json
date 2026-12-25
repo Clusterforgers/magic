@@ -15,6 +15,7 @@
               { "Destroy": { "what": { "Target": 0 } } },
               {
                 "DealDamage": {
+                  "source": { "Target": 0 },
                   "to": "This",
                   "amount": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                 }

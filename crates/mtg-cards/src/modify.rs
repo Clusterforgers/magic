@@ -460,6 +460,10 @@ pub enum Duration {
     /// becomes a Swamp until its controller's next untap step"): it ends as that player's next turn begins. Only a
     /// continuous effect lasts this way.
     UntilItsControllersNextUntapStep,
+    /// Until the ability's source exiles another card and lets it be played the same way ("until you exile another card
+    /// with ~"): a rule with this duration ends as the same source begins the next one, whether or not the source is
+    /// still where it was. Only the permission to cast or play lasts this way.
+    Clread17UntilExilesAnother,
     /// Until the turn it makes a player skip has been skipped ("skip your next turn", CR 614.10): only the rule that a
     /// player skips a turn lasts this long.
     UntilTurnSkipped,
@@ -572,7 +576,7 @@ pub struct CastPermission {
     /// What a spell cast through it gets: "If you cast a spell this way, that artifact enters tapped."
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub riders: Vec<CastRider>,
-    /// At most this many of the objects `only` names may be cast or played through it, all told, while it lasts ("Until
+    /// At most this many cards (of the objects `only` names, when it names some) may be cast or played through it, all told, while it lasts ("Until
     /// end of turn, you may play one of those cards", "You may play up to two of those cards until the end of your next
     /// turn"); any number when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -647,6 +651,9 @@ pub enum SpendAs {
     /// Colorless mana pays a colored symbol as well, every other mana pays what its type says (CR 609.4b); on a permission to
     /// cast only ("you may spend colorless mana as though it were mana of any color to cast that spell").
     ColorlessAsAnyColor,
+    /// Mana from a snow source pays a colored symbol as well, every other mana pays what its type says (CR 609.4b); on a
+    /// permission to cast only ("you may spend mana from snow sources as though it were mana of any color").
+    SnowAsAnyColor,
 }
 
 impl SpendAs {

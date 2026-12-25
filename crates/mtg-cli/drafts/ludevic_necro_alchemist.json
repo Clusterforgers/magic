@@ -15,7 +15,7 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Tallied": { "who": "Opponents", "what": "LifeLost" } },
+                      "left": { "Tallied": { "who": "OtherPlayers", "what": "LifeLost" } },
                       "op": "Gt",
                       "right": 0
                     }

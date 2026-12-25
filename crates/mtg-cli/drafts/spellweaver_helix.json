@@ -21,16 +21,7 @@
                 "bounds": { "min": 2, "max": 2 }
               }
             ],
-            "effects": [
-              {
-                "May": {
-                  "effects": [
-                    { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
-                    { "Remember": { "what": { "Bound": "exiled" }, "slot": "imprinted" } }
-                  ]
-                }
-              }
-            ]
+            "effects": [{ "May": { "effects": [{ "Exile": { "what": { "Target": 0 } } }] } }]
           }
         },
         {
@@ -38,7 +29,7 @@
             "when": {
               "SpellCast": {
                 "what": [
-                  { "SharesName": { "Remembered": { "on": "This", "slot": "imprinted" } } },
+                  { "SharesName": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                   { "Not": "Token" }
                 ]
               }
@@ -53,7 +44,7 @@
                           "Compare": {
                             "left": {
                               "Count": [
-                                { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
+                                { "ExiledWith": "This" },
                                 { "SharesName": "Triggering" },
                                 { "In": "Exile" }
                               ]
@@ -67,7 +58,7 @@
                             "CopyCard": {
                               "what": {
                                 "Each": [
-                                  { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
+                                  { "ExiledWith": "This" },
                                   { "Not": { "SharesName": "Triggering" } },
                                   { "In": "Exile" }
                                 ]
@@ -85,7 +76,7 @@
                           "Compare": {
                             "left": {
                               "Count": [
-                                { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
+                                { "ExiledWith": "This" },
                                 { "SharesName": "Triggering" },
                                 { "In": "Exile" }
                               ]
@@ -97,12 +88,7 @@
                         "then": [
                           {
                             "CopyCard": {
-                              "what": {
-                                "Each": [
-                                  { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                                  { "In": "Exile" }
-                                ]
-                              },
+                              "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                               "as": "copy2"
                             }
                           },

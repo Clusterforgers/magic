@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ObjectView } from '@/protocol/generated'
 import { card, forest } from '@/test-utils/cards'
-import { sourceCounts } from './untappedSources'
+import { sourceCounts, sourceTotal } from './untappedSources'
 
 type Colour = 'White' | 'Blue' | 'Black' | 'Red' | 'Green' | 'Colorless'
 const land = (produces: Colour, over: Partial<ObjectView> = {}) =>
@@ -33,5 +33,8 @@ describe('sourceCounts', () => {
     ],
   ])('%s', (_, objects, expected) => {
     expect(sourceCounts(objects, 0)).toEqual(expected)
+    // One figure for all of them counts each source once, whatever it makes.
+    const usable = expected.every((count) => count === 0) ? 0 : objects.length
+    expect(sourceTotal(objects, 0)).toBe(usable)
   })
 })

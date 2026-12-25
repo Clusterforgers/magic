@@ -23,18 +23,11 @@
               },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "walker" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
+                  "condition": { "Matches": { "subject": { "Bound": "walker" }, "selector": [] } },
                   "then": [
                     {
                       "DealDamage": {
-                        "to": { "Bound": "player" },
+                        "to": { "Bound": "walker" },
                         "amount": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
                       }
                     }
@@ -42,7 +35,7 @@
                   "otherwise": [
                     {
                       "DealDamage": {
-                        "to": { "Bound": "walker" },
+                        "to": { "Bound": "player" },
                         "amount": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
                       }
                     }

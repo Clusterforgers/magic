@@ -13,6 +13,8 @@
             "mods": [{ "ModifyPT": { "power": 2, "toughness": 2 } }, { "AddKeyword": "Haste" }]
           }
         },
+        { "Rule": { "rule": { "Cant": { "who": "Attached", "action": "Sacrifice" } } } },
+        { "Static": { "affected": "Attached", "mods": [{ "CantAttackYou": "Both" }] } },
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "Opponents" } },
@@ -46,9 +48,7 @@
             ]
           }
         },
-        { "Keyword": { "Equip": "{3}" } },
-        { "Rule": { "rule": { "Cant": { "who": "Attached", "action": "Sacrifice" } } } },
-        { "Static": { "affected": "Attached", "mods": [{ "CantAttackYou": "Both" }] } }
+        { "Keyword": { "Equip": "{3}" } }
       ]
     }
   ]

@@ -408,6 +408,13 @@ describe('the table', () => {
     expect(sent()).toEqual({ ChooseCards: [] })
   })
 
+  it('says that a permanent copying nothing enters as itself', async () => {
+    const { user, sent } = mount(mine, 0, 1, 'Choose a creature for this to enter as a copy of.')
+    expect(screen.queryByRole('button', { name: 'None' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Enter as itself' }))
+    expect(sent()).toEqual({ ChooseCards: [] })
+  })
+
   it('lists only the cards it does not draw, and waits for Confirm where some lie in a list', async () => {
     const { cards, user, confirm, sent } = mount([mine[0] as ObjectId, yard[0] as ObjectId], 1, 1)
     expect(cards()).toHaveLength(1)

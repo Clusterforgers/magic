@@ -544,7 +544,7 @@ fn permanents(ctx: &Ctx, effect: &Effect) -> Option<String> {
             phrase::who(ctx, to)
         ),
         Effect::Transform { what } => format!("transform {}", phrase::who(ctx, what)),
-        Effect::Fight { what, with } => format!(
+        Effect::Fight { what, with, .. } => format!(
             "{} fights {}",
             phrase::who(ctx, what),
             phrase::who(ctx, with)

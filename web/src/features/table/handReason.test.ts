@@ -1,9 +1,17 @@
-// Goal: a hand card the priority offer leaves out gets a note with the server's reason when the offer names one, else the reason the table can tell from public state (sorcery speed outside the viewer's main phase or with a spell on the stack, a land after the land of the turn, a spell that costs more than every source and the pool could make) and "not now" otherwise, a card outside the hand the server names gets its note too, a card blocked by a rule is labelled by that rule and keeps its source for the press, an offered card gets none, and every reason has a label and a line.
+// Goal: a hand card the priority offer leaves out gets a note with the server's reason when the offer names one, else the reason the table can tell from public state (sorcery speed outside the viewer's main phase or with a spell on the stack, a land after the land of the turn, a spell that costs more than every source and the pool could make) and "not now" otherwise, a card outside the hand the server names gets its note too, a card whose ninjutsu waits says when it works, a card blocked by a rule is labelled by that rule and keeps its source for the press, an offered card gets none, and every reason has a label and a line.
 import { describe, expect, it } from 'vitest'
 import { must } from '@/test-utils/batches'
 import { ME, miniView, momentOf, MY_FOREST, MY_HAND_CARD } from '@/test-utils/miniTable'
 import type { ManaCost, ObjectView, PriorityOptions, StateView, Why } from '@/protocol/generated'
-import { blockerOf, handNotes, manaAtHand, REASON_WORDS, reasonLabel, unplayableReason } from './handReason'
+import {
+  blockerOf,
+  handNotes,
+  ninjutsuNotes,
+  manaAtHand,
+  REASON_WORDS,
+  reasonLabel,
+  unplayableReason,
+} from './handReason'
 import type { Blocker } from './prompt/marks'
 import type { HandReason, Unplayable } from './handReason'
 
@@ -208,6 +216,39 @@ describe('handNotes', () => {
       line: 'Needs {4} with {2} commander tax: you have 2 mana available.',
       blocked: {},
     })
+  })
+})
+
+describe('a card with ninjutsu', () => {
+  const note = (keywords: string[], reason: Unplayable, over: Partial<PriorityOptions> = {}) => {
+    const view = viewOf({ ...MAIN, step: 'DeclareAttackers' })
+    const card = cardOf(view, ['Creature'], { keywords })
+    const options = { ...NONE, unplayable: [{ card: MY_HAND_CARD, reason }], ...over }
+    return handNotes(view, { [MY_HAND_CARD]: card }, options).get(MY_HAND_CARD)?.hint
+  }
+
+  it.each<[string[], Unplayable, string]>([
+    [['Ninjutsu'], 'Timing', 'After blocks'],
+    [['Commander ninjutsu'], 'Mana', 'After blocks'],
+    [['Ninjutsu'], 'Restricted', REASON_WORDS.Restricted.label],
+    [['Flying'], 'Timing', REASON_WORDS.Timing.label],
+  ])('%j out of reach for %s says "%s"', (keywords, reason, hint) => {
+    expect(note(keywords, reason)).toBe(hint)
+  })
+
+  it('says the same while attackers are declared, and only of a card with ninjutsu', () => {
+    const view = viewOf(MAIN)
+    const cards = [['Ninjutsu'], ['Flying']].map((keywords, at) => ({
+      ...cardOf(view, ['Creature'], { keywords }),
+      id: at,
+    }))
+    const notes = ninjutsuNotes([...cards, undefined])
+    expect([...notes].map(([id, note]) => [id, note.hint])).toEqual([[0, 'After blocks']])
+  })
+
+  it('keeps the reason of the cast while its ninjutsu can be used', () => {
+    const usable = { abilities: [{ object: MY_HAND_CARD, ability: 0 }] }
+    expect(note(['Ninjutsu'], 'Timing', usable)).toBe(REASON_WORDS.Timing.label)
   })
 })
 

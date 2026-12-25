@@ -20,7 +20,7 @@
                   "over": {
                     "Each": [
                       { "Subtype": "Aura" },
-                      "CanEnchantSource",
+                      { "CanEnchant": "This" },
                       { "Not": { "AttachedTo": "This" } }
                     ]
                   },
@@ -39,7 +39,7 @@
                   "from": {
                     "Each": [
                       { "Subtype": "Aura" },
-                      "CanEnchantSource",
+                      { "CanEnchant": "This" },
                       { "OwnedBy": "You" },
                       { "AnyOf": [{ "In": "Hand" }, { "In": "Graveyard" }] }
                     ]
@@ -49,7 +49,7 @@
                     "max": {
                       "Count": [
                         { "Subtype": "Aura" },
-                        "CanEnchantSource",
+                        { "CanEnchant": "This" },
                         { "OwnedBy": "You" },
                         { "AnyOf": [{ "In": "Hand" }, { "In": "Graveyard" }] }
                       ]

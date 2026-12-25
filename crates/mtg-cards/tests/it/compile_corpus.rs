@@ -7,16 +7,18 @@ use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use mtg_cards::Caps;
 use mtg_cards::ability::Ability;
 use mtg_cards::card::{Card, ImplStatus};
 use mtg_cards::compile::{
-    ClauseKind, Compiled, clx_says, compile, either_way_pair_texts, equip_line, escalate_cost,
-    escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
+    ClauseKind, Compiled, clx_says, compile, cza_pair_says, either_way_pair_texts, equip_line,
+    escalate_cost, escalate_reads, forecast_lines, own_names, r304b_triple_texts, reinforce_line,
     same_written_text, static_pair_texts, written_variants,
 };
 use mtg_cards::cost::CostItem;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::load::Library;
+use mtg_cards::proposal::{Verdict, check_exact};
 use mtg_cards::refs::Pred;
 use mtg_cards::support::PrintedCard;
 use mtg_cards::trigger::TriggerPattern;
@@ -383,18 +385,36 @@ fn written_toward(ability: &Ability, text: &str) -> bool {
     )
 }
 
+/// Whether the checker reads the whole card back as its text.
+fn is_verified(
+    printed: &PrintedCard,
+    by_hand: &Card,
+    library: &Library,
+    names: &BTreeSet<String>,
+) -> bool {
+    let rules = mtg_cards::load::canonical(by_hand);
+    let report = check_exact(&rules, printed, library, names, &Caps::everything());
+    report.verdict() == Verdict::Accepted && report.summary() == "ACCEPTED Verified"
+}
+
 /// Every spell, triggered or mana ability of a hand-written file that the renderer can write is
 /// written as the text of the card: the clauses of its kind, on the same face.
 #[test]
 fn the_renderer_writes_the_hand_written_abilities_as_the_cards_text() {
     let library = hand_written();
+    let names: BTreeSet<String> = (printed().iter())
+        .map(|card| card.name.to_lowercase())
+        .collect();
     let mut rendered = 0;
     let mut missing = Vec::new();
     for (printed, compiled) in compiled_corpus() {
         let by_hand = library.card(&printed.oracle_id).unwrap();
         let (count, misses) = unwritten(&printed, &compiled, by_hand);
         rendered += count;
-        missing.extend(misses);
+        // One sentence may stand for several abilities, which only the checker tells apart (`proposal/czb_apart.rs`).
+        if !misses.is_empty() && !is_verified(&printed, by_hand, &library, &names) {
+            missing.extend(misses);
+        }
     }
     assert!(missing.is_empty(), "{}", missing.join("\n"));
     assert!(rendered >= 10, "only {rendered} abilities were rendered");
@@ -521,6 +541,13 @@ fn pair_is_written(
     first: &Ability,
     second: &Ability,
 ) -> Option<bool> {
+    let sentence = |clause: &&mtg_cards::compile::Clause| {
+        clause.face == face && clause.kind == ClauseKind::Triggered
+    };
+    let mut sentences = compiled.clauses.iter().filter(sentence);
+    if sentences.any(|clause| cza_pair_says(first, second, unworded(&clause.text))) {
+        return Some(true);
+    }
     let mut pair = static_pair_texts(first, second);
     pair.extend(either_way_pair_texts(first, second));
     texts_are_written(printed, compiled, face, &pair)
@@ -605,6 +632,33 @@ fn beheld_words(listed: &[(usize, &Ability)], face: usize) -> Option<String> {
         };
         (*of == face).then(|| format!("f {article} {kind} was beheld"))
     })
+}
+
+/// The abilities one clause joins are held to it together: each is a part of the clause, and one that says something
+/// else leaves the clause to nobody.
+#[rstest::rstest]
+#[case::two_subjects("Gruul Spellbreaker", "Hexproof", "Shroud", 2)]
+#[case::two_conditions("Geistlight Snare", "Spirit", "Zombie", 2)]
+#[case::two_verbs("Dragon's Rage Channeler", "\"right\":4", "\"right\":5", 2)]
+#[case::a_list("Tek", "Swamp", "Desert", 5)]
+fn a_clause_that_joins_abilities_is_held_to_each_part(
+    #[case] name: &str,
+    #[case] word: &str,
+    #[case] other: &str,
+    #[case] parts: usize,
+) {
+    let library = hand_written();
+    let printed = printed()
+        .into_iter()
+        .find(|card| card.name == name)
+        .unwrap();
+    let rules = library.card(&printed.oracle_id).unwrap();
+    let held = |rules: &Card| mtg_cards::proposal::joined_abilities(rules, &printed).len();
+    assert_eq!(held(rules), parts, "as printed");
+    let text = serde_json::to_string(rules).unwrap();
+    assert!(text.contains(word), "{word} is in {text}");
+    let wrong: Card = serde_json::from_str(&text.replacen(word, other, 1)).unwrap();
+    assert_eq!(held(&wrong), 0, "with {other} for {word}");
 }
 
 /// How many abilities of the hand-written card the renderer writes, and each one not written as a clause of the card.
@@ -701,11 +755,12 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
         }
         let written = attached_as_named(printed, ability, written_variants(ability));
         if written.is_empty() {
-            assert!(
-                !own_line && !pair_apart,
-                "{}: a static of a pair printed apart has no wording of its own: {ability:?}",
-                printed.name
-            );
+            if own_line || pair_apart {
+                missing.push(format!(
+                    "{}: a static of a pair printed apart has no wording of its own: {ability:?}",
+                    printed.name
+                ));
+            }
             continue;
         }
         // The spell ability is the spell lines of the face, or its list of modes.
@@ -859,6 +914,10 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
                 same_written_text(variant, text) || same_written_text(&shown(variant), text)
             })
         }) && !wanted.iter().any(|text| written_toward(ability, text))
+            // The abilities one clause joins are held to its parts by the checker (Gruul Spellbreaker).
+            && !mtg_cards::proposal::joined_abilities(by_hand, printed)
+                .iter()
+                .any(|each| std::ptr::eq(*each, ability))
         {
             missing.push(format!(
                 "{}: none of {written:?} is in {wanted:?}",

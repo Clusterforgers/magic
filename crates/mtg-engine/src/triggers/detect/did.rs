@@ -16,6 +16,7 @@ use crate::choose::Target;
 use crate::events::{Event, ZoneCause};
 use crate::object::GameObject;
 use crate::resolve::Scope;
+use crate::rules::PlayedAs;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -61,16 +62,16 @@ fn activated_on_stack(
     })
 }
 
-/// The use of a permission that works once each turn, by the cast or land play of the card `object` for `way`, judged where
+/// The use of a permission that works once each turn, by the cast or land play of the card `object`, judged where
 /// the card was before; its object is the permission's source.
 fn used_permission(
     pre: &GameState,
     player: PlayerId,
     object: ObjectId,
-    way: Option<mtg_cards::value::CastWay>,
+    kind: PlayedAs,
 ) -> Option<Happened> {
     let from = pre.object(object)?.zone();
-    let (source, _) = crate::rules::c11b_once_source(pre, player, object, from, way)?;
+    let (source, _) = crate::rules::c11b_once_source(pre, player, object, from, kind)?;
     Some(did(
         Action::R8002UsedPermission,
         Some(player),
@@ -217,13 +218,18 @@ pub(super) fn did_happened(
         }
         Event::LandPlayed { player, object, .. } => {
             found.push(did(Action::PlayedLand, Some(*player), Some(*object)));
-            found.extend(used_permission(pre, *player, *object, None));
+            found.extend(used_permission(pre, *player, *object, PlayedAs::Land));
         }
         Event::SpellCast {
             player,
             object,
             choices,
-        } => found.extend(used_permission(pre, *player, *object, choices.way)),
+        } => found.extend(used_permission(
+            pre,
+            *player,
+            *object,
+            PlayedAs::Spell(choices.way),
+        )),
         Event::Transformed { object, .. } => found.push(of(Action::Transformed, *object)),
         Event::Flipped { object } => found.push(of(Action::Flipped, *object)),
         Event::Unattached { object } => found.push(of(Action::Unattached, *object)),

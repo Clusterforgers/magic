@@ -596,6 +596,9 @@ pub struct GameObject {
     /// The permanent a card in exile waits for: it returns to the battlefield once that permanent has left it
     /// (CR 610.3); a zone change clears it.
     pub(crate) exiled_until: Option<ObjectRef>,
+    /// The controller of the spell or ability that exiled a card, while it lies in exile; left out of the hash, for few
+    /// cards ask.
+    pub(crate) exiled_by: Option<PlayerId>,
     /// The hand a card waiting in exile came from: it returns to its owner's hand rather than the battlefield
     /// (CR 610.3c); a zone change clears it.
     pub(crate) exiled_from_hand: Option<Zone>,
@@ -685,6 +688,7 @@ impl GameObject {
             r110_foretell_cost: None,
             exiled_until: None,
             exiled_from_hand: None,
+            exiled_by: None,
             encoded_on: None,
             haunting: None,
             r707_kept: None,
@@ -732,6 +736,7 @@ impl GameObject {
             r110_foretell_cost: None,
             exiled_until: None,
             exiled_from_hand: None,
+            exiled_by: None,
             encoded_on: None,
             haunting: None,
             r707_kept: None,
@@ -1051,6 +1056,11 @@ impl GameObject {
         self.exiled_until
     }
 
+    /// The controller of the spell or ability that exiled this card, while it lies in exile (`Pred::ExiledBy`).
+    pub const fn exiled_by(&self) -> Option<PlayerId> {
+        self.exiled_by
+    }
+
     /// The creature this card in exile is encoded on (cipher, CR 702.99a), as it was when the card was encoded; the link
     /// holds only while that creature is still the object it was on the battlefield (`GameState::encoded_on`).
     pub const fn encoded_on(&self) -> Option<ObjectRef> {
@@ -1180,6 +1190,7 @@ impl PartialEq for GameObject {
             && self.r110_foretell_cost == other.r110_foretell_cost
             && self.exiled_until == other.exiled_until
             && self.exiled_from_hand == other.exiled_from_hand
+            && self.exiled_by == other.exiled_by
             && self.encoded_on == other.encoded_on
             && self.haunting == other.haunting
             && self.r707_kept == other.r707_kept

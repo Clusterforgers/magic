@@ -7,7 +7,29 @@
       "name": "Voldaren Thrillseeker",
       "oracle_fingerprint": "da3f8711d3824db682ea36526a54b7e6",
       "abilities": [
-        { "Keyword": { "Backup": { "count": 2 } } },
+        {
+          "Keyword": {
+            "Backup": {
+              "count": 2,
+              "abilities": [
+                {
+                  "Activated": {
+                    "cost": [{ "Mana": "{1}" }, "SacrificeSelf"],
+                    "targets": [{ "what": "AnyTarget" }],
+                    "effects": [
+                      {
+                        "DealDamage": {
+                          "to": { "Target": 0 },
+                          "amount": { "Stat": { "of": "This", "stat": "Power" } }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
         {
           "Activated": {
             "cost": [{ "Mana": "{1}" }, "SacrificeSelf"],

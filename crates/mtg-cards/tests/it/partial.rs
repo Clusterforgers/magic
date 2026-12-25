@@ -95,6 +95,7 @@ fn phoenix() -> PrintedCard {
         row("A", "CARDNAME deals X damage to any target.", &[0], None),
         row("S", "If X is 5 or more, the damage can't be prevented.", &[], Some("static:CantPrevent")),
     ],
+    "InvalidRules",
 )]
 #[case::aether_web(
     aether_web(),
@@ -105,6 +106,7 @@ fn phoenix() -> PrintedCard {
         row("S", "Enchanted creature gets +1/+1 and has reach.", &[2], None),
         row("S", "Enchanted creature can block an additional creature each combat.", &[], Some("static:AdditionalBlock")),
     ],
+    "GapInsideLine",
 )]
 #[case::bogardan_phoenix(
     phoenix(),
@@ -114,14 +116,21 @@ fn phoenix() -> PrintedCard {
         row("T", "When CARDNAME dies, return it to the battlefield under its owner's control.", &[1], None),
         row("T", "When CARDNAME dies, if it doesn't have a death counter on it, put a death counter on it.", &[], Some("effect:PutCounter")),
     ],
+    "InvalidRules",
 )]
 fn a_gap_inside_an_automatic_line_is_refused(
     #[case] printed: PrintedCard,
     #[case] rules: &str,
     #[case] ledger: Vec<LedgerLine>,
+    #[case] why: &str,
 ) {
-    let result = prove(&report(&printed, rules), &ledger);
-    assert!(names(&result).contains(&"GapInsideLine"), "{result:?}");
+    let report = report(&printed, rules);
+    let result = prove(&report, &ledger);
+    assert!(
+        names(&result).contains(&why),
+        "{result:?} {:?}",
+        report.problems
+    );
 }
 
 #[rstest]

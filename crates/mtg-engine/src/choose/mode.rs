@@ -13,6 +13,7 @@ use mtg_cards::effect::{Effect, Mode};
 use mtg_cards::refs::{Bounds, Ref, TargetSpec};
 use mtg_cards::value::{Amount, Condition};
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaCost;
 use serde::{Deserialize, Serialize};
 
 use super::Choices;
@@ -66,6 +67,26 @@ pub struct ModeOptions {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredMode>>", optional))]
     pub barred: Vec<BarredMode>,
+    /// The whole mana cost of the spell with each set of these modes that may be chosen, and with none; empty when no
+    /// mode has a cost, while an X is open and for more than [`ModeOptions::SETS`] modes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ModesTotal>>", optional))]
+    pub totals: Vec<ModesTotal>,
+}
+
+impl ModeOptions {
+    /// The most modes of which every set has its total.
+    pub const SETS: usize = 5;
+}
+
+/// The whole mana cost of a spell with a set of its modes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct ModesTotal {
+    /// The modes of the set, by index, in ascending order.
+    pub modes: Vec<usize>,
+    /// The mana to pay with them.
+    pub mana: ManaCost,
 }
 
 /// A printed mode that cannot be chosen now.
@@ -433,6 +454,7 @@ pub(crate) fn announced_mode_options(
         can_cancel,
         cheapest: Vec::new(),
         barred,
+        totals: Vec::new(),
     })
 }
 
@@ -615,6 +637,7 @@ mod tests {
             can_cancel,
             cheapest: Vec::new(),
             barred: Vec::new(),
+            totals: Vec::new(),
         }
     }
 

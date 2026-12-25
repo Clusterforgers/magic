@@ -1,4 +1,5 @@
 /** The body of a pile's list (`ZoneDialog`): its cards, most recent first; a graveyard's under what can be used from there, an exile's under who may play them and what holds them. */
+import { Check } from 'lucide-react'
 import { useMemo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -8,7 +9,7 @@ import { SatchelMarks } from './campaign/SatchelMarks'
 import { exileGroups, holdersOf } from './exileGroups'
 import type { ExileGroup } from './exileGroups'
 import { useSeatNamer, useViewerSeat } from './names'
-import { cardTypesOf, graveyardGroups } from './pileRows'
+import { cardTypesOf, goalLine, graveyardGroups } from './pileRows'
 import type { ListedZone } from './ZoneButton'
 
 /** The cards in groups, each under its title; one group without a title is a plain row. */
@@ -55,6 +56,10 @@ function GraveyardRows({ ids, label }: { ids: readonly ObjectId[]; label: string
   const objectsById = usePlay((state) => state.objectsById)
   const cards = useMemo(() => ids.map((id) => objectsById[id] ?? { id }), [ids, objectsById])
   const types = cardTypesOf(cards)
+  const goals = usePlay(
+    (state) =>
+      state.view?.players.find((player) => player.graveyard.cards?.includes(ids[0] ?? -1))?.graveyard_goals,
+  )
   return (
     <>
       {types.length === 0 ? null : (
@@ -62,6 +67,21 @@ function GraveyardRows({ ids, label }: { ids: readonly ObjectId[]; label: string
           {types.length === 1 ? '1 card type' : `${types.length} card types`}:{' '}
           {types.join(', ').toLowerCase()}.
         </p>
+      )}
+      {goals === undefined ? null : (
+        <ul data-slot="pile-goals" className="text-sm">
+          {goals.map((goal) => (
+            <li
+              key={`${goal.need} ${goal.what}`}
+              className={cn('flex items-start gap-1', goal.have >= goal.need && 'font-semibold')}
+            >
+              {goal.have >= goal.need ? (
+                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+              ) : null}
+              {goalLine(goal, (id) => objectsById[id]?.name ?? 'a card')}
+            </li>
+          ))}
+        </ul>
       )}
       <Groups groups={graveyardGroups(cards)} label={label} />
     </>

@@ -22,10 +22,7 @@
                 "bounds": { "min": 0, "max": 1 }
               }
             ],
-            "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
-              { "Remember": { "what": { "Bound": "exiled" }, "slot": "remembered" } }
-            ]
+            "effects": [{ "Exile": { "what": { "Target": 0 } } }]
           }
         },
         {
@@ -34,14 +31,14 @@
             "effects": [
               {
                 "LookAtTop": {
-                  "who": { "OwnerOf": { "Remembered": { "on": "This", "slot": "remembered" } } },
+                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                   "count": 2,
                   "as": "looked"
                 }
               },
               {
                 "Choose": {
-                  "who": { "OwnerOf": { "Remembered": { "on": "This", "slot": "remembered" } } },
+                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                   "from": { "Bound": "looked" },
                   "as": "kept2",
                   "rest_as": "rest3"
@@ -50,17 +47,16 @@
               { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
               {
                 "Manifest": {
-                  "who": { "OwnerOf": { "Remembered": { "on": "This", "slot": "remembered" } } }
+                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
                 }
               },
               {
                 "Performed": {
                   "action": "ManifestedDread",
-                  "who": { "OwnerOf": { "Remembered": { "on": "This", "slot": "remembered" } } },
+                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                   "card": { "Bound": "rest3" }
                 }
-              },
-              { "Forget": { "slot": "remembered" } }
+              }
             ]
           }
         },

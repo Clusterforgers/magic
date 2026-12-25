@@ -12,26 +12,7 @@
             "targets": [{ "what": "Player" }],
             "effects": [
               { "Discard": { "who": { "Target": 0 }, "count": 2, "as": "discarded" } },
-              {
-                "Draw": {
-                  "who": { "Target": 0 },
-                  "count": {
-                    "Count": [
-                      { "Is": { "Bound": "discarded" } },
-                      {
-                        "AnyOf": [
-                          { "In": "Battlefield" },
-                          { "In": "Hand" },
-                          { "In": "Library" },
-                          { "In": "Graveyard" },
-                          { "In": "Exile" },
-                          { "In": "Stack" }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              }
+              { "Draw": { "who": { "Target": 0 }, "count": { "Bound": "discarded~moved" } } }
             ]
           }
         }

@@ -34,67 +34,21 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
-              {
-                "RememberValue": {
-                  "value": {
-                    "When": {
-                      "condition": {
-                        "Compare": {
-                          "left": { "Counters": { "on": "This", "counter": { "Other": "pupa" } } },
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      "then": 1,
-                      "otherwise": { "Counters": { "on": "This", "counter": { "Other": "pupa" } } }
-                    }
-                  },
-                  "slot": "remembered_number"
-                }
-              },
               { "RemoveCounters": { "from": "This", "counter": { "Other": "pupa" } } },
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Remembered": { "on": "This", "slot": "remembered_number" } },
-                      "op": "Le",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "PutCounters": { "on": "Attached", "counter": "+1/+1" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Remembered": { "on": "This", "slot": "remembered_number" } },
-                      "op": "Le",
-                      "right": 0
-                    }
-                  },
+                  "condition": { "Not": "Performed" },
                   "then": [
+                    { "PutCounters": { "on": "Attached", "counter": "+1/+1" } },
                     {
                       "Continuous": {
                         "affected": "Attached",
                         "mods": [{ "AddKeyword": "Flying" }],
                         "duration": "Forever"
                       }
-                    }
+                    },
+                    { "Sacrifice": { "filter": ["This"] } }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Remembered": { "on": "This", "slot": "remembered_number" } },
-                      "op": "Le",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
                 }
               }
             ]

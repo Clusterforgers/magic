@@ -24,7 +24,7 @@
                       "play": true
                     }
                   },
-                  "duration": "UntilYourNextTurn"
+                  "duration": "UntilYourNextUpkeep"
                 }
               },
               {

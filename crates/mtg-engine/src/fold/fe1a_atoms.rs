@@ -232,6 +232,20 @@ fn only_the_last_card_of_a_graveyard_is_its_top(#[values(2, 3, 4)] seats: usize)
 }
 
 #[rstest]
+fn only_the_first_card_of_a_graveyard_is_its_bottom(#[values(2, 3, 4)] seats: usize) {
+    let bottom = Pred::Clread19BottomOfGraveyard;
+    let mut game = table(seats);
+    assert!(!holds(&game, bottom.clone(), "Bear"));
+    moved(&mut game, "Bear", Zone::Battlefield, Zone::Graveyard(ME));
+    // The only card is the top and the bottom.
+    assert!(holds(&game, bottom.clone(), "Bear"));
+    assert!(holds(&game, Pred::TopOfGraveyard, "Bear"));
+    moved(&mut game, "Owl", Zone::Battlefield, Zone::Graveyard(ME));
+    assert!(holds(&game, bottom.clone(), "Bear"));
+    assert!(!holds(&game, bottom, "Owl"));
+}
+
+#[rstest]
 #[case::blocked(true)]
 #[case::unblocked(false)]
 fn blocked_by_and_blocks_pair_an_attacker_with_its_blockers(

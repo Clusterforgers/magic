@@ -122,7 +122,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
     let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {
         SpendAs::AnyType => mana.map(|mana| mana.paid_by_any_mana()),
         SpendAs::AnyColor => mana.map(|mana| mana.paid_by_any_color()),
-        SpendAs::Normal | SpendAs::ColorlessAsAnyColor => mana,
+        SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
     };
     let mana = mana.map(|mana| crate::rules::ep24_life_for_mana(ctx.state, ctx.player, mana));
     // A way of casting already carries the symbol paid with life (`ways.rs`); the printed cost does not.

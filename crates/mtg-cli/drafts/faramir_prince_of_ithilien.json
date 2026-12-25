@@ -19,15 +19,12 @@
                     {
                       "If": {
                         "condition": {
-                          "Not": {
-                            "AttackedThisTurnBy": {
-                              "player": "You",
-                              "by": [{ "ControlledBy": { "Bound": "opp" } }]
-                            }
+                          "AttackedThisTurnBy": {
+                            "player": "You",
+                            "by": [{ "ControlledBy": { "Bound": "opp" } }]
                           }
                         },
-                        "then": [{ "Draw": {} }],
-                        "otherwise": [
+                        "then": [
                           {
                             "CreateToken": {
                               "token": {
@@ -43,7 +40,8 @@
                               "count": 3
                             }
                           }
-                        ]
+                        ],
+                        "otherwise": [{ "Draw": {} }]
                       }
                     }
                   ]

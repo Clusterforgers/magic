@@ -40,7 +40,7 @@ fn rules(token: &str, power: u32) -> String {
 #[rstest]
 #[case::the_first_name_of_the_card("Tuktuk the Returned", 5, Verdict::Accepted)]
 #[case::another_name("Rahzar the Returned", 5, Verdict::Mismatch)]
-#[case::another_size("Tuktuk the Returned", 4, Verdict::Mismatch)]
+#[case::another_size("Tuktuk the Returned", 4, Verdict::Invalid)]
 fn a_token_named_after_the_card_is_shown_as_a_tilde(
     #[case] token: &str,
     #[case] power: u32,

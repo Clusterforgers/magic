@@ -1486,6 +1486,10 @@ describe('events with more than one shape', () => {
       'Hill Giant changes controller until Jace Beleren is cast from exile',
     ],
     [
+      effect(objects(2), { SetController: 1 }, 'Clread17UntilExilesAnother', { id: 6, counter: 0 }),
+      'Hill Giant changes controller until another card is exiled with Jace Beleren',
+    ],
+    [
       effect(objects(2), { SetController: 1 }, 'UntilCreatureSpellCast', { id: 6, counter: 0 }),
       'Hill Giant changes controller until a player casts a creature spell',
     ],

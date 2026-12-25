@@ -3,7 +3,7 @@ number	slug	verdict	fault	fixed
 1257	godsend	right		
 1258	shilgengar_sire_of_famine	right		
 1259	vindictive_lich	right		
-1260	summon_brynhildr	edge	any counter put on the Saga opens the card, not only a lore counter	left: clread11b
+1260	summon_brynhildr	edge	any counter put on the Saga opens the card, not only a lore counter	fixed
 1261	body_launderer	right		
 1262	curse_of_bloodletting	right		
 1263	radagast_the_brown	right		
@@ -83,7 +83,7 @@ number	slug	verdict	fault	fixed
 1337	signature_slam	right		
 1338	in_search_of_greatness	right		
 1339	voyager_staff	right		
-1340	minimus_containment	edge	the artifact keeps its old artifact subtypes	left: clread11a
+1340	minimus_containment	edge	the artifact keeps its old artifact subtypes	fixed
 1341	brokkos_apex_of_forever	right		
 1342	modify_memory	right		
 1343	dooms_time_platform	right		
@@ -119,7 +119,7 @@ number	slug	verdict	fault	fixed
 1373	honest_work	edge	the creature keeps its name	fixed; awakening_of_vitu_ghazi had the same
 1374	devourer_of_destiny	right		
 1375	vanishing	right		
-1376	kheru_spellsnatcher	edge	the exile instead of the graveyard lasts to end of turn when the spell was not countered	left: cl6d
+1376	kheru_spellsnatcher	edge	the exile instead of the graveyard lasts to end of turn when the spell was not countered	no case left: a spell that is not countered then can not be countered later either
 1377	belbe_corrupted_observer	right		
 1378	worldfire	right		
 1379	ebony_fly	right		

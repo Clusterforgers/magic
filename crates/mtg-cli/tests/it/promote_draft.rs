@@ -153,7 +153,7 @@ async fn an_unchecked_whole_card_becomes_a_draft_with_its_record(pool: PgPool) {
     let dir = tempfile::tempdir().unwrap();
     let stored = loaded(pool, dir.path()).await;
     let places = dirs(dir.path());
-    let file = proposal(dir.path(), "a", PYRE, &stored_proposal(PYRE));
+    let file = proposal(dir.path(), "a", PYRE, &pyre());
 
     let promoted = promote(&stored, &places, drafting(vec![file])).await;
 
@@ -189,7 +189,7 @@ async fn without_the_switch_an_unchecked_proposal_stays_rejected(pool: PgPool) {
     let dir = tempfile::tempdir().unwrap();
     let stored = loaded(pool, dir.path()).await;
     let places = dirs(dir.path());
-    let file = proposal(dir.path(), "a", PYRE, &stored_proposal(PYRE));
+    let file = proposal(dir.path(), "a", PYRE, &pyre());
     let run = Run {
         draft: false,
         ..drafting(vec![file])
@@ -212,7 +212,7 @@ async fn a_dry_run_writes_nothing_and_no_smoke_skips_the_gate(pool: PgPool) {
     let dir = tempfile::tempdir().unwrap();
     let stored = loaded(pool, dir.path()).await;
     let places = dirs(dir.path());
-    let file = proposal(dir.path(), "a", PYRE, &stored_proposal(PYRE));
+    let file = proposal(dir.path(), "a", PYRE, &pyre());
     let run = Run {
         dry: true,
         no_smoke: true,
@@ -243,8 +243,8 @@ async fn of_several_drafts_of_a_card_the_first_stays_and_an_accepted_one_wins(po
     fs::write(places.1.join("aetherflux_reservoir.json"), "{}").unwrap();
     fs::write(places.1.join("fixtures/aetherflux_reservoir.json"), "{}").unwrap();
     let files = vec![
-        proposal(d, "a", PYRE, &stored_proposal(PYRE)),
-        proposal(d, "b", PYRE, &stored_proposal(PYRE)),
+        proposal(d, "a", PYRE, &pyre()),
+        proposal(d, "b", PYRE, &pyre()),
         proposal(d, "a", CATAPULT, &stored_proposal(CATAPULT)),
         proposal(d, "a", RESERVOIR, &stored_proposal(RESERVOIR)),
         proposal(d, "b", RESERVOIR, "not json"),
@@ -273,9 +273,17 @@ async fn of_several_drafts_of_a_card_the_first_stays_and_an_accepted_one_wins(po
     );
 }
 
-/// The Reservoir proposal with a wrong amount of damage, which the checker judges `Mismatch`.
+/// The Pyre proposal with "up to two" cards, which the checker judges `Unchecked`.
+fn pyre() -> String {
+    let text = stored_proposal(PYRE).replace("\"count\":2,", "\"count\":2,\"optional\":true,");
+    assert_ne!(text, stored_proposal(PYRE));
+    text
+}
+
+/// The Reservoir proposal with a wrong target, which the checker judges `Mismatch`.
 fn mismatching_reservoir() -> String {
-    let text = stored_proposal(RESERVOIR).replace("\"amount\":50", "\"amount\":40");
+    let text =
+        stored_proposal(RESERVOIR).replace("\"AnyTarget\"", r#"{"Object":[{"Type":"Creature"}]}"#);
     assert_ne!(text, stored_proposal(RESERVOIR));
     text
 }
@@ -387,7 +395,7 @@ async fn a_mismatch_is_never_drafted_and_only_an_unchecked_translation_may_pass(
         let (slug, text) = if *kind == "mismatch" {
             (RESERVOIR, mismatching_reservoir())
         } else {
-            (PYRE, stored_proposal(PYRE))
+            (PYRE, pyre())
         };
         let file = proposal(dir.path(), "forge", slug, &text);
         let _ = fs::remove_dir_all(file.parent().unwrap().join("meta"));
@@ -466,7 +474,7 @@ async fn a_sweep_proposal_with_a_gap_is_skipped_as_gapped_and_never_drafted(pool
     let dir = tempfile::tempdir().unwrap();
     let stored = loaded(pool, dir.path()).await;
     let places = dirs(dir.path());
-    let file = proposal(dir.path(), "forge", PYRE, &stored_proposal(PYRE));
+    let file = proposal(dir.path(), "forge", PYRE, &pyre());
     meta(&file, r#"{"source":"sweep","gaps":["effect:MakeCard"]}"#);
 
     let promoted = promote(&stored, &places, drafting(vec![file])).await;
@@ -485,7 +493,7 @@ async fn a_forge_translation_with_a_gap_is_drafted_only_through_the_proof_and_re
     let dir = tempfile::tempdir().unwrap();
     let stored = loaded(pool, dir.path()).await;
     let places = dirs(dir.path());
-    let file = proposal(dir.path(), "forge", PYRE, &stored_proposal(PYRE));
+    let file = proposal(dir.path(), "forge", PYRE, &pyre());
     meta(&file, r#"{"source":"forge","gaps":["effect:MakeCard"]}"#);
 
     let promoted = promote(&stored, &places, drafting(vec![file])).await;
@@ -543,7 +551,7 @@ async fn a_whole_draft_outranks_a_partial_or_manual_rules_file_and_never_a_verif
     let dir = tempfile::tempdir().unwrap();
     let stored = loaded(pool, dir.path()).await;
     let places = dirs(dir.path());
-    let file = proposal(dir.path(), "a", PYRE, &stored_proposal(PYRE));
+    let file = proposal(dir.path(), "a", PYRE, &pyre());
     promote(&stored, &places, drafting(vec![file.clone()])).await;
     let drafted: Card =
         serde_json::from_str(&fs::read_to_string(places.1.join("cathartic_pyre.json")).unwrap())

@@ -8,10 +8,10 @@
 //! the game's random source, and no player is asked; one that chooses a mode not yet chosen this turn, or ever, leaves
 //! out the modes its tally holds.
 
-use super::{Ctx, Next, What, Work, optional, price};
+use super::{Ctx, Next, What, Work, optional, price, total};
 use mtg_core::ids::PlayerId;
 
-use crate::choose::{Modal, ModeOptions, announced_mode_options, modal_of};
+use crate::choose::{Choices, Modal, ModeOptions, ModesTotal, announced_mode_options, modal_of};
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectRef};
 use crate::resolve::Scope;
@@ -62,6 +62,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.choices.modes_by = (decider != ctx.player)
             .then(|| u8::try_from(decider.index()).ok())
             .flatten();
+        options.totals = totals(ctx, work.choices, &options);
         // Nothing to choose between when no mode may be chosen.
         if options.max > 0 {
             return Some(ask(ctx, &modal, options));
@@ -78,6 +79,30 @@ fn ask(ctx: &Ctx<'_>, modal: &Modal<'_>, options: ModeOptions) -> Next {
         player: decider(ctx, modal),
         kind: DecisionKind::ChooseMode(options),
     })
+}
+
+/// The whole mana cost with each set of the modes offered, when choosing one costs something.
+fn totals(ctx: &Ctx<'_>, choices: &Choices, options: &ModeOptions) -> Vec<ModesTotal> {
+    if ctx.needs.modes.is_none() || options.repeat || options.modes.len() > ModeOptions::SETS {
+        return Vec::new();
+    }
+    let most = usize::try_from(options.max).unwrap_or(usize::MAX);
+    (0..1usize << options.modes.len())
+        .filter(|set| usize::try_from(set.count_ones()).is_ok_and(|size| size <= most))
+        .filter_map(|set| {
+            let taken = options.modes.iter().enumerate();
+            let modes: Vec<usize> = taken
+                .filter(|(at, _)| set & (1 << at) != 0)
+                .map(|(_, mode)| mode.index)
+                .collect();
+            let trial = Choices {
+                modes: modes.clone(),
+                ..choices.clone()
+            };
+            let mana = total::mana_of(ctx, &trial)?;
+            Some(ModesTotal { modes, mana })
+        })
+        .collect()
 }
 
 /// Who chooses the modes: the first player `who` names, in turn order from the controller, who is still in the game.

@@ -10,34 +10,34 @@
         {
           "Spell": {
             "effects": [
-              { "Choose": { "from": "Opponents", "as": "opponent" } },
               {
-                "OneOf": {
-                  "who": { "Bound": "opponent" },
-                  "options": [
-                    [
-                      {
-                        "PutCounters": {
-                          "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                          "counter": "+1/+1"
-                        }
-                      },
-                      { "GainLife": { "amount": 4 } }
-                    ],
-                    [
-                      {
-                        "PutCounters": {
-                          "on": {
-                            "Each": [
-                              { "Type": "Creature" },
-                              { "ControlledBy": { "Bound": "opponent" } }
-                            ]
-                          },
-                          "counter": "-1/-1"
-                        }
-                      },
-                      { "DealDamage": { "to": { "Bound": "opponent" }, "amount": 4 } }
-                    ]
+                "Modal": {
+                  "who": "Opponents",
+                  "modes": [
+                    {
+                      "effects": [
+                        {
+                          "PutCounters": {
+                            "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                            "counter": "+1/+1"
+                          }
+                        },
+                        { "GainLife": { "amount": 4 } }
+                      ]
+                    },
+                    {
+                      "effects": [
+                        {
+                          "PutCounters": {
+                            "on": {
+                              "Each": [{ "Type": "Creature" }, { "ControlledBy": "ModesChooser" }]
+                            },
+                            "counter": "-1/-1"
+                          }
+                        },
+                        { "DealDamage": { "to": "ModesChooser", "amount": 4 } }
+                      ]
+                    }
                   ]
                 }
               }

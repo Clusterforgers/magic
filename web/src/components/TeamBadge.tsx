@@ -36,7 +36,10 @@ export function TeamBadge({ team, size = 'pill', className }: TeamBadgeProps) {
           {team + 1}
         </>
       ) : (
-        label
+        <>
+          <span data-word="">Team </span>
+          {team + 1}
+        </>
       )}
     </span>
   )

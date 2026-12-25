@@ -60,7 +60,7 @@ clavile_o_first_of_the_blessed	right	"attacking Vampire that isn't a Demon"
 cleopatra_exiled_pharaoh	right	"with counters on it dies, draw a card for each counter on it"	
 clinging_mists	right	"Those creatures don't untap" in the condition of the step before	
 cloud_planets_champion	right	"During your turn, as long as"	
-coffin_queen	edge	one memory for all activations, and only a creature is exiled	no
+coffin_queen	edge	one memory for all activations, and only a creature is exiled	fixed
 colossal_growth	right	"instead" with the whole change for the difference	
 combat_calligrapher	right	"a player attacks one of your opponents, that attacking player"	
 commander_mustard	wrong	the granted trigger makes the player lose life; it deals damage	yes
@@ -96,7 +96,7 @@ dragonclaw_strike	right	"double the power and toughness"
 dragons_rage_channeler	right	a change and "attacks each combat" as two abilities	
 dragonsoul_knight	right	"becomes a Dragon, gets, and gains"	
 dragonspark_reactor	right	"and that much damage to up to one target creature"	
-draugr_necromancer	edge	mana from snow sources does not pay for any color	no
+draugr_necromancer	edge	mana from snow sources does not pay for any color	fixed
 druidic_ritual	right	"up to one creature card and up to one land card"	
 dungeoneers_pack	right	"take the initiative, gain" of one subject	
 earthshape	right	"that land's power" after Earthbend	
@@ -115,7 +115,7 @@ emissary_green	right	"twice the number of profit votes"
 endemic_plague	wrong	the creatures could be regenerated	yes
 essence_burn	wrong	a planeswalker that would die is exiled as well (CR 700.4)	yes
 euroakus	right	"They each get" of a group counted before	
-evelyn_the_covetous	edge	does not ask who controlled the ability that exiled the card	no
+evelyn_the_covetous	edge	does not ask who controlled the ability that exiled the card	fixed
 exile	right	its own name as the verb	
 expel_the_unworthy	right	"instead choose target creature"	
 eye_of_jace	right	one condition over three steps kept as three	
@@ -131,7 +131,7 @@ firemane_commando	edge	"another player" is played as an opponent (mate of night_
 flamehold_grappler	right	"copy the next spell you cast this turn when you cast it"	
 flameskull	right	play one of those cards	
 galufs_final_act	right	"a number of +1/+1 counters equal to its power"	
-galvanic_relay	edge	the card can be played from the upkeep trigger on, not in answer to it	no
+galvanic_relay	edge	the card can be played from the upkeep trigger on, not in answer to it	fixed
 garruk_relentless_garruk_the_veil_cursed	wrong	the sacrifice is a choice; it is not	yes
 geistlight_snare	right	"It also costs {1} less"	
 genju_of_the_fields	right	"enchanted Plains", "its controller gains that much life"	
@@ -171,7 +171,7 @@ isamaru_and_yoshimaru	right	"enters the battlefield under your control"
 isengard_unleashed	right	"an opponent or a permanent an opponent controls" as two shields	
 jagged_poppet	right	"discards cards equal to the damage"	
 jill_shivas_dominant_shiva_warden_of_ice	right	"Exile ~, then return it" after another object	
-johan	edge	vigilance given at the start of combat for a rule asked as attackers are declared	no
+johan	edge	vigilance given at the start of combat for a rule asked as attackers are declared	fixed
 jolene_the_plunder_queen	right	"a player attacks one or more of your opponents"	
 journey_to_the_lost_city	edge	"all permanent cards": the others move too	yes
 joust	right	"The creature you control gets", "those creatures fight each other"	
@@ -276,7 +276,7 @@ raul_trouble_shooter	right	"from among cards in your graveyard that were milled 
 ravenous_tyrannosaurus	right	"Excess damage is dealt to that creature's controller instead"	
 ray_of_frost	right	"if enchanted creature is red"	
 reach_the_horizon	right	"basic land cards and/or Town cards"	
-reclusive_wight	edge	counts two nonland permanents instead of another one, which differs while the Wight is a land	no
+reclusive_wight	edge	counts two nonland permanents instead of another one, which differs while the Wight is a land	fixed
 reclusive_wight	right	"if you control another nonland permanent"	
 red_herring	right	an ability from the hand the data lacks	
 redcap_melee	right	"If a nonred permanent is dealt damage this way"	
@@ -347,7 +347,7 @@ syr_vondam_sunstar_exemplar	right	"dies or is put into exile"
 tail_swipe	right	"the creature you control gets", "those creatures fight each other"	
 take_for_a_ride	right	"has flash as long as you've committed a crime"	
 talon_of_pain	right	"a source you control other than ~"	
-tamanoa	edge	one trigger for all sources that deal damage at once	no
+tamanoa	edge	one trigger for all sources that deal damage at once	fixed
 tangle	right	"Each attacking creature doesn't untap"	
 tarkir_charm	right	modes named by cards	
 tawnoss_tinkering	right	"that permanent. If it isn't a creature, it becomes"	

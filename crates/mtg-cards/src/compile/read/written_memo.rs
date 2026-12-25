@@ -133,6 +133,18 @@ pub(super) fn bounded_by<T>(most: usize, anew: usize, write: impl FnOnce() -> T)
     (LEFT.get() != Some(0)).then_some(written)
 }
 
+/// `write()` with the work it took, or `None` for it when that is more than `most` ([`bounded_by`]).
+pub(super) fn measured<T>(
+    most: usize,
+    anew: usize,
+    write: impl FnOnce() -> T,
+) -> (Option<T>, usize) {
+    let _unbound = Unbound(LEFT.replace(Some(most)), ANEW.replace(anew));
+    let written = write();
+    let left = LEFT.get().unwrap_or(0);
+    ((left > 0).then_some(written), most - left)
+}
+
 /// Whether the bounded write under way has no work left.
 fn spent() -> bool {
     LEFT.get() == Some(0)

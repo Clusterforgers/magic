@@ -111,6 +111,10 @@ impl Scope<'_> {
                 matches!(seen.zone, Zone::Graveyard(_))
                     && self.state.zone(seen.zone).last() == Some(&reference.id)
             }
+            Pred::Clread19BottomOfGraveyard => {
+                matches!(seen.zone, Zone::Graveyard(_))
+                    && self.state.zone(seen.zone).first() == Some(&reference.id)
+            }
             Pred::TopCreatureOfGraveyard => self.top_creature_of_graveyard(reference, seen)?,
             Pred::R4700TopOfGraveyard { .. } => self.r4700_top(reference, seen, pred)?,
             Pred::BandedWith(named) => self.l290_banded_with(named, reference)?,

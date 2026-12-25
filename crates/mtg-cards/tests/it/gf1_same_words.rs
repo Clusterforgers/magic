@@ -43,10 +43,6 @@ const SAME: &[(&str, &str)] = &[
         "one or more is more than none",
     ),
     (
-        "read ahead",
-        "the first chapter of two cards has no line of its own and stands with the line above it",
-    ),
-    (
         "revolt \u{2014} ~ enters with two +1/+1 counters",
         "a count that is one when the condition holds",
     ),
@@ -77,6 +73,10 @@ const SAME: &[(&str, &str)] = &[
     (
         "whenever enchanted creature attacks or blocks, its controller loses 3 life.",
         "one trigger on two events or a trigger on each",
+    ),
+    (
+        "you may cast ~ from your graveyard using its blitz ability.",
+        "the cost is that of each card's own blitz",
     ),
     (
         "you can't cast ~ during your first, second, or third turns",

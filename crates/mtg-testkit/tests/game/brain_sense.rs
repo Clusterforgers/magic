@@ -519,6 +519,32 @@ fn a_kill_in_reach_that_cannot_be_paid_for_is_not_declared(
     }
 }
 
+/// A creature that has to attack goes at the opponent it can attack for nothing when the tax of the one it would kill
+/// cannot be paid.
+#[rstest]
+fn a_creature_that_must_attack_does_not_wait_on_a_tax_no_one_can_pay(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values("Ghostly Prison", "Norn's Annex")] tax: &str,
+    #[values(1, 3)] beasts: usize,
+) {
+    let engine = Scenario::new(3)
+        .at(5, 0, Step::DeclareAttackers)
+        .battlefield(
+            0,
+            (0..beasts).map(|_| ready(card("Underworld Rage-Hound").unwrap())),
+        )
+        .battlefield(1, [ready(card(tax).unwrap())])
+        .life(0, 2)
+        .life(1, 2)
+        .build()
+        .unwrap();
+    let decision = engine.decision().unwrap().clone();
+    assert!(matches!(decision.kind, DecisionKind::DeclareAttackers(_)));
+    let answer = brain(level, 7, pid(0), false).choose(&decision, Some(&engine));
+    let refused = apply_answer(&mut engine.clone(), &decision, answer.clone()).err();
+    assert!(refused.is_none(), "{answer:?}: {refused:?}");
+}
+
 /// Several triggers that each ask for a life are answered one by one: the last life is never among what is paid.
 #[rstest]
 fn the_last_life_is_not_paid_for_cards(

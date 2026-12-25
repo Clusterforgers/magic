@@ -1,4 +1,4 @@
-//! Goal: a rule names "that creature", "it", "its controller" or "that player" only where its event binds exactly that: a table over the kinds of trigger events, every rules file and every draft; the checker calls no rule proven that names the wrong side of its event, gives a card its types outside its own definition, counts tokens as cards, or plays a Saga's chapter under another number or not at all.
+//! Goal: a rule names "that creature", "it", "its controller" or "that player" only where its event binds exactly that: a table over the kinds of trigger events, every rules file and every draft; the checker calls no rule proven that names the wrong side of its event, gives a card or a token its characteristics outside its own definition, returns a card nobody else is named for under its owner's control instead of yours, counts tokens as cards, or plays a Saga's chapter under another number or not at all.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeSet;
@@ -90,6 +90,10 @@ fn verdict(name: &str, from: &str, to: &str) -> Verdict {
     }
 }
 
+/// A card returned by "you", nobody named, is under your control whoever owns it (CR 110.2a).
+const UNDER_YOU: &str = r#"{"Battlefield":{"under":"You"}}"#;
+const UNDER_ITS_OWNER: &str = r#"{"Battlefield":{}}"#;
+
 const SECOND: &str = r#"{"Triggered":{"when":{"Chapter":{"number":2}}"#;
 const THIRD: &str = r#"{"Triggered":{"when":{"Chapter":{"number":3}}"#;
 
@@ -106,6 +110,17 @@ const THIRD: &str = r#"{"Triggered":{"when":{"Chapter":{"number":3}}"#;
     r#""ControllerOf":"Triggering""#
 )]
 #[case::burakos("Burakos, Party Leader", r#","defining":true"#, "")]
+#[case::a_tokens_own_size("Hallowed Haunting", r#","defining":true"#, "")]
+#[case::esper_terra("Terra, Magical Adept // Esper Terra", UNDER_YOU, UNDER_ITS_OWNER)]
+#[case::the_grand_evolution("Vorinclex // The Grand Evolution", UNDER_YOU, UNDER_ITS_OWNER)]
+#[case::the_great_synthesis("Jin-Gitaxias // The Great Synthesis", UNDER_YOU, UNDER_ITS_OWNER)]
+#[case::the_true_scriptures("Sheoldred // The True Scriptures", UNDER_YOU, UNDER_ITS_OWNER)]
+#[case::phoenix_warden_of_fire(
+    "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
+    UNDER_YOU,
+    UNDER_ITS_OWNER
+)]
+#[case::a_card_that_died("Reborn Hero", UNDER_YOU, UNDER_ITS_OWNER)]
 #[case::heralds_horn(
     "Herald's Horn",
     r#","ChosenSubtype",{"ControlledBy":"You"}]"#,

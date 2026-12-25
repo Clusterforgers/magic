@@ -20,13 +20,12 @@
               }
             ],
             "effects": [
-              { "Destroy": { "what": { "Target": 0 }, "as": "destroyed" } },
+              { "Destroy": { "what": { "Target": 0 } } },
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "destroyed" },
-                      "selector": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                    "Compare": {
+                      "left": { "Destroyed": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
                       "op": "Ge",
                       "right": 1
                     }

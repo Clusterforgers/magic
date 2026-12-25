@@ -26,8 +26,12 @@
                   "as": "found2"
                 }
               },
-              { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": { "Union": [{ "Bound": "found" }, { "Bound": "found2" }] },
+                  "to": "Hand"
+                }
+              },
               { "Shuffle": {} }
             ]
           }

@@ -428,7 +428,7 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         r.punct(',').then_some(())?;
     }
     let split = (who == Ref::You && plural && searches.len() == 1)
-        .then(|| r.attempt(|r| split_put(r, &found[0])))
+        .then(|| r.attempt(|r| split_put(r, &found)))
         .flatten();
     let effects = if let Some(mut steps) = split {
         searches.append(&mut steps);
@@ -445,7 +445,7 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         searches.extend([
             shuffle,
             Effect::Move {
-                what: found[0].clone(),
+                what: found,
                 to,
                 bind: None,
             },
@@ -457,12 +457,14 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         let to = found_destination(r)?;
         r.punct(',').then_some(())?;
         r.need("then shuffle")?;
-        searches.extend(found.into_iter().map(|what| Effect::Move {
-            what,
-            to: to.clone(),
-            bind: None,
-        }));
-        searches.push(shuffle);
+        searches.extend([
+            Effect::Move {
+                what: found,
+                to,
+                bind: None,
+            },
+            shuffle,
+        ]);
         searches
     };
     Some(if optional {
@@ -840,6 +842,7 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
         }
         [Effect::RevealUntil { .. }, ..] => super::e17b_exile_until::sequence(effects)
             .or_else(|| super::reveal_until::sequence(effects)),
+        [Effect::ExileUntil { .. }, ..] => super::e17b_exile_until::sequence(effects),
         [Effect::LookAtTop { .. }, ..] => look_sequence(effects)
             .or_else(|| super::among::sequence(effects))
             .or_else(|| super::w20a_look_pick::w20a_sequence(effects)),
@@ -936,7 +939,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
     if searcher != who || !also.is_empty() {
         return None;
     }
-    // A pair: a second search that leaves out the first card, and a move for each.
+    // A pair: a second search that leaves out the first card, moved at once.
     let (looks_for, count_of) = match rest {
         [
             Effect::Search {
@@ -965,7 +968,11 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
         text += ", reveal ";
         text += if plural { "them" } else { "it" };
     }
-    let found = Ref::Bound(bind.clone());
+    let found = if count_of == 2 {
+        pairs::both(bind)
+    } else {
+        Ref::Bound(bind.clone())
+    };
     let rest = &effects[count_of..];
     if count_of == 1
         && plural
@@ -979,7 +986,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
             Effect::Move { what, to, .. },
             Effect::Shuffle { who: shuffler },
             ..,
-        ] if count_of == 1 && *what == found && shuffler == who => {
+        ] if *what == found && shuffler == who => {
             let pron = if plural { "them" } else { "it" };
             let mut put = destination_text(to)?;
             // Another searcher's card goes to their own hand (70,000 Light-Years from Home).
@@ -987,23 +994,6 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
                 put = put.replace(" your ", " their ");
             }
             let _ = write!(text, ", put {pron} {put}, then shuffle");
-        }
-        [
-            Effect::Move { what, to, .. },
-            Effect::Move {
-                what: other,
-                to: other_to,
-                ..
-            },
-            Effect::Shuffle { who: shuffler },
-            ..,
-        ] if count_of == 2
-            && *what == found
-            && *other == Ref::Bound(pairs::second_bind(bind))
-            && to == other_to
-            && shuffler == who =>
-        {
-            let _ = write!(text, ", put them {}, then shuffle", destination_text(to)?);
         }
         [
             Effect::Shuffle { who: shuffler },
@@ -1022,7 +1012,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
         }
         _ => return None,
     }
-    Some((text, count_of * 2 + 1))
+    Some((text, count_of + 2))
 }
 
 /// "put one onto the battlefield tapped and the other into your hand, then shuffle": the choice of one of the cards

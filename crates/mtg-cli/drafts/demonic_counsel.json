@@ -13,15 +13,18 @@
               {
                 "If": {
                   "condition": {
-                    "Not": {
-                      "Compare": {
-                        "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
-                        "op": "Ge",
-                        "right": 4
-                      }
+                    "Compare": {
+                      "left": { "CardTypes": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
+                      "op": "Ge",
+                      "right": 4
                     }
                   },
                   "then": [
+                    { "Search": { "filter": [], "as": "found2" } },
+                    { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
+                    { "Shuffle": {} }
+                  ],
+                  "otherwise": [
                     {
                       "Search": {
                         "filter": [{ "Subtype": "Demon" }],
@@ -30,11 +33,6 @@
                       }
                     },
                     { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-                    { "Shuffle": {} }
-                  ],
-                  "otherwise": [
-                    { "Search": { "filter": [], "as": "found2" } },
-                    { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
                     { "Shuffle": {} }
                   ]
                 }

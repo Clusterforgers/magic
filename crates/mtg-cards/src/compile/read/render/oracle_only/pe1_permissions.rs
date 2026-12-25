@@ -320,6 +320,9 @@ fn durations(duration: &Duration, cards: Cards) -> (Vec<&'static str>, Vec<&'sta
             vec!["for as long as you control ~"],
             vec!["For as long as you control ~"],
         ),
+        Duration::Clread17UntilExilesAnother if cards.exiled && cards.one => {
+            (vec!["until you exile another card with ~"], Vec::new())
+        }
         // A card that leaves exile is a new object the permission no longer covers (CR 400.7).
         Duration::Forever if cards.exiled && cards.one => (
             vec![
@@ -353,6 +356,7 @@ fn mana_words(spend: SpendAs, cards: Cards) -> Vec<String> {
         SpendAs::AnyType => ("mana", "type"),
         SpendAs::AnyColor => ("mana", "color"),
         SpendAs::ColorlessAsAnyColor => ("colorless mana", "color"),
+        SpendAs::SnowAsAnyColor => ("mana from snow sources", "color"),
     };
     let spells: &[&str] = if cards.one {
         &["that spell", "it"]

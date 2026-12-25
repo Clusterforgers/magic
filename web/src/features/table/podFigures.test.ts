@@ -5,6 +5,8 @@ import {
   cardCount,
   emptyLabel,
   chipZones,
+  libraryLabel,
+  libraryLevel,
   podCounts,
   podState,
   podStateWords,
@@ -85,6 +87,20 @@ describe('what a chip says of the cards in it that can be played or used', () =>
     [1, 'Opt', 'Graveyard 5 cards. 1 can be played or used. Top card: Opt'],
   ])('titles a graveyard of 5 with %i legal and top card %s as "%s"', (legal, top, title) => {
     expect(zoneTitle('graveyard', 5, legal, top)).toBe(title)
+  })
+})
+
+describe('a library that runs out', () => {
+  it.each([
+    [60, 'plain'],
+    [7, 'plain'],
+    [6, 'warn'],
+    [3, 'warn'],
+    [2, 'danger'],
+    [0, 'danger'],
+  ])('of %i cards is %s and says what it means', (count, level) => {
+    expect(libraryLevel(count)).toBe(level)
+    expect(libraryLabel(count).includes('loses')).toBe(level !== 'plain')
   })
 })
 

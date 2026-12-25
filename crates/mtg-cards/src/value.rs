@@ -436,6 +436,8 @@ pub enum TurnTally {
     R116Dilemmas,
     /// The dungeons the player has completed this game (CR 309.7), each completion once; not reset by the turn.
     DungeonsCompleted,
+    /// The differently named dungeons the player has completed this game (CR 309.7); not reset by the turn.
+    Clread17DungeonsNamed,
     /// The spells the player has cast this game; not reset by the turn ("the first spell you've cast this game").
     SpellsCastThisGame,
     /// The nonland permanents that left the battlefield for any zone while the players read controlled them (void).

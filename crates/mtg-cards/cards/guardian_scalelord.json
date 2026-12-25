@@ -23,12 +23,14 @@
                             {
                               "AnyOf": [
                                 { "Type": "Artifact" },
+                                { "Type": "Battle" },
                                 { "Type": "Creature" },
                                 { "Type": "Enchantment" },
-                                { "Type": "Planeswalker" },
-                                { "Type": "Battle" }
+                                { "Type": "Land" },
+                                { "Type": "Planeswalker" }
                               ]
                             },
+                            { "Not": { "Type": "Land" } },
                             { "In": "Graveyard" },
                             { "OwnedBy": "You" },
                             {
@@ -62,12 +64,14 @@
                     {
                       "AnyOf": [
                         { "Type": "Artifact" },
+                        { "Type": "Battle" },
                         { "Type": "Creature" },
                         { "Type": "Enchantment" },
-                        { "Type": "Planeswalker" },
-                        { "Type": "Battle" }
+                        { "Type": "Land" },
+                        { "Type": "Planeswalker" }
                       ]
                     },
+                    { "Not": { "Type": "Land" } },
                     { "In": "Graveyard" },
                     { "OwnedBy": "You" },
                     {

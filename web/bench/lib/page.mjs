@@ -136,7 +136,10 @@ export function broughtIn(element) {
   return Math.abs(place() - before) > 4
 }
 
-/** What stands on the screen: the words outside cards and logs, the boxes of controls and regions, the small targets. */
+/**
+ * What stands on the screen: the words outside cards and logs, the boxes of controls and regions, the small targets. A
+ * target counts by the area a press reaches it in, which may stand out past what is drawn.
+ */
 export function survey() {
   const seen = (element) => {
     const box = element.getBoundingClientRect()
@@ -144,6 +147,24 @@ export function survey() {
     if (box.left >= innerWidth || box.top >= innerHeight) return null
     const style = getComputedStyle(element)
     return style.visibility === 'hidden' || Number(style.opacity) === 0 ? null : box
+  }
+  // The side of a control: its drawn box, or what answers to it around its middle where that is more.
+  const sideOf = (element, box) => {
+    const drawn = Math.min(box.width, box.height)
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2]
+    const answers = (dx, dy) => {
+      const top = document.elementFromPoint(x + dx, y + dy)
+      return top !== null && element.contains(top)
+    }
+    if (drawn >= 44 || !answers(0, 0)) return Math.round(drawn)
+    const reach = (dx, dy) => {
+      let far = 0
+      while (far < 44 && answers(dx * (far + 1), dy * (far + 1))) far += 1
+      return far
+    }
+    const wide = Math.max(box.width, reach(-1, 0) + reach(1, 0) + 1)
+    const high = Math.max(box.height, reach(0, -1) + reach(0, 1) + 1)
+    return Math.round(Math.min(wide, high))
   }
   const words = {}
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -173,7 +194,7 @@ export function survey() {
       region !== null ? `region ${region}` : id !== null ? `card ${id}` : `${element.tagName} ${name}`
     if (boxes[key] === undefined) boxes[key] = [box.left, box.top, box.width, box.height].map(Math.round)
     if (region === null && element.matches(controls) && !element.disabled) {
-      const side = Math.round(Math.min(box.width, box.height))
+      const side = sideOf(element, box)
       if (side < 44) small.push([side, name || element.tagName])
     }
   }

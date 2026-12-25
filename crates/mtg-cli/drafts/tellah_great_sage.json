@@ -45,19 +45,8 @@
                       "right": 8
                     }
                   },
-                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Stat": { "of": "Triggering", "stat": "ManaSpent" } },
-                      "op": "Ge",
-                      "right": 8
-                    }
-                  },
                   "then": [
+                    { "Sacrifice": { "filter": ["This"] } },
                     {
                       "DealDamage": {
                         "to": "Opponents",

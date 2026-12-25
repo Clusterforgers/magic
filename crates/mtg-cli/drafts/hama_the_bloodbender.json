@@ -27,7 +27,21 @@
                   "as": "card"
                 }
               },
-              { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } }
+              { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } },
+              {
+                "Rule": {
+                  "rule": {
+                    "MayCast": {
+                      "what": [{ "Not": { "Type": "Land" } }],
+                      "from": "Exile",
+                      "only": { "Bound": "exiled" },
+                      "rather": [{ "Waterbend": { "Stat": { "of": "This", "stat": "ManaValue" } } }],
+                      "when": "YourTurn"
+                    }
+                  },
+                  "duration": "WhileYouControlSource"
+                }
+              }
             ]
           }
         }

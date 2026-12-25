@@ -33,12 +33,6 @@
             },
             "effects": [
               {
-                "RememberValue": {
-                  "value": { "Counters": { "on": "This", "counter": "charge" } },
-                  "slot": "remembered_number"
-                }
-              },
-              {
                 "RemoveCounters": {
                   "from": "This",
                   "counter": "charge",
@@ -58,7 +52,7 @@
                       "abilities": [{ "Keyword": "Haste" }]
                     }
                   },
-                  "count": { "Remembered": { "on": "This", "slot": "remembered_number" } },
+                  "count": { "R110RemovedThisWay": "charge" },
                   "as": "token"
                 }
               },

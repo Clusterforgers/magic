@@ -1,8 +1,9 @@
-//! Goal: the half of a split card with aftermath is cast from its owner's graveyard and from no other zone, the other half from a hand and never from the graveyard, a spell of it that was cast from a graveyard is exiled wherever it goes from the stack (resolved, countered, copied, under Rest in Peace) and the half cast from the hand goes to the graveyard where the other half follows, the X of the half is chosen as for any spell, at tables of two, three and four seats, and the log of such games replays to the live state.
+//! Goal: the half of a split card with aftermath is cast from its owner's graveyard and from no other zone, the other half from a hand and never from the graveyard, a spell of it that was cast from a graveyard is exiled wherever it goes from the stack (resolved, countered, copied, under Rest in Peace) and the half cast from the hand goes to the graveyard where the other half follows, the X of the half is chosen as for any spell, the back of an adventurer card whose reminder text says the same (a Vengeance) keeps to it, at tables of two, three and four seats, and the log of such games replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
 
+use common::cle_cards::{cle_card, cle_lands};
 use common::copying::{self, keep_targets_until_done};
 use common::{name_of, pid};
 use mtg_engine::choose::{NumberChoice, Target};
@@ -276,4 +277,24 @@ fn the_cards_are_verified() {
             "{name}"
         );
     }
+}
+
+#[rstest]
+#[case::from_a_hand(true, &["Hela, Mistress of Darkness"])]
+#[case::from_a_graveyard(false, &["Dark Tutor"])]
+fn a_vengeance_is_offered_from_the_graveyard_only(
+    #[case] in_hand: bool,
+    #[case] offered: &[&str],
+    #[values(2, 3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let hela = cle_card("hela_mistress_of_darkness_dark_tutor");
+    let table = scenario(seats, &[], &[], cle_lands(3));
+    let table = if in_hand {
+        table.hand(0, [hela])
+    } else {
+        table.graveyard(0, [hela])
+    };
+    let driver = Driver::from_scenario(table)?;
+    assert_eq!(faces(&driver), offered);
+    Ok(())
 }

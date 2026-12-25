@@ -14,7 +14,7 @@ use sqlx::PgPool;
 use common::{fixture_cache, progress};
 
 const BOLT: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}}]}}]}]}"#;
-const BOLT_OF_FOUR: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":4}}]}}]}]}"#;
+const BOLT_AT_A_CREATURE: &str = r#"{"faces":[{"abilities":[{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}}]}}]}]}"#;
 
 async fn loaded(pool: PgPool, cache_dir: &Path) -> Database {
     let cache: Cache = fixture_cache(cache_dir);
@@ -76,7 +76,7 @@ async fn a_bundle_checks_each_card_and_ends_with_the_counts(pool: PgPool) {
     let dir = tempfile::tempdir().unwrap();
     let db = loaded(pool, dir.path()).await;
     let file = dir.path().join("bundle.json");
-    let bundle = format!(r#"{{"Lightning Bolt":{BOLT},"lightning bolt":{BOLT_OF_FOUR}}}"#);
+    let bundle = format!(r#"{{"Lightning Bolt":{BOLT},"lightning bolt":{BOLT_AT_A_CREATURE}}}"#);
     std::fs::write(&file, bundle).unwrap();
 
     let checked = check_rules(
@@ -101,7 +101,7 @@ async fn a_mismatch_is_shown_beside_the_text_of_the_card(pool: PgPool) {
     let dir = tempfile::tempdir().unwrap();
     let db = loaded(pool, dir.path()).await;
     let file = dir.path().join("anything.json");
-    std::fs::write(&file, BOLT_OF_FOUR).unwrap();
+    std::fs::write(&file, BOLT_AT_A_CREATURE).unwrap();
 
     let checked = check_rules(
         &db,
@@ -115,7 +115,10 @@ async fn a_mismatch_is_shown_beside_the_text_of_the_card(pool: PgPool) {
 
     let text = checked.render(false);
     assert!(text.starts_with("Lightning Bolt: MISMATCH"), "{text}");
-    assert!(text.contains("~ deals 4 damage to any target."), "{text}");
+    assert!(
+        text.contains("~ deals 3 damage to target creature."),
+        "{text}"
+    );
     assert!(
         text.contains("clause: ~ deals 3 damage to any target."),
         "{text}"

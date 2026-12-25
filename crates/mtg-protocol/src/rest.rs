@@ -390,6 +390,108 @@ pub struct MyGames {
     pub games: Vec<MyGame>,
 }
 
+/// The answer of `GET /api/games/{id}/replay/head`: what a replay holds, before any of its steps is loaded.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayHead {
+    /// The seat the asking account held; null when it held none.
+    pub seat: Option<PlayerId>,
+    /// Every seat's name, in seat order.
+    pub names: Vec<String>,
+    /// How the game ended.
+    pub result: Option<GameResult>,
+    /// How many steps the replay has; a step has the same number for every viewer.
+    pub total: u32,
+    /// Where each turn begins, in order.
+    pub turns: Vec<ReplayTurn>,
+    /// Each seat's life where it changed, in seat order; the first entry of a seat is its life at the start.
+    pub life: Vec<Vec<ReplayLife>>,
+    /// The stretches worth seeing again, in order.
+    pub moments: Vec<ReplayMoment>,
+    /// Where the steps come from.
+    pub source: ReplaySource,
+    /// Why the replay stops before the game's end; null when it is whole.
+    pub cut_short: Option<String>,
+}
+
+/// The start of a turn in a replay.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayTurn {
+    /// The number of the turn.
+    pub turn: u32,
+    /// Whose turn it is.
+    pub seat: PlayerId,
+    /// The step it begins at.
+    pub step: u32,
+}
+
+/// A seat's life from a step on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayLife {
+    /// The step it stands from.
+    pub step: u32,
+    /// The life.
+    pub life: i32,
+}
+
+/// Where the steps of a replay come from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum ReplaySource {
+    /// They were stored as the game ended.
+    Recorded,
+    /// They were folded later, under the cards of that day.
+    Rebuilt,
+}
+
+/// A stretch of a replay worth seeing again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayMoment {
+    /// What it was.
+    pub kind: MomentKind,
+    /// The step it begins at.
+    pub from: u32,
+    /// The step it ends at.
+    pub to: u32,
+    /// Whose moment it is.
+    pub seat: PlayerId,
+    /// The seat it happened to, when it was one other seat.
+    pub against: Option<PlayerId>,
+    /// How much: damage, life, cards, permanents or mana, as the kind says.
+    pub amount: Option<u32>,
+    /// The card that did it, by name.
+    pub card: Option<String>,
+    /// How much it is worth seeing, 0 to 100.
+    pub weight: u32,
+}
+
+/// What a moment of a replay was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum MomentKind {
+    /// The end of the game.
+    End,
+    /// A player was put out of the game.
+    Knockout,
+    /// Damage dealt at once, the most of the game.
+    BigHit,
+    /// Many permanents left the battlefield at once.
+    BoardWipe,
+    /// A player came back from little life.
+    Comeback,
+    /// A player was one hit from losing and lived.
+    CloseCall,
+    /// A turn of many spells.
+    SpellStorm,
+    /// Many creatures or tokens entered at once.
+    Swarm,
+    /// Many cards were drawn at once.
+    BigDraw,
+    /// A spell that mattered was countered.
+    Denied,
+    /// A permanent of another player was taken.
+    Theft,
+    /// A commander entered for the first time.
+    Commander,
+}
+
 /// The answer of `GET /api/games/{id}/replay?seat=N&page=P`: one page of a finished game step by step, as one seat knew it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct Replay {

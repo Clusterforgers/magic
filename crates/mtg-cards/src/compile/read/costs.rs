@@ -750,6 +750,7 @@ fn item_text(item: &CostItem) -> Option<String> {
         }
         CostItem::PayLife(amount) => format!("Pay {} life", points_text(amount)?),
         CostItem::SacrificeSelf => "Sacrifice ~".to_owned(),
+        CostItem::Unattach => "Unattach ~".to_owned(),
         CostItem::ExileSelf => "Exile ~ from your graveyard".to_owned(),
         CostItem::PayEnergy(Amount::Fixed(count)) if *count > 0 => {
             format!("Pay {}", "{E}".repeat(usize::try_from(*count).ok()?))
@@ -760,6 +761,25 @@ fn item_text(item: &CostItem) -> Option<String> {
             "Put {} from a single graveyard on the bottom of their owner's library",
             cards_text(count)?
         ),
+        CostItem::ToLibrary {
+            from,
+            filter,
+            count,
+            bottom,
+        } => {
+            let mut said = filter.clone();
+            said.0.extend([Pred::In(*from), Pred::OwnedBy(Ref::You)]);
+            if *from == ZoneKind::Battlefield {
+                return None;
+            }
+            let end = if *bottom { "the bottom" } else { "top" };
+            format!("Put {} on {end} of your library", taken_text(&said, count)?)
+        }
+        CostItem::ExiledToGraveyard { filter, count }
+            if filter.0 == [Pred::ExiledWith(Ref::This)] && *count == Amount::Fixed(1) =>
+        {
+            "Put a card exiled with ~ into its owner's graveyard".to_owned()
+        }
         CostItem::DiscardRandom(count) => format!("Discard {} at random", cards_text(count)?),
         CostItem::Exert => "Exert ~".to_owned(),
         CostItem::Forage => "Forage".to_owned(),

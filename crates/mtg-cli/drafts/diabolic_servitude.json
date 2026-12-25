@@ -33,7 +33,7 @@
               }
             },
             "effects": [
-              { "Exile": { "what": { "Remembered": { "on": "This", "slot": "remembered" } } } },
+              { "Exile": { "what": { "Arrived": { "of": "Triggering", "zone": "Graveyard" } } } },
               { "Forget": { "slot": "remembered" } },
               { "Move": { "what": "This", "to": "Hand" } }
             ]

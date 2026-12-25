@@ -98,7 +98,7 @@ fn an_aura_that_could_enchant_the_source_is_one_predicate() {
     assert!(
         serde_json::to_string(&abilities(text))
             .unwrap()
-            .contains("CanEnchantSource")
+            .contains(r#"{"CanEnchant":"This"}"#)
     );
 }
 

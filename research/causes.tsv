@@ -1,0 +1,193 @@
+cause	rule	examples	cards	seen by
+players act one after the other where all choose first and then act at once	CR 101.4	mythos_of_snapdax stick_together fandaniel_telophoroi_ascian rottenmouth_viper	20	engine: `resolve/cle2_passes` lets the players of a repeat act at once
+one event is written as several steps, so what waits for it sees several	CR 608.2c, 608.2f, 616	michelangelo_improviser invoke_justice sarkhans_unsealing aetherspouts	10	validator (causes::shape, causes::timing, causes::words): 4 of 10
+what a permanent enters as or with is given after it entered	CR 614.12, 614.1c	master_biomancer yedora_grave_gardener necromantic_selection ghost_vacuum	11	validator (causes::shape, causes::vocabulary, causes::words): 7 of 11
+an ability the token gains is written into its copiable values	CR 707.2	cadric_soul_kindler kindred_charge	2	validator (causes::shape): 1 of 2
+what happened in the turn is read from the objects as they are now, not from the log	CR 608.2h, 603.10	lost_monarch_of_ifnir blitzball shelob_child_of_ungoliant galadriel_elven_queen	9	nothing (held back)
+damage of this combat is read as damage of the turn	CR 506, 510	witch_king_of_angmar hope_of_ghirapur	2	nothing
+an object is read after it left, where the text asks what it was	CR 608.2h, 400.7	red_suns_twilight hateful_eidolon ride_down dire_strain_rampage	15	validator (causes::shape): 3 of 15
+cards moved by a step are counted only while they stay where it put them	CR 400.7, 608.2h	colfenors_urn welcome_the_dead shadow_of_the_grave sin_prodder	7	nothing
+a step does nothing once the source or the card found has gone, though the text does not ask for it	CR 608.2b, 701.23	emergent_ultimatum etrata_the_silencer unlucky_cabbage_merchant rakdos_the_showstopper	5	validator (causes::shape): 1 of 5
+a type word of the text is missing from the filter (a Wolf that is no creature, any card for a creature card)	CR 109.2, 205	hollowhenge_overlord moonlight_hunt griffin_canyon quest_for_ulas_temple	14	nothing (held back)
+"shares a creature type" is read as sharing any subtype, or a changeling shares none	CR 205.3m, 702.73	cloudstone_curio mana_echoes descendants_fury pyre_of_heroes	7	validator (causes::shape): 1 of 7
+"another player" is played as an opponent, or an opponent as any other player (teams)	CR 102.2, 102.3, 810	aerial_extortionist firemane_commando night_dealings discerning_financier	8	validator (causes::shape, causes::words): 2 of 8
+what one opponent or player must fulfil is added up over all, or each does what one does	CR 102.2, 109.5	garruk_unleashed kusari_gama the_horus_heresy realms_uncharted	5	validator (causes::shape): 1 of 5
+one event triggers once for each object or player, or several events once	CR 603.2c, 603.2d	sonic_the_hedgehog mindblade_render indoraptor_the_perfect_hybrid botanical_brawler	6	validator (causes::timing): 3 of 6
+only one of several cards or spells is cast, or an order is fixed	CR 608.2g	diluvian_primordial invoke_calamity epic_experiment triple_triad	4	nothing (held back)
+the step names another player than the text	CR 109.5, 608.2c	zurgo_and_ojutai radiant_lotus angelic_arbiter bigger_on_the_inside	8	nothing
+"your", "you control" or "you own" is lost from a group, or added	CR 108.3, 109.4	zero_point_ballad charmed_stray baloth_packhunter compound_fracture	9	validator (causes::timing): 2 of 9
+a card returns under its owner's control where the text says yours, or the reverse	CR 110.2a	conquerors_galleon_conquerors_foothold bogardan_phoenix	2	validator (causes::words): 1 of 2
+who chooses what a creature put in attacking attacks	CR 508.4	zara_renegade_recruiter owlbear_cub midnight_crusader_shuttle	3	validator (causes::timing): 2 of 3
+a hand or a card is not revealed, not looked at, or shown to too many	CR 701.20, 406.3	vendilion_clique cruelclaws_heist extract_brain urzas_bauble	7	nothing (held back)
+an offer where the text demands, or a demand where it offers	CR 608.2d	evie_frye omen_machine wild_evocation garruk_relentless_garruk_the_veil_cursed	5	validator (causes::vocabulary, causes::words): 2 of 5
+a sentence, or a part of one, has no rule	CR 113.2	call_for_aid death_in_heaven jaces_machinations yosei_the_morning_star	18	validator (causes::vocabulary, causes::words): 6 of 18
+the condition of a trigger is asked at the wrong time: again as it resolves where the text sets it in the event, or never again where it is an intervening if	CR 603.4	quakebringer tamiyo_upriser_crowned barrowin_of_clan_undurr ugins_mastery	7	validator (causes::timing): 2 of 7
+the rules ask what the text does not	CR 603.4	living_artifact wedding_security monkey_cage kellan_the_kid	4	nothing
+a step follows though the one before did nothing, or not though it did	CR 608.2c	vaan_street_thief black_panther_wakandan_king spectacular_showdown thorin_mountain_king	7	nothing (held back)
+mana of any type pays where the text says any color, or the reverse	CR 609.4b, 106.1	predators_hour rogue_class grell_philosopher	3	validator (causes::shape, causes::words): 2 of 3
+a permission about mana of a kind of source has no engine piece	CR 107.4h	draugr_necromancer	1	nothing
+a name is read where nothing binds it any more, or a memory is overwritten or forgotten	CR 607, 400.7	kefka_dancing_mad noble_heritage hildibrand_manderville_gentlemans_rise tezzeret_betrayer_of_flesh	11	validator (causes::shape, causes::words): 2 of 11
+a permission lasts too short, too long or only in your turns	CR 611.2a	maralen_fae_ascendant the_fourth_doctor charred_foyer_warped_space galvanic_relay	7	validator (causes::timing): 2 of 7
+the wrong player starts a bidding or a round of choices	CR 101.4	plague_of_vermin sadistic_shell_game	2	nothing (held back)
+a mode or a choice is made as it resolves instead of as it goes on the stack, or the reverse	CR 603.3c, 700.2b	hylda_of_the_icy_crown typhoid_mary_fractured jinxed_choker	3	validator (causes::timing): 2 of 3
+a limit on the total is held against each card alone	CR 202.3, 608.2d	ao_the_dawn_sky green_suns_twilight technomancer spry_and_mighty	4	validator (causes::shape): 1 of 4
+a permanent that becomes something keeps types or a name the text takes away, or loses them too long	CR 205.1a	minimus_containment kitesail_larcenist benthic_anomaly honest_work	8	nothing
+a list of keywords is cut to its first	CR 702	eater_of_virtue	1	validator (causes::words): 1 of 1
+mana abilities are left out or kept in against the text	CR 605	avalanche_of_sector_7 nowhere_to_run intercessors_arrest verdant_command	5	nothing (held back)
+"activate only as a sorcery" is lost	CR 602.5d	dungeoneers_pack	1	nothing
+"less than", "greater than", "different" or a least number is off by one or of another quality	CR 107.1	kraken_of_the_straits mind_grind seasons_past slumbering_trudge	6	validator (causes::shape, causes::words): 3 of 6
+an order is asked for cards that are shuffled at once	CR 701.24	transmogrify ajani_outland_chaperone aspiring_champion	3	nothing
+a replacement about one counter or destroy stays after it did not apply	CR 614.6, 611.2	syncopate remand kheru_spellsnatcher bag_of_holding	5	validator (causes::timing, causes::words): 1 of 5
+damage is played as loss of life, or its recipient read as its source	CR 120.3	boarded_window commander_mustard grisly_sigil shadowbane	4	validator (causes::words): 1 of 4 (held back)
+a planeswalker is hit, spared or named where the text names a creature or player only	CR 306, 700.4	essence_burn unquenchable_fury vial_smasher_the_fierce	3	nothing
+"can't be regenerated" is lost	CR 701.19c	endemic_plague	1	validator (causes::words): 1 of 1
+the spell or permanent counts itself, or is left out where it counts	CR 109.5	slick_sequence sphinxs_tutelage sentinel_tower hamlet_vanguard	6	validator (causes::timing): 2 of 6
+a rule about a card also reads a token or a copy, or misses one	CR 111, 707.10	satoru_the_infiltrator the_ghoul_gunslinger ashling_the_limitless thalisse_reverent_medium	7	validator (causes::shape, causes::timing): 2 of 7
+any counter triggers where the text names a kind, or a counter is asked of the wrong object	CR 122	summon_brynhildr revelation_of_power sting_bilbos_sword	3	validator (causes::vocabulary): 1 of 3 (held back)
+one object chosen as several targets counts several times or not at all	CR 115.3	convert_to_slime frontline_heroism	2	nothing
+an effect lasts to the wrong moment, or for good	CR 611.2	chandra_acolyte_of_flame depthshaker_titan tidebinder_mage krovikan_vampire	7	validator (causes::timing, causes::words): 3 of 7
+a cost change reads what is not chosen or not known as the cost is counted	CR 601.2b-f	belt_of_giant_strength nissa_worldsoul_speaker reap trinisphere	5	validator (causes::words): 1 of 5
+the mana spent, the X or the mana value is read of the card, not of the spell	CR 202.3, 601.2h	tokka_rahzar_terrible_twos welcome_to_the_fold manaform_hellkite orvar_the_all_form	4	nothing
+a trigger or a replacement that can never happen as written	CR 603.2, 614.1	satoru_umezawa radiant_performer containment_priest secret_arcade_dusty_parlor	7	validator (causes::words): 1 of 7 (held back)
+"can't attack" is held against the wrong player or time	CR 508.1	willie_lumpkin_postman world_at_war berserk	3	validator (causes::words): 1 of 3
+a keyword action is written as its steps, so it is not that action	CR 701	scroll_of_fate enlightened_confidant ethereal_valkyrie superior_spider_man	4	validator (causes::words): 3 of 4
+another object than the text's does it (deals the damage, crews, moves)	CR 120.1, 702.122	smoke_spirits_aid mighty_servant_of_leuk_o journey_to_the_lost_city thelons_chant	5	nothing
+a token has a wrong color, size or type	CR 111.4	blink	1	nothing
+a card goes to the hand or a pile before or after the step the text says	CR 608.2c	sapling_of_colfenor embermouth_sentinel	2	nothing (held back)
+an ability or a cost no copy or keyword reads as the text wants	CR 113, 702	gogo_master_of_mimicry teferi_mage_of_zhalfir sunken_palace squandered_resources	4	nothing
+an ability of the command zone or a graveyard works after the card has left	CR 113.6	inalla_archmage_ritualist	1	nothing
+a search or a choice offers what could not be taken	CR 303.4, 701.23	sovereigns_of_lost_alara talent_of_the_telepath dawn_blessed_pennant	3	nothing
+a step of yours triggers in the turn of every player	CR 503.1a, 603.2	curse_of_misfortunes lynde_cheerful_tormentor yavimaya_bloomsage_channel raiders_wake	4	validator (causes::timing)
+a trigger the text ends with the turn goes on for the rest of the game	CR 603.7c	infested_thrinax	1	validator (causes::timing)
+"if this card is in your graveyard" is not asked again as the ability resolves	CR 603.4	bridge_from_below ichorid master_of_death pyrewild_shaman	9	validator (causes::timing)
+a condition of the event ("and at least one other creature attack") is asked again as the ability resolves	CR 603.4	goldbug_humanitys_ally_goldbug_scrappy_scout canal_courier glimmer_lens mob_mentality	5	validator (causes::timing)
+cards exiled until one is found are revealed first and then exiled, so what waits for a card from a library sees two steps	CR 608.2c	auspicious_starrix codie_vociferous_codex jodah_the_unifier etali_primal_conqueror_etali_primal_sickness	18	validator (causes::shape)
+the name of a permanent is read from the card where it went	CR 400.7, 608.2h	crumble_to_dust sowing_salt eradicate splinter	5	validator (causes::shape)
+a last sentence on how a card enters is missing	CR 614.1c	dark_intimations gluttonous_hellkite worldheart_phoenix undead_sprinter	7	validator (causes::words, causes::vocabulary)
+the rules are those of another card with the same name	CR 201.2	red_herring	1	validator (causes::words, causes::vocabulary)
+a number of the text is read from another number of the rules (the power of the creature for "that many" damage)	CR 608.2h	cephalid_constable	1	validator (causes::vocabulary)
+"their next turn" is written as your next turn, so the owner or controller never gets the turn	CR 611.2a	suspend_aggression expedited_inheritance	2	validator (causes::words)
+mana as though it were mana of any color is missing	CR 609.4b	scheming_fence draugr_necromancer	2	validator (causes::words)
+a keyword given to the spell cast is missing	CR 702.125	durnan_of_the_yawning_portal	1	validator (causes::words), for undaunted alone
+a side of the coin does nothing	CR 705.2	desperate_gambit	1	nothing
+a step is optional, or a target may be left out, though the text does not say so	CR 608.2d	blood_speaker garruk_relentless_garruk_the_veil_cursed frenzied_gorespawn	3	nothing
+the text names more targets than the rules have	CR 115.1	the_beamtown_bullies	1	nothing
+the player of an effect is read from the wrong object of the event	CR 603.7	commander_mustard key_to_the_side_door	2	nothing
+the steps stand in another order than the sentences	CR 608.2c	niveous_wisps nomad_mythmaker	2	nothing
+"put them onto the battlefield" lets the cards enter one after the other	CR 608.2c, 603.6a	krosan_verge myriad_landscape gaeas_balance	3	validator (causes::timing)
+a target "with the greatest power among creatures you control" may be another player's	CR 115.1	triumph_of_gerrard	1	validator (causes::shape)
+"for each counter on it" counts the counters of the source, not those of each creature	CR 613.4c	thelon_of_havenwood clamavus	2	validator (causes::shape)
+the step the event happened in is asked again as the ability resolves, and nothing resolves in an untap step	CR 502.4, 603.4	the_millennium_calendar canyon_vaulter reckless_velocitaur	3	validator (causes::timing)
+damage to "each creature and each player" is dealt in two steps	CR 120.3, 510.2	crypt_rats pestilence flamebreak goblin_chainwhirler	44	nothing: known, docs/cards-backlog.md (clchecks1)
+engine: the target was chosen before the sacrifice; the reader accepted that	CR 603.7, 603.12	Heart-Piercer Manticore	1 plays	test
+engine: life paid was not life lost	CR 614, 616.1	Bloodletter	1 plays	test
+engine: counters a permanent enters with passed a prohibition of counters	CR 614, 616.1	Solemnity; Melira	2 plays	test
+engine: "exile it instead" of entering did nothing (also built by cl-read7, taken from there)	CR 614, 616.1	Containment Priest	1 plays	test
+engine: a card kept off the battlefield was read as moved, so its mana value was 0	CR 614, 616.1	Grafdigger's Cage; Hallowed Moonlight for one turn	3 plays	test
+engine: X was free to choose	CR 607	Prototype Portal	1 plays	test
+engine: the least a cost comes to was not read	CR 601.2f, 118.7	Increases first, then reductions, then Trinisphere; Trinisphere counts after the increase, and an alternative cost of nothing is three; Trinisphere and a spell cast for free	3 plays	test
+engine: an effect instead of the next damage could not read the source chosen or its target	CR 614, 615, 616	Deflecting Palm; Phytohydra	2 plays	test
+engine: a replacement effect about the object itself applied first without asking the affected player	CR 614, 615, 616	Soul-Scar Mage	1 plays	test
+engine: a spell on the stack could not be chosen as the source	CR 614, 615, 616	Harm's Way; Eye for an Eye; Marauding Raptor	4 plays	test
+engine: a replaced draw used up the limit of draws	CR 101.2, 614.17	Narset and a draw replaced	1 plays	test
+engine: a ban on casting from anywhere but the hand forbade every spell	CR 101.2, 614.17	Drannith Magistrate	1 plays	test
+engine: "counters a spell" looked for the card after it had moved	CR 701.6, 608.2b	Baral triggers for a spell and for an ability that counters, not for a spell that can't be countered; Multani's Presence	2 plays	test
+engine: a spell with no legal target was logged as countered	CR 701.6, 608.2b	A spell whose only target is gone does not resolve and is not countered	1 plays	test
+engine: the rider on the mana was written as a restriction and never set off; the loader refuses it now	CR 707.10	Pyromancer's Goggles	1 plays	test
+engine: the permission was written in a rule that does not carry it; the loader refuses it now	CR 106.6, 609.4b	Vizier of the Menagerie	1 plays	test
+engine: lifelink gained for the damage replaced and for the damage dealt instead	CR 614.10, 614.9	Pariah	1 plays	test
+engine: "dealt damage this way" ignored prevented damage	CR 601.2d	Aurelia's Fury prevented from a player stops nothing	1 plays	test
+engine: a delayed triggered mana ability went on the stack	CR 605, 106.12	High Tide cast twice adds twice, for every player and Islands alone	1 plays	test
+engine: a triggered mana ability that also does something gave no mana	CR 605, 106.12	Overabundance	1 plays	test
+engine: "any type that land produced" gave no choice and could read the mana of another trigger	CR 605, 106.12	Mirari's Wake on a land that made two types gives the choice of one of them, and nothing else; Barbflare Gremlin, tapped; Winter's Night	3 plays	test
+engine: a coin nobody calls was asked for a call and counted as won or lost	CR 705, 706	Molten Sentry; Rakdos, the Showstopper	2 plays	test
+engine: a card found by "this way" after it moved on discard was not taken	CR 701.9, 121	Tergrid	1 plays	test
+engine: cards of a replaced draw were not remembered	CR 121.6, 614.11	Uba Mask	1 plays	test
+engine: the permanents were not touched	CR 101.4	Balancing Act	1 plays	test
+engine: the emblem opened no loyalty ability at instant speed	CR 114	Teferi, Temporal Archmage's emblem	1 plays	test
+engine: each player acted after the other, so abilities missed what left with them	CR 400.7, 404	Living Death; Syr Konrad and Living Death	2 plays	test
+engine: the steps ran player by player instead of step by step	CR 400.7, 404	Pox	1 plays	test
+engine: mana of any type paid no creature spell	CR 401.5, 601.3	Vizier of the Menagerie	2 plays	test
+engine: one use closed every kind of card	CR 702.35, 601.3	Muldrotha; Coram, the Undertaker	2 plays	test
+engine: its own loyalty abilities stayed at sorcery speed	CR 606, 114	The Wandering Emperor; Teferi, Master of Time	2 plays	test
+engine: a player was not protected from cards of a chosen name	CR 702.16	Runed Halo; Runed Halo copied by a token of Doubling Season cannot; a double-faced card's back name counts on the back alone	3 plays	test
+engine: protection given to a player by a static ability was never looked for	CR 702.16	Absolute Virtue	1 plays	test
+engine: a surveil or scry of an empty library triggered nothing	CR 701.25	Mirko and Dimir Spybug	1 plays	test
+engine: "your team" was read as "you"	CR 810	Regna; Pir	2 plays	test
+engine: the creature could attack its owner	CR 701.38	Elrond of the White Council	1 plays	test
+engine: a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip	CR 702.6	Bludgeon Brawl; Songcrafter Mage; Green Goblin	3 plays	test
+engine: a keyword or a block restriction against a color or land type chosen in the resolution worked against nothing	CR 702.11	Mondo Gecko; Skrelv; Sungold Sentinel with three powers	9 plays	test
+engine: with no attacker declared, what triggered as the declare attackers step began waited for the end of combat	CR 702.14	Meandering Towershell	1 plays	test
+engine: cumulative upkeep paid with an action asked for the first or the second option	CR 702.24	Braid of Fire	1 plays	test
+engine: the rules file asked what the Aura was attached to after it had left (checker refuses it now)	CR 702.32	Parallax Dementia	1 plays	test
+engine: a spell cast from a graveyard, hand or exile could take its own card there as a target	CR 702.34	Turn the Earth by flashback; Sorceress's Schemes takes back an exiled card with flashback, itself never; Regrowth cast from the graveyard is on the stack before it looks for a target	4 plays	test
+engine: a second, different cost of one keyword was dropped	CR 702.34	Snapcaster on a card with flashback	1 plays	test
+engine: a flashback or escape cost given to a spell with X had no X to pay	CR 702.34	Snapcaster	1 plays	test
+engine: a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip; a static ability on cards not on the battlefield reached no card	CR 702.35	Falkenrath Gorger	1 plays	test
+engine: of two different miracle, madness or suspend costs only the first was looked at	CR 702.35	Falkenrath Gorger; Molecule Man; Lorehold	3 plays	test
+engine: the rules file triggered on the copies it makes, without end	CR 702.40	Eye of the Storm	1 plays	test
+engine: a keyword given to cards in exile was dropped; the rules file left out the affinity it gives	CR 702.41	Chiss-Goria	1 plays	test
+engine: two equal affinities given to one spell counted once	CR 702.41	Two Mycosynth Golems; Tezzeret's affinity and the Golem's, both for artifacts, on one creature spell	2 plays	test
+engine: a copy of a spell counted the mana spent on the original	CR 702.44	sunburst	1 plays	test
+engine: a second equal instance of bushido or toxic was not added up	CR 702.45	bushido twice; Takeno counts points of bushido of each other Samurai	2 plays	test
+engine: a creature put in by ninjutsu was not yet attacking for its own "enters, if it's attacking"	CR 702.49	Thousand-Faced Shadow by ninjutsu copies another attacker, tapped and attacking	1 plays	test
+engine: an exchange of control took no spell, and the rules file let the wrong player choose new targets	CR 702.61	Sudden Substitution	1 plays	test
+engine: "when the last counter is removed" triggered once for each counter removed at the same time	CR 702.62	Riftmarked Knight; Fury Charm takes two counters off a vanishing creature	2 plays	test
+engine: a choice to put or remove one counter of a kind did nothing	CR 702.62	suspended card with Clockspinning removing the last counter in the main phase; Clockspinning puts one more time counter on a suspended card, not as many as it has	2 plays	test
+engine: a suspended creature kept its haste after another player took control	CR 702.62	the suspended creature loses haste when another takes control of it, and does not get it back	1 plays	test
+engine: a token entered without the counters its keyword gives it	CR 702.63	Chronozoa dies by vanishing; a token copy of a permanent with vanishing or fading has its counters, and goes like it	2 plays	test
+engine: the last-counter trigger of vanishing and suspend asked again for no counters as it resolved	CR 702.63	vanishing	1 plays	test
+engine: the rules file read flying alone of the thirteen keywords	CR 702.73	Cairn Wanderer has what the creature cards in all graveyards have, protection and landwalk included	1 plays	test
+engine: "sacrifice this" took the card as a new object after it had left and come back	CR 702.74	evoke; an unearthed creature blinked is a new object	2 plays	test
+engine: a second equal conspire was not offered	CR 702.78	Wort gives conspire to a spell that has it	1 plays	test
+engine: the exile of an unearthed creature was an ability of the permanent, lost with its abilities	CR 702.84	unearthed creature that loses its abilities is still exiled when it would die	1 plays	test
+engine: a card with miracle was revealed to every seat without its owner being asked	CR 702.94	miracle not revealed	1 plays	test
+engine: an overloaded spell looked for its group again at each step	CR 702.96	Rise and Shine overloaded	1 plays	test
+engine: a granted scavenge or encore whose cost equals the mana cost could not be paid	CR 702.97	Varolz gives scavenge to a card that has it	1 plays	test
+engine: a keyword an effect gave to a card off the battlefield was not offered; a cost equal to the mana cost was not read for embalm, harmonize, madness, mayhem and equip	CR 702.128	Cursecloth Wrappings	1 plays	test
+engine: a granted scavenge or encore whose cost equals the mana cost could not be paid; a keyword an effect gave to a card off the battlefield was not offered	CR 702.141	Araumi	1 plays	test
+engine: the effects a permanent prints about its own entering applied though a static ability takes them away as it enters (CR 614.12, Blood Moon rulings)	CR 614.12	Blood Moon; Humility; Dress Down	7 plays	test
+engine: an effect about entering permanents judged the printed types of the card, not those it has on the battlefield (a God without devotion entered tapped)	CR 614.12	Authority of the Consuls; Ashaya; March of the Machines	3 plays	test
+engine: the counters a permanent enters with were judged by its owner, not by the player it enters under (Hardened Scales, Doubling Season with Reanimate)	CR 614.12	Hardened Scales; Hardened Scales of the owner does nothing for the thief	2 plays	test
+engine: an effect about permanents a player controls that enter judged a card of another player by its owner, not by the player it enters under (Reanimate, Gather Specimens, a land played from the exile of another)	CR 614.12	Gather Specimens and Essence of the Wild; reanimated from the graveyard of the lord's controller under another; reanimated from a foe's graveyard under Essence of the Wild	7 plays	test
+engine: an entering replaced by exile kept its copy event, and the resolution stopped with an error	CR 614.12	Containment Priest	2 plays	test
+engine: of two copy effects on one entering the first was kept, not the last	CR 616.1	Essence of the Wild	1 plays	test
+engine: an effect about a group of entering permanents was applied to its own permanent (Orb of Dreams tapped itself)	CR 616.1	Essence of the Wild that enters alone, and Orb of Dreams that enters untapped	1 plays	test
+engine: the counters a creature prints were put on it before a copy effect of another permanent applied (order of CR 616.1b-c)	CR 616.1	a creature under Essence of the Wild loses the counters of its own text	1 plays	test
+engine: an effect about entering permanents judged a permanent that enters as a copy by its own card	CR 614.12	Clone of an Angel under Giada; Phyrexian Metamorph as an artifact that is no creature	2 plays	test
+engine: the form an effect gives an entering permanent was put on the card, not on the copy, and the question what to copy came back for ever	CR 614.12	Clone of a legendary creature under Displaced Dinosaurs	1 plays	test
+engine: an effect about entering permanents judged a permanent that enters as a copy by its own card (riot given to a kind of creature)	CR 702.136	riot given by Spider-Punk to himself never, to another Spider once	1 plays	test
+engine: the X of a keyword cost equal to the mana cost was always 0 (flashback, escape, emerge, blitz)	CR 702.34	flashback given to a card with X; escape given to a card with X; emerge given to a card with X	6 plays	test
+engine: a scavenge cost equal to a mana cost with X asked for the X	CR 702.97	scavenge given to a card with X	1 plays	test
+engine: the creature tapped for a cost that died before the ability resolved was read as its card, without counters	CR 702.184	station	1 plays	test
+engine: a copied ability forgot the creatures its cost had tapped	CR 702.184	the station ability copied	1 plays	test
+engine: only one of the two costs to turn it up was offered	CR 702.168	manifested card with disguise	1 plays	test
+engine: a face-down creature that lost its abilities offered no turning up of a manifested card and still offered disguise	CR 702.168	Dress Down	1 plays	test
+engine: a double-faced permanent was turned face down	CR 708.2	Ixidron	1 plays	test
+engine: impending read the counters at the cast	CR 702.176	Solemnity; Vampire Hexmage	2 plays	test
+engine: the impending counters were put under Humility	CR 702.176	Humility first	1 plays	test
+engine: a merged permanent that was exiled gave back one card	CR 702.140	a merged permanent flickered; exiled until a permanent leaves, both cards come back	2 plays	test
+engine: a card mutated under a face-down creature turned it up	CR 702.140	mutated under a face-down creature	1 plays	test
+engine: a mutate onto a copy, and a copy of a mutated creature, lost the abilities from under it	CR 702.140	a copy token of a mutated creature works with the abilities from under it; a clone under a mutated card; a mutated creature that becomes a copy until the turn ends has the copy's abilities alone, then its own again	3 plays	test
+engine: a spell cheaper once bargained or with evidence could not be cast at the lower price	CR 702.166	Hamlet Glutton with five lands; Hamlet Glutton with nothing to bargain cannot be cast for less; Johann's Stopgap	3 plays	test
+engine: "whenever a +1/+1 counter is put" triggered once for several counters	CR 702.100	Fathom Mage draws for each counter of an evolve under Hardened Scales	1 plays	test
+engine: a keyword given for the mana value of the card had no cost	CR 702.141	Sliver Gravemother gives encore for the mana value, a Sliver's own legend rule is off	1 plays	test
+engine: the back face named the wrong exiled cards	CR 702.167	craft with a creature of the graveyard; Mastercraft Raptor	2 plays	test
+engine: a spell cheaper with evidence could not be cast at the lower price	CR 701.59	Bite Down on Crime	1 plays	test
+engine: "if it was attacking" was read after the creature had left	CR 702.181	Zurgo Stormrender's Warrior leaves while it attacks	1 plays	test
+engine: the copied card was never cast	CR 702.153	Flawless Forgery copied by casualty	1 plays	test
+engine: a land with mayhem was never playable, and a land played from a graveyard read as coming from the battlefield	CR 702.190	mayhem on a land	1 plays	test
+engine: training did nothing once the greater creature was gone, and "trains" was read as "attacks"	CR 702.149	training	1 plays	test
+engine: a decayed or exalted counter gave nothing	CR 702.147	a decayed counter given by renew; exalted counters; a decayed counter on a creature that has decayed	3 plays	test
+engine: in the turn a Saga with read ahead entered, chapters triggered at more counters than their number	CR 702.150	compleated and Doubling Season; read ahead at two and Doubling Season; read ahead at one and Doubling Season	3 plays	test
+engine: of two costs of one keyword only the first was offered	CR 601.2b	Uro under Underworld Breach; Uro cast by the escape of Underworld Breach has escaped; Henzie	3 plays	test
+engine: "exile that card instead" could not be applied before the exile of flashback or harmonize	CR 601.2b	Feather and harmonize both exile the spell	1 plays	test
+engine: a paradigm spell cast with flashback was exiled for good	CR 601.2b	Lier	1 plays	test
+engine: a grant to cards "not on the battlefield" reached none, and madness for its mana cost had no cost	CR 601.2b	Falkenrath Gorger	1 plays	test
+engine: a keyword given for a cost equal to the mana cost had none (harmonize, embalm, mayhem, madness, equip), and embalm given in a graveyard was not looked for there	CR 601.2b	Songcrafter Mage; Cursecloth Wrappings	5 plays	test
+the rest of a choice among cards of one kind is moved, so the cards of another kind stay on top	CR 608.2c	munda_ambush_leader planar_atlas silhana_wayfinder fertile_thicket turntimber_symbiosis_turntimber_serpentine_wood	5	validator (causes::shape)
+"nonland permanent card" is played as the permanent types but land, so an artifact land counts	CR 110.4a, 205.2a	restoration_seminar archangel_elspeth emeria_shepherd tinybones_the_pickpocket	9	reader; validator (causes::words)
+the number of targets or the divided amount of a "when you do" reads a name nothing kept	CR 603.12	loamcrafter_faun miasma_demon nyssa_of_traken swashbuckler_extraordinaire yannik_scavenging_sentinel	7	engine: `resolve/prim/reflexive.rs` writes the names in
+what a "dies" trigger saw leave is asked for by its past and found by nobody	CR 603.10a	next_of_kin cemetery_puca	2	engine: `Ref::Departed` reads the snapshots of the event
+a target card in a graveyard is looked for on the battlefield	CR 109.2a	the_spot_living_portal	1	validator (causes::shape)
+the permanent that gave the ability is asked for its controller after it is sacrificed	CR 608.2h	hold_for_ransom	1	validator (causes::shape)

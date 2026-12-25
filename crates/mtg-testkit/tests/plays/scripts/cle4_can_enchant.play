@@ -1,0 +1,31 @@
+=== Sovereigns of Lost Alara: the search offers what can enchant the attacker
+players 2
+at 5 0 Main1
+bf 0 Sovereigns of Lost Alara; Llanowar Elves
+lib 0 Forest*2; Spreading Seas; Rancor; Forest*2
+do
+until Att
+attack Llanowar Elves>1
+settle
+y
+refuse cards Spreading Seas
+cards Rancor
+settle
+attached Rancor to Llanowar Elves
+=== Sovereigns of Lost Alara: an attacker that is gone is enchanted by nothing
+players 2
+at 5 0 Main1
+bf 0 Sovereigns of Lost Alara; Llanowar Elves
+bf 1 Swamp*2
+hand 1 Doom Blade
+lib 0 Forest*2; Rancor; Forest*2
+do
+until Att
+attack Llanowar Elves>1
+order
+pass
+cast Doom Blade > Llanowar Elves
+resolve
+settle
+y
+refuse cards Rancor

@@ -19,15 +19,23 @@
                     "effects": [
                       { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
                       {
-                        "Tap": {
-                          "what": {
-                            "Each": [
-                              { "Type": "Creature" },
-                              { "Is": { "Target": 0 } },
-                              "Colorless",
-                              { "DamagedBy": "This" }
-                            ]
-                          }
+                        "If": {
+                          "condition": {
+                            "Compare": { "left": "DamageDealtThisWay", "op": "Ge", "right": 1 }
+                          },
+                          "then": [
+                            {
+                              "Tap": {
+                                "what": {
+                                  "Each": [
+                                    { "Type": "Creature" },
+                                    { "Is": { "Target": 0 } },
+                                    "Colorless"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
                         }
                       }
                     ]

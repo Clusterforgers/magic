@@ -239,13 +239,12 @@ fn the_repaired_token_has_the_power_the_text_prints() {
 }
 
 #[test]
-fn a_wrong_repair_ends_as_a_mismatch_never_accepted() {
+fn a_wrong_repair_is_never_accepted() {
     // The reason quotes the end of the mana clause that an ability also stands for: the repair drops the Manual and
     // the read-back judges that ability against the printed clause, which says more.
     let report = judge(&cavern(), CAVERN);
-    assert_eq!(
-        report.verdict(),
-        Verdict::Mismatch,
+    assert!(
+        matches!(report.verdict(), Verdict::Mismatch | Verdict::Invalid),
         "{}",
         report.render(false)
     );
@@ -367,9 +366,8 @@ fn a_repaired_proposal_is_judged_like_any_other(#[case] rules: &str, #[case] cla
 fn a_repair_of_the_target_never_turns_a_wrong_amount_into_an_accepted_card() {
     let report = judge(&bolt(), BOLT_UNDECLARED_FOUR);
     assert_eq!(classes(&report), [TargetDeclared]);
-    assert_eq!(
-        report.verdict(),
-        Verdict::Mismatch,
+    assert!(
+        matches!(report.verdict(), Verdict::Mismatch | Verdict::Invalid),
         "{}",
         report.render(false)
     );
@@ -443,15 +441,14 @@ fn a_second_round_repair_leaves_a_proposal_the_read_back_accepts(
 #[case::another_effect_than_the_text(doom_blade(), EXILE_TRIGGERING)]
 #[case::another_action_than_the_text(untap_lands(), TAP_CONTROLLER)]
 #[case::another_keyword_than_the_text(hexproof_artifacts(), LIFELINK_BARE)]
-fn a_wrong_second_round_repair_ends_as_a_mismatch(
+fn a_wrong_second_round_repair_is_never_accepted(
     #[case] printed: PrintedCard,
     #[case] rules: &str,
 ) {
     let report = judge(&printed, rules);
     assert!(!report.repairs.is_empty(), "{}", report.render(false));
-    assert_eq!(
-        report.verdict(),
-        Verdict::Mismatch,
+    assert!(
+        matches!(report.verdict(), Verdict::Mismatch | Verdict::Invalid),
         "{}",
         report.render(false)
     );

@@ -80,6 +80,8 @@ impl Script<'_> {
         let effects = plainer.as_deref().unwrap_or(effects);
         let stays = self.other_stays(effects);
         let effects = stays.as_deref().unwrap_or(effects);
+        let shaped = super::cza_shapes::shaped(effects);
+        let effects = shaped.as_deref().unwrap_or(effects);
         let mut rows: Vec<Vec<Place>> = vec![Vec::new(); effects.len() + 1];
         rows[0].push(place.clone());
         self.ended(place.at, effects.first());
@@ -223,7 +225,7 @@ impl Script<'_> {
         let searched = next["If"]["condition"].get("Searched").is_some();
         if inside || searched {
             for on in self.settled(place) {
-                for words in [".", ". then"] {
+                for words in [".", ". then", ". then ,"] {
                     if let Some(mut on) = self.lit(&on, words) {
                         on.doer = None;
                         on.closed = false;
@@ -270,6 +272,13 @@ impl Script<'_> {
                 }
             }
         }
+        if place.closed && Self::skips(next) {
+            // "... at the beginning of the next end step and you skip your next draw step": it names its own doer.
+            found.extend(
+                self.lit(place, "and")
+                    .filter(|on| self.lit(on, "you skip").is_some()),
+            );
+        }
         if !place.closed {
             for words in [
                 ", then",
@@ -289,6 +298,7 @@ impl Script<'_> {
     /// The places after the first step, or after several said as one, with how many that were.
     #[expect(clippy::too_many_lines, reason = "one case after the other")]
     pub(super) fn run(&self, effects: &[Value], place: &Place) -> Vec<(usize, Place)> {
+        let raw = effects;
         let mut effects = effects.to_vec();
         if !place.lets.is_empty() {
             for step in &mut effects {
@@ -338,6 +348,18 @@ impl Script<'_> {
                 if let Some(same) = Self::of_its_kind(body, place) {
                     found.extend(self.if_step(&same, place));
                 }
+                found.extend(self.if_you_cant(body, place));
+                found.extend(self.hurt_creature(body, place));
+                found.extend(self.exiles_discarded(&effects[0], place));
+                found
+            }
+            "Exile" => {
+                let mut found = self.exiles_discarded(&effects[0], place);
+                if Self::fields(body, &["what"]).is_some() {
+                    for on in self.doing(&you(), "exile", place) {
+                        found.extend(Self::places(self.graveyards_of_targets(&body["what"], &on)));
+                    }
+                }
                 found
             }
             "Either" => self.one_way(body, place),
@@ -348,12 +370,47 @@ impl Script<'_> {
                 found.extend(self.offered(body, place));
                 found
             }
-            "RepeatEach" => self.each_step(body, place),
-            "DelayedTrigger" => self.later_step(&effects[0], body, place),
+            "RepeatEach" => {
+                let mut found = self.each_step(body, place);
+                found.extend(self.with_the_held(body, place));
+                found.extend(self.casts_a_copy(body, place));
+                found.extend(self.each_target(body, place));
+                if let Some((body, on)) = self.starting_with_you(body, place) {
+                    found.extend(self.each_step(&body, &on));
+                }
+                found
+            }
+            "DelayedTrigger" => {
+                let mut found = self.later_step(&effects[0], body, place);
+                found.extend(self.control_lost(body, place));
+                found.extend(self.at_end_of_combat(body, place));
+                found
+            }
             "Reflexive" => self.when_step(body, place),
-            "Together" => self.together(body, place),
+            "Together" => {
+                let mut found = self.together(body, place);
+                found.extend(self.both_hurt(body, place));
+                found
+            }
             "Choose" => self.choose_step(body, place),
-            "Sacrifice" => self.sacrifice(body, place),
+            "Sacrifice" => {
+                let mut found = self.sacrifice(body, place);
+                found.extend(self.sacrifice_mine(body, place));
+                found.extend(self.sacrifices_for_each(body, place));
+                found.extend(self.sacrifices_theirs(body, place));
+                found
+            }
+            "Move" => {
+                let mut found = self.each_returns(body, place);
+                found.extend(self.each_takes_back(body, place));
+                found.extend(self.the_uncast(body, place));
+                found.extend(self.to_their_hands_all(body, place));
+                found.extend(self.top_creature_returns(body, place));
+                found
+            }
+            "ExileHidden" => self.hand_face_down(body, place),
+            "RemoveAllCounters" => self.remove_all(body, place),
+            "SetLife" => self.double_life(body, place),
             "Shuffle" => self.shuffle(body, place),
             "Search" => self.search(body, place),
             "Reveal" => {
@@ -361,7 +418,13 @@ impl Script<'_> {
                 found.extend(self.reveal(body, place));
                 found
             }
-            "OneOf" => self.unless_either(body, place),
+            "OneOf" => {
+                let mut found = self.unless_either(body, place);
+                found.extend(self.counter_on_or_off(body, place));
+                found.extend(self.may_have_you(body, place));
+                found
+            }
+            "AddMana" => self.mana_of_the_land(body, place),
             "Attach" => self.attach(body, place),
             "ChooseValue" => self.choose_value(body, place),
             "Modal" => self.modal(body, place),
@@ -372,16 +435,39 @@ impl Script<'_> {
                 found.extend(self.stays_tapped(body, place));
                 found.extend(self.protected_by_choice(body, place));
                 found.extend(self.changed_if(kind, body, place));
+                found.extend(self.takes_control(body, place));
+                found.extend(self.to_the_most_life(body, place));
                 found
             }
             "R6602CreateAttached" => self.role_step(body, place),
             "Rule" => {
                 let mut found = self.cast_step(body, place);
                 found.extend(self.permits(body, true, place));
+                found.extend(self.silenced(body, place));
+                found.extend(self.spells_for_a_time(body, place));
+                found.extend(self.must_attack(body, place));
                 found
             }
-            "PutCounters" | "Destroy" | "Tap" | "Untap" => self.changed_if(kind, body, place),
-            "CastFromZone" => self.cast_now(body, place),
+            "PutCounters" => {
+                let mut found = self.changed_if(kind, body, place);
+                found.extend(self.more_counters(body, place));
+                found
+            }
+            "ChangeTargets" => self.chooses_new_targets(body, place),
+            "ChooseAtRandom" => self.choose_at_random(body, place),
+            "RemoveCounters" => self.remove_every(body, place),
+            "Unattach" => self.unattach_all(body, place),
+            "Destroy" | "Tap" | "Untap" => self.changed_if(kind, body, place),
+            "CastFromZone" | "P160CastWithin" => {
+                let mut found = Vec::new();
+                if kind == "CastFromZone" {
+                    found.extend(self.cast_now(body, place));
+                }
+                if found.is_empty() {
+                    found.extend(self.casts(kind, body, place));
+                }
+                found
+            }
             "CopyCard" => self.copy_card(body, place),
             "Shield" => {
                 let mut found = self.exiled_instead(body, place);
@@ -390,14 +476,23 @@ impl Script<'_> {
                 found
             }
             "FlipCoin" => self.flipped(body, place),
+            "RollDice" => self.rolls(body, place),
             "Seek" => self.seek(body, place),
             "CreateToken" => {
                 let mut found = self.tapped_token(body, place);
+                found.extend(self.a_number_of_tokens(body, place));
                 found.extend(self.copy_tokens(body, place));
+                found.extend(self.copies_of_each(body, place));
+                found.extend(self.copy_of_every(body, place));
                 found.extend(self.cle3_enters_with(body, place));
+                found.extend(self.token_then_has(body, place));
                 found
             }
-            "DealDamage" => self.divided(body, place),
+            "DealDamage" => {
+                let mut found = self.divided(body, place);
+                found.extend(self.hurts_its_like(body, place));
+                found
+            }
             "TurnFaceUp" => self.cle3_turned_up(body, place),
             "Draw" | "Mill" | "LoseLife" | "GainLife" => self.counted_step(kind, body, place),
             "BecomeCopy" => self.becomes_a_copy(body, place),
@@ -408,6 +503,7 @@ impl Script<'_> {
                 found.extend(self.up_to(body, place));
                 found.extend(self.discards(body, place));
                 found.extend(self.counted_step("Discard", body, place));
+                found.extend(self.discard_all(body, place));
                 found
             }
             _ => Vec::new(),
@@ -448,6 +544,10 @@ impl Script<'_> {
                 .into_iter()
                 .map(|on| (2, on)),
         );
+        if matches!(kind, "LookAtTop" | "ExileHidden" | "ExileTop") {
+            found.extend(self.exiled_face_down(effects, place));
+            found.extend(self.looks_and_plays(effects, place));
+        }
         if kind == "LookAtTop" {
             found.extend(self.look(effects, place));
         }
@@ -471,11 +571,37 @@ impl Script<'_> {
             for on in self.step_leaf(bare.as_deref().unwrap_or(steps), place) {
                 found.push((count, Self::told(steps, on)));
             }
-            for (who, on) in self.doers(steps, place) {
+            let mut doers = self.doers(steps, place);
+            doers.extend(self.owners_do(steps, place));
+            for (who, on) in doers {
                 for on in self.step_by(bare.as_deref().unwrap_or(steps), &who, &on) {
                     found.push((count, Self::told(steps, on)));
                 }
             }
+        }
+        found.extend(self.shares_verb(effects, place));
+        self.of_their_choice(effects, place, &mut found);
+        found.extend(self.both_do(effects, place));
+        found.extend(self.either_zone(effects, place));
+        found.extend(self.exile_chosen(effects, place));
+        found.extend(self.more_kept_instead(effects, place));
+        found.extend(self.one_and_or_one(effects, place));
+        found.extend(self.next_spell_for_less(effects, place));
+        found.extend(self.discards_for_as_many(effects, place));
+        found.extend(self.color_of_its_controller(effects, place));
+        let for_good = self.destroyed_for_good(&effects[0], place);
+        found.extend(for_good.into_iter().map(|on| (1, on)));
+        found.extend(self.becomes_and_gets(effects, place).map(|on| (2, on)));
+        if let Some(ends) = self.a_number_of_cards(kind, body, place) {
+            let after = ends.into_iter();
+            found.extend(after.map(|on| (1, Self::told(&effects[..1], on))));
+        }
+        found.extend(self.top_of_the_shuffled(effects, place));
+        found.extend(self.keyword_by_x(effects, place));
+        found.extend(self.exiled_with(effects, place));
+        found.extend(self.that_much(&raw[0], place).into_iter().map(|on| (1, on)));
+        for (count, on) in &mut found {
+            *on = Self::noted(&raw[..*count], place, on.clone());
         }
         self.tied(place, found)
     }
@@ -669,18 +795,20 @@ impl Script<'_> {
             }
         }
         for (steps, on) in starts {
-            let Some(on) = self.lit(&on, "the top") else {
-                continue;
-            };
-            let counted: Vec<Place> = if count == json!(1) {
-                self.lit(&on, "card of").into_iter().collect()
-            } else {
-                let after = self.number(&count, &on);
-                after
-                    .iter()
-                    .filter_map(|on| self.lit(on, "cards of"))
-                    .collect()
-            };
+            // "Look at that many cards from the top of your library": as many as the event is about.
+            let mut counted: Vec<Place> = (count == "Triggering")
+                .then(|| self.lit(&on, "that many cards from the top of"))
+                .flatten()
+                .into_iter()
+                .collect();
+            if let Some(on) = self.lit(&on, "the top") {
+                if count == json!(1) {
+                    counted.extend(self.lit(&on, "card of"));
+                } else {
+                    let after = self.number(&count, &on);
+                    counted.extend(after.iter().filter_map(|on| self.lit(on, "cards of")));
+                }
+            }
             for on in counted {
                 for on in self.owner(&owner, &on) {
                     if let Some(on) = self.lit(&on, "library") {
@@ -934,6 +1062,11 @@ impl Script<'_> {
             return None;
         }
         let (yes, no) = (first.get("condition")?, second.get("condition")?);
+        if super::cza_shapes::moved_or_not(yes, no) {
+            return Some(
+                json!({ "condition": yes, "then": first["then"], "otherwise": second["then"] }),
+            );
+        }
         let count = |condition: &Value| {
             let fields = condition.get("CountOf")?;
             Some((
@@ -944,6 +1077,7 @@ impl Script<'_> {
             ))
         };
         let opposite = no.get("Not") == Some(yes)
+            || super::cza_shapes::either_tapped(yes, no)
             || match (count(yes), count(no)) {
                 (Some((a, sel, op, one)), Some((b, other, not, zero))) => {
                     a == b
@@ -1069,6 +1203,13 @@ impl Script<'_> {
                 place.did.push(GIVEN.to_owned());
             }
             place.did.extend(new.map(str::to_owned));
+            if let [one] = list(body, "mods")
+                && let Some(who) = one.get("SetController")
+            {
+                place
+                    .did
+                    .push(super::cza_taken::given(&body["affected"], who));
+            }
             if let Some(shown) = body.get("revealed_as") {
                 let shown = json!({ "Bound": shown });
                 place
@@ -1277,7 +1418,8 @@ impl Script<'_> {
         if let Some(doer) = doer.filter(|doer| doer.who == *who) {
             took(place, doer.bare);
         }
-        if *who == you() && doer.is_none() {
+        let yours = *who == you() || self.known_controller(who).as_ref() == Some(&you());
+        if yours && doer.is_none_or(|doer| *who != you() && doer.who == you()) {
             took(place, true);
         }
         for (on, bare) in self.player(who, place) {
@@ -1350,7 +1492,7 @@ impl Script<'_> {
     }
 
     /// "If you do": the condition is whether the sentence before did anything; whether it asks for that or for nothing.
-    fn did(condition: &Value, place: &Place) -> Option<bool> {
+    pub(super) fn did(condition: &Value, place: &Place) -> Option<bool> {
         if condition == "Performed" {
             return place
                 .did
@@ -1376,13 +1518,27 @@ impl Script<'_> {
                 compare.get("right")?.as_i64()?,
             ) {
                 ("Ge", 1) | ("Gt", 0) => Some(true),
-                ("Eq", 0) | ("Lt", 1) => Some(false),
+                ("Eq" | "Le", 0) | ("Lt", 1) => Some(false),
+                // One card moved or none did.
+                ("Eq", 1) => place
+                    .find(&json!({ "Bound": bound }), true)
+                    .is_some_and(|at| !place.said[at].many)
+                    .then_some(true),
                 _ => None,
             };
         }
         let count = condition.get("CountOf")?;
+        if let Some(yes) = Self::did_to(count, place) {
+            return Some(yes);
+        }
         let bound = count.get("subject")?.get("Bound")?.as_str()?;
-        if !list(count, "selector").is_empty() || !place.did.iter().any(|did| did == bound) {
+        // The card asked whether it is itself: "when ~ dies, exile it. If you do, ...".
+        let itself = *list(count, "selector") == [json!("This")]
+            && place
+                .find(&json!({ "Bound": bound }), true)
+                .is_some_and(|at| place.said[at].is(&json!("This"), true));
+        let plain = list(count, "selector").is_empty() || itself;
+        if !plain || !place.did.iter().any(|did| did == bound) {
             return None;
         }
         match (count.get("op")?.as_str()?, count.get("right")?.as_i64()?) {
@@ -1486,7 +1642,15 @@ impl Script<'_> {
                     "if the player can't ,",
                 ],
             };
-            starts.extend(all.iter().filter_map(|words| self.lit(place, words)));
+            // Another player who took control of something did so, not you.
+            let theirs = condition
+                .get("CountOf")
+                .and_then(|count| Self::did_to(count, place))
+                .is_some();
+            let all = all
+                .iter()
+                .filter(|words| !(theirs && words.contains(" you ")));
+            starts.extend(all.filter_map(|words| self.lit(place, words)));
             if !yes && place.closed {
                 let mut old = place.clone();
                 old.said.clone_from(&place.before);
@@ -1494,6 +1658,9 @@ impl Script<'_> {
             }
         }
         let mut found = Vec::new();
+        if otherwise.is_empty() && Self::did(condition, place) == Some(true) {
+            found.extend(self.when_done(then, place));
+        }
         for on in starts {
             for on in self.inside(then, &on) {
                 if otherwise.is_empty() {
@@ -1501,10 +1668,12 @@ impl Script<'_> {
                     continue;
                 }
                 for settled in self.settled(&on) {
-                    if let Some(mut other) = self.lit(&settled, ". otherwise ,") {
-                        other.doer = None;
-                        other.said.clone_from(&place.said);
-                        found.extend(self.inside(otherwise, &other));
+                    for words in Self::other_words(condition, place) {
+                        if let Some(mut other) = self.lit(&settled, words) {
+                            other.doer = None;
+                            let other = other.other_case(&place.said);
+                            found.extend(self.inside(otherwise, &other));
+                        }
                     }
                 }
             }
@@ -1519,12 +1688,13 @@ impl Script<'_> {
                         ends = self.condition(condition, &on);
                     }
                     found.extend(ends);
+                    found.extend(self.unless_it_is(condition, &on));
                     continue;
                 }
                 for on in ends {
                     if let Some(mut other) = self.lit(&on, ". otherwise ,") {
                         other.doer = None;
-                        other.said.clone_from(&place.said);
+                        let other = other.other_case(&place.said);
                         found.extend(self.inside(otherwise, &other));
                     }
                 }
@@ -1684,6 +1854,16 @@ impl Script<'_> {
             .map_or_else(Vec::new, |on| self.reflexive(body, &on))
     }
 
+    /// The place after the time a later trigger has ahead of it: "Until end of turn, whenever a creature dies, ...".
+    fn time_ahead(&self, next: bool, place: &Place) -> Option<Place> {
+        let words = if next {
+            "until your next turn ,"
+        } else {
+            "until end of turn ,"
+        };
+        self.lit(place, words)
+    }
+
     /// A `DelayedTrigger`.
     fn later_step(&self, step: &Value, body: &Value, place: &Place) -> Vec<Place> {
         let mut frame = step.clone();
@@ -1740,8 +1920,9 @@ impl Script<'_> {
         let known = ["when", "this_turn", "once", "until", "targets", "effects"];
         let turn = match body.get("until") {
             None => turn,
-            Some(until) => until == "UntilEndOfTurn" && !turn,
+            Some(until) => !turn && (until == "UntilEndOfTurn" || until == "UntilYourNextTurn"),
         };
+        let next = body["until"] == "UntilYourNextTurn";
         if !found.is_empty() || !turn || Self::fields(body, &known).is_none() {
             return found;
         }
@@ -1751,12 +1932,10 @@ impl Script<'_> {
         } else {
             "when"
         };
-        // "Until end of turn, whenever a creature dies, ...".
-        let ahead = self
-            .lit(place, "until end of turn ,")
-            .filter(|_| word == "whenever");
+        let ahead = self.time_ahead(next, place).filter(|_| word == "whenever");
         let (place, close) = match &ahead {
             Some(on) => (on, ","),
+            None if next => return found,
             None => (place, "this turn ,"),
         };
         if self.lit(place, word).is_none() {
@@ -2157,6 +2336,11 @@ impl Script<'_> {
             }
             if let Some(owner) = &known {
                 found.extend(self.owner(owner, on));
+            } else if *what == json!("This")
+                && (place.zones.iter()).any(|(name, zone)| name == what && zone == "Graveyard")
+            {
+                // "When ~ dies, return this card to your hand": a card goes to its owner's zone whoever's is named (CR 400.3).
+                found.extend(self.owner(&you(), on));
             }
             // "Its owner shuffles it into their library".
             if verb == "shuffle" && *doer == its {
@@ -2214,6 +2398,10 @@ impl Script<'_> {
                         found
                     }
                     (Some("Bottom"), "put") => zone(&["on the bottom of"], "library"),
+                    (None, "put") if !many && fields.get("order").is_none() => {
+                        let mine = known.as_ref() == Some(doer);
+                        self.below_the_top(place, &body["place"], &zone, mine)
+                    }
                     (Some("Shuffled"), "shuffle") => zone(&["into"], "library"),
                     _ => Vec::new(),
                 };
@@ -2394,7 +2582,7 @@ impl Script<'_> {
     }
 
     /// "With two +1/+1 counters on it".
-    fn counted(&self, pair: &Value, many: bool, place: &Place) -> Vec<Place> {
+    pub(super) fn counted(&self, pair: &Value, many: bool, place: &Place) -> Vec<Place> {
         let (Some(kind), Some(count)) = (pair.get(0), pair.get(1)) else {
             return Vec::new();
         };
@@ -2435,7 +2623,7 @@ fn done(kind: &str) -> &'static str {
 }
 
 /// Whether one of the ways a selector allows names a zone.
-fn asks_zone(ways: &Value) -> bool {
+pub(super) fn asks_zone(ways: &Value) -> bool {
     ways.to_string().contains("\"In\"")
 }
 

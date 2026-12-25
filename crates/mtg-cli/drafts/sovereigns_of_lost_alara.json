@@ -19,7 +19,7 @@
                   "effects": [
                     {
                       "Search": {
-                        "filter": [{ "Type": "Enchantment" }, { "Subtype": "Aura" }],
+                        "filter": [{ "Subtype": "Aura" }, { "CanEnchant": "Triggering" }],
                         "count": { "min": 0, "max": 1 },
                         "as": "aura"
                       }

@@ -3,6 +3,7 @@
 //! A restricted mana stays in the pool with what it allows until the pool empties. A payment may use it only for a
 //! spell or an ability its restriction allows, and a source whose mana is restricted is a source of such a payment only.
 
+use mtg_cards::modify::SpendAs;
 use mtg_cards::spend::{ManaLasts, SpecialAction, SpendOn, SpendTraits};
 use mtg_core::card::Subtype;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -70,6 +71,10 @@ pub struct Spend {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
     pub r112_x_one_each: u32,
+    /// Whether mana from a snow source pays each colored symbol (`SpendAs::SnowAsAnyColor`, CR 609.4b).
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub snow_any_color: bool,
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -151,6 +156,9 @@ impl Spend {
             r111_pays: en1_spell_pays(state, spell, caster),
             r112_way: None,
             r112_x_one_each: 0,
+            snow_any_color: state.object(spell).is_some_and(|object| {
+                crate::rules::permission_spends_as(state, caster, object, SpendAs::SnowAsAnyColor)
+            }),
         }
     }
 
@@ -211,6 +219,7 @@ impl Spend {
             }),
             r112_way: None,
             r112_x_one_each: 0,
+            snow_any_color: false,
         }
     }
 
@@ -467,9 +476,9 @@ fn en1_spell_pays(
     caster: PlayerId,
 ) -> Option<crate::r111_spend_as::R111Pays> {
     let pays = crate::r111_spend_as::r111_pays(state, caster);
-    let colorless = state
-        .object(spell)
-        .is_some_and(|object| crate::rules::en1_colorless_as_any(state, caster, object));
+    let colorless = state.object(spell).is_some_and(|object| {
+        crate::rules::permission_spends_as(state, caster, object, SpendAs::ColorlessAsAnyColor)
+    });
     if colorless {
         Some(crate::r111_spend_as::en1_colorless_any_color(pays))
     } else {

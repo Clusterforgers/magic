@@ -46,8 +46,7 @@
                           ]
                         },
                         "count": { "min": 0, "max": null },
-                        "as": "kept2",
-                        "rest_as": "rest"
+                        "as": "kept2"
                       }
                     },
                     { "Reveal": { "what": { "Bound": "kept2" } } },
@@ -59,7 +58,13 @@
                     },
                     {
                       "Move": {
-                        "what": { "Bound": "rest" },
+                        "what": {
+                          "Each": [
+                            { "In": "Library" },
+                            { "Is": { "Bound": "top" } },
+                            { "Not": { "Is": { "Bound": "kept2" } } }
+                          ]
+                        },
                         "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                       }
                     }

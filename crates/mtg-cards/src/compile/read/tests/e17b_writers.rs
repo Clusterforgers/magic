@@ -14,6 +14,7 @@ fn written(json: &str, clause: &str) -> bool {
 }
 
 const LEGENDARY: &str = r#"[{"Supertype":"Legendary"}]"#;
+const UNCAST: &str = "Exile cards from the top of your library until you exile a legendary nonland card with lesser mana value. You may cast that card without paying its mana cost. Then put the exiled cards that weren't cast this way on the bottom of your library in a random order.";
 const LESSER_NONLAND: &str = r#"[{"Not":{"Type":"Land"}},{"Supertype":"Legendary"},{"Compare":{"op":"Lt","stat":"ManaValue","to":{"Stat":{"of":"Triggering","stat":"ManaValue"}}}}]"#;
 const LAND: &str = r#"[{"Type":"Land"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]}]"#;
 const SPELLS: &str = r#"[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]"#;
@@ -44,6 +45,14 @@ fn spell(who: &str, filter: &str, steps: &[&str]) -> String {
     )
 }
 
+/// The same steps after an exiling, whose name for the exiled cards holds the one found too.
+fn exiling(filter: &str, steps: &[&str]) -> String {
+    format!(
+        r#"{{"Spell":{{"effects":[{{"ExileUntil":{{"as":"found_moved3","filter":{filter},"exiled_as":"rest_moved4"}}}},{}]}}}}"#,
+        steps.join(",")
+    )
+}
+
 fn grima(cast_filter: &str) -> String {
     let cast_filter = &cast_filter[1..cast_filter.len() - 1];
     let choose = format!(
@@ -66,6 +75,12 @@ const GRIMA: &str = "That player exiles cards from the top of their library unti
 #[case::cast_this_turn(spell("You", r#"[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]},{"Compare":{"op":"Lt","stat":"ManaValue","to":{"Stat":{"of":"Triggering","stat":"ManaValue"}}}}]"#, &[CAST_TURN, REST]), CODIE, true)]
 #[case::play_while(spell("You", LEGENDARY, &[PLAY_WHILE, REST_BUT_FOUND]), DOCTOR, true)]
 #[case::play_this_turn(spell("You", LEGENDARY, &[PLAY_TURN, REST_BUT_FOUND]), DOCTOR, false)]
+#[case::exiling_plays_while(exiling(LEGENDARY, &[PLAY_WHILE, REST_BUT_FOUND]), DOCTOR, true)]
+#[case::exiling_loses_the_found(exiling(LEGENDARY, &[PLAY_WHILE, REST]), DOCTOR, false)]
+#[case::exiling_keeps_the_uncast(exiling(LESSER_NONLAND, &[CAST, REST_BUT_FOUND]), JODAH, true)]
+#[case::exiling_puts_the_uncast_too(exiling(LESSER_NONLAND, &[CAST, REST]), JODAH, false)]
+#[case::exiling_puts_all_uncast(exiling(LESSER_NONLAND, &[CAST, REST]), UNCAST, true)]
+#[case::exiling_puts_onto(exiling(LAND, &[ONTO, REST]), VENTURE, true)]
 #[case::onto(spell("You", LAND, &[ONTO, REST]), VENTURE, true)]
 #[case::onto_tapped(spell("You", LAND, &[ONTO_TAPPED, REST]), VENTURE, false)]
 #[case::that_player(grima(SPELLS), GRIMA, true)]

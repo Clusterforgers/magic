@@ -12,7 +12,17 @@
             "when": { "Chapter": { "number": 1 } },
             "effects": [
               { "ChooseValue": { "kind": { "CardName": [{ "Type": "Creature" }] }, "as": "name" } },
-              { "Goad": { "what": { "Each": [{ "Type": "Creature" }, { "ChosenAs": "name" }] } } }
+              { "R112NoteChosen": "name" },
+              {
+                "Goad": {
+                  "what": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "AnyOf": [{ "ChosenAs": "name" }, "Clread17NotedName"] }
+                    ]
+                  }
+                }
+              }
             ]
           }
         },
@@ -21,7 +31,17 @@
             "when": { "Chapter": { "number": 2 } },
             "effects": [
               { "ChooseValue": { "kind": { "CardName": [{ "Type": "Creature" }] }, "as": "name" } },
-              { "Goad": { "what": { "Each": [{ "Type": "Creature" }, { "ChosenAs": "name" }] } } }
+              { "R112NoteChosen": "name" },
+              {
+                "Goad": {
+                  "what": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "AnyOf": [{ "ChosenAs": "name" }, "Clread17NotedName"] }
+                    ]
+                  }
+                }
+              }
             ]
           }
         },
@@ -30,7 +50,17 @@
             "when": { "Chapter": { "number": 3 } },
             "effects": [
               { "ChooseValue": { "kind": { "CardName": [{ "Type": "Creature" }] }, "as": "name" } },
-              { "Goad": { "what": { "Each": [{ "Type": "Creature" }, { "ChosenAs": "name" }] } } }
+              { "R112NoteChosen": "name" },
+              {
+                "Goad": {
+                  "what": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "AnyOf": [{ "ChosenAs": "name" }, "Clread17NotedName"] }
+                    ]
+                  }
+                }
+              }
             ]
           }
         }

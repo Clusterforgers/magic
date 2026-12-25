@@ -34,10 +34,32 @@
             },
             "effects": [
               { "Bind": { "what": "Against", "as": "other" } },
+              { "Bind": { "what": "Attached", "as": "first" } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "EndCombat" } },
-                  "effects": [{ "Destroy": { "what": { "Bound": "other" } } }]
+                  "effects": [
+                    { "Destroy": { "what": { "Bound": "other" }, "as": "destroyed" } },
+                    {
+                      "If": {
+                        "condition": {
+                          "Compare": { "left": { "Destroyed": [] }, "op": "Ge", "right": 1 }
+                        },
+                        "then": [
+                          {
+                            "DelayedTrigger": {
+                              "when": { "StepBegins": { "step": "End" } },
+                              "effects": [
+                                {
+                                  "PutCounters": { "on": { "Bound": "first" }, "counter": "+1/+1" }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             ]

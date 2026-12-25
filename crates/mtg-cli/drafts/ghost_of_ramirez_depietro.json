@@ -28,7 +28,7 @@
                 "what": {
                   "Object": [
                     { "In": "Graveyard" },
-                    { "AnyOf": [{ "ArrivedFrom": "Hand" }, { "ArrivedFrom": "Library" }] }
+                    { "AnyOf": ["DiscardedThisTurn", { "ArrivedFrom": "Library" }] }
                   ]
                 },
                 "bounds": { "min": 0, "max": 1 }

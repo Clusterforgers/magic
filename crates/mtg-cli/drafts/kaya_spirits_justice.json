@@ -31,7 +31,19 @@
             },
             "targets": [{ "what": { "Object": ["Token", { "ControlledBy": "You" }] } }],
             "effects": [
-              { "Choose": { "from": "Triggering", "count": { "min": 0, "max": 1 }, "as": "card" } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "Is": { "Arrived": { "of": "Triggering", "zone": "Exile" } } },
+                      { "Type": "Creature" },
+                      { "In": "Exile" }
+                    ]
+                  },
+                  "count": { "min": 0, "max": 1 },
+                  "as": "card"
+                }
+              },
               {
                 "BecomeCopy": {
                   "what": { "Target": 0 },

@@ -19,7 +19,6 @@
             "targets": [{ "what": "Opponent" }],
             "effects": [
               { "ExileTop": { "who": { "Target": 0 }, "as": "card" } },
-              { "Remember": { "what": { "Bound": "card" }, "slot": "exiled" } },
               {
                 "Rule": {
                   "rule": {
@@ -43,7 +42,7 @@
                           "MayCast": {
                             "from": "Exile",
                             "free": true,
-                            "only": { "Remembered": { "on": "This", "slot": "exiled" } },
+                            "only": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                             "limit": 1
                           }
                         },

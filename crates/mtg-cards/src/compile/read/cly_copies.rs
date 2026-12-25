@@ -241,7 +241,7 @@ impl Script<'_> {
     }
 
     /// The places after the exceptions of a copy, the place itself when it has none.
-    fn excepted(&self, except: &[Value], place: &Place) -> Vec<Place> {
+    pub(super) fn excepted(&self, except: &[Value], place: &Place) -> Vec<Place> {
         if except.is_empty() {
             return vec![place.clone()];
         }

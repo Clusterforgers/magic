@@ -25,15 +25,7 @@
                   "condition": {
                     "Compare": { "left": { "Bound": "sacrificed~moved" }, "op": "Lt", "right": 1 }
                   },
-                  "then": [{ "LoseLife": { "amount": 7 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "Bound": "sacrificed~moved" }, "op": "Lt", "right": 1 }
-                  },
-                  "then": [{ "Tap": { "what": "This" } }]
+                  "then": [{ "LoseLife": { "amount": 7 } }, { "Tap": { "what": "This" } }]
                 }
               }
             ]

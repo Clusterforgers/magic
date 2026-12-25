@@ -29,7 +29,7 @@ mod exiled_cast;
 mod exiled_until;
 mod flicker_targets;
 mod free_casts;
-mod from_graveyard;
+pub(super) mod from_graveyard;
 mod g10d_colors;
 mod g11b_redirect;
 mod g11b_unpreventable;
@@ -231,6 +231,13 @@ pub fn variants(ability: &Ability) -> Vec<String> {
 
 /// [`variants`] without the table of abilities written already.
 fn variants_anew(ability: &Ability) -> Vec<String> {
+    if let Some(plain) = from_graveyard::without_is_there(ability) {
+        let mut texts = variants(&plain);
+        texts.retain(|text| text.contains("is in your graveyard, "));
+        if !texts.is_empty() {
+            return texts;
+        }
+    }
     // A permission with riders is worded only as the permission without them and its riders.
     if let Some(texts) = super::r401_riders::r401_rider_texts(ability, variants) {
         return texts;
@@ -679,12 +686,23 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
+                super::czb_small::back_under_you(&mut texts);
             }
             texts
         })
     });
     super::table_work::shown(&mut texts);
     texts
+}
+
+/// The work of asking every writer for one ability, in wordings: about the time twenty of them take.
+const ASKED: usize = 20;
+
+/// [`written_variants`] in at most `most` work (one for each wording and [`ASKED`] for each ability written anew), and the
+/// work it took; no wording when it takes more.
+pub fn written_within(ability: &Ability, most: usize) -> (Vec<String>, usize) {
+    let (texts, work) = super::written_memo::measured(most, ASKED, || written_variants(ability));
+    (texts.unwrap_or_default(), work)
 }
 
 /// [`written_variants`] before a limit on the spell cast is told apart from one on the card.
@@ -3375,8 +3393,13 @@ impl Writer<'_> {
             Effect::Fight {
                 what: Ref::Triggering,
                 with,
+                excess_as: None,
             } => format!("that creature fights {}", self.object(with)?),
-            Effect::Fight { what, with } => {
+            Effect::Fight {
+                what,
+                with,
+                excess_as: None,
+            } => {
                 format!("{} fights {}", self.object(what)?, self.object(with)?)
             }
             Effect::Regenerate { what } => format!("regenerate {}", self.object(what)?),

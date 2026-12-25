@@ -684,6 +684,9 @@ fn check_bookkeeping(state: &GameState) -> Result<(), Violation> {
         )));
     }
     check_attackers(state)?;
+    if let Some(stale) = state.stale_ids().into_iter().next() {
+        return Err(book(stale));
+    }
     if state.stage() != Stage::Finished
         && let Some(out) = state.objects().find(|o| !state.is_alive(o.owner()))
     {

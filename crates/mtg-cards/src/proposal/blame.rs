@@ -3,7 +3,8 @@
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
-use crate::compile::written_variants;
+use crate::compile::written_within;
+use crate::proposal::pairing::MOST_WORK;
 
 #[cfg(test)]
 mod tests;
@@ -30,7 +31,7 @@ pub(super) fn name(ability: &Ability) -> String {
 /// Whether the renderers write the ability described by a JSON value.
 fn writes(value: &Value) -> bool {
     serde_json::from_value::<Ability>(value.clone())
-        .is_ok_and(|ability| !written_variants(&ability).is_empty())
+        .is_ok_and(|ability| !written_within(&ability, MOST_WORK).0.is_empty())
 }
 
 /// The ability and the part of it that has no writer, found by writing each part with a known-good frame. A

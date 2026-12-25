@@ -1,10 +1,10 @@
 import { anchor } from '@/features/learn/anchors'
 import { useMemo, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import type { AutoYield, ObjectView } from '@/protocol/generated'
+import type { AutoYield, NumberOptions, ObjectView } from '@/protocol/generated'
 import { commanderDestination, returnDetail, returnNoLabel, returnQuestion } from '../../commander'
 import { SymbolText } from '../../SymbolText'
-import { askerWords, NO_KEY, YES_NO_KEYS, yesNoLabels, yesNoSentence } from '../choiceText'
+import { askerWords, howMuch, NO_KEY, payWords, YES_NO_KEYS, yesNoLabels, yesNoSentence } from '../choiceText'
 import { rememberOutcome } from '../detail/runMemory'
 import { RunDots } from '../detail/RunDots'
 import { KeyHint } from '../KeyHint'
@@ -14,6 +14,7 @@ import type { PromptComponent } from '../types'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { AlwaysAnswer, useOwnAbility } from './AlwaysAnswer'
+import { NumberField } from './ChooseNumber'
 import { EachCard } from './EachCard'
 
 /** Up to so many characters an answer stands on a button; the longer of two makes both lines. */
@@ -27,7 +28,7 @@ const BUTTON_WORDS = 24
  * about a commander (its own "you may") is a plain one. A question of the seat's own ability on top of the stack also
  * offers "Always Yes" and "Always No": the server keeps the rule for the rest of the game and answers it from then on.
  * The same question about each of several cards is one prompt (`EachCard`). Where No does something of its own (the other
- * of two piles, under instead of on top), it says so, and answers too long for a button are lines.
+ * of two piles, under instead of on top), it says so, a yes that leads to a number is asked with it (`PayHowMuch`), and answers too long for a button are lines.
  */
 export const YesNoPrompt: PromptComponent<'YesNo'> = ({ options }) => {
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
@@ -44,6 +45,10 @@ export const YesNoPrompt: PromptComponent<'YesNo'> = ({ options }) => {
       />
     )
   }
+  const then = asOne?.then
+  if (then !== undefined && 'Number' in then) {
+    return <PayHowMuch text={options.text ?? ''} number={then.Number} />
+  }
   return options.commander_return === true && source !== undefined ? (
     <CommanderReturn source={source} text={options.text ?? ''} />
   ) : (
@@ -52,6 +57,33 @@ export const YesNoPrompt: PromptComponent<'YesNo'> = ({ options }) => {
       text={options.text ?? ''}
       onlyNo={options.only_no === true}
       ability={ability}
+    />
+  )
+}
+
+/**
+ * A yes that leads to a number ("pay any amount of mana") is asked with it: the number and one press that gives it, or
+ * the No beside it.
+ */
+function PayHowMuch({ text, number }: { text: string; number: NumberOptions }) {
+  const { answer, asking } = usePrompt()
+  const { no } = yesNoLabels(asking?.yes ?? 'Pay')
+  return (
+    <NumberField
+      options={number}
+      question={howMuch(asking?.question ?? text)}
+      words={(n) => payWords(asking?.yes, n)}
+      onNumber={(n) => void answer({ AsOne: [{ YesNo: true }, { ChooseNumber: { Number: n } }] })}
+      decline={
+        <Button
+          variant="outline"
+          className="h-10 min-w-24 px-4"
+          data-answer="no"
+          onClick={() => void answer({ YesNo: false })}
+        >
+          {no}
+        </Button>
+      }
     />
   )
 }

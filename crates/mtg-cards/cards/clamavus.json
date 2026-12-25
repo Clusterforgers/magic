@@ -14,10 +14,16 @@
               {
                 "ModifyPT": {
                   "power": {
-                    "Times": { "by": 1, "of": { "Counters": { "on": "This", "counter": "+1/+1" } } }
+                    "Times": {
+                      "by": 1,
+                      "of": { "Counters": { "on": "Affected", "counter": "+1/+1" } }
+                    }
                   },
                   "toughness": {
-                    "Times": { "by": 1, "of": { "Counters": { "on": "This", "counter": "+1/+1" } } }
+                    "Times": {
+                      "by": 1,
+                      "of": { "Counters": { "on": "Affected", "counter": "+1/+1" } }
+                    }
                   }
                 }
               }

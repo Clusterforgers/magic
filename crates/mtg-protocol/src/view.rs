@@ -173,6 +173,19 @@ pub struct GivesView {
     pub rules: Vec<GivenRule>,
 }
 
+/// What a graveyard holds beside what cards ask it to hold: "3 of 4 card types".
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PileGoalView {
+    /// What is counted: "cards", "card types", "instant or sorcery cards".
+    pub what: String,
+    /// How many there are now.
+    pub have: u32,
+    /// How many the cards ask for.
+    pub need: u32,
+    /// The cards that ask, each one the viewer may identify.
+    pub cards: Vec<ObjectId>,
+}
+
 /// One effect on a player with an object that brings it, for the player's pod.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PlayerEffectSourceView {
@@ -926,6 +939,12 @@ pub struct PlayerView {
     pub revealed_hand: Vec<ObjectId>,
     /// Graveyard (public).
     pub graveyard: ZoneView,
+    /// How full the graveyard is for the cards that ask for it (threshold, delirium): asked by the seat's face-up
+    /// permanents and the cards in its graveyard, and for its owner by those in their hand and command zone. Left out
+    /// while no card asks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PileGoalView>>", optional)]
+    pub graveyard_goals: Vec<PileGoalView>,
     /// Command zone (public): the commanders, the junkyard (the Attractions put there, CR 717.6a) and the rest; the
     /// face-down cards of the Attraction deck and the Satchel are not in it.
     pub command: ZoneView,

@@ -5,6 +5,10 @@
 //!
 //! Nothing may be learnt between the single questions: every card asked about is one the player sees, and what follows
 //! an answer moves, marks or ends that card alone, with no draw, no look, no roll and no further choice.
+//!
+//! A question whose answer leads straight to one more (`Then`) is asked with it: how much to pay with whether to pay,
+//! where the cards of a search go with the search, the targets with the X that counts them. The engine still takes the
+//! answers in the order of the rules: X is announced before its targets (CR 601.2b, 601.2c).
 
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::{Destination, Effect};
@@ -14,7 +18,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
 use super::{Progress, Resolving, prim, rules_of, run_step, scope_of, tree};
-use crate::choose::{Choice, Target};
+use crate::choose::{Choice, NumberChoice, NumberOptions, Target, TargetChoice, TargetOptions};
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::object::ObjectRef;
@@ -38,15 +42,117 @@ pub struct AsOne {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub most_yes: Option<u32>,
+    /// The question the answer leads to, which a second answer may answer with it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub then: Option<Box<Then>>,
+}
+
+/// The question an answer leads to at once, with nothing learnt in between.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub enum Then {
+    /// How much to pay, once the player says yes ("you may pay {X}").
+    Number(NumberOptions),
+    /// The targets X counts, once X is announced: from the least X to the greatest, each as many targets as X.
+    Targets(TargetOptions),
+    /// Which of the cards a search finds go to the first of two places: this many, once more than that are found.
+    Split(u32),
+}
+
+impl Then {
+    /// Whether `kind` is the question this one stands for.
+    const fn is(&self, kind: &DecisionKind) -> bool {
+        matches!(
+            (self, kind),
+            (Then::Number(_), DecisionKind::ChooseNumber(_))
+                | (Then::Targets(_), DecisionKind::ChooseTargets(_))
+                | (Then::Split(_), DecisionKind::ChooseCards(_))
+        )
+    }
+
+    /// Checks that `second` answers this question after `first`.
+    fn check(&self, first: &Answer, second: &Answer) -> Result<(), IllegalAnswer> {
+        match (self, first, second) {
+            (
+                Then::Number(options),
+                Answer::YesNo(yes),
+                Answer::ChooseNumber(NumberChoice::Number(number)),
+            ) if yes.0 => {
+                if *number < options.min
+                    || options.max.is_some_and(|max| *number > max)
+                    || options.except.contains(number)
+                {
+                    return Err(IllegalAnswer::NotOffered("number"));
+                }
+                Ok(())
+            }
+            (
+                Then::Targets(options),
+                Answer::ChooseNumber(NumberChoice::Number(x)),
+                Answer::ChooseTargets(TargetChoice::Targets(targets)),
+            ) => {
+                let expected = usize::try_from(*x).unwrap_or(usize::MAX);
+                if targets.len() != expected {
+                    return Err(IllegalAnswer::WrongCount {
+                        expected,
+                        got: targets.len(),
+                    });
+                }
+                let twice = targets
+                    .iter()
+                    .enumerate()
+                    .any(|(at, target)| targets[..at].contains(target));
+                if twice || targets.iter().any(|target| !options.legal.contains(target)) {
+                    return Err(IllegalAnswer::NotOffered("target"));
+                }
+                Ok(())
+            }
+            (Then::Split(count), Answer::ChooseCards(found), Answer::ChooseCards(kept)) => {
+                let expected = usize::try_from(*count).unwrap_or(usize::MAX);
+                if kept.0.len() != expected || found.0.len() <= expected {
+                    return Err(IllegalAnswer::WrongCount {
+                        expected,
+                        got: kept.0.len(),
+                    });
+                }
+                if kept.0.iter().any(|card| !found.0.contains(card)) {
+                    return Err(IllegalAnswer::NotOffered("card"));
+                }
+                Ok(())
+            }
+            _ => Err(IllegalAnswer::NotOffered("a second answer")),
+        }
+    }
 }
 
 impl AsOne {
+    /// A question that stands with the one it leads to.
+    pub(crate) fn then(then: Then) -> AsOne {
+        AsOne {
+            times: 1,
+            then: Some(Box::new(then)),
+            ..AsOne::default()
+        }
+    }
+
     /// Checks that `answers` holds one answer `asked` allows for each question and no more yeses than can be paid for.
     pub(crate) fn check(
         &self,
         asked: &DecisionKind,
         answers: &[Answer],
     ) -> Result<(), IllegalAnswer> {
+        if let Some(then) = &self.then {
+            // The first answer alone leaves the second question to be asked.
+            return match answers {
+                [_] => Ok(()),
+                [first, second] => then.check(first, second),
+                _ => Err(IllegalAnswer::WrongCount {
+                    expected: 2,
+                    got: answers.len(),
+                }),
+            };
+        }
         let expected = usize::try_from(self.times).unwrap_or(usize::MAX);
         if answers.len() != expected {
             return Err(IllegalAnswer::WrongCount {
@@ -92,7 +198,7 @@ impl AsOne {
 pub fn as_one(state: &GameState, decision: &Decision) -> Option<AsOne> {
     if !matches!(
         decision.kind,
-        DecisionKind::YesNo(_) | DecisionKind::ChooseOption(_)
+        DecisionKind::YesNo(_) | DecisionKind::ChooseOption(_) | DecisionKind::ChooseCards(_)
     ) {
         return None;
     }
@@ -105,7 +211,67 @@ pub fn as_one(state: &GameState, decision: &Decision) -> Option<AsOne> {
     if matches!(effect, Effect::AddMana { .. }) {
         return mana(state, resolving, &now);
     }
-    each_card(state, resolving, &effect, &now)
+    if matches!(effect, Effect::Search { .. }) {
+        return places(state, resolving, &effect, &now);
+    }
+    each_card(state, resolving, &effect, &now).or_else(|| amount(state, resolving, &now))
+}
+
+/// How much to pay, asked with whether to pay: a yes to the pending question asks for a number and nothing else.
+fn amount(state: &GameState, resolving: &Resolving, now: &Decision) -> Option<AsOne> {
+    if !matches!(&now.kind, DecisionKind::YesNo(options) if !options.only_no) {
+        return None;
+    }
+    let mut ahead = resolving.clone();
+    ahead.journal.push((now.player, Choice::YesNo(true)));
+    match question(state, &ahead)? {
+        // With one number to say there is nothing to ask beside yes and no.
+        Decision {
+            player,
+            kind: DecisionKind::ChooseNumber(options),
+        } if player == now.player && options.max.is_none_or(|max| max > options.min) => {
+            Some(AsOne::then(Then::Number(options)))
+        }
+        _ => None,
+    }
+}
+
+/// The place of each card a search finds, asked with the search: the next step has the searcher choose, among the cards
+/// found and no others, which go to the first of two places.
+fn places(
+    state: &GameState,
+    resolving: &Resolving,
+    effect: &Effect,
+    now: &Decision,
+) -> Option<AsOne> {
+    let (Effect::Search { bind, .. }, DecisionKind::ChooseCards(options)) = (effect, &now.kind)
+    else {
+        return None;
+    };
+    let object = state.object(resolving.object)?;
+    let rules = rules_of(state, object)?;
+    let mut next = resolving.position.clone();
+    *next.last_mut()? += 1;
+    let Effect::Choose {
+        who: Ref::You,
+        from: Ref::Bound(from),
+        count,
+        rest_as: Some(_),
+        differ: None,
+        ..
+    } = tree::effect_at(rules.effects(), &object.choices().modes, &next)?
+    else {
+        return None;
+    };
+    let Amount::Fixed(first) = count.min else {
+        return None;
+    };
+    let first = u32::try_from(first).ok().filter(|first| *first > 0)?;
+    (from == bind
+        && count.max == Some(Amount::Fixed(i32::try_from(first).ok()?))
+        && now.player == object.controller()
+        && options.max > first)
+        .then(|| AsOne::then(Then::Split(first)))
 }
 
 /// The card the pending question is about, when a repeat asks it about each of several.
@@ -229,6 +395,7 @@ fn each_card(
         times,
         cards,
         most_yes,
+        then: None,
     })
 }
 
@@ -345,7 +512,10 @@ fn ends(effect: &Effect, bind: &str) -> bool {
 impl crate::engine::Engine {
     /// The questions that belong to the pending one and may be answered with it (`Answer::AsOne`).
     pub fn as_one(&self) -> Option<AsOne> {
-        as_one(self.state(), self.decision_owned()?)
+        as_one(self.state(), self.decision_owned()?).or_else(|| {
+            let options = self.targets_of_x()?;
+            Some(AsOne::then(Then::Targets(options)))
+        })
     }
 
     /// Takes one answer to several questions: each is given in its turn. When the next question is not the one expected
@@ -366,6 +536,9 @@ impl crate::engine::Engine {
         for (at, answer) in answers.into_iter().enumerate() {
             let expected = at == 0
                 || self.decision_owned().is_some_and(|next| {
+                    if let Some(then) = &run.then {
+                        return next.player == asked.player && then.is(&next.kind);
+                    }
                     next.player == asked.player
                         && alike(&next.kind, &asked.kind)
                         && (run.cards.is_empty()

@@ -33,9 +33,9 @@
                 "Continuous": {
                   "affected": "This",
                   "mods": [
-                    { "AddType": "Creature" },
                     { "SetPT": { "power": 4, "toughness": 4 } },
-                    { "AddSubtype": "Beast" }
+                    { "SetCreatureTypes": ["Beast"] },
+                    { "SetTypes": ["Creature"] }
                   ],
                   "duration": "Forever"
                 }

@@ -71,7 +71,7 @@ fn drafted(printed: &PrintedCard, card: &Card) -> SupportRecord {
 
 #[rstest]
 #[case::reads(json!({"Draw": {}}), Verdict::Accepted, Support::Verified, Support::Forge)]
-#[case::another_count(json!({"Draw": {"count": 2}}), Verdict::Mismatch, Support::Manual, Support::Manual)]
+#[case::another_amount(json!({"Draw": {"count": {"Count": [{"Type": "Land"}]}}}), Verdict::Mismatch, Support::Manual, Support::Manual)]
 #[case::another_player(
     json!({"Draw": {"who": "EachPlayer"}}),
     Verdict::Mismatch,

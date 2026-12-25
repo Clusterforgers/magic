@@ -1,4 +1,4 @@
-// Goal: a seat tile of the focus strip is two lines high and says a seat's name with its dot, its life as the largest figure, and chips for hand, library, graveyard, exile, and the command zone when it holds a card, each with an accessible name that the tile's own name repeats in words; it carries the turn marks as `data-state`, marks an elimination in words, draws mana only while some floats, and shows that seat's board when pressed.
+// Goal: a tile keeps the hand first, names the effect that hinders its seat most, tells an empty pile only in its name, leaves piles to the chips under it and its figures to the pod under it; a seat tile of the focus strip is two lines high and says a seat's name with its dot, its life as the largest figure, and chips for hand, library, graveyard, exile, and the command zone when it holds a card, each with an accessible name that the tile's own name repeats in words; it carries the turn marks as `data-state`, marks an elimination in words, draws mana only while some floats, and shows that seat's board when pressed.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { clone, must } from '@/test-utils/batches'
@@ -174,5 +174,67 @@ describe('the tile', () => {
   it('shows no life chip for a seat the forecast does not list', () => {
     show(2)
     expect(tile(2).querySelector('[data-slot="life-forecast"]')).toBeNull()
+  })
+})
+
+describe('what a tile leaves out', () => {
+  const zones = (seat: number): (string | null)[] =>
+    [...tile(seat).querySelectorAll('[data-slot="tile-figures"] [data-zone]')].map((chip) =>
+      chip.getAttribute('data-zone'),
+    )
+  const beside = (props: { zonesBelow?: boolean; podBelow?: boolean }) =>
+    renderTable({
+      fixture: buildFixture({ seats: 5, permanents: 6 }),
+      ui: (
+        <CombatProviders>
+          <SeatTile seat={1} focused onFocusSeat={vi.fn()} {...props} />
+        </CombatProviders>
+      ),
+    })
+
+  it('counts the piles in its name alone while their chips stand under it', () => {
+    beside({ zonesBelow: true })
+    expect(zones(1)).toEqual(expect.arrayContaining(['hand', 'library']))
+    for (const zone of ['graveyard', 'exile', 'command']) expect(zones(1)).not.toContain(zone)
+    expect(tile(1)).toHaveAccessibleName(/in graveyard.*in exile/)
+  })
+
+  it('says its seat is shown below where the pod under it has the figures, and keeps its name whole', () => {
+    beside({ podBelow: true })
+    expect(zones(1)).toEqual([])
+    expect(tile(1).querySelector('[data-slot="tile-row"]')).toHaveTextContent('Shown below')
+    expect(tile(1)).toHaveAccessibleName(/cards in hand.*in library.*in graveyard/)
+    expect(tile(1).querySelector('[data-slot="life"]')).toHaveTextContent('38')
+  })
+
+  it.each([
+    ['one commander alone keeps its name', 20, 0, ['commander-damage']],
+    ['beside deadly poison its figure may stand alone', 20, 9, ['commander-damage', 'player-counter']],
+    ['poison alone', 0, 9, ['player-counter']],
+  ])('puts every near death before the hand: %s', (_, damage, poison, kinds) => {
+    show(2, false, vi.fn(), (view) => {
+      const player = must(view.players[2])
+      player.commander_damage =
+        damage === 0 ? [] : [{ commander: must(view.objects[0]).id, damage, name: 'Atraxa' }]
+      player.commander_lethal = 21
+      player.counters = poison === 0 ? [] : [['poison', poison]]
+    })
+    const chips = [
+      ...tile(2).querySelectorAll<HTMLElement>('[data-slot="tile-figures"] :is([data-level], [data-zone])'),
+    ]
+    const slots = chips.map((chip) => chip.dataset['slot'] ?? '')
+    const hand = chips.findIndex((chip) => chip.dataset['zone'] === 'hand')
+    expect(slots.slice(0, hand)).toEqual(kinds)
+    expect(chips[0]?.dataset['terse']).toBe(kinds.length > 1 ? '' : undefined)
+  })
+
+  it.each([
+    [2, 'library'],
+    [40, 'hand'],
+  ])('puts first what may end the game: with %i cards in the library the %s', (count, first) => {
+    show(2, false, vi.fn(), (view) => {
+      must(view.players[2]).library = { count, cards: null }
+    })
+    expect(zones(2)[0]).toBe(first)
   })
 })

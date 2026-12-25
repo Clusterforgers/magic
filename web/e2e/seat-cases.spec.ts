@@ -15,7 +15,10 @@ const CASES = [
   'effects',
   'emblem',
   'crowns',
+  'poison',
+  'lastcards',
   'uses',
+  'goals',
   'eighty',
   'exile',
   'uses.exile.effects.damage',
@@ -25,7 +28,17 @@ const CASES = [
 ]
 
 /** The cases of the tables whose pods have a form that another table shows with all of them. */
-const FEWER = ['name', 'thousands', 'damage', 'effects', 'crowns', 'uses.exile', 'out', 'worst']
+const FEWER = [
+  'name',
+  'thousands',
+  'damage',
+  'effects',
+  'crowns',
+  'uses.exile',
+  'poison.lastcards',
+  'out',
+  'worst',
+]
 
 const TABLES = {
   'a duel': 'board=duel',
@@ -134,3 +147,60 @@ test('the log breaks a name without a space instead of scrolling sideways', asyn
   })
   expect(wider).toBe(0)
 })
+
+test('a tile near its end by one thing says the hand too, and by two says both', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const parts = async (pod: string): Promise<string[]> => {
+    await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&mode=focus&pod=quiet.${pod}`)
+    const row = page.locator('[data-tile-seat] [data-slot="tile-figures"]').first()
+    await row.waitFor()
+    await expect(row).toHaveAttribute('data-more')
+    return row.evaluate((one) =>
+      [...one.querySelectorAll<HTMLElement>('[data-level], [data-zone="hand"]')]
+        .filter((chip) => chip.offsetWidth > 0)
+        .map((chip) => chip.dataset['slot'] ?? chip.dataset['zone'] ?? ''),
+    )
+  }
+  expect(await parts('damage')).toEqual(expect.arrayContaining(['commander-damage']))
+  expect(await parts('poison.damage')).toEqual(expect.arrayContaining(['commander-damage', 'player-counter']))
+  await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&mode=focus&pod=quiet.poison`)
+  await expect(page.locator('[data-tile-seat]').first()).toContainText('9/10')
+  await expect(page.locator('[data-tile-seat] [data-zone="hand"]').first()).toBeVisible()
+})
+
+for (const [width, height] of [
+  [390, 844],
+  [390, 600],
+  [360, 568],
+] as const) {
+  test(`every chip of your pod is 44 px to a finger at ${width}x${height}`, async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    for (const pod of ['uses', 'damage', 'exile.effects', 'poison.lastcards']) {
+      await page.goto(`${DEV_WEB_URL}/dev/table?board=duel&pod=quiet.${pod}`)
+      await page.locator('section[data-you] [data-slot="pod-chips"]').first().waitFor()
+      const low = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('section[data-you] button:enabled')]
+            .filter((chip) => chip.offsetWidth > 0)
+            .flatMap((chip) => {
+              const box = chip.getBoundingClientRect()
+              const [x, y] = [box.left + box.width / 2, box.top + box.height / 2]
+              const answers = (dy: number) => chip.contains(document.elementFromPoint(x, y + dy))
+              let [up, down] = [0, 0]
+              while (up < 60 && answers(-up - 1)) up += 1
+              while (down < 60 && answers(down + 1)) down += 1
+              const high = up + down + 1
+              return high < 43 ? [`${chip.ariaLabel ?? chip.textContent}: ${high} px`] : []
+            }),
+        )
+      await expect.poll(low, { message: pod }).toEqual([])
+    }
+    await context.close()
+  })
+}

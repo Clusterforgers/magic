@@ -36,7 +36,8 @@
                 "op": "Ge",
                 "right": 3
               }
-            }
+            },
+            "from": "Graveyard"
           }
         }
       ]

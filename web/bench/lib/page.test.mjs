@@ -1,6 +1,6 @@
-// Goal: what a press changed is read right (words new to the screen, boxes that moved), and so is where a press lands.
+// Goal: what a press changed is read right (words new to the screen, boxes that moved), so is where a press lands, and a control is small only where its press area is.
 import { afterEach, expect, test, vi } from 'vitest'
-import { exposed, moved, newWords } from './page.mjs'
+import { exposed, moved, newWords, survey } from './page.mjs'
 
 test.each([
   ['nothing new', { Keep: 1 }, { Keep: 1 }, 0],
@@ -56,4 +56,19 @@ test('a card rebuilt between two looks is found again', () => {
   old.remove()
   card(300, 100)
   expect(exposed(old)).toMatchObject({ x: 320, y: 140 })
+})
+
+test.each([
+  ['a mark as large as it is drawn', 32, 32, [32]],
+  ['a mark a finger presses past its edge', 32, 44, []],
+  ['a mark whose area another covers', 32, 38, [38]],
+  ['a button of a finger', 44, 44, []],
+])('%s', (_, drawn, area, small) => {
+  const made = document.createElement('button')
+  const [x, y] = [200, 200]
+  made.getBoundingClientRect = () => new DOMRect(x - drawn / 2, y - drawn / 2, drawn, drawn)
+  document.body.append(made)
+  document.elementFromPoint = (px, py) =>
+    px >= x - area / 2 && px < x + area / 2 && py >= y - area / 2 && py < y + area / 2 ? made : document.body
+  expect(survey().small.map(([side]) => side)).toEqual(small)
 })

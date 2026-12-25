@@ -659,6 +659,7 @@ impl<'a> Scope<'a> {
             && matches!(
                 what,
                 TurnTally::DungeonsCompleted
+                    | TurnTally::Clread17DungeonsNamed
                     | TurnTally::SpellsCastThisGame
                     | TurnTally::DamageDealtTo
                     | TurnTally::CountersPut
@@ -692,6 +693,12 @@ impl<'a> Scope<'a> {
             TurnTally::R116Dilemmas => Tally::R116Dilemmas,
             TurnTally::CardsGraved => Tally::G10cCardsGraved,
             TurnTally::CreatureCardsGraved => Tally::G10cCreatureCardsGraved,
+            TurnTally::Clread17DungeonsNamed => {
+                let total: usize = (self.players(who)?.into_iter())
+                    .map(|player| self.state.clread17_dungeons_named(player))
+                    .sum();
+                return Ok(i64::try_from(total).unwrap_or(i64::MAX));
+            }
             TurnTally::DungeonsCompleted => {
                 let total: u32 = (self.players(who)?.into_iter())
                     .map(|player| self.state.w11d_completed(player))
@@ -2189,13 +2196,22 @@ impl<'a> Scope<'a> {
     }
 
     /// The objects the reference named that moved once since, each as the object it was before the move, when the
-    /// resolution kept a record of it (CR 400.7, 608.2h). An object with no record is nobody.
+    /// resolution or the event that triggered kept a record of it (CR 400.7, 603.10a, 608.2h). An object with no record
+    /// is nobody.
     fn departed_of(&self, of: &Ref) -> Result<Vec<Target>, ResolveError> {
         let mut found: Vec<Target> = Vec::new();
         let left = |id, counter| {
-            self.departed
+            let gone = |id| {
+                self.state
+                    .object(id)
+                    .is_none_or(|now| now.counter() != counter)
+            };
+            let held = self.cause.into_iter().flat_map(|cause| &cause.snapshots);
+            (self
+                .departed
                 .iter()
-                .any(|shot| shot.id == id && shot.counter == counter)
+                .chain(held.filter(|shot| gone(shot.id))))
+            .any(|shot| shot.id == id && shot.counter == counter)
         };
         for named in self.objects(of)? {
             // A target that was destroyed is still named as what it was, so it is the object itself.
@@ -2591,9 +2607,10 @@ impl<'a> Scope<'a> {
                 .objects(named)?
                 .into_iter()
                 .any(|object| object == reference || self.as_it_left(object) == reference),
-            Pred::CanEnchantSource => {
-                crate::attach::legal_host_entering(state, reference.id, self.source.id)
-            }
+            Pred::CanEnchant(hosts) => self.objects(hosts)?.iter().any(|host| {
+                let here = (state.object(host.id)).is_some_and(|now| now.counter() == host.counter);
+                here && crate::attach::legal_host_entering(state, reference.id, host.id)
+            }),
             Pred::ManaFrom(makers) => {
                 let makers = self.objects(makers)?;
                 seen.zone == Zone::Stack
@@ -2748,6 +2765,9 @@ impl<'a> Scope<'a> {
                         *enlisted == reference.id && by.contains(enlisting)
                     })
             }
+            Pred::DiscardedThisTurn => state
+                .object(reference.id)
+                .is_some_and(|card| state.discarded_this_turn(card.owner(), reference.id)),
             Pred::MilledThisTurn => state.object_tallied(reference, None, Tally::W13bMilled) > 0,
             Pred::R117SurveilledBy(who) => self
                 .players(who)?
@@ -2758,9 +2778,14 @@ impl<'a> Scope<'a> {
                 let nth = state.object_tallied(reference, None, Tally::R5500DrawnNth);
                 nth > 0 && state.tallied(seen.owner, Tally::Drawn) == nth
             }
-            Pred::HasAdventure => seen
-                .card
-                .is_some_and(|c| c.whole_card().layout == Layout::Adventure),
+            Pred::Clread17NotedName => crate::memory::r112_noted_words(state, self.source)
+                .into_iter()
+                .any(|name| Self::is_chosen(seen, &Chosen::Name(name))),
+            // A spell cast as an Adventure has no Adventure itself (CR 715.3b).
+            Pred::HasAdventure => seen.card.is_some_and(|c| {
+                c.whole_card().layout == Layout::Adventure
+                    && !(seen.zone == Zone::Stack && c.face() == Some(1))
+            }),
             Pred::DamagedThisTurn => state.object_tallied(reference, None, Tally::Damaged) > 0,
             Pred::DamagedThisTurnBy(who) => self
                 .players(who)?
@@ -2806,6 +2831,12 @@ impl<'a> Scope<'a> {
             Pred::R114CouldTarget(spell) => self.r114_could_target(spell, reference)?,
             Pred::ControlledBy(who) => self.players(who)?.contains(&seen.controller),
             Pred::OwnedBy(who) => self.players(who)?.contains(&seen.owner),
+            Pred::ExiledBy(who) => {
+                let by = (state.object(reference.id))
+                    .filter(|card| card.counter() == reference.counter)
+                    .and_then(crate::object::GameObject::exiled_by);
+                by.is_some_and(|by| self.players(who).is_ok_and(|players| players.contains(&by)))
+            }
             Pred::ProtectedBy(who) => {
                 let players = self.players(who)?;
                 crate::battle::protector(state, reference.id)
@@ -2913,6 +2944,7 @@ impl<'a> Scope<'a> {
             | Pred::TopOfLibrary
             | Pred::BottomOfLibrary
             | Pred::TopOfGraveyard
+            | Pred::Clread19BottomOfGraveyard
             | Pred::TopCreatureOfGraveyard
             | Pred::R4700TopOfGraveyard { .. }
             | Pred::BlockedBy(_)
@@ -5601,6 +5633,20 @@ mod tests {
             [PlayerId(1)],
             "the card now in the graveyard answers to its owner"
         );
+        // CR 603.10a: a "dies" trigger reads the creature its event saw leave.
+        let mut cause = crate::abilities::Cause {
+            subjects: vec![Target::Object(new)],
+            snapshots: departed.to_vec(),
+            ..crate::abilities::Cause::default()
+        };
+        scope.departed = &[];
+        let seen = cause.clone();
+        scope.cause = Some(&seen);
+        let died = r#"{"ControllerOf":{"Departed":"Triggering"}}"#;
+        assert_eq!(seats(&scope, died), [PlayerId(0)]);
+        cause.snapshots.clear();
+        scope.cause = Some(&cause);
+        assert_eq!(seats(&scope, died), []);
     }
 
     #[test]

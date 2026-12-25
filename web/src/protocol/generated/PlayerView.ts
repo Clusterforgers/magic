@@ -9,6 +9,7 @@ import type { LossReason } from "./LossReason";
 import type { ManaPool } from "./ManaPool";
 import type { MulliganStatus } from "./MulliganStatus";
 import type { ObjectId } from "./ObjectId";
+import type { PileGoalView } from "./PileGoalView";
 import type { PlayerEffect } from "./PlayerEffect";
 import type { PlayerEffectSourceView } from "./PlayerEffectSourceView";
 import type { PlayerId } from "./PlayerId";
@@ -130,6 +131,12 @@ revealed_hand?: Array<ObjectId>,
  * Graveyard (public).
  */
 graveyard: ZoneView, 
+/**
+ * How full the graveyard is for the cards that ask for it (threshold, delirium): asked by the seat's face-up
+ * permanents and the cards in its graveyard, and for its owner by those in their hand and command zone. Left out
+ * while no card asks.
+ */
+graveyard_goals?: Array<PileGoalView>, 
 /**
  * Command zone (public): the commanders, the junkyard (the Attractions put there, CR 717.6a) and the rest; the
  * face-down cards of the Attraction deck and the Satchel are not in it.

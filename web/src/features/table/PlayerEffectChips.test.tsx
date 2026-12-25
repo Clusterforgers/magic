@@ -57,10 +57,9 @@ describe('PlayerEffectChips', () => {
     expect(await screen.findByText("Bo can't lose the game.")).toBeInTheDocument()
   })
 
-  it('draws one figure on a tile and names the effects in the tile', () => {
+  it('names every effect on a tile in its few words and all of them in the spoken name', () => {
     show('tile', EFFECTS)
-    expect(chips()).toEqual([])
-    expect(document.querySelector('[data-slot="player-effects"]')).toHaveTextContent('3')
+    expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose", 'Hexproof', '+1 land'])
     expect(screen.getByRole('button', { name: /Show Bo's board/ })).toHaveAccessibleName(
       expect.stringContaining("Can't lose, Hexproof, +1 land"),
     )
@@ -82,7 +81,7 @@ describe('PlayerEffectChips', () => {
       const pips = [...drawn.querySelectorAll('[data-pip]')].map((pip) => pip.getAttribute('data-pip'))
       expect(pips).toEqual(['R', 'G', 'G', 'R'])
       if (place === 'tile') {
-        expect(document.querySelector('[data-slot="player-effects"]')).toHaveTextContent('1')
+        expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose"])
         expect(screen.getByRole('button', { name: /Show Bo's board/ })).toHaveAccessibleName(
           expect.stringContaining('Costs: red is green, green is red'),
         )
@@ -99,7 +98,6 @@ describe('PlayerEffectChips', () => {
     (place) => {
       show(place, [])
       expect(chips()).toEqual([])
-      expect(document.querySelector('[data-slot="player-effects"]')).toBeNull()
     },
   )
 })

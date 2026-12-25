@@ -31,7 +31,9 @@
                       "toughness": 2
                     }
                   },
-                  "count": { "CountOf": { "of": "Paid", "filter": [{ "Type": "Creature" }] } }
+                  "count": {
+                    "Sum": [{ "CountOf": { "of": "Paid", "filter": [{ "Type": "Creature" }] } }, 1]
+                  }
                 }
               }
             ]

@@ -186,6 +186,9 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
             .or_else(|| triggers::both_conditions(r))?;
         r.punct(',').then(|| r117_it_after_if(r, condition))
     });
+    // The card has to be there as the ability resolves too (CR 603.4).
+    let intervening_if =
+        intervening_if.or_else(|| in_graveyard.then(super::render::from_graveyard::is_there));
     let intervening_if = match (saddled, intervening_if) {
         (false, None) => held,
         (false, Some(_)) if held.is_some() => return None,

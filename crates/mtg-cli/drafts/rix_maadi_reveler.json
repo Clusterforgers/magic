@@ -15,32 +15,14 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [{ "CastWith": "Spectacle" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
+                    "Matches": { "subject": "This", "selector": [{ "CastWith": "Spectacle" }] }
                   },
-                  "then": [{ "Discard": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [{ "CastWith": "Spectacle" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Draw": {} }],
-                  "otherwise": [
+                  "then": [
                     {
                       "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } }
                     }
-                  ]
+                  ],
+                  "otherwise": [{ "Discard": {} }, { "Draw": {} }]
                 }
               },
               {

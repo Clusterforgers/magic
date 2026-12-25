@@ -72,10 +72,18 @@ async fn start(pool: &PgPool) -> (DraftKey, DraftKey, TestServer) {
     (wording, drops, server)
 }
 
+/// The list once every card is judged: the server answers with what it knows and says how many cards it still judges.
 async fn listed(server: &TestServer, who: &Browser) -> Value {
-    let reply = who.get(server.addr, "/api/reads/bulk").await;
-    assert_eq!(reply.status, 200, "{}", reply.text());
-    reply.json()
+    for _ in 0..600 {
+        let reply = who.get(server.addr, "/api/reads/bulk").await;
+        assert_eq!(reply.status, 200, "{}", reply.text());
+        let list = reply.json();
+        if list["judging"].as_u64().unwrap_or(0) == 0 {
+            return list;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    panic!("the cards are still judged after a minute");
 }
 
 async fn approve(server: &TestServer, who: &Browser, keys: &[(&str, &str)]) -> net::Reply {

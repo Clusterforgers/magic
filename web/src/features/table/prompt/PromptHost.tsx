@@ -1,4 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSeatNamer } from '../names'
+import { chosenWords, rememberOutcome } from './detail/runMemory'
 import type { ComponentType } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { PendingDecision } from '@/play/store'
@@ -37,9 +39,10 @@ function PromptFor({ kind }: { kind: DecisionKind }) {
 /** One decision's worth of prompt state; `PromptHost` keys it by decision id, so a new decision starts it afresh. */
 function PromptScope({ pending }: { pending: PendingDecision }) {
   const { session } = useGame()
-  const { id, decision, asking } = pending
+  const { id, decision, asking, counts } = pending
   const [ids, setIds] = useState(NOTHING)
   const sent = useRef(false)
+  const seatName = useSeatNamer()
 
   const selection = useMemo<Selection>(
     () => ({
@@ -63,16 +66,30 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
       // must not reach the new one.
       if (sent.current || session.store.getState().pending?.id !== id) return false
       sent.current = session.answer(given)
+      const run = asking?.run
+      if (sent.current && run !== undefined) {
+        const { objectsById } = session.store.getState()
+        const words = chosenWords(given, (card) => objectsById[card]?.name, seatName)
+        if (words !== undefined) rememberOutcome(run.id, run.index, words)
+      }
       if (sent.current) noteAnswer(session, typeof given === 'object' && 'PayMana' in given)
       return sent.current
     },
-    [session, id],
+    [session, id, asking, seatName],
   )
 
   const name = kindName(decision.kind)
   const api = useMemo<PromptApi>(
-    () => ({ id, name, decision, answer, selection, ...(asking === undefined ? {} : { asking }) }),
-    [id, name, decision, answer, selection, asking],
+    () => ({
+      id,
+      name,
+      decision,
+      answer,
+      selection,
+      ...(asking === undefined ? {} : { asking }),
+      ...(counts === undefined ? {} : { counts }),
+    }),
+    [id, name, decision, answer, selection, asking, counts],
   )
   // The prompt draws its parts into the decision's home (`PromptLayout`), so its state lives here whichever home it is in.
   return (

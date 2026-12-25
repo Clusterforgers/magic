@@ -21,28 +21,14 @@
                     ]
                   },
                   "count": { "min": 0, "max": 1 },
-                  "as": "kept2",
-                  "rest_as": "rest"
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "kept2" },
-                  "to": { "Library": { "place": "Top" } },
-                  "as": "kept2_moved"
-                }
-              },
-              {
-                "Move": {
-                  "what": { "Bound": "rest" },
-                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                  "as": "kept2"
                 }
               },
               {
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "kept2_moved" },
+                      "subject": { "Bound": "kept2" },
                       "selector": [
                         { "Type": "Creature" },
                         { "Compare": { "stat": "ManaValue", "op": "Gt", "to": 3 } }
@@ -60,7 +46,7 @@
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "kept2_moved" },
+                      "subject": { "Bound": "kept2" },
                       "selector": [
                         { "Type": "Creature" },
                         { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
@@ -77,6 +63,12 @@
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
+                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }
             ]

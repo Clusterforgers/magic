@@ -68,13 +68,17 @@
                               "power": {
                                 "Times": {
                                   "by": 2,
-                                  "of": { "Tallied": { "who": "You", "what": "DungeonsCompleted" } }
+                                  "of": {
+                                    "Tallied": { "who": "You", "what": "Clread17DungeonsNamed" }
+                                  }
                                 }
                               },
                               "toughness": {
                                 "Times": {
                                   "by": 2,
-                                  "of": { "Tallied": { "who": "You", "what": "DungeonsCompleted" } }
+                                  "of": {
+                                    "Tallied": { "who": "You", "what": "Clread17DungeonsNamed" }
+                                  }
                                 }
                               }
                             }

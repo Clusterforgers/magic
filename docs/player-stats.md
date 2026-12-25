@@ -174,13 +174,13 @@ What the wire docs leave open:
 
 An axis reads one game as a place between two marks (`style.rs`) with a weight, 1 for a game that gave plenty of chances. A value is the weighted mean over the games, mixed with four games' worth of the middle, so few games stay near it; `sure` falls with the spread between games. An axis shows from five games that say something. The middle is where bots of the usual level play at tables of four.
 
-An axis stands only while bots prove it: two seats of a bot with a habit against two of one without play the same deals. `cargo run --release -p mtg-stats --example style_axes -- 48` prints the table; the test `axes::` plays eight games of each pair.
+An axis stands only while bots prove it: two seats of a bot with a habit against two of one without play the same deals. `cargo run --release -p mtg-stats --example style_axes -- 48` prints the table; the test `axes::` plays eighty for `focus` and eight games of each pair.
 
 | Axis | Reading | Bots compared | Apart, in standard errors | Halves of 20 games on one side |
 | --- | --- | --- | --- | --- |
 | `attack` | Creatures sent, of those that could attack | Half stays home, everything goes | 28.7 | 8 of 8 |
 | `pace` | The own turn the average point of damage falls on | Creatures for 5 to 7 mana, for 1 to 3 | 7.1 | 8 of 8 |
-| `focus` | Attacks beyond an even split, of the most there could be | Knob `spread` at 30, at -30 | 6.9 | 6 of 6 |
+| `focus` | Attacks beyond an even split, of the most there could be | Knob `spread` at 30, at -30 | 3.3 to 4.7 over four sets of deals, 8.5 and 10.3 over 250 games | 22 of 27 |
 | `answers` | Counterspells and removal, of these and creature and planeswalker spells | Creature deck, control decks | 36.1 | 8 of 8 |
 | `size` | Combat damage per hit, as a logarithm | Small creatures, big ones of the same cost | 38.4 | 8 of 8 |
 

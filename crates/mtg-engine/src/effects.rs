@@ -651,6 +651,8 @@ pub(crate) fn lasts(
         | Duration::UntilPaid(_)
         | Duration::NextUntapStep
         | Duration::UntilTurnSkipped
+        // The next rule of its source ends it (`RuleEffect::ended`).
+        | Duration::Clread17UntilExilesAnother
         // `UntilSkipped` ends with the step or combat it skips (`rmt3_skips`).
         | Duration::UntilSkipped
         | Duration::UntilSkippedThisTurn

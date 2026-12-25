@@ -11,10 +11,11 @@
           "Activated": {
             "cost": [{ "Mana": "{2}" }, "Tap"],
             "effects": [
-              { "Tap": { "what": { "Each": [{ "Type": "Artifact" }, "Other"] } } },
+              { "Bind": { "what": { "Each": [{ "Type": "Artifact" }, "Other"] }, "as": "others" } },
+              { "Tap": { "what": { "Bound": "others" } } },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Artifact" }, "Other"] },
+                  "affected": { "Bound": "others" },
                   "mods": ["DoesntUntap"],
                   "duration": "WhileSourceTapped"
                 }

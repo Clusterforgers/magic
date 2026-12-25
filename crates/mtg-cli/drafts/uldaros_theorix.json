@@ -19,43 +19,74 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "Type": "Artifact" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                },
-                "bounds": { "min": 0, "max": 1 }
-              },
-              {
-                "what": {
-                  "Object": [{ "Type": "Battle" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                },
-                "bounds": { "min": 0, "max": 1 }
-              },
-              {
-                "what": {
-                  "Object": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                },
-                "bounds": { "min": 0, "max": 1 }
-              },
-              {
-                "what": {
-                  "Object": [{ "Type": "Enchantment" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                },
-                "bounds": { "min": 0, "max": 1 }
-              },
-              {
-                "what": {
-                  "Object": [{ "Type": "Instant" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                },
-                "bounds": { "min": 0, "max": 1 }
-              },
-              {
-                "what": {
-                  "Object": [{ "Type": "Kindred" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Artifact" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
                 },
                 "bounds": { "min": 0, "max": 1 }
               },
               {
                 "what": {
                   "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Battle" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              },
+              {
+                "what": {
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Creature" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              },
+              {
+                "what": {
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Enchantment" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              },
+              {
+                "what": {
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Instant" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              },
+              {
+                "what": {
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Kindred" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              },
+              {
+                "what": {
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
                     { "Type": "Planeswalker" },
                     { "OwnedBy": "You" },
                     { "In": "Graveyard" }
@@ -65,7 +96,12 @@
               },
               {
                 "what": {
-                  "Object": [{ "Type": "Sorcery" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Type": "Sorcery" },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
                 },
                 "bounds": { "min": 0, "max": 1 }
               }

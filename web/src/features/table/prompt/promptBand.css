@@ -160,6 +160,46 @@
     min-height: 0;
     overflow: hidden;
   }
+  /* The press areas of the first line reach over the question. */
+  &[data-home='bar'] > :is([data-slot='prompt-asker'], [data-slot='bar-stack'], [data-slot='home-stops']) {
+    position: relative;
+    z-index: 1;
+  }
+  /*
+   * The quick buttons over targets on the table stand whole between a question of up to two lines and the answers: every
+   * control of the line above is drawn 32 px high then and pressed down to the question, the quick ones 27 px, pressed up
+   * to it.
+   */
+  &[data-home='bar']:has(> [data-slot='prompt-choices'] > [data-slot='quick-select']) {
+    & > [data-slot='prompt-sentence'] [data-slot='prompt-text'] {
+      font-size: 0.875rem;
+      line-height: 1.125rem;
+    }
+    & > [data-slot='bar-stack'],
+    & > [data-slot='home-stops'] > button {
+      --hit-shift: 6px;
+      height: 2rem;
+      min-height: 0;
+    }
+    & > [data-slot='prompt-choices'] {
+      overflow: visible;
+    }
+    &:not(:has(> [data-slot='prompt-meter'])) > [data-slot='prompt-choices'] {
+      grid-row: reading / choices;
+    }
+    & > [data-slot='prompt-choices'] > [data-slot='quick-select'] {
+      min-height: 0;
+      & > button {
+        --hit-shift: -6px;
+        height: 1.6875rem;
+        min-height: 0;
+      }
+    }
+    /* No card stands in the bar: the empty row of cards takes no room. */
+    & [data-slot='card-row']:empty {
+      display: none;
+    }
+  }
   &[data-home='bar'] > [data-slot='prompt-actions'] {
     flex-wrap: nowrap;
   }

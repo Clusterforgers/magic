@@ -13,15 +13,13 @@
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "who": "Triggering",
                   "filter": [{ "Not": { "Type": "Land" } }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_exiled",
+                  "exiled_as": "revealed2"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_exiled" } },
-              { "Exile": { "what": { "Bound": "revealed2" } } },
               { "May": { "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }] } },
               {
                 "If": {

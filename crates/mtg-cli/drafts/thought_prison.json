@@ -32,8 +32,7 @@
                         "as": "card"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "card" }, "as": "gone" } },
-                    { "Remember": { "what": { "Bound": "gone" }, "slot": "imprint" } }
+                    { "Exile": { "what": { "Bound": "card" } } }
                   ]
                 }
               }
@@ -47,14 +46,14 @@
                 "what": [
                   {
                     "AnyOf": [
-                      { "SharesColor": { "Remembered": { "on": "This", "slot": "imprint" } } },
+                      { "SharesColor": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                       {
                         "Test": {
                           "left": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
                           "op": "Eq",
                           "right": {
-                            "Stat": {
-                              "of": { "Remembered": { "on": "This", "slot": "imprint" } },
+                            "Total": {
+                              "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                               "stat": "ManaValue"
                             }
                           }

@@ -41,6 +41,9 @@ const NOUNS: &[&str] = &[
     "token",
 ];
 
+/// The clauses an ability is read from and the rules they share.
+type Said<'a> = (Vec<&'a str>, Vec<Value>);
+
 /// The clauses of a card that rules stand for: the words, with the card's name and "this creature" as `~`, and the rules
 /// in the normal form.
 pub fn clauses(card: &Card, printed: &PrintedCard) -> Vec<(String, String)> {
@@ -53,36 +56,38 @@ pub fn clauses(card: &Card, printed: &PrintedCard) -> Vec<(String, String)> {
         | ClauseState::Differs { ability, .. } => Some(*ability),
         ClauseState::Manual { .. } | ClauseState::Open => None,
     };
-    // An ability may stand for several clauses, and an ability no clause names belongs to the one before it.
-    let mut read: BTreeMap<(usize, usize), Vec<&str>> = BTreeMap::new();
+    // An ability may stand for several clauses, and several for one: those a clause does not name have its place, and one
+    // without a place belongs to the one before it.
+    let mut read: BTreeMap<(usize, usize), Said> = BTreeMap::new();
+    let mut starts: BTreeMap<(usize, u32), usize> = BTreeMap::new();
     for clause in &paired {
         if let Some(ability) = of(&clause.state) {
-            let words = read.entry((clause.face, ability)).or_default();
+            let (words, _) = read.entry((clause.face, ability)).or_default();
             words.push(&clause.text);
+            starts.insert((clause.face, clause.span.start), ability);
         }
     }
-    let starts: Vec<(usize, usize)> = read.keys().copied().collect();
-    let mut out = Vec::new();
-    for (at, ((face, first), said)) in read.iter().enumerate() {
-        let abilities = card
-            .faces
-            .get(*face)
-            .map_or(&[][..], |face| &face.abilities);
-        let next = (starts.get(at + 1))
-            .filter(|(other, _)| other == face)
-            .map_or(abilities.len(), |(_, next)| *next);
-        let rules: Vec<Value> = (abilities.get(*first..next).unwrap_or_default().iter())
-            .enumerate()
-            .filter(|(after, _)| {
-                let at = (*face, first + after);
-                !(whole.strays.iter()).any(|stray| (stray.face, stray.ability) == at)
-            })
-            .filter_map(|(_, ability)| serde_json::to_value(ability).ok())
-            .map(|rules| normal(rules, &printed.name))
-            .collect();
-        out.push((words(&said.join("\n")), Value::Array(rules).to_string()));
+    for (face, rules) in card.faces.iter().enumerate() {
+        let places = whole.places.get(face).map_or(&[][..], Vec::as_slice);
+        let mut before = None;
+        for (at, ability) in rules.abilities.iter().enumerate() {
+            if (whole.strays.iter()).any(|stray| (stray.face, stray.ability) == (face, at)) {
+                continue;
+            }
+            let place = places.get(at).copied().flatten();
+            let shared = place.and_then(|start| starts.get(&(face, start)).copied());
+            let named = read.contains_key(&(face, at)).then_some(at);
+            before = named.or(shared).or(before);
+            if let Some((_, rules)) = before.and_then(|first| read.get_mut(&(face, first)))
+                && let Ok(ability) = serde_json::to_value(ability)
+            {
+                rules.push(normal(ability, &printed.name));
+            }
+        }
     }
-    out
+    (read.into_values())
+        .map(|(said, rules)| (words(&said.join("\n")), Value::Array(rules).to_string()))
+        .collect()
 }
 
 /// The words of a clause in lowercase, with "this creature" and its like as `~`.

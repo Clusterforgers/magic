@@ -39,20 +39,10 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "CreateToken": { "token": { "Named": "food" } } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "revealed2_moved" },
-                      "selector": [{ "In": "Hand" }],
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Transform": { "what": "This" } }]
+                  "then": [
+                    { "CreateToken": { "token": { "Named": "food" } } },
+                    { "Transform": { "what": "This" } }
+                  ]
                 }
               }
             ]

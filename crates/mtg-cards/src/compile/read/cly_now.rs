@@ -51,7 +51,6 @@ impl Script<'_> {
         }
         let caster = who(body, "who");
         let play = body.get("play") == Some(&json!(true));
-        let otherwise = list(body, "otherwise");
         let mut found = Vec::new();
         for on in self.may(&caster, place) {
             if on.have {
@@ -84,6 +83,17 @@ impl Script<'_> {
                 }
             }
         }
+        self.cast_declined(body, &caster, found)
+    }
+
+    /// What is done when the card is not cast, after the places where it is.
+    pub(super) fn cast_declined(
+        &self,
+        body: &Value,
+        caster: &Value,
+        found: Vec<Place>,
+    ) -> Vec<Place> {
+        let otherwise = list(body, "otherwise");
         if otherwise.is_empty() {
             return found;
         }
@@ -96,7 +106,7 @@ impl Script<'_> {
                 ". if you don't cast that card this way ,",
                 ". if you don't cast a spell this way ,",
             ] {
-                if caster == you()
+                if *caster == you()
                     && let Some(mut on) = self.lit(&on, words)
                 {
                     on.doer = None;
@@ -272,7 +282,7 @@ impl Script<'_> {
     }
 
     /// The place with the card a spell now, named by the cast.
-    fn is_cast(body: &Value, name: &Value, mut place: Place) -> Place {
+    pub(super) fn is_cast(body: &Value, name: &Value, mut place: Place) -> Place {
         let bound = body.get("as").map(|name| json!({ "Bound": name }));
         if let Some(index) = place.find(name, false) {
             let said = &mut place.said[index];

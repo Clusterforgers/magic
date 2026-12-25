@@ -11,7 +11,7 @@
           "Spell": {
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [
                     { "Type": "Land" },
                     {
@@ -25,16 +25,20 @@
                       ]
                     }
                   ],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_moved3",
+                  "exiled_as": "rest_moved4"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_moved3" } },
-              { "Exile": { "what": { "Bound": "revealed2" }, "as": "rest_moved4" } },
               { "Move": { "what": { "Bound": "found_moved3" }, "to": { "Battlefield": {} } } },
               {
                 "Move": {
-                  "what": { "Each": [{ "Is": { "Bound": "rest_moved4" } }, { "In": "Exile" }] },
+                  "what": {
+                    "Each": [
+                      { "Is": { "Bound": "rest_moved4" } },
+                      { "Not": { "Is": { "Bound": "found_moved3" } } },
+                      { "In": "Exile" }
+                    ]
+                  },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               },

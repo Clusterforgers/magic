@@ -17,7 +17,7 @@
                 "bounds": { "min": 0, "max": 1 }
               }
             ],
-            "effects": [{ "LockOrUnlockDoor": { "what": { "Target": 0 } } }]
+            "effects": [{ "CleUnlockDoorOf": { "what": { "Target": 0 } } }]
           }
         }
       ]

@@ -327,6 +327,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
         AbilityObject {
             source,
             snapshot: put.snapshot.clone(),
+            attached: Vec::new(),
             index: put.ability,
             origin: put.origin,
             rules,

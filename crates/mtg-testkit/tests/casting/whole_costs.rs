@@ -1,4 +1,4 @@
-//! Goal: a choice of costs names the whole mana cost of the spell for each set of optional costs, taxes and reductions included and what is then paid being that cost, and nothing while an X is open; a way to cast stands in its line with the whole cost of that way; and a mode that cannot be chosen (no legal target, a cost out of reach) is listed with its reason beside the modes on offer, never both, and is refused as an answer.
+//! Goal: a choice of costs names the whole mana cost of the spell for each set of optional costs, taxes and reductions included and what is then paid being that cost, and nothing while an X is open; the modes of a spell whose modes cost say the same for each set of them; a way to cast stands in its line with the whole cost of that way; and a mode that cannot be chosen (no legal target, a cost out of reach) is listed with its reason beside the modes on offer, never both, and is refused as an answer.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::choose::{CostsChoice, ModeBar, ModeChoice, ModeOptions};
@@ -146,5 +146,51 @@ fn a_mode_chosen_this_turn_stands_with_its_reason() -> Result<(), ScriptError> {
             (vec![1, 2], vec![(0, ModeBar::Used)])
         ]
     );
+    Ok(())
+}
+
+/// Announces `spell` with `modes`, the first legal target for each and answers up to the payment, whose cost it returns.
+fn asked_with(mut driver: Driver, spell: &str, modes: &[usize]) -> String {
+    driver.begin_cast(spell).unwrap();
+    driver
+        .answer(Answer::ChooseMode(ModeChoice::Modes(modes.to_vec())))
+        .unwrap();
+    for _ in 0..8 {
+        match &driver.decision().unwrap().kind {
+            DecisionKind::PayMana(options) => return options.cost.to_string(),
+            DecisionKind::ChooseTargets(options) => {
+                let first = options.legal[0];
+                driver.choose_targets(&[first]).unwrap();
+            }
+            other => panic!("targets or the payment, got {}", other.name()),
+        }
+    }
+    panic!("the payment follows");
+}
+
+#[rstest]
+#[case::spree("Trash the Town", 15, &[], 8)]
+#[case::spree_with_a_tax("Trash the Town", 15, &["Thalia, Guardian of Thraben"], 8)]
+#[case::escalate("Collective Resistance", 15, &["Sol Ring", "Sphere of Safety"], 8)]
+#[case::no_more_modes_than_can_be_paid("Trash the Town", 3, &[], 7)]
+#[case::modes_without_a_cost("Izzet Charm", 15, &[], 0)]
+fn each_set_of_modes_names_the_whole_cost_and_asks_for_it(
+    #[case] spell: &str,
+    #[case] lands: usize,
+    #[case] mine: &[&str],
+    #[case] sets: usize,
+) -> Result<(), ScriptError> {
+    let mut driver = table(spell, lands, mine);
+    driver.begin_cast(spell)?;
+    let options = modes(&driver);
+    assert_eq!(options.totals.len(), sets, "{:?}", options.totals);
+    for total in options
+        .totals
+        .iter()
+        .filter(|total| !total.modes.is_empty() && total.mana.mana_value() as usize <= lands)
+    {
+        let asked = asked_with(table(spell, lands, mine), spell, &total.modes);
+        assert_eq!(asked, total.mana.to_string(), "modes {:?}", total.modes);
+    }
     Ok(())
 }

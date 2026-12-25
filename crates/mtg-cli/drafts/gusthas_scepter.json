@@ -18,7 +18,6 @@
                 }
               },
               { "ExileHidden": { "what": { "Bound": "picked" }, "sealed": true, "as": "exiled2" } },
-              { "Remember": { "what": { "Bound": "exiled2" }, "slot": "remembered" } },
               {
                 "Rule": {
                   "rule": {
@@ -37,12 +36,7 @@
               {
                 "Choose": {
                   "from": {
-                    "Each": [
-                      { "Is": { "Remembered": { "on": "This", "slot": "remembered" } } },
-                      { "OwnedBy": "You" },
-                      { "ExiledWith": "This" },
-                      { "In": "Exile" }
-                    ]
+                    "Each": [{ "ExiledWith": "This" }, { "OwnedBy": "You" }, { "In": "Exile" }]
                   },
                   "as": "picked"
                 }
@@ -62,16 +56,10 @@
             "effects": [
               {
                 "Move": {
-                  "what": {
-                    "Each": [
-                      { "Is": { "Remembered": { "on": "This", "slot": "remembered" } } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                   "to": "Graveyard"
                 }
-              },
-              { "Forget": { "slot": "remembered" } }
+              }
             ]
           }
         }

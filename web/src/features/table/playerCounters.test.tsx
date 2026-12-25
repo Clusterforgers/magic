@@ -1,4 +1,4 @@
-// Goal: every kind of counter on a player is a chip at its seat, an icon for rad, poison, energy, experience and tickets and a short label for any other kind, with its count and words, in the panel pod, the one-line pod and the tile, for any seat; a kind at 0 or a seat without counters draws nothing; and `?counters=1` puts counters on every seat.
+// Goal: poison says how far it is from the number that ends the game, whatever the table's rules and teams, and warns as it nears; every kind of counter on a player is a chip at its seat, an icon for rad, poison, energy, experience and tickets and a short label for any other kind, with its count and words, in the panel pod, the one-line pod and the tile, for any seat; a kind at 0 or a seat without counters draws nothing; and `?counters=1` puts counters on every seat.
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { clone, must } from '@/test-utils/batches'
@@ -8,7 +8,7 @@ import type { CounterKind, StateView } from '@/protocol/generated'
 import { parseDevSearch } from './devSearch'
 import { withPlayerCounters } from './dev/countersScene'
 import { buildFixture } from './dev/fixture'
-import { playerCounterChips, playerCounterWords } from './playerCounters'
+import { playerCounterChips, playerCounterWords, poisonFacts, poisonLine } from './playerCounters'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
 import { CombatProviders } from './combat/CombatProviders'
@@ -111,13 +111,51 @@ describe('the counter chips at a seat', () => {
     ])
     expect(chipsShown().map((chip) => chip.getAttribute('data-kind'))).toEqual(['poison', 'rad', 'energy'])
     expect(chipsShown().map((chip) => chip.textContent)).toEqual(
-      place === 'tile' ? ['9', '12', '1'] : ['9 poison', '12 rad', '1 energy'],
+      place === 'tile' ? ['9/10', '12', '1'] : ['9/10 poison', '12 rad', '1 energy'],
     )
   })
 
   it.each(places)('the %s of a seat without counters draws no chip', (place) => {
     show(place, 1, [])
     expect(chipsShown()).toEqual([])
+  })
+})
+
+describe('poisonFacts', () => {
+  const HEADS = {
+    mode: 'two_headed_giant',
+    seats: [0, 0, 1, 1],
+  } as const
+  it.each([
+    ['alone, a few', undefined, 3, 5, { count: 3, limit: 10, level: 'plain', team: false }],
+    ['alone, halfway', undefined, 4, 0, { count: 4, limit: 10, level: 'warn', team: false }],
+    ['alone, near', undefined, 9, 0, { count: 9, limit: 10, level: 'danger', team: false }],
+    ['alone, at the end', undefined, 10, 0, { count: 10, limit: 10, level: 'lethal', team: false }],
+    [
+      'a table that ends at 5',
+      { poison_threshold: 5 },
+      2,
+      0,
+      { count: 2, limit: 5, level: 'danger', team: false },
+    ],
+    ['a team that shares it', { teams: HEADS }, 4, 9, { count: 13, limit: 15, level: 'danger', team: true }],
+    [
+      'a team at a table of its own rule',
+      { teams: HEADS, poison_threshold: 30 },
+      4,
+      9,
+      { count: 13, limit: 30, level: 'plain', team: true },
+    ],
+  ])('counts %s', (_, rules, own, mate, facts) => {
+    const view = clone(buildFixture({ seats: 4 }).view)
+    view.house_rules = clone(rules ?? {}) as NonNullable<StateView['house_rules']>
+    must(view.players[0]).counters = [['poison', own]]
+    must(view.players[1]).counters = [
+      [{ Other: 'rad' }, 3],
+      ['poison', mate],
+    ]
+    expect(poisonFacts(view, 0)).toEqual(facts)
+    expect(poisonLine(poisonFacts(view, 0))).toContain(`${facts.limit} or more`)
   })
 })
 

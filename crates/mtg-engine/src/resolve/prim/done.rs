@@ -5,8 +5,10 @@ use mtg_cards::refs::{Pred, Selector, ZoneKind};
 use mtg_cards::value::Amount;
 
 use super::may::performed_name;
+use crate::Event;
 use crate::choose::Target;
 use crate::resolve::{Cx, Next, Run};
+use crate::state::GameState;
 
 /// How an effect tells a following "if you do" (`Reflexive`, `If` of `Performed`) whether it happened.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -207,7 +209,7 @@ fn reports(effect: &Effect) -> Reports {
         Effect::LookAtTop { .. } | Effect::PlayerLooksAtTop { .. } | Effect::Choose { .. } | Effect::ChooseWithin { .. } | Effect::ChooseAtRandom { .. } | Effect::Encode { .. } | Effect::Haunt { .. }
         | Effect::R110ChooseSecretly(_) | Effect::R111KeepChosen(_) | Effect::R112NoteManaSpent | Effect::R112NoteChosen(_) | Effect::Remember { .. } | Effect::Forget { .. } | Effect::RememberValue { .. } | Effect::DelayedTrigger { .. } | Effect::Reflexive { .. }
         | Effect::If { .. } | Effect::Modal { .. } | Effect::RepeatEach { .. } | Effect::Together { .. } | Effect::RollDice { .. }
-        | Effect::FlipCoin { .. } | Effect::Clash { .. } | Effect::Vote { .. } | Effect::ChooseNumbers { .. } | Effect::ChooseWords { .. } | Effect::BidLife { .. } | Effect::VillainousChoice { .. }
+        | Effect::FlipCoin { .. } | Effect::Clash { .. } | Effect::Vote { .. } | Effect::ChooseNumbers { .. } | Effect::ChooseObjectsSecretly { .. } | Effect::ChooseWords { .. } | Effect::BidLife { .. } | Effect::VillainousChoice { .. }
         | Effect::R119BindSpliced { .. }
         | Effect::P160CastWithin { .. }
         | Effect::R120ChooseEachColor { .. }
@@ -240,7 +242,7 @@ pub(super) fn report(cx: &Cx<'_>, effect: &Effect, mut run: Run) -> Run {
         }
         let did = match kind {
             Reports::Paid => matches!(next, Next::Enter(0)),
-            _ => !events.is_empty() || discards_whole_hands(effect),
+            _ => happens(cx.scope.state, events) || discards_whole_hands(effect),
         };
         let who = if did {
             vec![Target::Player(cx.scope.controller)]
@@ -250,6 +252,14 @@ pub(super) fn report(cx: &Cx<'_>, effect: &Effect, mut run: Run) -> Run {
         bound.push((performed_name(cx.resolving.position()), who));
     }
     run
+}
+
+/// Whether any of the proposed `events` is left once the rules that forbid an action are read ("counters can't be put on
+/// creatures"): what can't happen was not done.
+fn happens(state: &GameState, events: &[Event]) -> bool {
+    !events.is_empty()
+        && (state.rules().cants.is_empty()
+            || !crate::prohibit::filter(state, events.to_vec()).is_empty())
 }
 
 /// Whether the effect discards whole hands ("discard your hand", "each player discards their hand"): it counts as done
@@ -279,7 +289,6 @@ mod tests {
     use super::*;
     use crate::fixtures::{creature, setup};
     use crate::resolve::{Resolving, Scope, prim};
-    use crate::state::GameState;
     use crate::zones::Zone;
 
     const ME: PlayerId = PlayerId(0);
@@ -330,6 +339,11 @@ mod tests {
     #[case::a_card_moved(r#"{"Move":{"what":"This","to":"Hand"}}"#, Some(true))]
     #[case::no_card_to_move(
         r#"{"Move":{"what":{"Each":[{"Type":"Land"},{"In":"Graveyard"}]},"to":"Hand"}}"#,
+        Some(false)
+    )]
+    #[case::counters_put(r#"{"PutCounters":{"on":"This","counter":"+1/+1"}}"#, Some(true))]
+    #[case::no_counters_to_put(
+        r#"{"PutCounters":{"on":"This","counter":"+1/+1","count":0}}"#,
         Some(false)
     )]
     #[case::life_gained(r#"{"GainLife":{"amount":1}}"#, Some(true))]

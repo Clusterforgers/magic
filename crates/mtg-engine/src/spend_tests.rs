@@ -27,6 +27,7 @@ fn spell_of(types: &[CardType], has_x: bool) -> Spend {
         r111_pays: None,
         r112_way: None,
         r112_x_one_each: 0,
+        snow_any_color: false,
     }
 }
 
@@ -38,6 +39,7 @@ fn ability(has_x: bool) -> Spend {
         r111_pays: None,
         r112_way: None,
         r112_x_one_each: 0,
+        snow_any_color: false,
     }
 }
 

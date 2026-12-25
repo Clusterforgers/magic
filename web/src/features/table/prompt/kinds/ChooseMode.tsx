@@ -21,6 +21,9 @@ import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
+import { costPips } from '../../cardModel'
+import { SIZE } from '../../cardSize'
+import { ManaPips } from '../../ManaPips'
 import { SymbolText } from '../../SymbolText'
 
 /**
@@ -28,7 +31,7 @@ import { SymbolText } from '../../SymbolText'
  * its number key; a choice of several toggles modes (again, a mode that may repeat is added again), the last one of an
  * exact or full number answers while the cast can be backed out of (an exact number has no Confirm then), and Confirm
  * modes sends them in the order they happen, which is the order on the card. A cast can be backed out of with its Undo button or
- * Escape, and a triggered ability that must choose has none. Focus starts on the answer the response clock gives: Undo
+ * Escape, and a triggered ability that must choose has none. Where modes cost, the total cost with those chosen stands under the modes. Focus starts on the answer the response clock gives: Undo
  * where there is one, else the first mode.
  */
 /** The room the card's picture is sized by (`PROMPT_CARD_BOX`): a whole card up to 7 rem wide beside the modes. */
@@ -86,6 +89,17 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
     chosen: spent,
     pawprints,
   })
+  // Modes that cost: what the spell costs with those chosen so far, as the server worked it out.
+  const whole = options.totals?.find(
+    (total) => total.modes.length === chosen.length && total.modes.every((mode) => chosen.includes(mode)),
+  )?.mana
+  const total =
+    whole === undefined ? null : (
+      <p data-slot="modes-total" className="flex basis-full items-center gap-1.5 text-sm">
+        Total cost
+        <ManaPips pips={costPips(whole)} sizeClass={SIZE.compact.pip} label="Total cost" />
+      </p>
+    )
   const times = (index: number): number => chosen.filter((mode) => mode === index).length
 
   return (
@@ -102,7 +116,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
         <div
           data-slot="mode-choice"
           style={{ '--choice-room': MODE_PICTURE_ROOM } as CSSProperties}
-          className="flex basis-full items-start gap-3"
+          className="flex basis-full flex-wrap items-start gap-x-3 gap-y-2"
         >
           <PromptPicture object={source} size="normal" />
           <div
@@ -152,6 +166,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
               )
             })}
           </div>
+          {total}
         </div>
       }
     >

@@ -34,7 +34,8 @@ impl Pass<'_> {
             Ran::Kept => Vec::new(),
         };
         let events = self.w9c_fresh_tokens(events);
-        let (with, events) = r614_enters_with(events, entering);
+        let (mut with, events) = r614_enters_with(events, entering);
+        with.extend(self.clread17_exiled_as_it_enters(&events, entering));
         self.r614_splice(at, events, with, applied);
         Applied::Done
     }
@@ -63,6 +64,15 @@ impl Pass<'_> {
         slots.push(entering);
         slots.extend(counters);
         self.slots.splice(at..=at, slots);
+    }
+
+    /// The permanent remembers the cards its own effects exiled as it entered as exiled with it.
+    fn clread17_exiled_as_it_enters(
+        &self,
+        events: &[Event],
+        entering: Option<(ObjectRef, ObjectRef)>,
+    ) -> Option<Event> {
+        crate::memory::clread17_exiled_with(entering?.1, events, self.state)
     }
 
     /// The card entering at `at` as it is and the permanent it becomes, for a replacement of its entering; none when the
@@ -130,6 +140,7 @@ impl Pass<'_> {
         };
         let events = self.w9c_fresh_tokens(events);
         let (mut with, events) = r614_enters_with(events, entering);
+        with.extend(self.clread17_exiled_as_it_enters(&events, entering));
         if let (Some((_, permanent)), Ok(delta)) = (entering, i32::try_from(number))
             && delta > 0
         {
@@ -237,6 +248,32 @@ mod tests {
                 |event| matches!(event, Event::ZoneChanged { object, .. } if *object == source)
             )
         );
+    }
+
+    #[rstest]
+    #[case::as_enters(r#"{"AsEnters":[EFFECTS]}"#)]
+    #[case::with_counters(r#"{"AsEntersWith":{"effects":[EFFECTS],"counter":"+1/+1","count":1}}"#)]
+    fn clread17_what_is_exiled_as_it_enters_is_exiled_with_it(#[case] by: &str) {
+        let effects = r#"{"Exile":{"what":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},"Other"]}}}"#;
+        let game = game(
+            &format!(
+                r#"{{"Replacement":{{"when":{{"Enters":{{"what":["This"]}}}},"by":{}}}}}"#,
+                by.replace("EFFECTS", effects)
+            ),
+            0,
+        );
+        let (source, entering) = enters(&game, 0);
+        let (other, _) = enters(&game, 1);
+        let out = events(&game, vec![entering.clone()]);
+        let at = |found: &dyn Fn(&Event) -> bool| out.iter().position(found);
+        let remembered = at(&|event| {
+            matches!(event, Event::Remembered(kept)
+                if kept.source.id == source
+                    && kept.source.counter == game.object(source).unwrap().counter() + 1
+                    && kept.objects.iter().map(|kept| kept.id).eq([other]))
+        });
+        assert!(remembered.is_some(), "{out:?}");
+        assert!(remembered > at(&|event| *event == entering), "{out:?}");
     }
 
     const PHYLACTERY: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsEnters":[{"Choose":{"from":{"Each":[{"Type":"Artifact"},{"ControlledBy":"You"}]},"as":"chosen"}},{"PutCounters":{"on":{"Bound":"chosen"},"counter":{"Other":"phylactery"}}}]}}}"#;

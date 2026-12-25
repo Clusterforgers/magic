@@ -16,8 +16,8 @@ export function answerOf(shown: readonly number[]): number[] {
   return [...shown].reverse()
 }
 
-/** The list with the trigger at `place` moved one place up (-1) or down (1); unchanged at either end. */
-export function moved(shown: readonly number[], place: number, by: -1 | 1): number[] {
+/** The list with the row at `place` moved one place up (-1) or down (1); unchanged at either end. */
+export function moved<Row>(shown: readonly Row[], place: number, by: -1 | 1): Row[] {
   const next = [...shown]
   const to = place + by
   const [one, other] = [next[place], next[to]]
@@ -58,6 +58,40 @@ export function triggerLabels(
     seen.set(label, nth)
     return `${label} (${nth})`
   })
+}
+
+/** What tells two triggers apart: who triggered, on what event of which object, and what the trigger does. */
+function sameness(entry: TriggerEntry, name: string | undefined): string {
+  const { when, text, cause, origin, ability } = entry
+  return JSON.stringify([name, when, text, cause, origin, text === undefined ? ability : null])
+}
+
+/**
+ * The rows of a list: equal triggers that stand next to each other are one row, in the order of `shown`; `apart` gives
+ * each trigger its own.
+ */
+export function rowsOf(
+  shown: readonly number[],
+  entries: readonly TriggerEntry[],
+  names: readonly (string | undefined)[],
+  apart: boolean,
+): number[][] {
+  const rows: number[][] = []
+  let last: string | null = null
+  for (const at of shown) {
+    const entry = entries[at]
+    const same = entry === undefined || names[at] === undefined ? null : sameness(entry, names[at])
+    const row = rows.at(-1)
+    if (!apart && row !== undefined && same !== null && same === last) row.push(at)
+    else rows.push([at])
+    last = same
+  }
+  return rows
+}
+
+/** The label of a row: its trigger's, or what its `count` equal triggers share with how many they are. */
+export function rowLabel(label: string, count: number): string {
+  return count === 1 ? label : `${label.replace(/ \(\d+\)$/u, '')} (${count} times)`
 }
 
 /** "1st", "2nd", "3rd", "4th", "11th", "21st". */

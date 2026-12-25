@@ -499,7 +499,7 @@ pub(crate) fn activation(
         let mana = match spend_as {
             SpendAs::AnyType => mana.paid_by_any_mana(),
             SpendAs::AnyColor => mana.paid_by_any_color(),
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor => mana,
+            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
         };
         let mana = &mana;
         // What the other parts of the cost take is not there to make mana or to be taken by a mana ability's cost (a

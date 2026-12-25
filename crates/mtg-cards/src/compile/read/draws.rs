@@ -143,7 +143,7 @@ pub(super) fn discarded_filtered_text(
 }
 
 /// The words of the cards a filter allows in a hand, which the selector writer says of a permanent without the zone:
-/// "nonland card" for `[Not Land]`, "nonland permanent card" for the permanent types but land.
+/// "nonland card" for `[Not Land]`, "nonland permanent card" for the permanent types with `Not Land`.
 fn wf26_in_hand(filter: &Selector) -> Option<String> {
     let mut said = filter.clone();
     said.0

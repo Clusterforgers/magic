@@ -3,7 +3,8 @@
 //! is done, the waiting steps happen as one event, each judged by the state before them, and the passes go on from there
 //! to their next action, which they do together again. Actions that take the same card of a library follow each other.
 //! Mana is paid as each player chooses to. A body that casts spells, flips coins or rolls dice stays one player after
-//! another, and so does a repeat inside a process done again and again.
+//! another, and so does a repeat inside a process done until something holds; in one done a number of times each time is a
+//! repeat of its own.
 
 use std::cell::RefCell;
 
@@ -61,7 +62,8 @@ fn repeat_of<'a>(
         let at = position.get(..end)?;
         let effect = tree::effect_at(effects, chosen, at)?;
         match effect {
-            Effect::RepeatWhile { .. } => return None,
+            // A process done a number of times starts its repeat anew each time; one done until something holds does not.
+            Effect::RepeatWhile { times: None, .. } => return None,
             Effect::RepeatEach { .. } => {
                 return acts_together(effect).then(|| (at.to_vec(), effect));
             }

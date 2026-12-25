@@ -46,7 +46,8 @@ pub use project::{object_views_built, spectator_viewer, zone_is_visible, zone_is
 pub use rest::{
     AccountDeletion, AccountList, AccountOptions, AccountRow, AuthErrorCode, CardDetail, CardHit,
     CardSearchPage, CreatedAccount, Credentials, DeckBody, DeckErrorCode, DeckList, DeckView,
-    MyGame, MyGameSeat, MyGameStatus, MyGames, PasswordChange, PasswordReset, Replay, UserView,
+    MomentKind, MyGame, MyGameSeat, MyGameStatus, MyGames, PasswordChange, PasswordReset, Replay,
+    ReplayHead, ReplayLife, ReplayMoment, ReplaySource, ReplayTurn, UserView,
 };
 pub use view::{
     ActivatedView, AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView,

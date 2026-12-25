@@ -109,7 +109,8 @@ fn fixed_targets(cx: &Cx<'_>, targets: &[TargetSpec]) -> Vec<TargetSpec> {
     fixed.unwrap_or_else(|| targets.to_vec())
 }
 
-/// Writes in each comparison and controller that reads a bound name; `None` when one can't be read.
+/// Writes in each comparison, controller, number of targets and divided amount that reads a bound name; `None` when one
+/// can't be read.
 fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
     match value {
         Value::Array(items) => {
@@ -130,6 +131,12 @@ fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
             {
                 let amount: Amount = serde_json::from_value(to.clone()).ok()?;
                 *to = json!(scope.amount(&amount).ok()?);
+            }
+            for name in ["min", "max", "divide"] {
+                if let Some(count) = fields.get_mut(name).filter(|count| names_bound(count)) {
+                    let amount: Amount = serde_json::from_value(count.clone()).ok()?;
+                    *count = json!(scope.amount(&amount).ok()?);
+                }
             }
             fields
                 .values_mut()

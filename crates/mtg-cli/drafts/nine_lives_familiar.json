@@ -47,15 +47,12 @@
                     {
                       "Move": {
                         "what": { "Bound": "card" },
-                        "to": { "Battlefield": {} },
-                        "as": "returned"
-                      }
-                    },
-                    {
-                      "PutCounters": {
-                        "on": { "Bound": "returned" },
-                        "counter": { "Other": "revival" },
-                        "count": { "Bound": "n" }
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [],
+                            "r110_counters": [[{ "Other": "revival" }, { "Bound": "n" }]]
+                          }
+                        }
                       }
                     }
                   ]

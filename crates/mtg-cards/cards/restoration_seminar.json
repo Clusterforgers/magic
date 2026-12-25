@@ -19,9 +19,11 @@
                         { "Type": "Battle" },
                         { "Type": "Creature" },
                         { "Type": "Enchantment" },
+                        { "Type": "Land" },
                         { "Type": "Planeswalker" }
                       ]
                     },
+                    { "Not": { "Type": "Land" } },
                     { "In": "Graveyard" },
                     { "OwnedBy": "You" }
                   ]

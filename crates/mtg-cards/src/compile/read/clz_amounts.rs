@@ -87,9 +87,17 @@ pub(super) fn event_amount(when: &Value) -> Option<Vec<String>> {
     {
         return Some(vec!["the amount of life you lost".to_owned()]);
     }
-    if when.get("DealsDamage").is_some() {
+    if *when == serde_json::json!({ "Did": { "action": "Scried", "who": "You" } }) {
+        let words = super::czb_small::SCRIED;
+        return Some(vec![format!("the number of cards {words}")]);
+    }
+    if when.get("DealsDamage").is_some() || when["Batch"].get("DealsDamage").is_some() {
         let mut words = vec!["the amount of damage dealt".to_owned()];
         words.push("the damage dealt".to_owned());
+        let hits = &when["DealsDamage"];
+        if hits["source"] == serde_json::json!(["This"]) && hits["to"] == "EachPlayer" {
+            words.push("the amount of damage it dealt to that player".to_owned());
+        }
         return Some(words);
     }
     None

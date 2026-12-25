@@ -820,7 +820,9 @@ impl Running {
         };
         // The questions asked as one share the one clock, so each gets the same answer now.
         let answer = match self.engine.as_one() {
-            Some(asked) if self.engine.decision().is_some_and(|d| d.player == seat) => {
+            Some(asked)
+                if asked.times > 1 && self.engine.decision().is_some_and(|d| d.player == seat) =>
+            {
                 let answers = usize::try_from(asked.times).unwrap_or(1);
                 Answer::AsOne(vec![answer; answers])
             }

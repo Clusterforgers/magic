@@ -19,7 +19,7 @@
                   "then": [
                     {
                       "Search": {
-                        "filter": [{ "Subtype": "Aura" }, "CanEnchantSource"],
+                        "filter": [{ "Subtype": "Aura" }, { "CanEnchant": "This" }],
                         "as": "found"
                       }
                     },
@@ -41,7 +41,7 @@
                   "then": [
                     {
                       "Search": {
-                        "filter": [{ "Subtype": "Aura" }, "CanEnchantSource"],
+                        "filter": [{ "Subtype": "Aura" }, { "CanEnchant": "This" }],
                         "reveal": true,
                         "as": "found2"
                       }

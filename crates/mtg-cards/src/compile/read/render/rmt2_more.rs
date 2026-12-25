@@ -94,6 +94,7 @@ impl Writer<'_> {
                 ReplaceBy::Redirect {
                     to: Ref::ControllerOf(controlled),
                     next: false,
+                    optional: false,
                 },
             duration: Duration::UntilEndOfTurn,
         } = effect

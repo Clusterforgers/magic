@@ -40,16 +40,9 @@
                               "what": { "Bound": "revealed3" },
                               "to": { "Library": { "place": "Top" } }
                             }
-                          }
+                          },
+                          { "Shuffle": {} }
                         ]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": {
-                          "Compare": { "left": { "Bound": "exiled~moved" }, "op": "Gt", "right": 0 }
-                        },
-                        "then": [{ "Shuffle": {} }]
                       }
                     }
                   ]

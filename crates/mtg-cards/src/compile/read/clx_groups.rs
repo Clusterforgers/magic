@@ -140,6 +140,10 @@ impl Script<'_> {
         if !fallen.is_empty() {
             return fallen;
         }
+        let abilities = self.abilities_of(sel, many, place);
+        if !abilities.is_empty() {
+            return abilities;
+        }
         let mut items: Vec<Value> = Vec::new();
         for item in sel {
             // "Not (not A or not B)" is A and B.
@@ -233,6 +237,7 @@ impl Script<'_> {
         let mut found = Vec::new();
         self.adjective(&items, &zone, many, place, &mut found);
         found.truncate(MOST);
+        self.on_the_battlefield(sel, &zone, &mut found);
         found
     }
 
@@ -678,6 +683,9 @@ impl Script<'_> {
             }
             return self.does(who, "own", place);
         }
+        if let Some(zone) = item.get("ArrivedFrom").and_then(Value::as_str) {
+            return self.put_there(zone, many, place);
+        }
         if let Some(keyword) = item.get("HasKeyword") {
             return self.with(place, &self.keyword(keyword));
         }
@@ -692,6 +700,18 @@ impl Script<'_> {
                 &format!("with a {word} ability"),
                 &format!("with an {word} ability"),
             ]);
+        }
+        if let Some(kind) = item.get("Not").and_then(|not| not.get("HasCounter")) {
+            let kind = counter(kind);
+            return ["a", "an"]
+                .iter()
+                .flat_map(|a| {
+                    lits(&[
+                        &format!("without {a} {kind} counter on it"),
+                        &format!("that doesn't have {a} {kind} counter on it"),
+                    ])
+                })
+                .collect();
         }
         if let Some(kind) = item.get("HasCounter") {
             let kind = counter(kind);
@@ -713,6 +733,9 @@ impl Script<'_> {
         }
         if let Some(compare) = item.get("Compare") {
             return self.compared(compare, place);
+        }
+        if let Some(found) = self.like_the_held(item, many, place) {
+            return found;
         }
         if let Some(found) = self.more_clauses(item, many, place) {
             return found;
@@ -748,6 +771,14 @@ impl Script<'_> {
             .and_then(Value::as_array)
             .map(Vec::as_slice)
         {
+            let basic = [
+                json!({ "Not": { "Supertype": "Basic" } }),
+                json!({ "Not": { "Type": "Land" } }),
+            ];
+            if basic.contains(a) && basic.contains(b) && a != b {
+                let kinds = lits(&["other than a basic land card"]);
+                return if many { Vec::new() } else { kinds };
+            }
             for (one, other) in [(a, b), (b, a)] {
                 if let (Some(of), Some(by)) = (one.get("Blocks"), other.get("BlockedBy"))
                     && of == by

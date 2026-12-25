@@ -19,6 +19,7 @@ import {
   sameTarget,
   targetKey,
 } from '../combatText'
+import { ninjutsuNotes } from '../../handReason'
 import { useSeatNamer } from '../../names'
 import { BarButton } from '../CombatBar'
 import { partyWords, teamAttacks } from '../partyAttack'
@@ -191,8 +192,12 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       [...offered.values()].some((option) => (option.tax?.length ?? 0) > 0 || (option.life?.length ?? 0) > 0),
     [offered],
   )
+  const waiting = useObjects(own)
   const notes = useMemo<CardNotes>(() => {
-    const map = new Map<ObjectId, CardNote>()
+    // A Ninja of the hand (or the command zone) pressed before the attack says when its ninjutsu works.
+    const map = new Map<ObjectId, CardNote>(
+      ninjutsuNotes(waiting.filter((card) => card?.zone !== 'Battlefield')),
+    )
     // A creature that is not in the attack yet says what attacking would cost.
     for (const [object, option] of offered) {
       const to = aimedAt(option, aim)
@@ -244,7 +249,20 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       }
     }
     return map
-  }, [declared, names, held, required, offered, aim, selection.ids, costs, bands, building, options.joins])
+  }, [
+    waiting,
+    declared,
+    names,
+    held,
+    required,
+    offered,
+    aim,
+    selection.ids,
+    costs,
+    bands,
+    building,
+    options.joins,
+  ])
 
   const aimAll = (ids: readonly ObjectId[], target: AttackTarget | undefined): void => {
     setTargets((current) => {

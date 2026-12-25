@@ -4,7 +4,8 @@
    "Triggered": {
     "when": {
      "StepBegins": {
-      "step": "Upkeep"
+      "step": "Upkeep",
+      "whose": "You"
      }
     },
     "effects": [
@@ -117,7 +118,8 @@
    "Triggered": {
     "when": {
      "StepBegins": {
-      "step": "Upkeep"
+      "step": "Upkeep",
+      "whose": "You"
      }
     },
     "effects": [

@@ -13,6 +13,9 @@ use crate::contrasts::{contrasts, error, halves, mean, play, readings};
 /// Games each pair of bots plays: enough for the axis to be far beyond chance, by the measurement of the example.
 const GAMES: usize = 8;
 
+/// The same for the axis whose readings lie closest together: 250 games put its bots 8 to 10 errors apart.
+const GAMES_OF_FOCUS: usize = 80;
+
 #[rstest]
 fn an_axis_tells_the_bot_with_the_habit_from_the_one_without(
     #[values(
@@ -28,7 +31,12 @@ fn an_axis_tells_the_bot_with_the_habit_from_the_one_without(
         .into_iter()
         .find(|(_, about, ..)| *about == axis)
         .expect("an axis without a proof is no axis");
-    let played = on_cores(GAMES, |at| play(&low, &high, 900 + at as u64, 4));
+    let games = if axis == StyleKey::Focus {
+        GAMES_OF_FOCUS
+    } else {
+        GAMES
+    };
+    let played = on_cores(games, |at| play(&low, &high, 900 + at as u64, 4));
     let (low, high) = readings(axis, &played);
     let apart = (mean(&high) - mean(&low)) / error(&high).hypot(error(&low));
     let told = format!(

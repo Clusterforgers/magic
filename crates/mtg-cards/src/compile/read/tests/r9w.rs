@@ -178,6 +178,10 @@ fn rule(rule: &str) -> String {
     r#"{"who":"EachPlayer","action":{"ActivateKind":{"kind":"Every","sources":[{"Type":"Creature"},{"Is":"Attached"}]}}}"#,
     "Enchanted creature's activated abilities can't be activated."
 )]
+#[case::enchanted_of_any_kind(
+    r#"{"who":"EachPlayer","action":{"ActivateKind":{"kind":"Every","sources":[{"Is":"Attached"}]}}}"#,
+    "Enchanted permanent's activated abilities can't be activated."
+)]
 #[case::entering(
     r#"{"who":"EachPlayer","action":{"Trigger":{"ZoneChange":{"to":"Battlefield","what":[{"Type":"Creature"}]}}}}"#,
     "Creatures entering don't cause abilities to trigger."

@@ -14,17 +14,20 @@
               {
                 "what": {
                   "ChosenBy": {
-                    "who": "ActivePlayer",
+                    "who": "TriggeringPlayer",
                     "what": {
                       "PlayerAmong": {
                         "PlayersWhere": {
-                          "who": { "OpponentsOf": "ActivePlayer" },
+                          "who": { "OpponentsOf": "TriggeringPlayer" },
                           "test": {
                             "Compare": {
                               "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
                               "op": "Gt",
                               "right": {
-                                "Count": [{ "Type": "Land" }, { "ControlledBy": "ActivePlayer" }]
+                                "Count": [
+                                  { "Type": "Land" },
+                                  { "ControlledBy": "TriggeringPlayer" }
+                                ]
                               }
                             }
                           }

@@ -16,15 +16,7 @@
                   "condition": {
                     "Compare": {
                       "left": {
-                        "Tallied": {
-                          "who": {
-                            "PlayersWhere": {
-                              "who": "EachPlayer",
-                              "test": { "Not": { "Among": "Triggering" } }
-                            }
-                          },
-                          "what": "DamageTaken"
-                        }
+                        "Tallied": { "who": { "OpponentsOf": "Triggering" }, "what": "DamageTaken" }
                       },
                       "op": "Eq",
                       "right": 0

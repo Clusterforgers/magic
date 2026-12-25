@@ -47,21 +47,9 @@
                       "Untap": {
                         "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
                       }
-                    }
+                    },
+                    { "AddPhase": { "phases": ["Combat"] } }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "attached2" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "AddPhase": { "phases": ["Combat"] } }]
                 }
               }
             ]

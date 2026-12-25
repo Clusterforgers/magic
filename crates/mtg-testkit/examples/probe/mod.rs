@@ -67,6 +67,14 @@ fn error(searches: &[&Search], scale: f64) -> f64 {
     })
 }
 
+/// The evaluation that parts `searches` in halves. The seat's chances are even there, not at 0: the opponents count
+/// for more than the seat itself.
+fn even(searches: &[&Search]) -> f64 {
+    let mut read: Vec<f64> = searches.iter().map(|s| s.0.base).collect();
+    read.sort_by(f64::total_cmp);
+    read[read.len() / 2]
+}
+
 /// Prints what the searches did, by kind of decision, and how the evaluation did against the results, by turn.
 pub fn report() {
     let done = DONE.lock().unwrap();
@@ -104,13 +112,13 @@ pub fn report() {
             .map(|k| (f64::from(k) * 4.0, error(&some, f64::from(k) * 4.0)))
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .unwrap();
-        let won = mean(&some, |s| s.3);
+        let (won, even) = (mean(&some, |s| s.3), even(&some));
         println!(
             "evaluation, turns {from} to {}: {} positions, names the winner {:.0}%, squared error {squared:.3} at scale \
              {scale:.0} (a constant guess {:.3})",
             from + step - 1,
             some.len(),
-            share(&some, |s| (s.0.base > 0.0) == (s.3 > 0.5)),
+            share(&some, |s| (s.0.base > even) == (s.3 > 0.5)),
             won * (1.0 - won),
         );
     }

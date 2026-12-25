@@ -23,7 +23,20 @@
             "mods": [{ "ModifyPT": { "power": 2, "toughness": 1 } }]
           }
         },
-        { "Keyword": { "Equip": "{3}" } }
+        {
+          "Keyword": {
+            "Equip": [
+              { "Mana": "{3}" },
+              {
+                "Changed": {
+                  "change": "Reduce",
+                  "mana": "{1}",
+                  "per": { "Counters": { "on": { "Target": 0 }, "counter": "+1/+1" } }
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   ]

@@ -18,7 +18,7 @@
                       "Continuous": {
                         "affected": "This",
                         "mods": [{ "AddKeyword": "Flying" }],
-                        "duration": "UntilYourNextTurn"
+                        "duration": "UntilYourNextUpkeep"
                       }
                     }
                   ],
@@ -30,7 +30,7 @@
                             "Continuous": {
                               "affected": "This",
                               "mods": [{ "AddKeyword": "FirstStrike" }],
-                              "duration": "UntilYourNextTurn"
+                              "duration": "UntilYourNextUpkeep"
                             }
                           }
                         ],
@@ -42,7 +42,7 @@
                                   "Continuous": {
                                     "affected": "This",
                                     "mods": [{ "AddKeyword": "Trample" }],
-                                    "duration": "UntilYourNextTurn"
+                                    "duration": "UntilYourNextUpkeep"
                                   }
                                 }
                               ],
@@ -57,7 +57,7 @@
                                         }
                                       }
                                     ],
-                                    "duration": "UntilYourNextTurn"
+                                    "duration": "UntilYourNextUpkeep"
                                   }
                                 }
                               ]
