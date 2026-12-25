@@ -81,6 +81,7 @@ const EFFECTS: Record<string, string> = {
   Surveil: 'Surveil',
   Proliferate: 'Proliferate',
   Goad: 'Goad',
+  EndGoad: 'Goad',
   Fight: 'Fight',
   Venture: 'Venture into the dungeon',
   OpenAttraction: 'Open an Attraction',
