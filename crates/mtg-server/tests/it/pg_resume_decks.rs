@@ -434,7 +434,7 @@ async fn a_recipe_stored_before_fingerprints_existed_resumes_unchecked_and_warns
     assert!(
         lines
             .iter()
-            .all(|line| !line.contains("WARN") || line.contains("slow append")),
+            .all(|line| !line.contains("WARN") || line.contains(": slow ")),
         "{lines:?}"
     );
 
