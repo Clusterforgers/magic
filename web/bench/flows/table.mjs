@@ -494,13 +494,13 @@ const FLOWS = [
       {
         name: 'the first press on a phone picks',
         since: '1647ade9a',
-        until: '59ef17671',
+        until: '4f76190bc',
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
         touch: ['hand Village Rites', 'pick Llanowar Elves', 'button Confirm*'],
       },
       {
         name: 'pressed on the board of a phone too',
-        since: '59ef17671',
+        since: '4f76190bc',
         steps: ['hand Village Rites', 'card Llanowar Elves @0', 'button Confirm*'],
       },
     ],
@@ -654,11 +654,11 @@ const FLOWS = [
     ways: [
       {
         name: 'on a phone pressed one after another',
-        until: '59ef17671',
+        until: '4f76190bc',
         steps: ['button Confirm*'],
         touch: ['row Blood Artist', 'button Confirm*'],
       },
-      { name: 'the default order laid out', since: '59ef17671', steps: ['button Confirm*'] },
+      { name: 'the default order laid out', since: '4f76190bc', steps: ['button Confirm*'] },
     ],
     also: ['row Blood Artist'],
     fewest: { clicks: 1, questions: 1 },
