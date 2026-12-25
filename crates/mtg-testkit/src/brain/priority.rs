@@ -1,8 +1,7 @@
 //! What the seat does with priority: the land that makes the most of its hand, then the play whose simulated outcome
 //! beats passing, in the windows where acting pays.
 
-use mtg_cards::ability::{Ability, LoyaltyCost, Timing};
-use mtg_cards::cost::CostItem;
+use mtg_cards::ability::{Ability, LoyaltyCost};
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Duration;
 use mtg_cards::refs::{Pred, Ref};
