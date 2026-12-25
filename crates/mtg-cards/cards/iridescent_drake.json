@@ -13,8 +13,12 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "targets": [{ "what": { "Object": [{ "Subtype": "Aura" }, { "In": "Graveyard" }] } }],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": { "under": "You" } } } },
-              { "Attach": { "what": { "Target": 0 }, "to": "This" } }
+              {
+                "Move": {
+                  "what": { "Target": 0 },
+                  "to": { "BattlefieldAttached": { "to": "This", "under": "You" } }
+                }
+              }
             ]
           }
         }

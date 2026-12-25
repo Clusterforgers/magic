@@ -34,7 +34,9 @@
                 ]
               }
             },
-            "effects": [{ "DealDamage": { "to": "Defending", "amount": 1 } }]
+            "effects": [
+              { "DealDamage": { "source": "Triggering", "to": "Defending", "amount": 1 } }
+            ]
           }
         },
         { "Keyword": { "Reconfigure": "{2}" } }

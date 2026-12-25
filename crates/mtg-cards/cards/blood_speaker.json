@@ -39,7 +39,7 @@
               }
             },
             "from": "Graveyard",
-            "effects": [{ "May": { "effects": [{ "Move": { "what": "This", "to": "Hand" } }] } }]
+            "effects": [{ "Move": { "what": "This", "to": "Hand" } }]
           }
         }
       ]

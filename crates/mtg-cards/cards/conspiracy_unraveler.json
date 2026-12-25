@@ -8,7 +8,11 @@
       "oracle_fingerprint": "046eb770e29960edad8bd80e45b3b043",
       "abilities": [
         { "Keyword": "Flying" },
-        { "Rule": { "rule": { "MayCast": { "rather": [{ "CollectEvidence": 10 }] } } } }
+        {
+          "Rule": {
+            "rule": { "MayCast": { "rather": [{ "CollectEvidence": 10 }], "any_cast": true } }
+          }
+        }
       ]
     }
   ]

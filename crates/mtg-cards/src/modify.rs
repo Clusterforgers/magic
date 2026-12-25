@@ -532,7 +532,7 @@ pub struct CastPermission {
     /// They are cast without paying their mana costs.
     #[serde(default, skip_serializing_if = "crate::effect::is_false")]
     pub free: bool,
-    /// They are cast as though they had flash.
+    /// They are cast as though they had flash; with `free` or `rather`, only a cast through the permission is.
     #[serde(default, skip_serializing_if = "crate::effect::is_false")]
     pub flash: bool,
     /// Only the objects the reference names when the rule begins, as the objects they are then (CR 400.7: a card that
@@ -561,8 +561,8 @@ pub struct CastPermission {
     /// How the mana of a cast through it may be spent: as mana of any color or of any type ("spend mana as though it were mana of any color").
     #[serde(default, skip_serializing_if = "SpendAs::is_normal")]
     pub spend_as: SpendAs,
-    /// The permission is open only while this holds for the controller of the rule ("during any turn you attacked with a
-    /// token, you may play that card"); always when absent.
+    /// The permission is open only while this holds for the player who casts, `You` in it ("during any turn you attacked with
+    /// a token, you may play that card", "The first spell each player casts during each of their turns"); always when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub when: Option<Condition>,
     /// It opens no zone: its free cast or `rather` cost is offered for every cast the player may make anyway, from a hand,

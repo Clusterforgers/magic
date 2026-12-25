@@ -14,8 +14,7 @@
               {
                 "what": {
                   "PerPlayer": { "players": "Opponents", "what": [{ "Type": "Creature" }] }
-                },
-                "bounds": { "min": 0, "max": 1 }
+                }
               }
             ],
             "effects": [{ "Goad": { "what": { "Target": 0 } } }]

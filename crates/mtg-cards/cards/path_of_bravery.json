@@ -26,13 +26,7 @@
               "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
             },
             "effects": [
-              {
-                "GainLife": {
-                  "amount": {
-                    "Count": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }]
-                  }
-                }
-              }
+              { "GainLife": { "amount": { "Count": [{ "Type": "Creature" }, "Attacking"] } } }
             ]
           }
         }

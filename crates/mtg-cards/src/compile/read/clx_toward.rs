@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 use serde_json::{Map, Value, json};
 
+use super::clread16_named::unnamed;
 use super::clx_host::{Ability, written_variants};
 use super::clx_names::{many as plural, names_player, plain, you};
 use super::clx_text::{Doer, Place, Said, words_of};
@@ -403,8 +404,21 @@ pub fn clx_says(ability: &Ability, clause: &str) -> bool {
 /// Whether the clause is a wording of the ability, and how far the walk came in it.
 pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
     let reach = RefCell::new(Reach::default());
-    let says = super::written_memo::sharing(|| says(ability, clause, &reach));
-    (says, reach.into_inner())
+    if super::written_memo::sharing(|| says(ability, clause, &reach)) {
+        return (true, reach.into_inner());
+    }
+    let unnamed = serde_json::to_value(ability)
+        .ok()
+        .and_then(|value| unnamed(&value))
+        .and_then(|value| serde_json::from_value::<Ability>(value).ok());
+    match unnamed {
+        Some(ability) => {
+            let reach = RefCell::new(Reach::default());
+            let says = super::written_memo::sharing(|| says(&ability, clause, &reach));
+            (says, reach.into_inner())
+        }
+        None => (false, reach.into_inner()),
+    }
 }
 
 /// [`clx_says`] with where the walk came to.

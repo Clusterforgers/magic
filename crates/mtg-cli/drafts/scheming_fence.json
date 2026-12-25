@@ -44,6 +44,13 @@
             "affected": "This",
             "mods": [{ "GainAbilitiesOf": { "Remembered": { "on": "This", "slot": "chosen" } } }]
           }
+        },
+        {
+          "Rule": {
+            "rule": {
+              "SpendManaAs": { "who": "You", "spend_as": "AnyColor", "abilities": ["This"] }
+            }
+          }
         }
       ]
     }

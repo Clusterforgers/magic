@@ -11,7 +11,13 @@
         { "Keyword": "Haste" },
         {
           "Rule": {
-            "rule": { "MayCast": { "what": ["This"], "from": "Graveyard" } },
+            "rule": {
+              "MayCast": {
+                "what": ["This"],
+                "from": "Graveyard",
+                "riders": [{ "EntersWithCounter": "+1/+1" }]
+              }
+            },
             "condition": {
               "Compare": {
                 "left": {

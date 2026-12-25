@@ -16,29 +16,12 @@
                   "effects": [
                     { "LookAtTop": { "as": "top" } },
                     {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": {
-                              "Each": [{ "In": "Library" }, { "OwnedBy": "You" }, "TopOfLibrary"]
-                            },
-                            "selector": [
-                              { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
-                            ],
-                            "op": "Ge",
-                            "right": 1
-                          }
+                      "CastFromZone": {
+                        "what": {
+                          "Each": [{ "In": "Library" }, { "OwnedBy": "You" }, "TopOfLibrary"]
                         },
-                        "then": [
-                          {
-                            "CastFromZone": {
-                              "what": {
-                                "Each": [{ "In": "Library" }, { "OwnedBy": "You" }, "TopOfLibrary"]
-                              },
-                              "free": true
-                            }
-                          }
-                        ]
+                        "free": true,
+                        "spell": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
                       }
                     }
                   ]

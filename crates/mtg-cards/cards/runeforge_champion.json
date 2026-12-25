@@ -35,7 +35,13 @@
             ]
           }
         },
-        { "Rule": { "rule": { "MayCast": { "what": [{ "Subtype": "Rune" }], "rather": "{1}" } } } }
+        {
+          "Rule": {
+            "rule": {
+              "MayCast": { "what": [{ "Subtype": "Rune" }], "rather": "{1}", "any_cast": true }
+            }
+          }
+        }
       ]
     }
   ]

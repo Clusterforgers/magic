@@ -23,9 +23,9 @@
                   { "Type": "Creature" },
                   { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
                 ],
-                "from": "Hand",
                 "flash": true,
-                "rather": [{ "PayEnergy": 1 }]
+                "rather": [{ "PayEnergy": 1 }],
+                "any_cast": true
               }
             }
           }

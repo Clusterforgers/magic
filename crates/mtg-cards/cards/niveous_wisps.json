@@ -18,8 +18,8 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "Draw": {} },
-              { "Tap": { "what": { "Target": 0 } } }
+              { "Tap": { "what": { "Target": 0 } } },
+              { "Draw": {} }
             ]
           }
         }

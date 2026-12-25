@@ -37,10 +37,16 @@
             "when": { "Chapter": { "number": 2 } },
             "effects": [
               {
+                "Choose": {
+                  "from": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "as": "card"
+                }
+              },
+              {
                 "CreateToken": {
                   "token": {
                     "CopyOf": {
-                      "of": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                      "of": { "Bound": "card" },
                       "except": [{ "AddSubtype": "Mutant" }, { "RemoveSupertype": "Legendary" }]
                     }
                   }
@@ -54,10 +60,16 @@
             "when": { "Chapter": { "number": 3 } },
             "effects": [
               {
+                "Choose": {
+                  "from": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "as": "card"
+                }
+              },
+              {
                 "CreateToken": {
                   "token": {
                     "CopyOf": {
-                      "of": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                      "of": { "Bound": "card" },
                       "except": [{ "AddSubtype": "Mutant" }, { "RemoveSupertype": "Legendary" }]
                     }
                   }

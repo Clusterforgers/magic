@@ -11,7 +11,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": [{ "WasCast": {} }] } },
+            "if": { "Matches": { "subject": "This", "selector": [{ "WasCast": { "by": "You" } }] } },
             "effects": [
               {
                 "Search": {

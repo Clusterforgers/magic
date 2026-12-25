@@ -406,6 +406,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
         .copied()
         .filter(|permission| permission.free);
     if free_permissions.clone().next().is_some() {
+        let instant = instant || free_permissions.clone().any(|permission| permission.flash);
         ways.extend(
             permit_costs::added(free_permissions)
                 .map(|added| added.onto(free_way(instant), printed)),
@@ -466,7 +467,7 @@ fn ep29_instant(state: &GameState, card: &GameObject, permissions: &[&Cast]) -> 
         || keywords::grants_instant_timing(state, card.id())
         || permissions
             .iter()
-            .any(|p| p.flash && p.additional.is_none())
+            .any(|p| p.clread16_flash_alone() && p.additional.is_none())
 }
 
 /// "You may cast this spell as though it had flash if you pay {2} more": when `player` could not cast a sorcery now, a cast
@@ -608,11 +609,11 @@ fn rather_way(
     permissions: &[&Cast],
     instant: bool,
 ) -> Option<Way> {
-    if let Some(cost) = permissions
+    if let Some((cost, flash)) = permissions
         .iter()
-        .find_map(|permission| permission.instead.as_ref())
+        .find_map(|permission| Some((permission.instead.as_ref()?, permission.flash)))
     {
-        return instead_way(state, player, card, cost, instant);
+        return instead_way(state, player, card, cost, instant || flash);
     }
     let cost = permissions
         .iter()
@@ -1227,9 +1228,9 @@ pub(crate) fn can_suspend(
     }
     let instant = card.base_types().contains(CardType::Instant)
         || keywords::grants_instant_timing(state, id)
-        || cast_permissions(state)
-            .iter()
-            .any(|permission| permission.flash && permission.covers(state, player, card));
+        || cast_permissions(state).iter().any(|permission| {
+            permission.clread16_flash_alone() && permission.covers(state, player, card)
+        });
     (instant || sorcery_timing(state, player))
         && can_afford(
             &cost,

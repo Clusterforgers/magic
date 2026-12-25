@@ -33,16 +33,25 @@
                   "affected": "Triggering",
                   "mods": [
                     {
-                      "CantBeBlockedBy": [
-                        { "Type": "Creature" },
-                        {
-                          "Test": {
-                            "left": { "Stat": { "of": "Candidate", "stat": "Power" } },
-                            "op": "Gt",
-                            "right": { "Stat": { "of": "Triggering", "stat": "Power" } }
-                          }
+                      "GrantAbility": {
+                        "Static": {
+                          "affected": "This",
+                          "mods": [
+                            {
+                              "CantBeBlockedBy": [
+                                { "Type": "Creature" },
+                                {
+                                  "Compare": {
+                                    "stat": "Power",
+                                    "op": "Gt",
+                                    "to": { "Stat": { "of": "This", "stat": "Power" } }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
                         }
-                      ]
+                      }
                     }
                   ],
                   "duration": "UntilEndOfCombat"

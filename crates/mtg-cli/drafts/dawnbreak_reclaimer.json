@@ -13,20 +13,41 @@
             "when": { "StepBegins": { "step": "End", "whose": "You" } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Type": "Creature" },
-                      { "In": "Graveyard" },
-                      { "OwnedBy": "Opponents" }
-                    ]
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "Opponents" }
+                        ]
+                      },
+                      "op": "Ge",
+                      "right": 1
+                    }
                   },
-                  "as": "theirs"
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "In": "Graveyard" },
+                            { "OwnedBy": "Opponents" }
+                          ]
+                        },
+                        "as": "theirs"
+                      }
+                    },
+                    { "Bind": { "what": { "OwnerOf": { "Bound": "theirs" } }, "as": "opponent" } }
+                  ],
+                  "otherwise": [{ "Choose": { "from": "Opponents", "as": "opponent" } }]
                 }
               },
               {
                 "Choose": {
-                  "who": { "OwnerOf": { "Bound": "theirs" } },
+                  "who": { "Bound": "opponent" },
                   "from": {
                     "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                   },

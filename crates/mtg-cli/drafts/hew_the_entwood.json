@@ -54,6 +54,7 @@
                   "what": {
                     "Each": [
                       { "Type": "Artifact" },
+                      { "Not": { "Type": "Land" } },
                       { "Is": { "Bound": "card3" } },
                       { "In": "Library" }
                     ]

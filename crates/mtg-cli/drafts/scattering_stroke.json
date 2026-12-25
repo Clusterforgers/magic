@@ -22,24 +22,22 @@
                 "Clash": {
                   "win": [
                     {
-                      "May": {
+                      "Let": {
+                        "as": "number",
+                        "amount": { "Remembered": { "on": "This", "slot": "remembered_number" } }
+                      }
+                    },
+                    {
+                      "DelayedTrigger": {
+                        "when": {
+                          "AnyOf": [
+                            { "StepBegins": { "step": "Main1", "whose": "You" } },
+                            { "StepBegins": { "step": "Main2", "whose": "You" } }
+                          ]
+                        },
                         "effects": [
                           {
-                            "Let": {
-                              "as": "number",
-                              "amount": {
-                                "Remembered": { "on": "This", "slot": "remembered_number" }
-                              }
-                            }
-                          },
-                          {
-                            "DelayedTrigger": {
-                              "when": {
-                                "AnyOf": [
-                                  { "StepBegins": { "step": "Main1", "whose": "You" } },
-                                  { "StepBegins": { "step": "Main2", "whose": "You" } }
-                                ]
-                              },
+                            "May": {
                               "effects": [
                                 {
                                   "AddMana": {

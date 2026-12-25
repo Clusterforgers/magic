@@ -24,18 +24,22 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "from": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "ControlledBy": "You" },
+                      { "EnchantableBy": { "Target": 0 } }
+                    ]
+                  },
                   "as": "creature"
                 }
               },
               {
                 "Move": {
                   "what": { "Target": 0 },
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "aura"
+                  "to": { "BattlefieldAttached": { "to": { "Bound": "creature" }, "under": "You" } }
                 }
-              },
-              { "Attach": { "what": { "Bound": "aura" }, "to": { "Bound": "creature" } } }
+              }
             ]
           }
         }
