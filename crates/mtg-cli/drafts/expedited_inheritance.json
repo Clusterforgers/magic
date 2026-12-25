@@ -36,7 +36,9 @@
                             "play": true
                           }
                         },
-                        "duration": "UntilEndOfYourNextTurn"
+                        "duration": {
+                          "R6700UntilEndOfTheirNextTurn": { "ControllerOf": "Triggering" }
+                        }
                       }
                     }
                   ]

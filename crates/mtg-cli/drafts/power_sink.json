@@ -23,11 +23,13 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": { "Target": 0 } } }
+                            { "ControlledBy": { "ControllerOf": { "Target": 0 } } },
+                            { "HasAbility": "Mana" }
                           ]
                         }
                       }
-                    }
+                    },
+                    { "LoseUnspentMana": { "who": { "ControllerOf": { "Target": 0 } } } }
                   ]
                 }
               }

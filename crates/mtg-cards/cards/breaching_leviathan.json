@@ -10,7 +10,12 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": [{ "CastFrom": "Hand" }] } },
+            "if": {
+              "Matches": {
+                "subject": "This",
+                "selector": [{ "WasCast": { "by": "You", "from": "Hand" } }]
+              }
+            },
             "effects": [
               {
                 "Bind": {

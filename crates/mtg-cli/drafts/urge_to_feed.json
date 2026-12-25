@@ -21,12 +21,22 @@
               {
                 "Choose": {
                   "from": {
-                    "Each": [{ "Subtype": "Vampire" }, { "ControlledBy": "You" }, "Untapped"]
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "Subtype": "Vampire" },
+                      { "ControlledBy": "You" },
+                      "Untapped"
+                    ]
                   },
                   "count": {
                     "min": 0,
                     "max": {
-                      "Count": [{ "Subtype": "Vampire" }, { "ControlledBy": "You" }, "Untapped"]
+                      "Count": [
+                        { "Type": "Creature" },
+                        { "Subtype": "Vampire" },
+                        { "ControlledBy": "You" },
+                        "Untapped"
+                      ]
                     }
                   },
                   "as": "tap"

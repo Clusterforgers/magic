@@ -34,7 +34,19 @@ missing?: Array<ManaType>,
 /**
  * The commander tax the cost includes (CR 903.8), for a commander cast from the command zone.
  */
-tax?: number, } } | "SorcerySpeed" | "OwnCondition" | { "ForbiddenBy": { 
+tax?: number, } } | "SorcerySpeed" | "OwnCondition" | { "Counters": { 
+/**
+ * The kind, as a card names it ("charge").
+ */
+counter: string, 
+/**
+ * The fewest it takes.
+ */
+needs: number, 
+/**
+ * How many the source holds.
+ */
+has: number, } } | { "ForbiddenBy": { 
 /**
  * The object.
  */

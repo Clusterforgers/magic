@@ -13,4 +13,8 @@ rules: Array<BulkRule>,
 /**
  * The cards, pending drafts the account has not judged.
  */
-cards: Array<BulkCard>, };
+cards: Array<BulkCard>, 
+/**
+ * How many more drafts are still being judged, some of which may join the list; 0 when it is whole.
+ */
+judging: number, };

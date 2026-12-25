@@ -15,7 +15,7 @@
               {
                 "GainAbilitiesOf": {
                   "Each": [
-                    { "AnyOf": [{ "Type": "Creature" }, { "Type": "Artifact" }] },
+                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
                     "TopOfLibrary",
                     { "OwnedBy": "You" },
                     { "In": "Library" }
@@ -30,7 +30,7 @@
                     { "In": "Library" },
                     { "OwnedBy": "You" },
                     "TopOfLibrary",
-                    { "AnyOf": [{ "Type": "Creature" }, { "Type": "Artifact" }] }
+                    { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] }
                   ]
                 },
                 "op": "Ge",

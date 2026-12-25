@@ -2,6 +2,7 @@
 import { Crown, Flag } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
+import { cn } from '@/lib/utils'
 import { usePlay } from '@/features/game/gameContext'
 import type { PlayerId } from '@/protocol/generated'
 import { crownFacts } from './standing'
@@ -15,11 +16,14 @@ export function CrownMarks({
   seat,
   owner,
   plain = false,
+  word,
 }: {
   seat: PlayerId
   owner: string
   /** Inside a tile, which is one button and says the words itself. */
   plain?: boolean
+  /** The badge says its word (beside other marks in words) or never does (beside a name); else as its width allows. */
+  word?: boolean
 }) {
   const turn = usePlay(
     useShallow((state) => ({
@@ -43,9 +47,20 @@ export function CrownMarks({
         slot="crown-mark"
         plain={plain}
         data={{ 'data-crown': fact.key }}
-        className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
+        className="flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground"
       >
-        <Icon aria-hidden="true" className="size-3" strokeWidth={2.5} />
+        <Icon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
+        {/* The word stands where the tile has its width. */}
+        <span
+          aria-hidden="true"
+          data-slot="crown-word"
+          className={cn(
+            word !== true && 'hidden',
+            word === undefined && (plain ? '@min-[13rem]/name:inline' : '@min-[21rem]:inline'),
+          )}
+        >
+          {fact.label}
+        </span>
       </WordsMark>
     )
   })

@@ -18,12 +18,7 @@
                   "then": [
                     {
                       "Draw": {
-                        "who": {
-                          "PlayersWhere": {
-                            "who": "EachPlayer",
-                            "test": { "Not": { "Among": { "ControllerOf": "Triggering" } } }
-                          }
-                        },
+                        "who": { "OpponentsOf": { "ControllerOf": "Triggering" } },
                         "count": 3
                       }
                     }

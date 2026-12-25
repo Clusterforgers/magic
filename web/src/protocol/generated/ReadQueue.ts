@@ -13,4 +13,8 @@ title: string,
 /**
  * The cards, by popularity (`rank`) within each state.
  */
-cards: Array<ReadQueueCard>, };
+cards: Array<ReadQueueCard>, 
+/**
+ * How many more drafts are still being judged for the list of every card; 0 when the list is whole.
+ */
+judging: number, };

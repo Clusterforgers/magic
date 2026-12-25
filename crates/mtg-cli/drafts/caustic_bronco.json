@@ -36,20 +36,8 @@
                         "amount": { "Stat": { "of": { "Bound": "moved4" }, "stat": "ManaValue" } }
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [{ "HasKeyword": "Saddled" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "LoseLife": {
                         "who": "Opponents",

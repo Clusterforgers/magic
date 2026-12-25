@@ -5,6 +5,7 @@
  */
 import type { Color, ObjectId, ObjectView, PlayerEffect, PlayerId, PlayerView } from '@/protocol/generated'
 import { abilityText } from './cardModel'
+import { shortName } from './commander'
 import { durationWords } from './doing'
 import { joinWords } from './eventText'
 import { dungeonWords } from './standing'
@@ -136,6 +137,12 @@ const FIXED: Record<Fixed, Omit<EffectFacts, 'key' | 'detail'> & { detail: (owne
     tone: 'help',
     detail: (o) => `${o} may look at the top card of their library any time.`,
   },
+  TopSeenByAnother: {
+    icon: 'eye',
+    label: 'Top card seen',
+    tone: 'hinder',
+    detail: (o) => `Another player may look at the top card of ${o}'s library any time.`,
+  },
 }
 
 /** The facts of one rule on the seat `owner`. */
@@ -179,10 +186,17 @@ export function effectFacts(effect: PlayerEffect, owner: string): EffectFacts {
   return {
     key: `Keyword:${word}`,
     icon: 'keyword',
-    label: word,
+    label: word.replace(/^Protection from /, 'Pro '),
     tone: 'help',
     detail: `${owner} has ${word.toLowerCase()}.`,
   }
+}
+
+/** "Elspeth emblem" for "Elspeth, Knight-Errant Emblem"; a hero's relic or a phase keeps its name. */
+function emblemName(name: string): string {
+  if (name === '') return 'Emblem'
+  const of = /^(.+) emblem$/i.exec(name)?.[1]
+  return of === undefined ? name : `${shortName(of)} emblem`
 }
 
 /** The emblems in the seat's command zone, as chips that say their rules. */
@@ -199,7 +213,7 @@ export function emblemFacts(
       {
         key: `Emblem:${id}`,
         icon: 'emblem',
-        label: object.name === '' ? 'Emblem' : object.name,
+        label: emblemName(object.name),
         tone: 'neutral',
         detail: rules === '' ? `${owner} has an emblem.` : `${owner}'s emblem: ${rules}`,
         object: id,
@@ -258,6 +272,11 @@ export function campaignFacts(
 /** The key of the city's blessing among a seat's effects. */
 export const BLESSING_KEY = 'CitysBlessing'
 
+/** The name of a dungeon's room as a chip has room for it: "Throne" for "Throne of the Dead Three". */
+function roomName(room: string): string {
+  return room.length > 20 ? (room.split(' of ')[0] ?? room) : room
+}
+
 /** The city's blessing and the dungeon of a seat. */
 export function designationFacts(player: PlayerView, owner: string): EffectFacts[] {
   const facts: EffectFacts[] = []
@@ -273,7 +292,7 @@ export function designationFacts(player: PlayerView, owner: string): EffectFacts
     facts.push({
       key: 'Dungeon',
       icon: 'dungeon',
-      label: player.dungeon.room,
+      label: roomName(player.dungeon.room),
       tone: 'neutral',
       detail: dungeonWords(owner, player.dungeon),
     })

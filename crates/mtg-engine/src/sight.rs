@@ -85,10 +85,9 @@ impl GameState {
             if self.looked_by_hand.contains(&(viewer, object.reference())) {
                 return true;
             }
-            // The owner may look at their own top card any time (a card rule, never the house rule).
-            if viewer == owner
-                && self.zone(Zone::Library(owner)).last() == Some(&id)
-                && crate::rules::looks_at_top(self, owner)
+            // A card rule, never the house rule, lets the viewer look at the top card any time.
+            if self.zone(Zone::Library(owner)).last() == Some(&id)
+                && crate::rules::cle3_looks_at_top_of(self, viewer, owner)
             {
                 return true;
             }
@@ -111,6 +110,12 @@ pub fn known_top(state: &GameState, seat: PlayerId) -> Vec<ObjectId> {
         .take_while(|id| state.is_shown_to(seat, **id))
         .copied()
         .collect()
+}
+
+/// The top card of `owner`'s library while a rule lets another seat, `viewer`, look at it any time.
+pub fn cle3_top_seen_by(state: &GameState, viewer: PlayerId, owner: PlayerId) -> Option<ObjectId> {
+    let top = state.zone(Zone::Library(owner)).last().copied()?;
+    (viewer != owner && crate::rules::cle3_looks_at_top_of(state, viewer, owner)).then_some(top)
 }
 
 /// Records that `seat` looked at the face-down permanent `object`, and forgets the looks at objects that are gone.

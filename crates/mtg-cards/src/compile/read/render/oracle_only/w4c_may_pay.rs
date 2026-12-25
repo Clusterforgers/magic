@@ -23,6 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             },
         ] => {
             for body in w4c_bodies::bodies(ability, effects) {
@@ -34,6 +35,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             },
         ] if !before.is_empty() => {
             for first in w4c_bodies::bodies(ability, before) {

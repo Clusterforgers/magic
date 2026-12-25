@@ -1,0 +1,67 @@
+=== Coffin Queen: the creature is exiled when the Queen untaps, also when it is no creature any more
+players 2
+at 5 0 Main1
+bf 0 Coffin Queen; Swamp*3
+gy 1 Grizzly Bears
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Coffin Queen > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+until 7.Untap
+cards -
+until 7.Upkeep
+settle
+count 0 Grizzly Bears 0
+zone exile Grizzly Bears
+=== Bogardan Phoenix: the second death with the counter exiles it
+players 2
+at 5 0 Main1
+bf 0 Bogardan Phoenix; Viscera Seer
+lib 0 Forest*5
+do
+act Viscera Seer
+cards Bogardan Phoenix
+settle
+scry
+settle
+on Bogardan Phoenix death 1
+act Viscera Seer
+cards Bogardan Phoenix
+settle
+scry
+settle
+count 0 Bogardan Phoenix 0
+size exile 1
+=== Batwing Brume: each player loses life for their own attackers
+players 2
+at 5 0 Main1
+bf 0 Memnite*3
+bf 1 Swamp; Plains; Grizzly Bears
+hand 1 Batwing Brume
+do
+until Att
+attack Memnite~1>1; Memnite~1>1
+pass
+cast Batwing Brume
+settle
+until Main2
+life 0 18
+life 1 20
+=== Phyrexian Totem: as a creature it costs a permanent for each damage
+players 2
+at 5 0 Main1
+bf 0 Phyrexian Totem; Swamp*5
+hand 1 Lightning Bolt
+bf 1 Mountain
+do
+act Phyrexian Totem
+settle
+pass
+cast Lightning Bolt > Phyrexian Totem
+settle
+cards Swamp; Swamp; Swamp
+settle
+count 0 Swamp 2
+count 0 Phyrexian Totem 1

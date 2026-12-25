@@ -37,20 +37,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 1 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled2" },
-                      "selector": [{ "AnyOf": [{ "Type": "Instant" }, { "HasKeyword": "Flash" }] }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "LoseLife": { "amount": 1 } }]
+                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 1 } }],
+                  "otherwise": [{ "LoseLife": { "amount": 1 } }]
                 }
               }
             ]

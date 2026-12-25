@@ -96,6 +96,8 @@ export interface DevSearch {
   bare?: true
   /** `1` has every opponent but the last out of the game (conceded, then out of life) and leaves the last one's board empty (`withLastStanding`). */
   alone?: true
+  /** `1` has the viewer's last creature phased out (`withPhasedOut`), to look at its ghost. */
+  phased?: true
   /** `1` offers the viewer "Take back" for a spell, as the server does after a cast, to look at the fullest controls dock. */
   takeback?: true
   /** A go-back request over the table's passes: `ask` has the viewer asked by the next seat, `wait` has the viewer wait on the others. */
@@ -112,6 +114,8 @@ export interface DevSearch {
   reveal?: true
   /** `1` puts counters on every player (`dev/countersScene.ts`): rad, poison, energy, experience and tickets, up to five kinds on one seat. */
   counters?: true
+  /** What a player's pod has to say, on every seat: the cases of `dev/podScene.ts` joined by dots (`name.poison`), `worst` for all. */
+  pod?: string
   /** `1` adds the scene of what resolved abilities leave behind (`dev/doingScene.ts`): chosen values, cards held in exile or playable from it, restrictions, stolen cards, waiting triggers and the marks of a player. */
   doing?: true
   /** One permanent for each thing a card can hold or stand for (`dev/holdsScene.ts`). */
@@ -130,7 +134,7 @@ export interface DevSearch {
   menu?: DevMenu
   /** Opens a row of the Commands panel once the table has loaded: `1` the life row, a command by its id (`draw`, `token`), `top` for the arrange list after a look at the top 3, or `card`: the first creature of the seat in the Card group, as "In the panel" picks it. */
   panel?: DevPanel
-  /** Opens the table tour at the step of this id (`tour/tourSteps.ts`), `1` at its start; the tour never starts by itself here. */
+  /** Opens the table tour at the step of this id (`tour/tourSteps.ts`), `1` at its start; `hold` shows the tip of a held card; the tour never starts by itself here. */
   tour?: string
   /** Opens the rules lexicon, at this search; `1` with none. */
   lexicon?: string
@@ -238,6 +242,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
     rules: search.rules === true || search.rules === 1 || search.rules === '1' ? true : undefined,
     spirit: search.spirit === true || search.spirit === 1 || search.spirit === '1' ? true : undefined,
     rework: search.rework === 1 || search.rework === 2 ? search.rework : undefined,
+    phased: search.phased === true || search.phased === 1 || search.phased === '1' ? true : undefined,
     bare: search.bare === true || search.bare === 1 || search.bare === '1' ? true : undefined,
     alone: search.alone === true || search.alone === 1 || search.alone === '1' ? true : undefined,
     takeback: search.takeback === true || search.takeback === 1 || search.takeback === '1' ? true : undefined,
@@ -254,6 +259,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
         : undefined,
     reveal: search.reveal === true || search.reveal === 1 || search.reveal === '1' ? true : undefined,
     counters: search.counters === true || search.counters === 1 || search.counters === '1' ? true : undefined,
+    pod: typeof search.pod === 'string' && /^[a-z0-9.]+$/.test(search.pod) ? search.pod : undefined,
     holds: search.holds === true || search.holds === 1 || search.holds === '1' ? true : undefined,
     doing: search.doing === true || search.doing === 1 || search.doing === '1' ? true : undefined,
     // The router reads a bare number as one.

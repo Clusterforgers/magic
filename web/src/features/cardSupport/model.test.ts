@@ -1,7 +1,7 @@
 // Goal: the Card support words read right: shares and counts, a line per feed event (precons per set, new cards, a release with the cards it made automatic, a failed check), the daily check's state, the search over names and blockers without case or accents, and the trend's points inside their box.
 import { describe, expect, it } from 'vitest'
-import type { FeedEvent, MissingCardView, RefreshCheck, SupportPoint } from '@/protocol/generated'
-import { checkWords, feedLine, filterMissing, percent, someNames, stateCounts, trendPoints } from './model'
+import type { FeedEvent, MissingCardView, RefreshCheck } from '@/protocol/generated'
+import { checkWords, feedLine, filterMissing, percent, someNames, stateCounts } from './model'
 
 const at = '2026-11-22T04:00:00Z'
 
@@ -108,24 +108,5 @@ describe('the missing cards', () => {
   })
   it('counts the states', () => {
     expect(stateCounts(cards)).toEqual({ waiting: 1, partial: 1, manual: 1, other: 0 })
-  })
-})
-
-describe('the trend', () => {
-  const point = (day: number, automatic: number): SupportPoint => ({
-    taken_at: `2026-11-${String(day).padStart(2, '0')}T04:00:00Z`,
-    release: null,
-    cards: 100,
-    automatic,
-  })
-  it('spreads the points by time and puts the lowest share above the floor', () => {
-    const { points, floor } = trendPoints([point(1, 90), point(2, 92), point(11, 95)], 100, 100)
-    expect(floor).toBe(0.85)
-    expect(points.map((p) => Math.round(p.x))).toEqual([0, 10, 100])
-    expect(points.every((p) => p.y >= 0 && p.y <= 100)).toBe(true)
-    expect(points[2]?.y).toBeCloseTo(100 - (0.1 / 0.15) * 100)
-  })
-  it('puts one point in the middle', () => {
-    expect(trendPoints([point(1, 50)], 100, 100).points[0]?.x).toBe(50)
   })
 })

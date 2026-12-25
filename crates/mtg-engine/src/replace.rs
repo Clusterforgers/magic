@@ -159,6 +159,7 @@ pub fn process(
             left: left.clone(),
             touched: Vec::new(),
             spent: BTreeSet::new(),
+            next_source: BTreeMap::new(),
             answers: journal.iter(),
             next_id: state.next_object().get(),
             slots: slots_of(proposed.clone()),
@@ -902,7 +903,8 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         | ReplaceBy::Add(_)
         | ReplaceBy::AddAmount(_)
         | ReplaceBy::Prevent
-        | ReplaceBy::PreventNext => matches!(
+        | ReplaceBy::PreventNext
+        | ReplaceBy::MultiplyNext(_) => matches!(
             unit,
             Unit::Tokens { .. }
                 | Unit::Damage { .. }
@@ -1151,6 +1153,8 @@ struct Pass<'a> {
     touched: Vec<EffectId>,
     /// The regeneration shields the batch used.
     spent: BTreeSet<EffectId>,
+    /// The source whose damage each "next time" shield changed: all the damage it deals at once is that one time.
+    next_source: BTreeMap<EffectId, ObjectId>,
     answers: std::slice::Iter<'a, (PlayerId, Choice)>,
     next_id: u64,
     slots: Vec<Slot>,
@@ -2338,7 +2342,14 @@ impl Pass<'_> {
                 continue;
             };
             if slot.applied.contains(&origin)
-                || (shield.once && self.spent.contains(&effect.id))
+                || (shield.once
+                    && self.spent.contains(&effect.id)
+                    && (matches!(
+                        shield.instead,
+                        Some(ReplaceBy::Instead(_) | ReplaceBy::Redirect { .. })
+                    ) || !shield.then.is_empty()
+                        || shield.left.is_some()
+                        || self.next_source.get(&effect.id) != Some(source)))
                 || !self.shield_covers(effect, shield, *source, *target)?
             {
                 continue;
@@ -3074,6 +3085,12 @@ impl Pass<'_> {
                 self.r4703_loss_times(at, *times, &applied);
             }
             (by, _) if scales(by) => {
+                if let (Origin::Shield(id), Item::One(Event::DamageDealt { source, .. })) =
+                    (candidate.origin, &self.slots[at].item)
+                {
+                    self.next_source.entry(id).or_insert(*source);
+                }
+                self.end_once_shield(candidate);
                 self.scale(at, by, &applied);
             }
             (
@@ -3422,6 +3439,7 @@ impl Pass<'_> {
             })
         {
             self.spent.insert(id);
+            self.next_source.entry(id).or_insert(source);
             if !self.touched.contains(&id) {
                 self.touched.push(id);
             }
@@ -3511,6 +3529,7 @@ impl Pass<'_> {
     }
 
     /// Multiplies or increases the number in the event: the tokens, the damage, the counters, the life, the cards drawn.
+    #[allow(clippy::too_many_lines)] // one arm for each kind of number
     fn scale(&mut self, at: usize, by: &ReplaceBy, applied: &[Origin]) {
         let more = |amount: u32| match by {
             ReplaceBy::Multiply(times) => amount.saturating_mul(*times),
@@ -3521,15 +3540,17 @@ impl Pass<'_> {
             _ => amount,
         };
         let item = self.slots[at].item.clone();
+        let mut twins: Vec<(ObjectId, ObjectId)> = Vec::new();
         let rebuilt: Vec<Item> = match item {
             Item::Tokens(run) => {
                 let mut made: Vec<TokenCreated> = Vec::new();
-                let copy = |step: &mut Pass<'_>, token: &TokenCreated| {
+                let mut copy = |step: &mut Pass<'_>, token: &TokenCreated| {
                     let fresh = TokenCreated {
                         object: ObjectId(step.next_id),
                         ..token.clone()
                     };
                     step.next_id += 1;
+                    twins.push((token.object, fresh.object));
                     fresh
                 };
                 match by {
@@ -3551,7 +3572,10 @@ impl Pass<'_> {
                     }
                     _ => made = run,
                 }
-                vec![Item::Tokens(made)]
+                let counters = self.cle3_twin_counters(&twins);
+                std::iter::once(Item::Tokens(made))
+                    .chain(counters)
+                    .collect()
             }
             Item::One(Event::DamageDealt {
                 source,
@@ -3614,6 +3638,37 @@ impl Pass<'_> {
             })
             .collect();
         self.slots.splice(at..=at, slots);
+    }
+
+    /// The counters the tokens of the batch enter with and what they enter attached to, once more for each token made beside
+    /// them.
+    fn cle3_twin_counters(&self, twins: &[(ObjectId, ObjectId)]) -> Vec<Item> {
+        twins
+            .iter()
+            .flat_map(|(first, twin)| {
+                self.slots.iter().filter_map(move |slot| match &slot.item {
+                    Item::One(Event::Attached { object, to }) if object == first => {
+                        Some(Item::One(Event::Attached {
+                            object: *twin,
+                            to: *to,
+                        }))
+                    }
+                    Item::One(Event::AttachedToPlayer { object, player }) if object == first => {
+                        Some(Item::One(Event::AttachedToPlayer {
+                            object: *twin,
+                            player: *player,
+                        }))
+                    }
+                    Item::One(Event::CountersChanged(changed)) => {
+                        let on = changed.on.object().filter(|on| on.id == *first)?;
+                        let mut changed = changed.clone();
+                        changed.on = Target::Object(ObjectRef { id: *twin, ..on });
+                        Some(Item::One(Event::CountersChanged(changed)))
+                    }
+                    _ => None,
+                })
+            })
+            .collect()
     }
 
     /// The life a source with lifelink gains with the damage it deals is gained with the damage it deals now.

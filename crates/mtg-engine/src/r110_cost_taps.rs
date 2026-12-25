@@ -12,9 +12,13 @@ use crate::state::GameState;
 /// Logs each permanent picked for a part of the cost that taps permanents ("Tap an untapped Merfolk you control"), in the
 /// order the cost prints its picking parts; an ability with no such part logs nothing.
 pub(crate) fn r110_record_cost_taps(state: &mut GameState, put: &PutOnStack, rules: &Ability) {
-    let Ability::Activated { cost, .. } = rules else {
+    let Ability::Activated { cost, effects, .. } = rules else {
         return;
     };
+    let crews = effects.iter().find_map(|effect| match effect {
+        mtg_cards::effect::Effect::Crewed { saddle } => Some(*saddle),
+        _ => None,
+    });
     let picks = put.choices.cost_picks();
     let mut at = 0;
     let mut tapped = Vec::new();
@@ -42,5 +46,20 @@ pub(crate) fn r110_record_cost_taps(state: &mut GameState, put: &PutOnStack, rul
             (object, Some(Target::Object(put.source))),
             1,
         );
+        // A creature crews a Vehicle or saddles a Mount as it is tapped to pay for the ability (CR 702.122c, 702.171c).
+        if let Some(saddle) = crews {
+            if let Some(creature) = state
+                .object(object)
+                .map(crate::object::GameObject::reference)
+            {
+                state.tallies.crews.insert((put.source, saddle, creature));
+            }
+            state.record(
+                TallyEvent::Crewed,
+                Some(put.controller),
+                (object, Some(Target::Object(put.source))),
+                1,
+            );
+        }
     }
 }

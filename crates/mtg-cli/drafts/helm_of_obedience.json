@@ -15,18 +15,32 @@
               {
                 "RepeatWhile": {
                   "condition": {
-                    "Not": {
-                      "CountOf": {
-                        "subject": { "Bound": "milled" },
-                        "selector": [{ "Type": "Creature" }],
-                        "op": "Ge",
-                        "right": 1
+                    "All": [
+                      {
+                        "Not": {
+                          "CountOf": {
+                            "subject": { "Bound": "milled" },
+                            "selector": [{ "Type": "Creature" }, { "In": "Graveyard" }],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "milled" },
+                          "selector": [{ "In": "Graveyard" }],
+                          "op": "Lt",
+                          "right": "X"
+                        }
                       }
-                    }
+                    ]
                   },
-                  "effects": [{ "Mill": { "who": { "Target": 0 }, "as": "milled" } }],
+                  "effects": [
+                    { "Mill": { "who": { "Target": 0 }, "as": "card" } },
+                    { "Bind": { "what": { "Bound": "card" }, "as": "milled", "adds": true } }
+                  ],
                   "most": 1000,
-                  "times": "X",
                   "at_least_once": true
                 }
               },
@@ -51,12 +65,12 @@
                             { "In": "Graveyard" }
                           ]
                         },
-                        "as": "card"
+                        "as": "picked"
                       }
                     },
                     {
                       "Move": {
-                        "what": { "Bound": "card" },
+                        "what": { "Bound": "picked" },
                         "to": { "Battlefield": { "under": "You" } }
                       }
                     }

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.id FROM games g LEFT JOIN game_facts f ON f.game_id = g.id\n             WHERE g.status = 'finished'\n               AND (f.game_id IS NULL OR f.version <> $1 OR f.failure IS NOT NULL)\n             ORDER BY COALESCE(g.finished_at, g.created_at) DESC, g.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "games",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a823d733cb9c99db3f910c67c326fab5325d5367747ae8f41c486110d8631281"
+}

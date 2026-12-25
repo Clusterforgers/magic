@@ -337,11 +337,16 @@ fn costs(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
         Ability::OpeningReveal {
             when,
             effects: list,
+            only_if,
         } => {
             out.push(Step::new(
                 depth,
                 format!(
-                    "may be revealed from the opening hand; then once, when: {}",
+                    "may be revealed from the opening hand; then {}, when: {}",
+                    only_if.as_ref().map_or_else(
+                        || "once".to_owned(),
+                        |held| format!("each time that {}", super::phrase::condition(&ctx, held))
+                    ),
                     parts::trigger(&ctx, when)
                 ),
             ));

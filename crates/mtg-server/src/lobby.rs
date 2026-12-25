@@ -507,12 +507,14 @@ impl<S: EventStore> GameActor<S> {
                     running.passes_pending(issued.decision.player, &self.stops, &self.yields)
                 });
                 self.phase = Phase::Running(Box::new(running));
+                self.word_ahead();
                 if let Some(recorder) = &self.recorder {
                     recorder.started().await;
                 }
                 self.warm_images();
                 self.reveal_decks();
                 self.announce(batches, Vec::new(), if idle { Vec::new() } else { first });
+                self.announce_result();
                 self.tell_deck_pictures();
                 if idle {
                     return self.start_up().await;
@@ -543,6 +545,7 @@ mod tests {
             seat_queue: 64,
             command_queue: 64,
             pace: Pace::MANUAL,
+            ..GameConfig::default()
         };
         let setup = fuzz_setup(seats, 3);
         spawn_game_with(GameId::random(), setup, MemoryStore::new(), config).unwrap()

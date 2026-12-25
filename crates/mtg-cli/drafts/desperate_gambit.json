@@ -23,6 +23,15 @@
               },
               {
                 "FlipCoin": {
+                  "win": [
+                    {
+                      "Shield": {
+                        "when": { "Damage": { "source": [{ "Is": { "Bound": "source" } }] } },
+                        "by": { "MultiplyNext": 2 },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ],
                   "lose": [
                     {
                       "Shield": {

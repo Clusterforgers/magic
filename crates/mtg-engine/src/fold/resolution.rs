@@ -24,6 +24,11 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             ability,
             origin,
         } => {
+            *state
+                .tallies
+                .activated
+                .entry((*source, *origin, *ability))
+                .or_insert(0) += 1;
             let Some(object) = state.source_object(source.id) else {
                 return Err(invalid(format!(
                     "{source:?} activated an ability and is gone"

@@ -44,7 +44,7 @@ pub(super) fn was_done(bindings: &Bindings, position: &[usize]) -> Option<bool> 
 /// accepted is bound for an `If` that asks "if you do" (`performed_name`). Before an "if you do" the first effect is a
 /// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::May { who, effects } = effect else {
+    let Effect::May { who, effects, bind } = effect else {
         return Err(wrong_effect("May"));
     };
     let players: Vec<PlayerId> = if unpayable(cx, effects)? {
@@ -65,14 +65,26 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Said::Ask(decision) => Run::Ask(decision),
         Said::Done(yes) => Run::Done {
             events: Vec::new(),
-            bound: vec![(
+            bound: std::iter::once((
                 performed_name(cx.resolving.position()),
                 if yes {
                     vec![Target::Player(cx.scope.controller)]
                 } else {
                     Vec::new()
                 },
-            )],
+            ))
+            .chain(bind.iter().map(|name| {
+                // The one answer after which nobody else is asked is the yes.
+                let agreed = yes.then(|| cx.journal().last()).flatten();
+                (
+                    name.clone(),
+                    agreed
+                        .map(|(who, _)| Target::Player(*who))
+                        .into_iter()
+                        .collect(),
+                )
+            }))
+            .collect(),
             snapshots: Vec::new(),
             next: if yes { Next::Enter(0) } else { Next::Sibling },
         },

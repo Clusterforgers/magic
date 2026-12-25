@@ -1,6 +1,7 @@
 /** The words of the steps an announcement has taken, one chip each (`docs/ui-design.md`, Flows of several steps). */
 import type { ObjectId, PlayerId, StepChoice, Target } from '@/protocol/generated'
 import { numberWord, optionLabel } from './choiceText'
+import { giftWords } from './costsText'
 
 /** Names what a step chose, as the viewer reads it. */
 export interface StepNames {
@@ -31,11 +32,12 @@ export function stepWords(chose: StepChoice, viewer: PlayerId | null, names: Ste
     'Player' in one ? names.seat(one.Player) : names.object(one.Object.id)
   if ('Option' in chose) return same(optionLabel(chose.Option, names.seat, viewer, names.object))
   if ('Costs' in chose) {
-    const [only, ...others] = chose.Costs
+    const costs = chose.Costs.map((cost) => giftWords(cost, names.seat))
+    const [only, ...others] = costs
     if (only === undefined) return same('No extra cost')
     return others.length === 0
       ? same(only)
-      : { short: `${numberWord(chose.Costs.length)} extra costs`, full: chose.Costs.join(', ') }
+      : { short: `${numberWord(costs.length)} extra costs`, full: costs.join(', ') }
   }
   if ('Times' in chose) return same(`${chose.Times.cost} ×${chose.Times.times}`)
   if ('Modes' in chose) {

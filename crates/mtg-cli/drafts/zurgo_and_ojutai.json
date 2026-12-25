@@ -40,7 +40,7 @@
               {
                 "May": {
                   "effects": [
-                    { "Choose": { "from": "Triggering", "as": "dragon" } },
+                    { "Choose": { "from": "Dealer", "as": "dragon" } },
                     { "Move": { "what": { "Bound": "dragon" }, "to": "Hand" } }
                   ]
                 }

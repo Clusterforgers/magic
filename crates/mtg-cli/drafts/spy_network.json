@@ -13,6 +13,11 @@
             "effects": [
               { "LookAtHand": { "of": { "Target": 0 } } },
               { "LookAtTop": { "who": { "Target": 0 }, "as": "their_top" } },
+              {
+                "LookAtFaceDown": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] }
+                }
+              },
               { "LookAtTop": { "count": 4, "as": "top" } },
               {
                 "Move": {

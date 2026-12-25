@@ -16,13 +16,15 @@
               }
             },
             "if": {
-              "CountOf": {
-                "subject": {
-                  "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
-                },
-                "selector": [],
-                "op": "Eq",
-                "right": 2
+              "AtTrigger": {
+                "CountOf": {
+                  "subject": {
+                    "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
+                  },
+                  "selector": [],
+                  "op": "Eq",
+                  "right": 2
+                }
               }
             },
             "effects": [{ "Transform": { "what": "This" } }]

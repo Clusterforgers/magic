@@ -69,6 +69,19 @@ pub(crate) fn fold(state: &mut GameState, change: &Remembered) {
     if change.replace {
         state.memory.remove(&key);
     }
+    let cards = if change.slot == EXILED_SLOT {
+        cle3_new_cards(state, change)
+    } else {
+        0
+    };
+    if cards > 0 {
+        let slot = r112_lasting(CLE3_EVER_EXILED);
+        let before: i64 = recall_numbers(state, change.source, &slot).iter().sum();
+        state.memory.insert(
+            (change.source, slot),
+            vec![Held::Number(before.saturating_add(cards))],
+        );
+    }
     let held = state.memory.entry(key.clone()).or_default();
     for object in &change.objects {
         let object = Held::Object(*object);
@@ -206,6 +219,37 @@ fn r113_carry_kept(state: &mut GameState, id: mtg_core::ids::ObjectId) {
         if let Some(held) = state.memory.remove(&(entering, slot.clone())) {
             state.memory.insert((arriving, slot), held);
         }
+    }
+}
+
+/// The lasting slot of how many cards were ever exiled with a permanent (`Amount::CardsEverExiledWith`).
+pub(crate) const CLE3_EVER_EXILED: &str = "cards ever exiled";
+
+/// How many cards the change adds to those exiled with its source, for a source with an ability that counts them; a token
+/// is no card.
+fn cle3_new_cards(state: &GameState, change: &Remembered) -> i64 {
+    let held = state.memory.get(&(change.source, change.slot.clone()));
+    let new = change
+        .objects
+        .iter()
+        .filter(|object| {
+            !held.is_some_and(|held| held.contains(&Held::Object(**object)))
+                && state
+                    .object(object.id)
+                    .is_some_and(|card| card.kind() == crate::object::ObjectKind::Card)
+        })
+        .count();
+    let counts = new > 0
+        && crate::ability_reader::abilities_of(state, change.source.id)
+            .iter()
+            .any(|(_, rules)| {
+                serde_json::to_string(&**rules)
+                    .is_ok_and(|written| written.contains("CardsEverExiledWith"))
+            });
+    if counts {
+        i64::try_from(new).unwrap_or(i64::MAX)
+    } else {
+        0
     }
 }
 

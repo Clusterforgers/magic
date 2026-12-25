@@ -1,4 +1,4 @@
-//! Postgres schema and repositories for card data: oracle cards, printings, rulings, precon decks, import runs, the compiled rules of cards, the decks accounts store, the art they prefer and the cards they mark as important to fix, the read-tier drafts with the verdicts players give them, the card feed of daily refreshes and coverage snapshots, and the sums of how long choices take.
+//! Postgres schema and repositories for card data: oracle cards, printings, rulings, precon decks, import runs, the compiled rules of cards, the decks accounts store, the art they prefer and the cards they mark as important to fix, the read-tier drafts with the verdicts players give them, the card feed of daily refreshes and coverage snapshots, the sums of how long choices take, and what rules read back as.
 
 pub mod card_feed;
 pub mod card_rules;
@@ -19,6 +19,7 @@ pub mod precons;
 pub mod preferred;
 pub mod prefs;
 pub mod ranks;
+pub mod read_backs;
 pub mod reads;
 mod rows;
 pub mod runs;
@@ -59,5 +60,6 @@ pub use precons::{
 pub use preferred::PreferredPrintingRepo;
 pub use prefs::{PrefsRepo, StoredPrefs, default_stops};
 pub use ranks::{RankRepo, by_rank};
+pub use read_backs::{OTHER_VERSIONS_KEPT, ReadBackRepo, StoredReadBack};
 pub use reads::{AccountRead, DraftRead, ReadRepo, ReadState, StoredRead, Verdict};
 pub use runs::{ImportRun, ImportRuns, ImportSource, RunId, RunStatus, STALE_AFTER};

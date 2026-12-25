@@ -96,6 +96,7 @@ fn settle(driver: &mut Driver, over: bool) -> Result<bool, ScriptError> {
         }
         match &driver.decision()?.kind {
             DecisionKind::YesNo(options) if options.text.starts_with("Put ") => {
+                assert_eq!(options.either, Some(("On top", "Under")));
                 asked = true;
                 driver.answer(Answer::YesNo(YesNoChoice(over)))?;
             }

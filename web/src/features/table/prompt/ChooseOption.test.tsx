@@ -178,3 +178,32 @@ describe('a long list (a card name)', () => {
     expect(answer).not.toHaveBeenCalled()
   })
 })
+
+describe('a long list', () => {
+  const TYPES = [
+    'Advisor',
+    'Aenar',
+    'Ally',
+    'Angel',
+    'Ape',
+    'Archer',
+    'Art',
+    'Bat',
+    'Bird',
+    'Boar',
+    'Cat',
+    'Dog',
+  ]
+
+  it("starts with the types of the viewer's own cards and answers their place in the whole list", async () => {
+    const fixture = fixtureOf(2)
+    const mine = fixture.view.objects.filter((one) => one.owner === 0 && one.id !== source)
+    const type = must(mine.flatMap((one) => one.subtypes).at(0))
+    const { buttons, user, answer } = mount([...TYPES, type, 'Zubera'].map((label) => ({ Label: label })))
+    expect(buttons()[0]).toHaveAccessibleName(type)
+    expect(buttons().at(-1)).toHaveAccessibleName('Zubera')
+    expect(buttons()).toHaveLength(14)
+    await user.keyboard('1')
+    expect(answer.mock.calls).toEqual([[{ ChooseOption: 12 }]])
+  })
+})

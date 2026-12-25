@@ -169,6 +169,14 @@ impl ReadRepo {
         let Some(oracle) = uuid_of(&draft.oracle_id) else {
             return Ok(None);
         };
+        let mut tx = self.pool.begin().await?;
+        if by.is_none() {
+            // The server writes its own in the middle of a move: the table does not wait for the disk, and a verdict
+            // lost in a crash is written again the next time the card fails.
+            sqlx::query("SET LOCAL synchronous_commit TO OFF")
+                .execute(&mut *tx)
+                .await?;
+        }
         let row = sqlx::query!(
             r#"WITH written AS (
                    INSERT INTO card_reads (user_id, oracle_id, read_hash, verdict, note)
@@ -186,8 +194,9 @@ impl ReadRepo {
             verdict as Verdict,
             clean(note)
         )
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *tx)
         .await?;
+        tx.commit().await?;
         Ok(row.map(|row| StoredRead {
             id: row.id,
             user_id: row.user_id,

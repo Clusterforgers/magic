@@ -575,6 +575,7 @@ fn token_text(token: &TokenRef) -> Option<Described> {
         // Vecna is written only whole (`p158_wholes`).
         TokenRef::CopyOf { .. }
         | TokenRef::R4700OfChosen { .. }
+        | TokenRef::EntersWith { .. }
         | TokenRef::P158WithTriggersOf { .. } => None,
     }
 }

@@ -37,6 +37,7 @@ impl Script<'_> {
     pub(super) fn things(&self, amount: &Value, many: bool, place: &Place) -> Vec<Place> {
         let mut found = Vec::new();
         let ending = if many { "s" } else { "" };
+        found.extend(self.counted_players(amount, many, place));
         if let Some(tally) = amount.get("Tally") {
             found.extend(self.tally(tally, many, place));
         } else if let Some(tallied) = amount.get("Tallied") {

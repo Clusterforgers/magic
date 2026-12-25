@@ -26,9 +26,12 @@ export function yesNoSentence(asker: string, text: string): string {
   return `${asker}: ${text === '' ? 'do you want to do this?' : text}`
 }
 
-/** The two answers of a yes-or-no question: the verb the server gave ("Draw a card") and "Don't", else Yes and No. */
-export function yesNoLabels(verb: string | undefined): { yes: string; no: string } {
-  return verb === undefined || verb === '' ? { yes: 'Yes', no: 'No' } : { yes: verb, no: "Don't" }
+/**
+ * The two answers of a yes-or-no question: the verb the server gave ("Draw a card") and "Don't", or the words `other`
+ * of a No that does something of its own ("On top", "Under"); else Yes and No.
+ */
+export function yesNoLabels(verb: string | undefined, other?: string): { yes: string; no: string } {
+  return verb === undefined || verb === '' ? { yes: 'Yes', no: 'No' } : { yes: verb, no: other ?? "Don't" }
 }
 
 /** The option question: the engine's words after the asker, else a plain one. */
@@ -98,10 +101,11 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 export const numberWord = (n: number): string => WORDS[n] ?? String(n)
 
 /** How many modes are asked for: "one mode", "two modes", "up to two modes", "1 to 3 modes". */
-export function modeBounds(min: number, max: number): string {
+export function modeBounds(min: number, max: number, offered = Infinity): string {
   const modes = (n: number): string => `${numberWord(n)} ${n === 1 ? 'mode' : 'modes'}`
   if (min === max) return modes(max)
   if (min === 0) return `up to ${modes(max)}`
+  if (min === 1 && max >= offered) return 'one or more modes'
   return `${min} to ${modes(max)}`
 }
 
@@ -111,6 +115,8 @@ export interface ModesAsked {
   min: number
   max: number
   repeat: boolean
+  /** How many modes the card has. */
+  offered?: number
   /** How many modes are chosen so far, a repeated one counted each time; with pawprints, the pawprints they take. */
   chosen: number
   /** The modes are counted in pawprints ("Choose up to five {P} worth of modes"). */
@@ -118,7 +124,7 @@ export interface ModesAsked {
 }
 
 /** The live sentence of the mode prompt: the question at first, then what is chosen and what is left to do. */
-export function modesSentence({ asker, min, max, repeat, chosen, pawprints }: ModesAsked): string {
+export function modesSentence({ asker, min, max, repeat, offered, chosen, pawprints }: ModesAsked): string {
   if (pawprints) {
     const worth = `${numberWord(max)} {P} worth of modes`
     if (chosen === 0) return `${asker}: choose up to ${worth}, a mode more than once if you like, or none.`
@@ -127,7 +133,7 @@ export function modesSentence({ asker, min, max, repeat, chosen, pawprints }: Mo
   }
   if (chosen === 0) {
     const more = repeat && max > 1 ? ', a mode more than once if you like' : ''
-    return `${asker}: choose ${modeBounds(min, max)}${more}${min === 0 ? ', or none' : ''}.`
+    return `${asker}: choose ${modeBounds(min, max, offered)}${more}${min === 0 ? ', or none' : ''}.`
   }
   if (chosen < min) {
     return `${asker}: ${chosen} of ${countOf(min, 'mode')} chosen. Choose ${min - chosen} more.`

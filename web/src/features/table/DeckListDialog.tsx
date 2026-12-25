@@ -73,6 +73,7 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
         aria-label={label}
         title={label}
         data-zone="library"
+        data-give="1"
         className={cn(DENSITY[density].chip, 'text-muted-foreground')}
       >
         <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
@@ -92,6 +93,7 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
         aria-label={`${label}, ${opens}`}
         title={`${label} · Deck list`}
         data-zone="library"
+        data-give="1"
         data-list={list.whole ? 'whole' : 'public'}
         onClick={() => setOpen(true)}
         className={cn('min-w-0 text-xs', density === 'panel' ? 'gap-1 px-1.5' : 'gap-0.5 px-0.5')}

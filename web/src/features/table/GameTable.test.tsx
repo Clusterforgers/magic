@@ -61,7 +61,7 @@ describe('grid mode', () => {
     renderTable({ seats: 2 })
     const rows = screen.getAllByRole('list').map((list) => list.getAttribute('aria-label'))
     const bo = rows.filter((label) => label?.startsWith("Bo's"))
-    expect(bo).toEqual(["Bo's command zone", "Bo's lands", "Bo's other permanents", "Bo's creatures"])
+    expect(bo).toEqual(["Bo's lands", "Bo's other permanents", "Bo's creatures"])
     // Her battlefield with the creatures toward the middle, lands left of the other permanents, then the hand dock.
     const alice = rows.filter((label) => label?.startsWith("Alice's"))
     expect(alice).toEqual([
@@ -121,7 +121,7 @@ describe('focus mode', () => {
         return { ...state, view }
       },
     })
-    expect(tile(container, 3)).toHaveTextContent('Eliminated')
+    expect(tile(container, 3)).toHaveTextContent(/Out.*ran out of life/)
     expect(tile(container, 3)).toHaveAccessibleName(expect.stringContaining('eliminated'))
   })
 

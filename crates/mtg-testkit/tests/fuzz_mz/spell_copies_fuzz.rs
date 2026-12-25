@@ -94,8 +94,13 @@ fn a_rebuilt_engine_asks_what_the_original_asks_including_new_targets_of_a_copy(
                 );
             }
             if resolving
-                && matches!(&decision.kind, DecisionKind::YesNo(options)
-                    if options.text.starts_with("Choose new targets for the copy"))
+                && match &decision.kind {
+                    DecisionKind::YesNo(options) => {
+                        options.text.starts_with("Choose new targets for the copy")
+                    }
+                    DecisionKind::ChooseTargets(options) => options.keeps,
+                    _ => false,
+                }
             {
                 questions += 1;
             }

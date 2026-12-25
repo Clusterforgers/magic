@@ -4,16 +4,15 @@
 //! (`AttemptLimits::read_requests_per_user`); a server without a database answers 503 `cards_unavailable`.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::PoisonError;
+use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode};
 use mtg_cards::ReadState;
-use mtg_cards::deck::{DeckReport, differs_of};
-use mtg_cards::read::sheet;
-use mtg_db::{Card, DeckId, DraftKey, IndexVersion, Verdict};
+use mtg_cards::deck::DeckReport;
+use mtg_db::{Card, DeckId, DraftKey, Verdict};
 use mtg_import::ids::OracleId;
 use mtg_protocol::rest::{
     CardDraft, DeckErrorCode, MAX_FIX_MARKS_PER_USER, MyRead, ReadBody, ReadCard, ReadQueue,
@@ -23,10 +22,11 @@ use sqlx::types::uuid::Uuid;
 
 use crate::api::{ApiError, read_json_limited};
 use crate::card_api::failed;
-use crate::cards::{CardSource, Rules, StoredVersion, printed_card};
+use crate::cards::{CardSource, Rules, off_runtime, printed_card};
 use crate::deck_cards::Loaded;
 use crate::decks::lines_of;
 use crate::fix_marks::{card_id, clean_note};
+use crate::judging::WaitingCard;
 use crate::precon_api::judged_precon;
 use crate::server::AppState;
 
@@ -109,12 +109,18 @@ impl Session<'_> {
     async fn card(&self, id: &OracleId) -> Result<ReadCard, ApiError> {
         let stored = self.stored(id).await?;
         let rules = self.cards.rules().await?;
-        let found = card_draft(&rules, &stored).ok_or_else(ApiError::not_found)?;
-        let draft = rules
-            .library()
-            .draft(id.as_str())
-            .ok_or_else(ApiError::not_found)?;
-        let printed = printed_card(&stored);
+        // Writing a draft's sheet runs every writer of it, seconds for a few drafts.
+        let cards = self.cards.clone();
+        let (stored, shown) = off_runtime(move || {
+            let shown = card_draft(&rules, &stored).and_then(|found| {
+                let draft = rules.library().draft(stored.oracle_id.as_str())?;
+                let sheet = cards.sheets().of(&draft.card, &printed_card(&stored));
+                Some((found, draft.forge && !draft.differs, sheet))
+            });
+            (stored, shown)
+        })
+        .await?;
+        let (found, forge, sheet) = shown.ok_or_else(ApiError::not_found)?;
         let reads = self.cards.database().reads();
         let counts = reads
             .state_of(std::slice::from_ref(id))
@@ -145,8 +151,8 @@ impl Session<'_> {
             state: found.state,
             correct: counts.as_ref().map_or(0, |row| row.correct),
             wrong: counts.as_ref().map_or(0, |row| row.wrong),
-            forge: draft.forge && !draft.differs,
-            sheet: sheet(&draft.card, &printed),
+            forge,
+            sheet: Arc::unwrap_or_clone(sheet),
             mine,
         })
     }
@@ -171,9 +177,10 @@ impl Session<'_> {
     }
 
     /// Every card whose current draft decides it and waits for a first read, most played first; with `mine`, only
-    /// those in the account's decks. The library is walked off the runtime; nothing here judges a deck or a precon.
+    /// those in the account's decks. Nothing is judged here: the list holds what is judged and says how many are not yet.
     async fn all_queue(&self, mine: bool) -> Result<ReadQueue, ApiError> {
-        let mut waiting = self.all_waiting().await?;
+        let served = self.cards.waiting_reads().served(self.cards).await?;
+        let mut waiting: Vec<Waiting> = served.cards.iter().map(|card| Waiting::of(card)).collect();
         if mine {
             let held: HashSet<OracleId> = self
                 .cards
@@ -186,47 +193,9 @@ impl Session<'_> {
                 .collect();
             waiting.retain(|card| held.contains(&card.oracle_id));
         }
-        self.queue(String::new(), waiting, true).await
-    }
-
-    /// The cards waiting for a first read, from the list held for the stamp of now when it is that list.
-    async fn all_waiting(&self) -> Result<Vec<Waiting>, ApiError> {
-        let rules = self.cards.rules().await?;
-        let cards = self
-            .cards
-            .database()
-            .cards()
-            .index_version()
-            .await
-            .map_err(|error| failed(&error))?;
-        let stamp = (rules.version().clone(), cards);
-        let held = self.cards.pending_reads();
-        if let Some(waiting) = held.get(&stamp) {
-            return Ok(waiting);
-        }
-        let waiting = self.pending_now(rules).await?;
-        held.keep(stamp, &waiting);
-        Ok(waiting)
-    }
-
-    /// The cards whose current draft decides them and is pending, worked out again.
-    async fn pending_now(&self, rules: Rules) -> Result<Vec<Waiting>, ApiError> {
-        let candidates: Vec<OracleId> = rules
-            .library()
-            .drafts()
-            .filter(|(_, draft)| draft.read == ReadState::Pending)
-            .map(|(id, _)| OracleId(id.to_owned()))
-            .collect();
-        let stored = self
-            .cards
-            .database()
-            .cards()
-            .get_many(&candidates)
-            .await
-            .map_err(|error| failed(&error))?;
-        tokio::task::spawn_blocking(move || pending_of(&rules, &stored))
-            .await
-            .map_err(|_| ApiError::unavailable())
+        let mut queue = self.queue(String::new(), waiting, true).await?;
+        queue.judging = served.judging;
+        Ok(queue)
     }
 
     /// The queue of `waiting` as the account stands: what it has not judged, by state and popularity, each card with
@@ -272,33 +241,11 @@ impl Session<'_> {
                 })
             })
             .collect();
-        Ok(ReadQueue { title, cards })
-    }
-}
-
-/// What the pending cards were worked out under: the stored rules with the drafts and verdicts, and the cards.
-type PendingStamp = (StoredVersion, IndexVersion);
-
-/// The cards waiting for a first read, kept for the stamp they were worked out under, so a page load of the queue of
-/// every card reads the library and the cards only after a draft, a verdict or an import changed them.
-#[derive(Debug, Default)]
-pub(crate) struct PendingReads {
-    held: std::sync::Mutex<Option<(PendingStamp, Vec<Waiting>)>>,
-}
-
-impl PendingReads {
-    /// The cards held for `stamp`, if these are they.
-    fn get(&self, stamp: &PendingStamp) -> Option<Vec<Waiting>> {
-        let held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
-        held.as_ref()
-            .filter(|(at, _)| at == stamp)
-            .map(|(_, waiting)| waiting.clone())
-    }
-
-    /// Keeps `waiting` as the cards of `stamp`.
-    fn keep(&self, stamp: PendingStamp, waiting: &[Waiting]) {
-        let mut held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
-        *held = Some((stamp, waiting.to_vec()));
+        Ok(ReadQueue {
+            title,
+            cards,
+            judging: 0,
+        })
     }
 }
 
@@ -310,22 +257,14 @@ struct Waiting {
     differs: u32,
 }
 
-/// The stored cards whose current draft decides them under `rules` and is pending for their text today.
-fn pending_of(rules: &Rules, stored: &[Card]) -> Vec<Waiting> {
-    let library = rules.library();
-    stored
-        .iter()
-        .filter_map(|card| {
-            let printed = printed_card(card);
-            let state = library.draft_state(&printed, rules.caps())?;
-            (state == ReadState::Pending).then(|| Waiting {
-                oracle_id: card.oracle_id.clone(),
-                name: card.name.clone(),
-                differs: u32::try_from(differs_of(library, &printed, rules.caps()).len())
-                    .unwrap_or(u32::MAX),
-            })
-        })
-        .collect()
+impl Waiting {
+    fn of(card: &WaitingCard) -> Waiting {
+        Waiting {
+            oracle_id: card.oracle_id.clone(),
+            name: card.name.clone(),
+            differs: card.differs,
+        }
+    }
 }
 
 /// A stored read state as the wire says it.
@@ -442,7 +381,9 @@ pub(crate) async fn put(
     };
     let stored = s.stored(&id).await?;
     let rules = s.cards.rules().await?;
-    let current = card_draft(&rules, &stored).ok_or_else(ApiError::not_found)?;
+    let current = off_runtime(move || card_draft(&rules, &stored))
+        .await?
+        .ok_or_else(ApiError::not_found)?;
     if current.read_hash != body.read_hash {
         return Err(ApiError::new(
             StatusCode::CONFLICT,

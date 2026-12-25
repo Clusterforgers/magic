@@ -275,7 +275,7 @@ test.describe('the decision homes', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height })
-      await show(page, 'seats=2&board=duel', 'sacrifice-targeted', 'folded')
+      await show(page, 'seats=2&board=duel', 'cards-graveyard', 'folded')
       const pictures = page.locator('[data-slot="choice-overlay"] button[data-candidate]')
       await expect(pictures.nth(1)).toBeVisible()
       const count = await pictures.count()

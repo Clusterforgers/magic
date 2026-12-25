@@ -5,7 +5,7 @@ import { COURSE, isLessonId } from './course'
 import type { LessonId } from './step'
 
 /** The tutorials of the app beside the course: the manual-panel lesson on a table, and the page tours. */
-export type AppTutorialId = 'manual' | 'builder' | 'lobby' | 'review' | 'lexicon'
+export type AppTutorialId = 'manual' | 'builder' | 'lobby' | 'review' | 'stats' | 'lexicon'
 
 /** Every tutorial of the Learn page: a lesson of the course or one of the app's. */
 export type TutorialId = LessonId | AppTutorialId
@@ -45,6 +45,13 @@ export const TUTORIALS: readonly Tutorial[] = [
     text: 'Read how the game runs a card and say whether it reads right, or check the cards you play by hand.',
     kind: 'page',
     minutes: 2,
+  },
+  {
+    id: 'stats',
+    title: 'Your stats',
+    text: 'See how you and your friends play, find who beats you the most, and look at the records of your tables.',
+    kind: 'page',
+    minutes: 1,
   },
   {
     id: 'manual',

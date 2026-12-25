@@ -11,6 +11,8 @@ node web/bench/readers.mjs prepare --run <dir>           # the pictures and goal
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
 ```
 
+How fast the pages load and answer is measured by `web/bench/speed.mjs` ([performance.md](performance.md), Web client).
+
 Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-handler`: it reserves address space for every WebAssembly memory. A single play varies by a few words; `--repeats 5 --only <flow>` tells whether a flow the whole set calls worse is.
 
 | Option             | Does                                                                      |
@@ -21,7 +23,7 @@ Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-
 | `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
 | `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
 
-- A run over every flow takes about ten minutes for two versions on four cores, builds apart.
+- A run over every flow takes about fifteen minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
 - `bench_table` (`crates/mtg-server/examples/`) is the real server plus one address that starts a game from named cards. An example never enters a release build. The runner lays its own copy over the ref it builds. The server is built unoptimised: from nothing in about four minutes, the web in about two.
 - Builds and servers run under a 12 GB limit (`ulimit -v`). The browser does not: Chromium reserves more address space than that before it draws anything.
@@ -36,9 +38,14 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/screens.mjs`: the pages beside the table.
 - A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types, `css X << a|b` pastes the lines a and b (one chord).
 - `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
+- `comes` gives a flow whose next question waits for another seat more time (ms) for its targets to come.
+- Two presses are at least 320 ms apart, as a hand needs, and the aim is taken after the wait: the table takes no press on the pass button for 300 ms after a payment.
 - `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would
 - A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. When a branch is merged as one commit, these name that commit; the runner refuses a commit that neither version nor HEAD holds. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
 - `account` answers the pages' requests from `lib/account.mjs`: a player with decks, precons and past games (`signedIn: false` for a guest). `before` are steps that lead up to the start and are not measured; `otherTab` opens the same address in a new tab after them.
+- `keyboard: true` plays a flow without a pointer (`-keys` flows): every target is walked to by Tab and the arrows and pressed with Enter, A leads to the answers, the main button has Space, and `key Enter` presses one key. Each key counts as a press and as 280 ms; `arrows` on a way marks a version where an arrow lands on the cards.
+- `watch: true` opens the table as a spectator. The bench server has no accounts, so the page watches through your seat's socket, less the hand and the questions (`bridge` in `lib/table.mjs`), while that seat waits at the question its `lead` names.
+- The boss table is the development page over a made-up fight (`boss-*`), since a real one needs an account and its run. Two-Headed Giant is a real game (`team-*`).
 - `lead` in the flow's file plays up to the question a flow is about over the seat's socket, so what comes before is the same on both versions and is not measured.
 
 ### Fewest
@@ -116,6 +123,6 @@ Fifteen more flows, chosen the same way, live on the branch `ui56-holdout`. Whoe
 ## Limits
 
 - Cards are drawn without their pictures: the cloud holds none. Both versions are equal in this.
-- The keyboard path (Space, Enter, letters) is not modelled; a change to it needs its own flow.
+- The keyboard is played where a flow has a `-keys` twin; letters on answers (Y, N, numbers) are not.
 - Windows are recognised by their role or by the names in `lib/page.mjs`; a new kind of window without a role is not counted.
-- Spectators and the boss table need accounts or a delve and are not played here; their fit is held by the e2e specs.
+- A watched table shows what the seat behind the bridge may see less its hand, so a card that only a real spectator would miss is not caught; the server's own view of a watcher is held by its tests.

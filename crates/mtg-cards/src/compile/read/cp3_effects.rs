@@ -117,7 +117,11 @@ fn steps(effects: &[Effect]) -> Vec<(Step, &Effect)> {
     let mut found = Vec::new();
     for (at, effect) in effects.iter().enumerate() {
         match effect {
-            Effect::May { who, effects } if who.is_you() => found.extend(
+            Effect::May {
+                who,
+                effects,
+                bind: None,
+            } if who.is_you() => found.extend(
                 effects
                     .iter()
                     .enumerate()

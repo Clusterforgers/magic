@@ -24,9 +24,7 @@ const KINDS = (Object.keys(FX_MS) as FxKind[]).filter(
 
 describe('the spell that stands large', () => {
   it('gives way to a choice window over the boards, and comes back while the window is folded', () => {
-    expect(outside).toMatch(
-      /:has\(\[data-slot='choice-host'\]:not\(\[hidden\]\) > :not\(\[data-peek\]\)\) \.fx-spotlight\s*\{\s*visibility: hidden;/,
-    )
+    expect(outside).toMatch(/:root\[data-choice-over\] \.fx-spotlight\s*\{\s*visibility: hidden;/)
   })
 })
 

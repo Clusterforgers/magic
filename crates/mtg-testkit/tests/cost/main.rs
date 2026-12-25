@@ -23,10 +23,10 @@ const SEATS: usize = 4;
 const ANSWERS: u64 = 600;
 
 /// The most allocations an answer may make on average.
-const PER_ANSWER: u64 = 147;
+const PER_ANSWER: u64 = 140;
 
 /// The most allocations a priority pass may make on average.
-const PER_PASS: u64 = 145;
+const PER_PASS: u64 = 135;
 
 /// The seed of the game and of its decks.
 const SEED: u64 = 0;

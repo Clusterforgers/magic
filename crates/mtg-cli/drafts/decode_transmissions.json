@@ -14,85 +14,29 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Any": [
-                              {
-                                "Compare": {
-                                  "left": {
-                                    "Tallied": {
-                                      "who": "EachPlayer",
-                                      "what": "NonlandPermanentsLeft"
-                                    }
-                                  },
-                                  "op": "Ge",
-                                  "right": 1
-                                }
-                              },
-                              {
-                                "Compare": {
-                                  "left": {
-                                    "Tallied": { "who": "EachPlayer", "what": "SpellsWarped" }
-                                  },
-                                  "op": "Ge",
-                                  "right": 1
-                                }
-                              }
-                            ]
-                          },
-                          "then": 1,
-                          "otherwise": 0
+                    "Not": {
+                      "Any": [
+                        {
+                          "Compare": {
+                            "left": {
+                              "Tallied": { "who": "EachPlayer", "what": "NonlandPermanentsLeft" }
+                            },
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        {
+                          "Compare": {
+                            "left": { "Tallied": { "who": "EachPlayer", "what": "SpellsWarped" } },
+                            "op": "Ge",
+                            "right": 1
+                          }
                         }
-                      },
-                      "op": "Eq",
-                      "right": 0
+                      ]
                     }
                   },
-                  "then": [{ "LoseLife": { "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Any": [
-                              {
-                                "Compare": {
-                                  "left": {
-                                    "Tallied": {
-                                      "who": "EachPlayer",
-                                      "what": "NonlandPermanentsLeft"
-                                    }
-                                  },
-                                  "op": "Ge",
-                                  "right": 1
-                                }
-                              },
-                              {
-                                "Compare": {
-                                  "left": {
-                                    "Tallied": { "who": "EachPlayer", "what": "SpellsWarped" }
-                                  },
-                                  "op": "Ge",
-                                  "right": 1
-                                }
-                              }
-                            ]
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "LoseLife": { "who": "Opponents", "amount": 2 } }]
+                  "then": [{ "LoseLife": { "amount": 2 } }],
+                  "otherwise": [{ "LoseLife": { "who": "Opponents", "amount": 2 } }]
                 }
               }
             ]

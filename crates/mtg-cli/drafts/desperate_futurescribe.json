@@ -37,24 +37,8 @@
                         "duration": "UntilEndOfTurn"
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Sum": [
-                          { "Tallied": { "who": "You", "what": "Scried" } },
-                          { "Tallied": { "who": "You", "what": "Surveilled" } }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }]
+                  ],
+                  "otherwise": [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }]
                 }
               }
             ]

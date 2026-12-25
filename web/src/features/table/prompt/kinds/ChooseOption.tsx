@@ -1,5 +1,5 @@
 import { Coins } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { usePlay } from '@/features/game/gameContext'
@@ -15,6 +15,7 @@ import { UndoButton } from '../UndoButton'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { useDecisionHome } from '../useDecisionHome'
+import { ownFirst } from '../ownFirst'
 import { EachCard } from './EachCard'
 import { ManaMix } from './ManaMix'
 import { inlineOptions } from '../home'
@@ -27,7 +28,8 @@ const FILTER_FROM = 12
  * One of a short list (a color, a player, a name). Each option is a big button that answers at once,
  * numbered 1 to 9 and 0 for the keyboard, and focus starts on the first, the option the response clock takes. A color
  * carries its mana symbol and the viewer's own seat says so. The list scrolls inside the strip when it is long, and a
- * list of more than 12 options (a card name) has a filter field above it that narrows the buttons by their words. A
+ * list of more than 12 options (a card name, a creature type) has a filter field above it that narrows the buttons by
+ * their words, and starts with the types of the viewer's own cards. A
  * choice made while a spell or ability is announced (the face or the way to cast it) has Undo, and Escape, to back out.
  */
 const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
@@ -49,10 +51,28 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
   const [filter, setFilter] = useState('')
   const filtering = options.options.length > FILTER_FROM
   const needle = filter.trim().toLowerCase()
-  // An option keeps its index in the whole list, so the answer is the same whatever the filter hides.
-  const choices = options.options
-    .map((option, index) => ({ option, index, label: optionLabel(option, seatName, me, objectName) }))
-    .filter((choice) => !filtering || choice.label.toLowerCase().includes(needle))
+  const objects = usePlay((state) => state.objectsById)
+  // The places of the types of the viewer's own cards in a long list, as they were when it was asked.
+  const [own] = useState(() =>
+    filtering
+      ? ownFirst(
+          options.options.map((option) => optionLabel(option, seatName, me)),
+          Object.values(objects),
+          me,
+          options.source,
+        )
+      : [],
+  )
+  // An option keeps its index in the whole list, so the answer is the same wherever it stands and whatever is hidden.
+  const all = options.options.map((option, index) => ({
+    option,
+    index,
+    label: optionLabel(option, seatName, me, objectName),
+  }))
+  const choices = [
+    ...own.flatMap((place) => all[place] ?? []),
+    ...all.filter(({ index }) => !own.includes(index)),
+  ].filter((choice) => !filtering || choice.label.toLowerCase().includes(needle))
   const choose = (index: number) => () => void answer({ ChooseOption: index })
   usePromptKeys(
     Object.fromEntries(
@@ -92,20 +112,25 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
             {choices.map(({ option, index, label }, place) => {
               const key = numberKey(place)
               return (
-                <Button
-                  key={index}
-                  ref={place === 0 ? first : undefined}
-                  variant="outline"
-                  className="h-10 px-4"
-                  aria-label={label}
-                  aria-keyshortcuts={key}
-                  onClick={choose(index)}
-                >
-                  {'Color' in option ? <ManaDot type={option.Color} /> : null}
-                  {'Side' in option ? <Coins aria-hidden="true" /> : null}
-                  <SymbolText text={label} />
-                  {key === undefined ? null : <KeyHint>{key}</KeyHint>}
-                </Button>
+                <Fragment key={index}>
+                  {/* The types of the own cards stand apart from the whole list. */}
+                  {place > 0 && own.includes(choices[place - 1]?.index ?? -1) && !own.includes(index) ? (
+                    <div data-slot="own-options-end" className="h-px basis-full bg-border" />
+                  ) : null}
+                  <Button
+                    ref={place === 0 ? first : undefined}
+                    variant="outline"
+                    className="h-10 px-4"
+                    aria-label={label}
+                    aria-keyshortcuts={key}
+                    onClick={choose(index)}
+                  >
+                    {'Color' in option ? <ManaDot type={option.Color} /> : null}
+                    {'Side' in option ? <Coins aria-hidden="true" /> : null}
+                    <SymbolText text={label} />
+                    {key === undefined ? null : <KeyHint>{key}</KeyHint>}
+                  </Button>
+                </Fragment>
               )
             })}
           </div>

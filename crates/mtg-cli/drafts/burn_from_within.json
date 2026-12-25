@@ -27,21 +27,21 @@
                         "mods": [{ "RemoveKeyword": "Indestructible" }],
                         "duration": "UntilEndOfTurn"
                       }
+                    },
+                    {
+                      "Shield": {
+                        "when": {
+                          "ZoneChange": {
+                            "what": [{ "Is": { "Target": 0 } }, { "Type": "Creature" }],
+                            "from": "Battlefield",
+                            "to": "Graveyard"
+                          }
+                        },
+                        "by": { "MoveTo": "Exile" },
+                        "duration": "UntilEndOfTurn"
+                      }
                     }
                   ]
-                }
-              },
-              {
-                "Shield": {
-                  "when": {
-                    "ZoneChange": {
-                      "what": [{ "Is": { "Target": 0 } }, { "Type": "Creature" }],
-                      "from": "Battlefield",
-                      "to": "Graveyard"
-                    }
-                  },
-                  "by": { "MoveTo": "Exile" },
-                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

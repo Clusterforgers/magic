@@ -13,19 +13,7 @@
             "effects": [
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": { "CitysBlessing": "You" },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
+                  "condition": { "Not": { "CitysBlessing": "You" } },
                   "then": [
                     {
                       "Continuous": {
@@ -34,25 +22,8 @@
                         "duration": "UntilEndOfTurn"
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": { "CitysBlessing": "You" },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "Continuous": {
                         "affected": {

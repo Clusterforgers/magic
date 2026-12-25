@@ -1494,6 +1494,11 @@ impl InvariantChecker {
             && (mtg_engine::rules::loyalty_any_time(&self.shadow, player)
                 || self.shadow.object(source.id).is_some_and(|walker| {
                     mtg_engine::loyalty::mp4_own_any_time(&self.shadow, player, walker)
+                        || mtg_engine::rules::clread13_loyalty_any_time_of(
+                            &self.shadow,
+                            player,
+                            walker,
+                        )
                 }));
         if instant_too || loyalty_open {
             return Ok(());

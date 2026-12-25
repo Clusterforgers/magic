@@ -15,6 +15,7 @@ use crate::compile::{
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
+use crate::modify::GameRule;
 use crate::refs::{Pred, ZoneKind};
 use crate::support::PrintedCard;
 use crate::trigger::TriggerPattern;
@@ -130,7 +131,12 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
         let mut pairing = Pairer::new(face, abilities, &of_face, (creature_at, names, attachment));
         pairing.cleaved = cleaved;
         let found = pairing.run();
-        paired.clauses.extend(found.clauses);
+        paired
+            .clauses
+            .extend(found.clauses.into_iter().map(|mut clause| {
+                clread14_unworded(&mut clause, abilities);
+                clause
+            }));
         paired.strays.extend(found.strays);
         paired.places.extend(found.places);
     }
@@ -269,6 +275,18 @@ fn stripped(text: &str) -> &str {
     if ability_word { rest } else { text }
 }
 
+/// What a clause says without its ability word, unless that word is a rule of the ability: how often it may be activated,
+/// and when.
+fn unflavored<'a>(slot: &Slot<'a>) -> &'a str {
+    let printed = &slot.clause.text;
+    let rule = ["Exhaust", "Power-up", "Boast", "Forecast"]
+        .iter()
+        .any(|word| {
+            (printed.strip_prefix(word)).is_some_and(|rest| rest.starts_with(" \u{2014} "))
+        });
+    if rule { printed } else { stripped(slot.text) }
+}
+
 /// The clause without the ability words that open a later sentence ("Draw three cards. Adamant — If ..."), which are
 /// flavor too (CR 207.2c); `None` when it has none (r7c).
 fn r7c_unworded(text: &str) -> Option<String> {
@@ -311,6 +329,37 @@ fn is_block(text: &str) -> bool {
         || head.contains(": Level ")
         || station
         || crate::compile::word_block(text).is_some()
+}
+
+/// Whether `clause`, which `held` stands for, says `other` too in a sentence after it: the trigger of an additional cost
+/// or of a permission ("Once each turn, you may play ... from the top of your library. When you do, ..."), the way to cast
+/// before what it enters with ("You may cast this card ... rather than paying its mana cost. If you do, it enters with
+/// ..."), the mana for the abilities a card has of another ("... You may spend mana as though it were mana of any color to
+/// activate those abilities.").
+fn says_both(held: &Ability, other: &Ability, clause: &str) -> bool {
+    match (held, other) {
+        (Ability::AdditionalCost { .. }, Ability::Triggered { from, .. }) => {
+            *from == ZoneKind::Stack && clause.contains(". When you do, ")
+        }
+        (Ability::Rule { .. }, Ability::Triggered { when, .. }) => {
+            let used = matches!(
+                when,
+                TriggerPattern::Did {
+                    action: crate::did::Action::R8002UsedPermission,
+                    ..
+                }
+            );
+            used && clause.contains(". When you do, ")
+        }
+        (Ability::Replacement { .. }, Ability::AltCast { .. }) => {
+            clause.starts_with("You may cast ") && clause.contains(". If you do, it enters with ")
+        }
+        (Ability::Static { .. }, Ability::Rule { rule, .. }) => {
+            matches!(rule, GameRule::SpendManaAs { .. })
+                && clause.contains(". You may spend mana as though it were mana of any ")
+        }
+        _ => false,
+    }
 }
 
 /// Whether a clause is a row of the table of a die roll: a range of totals, then `|` ("1—9 | ...", "15+ | ...", "20 | ...").
@@ -398,7 +447,7 @@ enum Choice {
     /// Into the block of the clause before it.
     Absorb(usize),
     /// Nowhere.
-    Stray,
+    Alone,
 }
 
 struct Pairer<'a> {
@@ -1274,7 +1323,7 @@ impl<'a> Pairer<'a> {
                     }
                 }
             } else if let Some(slot) = (open.into_iter())
-                .find(|&slot| self.clx_reads(ability, stripped(self.slots[slot].text)))
+                .find(|&slot| self.clx_reads(ability, unflavored(&self.slots[slot])))
             {
                 self.settle(at, slot, ClauseState::Reads { ability: at });
             }
@@ -1322,6 +1371,7 @@ impl<'a> Pairer<'a> {
     /// The abilities left take the next clause of their kind, as a mismatch or a construct without a writer.
     fn leftovers(&mut self) {
         let abilities = self.abilities;
+        let mut alone = Vec::new();
         for (at, ability) in abilities.iter().enumerate() {
             if self.taken[at] {
                 continue;
@@ -1352,16 +1402,36 @@ impl<'a> Pairer<'a> {
                     self.slot_of[at] = Some(slot);
                     self.places[at] = Some(self.slots[slot].clause.span.start);
                 }
-                Choice::Stray => {
+                Choice::Alone => {
                     self.taken[at] = true;
-                    self.strays.push(Stray {
-                        face: self.face,
-                        ability: at,
-                        construct: blame::name(ability),
-                    });
+                    alone.push(at);
                 }
             }
         }
+        for at in alone {
+            if let Some(slot) = self.shared(at) {
+                self.slot_of[at] = Some(slot);
+                self.places[at] = Some(self.slots[slot].clause.span.start);
+            } else {
+                self.strays.push(Stray {
+                    face: self.face,
+                    ability: at,
+                    construct: blame::name(&abilities[at]),
+                });
+            }
+        }
+    }
+
+    /// The clause an ability next to `at` stands for that says the ability `at` too, in a sentence of its own.
+    fn shared(&self, at: usize) -> Option<usize> {
+        [at.checked_sub(1), at.checked_add(1)]
+            .into_iter()
+            .flatten()
+            .filter_map(|near| Some((self.abilities.get(near)?, self.slot_of[near]?)))
+            .find(|(near, slot)| {
+                says_both(near, &self.abilities[at], &self.slots[*slot].clause.text)
+            })
+            .map(|(_, slot)| slot)
     }
 
     /// The clause of its kind that is no block, else a block no ability stands for yet, else the block of the ability
@@ -1396,23 +1466,7 @@ impl<'a> Pairer<'a> {
                 return Choice::Absorb(slot);
             }
         }
-        // "As an additional cost to cast this spell, you may ... When you do, copy this spell": the cost and the trigger
-        // of the spell as it is cast are one clause.
-        if let Some(before) = at.checked_sub(1)
-            && matches!(self.abilities[before], Ability::AdditionalCost { .. })
-            && matches!(
-                ability,
-                Ability::Triggered {
-                    from: crate::refs::ZoneKind::Stack,
-                    ..
-                }
-            )
-            && let Some(slot) = self.slot_of[before]
-            && self.slots[slot].clause.text.contains(". When you do, ")
-        {
-            return Choice::Absorb(slot);
-        }
-        Choice::Stray
+        Choice::Alone
     }
 
     fn is_block_slot(&self, slot: usize) -> bool {
@@ -1461,6 +1515,19 @@ impl<'a> Pairer<'a> {
 /// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
 pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
     unmatched_by(ability, at, wanted, clause, || written_variants(ability))
+}
+
+/// A clause whose ability only the stand-in writers word, and otherwise than printed, has no writer.
+fn clread14_unworded(clause: &mut ClauseReport, abilities: &[Ability]) {
+    if let ClauseState::Differs { ability: at, .. } = clause.state
+        && let Some(ability) = abilities.get(at)
+        && crate::compile::clread14_alone(ability)
+    {
+        clause.state = ClauseState::Unwritten {
+            ability: at,
+            construct: blame::construct(ability),
+        };
+    }
 }
 
 /// [`unmatched`] with the wordings of the ability from `written`, which is asked only for an ability no keyword.
@@ -1540,12 +1607,12 @@ pub(crate) fn haunt_pair_texts(enters: &Ability, haunted: &Ability) -> Vec<Strin
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after its clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule.
+    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after its clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone; an ability whose sentence stands in the clause of the one beside it is part of that clause, and stray where the clause does not say it.
     use rstest::rstest;
 
     use super::*;
 
-    fn c11f_states(type_line: &str, oracle_text: &str, proposal: &str) -> Vec<ClauseState> {
+    fn paired(type_line: &str, oracle_text: &str, proposal: &str) -> Paired {
         let printed = PrintedCard {
             name: "Test Spell".into(),
             faces: vec![crate::support::PrintedFace {
@@ -1562,10 +1629,64 @@ mod tests {
             .expect("the proposal parses");
         let clauses = crate::compile::compile(&printed).clauses;
         pair_card(&card, &clauses, &printed)
+    }
+
+    fn c11f_states(type_line: &str, oracle_text: &str, proposal: &str) -> Vec<ClauseState> {
+        paired(type_line, oracle_text, proposal)
             .clauses
             .into_iter()
             .map(|clause| clause.state)
             .collect()
+    }
+
+    /// A permission no writer words, then the trigger of its use.
+    const PERMISSION: &str = r#"{"faces":[{"abilities":[{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Artifact"}],"from":"Library","play":true,"once":true,"any_turn":true}}}},{"Triggered":{"when":{"Did":{"action":"R8002UsedPermission","who":"You","what":["This"]}},"effects":[{"Draw":{}}]}}]}]}"#;
+
+    /// What a card enters with when it was cast the other way, then that way.
+    const OTHER_WAY: &str = r#"{"faces":[{"abilities":[{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"WithCounters":{"counter":"+1/+1","count":{"When":{"condition":{"CastWith":"Alternative"},"then":2,"otherwise":0}}}}}},{"AltCast":{"way":"Alternative","cost":"{W}{B}","from":"Graveyard"}}]}]}"#;
+
+    /// The abilities of another object, then the mana for them.
+    const ITS_ABILITIES: &str = r#"{"faces":[{"abilities":[{"Static":{"affected":"This","mods":[{"GainAbilitiesOf":{"Remembered":{"on":"This","slot":"chosen"}}}]}},{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"AnyColor","abilities":["This"]}}}}]}]}"#;
+
+    #[rstest]
+    #[case::the_use_of_a_permission(
+        PERMISSION,
+        "Once each turn, you may cast an artifact spell from the top of your library. When you do, draw a card.",
+        0
+    )]
+    #[case::a_permission_alone(
+        PERMISSION,
+        "Once each turn, you may cast an artifact spell from the top of your library.",
+        1
+    )]
+    #[case::the_way_before_what_it_enters_with(
+        OTHER_WAY,
+        "You may cast this card from your graveyard by paying {W}{B} rather than paying its mana cost. If you do, it enters with two +1/+1 counters on it.",
+        0
+    )]
+    #[case::no_way(
+        OTHER_WAY,
+        "This creature enters with two +1/+1 counters on it if you control a Swamp.",
+        1
+    )]
+    #[case::the_mana_for_its_abilities(
+        ITS_ABILITIES,
+        "This creature has all activated abilities of the chosen permanent. You may spend mana as though it were mana of any color to activate those abilities.",
+        0
+    )]
+    #[case::the_abilities_alone(
+        ITS_ABILITIES,
+        "This creature has all activated abilities of the chosen permanent.",
+        1
+    )]
+    fn a_second_ability_belongs_to_the_clause_beside_it_that_says_it(
+        #[case] proposal: &str,
+        #[case] text: &str,
+        #[case] strays: usize,
+    ) {
+        let found = paired("Creature", text, proposal);
+        assert_eq!(found.strays.len(), strays, "{:?}", found.clauses);
+        assert!(!matches!(found.clauses[0].state, ClauseState::Reads { .. }));
     }
 
     /// Tap, then an exile under Metalcraft (Dispatch): one spell ability of two lines, the second one a static's.
@@ -1583,6 +1704,32 @@ mod tests {
     #[case::the_first_line_alone("Tap target creature.", false)]
     fn c11f_a_spell_reads_a_static_line_only_whole(#[case] text: &str, #[case] reads: bool) {
         let states = c11f_states("Instant", text, C11F_DISPATCH);
+        let all_read = states
+            .iter()
+            .all(|state| matches!(state, ClauseState::Reads { ability: 0 }));
+        assert_eq!(all_read, reads, "{states:?}");
+    }
+
+    /// "Exhaust" and "Power-up" before a cost are rules, not flavor: how often the ability may be activated.
+    #[rstest]
+    #[case::power_up("Power-up", r#""limit":"PowerUp","#, true)]
+    #[case::power_up_without_its_limit("Power-up", "", false)]
+    #[case::power_up_as_an_exhaust("Power-up", r#""limit":"OncePerGame","#, false)]
+    #[case::exhaust("Exhaust", r#""limit":"OncePerGame","#, true)]
+    #[case::exhaust_without_its_limit("Exhaust", "", false)]
+    #[case::exhaust_each_turn("Exhaust", r#""limit":"OncePerTurn","#, false)]
+    fn the_word_of_a_limit_is_read_with_it(
+        #[case] word: &str,
+        #[case] limit: &str,
+        #[case] reads: bool,
+    ) {
+        let text = format!(
+            "{word} \u{2014} {{4}}{{R}}: Put a +1/+1 counter and a double strike counter on Test Spell."
+        );
+        let rules = format!(
+            r#"{{"faces":[{{"abilities":[{{"Activated":{{"cost":"{{4}}{{R}}",{limit}"effects":[{{"PutCounters":{{"on":"This","counter":"+1/+1"}}}},{{"PutCounters":{{"on":"This","counter":{{"Other":"double strike"}}}}}}]}}}}]}}]}}"#
+        );
+        let states = c11f_states("Creature \u{2014} Hero", &text, &rules);
         let all_read = states
             .iter()
             .all(|state| matches!(state, ClauseState::Reads { ability: 0 }));

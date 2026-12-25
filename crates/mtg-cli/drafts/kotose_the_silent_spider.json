@@ -67,11 +67,18 @@
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "what": [{ "ExiledWith": "This" }],
                       "from": "Exile",
+                      "only": {
+                        "Union": [
+                          { "Bound": "named" },
+                          { "Bound": "grave" },
+                          { "Bound": "hand" },
+                          { "Bound": "library" }
+                        ]
+                      },
                       "play": true,
-                      "once": true,
-                      "spend_as": "AnyColor"
+                      "spend_as": "AnyColor",
+                      "limit": 1
                     }
                   },
                   "duration": "WhileYouControlSource"

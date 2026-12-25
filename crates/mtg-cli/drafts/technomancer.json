@@ -13,7 +13,7 @@
             "effects": [
               { "Mill": { "count": 3 } },
               {
-                "Choose": {
+                "ChooseWithin": {
                   "from": {
                     "Each": [
                       { "Type": "Artifact" },
@@ -22,36 +22,11 @@
                       { "In": "Graveyard" }
                     ]
                   },
-                  "count": {
-                    "min": 0,
-                    "max": {
-                      "Count": [
-                        { "Type": "Artifact" },
-                        { "Type": "Creature" },
-                        { "OwnedBy": "You" },
-                        { "In": "Graveyard" }
-                      ]
-                    }
-                  },
+                  "within": { "TotalManaValueAtMost": 6 },
                   "as": "chosen"
                 }
               },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Total": { "of": [{ "Is": { "Bound": "chosen" } }], "stat": "ManaValue" }
-                      },
-                      "op": "Le",
-                      "right": 6
-                    }
-                  },
-                  "then": [
-                    { "Move": { "what": { "Bound": "chosen" }, "to": { "Battlefield": {} } } }
-                  ]
-                }
-              }
+              { "Move": { "what": { "Bound": "chosen" }, "to": { "Battlefield": {} } } }
             ]
           }
         }

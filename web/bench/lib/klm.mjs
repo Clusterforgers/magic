@@ -18,7 +18,7 @@ export function pointing(distance, size, device = 'mouse') {
 }
 
 /**
- * The time of a path: each step has `asks` (the player faces a new question and decides), and either `key` or a press
+ * The time of a path: each step has `asks` (the player faces a new question and decides), and either `keys` (how many it took) or a press
  * at `x`, `y` on a target whose smaller exposed side is `size`. The pointer starts in the middle of the window; one that
  * already rests on the target (within half its size) stays where it is.
  */
@@ -28,8 +28,8 @@ export function expertTime(steps, window, device = 'mouse') {
   let travel = 0
   for (const step of steps) {
     if (step.asks) total += KLM.mental
-    if (step.key !== undefined) {
-      total += KLM.key
+    if (step.keys !== undefined) {
+      total += KLM.key * step.keys
       continue
     }
     if (step.scrolled === true) total += KLM.scroll

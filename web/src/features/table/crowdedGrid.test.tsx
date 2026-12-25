@@ -51,8 +51,9 @@ describe('a crowded grid', () => {
       for (let seat = 1; seat < seats; seat += 1) {
         expect(lanes(container, seat)).toBeNull()
         const figures = must(container.querySelector(`[data-seat="${seat}"] [data-slot="pod-figures"]`))
-        expect(figures.firstElementChild).toHaveAttribute('data-slot', 'land-summary')
-        expect(figures.firstElementChild).toHaveAttribute('aria-expanded', 'false')
+        const [first] = must(figures.querySelector('[data-slot="pod-chips"]')).children
+        expect(first).toHaveAttribute('data-slot', 'land-summary')
+        expect(first).toHaveAttribute('aria-expanded', 'false')
       }
       expect(lanes(container, 0)).not.toBeNull()
     },

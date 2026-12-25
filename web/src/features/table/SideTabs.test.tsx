@@ -7,6 +7,7 @@ import type { EventView } from '@/protocol/generated'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { TableHarness } from '@/test-utils/tableHarness'
 
+// The panel draws in the first pass once its code is in.
 const WIDE = { width: 1600, height: 1000 }
 const MEDIUM = { width: 1100, height: 800 }
 const NARROW = { width: 800, height: 900 }

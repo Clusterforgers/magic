@@ -23,7 +23,7 @@
           "Triggered": {
             "when": {
               "GroupAttacks": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "OtherPlayers" }],
                 "at_least": 2
               }
             },

@@ -45,6 +45,7 @@ impl KeywordRules for Graft {
                     count: Amount::one(),
                     up_to: false,
                 }],
+                bind: None,
             }],
         });
         abilities

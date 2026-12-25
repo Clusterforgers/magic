@@ -71,9 +71,9 @@ describe('openingPlace', () => {
   })
 })
 
-describe.each(['cards', 'cards-battlefield'])('?prompt=%s on a phone', (prompt) => {
+describe('a choice of cards on a phone', () => {
   it('draws the cards in the overlay and keeps the sentence and the buttons in the strip under it', () => {
-    const { host, strip, main } = table(prompt, PHONE)
+    const { host, strip, main } = table('cards', PHONE)
     expect(host.hidden).toBe(false)
     const overlay = must(host.querySelector<HTMLElement>('[data-slot="choice-overlay"]'))
     expect(overlay.dataset['decision']).toBe('ChooseCards')
@@ -82,6 +82,16 @@ describe.each(['cards', 'cards-battlefield'])('?prompt=%s on a phone', (prompt) 
     expect(strip.querySelector('[data-slot="prompt-text"]')).not.toBeNull()
     expect(within(strip).getByRole('button', { name: /Confirm/ })).toBeInTheDocument()
     expect(main.style.gridTemplateAreas).toBe(PHONE_CHOICE_AREAS)
+  })
+
+  it('leaves permanents on the board, where the press on the one wanted answers', async () => {
+    const { host, strip, game } = table('cards-battlefield', PHONE)
+    expect(host.querySelector('button[data-candidate]')).toBeNull()
+    expect(strip.querySelector('[data-slot="prompt-text"]')).not.toBeNull()
+    const kind = must(game.session.store.getState().pending).decision.kind
+    const wanted = 'ChooseCards' in kind ? must(kind.ChooseCards.from[0]) : 0
+    await userEvent.setup().click(must(document.querySelector<HTMLElement>(`[data-object-id="${wanted}"]`)))
+    expect(game.session.store.getState().pending).toBeNull()
   })
 })
 

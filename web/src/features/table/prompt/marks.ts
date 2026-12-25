@@ -10,6 +10,7 @@ import {
   useLayoutEffect,
   useRef,
   useSyncExternalStore,
+  useMemo,
 } from 'react'
 import type { ObjectId } from '@/protocol/generated'
 import type { Highlight } from '../cardModel'
@@ -320,6 +321,22 @@ export function usePickAmong(ids: readonly ObjectId[]): boolean {
         return mark === 'legal' || mark === 'selected'
       }),
   )
+}
+
+/** The cards of `ids` the active prompt marks legal, so a list can put them first; none while marks are a selection. */
+export function useLegalIds(ids: readonly ObjectId[]): ReadonlySet<ObjectId> {
+  const store = useMarksStore()
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      const stops = ids.map((id) => store.subscribe(id, listener))
+      return () => stops.forEach((stop) => stop())
+    },
+    [store, ids],
+  )
+  const legal = useSyncExternalStore(subscribe, () =>
+    ids.filter((id) => ['legal', 'selected'].includes(store.markOf(id) ?? '')).join(),
+  )
+  return useMemo(() => new Set(legal === '' ? [] : legal.split(',').map(Number)), [legal])
 }
 
 /**

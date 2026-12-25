@@ -25,7 +25,7 @@ Nothing whose time depends on a card, a deck or a game runs on the runtime's wor
 | Moves, auto passes, clocks that run out, views, forecasts, the words of a question, snapshots, manual actions, take-backs | Game pool, as one work of the game (`table.rs`, `game_pool.rs`) |
 | Resume and the rebuild after a lost log or a given-up work | Game pool, with four times the limit (`RESUME_LIMITS`) |
 | Bot answers | Blocking threads under the thinking slots (`Thinkers`), each with a deadline |
-| Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight | Blocking threads (`cards::off_runtime`) |
+| Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight, counting an ended game | Blocking threads (`cards::off_runtime`) |
 | Replays | Threads of their own (`ReplayBuild`) |
 | Recipes, fingerprints and format checks when a game is made or loaded, Delves folds | Runtime workers: one pass over the deck or the run, with no words and no search |
 
@@ -33,7 +33,8 @@ Nothing whose time depends on a card, a deck or a game runs on the runtime's wor
 - A work that computes for `notice` (1 s) gives its slot to one of 8 spare threads and the table hears `Working{Started}` ([protocol.md](protocol.md), Long moves). At `limit` (`MTG_MOVE_LIMIT_SECS`) it is given up: the game goes on from the copy the loop kept (the actor without its log, which the store still holds), the seat hears `Error{Unfinished}`, every pending decision is asked again under its id, and clocks get the lost time back. A clock's own answer is tried again after 60 s. A panic is treated the same.
 - A bot whose join or answer was given up waits 5 s and tries again; it concedes only after eight given-up answers to one question.
 - A work is never given up while it saves. One that had saved before it hung stands: the game is rebuilt from the log and everyone gets a snapshot. The words of the next question are computed before the save, so a card whose words never end stops the move that leads to it.
-- A thread cannot be stopped from outside. One given up runs on beside the pool, holding no slot; it can neither write to the store (`Ticket`) nor reach a client (`Seats::take_over`). With two of a game still running its moves are refused unheard until one ends, with four also joins and concessions, so one game costs at most four threads. When the spares are used up, slow threads keep their slots.
+- A thread cannot be stopped from outside, so the loops that can run long ask whether their work was given up and end it ([performance.md](performance.md), Game work). Until the next one asks, a work given up runs on beside the pool, holding no slot; it can neither write to the store (`Ticket`) nor reach a client (`Seats::take_over`). With two of a game still running its moves are refused unheard until one ends, with four also joins and concessions, so one game costs at most four threads. When the spares are used up, slow threads keep their slots.
+- When a game begins or is resumed, one thread of the server words the cards of its decks and the clauses of their questions before a move asks for them (`words_ahead.rs`; [performance.md](performance.md), Questions).
 - `/healthz` answers `ok`, `ok (N slow, M given up)` while games compute for long, and 503 `stuck: …` once slow threads hold every slot, which only a restart is sure to end. No answer at all means the runtime itself is stuck.
 
 ## Transport
@@ -66,7 +67,18 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 
 ## Persistence
 
-- `PgEventStore` implements `EventStore` over `game_events` (primary key `(game_id, seq)`). An append is one transaction under a per-game advisory lock that checks the log ends at `from_seq`: a gap, repeat or lost race returns `OutOfOrder` and writes nothing. It runs with `synchronous_commit` off (`SET LOCAL`, this transaction only; every other write keeps the default), so the commit does not wait for the disk and a database crash can lose the last ~0.5 s of acknowledged moves, never corrupt the log. Reads detect gaps and undecodable events (`StoreError::Corrupt`). No foreign key to `games`, so a log can be stored first.
+- `PgEventStore` implements `EventStore` over `game_events` (primary key `(game_id, seq)`). An append is one transaction under a per-game advisory lock that checks the log ends at `from_seq`: a gap, repeat or lost race returns `OutOfOrder` and writes nothing. It runs with `synchronous_commit` off (What a crash may lose). Reads detect gaps and undecodable events (`StoreError::Corrupt`). No foreign key to `games`, so a log can be stored first.
+- What a crash may lose. A table waits for no disk but once, for its result. The other writes of a game run `SET LOCAL synchronous_commit TO OFF` (`pg_store::unflushed`), so their commit returns at once and a database crash (not a server crash) can lose the last ~0.5 s of them. A crash loses the end of the database's log and nothing before it, so a write survives whenever a later one does: no event of a game outlives the recipe it started under.
+
+| Write | Commit | A database crash may lose |
+|---|---|---|
+| Events (`append`, `rewind`) | does not wait | the last moves; the game resumes before them |
+| Lobby decks and teams, the start (`set_start`, `mark_running`), a seat's first join | does not wait | the change; boot repairs a status behind its log |
+| The server's own `wrong` verdict | does not wait | the verdict; the next failure writes it again |
+| The result (`mark_finished`), an end by an admin, a failure | waits | nothing; every event before it is on the disk with it |
+| A new game, a seat taken or left, accounts, decks, a player's verdicts | waits | nothing |
+
+- The table sees the last move while the result is written and hears `GameOver` once it is, so a client that saw it can trust the record. The games have connections of their own (`GAME_CONNECTIONS`, `Server::open_beside`), so a move never waits for one a page holds; an append of 100 ms or more is logged with what it waited for (`slow append`: connection, statements, commit).
 - Migrations (`crates/mtg-server/migrations`) are tracked in `_mtg_server_migrations`, apart from `mtg-db`'s `_sqlx_migrations`, so both crates migrate one database in any order; the table name is an on-disk contract. `mtg_server::migrate(&pool)` runs them.
 - `games` holds the recipe, result, status (`lobby`, `running`, `finished`, `expired` when dropped by the janitor or closed by the host, `failed` when boot could not load it, `aborted` when an admin ended it, with `end_reason`), `failure`, `failure_reason`, visibility and join code digest. `seats` holds name, state (`issued`, `open`, `claimed`), token digest (null while open), account and `hidden`.
 - `Registry::create` writes game and seats in one transaction before the actor exists (503 `unavailable` on failure). The actor's `Recorder` notes each seat's first join, the start and the end; a failed write is logged and never stops a game, since the log is the truth and boot repairs a lagging status.
@@ -272,7 +284,7 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 
 - A code is the set code and the name's slug (`c18-adaptive-enchantment`, at most 80 characters); a clash ends in the deck's id.
 - `Judge::judge` judges a precon for list, view and seat alike: `deck_report` as `commander` with a commander, else `freeform`; an unknown entry is an `unknown_card` warning and left out. `state` is the verdict of the moment; `playable` is false only when no card is known.
-- All judgements live in `CardSource::precon_index`, rebuilt when `PreconRepo::version`, `CardRepo::index_version`, `CardRulesRepo::version` or `DraftRepo::version` changes, judged on the blocking pool. A build is kept in `precon_judgements` under a fingerprint of those versions, the server build and the engine's capabilities: a start with a current row judges nothing, else serves it as the previous index. Requests wait at most `FRESH_WAIT` (500 ms) when an index is held, else get it with `judging: true`.
+- All judgements live in `CardSource::precon_index`, rebuilt when `PreconRepo::version`, `CardRepo::index_version`, `CardRulesRepo::version` or `DraftRepo::version` changes (Judging). A build is kept in `precon_judgements` under a fingerprint of those versions, the server build and the engine's capabilities: a start with a current row judges nothing, else serves it as the previous index. Requests wait at most `FRESH_WAIT` (500 ms) when an index is held, else get it with `judging: true`.
 - A precon's page is built once per stamp of the index (the same four versions) and kept as its JSON for the whole process (`precons/pages.rs`); requests for it at once share one build. A page request under new rules or drafts takes its code from the held index of the same precons without waiting `FRESH_WAIT`.
 - A seat plays a precon by `deck: "precon:<code>"` like a stored deck; refusals are 422 `deck_blocked` and 404 `unknown_deck`. One-click play is a create with it as seat 0's deck.
 - `POST /api/decks/check` with a precon needs no session but counts against the precon budget.
@@ -289,6 +301,16 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 
 `prefs.rs` and `PrefsRepo` keep across browsers the default stops, "End my turn by hand", the always-yield list (at most `MAX_AUTO_YIELDS`), the auto choices, the hand sort (`hand_sort`) and Full Control held (`full_control_held`). Unsaved stops default to the own declare attackers and postcombat main (`default_stops`); a saved empty list stays empty. `PUT /api/me/prefs` takes at most `MAX_DEFAULT_STOPS` stops, one per side and step; bodies at most 8 KiB.
 
+### Player statistics
+
+`stats.rs` and `stats/` answer `GET /api/stats/*` ([player-stats.md](player-stats.md), Facts). `game_facts` and `seat_facts` hold what `mtg-stats` counts in a finished game, with the version of the definitions; both are derived and can be dropped at any time.
+
+- The writer (`stats/writer.rs`) hears of each ended game as the Delves settler does, so the table never waits for it. `Registry::count_game` reads the recipe and the raw log, and builds the table and folds on a blocking thread; stored games are only read.
+- Older games, and all of them after `FACTS_VERSION` changed, are counted newest first, one at a time: a pause of 200 ms between two while nobody plays, 30 s while somebody does, 1 min after a database error. A game that cannot be counted keeps its reason in `game_facts.failure`, is awaited by nobody and is tried again at the next start.
+- A deck that changed since the game is no hindrance: the count ignores the recipe's fingerprints.
+- Facts read once stay in memory (at most 5,000 games); who sat where, usernames and the sharing switch (`users.show_stats`) are read for every request, so a switch or a removed account counts at once.
+- 401 without a session, 404 for an account that is not to be seen and for one that does not exist, 429 past `AttemptLimits::stats_requests_per_user`, 503 without a database.
+
 ### Fix marks
 
 `fix_marks.rs` and `FixMarkRepo` (`card_fix_marks`): a player marks a card the game does not run whole, or one that misbehaves, as important to fix. Signed-in only; bodies at most 4 KiB.
@@ -302,7 +324,7 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 
 `card_support.rs` and `CardFeedRepo` (`card_refresh_runs`, `coverage_snapshots`); signed-in only.
 
-- `GET /api/card-support` answers `CardSupport`: the newest snapshot (counts per state, popularity buckets, missing cards), the trend over the newest `MAX_SUPPORT_HISTORY` (120) snapshots, the newest refresh run (`last_check`) and the feed, at most `MAX_FEED_EVENTS` (40), each naming at most `MAX_FEED_NAMES` (30) cards.
+- `GET /api/card-support` answers `CardSupport`: the newest snapshot (counts per state, popularity buckets with theirs, missing cards), the trend over the newest `MAX_SUPPORT_HISTORY` (120) snapshots with the counts per state of each, the newest refresh run (`last_check`) and the feed, at most `MAX_FEED_EVENTS` (40), each naming at most `MAX_FEED_NAMES` (30) cards.
 - The feed: a refresh run gives `new_precons` and `new_cards`, or `check_failed`; a snapshot gives `now_automatic` when cards newly play automatically or its release changed.
 - `GET /api/card-support/missing` answers `MissingCards`: the newest snapshot's cards that do not play automatically, most played first, each with its first blocker.
 - `mtg-cli refresh` and `mtg-cli coverage --all --snapshot` write the rows; a snapshot is stored only when it differs, and only the newest two keep their missing cards.
@@ -314,16 +336,24 @@ A draft is a stored reading of a card's Oracle text that runs when trusted ([car
 - `card_drafts`, primary key `(oracle_id, read_hash)`, is written only by `mtg-cli compile`; `DraftRepo::insert` makes a draft current and retires the card's other; `DraftRepo::get` also reads retired (pinned) drafts. `source`, `oracle_matches`, `proof` and `differs` come from `drafts/meta/`.
 - `card_reads` is append-only (only `ReadRepo::delete_all_of` removes rows): an account's newest row on a hash is its verdict; `user_id` null is the server's own verdict, always `wrong`; a `wrong` always has a note.
 - A trusted Forge draft (source `forge`, `oracle_matches`, not `differs`) runs as `forge` until a `wrong` counts; a `differs` draft is pending until a `correct` counts.
-- `GET /api/reads?deck=<id>` or `?precon=<code>` lists what the account has left to read there (`ReadQueue`); with neither, every card whose draft awaits a first read (`PendingReads`), `?mine=true` those in its decks; most played first (`card_ranks`). `GET /api/reads/{oracle_id}` gives the current draft (`ReadCard`).
+- `GET /api/reads?deck=<id>` or `?precon=<code>` lists what the account has left to read there (`ReadQueue`); with neither, every card whose draft awaits a first read, `?mine=true` those in its decks, with how many drafts are still being judged (`judging`, Judging); most played first (`card_ranks`). `GET /api/reads/{oracle_id}` gives the current draft (`ReadCard`); the sheets of the last 128 drafts opened are kept, so the answer to a verdict writes none.
 - `PUT /api/reads/{oracle_id}` (`ReadBody`) appends the verdict on the shown hash (409 `stale_read` if not current); a `wrong` needs a note and marks the card to fix. Read routes count against `AttemptLimits::read_requests_per_user`. `CardDetail.draft` carries a deciding draft's hash and state.
-- `CardSource` rebuilds the library when `DraftRepo::version` changes, so a verdict reaches card endpoints, deck checks and the precon index at once and a game at its start; a rebuilt `Library` inherits undecided-change decisions (`Library::inherit_decisions`). At start `CardSource::warm` reads the kept precon judgements, builds the library, decides every stored deck's cards on up to eight threads, then builds the precon index unless the kept one is current.
+- `CardSource` rebuilds the library when `DraftRepo::version` changes, so a verdict reaches card endpoints, deck checks and the precon index at once and a game at its start; a rebuilt `Library` inherits the decisions on every card whose compiled row, draft and verdicts did not change (`Library::inherit_decisions`).
 - An `AbilityLeftToTable` event ([engine.md](engine.md), Fail-soft resolution) appends the server's `wrong` on the pinned hash with the error as note.
 - Pinning: the started recipe stores `reads`, the `read_hash` of each card played on a draft; resume and replay build those rows, so a verdict never changes a running game, only its label (`CardDefinition.unverified`, outside the fingerprint). A resume fails when a pinned row is gone or a card's text or compiled rules changed.
 - Conjured cards: `CardSource::conjured_in` resolves each name a game's decks conjure and pins its reads; `GameRecipe.conjured` keeps their fingerprints and a resume fails with `ConjuredChanged` when one differs.
 
+### Judging
+
+`judging.rs`: what cards come to is worked out apart from requests, on at most a quarter of the cores (at least one) for the whole process, card by card (`on_judging_cores`).
+
+- A read-back (what rules say against the printed text, `mtg_cards::read_backs`) hangs on the rules, the printed card and the sources of `mtg-cards` and `mtg-core` (`READ_BACK_VERSION`, taken at build time). The table `read_backs` (`ReadBackRepo`) keeps each under a digest of those, so a row never goes stale; rows of other versions go after two days. `CardSource` loads them before it builds a library and while it judges, and writes what it read back every 5 s and at the end, 200 rows a statement. `mtg-cli coverage --all` (the job after a release) finds and adds read-backs in the same table.
+- The drafts waiting for a read are judged by one run per state of the rules, drafts, verdicts and cards (`WaitingReads`), however many ask; a new state stops the run before it. A list waits at most `FRESH_WAIT` (500 ms), then answers with what is judged and `judging`, the number of drafts to come; the client reads it again every 5 s until that is 0.
+- `CardSource::warm` at a start: the kept precon judgements, the library, the cards of the stored decks, the precon index unless the kept one is current, the waiting drafts.
+
 ### Bulk reads
 
-`bulk_reads.rs`: `GET /api/reads/bulk` lists the pending `differs` drafts the account has not judged whose every differing clause matches under `mtg_cards::wording` ([cards-dsl.md](cards-dsl.md), Bulk reads), kept per `read_hash`. `PUT /api/reads/bulk` (1 to `MAX_BULK_APPROVALS` cards) appends one `correct` per card still a candidate on the named hash and answers `approved` and `stale`. Same session, budget and 503 rules as Reads.
+`bulk_reads.rs`: `GET /api/reads/bulk` lists the pending `differs` drafts the account has not judged whose every differing clause matches under `mtg_cards::wording` ([cards-dsl.md](cards-dsl.md), Bulk reads), from the run of Judging, with `judging` as Reads. `PUT /api/reads/bulk` (1 to `MAX_BULK_APPROVALS` cards) appends one `correct` per card still a candidate on the named hash and answers `approved` and `stale`. Same session, budget and 503 rules as Reads.
 
 ## Pace of play
 

@@ -253,8 +253,14 @@ export const ZONE_PAD_PX = 4
 const GRID_FRAME_PX = 5
 /** The one-line pod over a board of the columns shape, and the tile strip of focus mode (`h-14`). */
 const LINE_POD_PX = 40
-/** A phone's pod line under your board: the name row and one row of figures (`SeatPanel` `oneRow`), and the gap over it. */
-const ONE_ROW_POD_PX = 58
+/**
+ * Your two-line pod on a phone in px: high enough that no press areas of its two rows meet. A window lower than
+ * `PHONE_SHORT_PX` has a lower one (`SeatPanel`), so that your row keeps a whole band of cards.
+ */
+const PHONE_POD_PX = 78
+const PHONE_SHORT_POD_PX = 62
+const PHONE_SHORT_PX = 640
+const phonePodPx = (height: number): number => (height < PHONE_SHORT_PX ? PHONE_SHORT_POD_PX : PHONE_POD_PX)
 const ONE_ROW_GAP_PX = 4
 const TILE_STRIP_PX = 56
 
@@ -334,7 +340,11 @@ export function splitBoards(input: SplitInput, limits: LaneLimits = LANE_LIMITS)
   const rows = Math.max(1, Math.floor(finite(input.theirRows ?? 1)))
   const theirLanes = (card: number): number =>
     rows * theirNeed(card) + finite(input.theirChrome) + (rows - 1) * finite(input.theirRowChrome ?? 0)
-  const theirRow = (card: number): number => Math.max(least + finite(input.theirLead ?? 0), theirLanes(card))
+  // An empty board still has its pod to show beside the row's chrome (focus mode's tiles take most of a low row).
+  const theirKeep =
+    input.theirs.length === 0 ? 0 : Math.min(room / 2, finite(input.theirChrome) + BOARD_KEEP_PX)
+  const theirRow = (card: number): number =>
+    Math.max(least + finite(input.theirLead ?? 0), theirKeep, theirLanes(card))
   // Your pod's floor never takes the opponents' boards under their smallest cards, nor more than half the room.
   const ownKeep = Math.max(least, Math.min(finite(input.ownFloor ?? 0), room / 2, room - theirRow(at(0))))
   const ownRow = (card: number): number =>
@@ -437,7 +447,7 @@ export function boardFrames(regions: Regions, seats: SeatPlan): { own: BoardFram
   const aside = main - 2 * ZONE_GAP_PX - podColumnPx(regions.main) - ZONE_GAP_PX - 2 * ZONE_PAD_PX
   const full = main - 2 * ZONE_GAP_PX - 2 * ZONE_PAD_PX
   const pads = 2 * ZONE_GAP_PX + 2 * ZONE_PAD_PX
-  const ownPod = regions.phone ? ONE_ROW_POD_PX + ONE_ROW_GAP_PX : 0
+  const ownPod = regions.phone ? phonePodPx(regions.main.height) + ONE_ROW_GAP_PX : 0
   const own = { width: regions.phone ? full : aside, chrome: pads + ownPod }
   if (seats.shape === 'columns') {
     const column = (main - 2 * ZONE_GAP_PX - (seats.columns - 1) * ZONE_GAP_PX) / seats.columns

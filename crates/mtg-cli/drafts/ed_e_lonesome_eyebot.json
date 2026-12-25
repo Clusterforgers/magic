@@ -15,9 +15,7 @@
             },
             "if": {
               "Compare": {
-                "left": {
-                  "Count": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }]
-                },
+                "left": { "Count": [{ "Type": "Creature" }, "Attacking"] },
                 "op": "Gt",
                 "right": { "Counters": { "on": "This", "counter": { "Other": "quest" } } }
               }

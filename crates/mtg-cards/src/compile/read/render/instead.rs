@@ -17,7 +17,7 @@ const LAND_TYPES: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"
 fn may_move(effects: &[Effect], to: &Destination) -> bool {
     matches!(
         effects,
-        [Effect::May { who: Ref::You, effects }]
+        [Effect::May { who: Ref::You, effects, bind: None }]
             if matches!(effects.as_slice(), [Effect::Move { what: Ref::Target(0), to: found, .. }] if found == to)
     )
 }

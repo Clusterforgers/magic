@@ -86,7 +86,7 @@ const C5_MR_RED_DEATH: &str = r#"{"Activated":{"cost":["Tap"],"targets":[{"what"
 const C5_MR_PIPER_WRIGHT: &str = r#"{"Triggered":{"when":{"DealsDamage":{"source":["This"],"to":"EachPlayer","combat":true}},"effects":[{"CreateToken":{"token":{"Named":"clue"},"count":"Triggering"}}]}}"#;
 
 /// "Whenever one or more creatures attack, you may pay {1}{R}. If you do, creatures attacking your opponents and/or planeswalkers they control get +2/+0 until end of turn."
-const C5_MR_ROAR_OF_RESISTANCE: &str = r#"{"Triggered":{"when":{"Batch":{"Attacks":{"what":[{"Type":"Creature"}]}}},"effects":[{"Pay":{"cost":"{1}{R}","paid":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},"Attacking"]},"mods":[{"ModifyPT":{"power":2,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
+const C5_MR_ROAR_OF_RESISTANCE: &str = r#"{"Triggered":{"when":{"Batch":{"Attacks":{"what":[{"Type":"Creature"}]}}},"effects":[{"Pay":{"cost":"{1}{R}","paid":[{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"AttackingPlayerOrPlaneswalker":"Opponents"}]},"mods":[{"ModifyPT":{"power":2,"toughness":0}}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
 
 /// "Whenever this Vehicle attacks, create three 1/1 red Hamster creature tokens, then it deals X damage to any target, where X is the number of Hamsters you control."
 const C5_MR_ROLLING_HAMSPHERE: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":"AnyTarget"}],"effects":[{"CreateToken":{"token":{"Custom":{"name":"Hamster","colors":["Red"],"types":["Creature"],"subtypes":["Hamster"],"power":1,"toughness":1}},"count":3}},{"DealDamage":{"to":{"Target":0},"amount":{"Count":[{"Subtype":"Hamster"},{"ControlledBy":"You"}]}}}]}}"#;

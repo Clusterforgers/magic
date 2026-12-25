@@ -1,4 +1,4 @@
-// Goal: the shell frames every page with the brand, a main navigation (Play at /, Create at /new) that marks the current page and offers "Decks", "My games", "Tournaments", "Review cards" (with a badge of the distinct cards of your decks to read, echoed on the home page) and "Card support" only to an account, a window-high frame under the header for a page that fits it, a theme menu that changes the page's theme and remembers it, a way past the header by keyboard, a notice while the browser is offline, and the account preferences kept in use and saved on a page without the header (the game table).
+// Goal: the shell frames every page with the brand, a main navigation (Play at /, Create at /new) that marks the current page and offers "Decks", "My games", "Stats", "Tournaments", "Review cards" (with a badge of the distinct cards of your decks to read, echoed on the home page) and "Card support" only to an account, a window-high frame under the header for a page that fits it, a theme menu that changes the page's theme and remembers it, a way past the header by keyboard, a notice while the browser is offline, and the account preferences kept in use and saved on a page without the header (the game table).
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useFullBleed } from '@/components/appChrome'
@@ -71,11 +71,11 @@ describe('the main navigation', () => {
       within(mainNav())
         .getAllByRole('link')
         .filter((link) => strip?.contains(link)),
-    ).toHaveLength(8)
+    ).toHaveLength(9)
     expect(within(mainNav()).queryByRole('button', { name: /^More pages/ })).toBeNull()
   })
 
-  it('adds Decks, My games, Tournaments, Delves, Review cards and Card support, between Precons and Create, for an account', async () => {
+  it('adds Decks, My games, Stats, Tournaments, Delves, Review cards and Card support, between Precons and Create, for an account', async () => {
     await open('/', true)
     const links = within(mainNav()).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual([
@@ -83,6 +83,7 @@ describe('the main navigation', () => {
       'Precons',
       'Decks',
       'My games',
+      'Stats',
       'Tournaments',
       'Delves',
       'Review cards',
@@ -94,6 +95,7 @@ describe('the main navigation', () => {
       '/precons',
       '/decks',
       '/games',
+      '/stats',
       '/tournaments',
       '/delves',
       '/review?mine=true',
@@ -214,17 +216,27 @@ describe('the More menu of a row too narrow for the tabs', () => {
     [
       450,
       ['Play', 'Precons', 'Decks', 'Create'],
-      ['My games', 'Tournaments', 'Delves', 'Review cards', 'Card support'],
+      ['My games', 'Stats', 'Tournaments', 'Delves', 'Review cards', 'Card support'],
     ],
     [
       750,
-      ['Play', 'Precons', 'Decks', 'My games', 'Tournaments', 'Delves', 'Create'],
-      ['Review cards', 'Card support'],
+      ['Play', 'Precons', 'Decks', 'My games', 'Stats', 'Tournaments', 'Create'],
+      ['Delves', 'Review cards', 'Card support'],
     ],
     [
       150,
       ['Create'],
-      ['Play', 'Precons', 'Decks', 'My games', 'Tournaments', 'Delves', 'Review cards', 'Card support'],
+      [
+        'Play',
+        'Precons',
+        'Decks',
+        'My games',
+        'Stats',
+        'Tournaments',
+        'Delves',
+        'Review cards',
+        'Card support',
+      ],
     ],
   ])('in %i px keeps the tabs that fit in order and lists the rest under More', async (room, row, menu) => {
     narrow(room)
@@ -238,7 +250,7 @@ describe('the More menu of a row too narrow for the tabs', () => {
   it('shows every tab and no More where they all fit', async () => {
     narrow(900)
     await open('/', true)
-    await waitFor(() => expect(rowNames()).toHaveLength(9))
+    await waitFor(() => expect(rowNames()).toHaveLength(10))
     expect(within(mainNav()).queryByRole('button', { name: /^More pages/ })).toBeNull()
   })
 
@@ -266,7 +278,7 @@ describe('the More menu of a row too narrow for the tabs', () => {
     const first = await screen.findByRole('menuitem', { name: 'My games' })
     await waitFor(() => expect(first).toHaveFocus())
     await app.user.keyboard('{ArrowDown}')
-    expect(screen.getByRole('menuitem', { name: 'Tournaments' })).toHaveFocus()
+    expect(screen.getByRole('menuitem', { name: 'Stats' })).toHaveFocus()
     await app.user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     expect(more()).toHaveFocus()

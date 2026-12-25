@@ -36,20 +36,8 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "X" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "card" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "DealDamage": { "to": { "Bound": "card" }, "amount": "X" } }]
+                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "X" } }],
+                  "otherwise": [{ "DealDamage": { "to": { "Bound": "card" }, "amount": "X" } }]
                 }
               }
             ]

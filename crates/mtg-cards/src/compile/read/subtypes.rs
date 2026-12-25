@@ -484,7 +484,7 @@ pub fn is_subtype(word: &str) -> bool {
 }
 
 /// The subtypes whose plural is not the singular with an "s": the plural of each.
-const IRREGULAR_PLURALS: [(&str, &str); 12] = [
+const IRREGULAR_PLURALS: [(&str, &str); 13] = [
     ("Cyclops", "Cyclopes"),
     ("Dwarf", "Dwarves"),
     ("Elf", "Elves"),
@@ -494,6 +494,7 @@ const IRREGULAR_PLURALS: [(&str, &str); 12] = [
     ("Locus", "Loci"),
     ("Mouse", "Mice"),
     ("Ox", "Oxen"),
+    ("Pegasus", "Pegasi"),
     ("Thief", "Thieves"),
     ("Werewolf", "Werewolves"),
     ("Wolf", "Wolves"),

@@ -13,9 +13,23 @@
             "when": {
               "ZoneChange": {
                 "what": [
-                  { "AnyOf": ["This", { "Subtype": "Zombie" }, { "Subtype": "Mutant" }] },
-                  { "Not": "Token" },
-                  { "ControlledBy": "You" }
+                  {
+                    "AnyOf": [
+                      "This",
+                      {
+                        "Not": {
+                          "AnyOf": [
+                            {
+                              "Not": { "AnyOf": [{ "Subtype": "Zombie" }, { "Subtype": "Mutant" }] }
+                            },
+                            "Token",
+                            { "Not": "Other" },
+                            { "Not": { "ControlledBy": "You" } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
                 ],
                 "from": "Battlefield",
                 "to": "Graveyard"

@@ -2,7 +2,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import { lazyPart } from './lazyPart'
+import { lazyPart, useReady } from './lazyPart'
 
 function Counter({ label }: { label: string }) {
   const [count, setCount] = useState(0)
@@ -69,5 +69,26 @@ describe('a lazily loaded part', () => {
     const again = screen.getByRole('button', { name: 'B 1' })
     expect(again).toBe(button)
     expect(document.activeElement).toBe(button)
+  })
+
+  it.each([
+    ['comes', 'in'],
+    ['fails', 'in'],
+  ])('tells a page that shows something else meanwhile once its load %s', async (end, word) => {
+    let settle: () => void = () => undefined
+    const part = lazyPart(
+      () =>
+        new Promise<typeof Counter>((resolve, reject) => {
+          settle = () => (end === 'comes' ? resolve(Counter) : reject(new Error('gone')))
+        }),
+    )
+    function Page() {
+      return <p>{useReady(part) ? 'in' : 'waiting'}</p>
+    }
+    render(<Page />)
+    expect(screen.getByText('waiting')).toBeInTheDocument()
+    await act(async () => settle())
+    expect(await screen.findByText(word)).toBeInTheDocument()
+    expect(part.ready()).toBe(end === 'comes')
   })
 })

@@ -186,6 +186,36 @@ export const PAGE_TOURS: readonly PageTour[] = [
     ],
   },
   {
+    id: 'stats',
+    start: '/stats',
+    parts: [
+      {
+        on: (path) => path === '/stats',
+        lead: 'Open Stats in the navigation; it needs an account.',
+        stops: [
+          {
+            id: 'players',
+            title: 'How everybody plays',
+            text: 'A card for you and each friend. The title comes from what that player does more than the others. Press a card for their whole page.',
+            at: ['stats.players', 'stats.empty'],
+          },
+          {
+            id: 'rivals',
+            title: 'You against each friend',
+            text: 'Who won how often when you both played, and who beats you the most. Press a row to put the two of you side by side.',
+            at: ['stats.rivals', 'stats.empty'],
+          },
+          {
+            id: 'table',
+            title: 'Who hits whom',
+            text: 'Read a row: the damage that player does to each of the others in a game. Only finished games between people count.',
+            at: ['stats.table', 'stats.empty'],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'lexicon',
     start: '/learn',
     parts: [

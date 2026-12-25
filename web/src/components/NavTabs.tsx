@@ -6,6 +6,7 @@ import {
   HistoryIcon,
   LayersIcon,
   ListChecksIcon,
+  MedalIcon,
   PackageIcon,
   SwordsIcon,
   TrophyIcon,
@@ -26,13 +27,14 @@ import { cn } from '@/lib/utils'
 
 // A tab of the main navigation: quiet until it is the current page, which gets a bar under it as well as strong text.
 const TAB =
-  "relative inline-flex h-11 shrink-0 items-center border-b-2 whitespace-nowrap border-transparent px-2 text-sm font-medium sm:px-3 text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground aria-[current='page']:border-primary aria-[current='page']:text-foreground data-current:border-primary data-current:text-foreground sm:h-14"
+  "relative inline-flex h-11 shrink-0 items-center border-b-2 whitespace-nowrap border-transparent px-2 text-sm font-medium text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground aria-[current='page']:border-primary aria-[current='page']:text-foreground data-current:border-primary data-current:text-foreground sm:h-14"
 
 const BADGE =
   'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-support-read px-1 text-xs font-semibold text-on-primary tabular-nums'
 
 /** The addresses of the tabs. */
-type TabPath = '/' | '/precons' | '/decks' | '/games' | '/tournaments' | '/delves' | '/review' | '/support'
+type TabPath =
+  '/' | '/precons' | '/decks' | '/games' | '/stats' | '/tournaments' | '/delves' | '/review' | '/support'
 
 /** A tab of the main navigation. */
 interface NavTab {
@@ -56,6 +58,7 @@ const ACCOUNT_TABS: readonly NavTab[] = [
   PRECONS,
   { to: '/decks', label: 'Decks', icon: LayersIcon },
   { to: '/games', label: 'My games', icon: HistoryIcon },
+  { to: '/stats', label: 'Stats', icon: MedalIcon },
   { to: '/tournaments', label: 'Tournaments', icon: TrophyIcon },
   { to: '/delves', label: 'Delves', icon: CastleIcon },
   { to: '/review', label: 'Review cards', icon: ListChecksIcon },

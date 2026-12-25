@@ -1,0 +1,54 @@
+{
+  "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe",
+  "name": "Urborg Scavengers",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Urborg Scavengers",
+      "oracle_fingerprint": "926fea0f29f666e59f75b3a792f3fbe2",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": {
+              "AnyOf": [
+                { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+                { "Attacks": { "what": ["This"] } }
+              ]
+            },
+            "targets": [{ "what": { "Object": [{ "In": "Graveyard" }] } }],
+            "effects": [
+              { "Exile": { "what": { "Target": 0 } } },
+              { "PutCounters": { "on": "This", "counter": "+1/+1" } }
+            ]
+          }
+        },
+        {
+          "Static": {
+            "affected": "This",
+            "mods": [
+              {
+                "KeywordsOf": {
+                  "from": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "keywords": [
+                    "Flying",
+                    "FirstStrike",
+                    "DoubleStrike",
+                    "Deathtouch",
+                    "Haste",
+                    "Hexproof",
+                    "Indestructible",
+                    "Lifelink",
+                    "Menace",
+                    "Reach",
+                    "Trample",
+                    "Vigilance"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -39,6 +39,7 @@ pub enum ModifierSource {
 
 /// One change a modifier makes.
 #[derive(Debug, Clone, PartialEq)]
+#[allow(clippy::large_enum_variant)] // nearly every change is a modification
 pub enum ModifierChange {
     /// A modification the layers applied.
     Modification(Modification),

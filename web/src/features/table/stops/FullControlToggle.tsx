@@ -20,7 +20,6 @@ import {
   fullControlName,
   toggledMode,
 } from './fullControlWords'
-import { useFullControlKeys } from './useFullControlKeys'
 
 /** The choices in the menu, with the keys that ask for them. */
 const CHOICES: { mode: FullControlMode; label: string; keys?: string }[] = [
@@ -45,7 +44,6 @@ export function FullControlToggle() {
       online: state.status === 'open',
     })),
   )
-  useFullControlKeys(shown)
   if (!shown) return null
 
   const on = mode !== 'Off'

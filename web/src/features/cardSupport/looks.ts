@@ -47,7 +47,9 @@ export const LOOKS: Readonly<Record<StateKey, StateLook>> = {
     word: 'Unverified',
     meaning: 'Whole rules that play while they wait for a player to read them.',
     Icon: BookDashedIcon,
-    segment: 'bg-support-unverified',
+    // Hatched: beside the purple of Read its grey is too close to tell apart by colour.
+    segment:
+      'bg-support-unverified/25 bg-[linear-gradient(135deg,var(--support-unverified)_25%,transparent_25%_50%,var(--support-unverified)_50%_75%,transparent_75%)] bg-[length:6px_6px]',
     mark: 'border-support-unverified bg-support-unverified/12 text-support-unverified',
     automatic: true,
   },

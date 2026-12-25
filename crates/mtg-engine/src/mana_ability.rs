@@ -751,7 +751,7 @@ fn c8_time_ahead(
         return None;
     }
     let mut after = state.clone();
-    for event in run_inline(state, player, object, before).ok()? {
+    for event in run_inline(state, player, object, before, None).ok()? {
         crate::fold::apply_event(&mut after, &event).ok()?;
     }
     Some(after)
@@ -894,8 +894,15 @@ pub(crate) fn activation(
             cause: ZoneCause::Exiled,
         });
     }
+    let own = rule.as_ref().map(|rule| {
+        (
+            object.reference(),
+            rule.address.source,
+            rule.address.ability,
+        )
+    });
     if let Some(shape) = &shape {
-        events.extend(run_inline(state, player, object, shape.before)?);
+        events.extend(run_inline(state, player, object, shape.before, own)?);
     }
     events.extend(r120_added(player, id, option));
     if let Some(shape) = shape {
@@ -906,7 +913,7 @@ pub(crate) fn activation(
             .flatten();
         let now = paid.as_ref().unwrap_or(state);
         let object = now.object(id).unwrap_or(object);
-        events.extend(run_inline(now, player, object, shape.then)?);
+        events.extend(run_inline(now, player, object, shape.then, own)?);
     }
     Ok(events)
 }

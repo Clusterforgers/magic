@@ -5,8 +5,8 @@ use crate::common;
 
 use common::copying::keep_targets_until_done;
 use common::copying::{
-    casts, game, hand, lands, life, object_of, on_the_stack, pass_round, replays, run, say,
-    spell_copies, twincast,
+    casts, game, hand, lands, life, may_change_target, object_of, on_the_stack, pass_round,
+    replays, run, spell_copies, twincast,
 };
 use common::{names, pid};
 use mtg_core::color::Color;
@@ -62,14 +62,7 @@ fn a_copy_with_the_targets_of_the_original_hits_the_same_player_and_ceases_to_ex
     cast_and_copy(&mut driver, "Lightning Bolt", &[foe], "Twincast")?;
     let casts_before = casts(&driver);
     run(&mut driver, seats)?;
-    let DecisionKind::YesNo(question) = &driver.decision()?.kind else {
-        panic!("{:?}", driver.decision()?.kind.name());
-    };
-    assert_eq!(
-        question.text,
-        "Choose new targets for the copy of Lightning Bolt?"
-    );
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copies = spell_copies(&driver);
     assert_eq!(copies.len(), 1);
     let copy = driver.state().object(copies[0]).unwrap();
@@ -117,13 +110,13 @@ fn new_targets_are_chosen_with_the_target_decision_and_leave_the_original_alone(
     let foe = driver.target_player(1);
     cast_and_copy(&mut driver, "Lightning Bolt", &[foe], "Reverberate")?;
     run(&mut driver, seats)?;
-    say(&mut driver, true)?;
+    may_change_target(&mut driver, true)?;
     let DecisionKind::ChooseTargets(options) = &driver.decision()?.kind else {
         panic!("{:?}", driver.decision()?.kind.name());
     };
     assert_eq!(
         (options.min, options.max, options.can_cancel),
-        (1, 1, false)
+        (0, 1, false)
     );
     assert!(options.legal.contains(&driver.target_player(2)));
     assert_eq!(driver.decision()?.player, pid(0));
@@ -149,7 +142,7 @@ fn a_target_that_is_not_a_legal_choice_cannot_be_named_and_the_choice_cannot_be_
     let foe = driver.target_player(1);
     cast_and_copy(&mut driver, "Lightning Bolt", &[foe], "Twincast")?;
     run(&mut driver, 2)?;
-    say(&mut driver, true)?;
+    may_change_target(&mut driver, true)?;
     let stranger = Target::Object(ObjectRef {
         id: ObjectId(9999),
         counter: 0,
@@ -230,7 +223,7 @@ fn a_copy_of_a_spell_with_x_has_the_x_of_the_original(
     cast_x_at(&mut driver, "Blaze", Some(x), &[foe], &taps[..=x as usize])?;
     twincast(&mut driver, "Blaze")?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copy = driver.state().object(spell_copies(&driver)[0]).unwrap();
     assert_eq!(copy.choices().x, Some(x));
     assert_eq!(copy.announced_x(), Some(x));
@@ -257,7 +250,7 @@ fn a_copy_of_a_kicked_spell_is_kicked(#[values(2, 3, 4)] seats: usize) -> Result
     driver.pay_tapping(&["Mountain"; 5], 0)?;
     twincast(&mut driver, "Burst Lightning")?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copy = driver.state().object(spell_copies(&driver)[0]).unwrap();
     assert_eq!(copy.paid_costs(), [0]);
     run(&mut driver, seats)?;
@@ -307,7 +300,7 @@ fn a_copy_of_a_modal_spell_has_the_modes_of_the_original_and_new_targets_for_the
     driver.pay_tapping(&["Island", "Mountain"], 0)?;
     twincast(&mut driver, "Izzet Charm")?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, true)?;
+    may_change_target(&mut driver, true)?;
     driver.answer(Answer::ChooseTargets(TargetChoice::Targets(vec![mine])))?;
     let copy = driver.state().object(spell_copies(&driver)[0]).unwrap();
     assert_eq!(copy.choices().modes, [1]);
@@ -347,7 +340,7 @@ fn a_copy_of_an_adventure_is_the_adventure_and_the_card_goes_on_an_adventure_alo
     driver.pay_tapping(&["Mountain", "Mountain"], 0)?;
     twincast(&mut driver, "Stomp")?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copy = driver.state().object(spell_copies(&driver)[0]).unwrap();
     assert_eq!(copy.card().name, "Stomp");
     assert_eq!(
@@ -387,7 +380,7 @@ fn a_copy_of_a_split_half_is_that_half(#[values(2, 3, 4)] seats: usize) -> Resul
     driver.pay_tapping(&["Island", "Mountain"], 0)?;
     twincast(&mut driver, "Ice")?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copy = driver.state().object(spell_copies(&driver)[0]).unwrap();
     assert_eq!(copy.card().name, "Ice");
     assert_eq!(copy.face(), None);
@@ -424,7 +417,7 @@ fn a_copy_triggers_nothing_that_watches_a_cast(
     let spell = on_the_stack(&driver, "Lightning Bolt");
     driver.cast_at("Twincast", &[spell])?;
     run(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     run(&mut driver, seats)?;
     assert_eq!(life(&driver, 1), 14);
     assert_eq!(
@@ -449,7 +442,7 @@ fn a_countered_copy_ceases_to_exist_and_the_original_resolves(
     let foe = driver.target_player(1);
     cast_and_copy(&mut driver, "Lightning Bolt", &[foe], "Twincast")?;
     run(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copy = spell_copies(&driver)[0];
     let reference = driver.state().object(copy).unwrap().reference();
     // The player holding Counterspell gets priority after the active player.
@@ -494,7 +487,7 @@ fn a_copy_under_rest_in_peace_is_exiled_instead_and_ceases_to_exist(
     let foe = driver.target_player(1);
     cast_and_copy(&mut driver, "Lightning Bolt", &[foe], "Twincast")?;
     run(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copy = spell_copies(&driver)[0];
     if countered {
         let reference = driver.state().object(copy).unwrap().reference();
@@ -554,14 +547,14 @@ fn a_copy_of_a_copy_is_a_copy_of_the_spell_with_the_same_choices(
     driver.cast_at("Lightning Bolt", &[foe])?;
     twincast(&mut driver, "Lightning Bolt")?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let first = spell_copies(&driver)[0];
     let reference = driver.state().object(first).unwrap().reference();
     driver.begin_cast("Twincast")?;
     driver.choose_targets(&[Target::Object(reference)])?;
     driver.pay_tapping(&["Island", "Island"], 0)?;
     pass_round(&mut driver, seats)?;
-    say(&mut driver, false)?;
+    may_change_target(&mut driver, false)?;
     let copies = spell_copies(&driver);
     assert_eq!(copies.len(), 2);
     let second = driver.state().object(copies[1]).unwrap();

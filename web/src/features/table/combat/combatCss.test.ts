@@ -80,7 +80,9 @@ describe('the combat stylesheet and colour', () => {
         new RegExp(`${head.replace(/[[\]()]/g, '\\$&')} \\{[^}]*stroke-width:\\s*([\\d.]+)`).exec(css)?.[1],
       )
     expect(width('.combat-line')).toBeLessThan(width(".combat-group[data-kind='block'] .combat-line"))
-    expect(light).toMatch(/--combat-attack:\s*oklch\([^)]*\/\s*0\.\d+\)/)
+    // Opaque and dark on the light felt, where a paler gold is lost (`paint-marks.spec.ts` judges the pixels).
+    const onLight = /--combat-attack:\s*oklch\(([\d.]+) [\d.]+ [\d.]+\)/.exec(light)?.[1]
+    expect(Number(onLight)).toBeLessThanOrEqual(0.5)
     // A gold hue, 70° to 95°, in both themes.
     for (const theme of [light, dark]) {
       const hue = Number(/--combat-attack:\s*oklch\([\d.]+ [\d.]+ ([\d.]+)/.exec(theme)?.[1])

@@ -55,20 +55,10 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": ["EnteredThisTurn", { "CastWith": "Sneak" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
+                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }],
+                  "otherwise": [
+                    { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
+                  ]
                 }
               }
             ]

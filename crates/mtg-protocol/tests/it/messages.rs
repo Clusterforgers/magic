@@ -453,6 +453,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                 text: "Divide 3 damage among the targets.".into(),
                 lethal: vec![None, Some(2)],
             })),
+            keeps: false,
         }),
         DecisionKind::ChooseMode(ModeOptions {
             source: b,
@@ -2198,6 +2199,7 @@ fn the_new_decisions_and_answers_have_their_documented_wire_shape() {
             paid: Box::default(),
             mode: None,
             divide: None,
+            keeps: false,
         }),
     };
     assert_eq!(

@@ -33,6 +33,7 @@ export function BankMark({ seat, className }: { seat: PlayerId; className?: stri
       aria-label={text}
       title={text}
       data-slot="bank-mark"
+      data-give="1"
       data-bank={bank}
       data-spent={spent || undefined}
       className={cn(

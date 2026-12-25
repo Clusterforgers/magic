@@ -39,12 +39,13 @@
                         "counter": { "Other": "stun" }
                       }
                     },
-                    { "Draw": {} }
+                    { "RememberValue": { "value": 1, "slot": "removed" } }
                   ],
                   "most": 3,
                   "ask": "You"
                 }
-              }
+              },
+              { "Draw": { "count": { "Remembered": { "on": "This", "slot": "removed" } } } }
             ]
           }
         }

@@ -26,7 +26,7 @@
           "Triggered": {
             "when": {
               "Did": {
-                "action": "Activated",
+                "action": "ActivatedAny",
                 "who": "Opponents",
                 "what": [{ "Type": "Artifact" }, { "ControlledBy": "Opponents" }]
               }

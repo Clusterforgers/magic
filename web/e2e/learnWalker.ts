@@ -276,6 +276,13 @@ export async function walkLesson(page: Page, layout: Layout, options: WalkOption
       else await next.click()
     } else if (state.kind === 'do') {
       if (options.probe === true && !probed.has(state.step)) {
+        // The step on show is judged, with its part lit: before that the press it asks for would count as a held one.
+        await settle(page)
+        const shown = await coachState(page)
+        if (!same(shown, state)) {
+          state = shown
+          continue
+        }
         probed.add(state.step)
         await probe(page, state)
       }

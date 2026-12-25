@@ -41,15 +41,16 @@ for (const scene of SCENES) {
   }) => {
     await page.setViewportSize(scene.size)
     await page.goto(`${DEV_WEB_URL}/dev/table?${scene.query}&prompt=sacrifice-targeted`)
-    const badge = page.locator('[data-candidate] [data-slot="card-badge"]')
-    await expect(badge).toHaveText('Targeted')
-    // The keyboard alone: 1 picks the first card (the target), the last pick that is owed, so the warning comes at once.
-    await page.keyboard.press('1')
+    // The target is marked where it lies, on the board; its press is the last pick that is owed, so the warning comes at once.
+    const target = page
+      .locator('button[data-highlight]')
+      .filter({ has: page.locator('[data-slot="card-note"]', { hasText: 'Targeted' }) })
+    await target.click()
     await warned(page, 'Pay anyway')
     await page.keyboard.press('Escape')
     await expect(page.locator('[data-slot="cost-target-warning"]')).toHaveCount(0)
-    // Back at the choice the pick stays, and Confirm warns again.
-    await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+    // Back at the choice another press warns again.
+    await target.click()
     await warned(page, 'Pay anyway')
     await page.getByRole('button', { name: 'Pay anyway' }).click()
     await expect(page.locator('[data-decision="ChooseCards"]')).toHaveCount(0)

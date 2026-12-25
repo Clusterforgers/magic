@@ -5,6 +5,7 @@ import { renderTable } from '@/test-utils/tableHarness'
 import type { Viewport } from '../../layout'
 import { showPanel } from './devPanel'
 
+// The panel draws in the first pass once its code is in.
 describe('showPanel', () => {
   it.each<[string, Viewport]>([
     ['the column', { width: 1600, height: 1000 }],

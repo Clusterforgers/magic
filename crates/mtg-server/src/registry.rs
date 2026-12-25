@@ -21,6 +21,7 @@ mod listing;
 mod practice;
 mod replays;
 mod resume;
+mod stats;
 mod watching;
 
 use std::collections::HashMap;

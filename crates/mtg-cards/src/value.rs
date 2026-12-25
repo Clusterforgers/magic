@@ -455,6 +455,10 @@ pub enum TurnTally {
     /// The permanents put into the player's hand from the battlefield this turn ("if a permanent was put into your hand
     /// from the battlefield this turn"). Added up over the players.
     PermanentsToHand,
+    /// The cards put into the player's graveyard from the zone this turn, each time once, whether or not they are still
+    /// there; a token is no card ("the number of cards that were put into your graveyard from your hand or library this
+    /// turn" adds two up). Added up over the players.
+    CardsGravedFrom(ZoneKind),
     /// The cards put into the player's graveyard from anywhere other than the battlefield this turn; a token is no card.
     /// Added up over the players.
     CardsGravedNotFromBattlefield,
@@ -517,6 +521,9 @@ pub enum TallyEvent {
     /// A permanent was tapped to pay the cost of an activated ability (the object is the tapped permanent, the other the
     /// source of the ability): "Merfolk tapped this turn to pay for its abilities".
     R110TappedForCost,
+    /// A creature was tapped to pay for a crew or saddle ability (CR 702.122c, 702.171c; the object is the creature, the
+    /// other the permanent): "if an Assassin crewed it this turn".
+    Crewed,
     /// A token was created (the object is the token, as it entered).
     TokenCreated,
     /// A spell was cast (the object is the spell, as it was cast).
@@ -574,6 +581,23 @@ pub enum TallyEvent {
     /// Noncombat damage was dealt (the dealer, as for `Damaged`; an amount counts the damage dealt): "if red sources you
     /// controlled dealt 4 or more noncombat damage this turn".
     R6100NoncombatDamaged,
+}
+
+impl TallyEvent {
+    /// Whether the turn's log keeps whom or what an event of the kind was done to.
+    pub const fn keeps_whom(self) -> bool {
+        matches!(
+            self,
+            TallyEvent::R110TappedForCost
+                | TallyEvent::Crewed
+                | TallyEvent::Damaged
+                | TallyEvent::R6100NoncombatDamaged
+                | TallyEvent::Fought
+                | TallyEvent::DealtExcess
+                | TallyEvent::Attacked
+                | TallyEvent::Blocked
+        )
+    }
 }
 
 /// Which result of the latest die roll an amount reads.
@@ -789,6 +813,10 @@ pub enum Amount {
     /// How many times the ability that reads it has resolved this turn, this resolution included; zero outside a resolving
     /// ability (Ashling's "if this is the third time this ability has resolved this turn").
     ResolvedThisTurn,
+    /// How many times the ability that reads it has been activated this turn, whether those activations resolved or not
+    /// ("if this ability has been activated four or more times this turn"); a mana ability counts the activation under
+    /// way. Zero outside a resolving activated ability.
+    ActivatedThisTurn,
     /// How many permanents this permanent devoured as it entered (CR 702.82); zero once it has left the battlefield.
     Devoured,
     /// How many of the permanents this permanent devoured as it entered the selector matches, each as it last existed
@@ -901,6 +929,30 @@ pub enum Amount {
         /// The objects the events were about, as they were then; empty selects every one.
         filter: Selector,
     },
+    /// The events of the kind this turn that were done to what `to` names, as it is the same object still, by objects the
+    /// filter selects as they were then ("an Assassin crewed it this turn"). Only the kinds that keep whom they were done
+    /// to count.
+    TallyTo {
+        /// The kind of event.
+        event: TallyEvent,
+        /// The objects and players it was done to.
+        to: Ref,
+        /// The objects that did it, as they were then; empty selects every one.
+        filter: Selector,
+    },
+    /// How many times counters of the kind were put on what `on` names this turn, whatever the number, by the players
+    /// `by` names or by anyone ("during any turn you put a lore counter on this Saga").
+    CountersPutOn {
+        /// The objects the counters were put on.
+        on: Ref,
+        /// The kind of the counters.
+        counter: CounterKind,
+        /// Who put them.
+        by: Option<Ref>,
+    },
+    /// How many cards were ever exiled with the permanents named, also those that have left exile since; a token is no
+    /// card and a card exiled twice counts twice ("if three or more cards have been exiled with this artifact").
+    CardsEverExiledWith(Ref),
     /// The number of colors in the color identity of the commanders the players named have, all together (CR 903.4).
     CommanderColors(Ref),
     /// The numbers the sources named by `on` remember in `slot` (`Effect::RememberValue`), added up; 0 when none is held.
@@ -1289,6 +1341,7 @@ enum Tagged {
     Mutations(Ref),
     Promised,
     ResolvedThisTurn,
+    ActivatedThisTurn,
     R6500DevouredMatching(Selector),
     Devoured,
     RemovedThisWay(CounterKind),
@@ -1337,6 +1390,19 @@ enum Tagged {
         who: Ref,
         filter: Selector,
     },
+    TallyTo {
+        event: TallyEvent,
+        to: Ref,
+        #[serde(default, skip_serializing_if = "Selector::is_empty")]
+        filter: Selector,
+    },
+    CountersPutOn {
+        on: Ref,
+        counter: CounterKind,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        by: Option<Ref>,
+    },
+    CardsEverExiledWith(Ref),
     Remembered {
         on: Ref,
         slot: String,
@@ -1554,6 +1620,7 @@ enum TaggedRef<'a> {
     Mutations(&'a Ref),
     Promised,
     ResolvedThisTurn,
+    ActivatedThisTurn,
     R6500DevouredMatching(&'a Selector),
     Devoured,
     RemovedThisWay(&'a CounterKind),
@@ -1602,6 +1669,19 @@ enum TaggedRef<'a> {
         who: &'a Ref,
         filter: &'a Selector,
     },
+    TallyTo {
+        event: TallyEvent,
+        to: &'a Ref,
+        #[serde(skip_serializing_if = "Selector::is_empty")]
+        filter: &'a Selector,
+    },
+    CountersPutOn {
+        on: &'a Ref,
+        counter: &'a CounterKind,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        by: Option<&'a Ref>,
+    },
+    CardsEverExiledWith(&'a Ref),
     Remembered {
         on: &'a Ref,
         slot: &'a str,
@@ -1789,6 +1869,7 @@ impl From<Tagged> for Amount {
             Tagged::Mutations(of) => Amount::Mutations(of),
             Tagged::Promised => Amount::Promised,
             Tagged::ResolvedThisTurn => Amount::ResolvedThisTurn,
+            Tagged::ActivatedThisTurn => Amount::ActivatedThisTurn,
             Tagged::R6500DevouredMatching(filter) => Amount::R6500DevouredMatching(filter),
             Tagged::Devoured => Amount::Devoured,
             Tagged::RemovedThisWay(counter) => Amount::RemovedThisWay(counter),
@@ -1813,6 +1894,9 @@ impl From<Tagged> for Amount {
             Tagged::R110MostDamageToOne => Amount::R110MostDamageToOne,
             Tagged::DieResult(which) => Amount::DieResult(which),
             Tagged::Tally { event, who, filter } => Amount::Tally { event, who, filter },
+            Tagged::TallyTo { event, to, filter } => Amount::TallyTo { event, to, filter },
+            Tagged::CountersPutOn { on, counter, by } => Amount::CountersPutOn { on, counter, by },
+            Tagged::CardsEverExiledWith(on) => Amount::CardsEverExiledWith(on),
             Tagged::Remembered { on, slot, per } => Amount::Remembered { on, slot, per },
             Tagged::DamageDealtByTo { by, to } => Amount::DamageDealtByTo { by, to },
             Tagged::DamageToFromPlayers { to, players } => {
@@ -1961,6 +2045,7 @@ impl Serialize for Amount {
             Amount::Mutations(of) => TaggedRef::Mutations(of).serialize(serializer),
             Amount::Promised => TaggedRef::Promised.serialize(serializer),
             Amount::ResolvedThisTurn => TaggedRef::ResolvedThisTurn.serialize(serializer),
+            Amount::ActivatedThisTurn => TaggedRef::ActivatedThisTurn.serialize(serializer),
             Amount::R6500DevouredMatching(filter) => {
                 TaggedRef::R6500DevouredMatching(filter).serialize(serializer)
             }
@@ -2002,6 +2087,21 @@ impl Serialize for Amount {
             Amount::Triggering => TaggedRef::Triggering.serialize(serializer),
             Amount::R110MostDamageToOne => TaggedRef::R110MostDamageToOne.serialize(serializer),
             Amount::DieResult(which) => TaggedRef::DieResult(*which).serialize(serializer),
+            Amount::TallyTo { event, to, filter } => TaggedRef::TallyTo {
+                event: *event,
+                to,
+                filter,
+            }
+            .serialize(serializer),
+            Amount::CountersPutOn { on, counter, by } => TaggedRef::CountersPutOn {
+                on,
+                counter,
+                by: by.as_ref(),
+            }
+            .serialize(serializer),
+            Amount::CardsEverExiledWith(on) => {
+                TaggedRef::CardsEverExiledWith(on).serialize(serializer)
+            }
             Amount::Tally { event, who, filter } => TaggedRef::Tally {
                 event: *event,
                 who,
@@ -2586,6 +2686,13 @@ mod tests {
     #[case::exiled_this_way(Amount::Exiled(Selector(vec![Pred::Type(CardType::Creature)])), r#"{"Exiled":[{"Type":"Creature"}]}"#)]
     #[case::distinct(Amount::Distinct { of: Selector(vec![Pred::Type(CardType::Creature)]), stat: StatKind::Power }, r#"{"Distinct":{"of":[{"Type":"Creature"}],"stat":"Power"}}"#)]
     #[case::tally(Amount::Tally { event: TallyEvent::TokenCreated, who: Ref::You, filter: Selector(vec![Pred::Type(CardType::Creature)]) }, r#"{"Tally":{"event":"TokenCreated","who":"You","filter":[{"Type":"Creature"}]}}"#)]
+    #[case::tally_to(Amount::TallyTo { event: TallyEvent::Crewed, to: Ref::This, filter: Selector(vec![Pred::Type(CardType::Creature)]) }, r#"{"TallyTo":{"event":"Crewed","to":"This","filter":[{"Type":"Creature"}]}}"#)]
+    #[case::counters_put_on(Amount::CountersPutOn { on: Ref::This, counter: CounterKind::PlusOnePlusOne, by: Some(Ref::You) }, r#"{"CountersPutOn":{"on":"This","counter":"+1/+1","by":"You"}}"#)]
+    #[case::cards_ever_exiled_with(
+        Amount::CardsEverExiledWith(Ref::This),
+        r#"{"CardsEverExiledWith":"This"}"#
+    )]
+    #[case::activated_this_turn(Amount::ActivatedThisTurn, r#""ActivatedThisTurn""#)]
     #[case::remembered(Amount::Remembered { on: Ref::This, slot: "n".to_owned(), per: None }, r#"{"Remembered":{"on":"This","slot":"n"}}"#)]
     #[case::damage_dealt_by_to(Amount::DamageDealtByTo { by: Ref::This, to: Ref::TriggeringPlayer }, r#"{"DamageDealtByTo":{"by":"This","to":"TriggeringPlayer"}}"#)]
     #[case::commander_colors(Amount::CommanderColors(Ref::You), r#"{"CommanderColors":"You"}"#)]

@@ -669,7 +669,9 @@
      "Matches": {
       "selector": [
        {
-        "WasCast": {}
+        "WasCast": {
+         "by": "You"
+        }
        }
       ],
       "subject": "This"

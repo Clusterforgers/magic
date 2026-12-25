@@ -46,6 +46,7 @@ pub fn look_reveal(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                     otherwise: Vec::new(),
                 },
             ],
+            bind: None,
         },
     ])
 }
@@ -63,6 +64,7 @@ pub fn shape(effects: &[Effect]) -> Option<(&Condition, &[Effect], usize)> {
         Effect::May {
             who: Ref::You,
             effects: inner,
+            bind: None,
         },
         ..,
     ] = effects

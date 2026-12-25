@@ -84,7 +84,7 @@ export async function build(version, say = () => undefined) {
     rmSync(made, { recursive: true, force: true })
     // The app as it ships, and the same pages with the development routes, which a shipped build leaves out. Node maps
     // far more than it uses, so its heap is limited instead of its address space.
-    const NODE_OPTIONS = '--max-old-space-size=6000'
+    const NODE_OPTIONS = '--max-old-space-size=6000 --disable-wasm-trap-handler'
     const env = { ...process.env, NODE_OPTIONS }
     const vite = path.join(source, 'node_modules/vite/bin/vite.js')
     await run('node', [vite, 'build', '--outDir', path.join(made, 'app')], { cwd: source, env, ...BIG })
@@ -170,6 +170,8 @@ export async function serve(built) {
     MTG_RESPONSE_SECS: '0',
     MTG_BLOCK_SECS: '0',
     MTG_THINK_SECS: '0',
+    // An unoptimised engine needs a deeper stack than a thread has by default to read some cards.
+    RUST_MIN_STACK: String(64 * 1024 * 1024),
   }
   const stop = () => {
     for (const child of children) child.kill('SIGTERM')

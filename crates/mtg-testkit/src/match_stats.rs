@@ -65,8 +65,13 @@ impl Sprt {
         let Some((n, mean, variance)) = mean_variance(wins, draws, losses) else {
             return 0.0;
         };
+        self.ratio(n, mean, variance.max(1e-3))
+    }
+
+    /// The log-likelihood ratio of `n` results with this mean score and variance.
+    fn ratio(&self, n: f64, mean: f64, variance: f64) -> f64 {
         let (s0, s1) = (score_of(self.elo0), score_of(self.elo1));
-        n * (s1 - s0) * (2.0 * mean - s0 - s1) / (2.0 * variance.max(1e-3))
+        n * (s1 - s0) * (2.0 * mean - s0 - s1) / (2.0 * variance)
     }
 
     /// `Some(true)` once H1 is accepted, `Some(false)` once H0 is, `None` while the match must go on.
@@ -74,7 +79,11 @@ impl Sprt {
         if wins + draws + losses < LEAST_GAMES {
             return None;
         }
-        let llr = self.llr(wins, draws, losses);
+        self.verdict(self.llr(wins, draws, losses))
+    }
+
+    /// The hypothesis a log-likelihood ratio accepts, if any.
+    fn verdict(&self, llr: f64) -> Option<bool> {
         if llr >= self.upper {
             Some(true)
         } else if llr <= self.lower {
@@ -82,6 +91,66 @@ impl Sprt {
         } else {
             None
         }
+    }
+}
+
+/// The scores of a match's deals, each played twice with the sides swapped: a deal's two games share its cards, so the
+/// spread of the deals' scores is far below that of as many single games, and the test ends sooner (the pentanomial
+/// model of chess engine matches).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Pairs {
+    deals: u64,
+    sum: f64,
+    squares: f64,
+}
+
+/// Deals before a test on pairs may stop.
+const LEAST_DEALS: u64 = 12;
+
+impl Pairs {
+    /// Adds a deal whose games gave the strong side `score` points on average (0 to 1).
+    pub fn add(&mut self, score: f64) {
+        self.deals += 1;
+        self.sum += score;
+        self.squares += score * score;
+    }
+
+    /// The deals played both ways.
+    pub const fn deals(&self) -> u64 {
+        self.deals
+    }
+
+    /// The mean score of a deal and its variance; none before the first deal.
+    fn mean_variance(&self) -> Option<(f64, f64, f64)> {
+        if self.deals == 0 {
+            return None;
+        }
+        let n = count(self.deals);
+        let mean = self.sum / n;
+        Some((n, mean, (self.squares / n - mean * mean).max(0.0)))
+    }
+
+    /// The mean score with half the width of its 95% interval.
+    pub fn score(&self) -> (f64, f64) {
+        self.mean_variance()
+            .map_or((0.5, 0.5), |(n, mean, variance)| {
+                (mean, 1.96 * (variance / n).sqrt())
+            })
+    }
+
+    /// The log-likelihood ratio of `sprt`'s H1 over its H0.
+    pub fn llr(&self, sprt: &Sprt) -> f64 {
+        self.mean_variance().map_or(0.0, |(n, mean, variance)| {
+            sprt.ratio(n, mean, variance.max(0.01))
+        })
+    }
+
+    /// What `sprt` accepts on these deals ([`Sprt::decide`]).
+    pub fn decide(&self, sprt: &Sprt) -> Option<bool> {
+        if self.deals < LEAST_DEALS {
+            return None;
+        }
+        sprt.verdict(self.llr(sprt))
     }
 }
 
@@ -118,6 +187,30 @@ mod tests {
         let score = (count(wins) + 0.5 * count(draws)) / count(games);
         let (low, high) = elo_interval(wins, draws, losses);
         assert!(low < elo(score) && elo(score) < high);
+    }
+
+    #[rstest]
+    #[case::mostly_split_deals(70, 25, 5, Some(true))]
+    #[case::even(250, 30, 30, Some(false))]
+    #[case::too_few(6, 5, 0, None)]
+    fn deals_played_both_ways_tell_more_than_their_games(
+        #[case] split: u64,
+        #[case] won: u64,
+        #[case] lost: u64,
+        #[case] expected: Option<bool>,
+    ) {
+        let mut pairs = Pairs::default();
+        for (deals, score) in [(split, 0.5), (won, 1.0), (lost, 0.0)] {
+            for _ in 0..deals {
+                pairs.add(score);
+            }
+        }
+        let sprt = Sprt::new(0.0, 50.0, 0.05, 0.05);
+        assert_eq!(pairs.decide(&sprt), expected);
+        let games = sprt.llr(2 * won + split, 0, 2 * lost + split);
+        assert!(pairs.llr(&sprt).abs() >= games.abs());
+        let (mean, half) = pairs.score();
+        assert!((0.0..=1.0).contains(&mean) && half < 0.5);
     }
 
     #[rstest]

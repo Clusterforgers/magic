@@ -25,13 +25,15 @@ pub use repair::{Repair, RepairClass};
 
 use std::collections::BTreeSet;
 
+use serde::{Deserialize, Serialize};
+
 use crate::card::{Card, Span};
 use crate::compile::{Clause, ClauseKind, compile};
 use crate::load::{Library, LoadError, slug};
 use crate::support::{Caps, PrintedCard, SupportRecord, support};
 
 /// How a clause of the printed text stands against the proposed abilities.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ClauseState {
     /// An ability is written back as this clause (`written_variants` equals it, or the keyword reader reads it).
     Reads {
@@ -62,7 +64,7 @@ pub enum ClauseState {
 }
 
 /// One clause of the printed text and where it stands.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClauseReport {
     /// The face.
     pub face: usize,

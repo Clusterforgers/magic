@@ -6,6 +6,10 @@ use clap::Parser;
 use mtg_cli::args::Cli;
 use mtg_cli::progress::Progress;
 
+/// A read-back is many small texts: this allocator takes about a fifth off its processor time (`docs/performance.md`, Cards to read).
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let cli = Cli::parse();

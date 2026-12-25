@@ -28,19 +28,25 @@
                         },
                         "then": [
                           {
-                            "May": {
+                            "Reflexive": {
                               "effects": [
-                                { "Exile": { "what": { "Bound": "top" }, "as": "impulse" } },
                                 {
-                                  "Rule": {
-                                    "rule": {
-                                      "MayCast": {
-                                        "from": "Exile",
-                                        "only": { "Bound": "impulse" },
-                                        "play": true
+                                  "May": {
+                                    "effects": [
+                                      { "Exile": { "what": { "Bound": "top" }, "as": "impulse" } },
+                                      {
+                                        "Rule": {
+                                          "rule": {
+                                            "MayCast": {
+                                              "from": "Exile",
+                                              "only": { "Bound": "impulse" },
+                                              "play": true
+                                            }
+                                          },
+                                          "duration": "UntilEndOfTurn"
+                                        }
                                       }
-                                    },
-                                    "duration": "UntilEndOfTurn"
+                                    ]
                                   }
                                 }
                               ]

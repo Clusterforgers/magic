@@ -36,16 +36,19 @@ async function lobby(deck: typeof SEAT_DECK | null) {
   }
   await send()
   await send()
-  return h.socket().sentTypes.filter((type) => type === 'Ready').length
+  return h
 }
 
 describe('starting on arrival', () => {
   it.each([
-    ['a game made to start', true, SEAT_DECK, 1],
-    ['a game made to start whose seat has no deck', true, null, 0],
-    ['any other game', false, SEAT_DECK, 0],
-  ])('%s', async (_, starts, deck, presses) => {
+    ['a game made to start, without showing its lobby', true, SEAT_DECK, 1, false],
+    ['a game made to start whose seat has no deck', true, null, 0, true],
+    ['any other game', false, SEAT_DECK, 0, true],
+  ])('%s', async (_, starts, deck, presses, shown) => {
     if (starts) startOnArrival(GAME_ID)
-    expect(await lobby(deck)).toBe(presses)
+    const h = await lobby(deck)
+    expect(h.socket().sentTypes.filter((type) => type === 'Ready')).toHaveLength(presses)
+    expect(document.querySelector('[data-slot="lobby-status"]') !== null).toBe(shown)
+    expect(document.querySelector('[data-slot="game-starting"]') !== null).toBe(!shown)
   })
 })

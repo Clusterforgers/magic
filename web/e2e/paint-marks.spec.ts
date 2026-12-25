@@ -1,7 +1,7 @@
 // Goal: every mark the table draws is really painted: against the picture without it each ring stands out by 3:1 on every side, each badge is whole, uncovered and readable and each look changes its card, in light and dark, with card pictures and without, on a desktop, a small window and a phone; two rings that can meet on one card differ by more than their colour; and the audit itself fails a mark that is covered, cut, faint or missing.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
-import { alike, faultsOf, paintsOf, tagAsked } from './paintAudit'
+import { alike, arrowFaults, arrowsOf, faultsOf, heldAt, paintsOf, tagAsked } from './paintAudit'
 import type { Mark, Paint } from './paintAudit'
 import { MARKS, withPictures } from './paintMarks'
 import type { MarkName } from './paintMarks'
@@ -55,11 +55,16 @@ async function audit(page: Page): Promise<{ faults: string[]; seen: MarkName[] }
 const SCENES: [string, string, MarkName[]][] = [
   ['a duel on your turn', 'seats=2&turn=you', ['turnFrame', 'turnPlate', 'tapped', 'stat', 'covered']],
   ['six seats in combat', 'seats=6&states=1', ['turnFrame', 'attacked', 'attackBadge', 'status', 'counter']],
-  ['an attack', 'seats=4&prompt=attack', ['legal', 'dimmed', 'defenderChosen']],
+  ['an attack', 'seats=4&prompt=attack', ['legal', 'dimmed', 'defenderChosen', 'stepNow', 'phaseNow']],
+  ['a crowded stack', 'seats=4&crowd=1', ['stackTop', 'stackMore']],
+  ['a clock that runs', 'seats=2&prompt=priority-clock', ['clock', 'stackTop', 'stackChip']],
+  ['seats that are out', 'seats=6&alone=1', ['out']],
+  ['a card that is phased out', 'seats=2&turn=you&phased=1&permanents=10', ['phasedOut']],
   ['targets', 'seats=4&prompt=targets', ['legal', 'target']],
   ['a trigger that asks', 'seats=2&turn=you&prompt=ask-may', ['asking']],
   ['a turn with a choice of plays', 'seats=4&prompt=priority-main', ['legal', 'turnFrame']],
   ['a boss fight', 'boss=0&rework=2', ['turnFrame']],
+  ['a pod with all it can say', 'seats=2&pod=uses.exile.effects.damage', ['pileUse', 'podMark', 'podDamage']],
   ['cards that hold something', 'seats=2&holds=1', ['status', 'doing', 'grant', 'foreign']],
   ['cards that are doing something', 'seats=4&doing=1', ['status', 'doing', 'counter', 'pile']],
 ]
@@ -83,6 +88,32 @@ for (const [name, query, wanted] of SCENES) {
     })
   }
 }
+
+for (const [name, query] of [
+  ['combat of four seats', 'seats=4'],
+  ['a crowd of attackers', 'seats=4&crowd=1'],
+  ['a boss fight', 'boss=1'],
+] as const)
+  for (const look of LOOKS)
+    test(`every arrow of ${name} can be followed (${look.theme}, ${look.pictures ? 'pictures' : 'text'}, ${look.size.width} px)`, async ({
+      page,
+    }) => {
+      await scene(page, query, look)
+      const arrows = await arrowsOf(page)
+      expect(arrows.length).toBeGreaterThan(0)
+      expect(arrows.flatMap(arrowFaults)).toEqual([])
+    })
+
+/** Moments of the endless pulses (900 ms there, 900 ms back), long after every other motion is over. */
+const MOMENTS = [90_000, 90_450, 90_900]
+
+for (const ms of MOMENTS)
+  test(`a mark that moves can be seen ${ms - 90_000} ms into its pulse`, async ({ page }) => {
+    await scene(page, 'seats=2&turn=you&prompt=ask-may', { theme: 'dark', pictures: false, size: DESKTOP })
+    const paints = await paintsOf(page, ALL, 12, '', heldAt(ms))
+    expect([...paints].flatMap(([mark, all]) => all.flatMap((paint) => faultsOf(mark, paint)))).toEqual([])
+    expect(paints.has(MARKS.asking)).toBe(true)
+  })
 
 test('reduced motion takes no mark away', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -169,6 +200,15 @@ const PROOFS: [string, Mark, string, RegExp | null][] = [
   ['a dimmed card', LOOK, card('opacity:.4;', badge('width:80px;height:120px;')), null],
   ['a card that is not dimmed', LOOK, card('', badge('')), /changes 0 %/],
 ]
+
+test('the audit judges an arrow that melts into the table', async ({ page }) => {
+  const arrow = (colour: string) =>
+    `<body style="margin:0;background:#04140c"><div data-slot="combat-overlay" style="position:absolute;inset:0"><svg width="400" height="300"><g class="combat-group" data-line="attack:1"><path class="combat-line" d="M 20 20 L 300 200" stroke="${colour}" stroke-width="3" fill="none"/><path class="combat-head" d="M 300 200 L 290 200 L 298 190 Z" fill="${colour}"/></g></svg></div></body>`
+  await page.setContent(arrow('#f0b840'))
+  expect((await arrowsOf(page)).flatMap(arrowFaults)).toEqual([])
+  await page.setContent(arrow('#0a2016'))
+  expect((await arrowsOf(page)).flatMap(arrowFaults).join()).toMatch(/0 % of its line.*its head/)
+})
 
 for (const [name, mark, html, fault] of PROOFS) {
   test(`the audit judges ${name}`, async ({ page }) => {

@@ -106,6 +106,7 @@ fn from_hand_suspended() -> Vec<Effect> {
             by_mana_value(EXILED),
             gains_unless_has(EXILED),
         ],
+        bind: None,
     }]
 }
 

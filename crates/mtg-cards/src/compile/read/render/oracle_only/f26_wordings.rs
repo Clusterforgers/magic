@@ -55,6 +55,7 @@ fn performed_split(ability: &Ability) -> Option<Ability> {
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         },
     ] = ability.effects()
     else {
@@ -70,6 +71,7 @@ fn performed_split(ability: &Ability) -> Option<Ability> {
         Effect::May {
             who: Ref::You,
             effects: vec![first.clone()],
+            bind: None,
         },
         Effect::If {
             condition: Condition::Performed,

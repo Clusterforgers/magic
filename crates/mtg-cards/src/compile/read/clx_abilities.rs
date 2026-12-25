@@ -67,6 +67,9 @@ impl Script<'_> {
                 found.extend(self.sized(body, place));
                 found.extend(self.static_changes(body, place));
                 found.extend(self.becomes(body, place));
+                if found.is_empty() {
+                    found.extend(self.static_named(body, place));
+                }
             }
             if kind == "Replacement" {
                 found.extend(self.enters_as_a_copy(body, place));
@@ -77,6 +80,9 @@ impl Script<'_> {
             }
             if kind == "CostModifier" {
                 found.extend(self.costs_less(body, place));
+                if found.is_empty() {
+                    found.extend(self.more_costs(body, place));
+                }
             }
             found.extend(self.as_long_as(kind, body, place));
         }
@@ -187,6 +193,10 @@ impl Script<'_> {
             fields.remove("targets");
             fields.insert("effects".to_owned(), json!([{ "Proliferate": {} }]));
         }
+        let limit = super::clz_piles::limit_words(kind, body);
+        if let (Some(_), Some(fields)) = (limit, frame.as_object_mut()) {
+            fields.remove("limit");
+        }
         let stood = Self::stood_whole(&json!({ kind: frame }));
         let mut found = Vec::new();
         let mut heads = self.heads(&stood, place);
@@ -221,6 +231,10 @@ impl Script<'_> {
             }) {
                 on.lets
                     .push((super::clx_amounts::HURT.to_owned(), json!("Triggering")));
+            }
+            for words in super::clz_amounts::event_amount(&body["when"]).unwrap_or_default() {
+                on.lets
+                    .push((super::clz_amounts::ABOUT.to_owned(), json!(words)));
             }
             for said in named {
                 on = on.saying(said.clone());
@@ -258,7 +272,9 @@ impl Script<'_> {
             };
             for on in starts {
                 for on in self.body(body, &on) {
-                    found.extend(self.follow(&tail, &stood, &on, false));
+                    for on in self.follow(&tail, &stood, &on, false) {
+                        found.extend(limit.map_or(Some(on.clone()), |words| self.lit(&on, words)));
+                    }
                 }
             }
         }
@@ -394,6 +410,14 @@ impl Script<'_> {
             }
         }
         if what.is_empty() && kind != "SpellCast" {
+            // "A permanent is returned to a player's hand": the player is the owner.
+            if kind == "ZoneChange" && body.get("to") == Some(&json!("Hand")) {
+                found.push(someone(
+                    &json!({ "OwnerOf": "Triggering" }),
+                    "player",
+                    false,
+                ));
+            }
             return found;
         }
         let is_this = what.iter().any(|item| item == "This");
@@ -453,9 +477,35 @@ impl Script<'_> {
         } else if opponents && kind != "DealsDamage" && !actor {
             let mut said = holder("opponent");
             said.now.truncate(1);
+            // "Put into an opponent's graveyard" names whose card it is.
+            if what.contains(&json!({ "OwnedBy": "Opponents" })) {
+                said.now.push(json!({ "OwnerOf": "Triggering" }));
+            }
             found.push(said);
+        } else if kind == "ZoneChange"
+            && body.get("to") == Some(&json!("Hand"))
+            && super::clx_groups::owner_in(what).is_none()
+            && !what
+                .iter()
+                .any(|item| item.get("ControlledBy").is_some() || item == "This")
+        {
+            // "Returned to a player's hand": the player is the owner.
+            found.push(someone(
+                &json!({ "OwnerOf": "Triggering" }),
+                "player",
+                false,
+            ));
+        } else if kind == "GroupAttacksAt"
+            && let Some(noun) = match body.get("at").and_then(Value::as_str) {
+                Some("EachPlayer") => Some("player"),
+                Some("Opponents") => Some("opponent"),
+                _ => None,
+            }
+        {
+            found.push(someone(&json!("Against"), noun, false));
         }
         found.push(object);
+        found.extend(Self::cle3_lone_target(kind, what));
         // "Becomes blocked by a creature, ... that creature": the blocker is named last.
         let by = list(body, "by");
         if kind == "BecomesBlocked" && !by.is_empty() {
@@ -536,10 +586,18 @@ impl Script<'_> {
                 "Static" => {
                     found.extend(self.static_changes(&rest, place));
                     found.extend(self.becomes(&rest, place));
+                    if found.is_empty() {
+                        found.extend(self.static_named(&rest, place));
+                    }
                 }
                 "Replacement" => found.extend(self.damage_changed(&rest, place)),
                 "Rule" => found.extend(self.permits(&rest, false, place)),
-                "CostModifier" => found.extend(self.costs_less(&rest, place)),
+                "CostModifier" => {
+                    found.extend(self.costs_less(&rest, place));
+                    if found.is_empty() {
+                        found.extend(self.more_costs(&rest, place));
+                    }
+                }
                 _ => {}
             }
             found

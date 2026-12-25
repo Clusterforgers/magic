@@ -171,6 +171,8 @@ pub struct AttemptLimits {
     pub favourite_writes_per_user: u32,
     /// Requests to the read endpoints one account may make inside `lobby_window`, lists, cards and verdicts alike.
     pub read_requests_per_user: u32,
+    /// Requests for player statistics one account may make inside `lobby_window`; every request counts.
+    pub stats_requests_per_user: u32,
     /// Marks and unmarks of cards to fix one account may make inside `window`; both count.
     pub fix_mark_writes_per_user: u32,
     /// Crash reports of the web client one address may send inside `lobby_window`; the rest are dropped.
@@ -192,6 +194,7 @@ impl Default for AttemptLimits {
             precon_requests_per_ip: 60,
             favourite_writes_per_user: 200,
             read_requests_per_user: 120,
+            stats_requests_per_user: 120,
             fix_mark_writes_per_user: 200,
             client_errors_per_ip: 10,
         }
@@ -433,9 +436,11 @@ impl ServerConfig {
     /// `MTG_DWELL_MS`, `MTG_REGISTRATION`, `MTG_ADMIN_USERNAME`, `MTG_COOKIE_SECURE`, `MTG_TRUSTED_PROXIES`, `MTG_SEED`,
     /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
     pub fn from_env() -> Result<ServerConfig, ConfigError> {
-        ServerConfig::from_lookup(|key| {
+        let mut config = ServerConfig::from_lookup(|key| {
             std::env::var_os(key).map(|value| value.to_string_lossy().into_owned())
-        })
+        })?;
+        config.game.words_ahead = true;
+        Ok(config)
     }
 
     /// Like [`ServerConfig::from_env`] with variables supplied by `lookup`; blank values count as unset.

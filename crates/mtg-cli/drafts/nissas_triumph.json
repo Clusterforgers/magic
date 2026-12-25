@@ -40,25 +40,8 @@
                     },
                     { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
                     { "Shuffle": {} }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "Type": "Planeswalker" },
-                          { "Subtype": "Nissa" },
-                          { "ControlledBy": "You" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "Search": {
                         "filter": [{ "Type": "Land" }],

@@ -380,7 +380,7 @@ const KASSANDRA: &str = "Name:Alpha\nTypes:Enchantment\nT:Mode$ DamageDone | Val
     BANNER,
     "Artifact — Equipment",
     "Creatures that share a color with equipped creature get +1/+1.\nEquip {2}",
-    Verdict::Unchecked
+    Verdict::Accepted
 )]
 #[case::type_of_equipped(
     BANNER,

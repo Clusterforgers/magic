@@ -51,10 +51,33 @@ describe('what it says', () => {
   })
 
   it('holds the line that says who the game waits for, as a polite live region, once the seat has answered', () => {
-    renderTable({ seats: 4, state: (state) => ({ ...state, pending: null }) })
+    renderTable({
+      seats: 4,
+      state: (state) => ({
+        ...state,
+        pending: null,
+        view: { ...must(state.view), priority: { holder: 1, passed: [] } },
+      }),
+    })
     const line = must(strip().querySelector<HTMLElement>('[data-slot="waiting-line"]'))
     expect(line).toHaveAttribute('aria-live', 'polite')
     expect(line).toHaveTextContent(/^Waiting for /)
+  })
+
+  it.each([
+    [[], /^Alice has priority$/],
+    [[1], /^Alice has priority · 1 passed$/],
+  ])('names this seat once while the server passes for it (%j passed)', (passed, words) => {
+    renderTable({
+      seats: 4,
+      state: (state) => ({
+        ...state,
+        pending: null,
+        view: { ...must(state.view), priority: { holder: 0, passed } },
+      }),
+    })
+    expect(strip().querySelector('[data-slot="waiting-line"]')).toHaveTextContent(words)
+    expect(strip().querySelector('[data-slot="priority"]')).toBeNull()
   })
 
   it('has the stack chips', () => {

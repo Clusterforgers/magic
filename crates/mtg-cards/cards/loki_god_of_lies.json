@@ -1,0 +1,49 @@
+{
+  "oracle_id": "6f72ce67-3c17-4338-904b-26e2bf4aecdc",
+  "name": "Loki, God of Lies",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Loki, God of Lies",
+      "oracle_fingerprint": "e39ea33d75eb297614e1ab2c77909bc0",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": {
+              "SpellCast": {
+                "what": [
+                  { "R114TargetsOnlyOne": [{ "Type": "Creature" }, { "In": "Battlefield" }] }
+                ],
+                "by": "You"
+              }
+            },
+            "effects": [
+              {
+                "Continuous": {
+                  "affected": "Against",
+                  "mods": [{ "SetController": "You" }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "If": {
+                  "condition": "YourTurn",
+                  "then": [
+                    { "Untap": { "what": "Against" } },
+                    {
+                      "Continuous": {
+                        "affected": "Against",
+                        "mods": [{ "AddKeyword": "Haste" }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

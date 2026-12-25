@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -12,8 +13,9 @@ use crate::assemble::{Assembled, assemble_record};
 use crate::card::{Card, ImplStatus, TokenFile};
 use crate::draft::{Draft, DraftRules, ReadState};
 use crate::pretty::pretty;
+use crate::proposal::ClauseReport;
 use crate::proposal::partial::{Mark, PartialProof};
-use crate::proposal::{ClauseReport, differing};
+use crate::read_backs::ReadBacks;
 use crate::support::{
     Caps, PrintedCard, Support, SupportRecord, drifted_support, held_back, support,
 };
@@ -177,9 +179,24 @@ pub struct Library {
     drafts: BTreeMap<String, Draft>,
     /// What was decided of each card asked about; a clone, which is changed before it is used, starts empty.
     decisions: Decisions,
+    /// What its rules and drafts read back as, shared with every clone and every library made of it.
+    read_backs: Arc<ReadBacks>,
 }
 
 impl Library {
+    /// The table of what rules read back as, shared by every library made of this one: what to fill it with and keep
+    /// of it elsewhere.
+    pub fn read_backs(&self) -> &ReadBacks {
+        &self.read_backs
+    }
+
+    /// This library with the table of read-backs of `other`, for one built apart from it.
+    #[must_use]
+    pub fn sharing_read_backs(mut self, other: &Library) -> Library {
+        self.read_backs = Arc::clone(&other.read_backs);
+        self
+    }
+
     /// Parses and validates the sources; every problem found is reported, not just the first.
     pub fn from_sources(sources: &[Source]) -> Result<Library, LoadErrors> {
         let mut library = Library::default();
@@ -544,8 +561,8 @@ impl Library {
         )
     }
 
-    /// The clauses a card's draft marked as differing reads back as other text, from its read sheet; kept like every
-    /// decision, since building the sheet costs milliseconds and the deck list asks for every card of every deck.
+    /// The clauses a card's draft marked as differing reads back as other text, as its read sheet shows them; kept
+    /// like every decision, since the deck list asks for every card of every deck.
     pub fn read_differs(
         &self,
         printed: &PrintedCard,
@@ -555,9 +572,31 @@ impl Library {
             printed,
             caps,
             |decided| decided.differs.clone(),
-            || crate::deck::differs_now(self, printed),
+            || self.differs_now(printed, caps),
             |decided, differs| decided.differs = Some(differs),
         )
+    }
+
+    /// What [`Library::read_differs`] answers, worked out again.
+    fn differs_now(&self, printed: &PrintedCard, caps: &Caps) -> Vec<crate::deck::ReadDiffers> {
+        self.draft(&printed.oracle_id)
+            .filter(|draft| draft.differs)
+            .map_or_default(|draft| {
+                crate::deck::shown_differs(printed, self.draft_differs(draft, printed, caps))
+            })
+    }
+
+    /// The clauses a card's current draft reads back as other text, whatever its mark; none for a card without one.
+    pub fn draft_reads_back(&self, printed: &PrintedCard, caps: &Caps) -> Vec<ClauseReport> {
+        self.draft(&printed.oracle_id)
+            .map_or_default(|draft| self.draft_differs(draft, printed, caps))
+    }
+
+    /// Whether what a card's current draft reads back as is held, so that its state costs next to nothing to say; a
+    /// card without a draft has nothing to read back.
+    pub fn draft_is_read_back(&self, printed: &PrintedCard) -> bool {
+        self.draft(&printed.oracle_id)
+            .is_none_or(|draft| self.read_backs.holds(&draft.card, printed))
     }
 
     /// What [`Library::draft_state`] answers, worked out again.
@@ -584,7 +623,7 @@ impl Library {
             printed,
             caps,
             |decided| decided.draft_differs.clone(),
-            || draft.differs(printed),
+            || self.read_backs.differing(&draft.card, printed),
             |decided, differs| decided.draft_differs = Some(differs),
         )
     }
@@ -630,7 +669,7 @@ impl Library {
             && self.generated.contains(id)
             && matches!(record.support, Support::Verified | Support::Partial)
         {
-            let differs = differing(card, printed);
+            let differs = self.read_backs.differing(card, printed);
             if !differs.is_empty() {
                 record = held_back(printed, Some(card), &differs);
             }
@@ -697,12 +736,14 @@ impl Library {
         )
     }
 
-    /// Takes over what `previous` decided of the cards whose draft is the same in both, so that a library built
-    /// again for a changed draft or verdict decides again only the cards that changed. `previous` must be built from
-    /// the same rules files and compiled rows (the same base of [`Library::with_drafts`]).
+    /// Takes over what `previous` decided of the cards whose rules and draft are the same in both, so that a library
+    /// built again for a changed compiled row, draft or verdict decides again only the cards that changed. `previous`
+    /// must be built from the same rules files.
     pub fn inherit_decisions(&self, previous: &Library) {
         self.decisions.inherit(&previous.decisions, |id| {
-            self.drafts.get(id) == previous.drafts.get(id)
+            self.cards.get(id) == previous.cards.get(id)
+                && self.generated.contains(id) == previous.generated.contains(id)
+                && self.drafts.get(id) == previous.drafts.get(id)
         });
     }
 

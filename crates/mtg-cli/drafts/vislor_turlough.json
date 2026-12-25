@@ -18,8 +18,22 @@
                     {
                       "Continuous": {
                         "affected": "This",
-                        "mods": [{ "SetController": { "Bound": "opponent" } }, "Goaded"],
+                        "mods": [{ "SetController": { "Bound": "opponent" } }],
                         "duration": "Forever"
+                      }
+                    },
+                    {
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": ["Goaded"],
+                        "duration": {
+                          "R113While": {
+                            "Matches": {
+                              "subject": "Affected",
+                              "selector": [{ "ControlledBy": { "Bound": "opponent" } }]
+                            }
+                          }
+                        }
                       }
                     }
                   ]

@@ -2,7 +2,14 @@
  * Made-up numbers for `/dev/support`: a month of daily snapshots rising to about 94.7%, a feed of each kind and about
  * 1,700 missing cards of every state, built the same way on every load.
  */
-import type { CardSupport, FeedEvent, MissingCards, MissingState, SupportPoint } from '@/protocol/generated'
+import type {
+  CardSupport,
+  FeedEvent,
+  MissingCards,
+  MissingState,
+  SupportPoint,
+  SupportStates,
+} from '@/protocol/generated'
 
 /** Marks the fixture in the page, so a production build can be checked for it. */
 export const SUPPORT_FIXTURE_MARKER = 'dev-support-fixture'
@@ -15,19 +22,37 @@ const DAY = 86_400_000
 const at = (day: number, hour = 3): string =>
   new Date(START + day * DAY + (hour - 3) * 3_600_000).toISOString().replace('.000', '')
 
+/** The states of `cards` of which `automatic` play, most of them verified; those left to the table are of every kind. */
+function spread(cards: number, automatic: number, read: number, unverified: number): SupportStates {
+  const left = cards - automatic
+  const waiting = Math.floor(left / 10)
+  const partial = Math.floor(left / 2)
+  const other = Math.floor(left / 50)
+  const manual = left - waiting - partial - other
+  return { verified: automatic - read - unverified, read, unverified, waiting, partial, manual, other }
+}
+
 /** The trend: one snapshot a day, the share rising unevenly. */
-export const FIXTURE_HISTORY: SupportPoint[] = Array.from({ length: DAYS }, (_, day) => ({
-  taken_at: at(day),
-  release: `v0.2.${100 + Math.floor(day / 2)}`,
-  cards: CARDS - (DAYS - 1 - day) * 8,
-  automatic: 28_900 + Math.round(day * 75 + 40 * Math.sin(day)),
-}))
+export const FIXTURE_HISTORY: SupportPoint[] = Array.from({ length: DAYS }, (_, day) => {
+  const cards = CARDS - (DAYS - 1 - day) * 8
+  const automatic = 28_900 + Math.round(day * 75 + 40 * Math.sin(day))
+  const read = 4_863 - (day - DAYS + 1) * 60
+  const unverified = 2_935 - (day - DAYS + 1) * 25
+  return {
+    taken_at: at(day),
+    release: `v0.2.${100 + Math.floor(day / 2)}`,
+    cards,
+    automatic,
+    states: spread(cards, automatic, read, unverified),
+  }
+})
 
 const last = FIXTURE_HISTORY[FIXTURE_HISTORY.length - 1] ?? {
   taken_at: at(0),
   release: null,
   cards: CARDS,
   automatic: 0,
+  states: spread(CARDS, 0, 0, 0),
 }
 
 const FEED: FeedEvent[] = [
@@ -143,13 +168,31 @@ export const FIXTURE_OVERVIEW: CardSupport = {
       return { verified: last.automatic - read - unverified, read, unverified, ...counts }
     })(),
     buckets: [
-      { label: 'top 100', cards: 100, verified: 92, automatic: 99 },
-      { label: 'top 500', cards: 500, verified: 431, automatic: 489 },
-      { label: 'top 1000', cards: 1_000, verified: 846, automatic: 972 },
-      { label: 'top 2000', cards: 2_000, verified: 1_640, automatic: 1_921 },
-      { label: 'top 5000', cards: 5_000, verified: 3_980, automatic: 4_760 },
-      { label: 'all ranked', cards: 31_000, verified: 21_900, automatic: 29_360 },
-      { label: 'no rank', cards: 1_116, verified: 722, automatic: 960 },
+      { label: 'top 100', cards: 100, verified: 92, automatic: 99, states: spread(100, 99, 5, 2) },
+      { label: 'top 500', cards: 500, verified: 431, automatic: 489, states: spread(500, 489, 39, 19) },
+      { label: 'top 1000', cards: 1_000, verified: 846, automatic: 972, states: spread(1_000, 972, 84, 42) },
+      {
+        label: 'top 2000',
+        cards: 2_000,
+        verified: 1_640,
+        automatic: 1_921,
+        states: spread(2_000, 1_921, 188, 93),
+      },
+      {
+        label: 'top 5000',
+        cards: 5_000,
+        verified: 3_980,
+        automatic: 4_760,
+        states: spread(5_000, 4_760, 520, 260),
+      },
+      {
+        label: 'all ranked',
+        cards: 31_000,
+        verified: 21_900,
+        automatic: 29_360,
+        states: spread(31_000, 29_360, 4974, 2486),
+      },
+      { label: 'no rank', cards: 1_116, verified: 722, automatic: 960, states: spread(1_116, 960, 159, 79) },
     ],
     missing: FIXTURE_MISSING.cards.length,
   },

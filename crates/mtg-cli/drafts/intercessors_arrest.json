@@ -8,6 +8,8 @@
       "oracle_fingerprint": "33beff068e085be633a3cf2143c08cbc",
       "abilities": [
         { "Keyword": { "Enchant": [] } },
+        { "Static": { "affected": "Attached", "mods": ["CantAttack", "CantBlock"] } },
+        { "Rule": { "rule": { "Cant": { "who": "Attached", "action": "Crew" } } } },
         {
           "Rule": {
             "rule": {

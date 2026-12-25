@@ -12,11 +12,13 @@
             "cost": [{ "Mana": "{1}{R}{R}" }, "Tap"],
             "effects": [
               { "Search": { "filter": [{ "Subtype": "Dragon" }], "as": "found" } },
-              { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
+              {
+                "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} }, "as": "moved" }
+              },
               { "Shuffle": {} },
               {
                 "Continuous": {
-                  "affected": { "Bound": "found" },
+                  "affected": { "Bound": "moved" },
                   "mods": [{ "AddKeyword": "Haste" }],
                   "duration": "UntilEndOfTurn"
                 }
@@ -24,7 +26,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
-                  "effects": [{ "Exile": { "what": { "Bound": "found" } } }]
+                  "effects": [{ "Exile": { "what": { "Bound": "moved" } } }]
                 }
               }
             ]

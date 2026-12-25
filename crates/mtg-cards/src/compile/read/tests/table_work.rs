@@ -65,3 +65,30 @@ fn the_bound_of_the_table_is_its_own(#[case] most: usize, #[case] worded: bool) 
     });
     assert_eq!(inside, Some(None));
 }
+
+/// A write that nobody waits for any more ends, and leaves nothing behind that changes a later write.
+#[rstest]
+#[case::a_wording(CAGEMAIL)]
+#[case::a_keyword(
+    r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Flying"}]}}"#
+)]
+fn a_halted_write_leaves_the_next_one_whole(#[case] json: &str) {
+    use mtg_core::halt::{Halt, caught, until};
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicBool;
+
+    let ability = ability(json);
+    let whole = written_variants(&ability);
+    let shown = crate::compile::rules_words(&ability);
+    let given_up = || Halt::when(Arc::new(AtomicBool::new(true)));
+    assert_eq!(
+        caught(|| until(given_up(), || written_variants(&ability))),
+        None
+    );
+    assert_eq!(
+        caught(|| until(given_up(), || crate::compile::rules_words(&ability))),
+        None
+    );
+    assert_eq!(written_variants(&ability), whole);
+    assert_eq!(crate::compile::rules_words(&ability), shown);
+}

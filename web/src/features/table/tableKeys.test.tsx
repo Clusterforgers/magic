@@ -1,4 +1,4 @@
-// Goal: on the whole table, Space passes once, Enter ends the turn (or passes once under Full Control), a tap of Control asks for the next window and Control with Shift for Full Control held, each only when nothing has the keyboard and no modifier spoils it, with Full Control off, next window or held, and with a Priority decision, another decision or none pending.
+// Goal: on the whole table, an arrow key lands on a lit card (the hand's first at priority), Space passes once, Enter ends the turn (or passes once under Full Control), a tap of Control asks for the next window and Control with Shift for Full Control held, each only when nothing has the keyboard and no modifier spoils it, with Full Control off, next window or held, and with a Priority decision, another decision or none pending.
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, DecisionKind, FullControlMode, Step, YieldUntil } from '@/protocol/generated'
@@ -99,6 +99,39 @@ describe('Space', () => {
     const { user, asked } = mount()
     await user.keyboard('{ >5/}')
     expect(asked).toEqual(['pass'])
+  })
+})
+
+describe('an arrow key', () => {
+  const focused = () => document.activeElement?.closest('[data-area]')?.getAttribute('data-area') ?? null
+  it.each(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])(
+    '%s lands on a card of the hand at priority',
+    async (key) => {
+      const { user, asked } = mount()
+      await user.keyboard(`{${key}}`)
+      expect(focused()).toBe('hand')
+      expect(asked).toEqual([])
+    },
+  )
+
+  it('lands on what the question lights before the hand', async () => {
+    const { user } = mount({ pending: 'blockers' })
+    await user.keyboard('{ArrowRight}')
+    const lit = document.querySelector('[data-area] button[data-highlight="legal"]')
+    expect(document.activeElement).toBe(
+      lit ?? document.querySelector('[data-area="hand"] button[data-object-id]'),
+    )
+  })
+
+  it.each([
+    ['a field has the keyboard', { focus: 'field' }, '{ArrowRight}'],
+    ['a button has the keyboard', { focus: 'button' }, '{ArrowRight}'],
+    ['a modifier is held', {}, '{Shift>}{ArrowRight}{/Shift}'],
+  ] satisfies [string, Case, string][])('goes nowhere while %s', async (_what, setup, keys) => {
+    const { user } = mount(setup)
+    const before = document.activeElement
+    await user.keyboard(keys)
+    expect(document.activeElement).toBe(before)
   })
 })
 

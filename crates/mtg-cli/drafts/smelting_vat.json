@@ -34,22 +34,65 @@
                       }
                     ]
                   },
-                  "count": { "min": 0, "max": 2 },
-                  "as": "kept"
+                  "count": { "min": 0, "max": 1 },
+                  "as": "first"
                 }
               },
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": {
-                        "Total": { "of": [{ "Is": { "Bound": "kept" } }], "stat": "ManaValue" }
-                      },
-                      "op": "Le",
-                      "right": { "Stat": { "of": "Paid", "stat": "ManaValue" } }
+                    "CountOf": {
+                      "subject": { "Bound": "first" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
-                  "then": [{ "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": {} } } }]
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "In": "Library" },
+                            { "Is": { "Bound": "top" } },
+                            { "Type": "Artifact" },
+                            { "Not": { "Type": "Creature" } },
+                            {
+                              "Compare": {
+                                "stat": "ManaValue",
+                                "op": "Le",
+                                "to": {
+                                  "Sum": [
+                                    { "Stat": { "of": "Paid", "stat": "ManaValue" } },
+                                    {
+                                      "Times": {
+                                        "by": -1,
+                                        "of": {
+                                          "Stat": {
+                                            "of": { "Bound": "first" },
+                                            "stat": "ManaValue"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            { "Not": { "Is": { "Bound": "first" } } }
+                          ]
+                        },
+                        "count": { "min": 0, "max": 1 },
+                        "as": "second"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Union": [{ "Bound": "first" }, { "Bound": "second" }] },
+                  "to": { "Battlefield": {} }
                 }
               },
               {

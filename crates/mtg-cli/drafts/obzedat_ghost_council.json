@@ -29,12 +29,16 @@
                       "DelayedTrigger": {
                         "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
                         "effects": [
-                          { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } },
+                          {
+                            "Move": {
+                              "what": { "Bound": "exiled" },
+                              "to": { "Battlefield": {} },
+                              "as": "moved"
+                            }
+                          },
                           {
                             "Continuous": {
-                              "affected": {
-                                "Arrived": { "of": { "Bound": "exiled" }, "zone": "Battlefield" }
-                              },
+                              "affected": { "Bound": "moved" },
                               "mods": [{ "AddKeyword": "Haste" }],
                               "duration": "Forever"
                             }

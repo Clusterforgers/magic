@@ -18,24 +18,22 @@ import type { Session, SessionDeps } from '@/play/session'
 import type { PlayState } from '@/play/store'
 import { tutorialOf } from '@/features/learn/tutorials'
 import { isLessonId } from '@/features/learn/course'
-import { LessonHost } from '@/features/learn/LessonHost'
 import { lessonSession } from '@/features/learn/lessonSession'
 import type { LessonSession } from '@/features/learn/lessonSession'
-import { FightEnd } from '@/features/delves/FightEnd'
-import { FightLobby } from '@/features/delves/FightLobby'
 import { useDeckPrefetch } from '@/features/cards/useDeckPrefetch'
+import { whenIdle } from '@/features/cards/prefetch'
 import type { PictureCard } from '@/protocol/generated'
-import { GameTable } from '@/features/table/GameTable'
 import { delvesApi as sharedDelves } from '@/net/delves'
 import type { DelvesApi } from '@/net/delves'
+import { useReady } from '@/features/table/lazyPart'
+import type { LazyPart } from '@/features/table/lazyPart'
 import { TableOptionsContext } from '@/features/table/tableOptions'
 import { connectionOf } from './connection'
 import { ConnectionNotice } from './ConnectionNotice'
 import { GameContext } from './gameContext'
-import { GameOver } from './GameOver'
-import { Lobby } from './Lobby'
 import { ReviewBar } from './ReviewBar'
 import { SeatLinkMissing } from './SeatLinkMissing'
+import { FIGHT_END, FIGHT_LOBBY, GAME_OVER, LESSON, LOBBY, TABLE } from './screens'
 import { ServerNotice } from './ServerNotice'
 import { WorkingNotice } from './WorkingNotice'
 import { useGameInfo } from './useGameInfo'
@@ -157,6 +155,7 @@ const screenState = (state: PlayState) => ({
   result: state.result,
   notice: state.notice,
   working: state.working,
+  waitingRoom: state.lobby !== null,
 })
 
 /** The name sent in `Join`: the one the host gave the seat when this tab made the game, else "Seat N". */
@@ -177,6 +176,20 @@ function useConnected(session: Session): void {
       session.disconnect()
     }
   }, [session])
+}
+
+/** A screen's code, whatever it takes. */
+type Screen = Pick<LazyPart<object>, 'load' | 'ready'>
+
+/** Loads the table while the page connects and, once a screen stands and the page is idle, the `end` of the game. */
+function useScreensAhead(standing: boolean, end: Screen, lesson: boolean): void {
+  useEffect(() => {
+    for (const screen of lesson ? [TABLE, LESSON] : [TABLE]) screen.load().catch(() => undefined)
+  }, [lesson])
+  useEffect(() => {
+    if (!standing) return
+    return whenIdle(() => void end.load().catch(() => undefined))
+  }, [standing, end])
 }
 
 function SeatedGame({
@@ -202,6 +215,7 @@ function SeatedGame({
   useConnected(session)
   useDeckPrefetch(
     useStore(session.store, (store) => (store.phase === 'over' ? NO_PICTURES : store.deckPictures)),
+    useStore(session.store, (store) => store.phase === 'lobby' && store.lobby !== null),
   )
   const state = useStore(session.store, useShallow(screenState))
   const lookup = useGameInfo(api, gameId, {
@@ -217,44 +231,61 @@ function SeatedGame({
     connection.kind === 'replaced' || connection.kind === 'stopped' || connection.kind === 'closed'
 
   // The screen is the game itself: the result, or what the seat sees once welcomed. Without one (still connecting,
-  // or the seat was lost), the connection notice is the whole page.
+  // or the seat was lost), the connection notice is the whole page. Each screen loads apart (`screens.ts`); the notice
+  // stays until its code is in.
   let screen: ReactElement | null = null
+  let part: Screen | null = null
   let title = connection.kind === 'closed' ? 'Game closed' : ended ? 'Disconnected' : 'Connecting'
   // A Delves boss fight has its own waiting room, and its end stays on the final table under its result until the
   // player goes on to the run (`FightEnd`).
   const delve = lookup.game?.delve ?? null
+  // A Welcome does not say whether the game runs: the waiting room's code is asked for once the roster or the lookup
+  // says it does not, so a visit to a running table never loads it.
+  const inLobby = state.waitingRoom || lookup.failed || lookup.missing || lookup.game?.started === false
   if (over && delve !== null && !watch) {
-    screen = <FightEnd delve={delve} />
+    part = FIGHT_END
+    screen = <FIGHT_END.Part delve={delve} />
     title = 'Game over'
   } else if (over && lesson !== null) {
     // A lesson ends on its final table under the coach's last card.
-    screen = <GameTable />
+    part = TABLE
+    screen = <TABLE.Part />
     title = 'Game over'
   } else if (over) {
     // The result closes for a look at the final table and its log, and comes back from the strip above them.
-    screen = review ? <GameTable /> : <GameOver onReview={() => setReview(true)} />
+    part = review ? TABLE : GAME_OVER
+    screen = review ? <TABLE.Part /> : <GAME_OVER.Part onReview={() => setReview(true)} />
     title = 'Game over'
   } else if (state.seat !== null && !ended) {
-    screen =
-      state.phase === 'playing' ? (
-        <GameTable />
-      ) : delve !== null ? (
-        <FightLobby delve={delve} client={delves} />
-      ) : (
-        <Lobby api={api} decks={decks} precons={precons} token={token} />
-      )
+    if (state.phase === 'playing') {
+      part = TABLE
+      screen = <TABLE.Part />
+    } else if (delve !== null) {
+      part = FIGHT_LOBBY
+      screen = <FIGHT_LOBBY.Part delve={delve} client={delves} />
+    } else {
+      part = LOBBY
+      screen = <LOBBY.Part api={api} decks={decks} precons={precons} token={token} />
+    }
     title = state.phase === 'playing' ? 'Game' : 'Lobby'
   }
+  const early = part === LOBBY && !inLobby
+  const loaded = useReady(early ? null : part)
+  if (early ? !LOBBY.ready() : !loaded) screen = null
+  useScreensAhead(screen !== null, delve !== null && !watch ? FIGHT_END : GAME_OVER, lesson !== null)
   usePageTitle(useTurnTitle(session.store, title, screen !== null && state.phase === 'playing'))
 
   const retry = (): void => {
     session.disconnect()
     session.connect()
   }
+  // Welcomed before the screen's code is in: still connecting, as far as the player can see.
+  const shown: typeof connection =
+    screen === null && (over || connection.kind === 'open') ? { kind: 'connecting' } : connection
   const connectionNotice =
-    connection.kind !== 'open' && !over ? (
+    shown.kind !== 'open' && (!over || screen === null) ? (
       <ConnectionNotice
-        connection={connection}
+        connection={shown}
         standalone={screen === null}
         missing={lookup.missing}
         via={token === undefined ? 'session' : 'link'}
@@ -304,7 +335,7 @@ function SeatedGame({
         <TableOptionsContext value={TUTORIAL_TABLE}>{screen}</TableOptionsContext>
       )}
       {lesson !== null && 'coach' in session && screen !== null && (state.phase === 'playing' || over) ? (
-        <LessonHost lesson={lesson} game={gameId} token={token} session={session} />
+        <LESSON.Part lesson={lesson} game={gameId} token={token} session={session} />
       ) : null}
     </GameContext>
   )

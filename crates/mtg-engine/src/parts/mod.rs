@@ -47,7 +47,7 @@ mod untap;
 pub(crate) use counters::after_removal;
 
 use mtg_cards::cost::{Alike, CostItem};
-use mtg_cards::refs::{Pred, Selector, ZoneKind};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::value::{Amount, CounterKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -55,6 +55,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use crate::choose::CardsTotal;
 use crate::error::IllegalAnswer;
 use crate::events::Event;
+use crate::object::ObjectRef;
 use crate::resolve::Scope;
 use crate::snapshot::{Snapshot, snapshot};
 use crate::state::GameState;
@@ -1219,13 +1220,51 @@ impl Payer<'_> {
             granter: self.granter,
             ..Scope::announcing(self.state, self.player, source.reference())
         };
+        let (named, filter) = self.clread16_named(filter);
         from.filter(|id| !self.barred.contains(id) && keep(*id))
             .filter(|id| {
                 self.state.object(*id).is_some_and(|object| {
-                    scope.selects(filter, object.reference()).unwrap_or(false)
+                    named.iter().all(|only| only.contains(&object.reference()))
+                        && scope.selects(&filter, object.reference()).unwrap_or(false)
                 })
             })
             .collect()
+    }
+
+    /// The objects each name in `filter` stands for while a resolution asks for the payment ("you may exile it": the
+    /// card that died), and the rest of the filter; a cost of announcing names nothing a resolution does.
+    fn clread16_named<'f>(
+        &self,
+        filter: &'f Selector,
+    ) -> (Vec<Vec<ObjectRef>>, std::borrow::Cow<'f, Selector>) {
+        let mut named = Vec::new();
+        if self.pays != crate::r4707_pay_costs::PaysFor::Effect {
+            return (named, std::borrow::Cow::Borrowed(filter));
+        }
+        let rest: Vec<Pred> = filter
+            .0
+            .iter()
+            .filter(|pred| {
+                let Pred::Is(
+                    name @ (Ref::Arrived { .. } | Ref::Triggering | Ref::Bound(_) | Ref::Target(_)),
+                ) = pred
+                else {
+                    return true;
+                };
+                match crate::resolve::clread16_named_now(self.state, name) {
+                    Some(objects) => {
+                        named.push(objects);
+                        false
+                    }
+                    None => true,
+                }
+            })
+            .cloned()
+            .collect();
+        if named.is_empty() {
+            return (named, std::borrow::Cow::Borrowed(filter));
+        }
+        (named, std::borrow::Cow::Owned(Selector(rest)))
     }
 }
 
@@ -1563,6 +1602,10 @@ impl Pick {
     pub(crate) fn text(&self) -> String {
         let text = self.r5518_kind_text();
         match self.alike {
+            // The words name the graveyard already: "Exile 2 creature cards from a single graveyard."
+            Some(Alike::R112SameOwner) => {
+                text.replace("from a graveyard", "from a single graveyard")
+            }
             Some(alike) => format!(
                 "{}{}",
                 text.trim_end_matches('.'),

@@ -11,7 +11,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
-            "if": "InCombat",
+            "if": { "AtTrigger": "InCombat" },
             "effects": [
               {
                 "DealDamage": {

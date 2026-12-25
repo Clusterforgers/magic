@@ -78,6 +78,7 @@ export function ManaPool({
     <div
       role="group"
       aria-label="Mana pool"
+      data-terse=""
       className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm', className)}
     >
       {held.map(({ type, count }) => {
@@ -92,7 +93,8 @@ export function ManaPool({
           >
             <ManaDot type={type} />
             <span className="font-semibold tabular-nums" aria-hidden="true">
-              ×{count}
+              <span data-words="">×</span>
+              {count}
             </span>
             {kept === null ? null : <Hourglass aria-hidden="true" className="size-3 text-muted-foreground" />}
             <span className="sr-only">
@@ -116,7 +118,8 @@ export function ManaPool({
           >
             <ManaDot type={type} />
             <span className="font-semibold tabular-nums" aria-hidden="true">
-              ×{count}
+              <span data-words="">×</span>
+              {count}
             </span>
             <Sparkles aria-hidden="true" className="size-3 text-muted-foreground" />
             <span className="sr-only">
@@ -136,7 +139,8 @@ export function ManaPool({
           <ManaDot type={type} />
           <Lock aria-hidden="true" className="size-3 text-muted-foreground" />
           <span className="font-semibold tabular-nums" aria-hidden="true">
-            ×{count}
+            <span data-words="">×</span>
+            {count}
           </span>
           <span className="sr-only">
             {count} {type.toLowerCase()}, restricted

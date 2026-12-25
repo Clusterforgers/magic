@@ -47,7 +47,9 @@ function expectScreenToMatch(container: HTMLElement, state: PlayState, step: str
   expect(container.querySelectorAll('[data-seat]'), step).toHaveLength(view.players.length)
   for (const player of view.players) {
     const panel = must(container.querySelector<HTMLElement>(`[data-seat="${player.seat}"]`), `${step}: panel`)
-    expect(panel.querySelector('[data-slot="life"]'), step).toHaveTextContent(`Life ${player.life}`)
+    expect(panel.querySelector('[data-slot="life"]'), step).toHaveTextContent(
+      player.lost === null ? `Life ${player.life}` : 'Out',
+    )
     expect(
       within(panel).getByRole('img', { name: zoneLabel('library', player.library.count) }),
       step,

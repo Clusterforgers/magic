@@ -72,8 +72,8 @@ describe('drawn and answered on the dev table', () => {
   it('costs-gift: a gift to each opponent, one at most, and the answer holds it', async () => {
     const game = table(4, 'costs-gift')
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Gift a card to player 2' }))
-    await user.click(screen.getByRole('button', { name: 'Gift a card to player 3' }))
+    await user.click(screen.getByRole('button', { name: 'Gift a card to Bo' }))
+    await user.click(screen.getByRole('button', { name: 'Gift a card to Cy' }))
     expect(document.querySelector('[data-slot="costs-problem"]')).not.toBeNull()
     await user.click(must(screen.getAllByRole('button', { name: 'Confirm costs' })[0]))
     expect(game.session.store.getState().pending).toBeNull()

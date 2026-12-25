@@ -1417,6 +1417,9 @@ pub struct CopyCounters {
 pub enum ReplaceBy {
     /// The number or amount in the event is multiplied.
     Multiply(u32),
+    /// The next damage event it covers is multiplied, and the shield ends ("the next time that source would deal damage
+    /// this turn, it deals double that damage instead"); only a shield uses it.
+    MultiplyNext(u32),
     /// The number or amount in the event is increased.
     Add(u32),
     /// The life lost is this many times as much (CR 614.1): "they lose twice that much life instead"; damage stays as it
@@ -1937,6 +1940,7 @@ impl ShieldShape {
                 ReplaceWhen::Damage { .. },
                 ReplaceBy::Prevent
                 | ReplaceBy::PreventNext
+                | ReplaceBy::MultiplyNext(_)
                 | ReplaceBy::PreventNextAnd(_)
                 | ReplaceBy::PreventHalfNext
                 | ReplaceBy::PreventAllButNext(_)

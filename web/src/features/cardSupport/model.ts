@@ -1,15 +1,9 @@
 /**
  * The words and numbers of the Card support page, as pure functions: the share line, the feed's lines, the words of the
- * newest daily check, the filter of the missing cards and the points of the trend.
+ * newest daily check, and the filter of the missing cards.
  */
 import { timeSince } from '@/lib/timeSince'
-import type {
-  FeedEvent,
-  MissingCardView,
-  MissingState,
-  RefreshCheck,
-  SupportPoint,
-} from '@/protocol/generated'
+import type { FeedEvent, MissingCardView, MissingState, RefreshCheck } from '@/protocol/generated'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -138,41 +132,4 @@ export function stateCounts(cards: readonly MissingCardView[]): Record<MissingSt
   const counts: Record<MissingState, number> = { waiting: 0, partial: 0, manual: 0, other: 0 }
   for (const card of cards) counts[card.state] += 1
   return counts
-}
-
-/** A point of the trend in the chart's box: x by time, y by share. */
-export interface TrendPoint {
-  /** 0 to `width`. */
-  x: number
-  /** 0 (top) to `height`. */
-  y: number
-  /** The share, 0 to 1. */
-  share: number
-  /** The snapshot it stands for. */
-  point: SupportPoint
-}
-
-/**
- * The trend's points in a `width` by `height` box: time runs left to right (one point at the middle), and the share
- * runs from `floor` at the bottom to 100% at the top, where `floor` is the lowest share rounded down to 5% below it.
- */
-export function trendPoints(
-  history: readonly SupportPoint[],
-  width: number,
-  height: number,
-): { points: TrendPoint[]; floor: number } {
-  const shares = history.map((p) => (p.cards > 0 ? p.automatic / p.cards : 0))
-  const lowest = shares.length === 0 ? 0 : Math.min(...shares)
-  const floor = Math.max(0, Math.floor((lowest - 0.01) * 20) / 20)
-  const times = history.map((p) => Date.parse(p.taken_at))
-  const first = times[0] ?? 0
-  const span = (times[times.length - 1] ?? 0) - first
-  const points = history.map((point, at) => {
-    const share = shares[at] ?? 0
-    const time = times[at] ?? first
-    const x = span > 0 ? ((time - first) / span) * width : width / 2
-    const y = height - ((share - floor) / (1 - floor || 1)) * height
-    return { x, y, share, point }
-  })
-  return { points, floor }
 }

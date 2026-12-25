@@ -19,13 +19,14 @@
               {
                 "Move": {
                   "what": { "Bound": "found" },
-                  "to": { "Battlefield": { "tapped": true } }
+                  "to": { "Battlefield": { "tapped": true } },
+                  "as": "moved"
                 }
               },
               { "Shuffle": {} },
               {
                 "Continuous": {
-                  "affected": { "Bound": "found" },
+                  "affected": { "Bound": "moved" },
                   "mods": [
                     { "SetPT": { "power": 0, "toughness": 0 } },
                     { "SetColors": ["Green", "Blue"] },
@@ -37,7 +38,7 @@
               },
               {
                 "PutCounters": {
-                  "on": { "Bound": "found" },
+                  "on": { "Bound": "moved" },
                   "counter": "+1/+1",
                   "count": {
                     "Tally": {

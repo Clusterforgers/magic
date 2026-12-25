@@ -58,6 +58,8 @@ pub struct ReadQueue {
     pub title: String,
     /// The cards, by popularity (`rank`) within each state.
     pub cards: Vec<ReadQueueCard>,
+    /// How many more drafts are still being judged for the list of every card; 0 when the list is whole.
+    pub judging: u32,
 }
 
 /// The account's own verdict on a card.

@@ -50,8 +50,10 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "PutCounters": { "on": { "Bound": "exiled" }, "counter": "+1/+1" } }],
-                  "otherwise": [{ "Tap": { "what": { "Bound": "exiled" } } }]
+                  "then": [
+                    { "PutCounters": { "on": { "Bound": "exiled_moved" }, "counter": "+1/+1" } }
+                  ],
+                  "otherwise": [{ "Tap": { "what": { "Bound": "exiled_moved" } } }]
                 }
               }
             ]

@@ -10,7 +10,31 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep" } },
-            "targets": [{ "what": { "ChosenBy": { "who": "ActivePlayer", "what": "Player" } } }],
+            "targets": [
+              {
+                "what": {
+                  "ChosenBy": {
+                    "who": "ActivePlayer",
+                    "what": {
+                      "PlayerAmong": {
+                        "PlayersWhere": {
+                          "who": { "OpponentsOf": "ActivePlayer" },
+                          "test": {
+                            "Compare": {
+                              "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                              "op": "Gt",
+                              "right": {
+                                "Count": [{ "Type": "Land" }, { "ControlledBy": "ActivePlayer" }]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "effects": [
               {
                 "If": {

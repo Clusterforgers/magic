@@ -63,7 +63,13 @@ pub fn mp3_mana_trigger(ability: &Ability) -> Option<ManaTrigger<'_>> {
     };
     // "Its controller may add" is a `May` of that player around the one `AddMana`.
     let (effects, optional, chooser) = match effects.as_slice() {
-        [Effect::May { who, effects }] => (effects.as_slice(), true, Some(who)),
+        [
+            Effect::May {
+                who,
+                effects,
+                bind: None,
+            },
+        ] => (effects.as_slice(), true, Some(who)),
         all => (all, false, None),
     };
     let [

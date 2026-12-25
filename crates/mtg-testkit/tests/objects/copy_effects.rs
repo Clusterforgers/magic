@@ -5,7 +5,7 @@ use crate::common;
 
 use common::copying::{
     ability_copies, casts, game, hand, keep_targets_until_done, lands, life, pass_round, replays,
-    run, say, spell_copies,
+    run, spell_copies,
 };
 use common::pid;
 use mtg_cards::value::CounterKind;
@@ -137,14 +137,12 @@ fn each_copy_of_a_storm_spell_may_take_new_targets(
             break;
         }
         match &driver.decision()?.kind {
-            DecisionKind::YesNo(_) => {
+            DecisionKind::ChooseTargets(options) => {
+                assert_eq!((options.keeps, options.min, options.max), (true, 0, 1));
                 asked += 1;
                 // The first copy keeps its target, the second takes another.
-                say(&mut driver, asked == 2)?;
-            }
-            DecisionKind::ChooseTargets(options) => {
-                assert_eq!((options.min, options.max), (1, 1));
-                driver.answer(Answer::ChooseTargets(TargetChoice::Targets(vec![third])))?;
+                let chosen = if asked == 2 { vec![third] } else { Vec::new() };
+                driver.answer(Answer::ChooseTargets(TargetChoice::Targets(chosen)))?;
             }
             _ => pass_round(&mut driver, seats)?,
         }
@@ -326,21 +324,13 @@ fn strionic_resonator_copies_a_triggered_ability_with_new_targets_and_the_divisi
     driver.choose_targets(&[target])?;
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
     pass_round(&mut driver, seats)?;
-    let DecisionKind::YesNo(question) = &driver.decision()?.kind else {
-        panic!("{:?}", driver.decision()?.kind.name());
-    };
-    assert_eq!(
-        question.text,
-        "Choose new targets for the copy of Armament Corps?"
-    );
-    say(&mut driver, true)?;
     let DecisionKind::ChooseTargets(options) = &driver.decision()?.kind else {
         panic!("{:?}", driver.decision()?.kind.name());
     };
     assert_eq!(
         (options.min, options.max),
-        (1, 1),
-        "as many targets as the original"
+        (0, 1),
+        "as many targets as the original, or the one it has"
     );
     let bears = *options
         .legal

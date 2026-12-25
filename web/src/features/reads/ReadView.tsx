@@ -26,11 +26,22 @@ import { decksApi } from '@/net/decks'
 import { preconsApi } from '@/net/precons'
 import type { ReadsApi } from '@/net/reads'
 import type { ReadCard, ReadQueue, ReadVerdict } from '@/protocol/generated'
+import { JUDGING_RETRY_MS } from '@/features/precons/usePrecons'
 import { BulkApprove } from './BulkApprove'
 import { CheckCardView } from './CheckCardView'
 import { countLine, queueKey, queueWords, savePosition, savedPosition } from './model'
 import { ReadCardView } from './ReadCardView'
-import { nextOpen, progressOf, reviewItems, reviewKey, reviewLine, saveChecked, savedChecked } from './review'
+import { JudgingNote } from './JudgingNote'
+import {
+  grownQueue,
+  nextOpen,
+  progressOf,
+  reviewItems,
+  reviewKey,
+  reviewLine,
+  saveChecked,
+  savedChecked,
+} from './review'
 import type { Outcome } from './review'
 import { ReviewKeys, ReviewList } from './ReviewList'
 import { useCheckCards } from './useCheckCards'
@@ -50,17 +61,26 @@ function useQueue(api: Pick<ReadsApi, 'queue'>, target: ReadTarget | null) {
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let live = true
+    let again: ReturnType<typeof setTimeout> | undefined
     setLoad({ status: 'loading' })
-    api.queue(target).then(
-      (queue) => {
-        if (live) setLoad({ status: 'ready', queue })
-      },
-      (error: unknown) => {
-        if (live) setLoad({ status: 'error', error })
-      },
-    )
+    const read = (before: ReadQueue | null): void => {
+      api.queue(target).then(
+        (queue) => {
+          if (!live) return
+          const grown = before === null ? queue : grownQueue(before, queue)
+          setLoad({ status: 'ready', queue: grown })
+          if (grown.judging > 0) again = setTimeout(() => read(grown), JUDGING_RETRY_MS)
+        },
+        (error: unknown) => {
+          // A queue on show stays when reading it again fails.
+          if (live && before === null) setLoad({ status: 'error', error })
+        },
+      )
+    }
+    read(null)
     return () => {
       live = false
+      clearTimeout(again)
     }
     // `key` stands for the target, which a caller may rebuild on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -377,7 +397,7 @@ export function ReadView({
 
   const { queue } = load
   const progress = progressOf(items, done)
-  const finished = items.length > 0 && progress.done === progress.total
+  const finished = items.length > 0 && progress.done === progress.total && queue.judging === 0
   const words = queueWords(target, queue.title)
   const shownItem = index < 0 ? undefined : items[index]
   const ownDecks = target !== null && !('precon' in target)
@@ -427,6 +447,7 @@ export function ReadView({
           )}
         </div>
       </header>
+      <JudgingNote count={queue.judging} />
       {keysShown && !finished && items.length > 0 ? (
         <div className="surface p-3">
           <ReviewKeys id="review-keys" />
@@ -456,7 +477,7 @@ export function ReadView({
         <Loading label={`Looking for cards ${BY_HAND}…`}>
           <Skeleton className="h-40 w-full" />
         </Loading>
-      ) : items.length === 0 || finished ? (
+      ) : items.length === 0 && queue.judging > 0 ? null : items.length === 0 || finished ? (
         <EmptyState
           icon={BookOpenIcon}
           mark={anchor('review.empty')}

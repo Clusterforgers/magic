@@ -27,21 +27,34 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [{ "AddKeyword": "Flying" }],
-            "condition": {
-              "CountOf": {
-                "subject": {
-                  "Each": [
-                    { "Type": "Creature" },
-                    { "In": "Exile" },
-                    { "HasCounter": { "Other": "blood" } }
+            "mods": [
+              {
+                "KeywordsOf": {
+                  "from": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "In": "Exile" },
+                      { "HasCounter": { "Other": "blood" } }
+                    ]
+                  },
+                  "keywords": [
+                    "Flying",
+                    "FirstStrike",
+                    "DoubleStrike",
+                    "Deathtouch",
+                    "Haste",
+                    "Hexproof",
+                    "Indestructible",
+                    "Lifelink",
+                    "Menace",
+                    { "Protection": [] },
+                    "Reach",
+                    "Trample",
+                    "Vigilance"
                   ]
-                },
-                "selector": [{ "HasKeyword": "Flying" }],
-                "op": "Ge",
-                "right": 1
+                }
               }
-            }
+            ]
           }
         }
       ]

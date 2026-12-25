@@ -27,7 +27,7 @@ function rolled(event: Event) {
 
 const ROLLS: readonly [Event, RegExp][] = [
   [{ DieRolled: { player: 1, sides: 20, result: 17 } }, /rolls a d20/],
-  [{ ManualRolled: { player: 0, kind: { Die: { sides: 6 } }, result: 4 } }, /rolls a d6/],
+  [{ ManualRolled: { player: 0, kind: { Die: { sides: 6 } }, result: 4 } }, /^You roll a d6/],
 ]
 
 describe('the moment of a die', () => {
@@ -97,7 +97,7 @@ describe('the moment of a coin', () => {
 
   it('a coin flipped by hand has no call', () => {
     rolled({ ManualRolled: { player: 0, kind: { Coin: {} }, result: 2 } })
-    const panel = screen.getByRole('region', { name: /flips a coin/ })
+    const panel = screen.getByRole('region', { name: /^You flip a coin/ })
     expect(panel.querySelector('[data-slot="coin-call"]')).toBeNull()
     act(() => void vi.advanceTimersByTime(COIN_FLIP_MS + 10))
     expect(panel.querySelector('[data-slot="coin-side"]')).toHaveTextContent('Tails')

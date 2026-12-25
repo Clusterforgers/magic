@@ -6,6 +6,7 @@ import {
   HandIcon,
   LayersIcon,
   ListChecksIcon,
+  MedalIcon,
   UsersIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -30,6 +31,7 @@ const ICONS: Record<AppTutorialId, LucideIcon> = {
   builder: LayersIcon,
   lobby: UsersIcon,
   review: ListChecksIcon,
+  stats: MedalIcon,
   manual: HandIcon,
   lexicon: BookOpenIcon,
 }

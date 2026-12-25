@@ -12,7 +12,7 @@ use crate::card::{Card, ImplStatus, Span};
 use crate::validate::used_primitives;
 
 /// A face of a card as imported (the strings Scryfall gives, kept as text).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct PrintedFace {
     /// Face name.
     pub name: String,
@@ -35,7 +35,7 @@ pub struct PrintedFace {
 }
 
 /// An oracle card as imported: what the rules file is checked against.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct PrintedCard {
     /// The Scryfall oracle id.
     pub oracle_id: String,
@@ -205,7 +205,7 @@ pub(crate) fn hex(bytes: &[u8]) -> String {
     })
 }
 
-fn digest(parts: &[&[u8]]) -> String {
+pub(crate) fn digest(parts: &[&[u8]]) -> String {
     let mut hasher = Sha256::new();
     for part in parts {
         hasher.update(part);

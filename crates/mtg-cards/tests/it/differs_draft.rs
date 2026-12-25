@@ -8,6 +8,7 @@ use crate::common::{Corpus, printed};
 use mtg_cards::card::Card;
 use mtg_cards::deck::{CardFacts, DeckLine, DeckZone, Legality, deck_report, differs_of};
 use mtg_cards::load::Library;
+use mtg_cards::read::{RowState, sheet};
 use mtg_cards::support::{Caps, PrintedCard, READBACK_DIFFERS, Support, read_hash};
 use mtg_cards::{DraftRules, ReadState};
 use mtg_core::color::ColorSet;
@@ -225,4 +226,52 @@ fn the_differing_clauses_a_library_keeps_are_those_it_would_read_again(
         differs_of(&kept, &reworded, &caps),
         differs_of(&fresh().0, &reworded, &caps)
     );
+}
+
+/// The clauses the deck check shows are the rows the read sheet marks, for drafts that say something else than the card
+/// (each card with the rules of a card some places on).
+#[test]
+fn the_shown_clauses_are_the_differing_rows_of_the_sheet() {
+    let corpus = Corpus::repo().library();
+    let cards = printed();
+    let mut rows = Vec::new();
+    for (card, other) in cards.iter().zip(cards.iter().skip(7)).step_by(120) {
+        let Some(rules) = corpus.card(&other.oracle_id) else {
+            continue;
+        };
+        let mut rules = rules.clone();
+        rules.oracle_id.clone_from(&card.oracle_id);
+        rows.push(DraftRules {
+            oracle_id: card.oracle_id.clone(),
+            read_hash: read_hash(card, &rules),
+            rules: serde_json::to_value(&rules).unwrap(),
+            read: ReadState::Pending,
+            forge: false,
+            differs: true,
+            proof: None,
+        });
+    }
+    let (library, _) = Library::default().with_drafts(&rows);
+    let caps = Caps::everything();
+    let mut shown = 0;
+    for card in &cards {
+        let Some(draft) = library.draft(&card.oracle_id) else {
+            continue;
+        };
+        let marked: Vec<_> = sheet(&draft.card, card)
+            .rows
+            .into_iter()
+            .filter_map(|row| match row.state {
+                RowState::Differs { written } => Some((row.face, row.span, row.printed, written)),
+                _ => None,
+            })
+            .collect();
+        let listed: Vec<_> = differs_of(&library, card, &caps)
+            .into_iter()
+            .map(|row| (row.face, row.span, row.printed, row.written))
+            .collect();
+        assert_eq!(listed, marked, "{}", card.name);
+        shown += listed.len();
+    }
+    assert!(shown > 10, "only {shown} clauses differ");
 }

@@ -1,0 +1,208 @@
+number	slug	verdict	fault	fixed
+1629	ring_of_kalonia	right		
+1630	scholar_of_the_lost_trove	right		
+1631	momentum_breaker	right		
+1632	by_invitation_only	right		
+1633	phytotitan	right		
+1634	balthor_the_defiled	right		
+1635	vulpine_harvester	edge	the power of those still attacking, not of those that attacked	fixed
+1636	shallow_grave	right		
+1637	awaken_the_erstwhile	right		
+1638	panoptic_mirror	right		
+1639	phyrexian_dreadnought	right		
+1640	gollum_scheming_guide	right		
+1641	zurgo_and_ojutai	wrong	the Dragon returned is chosen from the player dealt damage, so none can be	fixed
+1642	belligerent_yearling	right		
+1643	hoarding_dragon	right		
+1644	furygale_flocking	right		
+1645	wizards_spellbook	right		
+1646	nahiri_the_lithomancer	right		
+1647	iroh_tea_master	right		
+1648	archfiend_of_spite	wrong	the option to sacrifice is open with fewer permanents than the damage	fixed
+1649	the_animus	right		
+1651	increasing_ambition	right		
+1652	guidelight_pathmaker	right		
+1653	captain_america_super_soldier	right		
+1654	vaevictis_asmadi_the_dire	right		
+1655	convert_to_slime	edge	a permanent destroyed as two targets counts twice	fixed
+1656	scrambleverse	right		
+1657	coveted_falcon	right		
+1661	sensational_spider_man	edge	a card is drawn after each counter, not all after the last	fixed
+1662	doom_reigns_supreme	right		
+1663	martha_jones	right		
+1664	flux	right		
+1665	bloodspore_thrinax	right		
+1666	standstill	edge	with teams a teammate of the caster draws	fixed
+1667	ursine_monstrosity	right		
+1668	jaya_ballard	right		
+1669	echo_perceptive_prodigy	right		
+1670	bonecache_overseer	right		
+1671	geths_summons	right		
+1672	neriv_crackling_vanguard	right		
+1673	jaces_machinations	wrong	the sentence on Jace loyalty abilities at instant speed is missing	fixed (GameRule Clread13LoyaltyAnyTimeOf)
+1674	transmogrify	edge	an order for the bottom is asked just before the shuffle	fixed in the engine: no order is asked just before the libraries are shuffled (13 drafts, riptide_shapeshifter, thicket_elemental); Verified
+1675	technodrome	right		
+1676	aphelia_viper_whisperer	right		
+1677	ghireds_belligerence	right		
+1678	suppressor_skyguard	edge	with teams a teammate counts as another opponent	fixed
+1679	memories_returning	right		
+1680	trepanation_blade	right		
+1681	capital_punishment	right		
+1683	scion_of_halaster	right		
+1684	shantotto_tactician_magician	right		
+1685	eater_of_virtue	wrong	only flying is passed on, not the twelve other keywords	fixed; rayami_first_of_the_fallen, urborg_scavengers, death_mask_duplicant and escaped_shapeshifter had the same
+1686	crackling_spellslinger	right		
+1688	power_sink	wrong	unspent mana is not lost, and lands without mana abilities are tapped too	fixed
+1689	the_horus_heresy	wrong	with several opponents more than one creature of each may be taken	fixed
+1690	dead_mans_chest	right		
+1691	loki_lord_of_misrule	right		
+1692	shellshock	right		
+1693	technomancer	edge	a choice over mana value 6 in all returns nothing	fixed
+1694	gales_redirection	right		
+1695	thieves_auction	right		
+1699	panoptic_projektor	right		
+1700	tempt_with_reflections	right		
+1703	full_flowering	right		
+1704	the_kenriths_royal_funeral	right		
+1706	spiders_man_heroic_horde	right		
+1707	twisted_sewer_witch	right		
+1708	steal_the_show	right		
+1709	namor_the_sub_mariner	right		
+1710	saheeli_filigree_master	edge	the emblem pumps artifacts that are no creatures	fixed; Verified
+1712	acolyte_of_bahamut	right		
+1713	ed_e_lonesome_eyebot	edge	attacking creatures of teammates are not counted	fixed
+1714	gaddock_teeg	right		
+1716	valduk_keeper_of_the_flame	edge	no attachments are counted once it has left	left: clread13a
+1717	sphinx_ambassador	right		
+1718	calamity_bearer	right		
+1720	disa_the_restless	right		
+1721	browbeat	right		
+1722	swarming_goblins	right		
+1723	resolute_archangel	right		
+1724	fire_lord_ozai	right		
+1725	power_artifact	right		
+1726	swooping_pteranodon	right		
+1727	saheeli_radiant_creator	right		
+1728	inside_information	right		
+1729	ajani_outland_chaperone	edge	an order for the bottom is asked just before the shuffle	fixed in the engine: no order is asked just before the libraries are shuffled (13 drafts, riptide_shapeshifter, thicket_elemental)
+1730	the_cauldron_of_eternity	right		
+1731	the_night_of_the_doctor	right		
+1732	savage_summoning	right		
+1734	whiskervale_forerunner	right		
+1735	jadelight_spelunker	right		
+1737	illuna_apex_of_wishes	right		
+1738	elrond_of_the_white_council	right		
+1739	dragons_approach	right		
+1740	cleopatra_exiled_pharaoh	right		
+1741	candlekeep_inspiration	right		
+1742	aluren	right		
+1743	the_dominion_bracelet	right		
+1746	death_in_heaven	wrong	chapter III is missing	fixed
+1747	sorin_grim_nemesis	right		
+1748	talions_messenger	right		
+1749	voice_of_resurgence	right		
+1751	the_ur_sphinx	right		
+1752	nissa_worldwaker	right		
+1753	avalanche_of_sector_7	wrong	mana abilities of an artifact do not trigger it	fixed
+1754	netherborn_altar	right		
+1755	bygone_marvels	right		
+1756	diviners_portent	right		
+1757	pox	right		
+1759	special_move	right		
+1760	rankle_and_torbran	right		
+1762	daxos_the_returned	right		
+1764	one_last_job	right		
+1765	one_with_the_kami	right		
+1766	nashi_searcher_in_the_dark	right		
+1768	kethek_crucible_goliath	right		
+1769	hunted_by_the_family	right		
+1770	counterpoint	right		
+1771	nico_minoru_runaway	right		Verified
+1772	sanctum_prelate	right		
+1773	anowon_the_ruin_thief	right		
+1774	ghouls_night_out	right		
+1775	nephalia_academy	right		
+1776	curse_of_echoes	right		
+1777	dimir_charm	right		
+1778	monk_class	right		
+1779	michelangelo_improviser	edge	the creature and the land enter one after the other	fixed
+1781	prossh_skyraider_of_kher	right		
+1782	karai_future_of_the_foot	right		
+1783	taigam_ojutai_master	right		
+1784	garna_the_bloodflame	right		
+1785	glissas_retriever	right		
+1786	fblthp_impossibly_lost	right		
+1788	penance	right		
+1789	chancellor_of_the_annex	wrong	in answer to a second spell the first is let go; only one opponent's first spell triggers it	fixed (OpeningReveal only_if: a trigger for each opponent)
+1790	runechanters_pike	right		Verified
+1791	omen_machine	wrong	the cast is an offer, not "if able"	fixed with wild_evocation
+1792	fury_charm	right		
+1793	weatherlight_compleated	right		
+1794	sentinel_tower	wrong	spells cast after that spell are counted too	fixed
+1795	dauntless_bodyguard	right		
+1796	mishras_command	right		
+1798	saheeli_the_gifted	right		
+1799	mythos_of_nethroi	right		
+1800	mind_funeral	right		Verified
+1801	winter_cynical_opportunist	right		
+1802	overabundance	right		
+1804	sail_into_the_west	right		
+1805	enigma_sphinx	right		
+1806	missy	right		
+1808	desperate_plea	right		
+1809	eivor_wolf_kissed	right		
+1811	sivriss_nightmare_speaker	right		
+1812	ghost_of_ramirez_depietro	right		
+1814	abstract_performance	right		
+1815	saving_grace	right		
+1816	timothar_baron_of_bats	right		
+1817	watcher_of_hours	right		
+1818	protector_of_the_wastes	right		
+1820	restorative_technique	right		
+1821	mogg_assassin	right		
+1822	breakthrough	right		
+1823	rasaad_yn_bashir	right		
+1824	herald_of_amity	right		
+1825	lizard_connorss_curse	right		
+1826	winter_misanthropic_guide	right		
+1827	bontu_the_glorified	right		
+1830	hildibrand_manderville_gentlemans_rise	wrong	dead it can never be cast: the permission names the creature that left the battlefield	fixed in the engine with mosswood_dreadknight and heaven_sent
+1831	forgers_foundry	right		
+1832	aspiring_champion	edge	an order for the bottom is asked just before the shuffle	fixed in the engine: no order is asked just before the libraries are shuffled (13 drafts, riptide_shapeshifter, thicket_elemental)
+1834	animal_friend	right		
+1835	rex_cyber_hound	right		
+1836	isildurs_fateful_strike	right		
+1838	garruk_curse_breaker	right		
+1839	noggle_the_mind	right		
+1840	smite_the_deathless	right		
+1841	longstalk_brawl	right		
+1842	bronze_bombshell	right		
+1843	secret_salvage	right		
+1846	ria_ivor_bane_of_bladehold	right		
+1847	dwarven_scorcher	right		
+1848	experimental_lab_staff_room	right		
+1849	vesuvan_drifter	right		
+1851	boreas_charger	right		
+1852	baneful_omen	right		
+1854	mornsong_aria	right		
+1855	radiant_scrollwielder	right		
+1856	smoke_spirits_aid	edge	the token deals the damage, not the creature	fixed
+1857	septic_rats	right		
+1858	the_grim_captains_locker	right		
+1859	increasing_confusion	right		
+1860	flickerform	right		
+1861	northampton_farm	edge	a card that is no creature card can be returned	fixed
+1862	holy_avenger	edge	the Aura goes to the creature equipped now, not to the one that dealt the damage	fixed
+1863	heroic_feast	right		
+1864	wave_of_rats	right		
+1865	curse_of_surveillance	right		
+1866	identity_thief	right		
+1867	wheel_of_potential	wrong	the cards exiled are those of the last player only	fixed
+1868	blizzard_brawl	right		
+1870	spell_queller	right		
+1872	angrath_the_flame_chained	right		
+1876	scarlet_witch_chaotic_avenger	right		
+1877	alacrian_armory	right		
+1878	yosei_the_morning_star	wrong	the skipped untap step is missing	fixed; ivory_gargoyle and molten_firebird had the same; Verified
+1879	wild_evocation	wrong	the cast is an offer, not "if able"	fixed with omen_machine
+1880	lucy_maclean_positively_armed	wrong	the controller of the token may be the target	fixed; oath_of_lieges had the same

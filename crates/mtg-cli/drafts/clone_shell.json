@@ -27,7 +27,12 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
             "effects": [
-              { "Reveal": { "what": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] } } },
+              {
+                "R406TurnUpExiled": {
+                  "what": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "as": "turned"
+                }
+              },
               {
                 "Move": {
                   "what": {

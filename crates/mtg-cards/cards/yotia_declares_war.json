@@ -1,7 +1,7 @@
 {
   "oracle_id": "4ce785b9-aee0-4ac6-ab20-ee20d0551be4",
   "name": "Yotia Declares War",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Yotia Declares War",
@@ -30,9 +30,46 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this triggered ability by hand",
-            "span": { "start": 243, "end": 379 }
+          "Triggered": {
+            "when": { "Chapter": { "number": 2 } },
+            "effects": [
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [{ "Type": "Artifact" }, "Untapped", { "ControlledBy": "You" }]
+                  },
+                  "count": {
+                    "min": 0,
+                    "max": {
+                      "Count": [{ "Type": "Artifact" }, "Untapped", { "ControlledBy": "You" }]
+                    }
+                  },
+                  "as": "chosen"
+                }
+              },
+              { "Tap": { "what": { "Bound": "chosen" }, "as": "tapped" } },
+              {
+                "Reflexive": {
+                  "targets": [
+                    {
+                      "what": {
+                        "Object": [
+                          { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }
+                        ]
+                      }
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "DealDamage": {
+                        "to": { "Target": 0 },
+                        "amount": { "CountOf": { "of": { "Bound": "tapped" }, "filter": [] } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {

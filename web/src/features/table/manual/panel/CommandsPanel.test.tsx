@@ -8,6 +8,8 @@ import { card } from '@/test-utils/cards'
 import { renderTable } from '@/test-utils/tableHarness'
 import { CommandsPanel } from './CommandsPanel'
 
+// The panel draws in the first pass once its code is in.
+
 const WIDE = { width: 1600, height: 1000 }
 
 function panelTable(

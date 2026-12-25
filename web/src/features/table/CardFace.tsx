@@ -22,7 +22,7 @@ import type { CombatRole, Frame, Links, StatusChip } from './cardModel'
 import { FRAME, NARROW_PX, SIZE, TAP_MOTION } from './cardSize'
 import { faceMarks } from './faceMarks'
 import type { LaterMark } from './faceMarks'
-import { LEAST_SIGN_PX, LOW_FACE_PX, LOWEST_FACE_PX, rowsOf } from './faceRoom'
+import { LEAST_SIGN_PX, LOW_FACE_PX, LOWEST_FACE_PX, rowsOf, statWidth } from './faceRoom'
 import type { CardSize } from './cardSize'
 import { isUnattached } from '@/play/hosts'
 import { BackFace, ImageFace, useDrawnWidth } from './ImageFace'
@@ -35,7 +35,7 @@ import { ByHandMark } from './manual/ByHand'
 import { clausesOf } from './manual/clauses'
 import { ReadMark, readWord } from './manual/ReadMark'
 import { ManaPips } from './ManaPips'
-import { GlyphMark, linkGlyph, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
+import { GlyphMark, linkGlyph, lowMarks, noteGlyph, statusGlyph, turnedMarks } from './narrowMarks'
 import { statBadge } from './overlay'
 import { usePrinted } from './printed'
 import { noteLead } from './revealed'
@@ -102,6 +102,8 @@ const PILE = 'shadow-[2px_2px_0_0_var(--color-border-strong),4px_4px_0_0_var(--c
 
 // What the borders of a face, and the margins and padding of its slot, take from the width of a row of marks.
 const SLOT_SIDES_PX = { plain: 8, card: 10 }
+// The by-hand mark of a low face with its gap.
+const BY_HAND_PX = 18
 // What the borders of a face and the padding of its name take from the width of a line of its name or its cost.
 const NAME_SIDES_PX = { plain: 14, card: 20 }
 // What the plates of a token drawn as a card add to its height, and the one of its rules.
@@ -338,11 +340,15 @@ export function TextFace({
   const title = roomTitle(object.name, links?.doors)
   const priced = (full || (cost && !turned)) && shownCost !== null
   const drawnAs = card ? 'card' : 'plain'
-  const span = width - SLOT_SIDES_PX[drawnAs]
+  // Over the corner of the lowest face its number takes from the one row of marks, and so does the by-hand mark.
+  const number = turned && height < LOWEST_FACE_PX && statText !== null
+  const taken = number ? statWidth(String(statText)) - (card ? 4 : 10) : 0
+  const hand = number && clausesOf(object).length > 0 ? BY_HAND_PX : 0
+  const span = Math.max(0, width - SLOT_SIDES_PX[drawnAs] - taken - hand)
   const nameSides = NAME_SIDES_PX[drawnAs]
   const drawn = faceMarks(
     {
-      chips,
+      chips: number ? lowMarks(chips) : chips,
       doings: links?.doing ?? [],
       counters: counterChips(object),
       host: links?.host,
@@ -433,6 +439,7 @@ export function TextFace({
           // A low turned face has a few px of art: where not even one row fits, its marks drop out rather than show cut
           // in half, and the most important move beside the stat box (`TurnedMarks`).
           low && 'my-0 py-0 [container-type:size]',
+          hand > 0 && 'ps-4.5',
           low &&
             (size === 'compact'
               ? '[&>[data-slot]]:h-3 [&>[data-slot]]:leading-3 [&>:not([data-turned-marks])]:[@container(max-height:11.5px)]:hidden'

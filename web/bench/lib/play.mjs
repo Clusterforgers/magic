@@ -1,8 +1,8 @@
 /** Plays one flow on one version at one size and measures every step. */
-import { broughtIn, buttons, exposed, instrument, locate, moved, newWords, survey } from './page.mjs'
+import { broughtIn, buttons, exposed, focused, instrument, locate, moved, newWords, survey } from './page.mjs'
 import { expertTime } from './klm.mjs'
 import { account, answerFrom } from './account.mjs'
-import { seatGame } from './table.mjs'
+import { bridge, seatGame } from './table.mjs'
 
 export const SIZES = [
   { name: '1400x900', width: 1400, height: 900, touch: false },
@@ -17,6 +17,11 @@ const BUSY_MS = 2500
 const RESTS_MS = 1500
 const QUIET_MS = 120
 const HEARD_MS = 3000
+/**
+ * The least time between two presses, in ms. No player aims at the next control sooner, and the table takes no press on
+ * the pass button for 300 ms after a payment (`carryOver.ts`): a play faster than that measures the guard.
+ */
+const HAND_MS = 320
 const STORED = 'cookies,local_storage,indexeddb,cache_storage,service_workers'
 /** After how many looks at a target that is there and covered the script scrolls to it. */
 const HIDDEN_LOOKS = 12
@@ -56,8 +61,8 @@ async function settled(page, seen) {
 }
 
 /** Waits until the target can be pressed where it stands, and holds still there. */
-async function reach(page, locator, target) {
-  const until = Date.now() + COMES_MS
+async function reach(page, locator, target, comes = COMES_MS) {
+  const until = Date.now() + comes
   let last = null
   let seen = null
   let hidden = 0
@@ -145,8 +150,15 @@ export async function open(room, servers, flow, size) {
   if (flow.table !== undefined) {
     const game = await seatGame(servers, flow)
     seen.across = game.across
-    await page.goto(game.url)
-    await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
+    if (flow.watch === true) {
+      // The watcher holds no seat; the bench server has no accounts, so the page watches through your seat (`bridge`).
+      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket))
+      await page.goto(game.watch)
+      await page.locator('[data-region="table"], [data-seat]').first().waitFor({ timeout: 15_000 })
+    } else {
+      await page.goto(game.url)
+      await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
+    }
   } else {
     await page.goto(`${flow.dev === true ? servers.dev : servers.web}${flow.path}`)
   }
@@ -198,6 +210,47 @@ async function press(page, step, spot, size) {
   }
 }
 
+/** How many keys a walk to a target may take before the target counts as out of reach. */
+const FARTHEST = 60
+/** Where the answers of a question stand: the A key goes there. */
+const ANSWERS = '[data-coach="ask"] *, [data-slot="dock-answers"] *, [data-slot="prompt-actions"] *'
+
+const freeKeys = (page) => page.evaluate(() => [null, document.body].includes(document.activeElement))
+
+/**
+ * Goes to `locator` as a player who knows the keys does, and presses it: A to the answers, an arrow to the cards where
+ * the version has it (`arrows`), Tab from place to place, the arrows inside a group that is one stop (the hand, a row
+ * of cards). Answers how many keys it took.
+ */
+async function walk(page, locator, target, arrows) {
+  for (let keys = 0; keys < FARTHEST; keys += 1) {
+    const at = await locator.evaluate(focused, ANSWERS).catch(() => null)
+    if (at?.on === true) {
+      await page.keyboard.press('Enter')
+      return keys + 1
+    }
+    const leap =
+      keys > 0
+        ? undefined
+        : at?.answer === true
+          ? 'a'
+          : arrows && at?.card === true
+            ? 'ArrowRight'
+            : undefined
+    await page.keyboard.press(
+      leap !== undefined && (leap === 'a' || (await freeKeys(page))) ? leap : (at?.arrow ?? 'Tab'),
+    )
+  }
+  throw new Error(`"${target}" is more than ${FARTHEST} keys away`)
+}
+
+/** Presses the main button by its key where the table hears it, else walks to it. */
+async function go(page, locator, target, arrows) {
+  if (!(await freeKeys(page))) return walk(page, locator, target, arrows)
+  await page.keyboard.press('Space')
+  return 1
+}
+
 /** How often a target is pressed again while the control named after `until` stays off. */
 const AGAIN = 2
 
@@ -219,6 +272,8 @@ async function restless(page) {
  * a version whose first press only shows the card; everything else is one press.
  */
 export function stepOf(line) {
+  const chord = /^key (.*)$/.exec(line)
+  if (chord !== null) return { target: line, key: chord[1] }
   const again = /^(.*?) until (.*)$/.exec(line)
   if (again !== null) return { target: again[1], until: again[2] }
   const pasted = /^((?:field|css) .*?) << (.*)$/.exec(line)
@@ -249,7 +304,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
   try {
     // A list still on its way is not the start: the first target is there before anything is measured.
     const [opening] = stepsAt(way, size)
-    if (opening !== 'pass') {
+    if (opening !== 'pass' && stepOf(opening).key === undefined) {
       const there = locate(page, stepOf(opening).target).waitFor({ timeout: COMES_MS })
       await there.catch(() => undefined)
       await rested(page)
@@ -265,6 +320,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
     const lines = [...planned]
     const presses = []
     let opened = 0
+    let pressed = Number.NEGATIVE_INFINITY
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index]
       if (line === 'pass') {
@@ -274,9 +330,20 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
       }
       const step = stepOf(line === 'pass' ? 'css [data-slot="primary-action"]' : line)
       const locator = locate(page, step.target)
-      const spot = await reach(page, locator, step.target)
+      // Before the aim, not after it: a target that still moves is pressed where it stands then.
+      const early = pressed + HAND_MS - Date.now()
+      if (early > 0) await page.waitForTimeout(early)
+      const spot = step.key === undefined ? await reach(page, locator, step.target, flow.comes) : {}
       const marks = await page.evaluate(() => ({ ...window.__bench }))
-      await press(page, step, spot, size)
+      pressed = Date.now()
+      if (step.key !== undefined) {
+        await page.keyboard.press(step.key)
+        spot.keys = 1
+      } else if (flow.keyboard === true) {
+        const keys = await (line === 'pass' ? go : walk)(page, locator, step.target, way.arrows === true)
+        for (const one of ['x', 'y', 'size', 'box', 'scrolled']) delete spot[one]
+        spot.keys = keys
+      } else await press(page, step, spot, size)
       await settled(page, seen)
       const after = await surveyed(page)
       const now = await page.evaluate(() => ({ ...window.__bench }))

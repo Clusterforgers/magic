@@ -531,6 +531,7 @@ fn draw_counted_then_lose(ability: &Ability) -> Vec<String> {
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         },
     ] = effects.as_slice()
     else {

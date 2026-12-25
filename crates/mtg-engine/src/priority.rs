@@ -465,7 +465,10 @@ pub(crate) fn activation(
             .holds(condition)
             .unwrap_or(false)
     {
-        return Hindered(Unplayable::Restricted, Some(Why::OwnCondition));
+        return Hindered(
+            Unplayable::Restricted,
+            Some(crate::why::condition(object, condition)),
+        );
     }
     if let Some(why) = source_turns(state, object, &price) {
         return Hindered(Unplayable::Cost, Some(why));
@@ -921,13 +924,19 @@ thread_local! {
 /// priority decision allows, since walking the battlefield for every other option at each of them makes a loop that
 /// adds a permanent each cycle cost the square of its iterations.
 pub(crate) fn as_shortcut<T>(run: impl FnOnce() -> T) -> T {
-    let was = SHORTCUT.with(|on| on.replace(true));
-    let out = run();
-    SHORTCUT.with(|on| on.set(was));
-    out
+    /// Ends the shortcut, also when `run` is halted or panics.
+    struct Restore(bool);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            SHORTCUT.with(|on| on.set(self.0));
+        }
+    }
+    let _restore = Restore(SHORTCUT.with(|on| on.replace(true)));
+    run()
 }
 
-/// The options of a priority decision as a loop shortcut makes it: a pass, and nothing worked out.
+/// The options of a priority decision as a loop shortcut makes it, or a playout that reads none: a pass, and nothing worked
+/// out.
 fn shortcut_options() -> PriorityOptions {
     PriorityOptions {
         playable_lands: Vec::new(),

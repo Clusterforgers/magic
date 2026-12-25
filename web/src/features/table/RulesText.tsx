@@ -4,7 +4,7 @@
  * form for a screen reader and for copying, so the text reads the same without the pictures.
  */
 import { Crosshair } from 'lucide-react'
-import { KeywordText } from './Keyword'
+import { KeywordText } from './KeywordLater'
 import { rulesPieces, splitCost } from './rulesText'
 import { ManaMark, TapMark } from './SymbolText'
 

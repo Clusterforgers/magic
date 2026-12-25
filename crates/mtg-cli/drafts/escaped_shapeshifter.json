@@ -10,21 +10,20 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [{ "AddKeyword": "Flying" }],
-            "condition": {
-              "Compare": {
-                "left": {
-                  "Count": [
-                    { "Type": "Creature" },
-                    { "HasKeyword": "Flying" },
-                    { "Not": { "Named": "Escaped Shapeshifter" } },
-                    { "ControlledBy": "Opponents" }
-                  ]
-                },
-                "op": "Ge",
-                "right": 1
+            "mods": [
+              {
+                "KeywordsOf": {
+                  "from": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "Not": { "Named": "Escaped Shapeshifter" } },
+                      { "ControlledBy": "Opponents" }
+                    ]
+                  },
+                  "keywords": ["Flying", "FirstStrike", "Trample", { "Protection": [] }]
+                }
               }
-            }
+            ]
           }
         }
       ]

@@ -36,6 +36,7 @@ import { withHolds } from './holdsScene'
 import { withEquip } from './equip'
 import { withRevealed } from './revealScene'
 import { withPlayerCounters } from './countersScene'
+import { withPod } from './podScene'
 import { withOneVoice } from './blockedScene'
 import { detailRewound } from './detailScene'
 import { endedWith, withTeams } from './endScene'
@@ -318,6 +319,8 @@ export interface FixtureGameOptions extends FixtureOptions {
   spirit?: true
   /** With `boss`, how far the fight has come (`withReworkedBoss`): 1 before Phase 1 (the default), 2 with Phase 1 in force. */
   rework?: DevRework
+  /** The viewer's last creature is phased out (`withPhasedOut`). */
+  phased?: true
   /** No seat has a permanent (`withBareBoards`): the start of a fight. */
   bare?: true
   /** Every opponent but the last out of the game, the last with an empty board. */
@@ -330,6 +333,8 @@ export interface FixtureGameOptions extends FixtureOptions {
   crowd?: true
   /** The first opponent's revealed hand cards and top card, a revealed card of the viewer's and two notes join the table (`dev/revealScene.ts`). */
   reveal?: true
+  /** The cases of a player's pod on every seat, joined by dots (`dev/podScene.ts`). */
+  pod?: string | undefined
   /** Counters on every player join the table (`dev/countersScene.ts`). */
   counters?: true
   /** What resolved abilities leave behind joins the table (`dev/doingScene.ts`), on a table with fewer permanents unless it names a number. */
@@ -383,6 +388,30 @@ export function withBoss(moment: Fixture, minions: number, stage: DevRework = 1)
   const seats = players.map((player) => (player.seat >= boss ? 1 : 0))
   const house_rules = { ...moment.view.house_rules, teams: { mode: 'teams' as const, seats } }
   return withReworkedBoss({ ...moment, view: { ...moment.view, players, house_rules } }, stage)
+}
+
+/** The viewer's last creature phased out: a ghost of the table's own list, not of the battlefield. */
+export function withPhasedOut(moment: Fixture): Fixture {
+  const { view } = moment
+  const ghost = view.objects
+    .filter(
+      (object) => object.zone === 'Battlefield' && object.controller === view.viewer && object.power !== null,
+    )
+    .at(-1)
+  if (ghost === undefined || ghost.permanent === null) return moment
+  const permanent = { ...ghost.permanent, phased_out: true }
+  const cards = (view.battlefield.cards ?? []).filter((id) => id !== ghost.id)
+  return {
+    ...moment,
+    view: {
+      ...view,
+      objects: view.objects.map((object) =>
+        object.id === ghost.id ? { ...ghost, zone: 'PhasedOut', permanent } : object,
+      ),
+      battlefield: { count: cards.length, cards },
+      phased_out: [ghost.id],
+    },
+  }
 }
 
 /** A table at the start of a fight: no seat has a permanent and nothing is attacking. */
@@ -579,9 +608,11 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
         : withBoss(teamed, options.boss, options.rework)
   const spirited = options.spirit === true && options.boss !== undefined ? withSpirit(bossed) : bossed
   const bared = options.bare === true ? withBareBoards(spirited) : spirited
-  const lone = options.alone === true ? withLastStanding(bared) : bared
+  const ghosted = options.phased === true ? withPhasedOut(bared) : bared
+  const lone = options.alone === true ? withLastStanding(ghosted) : ghosted
   const voiced = name === 'priority-blocked' ? withOneVoice(lone) : lone
-  const left = options.turn === 'left' ? withActiveLeft(voiced) : voiced
+  const podded = options.pod === undefined ? voiced : withPod(voiced, options.pod)
+  const left = options.turn === 'left' ? withActiveLeft(podded) : podded
   const stood = options.standing === undefined ? left : withStanding(left, options.standing)
   const fixture =
     options.names === 'long' ? { ...stood, names: stood.names.map((_, at) => longName(at)) } : stood

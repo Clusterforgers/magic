@@ -162,6 +162,8 @@ pub(crate) const fn is_record(event: TallyEvent) -> bool {
     matches!(
         event,
         TallyEvent::Damaged
+            | TallyEvent::Crewed
+            | TallyEvent::R110TappedForCost
             | TallyEvent::R6100NoncombatDamaged
             | TallyEvent::Fought
             | TallyEvent::DealtExcess
@@ -231,6 +233,27 @@ impl Scope<'_> {
             }
         }
         i64::try_from(seen.len()).unwrap_or(i64::MAX) + hidden
+    }
+
+    /// The events of the kind this turn done to what `to` names by objects the filter selects, each as it was then
+    /// (`Amount::TallyTo`).
+    pub(crate) fn cle3_done_to(&self, event: TallyEvent, to: &[Target], filter: &Selector) -> i64 {
+        self.state
+            .tallies
+            .records
+            .iter()
+            .filter(|record| {
+                record.event == event && record.other.is_some_and(|other| to.contains(&other))
+            })
+            .filter(|record| self.dealt_as(record, filter))
+            .map(|record| {
+                if weighs(event) {
+                    i64::from(record.amount)
+                } else {
+                    1
+                }
+            })
+            .sum()
     }
 
     /// The most damage one source dealt this turn while one of `players` controlled it, its damage added up; a source

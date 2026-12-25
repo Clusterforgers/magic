@@ -42,26 +42,28 @@
                         "token": {
                           "Sized": {
                             "size": {
-                              "Sum": [
-                                {
-                                  "Stat": {
-                                    "of": { "Bound": "destroyed_artifact" },
-                                    "stat": "ManaValue"
+                              "Total": {
+                                "of": [
+                                  {
+                                    "AnyOf": [
+                                      { "Is": { "Bound": "destroyed_artifact" } },
+                                      { "Is": { "Bound": "destroyed_creature" } },
+                                      { "Is": { "Bound": "destroyed_enchantment" } }
+                                    ]
+                                  },
+                                  {
+                                    "AnyOf": [
+                                      { "In": "Battlefield" },
+                                      { "In": "Graveyard" },
+                                      { "In": "Exile" },
+                                      { "In": "Hand" },
+                                      { "In": "Library" },
+                                      { "In": "Command" }
+                                    ]
                                   }
-                                },
-                                {
-                                  "Stat": {
-                                    "of": { "Bound": "destroyed_creature" },
-                                    "stat": "ManaValue"
-                                  }
-                                },
-                                {
-                                  "Stat": {
-                                    "of": { "Bound": "destroyed_enchantment" },
-                                    "stat": "ManaValue"
-                                  }
-                                }
-                              ]
+                                ],
+                                "stat": "ManaValue"
+                              }
                             },
                             "token": {
                               "name": "Ooze",

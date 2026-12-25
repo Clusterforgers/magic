@@ -5,8 +5,11 @@ import { numberWord } from './choiceText'
 import { countOf } from './combatText'
 import { ordinal } from './orderText'
 
-/** From this many cards on offer a list gets a filter box. */
+/** Past this many cards on offer a list gets a search box. */
 export const FILTER_FROM = 12
+
+/** Past this many a search of a library gets one: fewer are all in sight, each with its number. */
+export const SEARCH_FROM = 6
 
 /** The cards on offer, each once, in the order offered. */
 export function distinctCards(from: readonly ObjectId[]): ObjectId[] {

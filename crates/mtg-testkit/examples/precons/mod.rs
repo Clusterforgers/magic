@@ -1,0 +1,286 @@
+//! Every Commander precon of the local card data (`MTG_CACHE_DIR`, as `mtg-cli fetch` fills it), its cards assembled as
+//! the server does: the rules files, else what the compiler writes, else the drafts of `mtg-cli`. The lists and the
+//! records of their cards are kept in `target/precons.jsonl` after the first run.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::File;
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use flate2::read::MultiGzDecoder;
+use mtg_cards::card::Card;
+use mtg_cards::draft::{DraftRules, ReadState};
+use mtg_cards::generated::{Generation, generate};
+use mtg_cards::load::{GeneratedRules, Library};
+use mtg_cards::support::{Support, read_hash};
+use mtg_cards::{CardDefinition, PrintedCard, builtin};
+use mtg_engine::GameSetup;
+use mtg_engine::format::Commander;
+use mtg_engine::rng::GameRng;
+use mtg_import::mtgjson::{PreconCard, parse_deck};
+use mtg_import::scryfall::{CardRecord, cards_jsonl};
+use mtg_testkit::corpus::printed_card;
+use serde_json::{Value, json};
+
+/// A precon as a game plays it.
+pub struct Precon {
+    pub name: String,
+    pub code: String,
+    pub commanders: Vec<Arc<CardDefinition>>,
+    pub cards: Vec<Arc<CardDefinition>>,
+    /// The cards the engine leaves to the table, whole or in part.
+    pub by_hand: Vec<String>,
+}
+
+/// A precon's list: each card's name, oracle id and copies.
+struct List {
+    name: String,
+    code: String,
+    commanders: Vec<(String, String, u64)>,
+    cards: Vec<(String, String, u64)>,
+}
+
+/// The lists, the rules and the printed cards they need; cards are assembled when a table first asks for them.
+struct Pool {
+    lists: Vec<List>,
+    printed: HashMap<String, PrintedCard>,
+    library: Library,
+    made: Mutex<HashMap<String, (Arc<CardDefinition>, Support)>>,
+}
+
+/// The files of `dir` whose name `takes`, by name.
+fn files(dir: &Path, takes: impl Fn(&str) -> bool) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| takes(&path.file_name().unwrap().to_string_lossy()))
+        .collect();
+    files.sort();
+    files
+}
+
+/// The kept file of the lists and records, written from the card data first when it is missing.
+fn kept() -> PathBuf {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/precons.jsonl");
+    if path.exists() {
+        return path;
+    }
+    let cache = std::env::var_os("MTG_CACHE_DIR").map_or_else(
+        || PathBuf::from(std::env::var_os("HOME").unwrap()).join(".cache/mtg-cli"),
+        PathBuf::from,
+    );
+    let mut wanted: BTreeSet<String> = BTreeSet::new();
+    let mut lists = Vec::new();
+    for file in files(&cache.join("mtgjson/decks"), |name| name.ends_with(".json")) {
+        let deck = parse_deck(File::open(file).unwrap()).unwrap();
+        if deck.commander.is_empty() {
+            continue;
+        }
+        let mut row = |cards: &[PreconCard]| {
+            let rows: Vec<Value> = cards
+                .iter()
+                .map(|card| {
+                    let id = card.oracle_id.as_ref().map_or_default(ToString::to_string);
+                    wanted.insert(id.clone());
+                    json!([card.name, id, card.count])
+                })
+                .collect();
+            rows
+        };
+        let (commanders, cards) = (row(&deck.commander), row(&deck.main_board));
+        lists.push(
+            json!({"name": deck.name, "code": deck.code, "commanders": commanders, "cards": cards}),
+        );
+    }
+    let bulks = files(&cache.join("scryfall"), |name| {
+        name.starts_with("oracle-cards")
+    });
+    let bulk =
+        MultiGzDecoder::new(File::open(bulks.last().expect("no oracle-cards file")).unwrap());
+    let mut names = BTreeSet::new();
+    let mut lines = Vec::new();
+    for line in BufReader::new(bulk).lines() {
+        let line = line.unwrap();
+        let Some(record) = record(&line) else {
+            continue;
+        };
+        names.extend(record.faces().map(|face| face.name.to_lowercase()));
+        names.insert(record.name.to_lowercase());
+        if wanted.contains(&record.oracle_id.to_string()) {
+            lines.push(line);
+        }
+    }
+    let mut out = File::create(path.with_extension("new")).unwrap();
+    writeln!(out, "{}", json!({"lists": lists, "names": names})).unwrap();
+    for line in lines {
+        writeln!(out, "{line}").unwrap();
+    }
+    std::fs::rename(path.with_extension("new"), &path).unwrap();
+    path
+}
+
+/// The card record of a line of the bulk file.
+fn record(line: &str) -> Option<CardRecord> {
+    cards_jsonl(line.as_bytes()).next()?.ok()
+}
+
+/// The drafts of the cards in `printed`, trusted as the server trusts them before any read.
+fn drafts(printed: &HashMap<String, PrintedCard>) -> Vec<DraftRules> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cli/drafts");
+    let mut rows = Vec::new();
+    for path in files(&dir, |name| name.ends_with(".json")) {
+        let text = std::fs::read_to_string(&path).unwrap();
+        let card: Card = serde_json::from_str(&text).unwrap();
+        let Some(printed) = printed.get(&card.oracle_id) else {
+            continue;
+        };
+        let meta = std::fs::read_to_string(dir.join("meta").join(path.file_name().unwrap()))
+            .ok()
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+            .unwrap_or_default();
+        let is = |key: &str| meta[key].as_bool().unwrap_or(false);
+        let forge = meta["source"] == "forge" && is("oracle_matches") && !is("differs");
+        rows.push(DraftRules {
+            oracle_id: card.oracle_id.clone(),
+            read_hash: read_hash(printed, &card),
+            rules: serde_json::from_str(&text).unwrap(),
+            read: if forge {
+                ReadState::Approved
+            } else {
+                ReadState::Pending
+            },
+            forge,
+            proof: serde_json::from_value(meta["proof"].clone()).ok(),
+            differs: is("differs"),
+        });
+    }
+    rows
+}
+
+fn read() -> Pool {
+    let mut lines = BufReader::new(File::open(kept()).unwrap()).lines();
+    let head: Value = serde_json::from_str(&lines.next().unwrap().unwrap()).unwrap();
+    let rows = |list: &Value| -> Vec<(String, String, u64)> {
+        let text = |value: &Value| value.as_str().unwrap().to_owned();
+        list.as_array()
+            .unwrap()
+            .iter()
+            .map(|card| (text(&card[0]), text(&card[1]), card[2].as_u64().unwrap()))
+            .collect()
+    };
+    let lists = head["lists"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|list| List {
+            name: list["name"].as_str().unwrap().to_owned(),
+            code: list["code"].as_str().unwrap().to_owned(),
+            commanders: rows(&list["commanders"]),
+            cards: rows(&list["cards"]),
+        })
+        .collect();
+    let names: BTreeSet<String> = serde_json::from_value(head["names"].clone()).unwrap();
+    let printed: HashMap<String, PrintedCard> = lines
+        .filter_map(|line| record(&line.unwrap()))
+        .map(|record| (record.oracle_id.to_string(), printed_card(&record)))
+        .collect();
+    let library = builtin::library().unwrap();
+    let mut generated: BTreeMap<&str, GeneratedRules> = BTreeMap::new();
+    for (id, card) in &printed {
+        if library.card(id).is_none()
+            && let Generation::Rules(rules) = generate(card, library, &names)
+        {
+            let rules = serde_json::to_value(&*rules).unwrap();
+            generated.insert(
+                id,
+                GeneratedRules {
+                    oracle_id: id.clone(),
+                    rules,
+                },
+            );
+        }
+    }
+    let generated: Vec<GeneratedRules> = generated.into_values().collect();
+    let (library, _) = library.with_generated(&generated);
+    let (library, _) = library.with_drafts(&drafts(&printed));
+    Pool {
+        lists,
+        printed,
+        library,
+        made: Mutex::new(HashMap::new()),
+    }
+}
+
+fn pool() -> &'static Pool {
+    static POOL: OnceLock<Pool> = OnceLock::new();
+    POOL.get_or_init(read)
+}
+
+/// How many precons there are.
+pub fn count() -> usize {
+    pool().lists.len()
+}
+
+/// The `at`th precon by file name.
+pub fn precon(at: usize) -> Precon {
+    let pool = pool();
+    let list = &pool.lists[at];
+    let caps = mtg_engine::caps();
+    let mut by_hand = Vec::new();
+    let mut take = |cards: &[(String, String, u64)]| {
+        let mut out = Vec::new();
+        for (name, id, copies) in cards {
+            let Some(printed) = pool.printed.get(id) else {
+                by_hand.push(format!("{name} (no record)"));
+                continue;
+            };
+            let held = pool.made.lock().unwrap().get(id).cloned();
+            let (definition, support) = held.unwrap_or_else(|| {
+                let assembled = pool.library.assemble(printed, &caps);
+                let made = (Arc::new(assembled.definition), assembled.support.support);
+                pool.made.lock().unwrap().insert(id.clone(), made.clone());
+                made
+            });
+            if matches!(
+                support,
+                Support::Manual | Support::Partial | Support::Stale | Support::Unplayable
+            ) {
+                by_hand.push(format!("{name} ({support:?})"));
+            }
+            out.extend((0..*copies).map(|_| Arc::clone(&definition)));
+        }
+        out
+    };
+    let (commanders, cards) = (take(&list.commanders), take(&list.cards));
+    Precon {
+        name: list.name.clone(),
+        code: list.code.clone(),
+        commanders,
+        cards,
+        by_hand,
+    }
+}
+
+/// Which precons sit at the table of `seed`: a round of consecutive seeds deals every precon once before the next.
+pub fn seats(seed: u64, seats: usize) -> Vec<usize> {
+    let decks = count();
+    let tables = (decks / seats) as u64;
+    let mut order: Vec<usize> = (0..decks).collect();
+    let mut rng = GameRng::substream(seed / tables, 20_600);
+    rng.shuffle(&mut order);
+    let first = (seed % tables) as usize * seats;
+    order[first..first + seats].to_vec()
+}
+
+/// The game of `seed` between `decks`, each with its commanders.
+pub fn pod(seed: u64, decks: Vec<Precon>) -> GameSetup {
+    let (cards, commanders) = decks
+        .into_iter()
+        .map(|deck| (deck.cards, deck.commanders))
+        .unzip();
+    let mut setup = GameSetup::new(Arc::new(Commander), seed, cards).with_commanders(commanders);
+    // As on the server: legality only warns.
+    setup.validate_decks = false;
+    setup
+}

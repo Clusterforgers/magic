@@ -1,12 +1,19 @@
-//! Goal: a pinned card preview never lies over a board's cards: a board it overlaps narrows on that side to keep its cards beside the panel (down to a least width), a board it misses keeps its width, and a hovered preview finds empty room beside the cards at its full size where there is some.
-import { act, render, screen } from '@testing-library/react'
+//! Goal: a pinned card preview never lies over a board's cards: a board it overlaps narrows on that side to keep its cards beside the panel (down to a least width), a board it misses keeps its width, and a hovered preview finds empty room beside the cards at its full size where there is some and keeps its side until a mark comes under it.
+import { act, render, renderHook, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Anchor, Viewport } from './preview'
 import { boxOf, fitClear, meets, panelBox } from './previewClear'
-import type { Box } from './previewClear'
+import type { Box, ClearBox } from './previewClear'
 import { GAP_PX, previewFit } from './previewFit'
-import { boardInset, NO_INSET, reservePreview, usePreviewInset, ZONE_KEEP_PX } from './previewReserve'
+import {
+  boardInset,
+  NO_INSET,
+  reservePreview,
+  usePreviewFit,
+  usePreviewInset,
+  ZONE_KEEP_PX,
+} from './previewReserve'
 
 const box = (left: number, top: number, right: number, bottom: number): Box => ({ left, top, right, bottom })
 const rect = (left: number, top: number, right: number, bottom: number): Anchor => ({
@@ -86,5 +93,36 @@ describe('fitClear beside the board cards', () => {
   it('stands as it would without cards where no empty room holds the full size', () => {
     const wall = Array.from({ length: 8 }, (_, at) => rect(184 + at * 210, 64, 384 + at * 210, 870))
     expect(fitClear(card, view, clear, wall)).toEqual(fitClear(card, view, clear))
+  })
+})
+
+describe('a hovered preview', () => {
+  const side = (from: 'left' | 'right'): ClearBox => {
+    const left = from === 'left' ? 0 : window.innerWidth - 300
+    return { left, top: 0, width: 300, height: window.innerHeight, kind: 'answer' }
+  }
+
+  it.each([
+    ['stays as the answers go', [], false],
+    ['stays as answers come on the other side', [side('right')], false],
+    ['leaves for an answer that comes under it', [side('left')], true],
+  ])('%s', (_, next, moves) => {
+    const target = { id: 1, anchor: rect(600, 200, 700, 340), pinned: false }
+    const { result, rerender } = renderHook(({ clear }) => usePreviewFit(target, clear), {
+      initialProps: { clear: [side('right')] },
+    })
+    expect(result.current.dock).toBe('left')
+    rerender({ clear: next })
+    expect(result.current.dock).toBe(moves ? 'right' : 'left')
+  })
+
+  it('finds its place anew for another card', () => {
+    const at = (id: number) => ({ id, anchor: rect(100, 200, 200, 340), pinned: false })
+    const { result, rerender } = renderHook(({ target, clear }) => usePreviewFit(target, clear), {
+      initialProps: { target: at(1), clear: [side('right')] },
+    })
+    const first = result.current.dock
+    rerender({ target: at(2), clear: [] })
+    expect([first, result.current.dock]).toEqual(['left', 'right'])
   })
 })

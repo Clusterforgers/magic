@@ -170,6 +170,9 @@ fn battalion(what: &str, right: u32, op: &str) -> String {
 #[case::three_for_two(&battalion(ATTACKS, 3, "Ge"), "Whenever this creature and at least two other creatures attack, draw a card.", false)]
 #[case::exactly(&battalion(ATTACKS, 2, "Eq"), "Whenever this creature and at least two other creatures attack, draw a card.", false)]
 #[case::another_attacker(&battalion(r#"{"Attacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}}"#, 2, "Ge"), "Whenever this creature and at least two other creatures attack, draw a card.", false)]
+#[case::one_human(&battalion(ATTACKS, 1, "Ge").replace(r#"{"Type":"Creature"}"#, r#"{"Subtype":"Human"}"#), "Whenever this creature and at least one Human attack, draw a card.", true)]
+#[case::one_human_for_two(&battalion(ATTACKS, 2, "Ge").replace(r#"{"Type":"Creature"}"#, r#"{"Subtype":"Human"}"#), "Whenever this creature and at least one Human attack, draw a card.", false)]
+#[case::one_human_for_any(&battalion(ATTACKS, 1, "Ge"), "Whenever this creature and at least one Human attack, draw a card.", false)]
 #[case::upkeep_of_enchanted(
     r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":{"ControllerOf":"Attached"}}},"effects":[{"DealDamage":{"to":"Triggering","amount":1}}]}}"#,
     "At the beginning of the upkeep of enchanted creature's controller, this creature deals 1 damage to that player.",

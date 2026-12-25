@@ -23,9 +23,16 @@
                 ],
                 "from": "Library",
                 "play": true,
-                "once": true
+                "once": true,
+                "any_turn": true
               }
             }
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Did": { "action": "R8002UsedPermission", "who": "You", "what": ["This"] } },
+            "effects": [{ "CreateToken": { "token": { "Named": "food" } } }]
           }
         }
       ]

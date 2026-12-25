@@ -58,6 +58,7 @@ pub(super) fn w8b_return_it(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             to: Destination::Hand,
             bind: None,
         }],
+        bind: None,
     }])
 }
 

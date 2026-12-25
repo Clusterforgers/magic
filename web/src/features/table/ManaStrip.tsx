@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
 import { SIZE } from './cardSize'
@@ -26,7 +26,7 @@ export function ManaPreviewLine({ gives }: { gives: Gives }) {
  * of the art and the rules text): only on a permanent the seat may tap for mana now, so a tapped land, an opponent's
  * land and a card in a hand draw nothing. Decoration without a pointer; the preview says the same in words.
  */
-export function ManaStrip({ id }: { id: ObjectId }) {
+export const ManaStrip = memo(function ManaStrip({ id }: { id: ObjectId }) {
   const object = usePlay((state) => state.objectsById[id])
   const seat = usePlay((state) => state.seat)
   const gives = useMemo(() => (object === undefined ? null : givesNow(object, seat)), [object, seat])
@@ -40,4 +40,4 @@ export function ManaStrip({ id }: { id: ObjectId }) {
       <ManaMade gives={gives} sizeClass={SYMBOL} className="flex-nowrap gap-x-0.5" />
     </span>
   )
-}
+})

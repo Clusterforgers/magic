@@ -131,7 +131,7 @@ describe('permanent state is drawn as words, not colour alone', () => {
   it('draws a phased-out card ghosted and says "Phased out"', () => {
     const { container } = renderCard({ object: permanent({ phased_out: true }) })
     expect(button()).toHaveAttribute('data-phased-out', 'true')
-    expect(button()).toHaveClass('opacity-50')
+    expect(button()).toHaveClass('saturate-50')
     expect(within(face(container)).getByText('Phased out')).toBeInTheDocument()
     expect(button()).toHaveAccessibleName(expect.stringContaining('phased out'))
   })

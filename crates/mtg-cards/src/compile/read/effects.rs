@@ -430,6 +430,7 @@ fn may(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                     vec![Effect::May {
                         who: Ref::You,
                         effects: found,
+                        bind: None,
                     }]
                 })
             })
@@ -460,6 +461,7 @@ fn may_life(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     Some(vec![Effect::May {
         who: Ref::You,
         effects: vec![effect],
+        bind: None,
     }])
 }
 
@@ -1297,6 +1299,7 @@ pub fn returns_itself(effects: &[Effect]) -> bool {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             },
         ] => returns_itself(effects),
         [
@@ -1797,9 +1800,13 @@ fn instead(r: &mut Reader<'_>) -> Option<(Condition, Produce)> {
     r.need("if")?;
     let when = as_long_as::body(r, None)?;
     r.punct(',').then_some(())?;
+    // "instead add {G}{G}" as well as "add {G}{G} instead": either way one mana ability (CR 605.1a).
+    let first = r.word("instead");
     r.need("add")?;
     let mana = produced(r, &mut None)?;
-    r.need("instead")?;
+    if !first {
+        r.need("instead")?;
+    }
     Some((when, mana))
 }
 

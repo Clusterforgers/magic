@@ -1,0 +1,549 @@
+=== the creatures a destroyed blocker blocked gain trample
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Mountain; Plains
+bf 1 Grizzly Bears
+hand 0 Ride Down
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+cast Ride Down > Grizzly Bears
+settle
+until Main2
+life 1 17
+=== a sacrificed creature deals damage to the creatures that blocked it
+players 2
+at 5 0 Main1
+bf 0 Ib Halfheart, Goblin Tactician; Goblin Piker
+bf 1 Craw Wurm; Hill Giant
+do
+until Att
+attack Goblin Piker>1
+until Blk
+block Hill Giant>Goblin Piker
+settle
+count 0 Goblin Piker 0
+count 1 Hill Giant 0
+count 1 Craw Wurm 1
+=== as many targets as the opponent chosen first allows
+players 3
+at 5 0 Main1
+bf 0 Forest*2
+bf 1 Swamp Mosquito; Hypnotic Specter
+hand 0 Reap
+gy 0 Shock; Island; Forest
+do
+cast Reap
+target p1
+refuse target gy:Shock; gy:Island; gy:Forest
+target gy:Shock; gy:Island
+settle
+zone hand 0 Island; Shock
+=== no target when the opponent has no black permanent
+players 3
+at 5 0 Main1
+bf 0 Forest*2
+bf 1 Swamp Mosquito
+hand 0 Reap
+gy 0 Shock
+do
+cast Reap
+target p2
+settle
+zone gy 0 Reap; Shock
+=== four counters distributed at once are one event for each creature
+players 2
+at 5 0 Main1
+bf 0 Plains*5; Hardened Scales; Hill Giant; Grizzly Bears
+gy 0 Craw Wurm
+hand 0 Invoke Justice
+do
+cast Invoke Justice > gy:Craw Wurm | p0
+settle
+cards Hill Giant; Craw Wurm
+num 1
+settle
+on Hill Giant +1/+1 2
+on Craw Wurm +1/+1 4
+on Grizzly Bears +1/+1 0
+=== each other creature the blocker's controller has
+players 3
+at 5 0 Main1
+bf 0 Hill Giant; Kusari-Gama !a0.0
+bf 1 Grizzly Bears; Craw Wurm
+bf 2 Craw Wurm
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+until Main2
+damaged Craw Wurm@1 3
+damaged Craw Wurm@2 0
+=== a when-you-do reads the amount paid
+players 2
+at 5 0 Main1
+bf 0 Mountain*6; Hill Giant
+hand 0 Territorial Aetherkite
+do
+cast Territorial Aetherkite
+settle
+num 2
+settle
+y
+settle
+damaged Hill Giant 2
+=== one card of each type is exiled and four make a free spell
+players 2
+at 5 0 Main1
+bf 0 Island*8
+hand 0 Portent of Calamity
+lib 0 Forest; Hill Giant; Shock; Dragon Fodder; Grizzly Bears; Plains
+do
+cast Portent of Calamity
+num 5
+settle
+cards lib:Hill Giant
+settle
+cards lib:Shock
+settle
+cards lib:Forest
+settle
+cards lib:Dragon Fodder
+settle
+cards exile:Hill Giant
+settle
+count 0 Hill Giant 1
+zone gy 0 Grizzly Bears; Portent of Calamity
+zone hand 0 Shock; Dragon Fodder; Forest
+=== three exiled cards make no free spell
+players 2
+at 5 0 Main1
+bf 0 Island*8
+hand 0 Portent of Calamity
+lib 0 Forest; Hill Giant; Shock; Grizzly Bears; Plains
+do
+cast Portent of Calamity
+num 4
+settle
+cards lib:Hill Giant
+settle
+cards lib:Shock
+settle
+cards lib:Forest
+settle
+size hand 0 3
+zone gy 0 Grizzly Bears; Portent of Calamity
+=== a once-each-turn permission works in every turn and makes its Food
+players 2
+at 5 1 Main1
+bf 0 The Fourth Doctor; Forest*4; Island*2
+bf 1 Forest
+lib 0 Yeva, Nature's Herald; Island*3
+do
+pass
+cast lib:Yeva, Nature's Herald
+settle
+count 0 Yeva, Nature's Herald 1
+count 0 Food 1
+=== a player who drew can't attack in their next turn
+players 3
+at 5 0 Main1
+bf 0 Willie Lumpkin, Postman
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+until Att
+attack Willie Lumpkin, Postman>1
+until Dmg
+settle
+y
+settle
+until End
+until Att
+refuse attack Hill Giant>0
+attack Hill Giant>2
+=== a player who draws no card can attack
+players 3
+at 5 0 Main1
+bf 0 Willie Lumpkin, Postman
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+until Att
+attack Willie Lumpkin, Postman>1
+until Dmg
+settle
+n
+settle
+until End
+until Att
+attack Hill Giant>0
+=== each opponent who drew at the end step can't attack in their next turn
+players 3
+at 5 0 Main1
+bf 0 The Second Doctor
+bf 1 Hill Giant
+bf 2 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+until End
+settle
+n
+settle
+y
+settle
+n
+settle
+until Att
+refuse attack Hill Giant>0
+attack Hill Giant>2
+settle
+until End
+until Att
+attack Hill Giant>0
+=== a chapter makes the creature legendary
+players 2
+at 5 0 Main1
+bf 0 Grizzly Bears; Plains*3
+hand 0 Origin of Spider-Man
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Origin of Spider-Man
+settle
+until End
+until Main1
+until End
+until Main1
+target Grizzly Bears
+settle
+is Grizzly Bears Legendary
+is Grizzly Bears Hero
+on Grizzly Bears +1/+1 1
+=== a pack opens at sorcery speed
+players 2
+at 5 0 Main1
+bf 0 Dungeoneer's Pack; Forest*3
+do
+can Dungeoneer's Pack
+until End
+cannot Dungeoneer's Pack
+=== copies for each other permanent and player
+players 3
+at 5 0 Main1
+bf 0 Mountain*6
+bf 2 Hill Giant
+hand 0 Radiant Performer; Shock
+do
+cast Shock > p1
+cast Radiant Performer
+resolve
+target stack:Shock
+settle
+life 0 18
+life 1 18
+life 2 18
+damaged Hill Giant 2
+count 0 Radiant Performer 0
+=== one activation puts a counter on or takes one off
+players 2
+at 5 0 Main1
+bf 0 Jinxed Choker; Forest*6
+do
+act Jinxed Choker
+settle
+opt 0
+settle
+on Jinxed Choker charge 1
+act Jinxed Choker
+settle
+opt 1
+settle
+on Jinxed Choker charge 0
+=== a permanent that was a land as it was destroyed
+players 2
+at 5 0 Main1
+bf 0 Forest*2; Mountain*2
+bf 1 Sol Ring; Song of the Dryads !a1.0
+hand 0 Dire-Strain Rampage
+lib 1 Forest*4
+do
+cast Dire-Strain Rampage > Sol Ring
+settle
+y
+settle
+cards lib:Forest~1; lib:Forest~2
+settle
+count 1 Forest 2
+=== a permanent that was no land
+players 2
+at 5 0 Main1
+bf 0 Forest*2; Mountain*2
+bf 1 Sol Ring
+hand 0 Dire-Strain Rampage
+lib 1 Forest*4
+do
+cast Dire-Strain Rampage > Sol Ring
+settle
+y
+settle
+cards lib:Forest~1
+settle
+count 1 Forest 1
+=== an artifact put into a graveyard this way
+players 2
+at 5 0 Main1
+bf 0 Mountain*4
+bf 1 Sol Ring
+hand 0 Tuktuk Scrapper
+do
+cast Tuktuk Scrapper
+settle
+target Sol Ring
+settle
+y
+settle
+life 1 19
+=== an artifact exiled instead deals no damage
+players 2
+at 5 0 Main1
+bf 0 Mountain*4; Rest in Peace
+bf 1 Sol Ring
+hand 0 Tuktuk Scrapper
+do
+cast Tuktuk Scrapper
+settle
+target Sol Ring
+settle
+y
+settle
+count 1 Sol Ring 0
+life 1 20
+=== an Elf that entered and died still counts
+players 2
+at 5 0 Main1
+bf 0 Galadriel, Elven-Queen; Forest; Mountain
+hand 0 Llanowar Elves; Shock
+do
+cast Llanowar Elves
+settle
+cast Shock > Llanowar Elves
+settle
+until Begin
+settle
+opt 0
+settle
+opt 1
+=== creature types alone make the spell cheaper
+players 2
+at 5 0 Main1
+bf 0 Plains*6; Dryad Arbor
+hand 0 Valiant Changeling
+do
+cast Valiant Changeling
+taps 0 6
+=== the mode is random unless you discarded
+players 2
+at 5 0 Main1
+bf 0 Typhoid Mary, Fractured
+lib 0 Island*5
+do
+until Att
+attack Typhoid Mary, Fractured>1
+refuse mode 2
+=== the mode is chosen after a discard
+players 2
+at 5 0 Main1
+bf 0 Typhoid Mary, Fractured; Mountain*3
+hand 0 Tormenting Voice; Shock
+lib 0 Island*5
+do
+cast Tormenting Voice
+settle
+until Att
+attack Typhoid Mary, Fractured>1
+mode 2
+settle
+life 1 18
+=== a token that copies the creature dies for itself
+players 2
+at 5 0 Main1
+bf 0 The Ghoul, Gunslinger; Island*3
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > The Ghoul, Gunslinger
+settle
+cards The Ghoul, Gunslinger~1
+settle
+target p0
+settle
+count 0 The Ghoul, Gunslinger 1
+count 0 Treasure 1
+=== one of those cards on another player's turn
+players 2
+at 5 1 Main1
+bf 0 Fire Lord Ozai; Forest*6
+bf 1 Forest
+lib 1 Shock; Island*3
+do
+pass
+act Fire Lord Ozai
+settle
+pass
+cast exile:Shock > p1
+settle
+life 1 18
+=== each activation gives one card of its own
+players 2
+at 5 0 Main1
+bf 0 Fire Lord Ozai; Forest*12
+lib 1 Shock*2; Island*3
+do
+act Fire Lord Ozai
+settle
+cast exile:Shock > p1
+settle
+cannot exile:Shock
+act Fire Lord Ozai
+settle
+cast exile:Shock > p1
+settle
+life 1 16
+=== one of those cards until your next turn ends
+players 2
+at 5 0 Main1
+bf 0 Chandra, Hope's Beacon !l5; Mountain*6
+lib 0 Shock*5; Island*8
+lib 1 Island*8
+do
+act Chandra, Hope's Beacon#2
+settle
+until Upkeep
+pass
+cast exile:Shock~1 > p1
+settle
+n
+settle
+cannot exile:Shock
+until End
+until Main1
+cannot exile:Shock
+=== one of those cards for its whole duration
+players 2
+at 5 0 Main1
+bf 0 Unlucky Witness; Mountain*4
+hand 0 Shock
+lib 0 Shock*2; Island*4
+lib 1 Island*4
+do
+cast Shock > Unlucky Witness
+settle
+cast exile:Shock~1 > p1
+settle
+cannot exile:Shock
+until End
+until Main1
+until End
+until Main1
+cannot exile:Shock
+=== a creature you cast from your hand does what it says
+players 2
+at 5 0 Main1
+bf 0 Swamp*10
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Dread Cacodemon
+do
+cast Dread Cacodemon
+settle
+count 1 Hill Giant 0
+count 1 Grizzly Bears 0
+=== a creature put onto the battlefield does not
+players 2
+at 5 0 Main1
+bf 0 Swamp*10
+bf 1 Hill Giant
+gy 0 Dread Cacodemon
+hand 0 Exhume
+do
+cast Exhume
+settle
+count 0 Dread Cacodemon 1
+count 1 Hill Giant 1
+=== counters distributed as a creature dies are put at once
+players 2
+at 5 0 Main1
+bf 0 Vastwood Hydra !p3; Hardened Scales; Hill Giant; Grizzly Bears; Swamp*3
+hand 0 Murder
+do
+cast Murder > Vastwood Hydra
+settle
+y
+settle
+cards Hill Giant
+settle
+on Hill Giant +1/+1 4
+=== only the creatures that attack an opponent of its controller
+players 3
+at 5 1 Main1
+bf 0 Roar of Resistance; Mountain*2
+bf 1 Hill Giant; Grizzly Bears
+do
+until Att
+attack Hill Giant>0; Grizzly Bears>2
+settle
+y
+settle
+pt Hill Giant 3/3
+pt Grizzly Bears 4/2
+=== the mana of a creature that asks for two others by name
+players 2
+at 5 0 Main1
+bf 0 Tower Worker; Mine Worker; Power Plant Worker
+do
+mana Tower Worker
+pool 0 CCC
+=== one of the two others is not both
+players 2
+at 5 0 Main1
+bf 0 Tower Worker; Mine Worker*2
+bf 1 Power Plant Worker
+do
+mana Tower Worker
+pool 0 C
+=== only the controller's own creatures of the name get a counter
+players 2
+at 5 0 Main1
+bf 0 Charmed Stray; Plains*2
+bf 1 Charmed Stray
+hand 0 Charmed Stray
+do
+cast Charmed Stray
+settle
+on Charmed Stray@1 +1/+1 0
+count 0 Charmed Stray 2
+=== cards of the name in another player's graveyard do not count
+players 2
+at 5 0 Main1
+bf 0 Forest*2; Hill Giant
+gy 0 Growth Cycle; Shock
+gy 1 Growth Cycle*3
+hand 0 Growth Cycle
+do
+cast Growth Cycle > Hill Giant
+settle
+pt Hill Giant 8/8
+=== a land with a counter adds another mana without the stack
+players 2
+at 5 0 Main1
+bf 0 Gemstone Caverns
+do
+mana Gemstone Caverns
+pool 0 C
+stack 0

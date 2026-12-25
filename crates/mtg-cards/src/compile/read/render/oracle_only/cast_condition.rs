@@ -15,7 +15,7 @@ fn zone_words(zone: ZoneKind) -> Option<&'static str> {
     }
 }
 
-/// Adds the wordings of a trigger with an intervening "if" that the card was cast from a zone.
+/// Adds the wordings of a trigger with an intervening "if" that you cast the card from a zone.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Ability::Triggered {
         intervening_if:
@@ -28,7 +28,14 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     else {
         return;
     };
-    let [Pred::CastFrom(zone)] = selector.0.as_slice() else {
+    // `CastFrom` holds for a spell alone: the permanent it became was cast from there as `WasCast`.
+    let [
+        Pred::WasCast {
+            by: Some(Ref::You),
+            from: Some(zone),
+        },
+    ] = selector.0.as_slice()
+    else {
         return;
     };
     let Some(words) = zone_words(*zone) else {

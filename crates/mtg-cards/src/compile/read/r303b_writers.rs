@@ -14,7 +14,12 @@ pub(super) fn r303b_whole(ability: &Ability) -> Option<Vec<String>> {
     if let Some(text) = r303b_combat_prevented(ability) {
         return Some(vec![text]);
     }
-    let Ability::OpeningReveal { when, effects } = ability else {
+    let Ability::OpeningReveal {
+        when,
+        effects,
+        only_if: None,
+    } = ability
+    else {
         return None;
     };
     let TriggerPattern::StepBegins {

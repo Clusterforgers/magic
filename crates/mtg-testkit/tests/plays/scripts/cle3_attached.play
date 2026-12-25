@@ -1,0 +1,41 @@
+=== Stangg: the copied Aura and Equipment are on the Twin without a question, and all go at the end step
+players 2
+at 5 0 Main1
+bf 0 Stangg, Echo Warrior; Holy Strength !a0.0; Bonesplitter !a0.0
+do
+until Att
+attack Stangg, Echo Warrior>1
+settle
+count 0 Holy Strength 2
+count 0 Bonesplitter 2
+pt Stangg Twin 6/6
+until End
+settle
+count 0 Holy Strength 1
+count 0 Bonesplitter 1
+count 0 Stangg Twin 0
+=== Stangg: doubled tokens are sacrificed as well
+players 2
+at 5 0 Main1
+bf 0 Stangg, Echo Warrior; Bonesplitter !a0.0; Doubling Season
+do
+until Att
+attack Stangg, Echo Warrior>1
+settle
+cards Stangg Twin~1
+settle
+until End
+settle
+count 0 Bonesplitter 1
+count 0 Stangg Twin 0
+=== Arna Kennerud: the copies of what is attached to the attacker are attached to it
+players 2
+at 5 0 Main1
+bf 0 Arna Kennerüd, Skycaptain; Memnite !p1; Holy Strength !a0.1; Bonesplitter !a0.1
+do
+until Att
+attack Memnite>1
+settle
+count 0 Holy Strength 2
+count 0 Bonesplitter 2
+pt Memnite 9/7

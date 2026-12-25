@@ -2,14 +2,19 @@
 import type { ObjectId, PlayerView } from '@/protocol/generated'
 import type { HandCommander } from './HandFan'
 
-/** The top card of `player`'s library its owner may see (a rule such as Sigarda's or a look by hand), else undefined. */
+/** The top card of `player`'s library the viewer may see (a rule such as Sigarda's or a look by hand), else undefined. */
 export function seenTop(player: PlayerView): ObjectId | undefined {
   return player.known_top?.[0]
 }
 
+/** Whose library it is: "your library", or "Ann's library" with an owner named. */
+export function topWhere(owner?: string): string {
+  return owner === undefined ? 'your library' : `${owner}'s library`
+}
+
 /** The chip's name: "Top of your library: Serra Angel, can be cast or played now, opens the card". */
-export function topChipName(name: string, legal: boolean): string {
-  return `Top of your library: ${name}${legal ? ', can be cast or played now' : ''}, opens the card`
+export function topChipName(name: string, legal: boolean, owner?: string): string {
+  return `Top of ${topWhere(owner)}: ${name}${legal ? ', can be cast or played now' : ''}, opens the card`
 }
 
 /** What the open card says under its title. */

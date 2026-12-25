@@ -25,26 +25,23 @@
                 }
               },
               {
-                "RepeatEach": {
-                  "over": "EachPlayer",
-                  "as": "each",
-                  "effects": [
+                "If": {
+                  "condition": { "ManaSpent": "Black" },
+                  "then": [
                     {
-                      "If": {
-                        "condition": { "ManaSpent": "Black" },
-                        "then": [
+                      "RepeatEach": {
+                        "over": "EachPlayer",
+                        "as": "each",
+                        "effects": [
                           {
                             "LoseLife": {
                               "who": { "Bound": "each" },
                               "amount": {
-                                "Largest": {
-                                  "who": { "Bound": "each" },
-                                  "of": [
-                                    { "Type": "Creature" },
-                                    { "ControlledBy": "You" },
-                                    "Attacking"
-                                  ]
-                                }
+                                "Count": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": { "Bound": "each" } },
+                                  "Attacking"
+                                ]
                               }
                             }
                           }

@@ -11,35 +11,44 @@
         {
           "Triggered": {
             "when": {
-              "TurnedFaceUp": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "TurnedFaceUp": {
+                "what": [
+                  {
+                    "AnyOf": [
+                      "This",
+                      {
+                        "Not": {
+                          "AnyOf": [
+                            { "Not": { "Type": "Creature" } },
+                            { "Not": "Other" },
+                            { "Not": { "ControlledBy": "You" } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             },
             "effects": [
               {
                 "CreateToken": {
                   "token": {
-                    "Custom": {
-                      "name": "Ooze",
-                      "colors": ["Green"],
-                      "types": ["Creature"],
-                      "subtypes": ["Ooze"],
-                      "power": 0,
-                      "toughness": 0,
-                      "abilities": [{ "Keyword": "Trample" }]
+                    "EntersWith": {
+                      "token": {
+                        "Custom": {
+                          "name": "Ooze",
+                          "colors": ["Green"],
+                          "types": ["Creature"],
+                          "subtypes": ["Ooze"],
+                          "power": 0,
+                          "toughness": 0,
+                          "abilities": [{ "Keyword": "Trample" }]
+                        }
+                      },
+                      "counter": "+1/+1",
+                      "count": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
                     }
-                  },
-                  "as": "token"
-                }
-              },
-              {
-                "PutCounters": {
-                  "on": { "Bound": "token" },
-                  "counter": "+1/+1",
-                  "count": {
-                    "Count": [
-                      { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      { "Not": { "Is": { "Bound": "token" } } }
-                    ]
                   }
                 }
               }

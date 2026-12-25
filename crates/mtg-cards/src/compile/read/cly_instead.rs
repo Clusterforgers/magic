@@ -256,18 +256,22 @@ impl Script<'_> {
         let script = self.with_words(&words);
         let mut ends = Vec::new();
         // "If it was kicked, return that card to the battlefield".
-        if let Some(on) = script.lit(place, "if") {
-            for on in script.condition(&trade.condition, &on) {
-                if let Some(mut on) = script.lit(&on, ",") {
-                    on.doer = None;
-                    ends.extend(script.inside(&trade.other, &on));
+        // An ability word may stand before it: "Raid \u{2014} If you attacked this turn, ...".
+        let starts = [Some(place.clone()), script.past_label(place)];
+        for start in starts.iter().flatten() {
+            if let Some(on) = script.lit(start, "if") {
+                for on in script.condition(&trade.condition, &on) {
+                    if let Some(mut on) = script.lit(&on, ",") {
+                        on.doer = None;
+                        ends.extend(script.inside(&trade.other, &on));
+                    }
                 }
             }
-        }
-        // "Draw two cards instead if it was kicked".
-        for on in script.inside(&trade.other, place) {
-            if let Some(on) = script.lit(&on, "if") {
-                ends.extend(script.condition(&trade.condition, &on));
+            // "Draw two cards instead if it was kicked".
+            for on in script.inside(&trade.other, start) {
+                if let Some(on) = script.lit(&on, "if") {
+                    ends.extend(script.condition(&trade.condition, &on));
+                }
             }
         }
         for mut on in ends {

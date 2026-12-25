@@ -300,17 +300,13 @@ fn psychic_battle_lets_the_greatest_reveal_change_the_targets(
         &mut driver,
         60,
         &|_, decision| match &decision.kind {
-            DecisionKind::YesNo(_) => {
+            DecisionKind::ChooseTargets(options) if options.keeps => {
                 assert_eq!(
                     Some(decision.player),
                     winner.map(pid),
                     "only the winner is asked"
                 );
                 asked.set(asked.get() + 1);
-                Some(Answer::YesNo(YesNoChoice(true)))
-            }
-            DecisionKind::ChooseTargets(options) if !options.can_cancel => {
-                assert_eq!(Some(decision.player), winner.map(pid));
                 Some(Answer::ChooseTargets(TargetChoice::Targets(vec![
                     changed_to,
                 ])))
@@ -398,9 +394,13 @@ fn psychic_battle_triggers_on_a_copy_given_new_targets(
         &mut driver,
         80,
         &|_, decision| match &decision.kind {
-            DecisionKind::YesNo(_) => Some(Answer::YesNo(YesNoChoice(new_targets))),
-            DecisionKind::ChooseTargets(options) if !options.can_cancel => {
-                Some(Answer::ChooseTargets(TargetChoice::Targets(vec![to_cub])))
+            DecisionKind::ChooseTargets(options) if options.keeps => {
+                let chosen = if new_targets {
+                    vec![to_cub]
+                } else {
+                    Vec::new()
+                };
+                Some(Answer::ChooseTargets(TargetChoice::Targets(chosen)))
             }
             _ => None,
         },

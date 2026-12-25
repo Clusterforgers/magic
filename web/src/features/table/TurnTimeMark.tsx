@@ -32,6 +32,7 @@ export function TurnTimeMark({ seat, className }: { seat: PlayerId; className?: 
       aria-label={text}
       title={text}
       data-slot="turn-time"
+      data-give="1"
       data-running={running || undefined}
       className={cn(
         'inline-flex shrink-0 items-center gap-0.5 text-xs leading-4 tabular-nums',

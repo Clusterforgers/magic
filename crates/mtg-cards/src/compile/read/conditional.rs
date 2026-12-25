@@ -258,6 +258,11 @@ pub fn condition_texts(condition: &Condition) -> Vec<String> {
             "this is the {time} time this ability has resolved this turn"
         )];
     }
+    if let Some(times) = cle3_activated_times(condition) {
+        return vec![format!(
+            "this ability has been activated {times} or more times this turn"
+        )];
+    }
     let texts =
         counters_text(condition).map_or_else(|| as_long_as::texts(condition), |text| vec![text]);
     if texts.is_empty() {
@@ -265,6 +270,21 @@ pub fn condition_texts(condition: &Condition) -> Vec<String> {
     } else {
         texts
     }
+}
+
+/// "four": how many activations of the ability this turn the condition asks for.
+fn cle3_activated_times(condition: &Condition) -> Option<String> {
+    let Condition::Compare {
+        left: Amount::ActivatedThisTurn,
+        op: Cmp::Ge,
+        right: Amount::Fixed(number),
+    } = condition
+    else {
+        return None;
+    };
+    super::facts::quantity_texts(u32::try_from(*number).ok()?)
+        .into_iter()
+        .next()
 }
 
 /// "first", "second", "third": the resolution of the ability this turn that the condition asks for (r5b).

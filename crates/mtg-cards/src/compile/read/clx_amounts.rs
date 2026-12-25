@@ -230,6 +230,8 @@ impl Script<'_> {
             found.extend(self.amount(value, place));
         }
         found.extend(self.measured(amount, place));
+        found.extend(self.cle3_put_into_graveyard(amount, place));
+        found.extend(self.more_amounts(amount, place));
         if found.is_empty() {
             let frame = json!({ "GainLife": { "amount": amount } });
             found = self.leaf_after(&frame, &["you", "gain", "life", "equal", "to"], place);
@@ -391,8 +393,28 @@ impl Script<'_> {
         found
     }
 
+    /// "It attacked this turn".
+    fn did_this_turn(&self, subject: &Value, what: &Value, place: &Place) -> Vec<Place> {
+        let words = match what.as_str() {
+            Some("AttackedThisTurn") => "attacked this turn",
+            Some("EnteredThisTurn") => "entered this turn",
+            Some("DamagedThisTurn") => "was dealt damage this turn",
+            _ => return Vec::new(),
+        };
+        let subjects = self.object(subject, place).into_iter();
+        subjects
+            .filter_map(|(on, _)| self.lit(&on, words))
+            .collect()
+    }
+
     /// "It's a creature", "that card was red", "~ isn't tapped".
     fn is_a(&self, subject: &Value, sel: &[Value], yes: bool, place: &Place) -> Vec<Place> {
+        if yes
+            && let [one] = sel
+            && let Some(card) = one.get("CardIs").and_then(Value::as_array)
+        {
+            return self.cle3_is_card(subject, card, place);
+        }
         // A face-down permanent is a creature whatever card lies under it: its kind says nothing of the card.
         let hidden = self.words.iter().any(|word| word == "face-down");
         if hidden
@@ -403,9 +425,15 @@ impl Script<'_> {
         }
         let mut starts: Vec<Place> = Vec::new();
         let short = if yes {
-            &["it's"][..]
+            &["it's", "he's", "she's"][..]
         } else {
-            &["it isn't", "it's not", "it wasn't"][..]
+            &[
+                "it isn't",
+                "it's not",
+                "it wasn't",
+                "he wasn't",
+                "she wasn't",
+            ][..]
         };
         // "It's" is one word: the name must be the one "it" can stand for.
         for words in short {
@@ -424,18 +452,12 @@ impl Script<'_> {
             };
             starts.extend(verbs.iter().filter_map(|verb| self.lit(&on, verb)));
         }
-        let mut found = Vec::new();
-        // "It attacked this turn".
+        let mut found = match neither(sel) {
+            Some(any) if yes => self.is_a(subject, &[any], false, place),
+            _ => Vec::new(),
+        };
         if yes && let [one] = sel {
-            let words = match one.as_str() {
-                Some("AttackedThisTurn") => "attacked this turn",
-                Some("EnteredThisTurn") => "entered this turn",
-                Some("DamagedThisTurn") => "was dealt damage this turn",
-                _ => "?",
-            };
-            for (on, _) in self.object(subject, place) {
-                found.extend(self.lit(&on, words));
-            }
+            found.extend(self.did_this_turn(subject, one, place));
         }
         found.extend(self.has_it(subject, sel, yes, place));
         // The kind it was named by is no word of its own: "that creature is red".
@@ -456,6 +478,13 @@ impl Script<'_> {
         {
             for on in &starts {
                 found.extend(self.adjective_alone(one, on));
+            }
+        }
+        // "It's an enchantment" of an enchanted creature.
+        if !named.is_empty() && named.len() < sel.len() {
+            for on in &starts {
+                let ends = self.one_of(&named, false, on).into_iter();
+                found.extend(ends.map(|(on, _)| on));
             }
         }
         for on in starts {
@@ -592,7 +621,18 @@ impl Script<'_> {
 }
 
 /// The words of a keyword that is a name alone, or a name and a number: "first strike", "toxic 1".
-fn plain_keyword(keyword: &Value) -> Option<String> {
+pub(super) fn plain_keyword(keyword: &Value) -> Option<String> {
+    if let Some(cost) = keyword.get("Equip").and_then(Value::as_str) {
+        return Some(format!("equip {}", cost.to_lowercase()));
+    }
+    if let Some(to) = keyword.get("EquipTo")
+        && let [kind] = super::clx_steps::list(to, "to")
+        && let (Some(kind), Some(cost)) = (kind.get("Subtype"), to["cost"].as_str())
+        && to.as_object().is_some_and(|fields| fields.len() == 2)
+    {
+        let kind = kind.as_str()?.to_lowercase();
+        return Some(format!("equip {kind} {}", cost.to_lowercase()));
+    }
     let (name, number) = match (keyword.as_str(), super::clx_steps::entry(keyword)) {
         (Some(name), _) => (name, None),
         (None, Some((name @ ("Toxic" | "Annihilator" | "Bushido" | "Rampage"), number))) => {
@@ -631,4 +671,13 @@ fn everywhere(sel: &Value) -> Option<&Value> {
     ] });
     let all = *zones == everywhere;
     all.then_some(one.get("Is")?)
+}
+
+/// "It isn't a creature or Vehicle": what an object is none of, when `sel` only says what it is not.
+fn neither(sel: &[Value]) -> Option<Value> {
+    let not: Vec<Value> = sel
+        .iter()
+        .filter_map(|item| item.get("Not").cloned())
+        .collect();
+    (sel.len() > 1 && not.len() == sel.len()).then(|| json!({ "AnyOf": not }))
 }

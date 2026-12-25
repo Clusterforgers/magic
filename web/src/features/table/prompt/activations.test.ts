@@ -20,7 +20,9 @@ import {
   mergeNotes,
   playsOf,
   spoken,
+  toldPlay,
 } from './activations'
+import type { Play } from './activations'
 
 const ME = 0
 const THEM = 1
@@ -547,5 +549,38 @@ describe('a rule the viewer may pay to do is a play on the card whose spell bega
 
   it('is not offered to a spectator seat', () => {
     expect(abilityPlays(options([], paying), table(placed(10, { Graveyard: ME }, ME)), null).size).toBe(0)
+  })
+})
+
+describe('a play whose line says only a name', () => {
+  const play = (cue: string): Play => ({
+    key: cue,
+    label: `${cue} Bolt`,
+    words: cue,
+    cue,
+    action: { Suspend: 1 },
+  })
+  it.each([
+    [
+      'Foretell',
+      'Flash\nForetell {4}{R}{R} (During your turn...)',
+      'Foretell {2}',
+      'Cast it later for {4}{R}{R}.',
+    ],
+    ['Foretell', '', 'Foretell {2}', 'Cast it later for less.'],
+    ['Suspend', '', 'Suspend', 'Cast it free in some turns.'],
+    ['Suspend', 'Suspend 2\u2014{G} (Rather than...)', 'Suspend {G}', 'Cast it free in 2 turns.'],
+    ['Plot', 'Plot {1}{R} (You may pay...)', 'Plot {1}{R}', 'Cast it free on a later turn.'],
+    ['Station', '', 'Station', 'Tap another creature: add counters equal to its power.'],
+  ])('%s says its cost and what it does', (cue, text, label, detail) => {
+    expect(toldPlay(play(cue), text)).toMatchObject({ label, detail })
+  })
+
+  it.each([
+    ['Activate', null],
+    ['Discard', 'Suspend 2\u2014{G}'],
+    ['constructor', ''],
+  ])('%s stays as it is without the words for it', (cue, text) => {
+    expect(toldPlay(play(cue), text)).toEqual(play(cue))
   })
 })

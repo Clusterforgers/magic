@@ -37,25 +37,10 @@
               }
             },
             "effects": [
+              { "PutCounters": { "on": "This", "counter": "+1/+1" } },
               {
                 "PutCounters": {
-                  "on": {
-                    "Each": [
-                      {
-                        "AnyOf": [
-                          "This",
-                          {
-                            "Not": {
-                              "AnyOf": [
-                                { "Not": { "Subtype": "Golem" } },
-                                { "Not": { "ControlledBy": "You" } }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
+                  "on": { "Each": [{ "Subtype": "Golem" }, { "ControlledBy": "You" }] },
                   "counter": "+1/+1"
                 }
               }

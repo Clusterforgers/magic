@@ -16,6 +16,9 @@ import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { AlwaysAnswer, useOwnAbility } from './AlwaysAnswer'
 import { EachCard } from './EachCard'
 
+/** Up to so many characters an answer stands on a button; the longer of two makes both lines. */
+const BUTTON_WORDS = 24
+
 /**
  * YesNo: a "may" or a "pay or not", in the words of the card. Yes and No are big buttons, Y and N answer from the
  * keyboard, and focus starts on No, the answer the response clock gives, so a press made without looking is the same
@@ -23,7 +26,8 @@ import { EachCard } from './EachCard'
  * question the engine marks as a commander's return is the return choice (`CommanderReturn`); any other question
  * about a commander (its own "you may") is a plain one. A question of the seat's own ability on top of the stack also
  * offers "Always Yes" and "Always No": the server keeps the rule for the rest of the game and answers it from then on.
- * The same question about each of several cards is one prompt (`EachCard`).
+ * The same question about each of several cards is one prompt (`EachCard`). Where No does something of its own (the other
+ * of two piles, under instead of on top), it says so, and answers too long for a button are lines.
  */
 export const YesNoPrompt: PromptComponent<'YesNo'> = ({ options }) => {
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
@@ -67,7 +71,7 @@ function PlainYesNo({
   const { answer, asking } = usePrompt()
   // The card's words where the decision has none, and Yes as the verb of the question.
   const question = asking?.question ?? text
-  const { yes, no: refuse } = yesNoLabels(asking?.yes)
+  const { yes, no: refuse } = yesNoLabels(asking?.yes, asking?.no)
   const run = asking?.run
   // The column's done row of a run says what was answered.
   const send = (accepted: boolean): void => {
@@ -76,7 +80,15 @@ function PlainYesNo({
       rememberOutcome(
         run.id,
         run.index,
-        asked === '' ? (accepted ? 'Yes' : 'No') : `${accepted ? 'Yes' : 'No'} · ${asked}`,
+        asking?.no !== undefined
+          ? accepted
+            ? yes
+            : refuse
+          : asked === ''
+            ? accepted
+              ? 'Yes'
+              : 'No'
+            : `${accepted ? 'Yes' : 'No'} · ${asked}`,
       )
     }
     answer({ YesNo: accepted })
@@ -87,6 +99,49 @@ function PlainYesNo({
   usePromptKeys(onlyNo ? { n: say(false) } : { y: say(true), n: say(false) })
 
   const sentence = yesNoSentence(askerWords(name), question)
+  if (asking?.no !== undefined && Math.max(yes.length, refuse.length) > BUTTON_WORDS) {
+    const lines = [
+      { label: yes, accepted: true, key: 'Y', answer: 'yes' },
+      { label: refuse, accepted: false, key: 'N', answer: 'no' },
+    ]
+    return (
+      <PromptLayout
+        text={
+          <>
+            {sentence}
+            <span className="sr-only"> Press Y for the first, N for the second.</span>
+          </>
+        }
+        meter={run === undefined ? undefined : <RunDots index={run.index} count={run.entries.length} />}
+        choices={
+          <div
+            role="group"
+            aria-label="Answers"
+            data-slot="answer-lines"
+            className="grid basis-full gap-1 p-0.5"
+          >
+            {lines.map((line) => (
+              <Button
+                key={line.key}
+                ref={line.accepted ? undefined : no}
+                variant="outline"
+                className="h-auto min-h-9 justify-start whitespace-normal px-3 py-0.5 text-left text-sm leading-snug pointer-coarse:min-h-11"
+                data-answer={line.answer}
+                aria-label={line.label}
+                aria-keyshortcuts={line.key}
+                onClick={say(line.accepted)}
+              >
+                <KeyHint>{line.key}</KeyHint>
+                <span className="ml-2 min-w-0">{line.label}</span>
+              </Button>
+            ))}
+          </div>
+        }
+      >
+        {null}
+      </PromptLayout>
+    )
+  }
   return (
     <PromptLayout
       text={

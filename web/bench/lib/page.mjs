@@ -55,6 +55,32 @@ export function instrument() {
   addEventListener('keydown', pressed, true)
 }
 
+/**
+ * Whether the keyboard is on `found`, and the arrow that leads there from where it is, when both stand in one group that
+ * Tab enters once (the hand, a row of cards, a tab list): null where Tab goes on. `answer`: it matches `answers`.
+ */
+export function focused(found, answers) {
+  const kind = { answer: found.matches(answers), card: found.dataset.objectId !== undefined }
+  const at = document.activeElement
+  const id = found.dataset.objectId
+  if (at === found || (id !== undefined && at?.dataset?.objectId === id))
+    return { ...kind, on: true, arrow: null }
+  if (at === null || at === document.body || at.tabIndex < 0 || found.tabIndex >= 0)
+    return { ...kind, on: false, arrow: null }
+  let group = at.parentElement
+  while (group !== null && !group.contains(found)) group = group.parentElement
+  const inside = group?.querySelectorAll('a[href],button,input,[tabindex]') ?? []
+  // One stop: nothing else in the group takes Tab.
+  if ([...inside].some((one) => one !== at && one.tabIndex >= 0 && !one.disabled))
+    return { ...kind, on: false, arrow: null }
+  const [from, to] = [at.getBoundingClientRect(), found.getBoundingClientRect()]
+  const beside = Math.abs(from.top - to.top) < from.height / 2
+  const after = beside
+    ? to.left > from.left
+    : (at.compareDocumentPosition(found) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  return { ...kind, on: false, arrow: after ? 'ArrowRight' : 'ArrowLeft' }
+}
+
 /** The part of `element` a press reaches: a point in it, the exposed width and height, and whether it is whole. */
 export function exposed(found) {
   // A board that flips rebuilds its cards between two looks: the same card is looked up again.

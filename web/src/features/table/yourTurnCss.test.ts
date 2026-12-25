@@ -1,4 +1,4 @@
-// Goal: the "your turn" glow keeps its static ring, edge and shadow for everyone, declares its pulse only inside `prefers-reduced-motion: no-preference`, pulses for 6 s at most and then rests at the shadow it started from, so a person who asks for less motion never gets an animation from it and nobody gets one that never stops.
+// Goal: the "your turn" glow keeps its static ring, edge and shadow for everyone, declares its pulse only inside `prefers-reduced-motion: no-preference`, pulses for 6 s at most, painting ten times a second at most, and then rests at the shadow it started from, so a person who asks for less motion never gets an animation from it and nobody gets one that never stops.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -41,6 +41,16 @@ describe('the your-turn cue stylesheet', () => {
     expect(count).toBeGreaterThanOrEqual(1)
     expect(seconds * count).toBeLessThanOrEqual(MOST_SECONDS)
     expect(motion).not.toMatch(/infinite/)
+  })
+
+  it('paints its blurred shadow at most ten times a second, in steps under a pixel', () => {
+    const [, seconds, steps] = /your-turn-glow\s+([\d.]+)s\s+steps\((\d+)\)/.exec(motion) ?? []
+    // The steps are those of each half of the pulse.
+    expect((2 * Number(steps)) / Number(seconds)).toBeLessThanOrEqual(10)
+    const blurs = [...blockAfter(css, '@keyframes your-turn-glow').matchAll(/0 0 (\d+)px \d+px color-mix/g)]
+    const [rest = 0, peak = 0] = blurs.map((match) => Number(match[1]))
+    expect(peak).toBeGreaterThan(rest)
+    expect((peak - rest) / Number(steps)).toBeLessThan(1)
   })
 
   it('pulses the same ring and edge that stand still, so the ring never jumps', () => {

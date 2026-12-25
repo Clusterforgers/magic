@@ -23,6 +23,7 @@ mod campaign_seats;
 mod card_lists;
 mod cipher;
 mod cle_room_copies;
+mod clread13_first_spells;
 #[path = "../common/mod.rs"]
 mod common;
 mod connive;

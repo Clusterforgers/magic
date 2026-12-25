@@ -609,8 +609,8 @@ fn yavimaya_bloomsage_prepares_when_its_target_reaches_seven_power(
     replays(&driver);
 }
 
-#[rstest]
-fn channel_gives_a_mana_ability_paid_in_life_until_end_of_turn(#[values(2, 3, 4)] seats: usize) {
+/// Seat 0 has cast Channel in its main phase; the emblem that holds its ability for the turn.
+fn channelled(seats: usize) -> (Driver, ObjectId) {
     let scenario = Scenario::new(seats).at(1, 0, Step::Main1).battlefield(
         0,
         [
@@ -628,6 +628,30 @@ fn channel_gives_a_mana_ability_paid_in_life_until_end_of_turn(#[values(2, 3, 4)
     driver.cast_prepared("Yavimaya Bloomsage").unwrap();
     settle(&mut driver, &nothing);
     let emblem = *driver.state().zone(Zone::Command(pid(0))).last().unwrap();
+    (driver, emblem)
+}
+
+/// Channel's player leaves the game in the same turn: the emblem goes with them and ends no second time at cleanup.
+#[rstest]
+fn channel_ends_once_when_its_player_leaves(#[values(3, 4, 6)] seats: usize) {
+    let (mut driver, emblem) = channelled(seats);
+    driver.concede(pid(0)).unwrap();
+    driver.idle_until(2, Step::Upkeep).unwrap();
+    let ends = driver
+        .engine()
+        .events()
+        .iter()
+        .filter(|event| {
+            matches!(event, Event::ObjectLeftGame { object } | Event::R6051EmblemEnded { object } if *object == emblem)
+        })
+        .count();
+    assert_eq!(ends, 1, "the emblem is gone once");
+    replays(&driver);
+}
+
+#[rstest]
+fn channel_gives_a_mana_ability_paid_in_life_until_end_of_turn(#[values(2, 3, 4)] seats: usize) {
+    let (mut driver, emblem) = channelled(seats);
     let before = life(&driver, 0);
     let options = match &driver.decision().unwrap().kind {
         DecisionKind::Priority(options) => options.clone(),

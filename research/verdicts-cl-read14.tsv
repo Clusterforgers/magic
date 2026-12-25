@@ -1,0 +1,177 @@
+number	slug	verdict	fault	fixed
+1881	call_damage_control	right		
+1882	overwrite_the_multiverse	right		
+1884	last_one_standing	right		
+1885	sarulf_realm_eater	right		
+1886	portent_of_calamity	wrong	the spell stopped after the reveal: no exile by type, no free cast, no rest to graveyard and hand	fixed
+1887	depala_pilot_exemplar	right		
+1888	spinning_wheel_kick	right		
+1890	obosh_the_preypiercer	right		
+1891	emerald_dragon_dissonant_wave	right		
+1892	unexpected_results	right		
+1893	zimone_and_dina	right		
+1894	mishra_eminent_one	edge	the copy was not an artifact when the target stopped being one	fixed
+1896	galvanic_relay	edge	a trigger of the next upkeep gives the permission, so it can be responded to and starts after untap	no (clread14b)
+1898	stillness_in_motion	right		
+1900	indominus_rex_alpha	right		
+1902	ozox_the_clattering_king	right		
+1906	fearless_swashbuckler	right		
+1907	eshki_dragonclaw	right		
+1909	the_fourth_doctor	wrong	no Food token, and the once-each-turn permission worked only on its own turns	fixed
+1912	norin_swift_survivalist	right		
+1915	invasion_of_new_capenna_holy_frazzle_cannon	right		
+1917	the_astonishing_ant_man	right		
+1918	jhoira_weatherlight_corsair	right		
+1920	synthesizer_labship	right		
+1922	nexus_mentality	right		
+1923	psionic_ritual	right		
+1925	archon_of_valors_reach	right		
+1926	impulsive_maneuvers	right		
+1930	play_with_fire	right		
+1931	willie_lumpkin_postman	wrong	the player who draws could still attack	fixed
+1932	barrowin_of_clan_undurr	edge	an "if" after the effect was read as an intervening if	fixed
+1937	show_of_confidence	right		
+1938	overencumbered	right		
+1939	indomitable_creativity	right		
+1940	willowdusk_essence_seer	right		
+1941	talent_of_the_telepath	edge	known: clread9e	no
+1942	stuck_in_summoners_sanctum	right		
+1943	dire_strain_rampage	edge	the destroyed land was judged where it went, not as it was	fixed
+1947	vial_smasher_gleeful_grenadier	right		
+1950	curse_of_thirst	right		
+1953	deepwood_denizen	right		
+1958	hostile_hostel_creeping_inn	right		
+1961	tuktuk_scrapper	edge	an artifact that went to another zone than a graveyard still dealt the damage	fixed
+1962	we_say_thee_nay	right		
+1963	glorious_end	right		
+1964	goblin_charbelcher	right		
+1965	mirko_vosk_mind_drinker	right		
+1967	arcane_endeavor	right		
+1968	shadowborn_apostle	right		
+1969	mavinda_students_advocate	right		
+1972	origin_of_spider_man	wrong	chapter II did not make the creature legendary	fixed
+1974	robber_of_the_rich	right		
+1975	invasion_of_new_phyrexia_teferi_akosa_of_zhalfir	right		
+1976	ride_down	wrong	the creatures it blocked were looked for after the blocker was destroyed, so none gained trample	fixed
+1977	star_charter	right		
+1978	oskar_rubbish_reclaimer	right		
+1979	boltbender	right		
+1980	cursed_recording	right		
+1981	mages_contest	right		
+1982	obzedat_ghost_council	right		
+1983	catapult_fodder_catapult_captain	right		
+1984	chandra_fire_of_kaladesh_chandra_roaring_flame	right		
+1986	apocalypse_hydra	right		
+1990	rashmi_and_ragavan	right		
+1991	strategic_betrayal	right		
+1992	kusari_gama	wrong	in a game of three or more, creatures of every opponent were damaged	fixed
+1994	depopulate	right		
+1995	cemetery_protector	right		
+1997	avengers_assemble	right		
+1998	sycorax_commander	right		
+1999	basalt_ravager	right		
+2000	whispering_specter	right		
+2003	black_vise	right		
+2004	pandemonium	right		
+2006	kondas_banner	right		
+2007	deathrender	right		
+2008	triskaidekaphobia	right		
+2009	tetzimoc_primal_death	right		
+2010	jadzi_oracle_of_arcavios_journey_to_the_oracle	right		
+2011	leaf_crowned_elder	right		
+2013	perennation	right		
+2014	invoke_justice	edge	the four counters were put one after another, so an effect that adds one more counted four times	fixed
+2015	tolsimir_midnights_light	right		
+2017	extraordinary_journey	right		
+2020	trial_of_a_time_lord	right		
+2021	friendly_rivalry	right		
+2025	bess_soul_nourisher	right		
+2026	smoldering_egg_ashmouth_dragon	right		
+2027	foreboding_fruit	right		
+2028	retraced_image	right		
+2030	fang_rokus_companion	right		
+2032	expel_from_orazca	right		
+2033	ashiok_nightmare_weaver	right		
+2034	kasmina_enigma_sage	right		
+2035	kadenas_silencer	right		
+2036	galadriel_elven_queen	edge	an Elf that entered and left again was not counted	fixed
+2037	the_fifth_doctor	right		
+2038	dredge_the_mire	right		
+2041	death_priest_of_myrkul	right		
+2043	valiant_changeling	edge	subtypes that are no creature types were counted	fixed
+2044	goldwardens_gambit	right		
+2045	dungeoneers_pack	wrong	could be activated at instant speed	fixed
+2047	evra_halcyon_witness	right		
+2048	cid_timeless_artificer	right		
+2049	graven_lore	right		
+2050	reap	wrong	the number of targets read an opponent who was not chosen yet, so no card could be a target	fixed
+2051	leonardo_da_vinci	right		
+2052	donna_noble	right		
+2053	radiant_performer	wrong	never triggered (it asked the permanent for a cast as a spell); players were neither a legal target nor given a copy	fixed
+2054	augusta_order_returned	right		
+2055	corpse_dance	right		
+2056	alora_merry_thief	right		
+2057	shanna_sisays_legacy	right		
+2058	call_to_the_kindred	right		
+2059	wonderscape_sage	right		
+2061	arcade_gannon	right		
+2062	step_between_worlds	right		
+2063	avatar_destiny	right		
+2064	psychic_spiral	right		
+2065	draugr_necromancer	wrong	mana from snow sources does not pay as mana of any color	no (clread14a)
+2066	new_way_forward	right		
+2067	public_enemy	right		
+2072	sinister_concierge	right		
+2074	zareth_san_the_trickster	right		
+2075	riftsweeper	right		
+2076	shiko_paragon_of_the_way	right		
+2077	sidequest_play_blitzball_world_champion_celestial_weapon	right		
+2078	undermountain_adventurer	right		
+2080	bruna_light_of_alabaster	right		
+2081	typhoid_mary_fractured	edge	the mode was chosen as the ability resolved instead of as it was put on the stack	fixed
+2082	the_wedding_of_river_song	right		
+2085	sabin_master_monk	right		
+2086	truth_or_consequences	right		
+2088	vile_redeemer	right		
+2090	chains_of_mephistopheles	right		
+2091	aerith_rescue_mission	right		
+2092	dimir_machinations	right		
+2094	the_war_in_heaven	right		
+2095	treasure_keeper	right		
+2096	sovereigns_of_lost_alara	edge	the search also offers Auras that could not enchant the creature	no (clread14c)
+2098	legate_lanius_caesars_ace	right		
+2099	hide_in_plain_sight	right		
+2100	aid_from_the_cowl	right		
+2101	polukranos_world_eater	right		
+2102	the_ghoul_gunslinger	edge	a token that is a copy of The Ghoul did not trigger for itself	fixed
+2103	arni_metalbrow	right		
+2104	syr_gwyn_hero_of_ashvale	right		
+2106	kataras_reversal	right		
+2107	transforming_flourish	right		
+2108	insatiable_frugivore	right		
+2109	bioshift	right		
+2110	wild_pair	right		
+2111	ian_malcolm_chaotician	right		
+2112	blim_comedic_genius	right		
+2113	anya_merciless_angel	right		
+2114	pit_automaton	right		
+2115	noosegraf_mob	right		
+2117	apple_of_eden_isu_relic	right		
+2120	besmirch	right		
+2121	early_harvest	right		
+2122	luminate_primordial	right		
+2123	obsidian_charmaw	right		
+2124	grenzo_dungeon_warden	right		
+2125	myojin_of_lifes_web	right		
+2126	duskana_the_rage_mother	right		
+2127	ellie_brick_master	right		
+2128	tamiyo_upriser_crowned	edge	"while you're the monarch" was checked again as the ability resolved	fixed
+2130	bounding_felidar	right		
+2132	relentless_rats	right		
+2133	shield_of_kaldra	right		
+2134	feed_the_pack	right		
+2135	icingdeath_frost_tyrant	right		
+2136	jinxed_choker	edge	two abilities instead of one with a choice as it resolves	fixed
+2137	territorial_aetherkite	wrong	the amount paid was not read by the when-you-do trigger, so no damage was dealt	fixed
+2138	hidetsugu_devouring_chaos	right		
+2139	the_seventh_doctor	right		

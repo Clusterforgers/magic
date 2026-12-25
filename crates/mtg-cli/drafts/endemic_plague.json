@@ -18,7 +18,8 @@
             "effects": [
               {
                 "Destroy": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "SharesSubtype": "Paid" }] }
+                  "what": { "Each": [{ "Type": "Creature" }, { "SharesSubtype": "Paid" }] },
+                  "regenerate": false
                 }
               }
             ]

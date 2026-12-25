@@ -16,11 +16,12 @@
               ]
             },
             "effects": [
-              { "ChooseValue": { "kind": { "Options": ["left", "right"] }, "as": "direction" } }
+              { "ChooseValue": { "kind": { "Options": ["left", "right"] }, "as": "direction" } },
+              { "R111KeepChosen": "direction" }
             ]
           }
         },
-        { "Rule": { "rule": { "AttackOnlyNearest": { "ChosenAs": "direction" } } } }
+        { "Rule": { "rule": { "AttackOnlyNearest": "Entered" } } }
       ]
     }
   ]

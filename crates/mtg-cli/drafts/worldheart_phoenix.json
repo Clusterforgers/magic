@@ -8,6 +8,19 @@
       "oracle_fingerprint": "52d7c50020e4b517ccc929923b27919b",
       "abilities": [
         { "Keyword": "Flying" },
+        {
+          "Replacement": {
+            "when": { "Enters": { "what": ["This"] } },
+            "by": {
+              "WithCounters": {
+                "counter": "+1/+1",
+                "count": {
+                  "When": { "condition": { "CastWith": "Alternative" }, "then": 2, "otherwise": 0 }
+                }
+              }
+            }
+          }
+        },
         { "AltCast": { "way": "Alternative", "cost": "{W}{U}{B}{R}{G}", "from": "Graveyard" } }
       ]
     }

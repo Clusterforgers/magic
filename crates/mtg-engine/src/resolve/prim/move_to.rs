@@ -166,7 +166,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     }
                 }
             }
-            let random = *order == Some(Order::Random);
+            let random = *order == Some(Order::Random)
+                || (!matches!(place, Place::Below(_) | Place::Shuffled)
+                    && clread13_shuffled_next(cx, effect, &owners)?);
             let by = (*order == Some(Order::Chosen)).then(|| cx.controller());
             return Stop::settle(into_libraries(cx, *place, random, by, &owners));
         }
@@ -690,6 +692,33 @@ fn shuffling(cx: &Cx<'_>, what: &Ref) -> Result<Vec<PlayerId>, ResolveError> {
         }
     }
     Ok(owners)
+}
+
+/// Whether the step right after this one shuffles every library the cards go into ("then shuffles the rest into their
+/// library"): the order they are put in is never seen, so nobody is asked for it.
+fn clread13_shuffled_next(
+    cx: &Cx<'_>,
+    effect: &Effect,
+    owners: &[(PlayerId, Vec<&GameObject>)],
+) -> Result<bool, ResolveError> {
+    let state = cx.state();
+    let Some(object) = state.object(cx.resolving.object()) else {
+        return Ok(false);
+    };
+    let Some(rules) = crate::resolve::rules_of(state, object) else {
+        return Ok(false);
+    };
+    let (effects, modes) = (rules.effects(), &object.choices().modes);
+    let position = cx.resolving.position();
+    if crate::resolve::tree::effect_at(effects, modes, position) != Some(effect) {
+        return Ok(false);
+    }
+    let Some([Effect::Shuffle { who }, ..]) = crate::resolve::tree::later(effects, modes, position)
+    else {
+        return Ok(false);
+    };
+    let shuffling = cx.scope.players(who)?;
+    Ok(owners.iter().all(|(owner, _)| shuffling.contains(owner)))
 }
 
 /// The objects `what` names go on top of their owners' libraries in the order `by` puts them.

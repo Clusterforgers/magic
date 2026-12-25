@@ -184,3 +184,13 @@ export function seatHue(seat: PlayerId): number {
   const turns = Number.isFinite(seat) ? Math.trunc(seat) : 0
   return Math.round(((((turns * GOLDEN_ANGLE + 262) % 360) + 360) % 360) * 10) / 10
 }
+
+/** A life total as a pod writes it: whole up to five signs, then in thousands or millions, and how large it can stand. */
+export function lifeFigure(life: number): { text: string; size: 'full' | 'less' | 'least' } {
+  const whole = String(life)
+  const text =
+    whole.length <= 5
+      ? whole
+      : new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(life)
+  return { text, size: text.length <= 3 ? 'full' : text.length === 4 ? 'less' : 'least' }
+}

@@ -22,6 +22,7 @@
                   "as": "number"
                 }
               },
+              { "Let": { "as": "paid", "amount": { "ChosenAs": "number" } } },
               {
                 "If": {
                   "condition": {
@@ -39,7 +40,7 @@
                                 {
                                   "DealDamage": {
                                     "to": { "Each": [{ "Type": "Creature" }, "Other"] },
-                                    "amount": { "ChosenAs": "number" }
+                                    "amount": { "Bound": "paid" }
                                   }
                                 }
                               ]

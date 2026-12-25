@@ -1,0 +1,113 @@
+=== Galvanic Relay: the card is played during the next turn alone, from its first step on
+players 2
+at 5 0 Main1
+bf 0 Mountain*4
+hand 0 Galvanic Relay
+lib 0 Lightning Bolt; Forest*5
+lib 1 Forest*5
+do
+cast Galvanic Relay
+settle
+cannot exile:Lightning Bolt
+until 6.Main1
+cannot exile:Lightning Bolt
+until 7.Upkeep
+can exile:Lightning Bolt
+until 7.End
+can exile:Lightning Bolt
+until 9.Main1
+cannot exile:Lightning Bolt
+=== Unlucky Witness: one of the two cards, whichever player's turn it is
+players 2
+at 5 0 Main1
+bf 0 Unlucky Witness; Viscera Seer; Mountain*4
+lib 0 Lightning Bolt; Shock; Forest*5
+lib 1 Forest*5
+do
+act Viscera Seer
+cards Unlucky Witness
+settle
+scry
+settle
+can exile:Shock
+cast exile:Lightning Bolt > p1
+settle
+cannot exile:Shock
+=== Fire Lord Ozai: each activation lets one of its own cards be played
+players 3
+at 5 0 Main1
+bf 0 Fire Lord Ozai; Mountain*12
+lib 1 Shock; Lava Spike; Forest*4
+lib 2 Lightning Bolt; Divination; Forest*4
+do
+act Fire Lord Ozai
+settle
+cast exile:Shock > p1
+settle
+cannot exile:Lightning Bolt
+act Fire Lord Ozai
+settle
+cannot exile:Lightning Bolt
+cast exile:Lava Spike > p1
+settle
+cannot exile:Divination
+life 1 15
+=== Xanathar: only its controller sees and plays the card on top of the chosen opponent's library
+players 3
+at 4 2 End
+bf 0 Xanathar, Guild Kingpin; Forest*3
+lib 0 Forest*5
+lib 1 Memnite; Divination; Island; Forest*4
+lib 2 Forest*5
+do
+until 5.Upkeep
+target p1
+settle
+until 5.Main1
+cast lib:Memnite
+settle
+count 0 Memnite 1
+cast lib:Divination
+settle
+size hand 0 3
+land lib:Island
+count 0 Island 1
+until 6.Main1
+size lib 1 3
+=== Sen Triplets: spells of the chosen opponent's hand alone, after the ability is gone
+players 3
+at 4 2 End
+bf 0 Sen Triplets; Forest*3
+hand 1 Memnite; Island
+hand 2 Memnite
+lib 0 Forest*5
+do
+until 5.Upkeep
+target p1
+settle
+until 5.Main1
+cast hand:Memnite
+settle
+count 0 Memnite 1
+land hand:Island
+size hand 1 0
+cannot hand:Memnite
+=== Lobelia: a card exiled with her is played during another player's turn
+players 2
+at 5 0 Main1
+bf 0 Mountain*6; Memnite; Swamp*4
+hand 0 Lobelia, Defender of Bag End
+lib 1 Shock; Forest*5
+lib 0 Forest*5
+do
+cast Lobelia, Defender of Bag End
+settle
+until 8.Upkeep
+pass
+act Lobelia, Defender of Bag End
+mode 0
+settle
+pass
+cast exile:Shock > p1
+settle
+life 1 18

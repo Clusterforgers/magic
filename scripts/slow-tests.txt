@@ -100,6 +100,10 @@ pg_resume::a_game_picks_up_after_a_restart_and_ends_as_if_nothing_had_happened
 precons::index_tests::a_verdict_serves_the_held_index_and_decides_again_only_its_card
 precons::index_tests::the_runtime_serves_while_the_index_is_built_and_one_build_serves_all
 
+# mtg-stats::it
+against_engine::the_fold_sees_what_the_engine_sees
+axes::an_axis_tells_the_bot_with_the_habit_from_the_one_without
+
 # mtg-testkit::it
 brain_matches::a_team_never_harms_itself_and_normal_teams_win
 brain_matches::the_stronger_level_wins_its_share

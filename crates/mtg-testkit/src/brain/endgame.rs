@@ -4,6 +4,7 @@
 
 use std::time::Instant;
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
 use mtg_engine::{Decision, Engine};
 
@@ -66,7 +67,17 @@ pub fn forced_win(
             .into_iter()
             .take(TRIED)
             .take_while(|_| !clock::stopped())
-            .find(|answer| (0..WORLDS).all(|world| wins(engine, seat, answer, key ^ (world + 1))))
+            .find(|answer| {
+                (0..WORLDS).all(|world| {
+                    // A world whose step the clock ends proves no win.
+                    halt::caught(|| {
+                        halt::until(until.map_or_default(Halt::at), || {
+                            wins(engine, seat, answer, key ^ (world + 1))
+                        })
+                    })
+                    .unwrap_or(false)
+                })
+            })
     };
     match until {
         Some(until) => clock::stopping(clock::Stop::at(until), probe),
@@ -85,6 +96,7 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
     let start = Start {
         turn: world.state().turn().number(),
     };
+    world.set_reading(Some(super::reading::rollout(seat)));
     if apply_answer(&mut world, &decision, answer.clone()).is_err() {
         return false;
     }

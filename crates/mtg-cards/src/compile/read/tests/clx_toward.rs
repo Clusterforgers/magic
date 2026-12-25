@@ -469,17 +469,20 @@ fn an_event_names_who_does_it(
     assert_eq!(clx_says(&ability(&data), &clause), says, "{clause}");
 }
 
-/// "Until end of turn" said first is the time of every step after it, so a step for good or for another time is refused.
+/// "Until end of turn" said first or last is the time of every step of its sentence, so a step for good or for another time is refused.
 #[rstest]
 fn a_time_said_first_is_the_time_of_all(
     #[values("UntilEndOfTurn", "Forever", "UntilYourNextTurn")] one: &str,
     #[values("UntilEndOfTurn", "Forever", "UntilYourNextTurn")] other: &str,
+    #[values(
+        "Until end of turn, target creature gets +0/+2 and another target creature gets -2/-0.",
+        "Target creature gets +0/+2 and another target creature gets -2/-0 until end of turn."
+    )]
+    clause: &str,
 ) {
     let data = format!(
         r#"{{"Spell":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}},{{"what":{{"Object":[{{"Type":"Creature"}},{{"Not":{{"Is":{{"Target":0}}}}}}]}}}}],"effects":[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{{"power":0,"toughness":2}}}}],"duration":"{one}"}}}},{{"Continuous":{{"affected":{{"Target":1}},"mods":[{{"ModifyPT":{{"power":-2,"toughness":0}}}}],"duration":"{other}"}}}}]}}}}"#
     );
-    let clause =
-        "Until end of turn, target creature gets +0/+2 and another target creature gets -2/-0.";
     let says = one == "UntilEndOfTurn" && other == "UntilEndOfTurn";
     assert_eq!(clx_says(&ability(&data), clause), says, "{data}");
 }

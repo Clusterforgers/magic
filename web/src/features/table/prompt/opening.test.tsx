@@ -1,4 +1,4 @@
-// Goal: this seat's decision brings its card marks in the store update that brings it and an answer takes them away in its own: a priority decision opens with the marks and notes its prompt draws, whatever it offers, so the table commits it with no nested update and no frame of stale marks; a kind with no opening leaves the marks to its prompt, and a prompt that leaves takes away only the marks and notes it wrote.
+// Goal: this seat's decision brings its card marks in the store update that brings it and an answer takes them away in its own: a priority decision opens with the marks and notes its prompt draws, whatever it offers, so the table commits it with no nested update and no frame of stale marks; every other kind that marks cards opens with the marks its prompt keeps, a kind that marks none takes the last ones away, and a prompt that leaves takes away only the marks and notes it wrote.
 import { act } from '@testing-library/react'
 import { Profiler } from 'react'
 import type { ProfilerOnRenderCallback } from 'react'
@@ -94,10 +94,106 @@ describe('a priority decision', () => {
   })
 })
 
+const theirs = objects.filter((object) => object.zone === 'Battlefield' && object.controller === 1)
+const foe = must(theirs.find((object) => object.types.includes('Creature')))
+const lands = mine.filter((object) => object.types.includes('Land'))
+const [forest, island] = [must(lands[0]), must(lands[1])]
+const pays = (over: object): DecisionKind => {
+  const { kind } = decisionFor('PayMana')
+  if (!('PayMana' in kind)) throw new Error('no payment')
+  const sources = [source(forest.id, 'G'), source(island.id, 'U')]
+  return { PayMana: { ...kind.PayMana, spell: spell.id, sources, auto_available: true, ...over } }
+}
+const proposal = {
+  taps: [{ object: forest.id, ability: 0 }],
+  pool: [],
+  life: 0,
+}
+
+describe('a decision that marks cards', () => {
+  it.each<[string, DecisionKind, Partial<Record<number, string>>]>([
+    [
+      'targets',
+      {
+        ChooseTargets: {
+          source: spell.id,
+          spec: 0,
+          legal: [{ Object: { id: foe.id, counter: 0 } }],
+          min: 1,
+          max: 1,
+          can_cancel: true,
+        },
+      },
+      { [foe.id]: 'legal', [land.id]: 'dimmed' },
+    ],
+    [
+      'attackers',
+      { DeclareAttackers: { attackers: [{ object: creature.id, defenders: [{ Player: 1 }] }] } },
+      { [creature.id]: 'legal', [land.id]: 'dimmed' },
+    ],
+    [
+      'blockers',
+      { DeclareBlockers: { blockers: [{ object: creature.id, can_block: [foe.id] }] } },
+      { [creature.id]: 'legal', [land.id]: 'dimmed' },
+    ],
+    ['a payment', pays({}), { [forest.id]: 'legal', [island.id]: 'legal', [creature.id]: 'dimmed' }],
+    [
+      'a payment the game laid out',
+      pays({ proposal }),
+      { [forest.id]: 'selected', [island.id]: 'legal', [creature.id]: 'dimmed' },
+    ],
+    [
+      'cards',
+      { ChooseCards: { source: spell.id, from: [creature.id, foe.id], min: 1, max: 2 } },
+      { [creature.id]: 'legal', [foe.id]: 'legal', [land.id]: 'dimmed' },
+    ],
+    [
+      'cards within a total',
+      { ChooseCards: { source: spell.id, from: [creature.id, foe.id], min: 0, max: 0 } },
+      { [creature.id]: 'dimmed', [land.id]: 'dimmed' },
+    ],
+    ['a discard', { Discard: { hand: [spell.id], count: 1 } }, { [spell.id]: 'legal', [land.id]: 'dimmed' }],
+    [
+      'cards for the bottom',
+      { BottomCards: { hand: [spell.id], count: 1 } },
+      { [spell.id]: 'legal', [land.id]: 'dimmed' },
+    ],
+    [
+      'damage',
+      { AssignDamage: { attacker: creature.id, power: 2, blockers: [foe.id] } },
+      { [foe.id]: 'legal' },
+    ],
+    [
+      'shares',
+      {
+        DivideAmount: {
+          source: spell.id,
+          total: 2,
+          among: [{ Player: 1 }, { Object: { id: foe.id, counter: 0 } }],
+        },
+      },
+      { [foe.id]: 'legal' },
+    ],
+    ['a number', decisionFor('ChooseNumber').kind, {}],
+  ])(
+    'of %s draws its marks in its first commit, and its prompt changes none of them',
+    (_what, kind, want) => {
+      const { ask, step } = renderProfiled()
+      ask(4, priority(options({ castable: [spell.id] })))
+      const asked = ask(5, kind)
+      const first = must(asked[0]).marks
+      for (const [id, mark] of Object.entries(want)) expect([id, first.get(Number(id))]).toEqual([id, mark])
+      expect(first.size === 0).toBe(Object.keys(want).length === 0)
+      for (const commit of asked) expect(commit.marks).toEqual(first)
+      expect(must(step({ pending: null })[0]).marks.size).toBe(0)
+    },
+  )
+})
+
 describe('following the decisions', () => {
   const marks = (...entries: [ObjectId, 'legal' | 'dimmed'][]): CardMarks => new Map(entries)
 
-  it('opens a priority decision with its marks, keeps them to the prompt for a kind with no opening and drops them on an answer', () => {
+  it('opens a priority decision with its marks, a kind that marks no card with none, and drops them on an answer', () => {
     const table = renderTable({ fixture, ui: <></> })
     const store = createMarksStore()
     const open = vi.spyOn(store, 'open')
@@ -105,12 +201,12 @@ describe('following the decisions', () => {
     act(() => table.store.setState({ pending: { id: 7, decision: decisionFor('Priority') } }))
     expect(store.markOf(land.id)).toBe('dimmed')
     act(() => table.store.setState({ pending: { id: 8, decision: decisionFor('ChooseNumber') } }))
-    expect(open).toHaveBeenCalledTimes(1)
-    act(() => table.store.setState({ pending: null }))
     expect(store.markOf(land.id)).toBeUndefined()
+    act(() => table.store.setState({ pending: null }))
+    expect(open).toHaveBeenCalledTimes(3)
     stop()
     act(() => table.store.setState({ pending: { id: 9, decision: decisionFor('Priority') } }))
-    expect(open).toHaveBeenCalledTimes(2)
+    expect(open).toHaveBeenCalledTimes(3)
   })
 
   it('lets a prompt that leaves take away only the marks and notes it wrote', () => {

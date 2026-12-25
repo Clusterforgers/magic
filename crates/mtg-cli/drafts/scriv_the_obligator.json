@@ -57,24 +57,8 @@
                                         "duration": "UntilEndOfTurn"
                                       }
                                     }
-                                  ]
-                                }
-                              },
-                              {
-                                "If": {
-                                  "condition": {
-                                    "Compare": {
-                                      "left": {
-                                        "CountOf": {
-                                          "of": "Triggering",
-                                          "filter": [{ "AttackingPlayer": "Opponents" }]
-                                        }
-                                      },
-                                      "op": "Eq",
-                                      "right": 0
-                                    }
-                                  },
-                                  "then": [
+                                  ],
+                                  "otherwise": [
                                     {
                                       "LoseLife": {
                                         "who": { "ControllerOf": "Triggering" },

@@ -1,14 +1,20 @@
 //! A Postgres-backed [`EventStore`]: one `game_events` row per engine event.
 
+use std::time::{Duration, Instant};
+
 use mtg_engine::Event;
 use serde_json::Value;
-use sqlx::PgPool;
+use sqlx::{Connection, PgPool, Postgres, Transaction};
 
 use crate::game_id::GameId;
 use crate::store::{EventStore, StoreError};
 
 /// First half of the advisory-lock key that serialises appends to one game ("MTGE").
 const APPEND_LOCK_CLASS: i32 = 0x4d54_4745;
+
+/// An append that takes this long or longer is logged with what it waited for: a connection, its statements or the
+/// commit.
+const SLOW_APPEND: Duration = Duration::from_millis(100);
 
 /// Event logs in Postgres; clones share the pool. Run [`migrate`](crate::migrate) before use.
 ///
@@ -59,6 +65,16 @@ impl PgEventStore {
         Ok(events)
     }
 
+    /// The game's events in order as they are stored, for a reader that copes with those it does not know.
+    pub(crate) async fn read_raw(&self, game: GameId) -> Result<Vec<Value>, StoreError> {
+        Ok(sqlx::query_scalar!(
+            "SELECT event FROM game_events WHERE game_id = $1 ORDER BY seq",
+            game.uuid(),
+        )
+        .fetch_all(&self.pool)
+        .await?)
+    }
+
     async fn append_now(
         &self,
         game: GameId,
@@ -82,13 +98,13 @@ impl PgEventStore {
             .collect::<Result<Vec<Value>, _>>()
             .map_err(|e| StoreError::Corrupt(format!("game {game}: event does not encode: {e}")))?;
 
-        let mut tx = self.pool.begin().await?;
-        // The commit's WAL flush costs 1 to 1.8 s on the replicated volume. The log is the only
-        // write that skips it: a database crash can lose the last ~0.5 s of moves, never corrupt
-        // the log. `SET LOCAL` ends with the transaction, so the connection returns to the default.
-        sqlx::query("SET LOCAL synchronous_commit TO OFF")
-            .execute(&mut *tx)
-            .await?;
+        let started = Instant::now();
+        let mut connection = self.pool.acquire().await?;
+        let waited = started.elapsed();
+        // The commit's WAL flush costs 1 to 1.8 s on the replicated volume: a database crash can lose the last ~0.5 s
+        // of moves, never corrupt the log.
+        let mut tx = connection.begin().await?;
+        do_not_wait_for_disk(&mut tx).await?;
         sqlx::query!(
             "SELECT pg_advisory_xact_lock($1, hashtext($2::text))",
             APPEND_LOCK_CLASS,
@@ -131,8 +147,41 @@ impl PgEventStore {
             .execute(&mut *tx)
             .await?;
         }
-        Ok(tx.commit().await?)
+        let written = started.elapsed();
+        tx.commit().await?;
+        let total = started.elapsed();
+        if total >= SLOW_APPEND {
+            let ms = |time: Duration| u64::try_from(time.as_millis()).unwrap_or(u64::MAX);
+            tracing::warn!(
+                target: "mtg_server::moves",
+                %game,
+                connection_ms = ms(waited),
+                statements_ms = ms(written.saturating_sub(waited)),
+                commit_ms = ms(total.saturating_sub(written)),
+                events = events.len(),
+                "slow append"
+            );
+        }
+        Ok(())
     }
+}
+
+/// Lets the commit of `tx` return before its log is on the disk; it ends with the transaction, so the connection
+/// returns to the default.
+async fn do_not_wait_for_disk(tx: &mut Transaction<'_, Postgres>) -> Result<(), sqlx::Error> {
+    sqlx::query("SET LOCAL synchronous_commit TO OFF")
+        .execute(&mut **tx)
+        .await
+        .map(drop)
+}
+
+/// A transaction over `pool` whose commit does not wait for the disk.
+pub(crate) async fn unflushed(
+    pool: &PgPool,
+) -> Result<Transaction<'static, Postgres>, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    do_not_wait_for_disk(&mut tx).await?;
+    Ok(tx)
 }
 
 impl From<sqlx::Error> for StoreError {

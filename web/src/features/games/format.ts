@@ -63,6 +63,9 @@ export const STATUS_LABEL: Record<MyGame['status'], string> = {
 export const gamesText = (count: number): string =>
   count === 0 ? 'No games' : `${count} ${count === 1 ? 'game' : 'games'}`
 
+/** "1 turn", "39 turns". */
+export const turnsText = (count: number): string => (count === 1 ? '1 turn' : `${count} turns`)
+
 /** What a Continue link is called for a screen reader: the visible word, then which game. */
 export function continueLabel(game: MyGame): string {
   const others = othersText(game)

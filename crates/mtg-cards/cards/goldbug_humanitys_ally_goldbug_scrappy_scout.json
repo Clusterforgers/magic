@@ -1,7 +1,7 @@
 {
   "oracle_id": "d1960749-c11e-4ac4-97cb-f37d7875d479",
   "name": "Goldbug, Humanity's Ally // Goldbug, Scrappy Scout",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Goldbug, Humanity's Ally",
@@ -42,9 +42,18 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 111, "end": 191 }
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Count": [{ "Subtype": "Human" }, "Attacking", "Other"] },
+                  "op": "Ge",
+                  "right": 1
+                }
+              }
+            },
+            "effects": [{ "Draw": {} }, { "Transform": { "what": "This" } }]
           }
         }
       ]

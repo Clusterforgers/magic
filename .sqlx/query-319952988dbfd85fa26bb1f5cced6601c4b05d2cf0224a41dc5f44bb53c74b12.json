@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind AS \"kind!\", count(*) AS \"games!\" FROM (\n                   SELECT CASE\n                       WHEN g.recipe ? 'campaign' THEN 'delves'\n                       WHEN jsonb_array_length(g.recipe -> 'decks')\n                            - COALESCE(jsonb_array_length(g.recipe -> 'bots'), 0) >= 2 THEN 'people'\n                       ELSE 'bots' END AS kind\n                   FROM seats s JOIN games g ON g.id = s.game_id AND g.status = 'finished'\n                   LEFT JOIN game_facts f ON f.game_id = g.id AND f.version = $2\n                   WHERE s.user_id = $1 AND f.game_id IS NULL\n               ) waiting GROUP BY kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "games!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "319952988dbfd85fa26bb1f5cced6601c4b05d2cf0224a41dc5f44bb53c74b12"
+}

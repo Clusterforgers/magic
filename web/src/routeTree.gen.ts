@@ -22,6 +22,7 @@ import { Route as ReadRouteImport } from './routes/read'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as AdminGamesRouteImport } from './routes/admin.games'
@@ -39,6 +40,7 @@ import { Route as DevPreconsRouteImport } from './routes/dev.precons'
 import { Route as DevReadRouteImport } from './routes/dev.read'
 import { Route as DevReadBulkRouteImport } from './routes/dev.read-bulk'
 import { Route as DevReplayRouteImport } from './routes/dev.replay'
+import { Route as DevStatsRouteImport } from './routes/dev.stats'
 import { Route as DevSupportRouteImport } from './routes/dev.support'
 import { Route as DevTableRouteImport } from './routes/dev.table'
 import { Route as DevUnvalidatedRouteImport } from './routes/dev.unvalidated'
@@ -46,11 +48,13 @@ import { Route as GameGameIdRouteImport } from './routes/game.$gameId'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as ReadBulkRouteImport } from './routes/read_.bulk'
 import { Route as ReplayGameIdRouteImport } from './routes/replay.$gameId'
+import { Route as StatsPlayerIdRouteImport } from './routes/stats_.$playerId'
 import { Route as TournamentsTournamentIdRouteImport } from './routes/tournaments_.$tournamentId'
 import { Route as WatchGameIdRouteImport } from './routes/watch.$gameId'
 import { Route as DecksDeckIdUnvalidatedRouteImport } from './routes/decks_.$deckId_.unvalidated'
 import { Route as DelvesJoinCodeRouteImport } from './routes/delves_.join.$code'
 import { Route as TournamentsJoinCodeRouteImport } from './routes/tournaments_.join.$code'
+import { Route as StatsPlayerIdVsOtherIdRouteImport } from './routes/stats_.$playerId_.vs.$otherId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -115,6 +119,11 @@ const ReviewRoute = ReviewRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -202,6 +211,11 @@ const DevReplayRoute = DevReplayRouteImport.update({
   path: '/dev/replay',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevStatsRoute = DevStatsRouteImport.update({
+  id: '/dev/stats',
+  path: '/dev/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevSupportRoute = DevSupportRouteImport.update({
   id: '/dev/support',
   path: '/dev/support',
@@ -237,6 +251,11 @@ const ReplayGameIdRoute = ReplayGameIdRouteImport.update({
   path: '/replay/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsPlayerIdRoute = StatsPlayerIdRouteImport.update({
+  id: '/stats_/$playerId',
+  path: '/stats/$playerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TournamentsTournamentIdRoute = TournamentsTournamentIdRouteImport.update({
   id: '/tournaments_/$tournamentId',
   path: '/tournaments/$tournamentId',
@@ -262,6 +281,11 @@ const TournamentsJoinCodeRoute = TournamentsJoinCodeRouteImport.update({
   path: '/tournaments/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatsPlayerIdVsOtherIdRoute = StatsPlayerIdVsOtherIdRouteImport.update({
+  id: '/stats_/$playerId_/vs/$otherId',
+  path: '/stats/$playerId/vs/$otherId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -277,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/stats': typeof StatsRoute
   '/support': typeof SupportRoute
   '/tournaments': typeof TournamentsRoute
   '/admin/games': typeof AdminGamesRoute
@@ -294,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/dev/read': typeof DevReadRoute
   '/dev/read-bulk': typeof DevReadBulkRoute
   '/dev/replay': typeof DevReplayRoute
+  '/dev/stats': typeof DevStatsRoute
   '/dev/support': typeof DevSupportRoute
   '/dev/table': typeof DevTableRoute
   '/dev/unvalidated': typeof DevUnvalidatedRoute
@@ -301,11 +327,13 @@ export interface FileRoutesByFullPath {
   '/join/$code': typeof JoinCodeRoute
   '/read/bulk': typeof ReadBulkRoute
   '/replay/$gameId': typeof ReplayGameIdRoute
+  '/stats/$playerId': typeof StatsPlayerIdRoute
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/watch/$gameId': typeof WatchGameIdRoute
   '/decks/$deckId/unvalidated': typeof DecksDeckIdUnvalidatedRoute
   '/delves/join/$code': typeof DelvesJoinCodeRoute
   '/tournaments/join/$code': typeof TournamentsJoinCodeRoute
+  '/stats/$playerId/vs/$otherId': typeof StatsPlayerIdVsOtherIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -321,6 +349,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/stats': typeof StatsRoute
   '/support': typeof SupportRoute
   '/tournaments': typeof TournamentsRoute
   '/admin/games': typeof AdminGamesRoute
@@ -338,6 +367,7 @@ export interface FileRoutesByTo {
   '/dev/read': typeof DevReadRoute
   '/dev/read-bulk': typeof DevReadBulkRoute
   '/dev/replay': typeof DevReplayRoute
+  '/dev/stats': typeof DevStatsRoute
   '/dev/support': typeof DevSupportRoute
   '/dev/table': typeof DevTableRoute
   '/dev/unvalidated': typeof DevUnvalidatedRoute
@@ -345,11 +375,13 @@ export interface FileRoutesByTo {
   '/join/$code': typeof JoinCodeRoute
   '/read/bulk': typeof ReadBulkRoute
   '/replay/$gameId': typeof ReplayGameIdRoute
+  '/stats/$playerId': typeof StatsPlayerIdRoute
   '/tournaments/$tournamentId': typeof TournamentsTournamentIdRoute
   '/watch/$gameId': typeof WatchGameIdRoute
   '/decks/$deckId/unvalidated': typeof DecksDeckIdUnvalidatedRoute
   '/delves/join/$code': typeof DelvesJoinCodeRoute
   '/tournaments/join/$code': typeof TournamentsJoinCodeRoute
+  '/stats/$playerId/vs/$otherId': typeof StatsPlayerIdVsOtherIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -366,6 +398,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/stats': typeof StatsRoute
   '/support': typeof SupportRoute
   '/tournaments': typeof TournamentsRoute
   '/admin/games': typeof AdminGamesRoute
@@ -383,6 +416,7 @@ export interface FileRoutesById {
   '/dev/read': typeof DevReadRoute
   '/dev/read-bulk': typeof DevReadBulkRoute
   '/dev/replay': typeof DevReplayRoute
+  '/dev/stats': typeof DevStatsRoute
   '/dev/support': typeof DevSupportRoute
   '/dev/table': typeof DevTableRoute
   '/dev/unvalidated': typeof DevUnvalidatedRoute
@@ -390,11 +424,13 @@ export interface FileRoutesById {
   '/join/$code': typeof JoinCodeRoute
   '/read_/bulk': typeof ReadBulkRoute
   '/replay/$gameId': typeof ReplayGameIdRoute
+  '/stats_/$playerId': typeof StatsPlayerIdRoute
   '/tournaments_/$tournamentId': typeof TournamentsTournamentIdRoute
   '/watch/$gameId': typeof WatchGameIdRoute
   '/decks_/$deckId_/unvalidated': typeof DecksDeckIdUnvalidatedRoute
   '/delves_/join/$code': typeof DelvesJoinCodeRoute
   '/tournaments_/join/$code': typeof TournamentsJoinCodeRoute
+  '/stats_/$playerId_/vs/$otherId': typeof StatsPlayerIdVsOtherIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -412,6 +448,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/review'
     | '/settings'
+    | '/stats'
     | '/support'
     | '/tournaments'
     | '/admin/games'
@@ -429,6 +466,7 @@ export interface FileRouteTypes {
     | '/dev/read'
     | '/dev/read-bulk'
     | '/dev/replay'
+    | '/dev/stats'
     | '/dev/support'
     | '/dev/table'
     | '/dev/unvalidated'
@@ -436,11 +474,13 @@ export interface FileRouteTypes {
     | '/join/$code'
     | '/read/bulk'
     | '/replay/$gameId'
+    | '/stats/$playerId'
     | '/tournaments/$tournamentId'
     | '/watch/$gameId'
     | '/decks/$deckId/unvalidated'
     | '/delves/join/$code'
     | '/tournaments/join/$code'
+    | '/stats/$playerId/vs/$otherId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -456,6 +496,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/review'
     | '/settings'
+    | '/stats'
     | '/support'
     | '/tournaments'
     | '/admin/games'
@@ -473,6 +514,7 @@ export interface FileRouteTypes {
     | '/dev/read'
     | '/dev/read-bulk'
     | '/dev/replay'
+    | '/dev/stats'
     | '/dev/support'
     | '/dev/table'
     | '/dev/unvalidated'
@@ -480,11 +522,13 @@ export interface FileRouteTypes {
     | '/join/$code'
     | '/read/bulk'
     | '/replay/$gameId'
+    | '/stats/$playerId'
     | '/tournaments/$tournamentId'
     | '/watch/$gameId'
     | '/decks/$deckId/unvalidated'
     | '/delves/join/$code'
     | '/tournaments/join/$code'
+    | '/stats/$playerId/vs/$otherId'
   id:
     | '__root__'
     | '/'
@@ -500,6 +544,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/review'
     | '/settings'
+    | '/stats'
     | '/support'
     | '/tournaments'
     | '/admin/games'
@@ -517,6 +562,7 @@ export interface FileRouteTypes {
     | '/dev/read'
     | '/dev/read-bulk'
     | '/dev/replay'
+    | '/dev/stats'
     | '/dev/support'
     | '/dev/table'
     | '/dev/unvalidated'
@@ -524,11 +570,13 @@ export interface FileRouteTypes {
     | '/join/$code'
     | '/read_/bulk'
     | '/replay/$gameId'
+    | '/stats_/$playerId'
     | '/tournaments_/$tournamentId'
     | '/watch/$gameId'
     | '/decks_/$deckId_/unvalidated'
     | '/delves_/join/$code'
     | '/tournaments_/join/$code'
+    | '/stats_/$playerId_/vs/$otherId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -545,6 +593,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ReviewRoute: typeof ReviewRoute
   SettingsRoute: typeof SettingsRoute
+  StatsRoute: typeof StatsRoute
   SupportRoute: typeof SupportRoute
   TournamentsRoute: typeof TournamentsRoute
   AdminGamesRoute: typeof AdminGamesRoute
@@ -562,6 +611,7 @@ export interface RootRouteChildren {
   DevReadRoute: typeof DevReadRoute
   DevReadBulkRoute: typeof DevReadBulkRoute
   DevReplayRoute: typeof DevReplayRoute
+  DevStatsRoute: typeof DevStatsRoute
   DevSupportRoute: typeof DevSupportRoute
   DevTableRoute: typeof DevTableRoute
   DevUnvalidatedRoute: typeof DevUnvalidatedRoute
@@ -569,11 +619,13 @@ export interface RootRouteChildren {
   JoinCodeRoute: typeof JoinCodeRoute
   ReadBulkRoute: typeof ReadBulkRoute
   ReplayGameIdRoute: typeof ReplayGameIdRoute
+  StatsPlayerIdRoute: typeof StatsPlayerIdRoute
   TournamentsTournamentIdRoute: typeof TournamentsTournamentIdRoute
   WatchGameIdRoute: typeof WatchGameIdRoute
   DecksDeckIdUnvalidatedRoute: typeof DecksDeckIdUnvalidatedRoute
   DelvesJoinCodeRoute: typeof DelvesJoinCodeRoute
   TournamentsJoinCodeRoute: typeof TournamentsJoinCodeRoute
+  StatsPlayerIdVsOtherIdRoute: typeof StatsPlayerIdVsOtherIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -667,6 +719,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -788,6 +847,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevReplayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/stats': {
+      id: '/dev/stats'
+      path: '/dev/stats'
+      fullPath: '/dev/stats'
+      preLoaderRoute: typeof DevStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/support': {
       id: '/dev/support'
       path: '/dev/support'
@@ -837,6 +903,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReplayGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats_/$playerId': {
+      id: '/stats_/$playerId'
+      path: '/stats/$playerId'
+      fullPath: '/stats/$playerId'
+      preLoaderRoute: typeof StatsPlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tournaments_/$tournamentId': {
       id: '/tournaments_/$tournamentId'
       path: '/tournaments/$tournamentId'
@@ -872,6 +945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TournamentsJoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stats_/$playerId_/vs/$otherId': {
+      id: '/stats_/$playerId_/vs/$otherId'
+      path: '/stats/$playerId/vs/$otherId'
+      fullPath: '/stats/$playerId/vs/$otherId'
+      preLoaderRoute: typeof StatsPlayerIdVsOtherIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -889,6 +969,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ReviewRoute: ReviewRoute,
   SettingsRoute: SettingsRoute,
+  StatsRoute: StatsRoute,
   SupportRoute: SupportRoute,
   TournamentsRoute: TournamentsRoute,
   AdminGamesRoute: AdminGamesRoute,
@@ -906,6 +987,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevReadRoute: DevReadRoute,
   DevReadBulkRoute: DevReadBulkRoute,
   DevReplayRoute: DevReplayRoute,
+  DevStatsRoute: DevStatsRoute,
   DevSupportRoute: DevSupportRoute,
   DevTableRoute: DevTableRoute,
   DevUnvalidatedRoute: DevUnvalidatedRoute,
@@ -913,11 +995,13 @@ const rootRouteChildren: RootRouteChildren = {
   JoinCodeRoute: JoinCodeRoute,
   ReadBulkRoute: ReadBulkRoute,
   ReplayGameIdRoute: ReplayGameIdRoute,
+  StatsPlayerIdRoute: StatsPlayerIdRoute,
   TournamentsTournamentIdRoute: TournamentsTournamentIdRoute,
   WatchGameIdRoute: WatchGameIdRoute,
   DecksDeckIdUnvalidatedRoute: DecksDeckIdUnvalidatedRoute,
   DelvesJoinCodeRoute: DelvesJoinCodeRoute,
   TournamentsJoinCodeRoute: TournamentsJoinCodeRoute,
+  StatsPlayerIdVsOtherIdRoute: StatsPlayerIdVsOtherIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

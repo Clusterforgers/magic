@@ -65,7 +65,7 @@ const C9_WR_WHOLES: [(&str, &str); 64] = [
         "At the beginning of each player's end step, this creature deals 4 damage to that player unless they control a commander.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"All":[{"Matches":{"subject":"This","selector":[{"CastFrom":"Hand"}]}},{"Compare":{"left":{"Count":[{"Type":"Creature"},"Other"]},"op":"Ge","right":5}}]},"effects":[{"Destroy":{"what":{"Each":[{"Type":"Creature"},"Other"]}}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"All":[{"Matches":{"subject":"This","selector":[{"WasCast":{"by":"You","from":"Hand"}}]}},{"Compare":{"left":{"Count":[{"Type":"Creature"},"Other"]},"op":"Ge","right":5}}]},"effects":[{"Destroy":{"what":{"Each":[{"Type":"Creature"},"Other"]}}}]}}"#,
         "When this creature enters, if you cast it from your hand and there are five or more other creatures on the battlefield, destroy all other creatures.",
     ),
     (

@@ -17,8 +17,8 @@
                       {
                         "AnyOf": [
                           { "Type": "Artifact" },
-                          { "Type": "Land" },
-                          { "Type": "Creature" }
+                          { "Type": "Creature" },
+                          { "Type": "Land" }
                         ]
                       }
                     ]

@@ -89,6 +89,7 @@ fn if_you_do_texts(effects: &[Effect], count: &Amount) -> Vec<String> {
             Effect::May {
                 who: Ref::You,
                 effects: inner,
+                bind: None,
             },
         ],
         Amount::CountOf {

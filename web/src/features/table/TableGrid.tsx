@@ -202,11 +202,16 @@ export function TableGrid({
             )}
           />
         )}
-        {sheet}
-        {sidePanel}
+        {/* A parent of their own, as `GameTable` gives what stands beside the table: they come and go at the end. */}
+        <div data-beside="" className="contents">
+          {sheet}
+          {sidePanel}
+        </div>
       </div>
       {side}
-      {overlay}
+      <div data-beside="" className="contents">
+        {overlay}
+      </div>
     </div>
   )
 }

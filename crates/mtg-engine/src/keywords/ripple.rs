@@ -78,6 +78,7 @@ fn ripple(count: u32) -> Vec<Effect> {
                 bind: None,
             },
         ],
+        bind: None,
     }]
 }
 

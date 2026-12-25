@@ -43,6 +43,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             return Ok(Run::events(Vec::new()));
         };
         (&Duration::UntilYourNextEndStep, player)
+    } else if let Duration::R6700UntilEndOfTheirNextTurn(who) = duration {
+        // "They may play those cards until the end of their next turn": as long as one until the end of their own next turn.
+        let Some(player) = cx.scope.players(who)?.first().copied() else {
+            return Ok(Run::events(Vec::new()));
+        };
+        (&Duration::UntilEndOfYourNextTurn, player)
     } else {
         (duration, cx.controller())
     };
@@ -145,7 +151,10 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
         return rule.clone();
     };
     let mut chosen = fix(scope, &mut value);
-    if matches!(rule, GameRule::PlayersHave { .. }) {
+    if matches!(
+        rule,
+        GameRule::PlayersHave { .. } | GameRule::MayCast(_) | GameRule::SpellCost { .. }
+    ) {
         chosen |= fix_named_player(scope, &mut value);
     }
     chosen |= fix_shared_name(scope, &mut value);
@@ -158,26 +167,33 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
     serde_json::from_value(value).unwrap_or_else(|_| rule.clone())
 }
 
-/// Writes in the one player a quality of a player's keyword names by this resolution ("you gain protection from that
-/// player"), as a fixed seat: the keyword is read after the resolution is over.
-fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
+/// Writes in the one player a quality names by this resolution, as a fixed seat, since the rule is read after the
+/// resolution is over: "you gain protection from that player", "you may play the top card of their library", "spells that
+/// player casts cost {2} less". An ability the rule holds is left alone, as its targets and names are its own.
+pub(super) fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
     match value {
         Value::Object(fields) => {
-            if let Some(named) = fields.get("ControlledBy")
-                && (named.get("Bound").is_some() || named.get("Target").is_some())
-                && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
-                && let Ok([player]) = scope.players(&named).as_deref()
-                && let Some(seat) = super::continuous::r110_seat_of(*player)
-            {
-                fields.insert(
-                    "ControlledBy".to_owned(),
-                    serde_json::json!({ "R110Seat": seat }),
-                );
-                return true;
+            for whose in ["ControlledBy", "OwnedBy"] {
+                if let Some(named) = fields.get(whose)
+                    && (named.get("Bound").is_some()
+                        || named.get("Target").is_some()
+                        || named == "Triggering"
+                        || named == "TriggeringPlayer")
+                    && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
+                    && let Ok([player]) = scope.players(&named).as_deref()
+                    && let Some(seat) = super::continuous::r110_seat_of(*player)
+                {
+                    fields.insert(whose.to_owned(), serde_json::json!({ "R110Seat": seat }));
+                    return true;
+                }
             }
-            fields
-                .values_mut()
-                .fold(false, |any, inner| fix_named_player(scope, inner) | any)
+            fields.iter_mut().fold(false, |any, (key, inner)| {
+                let held = matches!(
+                    key.as_str(),
+                    "riders" | "effects" | "abilities" | "GrantAbility"
+                );
+                (!held && fix_named_player(scope, inner)) | any
+            })
         }
         Value::Array(items) => items
             .iter_mut()

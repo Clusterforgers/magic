@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 use serde_json::{Map, Value, json};
 
+use super::clread16_named::unnamed;
 use super::clx_host::{Ability, written_variants};
 use super::clx_names::{many as plural, names_player, plain, you};
 use super::clx_text::{Doer, Place, Said, words_of};
@@ -27,6 +28,30 @@ const PLACES: usize = 48;
 const ASKED: usize = 64;
 /// The most wordings one ability may have for the others to be asked for as well.
 const WORDED: usize = 40_000;
+/// The most work of the other writers for one part, and the work of each ability they write anew for it: what they word
+/// at all they word within it.
+const PART: (usize, usize) = (6_000, 60);
+/// The asks one part costs that they have no words for within that work: its longer runs would cost the same again.
+const DEAR: usize = 32;
+/// The most steps of a part that is asked for still when longer parts were too dear.
+const SHORT: usize = 3;
+/// The most steps, those inside other steps counted, of a part the other writers are asked for; a longer run is walked.
+const STEPS: usize = 6;
+
+/// How many steps an ability has, those inside its other steps counted.
+fn steps_in(value: &Value) -> usize {
+    match value {
+        Value::Object(fields) => fields
+            .iter()
+            .map(|(key, inner)| {
+                let here = ["effects", "then", "otherwise"].contains(&key.as_str());
+                steps_in(inner) + inner.as_array().filter(|_| here).map_or(0, Vec::len)
+            })
+            .sum(),
+        Value::Array(items) => items.iter().map(steps_in).sum(),
+        _ => 0,
+    }
+}
 
 /// The rare kinds that stand for the objects a part names.
 const KINDS: [&str; 4] = ["Zubera", "Brushwagg", "Thrull", "Homarid"];
@@ -44,6 +69,8 @@ pub(super) struct Script<'a> {
     left: &'a Cell<usize>,
     /// The abilities the other writers may still be asked for.
     ask: &'a Cell<usize>,
+    /// What the parts that were too dear take from the longer ones.
+    dear: &'a Cell<usize>,
     /// What the other writers worded.
     leaves: &'a Leaves,
     /// How far the walk came.
@@ -146,6 +173,7 @@ impl Swap {
             };
             let mut value = std::mem::take(&mut swap.data);
             swap.change(&mut value, "", amounts, group);
+            sized_as_printed(&mut value);
             swap.data = value;
             let fits = (!amounts || !swap.amounts.is_empty())
                 && group == swap.group.is_some()
@@ -159,7 +187,10 @@ impl Swap {
 
     /// Changes the value under `key`.
     fn change(&mut self, value: &mut Value, key: &str, amounts: bool, group: bool) {
-        let counts = matches!(key, "amount" | "count" | "power" | "toughness" | "size");
+        let counts = matches!(
+            key,
+            "amount" | "count" | "power" | "toughness" | "size" | "at_most" | "value" | "times"
+        );
         let bounds = value.get("min").is_some() || value.get("max").is_some();
         if amounts && counts && !bounds && (value.is_object() || *value == "Triggering") {
             let mut number = AMOUNT;
@@ -195,8 +226,15 @@ impl Swap {
         }
         match value {
             Value::Object(map) => {
+                // "With mana value X or less": what a characteristic is compared to is an amount too.
+                let compares = map.contains_key("stat") && map.contains_key("op");
                 for (key, child) in map.iter_mut() {
                     if !matches!(key.as_str(), "GrantAbility" | "abilities") {
+                        let key = if compares && key == "to" {
+                            "count"
+                        } else {
+                            key
+                        };
                         self.change(child, key, amounts, group);
                     }
                 }
@@ -223,6 +261,26 @@ impl Stood {
         let new = steps.iter().filter(|step| makes(step)).count();
         let own = usize::from(self.ability.to_string().contains("\"This\""));
         given + chosen + new + own
+    }
+}
+
+/// Tokens of a counted size with a number in its place, as tokens of that power and toughness.
+fn sized_as_printed(value: &mut Value) {
+    if let Some(sized) = value.get("Sized")
+        && let Some(size) = sized["size"].as_u64()
+        && let Some(token) = sized["token"].as_object()
+    {
+        let mut token = token.clone();
+        let tough = sized.get("toughness").cloned().unwrap_or(json!(size));
+        token.insert("power".to_owned(), json!(size));
+        token.insert("toughness".to_owned(), tough);
+        *value = json!({ "Custom": token });
+        return;
+    }
+    match value {
+        Value::Object(map) => map.values_mut().for_each(sized_as_printed),
+        Value::Array(items) => items.iter_mut().for_each(sized_as_printed),
+        _ => {}
     }
 }
 
@@ -346,8 +404,21 @@ pub fn clx_says(ability: &Ability, clause: &str) -> bool {
 /// Whether the clause is a wording of the ability, and how far the walk came in it.
 pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
     let reach = RefCell::new(Reach::default());
-    let says = says(ability, clause, &reach);
-    (says, reach.into_inner())
+    if super::written_memo::sharing(|| says(ability, clause, &reach)) {
+        return (true, reach.into_inner());
+    }
+    let unnamed = serde_json::to_value(ability)
+        .ok()
+        .and_then(|value| unnamed(&value))
+        .and_then(|value| serde_json::from_value::<Ability>(value).ok());
+    match unnamed {
+        Some(ability) => {
+            let reach = RefCell::new(Reach::default());
+            let says = super::written_memo::sharing(|| says(&ability, clause, &reach));
+            (says, reach.into_inner())
+        }
+        None => (false, reach.into_inner()),
+    }
 }
 
 /// [`clx_says`] with where the walk came to.
@@ -359,6 +430,7 @@ fn says(ability: &Ability, clause: &str, reach: &RefCell<Reach>) -> bool {
         end -= 1;
     }
     let (left, ask, leaves) = (Cell::new(WORK), Cell::new(ASKED), Leaves::default());
+    let dear = Cell::new(0);
     let Ok(value) = serde_json::to_value(ability) else {
         return false;
     };
@@ -377,6 +449,7 @@ fn says(ability: &Ability, clause: &str, reach: &RefCell<Reach>) -> bool {
         targets: &[],
         left: &left,
         ask: &ask,
+        dear: &dear,
         leaves: &leaves,
         reach,
     };
@@ -417,6 +490,7 @@ impl Script<'_> {
             targets,
             left: self.left,
             ask: self.ask,
+            dear: self.dear,
             leaves: self.leaves,
             reach: self.reach,
         }
@@ -429,6 +503,7 @@ impl Script<'_> {
             targets: self.targets,
             left: self.left,
             ask: self.ask,
+            dear: self.dear,
             leaves: self.leaves,
             reach: self.reach,
         }
@@ -496,11 +571,19 @@ impl Script<'_> {
         }
         let mut found = Vec::new();
         let asked = self.ask.get();
-        if asked > 0
+        let steps = steps_in(ability);
+        let kept = if steps <= SHORT { 0 } else { self.dear.get() };
+        if asked > kept
+            && steps <= STEPS
             && let Ok(ability) = serde_json::from_value::<Ability>(ability.clone())
         {
             self.ask.set(asked - 1);
-            let mut texts = written_variants(&ability);
+            let (most, anew) = PART;
+            let texts = super::written_memo::bounded_by(most, anew, || written_variants(&ability));
+            if texts.is_none() {
+                self.dear.set(self.dear.get() + DEAR);
+            }
+            let mut texts = texts.unwrap_or_default();
             if texts.len() > WORDED {
                 self.ask.set(0);
             }
@@ -573,8 +656,10 @@ impl Script<'_> {
             None => amount,
         };
         found.extend(self.things(amount, false, &on));
+        found.extend(self.deeds(amount, &on));
         if let Some(sel) = amount.get("Count").and_then(Value::as_array) {
             found.extend(self.group(sel, false, &on).into_iter().map(|(on, _)| on));
+            found.extend(self.those_again(sel, "of ", &on));
         } else if let Some(counters) = amount.get("Counters")
             && let Some(fields) = Self::fields(counters, &["on", "counter"])
             && let (Some(of), Some(kind)) = (fields.get("on"), fields.get("counter"))
@@ -646,14 +731,10 @@ impl Script<'_> {
             return Some(found);
         }
         let next = words.get(at + 1)?;
-        let last = amount == "Triggering"
-            || amount
-                .get("Bound")
-                .and_then(Value::as_str)
-                .and_then(|name| name.strip_suffix("~moved"))
-                .or_else(|| super::clx_amounts::moved(amount))
-                .is_some_and(|name| place.did.iter().any(|did| did == name));
-        if last {
+        if next == "cards" {
+            found.extend(self.and_one(amount, place).map(|on| (at + 2, on)));
+        }
+        if amount == "Triggering" || Self::just_done(amount, place) {
             let that = if matches!(next.as_str(), "life" | "damage") {
                 "that much"
             } else {
@@ -816,7 +897,7 @@ impl Script<'_> {
         said[from..].len() > words.len() && said[from..].iter().zip(&words).all(|(a, b)| a == b)
     }
 
-    /// Whether a step lasts for good in a sentence that a time opens, or beside a step that has a time: the other
+    /// Whether a step lasts for good in a sentence that has a time, or beside a step that has one: the other
     /// writers leave "for good" unsaid, and the time would be read as its own.
     pub(super) fn lasts_beyond(&self, steps: &[Value], place: &Place) -> bool {
         let times = || {
@@ -832,7 +913,15 @@ impl Script<'_> {
             .iter()
             .rposition(|word| word == ".")
             .map_or(0, |at| at + 1);
+        let rest = &self.words[place.at.min(self.words.len())..];
+        let to = rest
+            .iter()
+            .position(|word| [".", "\"", "•", "~~"].contains(&word.as_str()))
+            .unwrap_or(rest.len());
+        let after = rest[..to].join(" ");
         times().any(|time| time != "Forever")
+            || after.contains("until end of turn")
+            || after.contains("until your next turn")
             || said[from..].join(" ").starts_with("until end of turn")
             || said[from..].join(" ").starts_with("until your next turn")
     }
@@ -1120,10 +1209,22 @@ impl Script<'_> {
         }
         if word(0) == Some("each") && word(1) == Some(one.as_str()) {
             let on = self.lit(place, "each");
-            return bare(
-                on.map_or_else(Vec::new, |on| self.group(sel, false, &on)),
-                2,
-            );
+            let mut found = on.map_or_else(Vec::new, |on| self.group(sel, false, &on));
+            found.extend(self.each_of_those(sel, place));
+            let again = self.those_again(sel, "each of ", place);
+            found.extend(again.into_iter().map(|on| (on, Vec::new())));
+            return bare(found, 2);
+        }
+        // "Exile target creature and all Auras attached to it", where the other writers say "all" of the group.
+        if word(0) == Some("all") && word(1) == Some(many.as_str()) {
+            let all = json!({ "Each": sel });
+            let mut like = self.with_its_like(&all, place);
+            like.extend(self.both(&all, place));
+            let again = self.those_again(sel, "", place);
+            like.extend(again.into_iter().map(|on| (on, false)));
+            if !like.is_empty() {
+                return Some(like.into_iter().map(|(on, _)| (at + 2, on)).collect());
+            }
         }
         if word(0) == Some(many.as_str()) {
             let on = self.lit(place, "other");

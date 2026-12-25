@@ -159,19 +159,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 26943,
-  "penny_rank": 8678,
+  "edhrec_rank": 27193,
+  "penny_rank": 8697,
   "preview": {
     "source": "André Manenti",
     "source_uri": "https://twitter.com/andremanentii/status/1455550927918751746",
     "previewed_at": "2021-11-02"
   },
   "prices": {
-    "usd": "0.17",
-    "usd_foil": "0.10",
+    "usd": "0.20",
+    "usd_foil": "0.20",
     "usd_etched": null,
-    "eur": "0.12",
-    "eur_foil": "0.19",
+    "eur": "0.07",
+    "eur_foil": "0.20",
     "tix": "0.03"
   },
   "related_uris": {

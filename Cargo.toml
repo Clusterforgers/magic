@@ -17,9 +17,11 @@ mtg-db = { path = "crates/mtg-db" }
 mtg-protocol = { path = "crates/mtg-protocol" }
 mtg-testkit = { path = "crates/mtg-testkit" }
 mtg-campaign = { path = "crates/mtg-campaign" }
+mtg-stats = { path = "crates/mtg-stats" }
 
 serde = { version = "1", features = ["derive", "rc"] }
 thiserror = "2"
+mimalloc = { version = "0.1", default-features = false }
 rstest = "0.28"
 serde_json = "1"
 proptest = "1"
@@ -86,6 +88,11 @@ opt-level = 3
 [profile.dev.package.mtg-engine]
 opt-level = 3
 [profile.dev.package.mtg-cards]
+opt-level = 3
+# The allocator of the server and `mtg-cli`: unoptimised it is slower than the one of the system.
+[profile.dev.package.libmimalloc-sys]
+opt-level = 3
+[profile.dev.package.mimalloc]
 opt-level = 3
 # The bots, the harness and the views take a few percent of a game: level 1 runs them about as fast as level 3 and builds
 # their test binaries with less than half the instructions (`docs/performance.md`, Profile).

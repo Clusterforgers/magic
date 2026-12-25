@@ -4,7 +4,7 @@
  * mana cost, which a permanent no longer needs), a sick permanent as a small icon and a slight dim, and the current
  * power and toughness or loyalty on the stat box. Nothing is drawn over the art or the rules text beyond a mark's size.
  */
-import { Hourglass, Link as LinkIcon, Link2, Shield, Unlink } from 'lucide-react'
+import { Hourglass, Link as LinkIcon, Link2, Unlink, UserRoundCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ObjectView } from '@/protocol/generated'
 import { counterChips, statCounterOf, statusChips } from './cardModel'
@@ -330,7 +330,7 @@ export function Overlay({
                   title={`Protected by ${protector}`}
                   className={cn(MARK, 'border border-foreground bg-background text-foreground', text)}
                 >
-                  <Shield aria-hidden="true" className="size-3 shrink-0" />
+                  <UserRoundCheck aria-hidden="true" className="size-3 shrink-0" />
                   {size === 'compact' ? null : <span className="truncate">{protector}</span>}
                 </span>
               )}

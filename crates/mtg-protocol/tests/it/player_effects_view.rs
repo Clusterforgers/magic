@@ -51,6 +51,10 @@ fn a_fresh_game_shows_no_effects_and_leaves_the_field_out() {
 #[case::hand_revealed(Rule::RevealHand(vec![FOE]), PlayerEffect::HandRevealed)]
 #[case::top_revealed(Rule::RevealTop(vec![FOE]), PlayerEffect::TopRevealed)]
 #[case::looks_at_top(Rule::LookAtTop(vec![FOE]), PlayerEffect::LooksAtTop)]
+#[case::top_seen_by_another(
+    Rule::LookAtTopOf { players: vec![PlayerId(0)], owners: vec![FOE] },
+    PlayerEffect::TopSeenByAnother
+)]
 #[case::hexproof(
     Rule::PlayersHave { who: vec![FOE], keyword: Keyword::Hexproof },
     PlayerEffect::Keyword(Keyword::Hexproof.shown_name())

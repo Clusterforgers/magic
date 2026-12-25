@@ -60,6 +60,14 @@
                     }
                   ]
                 }
+              },
+              {
+                "DivideDamage": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "source": { "Target": 0 },
+                  "among": { "Bound": "wolves" },
+                  "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                }
               }
             ]
           }

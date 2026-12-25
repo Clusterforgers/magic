@@ -1,0 +1,621 @@
+=== Liege of the Tangle: a land that dies leaves the others awake
+players 2
+at 5 0 Main1
+bf 0 Liege of the Tangle; Forest; Island; Swamp
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Att
+attack Liege of the Tangle>1
+until Dmg
+settle
+target Forest; Island
+settle
+y
+settle
+is Forest Creature
+is Island Creature
+pass
+cast Murder > Forest
+settle
+zone gy 0 Forest
+is Island Creature
+isnt Swamp Creature
+=== Academy Loremaster: the spells of the player who drew cost {2} more, the others do not
+players 2
+at 4 1 Main1
+bf 0 Academy Loremaster; Mountain
+bf 1 Mountain
+hand 0 Shock
+hand 1 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 5.Draw
+settle
+y
+until 5.Main1
+refuse cast Shock > p1
+pass
+cast Shock > p0
+=== Expedited Inheritance: the creature's controller plays the cards until the end of their next turn
+players 2
+at 5 0 Main1
+bf 0 Expedited Inheritance; Mountain
+bf 1 Hill Giant
+hand 0 Shock
+lib 1 Forest; Island; Swamp*9
+lib 0 Plains*9
+do
+cast Shock > Hill Giant
+settle
+y
+settle
+until 6.Main1
+land exile:Forest
+until 7.Main1
+until 8.Main1
+refuse land exile:Island
+=== Suspend Aggression: the owner of the permanent may play it, you the card of your library
+players 2
+at 5 0 Main1
+bf 0 Mountain*2; Plains*2
+bf 1 Serra Angel; Plains*5
+hand 0 Suspend Aggression
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Suspend Aggression > Serra Angel
+settle
+land exile:Forest
+until 6.Main1
+cast exile:Serra Angel
+settle
+count 1 Serra Angel 1
+=== Tajic, Blade of the Legion: the bonus stays when an attacker is gone before it resolves
+players 2
+at 5 0 Main1
+bf 0 Tajic, Blade of the Legion; Hill Giant; Grizzly Bears
+bf 1 Mountain
+hand 1 Shock
+do
+until Att
+attack Tajic, Blade of the Legion>1; Hill Giant>1; Grizzly Bears>1
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+pt Tajic, Blade of the Legion 7/7
+=== Tajic, Blade of the Legion: one other attacker is too few
+players 2
+at 5 0 Main1
+bf 0 Tajic, Blade of the Legion; Hill Giant; Grizzly Bears
+do
+until Att
+attack Tajic, Blade of the Legion>1; Hill Giant>1
+settle
+pt Tajic, Blade of the Legion 2/2
+=== Glimmer Lens: the equipped creature and another attack, the other dies before it resolves
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Glimmer Lens !a0.0; Grizzly Bears
+bf 1 Mountain
+hand 1 Shock
+lib 0 Forest*5
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+pass
+cast Shock > Grizzly Bears
+settle
+size hand 0 1
+=== Glimmer Lens: two others attack without the equipped creature
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Glimmer Lens !a0.0; Grizzly Bears; Serra Angel
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>1; Serra Angel>1
+settle
+size hand 0 0
+=== Daredevil: the card that is no Hero may be played
+players 2
+at 5 0 Main1
+bf 0 Daredevil, Man Without Fear
+lib 0 Forest*5
+do
+until Att
+attack Daredevil, Man Without Fear>1
+settle
+y
+settle
+until Main2
+land exile:Forest
+=== Black Widow: without the counter the card may be cast
+players 2
+at 5 0 Main1
+bf 0 Black Widow, Super Spy; Island*2
+lib 1 Forest; Shock; Swamp*5
+do
+until Att
+attack Black Widow, Super Spy>1
+until Dmg
+settle
+n
+settle
+cast exile:Shock > p1
+=== Black Widow: with the counter it may not
+players 2
+at 5 0 Main1
+bf 0 Black Widow, Super Spy; Island*2
+lib 1 Forest; Shock; Swamp*5
+do
+until Att
+attack Black Widow, Super Spy>1
+until Dmg
+settle
+y
+settle
+on Black Widow, Super Spy +1/+1 1
+refuse cast exile:Shock > p1
+=== Gluttonous Hellkite: two counters for each creature sacrificed
+players 2
+at 5 0 Main1
+bf 0 Swamp*3; Mountain*3; Forest*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Gluttonous Hellkite
+do
+cast Gluttonous Hellkite
+num 1
+settle
+on Gluttonous Hellkite +1/+1 4
+=== Durnan: the exiled card is cast with undaunted, one {1} less for each opponent
+players 3
+at 5 0 Main1
+bf 0 Durnan of the Yawning Portal; Mountain*2
+lib 0 Hill Giant; Forest*6
+do
+until Att
+attack Durnan of the Yawning Portal>1
+settle
+cards Hill Giant
+cards Forest; Forest; Forest
+until Main2
+cast exile:Hill Giant
+settle
+count 0 Hill Giant 1
+=== Key to the Side-Door: the legendary permanent must be yours
+players 2
+at 5 0 Main1
+bf 0 Key to the Side-Door; Mountain
+bf 1 Isamaru, Hound of Konda
+hand 0 Isamaru, Hound of Konda
+do
+refuse act Key to the Side-Door#1
+=== Key to the Side-Door: with your own
+players 2
+at 5 0 Main1
+bf 0 Key to the Side-Door; Mountain; Isamaru, Hound of Konda
+hand 0 Isamaru, Hound of Konda
+lib 0 Forest*5
+do
+act Key to the Side-Door#1
+settle
+size hand 0 2
+=== Commander Mustard: the creature deals the damage
+players 2
+at 5 0 Main1
+bf 0 Commander Mustard; Mountain*2; Plains*2
+do
+act Commander Mustard
+settle
+until Att
+attack Commander Mustard>1
+settle
+life 1 19
+=== Cephalid Constable: as many as the damage dealt, not the power
+players 2
+at 5 0 Main1
+bf 0 Cephalid Constable !p2
+bf 1 Mountain; Forest; Swamp; Island
+do
+until Att
+attack Cephalid Constable>1
+until Dmg
+settle
+target Mountain; Forest; Swamp
+settle
+count 1 Island 1
+size hand 1 3
+=== Desperate Gambit: the flip won, all the damage of that one time is doubled
+players 2
+seed 1
+at 5 0 Main1
+bf 0 Colossal Dreadmaw; Mountain
+bf 1 Grizzly Bears
+hand 0 Desperate Gambit
+do
+cast Desperate Gambit
+settle
+cards Colossal Dreadmaw
+opt 0
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=2
+until Main2
+life 1 12
+=== Desperate Gambit: the flip lost, all the damage of that one time is prevented
+players 2
+seed 1
+at 5 0 Main1
+bf 0 Colossal Dreadmaw; Mountain
+bf 1 Grizzly Bears
+hand 0 Desperate Gambit
+do
+cast Desperate Gambit
+settle
+cards Colossal Dreadmaw
+opt 1
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=2
+until Main2
+life 1 20
+count 1 Grizzly Bears 1
+=== Desperate Gambit: the time after is as usual
+players 2
+seed 1
+at 5 0 Main1
+bf 0 Adorned Pouncer; Mountain
+hand 0 Desperate Gambit
+do
+cast Desperate Gambit
+settle
+cards Adorned Pouncer
+opt 0
+until Att
+attack Adorned Pouncer>1
+until Main2
+life 1 17
+=== Gylwain, Casting Director: a token copy triggers for itself
+players 2
+at 5 0 Main1
+bf 0 Gylwain, Casting Director; Island*3
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Gylwain, Casting Director
+settle
+cards Gylwain, Casting Director
+mode 0
+settle
+=== Eye of the Storm: the caster orders the copies
+players 2
+at 5 0 Main1
+bf 0 Eye of the Storm; Mountain*2
+hand 0 Shock; Lightning Bolt
+do
+cast Shock > p1
+settle
+cards Shock
+target p1
+settle
+life 1 18
+cast Lightning Bolt > p1
+resolve
+cards Lightning Bolt
+target p1
+cards Shock
+target p1
+settle
+life 1 13
+=== Trailblazer's Torch: each creature that blocks is dealt 2 damage
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Trailblazer's Torch !a0.0
+bf 1 Grizzly Bears
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+settle
+count 1 Grizzly Bears 0
+=== Pyxis of Pandemonium: every card is turned face up, the permanent cards enter
+players 2
+at 5 0 Main1
+bf 0 Pyxis of Pandemonium; Mountain*7
+lib 0 Shock; Hill Giant; Forest*9
+lib 1 Serra Angel; Forest*9
+do
+act Pyxis of Pandemonium#0
+settle
+until 7.Main1
+act Pyxis of Pandemonium#1
+settle
+count 1 Serra Angel 1
+zone exile Shock
+=== Myriad Construct: a second trigger makes as many tokens as its power was
+players 2
+at 5 1 Main1
+bf 0 Myriad Construct !p2
+bf 1 Mountain*2
+hand 1 Shock*2
+do
+cast Shock > Myriad Construct
+cast Shock > Myriad Construct
+settle
+count 0 Construct 12
+=== The First Tyrannic War: a creature with {X} enters with the counters
+players 2
+at 5 0 Main1
+bf 0 Forest*3; Plains; Island; Mountain
+hand 0 The First Tyrannic War; Hydroid Krasis
+do
+cast The First Tyrannic War
+settle
+cards Hydroid Krasis
+settle
+on Hydroid Krasis +1/+1 6
+=== Goblin Assassin: the players whose coin came up tails sacrifice together
+players 2
+seed 3
+at 5 0 Main1
+bf 0 Mountain*5; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Goblin Assassin
+do
+cast Goblin Assassin
+settle
+count 1 Grizzly Bears 1
+cards Hill Giant
+count 1 Grizzly Bears 0
+=== Dwarven Armorer: the counter is chosen as the ability resolves
+players 2
+at 5 0 Main1
+bf 0 Dwarven Armorer; Mountain
+hand 0 Shock
+do
+act Dwarven Armorer > Dwarven Armorer
+settle
+opt 0
+pt Dwarven Armorer 0/3
+=== The Beamtown Bullies: the opponent whose turn it is is a target
+players 2
+at 6 1 Main1
+bf 0 The Beamtown Bullies
+gy 0 Hill Giant
+do
+pass
+act The Beamtown Bullies > p1 | Hill Giant
+settle
+count 1 Hill Giant 1
+is Hill Giant Haste
+=== The Beamtown Bullies: nobody is one on your own turn
+players 2
+at 5 0 Main1
+bf 0 The Beamtown Bullies
+gy 0 Hill Giant
+do
+refuse act The Beamtown Bullies > p1 | Hill Giant
+=== Origin of Thor: the target is chosen as the delayed ability is put on the stack
+players 2
+at 5 0 Main1
+bf 0 Origin of Thor; Hill Giant; Grizzly Bears; Mountain
+hand 0 Shock
+lib 0 Forest*5
+do
+settle
+n
+until 7.Main1
+settle
+cast Shock > p1
+target Hill Giant
+on Hill Giant +1/+1 0
+settle
+on Hill Giant +1/+1 1
+life 1 18
+=== Cait, Cage Brawler: the greater card is yours
+players 2
+at 5 0 Main1
+bf 0 Cait, Cage Brawler
+hand 0 Serra Angel
+hand 1 Shock
+lib 0 Forest*4
+lib 1 Forest*4
+do
+until Att
+attack Cait, Cage Brawler>1
+settle
+cards Serra Angel
+cards Shock
+settle
+on Cait, Cage Brawler +1/+1 2
+=== Cait, Cage Brawler: the greater card is theirs
+players 2
+at 5 0 Main1
+bf 0 Cait, Cage Brawler
+hand 0 Shock
+hand 1 Serra Angel
+lib 0 Forest*4
+lib 1 Forest*4
+do
+until Att
+attack Cait, Cage Brawler>1
+settle
+cards Shock
+cards Serra Angel
+settle
+on Cait, Cage Brawler +1/+1 0
+=== Vislor Turlough: goaded only while that opponent controls it
+players 3
+at 5 0 Main1
+bf 0 Swamp*5; Mountain*5
+hand 0 Vislor Turlough; Act of Treason
+do
+cast Vislor Turlough
+settle
+y
+opt 0
+settle
+until 6.Att
+refuse attack Vislor Turlough>0
+attack Vislor Turlough>2
+=== Helm of Obedience: it stops at a creature card
+players 2
+at 5 0 Main1
+bf 0 Helm of Obedience; Island*2
+lib 1 Forest; Hill Giant; Swamp*4
+do
+act Helm of Obedience
+num 2
+target p1
+settle
+count 0 Hill Giant 1
+size lib 1 4
+=== Helm of Obedience: cards exiled instead do not count
+players 2
+at 5 0 Main1
+bf 0 Helm of Obedience; Island*2; Rest in Peace
+lib 1 Forest; Hill Giant; Swamp*4
+do
+act Helm of Obedience
+num 2
+target p1
+settle
+size lib 1 0
+count 0 Helm of Obedience 1
+=== Mob Mentality: attacking creatures are counted, Walls stay home
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Mob Mentality !a0.0; Grizzly Bears; Wall of Blossoms
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+settle
+pt Hill Giant 5/3
+=== Memory Vessel
+players 2
+at 5 0 Main1
+bf 0 Memory Vessel; Mountain
+hand 0 Shock; Island
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Memory Vessel
+settle
+refuse cast Shock > p1
+refuse land hand:Island
+land exile:Forest
+=== Wernog: nobody lets you investigate
+players 3
+bf 0 Plains; Swamp
+hand 0 Wernog, Rider's Chaplain
+do
+cast Wernog, Rider's Chaplain
+settle
+opt 1
+opt 1
+settle
+count 0 Clue 1
+=== The Eighth Doctor: a land played from the graveyard is exiled instead of going there
+players 2
+bf 0 The Eighth Doctor; Mountain*3
+hand 0 Molten Rain
+gy 0 Eiganjo Castle
+do
+land gy:Eiganjo Castle
+cast Molten Rain > Eiganjo Castle
+settle
+show
+zone exile Eiganjo Castle
+=== Cultural Exchange: no more than the player with fewer creatures has
+players 2
+at 5 0 Main1
+bf 0 Hill Giant; Grizzly Bears; Serra Angel; Island*6
+bf 1 Giant Spider
+hand 0 Cultural Exchange
+do
+cast Cultural Exchange > p0 | p1
+settle
+refuse cards Hill Giant; Grizzly Bears
+cards Hill Giant
+settle
+count 1 Hill Giant 1
+count 0 Giant Spider 1
+=== Canal Courier: the other attacker is counted as they attack
+players 3
+at 5 0 Main1
+bf 0 Canal Courier; Grizzly Bears
+bf 1 Mountain; Giant Spider
+hand 1 Shock
+do
+until Att
+attack Canal Courier>1; Grizzly Bears>2
+pass
+cast Shock > Grizzly Bears
+settle
+until Main2
+life 1 17
+=== Torbran, Thane of Red Fell: one addition to the damage of a player and of their permanents, none for your own
+players 2
+at 5 0 Main1
+bf 0 Torbran, Thane of Red Fell; Mountain*3; Llanowar Elves
+bf 1 Serra Angel
+hand 0 Shock*3
+do
+cast Shock > p1
+settle
+life 1 16
+cast Shock > Serra Angel
+settle
+zone gy 1 Serra Angel
+cast Shock > p0
+settle
+life 0 18
+=== Solphim, Mayhem Dominus: noncombat damage alone is doubled
+players 2
+at 5 0 Main1
+bf 0 Solphim, Mayhem Dominus; Mountain; Hill Giant
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 16
+until Att
+attack Hill Giant>1
+until Main2
+life 1 13
+=== Garna, the Bloodflame: a creature card discarded and one that died return, one from an earlier turn stays
+players 2
+at 5 0 Main1
+bf 0 Swamp*3; Mountain*4; Grizzly Bears
+gy 0 Serra Angel
+hand 0 Garna, the Bloodflame; Shock
+do
+cast Shock > Grizzly Bears
+settle
+cast Garna, the Bloodflame
+settle
+zone hand 0 Grizzly Bears
+zone gy 0 Serra Angel; Shock
+=== Thrilling Encore: the creature cards of every graveyard that died this turn enter under your control
+players 2
+at 5 0 Main1
+bf 0 Swamp*5; Mountain; Grizzly Bears
+bf 1 Hill Giant; Ornithopter
+gy 1 Serra Angel
+hand 0 Thrilling Encore; Shock
+do
+cast Shock > Ornithopter
+settle
+cast Thrilling Encore
+settle
+count 0 Ornithopter 1
+zone gy 1 Serra Angel

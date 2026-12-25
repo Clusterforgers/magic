@@ -47,15 +47,33 @@
                   "as": "picked"
                 }
               },
-              { "Move": { "what": { "Bound": "picked" }, "to": { "Battlefield": {} } } },
               {
                 "Choose": {
-                  "from": { "Each": [{ "Type": "Land" }, { "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "from": {
+                    "Each": [
+                      { "Type": "Land" },
+                      { "In": "Hand" },
+                      { "OwnedBy": "You" },
+                      { "Not": { "Is": { "Bound": "picked" } } }
+                    ]
+                  },
                   "count": { "min": 0, "max": 1 },
                   "as": "picked2"
                 }
               },
-              { "Move": { "what": { "Bound": "picked2" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": {
+                    "Each": [
+                      {
+                        "AnyOf": [{ "Is": { "Bound": "picked" } }, { "Is": { "Bound": "picked2" } }]
+                      },
+                      { "In": "Hand" }
+                    ]
+                  },
+                  "to": { "Battlefield": {} }
+                }
+              }
             ]
           }
         }

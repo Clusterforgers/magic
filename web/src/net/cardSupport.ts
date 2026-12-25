@@ -13,6 +13,7 @@ import type {
   SupportBucket,
   SupportPoint,
   SupportSnapshot,
+  SupportStates,
 } from '@/protocol/generated'
 import type { Fetch } from './api'
 import { isCount, isFlag, isListOf, isRecord, isText } from './check'
@@ -40,9 +41,11 @@ const isTexts = (value: unknown): value is string[] => isListOf(value, isText)
 
 const STATES = ['verified', 'read', 'unverified', 'waiting', 'partial', 'manual', 'other'] as const
 
+const isStates = (value: unknown): value is SupportStates =>
+  isRecord(value) && STATES.every((state) => isCount(value[state]))
+
 function isSnapshot(value: unknown): value is SupportSnapshot {
-  if (!isRecord(value) || !isRecord(value.states)) return false
-  const states = value.states
+  if (!isRecord(value)) return false
   return (
     isCount(value.id) &&
     isText(value.taken_at) &&
@@ -50,7 +53,7 @@ function isSnapshot(value: unknown): value is SupportSnapshot {
     isCount(value.cards) &&
     isCount(value.automatic) &&
     isCount(value.missing) &&
-    STATES.every((state) => isCount(states[state])) &&
+    isStates(value.states) &&
     isListOf(value.buckets, isBucket)
   )
 }
@@ -60,14 +63,16 @@ const isBucket = (value: unknown): value is SupportBucket =>
   isText(value.label) &&
   isCount(value.cards) &&
   isCount(value.verified) &&
-  isCount(value.automatic)
+  isCount(value.automatic) &&
+  (value.states === null || isStates(value.states))
 
 const isPoint = (value: unknown): value is SupportPoint =>
   isRecord(value) &&
   isText(value.taken_at) &&
   isOptText(value.release) &&
   isCount(value.cards) &&
-  isCount(value.automatic)
+  isCount(value.automatic) &&
+  isStates(value.states)
 
 const isCheck = (value: unknown): value is RefreshCheck =>
   isRecord(value) &&

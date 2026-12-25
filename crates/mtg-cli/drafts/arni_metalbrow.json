@@ -48,10 +48,11 @@
                     {
                       "Move": {
                         "what": { "Bound": "picked" },
-                        "to": { "Battlefield": { "tapped": true } }
+                        "to": { "Battlefield": { "tapped": true } },
+                        "as": "moved"
                       }
                     },
-                    { "JoinAttack": { "what": { "Bound": "picked" } } }
+                    { "JoinAttack": { "what": { "Bound": "moved" } } }
                   ]
                 }
               }

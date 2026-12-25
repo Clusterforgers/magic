@@ -184,7 +184,7 @@ describe('the command zone in a pod', () => {
 
 describe('the pictures of a one-line pod', () => {
   it.each([3, 4])(
-    'draw the top card of each filled zone and each commander beside the chips at %i seats',
+    'draw each commander beside its chip, and no picture of a pile, whose cards are named where they matter, at %i seats',
     (seats) => {
       renderTable({
         fixture: buildFixture({ seats, permanents: 4 }),
@@ -201,7 +201,7 @@ describe('the pictures of a one-line pod', () => {
       expect(thumb.style.getPropertyValue('--card-h')).toBe(thumb.style.height)
       for (const zone of ['graveyard', 'exile'] as const) {
         const chip = must(root.querySelector<HTMLButtonElement>(`[data-zone="${zone}"]`))
-        expect(chip.querySelectorAll('[data-thumb]').length, zone).toBe(chip.disabled ? 0 : 1)
+        expect(chip.querySelectorAll('[data-thumb]').length, zone).toBe(0)
       }
     },
   )

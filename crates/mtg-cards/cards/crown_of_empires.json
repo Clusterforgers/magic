@@ -1,0 +1,65 @@
+{
+  "oracle_id": "b1298ce8-b318-4d5b-83f2-e274726dfca5",
+  "name": "Crown of Empires",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Crown of Empires",
+      "oracle_fingerprint": "dd3a280359d144aa23f32b81f865e54a",
+      "abilities": [
+        {
+          "Activated": {
+            "cost": [{ "Mana": "{3}" }, "Tap"],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "All": [
+                      {
+                        "Compare": {
+                          "left": {
+                            "Count": [
+                              { "Type": "Artifact" },
+                              { "ControlledBy": "You" },
+                              { "Named": "Scepter of Empires" }
+                            ]
+                          },
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": {
+                            "Count": [
+                              { "Type": "Artifact" },
+                              { "ControlledBy": "You" },
+                              { "Named": "Throne of Empires" }
+                            ]
+                          },
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "SetController": "You" }],
+                        "duration": "Forever"
+                      }
+                    }
+                  ],
+                  "otherwise": [{ "Tap": { "what": { "Target": 0 } } }]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

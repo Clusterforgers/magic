@@ -1019,6 +1019,10 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::clw_wordings::clw_wordings(ability, written_variants, &mut texts);
     // Steps worded through a plain step that stands for them (clread11).
     super::clread11_stands_for::clread11_wordings(ability, written_variants, &mut texts);
+    // Keywords of a group, said of the first and carried to the others (clread13).
+    super::clread13_same_is_true::clread13_same_is_true(ability, written_variants, &mut texts);
+    super::clread13_until::clread13_until(ability, written_variants, &mut texts);
+    super::clread14_stands_for::clread14_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts
@@ -3533,6 +3537,7 @@ impl Writer<'_> {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             } => self.may_effects(effects)?,
             Effect::Pay {
                 who,
@@ -3758,7 +3763,12 @@ impl Writer<'_> {
     /// A search another player may make: "its controller may search their library for a basic land card, put it onto
     /// the battlefield, then shuffle".
     fn controller_search(&mut self, effect: &Effect) -> Option<String> {
-        let Effect::May { who, effects } = effect else {
+        let Effect::May {
+            who,
+            effects,
+            bind: None,
+        } = effect
+        else {
             return None;
         };
         let owner = self.player(who)?;

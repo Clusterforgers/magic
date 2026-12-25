@@ -59,6 +59,10 @@ question?: string,
  */
 yes?: string, 
 /**
+ * The words of No where it is something to do of its own ("Under"); left out where No only leaves the thing be.
+ */
+no?: string, 
+/**
  * Whether the question is not in the words of the source (`YesNoOptions::foreign`): a rule of the game asks it,
  * such as a commander's return to the command zone (CR 903.9), or another object's effect does. Nothing of the
  * source's text is marked, here or by the table.

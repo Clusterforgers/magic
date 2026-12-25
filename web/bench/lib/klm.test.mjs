@@ -39,3 +39,7 @@ test.each([8, 27, 44, 200])(
     expect(again(size).travel).toBe(2 * size)
   },
 )
+
+test('a walk by keyboard costs every key and no travel', () => {
+  expect(expertTime([{ keys: 5, asks: true }], window)).toEqual({ ms: KLM.mental + 5 * KLM.key, travel: 0 })
+})

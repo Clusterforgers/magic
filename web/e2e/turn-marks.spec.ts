@@ -126,7 +126,10 @@ for (const mark of ['crown-mark', 'player-counter', 'player-effect', 'ring']) {
     await page.goto(`${DEV_WEB_URL}/dev/table?${query}&seats=2`)
     // The other seat's effects stand in its pod, which a tap on its tile opens.
     if (mark === 'player-effect') await page.locator('[data-seat-tile]').first().tap()
-    const chip = page.locator(`button[data-slot="${mark}"]`).first()
+    // The Ring folds before the marks that hinder: on a phone it stands in the list behind the pod's count.
+    if (mark === 'ring') await page.locator('section[data-you] [data-slot="pod-row-more"]').first().tap()
+    const home = mark === 'ring' ? '[data-slot="pod-all"] ' : ''
+    const chip = page.locator(`${home}button[data-slot="${mark}"]`).first()
     await chip.scrollIntoViewIfNeeded()
     await chip.tap()
     await expect(page.locator('[data-slot="mark-words"]')).toBeVisible()

@@ -1,6 +1,6 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import { SparklesIcon } from 'lucide-react'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { buttonVariants } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -67,7 +67,7 @@ interface TopBarProps {
  * (layout, stops and Full Control where the dock has no room, theme, Concede). 44 px high, 32 px on a phone on its
  * side. On a phone the gaps are tighter and the turn badge gives way before a button leaves the window. The turn banner stands in the free room after the step ladder while a new turn is announced.
  */
-export function TopBar({
+export const TopBar = memo(function TopBar({
   mode,
   onMode,
   pinnedFocus,
@@ -85,6 +85,7 @@ export function TopBar({
     // it lower, over the rule, so none is cut by the window's top.
     <header
       data-region="bar"
+      data-phase-tokens=""
       data-themed=""
       className="relative flex min-h-0 min-w-0 items-center gap-2 border-b-[3px] border-phase bg-surface px-2 max-sm:gap-1 max-sm:px-1 max-sm:[&>button]:relative max-sm:[&>button]:top-[1.5px]"
     >
@@ -121,4 +122,4 @@ export function TopBar({
       {allowed ? <ConcedeDialog open={conceding} onOpenChange={setConceding} /> : null}
     </header>
   )
-}
+})

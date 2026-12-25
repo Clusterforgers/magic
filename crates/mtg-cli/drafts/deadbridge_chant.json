@@ -33,20 +33,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "card" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [
+                  "then": [{ "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } }],
+                  "otherwise": [
                     {
                       "Move": {
                         "what": { "Each": [{ "Is": { "Bound": "card" } }, { "In": "Graveyard" }] },

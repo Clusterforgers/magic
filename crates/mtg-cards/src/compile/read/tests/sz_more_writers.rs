@@ -10,7 +10,7 @@ fn written(json: &str, clause: &str) -> bool {
 
 fn avatar(zone: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],"to":"Battlefield"}}}},"if":{{"Matches":{{"subject":"This","selector":[{{"CastFrom":"{zone}"}}]}}}},"effects":[{{"Destroy":{{"what":{{"Each":[{{"Type":"Creature"}},{{"Not":{{"Subtype":"Dinosaur"}}}}]}}}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],"to":"Battlefield"}}}},"if":{{"Matches":{{"subject":"This","selector":[{{"WasCast":{{"by":"You","from":"{zone}"}}}}]}}}},"effects":[{{"Destroy":{{"what":{{"Each":[{{"Type":"Creature"}},{{"Not":{{"Subtype":"Dinosaur"}}}}]}}}}}}]}}}}"#
     )
 }
 

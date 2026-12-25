@@ -30,16 +30,7 @@
                           "Compare": {
                             "stat": "ManaValue",
                             "op": "Le",
-                            "to": {
-                              "Total": {
-                                "of": [
-                                  { "Subtype": "Phyrexian" },
-                                  { "ControlledBy": "You" },
-                                  "Attacking"
-                                ],
-                                "stat": "Power"
-                              }
-                            }
+                            "to": { "Total": { "of": [{ "Is": "Triggering" }], "stat": "Power" } }
                           }
                         }
                       ],

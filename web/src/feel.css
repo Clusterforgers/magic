@@ -60,7 +60,9 @@
     &::after {
       content: '';
       position: absolute;
-      inset-block: min(0px, calc((100% - var(--hit-min)) / 2));
+      /* `--hit-shift` moves the area down in a row that stands close under another. */
+      inset-block: calc(min(0px, calc((100% - var(--hit-min)) / 2)) + var(--hit-shift, 0px))
+        calc(min(0px, calc((100% - var(--hit-min)) / 2)) - var(--hit-shift, 0px));
       inset-inline: min(0px, calc((100% - var(--hit-min)) / 2));
     }
   }

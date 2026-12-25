@@ -114,6 +114,12 @@ describe('narrow marks', () => {
     (width, _mark, item) => {
       const box = draw(width, item)
       const mark = box.querySelector(`[data-slot="${item.slot}"]`)
+      // Lying down says that it is tapped, where its number leaves no room for a sign.
+      if (item.mark === 'tapped' && width === 44) {
+        expect(mark).toBeNull()
+        expect(box.querySelector('[data-turned]')).not.toBeNull()
+        return
+      }
       expect(mark).not.toBeNull()
       expect(mark?.hasAttribute('data-glyph')).toBe(true)
       expect(shown(mark as Element)).toBe(item.glyph)

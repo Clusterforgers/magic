@@ -21,6 +21,7 @@ const MARKS: readonly Doing[] = [
   mark({ label: 'Blue', colors: ['Blue'] }),
   mark({ label: 'Bo', seat: 1 }),
   mark({ kind: 'owner', label: 'Back to Bo', brief: "Bo's", seat: 1, soon: true }),
+  mark({ kind: 'owner', label: "Marguerite's", seat: 1 }),
   mark({ kind: 'leaves', label: 'Sacrifice', soon: true }),
   mark({ kind: 'restrict', label: "Can't attack or block", brief: 'Pacified' }),
   mark({ kind: 'restrict', label: 'Goaded, No abilities' }),
@@ -36,11 +37,26 @@ describe('doingWords', () => {
         expect(found.lines.length).toBeLessThanOrEqual(lines)
         expect(found.lines.length > 0 || found.sign).toBe(true)
         for (const line of found.lines)
-          expect(markPx(line, 11), `${line} in ${span}`).toBeLessThanOrEqual(span)
-        if (one.colors !== undefined || one.seat !== undefined) expect(found.sign).toBe(true)
+          expect(markPx(line, 11), `${line} in ${span}`).toBeLessThanOrEqual(span + (found.tight ? 4 : 0))
+        if (one.colors !== undefined) expect(found.sign).toBe(true)
+        // A player without their dot is named, or the card goes back.
+        if (one.seat !== undefined && !found.sign) expect(found.lines.join(' ')).toMatch(/Bo|Mar|Back/)
       }
     }
     expect(doingWords(one, 240, 11, 2)).toEqual({ lines: [one.label.replace(', No', ' No')], sign: true })
+  })
+})
+
+describe('a card of 54 px', () => {
+  it.each([
+    [{ kind: 'owner', label: "Bo's", seat: 1 }, ["Bo's"]],
+    [{ kind: 'owner', label: "Marguerite's", seat: 1 }, ['Mar…']],
+    [{ kind: 'owner', label: 'Back to Bo', brief: "Bo's", least: 'Back', seat: 1, soon: true }, ['Back']],
+    [{ kind: 'restrict', label: "Can't attack you", brief: "Can't hit you", least: 'Truce' }, ['Truce']],
+    [{ kind: 'restrict', label: "Can't attack or block", brief: 'Pacified' }, ['Pacif.']],
+  ] as const)('writes a word for %j', (over, lines) => {
+    expect(doingWords(mark(over), 46, 12, 1).lines).toEqual(lines)
+    expect(doingWords(mark(over), 42, 12, 1).lines.length, 'a card of 50 px').toBe(1)
   })
 })
 

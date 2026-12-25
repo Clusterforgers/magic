@@ -20,31 +20,23 @@
             "effects": [
               { "Exile": { "what": "Triggering", "as": "exiled" } },
               {
-                "RepeatEach": {
-                  "over": {
+                "CopyCard": {
+                  "who": "TriggeringPlayer",
+                  "what": {
                     "Each": [
                       { "ExiledWith": "This" },
                       { "In": "Exile" },
                       { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
                     ]
                   },
-                  "as": "card",
-                  "effects": [
-                    {
-                      "CopyCard": {
-                        "who": "TriggeringPlayer",
-                        "what": { "Bound": "card" },
-                        "as": "copy"
-                      }
-                    },
-                    {
-                      "CastFromZone": {
-                        "who": "TriggeringPlayer",
-                        "what": { "Bound": "copy" },
-                        "free": true
-                      }
-                    }
-                  ]
+                  "as": "copies"
+                }
+              },
+              {
+                "P160CastWithin": {
+                  "who": "TriggeringPlayer",
+                  "from": { "Bound": "copies" },
+                  "free": true
                 }
               }
             ]

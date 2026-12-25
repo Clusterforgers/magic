@@ -1,20 +1,30 @@
 import { useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
+import { cn } from '@/lib/utils'
 import type { SupportPoint } from '@/protocol/generated'
-import { count, percent, shortDate, trendPoints } from './model'
+import { BANDS, cardsIn, trendOf } from './bands'
+import type { Band } from './bands'
+import { BandWord } from './BandWord'
+import { percent, shortDate } from './model'
+
+const shareOf = (band: Band, point: SupportPoint): string => percent(cardsIn(band, point.states), point.cards)
+
+/** Every group's share at `point`, as one sentence part. */
+const inWords = (point: SupportPoint): string =>
+  BANDS.map((band) => `${band.word} ${shareOf(band, point)}`).join(', ')
 
 /**
- * The share that plays automatically over the stored snapshots: one 2 px line from the lowest share (rounded down) to
- * 100%, a dot on the newest, and a crosshair with the snapshot's numbers under a pointer or the arrow keys. The same
- * numbers are a table under "Show as table".
+ * How the cards spread over the groups in the stored snapshots: a band for each, stacked to 100%, with the newest
+ * shares in the legend and a crosshair with a snapshot's shares under a pointer or the arrow keys. The same numbers
+ * are a table under "Show as table".
  */
 export function TrendChart({ history }: { history: readonly SupportPoint[] }) {
-  const { points, floor } = trendPoints(history, 100, 100)
+  const { points, shapes } = trendOf(history)
   const [active, setActive] = useState<number | null>(null)
-  if (points.length === 0) return null
-  const shown = active === null ? null : points[active]
-  const last = points[points.length - 1]
-  const line = points.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')
+  const first = points[0]?.point
+  const last = points[points.length - 1]?.point
+  if (first === undefined || last === undefined) return null
+  const shown = active === null ? undefined : points[active]
 
   const nearest = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
@@ -33,105 +43,105 @@ export function TrendChart({ history }: { history: readonly SupportPoint[] }) {
     else return
     event.preventDefault()
   }
-  const first = points[0]
 
   return (
     <figure className="grid content-start gap-2" aria-labelledby="trend-title">
       <figcaption id="trend-title" className="text-sm font-medium">
-        Share that plays automatically
+        Share of each group over time
         <span className="font-normal text-muted-foreground">{` · ${points.length} ${points.length === 1 ? 'snapshot' : 'snapshots'}`}</span>
       </figcaption>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
         <div
-          className="flex h-36 flex-col justify-between text-xs text-muted-foreground tabular-nums"
+          className="flex h-40 flex-col justify-between text-xs text-muted-foreground tabular-nums"
           aria-hidden="true"
         >
           <span>100%</span>
-          <span>{`${Math.round(floor * 100)}%`}</span>
+          <span>50%</span>
+          <span>0%</span>
         </div>
         <div
           role="img"
           tabIndex={0}
-          aria-label={`From ${percent(first?.point.automatic ?? 0, first?.point.cards ?? 0)} on ${shortDate(first?.point.taken_at ?? '')} to ${percent(last?.point.automatic ?? 0, last?.point.cards ?? 0)} on ${shortDate(last?.point.taken_at ?? '')}. Arrow keys step through the snapshots.`}
+          aria-label={`${shortDate(first.taken_at)}: ${inWords(first)}. ${shortDate(last.taken_at)}: ${inWords(last)}. Arrow keys step through the snapshots.`}
           data-slot="trend"
-          className="relative h-36 touch-none rounded-lg border border-border bg-table/40"
+          className="relative h-40 touch-pan-y"
           onPointerMove={nearest}
+          onPointerDown={nearest}
           onPointerLeave={() => setActive(null)}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
         >
+          {shapes.map(({ band, clip }) => (
+            <div
+              key={band.key}
+              data-band={band.key}
+              aria-hidden="true"
+              className={cn('absolute inset-0', band.fill)}
+              style={{ clipPath: clip }}
+            />
+          ))}
           <svg
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
-            className="absolute inset-0 size-full overflow-visible"
+            className="absolute inset-0 size-full"
             aria-hidden="true"
           >
-            <line
-              x1="0"
-              x2="100"
-              y1="50"
-              y2="50"
-              className="stroke-border"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-              strokeDasharray="2 4"
-            />
-            <polyline
-              points={line}
-              fill="none"
-              className="stroke-support-verified"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
+            {shapes.slice(0, -1).map(({ band, edge }) => (
+              <polyline
+                key={band.key}
+                points={edge}
+                fill="none"
+                className="stroke-surface"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
             {shown ? (
               <line
                 x1={shown.x}
                 x2={shown.x}
                 y1="0"
                 y2="100"
-                className="stroke-muted-foreground"
+                className="stroke-foreground"
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
             ) : null}
           </svg>
-          {[shown ?? last].map((p) =>
-            p ? (
-              <span
-                key="dot"
-                aria-hidden="true"
-                className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-support-verified ring-2 ring-surface"
-                style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              />
-            ) : null,
-          )}
           {shown ? (
             <div
               role="status"
               data-slot="trend-tip"
               className="pointer-events-none absolute top-1 z-10 grid gap-0.5 rounded-lg border border-border bg-raised px-2 py-1 text-xs shadow-e2"
-              style={shown.x > 60 ? { right: `${100 - shown.x}%` } : { left: `${shown.x}%` }}
+              style={shown.x > 50 ? { right: `${101 - shown.x}%` } : { left: `${shown.x + 1}%` }}
             >
-              <span className="font-semibold tabular-nums">
-                {percent(shown.point.automatic, shown.point.cards)}
-              </span>
-              <span className="text-muted-foreground tabular-nums">
-                {`${count(shown.point.automatic)} of ${count(shown.point.cards)}`}
-              </span>
-              <span className="text-muted-foreground">
+              <span className="font-medium">
                 {`${shortDate(shown.point.taken_at)}${shown.point.release ? ` · ${shown.point.release}` : ''}`}
               </span>
+              {BANDS.map((band) => (
+                <span key={band.key} className="flex justify-between gap-4">
+                  <BandWord band={band} />
+                  <span className="font-semibold tabular-nums">{shareOf(band, shown.point)}</span>
+                </span>
+              ))}
             </div>
           ) : null}
         </div>
         <span />
         <div className="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
-          <span>{shortDate(first?.point.taken_at ?? '')}</span>
-          <span>{shortDate(last?.point.taken_at ?? '')}</span>
+          <span>{shortDate(first.taken_at)}</span>
+          <span>{shortDate(last.taken_at)}</span>
         </div>
       </div>
+      <ul aria-label="Groups now" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {BANDS.map((band) => (
+          <li key={band.key} className="flex items-center gap-1.5">
+            <BandWord band={band} />
+            <span className="font-medium tabular-nums">{shareOf(band, last)}</span>
+          </li>
+        ))}
+      </ul>
       <details className="text-sm">
         <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
           Show as table
@@ -140,19 +150,25 @@ export function TrendChart({ history }: { history: readonly SupportPoint[] }) {
           <table className="w-full text-left text-xs tabular-nums">
             <thead className="text-muted-foreground">
               <tr>
-                <th className="py-1 font-medium">Date</th>
-                <th className="py-1 font-medium">Release</th>
-                <th className="py-1 text-right font-medium">Automatic</th>
-                <th className="py-1 text-right font-medium">Share</th>
+                <th className="py-1 pr-2 font-medium">Date</th>
+                <th className="py-1 pr-2 font-medium">Release</th>
+                {BANDS.map((band) => (
+                  <th key={band.key} className="py-1 pl-2 text-right font-medium whitespace-nowrap">
+                    {band.word}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {[...points].reverse().map(({ point }) => (
                 <tr key={point.taken_at} className="border-t border-border">
-                  <td className="py-1">{shortDate(point.taken_at)}</td>
-                  <td className="py-1">{point.release ?? '–'}</td>
-                  <td className="py-1 text-right">{count(point.automatic)}</td>
-                  <td className="py-1 text-right">{percent(point.automatic, point.cards)}</td>
+                  <td className="py-1 pr-2 whitespace-nowrap">{shortDate(point.taken_at)}</td>
+                  <td className="py-1 pr-2">{point.release ?? '–'}</td>
+                  {BANDS.map((band) => (
+                    <td key={band.key} className="py-1 pl-2 text-right">
+                      {shareOf(band, point)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

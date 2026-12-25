@@ -95,7 +95,7 @@ describe('the popover', () => {
     await user.click(screen.getByRole('button', { name: /^Theirs/ }))
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Stops and Full Control' })).toBeNull())
-    expect(document.querySelectorAll('[data-slot="stop-ladder"]')).toHaveLength(1)
+    expect(document.querySelectorAll('[data-slot="stop-ladder"]')).toHaveLength(0)
     await open()
     expect(keep()).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: /^Theirs/ })).toHaveAttribute('aria-pressed', 'true')

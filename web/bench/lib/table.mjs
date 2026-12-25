@@ -101,7 +101,7 @@ function quiet(kind, options) {
 
 /** One seat over its own socket: it readies, answers by the flow's `lines` and holds the newest view of the table. */
 export class Seat {
-  /** `until` (`{kind, step}`) names the question this seat leaves to the page. */
+  /** `until` (`{kind, step, own}`; `own` in the turn of your seat) names the question this seat leaves to the page. */
   constructor(url, name, lines = [], until = undefined) {
     this.name = name
     this.lines = [...lines]
@@ -131,6 +131,8 @@ export class Seat {
   }
 
   hear(message) {
+    if (message.type === 'Welcome') this.welcome = message
+    this.heard?.(message)
     if (message.type === 'Snapshot') {
       this.view = message.state
       for (const resolve of this.waiting.splice(0)) resolve(this.view)
@@ -154,7 +156,9 @@ export class Seat {
     const { id, decision } = this.asked
     const [kind, options] = kindOf(decision)
     const { until } = this
-    if (until?.kind === kind && (until.step === undefined || until.step === this.view.turn.step)) {
+    const turn = this.view.turn
+    const there = until?.step === undefined || until.step === turn.step
+    if (until?.kind === kind && there && (until.own !== true || turn.active === 0)) {
       this.leave()
       return
     }
@@ -211,6 +215,17 @@ export const attackAll = {
     DeclareAttackers: options.attackers.map((option) => [option.object, FIRST_DEFENDER(option)]),
   }),
 }
+
+/** Attacks seat `player` with every creature that may. */
+export const attackSeat = (player) => ({
+  on: 'DeclareAttackers',
+  answer: (options) => ({
+    DeclareAttackers: options.attackers.flatMap((option) => {
+      const seat = option.defenders.find((one) => one.Player === player)
+      return seat === undefined ? [] : [[option.object, seat]]
+    }),
+  }),
+})
 
 /** Blocks the first attacker with every creature that may. */
 export const blockAll = {
@@ -313,6 +328,51 @@ export async function seatGame(servers, flow) {
         `the lead of ${flow.id} never came to ${flow.lead.until.kind}: ${mine.failure ?? across.map((seat) => seat.failure).find(Boolean) ?? mine.asked?.decision ?? 'nothing asked'}`,
       )
   }
-  mine.close()
-  return { url: `${servers.web}/game/${game}#seat=0&token=${tokens[0]}`, across }
+  // A flow that watches keeps your seat at its question, so the table stands still under the watcher.
+  if (flow.watch !== true) mine.close()
+  return {
+    url: `${servers.web}/game/${game}#seat=0&token=${tokens[0]}`,
+    watch: `${servers.web}/watch/${game}`,
+    across: flow.watch === true ? [...across, mine] : across,
+    mine,
+  }
+}
+
+/** What a watcher sees of `message`, which a seat got: no seat, no hand, no question. Null for what is the seat's own. */
+export function watched(message, seats) {
+  const table = (view) => ({
+    ...view,
+    viewer: seats,
+    spectator: true,
+    players: view.players.map((player) => ({ ...player, hand: { ...player.hand, cards: null } })),
+  })
+  const seen = (objects) => objects.filter((object) => object.zone !== 'Hand')
+  switch (message.type) {
+    case 'Welcome':
+      return { ...message, player: seats }
+    case 'Snapshot':
+      return { ...message, state: { ...table(message.state), objects: seen(message.state.objects) } }
+    case 'Events':
+      return { ...message, table: table(message.table), objects: seen(message.objects) }
+    case 'GameOver':
+      return message
+    default:
+      return null
+  }
+}
+
+/** Shows a watching page what `seat` sees, less what is the seat's own. */
+export function bridge(seat, socket) {
+  const seats = seat.view.players.length
+  const tell = (message) => {
+    const told = watched(message, seats)
+    if (told !== null) socket.send(JSON.stringify(told))
+  }
+  socket.onMessage((text) => {
+    // The page's Join is all a watcher says: it is answered with the table as it stands.
+    if (JSON.parse(String(text)).type !== 'Join') return
+    tell(seat.welcome)
+    seat.heard = tell
+    void seat.look()
+  })
 }

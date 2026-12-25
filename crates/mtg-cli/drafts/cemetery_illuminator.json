@@ -32,7 +32,8 @@
                   { "SharesType": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
                 ],
                 "from": "Library",
-                "once": true
+                "once": true,
+                "any_turn": true
               }
             }
           }

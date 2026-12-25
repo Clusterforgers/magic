@@ -139,3 +139,16 @@ fn a_place_in_words_only_written_marks_its_clause(
     let span = asked_clause(&ability, AskedPlace::Effect(path), "Seer", &words);
     assert_eq!(span.and_then(|span| words.get(span)), expected);
 }
+
+#[rstest]
+#[case::the_first(0, Some("Copy target spell."))]
+#[case::the_second(1, Some("Change the target of target spell with a single target."))]
+#[case::no_third(2, None)]
+fn a_line_of_a_spree_spell_is_its_words_after_the_cost(
+    #[case] mode: usize,
+    #[case] expected: Option<&str>,
+) {
+    const SPREE: &str = "Spree (Choose one or more additional costs.)\n+ {1} \u{2014} Copy target spell.\n+ {1}{R} \u{2014} Change the target of target spell with a single target.";
+    let span = super::mode_line(SPREE, mode);
+    assert_eq!(span.and_then(|span| SPREE.get(span)), expected);
+}

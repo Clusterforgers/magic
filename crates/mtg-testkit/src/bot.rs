@@ -562,10 +562,7 @@ const R112_ONE_GRAVEYARD: &str = "cards from a single graveyard";
 
 /// Whether the choice of cards is a cost that takes them all from one graveyard, as its question says.
 pub fn r112_one_graveyard(options: &CardsOptions) -> bool {
-    options
-        .text
-        .trim_end_matches('.')
-        .ends_with(" from a single graveyard")
+    options.text.contains(" from a single graveyard")
 }
 
 /// The options of a choice from a single graveyard cut to the cards of one owner who has as many as the least count:

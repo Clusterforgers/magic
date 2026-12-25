@@ -82,9 +82,9 @@ function RowWords({
  * OrderTriggers: the triggers are rows of the Stack column in the order they resolve, the top one first, each with its
  * number, its source's picture and name and what it does, with the engine's own order (the last to trigger resolves
  * first) in place. With a mouse a row is dragged or moved by its arrows, which keep focus; on a touch screen the rows
- * are pressed in the order they should resolve and take numbers, the last one by itself. The band holds Default order
- * (Start over on touch) and Confirm order, which sends the list as the order they go on the stack. The sources carry
- * the same numbers on the board. "Always use this order" asks the server to put the same set of triggers on in the
+ * stand still and are pressed in the order they should resolve: the ones pressed take the first numbers, the others
+ * keep their order behind them. The band holds Default order and Confirm order, which sends the list as the order they
+ * go on the stack. The sources carry the same numbers on the board. "Always use this order" asks the server to put the same set of triggers on in the
  * confirmed order for the rest of the game, unasked.
  */
 export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options }) => {
@@ -101,7 +101,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   const keyed = orderRule(entries, names, defaultOrder(count)) !== null
   // The trigger at each place of the list, by its index among the options.
   const [shown, setShown] = useState<readonly number[]>(() => defaultOrder(count))
-  // On touch: the triggers pressed so far, the first to resolve first.
+  // On touch: the triggers pressed so far, which resolve first in this order.
   const [picks, setPicks] = useState<readonly number[]>([])
   const [note, setNote] = useState<string | null>(null)
   const [dragged, setDragged] = useState<number | null>(null)
@@ -137,17 +137,12 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       ?.focus()
   }, [shown])
 
-  const pick = (entry: number): void => {
-    setPicks((now) => {
-      if (now.includes(entry)) return now.filter((other) => other !== entry)
-      const next = [...now, entry]
-      // The last one has only one place left.
-      const rest = entries.map((_, index) => index).filter((index) => !next.includes(index))
-      return rest.length === 1 ? [...next, ...rest] : next
-    })
-  }
-  const order = touch ? picks : shown
-  const complete = order.length === count
+  const pick = (entry: number): void =>
+    setPicks((now) => (now.includes(entry) ? now.filter((other) => other !== entry) : [...now, entry]))
+  const order = useMemo(
+    () => (touch ? [...picks, ...defaultOrder(count).filter((entry) => !picks.includes(entry))] : shown),
+    [touch, picks, shown, count],
+  )
   // What triggered them all, when it is one object: it carries its badge on the board and leads the band.
   const cause = entries.every((entry) => entry.cause === entries[0]?.cause) ? entries[0]?.cause : undefined
   const [causeObject] = useObjects(useMemo(() => (cause === undefined ? [] : [cause]), [cause]))
@@ -163,7 +158,6 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   useEffect(() => () => publishBadges([]), [])
 
   const confirm = (): void => {
-    if (!complete) return
     const sent = answerOf(order)
     const rule = always ? orderRule(entries, names, sent) : null
     if (rule !== null) session.autoSkip(rule)
@@ -172,13 +166,15 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
 
   const rows = touch ? (
     <ol
-      aria-label="Your triggers; press them in the order they resolve"
+      aria-label="Your triggers; press them in the order they should resolve"
       data-slot="trigger-order"
       data-mode="press"
       className="grid list-none gap-1.5"
     >
-      {entries.map((entry, index) => {
-        const place = picks.indexOf(index)
+      {defaultOrder(count).map((index) => {
+        const entry = entries[index]
+        const place = order.indexOf(index)
+        const picked = picks.includes(index)
         const label = labels[index] ?? 'A trigger'
         const name = names[index] ?? 'A card'
         return (
@@ -188,19 +184,22 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
               data-slot="trigger-row"
               data-entry={index}
               data-interactive=""
-              data-picked={place >= 0 || undefined}
-              aria-pressed={place >= 0}
-              aria-label={
-                place >= 0 ? `${label}, resolves ${whichWord(place, count)}. Press to take it out.` : label
-              }
+              data-picked={picked || undefined}
+              aria-pressed={picked}
+              aria-label={`${label}, resolves ${whichWord(place, count)}`}
               className="detail-row outline-offset-2 outline-primary focus-visible:outline-2"
               onClick={() => pick(index)}
               {...lightHandlers(sources[index]?.id)}
             >
-              <span className="detail-number" data-tone={place >= 0 ? 'placed' : 'open'}>
-                {place >= 0 ? place + 1 : ''}
+              <span className="detail-number" data-tone={picked ? 'placed' : 'open'}>
+                {place + 1}
               </span>
-              <RowWords source={sources[index]} name={name} effect={effectOf(entry)} first={place === 0} />
+              <RowWords
+                source={sources[index]}
+                name={name}
+                effect={entry === undefined ? '' : effectOf(entry)}
+                first={place === 0}
+              />
               <span />
             </button>
           </li>
@@ -290,14 +289,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       text={touch ? pressSentence(count, picks.length) : orderSentence(count, note)}
       choices={
         <>
-          <Kicker
-            lead={`Order ${count} triggers`}
-            rest={
-              touch
-                ? `press the one that resolves ${whichWord(Math.min(picks.length, count - 1), count)}`
-                : 'top resolves first'
-            }
-          />
+          <Kicker lead={`Order ${count} triggers`} rest={touch ? '1 resolves first' : 'top resolves first'} />
           {rows}
           {keyed ? (
             <label className="flex h-8 items-center gap-2 text-sm">
@@ -314,31 +306,21 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
         </>
       }
     >
-      <Button className="h-10 px-4" disabled={!complete} onClick={confirm}>
+      <Button className="h-10 px-4" onClick={confirm}>
         Confirm order
       </Button>
-      {touch ? (
-        <Button
-          variant="outline"
-          className="h-10 px-4"
-          disabled={picks.length === 0}
-          onClick={() => setPicks([])}
-        >
-          Start over
-        </Button>
-      ) : (
-        <Button
-          variant="outline"
-          className="h-10 px-4"
-          disabled={isDefaultOrder(shown)}
-          onClick={() => {
-            setShown(defaultOrder(count))
-            setNote(null)
-          }}
-        >
-          Default order
-        </Button>
-      )}
+      <Button
+        variant="outline"
+        className="h-10 px-4"
+        disabled={touch ? picks.length === 0 : isDefaultOrder(shown)}
+        onClick={() => {
+          setPicks([])
+          setShown(defaultOrder(count))
+          setNote(null)
+        }}
+      >
+        Default order
+      </Button>
     </PromptLayout>
   )
 }

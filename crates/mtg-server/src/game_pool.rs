@@ -3,16 +3,18 @@
 //! A game's work is a future its actor hands over whole. Each poll of it runs on a blocking thread in one of the pool's
 //! slots, never on the runtime's workers, and a wait for the database holds no slot. A thread cannot be stopped from
 //! outside, so one that computes past [`WorkLimits::notice`] gives its slot to a spare thread, and the work one game
-//! gives up at [`WorkLimits::limit`] runs on beside the pool until it ends by itself.
+//! gives up at [`WorkLimits::limit`] runs on beside the pool until the next loop that asks whether to halt
+//! ([`mtg_core::halt`]).
 
 use std::fmt;
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, Wake, Waker};
 use std::time::{Duration, Instant};
 
+use mtg_core::halt::{self, Halt};
 use tokio::sync::{Notify, OwnedSemaphorePermit, Semaphore};
 
 use crate::game_id::GameId;
@@ -211,6 +213,8 @@ impl GameWork {
         let waker = Waker::from(Arc::clone(&bell));
         let mut spent = Duration::ZERO;
         let mut noticed = false;
+        // Raised once the work is given up, so its thread ends at the next loop that asks.
+        let given_up = Arc::new(AtomicBool::new(false));
         loop {
             // The semaphore is never closed.
             let Ok(slot) = Arc::clone(&self.pool.shared.slots).acquire_owned().await else {
@@ -220,13 +224,16 @@ impl GameWork {
             let on_thread = (Arc::clone(&shift), waker.clone());
             let (probe, game) = (limits.probe.clone(), self.game);
             let begun = Instant::now();
+            let halt = Halt::when(Arc::clone(&given_up));
             let mut thread = tokio::task::spawn_blocking(move || {
                 let (shift, waker) = on_thread;
                 let _shift = Leaving(shift);
                 if let Some(Probe(run)) = probe {
                     run(game);
                 }
-                let polled = work.as_mut().poll(&mut Context::from_waker(&waker));
+                let polled = halt::until(halt, || {
+                    work.as_mut().poll(&mut Context::from_waker(&waker))
+                });
                 (work, polled)
             });
             if noticed {
@@ -250,6 +257,7 @@ impl GameWork {
                 } else if !may_give_up() {
                     tokio::time::sleep(ASK_AGAIN).await;
                 } else if shift.is_lost() {
+                    given_up.store(true, Ordering::Relaxed);
                     return Outcome::GivenUp;
                 } else {
                     // It ended just now, after it was given up: its result counts no more.
@@ -379,8 +387,6 @@ impl Drop for Leaving {
 mod tests {
     //! Goal: works of many games share the slots and each wait for others costs none; a slow work gives its slot to a spare one until those run out, one past the limit is given up and counted until its thread ends, and one that may not be given up is waited for.
     #![allow(clippy::unwrap_used)]
-    use std::sync::atomic::AtomicBool;
-
     use rstest::rstest;
 
     use super::*;
@@ -413,6 +419,44 @@ mod tests {
         })
         .await
         .unwrap();
+    }
+
+    /// Raises its flag when it is dropped: a work's own state is, however it ends.
+    struct Ended(Arc<AtomicBool>);
+
+    impl Drop for Ended {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+    }
+
+    #[rstest]
+    #[case::at_its_first_poll(false)]
+    #[case::after_it_waited(true)]
+    #[tokio::test]
+    async fn a_work_given_up_ends_at_the_next_loop_that_asks(#[case] waits: bool) {
+        let pool = GamePool::new(limits(1, 0));
+        let work = pool.for_game(GameId::from(uuid::Uuid::from_u128(1)));
+        let ended = Arc::new(AtomicBool::new(false));
+        let state = Ended(Arc::clone(&ended));
+        let endless = async move {
+            let _state = state;
+            if waits {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+            loop {
+                mtg_core::halt::check();
+                std::hint::spin_loop();
+            }
+        };
+        let outcome: Outcome<()> = work.run(endless, || {}, || true).await;
+        assert_eq!(outcome, Outcome::GivenUp);
+        until(|| ended.load(Ordering::SeqCst)).await;
+        // The one slot and the game are free: the next work runs to its end.
+        assert_eq!(
+            work.run(async { 7 }, || {}, || true).await,
+            Outcome::Done(7)
+        );
     }
 
     #[rstest]

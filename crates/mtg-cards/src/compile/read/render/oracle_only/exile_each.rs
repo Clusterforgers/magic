@@ -35,6 +35,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             spell: None,
             total: None,
             free: true,
+            bind: None,
         },
     ] = effects.as_slice()
     else {

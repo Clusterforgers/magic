@@ -57,6 +57,7 @@ impl Writer<'_> {
             win,
             lose,
             until: false,
+            count: None,
             ..
         } = effects.first()?
         else {
@@ -95,6 +96,7 @@ impl Writer<'_> {
                 lose,
                 lose_first,
                 until,
+                count: None,
                 ..
             } => {
                 let (opening, subject) = match (who, until) {

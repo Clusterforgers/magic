@@ -250,13 +250,56 @@ fn settle_with(driver: &mut Driver, picks: &[&str]) -> Result<usize, ScriptError
     Err(ScriptError::Stuck("the stack".into()))
 }
 
+/// Settles the stack, answering "yes" to a may, the creatures of `among` to the choice of creatures and `share` to the
+/// number of counters the first of them gets; how many choices of creatures were asked.
+fn settle_distributing(
+    driver: &mut Driver,
+    among: &[&str],
+    share: u32,
+) -> Result<usize, ScriptError> {
+    let mut asked = 0;
+    for _ in 0..200 {
+        if driver.state().stack().is_empty()
+            && driver.state().resolving().is_none()
+            && driver.state().pending_triggers().is_empty()
+        {
+            return Ok(asked);
+        }
+        match driver.engine().decision().map(|d| d.kind.clone()) {
+            Some(DecisionKind::YesNo(_)) => {
+                driver.answer(Answer::YesNo(YesNoChoice(true)))?;
+            }
+            Some(DecisionKind::ChooseCards(options)) => {
+                let named = |name: &&str| {
+                    options
+                        .from
+                        .iter()
+                        .copied()
+                        .find(|id| driver.state().object(*id).unwrap().card().name == *name)
+                        .unwrap_or_else(|| panic!("{name} is offered"))
+                };
+                let wanted = among.iter().map(named).collect();
+                asked += 1;
+                driver.answer(Answer::ChooseCards(CardsChoice(wanted)))?;
+            }
+            Some(DecisionKind::ChooseNumber(_)) => {
+                driver.answer(Answer::ChooseNumber(NumberChoice::Number(share)))?;
+            }
+            _ => {
+                driver.answer_passively()?;
+            }
+        }
+    }
+    Err(ScriptError::Stuck("the stack".into()))
+}
+
 #[rstest]
-#[case::all_on_one(&["Bear A", "Bear A", "Bear A"], 3, 0)]
-#[case::split(&["Bear A", "Bear B", "Bear B"], 1, 2)]
-#[case::on_the_other(&["Bear B", "Bear B", "Bear B"], 0, 3)]
+#[case::all_on_one(&["Bear A"], 3, 0)]
+#[case::split(&["Bear A", "Bear B"], 1, 2)]
+#[case::on_the_other(&["Bear B"], 0, 3)]
 fn vastwood_hydra_distributes_its_counters_among_your_creatures_when_it_dies(
     #[values(2, 3, 4)] seats: usize,
-    #[case] picks: &[&str],
+    #[case] among: &[&str],
     #[case] first: u32,
     #[case] second: u32,
 ) -> Result<(), ScriptError> {
@@ -282,8 +325,8 @@ fn vastwood_hydra_distributes_its_counters_among_your_creatures_when_it_dies(
     let mut driver = Driver::from_scenario(scenario)?;
     let target = driver.target_named("Vastwood Hydra")?;
     driver.cast_at("Lightning Bolt", &[target])?;
-    let asked = settle_with(&mut driver, picks)?;
-    assert_eq!(asked, 3, "one choice for each counter");
+    let asked = settle_distributing(&mut driver, among, first)?;
+    assert_eq!(asked, 1, "the creatures are chosen once");
     assert_eq!(counters_on(&driver, "Bear A"), first);
     assert_eq!(counters_on(&driver, "Bear B"), second);
     assert_eq!(counters_on(&driver, "Foe Bear"), 0);

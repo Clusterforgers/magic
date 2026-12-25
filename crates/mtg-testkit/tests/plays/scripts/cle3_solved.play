@@ -1,0 +1,96 @@
+=== Pox: each player chooses in turn before anything moves
+players 3
+at 5 0 Main1
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears; Memnite
+hand 0 Pox; Forest; Island
+hand 1 Forest; Island
+hand 2 Forest; Island
+do
+cast Pox
+settle
+life 0 13
+life 2 13
+ask choose-cards 0
+cards Forest
+ask choose-cards 1
+size hand 0 2
+cards Forest
+ask choose-cards 2
+size hand 1 2
+cards Island
+size hand 0 1
+size hand 1 1
+size hand 2 1
+ask choose-cards 1
+cards Memnite
+ask choose-cards 2
+count 1 Memnite 1
+cards Grizzly Bears
+count 1 Memnite 0
+count 2 Grizzly Bears 0
+=== Dark Deal: every hand is discarded before the first card is drawn
+players 3
+at 5 0 Main1
+bf 0 Swamp*3
+bf 1 Waste Not
+hand 0 Dark Deal; Forest; Island
+hand 1 Forest; Island; Swamp
+hand 2 Grizzly Bears
+lib 0 Plains*5
+lib 1 Plains*5
+lib 2 Plains*5
+do
+cast Dark Deal
+settle
+size hand 0 1
+size hand 1 2
+size hand 2 0
+count 1 Zombie 1
+=== Myth Unbound: each commander is cheaper for its own casts alone
+players 4
+commander
+at 5 0 Main1
+bf 0 Myth Unbound; Viscera Seer; Forest*10; Plains; Swamp
+cmd 0 Halana, Kessig Ranger; Tymna the Weaver
+lib 0 Island*9
+do
+cast Halana, Kessig Ranger
+settle
+taps 0 4
+act Viscera Seer
+cards Halana, Kessig Ranger
+y
+settle
+scry
+settle
+size hand 0 1
+cast Halana, Kessig Ranger
+settle
+taps 0 9
+cast Tymna the Weaver
+settle
+taps 0 12
+=== Loki: a spell whose two targets are one creature targets only that creature
+players 2
+at 5 0 Main1
+bf 0 Loki, God of Lies; Forest*3; Plains*3
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Seeds of Strength; Seeds of Strength
+do
+cast Seeds of Strength > Grizzly Bears | Grizzly Bears | Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Seeds of Strength > Hill Giant | Hill Giant | Grizzly Bears
+settle
+count 0 Hill Giant 0
+=== Vesuvan Duplimancy: three targets that are one creature make one copy
+players 2
+at 5 0 Main1
+bf 0 Vesuvan Duplimancy; Grizzly Bears; Hill Giant; Forest*3; Plains*3
+hand 0 Seeds of Strength; Seeds of Strength
+do
+cast Seeds of Strength > Grizzly Bears | Grizzly Bears | Grizzly Bears
+settle
+count 0 Grizzly Bears 2

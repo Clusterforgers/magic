@@ -1,13 +1,12 @@
 //! A table of words that the renderers write one way and a card of the fifth sample of M to R writes another:
 //! "Creatures can't block this turn", "less than ~'s", "If you do" after a sacrifice of the source, "return that card
-//! to the battlefield", "they create", "That player draws", "You add", "investigate that many times", "creatures
-//! attacking your opponents and/or planeswalkers they control" and "deals damage to it" for the creature of an event.
+//! to the battlefield", "they create", "That player draws", "You add", "investigate that many times" and "deals damage to it" for the creature of an event.
 //! Each swap applies to the abilities whose rules hold its needle, alone and together with the other swaps that apply.
 
 /// A swap: the text the rules must hold, the renderers' words and the card's words.
 type C5MrSwap = (&'static str, &'static str, &'static str);
 
-const C5_MR_SWAPS: [C5MrSwap; 11] = [
+const C5_MR_SWAPS: [C5MrSwap; 10] = [
     (
         r#""mods":["CantBlock"]"#,
         "All creatures can't block this turn",
@@ -48,11 +47,6 @@ const C5_MR_SWAPS: [C5MrSwap; 11] = [
         r#""token":{"Named":"clue"},"count":"Triggering""#,
         "you create that many Clue tokens",
         "investigate that many times",
-    ),
-    (
-        r#"{"Each":[{"Type":"Creature"},"Attacking"]}"#,
-        "attacking creatures get ",
-        "creatures attacking your opponents and/or planeswalkers they control get ",
     ),
     (
         r#"{"DealDamage":{"to":"Triggering","#,

@@ -20,52 +20,18 @@
                   "as": "moved"
                 }
               },
-              { "Remember": { "what": { "Bound": "moved" }, "slot": "remembered" } }
-            ]
-          }
-        },
-        {
-          "Triggered": {
-            "when": {
-              "AnyOf": [
-                { "Untapped": { "what": ["This"] } },
-                { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-                { "Did": { "action": "ChangedController", "what": ["This"] } }
-              ]
-            },
-            "if": {
-              "Compare": {
-                "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "remembered" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    }
-                  ]
-                },
-                "op": "Ge",
-                "right": 1
-              }
-            },
-            "effects": [
               {
-                "Exile": {
-                  "what": {
-                    "Each": [
-                      { "Type": "Creature" },
-                      { "Is": { "Remembered": { "on": "This", "slot": "remembered" } } }
+                "DelayedTrigger": {
+                  "when": {
+                    "AnyOf": [
+                      { "Untapped": { "what": ["This"] } },
+                      { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+                      { "Did": { "action": "ChangedController", "what": ["This"] } }
                     ]
-                  }
+                  },
+                  "effects": [{ "Exile": { "what": { "Bound": "moved" } } }]
                 }
-              },
-              { "Forget": { "slot": "remembered" } }
+              }
             ]
           }
         }

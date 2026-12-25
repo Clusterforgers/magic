@@ -28,6 +28,7 @@ use crate::rest::{
     CreateTournament, JoinTournament, SetMatchOutcome, TournamentCreated, TournamentErrorCode,
     TournamentInvite, TournamentList, TournamentView,
 };
+use crate::rest::{GameStats, PlayerStats, StatsBetween, StatsCircle, StatsSharing};
 
 /// Where the committed bindings live, relative to the workspace root.
 pub const GENERATED_DIR: &str = "web/src/protocol/generated";
@@ -133,6 +134,11 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     AdminGame::export_all(&config)?;
     AdminGameList::export_all(&config)?;
     EndGameBody::export_all(&config)?;
+    StatsCircle::export_all(&config)?;
+    PlayerStats::export_all(&config)?;
+    StatsBetween::export_all(&config)?;
+    GameStats::export_all(&config)?;
+    StatsSharing::export_all(&config)?;
     fs::write(dir.join("index.ts"), index(dir)?)?;
     Ok(())
 }

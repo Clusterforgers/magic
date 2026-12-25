@@ -1,0 +1,134 @@
+{
+  "object": "card",
+  "id": "d3f7b4a5-6096-4e19-bfa6-e44b85f53387",
+  "oracle_id": "705a1985-ed39-4a4b-812e-a677170b596e",
+  "multiverse_ids": [
+    684242
+  ],
+  "arena_id": 93363,
+  "tcgplayer_id": 590814,
+  "cardmarket_id": 796691,
+  "name": "Dragon Whelp",
+  "lang": "en",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/d3f7b4a5-6096-4e19-bfa6-e44b85f53387",
+  "scryfall_uri": "https://scryfall.com/card/j25/537/dragon-whelp?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T02:11:33Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.jpg?1783908693",
+    "normal": "https://cards.scryfall.io/normal/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.jpg?1783908693",
+    "large": "https://cards.scryfall.io/large/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.jpg?1783908693",
+    "png": "https://cards.scryfall.io/png/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.png?1783908693",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.jpg?1783908693",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.jpg?1783908693",
+    "thumb": "https://cards.scryfall.io/thumb/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.webp?1783908693",
+    "grid": "https://cards.scryfall.io/grid/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.webp?1783908693",
+    "display": "https://cards.scryfall.io/display/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.webp?1783908693",
+    "art": "https://cards.scryfall.io/art/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.webp?1783908693",
+    "crop": "https://cards.scryfall.io/crop/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.webp?1783908693",
+    "jpeg": "https://cards.scryfall.io/normal/front/d/3/d3f7b4a5-6096-4e19-bfa6-e44b85f53387.jpg?1783908693"
+  },
+  "mana_cost": "{2}{R}{R}",
+  "cmc": 4.0,
+  "type_line": "Creature — Dragon",
+  "oracle_text": "Flying\n{R}: This creature gets +1/+0 until end of turn. If this ability has been activated four or more times this turn, sacrifice this creature at the beginning of the next end step.",
+  "power": "2",
+  "toughness": "3",
+  "colors": [
+    "R"
+  ],
+  "color_identity": [
+    "R"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "not_legal"
+  },
+  "games": [
+    "paper",
+    "arena"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": true,
+  "variation": false,
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/d3f7b4a5-6096-4e19-bfa6-e44b85f53387/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A705a1985-ed39-4a4b-812e-a677170b596e&unique=prints",
+  "collector_number": "537",
+  "digital": false,
+  "rarity": "uncommon",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Jokubas Uogintas",
+  "artist_ids": [
+    "2c14303e-97a3-45fa-9bd8-59e5332a65f9"
+  ],
+  "illustration_id": "771d2c34-a39e-48fe-a8c1-30f8dfc979e8",
+  "border_color": "black",
+  "frame": "2015",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "edhrec_rank": 19863,
+  "penny_rank": 15928,
+  "prices": {
+    "usd": "0.22",
+    "usd_foil": null,
+    "usd_etched": null,
+    "eur": "0.13",
+    "eur_foil": null,
+    "tix": null
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=684242&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDragon%2BWhelp",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDragon%2BWhelp",
+    "edhrec": "https://edhrec.com/route/?cc=Dragon+Whelp"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590814%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796691&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Dragon+Whelp&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}

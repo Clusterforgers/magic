@@ -6,10 +6,12 @@ import type { MenuTarget } from '../manual/menuStore'
 import { containerOf, useReturnFocus } from '../manual/popup'
 import { roomTitle } from '../rooms'
 import { useDoors } from '../useDoors'
+import { toldPlay } from './activations'
 import type { Blocked, Play } from './activations'
 import { SymbolText } from '../SymbolText'
 import { numberKey } from './choiceText'
 import { KeyHint } from './KeyHint'
+import { useOracleText } from './oracleWords'
 import { useBoxAt } from './useBoxAt'
 
 /** Props of `AbilityChooser`. */
@@ -37,6 +39,7 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
   const panel = useRef<HTMLDivElement>(null)
   const idBase = useId()
   const object = usePlay((state) => state.objectsById[target.id])
+  const rules = useOracleText(object)
   const name = roomTitle(object?.name ?? 'the card', useDoors(object))
   useReturnFocus(target)
   useBoxAt(panel, () => target.opener, target)
@@ -104,32 +107,34 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
         aria-label={`What to do with ${name}`}
         className="grid min-h-0 gap-1 overflow-y-auto overscroll-contain p-2"
       >
-        {plays.map((play, place) => (
-          <button
-            key={play.key}
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            aria-label={play.words}
-            aria-describedby={play.detail === undefined ? undefined : `${idBase}-${play.key}`}
-            data-play={play.key}
-            onClick={() => onPick(play)}
-            aria-keyshortcuts={numberKey(place)}
-            className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:border-primary focus-visible:bg-accent focus-visible:text-accent-foreground pointer-coarse:min-h-11"
-          >
-            {numberKey(place) === undefined ? null : <KeyHint>{numberKey(place) ?? ''}</KeyHint>}
-            <span className="flex min-w-0 flex-col">
-              <span className="break-words">
-                <SymbolText text={play.label} />
-              </span>
-              {play.detail === undefined ? null : (
-                <span id={`${idBase}-${play.key}`} className="text-xs break-words text-muted-foreground">
-                  <SymbolText text={play.detail} />
+        {plays
+          .map((one) => toldPlay(one, rules))
+          .map((play, place) => (
+            <button
+              key={play.key}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              aria-label={play.words}
+              aria-describedby={play.detail === undefined ? undefined : `${idBase}-${play.key}`}
+              data-play={play.key}
+              onClick={() => onPick(play)}
+              aria-keyshortcuts={numberKey(place)}
+              className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:border-primary focus-visible:bg-accent focus-visible:text-accent-foreground pointer-coarse:min-h-11"
+            >
+              {numberKey(place) === undefined ? null : <KeyHint>{numberKey(place) ?? ''}</KeyHint>}
+              <span className="flex min-w-0 flex-col">
+                <span className="break-words">
+                  <SymbolText text={play.label} />
                 </span>
-              )}
-            </span>
-          </button>
-        ))}
+                {play.detail === undefined ? null : (
+                  <span id={`${idBase}-${play.key}`} className="text-xs break-words text-muted-foreground">
+                    <SymbolText text={play.detail} />
+                  </span>
+                )}
+              </span>
+            </button>
+          ))}
         {blocked.map((line) => (
           <div
             key={`blocked-${line.key}`}

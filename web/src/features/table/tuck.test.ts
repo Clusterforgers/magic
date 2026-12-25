@@ -53,7 +53,7 @@ describe('tuckOf', () => {
     [210, 5, 21],
     [140, 1, 20],
     [140, 3, 20],
-    [140, 5, 14],
+    [140, 5, TUCK_MIN_PX],
     [62, 1, 20],
     [62, 5, TUCK_MIN_PX],
   ])('a card %i px tall with %i attachments shows %i px of each', (height, depth, each) => {

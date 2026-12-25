@@ -435,6 +435,7 @@ mod tests {
                 r614_enters: None,
                 r118_by: None,
                 noted: None,
+                cle3_mana: None,
             };
             (
                 scope.all_targets_illegal(),

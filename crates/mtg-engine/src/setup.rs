@@ -724,6 +724,7 @@ impl GameState {
             layers: LayersCache::default(),
             rules_possible: false,
             rules_cache: RulesCache::default(),
+            checked: crate::checked::Checked::default(),
             possible: Possible::default(),
             result: None,
             loop_draw: None,

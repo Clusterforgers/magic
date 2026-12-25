@@ -28,7 +28,8 @@ fn each_level_uses_the_ability(
         "make_a_snake_at_their_end_step",
         "loot_at_their_end_step",
         "equip_before_combat",
-        "crew_the_copter_and_attack"
+        "crew_the_copter_and_attack",
+        "animate_the_manland_and_attack"
     )]
     name: &str,
 ) {

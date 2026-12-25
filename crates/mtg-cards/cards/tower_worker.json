@@ -1,0 +1,61 @@
+{
+  "oracle_id": "2f995678-c315-4afe-845b-8c8ae863de6e",
+  "name": "Tower Worker",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Tower Worker",
+      "oracle_fingerprint": "6b316a82e0b017800716033014d97011",
+      "abilities": [
+        { "Keyword": "Reach" },
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "effects": [
+              {
+                "AddMana": {
+                  "mana": {
+                    "Instead": {
+                      "base": { "Fixed": ["Colorless"] },
+                      "when": {
+                        "All": [
+                          {
+                            "Compare": {
+                              "left": {
+                                "Count": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": "You" },
+                                  { "Named": "Mine Worker" }
+                                ]
+                              },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          },
+                          {
+                            "Compare": {
+                              "left": {
+                                "Count": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": "You" },
+                                  { "Named": "Power Plant Worker" }
+                                ]
+                              },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        ]
+                      },
+                      "instead": { "Fixed": ["Colorless", "Colorless", "Colorless"] }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

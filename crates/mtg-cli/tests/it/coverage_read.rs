@@ -1,20 +1,23 @@
-//! Goal: `coverage` reads the stored drafts and verdicts: an approved draft counts as `Read`, a pending or stale one that runs as `Unverified`, a wrong one changes nothing, in the precon table and with `--all`; `--deck` ends in the list of the deck's cards that are neither verified nor read, most played first with the first blocker.
+//! Goal: `coverage` reads the stored drafts and verdicts: an approved draft counts as `Read`, a pending or stale one that runs as `Unverified`, a wrong one changes nothing, in the precon table and with `--all`; `--deck` ends in the list of the deck's cards that are neither verified nor read, most played first with the first blocker; what a command read back is stored once and found by the next.
 #![allow(clippy::unwrap_used)]
 
 use crate::common;
 
 use std::path::Path;
 
+use mtg_cards::load::Library;
+use mtg_cards::{Caps, DraftRules, ReadState};
 use mtg_cli::args::CoverageArgs;
 use mtg_cli::cache::Cache;
 use mtg_cli::coverage::{coverage, report};
 use mtg_cli::coverage_all::coverage_all;
 use mtg_cli::ingest::{IngestOptions, ingest};
+use mtg_cli::read_backs;
 use mtg_db::{Database, DraftKey, NewDraft, Verdict};
 use sqlx::PgPool;
 use sqlx::types::uuid::Uuid;
 
-use common::{fixture, fixture_cache, progress, put_deck, put_ranks, store_draft};
+use common::{fixture, fixture_cache, printed_named, progress, put_deck, put_ranks, store_draft};
 
 /// The deck fixture as a second precon, C17, of cards the corpus does not prove: Jace, Lim-Dûl's Vault and Pyroblast, and
 /// ten Forests.
@@ -290,4 +293,39 @@ async fn without_a_deck_the_report_has_no_list_and_a_deck_needs_the_ranks(pool: 
         .await
         .unwrap_err();
     assert!(error.to_string().contains("Oracle Cards"), "{error}");
+}
+
+/// A library with a table of read-backs of its own over the stored draft of Pyroblast.
+async fn library_apart(db: &Database) -> Library {
+    let draft = db.drafts().current().await.unwrap().remove(0);
+    let row = DraftRules {
+        oracle_id: draft.oracle_id.as_str().to_owned(),
+        read_hash: draft.read_hash,
+        rules: draft.rules,
+        read: ReadState::Pending,
+        forge: false,
+        differs: false,
+        proof: None,
+    };
+    let (library, left_out) = Library::default().with_drafts(&[row]);
+    assert_eq!(left_out.len(), 0, "{left_out:?}");
+    library
+}
+
+#[sqlx::test]
+async fn what_one_command_read_back_is_stored_once_and_found_by_the_next(pool: PgPool) {
+    let dir = tempfile::tempdir().unwrap();
+    let (db, _cache) = seeded(pool, dir.path()).await;
+    store_draft(&db, "Pyroblast").await;
+    let card = printed_named(&db, "Pyroblast").await;
+    let first = library_apart(&db).await;
+    let state = first.draft_state(&card, &Caps::everything());
+    assert_eq!(first.read_backs().read(), 1);
+    assert_eq!(read_backs::keep(&db, &first).await.unwrap(), 1);
+    assert_eq!(read_backs::keep(&db, &first).await.unwrap(), 0);
+
+    let next = library_apart(&db).await;
+    assert_eq!(read_backs::load(&db, &next).await, 1);
+    assert_eq!(next.draft_state(&card, &Caps::everything()), state);
+    assert_eq!(next.read_backs().read(), 0);
 }

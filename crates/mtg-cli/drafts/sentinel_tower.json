@@ -19,11 +19,19 @@
                 "DealDamage": {
                   "to": { "Target": 0 },
                   "amount": {
-                    "Tally": {
-                      "event": "SpellCast",
-                      "who": "EachPlayer",
-                      "filter": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
-                    }
+                    "Sum": [
+                      1,
+                      {
+                        "Tally": {
+                          "event": "SpellCast",
+                          "who": "EachPlayer",
+                          "filter": [
+                            { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                            { "CastBefore": "Triggering" }
+                          ]
+                        }
+                      }
+                    ]
                   }
                 }
               }

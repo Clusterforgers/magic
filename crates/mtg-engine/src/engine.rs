@@ -3,6 +3,7 @@
 mod give_up;
 mod loop_run;
 mod preview_targets;
+pub(crate) mod reading;
 mod resting;
 
 use std::sync::Arc;
@@ -34,6 +35,7 @@ use crate::setup::GameSetup;
 use crate::state::{GameResult, GameState, Stage};
 use crate::take_back::{self, LastAction, ManaRun, StepFacts, TakeBackOffer, TakeBackRefusal};
 use crate::triggers;
+use reading::Reading;
 
 /// Internal progress steps allowed between decisions before the engine reports a stall.
 const MAX_INTERNAL_STEPS: usize = 10_000;
@@ -90,7 +92,7 @@ fn applies(state: &GameState, events: &[Event]) -> bool {
 }
 
 /// A running game: state, the event log that produced it, and the decision it is waiting on.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Engine {
     /// Shared, so a copy of the engine costs no copy of the decks.
     setup: Arc<GameSetup>,
@@ -122,6 +124,8 @@ pub struct Engine {
     watch: crate::loops::Watch,
     /// A shortcut is running its iterations: answers are not watched.
     looping: bool,
+    /// Which priority decisions of a playout have their options read ([`Engine::set_reading`]).
+    reading: Option<Reading>,
 }
 
 impl Engine {
@@ -156,6 +160,7 @@ impl Engine {
             fail_soft: false,
             watch: crate::loops::Watch::default(),
             looping: false,
+            reading: None,
         };
         engine.advance()?;
         // A loop offer the log ends on is asked again.
@@ -1083,6 +1088,13 @@ impl Engine {
     /// Passes the events through the replacement step and commits what comes out. When the step has a question, the
     /// batch is held and the question is the decision; the answer reruns the step (`answer_held`).
     fn commit(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
+        // Nothing replaces, forbids or triggers on a player passing priority.
+        if let [event @ Event::PriorityPassed { .. }] = events.as_slice() {
+            self.held = None;
+            apply_event(&mut self.state, event)?;
+            self.events.extend(events);
+            return Ok(());
+        }
         self.replace_and_commit(events, Vec::new())
     }
 
@@ -1144,7 +1156,7 @@ impl Engine {
         }
         let open = self.ends_open(&events, was_open);
         if open && !was_open {
-            self.batch = Some((self.events.len(), self.state.clone()));
+            self.batch = Some((self.events.len(), self.state.twin()));
         }
         // A batch that brings in the first thing that can trigger (a token, a granted ability) is watched too.
         let watching = self.state.watches() || triggers::introduces(&events);
@@ -1153,7 +1165,7 @@ impl Engine {
             && !was_open
             && (triggers::needs_before(&events)
                 || crate::rules::may_use_once_permission(&self.state, &events));
-        let before = looks_back.then(|| self.state.clone());
+        let before = looks_back.then(|| self.state.twin());
         let start = self.events.len();
         let mut fresh = crate::batch_ids::FreshIds::default();
         for event in events {
@@ -1254,6 +1266,7 @@ impl Engine {
     /// triggered ability it was putting on the stack.
     fn advance_steps(&mut self) -> Result<(), give_up::Failure> {
         for _ in 0..MAX_INTERNAL_STEPS {
+            mtg_core::halt::check();
             let mark = self.events.len();
             let trigger = self.trigger_being_put();
             match self.advance_step() {
@@ -1302,7 +1315,12 @@ impl Engine {
             self.pending = Some(*paused);
             return Ok(false);
         }
-        match next(&self.state) {
+        let progress = if self.unread() {
+            crate::priority::as_shortcut(|| next(&self.state))
+        } else {
+            next(&self.state)
+        };
+        match progress {
             Progress::Decide(decision) => {
                 self.set_decision(Some(decision));
                 return Ok(true);

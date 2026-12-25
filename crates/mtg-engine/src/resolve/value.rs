@@ -171,7 +171,12 @@ pub struct Scope<'a> {
     pub(crate) r118_by: Option<mtg_cards::refs::AbilityKind>,
     /// Where the variable amounts a running step works out are noted for the log (`counted.rs`); none elsewhere.
     pub(crate) noted: Option<&'a std::cell::RefCell<Vec<crate::events::Counted>>>,
+    /// The mana ability whose effects run, which is never on the stack; `None` elsewhere.
+    pub(crate) cle3_mana: Option<Cle3Ability>,
 }
+
+/// An ability as the tallies of the turn know it: its source, where it comes from and its index there.
+pub(crate) type Cle3Ability = (ObjectRef, crate::abilities::AbilitySource, usize);
 
 /// The targets a spell being cast has chosen so far (CR 601.2c).
 #[derive(Debug, Clone, Copy)]
@@ -559,6 +564,7 @@ impl<'a> Scope<'a> {
             r614_enters: None,
             r118_by: None,
             noted: None,
+            cle3_mana: None,
         }
     }
 
@@ -737,6 +743,7 @@ impl<'a> Scope<'a> {
             | TurnTally::CardsExiled
             | TurnTally::PermanentsToHand
             | TurnTally::CardsGravedNotFromBattlefield
+            | TurnTally::CardsGravedFrom(_)
             | TurnTally::PlayedFromExile
             | TurnTally::PlayedNotFromHand
             | TurnTally::EnergyPaidOrLost
@@ -755,6 +762,7 @@ impl<'a> Scope<'a> {
                     TurnTally::CardsExiled => Tally::R287Exiled,
                     TurnTally::PermanentsToHand => Tally::R287ToHand,
                     TurnTally::CardsGravedNotFromBattlefield => Tally::R287GravedElsewhere,
+                    TurnTally::CardsGravedFrom(zone) => Tally::Cle3GravedFrom(zone),
                     TurnTally::PlayedFromExile => Tally::R287PlayedFromExile,
                     TurnTally::PlayedNotFromHand => Tally::R5522PlayedNotFromHand,
                     TurnTally::EnergyPaidOrLost => Tally::R5522EnergyLost,
@@ -1950,8 +1958,15 @@ impl<'a> Scope<'a> {
     }
 
     /// The player the attacking creature of the event, else the source, attacks or attacked when it left combat;
-    /// for a source that is not attacking, the defending players of the combat (CR 506.2).
+    /// for a source that is not attacking, the defending players of the combat (CR 506.2). A static ability that changes
+    /// attacking creatures reads the player each of them attacks (CR 508.5a).
     fn defending(&self) -> Vec<PlayerId> {
+        if let Some((object, read)) = self.affected {
+            read.set(true);
+            if let Some(player) = self.defending_of(object.id) {
+                return vec![player];
+            }
+        }
         let attacker = self
             .cause
             .and_then(|cause| cause.subjects.iter().find_map(|subject| subject.object()))
@@ -2309,10 +2324,45 @@ impl<'a> Scope<'a> {
         zones
     }
 
+    /// The zones of the objects a selector names by what a step before called them ("a creature card from among them"),
+    /// which are looked in beside those of [`Self::zones_of`]: the cards a player looks at are where they are.
+    fn clread16_zones_of_named(&self, selector: &Selector) -> Result<Vec<Zone>, ResolveError> {
+        let mut zones = Vec::new();
+        for pred in &selector.0 {
+            let Pred::Is(named @ Ref::Bound(name)) = pred else {
+                continue;
+            };
+            if !self.bindings.contains_key(name) {
+                continue;
+            }
+            for object in self.live_objects(named)? {
+                if !zones.contains(&object.zone()) {
+                    zones.push(object.zone());
+                }
+            }
+        }
+        Ok(zones)
+    }
+
     /// Every object the selector matches, in id order.
     pub fn matching(&self, selector: &Selector) -> Result<Vec<ObjectRef>, ResolveError> {
+        let mut zones = self.zones_of(selector);
+        for zone in self.clread16_zones_of_named(selector)? {
+            if !zones.contains(&zone) {
+                zones.push(zone);
+            }
+        }
+        self.matching_in(selector, &zones)
+    }
+
+    /// Every object in these zones the selector matches, in id order.
+    fn matching_in(
+        &self,
+        selector: &Selector,
+        zones: &[Zone],
+    ) -> Result<Vec<ObjectRef>, ResolveError> {
         let mut found = Vec::new();
-        for zone in self.zones_of(selector) {
+        for &zone in zones {
             for id in self.state.zone(zone) {
                 let Some(object) = self.state.object(*id) else {
                     continue;
@@ -2749,6 +2799,7 @@ impl<'a> Scope<'a> {
                 .any(|card| card.id == reference.id),
             Pred::Targeting(inner) => self.targets_match(inner, reference, seen)?,
             Pred::R6104TargetsOnly(inner) => self.r6104_targets_only(inner, reference, seen)?,
+            Pred::CardIs(inner) => self.cle3_card_is(inner, reference)?,
             Pred::R114TargetsOnlyOne(inner) => {
                 self.r114_targets_only_one(inner, reference, seen)?
             }
@@ -3277,6 +3328,7 @@ impl<'a> Scope<'a> {
             Amount::Chosen | Amount::ChosenAs(_) => self.chosen_number(amount),
             Amount::Promised => i64::from(self.payments(OptionalKind::Gift) > 0),
             Amount::ResolvedThisTurn => self.resolved_this_turn(),
+            Amount::ActivatedThisTurn => self.cle3_activated_this_turn(),
             Amount::Devoured => self.w7e_devoured(),
             Amount::R6500DevouredMatching(filter) => self.r6500_devoured_matching(filter)?,
             Amount::RemovedThisWay(_) => i64::from(self.choices.cost_counters_removed()),
@@ -3398,6 +3450,22 @@ impl<'a> Scope<'a> {
             | Amount::ManaInPoolOf { .. }
             | Amount::Doors(_) => self.fill_amount(amount, share)?,
             Amount::Tally { event, who, filter } => self.logged(*event, who, filter)?,
+            Amount::TallyTo { event, to, filter } => {
+                self.cle3_done_to(*event, &self.refs(to)?, filter)
+            }
+            Amount::CountersPutOn { on, counter, by } => {
+                self.cle3_counters_put(on, counter, by.as_ref())?
+            }
+            Amount::CardsEverExiledWith(on) => self
+                .objects(on)?
+                .into_iter()
+                .map(|holder| {
+                    let slot = crate::memory::r112_lasting(crate::memory::CLE3_EVER_EXILED);
+                    crate::memory::recall_numbers(self.state, holder, &slot)
+                        .iter()
+                        .sum::<i64>()
+                })
+                .sum(),
             Amount::SourcesDealtDamage(who) => self.r5502_sources_dealt_damage(&self.players(who)?),
             Amount::MostDamageBySource(who) => {
                 self.r6008_most_damage_by_source(&self.players(who)?)
@@ -3516,19 +3584,89 @@ impl<'a> Scope<'a> {
     /// How many times the resolving ability has resolved this turn, this resolution included; zero for a scope that is not
     /// the resolving ability's own.
     fn resolved_this_turn(&self) -> i64 {
-        let times = self.state.resolving.as_ref().and_then(|resolving| {
-            let object = self.state.object(resolving.object)?;
-            if !std::ptr::eq(self.choices, object.choices()) {
-                return None;
+        self.cle3_own_ability()
+            .map_or(0, |(source, origin, index)| {
+                i64::from(self.state.ability_resolutions(source, origin, index))
+            })
+    }
+
+    /// How many times counters of the kind were put this turn on what `on` names, by the players `by` names or anyone.
+    fn cle3_counters_put(
+        &self,
+        on: &Ref,
+        counter: &CounterKind,
+        by: Option<&Ref>,
+    ) -> Result<i64, ResolveError> {
+        let on = self.objects(on)?;
+        let by = by.map(|who| self.players(who)).transpose()?;
+        let times: u32 = self
+            .state
+            .tallies
+            .cle3_counters_by
+            .iter()
+            .filter(|((object, kind, player), _)| {
+                on.contains(object)
+                    && kind == counter
+                    && by.as_ref().is_none_or(|by| by.contains(player))
+            })
+            .map(|(_, times)| *times)
+            .sum();
+        Ok(i64::from(times))
+    }
+
+    /// Whether the card that represents the object is one the selector names, by what the card prints: a face-down
+    /// permanent is judged as if it were face up, with no effect on it. A token is no card.
+    fn cle3_card_is(&self, wanted: &Selector, reference: ObjectRef) -> Result<bool, ResolveError> {
+        let Some(object) = self
+            .state
+            .object(reference.id)
+            .filter(|object| object.kind() == ObjectKind::Card)
+        else {
+            return Ok(false);
+        };
+        let mut card = object.clone();
+        card.face_down = None;
+        let seen = Seen {
+            owner: card.owner(),
+            controller: card.controller(),
+            zone: card.zone(),
+            kind: card.kind(),
+            chars: Cow::Owned(crate::characteristics::base(&card)),
+            tapped: None,
+            card: Some(&card),
+            keywords: None,
+            counters: Counted::Card(&card.card_counters),
+            x: 0,
+            suspected: false,
+            base_pt: None,
+            shot: None,
+        };
+        for pred in &wanted.0 {
+            if !self.pred(pred, reference, &seen)? {
+                return Ok(false);
             }
-            let ability = object.ability()?;
-            Some(self.state.ability_resolutions(
-                ability.source(),
-                ability.origin(),
-                ability.index(),
-            ))
-        });
-        i64::from(times.unwrap_or(0))
+        }
+        Ok(true)
+    }
+
+    /// How many times the ability this scope runs, on the stack or as a mana ability, was activated this turn.
+    fn cle3_activated_this_turn(&self) -> i64 {
+        self.cle3_mana
+            .or_else(|| self.cle3_own_ability())
+            .map_or(0, |ability| {
+                i64::from(self.state.cle3_activations(&ability))
+            })
+    }
+
+    /// The resolving ability as (source, where it comes from, its index), when this scope is its own.
+    fn cle3_own_ability(&self) -> Option<Cle3Ability> {
+        let resolving = self.state.resolving.as_ref()?;
+        let object = self.state.object(resolving.object)?;
+        if !std::ptr::eq(self.choices, object.choices()) {
+            return None;
+        }
+        let ability = object.ability()?;
+        Some((ability.source(), ability.origin(), ability.index()))
     }
 
     /// The number a `Let` of the resolving spell or ability fixed under the name, read only by the scope of that spell or
@@ -3824,7 +3962,9 @@ impl<'a> Scope<'a> {
     /// sacrificed commander now in the command zone, a token that ceased to exist: CR 608.2h), any other as it is now
     /// (a discarded or exiled card).
     pub(super) fn measured(&self, of: &Selector) -> Result<Vec<ObjectRef>, ResolveError> {
-        let mut found = self.matching(of)?;
+        let scanned = self.zones_of(of);
+        // What the selector names is read below, each once: a sacrificed creature as it was, not as the card it became.
+        let mut found = self.matching_in(of, &scanned)?;
         // A selector that names its zones ("if it's still on the battlefield") measures only what is there now.
         let zoned = of.0.iter().any(|pred| match pred {
             Pred::In(_) => true,
@@ -3834,7 +3974,6 @@ impl<'a> Scope<'a> {
         if zoned {
             return Ok(found);
         }
-        let scanned = self.zones_of(of);
         for (at, pred) in of.0.iter().enumerate() {
             if let Pred::AttachedTo(host) = pred {
                 let mut rest = of.clone();

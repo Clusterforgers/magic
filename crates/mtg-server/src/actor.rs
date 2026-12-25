@@ -10,7 +10,9 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::Decision;
 use mtg_engine::error::SetupError;
 use mtg_engine::{Engine, EngineError, GameSetup};
-use mtg_protocol::{AskingView, ClientMessage, ErrorCode, PROTOCOL_VERSION, ServerMessage, Stop};
+use mtg_protocol::{
+    AskingView, ClientMessage, ErrorCode, KeptViews, PROTOCOL_VERSION, ServerMessage, Stop,
+};
 use thiserror::Error;
 use tokio::sync::{mpsc, watch};
 
@@ -42,6 +44,8 @@ pub struct GameConfig {
     pub command_queue: usize,
     /// Auto-pass and the response clocks.
     pub pace: Pace,
+    /// Whether the cards of a game are worded as it begins (`words_ahead`).
+    pub words_ahead: bool,
 }
 
 impl Default for GameConfig {
@@ -50,6 +54,7 @@ impl Default for GameConfig {
             seat_queue: 256,
             command_queue: 64,
             pace: Pace::default(),
+            words_ahead: false,
         }
     }
 }
@@ -320,9 +325,14 @@ fn launch<S: EventStore>(
         go_backs: crate::go_backs::GoBacks::default(),
         choice_times: crate::choice_times::ChoiceTimes::default(),
         times: MoveTimes::default(),
+        views: KeptViews::default(),
         ticket: Ticket::default(),
         asked: Vec::new(),
+        words_ahead: config.words_ahead,
     });
+    if matches!(actor.phase, Phase::Running(_)) {
+        actor.word_ahead();
+    }
     let status = actor.status(false);
     glance.send_replace(Some(status));
     tokio::spawn(table::play(actor, inbox, glance, work));
@@ -377,6 +387,10 @@ pub(crate) struct GameActor<S> {
     pub(crate) choice_times: crate::choice_times::ChoiceTimes,
     /// The stages of the move being handled ([`MoveTimes`]), logged once its command is done.
     pub(crate) times: MoveTimes,
+    /// Whether the cards are worded as the game begins.
+    pub(crate) words_ahead: bool,
+    /// What each viewer saw when the last move was shown, for the next one.
+    pub(crate) views: KeptViews,
     /// Whether the work being done may still write to the store.
     pub(crate) ticket: Ticket,
     /// What asks each decision of the last step, computed before the step was saved.
@@ -410,6 +424,8 @@ impl<S: EventStore> GameActor<S> {
             go_backs: self.go_backs.clone(),
             choice_times: self.choice_times.clone(),
             times: MoveTimes::default(),
+            views: self.views.clone(),
+            words_ahead: self.words_ahead,
             ticket: Ticket::default(),
             asked: self.asked.clone(),
         }

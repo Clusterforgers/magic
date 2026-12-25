@@ -2,7 +2,7 @@
 //! ("distribute three stun counters among any number of tapped creatures your opponents control").
 
 use mtg_cards::effect::Effect;
-use mtg_core::ids::ObjectId;
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::put_counters::whole;
 use super::wrong_effect;
@@ -16,7 +16,6 @@ use crate::zones::Zone;
 /// The controller chooses between one and as many permanents as there are counters among those the reference names on
 /// the battlefield, then how many each of them but the last gets (at least one each, leaving at least one for each
 /// after it); the last takes the rest. Every permanent gets its share at once. No counter, or no permanent, is no event.
-#[allow(clippy::too_many_lines)] // the choice of permanents, then one share after another
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::R6702Distribute {
         among,
@@ -35,15 +34,51 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .map(crate::object::GameObject::id)
         .collect();
     let total = u32::try_from(total).unwrap_or(0);
+    let shares = match cle3_shares(cx, cx.controller(), total, &from, Cle3Shared::Counters)? {
+        Ok(shares) => shares,
+        Err(asked) => return Ok(asked),
+    };
+    let events = shares
+        .into_iter()
+        .filter_map(|(object, share)| {
+            let reference = cx.state().object(object)?.reference();
+            Some(Event::CountersChanged(CountersChanged {
+                on: Target::Object(reference),
+                counter: counter.clone(),
+                delta: i32::try_from(share).ok()?,
+            }))
+        })
+        .collect();
+    Ok(Run::events(events))
+}
+
+/// What is shared out as an effect resolves, which only the words of the questions depend on.
+#[derive(Clone, Copy)]
+pub(super) enum Cle3Shared {
+    /// Counters put on permanents.
+    Counters,
+    /// Damage dealt to permanents.
+    Damage,
+}
+
+/// The shares `player` gives of `total` to any number of `from`, at least one each: the permanents are asked for first (a
+/// lone one takes all unasked), then the share of each but the last, which takes the rest. `Err` is the next question.
+#[allow(clippy::too_many_lines)] // the choice of permanents, then one share after another
+pub(super) fn cle3_shares(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    total: u32,
+    from: &[ObjectId],
+    what: Cle3Shared,
+) -> Result<Result<Vec<(ObjectId, u32)>, Run>, ResolveError> {
     if total == 0 || from.is_empty() {
-        return Ok(Run::events(Vec::new()));
+        return Ok(Ok(Vec::new()));
     }
-    let player = cx.controller();
     let most = usize::try_from(total).unwrap_or(usize::MAX).min(from.len());
     let mut answers = cx.journal().iter();
     // A lone permanent takes every counter unasked.
     let chosen: Vec<ObjectId> = if from.len() == 1 {
-        from.clone()
+        from.to_vec()
     } else {
         match answers.next() {
             Some((who, Choice::Cards(cards)))
@@ -63,23 +98,30 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 ));
             }
             None => {
-                return Ok(Run::Ask(Decision {
+                return Ok(Err(Run::Ask(Decision {
                     player,
                     kind: DecisionKind::ChooseCards(CardsOptions {
                         one_per_name: false,
                         source: cx.scope.source.id,
-                        from,
+                        from: from.to_vec(),
                         min: 1,
                         max: u32::try_from(most).unwrap_or(u32::MAX),
-                        text: format!(
-                            "Choose the permanents to distribute {total} counters among."
-                        ),
+                        text: match what {
+                            Cle3Shared::Counters => {
+                                format!(
+                                    "Choose the permanents to distribute {total} counters among."
+                                )
+                            }
+                            Cle3Shared::Damage => {
+                                format!("Choose the permanents to divide {total} damage among.")
+                            }
+                        },
                         can_cancel: false,
                         total: None,
                         groups: Vec::new(),
                         targeted: Box::default(),
                     }),
-                }));
+                })));
             }
         }
     };
@@ -102,45 +144,42 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 {
                     *share
                 }
-                Some(_) => return Err(ResolveError::Invalid("not a share of the counters".into())),
+                Some(_) => return Err(ResolveError::Invalid("not a share of the whole".into())),
                 None => {
                     let name = cx
                         .state()
                         .object(*object)
                         .map_or_else(String::new, |o| o.card().name.clone());
-                    return Ok(Run::Ask(Decision {
+                    return Ok(Err(Run::Ask(Decision {
                         player,
                         kind: DecisionKind::ChooseNumber(NumberOptions {
                             source: cx.scope.source.id,
                             min: 1,
                             max: Some(max),
                             except: Vec::new(),
-                            text: format!("How many of the {left} counters left go on {name}?"),
+                            text: match what {
+                                Cle3Shared::Counters => {
+                                    format!("How many of the {left} counters left go on {name}?")
+                                }
+                                Cle3Shared::Damage => {
+                                    format!(
+                                        "How much of the {left} damage left is dealt to {name}?"
+                                    )
+                                }
+                            },
                             can_cancel: false,
                             cost: None,
                             per_x: 0,
                             secret: false,
                         }),
-                    }));
+                    })));
                 }
             }
         };
         shares.push(share);
         left -= share;
     }
-    let events = chosen
-        .iter()
-        .zip(shares)
-        .filter_map(|(object, share)| {
-            let reference = cx.state().object(*object)?.reference();
-            Some(Event::CountersChanged(CountersChanged {
-                on: Target::Object(reference),
-                counter: counter.clone(),
-                delta: i32::try_from(share).ok()?,
-            }))
-        })
-        .collect();
-    Ok(Run::events(events))
+    Ok(Ok(chosen.into_iter().zip(shares).collect()))
 }
 
 #[cfg(test)]
@@ -148,7 +187,6 @@ mod tests {
     //! Goal: counters are distributed as the effect resolves: the controller picks the permanents (none asked for a lone
     //! one), then the share of each but the last, at least one each; the last takes the rest, and nothing is put when
     //! nothing can hold them.
-    use mtg_core::ids::PlayerId;
     use rstest::rstest;
 
     use super::*;

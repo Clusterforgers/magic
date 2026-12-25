@@ -112,6 +112,11 @@ impl Database {
         DraftRepo::new(self.pool.clone())
     }
 
+    /// What rules read back as against their printed cards.
+    pub fn read_backs(&self) -> crate::ReadBackRepo {
+        crate::ReadBackRepo::new(self.pool.clone())
+    }
+
     /// Verdicts players gave the drafts.
     pub fn reads(&self) -> ReadRepo {
         ReadRepo::new(self.pool.clone())

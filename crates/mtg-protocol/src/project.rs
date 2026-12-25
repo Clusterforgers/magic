@@ -1,8 +1,9 @@
 //! Building a viewer's [`StateView`] from the full game state, and the visibility rule it rests on.
 
 use std::borrow::Cow;
-use std::cell::{Cell, OnceCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use crate::forecast_cache::top_forecast;
 use mtg_cards::ability::Ability;
@@ -105,7 +106,10 @@ pub fn zone_is_visible_in(state: &GameState, zone: Zone, viewer: PlayerId) -> bo
 /// showed them (looked at, found, revealed) and the cards they are asked to choose among or to put in an order.
 pub(crate) struct Sight<'a> {
     state: &'a GameState,
-    viewer: PlayerId,
+    /// Who looks; read through [`Sight::viewer`] alone.
+    looking: PlayerId,
+    /// Whether anything asked who looks since [`Sight::unasked`].
+    asked: Cell<bool>,
     /// The cards the viewer is asked about ([`offered_to`], which runs the next step of a resolution in progress), worked
     /// out only once an object is not seen otherwise.
     offered: OnceCell<Vec<ObjectId>>,
@@ -117,10 +121,30 @@ impl<'a> Sight<'a> {
     pub(crate) fn new(state: &'a GameState, viewer: PlayerId) -> Self {
         Sight {
             state,
-            viewer,
+            looking: viewer,
+            asked: Cell::new(false),
             offered: OnceCell::new(),
             linked: OnceCell::new(),
         }
+    }
+
+    /// Who looks. What is worked out without asking this is the same for every viewer of the state ([`OpenViews`]).
+    fn viewer(&self) -> PlayerId {
+        self.asked.set(true);
+        self.looking
+    }
+
+    /// What `view` works out, and whether it did so without asking who looks.
+    fn unasked<T>(&self, view: impl FnOnce(&Self) -> T) -> (T, bool) {
+        self.asked.set(false);
+        let seen = view(self);
+        (seen, !self.asked.get())
+    }
+
+    /// Whether the viewer sees which cards are in `zone`; a zone a spectator sees into is open to all.
+    fn sees_into(&self, zone: Zone) -> bool {
+        zone_is_visible(zone, spectator_viewer(self.state))
+            || zone_is_visible_in(self.state, zone, self.viewer())
     }
 
     /// The cards in exile linked to the permanent `id`.
@@ -134,27 +158,28 @@ impl<'a> Sight<'a> {
 
     /// The cards the viewer is asked to choose among or to put in an order now.
     fn offered(&self) -> &[ObjectId] {
-        self.offered
-            .get_or_init(|| offered_to(self.state, self.viewer))
+        let viewer = self.viewer();
+        self.offered.get_or_init(|| offered_to(self.state, viewer))
     }
 
     /// Whether the viewer reads the rules of the object: not those of a card in another seat's hand or library, even one
     /// a reveal showed them.
     pub(crate) fn reads_rules_of(&self, object: &GameObject) -> bool {
         !matches!(object.zone(), Zone::Hand(_) | Zone::Library(_))
-            || self.state.sees_for(self.viewer, object.owner())
+            || self.state.sees_for(self.viewer(), object.owner())
     }
 
     /// How the viewer sees the object: whole, as a face-down card that is there with no identity, or not at all.
     pub(crate) fn look(&self, object: &GameObject) -> Look {
         let id = object.id();
         // A card of an Attraction or Contraption deck is in no zone a seat looks into: the deck is a count.
-        let in_view = zone_is_visible_in(self.state, object.zone(), self.viewer)
+        let in_view = self.sees_into(object.zone())
             && !self.state.in_attraction_deck(id)
             && !self.state.in_contraption_deck(id);
-        if (in_view && self.state.may_look_at(self.viewer, id))
+        let open = object.face_down().is_none();
+        if (in_view && (open || self.state.may_look_at(self.viewer(), id)))
             || self.offered().contains(&id)
-            || self.state.is_shown_to(self.viewer, id)
+            || self.state.is_shown_to(self.viewer(), id)
         {
             Look::Whole
         } else if in_view {
@@ -490,15 +515,14 @@ fn trigger_view(sight: &Sight<'_>, object: &GameObject) -> Option<TriggerView> {
                 let was = cause.snapshots.iter().find(|shot| shot.id == subject.id);
                 let name = match (was, printed) {
                     (Some(shot), Some(printed))
-                        if zone_is_visible_in(state, shot.zone, sight.viewer)
-                            && shot.face_down.is_none() =>
+                        if sight.sees_into(shot.zone) && shot.face_down.is_none() =>
                     {
                         Some(shot.characteristics.name_for(&printed))
                     }
                     (None, _) => state
                         .object(subject.id)
                         .filter(|now| sight.look(now) == Look::Whole)
-                        .map(|now| shown_name(state, sight.viewer, now, &now.card().name)),
+                        .map(|now| shown_name(sight, now, &now.card().name)),
                     _ => None,
                 };
                 view.objects.extend(name.filter(|name| !name.is_empty()));
@@ -540,7 +564,8 @@ fn granter_of(object: &GameObject) -> Option<Granter> {
 /// The name the viewer reads on the object: the card's, except for an ability on the stack of a permanent that still lies
 /// face down and that the viewer may not look at, which is named after its source, and a face-down permanent has no name
 /// (CR 708.2a).
-fn shown_name(state: &GameState, viewer: PlayerId, object: &GameObject, card_name: &str) -> String {
+fn shown_name(sight: &Sight<'_>, object: &GameObject, card_name: &str) -> String {
+    let state = sight.state;
     let hidden = object.ability().is_some_and(|ability| {
         let source = ability.source();
         state.object(source.id).is_some_and(|source_object| {
@@ -548,7 +573,7 @@ fn shown_name(state: &GameState, viewer: PlayerId, object: &GameObject, card_nam
                 && source_object
                     .face_down()
                     .is_some_and(FaceDown::shows_characteristics)
-                && !state.may_look_at(viewer, source.id)
+                && !state.may_look_at(sight.viewer(), source.id)
         })
     });
     if hidden {
@@ -637,7 +662,7 @@ impl<'s> Reading<'s> {
         // may look at it: the Ring and its bearer are public.
         let granter = granter_of(object);
         let name = granter.map_or_else(
-            || shown_name(state, sight.viewer, object, &stickered),
+            || shown_name(sight, object, &stickered),
             |granter| granter.name().to_owned(),
         );
         Some(Reading::Named(Named {
@@ -652,7 +677,7 @@ impl<'s> Reading<'s> {
 }
 
 thread_local! {
-    /// How many object views this thread has built.
+    /// How many object views this thread has built, without the objects hidden from who asked.
     static VIEWS_BUILT: Cell<u64> = const { Cell::new(0) };
 }
 
@@ -717,8 +742,9 @@ impl ObjectView {
         id: ObjectId,
         attachments: impl FnOnce() -> Vec<ObjectId>,
     ) -> Option<ObjectView> {
-        VIEWS_BUILT.set(VIEWS_BUILT.get().saturating_add(1));
         let object = state.object(id)?;
+        let reading = Reading::of(state, sight, object)?;
+        VIEWS_BUILT.set(VIEWS_BUILT.get().saturating_add(1));
         let Named {
             look,
             behind,
@@ -726,7 +752,7 @@ impl ObjectView {
             card,
             granter,
             name,
-        } = match Reading::of(state, sight, object)? {
+        } = match reading {
             Reading::FaceDown => return Some(Self::face_down(state, sight, object)),
             Reading::Named(named) => named,
         };
@@ -839,7 +865,7 @@ impl ObjectView {
                 .filter(|_| {
                     !chosen_secretly(state, id)
                         || controller_of(state, id)
-                            .is_some_and(|by| state.sees_for(sight.viewer, by))
+                            .is_some_and(|by| state.sees_for(sight.viewer(), by))
                 })
                 .cloned(),
             chosen_secretly: chosen_secretly(state, id),
@@ -975,7 +1001,9 @@ impl PlayerView {
             known_top: if seat == viewer {
                 mtg_engine::sight::known_top(state, seat)
             } else {
-                Vec::new()
+                mtg_engine::sight::cle3_top_seen_by(state, viewer, seat)
+                    .into_iter()
+                    .collect()
             },
             graveyard: zone_view(state, viewer, Zone::Graveyard(seat)),
             command: command_view(state, viewer, seat),
@@ -1096,18 +1124,55 @@ impl TableView {
     }
 }
 
-/// Every object `viewer` may identify, in id order.
-pub(crate) fn visible_objects(state: &GameState, viewer: PlayerId) -> Vec<ObjectView> {
-    let attached = state.attachment_index();
-    let sight = Sight::new(state, viewer);
-    state
-        .objects()
-        .filter_map(|o| {
-            ObjectView::with_attachments(state, &sight, o.id(), || {
-                attached.get(&o.id()).cloned().unwrap_or_default()
+/// The object views of one state for all of its viewers. A view worked out without asking who looks ([`Sight::viewer`])
+/// is every viewer's, so an object all may see is viewed once however many look; the rest is viewed for each.
+pub(crate) struct OpenViews<'a> {
+    state: &'a GameState,
+    /// The attachments of every host.
+    attached: OnceCell<BTreeMap<ObjectId, Vec<ObjectId>>>,
+    /// The views that are the same for every viewer.
+    open: RefCell<BTreeMap<ObjectId, Arc<ObjectView>>>,
+}
+
+impl<'a> OpenViews<'a> {
+    pub(crate) fn of(state: &'a GameState) -> Self {
+        OpenViews {
+            state,
+            attached: OnceCell::new(),
+            open: RefCell::default(),
+        }
+    }
+
+    /// The state the views are of.
+    pub(crate) fn state(&self) -> &'a GameState {
+        self.state
+    }
+
+    /// Every object `viewer` may know of, in id order.
+    pub(crate) fn seen_by(&self, viewer: PlayerId) -> Vec<Arc<ObjectView>> {
+        let attached = self.attached.get_or_init(|| self.state.attachment_index());
+        let sight = Sight::new(self.state, viewer);
+        let mut open = self.open.borrow_mut();
+        self.state
+            .objects()
+            .filter_map(|object| {
+                let id = object.id();
+                if let Some(view) = open.get(&id) {
+                    return Some(Arc::clone(view));
+                }
+                let (view, for_all) = sight.unasked(|sight| {
+                    ObjectView::with_attachments(self.state, sight, id, || {
+                        attached.get(&id).cloned().unwrap_or_default()
+                    })
+                });
+                let view = Arc::new(view?);
+                if for_all {
+                    open.insert(id, Arc::clone(&view));
+                }
+                Some(view)
             })
-        })
-        .collect()
+            .collect()
+    }
 }
 
 /// The viewer id of a spectator of the game `state`: the number of seats, which names no seat. Every view and event batch
@@ -1149,7 +1214,11 @@ impl StateView {
         let _kept = state.keep_readings();
         StateView {
             table: TableView::of(state, viewer),
-            objects: visible_objects(state, viewer),
+            objects: OpenViews::of(state)
+                .seen_by(viewer)
+                .into_iter()
+                .map(Arc::unwrap_or_clone)
+                .collect(),
         }
     }
 

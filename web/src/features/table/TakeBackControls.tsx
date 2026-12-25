@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { memo, useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { useGame, usePlay } from '@/features/game/gameContext'
@@ -18,7 +18,7 @@ const noticeText = (notice: TakeBackNotice, seat: SeatNamer): string =>
  * open, Allow and Decline with the time left for a seat the table waits on, and "Waiting for the table…" for the
  * others; then a short notice of how it ended or why it was refused, which goes by itself.
  */
-export function TakeBackControls() {
+export const TakeBackControls = memo(function TakeBackControls() {
   const { session } = useGame()
   const seat = useSeatNamer()
   const { offer, request, notice, me, online, playing } = usePlay(
@@ -126,4 +126,4 @@ export function TakeBackControls() {
       )}
     </div>
   )
-}
+})

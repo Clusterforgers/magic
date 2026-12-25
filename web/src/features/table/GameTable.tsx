@@ -7,9 +7,7 @@ import { SOUNDS_BY_DEFAULT, useSoundCues } from '@/features/sound/useSoundCues'
 import type { PlayerId } from '@/protocol/generated'
 import type { CardSize } from './cardSize'
 import { BoardContexts } from './BoardContexts'
-import { CardPreview } from './CardPreview'
 import { BlockedTell } from './BlockedTell'
-import { CombatOverlay } from './combat/CombatOverlay'
 import { CombatProviders } from './combat/CombatProviders'
 import { ControlsDock, ControlsSlotProvider } from './ControlsDock'
 import { FxContext } from './fx/hooks'
@@ -20,7 +18,7 @@ import { HandDock } from './HandDock'
 import { MomentsContext } from './moment/store'
 import { TableMoments } from './moment/TableMoments'
 import { useTableMoments } from './moment/useTableMoments'
-import { LexiconDialog } from './lexicon/LexiconDialog'
+import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, TOUR } from './later'
 import { ManualMenuProvider } from './manual/ManualMenu'
 import {
   alliesBandPx,
@@ -34,10 +32,10 @@ import {
 } from './layout'
 import type { TableMode } from './layout'
 import { PodScaleContext } from './podRoom'
+import { useTableArrows } from './prompt/useTableArrows'
 import { ChoiceOverlayContext, useChoiceOverlayHost } from './prompt/choiceOverlay'
 import { createMarksStore, MarksContext } from './prompt/marks'
 import { followDecisions } from './prompt/opening'
-import { promptInStrip } from './prompt/ownDecision'
 import { PromptHost } from './prompt/PromptHost'
 import { HomeSlotsProvider } from './prompt/useDecisionHome'
 import { createPreviewStore, PreviewContext } from './preview'
@@ -65,7 +63,6 @@ import {
   TableOptionsContext,
 } from './tableOptions'
 import { TopBar } from './TopBar'
-import { TableTour } from './tour/TableTour'
 import { useViewport } from './useViewport'
 
 /**
@@ -108,7 +105,6 @@ const Table = memo(function Table() {
   const viewer = spectator && (seat === null || seat >= seatCount) ? 0 : (seat ?? 0)
   const followed = usePlay(defaultFocusOf)
   const active = usePlay((state) => (turnLeft(state) ? null : (state.view?.turn.active ?? null)))
-  const lowered = usePlay(promptInStrip)
   // The hand of the player the viewer controls this turn, else the viewer's own (CR 722).
   const handFrom = usePlay((state) => handSeat(state, viewer))
   // A hand dock with nothing in it is a slim bar in boss mode (`HAND_SLIM_PX`).
@@ -116,6 +112,7 @@ const Table = memo(function Table() {
   const [mode, setMode] = useState<TableMode | undefined>(options.mode)
   const sideFolded = useSideFolded()
   const [chosen, setChosen] = useState<PlayerId | null>(options.focus ?? null)
+  const follow = useCallback(() => setChosen(null), [])
   const [previews] = useState(createPreviewStore)
   const [marks] = useState(createMarksStore)
   // A seat's decision brings its marks in its own update; a spectator is asked nothing.
@@ -168,6 +165,8 @@ const Table = memo(function Table() {
     noteScreen(screenHint)
     return () => noteScreen(null)
   }, [screenHint])
+  useEffect(loadLater, [])
+  useTableArrows()
   // A short phone keeps the boss's pod and the party's strip to one line each, so your row keeps a band of your cards.
   const short = regions.phone && shortPhone(regions.main.height)
   const folding = options.foldLands ?? FOLD_LANDS_BY_DEFAULT
@@ -216,7 +215,7 @@ const Table = memo(function Table() {
                                         onMode={setMode}
                                         bossFight={sides !== null}
                                         pinnedFocus={chosen !== null}
-                                        onFollow={() => setChosen(null)}
+                                        onFollow={follow}
                                         stopsInMenu={false}
                                         compact={regions.landscape}
                                       />
@@ -288,14 +287,14 @@ const Table = memo(function Table() {
                                     side={<SideTabs />}
                                     sidePanel={
                                       <SidePanelMount
-                                        rows={sidePanelRows(regions, lowered)}
-                                        lowered={lowered}
+                                        rows={sidePanelRows(regions)}
+                                        loweredRows={sidePanelRows(regions, true)}
                                       />
                                     }
                                     // Inside the grid's own stacking context, so the lines run under the shared strip and above the boards.
                                     overlay={
                                       <>
-                                        <CombatOverlay />
+                                        <COMBAT_OVERLAY.Part />
                                         <AskMarks />
                                       </>
                                     }
@@ -313,18 +312,24 @@ const Table = memo(function Table() {
                               </BoardContexts>
                               <SideSheet />
                             </HomeSlotsProvider>
-                            <TableTour />
+                            <TOUR.Part />
                           </SideProvider>
                         )}
-                        <FxTravel />
-                        <FxStrikes />
+                        {/* `data-beside`: what comes and goes beside the table has a parent of its own. As its sibling
+                            it would make the table the last child and not, and the browser style all of it again. */}
+                        <div data-beside="" className="contents">
+                          <FxTravel />
+                          <FxStrikes />
+                        </div>
                       </section>
                     </ControlsSlotProvider>
                   </StopControlsProvider>
-                  <CardPreview />
-                  <BlockedTell />
-                  <TableMoments />
-                  <LexiconDialog />
+                  <div data-beside="" className="contents">
+                    <CARD_PREVIEW.Part />
+                    <BlockedTell />
+                    <TableMoments />
+                    <LEXICON.Part />
+                  </div>
                 </ManualMenuProvider>
               </MarksContext>
             </PreviewContext>

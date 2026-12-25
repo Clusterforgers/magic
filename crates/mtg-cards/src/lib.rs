@@ -41,6 +41,7 @@ pub mod r4711_noted;
 pub mod r5514_players;
 pub mod r5516_learn;
 pub mod read;
+pub mod read_backs;
 pub mod reference;
 pub mod refs;
 pub mod rmt7_kinds;

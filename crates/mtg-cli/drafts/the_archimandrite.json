@@ -56,8 +56,8 @@
                     {
                       "AnyOf": [
                         { "Subtype": "Advisor" },
-                        { "Subtype": "Monk" },
-                        { "Subtype": "Artificer" }
+                        { "Subtype": "Artificer" },
+                        { "Subtype": "Monk" }
                       ]
                     },
                     { "ControlledBy": "You" }

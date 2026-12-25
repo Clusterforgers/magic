@@ -87,12 +87,21 @@ fn pool_mut(state: &mut GameState, id: PlayerId) -> Result<&mut ManaPool, Engine
 /// Returns an error (leaving the state possibly part-way changed) only for events that cannot
 /// follow from the current state, which indicates an engine bug or a corrupt log.
 pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
+    mtg_core::halt::check();
     // What the layers make of the permanents is read from the state, which this event changes.
     // The rules in force read the same things, so they go with the layers.
     let changes_layers = !crate::layers::leaves_alone(event)
         || (state.possible.pools && crate::layers::r5523_moves_mana(event));
+    if !crate::checked::keeps(event) {
+        state.checked.reset();
+    }
+    let left = if changes_layers {
+        crate::layers::left_by(state, event)
+    } else {
+        crate::layers::Left::LayersAndLists
+    };
     if changes_layers {
-        state.layers.reset();
+        state.layers.keep(left);
         state.rules_cache.reset();
         sight::r406_keep_looks(state);
     }
@@ -108,8 +117,12 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     let folded = fold_event(state, event);
     // A read in the middle of the fold saw the state before the rest of the event: forget it.
     if changes_layers {
-        state.layers.reset_if_built();
-        state.rules_cache.reset_if_built();
+        state.layers.keep(left);
+        debug_assert!(
+            folded.is_err() || state.layers_hold(),
+            "{event:?} changed what the layers kept over it make"
+        );
+        state.rules_cache.reset();
         crate::combat::w7d_leave_on_control_change(state);
     }
     folded

@@ -23,7 +23,12 @@
                   "paid": [
                     {
                       "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, "Attacking"] },
+                        "affected": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "AttackingPlayerOrPlaneswalker": "Opponents" }
+                          ]
+                        },
                         "mods": [{ "ModifyPT": { "power": 2, "toughness": 0 } }],
                         "duration": "UntilEndOfTurn"
                       }

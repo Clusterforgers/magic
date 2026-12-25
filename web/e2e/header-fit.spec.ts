@@ -13,6 +13,7 @@ const ACCOUNT_TABS = [
   'Precons',
   'Decks',
   'My games',
+  'Stats',
   'Tournaments',
   'Delves',
   'Review cards',

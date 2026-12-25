@@ -41,6 +41,7 @@ pub(super) fn w11c_on_top() -> Effect {
             },
             bind: None,
         }],
+        bind: None,
     }
 }
 

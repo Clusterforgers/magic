@@ -1,0 +1,42 @@
+{
+  "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
+  "name": "Nissa's Revelation",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Nissa's Revelation",
+      "oracle_fingerprint": "8fde0776bfbbe7c87ec2985e6afb9da4",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "Scry": { "count": 5 } },
+              { "LookAtTop": { "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": {
+                      "subject": { "Bound": "top" },
+                      "selector": [{ "Type": "Creature" }]
+                    }
+                  },
+                  "then": [
+                    {
+                      "Draw": { "count": { "Stat": { "of": { "Bound": "top" }, "stat": "Power" } } }
+                    },
+                    {
+                      "GainLife": {
+                        "amount": { "Stat": { "of": { "Bound": "top" }, "stat": "Toughness" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

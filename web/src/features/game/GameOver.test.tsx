@@ -1,4 +1,4 @@
-// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same quick game again first, a new game, the Play page and, for an account, My games.
+// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same quick game again first, a new game, the Play page and, for an account, My games and Stats with room for the awards, which a guest's page does not have.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
@@ -260,9 +260,10 @@ describe('the ways on', () => {
       ['Watch the replay', '/replay/over'],
       ['Back to Play', '/'],
     ])
+    expect(document.querySelector('[data-slot="end-awards"]')).toBeNull()
   })
 
-  it('adds My games for an account, last, so the main way on stays first', async () => {
+  it('adds My games and Stats for an account, last, and keeps room for the awards, so the main way on stays first', async () => {
     const store = createAuthStore({
       api: startAccounts({ users: { Ada_L: 'correct horse battery' }, signedIn: 'Ada_L' }).api,
     })
@@ -277,7 +278,8 @@ describe('the ways on', () => {
       within(page)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Create another game', 'Watch the replay', 'Back to Play', 'My games'])
+    ).toEqual(['Create another game', 'Watch the replay', 'Back to Play', 'My games', 'Stats'])
+    expect(page.querySelector('[data-slot="end-awards"]')).not.toBeNull()
   })
 
   it('makes a quick game the one primary button and the others outlined', async () => {

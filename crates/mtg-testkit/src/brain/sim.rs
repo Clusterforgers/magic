@@ -16,7 +16,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
 use super::aim;
-use super::combat::{assign_lethal, quick_attack, quick_blocks, safe_attack};
+use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
 use super::eval::{Weights, evaluate_with};
 use super::seen::Seen;
@@ -327,7 +327,8 @@ impl Search {
     }
 
     /// The outcome of giving `answer` to the decision pending in `engine` and playing on to `horizon`, with the game
-    /// where it stopped; `None` when the budget is spent or the answer is refused.
+    /// where it stopped ([`Engine::read_all`] before its options are read); `None` when the budget is spent or the
+    /// answer is refused.
     pub fn played(
         &mut self,
         engine: &Engine,
@@ -352,6 +353,7 @@ impl Search {
         let start = Start {
             turn: sim.state().turn().number(),
         };
+        sim.set_reading(Some(super::reading::rollout(self.seat)));
         apply_answer(&mut sim, &decision, answer).ok()?;
         self.asked.clear();
         self.prime(&sim);
@@ -582,7 +584,9 @@ impl Search {
             DecisionKind::DeclareBlockers(options) => {
                 Answer::DeclareBlockers(quick_blocks(engine, player, options, QUICK_FORECASTS))
             }
-            DecisionKind::AssignDamage(options) => Answer::AssignDamage(assign_lethal(options)),
+            DecisionKind::AssignDamage(options) => {
+                Answer::AssignDamage(assign_damage(&Seen::new(engine.state(), player), options))
+            }
             DecisionKind::ChooseTargets(options) => {
                 let seen = Seen::new(engine.state(), player);
                 let ranked = rank_targets(&seen, options);
@@ -655,6 +659,7 @@ impl Search {
             }
             let play = PriorityAction::CastSpell(id);
             let mut copy = engine.clone();
+            copy.set_reading(Some(super::reading::rollout(seat)));
             if apply_answer(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
                 continue;
             }

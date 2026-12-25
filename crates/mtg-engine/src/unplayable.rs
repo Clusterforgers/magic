@@ -51,6 +51,7 @@ fn reason_now(
     (pool, sources, life): (&ManaPool, &[ManaOption], i32),
     restricted: bool,
 ) -> Option<Unplayable> {
+    mtg_core::halt::check();
     ways::hindrance_now(state, player, id, pool, sources, life)
         .or(restricted.then_some(Unplayable::Restricted))
 }
@@ -127,7 +128,8 @@ fn seen_by(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
     if card.face_down().is_some() && card.owner() != player {
         return false;
     }
-    !matches!(card.zone(), Zone::Library(_))
+    !(matches!(card.zone(), Zone::Library(_))
+        || matches!(card.zone(), Zone::Hand(owner) if owner != player))
         || crate::rules::cast_permissions(state)
             .iter()
             .any(|permission| permission.covers(state, player, card))

@@ -6,7 +6,9 @@
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
 //! with the strong side in each seat. `SPRT=elo0,elo1` stops once a sequential probability ratio test (5% errors either
-//! way) accepts either hypothesis; the summary gives the Elo difference with a 95% interval and the longest answer.
+//! way) accepts either hypothesis, on the scores of the deals played both ways where there are two sides; the summary
+//! gives the Elo difference with a 95% interval, over the games and over the deals, and the longest answer.
+//! `<level>*<share>[:<setting>=<value>,...]` is a level at a share of its budget with changed settings (`config`).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -19,6 +21,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use config::Knobbed;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::{TeamMode, Teams};
@@ -27,7 +30,7 @@ use mtg_engine::{Decision, Engine, GameResult};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::harness::{PlayOptions, play_brains};
-use mtg_testkit::match_stats::{Sprt, elo, elo_interval};
+use mtg_testkit::match_stats::{Pairs, Sprt, elo, elo_interval};
 
 #[allow(dead_code, clippy::all, clippy::pedantic)]
 #[path = "legacy_brain/mod.rs"]
@@ -36,6 +39,13 @@ mod legacy;
 #[allow(dead_code)]
 #[path = "missed/mod.rs"]
 mod missed;
+
+#[allow(dead_code)]
+#[path = "config/mod.rs"]
+mod config;
+
+#[path = "probe/mod.rs"]
+mod probe;
 
 /// A brain that times its answers.
 struct Timed {
@@ -140,9 +150,11 @@ impl SeatBrain for Timed {
 
 /// Who plays a seat: a level, the first Normal kept as a yardstick, or Hard with the settings the `EXP_*` variables
 /// change, for tuning.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum Who {
     Level(Level),
+    /// A level with changed settings.
+    Config(Box<config::Config>),
     /// A level aiming as main does: the low-life lean, no retaliation or spread (`Knobs::archenemy` 0).
     Main(Level),
     /// A level without the common-sense rules (`Knobs::sense` 0).
@@ -156,6 +168,9 @@ enum Who {
 }
 
 fn level(name: &str) -> Who {
+    if let Some(config) = config::named(name) {
+        return Who::Config(Box::new(config));
+    }
     match name {
         "easy" => Who::Level(Level::Easy),
         "normal" => Who::Level(Level::Normal),
@@ -198,9 +213,10 @@ fn sensible(inner: Box<dyn SeatBrain>, rules: u8) -> Box<dyn SeatBrain> {
 }
 
 /// The brain of `seat` played by `who`.
-fn make(who: Who, seed: u64, seat: PlayerId, timed: bool) -> Box<dyn SeatBrain> {
-    match who {
+fn make(who: &Who, seed: u64, seat: PlayerId, timed: bool) -> Box<dyn SeatBrain> {
+    match *who {
         Who::Level(level) => brain(level, seed, seat, timed),
+        Who::Config(ref config) => config::make(config, seed, seat),
         Who::Main(level) => {
             let mut knobs = mtg_testkit::brain::knobs::Knobs::TUNED;
             knobs.archenemy = 0.0;
@@ -376,19 +392,6 @@ impl SeatBrain for Aimed {
 /// Priority judgements of the current brains, those cut short by the budget, and those of them that still played.
 static CUTS: Mutex<(u64, u64, u64)> = Mutex::new((0, 0, 0));
 
-/// A brain that plays with its own policy constants.
-struct Knobbed {
-    inner: Box<dyn SeatBrain>,
-    knobs: mtg_testkit::brain::knobs::Knobs,
-}
-
-impl SeatBrain for Knobbed {
-    fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
-        let inner = &mut self.inner;
-        mtg_testkit::brain::knobs::with_knobs(self.knobs, || inner.choose(decision, table))
-    }
-}
-
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let strong = level(args.first().map_or("hard", String::as_str));
@@ -411,6 +414,13 @@ fn main() {
     let played = AtomicU64::new(0);
     // Tree searches, overrides of the heuristic answer, and per game with overrides: games and points.
     let searched = Mutex::new((0u64, 0u64, 0u64, 0.0f64));
+    // Deals half played, by seed, and the deals played both ways: by games won, and in a pod by who outlasts whom.
+    let pairs = Mutex::new((
+        std::collections::BTreeMap::<u64, f64>::new(),
+        Pairs::default(),
+        std::collections::BTreeMap::<u64, f64>::new(),
+        Pairs::default(),
+    ));
     let stop = std::sync::atomic::AtomicBool::new(false);
     let sprt: Option<Sprt> = std::env::var("SPRT").ok().map(|bounds| {
         let (low, high) = bounds.split_once(',').unwrap();
@@ -450,6 +460,7 @@ fn main() {
             .collect(),
     };
     let stats = Arc::new(Mutex::new((Duration::ZERO, Duration::ZERO, 0u64)));
+    let weak_stats = Arc::new(Mutex::new((Duration::ZERO, Duration::ZERO, 0u64)));
     let started = Instant::now();
     std::thread::scope(|scope| {
         for _ in 0..threads {
@@ -500,16 +511,22 @@ fn main() {
                             let player = PlayerId::from_index(seat);
                             if strong_seat(seat) && std::env::var("MISSED").is_ok() {
                                 Box::new(missed::Missed {
-                                    inner: make(strong, seed, player, timed),
+                                    inner: make(&strong, seed, player, timed),
                                     seat: player,
                                 }) as Box<dyn SeatBrain>
                             } else if strong_seat(seat) {
                                 Box::new(Timed {
-                                    inner: make(strong, seed, player, timed),
+                                    inner: Box::new(probe::Probed {
+                                        inner: make(&strong, seed, player, timed),
+                                    }),
                                     stats: Arc::clone(&stats),
                                 }) as Box<dyn SeatBrain>
                             } else {
-                                let inner = make(weak, seed, player, timed);
+                                let inner = Box::new(Timed {
+                                    inner: make(&weak, seed, player, timed),
+                                    stats: Arc::clone(&weak_stats),
+                                })
+                                    as Box<dyn SeatBrain>;
                                 if std::env::var("AIM").is_ok() {
                                     Box::new(Aimed {
                                         inner,
@@ -546,6 +563,29 @@ fn main() {
                         all.1 += cut;
                         all.2 += played;
                     }
+                    // In a pod: how often a seat of the strong side outlasts one of the weak side.
+                    let place = outcome.as_ref().ok().filter(|_| pod).map(|outcome| {
+                        let mut fell: Vec<usize> = Vec::new();
+                        for event in &outcome.events {
+                            if let mtg_engine::Event::PlayerLost { player, .. } = event {
+                                fell.push(player.index());
+                            }
+                        }
+                        let last =
+                            |seat: usize| fell.iter().position(|p| *p == seat).unwrap_or(seats);
+                        let (mut outlasted, mut met) = (0.0, 0.0);
+                        for ours in (0..seats).filter(|s| strong_seat(*s)) {
+                            for theirs in (0..seats).filter(|s| !strong_seat(*s)) {
+                                met += 1.0;
+                                outlasted += match last(ours).cmp(&last(theirs)) {
+                                    std::cmp::Ordering::Greater => 1.0,
+                                    std::cmp::Ordering::Equal => 0.5,
+                                    std::cmp::Ordering::Less => 0.0,
+                                };
+                            }
+                        }
+                        outlasted / met
+                    });
                     let verdict = match outcome.map(|o| o.result) {
                         Ok(GameResult::Winner(player)) => {
                             if strong_seat(player.index()) {
@@ -589,11 +629,44 @@ fn main() {
                         }
                     }
                     let done = played.fetch_add(1, Ordering::SeqCst) + 1;
-                    println!("seed {seed} {duel:?} seat {at}: {verdict}");
+                    let points = match verdict {
+                        "win" => 1.0,
+                        "loss" => 0.0,
+                        _ => 0.5,
+                    };
+                    probe::game_over(points);
+                    let outlasts =
+                        place.map_or_default(|p| format!(", outlasts {:.0}%", 100.0 * p));
+                    println!("seed {seed} {duel:?} seat {at}: {verdict}{outlasts}");
+                    let deals = {
+                        let mut held = pairs.lock().unwrap();
+                        if let Some(place) = place {
+                            match held.2.remove(&seed) {
+                                Some(other) => held.3.add(0.5 * (other + place)),
+                                None => {
+                                    held.2.insert(seed, place);
+                                }
+                            }
+                        }
+                        if rotations == 2 {
+                            match held.0.remove(&seed) {
+                                Some(other) => held.1.add(0.5 * (other + points)),
+                                None => {
+                                    held.0.insert(seed, points);
+                                }
+                            }
+                        }
+                        if place.is_some() { held.3 } else { held.1 }
+                    };
                     if let Some(sprt) = &sprt {
                         let w = wins.load(Ordering::SeqCst);
                         let d = draws.load(Ordering::SeqCst);
-                        if let Some(accepted) = sprt.decide(w, d, done - w - d) {
+                        let accepted = if rotations == 2 {
+                            deals.decide(sprt)
+                        } else {
+                            sprt.decide(w, d, done - w - d)
+                        };
+                        if let Some(accepted) = accepted {
                             println!(
                                 "SPRT accepts {} after {done} games",
                                 if accepted { "H1" } else { "H0" }
@@ -614,14 +687,48 @@ fn main() {
     let score = (wins as f64 + 0.5 * draws as f64) / games.max(1) as f64;
     let (low, high) = elo_interval(wins, draws, losses);
     println!(
-        "{strong:?} vs {weak:?} {mode}: {wins}/{games} won ({:.0}%), {draws} drawn/failed, score {:.1}%, Elo {:+.0} \
+        "{} vs {} {mode}: {wins}/{games} won ({:.0}%), {draws} drawn/failed, score {:.1}%, Elo {:+.0} \
          [{low:+.0}, {high:+.0}]; strong thinks {mean:.1} ms mean, {} ms max over {count} answers; {:.0} s",
+        args.first().map_or("hard", String::as_str),
+        args.get(1).map_or("normal", String::as_str),
         100.0 * wins as f64 / games.max(1) as f64,
         100.0 * score,
         elo(score),
         max.as_millis(),
         started.elapsed().as_secs_f64()
     );
+    let (total, longest, count) = *weak_stats.lock().unwrap();
+    println!(
+        "weak thinks {:.1} ms mean, {} ms max over {count} answers",
+        total.as_secs_f64() * 1000.0 / count.max(1) as f64,
+        longest.as_millis()
+    );
+    let deals = pairs.lock().unwrap().1;
+    if deals.deals() > 0 {
+        let (mean, half) = deals.score();
+        println!(
+            "deals played both ways {}: score {:.1} ± {:.1}%, Elo {:+.0} [{:+.0}, {:+.0}]",
+            deals.deals(),
+            100.0 * mean,
+            100.0 * half,
+            elo(mean),
+            elo(mean - half),
+            elo(mean + half)
+        );
+    }
+    let places = pairs.lock().unwrap().3;
+    if places.deals() > 0 {
+        let (mean, half) = places.score();
+        println!(
+            "a strong seat outlasts a weak one {:.1} ± {:.1}%, Elo {:+.0} [{:+.0}, {:+.0}]",
+            100.0 * mean,
+            100.0 * half,
+            elo(mean),
+            elo(mean - half),
+            elo(mean + half)
+        );
+    }
+    probe::report();
     if std::env::var("AIM").is_ok() {
         let stats = *AIM.lock().unwrap();
         let names = [

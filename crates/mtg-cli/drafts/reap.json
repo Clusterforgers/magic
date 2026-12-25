@@ -10,20 +10,20 @@
         {
           "Spell": {
             "targets": [
+              { "what": "Opponent" },
               {
                 "what": { "Object": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
                 "bounds": {
                   "min": 0,
                   "max": {
                     "CountedAsCast": {
-                      "Count": [{ "Color": "Black" }, { "ControlledBy": { "Target": 1 } }]
+                      "Count": [{ "Color": "Black" }, { "ControlledBy": { "Target": 0 } }]
                     }
                   }
                 }
-              },
-              { "what": "Opponent" }
+              }
             ],
-            "effects": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
+            "effects": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }]
           }
         }
       ]

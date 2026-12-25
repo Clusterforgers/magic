@@ -179,7 +179,13 @@ impl Script<'_> {
                 })
                 .collect();
         }
+        if !play {
+            found.extend(self.cast_owed(&name, &spells, place));
+        }
         if name.get("Bound").is_some() || name.get("Target").is_some() || name == "This" {
+            if !found.is_empty() {
+                return found;
+            }
             return one(self.object(&name, place), &name);
         }
         // "A spell with mana value 3 or less from your hand".
@@ -326,6 +332,17 @@ impl Script<'_> {
         };
         if place.alone(index, "cast") {
             heads.extend(self.lit(&on, "a spell cast this way"));
+        }
+        // A card said to be cast a sentence before is a spell when it goes to the graveyard from the stack.
+        let may_cast = place
+            .lets
+            .iter()
+            .any(|(known, what)| known == super::clz_exiles::MAY_CAST && what == name);
+        let spells = |said: &Said| said.nouns.iter().any(|noun| noun == "spell");
+        if may_cast && !said.many && !place.said.iter().any(spells) {
+            for words in ["that spell", "a spell cast this way"] {
+                heads.extend(self.lit(&on, words));
+            }
         }
         let owner = place
             .owners

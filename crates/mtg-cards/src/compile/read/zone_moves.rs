@@ -204,5 +204,6 @@ pub fn may_put_from_hand(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
                 bind: None,
             },
         ],
+        bind: None,
     }])
 }

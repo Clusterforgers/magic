@@ -12,8 +12,12 @@
         {
           "Activated": {
             "cost": ["Tap"],
-            "condition": { "Not": "YourTurn" },
             "targets": [
+              {
+                "what": {
+                  "PlayerAmong": { "PlayersWhere": { "who": "Opponents", "test": "YourTurn" } }
+                }
+              },
               {
                 "what": {
                   "Object": [
@@ -28,8 +32,8 @@
             "effects": [
               {
                 "Move": {
-                  "what": { "Target": 0 },
-                  "to": { "Battlefield": { "under": "ActivePlayer" } },
+                  "what": { "Target": 1 },
+                  "to": { "Battlefield": { "under": { "Target": 0 } } },
                   "as": "it"
                 }
               },

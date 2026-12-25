@@ -492,8 +492,8 @@ fn clause_spans_cut_out_the_sentences_they_name() {
         }
     }
     let expected = [(
-        "Yotia Declares War",
-        "II \u{2014} Tap any number of untapped artifacts you control. When you do, this Saga deals that much damage to target creature or planeswalker.",
+        "Chaos Lord",
+        "At the beginning of your upkeep, target opponent gains control of this creature if the number of permanents is even.",
     )];
     for (name, clause) in expected {
         assert!(

@@ -29,6 +29,7 @@ impl Writer<'_> {
                 Effect::May {
                     who: Ref::You,
                     effects: inner,
+                    bind: None,
                 },
                 ..,
             ] => {

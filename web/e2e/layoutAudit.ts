@@ -48,15 +48,6 @@ export const TABLE_EXEMPT = [
   '[data-slot="stack-chips"] ol',
   '[data-slot="payment"] [data-line]',
   '[data-slot="hand-fan"]',
-  // Every row of a pod is one line of a fixed height that scrolls sideways where its chips do not fit (`SeatPanel`,
-  // `POD_LINE`): a panel's mana lines and chips, a line pod's zones and mana, a two-line pod's figures.
-  '[data-slot="pod-more"]',
-  '[data-slot="pod-counts"]',
-  '[data-slot="mana-sources-row"]',
-  '[data-slot="mana-slot"]',
-  '[data-slot="pod-zones"]',
-  '[data-slot="pod-mana"]',
-  '[data-slot="pod-figures"]',
   // The hand and library over the clocks beside a panel's life, cut where four figures of both do not fit.
   '[data-slot="pod-meta"]',
   // On a phone the opening hand is a row in the band that scrolls past seven cards of 3 rem (`OpeningHand`).

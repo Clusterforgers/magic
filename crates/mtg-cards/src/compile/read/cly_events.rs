@@ -23,13 +23,15 @@ const HOSTS: &[&str] = &[
 const EVENTS: usize = 3;
 
 /// The words of a player who does something, and whether their verbs take an "s".
-fn doers(who: &Value) -> Vec<(&'static str, bool)> {
+pub(super) fn doers(who: &Value) -> Vec<(&'static str, bool)> {
     match who.as_str() {
         None if who.is_null() => vec![("a player", true)],
         Some("EachPlayer") => vec![("a player", true)],
         Some("You") => vec![("you", false)],
         Some("Opponents") => vec![("an opponent", true)],
         Some("AttachedPlayer") => vec![("enchanted player", true)],
+        Some("OtherPlayers") => vec![("another player", true)],
+        Some("Chosen") => vec![("the chosen player", true)],
         _ => Vec::new(),
     }
 }
@@ -46,7 +48,7 @@ fn whose_zone(owner: Option<&Value>, many: bool) -> Vec<&'static str> {
 }
 
 /// The items of a selector with "not (not A or not B)" as A and B.
-fn flat(item: &Value) -> Vec<Value> {
+pub(super) fn flat(item: &Value) -> Vec<Value> {
     let parts = item
         .get("Not")
         .and_then(|not| not.get("AnyOf")?.as_array())
@@ -55,7 +57,7 @@ fn flat(item: &Value) -> Vec<Value> {
 }
 
 /// Whether the selector is this card and nothing more that an attacker or blocker would not be anyway.
-fn is_this(sel: &[Value]) -> bool {
+pub(super) fn is_this(sel: &[Value]) -> bool {
     sel.contains(&json!("This"))
         && sel
             .iter()
@@ -63,7 +65,7 @@ fn is_this(sel: &[Value]) -> bool {
 }
 
 /// Whether the selector is what this card is attached to.
-fn is_host(sel: &[Value]) -> bool {
+pub(super) fn is_host(sel: &[Value]) -> bool {
     let host = |item: &Value| {
         *item == json!({ "Is": "Attached" }) || *item == json!({ "HasAttached": ["This"] })
     };
@@ -74,7 +76,7 @@ fn is_host(sel: &[Value]) -> bool {
 }
 
 /// The selector without the item under this key, and what it asked there.
-fn without(sel: &[Value], key: &str) -> (Vec<Value>, Option<Value>) {
+pub(super) fn without(sel: &[Value], key: &str) -> (Vec<Value>, Option<Value>) {
     let asked = sel.iter().find_map(|item| item.get(key)).cloned();
     let rest = sel
         .iter()
@@ -85,22 +87,31 @@ fn without(sel: &[Value], key: &str) -> (Vec<Value>, Option<Value>) {
 }
 
 /// One way to see an event: what does it, and whether several of it do it together.
-struct Seen {
-    who: Vec<Value>,
-    many: bool,
+pub(super) struct Seen {
+    pub(super) who: Vec<Value>,
+    pub(super) many: bool,
     /// Other cards than permanents.
-    cards: bool,
+    pub(super) cards: bool,
     /// A source of damage.
-    source: bool,
+    pub(super) source: bool,
 }
 
 /// The event without one quality of its object, and that quality: "whenever you discard a card, if it has madness".
 fn qualities(when: &Value) -> Vec<(Value, Value)> {
     let mut found = Vec::new();
-    let Some((kind @ ("Discarded" | "SpellCast" | "ZoneChange"), body)) = entry(when) else {
+    let Some((
+        kind @ ("Discarded" | "SpellCast" | "ZoneChange" | "DealsDamage" | "TurnedFaceUp"),
+        body,
+    )) = entry(when)
+    else {
         return found;
     };
-    let what = list(body, "what");
+    let key = if kind == "DealsDamage" {
+        "source"
+    } else {
+        "what"
+    };
+    let what = list(body, key);
     if what.len() > EVENTS + 2 {
         return found;
     }
@@ -115,7 +126,14 @@ fn qualities(when: &Value) -> Vec<(Value, Value)> {
             "Color",
         ]
         .iter()
-        .any(|key| quality.get(key).is_some());
+        .any(|key| quality.get(key).is_some())
+            || quality == "HasAnyCounter";
+        // What may change before the ability resolves is asked again then (CR 603.4), so only what stays reads as "if".
+        let asked = match kind {
+            "DealsDamage" => quality == "EnteredThisTurn",
+            "TurnedFaceUp" => quality.get("Type").is_some(),
+            _ => asked,
+        };
         // Whose it is and where it was are no qualities of it.
         if !asked || quality["Not"].get("ControlledBy").is_some() {
             continue;
@@ -123,7 +141,7 @@ fn qualities(when: &Value) -> Vec<(Value, Value)> {
         let mut rest = what.to_vec();
         rest.remove(at);
         let mut body = body.clone();
-        body["what"] = json!(rest);
+        body[key] = json!(rest);
         found.push((json!({ kind: body }), quality.clone()));
     }
     found
@@ -155,6 +173,7 @@ impl Script<'_> {
 
     /// The places after the event and its comma, with the words that follow the steps and whether the condition was said
     /// with the event ("whenever you cast a spell during your turn"). `frame` is the ability with a stand-in for its steps.
+    #[allow(clippy::too_many_lines)]
     pub(super) fn event_heads(
         &self,
         frame: &Value,
@@ -173,7 +192,13 @@ impl Script<'_> {
                 "in your graveyard",
                 "this card from your graveyard",
             ],
-            Some(Some("Exile")) => &["is suspended", "is exiled", "in exile", "from exile"],
+            Some(Some("Exile")) => &[
+                "is suspended",
+                "is exiled",
+                "it's exiled",
+                "in exile",
+                "from exile",
+            ],
             Some(Some("Command")) => &["command zone"],
             _ => return found,
         };
@@ -203,6 +228,14 @@ impl Script<'_> {
         };
         for on in self.event_told(&frame["when"], place) {
             if let Some(on) = self.lit(&on, ",") {
+                found.push((on, tail.clone(), false));
+            }
+            if condition.is_none()
+                && fields
+                    .get("from")
+                    .is_some_and(|from| *from == json!("Exile"))
+                && let Some(on) = self.lit(&on, "while it's exiled ,")
+            {
                 found.push((on, tail.clone(), false));
             }
             let Some(condition) = condition else {
@@ -244,11 +277,34 @@ impl Script<'_> {
                 found.extend(self.lit(&on, ",").map(|on| (on, tail.clone(), true)));
             }
         }
+        if let Some(asked) = condition.and_then(|condition| condition.get("AtTrigger")) {
+            for on in self.event_with(&frame["when"], asked, place) {
+                let from = fields
+                    .get("from")
+                    .is_some_and(|from| *from == json!("Exile"));
+                let on = if from {
+                    self.lit(&on, "while it's exiled")
+                } else {
+                    Some(on)
+                };
+                let on = on.and_then(|on| self.lit(&on, ","));
+                found.extend(on.map(|on| (on, tail.clone(), true)));
+            }
+        }
         if condition.is_none() {
+            for on in self.came_from(&frame["when"], place) {
+                found.extend(self.lit(&on, ",").map(|on| (on, tail.clone(), false)));
+            }
             for (event, quality) in qualities(&frame["when"]) {
-                let asked =
-                    json!({ "Matches": { "subject": "Triggering", "selector": [quality] } });
-                for on in self.event_told(&event, place) {
+                let subject = if event.get("DealsDamage").is_some() {
+                    "Dealer"
+                } else {
+                    "Triggering"
+                };
+                let asked = json!({ "Matches": { "subject": subject, "selector": [quality] } });
+                let named = Self::event(&event);
+                for mut on in self.event_told(&event, place) {
+                    on.said.extend(named.iter().cloned());
                     if let Some(on) = self.lit(&on, ", if") {
                         for on in self.condition(&asked, &on) {
                             found.extend(self.lit(&on, ",").map(|on| (on, tail.clone(), false)));
@@ -307,7 +363,11 @@ impl Script<'_> {
         match whose.as_str() {
             Some("You") => heads.push("your".into()),
             Some("Opponents") => heads.push("each opponent 's".into()),
-            Some("AttachedPlayer") => heads.push("enchanted player 's".into()),
+            Some("AttachedPlayer") => {
+                heads.push("enchanted player 's".into());
+                heads.push("each of enchanted player 's".into());
+            }
+            Some("Chosen") => heads.push("the chosen player 's".into()),
             Some("EachPlayer") => heads.extend(["each".into(), "each player 's".into()]),
             None if whose.is_null() => heads.extend(["each".into(), "each player 's".into()]),
             _ if *whose == json!({ "ControllerOf": "Attached" }) => {
@@ -331,7 +391,7 @@ impl Script<'_> {
     }
 
     /// The places after what happens, one event or several.
-    fn happens(&self, when: &Value, place: &Place) -> Vec<Place> {
+    pub(super) fn happens(&self, when: &Value, place: &Place) -> Vec<Place> {
         if !self.work() {
             return Vec::new();
         }
@@ -340,6 +400,9 @@ impl Script<'_> {
             if events.len() <= EVENTS {
                 let mut events = events.clone();
                 self.either_event(&mut events, 0, None, place, &mut found);
+                if let [one, two] = events.as_slice() {
+                    found.extend(self.told_as_one(one, two, place));
+                }
             }
             return found;
         }
@@ -387,6 +450,15 @@ impl Script<'_> {
                     if let Some((who, many)) = shared
                         && *who == seen.who
                     {
+                        // "~ enters and whenever it attacks".
+                        let again = self.lit(&on, if *many { "they" } else { "it" });
+                        if let Some(again) = again.filter(|_| at > 0) {
+                            after.extend(
+                                self.verbs(&when, &seen, *many, &again)
+                                    .into_iter()
+                                    .map(|on| (on, *many)),
+                            );
+                        }
                         after.extend(
                             self.verbs(&when, &seen, *many, &on)
                                 .into_iter()
@@ -466,7 +538,7 @@ impl Script<'_> {
     }
 
     /// "A creature", "another Elf you control", "~", "enchanted creature": one object an event is done to.
-    fn a_group(&self, sel: &[Value], place: &Place) -> Vec<Place> {
+    pub(super) fn a_group(&self, sel: &[Value], place: &Place) -> Vec<Place> {
         let seen = Seen {
             who: sel.to_vec(),
             many: false,
@@ -480,7 +552,7 @@ impl Script<'_> {
     }
 
     /// The words of the group, "card" among them when it is of cards.
-    fn some(&self, sel: &[Value], many: bool, cards: bool, place: &Place) -> Vec<Place> {
+    pub(super) fn some(&self, sel: &[Value], many: bool, cards: bool, place: &Place) -> Vec<Place> {
         let mut sel = sel.to_vec();
         if cards {
             // A token is no card.
@@ -488,6 +560,12 @@ impl Script<'_> {
             sel.push(json!({ "In": "Pile" }));
         }
         let mut found = Vec::new();
+        // "A 1/1 creature".
+        if let Some((size, rest)) = super::clz_events::sized(&sel)
+            && let Some(on) = self.lit(place, &size)
+        {
+            found.extend(self.group(&rest, many, &on).into_iter().map(|(on, _)| on));
+        }
         for (on, _) in self.group(&sel, many, place) {
             let words = &self.words[place.at..on.at];
             if !cards || words.iter().any(|word| word == "card" || word == "cards") {
@@ -498,7 +576,7 @@ impl Script<'_> {
     }
 
     /// What an event is of, with whether its verb is a plural's.
-    fn subject(&self, seen: &Seen, place: &Place) -> Vec<(Place, bool)> {
+    pub(super) fn subject(&self, seen: &Seen, place: &Place) -> Vec<(Place, bool)> {
         let mut found = Vec::new();
         let sel: Vec<Value> = seen.who.iter().flat_map(flat).collect();
         if is_this(&sel) {
@@ -548,19 +626,35 @@ impl Script<'_> {
             }
             return found;
         }
+        if let Some(both) = super::clz_events::this_or_another(&sel)
+            && let Some(on) = self.lit(place, "~ or another")
+        {
+            let ends = self.some(&both, false, seen.cards, &on);
+            found.extend(ends.into_iter().map(|on| (on, false)));
+        }
         // "A source an opponent controls": of damage the source may be anything.
         if seen.source
+            && sel.is_empty()
             && let Some(on) = self.lit(place, "a source")
         {
-            let ends = match sel.as_slice() {
-                [] => vec![on],
-                [one] if one.get("ControlledBy").is_some() => self.clause(one, false, &on),
-                _ => Vec::new(),
-            };
+            found.push((on, false));
+        }
+        if seen.source && !sel.is_empty() && !seen.many {
+            let ends = self.a_source(&sel, place);
             found.extend(ends.into_iter().map(|on| (on, false)));
         }
         let mut sel = sel;
         let other = sel.iter().position(|item| item == "Other");
+        // "A creature other than ~".
+        if other.is_some() && !seen.many {
+            for on in ["a", "an"]
+                .iter()
+                .filter_map(|words| self.lit(place, words))
+            {
+                let ends = self.some(&sel, false, seen.cards, &on);
+                found.extend(ends.into_iter().map(|on| (on, false)));
+            }
+        }
         if let Some(at) = other {
             sel.remove(at);
         }
@@ -615,7 +709,10 @@ impl Script<'_> {
                     return all;
                 } else if place("to") {
                     let mut all = vec![one(&sel, false)];
-                    if sel.contains(&json!({ "ControlledBy": "You" })) {
+                    if ["You", "Opponents"]
+                        .iter()
+                        .any(|who| sel.contains(&json!({ "ControlledBy": who })))
+                    {
                         all.push(one(&without(&sel, "ControlledBy").0, false));
                     }
                     return all;
@@ -663,6 +760,7 @@ impl Script<'_> {
             | "Untapped"
             | "PhasedIn"
             | "PhasedOut"
+            | "TurnedFaceUp"
             | "BecomesTarget"
             | "TappedForMana" => {
                 vec![one(what, false)]
@@ -679,7 +777,12 @@ impl Script<'_> {
             }
             "Did" if body.get("action") == Some(&json!("Transformed")) => {
                 // What it is after goes with the verb.
-                vec![one(what, false)]
+                let mut all = vec![one(what, false)];
+                let held = json!({ "ControlledBy": "You" });
+                if what.contains(&held) {
+                    all.push(one(&[held], false));
+                }
+                all
             }
             _ => Vec::new(),
         }
@@ -806,6 +909,8 @@ impl Script<'_> {
                 }
                 if to.get("Each").is_some() {
                     found.extend(self.a_group(list(to, "Each"), &on));
+                } else if to.get("Union").is_some() || to == "Defending" {
+                    found.extend(self.hurt_to(to, &on));
                 }
             }
             "BecomesTarget" => {
@@ -813,8 +918,19 @@ impl Script<'_> {
                     return found;
                 };
                 let (rest, by) = without(list(body, "by"), "ControlledBy");
+                let used = json!({ "Ability": "Activated" });
+                let set_off = json!({ "Ability": "Triggered" });
+                let either = |parts: &[&Value]| {
+                    let all: &[Value] = match &rest[..] {
+                        [one] => list(one, "AnyOf"),
+                        _ => &[],
+                    };
+                    all.len() == parts.len() && parts.iter().all(|part| all.contains(part))
+                };
                 let what: &[&str] = match rest.as_slice() {
                     [] => &["a spell or ability"],
+                    _ if either(&[&json!("Spell"), &used, &set_off]) => &["a spell or ability"],
+                    _ if either(&[&used, &set_off]) => &["an ability"],
                     [one] if one == "Spell" => &["a spell"],
                     _ => &[],
                 };
@@ -838,10 +954,23 @@ impl Script<'_> {
             "Tapped" => found.extend(simple("becomes tapped", "become tapped")),
             "Untapped" => found.extend(simple("becomes untapped", "become untapped")),
             "PhasedIn" => found.extend(simple("phases in", "phase in")),
+            "TurnedFaceUp" => found.extend(simple("is turned face up", "are turned face up")),
             "PhasedOut" => found.extend(simple("phases out", "phase out")),
             "TappedForMana" => found.extend(simple("is tapped for mana", "are tapped for mana")),
             "Did" if is_this(&seen.who) || is_host(&seen.who) => {
                 found.extend(simple("transforms", "transform"));
+            }
+            // "A permanent you control transforms into a Phyrexian": what it is after it did.
+            "Did" => {
+                let held = json!({ "ControlledBy": "You" });
+                let mut into = list(body, "what").to_vec();
+                into.retain(|item| *item != held && *item != json!({ "In": "Battlefield" }));
+                if seen.who == [held]
+                    && !into.is_empty()
+                    && let Some(on) = simple("transforms into", "transform into")
+                {
+                    found.extend(self.a_group(&into, &on));
+                }
             }
             _ => {}
         }
@@ -849,6 +978,7 @@ impl Script<'_> {
     }
 
     /// The words for a move from zone to zone.
+    #[allow(clippy::too_many_lines)]
     fn moves(kind: &str, body: &Value, seen: &Seen, many: bool) -> Vec<String> {
         let zone = |key: &str| body.get(key).and_then(Value::as_str);
         let (is, all) = if many { ("are", "") } else { ("is", "s") };
@@ -878,11 +1008,17 @@ impl Script<'_> {
         }
         let held = json!({ "ControlledBy": "You" });
         let mine = list(body, "what").contains(&held) && !seen.who.contains(&held);
+        let theirs = json!({ "ControlledBy": "Opponents" });
+        let theirs = list(body, "what").contains(&theirs) && !seen.who.contains(&theirs);
         let leave = if many { "leave" } else { "leaves" };
         match (zone("from"), zone("to")) {
             (None, Some("Battlefield")) if mine => vec![
                 format!("enter{all} under your control"),
                 format!("enter{all} the battlefield under your control"),
+            ],
+            (None, Some("Battlefield")) if theirs => vec![
+                format!("enter{all} under an opponent 's control"),
+                format!("enter{all} the battlefield under an opponent 's control"),
             ],
             (None, Some("Battlefield")) => {
                 vec![format!("enter{all}"), format!("enter{all} the battlefield")]
@@ -934,6 +1070,20 @@ impl Script<'_> {
                     .map(|words| format!("{words} from {from}"))
                     .collect()
             }
+            (None, Some("Exile")) if owner.is_none() || told => {
+                vec![format!("{is} put into exile")]
+            }
+            (Some("Graveyard"), Some("Exile")) => whose
+                .iter()
+                .map(|whose| match *whose {
+                    "" => format!("{is} put into exile from graveyards"),
+                    whose => format!("{is} put into exile from {whose} graveyard"),
+                })
+                .collect(),
+            (Some("Exile"), Some("Battlefield")) => vec![
+                format!("enter{all} from exile"),
+                format!("enter{all} the battlefield from exile"),
+            ],
             (Some("Graveyard"), None) => whose
                 .iter()
                 .filter(|whose| !whose.is_empty())
@@ -1012,30 +1162,18 @@ impl Script<'_> {
         }
         match kind {
             "SpellCast" if !batch && Self::fields(body, &["what", "by"]).is_some() => {
-                let (what, from) = without(list(body, "what"), "WasCast");
-                let (what, cast) = without(&what, "CastFrom");
-                let not =
-                    |item: &Value| item.get("Not").and_then(|not| not.get("WasCast")).cloned();
-                let away = what.iter().find_map(not);
-                let mut what: Vec<Value> = what
-                    .into_iter()
-                    .filter(|item| not(item).is_none())
-                    .collect();
-                let hand = json!({ "from": "Hand" });
-                let ends: &[&str] = match (from, cast, away) {
-                    (None, None, None) => &[""],
-                    (Some(from), None, None) if from == hand => &["from HAND"],
-                    (None, Some(from), None) if from == json!("Hand") => &["from HAND"],
-                    (None, None, Some(from)) if from == hand => &["from anywhere other than HAND"],
-                    _ => return found,
-                };
                 // Who casts it, by the event or by whose spell it is.
                 let mut who = who.clone();
+                let mut what = list(body, "what").to_vec();
                 let held = json!({ "ControlledBy": "You" });
-                if who.is_null() && what.contains(&held) {
+                if (who.is_null() || who == json!("You")) && what.contains(&held) {
                     what.retain(|item| *item != held);
                     who = json!("You");
                 }
+                let Some((what, end)) = super::clz_events::cast_from(&what, &who) else {
+                    return found;
+                };
+                let mut what = super::clz_events::one_target(&what);
                 what.push(json!("Spell"));
                 for (player, third) in doers(&who) {
                     let verb = if third { "casts" } else { "cast" };
@@ -1044,10 +1182,7 @@ impl Script<'_> {
                         continue;
                     };
                     for on in self.a_group(&what, &on) {
-                        found.extend(
-                            ends.iter()
-                                .filter_map(|end| self.lit(&on, &end.replace("HAND", hand))),
-                        );
+                        found.extend(self.lit(&on, &end.replace("HAND", hand)));
                     }
                 }
             }
@@ -1171,11 +1306,15 @@ impl Script<'_> {
                         found.extend(self.a_group(what, &on));
                     } else if let Some(on) = self.lit(&on, "one or more") {
                         found.extend(self.some(what, true, false, &on));
+                    } else {
+                        // "Counters are put on planeswalkers you control".
+                        found.extend(self.some(what, true, false, &on));
                     }
                 }
             }
             _ => {}
         }
+        found.extend(self.more_done(when, place));
         found
     }
 
@@ -1192,6 +1331,8 @@ impl Script<'_> {
             2 => "two or more",
             3 => "three or more",
             4 => "four or more",
+            5 => "five or more",
+            6 => "six or more",
             _ => return found,
         };
         for (player, third) in doers(&held.unwrap_or_default()) {

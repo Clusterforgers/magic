@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO read_backs (version, key, differs)\n             SELECT $1, t.key, t.differs FROM unnest($2::text[], $3::text[]) AS t(key, differs)\n             ON CONFLICT (version, key) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "662fd3fa167a31feda7244f07e07a77d52569f20ca94328f989c8a2aad2cbfa5"
+}

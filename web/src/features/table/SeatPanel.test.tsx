@@ -1,5 +1,5 @@
 // Goal: a seat pod, as a panel for a 168 px column and as one line, names its seat with a dot, shows life as the largest figure, draws mana only while some floats, counts hand, library, graveyard and exile in chips that each have an accessible name, shows the command zone only when it holds a card, carries the turn marks as `data-state`, says plainly when the player is out or which mulligan step they are on, and never draws a placeholder for what the views do not carry.
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { PlayState } from '@/play/store'
 import { indexById } from '@/play/view'
@@ -40,7 +40,8 @@ describe.each(VARIANTS)('the %s pod', (variant) => {
       '5',
     )
     expect(within(cy).getByRole('button', { name: 'Exile 1 card, opens the list' })).toHaveTextContent('1')
-    expect(within(cy).getByRole('group', { name: "Cy's zones" })).toBeInTheDocument()
+    const zones = variant === 'panel' ? "Cy's graveyard and exile" : "Cy's zones"
+    expect(within(cy).getByRole('group', { name: zones })).toBeInTheDocument()
   })
 
   it('keeps life the largest figure of the pod', () => {
@@ -203,12 +204,16 @@ describe('the command zone', () => {
     for (const player of view.players) player.command = { count: 0, cards: [] }
   }
 
-  it('shows the commander of the panel as a card beside the chips', () => {
-    show(1)
-    const zone = within(panel('Bo')).getByRole('list', { name: "Bo's command zone" })
-    expect(within(zone).getAllByRole('button')).toHaveLength(1)
-    expect(zone).toHaveTextContent('Atraxa')
-    expect(zone.style.getPropertyValue('--card-w')).toBe('44px')
+  it('names the commander of the panel on a line, with its tax and whether it waits in the zone', () => {
+    show(1, (view) => {
+      const bo = must(view.players[1])
+      bo.commanders = must(bo.commanders).map((one) => ({ ...one, casts: 1, tax: 2 }))
+    })
+    const line = within(panel('Bo')).getByRole('group', { name: "Bo's commander" })
+    const [button, ...rest] = within(line).getAllByRole('button')
+    expect(rest).toEqual([])
+    expect(button).toHaveTextContent('Atraxa+2')
+    expect(button).toHaveAccessibleName(/^Atraxa.*, in the command zone\. .*tax 2 mana/)
   })
 
   it('shows it in the one-line pod as a chip that opens the list', async () => {
@@ -217,7 +222,7 @@ describe('the command zone', () => {
     expect(within(bo).queryByRole('list', { name: "Bo's command zone" })).toBeNull()
     await user.click(within(bo).getByRole('button', { name: 'Command zone 1 card, opens the list' }))
     const dialog = await screen.findByRole('dialog', { name: /command zone/i })
-    expect(dialog).toHaveTextContent('Atraxa')
+    await waitFor(() => expect(dialog).toHaveTextContent('Atraxa'))
   })
 
   it.each<Variant>(VARIANTS)('draws nothing for an empty command zone in the %s pod', (variant) => {
@@ -249,27 +254,24 @@ describe('graveyard and exile', () => {
     await user.click(within(panel('Bo')).getByRole('button', { name: /^Graveyard 5 cards/ }))
     const dialog = await screen.findByRole('dialog', { name: /graveyard/i })
     expect(dialog).toHaveTextContent('5 cards, most recent first.')
-    const shown = within(within(dialog).getByRole('list')).getAllByRole('button')
+    const shown = within(await within(dialog).findByRole('list')).getAllByRole('button')
     expect(shown.map((item) => Number(item.getAttribute('data-object-id')))).toEqual(ids.toReversed())
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it.each<Variant>(VARIANTS)(
-    'keeps an empty graveyard as a disabled chip (the panel: a labelled outline) in the %s pod',
-    (variant) => {
-      show(
-        1,
-        (view) => {
-          must(view.players[1]).graveyard = { count: 0, cards: [] }
-        },
-        variant,
-      )
-      const button = within(panel('Bo')).getByRole('button', { name: 'Graveyard 0 cards' })
-      expect(button).toBeDisabled()
-      expect(button).toHaveTextContent(variant === 'line' ? '0' : 'Grave')
-    },
-  )
+  it.each<Variant>(VARIANTS)('keeps an empty graveyard as a disabled chip in the %s pod', (variant) => {
+    show(
+      1,
+      (view) => {
+        must(view.players[1]).graveyard = { count: 0, cards: [] }
+      },
+      variant,
+    )
+    const button = within(panel('Bo')).getByRole('button', { name: 'Graveyard 0 cards' })
+    expect(button).toBeDisabled()
+    expect(button).toHaveTextContent(variant === 'line' ? '0' : 'Graveyard 0')
+  })
 
   it('counts only the exiled cards the seat owns', () => {
     renderTable({
@@ -310,10 +312,12 @@ describe('graveyard and exile', () => {
   })
 })
 
-/** The rows of a pod that hold chips: each is one line that scrolls sideways, never a wrapping one. */
+/** The rows of a pod that hold chips: each is one line of whole chips with a count of the rest, never a wrapping one. */
 function expectOneLine(row: Element | null): void {
-  expect(row).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'shrink-0')
-  expect(row).not.toHaveClass('flex-wrap')
+  expect(row).toHaveClass('shrink-0')
+  const chips = must(row?.querySelector('[data-slot="pod-chips"]'))
+  expect(chips).toHaveClass('whitespace-nowrap')
+  expect(chips.className).not.toMatch(/overflow|flex-wrap/)
 }
 
 describe('the rows of a line pod', () => {
@@ -373,15 +377,17 @@ describe('the panel', () => {
     const mana = must(panel('Cy').querySelector<HTMLElement>('[data-slot="pod-mana"]'))
     const [sources, pool] = [...mana.children]
     expect(sources).toHaveAttribute('data-slot', 'mana-sources-row')
-    expect(sources).toHaveClass('h-5')
+    expect(sources).toHaveClass('h-6')
     expectOneLine(must(sources))
     expect(pool).toHaveAttribute('data-slot', 'mana-slot')
     expect(pool).toHaveClass('h-6')
     expectOneLine(must(pool))
-    expect(pool).toBeEmptyDOMElement()
+    // Empty it keeps its height, so mana that floats moves nothing.
+    expect(must(pool).textContent).toBe('')
+    expect(must(pool).className).not.toContain(':hidden')
   })
 
-  it('gives every row above the pictures one height: the name, then the life beside the hand, library and clocks', () => {
+  it('gives every row above the piles one height: the name, then the life beside the hand, library and clocks', () => {
     show(0, (view) => {
       const alice = must(view.players[0])
       alice.bank = 1
@@ -389,7 +395,7 @@ describe('the panel', () => {
     })
     const [name, life] = [...panel('Alice (you)').children]
     expect(name).toHaveAttribute('data-slot', 'pod-name-row')
-    expect(name).toHaveClass('h-6', 'shrink-0')
+    expect(name).toHaveClass('h-6.5', 'shrink-0')
     expect(name).not.toHaveClass('flex-wrap')
     expect(name?.querySelector('h3')).toHaveClass('truncate')
     expect(name?.querySelector('[data-slot="pod-name"]')).toHaveClass('flex-nowrap')
@@ -424,7 +430,7 @@ describe('the panel', () => {
   })
 
   it.each(['panel', 'line'] as const)(
-    "says the city's blessing in a word beside the name of a %s",
+    "says the city's blessing in a word: among the marks of a %s, so the name keeps its room",
     (variant) => {
       show(
         0,
@@ -433,23 +439,61 @@ describe('the panel', () => {
         },
         variant,
       )
-      const name = must(panel('Alice (you)').querySelector<HTMLElement>('[data-slot="pod-name"]'))
+      const name = must(
+        panel('Alice (you)').querySelector<HTMLElement>(
+          `[data-slot="${variant === 'panel' ? 'pod-marks' : 'pod-status'}"]`,
+        ),
+      )
       expect(within(name).getByText('Blessing')).toBeInTheDocument()
       expect(within(panel('Alice (you)')).getAllByText('Blessing')).toHaveLength(1)
     },
   )
 
-  it('measures nothing of itself: its chips are one row under the pictures, cut inside the pod', () => {
+  it('keeps its marks in one block at its foot, under the piles, gone while there is none', () => {
     show(0)
     const pod = panel('Alice (you)')
     expect(pod).toHaveClass('flex-col', 'min-w-0')
-    expect(pod).toHaveAttribute('data-tier', 'roomy')
-    expect(pod.querySelector('[data-slot="pod-top-scroll"]')).toBeNull()
-    const chips = must(pod.querySelector<HTMLElement>('[data-slot="pod-counts"]'))
-    expectOneLine(chips)
-    expect(chips).toHaveClass('empty:hidden')
-    // The chips come after the corner, so the first of them lengthens the pod at its foot.
-    expect(chips.previousElementSibling).toHaveAttribute('role', 'group')
-    expect(chips.querySelectorAll('[data-slot^="commander-"]').length).toBeGreaterThan(1)
+    expect(pod).toHaveAttribute('data-tier', 'full')
+    const marks = must(pod.querySelector<HTMLElement>('[data-slot="pod-marks"]'))
+    expect(marks.className).toContain(':empty]:hidden')
+    expect(pod.lastElementChild).toBe(marks)
+    expect(marks.previousElementSibling).toHaveAttribute('data-slot', 'seat-corner')
+    expect(marks.querySelectorAll('[data-slot^="commander-"]').length).toBeGreaterThan(1)
+  })
+
+  it('leads its marks with the commander damage near its limit, then what binds the seat, then the rest', () => {
+    show(0, (view) => {
+      const alice = must(view.players[0])
+      alice.commander_damage = [
+        { commander: 1, name: 'Meren of Clan Nel Toth', damage: 3 },
+        { commander: 2, name: 'Atraxa, Praetors’ Voice', damage: 20 },
+      ]
+      alice.effects = ['CantGainLife']
+    })
+    const marks = must(panel('Alice (you)').querySelector<HTMLElement>('[data-slot="pod-marks"]'))
+    const said = [...marks.querySelectorAll('[data-slot="commander-damage"], [data-effect]')]
+    expect(said.slice(0, 3).map((chip) => chip.textContent)).toEqual([
+      'Atraxa 20/21',
+      'No life gain',
+      'Meren 3/21',
+    ])
+  })
+
+  it.each([
+    [40, '40', 'text-life'],
+    [137, '137', 'text-life'],
+    [-12, '-12', 'text-life'],
+    [1042, '1042', 'text-2xl'],
+    [12_345, '12345', 'text-xl'],
+    [1_000_042, '1M', undefined],
+    [-1_234_567, '-1.2M', 'text-xl'],
+  ])('writes a life of %i as %s, small enough for its place, and says it whole', (life, text, size) => {
+    show(0, (view) => {
+      must(view.players[0]).life = life
+    })
+    const figure = must(panel('Alice (you)').querySelector<HTMLElement>('[data-slot="life"]'))
+    expect(figure).toHaveTextContent(text)
+    expect(figure).toHaveTextContent(String(life))
+    if (size !== undefined) expect(figure).toHaveClass(size)
   })
 })

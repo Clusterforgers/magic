@@ -25,6 +25,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         spell,
         total,
         free,
+        bind,
     } = effect
     else {
         return Err(wrong_effect("P160CastWithin"));
@@ -43,6 +44,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .resolving
         .bindings()
         .get(&names.tried)
+        .cloned()
+        .unwrap_or_default();
+    // The spells cast so far, under the name later steps read.
+    let mut spells: Vec<Target> = bind
+        .as_ref()
+        .and_then(|name| cx.resolving.bindings().get(name))
         .cloned()
         .unwrap_or_default();
     let kept = |name: &str| {
@@ -95,10 +102,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }
     let mut answers = cx.journal().iter();
     match (answers.next(), answers.next()) {
-        (None, _) if offered.is_empty() => Ok(Run::events(Vec::new())),
+        (None, _) if offered.is_empty() => Ok(cle3_ended(bind.as_ref(), &spells)),
         (None, _) => Ok(Run::Ask(question(cx, player, &offered, room, *free))),
         (Some((by, Choice::Cards(cards))), None) if *by == player => match cards.as_slice() {
-            [] => Ok(Run::events(Vec::new())),
+            [] => Ok(cle3_ended(bind.as_ref(), &spells)),
             [card] => {
                 let (_, faces) = offered
                     .into_iter()
@@ -140,6 +147,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     format!("{LET}{}:{}", spent + value, names.spent),
                     Vec::new(),
                 ));
+                if let Some(name) = bind {
+                    spells.push(Target::Object(reference));
+                    bound.push((name.clone(), spells));
+                }
             }
             Ok(Run::Done {
                 events: Vec::new(),
@@ -149,6 +160,20 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             })
         }
         _ => Err(unexpected("an answer that was not asked")),
+    }
+}
+
+/// The effect is over: the name it binds holds the spells cast, each bound as it was, or nothing.
+fn cle3_ended(bind: Option<&String>, spells: &[Target]) -> Run {
+    Run::Done {
+        events: Vec::new(),
+        bound: bind
+            .filter(|_| spells.is_empty())
+            .map(|name| (name.clone(), Vec::new()))
+            .into_iter()
+            .collect(),
+        snapshots: Vec::new(),
+        next: Next::Sibling,
     }
 }
 

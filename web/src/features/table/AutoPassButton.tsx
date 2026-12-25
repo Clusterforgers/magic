@@ -33,7 +33,12 @@ export function AutoPassButton({ object, compact = false }: { object: ObjectView
       aria-label={label}
       title={held ? 'Stop auto-passing this trigger' : 'Auto-pass this trigger for the rest of the game'}
       // Compact in the strip's one line: no taller than a stack chip.
-      className={cn(!compact && 'w-fit gap-1.5 text-xs', compact && 'size-7 max-sm:size-6')}
+      className={cn(
+        !compact && 'w-fit gap-1.5 text-xs',
+        compact &&
+          // A finger presses a box of 44 px around the sign, which stays as small as the strip is low.
+          'size-7 max-sm:size-6 pointer-coarse:-my-2 pointer-coarse:size-11 pointer-coarse:border-8 pointer-coarse:border-transparent pointer-coarse:bg-clip-padding max-sm:pointer-coarse:-my-2.5 max-sm:pointer-coarse:size-11 max-sm:pointer-coarse:border-10',
+      )}
       onClick={(event) => {
         event.stopPropagation()
         if (held) session.clearAutoYield(key)

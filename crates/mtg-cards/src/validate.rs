@@ -1025,6 +1025,10 @@ impl<'a> Walker<'a> {
                 self.uses("Pred", "R114CouldTarget");
                 self.reference(who, Kind::Object);
             }
+            Pred::CardIs(inner) => {
+                self.uses("Pred", "CardIs");
+                self.selector(inner);
+            }
             Pred::R114TargetsOnlyOne(inner) => {
                 self.uses("Pred", "R114TargetsOnlyOne");
                 self.selector(inner);
@@ -1259,6 +1263,7 @@ impl<'a> Walker<'a> {
             | Pred::R113CopyOf(_)
             | Pred::R114CouldTarget(_)
             | Pred::R114TargetsOnlyOne(_)
+            | Pred::CardIs(_)
             | Pred::FromSource(_)
             | Pred::SingleTarget
             | Pred::GreatestAmong { .. }
@@ -1686,6 +1691,27 @@ impl<'a> Walker<'a> {
             Amount::R110MostDamageToOne => self.uses("Amount", "R110MostDamageToOne"),
             Amount::R110RemovedThisWay(_) => self.uses("Amount", "R110RemovedThisWay"),
             Amount::R119PutThisWay(_) => self.uses("Amount", "R119PutThisWay"),
+            Amount::TallyTo { event, to, filter } => {
+                self.uses("Amount", "TallyTo");
+                if !event.keeps_whom() {
+                    self.problem(
+                        "the turn's log does not keep whom that kind of event was done to",
+                    );
+                }
+                self.at("to", |w| w.reference(to, Kind::Either));
+                self.at("filter", |w| w.selector(filter));
+            }
+            Amount::CountersPutOn { on, by, .. } => {
+                self.uses("Amount", "CountersPutOn");
+                self.at("on", |w| w.reference(on, Kind::Object));
+                if let Some(by) = by {
+                    self.at("by", |w| w.reference(by, Kind::Player));
+                }
+            }
+            Amount::CardsEverExiledWith(on) => {
+                self.uses("Amount", "CardsEverExiledWith");
+                self.reference(on, Kind::Object);
+            }
             Amount::Tally { who, filter, event } => {
                 self.player_amount("Tally", who);
                 // The turn's log keeps an activation under its own kind, never under a group of kinds.
@@ -1948,6 +1974,7 @@ impl<'a> Walker<'a> {
             | Amount::Kicks
             | Amount::Promised
             | Amount::ResolvedThisTurn
+            | Amount::ActivatedThisTurn
             | Amount::Devoured
             | Amount::R6500DevouredMatching(_)
             | Amount::RemovedThisWay(_)
@@ -2711,6 +2738,16 @@ impl<'a> Walker<'a> {
                     "how mana is spent on casts a player may make anyway is the rule `SpendManaAs`",
                 );
             });
+        }
+        // A permission that names neither a zone nor its cards would open every zone its player reaches.
+        if permission.from.is_none()
+            && permission.only.is_none()
+            && !permission.any_cast
+            && (permission.free || permission.rather.is_some())
+        {
+            self.problem(
+                "a free cast or another cost names the zone or the cards, or is `any_cast` for the casts a player may make anyway",
+            );
         }
         if let Some(limit) = permission.limit {
             self.uses("CastPermission", "limit");
@@ -4389,6 +4426,11 @@ impl Walker<'_> {
                 self.at("of", |w| w.reference(of, Kind::Object));
                 self.ep23_token_copy_exceptions(except);
             }
+            TokenRef::EntersWith { token, count, .. } => {
+                self.token(token);
+                self.at("count", |w| w.amount(count));
+                self.uses("Effect", "CreateToken.EntersWith");
+            }
             TokenRef::P158WithTriggersOf { token, of } => {
                 self.at("token", |w| w.token_spec(token, false));
                 for named in of {
@@ -5680,6 +5722,7 @@ impl Walker<'_> {
                 most,
                 spell,
                 total,
+                bind,
                 ..
             } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -5692,6 +5735,9 @@ impl Walker<'_> {
                 }
                 if let Some(total) = total {
                     w.at("total", |w| w.amount(total));
+                }
+                if let Some(name) = bind {
+                    w.bind(name, Kind::Object);
                 }
             }
             Effect::Bind { what, bind, adds } => {
@@ -6066,9 +6112,17 @@ impl Walker<'_> {
                 win,
                 lose,
                 won_as,
+                count,
+                until,
                 ..
             } => {
                 w.flip_coin(who, win, lose);
+                if let Some(count) = count {
+                    w.at("count", |w| w.amount(count));
+                    if *until || won_as.is_none() || !(win.is_empty() && lose.is_empty()) {
+                        w.problem("count goes with won_as alone, and no win, lose or until");
+                    }
+                }
                 if let Some(bind) = won_as {
                     w.at("won_as", |w| w.bind(bind, Kind::Either));
                     w.scope.numbers.insert(bind.clone());
@@ -6236,10 +6290,18 @@ impl Walker<'_> {
                 w.at("from", |w| w.reference(from, Kind::Object));
                 w.at("to", |w| w.reference(to, Kind::Object));
             }
-            Effect::R6602CreateAttached { who, token, to } => {
+            Effect::R6602CreateAttached {
+                who,
+                token,
+                to,
+                bind,
+            } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("token", |w| w.token(token));
                 w.at("to", |w| w.reference(to, Kind::Either));
+                if let Some(name) = bind {
+                    w.bind(name, Kind::Object);
+                }
             }
             Effect::CreateToken {
                 who,
@@ -6440,6 +6502,19 @@ impl Walker<'_> {
             Effect::R6702CountersPerVote { tally, .. } => {
                 w.at("tally", |w| w.reference(&Ref::Bound(tally.clone()), Kind::Either));
             }
+            Effect::DivideDamage {
+                who,
+                source,
+                among,
+                amount,
+            } => {
+                w.at("who", |w| w.reference(who, Kind::Player));
+                if let Some(source) = source {
+                    w.at("source", |w| w.reference(source, Kind::Object));
+                }
+                w.at("among", |w| w.reference(among, Kind::Object));
+                w.at("amount", |w| w.amount(amount));
+            }
             Effect::R6702Distribute { among, count, .. } => {
                 w.at("among", |w| w.reference(among, Kind::Object));
                 w.at("count", |w| w.amount(count));
@@ -6568,9 +6643,10 @@ impl Walker<'_> {
                         }
                     )
                     // "can't cast instant or sorcery spells during that player's next turn" (Azor), and a requirement
-                    // to attack a planeswalker through that turn.
+                    // to attack a planeswalker through that turn; "During your next turn, you may play that card".
                     && !(*duration == Duration::TheirNextTurn
                         && (attack_at
+                            || matches!(rule, GameRule::MayCast(_))
                             || matches!(
                                 rule,
                                 GameRule::Cant {
@@ -6802,9 +6878,12 @@ impl Walker<'_> {
                 w.effect_list("otherwise", otherwise, false);
             }
             Effect::Together { effects } => w.effect_list("effects", effects, false),
-            Effect::May { who, effects } => {
+            Effect::May { who, effects, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.effect_list("effects", effects, false);
+                if let Some(name) = bind {
+                    w.at("as", |w| w.bind(name, Kind::Player));
+                }
             }
             Effect::PayAnyTimes { who, cost, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -7071,6 +7150,12 @@ impl Walker<'_> {
         };
         if counted_done {
             self.problem("\"do this only once each turn\" counts a first step that is a choice");
+        }
+        if clread14_asks_spell_of_a_permanent(ability) {
+            self.problem("a permanent that entered is no spell to ask `CastFrom` of; `WasCast` reads how it was cast");
+        }
+        if clread14_hides_mana(ability) {
+            self.problem("a choice between two additions of mana is `Instead` of one `AddMana`, or the ability uses the stack");
         }
         if from {
             self.uses("Ability", "From");
@@ -7457,7 +7542,11 @@ impl Walker<'_> {
             Ability::R115MulliganExile => w.uses("Ability", "R115MulliganExile"),
             Ability::R120DiscardAnyTime => w.uses("Ability", "R120DiscardAnyTime"),
             Ability::Sticker(sticker) => w.sticker(sticker),
-            Ability::OpeningReveal { when, effects } => w.opening_reveal(when, effects),
+            Ability::OpeningReveal {
+                when,
+                effects,
+                only_if,
+            } => w.opening_reveal(when, effects, only_if.as_ref()),
             Ability::Keyword(keyword) => w.keyword_ability(keyword),
             Ability::Manual { reason, span } => {
                 if reason.trim().is_empty() {
@@ -7785,6 +7874,10 @@ impl Walker<'_> {
             | GameRule::LoyaltyCostsMore { who, .. } => {
                 self.at(tag, |w| w.reference(who, Kind::Player));
             }
+            GameRule::LookAtTopOfAnyTime { who, whose } => self.at(tag, |w| {
+                w.reference(who, Kind::Player);
+                w.reference(whose, Kind::Player);
+            }),
             GameRule::R119PlaysRevealed { who, card } => self.at(tag, |w| {
                 w.reference(who, Kind::Player);
                 w.reference(card, Kind::Object);
@@ -7923,6 +8016,7 @@ impl Walker<'_> {
             | GameRule::NoLegendRule(_)
             | GameRule::NoLegendRuleFor(_)
             | GameRule::AbilitiesAsThoughHaste(_)
+            | GameRule::Clread13LoyaltyAnyTimeOf(_)
             | GameRule::MaxHandSize { .. }
             | GameRule::HandSizeChange { .. }
             | GameRule::NextSpell { .. }
@@ -7974,7 +8068,9 @@ impl Walker<'_> {
             GameRule::NoLegendRule(who)
             | GameRule::ControlSearches(who)
             | GameRule::ExileFound(who) => self.at(tag, |w| w.reference(who, Kind::Player)),
-            GameRule::NoLegendRuleFor(what) | GameRule::AbilitiesAsThoughHaste(what) => {
+            GameRule::NoLegendRuleFor(what)
+            | GameRule::AbilitiesAsThoughHaste(what)
+            | GameRule::Clread13LoyaltyAnyTimeOf(what) => {
                 self.at(tag, |w| w.selector(what));
             }
             GameRule::NextSpell { who, what, benefit } => {
@@ -8469,6 +8565,7 @@ impl Walker<'_> {
         if matches!(
             by,
             ReplaceBy::PreventNext
+                | ReplaceBy::MultiplyNext(_)
                 | ReplaceBy::PreventNextAnd(_)
                 | ReplaceBy::InsteadNext(_)
                 | ReplaceBy::RedirectUpTo { .. }
@@ -8560,10 +8657,18 @@ impl Walker<'_> {
     /// (`Keyword.TurnUp.Cost.Discard`).
     /// A card revealed from the opening hand: the pattern and effects of the delayed trigger it sets up, as those of a
     /// triggered ability.
-    fn opening_reveal(&mut self, when: &TriggerPattern, effects: &[Effect]) {
+    fn opening_reveal(
+        &mut self,
+        when: &TriggerPattern,
+        effects: &[Effect],
+        only_if: Option<&Condition>,
+    ) {
         self.at("when", |w| w.trigger_pattern(when));
         let saved = std::mem::replace(&mut self.scope.in_trigger, true);
         let outer = self.event.replace(binds(when));
+        if let Some(condition) = only_if {
+            self.at("only_if", |w| w.condition(condition));
+        }
         self.effect_list("effects", effects, false);
         self.event = outer;
         self.scope.in_trigger = saved;
@@ -9103,6 +9208,54 @@ fn names_spells(affected: &Ref) -> bool {
 fn r111_names_cards_elsewhere(affected: &Ref) -> bool {
     matches!(affected, Ref::Each(selector) if selector.0.iter().any(|pred| matches!(pred,
         Pred::In(ZoneKind::Hand | ZoneKind::Library | ZoneKind::Graveyard | ZoneKind::Exile))))
+}
+
+/// Whether a trigger on the source's own entry asks `CastFrom` of it in its "if": the source is no spell any more.
+fn clread14_asks_spell_of_a_permanent(ability: &Ability) -> bool {
+    fn asked(pred: &Pred) -> bool {
+        match pred {
+            Pred::CastFrom(_) => true,
+            Pred::Not(inner) => asked(inner),
+            Pred::AnyOf(any) => any.iter().any(asked),
+            _ => false,
+        }
+    }
+    fn reads(condition: &Condition) -> bool {
+        match condition {
+            Condition::Matches {
+                subject: Ref::This,
+                selector,
+            } => selector.0.iter().any(asked),
+            Condition::All(all) | Condition::Any(all) => all.iter().any(reads),
+            Condition::Not(inner) => reads(inner),
+            _ => false,
+        }
+    }
+    matches!(
+        ability,
+        Ability::Triggered {
+            when: TriggerPattern::ZoneChange {
+                what,
+                to: Some(ZoneKind::Battlefield),
+                ..
+            },
+            intervening_if: Some(condition),
+            ..
+        } if what.0.contains(&Pred::This) && reads(condition)
+    )
+}
+
+/// Whether an activated ability without targets adds mana in either branch of a condition and no other way: a mana
+/// ability (CR 605.1a) the engine would put on the stack.
+fn clread14_hides_mana(ability: &Ability) -> bool {
+    let adds = |steps: &[Effect]| {
+        !steps.is_empty()
+            && steps
+                .iter()
+                .all(|step| matches!(step, Effect::AddMana { .. }))
+    };
+    matches!(ability, Ability::Activated { targets, effects, .. } if targets.is_empty()
+        && matches!(effects.as_slice(), [Effect::If { then, otherwise, .. }] if adds(then) && adds(otherwise)))
 }
 
 /// Whether a static ability gives keywords a player can have (hexproof, shroud, protection) to players, and nothing else.
@@ -9867,6 +10020,67 @@ mod tests {
             .into_iter()
             .map(|p| format!("{}: {}", p.path, p.message))
             .collect()
+    }
+
+    /// "When ~ enters, if you cast it from your hand" asks the permanent how it was cast (`WasCast`); `CastFrom` holds for
+    /// a spell alone, so the trigger would never trigger.
+    #[rstest]
+    #[case::the_permanent(
+        "ZoneChange",
+        "Battlefield",
+        r#"{"WasCast":{"by":"You","from":"Hand"}}"#,
+        true
+    )]
+    #[case::a_spell_no_more("ZoneChange", "Battlefield", r#"{"CastFrom":"Hand"}"#, false)]
+    #[case::not_from_there("ZoneChange", "Battlefield", r#"{"Not":{"CastFrom":"Hand"}}"#, false)]
+    #[case::from_a_graveyard("ZoneChange", "Battlefield", r#"{"CastFrom":"Graveyard"}"#, false)]
+    #[case::the_spell_itself("SpellCast", "", r#"{"CastFrom":"Hand"}"#, true)]
+    fn clread14_a_permanent_is_asked_how_it_was_cast(
+        #[case] event: &str,
+        #[case] to: &str,
+        #[case] asked: &str,
+        #[case] good: bool,
+    ) {
+        let to = if to.is_empty() {
+            String::new()
+        } else {
+            format!(r#","to":"{to}""#)
+        };
+        for condition in [
+            format!(r#"{{"Matches":{{"subject":"This","selector":[{asked}]}}}}"#),
+            format!(
+                r#"{{"All":["YourTurn",{{"Matches":{{"subject":"This","selector":[{asked}]}}}}]}}"#
+            ),
+        ] {
+            let found = problems(&format!(
+                r#"{{"Triggered":{{"when":{{"{event}":{{"what":["This"]{to}}}}},"if":{condition},"effects":[{{"Draw":{{}}}}]}}}}"#
+            ));
+            assert_eq!(found.is_empty(), good, "{condition}: {found:?}");
+        }
+    }
+
+    /// Mana added in either branch of a condition is a mana ability only as one `AddMana`; beside a target, for a trigger
+    /// or with another step it is none (CR 605.1a).
+    #[rstest]
+    #[case::two_branches("", r#"[{"AddMana":{"mana":{"Fixed":["Green"]}}}]"#, false)]
+    #[case::with_a_target(
+        r#""targets":[{"what":"Player"}],"#,
+        r#"[{"AddMana":{"mana":{"Fixed":["Green"]}}}]"#,
+        true
+    )]
+    #[case::another_step("", r#"[{"Draw":{}}]"#, true)]
+    fn clread14_mana_of_two_branches_is_one_addition(
+        #[case] targets: &str,
+        #[case] otherwise: &str,
+        #[case] good: bool,
+    ) {
+        let found = problems(&format!(
+            r#"{{"Activated":{{"cost":["Tap"],{targets}"effects":[{{"If":{{"condition":"YourTurn","then":[{{"AddMana":{{"mana":{{"AnyColor":1}}}}}}],"otherwise":{otherwise}}}}}]}}}}"#
+        ));
+        let told = found
+            .iter()
+            .any(|problem| problem.contains("uses the stack"));
+        assert_eq!(!told, good, "{found:?}");
     }
 
     /// What an Aura that left was attached to is `Attached`; a live question finds nothing attached. A choice for each kind
@@ -11505,6 +11719,19 @@ mod tests {
     #[case::colorless_for_all(
         r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
         false
+    )]
+    #[case::clread16_free_from_no_zone(
+        r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"free":true}}}}"#,
+        false
+    )]
+    #[case::clread16_another_cost_from_no_zone(
+        r#"{"Rule":{"rule":{"MayCast":{"rather":[{"PayLife":2}]}}}}"#,
+        false
+    )]
+    #[case::clread16_free_for_every_cast(r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"free":true,"any_cast":true}}}}"#, true)]
+    #[case::clread16_free_from_a_hand(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Hand","free":true}}}}"#,
+        true
     )]
     #[case::mana_as_any_type_for_casts_anyone_makes(
         r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"spend_as":"AnyType"}}}}"#,

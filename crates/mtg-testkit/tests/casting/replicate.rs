@@ -15,7 +15,7 @@ use mtg_cards::value::Amount;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
-use mtg_engine::choose::{CardsChoice, NumberChoice, YesNoChoice};
+use mtg_engine::choose::{CardsChoice, NumberChoice, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::turn::Step;
 use mtg_engine::{Event, replay};
@@ -91,9 +91,10 @@ fn cast_chant(driver: &mut Driver, times: u32) -> Result<(), ScriptError> {
 fn settle(driver: &mut Driver) -> Result<usize, ScriptError> {
     let mut asked = 0;
     for _ in 0..80 {
-        if matches!(driver.decision()?.kind, DecisionKind::YesNo(_)) {
+        if matches!(&driver.decision()?.kind, DecisionKind::ChooseTargets(options) if options.keeps)
+        {
             asked += 1;
-            driver.answer(Answer::YesNo(YesNoChoice(false)))?;
+            driver.answer(Answer::ChooseTargets(TargetChoice::Targets(Vec::new())))?;
         } else if driver.state().stack().is_empty() {
             break;
         } else {

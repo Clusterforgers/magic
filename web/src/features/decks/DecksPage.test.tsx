@@ -74,6 +74,7 @@ describe('the page in the app', () => {
       'Precons',
       'Decks',
       'My games',
+      'Stats',
       'Tournaments',
       'Delves',
       'Review cards',

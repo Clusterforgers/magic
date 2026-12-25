@@ -27,6 +27,7 @@ fn may_gain() -> Vec<Effect> {
     vec![Effect::May {
         who: Ref::You,
         effects: vec![gain_life(1)],
+        bind: None,
     }]
 }
 

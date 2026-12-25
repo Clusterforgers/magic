@@ -42,7 +42,7 @@
                               ]
                             },
                             "play": true,
-                            "once": true
+                            "limit": 1
                           }
                         },
                         "duration": "UntilEndOfYourNextTurn"

@@ -691,11 +691,24 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     // As few cards as the prompt allows: none for a scry or a "may", the minimum for a discard-like choice.
     const confirm = button(player.page, 'Confirm')
     const asked = await prompt(player.page).getAttribute('data-decision-id')
-    const picks = prompt(player.page).locator('button[data-candidate]')
+    // Cards out of a list are pictures; permanents are pressed where they lie.
+    const listed = prompt(player.page).locator('button[data-candidate]')
+    const picks =
+      (await listed.count()) > 0
+        ? listed
+        : player.page.locator(
+            ':is([data-area="opponents"], [data-area="own"], [data-area="hand"]) button[data-object-id]:is([data-highlight="legal"], [data-highlight="selected"])',
+          )
+    // One permanent, or up to one, answers with its press: "None" stands there or no button at all.
+    const none = player.page.locator('[data-slot="no-card"]')
+    if ((await none.count()) > 0) {
+      await none.click()
+      return 'chooses none'
+    }
     const total = await picks.count()
     let chosen = 0
-    while (chosen < total && !(await confirm.isEnabled())) {
-      await picks.nth(chosen).click()
+    while (chosen < total && !((await confirm.count()) > 0 && (await confirm.isEnabled()))) {
+      await pressShown(picks.nth(chosen))
       chosen += 1
       if (await answeredBy(player.page, asked)) return `chooses ${chosen} of ${total} cards`
     }

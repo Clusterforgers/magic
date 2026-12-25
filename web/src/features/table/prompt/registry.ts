@@ -1,20 +1,6 @@
 import type { DecisionName } from '../turnText'
-import { AssignDamagePrompt } from './kinds/AssignDamage'
-import { BottomCardsPrompt } from './kinds/BottomCards'
-import { ChooseCardsPrompt } from './kinds/ChooseCards'
-import { ChooseCostsPrompt } from './kinds/ChooseCosts'
-import { ChooseModePrompt } from './kinds/ChooseMode'
-import { ChooseNumberPrompt } from './kinds/ChooseNumber'
-import { ChooseOptionPrompt } from './kinds/ChooseOption'
 import { ChooseTargetsPrompt } from './kinds/ChooseTargets'
-import { DeclareAttackersPrompt } from './kinds/DeclareAttackers'
-import { DeclareBlockersPrompt } from './kinds/DeclareBlockers'
-import { DiscardPrompt } from './kinds/Discard'
-import { DivideAmountPrompt } from './kinds/DivideAmount'
 import { MulliganPrompt } from './kinds/Mulligan'
-import { OrderCardsPrompt } from './kinds/OrderCards'
-import { ScryPrompt } from './kinds/Scry'
-import { OrderTriggersPrompt } from './kinds/OrderTriggers'
 import { PayManaPrompt } from './kinds/PayMana'
 import {
   ChooseNamePrompt,
@@ -25,34 +11,41 @@ import {
   R706ChooseDicePrompt,
 } from './rarePrompts'
 import { PriorityPrompt } from './kinds/Priority'
-import { YesNoPrompt } from './kinds/YesNo'
+import { laterPart } from '../later'
+import type { PartName } from '../later'
 import type { PromptComponent } from './types'
+
+/** The prompt of kind `K` from the code that loads right behind the table's. */
+function later<K extends DecisionName>(kind: `${K}Prompt` extends PartName ? K : never): PromptComponent<K> {
+  return laterPart(`${kind}Prompt` as PartName).Part as unknown as PromptComponent<K>
+}
 
 /**
  * The prompt of every decision kind, one line each; a new kind stops compiling here until it has one. A kind that is
  * not built yet points at a placeholder in `kinds/`, whose body is replaced with the real prompt (this file stays).
+ * A turn's own questions are the table's; the others load right behind it (`later.ts`).
  */
 export const PROMPTS: { [K in DecisionName]: PromptComponent<K> } = {
   Mulligan: MulliganPrompt,
-  BottomCards: BottomCardsPrompt,
+  BottomCards: later('BottomCards'),
   Priority: PriorityPrompt,
   PayMana: PayManaPrompt,
-  DeclareAttackers: DeclareAttackersPrompt,
-  DeclareBlockers: DeclareBlockersPrompt,
-  AssignDamage: AssignDamagePrompt,
-  Discard: DiscardPrompt,
+  DeclareAttackers: later('DeclareAttackers'),
+  DeclareBlockers: later('DeclareBlockers'),
+  AssignDamage: later('AssignDamage'),
+  Discard: later('Discard'),
   ChooseTargets: ChooseTargetsPrompt,
-  ChooseMode: ChooseModePrompt,
-  ChooseNumber: ChooseNumberPrompt,
+  ChooseMode: later('ChooseMode'),
+  ChooseNumber: later('ChooseNumber'),
   ChooseName: ChooseNamePrompt,
-  DivideAmount: DivideAmountPrompt,
-  ChooseCards: ChooseCardsPrompt,
-  OrderCards: OrderCardsPrompt,
-  Scry: ScryPrompt,
-  YesNo: YesNoPrompt,
-  ChooseOption: ChooseOptionPrompt,
-  ChooseCosts: ChooseCostsPrompt,
-  OrderTriggers: OrderTriggersPrompt,
+  DivideAmount: later('DivideAmount'),
+  ChooseCards: later('ChooseCards'),
+  OrderCards: later('OrderCards'),
+  Scry: later('Scry'),
+  YesNo: later('YesNo'),
+  ChooseOption: later('ChooseOption'),
+  ChooseCosts: later('ChooseCosts'),
+  OrderTriggers: later('OrderTriggers'),
   ChooseReplacement: ChooseReplacementPrompt,
   Loop: LoopPrompt,
   R706ChooseDice: R706ChooseDicePrompt,

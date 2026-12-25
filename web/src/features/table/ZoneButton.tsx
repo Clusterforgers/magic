@@ -1,21 +1,18 @@
 import type { CoachMark } from '@/features/learn/anchors'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { BossSatchelView, ObjectId } from '@/protocol/generated'
-import { usePlay } from '@/features/game/gameContext'
-import { CardRow } from './CardRow'
-import { exileGroups, holdersOf } from './exileGroups'
-import { useSeatNamer, useViewerSeat } from './names'
-import { SatchelMarks } from './campaign/SatchelMarks'
-import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
+import { lazyPart } from './lazyPart'
+import { CountChip, LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { cardCount, legalWords, zoneLabel, zoneOpenLabel, zoneTitle, ZONE_NAME } from './podFigures'
 import type { ZoneKey } from './podFigures'
 import { usePreviewStore } from './preview'
 import { useLegalCount } from './prompt/marks'
 import { thumbBox, TopFace } from './TopFace'
+import { whenIdle } from '@/features/cards/prefetch'
 import { useClosesOnPlay } from './useClosesOnPlay'
 
 /** The zones whose cards a pod lists in a dialog: the public ones, and another seat's hand the viewer sees (a teammate's). */
@@ -39,45 +36,17 @@ function LegalLine({ ids }: { ids: readonly ObjectId[] }) {
   return legal === 0 ? null : <> {legalWords(legal)}.</>
 }
 
-/** The cards of an exile pile, most recent first, under who may play them and what holds them (`exileGroups`). */
-function ExileRows({ ids, label }: { ids: readonly ObjectId[]; label: string }) {
-  const name = useSeatNamer()
-  const viewer = useViewerSeat()
-  const objectsById = usePlay((state) => state.objectsById)
-  const groups = useMemo(() => {
-    const holders = holdersOf(Object.values(objectsById))
-    return exileGroups(
-      ids.map((id) => objectsById[id] ?? { id }),
-      { name, viewer, holder: (id) => holders.get(id) },
-    )
-  }, [ids, objectsById, name, viewer])
-  const [first] = groups
-  if (first === undefined) return null
-  if (first.title === '') return <CardRow ids={first.ids} label={label} size="normal" />
-  // Small groups stand side by side, so a pile of many groups needs little scrolling.
-  return (
-    <div className="flex flex-wrap items-start gap-x-6 gap-y-3 max-sm:gap-x-4">
-      {groups.map((group) => (
-        <section key={group.key} data-slot="exile-group" className="max-w-full">
-          {/* On a phone the heading of one card is narrow, so two such groups share a row. */}
-          <h3
-            className={cn(
-              'max-w-72 text-sm font-semibold text-balance',
-              group.ids.length === 1 && 'max-sm:max-w-34',
-            )}
-          >
-            {group.title}
-          </h3>
-          <CardRow ids={group.ids} label={group.title} size="normal" />
-        </section>
-      ))}
-    </div>
-  )
-}
+// The list is opened by a press: its code loads apart from the table, once the table is idle.
+const LIST = lazyPart(() => import('./ZoneList').then((module) => module.ZoneList))
+
+/** Fetches the code of the lists of cards, which a press opens. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const preloadLists = (): Promise<unknown> => LIST.load()
 
 /** The list of every card of a zone, most recent first, in a dialog, which closes once a card in it is played. */
 export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: ZoneDialogProps) {
   const preview = usePreviewStore()
+  useEffect(() => whenIdle(() => void preloadLists()), [])
   const name = ZONE_NAME[zone].toLowerCase()
   const change = (next: boolean): void => {
     onOpenChange(next)
@@ -107,15 +76,8 @@ export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: Zone
           )}
         </DialogDescription>
         <div data-slot={zone === 'hand' ? 'their-hand' : undefined} className="contents">
-          {zone === 'exile' ? (
-            <ExileRows ids={shown} label={label} />
-          ) : (
-            <CardRow ids={shown} label={label} size="normal" />
-          )}
+          <LIST.Part zone={zone} ids={shown} label={label} {...(marks === undefined ? {} : { marks })} />
         </div>
-        {zone === 'satchel' && marks !== undefined && marks.length > 0 ? (
-          <SatchelMarks cards={marks} />
-        ) : null}
       </DialogContent>
     </Dialog>
   )
@@ -201,12 +163,14 @@ export function ZoneButton({
         aria-label={ids.length === 0 ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)}
         title={zoneTitle(zone, ids.length, legal)}
         data-zone={zone}
+        data-none={ids.length === 0 ? '' : undefined}
         data-legal={legal > 0 ? legal : undefined}
         onClick={() => setOpen(true)}
         {...coach}
         className={cn(
           'min-w-0 text-xs',
-          line ? 'gap-0.5 px-0.5' : 'gap-1 px-1.5',
+          // Two chips side by side each keep a finger's 44 px.
+          line ? 'gap-0.5 px-0.5 pointer-coarse:min-w-11' : 'gap-1 px-1.5',
           thumbs !== false && 'h-auto py-px',
           legal > 0 && cn('relative', LEGAL_RING),
           className,
@@ -221,5 +185,31 @@ export function ZoneButton({
       </Button>
       <ZoneDialog zone={zone} owner={owner} ids={ids} marks={marks} open={open} onOpenChange={setOpen} />
     </>
+  )
+}
+
+/** The count of a zone inside a control that opens them all, ringed while a card in it can be played or used. */
+export function ZoneFigure({
+  zone,
+  ids,
+  count,
+  coach,
+}: {
+  zone: ZoneKey
+  ids: readonly ObjectId[]
+  count: number
+  coach?: CoachMark | undefined
+}) {
+  const legal = useLegalCount(zone === 'command' ? NONE : ids)
+  return (
+    <span {...coach} data-legal={legal > 0 ? legal : undefined} className="relative inline-flex">
+      <CountChip
+        zone={zone}
+        count={count}
+        density="tile"
+        className={cn(legal > 0 && cn('rounded-sm', LEGAL_RING))}
+      />
+      {legal > 0 ? <LegalBadge /> : null}
+    </span>
   )
 }

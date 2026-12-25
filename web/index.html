@@ -26,5 +26,7 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Menus and dialogs are added after this, so #root is never the last child: turning into it and back restyles the whole page. -->
+    <div data-beside hidden></div>
   </body>
 </html>

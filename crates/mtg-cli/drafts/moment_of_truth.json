@@ -13,15 +13,10 @@
               { "LookAtTop": { "count": 3, "as": "top" } },
               { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
               { "Move": { "what": { "Bound": "kept2" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "rest3" }, "to": { "Library": { "place": "Top" } } } },
-              { "LookAtTop": { "count": 2, "as": "top4" } },
-              { "Choose": { "from": { "Bound": "top4" }, "as": "kept5", "rest_as": "rest6" } },
+              { "Choose": { "from": { "Bound": "rest3" }, "as": "kept5", "rest_as": "rest6" } },
               { "Move": { "what": { "Bound": "kept5" }, "to": "Graveyard" } },
               {
-                "Move": {
-                  "what": { "Bound": "rest6" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
+                "Move": { "what": { "Bound": "rest6" }, "to": { "Library": { "place": "Bottom" } } }
               }
             ]
           }

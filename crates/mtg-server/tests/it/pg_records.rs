@@ -1,10 +1,12 @@
-//! Goal: creating a game writes its recipe, seats and token digests (never a token) to Postgres in one step or not at all, a game that never started is listed as a lobby, and joins, the start and the end move the records on as they happen.
+//! Goal: creating a game writes its recipe, seats and token digests (never a token) to Postgres in one step or not at all, a game that never started is listed as a lobby, and joins, the start and the end move the records on as they happen; of all a game writes only its result waits for the disk, and the table sees the last move meanwhile and hears of the end once it is written.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
 use crate::net;
 
-use common::{Bot, drive, roomy};
+use common::{Bot, drive, roomy, start_table};
+use mtg_engine::Event;
+use mtg_protocol::{ClientMessage, EventView, ServerMessage};
 use mtg_server::registry::{CreateError, SeatRequest};
 use mtg_server::{
     DeckRef, GameId, GameRecipe, GameRecords, RecordStatus, Registry, SeatState, ServerConfig,
@@ -13,6 +15,7 @@ use mtg_server::{
 use net::{TestServer, bot_config, two_seats};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 use uuid::Uuid;
 
 fn config(seed: u64) -> ServerConfig {
@@ -140,10 +143,7 @@ async fn joins_the_start_and_the_end_update_the_records_as_they_happen(pool: PgP
     assert_eq!(flags(&now().await), [true, true]);
 
     for bot in &bots {
-        handle
-            .send(bot.seat, mtg_protocol::ClientMessage::Ready)
-            .await
-            .unwrap();
+        handle.send(bot.seat, ClientMessage::Ready).await.unwrap();
     }
     assert!(handle.status().await.unwrap().started);
     assert_eq!(now().await.status, RecordStatus::Running);
@@ -233,4 +233,100 @@ async fn a_game_built_by_hand_has_no_recipe_and_is_not_recorded(pool: PgPool) {
     assert_eq!(count(&pool, "games").await, 0);
     let unknown = GameId(Uuid::from_u128(7));
     assert_eq!(GameRecords::new(pool).get(unknown).await.unwrap(), None);
+}
+
+/// Notes in `commits` the table, the status of a game and whether the commit waits for the disk, of every write.
+const NOTE_COMMITS: &str = r"
+    CREATE TABLE commits (name text, status text, waits text);
+    CREATE FUNCTION note_commit() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+        INSERT INTO commits VALUES
+            (TG_TABLE_NAME, to_jsonb(NEW) ->> 'status', current_setting('synchronous_commit'));
+        RETURN NEW;
+    END $$;
+    CREATE TRIGGER note_games BEFORE UPDATE ON games FOR EACH ROW EXECUTE FUNCTION note_commit();
+    CREATE TRIGGER note_seats BEFORE UPDATE ON seats FOR EACH ROW EXECUTE FUNCTION note_commit();
+    CREATE TRIGGER note_events BEFORE INSERT ON game_events FOR EACH ROW EXECUTE FUNCTION note_commit();";
+
+/// Holds the write of a result for a second.
+const HOLD_RESULT: &str = r"
+    CREATE FUNCTION hold_result() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+        PERFORM pg_sleep(1);
+        RETURN NEW;
+    END $$;
+    CREATE TRIGGER hold_result BEFORE UPDATE ON games FOR EACH ROW
+        WHEN (NEW.status = 'finished') EXECUTE FUNCTION hold_result();";
+
+#[sqlx::test(migrations = false)]
+async fn of_all_a_game_writes_only_its_result_waits_for_the_disk(pool: PgPool) {
+    // The session default is `on`, as on the live server; the local development database sets it off.
+    let options = (*pool.connect_options())
+        .clone()
+        .options([("synchronous_commit", "on")]);
+    let pool = PgPoolOptions::new().connect_with(options).await.unwrap();
+    migrate(&pool).await.unwrap();
+    sqlx::raw_sql(NOTE_COMMITS).execute(&pool).await.unwrap();
+    let seed = 4;
+    let registry = Registry::with_database(&config(seed), pool.clone());
+    let created = registry.create(&pair()).await.unwrap();
+    let handle = registry.handle(created.id).unwrap();
+    let mut bots = vec![
+        Bot::join(&handle, 0, seed).await,
+        Bot::join(&handle, 1, seed).await,
+    ];
+    for bot in &bots {
+        handle.send(bot.seat, ClientMessage::Ready).await.unwrap();
+    }
+    drive(&mut bots, &handle, usize::MAX).await.unwrap();
+    let kinds: Vec<(String, Option<String>, String)> =
+        sqlx::query_as("SELECT DISTINCT name, status, waits FROM commits ORDER BY 1, 2, 3")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let kinds: Vec<(&str, Option<&str>, &str)> = kinds
+        .iter()
+        .map(|(name, status, waits)| (name.as_str(), status.as_deref(), waits.as_str()))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            ("game_events", None, "off"),
+            ("games", Some("finished"), "on"),
+            ("games", Some("lobby"), "off"),
+            ("games", Some("running"), "off"),
+            ("seats", None, "off"),
+        ]
+    );
+}
+
+#[sqlx::test(migrations = false)]
+async fn the_table_sees_the_last_move_while_the_result_is_written_and_the_end_after_it(
+    pool: PgPool,
+) {
+    migrate(&pool).await.unwrap();
+    sqlx::raw_sql(HOLD_RESULT).execute(&pool).await.unwrap();
+    let registry = Registry::with_database(&config(4), pool.clone());
+    let created = registry.create(&pair()).await.unwrap();
+    let handle = registry.handle(created.id).unwrap();
+    let (mut clients, _) = start_table(&handle, 2).await;
+    let records = GameRecords::new(pool.clone());
+    let status = || async { records.get(created.id).await.unwrap().unwrap().status };
+
+    clients[0].say(&handle, ClientMessage::Concede).await;
+    let lost = |message: &ServerMessage| match message {
+        ServerMessage::Events(batch) => batch
+            .events
+            .iter()
+            .any(|event| matches!(event, EventView::Public(Event::PlayerLost { .. })))
+            .then_some(()),
+        ServerMessage::GameOver { .. } => panic!("the end came before the last move"),
+        _ => None,
+    };
+    clients[1].until(lost).await;
+    assert_eq!(status().await, RecordStatus::Running);
+    clients[1]
+        .until(|message| matches!(message, ServerMessage::GameOver { .. }).then_some(()))
+        .await;
+    assert_eq!(status().await, RecordStatus::Finished);
 }

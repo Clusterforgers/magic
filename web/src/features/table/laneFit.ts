@@ -60,8 +60,8 @@ export const LANE_LIMITS: LaneLimits = {
  */
 export type LaneCounts = Record<RowKind, number> & { tucked?: Partial<Record<RowKind, number>> }
 
-/** The least px of a tucked attachment that shows above the next card when many share a host. */
-export const TUCK_MIN_PX = 12
+/** The least px of a tucked attachment that shows above the next card when many share a host: a line of its name. */
+export const TUCK_MIN_PX = 15
 
 /** The most of a card's height that the attachments tucked behind it may take above it. */
 export const TUCK_MAX_SHARE = 0.5

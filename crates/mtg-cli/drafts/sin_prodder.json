@@ -15,64 +15,26 @@
               { "LookAtTop": { "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
               {
-                "RepeatEach": {
-                  "over": "Opponents",
-                  "as": "opp",
+                "May": {
+                  "who": "Opponents",
                   "effects": [
-                    {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": {
-                              "Arrived": { "of": { "Bound": "top" }, "zone": "Graveyard" }
-                            },
-                            "selector": [],
-                            "op": "Eq",
-                            "right": 0
-                          }
-                        },
-                        "then": [
-                          {
-                            "May": {
-                              "who": { "Bound": "opp" },
-                              "effects": [
-                                { "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } }
-                              ]
-                            }
-                          },
-                          {
-                            "If": {
-                              "condition": "Performed",
-                              "then": [
-                                {
-                                  "DealDamage": {
-                                    "source": "This",
-                                    "to": { "Bound": "opp" },
-                                    "amount": {
-                                      "Stat": { "of": { "Bound": "top" }, "stat": "ManaValue" }
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ]
+                    { "Move": { "what": { "Bound": "top" }, "to": "Graveyard", "as": "put" } }
+                  ],
+                  "as": "taker"
                 }
               },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Arrived": { "of": { "Bound": "top" }, "zone": "Graveyard" } },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
+                  "condition": "Performed",
+                  "then": [
+                    {
+                      "DealDamage": {
+                        "to": { "Bound": "taker" },
+                        "amount": { "Stat": { "of": { "Bound": "put" }, "stat": "ManaValue" } }
+                      }
                     }
-                  },
-                  "then": [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }]
+                  ],
+                  "otherwise": [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }]
                 }
               }
             ]

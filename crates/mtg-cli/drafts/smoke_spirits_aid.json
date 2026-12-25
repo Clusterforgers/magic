@@ -40,6 +40,7 @@
                                   "effects": [
                                     {
                                       "DealDamage": {
+                                        "source": "Triggering",
                                         "to": { "ControllerOf": "Triggering" },
                                         "amount": 1
                                       }

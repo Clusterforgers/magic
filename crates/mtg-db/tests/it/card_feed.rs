@@ -37,6 +37,7 @@ fn snapshot(release: &str, automatic: u32, missing_names: &[&str]) -> NewSnapsho
             cards: 100,
             verified: automatic,
             automatic,
+            states: None,
         }],
         missing: missing_names.iter().map(|name| missing(name)).collect(),
         newly_supported_count: 0,

@@ -294,11 +294,20 @@ fn attacking_kind(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Ve
         ]);
     }
     let kinds = plural_subtype(&kind.0);
-    written(&twin)
-        .into_iter()
-        .filter(|text| text.contains(" other creatures attack"))
-        .map(|text| text.replacen(" other creatures attack", &format!(" {kinds} attack"), 1))
-        .collect()
+    // "At least one Human attack" is the same words in the singular.
+    [
+        (" other creatures attack", kinds),
+        (" one other creature attack", format!("one {}", kind.0)),
+    ]
+    .iter()
+    .flat_map(|(others, named)| {
+        written(&twin)
+            .into_iter()
+            .filter(|text| text.contains(others))
+            .map(|text| text.replacen(others, &format!(" {named} attack"), 1))
+            .collect::<Vec<_>>()
+    })
+    .collect()
 }
 
 /// Conditions on the card that `as_long_as` does not write: "~ is equipped", "~ hasn't dealt damage yet".

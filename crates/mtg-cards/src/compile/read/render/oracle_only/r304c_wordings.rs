@@ -442,6 +442,7 @@ fn draw_replaced(ability: &Ability) -> Vec<String> {
         Effect::May {
             who: Ref::You,
             effects,
+            bind: None,
         },
     ] = steps.as_slice()
         && effects.is_empty()

@@ -205,7 +205,14 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
         | T::AttacksPlayerOrPlaneswalker { .. }
         | T::GroupAttacksAt { .. } => Binds::OBJECT.against_one(),
         // A spell with a single target goes against that target ("targets only a single creature").
-        T::SpellCast { what, .. } if what.0.contains(&crate::refs::Pred::SingleTarget) => {
+        T::SpellCast { what, .. }
+            if what.0.iter().any(|pred| {
+                matches!(
+                    pred,
+                    crate::refs::Pred::SingleTarget | crate::refs::Pred::R114TargetsOnlyOne(_)
+                )
+            }) =>
+        {
             Binds::BOTH.against_one()
         }
         T::R1043Loses { .. }

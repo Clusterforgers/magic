@@ -55,6 +55,10 @@ fn settle(
                 asked.push(text);
                 driver.answer(yes_no(answer))?;
             }
+            DecisionKind::ChooseTargets(options) if options.keeps => {
+                asked.push(options.wording.clone());
+                driver.answer_passively()?;
+            }
             DecisionKind::PayMana(_) => {
                 driver.answer(Answer::PayMana(PayChoice::Auto))?;
             }

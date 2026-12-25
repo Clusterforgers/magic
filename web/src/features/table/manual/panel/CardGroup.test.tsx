@@ -12,6 +12,8 @@ import { buildFixture } from '../../dev/fixture'
 import { ManualMenuProvider } from '../ManualMenu'
 import { CommandsPanel } from './CommandsPanel'
 
+// The panel draws in the first pass once its code is in.
+
 const MINE = 900
 const THEIRS = 901
 const WIDE = { width: 1600, height: 1000 }

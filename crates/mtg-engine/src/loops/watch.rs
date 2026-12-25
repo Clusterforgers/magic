@@ -131,6 +131,12 @@ pub(crate) struct Watch {
 }
 
 impl Watch {
+    /// Whether the points of the step could hold a cycle of passes alone by now, whose answers must say if they were
+    /// forced: every one of `seats` players passes in such a cycle, and its last repeat follows two others.
+    pub(crate) fn may_repeat(&self, seats: usize) -> bool {
+        self.marks.len() >= (CYCLES - 1) * seats
+    }
+
     /// Forgets the points: a loop must repeat its cycles again before it is found.
     pub(crate) fn clear(&mut self) {
         self.marks.clear();

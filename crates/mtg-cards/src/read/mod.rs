@@ -12,6 +12,8 @@ mod phrase;
 mod rows;
 mod steps;
 
+pub(crate) use rows::printed_words;
+
 use serde::{Deserialize, Serialize};
 
 use crate::ability::Ability;

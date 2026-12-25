@@ -421,6 +421,16 @@ pub enum TokenRef {
         #[serde(default, skip_serializing_if = "is_false")]
         no_mana_cost: bool,
     },
+    /// A token that enters with counters its copiable values know nothing of ("The token enters with X +1/+1 counters on
+    /// it", CR 122.6): the number is counted once, before any token enters.
+    EntersWith {
+        /// The token.
+        token: Box<TokenRef>,
+        /// The kind of the counters.
+        counter: CounterKind,
+        /// How many of them.
+        count: Amount,
+    },
     /// A described token that also has every triggered ability the cards `of` names print, as they are now, as part of
     /// its copiable values ("Create Vecna, a legendary 8/8 black Zombie God creature token with indestructible and all
     /// triggered abilities of the exiled cards").
@@ -2022,6 +2032,9 @@ pub enum Effect {
         /// They are cast without paying their mana costs (CR 118.9).
         #[serde(default, skip_serializing_if = "is_false")]
         free: bool,
+        /// Names the spells cast for the steps that follow ("If those spells would be put into your graveyard").
+        #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]
+        bind: Option<String>,
     },
     /// The player copies a card in exile (CR 707.12) and binds the copy: a token card in exile that its owner may cast
     /// (`CastFromZone`) and that ceases to exist as soon as it is anywhere but on the stack (CR 704.5e).
@@ -2370,6 +2383,10 @@ pub enum Effect {
         /// up heads").
         #[serde(default, skip_serializing_if = "is_false")]
         heads: bool,
+        /// How many coins are flipped, all of them before any effect of a result ("Flip that many coins. For each flip you
+        /// win, draw a card"): `won_as` keeps the number won for the steps after, with no `win`, `lose` or `until`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<Amount>,
     },
     /// The player clashes with an opponent they choose (CR 701.23): each reveals the top card of their library and puts it
     /// on the top or the bottom; `win` is done when the player's card had the greater mana value, `lose` otherwise. Both
@@ -2569,9 +2586,9 @@ pub enum Effect {
         /// What happens.
         act: PlanarAct,
     },
-    /// Creates an Aura token attached to a permanent, else a player ("create a Wicked Role token attached to it", CR 303.7,
-    /// 111.1): the first `to` names on the battlefield or in the game; when there is none, or the token could not enchant
-    /// it, the token is not created (CR 303.4i).
+    /// Creates an Aura or Equipment token attached to a permanent, else a player ("create a Wicked Role token attached to
+    /// it", CR 303.7, 111.1): the first `to` names on the battlefield or in the game. An Aura token with no such host, or
+    /// one it could not enchant, is not created (CR 303.4i); an Equipment token enters unattached then (CR 301.5).
     R6602CreateAttached {
         /// Who controls the token.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
@@ -2580,6 +2597,9 @@ pub enum Effect {
         token: TokenRef,
         /// The permanent or player it enters attached to.
         to: Ref,
+        /// Names the token for the steps that follow ("Sacrifice all tokens created this way").
+        #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]
+        bind: Option<String>,
     },
     /// Creates tokens.
     CreateToken {
@@ -2755,6 +2775,21 @@ pub enum Effect {
         /// How many.
         count: Amount,
     },
+    /// A source deals an amount of damage divided among any number of a group as the effect resolves, at least 1 to each one
+    /// chosen, all at once ("That creature deals damage equal to its power divided as its controller chooses among any number
+    /// of those Wolves"); a division among targets is `Share` instead.
+    DivideDamage {
+        /// Who chooses and divides.
+        #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
+        who: Ref,
+        /// The source of the damage; the ability's source when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source: Option<Ref>,
+        /// The permanents the damage may be dealt to.
+        among: Ref,
+        /// How much.
+        amount: Amount,
+    },
     /// Each object a vote's tally names gets one counter of the kind for each vote it received, all at once ("For each
     /// creature with one or more votes, put that many stun counters on it").
     R6702CountersPerVote {
@@ -2879,11 +2914,15 @@ pub enum Effect {
     },
     /// The player may do these effects.
     May {
-        /// Who decides.
+        /// Who decides; several players are asked in turn order until one says yes.
         #[serde(default = "Ref::you", skip_serializing_if = "Ref::is_you")]
         who: Ref,
         /// What they may do.
         effects: Vec<Effect>,
+        /// Names the player who said yes ("Any opponent may ... If a player does, ~ deals damage to that player"); nobody
+        /// when none did.
+        #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]
+        bind: Option<String>,
     },
     /// The player may pay; `paid` follows if they do, `unpaid` if they do not ("unless pays").
     Pay {
@@ -3480,12 +3519,16 @@ mod tests {
         r#"{"RollDice":{"sides":20,"plus":2,"results":[{"from":1,"to":9,"effects":[{"Shuffle":{}}]},{"from":10,"effects":[{"Shuffle":{}}]}]}}"#
     )]
     #[case::flip_a_coin(
-        Effect::FlipCoin { who: Ref::You, win: vec![Effect::Draw { bind: None, who: Ref::You, count: Amount::one() }], lose: Vec::new(), lose_first: false, until: false, won_as: None, heads: false },
+        Effect::FlipCoin { who: Ref::You, win: vec![Effect::Draw { bind: None, who: Ref::You, count: Amount::one() }], lose: Vec::new(), lose_first: false, until: false, won_as: None, heads: false, count: None },
         r#"{"FlipCoin":{"win":[{"Draw":{}}]}}"#
     )]
     #[case::flip_until_a_loss(
-        Effect::FlipCoin { who: Ref::You, win: Vec::new(), lose: Vec::new(), lose_first: false, until: true, won_as: None, heads: false },
+        Effect::FlipCoin { who: Ref::You, win: Vec::new(), lose: Vec::new(), lose_first: false, until: true, won_as: None, heads: false, count: None },
         r#"{"FlipCoin":{"until":true}}"#
+    )]
+    #[case::flip_several_coins(
+        Effect::FlipCoin { who: Ref::You, win: Vec::new(), lose: Vec::new(), lose_first: false, until: false, won_as: Some("won".into()), heads: false, count: Some(Amount::X) },
+        r#"{"FlipCoin":{"won_as":"won","count":"X"}}"#
     )]
     #[case::clash_and_repeat(
         Effect::Clash { who: Ref::You, win: vec![Effect::Draw { bind: None, who: Ref::You, count: Amount::one() }], lose: Vec::new(), until: true, with: None },

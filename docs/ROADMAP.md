@@ -26,20 +26,20 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Engine: zones, turns, priority, stack, combat, layers, replacement and prevention, planeswalkers, battles, copies, face-down, loops, control and text changes, counted amounts, take-backs (`docs/engine.md`).
 - Card language: the DSL, readers, renderer and goldens, writer composition, mode costs and widened choices of modes, the corpus ratchet, stored `card_rules`, the Forge translator, a gap ledger that names the unwritten part, counted trigger conditions, rule and entering writers of the gap ledger, crewing alone, cast permissions and limits, one-effect modes (`docs/cards-dsl.md`).
 - Protocol and server: generated bindings, game actors on a bounded pool that one slow game cannot hold up, sockets, persistence (game log commits that skip the disk wait), views that word each ability once and passes that build none, accounts, lobbies, open games, replays, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
+- Player statistics: facts per finished game and seat folded from its log, kept with a version, five style axes proven with bots, `/api/stats` for those who played together (`docs/player-stats.md`, Facts).
 - Choice times: anonymous sums of how long each kind of choice takes per release, printed by `mtg-cli choice-times` (`docs/server.md`).
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
-- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`).
+- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
-- Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
+- Interface measure: 93 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
 - Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, card jobs under 1 GiB, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
 ## Live game
 
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
-- [ ] (lv2a) The engine and the wording check a stop flag in the loops that can run long, so a move the server gives up ends its thread and a bot's search gives its slot back
 - [ ] (lv2b) The `magic` chart takes the three probes of `docs/deploy.md`, Operations
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent (Kiki-Jiki with Pestermite at four seats: 400 iterations take 2.3 s, shared by target lists 35 %, state-based actions 29 % and the full priority options 15 %)
 
@@ -49,24 +49,29 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
+- [ ] (rg4) Every chip of a pod is 44 px to a finger in a window under 640 px high too, where the dock lies over the lower ones (now 34 to 42)
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
-- [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
-- [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs can be read at the question without standing there: as `asking.text` it is 13 to 16 words more (`mtg-protocol/src/asking.rs`)
-- [ ] (ub4) On a phone the shared strip names who has priority while the server passes for you; it says "Waiting for the game" there, the wide strip "Alice has priority" (`SharedStrip.tsx`)
-- [ ] (ub5) A player's effect chip that a narrow pod cannot show whole counts in a "+N" instead of being cut at the edge (`PlayerEffectChips.tsx`)
-- [ ] (uw2a) The last 1.7 % of the corpus' triggers and 3.5 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (dm4a) On cards under 60 px the owner's name, "goes back" and "can't attack you" stay words, not signs (four seats at 1280x720)
-- [ ] (dm7) The dungeon room, the monarch and the initiative say their word where a reader first looks: today the pod has the room's name and a badge without words
+- [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
+- [ ] (ua1) "You may pay {X}" (join forces) is one question: a number, or not to pay
+- [ ] (ua2) A choice made for each of several targets (Sepulchral Primordial) names the card it is about (`mtg-protocol/src/question.rs`)
+- [ ] (ua3) The total of a spell whose modes cost (spree, escalate) stands beside its modes while they are chosen
+- [ ] (ua4) X that counts targets follows from the targets chosen instead of being asked first
+- [ ] (ua5) A search with two places (Cultivate) shows both places in one question
+- [ ] (ua6) A card with an ability or a cast in the graveyard or in exile can be pressed without opening the zone first
+- [ ] (ua7) The menu of a card shows a way back, not only Escape and a press beside it
+- [ ] (ua8) "None" on an optional copy as a permanent enters says what then enters
+- [ ] (ua9) Ninjutsu pressed before blocks answers when it can be used, not that the creature spell is sorcery speed
+- [ ] (us1) A graveyard's list says how far threshold, delirium and the like are for the cards that ask for them, from the server's count (`ZoneList.tsx`)
+- [ ] (us2) An opponent's tile names the effect that hinders it most, in place of the count of its effects (`SeatTile.tsx`)
+- [ ] (us3) A focused seat's second pod does not repeat the figures its tile shows (`Seats.tsx`)
+- [ ] (us4) A pod's marks are drawn 32 px high to a finger with a 44 px press area; `web/bench` counts the drawn box as a small control (`bench/lib/page.mjs`, `WordsMark.tsx`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
 
-- [ ] (mp4a) The passes of a repeat that discards and then draws for each player ("each player discards their hand, then draws") are two steps for all players, not one player after another (Dark Deal, Incendiary Command, Awaken the Erstwhile, Truce)
 - [ ] (mp4b) Under an "exile instead" replacement the passes of a repeat over players move all their cards in one event, as without it
 - [ ] (mp4c) Every option and yes-no question has words of its own: "The first option" (Kaya, Fiery Gambit, villainous choices), the empty question of a "you may" that chooses first (World Queller, Dr. Eggman), and a replacement names the card it moves (Library of Leng)
-- [ ] (mp5a) A cost's words name each clause once (Jötun Grunt: "from a single graveyard" twice)
-- [ ] (mp5b) A blitz or escape cost given to a card with X in its mana cost asks for X (Henzie), as a given flashback cost does
 - [ ] (st1c) Stunning Strike reads whole: writers for "tap enchanted creature and remove it from combat" and "As long as enchanted creature isn't legendary, it doesn't untap during its controller's untap step."
 - [ ] (dk1b2b) The other Sieges' unread clauses: enter triggers of Invasion of Ergamon, Kamigawa, Karsus, Lorwyn and Regatha, and back-face lines of Eldraine, Ergamon, Fiora, Kamigawa and Regatha
 - [ ] (dk1c4a) The soulbond cards the compiler leaves out: Donna Noble, Joint Assault, Doom Weaver, Imperious Mindbreaker, Breathkeeper Seraph, Mirage Phalanx, Flowering Lumberknot, Tarelily, Azra Matchthrower
@@ -85,22 +90,23 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Tooling
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
+- [ ] (pf4a) The layers keep each effect's set and amount until an event writes what it reads, so an event that changes one permanent runs no whole pass (`docs/engine.md`, Continuous effects)
+- [ ] (pf4b) The writers give an ability the same wordings whatever was written before it, so the stand-ins of a question share the rest of the ability and no first clause takes over 100 ms (`docs/performance.md`, Questions)
+- [ ] (pf4c) A playout leaves out why cards cannot be played, which no bot reads (3% of a thought)
+- [ ] (pf4e) The set of a static ability that names cards in several zones ("the same is true for creature cards you own that aren't on the battlefield") is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
+- [ ] (pf4f) `bot_tournament` measures what two times the rollouts are worth in games won, at the live clock and at half of it, over some hundred games on a quiet machine
+- [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) follows what a live thought plays out now, two and a half times as much, with the Delves difficulty measured again
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
-- [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
-- [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
+- [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
+- [ ] (pf4h) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
+- [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
+- [ ] (pf5b) A choice of cards on a phone draws the table once (now its overlay opens in a second commit, 100 components more), and the four side tabs draw once per question
+- [ ] (pf5c) A frame that changes a few elements of the table costs under 1 ms of style on a phone at 4x (1 to 2 ms now).
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
-- [ ] (um12) On a phone on its side a pod shows that its graveyard, exile and command zone wait under its fold (`Seats.tsx`; now the cards' tops fade under your pod and nothing shows under an opponent's)
-- [ ] (um13) A phone's zone chips and the stack's "+N more" chip have 44 px press areas that touch no neighbour (33 px wide side by side, 40x24 in the strip)
-- [ ] (um14) Outside the lessons a phone's table tells once that holding a card shows it and its commands (`fingerHold.ts`)
-- [ ] (um15) At 820 px with four seats or a boss the strip's priority line is whole or gone, never cut (`StripMeta`)
-- [ ] (um16) The stack lesson walks to its end in `learn-course.spec.ts` every time: a press on a held pass button always shakes the coach card (at the steps `trigger` and `open` a press can stay without an answer)
-- [ ] (um17) The paint audit judges the arrows, the step ladder, the response clock, the stack's chips, an eliminated seat, a phased-out card and the marks that move (`web/e2e/paintMarks.ts`)
-- [ ] (um18) The "Target" tag of a pod leaves its mana and clock in view (`docs/ui-design.md`)
-- [ ] (um19) The attractions and contraptions chips of a seat pod stay inside the pod on the four-seat table (`web/e2e/playtest-fit.spec.ts`).
-- [ ] (um20) A blocker's shield, hourglass and rules mark do not overlap over a small picture, two By hand marks do not meet on a tucked card, and the three shield signs look less alike.
-- [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
+- [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
+- [ ] (um7) The attack scene of `/dev/table?boss=1` offers no teammate as a defender (`dev/prompts.ts`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
 - [ ] (pf2b) `POST /api/games`, `/api/tutorial` and replay builds have a limit per account, and requests for one replay at once share its build
@@ -125,16 +131,16 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
-- [ ] (ai54a) Very Hard beats main's Very Hard by 62% and Hard main's Hard by 58% in 4-player and Commander pods with SPRT significance (`docs/bots.md`)
-- [ ] (ai55) Hard and Very Hard animate a manland before combat (`brain/deep.rs`, `brain/eval.rs`)
+- [ ] (ai54a) Very Hard beats main's Very Hard by 62% in 4-player and Commander pods and Hard main's Hard by 58% in 4-player pods, with SPRT significance (`docs/bots.md`)
+- [ ] (ai60) The evaluation names the winner of a duel in 65% or more of the positions from turn 12 on, 57% now (`examples/probe`, `brain/eval.rs`)
+- [ ] (ai61) The race wins four-seat pods of the duel decks on a live clock too, with the margin that takes (`Deep::doubt`: 46 ± 10% at 1, 56 ± 13% at 2) (`brain/race.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
-- [ ] (ai59) A bot picks the modes of a modal spell by the side each mode's target is on (`brain/aim`, `brain/choices.rs`)
-- [ ] (ai59a) Normal attacks the open player rather than one whose lone blocker has deathtouch, and double-blocks to kill (`brain/suite.rs`: `swing_at_the_open_player`, `double_block_to_kill`)
-- [ ] (ai59b) An ability that guesses (Cursed Scroll's name) or costs a card for a small swing is used only when it gains on average; `bot_sense` counts them as `AbilityForNothing` and `HurtsItself`
+- [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
-- [ ] (ai59d) `bot_sense` also reads a turn's mana spent before the main phase and a draw from an empty library (`sense/read.rs`)
-- [ ] (ai59e) Normal attacks an open player with creatures the aimed player's blockers hold off, without losing Commander pods (`bot_sense`: `SparesOpenPlayer`; `walls_elsewhere_do_not_stop_an_attack`; `examples/bot_tournament.rs`)
+- [ ] (st1a) One answer holds the `PlayerStats` of every circle member, in place of one request each (`docs/player-stats.md`, Wanted facts)
+- [ ] (st1b) `GameStats` answers a guest of that table by the seat's token (`docs/player-stats.md`, Wanted facts)
+- [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves
 

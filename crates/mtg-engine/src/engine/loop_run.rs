@@ -243,7 +243,7 @@ impl Engine {
     }
 
     /// Works out every option of the priority decision the engine waits on, which a shortcut made with a pass alone.
-    fn full_priority(&mut self) {
+    pub(super) fn full_priority(&mut self) {
         if let Some(Decision {
             player,
             kind: DecisionKind::Priority(_),

@@ -1,0 +1,32 @@
+=== Sin Prodder: the first opponent to say yes is dealt the damage and nobody else is asked
+players 3
+at 4 2 End
+bf 0 Sin Prodder
+lib 0 Craw Wurm; Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+until 5.Upkeep
+settle
+n
+y
+settle
+life 1 20
+life 2 14
+size gy 0 1
+=== Sin Prodder: with no taker the card goes to the hand
+players 3
+at 4 2 End
+bf 0 Sin Prodder
+lib 0 Craw Wurm; Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+until 5.Upkeep
+settle
+n
+n
+settle
+size hand 0 1
+life 1 20
+life 2 20

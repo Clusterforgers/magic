@@ -37,19 +37,8 @@
                   },
                   "then": [
                     { "Move": { "what": { "Target": 1 }, "to": { "Library": { "place": "Top" } } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "ManaSpent": { "of": "Green" } },
-                      "op": "Ge",
-                      "right": 3
-                    }
-                  },
-                  "then": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }]
+                  ],
+                  "otherwise": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }]
                 }
               },
               { "Exile": { "what": "This" } }

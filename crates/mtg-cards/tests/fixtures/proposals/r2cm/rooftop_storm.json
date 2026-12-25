@@ -1,1 +1,1 @@
-{"faces":[{"abilities":[{"Rule":{"rule":{"MayCast":{"what":[{"Subtype":"Zombie"},{"Type":"Creature"}],"free":true}}}}]}]}
+{"faces":[{"abilities":[{"Rule":{"rule":{"MayCast":{"what":[{"Subtype":"Zombie"},{"Type":"Creature"}],"free":true,"any_cast":true}}}}]}]}

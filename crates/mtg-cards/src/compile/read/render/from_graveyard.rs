@@ -21,6 +21,7 @@ pub(super) fn returns_to_hand(effects: &[Effect]) -> bool {
             Effect::May {
                 who: Ref::You,
                 effects,
+                bind: None,
             },
         ] => returns_to_hand(effects),
         [

@@ -13,7 +13,7 @@ pub use player_effects::{PlayerEffect, player_effect_sources, player_effects};
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
@@ -449,6 +449,9 @@ pub enum Rule {
     R111RevealDraws(Vec<PlayerId>),
     /// The players may activate loyalty abilities of planeswalkers they control whenever they could cast an instant.
     LoyaltyAnyTime(Vec<PlayerId>),
+    /// The controller may activate loyalty abilities of the planeswalkers the selector picks whenever they could cast an
+    /// instant.
+    Clread13LoyaltyAnyTimeOf(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Selector),
     /// Each player's loyalty abilities cost this many more loyalty counters to activate.
     LoyaltyCostsMore(Vec<(PlayerId, u32)>),
     /// The players' maximum hand size is this many cards (CR 402.2).
@@ -525,6 +528,13 @@ pub enum Rule {
     R6500ZeroLoyaltyStays(Vec<PlayerId>),
     /// The players may look at the top card of their library any time.
     LookAtTop(Vec<PlayerId>),
+    /// The players may look at the top card of the owners' libraries any time.
+    LookAtTopOf {
+        /// Who looks.
+        players: Vec<PlayerId>,
+        /// Whose libraries.
+        owners: Vec<PlayerId>,
+    },
     /// The players may tap lands they don't control for mana, the mana spent only as `only` says (`GameRule::R605TapOthersLands`).
     R605TapOthersLands {
         /// The players.
@@ -1172,6 +1182,8 @@ pub(crate) struct RulesInForce {
     pub(crate) r111_reveal_draws: BTreeSet<PlayerId>,
     /// The players who may activate loyalty abilities whenever they could cast an instant.
     loyalty_any_time: BTreeSet<PlayerId>,
+    /// The planeswalkers whose loyalty abilities the controller of a rule may activate whenever they could cast an instant.
+    clread13_loyalty_any_time_of: Vec<NoLegendFor>,
     /// The loyalty counters each player's loyalty abilities cost in addition.
     loyalty_more: BTreeMap<PlayerId, u32>,
     skip_draw: BTreeSet<PlayerId>,
@@ -1184,6 +1196,8 @@ pub(crate) struct RulesInForce {
     /// The players whose planeswalkers stay with 0 loyalty (`R6500ZeroLoyaltyStays`).
     r6500_zero_loyalty: BTreeSet<PlayerId>,
     look_top: BTreeSet<PlayerId>,
+    /// Who may look at the top card of whose library (`Rule::LookAtTopOf`): the looker, then the owner.
+    pub(crate) cle3_look_top_of: BTreeSet<(PlayerId, PlayerId)>,
     r605_tap_others: Vec<(PlayerId, Vec<mtg_cards::spend::SpendOn>)>,
     extra_lands: BTreeMap<PlayerId, u32>,
     again: Vec<Again>,
@@ -1302,14 +1316,29 @@ impl Cast {
         !self.free && self.rather.is_none() && self.instead.is_none() && self.from == Some(zone)
     }
 
-    /// Whether the permission reaches the zone `card` is in for `player`: another player's graveyard only when the
-    /// permission names the cards it covers or their owner ("from an opponent's graveyard"), so "from your graveyard" stays
-    /// at home.
+    /// Whether the permission lets its cards be cast as though they had flash for their mana cost: one that waives or replaces
+    /// the cost gives flash to a cast through it alone.
+    pub(crate) fn clread16_flash_alone(&self) -> bool {
+        self.flash && !self.free && self.rather.is_none() && self.instead.is_none()
+    }
+
+    /// Whether the permission reaches the zone `card` is in for `player`: another player's graveyard, hand or library only
+    /// when the permission names the cards it covers or their owner ("from an opponent's graveyard", "from that player's
+    /// hand"), so "from your graveyard" stays at home.
     fn reaches(&self, player: PlayerId, card: &GameObject) -> bool {
         match card.zone() {
-            Zone::Graveyard(owner) if owner != player => self.only.is_some() || self.names_owner(),
+            Zone::Graveyard(owner) | Zone::Hand(owner) | Zone::Library(owner)
+                if owner != player =>
+            {
+                self.only.is_some() || self.names_owner()
+            }
             _ => true,
         }
+    }
+
+    /// Whether the permission may open `zone` of players other than the caster.
+    pub(crate) fn cle3_opens_others(&self, zone: ZoneKind) -> bool {
+        self.from == Some(zone) && (self.only.is_some() || self.names_owner())
     }
 
     /// Whether the permission's cards are named by their owner (`Pred::OwnedBy`).
@@ -1325,7 +1354,7 @@ impl Cast {
         (!self.opens_no_zone || r305c_cast_anyway(state, player, card))
             && self.c11b_open(state)
             && self.r5503_open(state)
-            && self.when_holds(state)
+            && self.when_holds(state, player)
             && self.who.contains(&player)
             && self.reaches(player, card)
             && self
@@ -1341,10 +1370,11 @@ impl Cast {
                     .unwrap_or(false))
     }
 
-    /// Whether the condition of the permission holds for its controller now; a condition that cannot be read does not.
-    fn when_holds(&self, state: &GameState) -> bool {
+    /// Whether the condition of the permission holds for `player`, who would cast through it; a condition that cannot be read
+    /// does not.
+    fn when_holds(&self, state: &GameState, player: PlayerId) -> bool {
         self.when.as_ref().is_none_or(|condition| {
-            Scope::announcing(state, self.controller, self.source)
+            Scope::announcing(state, player, self.source)
                 .holds(condition)
                 .unwrap_or(false)
         })
@@ -1490,6 +1520,15 @@ impl RulesInForce {
             Rule::AbilitiesAsThoughHaste(what) => {
                 if let Some(source) = source {
                     self.haste_for_abilities.push(NoLegendFor {
+                        controller,
+                        source,
+                        what: what.clone(),
+                    });
+                }
+            }
+            Rule::Clread13LoyaltyAnyTimeOf(what) => {
+                if let Some(source) = source {
+                    self.clread13_loyalty_any_time_of.push(NoLegendFor {
                         controller,
                         source,
                         what: what.clone(),
@@ -1933,6 +1972,7 @@ impl RulesInForce {
             | Rule::PayToIgnore(_)
             | Rule::PayToIgnoreBy { .. }
             | Rule::AbilitiesAsThoughHaste(_)
+            | Rule::Clread13LoyaltyAnyTimeOf(_)
             | Rule::UntapDuring { .. } => {
                 self.put_option(rule, controller, source);
             }
@@ -1971,6 +2011,12 @@ impl RulesInForce {
                 }
             }
             Rule::LookAtTop(players) => self.look_top.extend(players),
+            Rule::LookAtTopOf { players, owners } => {
+                for player in players {
+                    self.cle3_look_top_of
+                        .extend(owners.iter().map(|owner| (*player, *owner)));
+                }
+            }
             Rule::R605TapOthersLands { players, only } => self
                 .r605_tap_others
                 .extend(players.iter().map(|player| (*player, only.clone()))),
@@ -2248,6 +2294,28 @@ fn r116_bound_only(
         named
     });
     (what, only)
+}
+
+/// The objects a cast permission names: "it" of a triggered ability whose source or subject left the battlefield is the
+/// card in the graveyard or exile it became, one zone change on (CR 400.7).
+fn clread13_permitted(scope: &Scope<'_>, only: &Ref) -> Result<Vec<ObjectRef>, ResolveError> {
+    let mut named = scope.objects(only)?;
+    if matches!(only, Ref::This) && scope.cause.is_some() {
+        for seen in &mut named {
+            if let Some(now) = scope.state.object(seen.id)
+                && now.counter() == seen.counter + 1
+                && matches!(now.zone(), Zone::Graveyard(_) | Zone::Exile)
+            {
+                *seen = now.reference();
+            }
+        }
+    }
+    for card in scope.followed_cards(only) {
+        if !named.contains(&card.reference()) {
+            named.push(card.reference());
+        }
+    }
+    Ok(named)
 }
 
 /// What the data's references name in `scope`, as the engine plays the rule: the permanents, the spells or the players.
@@ -2543,7 +2611,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
                 flash: permission.flash,
                 only: only
                     .as_ref()
-                    .map(|named| scope.objects(named))
+                    .map(|named| clread13_permitted(scope, named))
                     .transpose()?,
                 play: permission.play,
                 once: permission.once,
@@ -2586,8 +2654,13 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         | GameRule::R114PayToDo { .. }
         | GameRule::PayToIgnoreBy { .. }
         | GameRule::AbilitiesAsThoughHaste(_)
+        | GameRule::Clread13LoyaltyAnyTimeOf(_)
         | GameRule::UntapDuring { .. } => lower_option(scope, wanted)?,
         GameRule::LookAtTopAnyTime(who) => Rule::LookAtTop(scope.players(who)?),
+        GameRule::LookAtTopOfAnyTime { who, whose } => Rule::LookAtTopOf {
+            players: scope.players(who)?,
+            owners: scope.players(whose)?,
+        },
         GameRule::R605TapOthersLands { who, only } => Rule::R605TapOthersLands {
             players: scope.players(who)?,
             only: only.clone(),
@@ -2762,6 +2835,7 @@ fn lower_option(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, ResolveErr
             cost: cost.clone(),
         },
         GameRule::AbilitiesAsThoughHaste(what) => Rule::AbilitiesAsThoughHaste(what.clone()),
+        GameRule::Clread13LoyaltyAnyTimeOf(what) => Rule::Clread13LoyaltyAnyTimeOf(what.clone()),
         GameRule::UntapDuring { what, whose } => Rule::UntapDuring {
             what: what.clone(),
             whose: scope.players(whose)?,
@@ -2857,6 +2931,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::ControlSearches(players)
         | Rule::ExileFound(players)
         | Rule::LookAtTop(players)
+        | Rule::LookAtTopOf { players, .. }
         | Rule::R605TapOthersLands { players, .. }
         | Rule::SkipDrawStep(players)
         | Rule::R6007ExhaustAgain(players)
@@ -2904,6 +2979,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::PayToIgnore(_)
         | Rule::R114PayToDo { .. }
         | Rule::AbilitiesAsThoughHaste(_)
+        | Rule::Clread13LoyaltyAnyTimeOf(_)
         | Rule::ReverseTurnOrder
         | Rule::DamageAsWither
         | Rule::ManaBurn
@@ -3143,6 +3219,7 @@ static NONE: RulesInForce = RulesInForce {
     boast_twice: BTreeSet::new(),
     r111_reveal_draws: BTreeSet::new(),
     loyalty_any_time: BTreeSet::new(),
+    clread13_loyalty_any_time_of: Vec::new(),
     loyalty_more: BTreeMap::new(),
     skip_draw: BTreeSet::new(),
     exhaust_again: BTreeSet::new(),
@@ -3150,6 +3227,7 @@ static NONE: RulesInForce = RulesInForce {
     r6500_caps: Vec::new(),
     r6500_zero_loyalty: BTreeSet::new(),
     look_top: BTreeSet::new(),
+    cle3_look_top_of: BTreeSet::new(),
     r605_tap_others: Vec::new(),
     extra_lands: BTreeMap::new(),
     again: Vec::new(),
@@ -3182,23 +3260,24 @@ static NONE: RulesInForce = RulesInForce {
 
 /// The rules of a state, built when first asked for and dropped when the state changes.
 #[derive(Default)]
-pub(crate) struct RulesCache(OnceLock<RulesInForce>);
+pub(crate) struct RulesCache(Arc<OnceLock<RulesInForce>>);
 
 impl RulesCache {
-    /// Forgets the result: the state it was built for has changed.
+    /// Forgets the result: the state it was built for has changed. A twin of the state before the change keeps it.
     pub(crate) fn reset(&mut self) {
-        self.0 = OnceLock::new();
+        match Arc::get_mut(&mut self.0) {
+            Some(rules) => drop(rules.take()),
+            None => self.0 = Arc::default(),
+        }
     }
 
-    /// Forgets the result if there is one.
-    pub(crate) fn reset_if_built(&mut self) {
-        if self.0.get().is_some() {
-            self.reset();
-        }
+    /// The cache of a copy that is the same state until one of the two changes.
+    pub(crate) fn twin(&self) -> RulesCache {
+        RulesCache(Arc::clone(&self.0))
     }
 }
 
-// A clone is a state of its own that gathers its own rules when it first needs them.
+// A clone may be changed by hand, so it gathers its own rules when it first needs them; `GameState::twin` shares them.
 impl Clone for RulesCache {
     fn clone(&self) -> Self {
         RulesCache::default()
@@ -3778,6 +3857,24 @@ pub fn loyalty_any_time(state: &GameState, player: PlayerId) -> bool {
     state.rules().loyalty_any_time.contains(&player)
 }
 
+/// Whether a rule of `player` lets them activate loyalty abilities of `object` whenever they could cast an instant.
+pub fn clread13_loyalty_any_time_of(
+    state: &GameState,
+    player: PlayerId,
+    object: &GameObject,
+) -> bool {
+    state
+        .rules()
+        .clread13_loyalty_any_time_of
+        .iter()
+        .any(|rule| {
+            rule.controller == player
+                && Scope::announcing(state, rule.controller, rule.source)
+                    .selects(&rule.what, object.reference())
+                    .unwrap_or(false)
+        })
+}
+
 /// The loyalty counters the loyalty abilities `player` activates cost in addition (Carth the Lion), 0 under no such rule.
 pub fn loyalty_costs_more(state: &GameState, player: PlayerId) -> u32 {
     state
@@ -3886,6 +3983,13 @@ pub(crate) fn r605_tap_others(
 /// rule.
 pub(crate) fn looks_at_top(state: &GameState, player: PlayerId) -> bool {
     state.rules().look_top.contains(&player)
+}
+
+/// Whether `viewer` may look at the top card of `owner`'s library any time: of their own by `looks_at_top`, of another's by
+/// a rule that names both.
+pub(crate) fn cle3_looks_at_top_of(state: &GameState, viewer: PlayerId, owner: PlayerId) -> bool {
+    (viewer == owner && looks_at_top(state, owner))
+        || state.rules().cle3_look_top_of.contains(&(viewer, owner))
 }
 
 /// How many lands more than the format's limit `player` may play in a turn: the one place a land play reads this rule.
@@ -4428,6 +4532,11 @@ pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
     &state.rules().casts
 }
 
+/// Whether a card is cast from `from` by `player` without a permission: their own hand, or a command zone.
+fn cle3_starts_at_home(player: PlayerId, from: Zone) -> bool {
+    matches!(from, Zone::Hand(owner) if owner == player) || matches!(from, Zone::Command(_))
+}
+
 /// Whether `events` may use up a permission that works once each turn: a cast or land play while one is in force. The use
 /// is judged by the state before it (`Action::R8002UsedPermission`), which only then is kept.
 pub(crate) fn may_use_once_permission(state: &GameState, events: &[crate::events::Event]) -> bool {
@@ -4447,7 +4556,7 @@ pub(crate) fn r5503_limit_use(
     card: ObjectId,
     from: Zone,
 ) -> Option<LimitKey> {
-    if matches!(from, Zone::Hand(_) | Zone::Command(_)) {
+    if cle3_starts_at_home(player, from) {
         return None;
     }
     let card = state.object(card)?;
@@ -4480,7 +4589,7 @@ pub(crate) fn c11b_once_source(
         return r5503_free_once_source(state, player, card);
     }
     let down = way == Some(mtg_cards::value::CastWay::FaceDown);
-    if way.is_some() && !down || matches!(from, Zone::Hand(_) | Zone::Command(_)) {
+    if way.is_some() && !down || cle3_starts_at_home(player, from) {
         return None;
     }
     let view = down
@@ -4528,9 +4637,7 @@ pub(crate) fn r401_cast_riders(
     // A cast for the cost a permission puts in place of the mana cost (Glimpse the Cosmos) takes that permission's riders.
     let rather = way == Some(mtg_cards::value::CastWay::Alternative);
     let down = way == Some(mtg_cards::value::CastWay::FaceDown);
-    if (way.is_some() && !free && !rather && !down)
-        || matches!(from, Zone::Hand(_) | Zone::Command(_))
-    {
+    if (way.is_some() && !free && !rather && !down) || cle3_starts_at_home(player, from) {
         return Vec::new();
     }
     let view = down
@@ -4585,7 +4692,7 @@ pub(crate) fn en1_land_riders(
     let Some(card) = state.object(card) else {
         return Vec::new();
     };
-    if matches!(card.zone(), Zone::Hand(_)) {
+    if card.zone() == Zone::Hand(player) {
         return Vec::new();
     }
     let zone = crate::resolve::zone_kind(card.zone());
@@ -5444,6 +5551,66 @@ mod tests {
             crate::priority::priority_options(&game, FOE).playable_lands,
             Vec::<ObjectId>::new()
         );
+    }
+
+    /// Each seat has a Forest in hand and in the graveyard and a library of two.
+    #[rstest]
+    #[case::hand("Hand", r#"{"Type":"Land"},{"OwnedBy":"Opponents"}"#, true)]
+    #[case::graveyard("Graveyard", r#"{"Type":"Land"},{"OwnedBy":"Opponents"}"#, true)]
+    #[case::top_card("Library", r#""TopOfLibrary",{"OwnedBy":"Opponents"}"#, true)]
+    #[case::hand_of_no_owner("Hand", r#"{"Type":"Land"}"#, false)]
+    #[case::graveyard_of_no_owner("Graveyard", r#"{"Type":"Land"}"#, false)]
+    #[case::top_card_of_no_owner("Library", r#""TopOfLibrary""#, false)]
+    fn cle3_a_land_of_another_player_is_played_where_the_permission_names_the_owner(
+        #[values(2, 3, 4)] seats: usize,
+        #[case] from: &str,
+        #[case] what: &str,
+        #[case] open: bool,
+    ) {
+        let forest = || {
+            Arc::new(CardDefinition::basic_land(Some(
+                mtg_core::color::Color::Green,
+            )))
+        };
+        let permission =
+            format!(r#"{{"MayCast":{{"what":[{what}],"from":"{from}","play":true}}}}"#);
+        let mut battlefields = vec![vec![holder(vec![rule_ability(&permission)])]];
+        battlefields.extend((1..seats).map(|_| Vec::new()));
+        let hands = (0..seats).map(|_| vec![forest()]).collect();
+        let mut setup = crate::fixtures::setup(hands, battlefields);
+        for player in &mut setup.players {
+            player.graveyard = vec![forest()];
+            player.library = vec![forest(), forest()];
+        }
+        let game = GameState::from_setup(&setup).unwrap();
+        let playable = crate::priority::priority_options(&game, ME).playable_lands;
+        for seat in game.players().iter().map(crate::player::Player::id).skip(1) {
+            let zone = match from {
+                "Hand" => Zone::Hand(seat),
+                "Graveyard" => Zone::Graveyard(seat),
+                _ => Zone::Library(seat),
+            };
+            let cards = game.zone(zone);
+            let card = *cards.last().unwrap();
+            assert_eq!(playable.contains(&card), open);
+            assert!(
+                cards.iter().all(|id| *id == card || !playable.contains(id)),
+                "only the top card of a library"
+            );
+            if !open {
+                continue;
+            }
+            let mut game = game.clone();
+            let event = Event::LandPlayed {
+                player: ME,
+                object: card,
+                face: None,
+            };
+            apply_event(&mut game, &event).unwrap();
+            let land = game.object(card).unwrap();
+            assert_eq!((land.zone(), land.owner()), (Zone::Battlefield, seat));
+            assert_eq!(crate::characteristics::controller_of(&game, card), Some(ME));
+        }
     }
 
     #[test]

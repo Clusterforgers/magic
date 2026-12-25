@@ -58,6 +58,11 @@ const ABILITY_WORDS: [&str; 34] = [
     "valiant",
 ];
 
+/// Whether the words, in lower case, are an ability word.
+pub(super) fn is_ability_word(words: &str) -> bool {
+    ABILITY_WORDS.contains(&words)
+}
+
 /// The word with its first letter in upper case.
 fn capital(word: &str) -> String {
     let mut chars = word.chars();

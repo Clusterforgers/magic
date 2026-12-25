@@ -396,6 +396,8 @@ export function statusChips(object: ObjectView, role: CombatRole | null): Status
     chips.push({ label, tone, kind })
   }
   const state = object.permanent
+  // First, so that a card with room for one mark says why nothing touches it.
+  if (state?.phased_out === true) add('identity', 'Phased out')
   if (state?.tapped === true) add('tapped', 'Tapped')
   if (state?.summoning_sick === true) add('sick', 'Sick')
   if (state !== null && state.damage > 0) {
@@ -409,7 +411,6 @@ export function statusChips(object: ObjectView, role: CombatRole | null): Status
   // A card that is a copy says what it was (`doing.ts`); a token is only a copy.
   if (object.copy !== undefined && object.copy.printed === undefined) add('identity', 'Copy')
   if (mergedCount(object) > 1) add('identity', `Merged ×${mergedCount(object)}`)
-  if (state?.phased_out === true) add('identity', 'Phased out')
   if (state?.exerted === true) add('identity', 'Exerted')
   if (state?.prepared === true) add('identity', 'Prepared')
   if (state?.suspected === true) add('identity', 'Suspected')

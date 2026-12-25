@@ -3,10 +3,10 @@
  * line drawing itself in, and that sits inside a media query so a person who asks for less motion gets none.
  */
 :root {
-  --combat-attack: oklch(0.6 0.13 75 / 0.9);
+  --combat-attack: oklch(0.47 0.11 70);
   --combat-block: oklch(0.2 0 0);
   --combat-attacker-dies: oklch(0.52 0.19 258);
-  --combat-blocker-dies: oklch(0.66 0.17 55);
+  --combat-blocker-dies: oklch(0.52 0.16 50);
   --combat-both-die: oklch(0.5 0.23 335);
   --combat-both-survive: oklch(0.56 0.12 180);
   --combat-damage: oklch(0.5 0.22 27);
@@ -178,7 +178,7 @@
  * A choice window stands over the boards: the lines run under it, and the faint copies that show where a line goes
  * under the strip are not drawn across its words. View table brings them back.
  */
-[data-slot='table-grid']:has([data-slot='choice-host']:not([hidden]) > :not([data-peek])) {
+:root[data-choice-over] {
   & .combat-stack {
     z-index: 10;
   }

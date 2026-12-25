@@ -14,38 +14,9 @@
             "effects": [
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": { "CitysBlessing": "You" },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": { "CitysBlessing": "You" },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  "condition": { "Not": { "CitysBlessing": "You" } },
+                  "then": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }],
+                  "otherwise": [
                     {
                       "Either": {
                         "first": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }],

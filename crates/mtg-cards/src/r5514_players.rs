@@ -9,6 +9,7 @@ pub fn r5514_rule_player(rule: &GameRule) -> Option<&Ref> {
     match rule {
         GameRule::LifeTotalCantChange(who)
         | GameRule::PlayersHave { who, .. }
+        | GameRule::LookAtTopOfAnyTime { who, .. }
         | GameRule::R119PlaysRevealed { who, .. } => Some(who),
         _ => None,
     }

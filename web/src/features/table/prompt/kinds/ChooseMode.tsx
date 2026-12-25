@@ -43,7 +43,8 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
     ...(options.barred ?? []).map(({ why, ...mode }) => ({ mode, place: undefined, why })),
   ].sort((one, other) => one.mode.index - other.mode.index)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
-  const single = min === 1 && max === 1
+  // One mode, or up to one, answers with its press; none has a button of its own.
+  const single = max === 1 && !modes.some((mode) => mode.weight !== undefined)
   // The indices of the chosen modes in the order they were chosen.
   const [chosen, setChosen] = useState<readonly number[]>([])
   const weights = new Map(modes.map((mode) => [mode.index, modeWeight(mode)]))
@@ -81,6 +82,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
     min,
     max,
     repeat,
+    offered: lines.length,
     chosen: spent,
     pawprints,
   })
@@ -153,6 +155,16 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
         </div>
       }
     >
+      {single && min === 0 ? (
+        <Button
+          variant="outline"
+          className="h-9 px-4"
+          data-slot="no-mode"
+          onClick={() => void answer({ ChooseMode: { Modes: [] } })}
+        >
+          None
+        </Button>
+      ) : null}
       {single || (lastPickAnswers(options) && !pawprints) ? null : (
         <Button
           className="h-9 px-4"

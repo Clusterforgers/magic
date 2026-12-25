@@ -33,6 +33,44 @@ describe('the words of the card', () => {
   })
 })
 
+describe('two things to choose between', () => {
+  const PILES = {
+    question: 'Which pile do you put into your hand?',
+    yes: 'Opt, Forest, Hill Giant, Serra Angel',
+    no: 'No cards',
+  }
+  const mountPiles = () => renderDecision({ YesNo: { source, text: '' } }, { asking: { source, ...PILES } })
+
+  it.each([
+    [PILES.yes, 'y', true],
+    [PILES.no, 'n', false],
+  ])('is a line for "%s" that a press or its key %s answers', async (line, key, accepted) => {
+    const pressed = mountPiles()
+    await pressed.user.click(screen.getByRole('button', { name: line }))
+    expect(pressed.answer.mock.calls).toEqual([[{ YesNo: accepted }]])
+    pressed.unmount()
+    const typed = mountPiles()
+    expect(typed.text()).toContain('Which pile do you put into your hand?')
+    await typed.user.keyboard(key)
+    expect(typed.answer.mock.calls).toEqual([[{ YesNo: accepted }]])
+  })
+})
+
+describe('two short answers', () => {
+  it.each([
+    ['On top', true],
+    ['Under', false],
+  ])('stand on the two buttons: %s', async (name, accepted) => {
+    const { answer, user, container } = renderDecision(
+      { YesNo: { source, text: 'On top or under it?' } },
+      { asking: { source, yes: 'On top', no: 'Under' } },
+    )
+    expect(container.querySelector('[data-slot="answer-lines"]')).toBeNull()
+    await user.click(screen.getByRole('button', { name }))
+    expect(answer.mock.calls).toEqual([[{ YesNo: accepted }]])
+  })
+})
+
 describe('the question', () => {
   it.each([
     ['Draw a card?', `${sourceName}: Draw a card?`],

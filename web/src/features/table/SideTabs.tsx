@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { anchor } from '@/features/learn/anchors'
 import {
   ChevronsRightIcon,
@@ -19,8 +20,9 @@ import { cn } from '@/lib/utils'
 import { SIDE_DECISION_MIN_PX } from './layout'
 import { ChatPanel } from './ChatPanel'
 import { LogPanel } from './LogPanel'
-import { CommandsPanel } from './manual/panel/CommandsPanel'
+import { COMMANDS } from './later'
 import { useSide } from './sideContext'
+import { promptInStrip } from './prompt/ownDecision'
 import { setSideFolded } from './sideFold'
 import { countLabel } from './sideCounts'
 import type { SideTab } from './sideCounts'
@@ -94,7 +96,7 @@ function Panels() {
   return (
     <>
       <TabsContent value="commands" className="h-full">
-        <CommandsPanel />
+        <COMMANDS.Part />
       </TabsContent>
       <TabsContent value="log" className="h-full">
         <LogPanel />
@@ -239,11 +241,11 @@ function Column() {
 }
 
 /** The side area as the grid draws it: a column or a rail; a sheet is drawn from the top bar instead (`SideSheet`). */
-export function SideTabs() {
+export const SideTabs = memo(function SideTabs() {
   const { kind } = useSide()
   if (kind === 'column') return <Column />
   return kind === 'rail' ? <Rail /> : null
-}
+})
 
 /** The button of the top bar that opens the sheet, with what wants a look on it. */
 export function SideSheetButton({ compact = false }: { compact?: boolean }) {
@@ -279,17 +281,24 @@ export function SideSheetButton({ compact = false }: { compact?: boolean }) {
 
 /**
  * The overlay of the table's main area that an open rail panel or sheet is drawn into: the rows from the opponents down
- * to `rows` (`sidePanelRows`), so the top bar, the hand and the controls dock are never under it, and while `lowered` (a
- * prompt waits in the strip) no further than the top of the prompt sheet. It lets every press through but the panel's
+ * to `rows` (`sidePanelRows`), so the top bar, the hand and the controls dock are never under it, and while a
+ * prompt waits in the strip (`loweredRows`) no further than the top of the prompt sheet. It lets every press through but the panel's
  * own. A column needs none.
  */
-export function SidePanelMount({ rows, lowered = false }: { rows: string; lowered?: boolean }) {
+export const SidePanelMount = memo(function SidePanelMount({
+  rows,
+  loweredRows,
+}: {
+  rows: string
+  loweredRows: string
+}) {
+  const lowered = usePlay(promptInStrip)
   const side = useSide()
   if (side.kind === 'column') return null
   // Lowered: the overlay ends where the prompt sheet of the strip starts, and keeps room for the tabs.
   const style: CSSProperties = lowered
     ? {
-        gridRow: rows,
+        gridRow: loweredRows,
         gridColumn: '1 / -1',
         minHeight: SIDE_DECISION_MIN_PX,
       }
@@ -303,10 +312,10 @@ export function SidePanelMount({ rows, lowered = false }: { rows: string; lowere
       className="pointer-events-none relative z-40 min-h-0 min-w-0"
     />
   )
-}
+})
 
 /** The sheet of a narrow window: it hangs from the top bar over the opponents' area and holds the same tabs. */
-export function SideSheet() {
+export const SideSheet = memo(function SideSheet() {
   const side = useSide()
   const name = useSideName()
   if (side.kind !== 'sheet' || side.mount === null) return null
@@ -319,4 +328,4 @@ export function SideSheet() {
       </SheetContent>
     </Sheet>
   )
-}
+})

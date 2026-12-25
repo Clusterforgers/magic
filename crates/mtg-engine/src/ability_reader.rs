@@ -128,6 +128,22 @@ pub(crate) fn printed_rules(definition: &CardDefinition) -> impl Iterator<Item =
     definition.rules.iter()
 }
 
+/// The card with the changes of each static ability `waits` picks taken out: what it is while they do nothing yet.
+pub(crate) fn cle3_without_changes(
+    definition: &CardDefinition,
+    waits: impl Fn(&Ability) -> bool,
+) -> CardDefinition {
+    let mut without = definition.clone();
+    for rules in &mut without.rules {
+        if waits(rules)
+            && let Ability::Static { mods, .. } = Arc::make_mut(rules)
+        {
+            mods.clear();
+        }
+    }
+    without
+}
+
 /// The rules printed on every face of a card with this definition, front face first: what the card can do in any of
 /// its forms, read once as an object is made from it.
 pub(crate) fn rules_of_every_face(

@@ -11,10 +11,16 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Blocking"] } }],
             "effects": [
+              {
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "BlockedBy": { "Target": 0 } }] },
+                  "as": "blocked"
+                }
+              },
               { "Destroy": { "what": { "Target": 0 } } },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Creature" }, { "BlockedBy": { "Target": 0 } }] },
+                  "affected": { "Bound": "blocked" },
                   "mods": [{ "AddKeyword": "Trample" }],
                   "duration": "UntilEndOfTurn"
                 }

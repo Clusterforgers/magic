@@ -165,7 +165,7 @@ fn alike(condition: &Value) -> Option<Value> {
             .iter()
             .map(|part| one_at_most(part).map(some))
             .collect();
-        if op == "Ge"
+        if matches!(op, "Ge" | "Eq")
             && let Some(both) = both
             && usize::try_from(right) == Ok(both.len())
         {
@@ -250,6 +250,7 @@ impl Script<'_> {
         }
         found.extend(self.how_cast(condition, place));
         found.extend(self.turn_of(condition, place));
+        found.extend(self.more_conditions(condition, place));
         for (key, joint) in [("All", "and"), ("Any", "or")] {
             if let Some(parts) = condition.get(key).and_then(Value::as_array)
                 && let [a, b] = parts.as_slice()
@@ -281,6 +282,7 @@ impl Script<'_> {
         };
         found.extend(self.done_this_turn(left, op, number, place));
         found.extend(self.tallied(left, op, number, place));
+        found.extend(self.cle3_counted(left, op, number, place));
         found.extend(self.lie_there(left, op, number, place));
         found.extend(self.one_player_has(left, op, number, place));
         found.extend(self.counters_on(left, op, number, place));
@@ -1047,6 +1049,10 @@ impl Script<'_> {
         }
         let main =
             json!({ "All": ["YourTurn", { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }] });
+        // A spell cast in a main phase resolves in it.
+        if *fact == main && yes && who == you() {
+            found.extend(self.lit(place, "you cast ~ during your main phase"));
+        }
         let noun = if fact == "YourTurn" {
             "turn"
         } else if *fact == main && who == you() {
@@ -1115,11 +1121,13 @@ impl Script<'_> {
             }
         }
         if *one == "HasAnyCounter" {
-            found.extend(
-                starts
-                    .iter()
-                    .filter_map(|on| self.lit(on, "a counter on it")),
-            );
+            for words in [
+                "a counter on it",
+                "counters on it",
+                "one or more counters on it",
+            ] {
+                found.extend(starts.iter().filter_map(|on| self.lit(on, words)));
+            }
         }
         if let Some(compare) = one.get("Compare").filter(|_| yes)
             && let Some(stat) = compare.get("stat").and_then(stat_word)

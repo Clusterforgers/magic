@@ -30,21 +30,13 @@
               {
                 "May": {
                   "effects": [
-                    { "Destroy": { "what": { "Target": 0 }, "as": "destroyed" } },
+                    { "Destroy": { "what": { "Target": 0 } } },
                     {
                       "If": {
                         "condition": {
-                          "Compare": {
-                            "left": {
-                              "Tally": {
-                                "event": "Died",
-                                "who": "EachPlayer",
-                                "filter": [
-                                  { "Type": "Artifact" },
-                                  { "Is": { "Bound": "destroyed" } }
-                                ]
-                              }
-                            },
+                          "CountOf": {
+                            "subject": { "Arrived": { "of": { "Target": 0 }, "zone": "Graveyard" } },
+                            "selector": [],
                             "op": "Ge",
                             "right": 1
                           }

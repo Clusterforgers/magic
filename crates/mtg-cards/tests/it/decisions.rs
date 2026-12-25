@@ -1,9 +1,9 @@
-//! Goal: a library answers a card's support, draft state and definition the same whether it decided the card before or not, and a library built again for a changed draft or verdict keeps what it took over only for the cards whose draft did not change.
+//! Goal: a library answers a card's support, draft state and definition the same whether it decided the card before or not, and a library built again for a changed row, draft or verdict keeps what it took over only for the cards whose rules did not change, and reads back only those.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::DraftRules;
 use mtg_cards::ReadState;
-use mtg_cards::load::Library;
+use mtg_cards::load::{GeneratedRules, Library};
 use mtg_cards::support::{Caps, PrintedCard, read_hash};
 use rstest::rstest;
 
@@ -114,4 +114,42 @@ fn an_erratum_is_decided_again() {
         fresh.support(&changed, &caps)
     );
     assert_ne!(library.support(&changed, &caps), before);
+}
+
+/// Compiled rows of every second card, that of the first with the rules of the card at `first`.
+fn compiled(corpus: &Library, cards: &[PrintedCard], first: usize) -> Vec<GeneratedRules> {
+    let named: Vec<&PrintedCard> = cards.iter().step_by(2).collect();
+    named
+        .iter()
+        .enumerate()
+        .filter_map(|(at, card)| {
+            let from = if at == 0 { cards.get(first)? } else { card };
+            let mut rules = corpus.card(&from.oracle_id)?.clone();
+            rules.oracle_id.clone_from(&card.oracle_id);
+            Some(GeneratedRules {
+                oracle_id: card.oracle_id.clone(),
+                rules: serde_json::to_value(&rules).unwrap(),
+            })
+        })
+        .collect()
+}
+
+#[test]
+fn a_changed_compiled_row_decides_and_reads_back_one_card() {
+    let caps = Caps::everything();
+    let (corpus, cards) = corpus_with_bolt(None);
+    // One card in forty: a library with no rules files compiles each.
+    let cards: Vec<PrintedCard> = cards.into_iter().step_by(40).collect();
+    let base = Library::default();
+    let (old, _) = base.with_generated(&compiled(&corpus, &cards, 0));
+    let _ = answers(&old, &cards, &caps);
+    let read = old.read_backs().read();
+    assert!(read > 10, "only {read} rows were read back");
+    let (new, _) = base.with_generated(&compiled(&corpus, &cards, 1));
+    new.inherit_decisions(&old);
+    assert_eq!(new.decided(), cards.len() - 1, "all but one are taken over");
+    let now = answers(&new, &cards, &caps);
+    assert!(new.read_backs().read() - read <= 1);
+    let (fresh, _) = Library::default().with_generated(&compiled(&corpus, &cards, 1));
+    assert_eq!(now, answers(&fresh, &cards, &caps));
 }

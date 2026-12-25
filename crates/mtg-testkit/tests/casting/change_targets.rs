@@ -3,7 +3,7 @@
 
 use crate::common;
 
-use common::copying::{game, life, on_the_stack, replays, run, say};
+use common::copying::{game, life, may_change_target, on_the_stack, replays, run};
 use common::pid;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
@@ -175,7 +175,7 @@ fn a_spell_with_two_targets_is_no_target_of_change_the_target() -> Result<(), Sc
 }
 
 #[rstest]
-fn choosing_new_targets_asks_first_and_may_keep_them(
+fn a_new_target_is_asked_at_once_and_the_old_one_may_be_kept(
     #[values(true, false)] change: bool,
 ) -> Result<(), ScriptError> {
     let seats = 2;
@@ -184,8 +184,7 @@ fn choosing_new_targets_asks_first_and_may_keep_them(
     let mut driver = Driver::from_scenario(scenario())?;
     let foe = driver.target_player(1);
     respond(&mut driver, "Zap", &[foe], seats)?;
-    assert!(matches!(driver.decision()?.kind, DecisionKind::YesNo(_)));
-    say(&mut driver, change)?;
+    may_change_target(&mut driver, change)?;
     if change {
         let me = driver.target_player(0);
         driver.choose_targets(&[me])?;

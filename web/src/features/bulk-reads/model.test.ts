@@ -43,6 +43,7 @@ describe('groupByRule', () => {
         { name: 'and_or', title: 'and/or', summary: 'a' },
       ],
       cards: [card('B', 'and_or'), card('A', 'self_name'), card('C', 'and_or'), card('D', 'new_rule')],
+      judging: 0,
     }
     const groups = groupByRule(reads)
     expect(groups.map((group) => [group.rule.name, group.cards.map((c) => c.name)])).toEqual([

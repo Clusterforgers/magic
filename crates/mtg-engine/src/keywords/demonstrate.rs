@@ -61,6 +61,7 @@ impl KeywordRules for Demonstrate {
                     },
                     copy_by(Ref::Bound(OPPONENT.to_owned())),
                 ],
+                bind: None,
             }],
         }]
     }

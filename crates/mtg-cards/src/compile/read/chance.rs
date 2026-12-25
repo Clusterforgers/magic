@@ -49,6 +49,7 @@ pub fn flip(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         until,
         won_as: None,
         heads: false,
+        count: None,
     }])
 }
 

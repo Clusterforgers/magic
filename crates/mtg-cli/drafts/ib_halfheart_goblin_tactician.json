@@ -15,6 +15,12 @@
               }
             },
             "effects": [
+              {
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "Blocks": "Triggering" }] },
+                  "as": "blockers"
+                }
+              },
               { "Sacrifice": { "filter": [{ "Is": "Triggering" }] } },
               {
                 "If": {
@@ -23,7 +29,7 @@
                     {
                       "DealDamage": {
                         "source": "Triggering",
-                        "to": { "Each": [{ "Type": "Creature" }, { "Blocks": "Triggering" }] },
+                        "to": { "Bound": "blockers" },
                         "amount": 4
                       }
                     }

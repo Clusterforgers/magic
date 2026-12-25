@@ -376,7 +376,9 @@ pub fn analyze_on(
             text: canonical(token),
         })
         .collect();
-    let tokens = Library::from_sources(&sources).ok();
+    let tokens = Library::from_sources(&sources)
+        .ok()
+        .map(|library| library.sharing_read_backs(hand_written));
     let token_ids = tokens
         .iter()
         .flat_map(Library::tokens)

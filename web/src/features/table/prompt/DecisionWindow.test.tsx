@@ -1,5 +1,5 @@
 // Goal: where the dock or a phone's bar is the home, a list stands in a window over the table that repeats the question in its foot while the answers stay in the home, one set sent once, and View table (V) shows the table through the window and the window again.
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
@@ -20,7 +20,11 @@ function table(prompt: string, viewport: { width: number; height: number }) {
       </TableOptionsContext>
     </GameContext>,
   )
-  return { ...view, answer, user: userEvent.setup() }
+  const kind = game.session.store.getState().pending?.decision.kind
+  const mana = typeof kind === 'object' && 'Priority' in kind ? kind.Priority.mana_abilities : []
+  const objects = mana.map((option) => option.source.object)
+  const several = objects.find((id, at) => objects.indexOf(id) !== at)
+  return { ...view, answer, several, user: userEvent.setup() }
 }
 
 const RAIL = { width: 1100, height: 800 }
@@ -64,6 +68,22 @@ describe('the window of a list', () => {
     expect(screen.getByRole('button', { name: /Show the window/ })).toHaveAttribute('aria-pressed', 'true')
     await user.keyboard('v')
     expect(window()).not.toHaveAttribute('data-peek')
+  })
+
+  it.each([
+    ['on a phone in the place of the pass buttons', PHONE, true],
+    ['on a rail beside them', RAIL, false],
+  ])('holds the mana of a permanent with several %s, never in a window', async (_name, viewport, alone) => {
+    const { user, several } = table('priority', viewport)
+    const source = must(several)
+    await user.click(must(document.querySelector<HTMLElement>(`[data-object-id="${source}"]`)))
+    const choice = must(document.querySelector<HTMLElement>('[data-slot="mana-choice"]'))
+    expect(choice.closest('[data-slot="decision-window"]')).toBeNull()
+    expect(screen.queryAllByRole('button', { name: /^(Next|End turn|Pass|Resolve)/ }).length === 0).toBe(
+      alone,
+    )
+    await user.click(within(choice).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryAllByRole('button', { name: /^(Next|End turn|Pass|Resolve)/ })).not.toHaveLength(0)
   })
 
   it('stays out of a panel that is the home: the list stands under the asking card', () => {

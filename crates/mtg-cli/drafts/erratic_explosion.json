@@ -19,32 +19,15 @@
                 }
               },
               {
-                "Move": {
-                  "what": { "Bound": "revealed2" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                "DealDamage": {
+                  "to": { "Target": 0 },
+                  "amount": { "Stat": { "of": { "Bound": "found" }, "stat": "ManaValue" } }
                 }
               },
               {
-                "DealDamage": {
-                  "to": { "Target": 0 },
-                  "amount": {
-                    "Total": {
-                      "of": [
-                        { "Is": { "Bound": "found" } },
-                        {
-                          "AnyOf": [
-                            { "In": "Battlefield" },
-                            { "In": "Hand" },
-                            { "In": "Library" },
-                            { "In": "Graveyard" },
-                            { "In": "Exile" },
-                            { "In": "Stack" }
-                          ]
-                        }
-                      ],
-                      "stat": "ManaValue"
-                    }
-                  }
+                "Move": {
+                  "what": { "Bound": "revealed2" },
+                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                 }
               }
             ]

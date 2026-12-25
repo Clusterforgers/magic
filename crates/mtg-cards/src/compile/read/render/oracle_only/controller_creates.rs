@@ -25,6 +25,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         Effect::May {
             who: chooser,
             effects: inner,
+            bind: None,
         },
     ] = effects.as_slice()
     else {

@@ -1,7 +1,7 @@
 {
   "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679",
   "name": "Blast-Furnace Hellkite",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Blast-Furnace Hellkite",
@@ -11,9 +11,9 @@
         { "Keyword": "Flying" },
         { "Keyword": "DoubleStrike" },
         {
-          "Manual": {
-            "reason": "you apply this static ability by hand",
-            "span": { "start": 224, "end": 278 }
+          "Static": {
+            "affected": { "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "Opponents" }] },
+            "mods": [{ "AddKeyword": "DoubleStrike" }]
           }
         }
       ]

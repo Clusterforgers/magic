@@ -19,9 +19,10 @@
                 "Rule": {
                   "rule": {
                     "MayCast": {
-                      "what": [{ "Is": { "Bound": "exiled" } }, { "Type": "Artifact" }],
+                      "what": [{ "Type": "Artifact" }],
                       "from": "Exile",
-                      "once": true
+                      "only": { "Bound": "exiled" },
+                      "limit": 1
                     }
                   },
                   "duration": "UntilEndOfTurn"

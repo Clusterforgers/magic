@@ -24,13 +24,8 @@
                     },
                     { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
                     { "Shuffle": {} }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": "AdditionalCostPaid",
-                  "then": [
+                  ],
+                  "otherwise": [
                     {
                       "Search": {
                         "filter": [{ "AnyOf": [{ "Type": "Land" }, { "Type": "Creature" }] }],

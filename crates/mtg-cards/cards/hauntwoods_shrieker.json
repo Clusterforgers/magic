@@ -1,7 +1,7 @@
 {
   "oracle_id": "09c275bd-8323-485e-81f6-aff1f99d0d03",
   "name": "Hauntwoods Shrieker",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Hauntwoods Shrieker",
@@ -20,9 +20,25 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 253, "end": 345 }
+          "Activated": {
+            "cost": "{1}{G}",
+            "targets": [{ "what": { "Object": ["FaceDown"] } }],
+            "effects": [
+              { "Reveal": { "what": { "Target": 0 } } },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": {
+                      "subject": { "Target": 0 },
+                      "selector": [{ "CardIs": [{ "Type": "Creature" }] }]
+                    }
+                  },
+                  "then": [
+                    { "May": { "effects": [{ "TurnFaceUp": { "what": { "Target": 0 } } }] } }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

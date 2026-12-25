@@ -92,6 +92,9 @@ fn adjectives(item: &Value) -> Vec<String> {
             _ => Vec::new(),
         };
     }
+    if let Some("historic") = members(item).and_then(|parts| super::clz_facts::kind_word(parts)) {
+        return vec!["historic".into()];
+    }
     if let Some(parts) = members(item) {
         let words: Vec<String> = parts
             .iter()
@@ -133,6 +136,10 @@ impl Script<'_> {
         many: bool,
         place: &Place,
     ) -> Vec<(Place, Vec<String>)> {
+        let fallen = self.fallen(sel, many, place);
+        if !fallen.is_empty() {
+            return fallen;
+        }
         let mut items: Vec<Value> = Vec::new();
         for item in sel {
             // "Not (not A or not B)" is A and B.
@@ -145,7 +152,10 @@ impl Script<'_> {
                     let parts: Vec<Value> = parts;
                     items.extend(parts);
                 }
-                None => items.push(item.clone()),
+                None => match super::clz_together::crossed(item) {
+                    Some(two) => items.extend(two),
+                    None => items.push(item.clone()),
+                },
             }
         }
         // "From among the milled cards": where the cards lie by now is no word of its own.
@@ -248,6 +258,18 @@ impl Script<'_> {
                 let mut rest = items.to_vec();
                 rest.remove(at);
                 self.adjective(&rest, zone, many, &on, found);
+            }
+            // "A blue, black, or red spell".
+            let colors: Option<Vec<String>> = members(item).and_then(|parts| {
+                let color = |part: &Value| Some(part.get("Color")?.as_str()?.to_lowercase());
+                parts.iter().map(color).collect()
+            });
+            if let Some(colors) = colors.filter(|colors| colors.len() > 2) {
+                let mut rest = items.to_vec();
+                rest.remove(at);
+                for (on, ()) in self.listed(&colors, false, place) {
+                    self.adjective(&rest, zone, many, &on, found);
+                }
             }
         }
     }
@@ -405,6 +427,16 @@ impl Script<'_> {
                 }
                 continue;
             }
+            if let Some(parts) = members(kind)
+                && let Some(word) = super::clz_facts::kind_word(parts)
+            {
+                if let Some(on) = self.lit(place, &several(word)) {
+                    let mut nouns = nouns.clone();
+                    nouns.push(word.to_owned());
+                    self.kinds(&rest, many, &on, nouns, found);
+                }
+                continue;
+            }
             if let Some(parts) = members(kind) {
                 let words: Option<Vec<String>> = parts
                     .iter()
@@ -460,7 +492,9 @@ impl Script<'_> {
             }
             let joints: &[&str] = match (taken, left.len()) {
                 (0, _) => &[""],
+                (_, 1) if total == 2 && many => &["or", "and/or", "and"],
                 (_, 1) if total == 2 => &["or", "or a", "or an", "and/or"],
+                (_, 1) if many => &[", or", ", and/or", ", and"],
                 (_, 1) => &[", or", ", and/or"],
                 _ => &[","],
             };
@@ -501,7 +535,15 @@ impl Script<'_> {
                 .cloned()
                 .collect();
             let mut zones = Vec::new();
-            let words: Vec<&str> = if zone == BOTH {
+            let words: Vec<&str> = if zone == BOTH && many {
+                vec![
+                    "hand or graveyard",
+                    "graveyard or hand",
+                    "hand and/or graveyard",
+                    "hand and graveyard",
+                    "graveyard and hand",
+                ]
+            } else if zone == BOTH {
                 vec![
                     "hand or graveyard",
                     "graveyard or hand",
@@ -543,6 +585,9 @@ impl Script<'_> {
                         }
                         if owner == "Opponents" {
                             zones.extend(self.lit(&on, &format!("an opponent 's {word}")));
+                            if zone == BOTH && many {
+                                zones.extend(self.lit(&on, "all opponents ' hands and graveyards"));
+                            }
                         }
                     }
                     None if word == "graveyard" => {
@@ -563,7 +608,7 @@ impl Script<'_> {
     }
 
     /// The clauses of the items, each once, in any order.
-    fn clauses(&self, items: &[Value], many: bool, place: &Place) -> Vec<Place> {
+    pub(super) fn clauses(&self, items: &[Value], many: bool, place: &Place) -> Vec<Place> {
         if items.is_empty() {
             return vec![place.clone()];
         }
@@ -595,14 +640,24 @@ impl Script<'_> {
                 "Other" => lits(&["other than ~"]),
                 "EnteredThisTurn" => lits(&["that entered this turn"]),
                 "AttackedThisTurn" => lits(&["that attacked this turn"]),
-                "DamagedThisTurn" => {
-                    lits(&["that was dealt damage this turn", "dealt damage this turn"])
-                }
+                "DamagedThisTurn" => lits(&[
+                    "that was dealt damage this turn",
+                    "that has been dealt damage this turn",
+                    "dealt damage this turn",
+                ]),
                 "Attacking" | "Blocking" | "Tapped" | "Untapped" => {
                     lits(&[&format!("{that} {}", word.to_lowercase())])
                 }
+                "HasAdventure" if many => lits(&["that have an adventure"]),
+                "HasAdventure" => lits(&["that has an adventure"]),
                 "XInCost" => lits(&["with {x} in its mana cost"]),
-                "HasAnyCounter" => lits(&["with a counter on it", "with counters on them"]),
+                "HasAnyCounter" => lits(&[
+                    "with a counter on it",
+                    "with counters on it",
+                    "with one or more counters on it",
+                    "with counters on them",
+                    "with one or more counters on them",
+                ]),
                 "ChosenSubtype" => lits(&["of the chosen type"]),
                 "ChosenColor" => lits(&["of the chosen color"]),
                 _ => Vec::new(),
@@ -627,7 +682,16 @@ impl Script<'_> {
             return self.with(place, &self.keyword(keyword));
         }
         if let Some(name) = item.get("HasKeywordNamed").and_then(Value::as_str) {
-            return lits(&[&format!("with {}", name.to_lowercase())]);
+            let word = name.to_lowercase();
+            // "A kicker ability" is multikicker too.
+            if word == "kicker" {
+                return lits(&["with kicker"]);
+            }
+            return lits(&[
+                &format!("with {word}"),
+                &format!("with a {word} ability"),
+                &format!("with an {word} ability"),
+            ]);
         }
         if let Some(kind) = item.get("HasCounter") {
             let kind = counter(kind);
@@ -649,6 +713,9 @@ impl Script<'_> {
         }
         if let Some(compare) = item.get("Compare") {
             return self.compared(compare, place);
+        }
+        if let Some(found) = self.more_clauses(item, many, place) {
+            return found;
         }
         if let Some(name) = item.get("ChosenAs").and_then(Value::as_str) {
             return self.of_the_chosen(name, place);
@@ -689,6 +756,9 @@ impl Script<'_> {
                     return Self::places(self.object(of, &on));
                 }
             }
+        }
+        if let Some(who) = item.get("AttackingPlayer") {
+            return self.attacking_whom(who, place);
         }
         if let Some(of) = item.get("ExiledWith") {
             return self
@@ -811,10 +881,22 @@ impl Script<'_> {
         let Some(on) = self.lit(place, &format!("with the greatest {stat} among")) else {
             return Vec::new();
         };
+        // "Among creatures target opponent controls": whose they are belongs to the group.
+        let free = !group.iter().any(|item| item.get("ControlledBy").is_some());
         self.group(group, true, &on)
             .into_iter()
             .map(|(on, _)| on)
+            .filter(|on| !(free && self.controls_next(on)))
             .collect()
+    }
+
+    /// Whether the words from here on say who controls what was just named.
+    fn controls_next(&self, place: &Place) -> bool {
+        self.words[place.at..]
+            .iter()
+            .take_while(|word| ![".", ",", ";", ":"].contains(&word.as_str()))
+            .take(4)
+            .any(|word| word.starts_with("control"))
     }
 
     /// "With power 2 or less", "with mana value less than or equal to ...".
@@ -901,6 +983,8 @@ pub(super) fn stat_word(stat: &Value) -> Option<&'static str> {
         "Toughness" => "toughness",
         "ManaValue" => "mana value",
         "Loyalty" => "loyalty",
+        "BasePower" => "base power",
+        "BaseToughness" => "base toughness",
         _ => return None,
     })
 }

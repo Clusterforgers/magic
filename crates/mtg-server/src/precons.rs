@@ -36,6 +36,7 @@ use crate::cards::{
 };
 use crate::deck_cards::Line;
 use crate::deck_choice::{commander_ids, format_issues, library_ids};
+use crate::judging::{decide_cards, judged};
 use crate::recipe::FormatKind;
 
 mod pages;
@@ -268,10 +269,9 @@ impl<'a> Judge<'a> {
             issues = format_issues(kind, &cards, &leaders, None, &HouseRules::default());
         }
         let playable = !(cards.is_empty() && leaders.is_empty());
-        let reads: Reads = self
-            .reads
+        let reads: Reads = lines
             .iter()
-            .filter(|(card, _)| lines.iter().any(|line| &line.oracle_id == *card))
+            .filter_map(|line| self.reads.get_key_value(&line.oracle_id))
             .map(|(card, hash)| (card.clone(), hash.clone()))
             .collect();
         Judged {
@@ -499,10 +499,7 @@ impl PreconIndex {
     }
 }
 
-/// Most threads [`decide_cards`] runs on.
-pub(crate) const DECIDING_THREADS: usize = 8;
-
-/// Decides every card of the precons once, spread over a few threads, so the library holds the decisions before the
+/// Decides every card of the precons once on the judging cores, so the library holds the decisions before the
 /// decks are judged one by one: the first build decides thousands of cards, each in milliseconds.
 fn decide_all(rules: &Rules, details: &[PreconDeckDetail]) {
     let cards: Vec<PrintedCard> = details
@@ -515,24 +512,6 @@ fn decide_all(rules: &Rules, details: &[PreconDeckDetail]) {
         .map(printed_card)
         .collect();
     decide_cards(rules, &cards);
-}
-
-/// Decides `cards` once, spread over a few threads, so the library holds their decisions before a deck check asks.
-pub(crate) fn decide_cards(rules: &Rules, cards: &[PrintedCard]) {
-    let threads = std::thread::available_parallelism()
-        .map_or(1, std::num::NonZero::get)
-        .clamp(1, DECIDING_THREADS);
-    let (library, caps) = (rules.library(), rules.caps());
-    std::thread::scope(|scope| {
-        for part in cards.chunks(cards.len().div_ceil(threads).max(1)) {
-            scope.spawn(move || {
-                for card in part {
-                    library.assemble(card, caps);
-                    library.draft_state(card, caps);
-                }
-            });
-        }
-    });
 }
 
 /// What the stored precons, cards and compiled rules looked like when an index was built.
@@ -826,10 +805,10 @@ async fn build(source: &CardSource, stamp: Stamp) -> Result<(Stamp, Arc<PreconIn
     };
     #[cfg(test)]
     let gated = source.clone();
-    let index = tokio::task::spawn_blocking(move || {
+    let index = judged(source, &rules, move |rules| {
         #[cfg(test)]
         gated.pass_precon_gate();
-        Arc::new(PreconIndex::build(&rules, &details))
+        Arc::new(PreconIndex::build(rules, &details))
     })
     .await
     .map_err(|error| format!("the precon index build stopped: {error}"))?;

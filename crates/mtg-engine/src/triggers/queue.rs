@@ -7,6 +7,8 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Limit};
+use mtg_cards::refs::{Selector, ZoneKind};
+use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{DelayedId, Triggered};
@@ -183,7 +185,10 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
 pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) -> String {
     let written = mtg_cards::compile::table_words(rules).map(|text| text.replace('~', name));
     let printed = || Some(card?.printed_line(rules)?.text.clone());
-    let Some(text) = written.or_else(printed) else {
+    let Some(text) = written
+        .or_else(printed)
+        .or_else(|| said_plainly(rules, name))
+    else {
         return String::new();
     };
     if matches!(rules, Ability::Triggered { .. }) {
@@ -191,6 +196,33 @@ pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) 
     } else {
         text
     }
+}
+
+/// The words of a triggered ability whose event or condition no card spells out (a keyword's: "sacrificed when it
+/// enters if its evoke cost was paid"): those of the same effects under a plain event, which is cut off again.
+fn said_plainly(rules: &Ability, name: &str) -> Option<String> {
+    let Ability::Triggered {
+        from,
+        targets,
+        effects,
+        ..
+    } = rules
+    else {
+        return None;
+    };
+    let plain = Ability::Triggered {
+        when: TriggerPattern::ZoneChange {
+            what: Selector::this(),
+            from: None,
+            to: Some(ZoneKind::Battlefield),
+        },
+        intervening_if: None,
+        limit: None,
+        from: *from,
+        targets: targets.clone(),
+        effects: effects.clone(),
+    };
+    mtg_cards::compile::table_words(&plain).map(|text| text.replace('~', name))
 }
 
 /// The text of a triggered ability without the event it waits for, its first letter a capital; the whole text when no
@@ -443,7 +475,9 @@ mod tests {
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
+    use mtg_cards::cost::Cost;
     use mtg_cards::effect::Effect;
+    use mtg_cards::keyword::Keyword;
     use mtg_cards::refs::{Ref, Selector, ZoneKind};
     use mtg_cards::trigger::TriggerPattern;
     use mtg_cards::value::Amount;
@@ -903,5 +937,19 @@ mod tests {
             None
         );
         assert_eq!(public_cause(&state, &Cause::default()), None);
+    }
+
+    /// A keyword's trigger, whose event or condition no card spells out, still says what it does.
+    #[rstest]
+    #[case::evoke(Keyword::Evoke(Cost::default()), "Sacrifice Solitude.")]
+    fn a_trigger_with_an_unspoken_condition_says_its_effect(
+        #[case] keyword: Keyword,
+        #[case] expected: &str,
+    ) {
+        let added = crate::keywords::rules(&keyword).adds_abilities(&keyword);
+        let [rules] = added.as_slice() else {
+            panic!("one trigger: {added:?}");
+        };
+        assert_eq!(effect_words(rules, "Solitude", None), expected);
     }
 }

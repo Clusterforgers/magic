@@ -3,6 +3,7 @@ import type { FocusEvent, MouseEvent, PointerEvent } from 'react'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { useFingerHold } from './fingerHold'
 import type { HoldHandlers } from './fingerHold'
+import { learnedHold } from './holdTip'
 import { onceMoved, pressedByFinger } from './pointerRest'
 import { anchorOf, usePreviewStore } from './preview'
 
@@ -33,6 +34,7 @@ export function usePreviewHandlers(
   useEffect(() => () => preview.hide(id), [preview, id])
   const anchor = (card: HTMLElement) => anchorOf(dockFrom === undefined ? card : dockFrom(card))
   const hold = useFingerHold((card) => {
+    learnedHold()
     const now = preview.get()
     // A pin on the card already pinned would close it.
     if (now?.pinned !== true || now.id !== id) preview.pin(id, anchor(card), shown)

@@ -14,53 +14,16 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" }
-                              },
-                              "op": "Ge",
-                              "right": 1
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Eq",
-                      "right": 0
+                    "Not": {
+                      "Compare": {
+                        "left": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } },
+                        "op": "Ge",
+                        "right": 1
+                      }
                     }
                   },
-                  "then": [{ "Discard": { "who": { "Target": 0 }, "count": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" }
-                              },
-                              "op": "Ge",
-                              "right": 1
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                  "then": [{ "Discard": { "who": { "Target": 0 }, "count": 2 } }],
+                  "otherwise": [
                     {
                       "Reveal": {
                         "what": { "Each": [{ "OwnedBy": { "Target": 0 } }, { "In": "Hand" }] }

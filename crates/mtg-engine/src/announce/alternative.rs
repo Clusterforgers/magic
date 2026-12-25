@@ -101,12 +101,16 @@ fn with_total(label: &str, printed: Option<&ManaCost>, total: &ManaCost) -> Stri
     }
 }
 
-/// The ways, by index, that can be used now: the targets can be announced and the cost of the way can be paid.
+/// The ways, by index, that can be used now: the way is open at this time, the targets can be announced and the cost of the
+/// way can be paid.
 fn usable(ctx: &Ctx<'_>, choices: &Choices) -> Vec<usize> {
+    // A cast a resolution grants ignores the timing (CR 608.2g).
+    let timing = ctx.granted.is_some() || crate::priority::sorcery_timing(ctx.state, ctx.player);
     ctx.needs
         .ways
         .iter()
         .enumerate()
+        .filter(|(_, way)| way.instant || timing)
         .filter(|(_, way)| {
             let mut trial = choices.clone();
             trial.way = way.alternative;

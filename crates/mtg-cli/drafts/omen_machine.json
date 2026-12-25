@@ -31,7 +31,8 @@
                       "CastFromZone": {
                         "who": "Triggering",
                         "what": { "Bound": "card" },
-                        "free": true
+                        "free": true,
+                        "must": true
                       }
                     }
                   ]

@@ -54,20 +54,8 @@
                                           }
                                         }
                                       }
-                                    ]
-                                  }
-                                },
-                                {
-                                  "If": {
-                                    "condition": {
-                                      "CountOf": {
-                                        "subject": { "Bound": "when" },
-                                        "selector": [{ "Subtype": "Giant" }],
-                                        "op": "Ge",
-                                        "right": 1
-                                      }
-                                    },
-                                    "then": [
+                                    ],
+                                    "otherwise": [
                                       {
                                         "DealDamage": {
                                           "to": { "Target": 0 },

@@ -290,6 +290,10 @@ fn w21a_tally_graveyards(
         if let Some(creature) = card.map(|object| object.base_types().contains(CardType::Creature))
         {
             state.tally(owner, Tally::G10cCardsGraved);
+            state.tally(
+                owner,
+                Tally::Cle3GravedFrom(crate::resolve::zone_kind(from)),
+            );
             if from != Zone::Battlefield {
                 state.tally(owner, Tally::R287GravedElsewhere);
             }
@@ -420,9 +424,16 @@ fn land_played(
     object: ObjectId,
     face: Option<u8>,
 ) -> Result<(), EngineError> {
-    let from = [Zone::Exile, Zone::Graveyard(player), Zone::Library(player)]
-        .into_iter()
-        .find(|zone| state.zones.get(*zone).contains(&object))
+    // A permission opens the hands, graveyards and libraries of other players too.
+    let from = state
+        .object(object)
+        .map(GameObject::zone)
+        .filter(|zone| {
+            matches!(
+                zone,
+                Zone::Exile | Zone::Graveyard(_) | Zone::Library(_) | Zone::Hand(_)
+            )
+        })
         .unwrap_or(Zone::Hand(player));
     expect_in(state, object, from)?;
     if from == Zone::Exile {
@@ -1162,6 +1173,8 @@ fn leave_game(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
     }
     state.combat.remove_object(id);
     state.combat.permanent_left(id);
+    // An emblem that would end with the turn is gone already and ends no second time.
+    state.r6051_emblems.retain(|other| *other != id);
     let owner = object.owner;
     // A scheme that leaves is no longer in motion.
     if let Ok(player) = player_mut(state, owner)

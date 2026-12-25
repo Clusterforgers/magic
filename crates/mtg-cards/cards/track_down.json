@@ -1,0 +1,33 @@
+{
+  "oracle_id": "8f28b65b-4b73-4080-9cdc-d236ad99f39c",
+  "name": "Track Down",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Track Down",
+      "oracle_fingerprint": "ab72fcb4cf580602040172e44b0df85b",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "Scry": { "count": 3 } },
+              { "LookAtTop": { "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": {
+                      "subject": { "Bound": "top" },
+                      "selector": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Land" }] }]
+                    }
+                  },
+                  "then": [{ "Draw": {} }]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
