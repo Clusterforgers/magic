@@ -154,8 +154,6 @@ settle
 refuse target gy:Cackling Counterpart
 target gy:Cloudshift
 settle
-cards Cloudshift
-settle
 y
 target Arcane Proxy
 settle

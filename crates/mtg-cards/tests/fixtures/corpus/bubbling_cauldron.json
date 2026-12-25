@@ -128,18 +128,18 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 17121,
-  "penny_rank": 9827,
+  "edhrec_rank": 17277,
+  "penny_rank": 9965,
   "preview": {
     "source": "GameStar",
     "source_uri": "https://www.gamestar.de/galerien/magic_the_gathering_jumpstart,134800.html",
     "previewed_at": "2020-06-17"
   },
   "prices": {
-    "usd": "0.32",
+    "usd": "0.35",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.08",
+    "eur": "0.17",
     "eur_foil": null,
     "tix": null
   },

@@ -330,6 +330,25 @@ fn is_block(text: &str) -> bool {
         || crate::compile::word_block(text).is_some()
 }
 
+/// Whether `trigger` is the "When you do" of `before`, one clause with it: of an additional cost, the trigger of the spell
+/// as it is cast ("As an additional cost to cast this spell, you may ... When you do, copy this spell"); of a permission,
+/// the trigger of its use ("Once each turn, you may play ... from the top of your library. When you do, ...").
+fn answers(before: &Ability, trigger: &Ability) -> bool {
+    match (before, trigger) {
+        (Ability::AdditionalCost { .. }, Ability::Triggered { from, .. }) => {
+            *from == ZoneKind::Stack
+        }
+        (Ability::Rule { .. }, Ability::Triggered { when, .. }) => matches!(
+            when,
+            TriggerPattern::Did {
+                action: crate::did::Action::R8002UsedPermission,
+                ..
+            }
+        ),
+        _ => false,
+    }
+}
+
 /// Whether a clause is a row of the table of a die roll: a range of totals, then `|` ("1—9 | ...", "15+ | ...", "20 | ...").
 fn is_die_row(text: &str) -> bool {
     text.lines().next().and_then(die_row).is_some()
@@ -1413,17 +1432,8 @@ impl<'a> Pairer<'a> {
                 return Choice::Absorb(slot);
             }
         }
-        // "As an additional cost to cast this spell, you may ... When you do, copy this spell": the cost and the trigger
-        // of the spell as it is cast are one clause.
         if let Some(before) = at.checked_sub(1)
-            && matches!(self.abilities[before], Ability::AdditionalCost { .. })
-            && matches!(
-                ability,
-                Ability::Triggered {
-                    from: crate::refs::ZoneKind::Stack,
-                    ..
-                }
-            )
+            && answers(&self.abilities[before], ability)
             && let Some(slot) = self.slot_of[before]
             && self.slots[slot].clause.text.contains(". When you do, ")
         {
@@ -1570,12 +1580,12 @@ pub(crate) fn haunt_pair_texts(enters: &Ability, haunted: &Ability) -> Vec<Strin
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after its clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone.
+    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after its clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone; the "When you do" of an additional cost or a permission is one clause with it, and stray where the clause does not say it.
     use rstest::rstest;
 
     use super::*;
 
-    fn c11f_states(type_line: &str, oracle_text: &str, proposal: &str) -> Vec<ClauseState> {
+    fn paired(type_line: &str, oracle_text: &str, proposal: &str) -> Paired {
         let printed = PrintedCard {
             name: "Test Spell".into(),
             faces: vec![crate::support::PrintedFace {
@@ -1592,10 +1602,35 @@ mod tests {
             .expect("the proposal parses");
         let clauses = crate::compile::compile(&printed).clauses;
         pair_card(&card, &clauses, &printed)
+    }
+
+    fn c11f_states(type_line: &str, oracle_text: &str, proposal: &str) -> Vec<ClauseState> {
+        paired(type_line, oracle_text, proposal)
             .clauses
             .into_iter()
             .map(|clause| clause.state)
             .collect()
+    }
+
+    /// A permission no writer words, then the trigger of its use.
+    const PERMISSION: &str = r#"{"faces":[{"abilities":[{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Artifact"}],"from":"Library","play":true,"once":true,"any_turn":true}}}},{"Triggered":{"when":{"Did":{"action":"R8002UsedPermission","who":"You","what":["This"]}},"effects":[{"Draw":{}}]}}]}]}"#;
+
+    #[rstest]
+    #[case::said_beside_it(
+        "Once each turn, you may cast an artifact spell from the top of your library. When you do, draw a card.",
+        0
+    )]
+    #[case::not_said(
+        "Once each turn, you may cast an artifact spell from the top of your library.",
+        1
+    )]
+    fn the_trigger_of_a_permission_belongs_to_its_clause_where_the_clause_says_it(
+        #[case] text: &str,
+        #[case] strays: usize,
+    ) {
+        let found = paired("Enchantment", text, PERMISSION);
+        assert_eq!(found.strays.len(), strays, "{:?}", found.clauses);
+        assert!(!matches!(found.clauses[0].state, ClauseState::Reads { .. }));
     }
 
     /// Tap, then an exile under Metalcraft (Dispatch): one spell ability of two lines, the second one a static's.
