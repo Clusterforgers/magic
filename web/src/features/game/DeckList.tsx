@@ -44,7 +44,7 @@ interface DeckListProps {
   state: ListState
   /** What stands in for the list when there is no deck at all. */
   empty?: ReactNode
-  /** A line under the list ("2 decks are in other formats and not shown"). */
+  /** A line at the end of the list, where a deck that is not in it is missed ("2 decks are in other formats and not shown"). */
   note?: ReactNode
   selectedId: string | null
   chosenId: string | null
@@ -338,8 +338,8 @@ export function DeckList({
             )
           })
         )}
+        {note}
       </div>
-      {note}
     </div>
   )
 }
