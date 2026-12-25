@@ -10,7 +10,7 @@ const PRESSED_ON_THE_BOARD = '4f76190bc'
 const GIFT_IN_ONE_PRESS = '4f76190bc'
 const ONE_MODE_ANSWERS = '4f76190bc'
 /** A search asks for the places of its cards with the cards. */
-const PLACES_ASKED = 'f81bbfd05'
+const PLACES_ASKED = 'ac4b1da1d'
 const TARGET_KEPT = '4f76190bc'
 
 const rich = {

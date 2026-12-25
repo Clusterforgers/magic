@@ -6,13 +6,13 @@ import { castAt } from '../lib/table.mjs'
 import { bo, duel, gone, life, on, tapped } from './told.mjs'
 
 /** How much to pay is asked with whether to pay. */
-const AMOUNT_ASKED = 'f81bbfd05'
+const AMOUNT_ASKED = 'ac4b1da1d'
 /** An X that counts targets is asked as its targets. */
-const X_COUNTED = 'f81bbfd05'
+const X_COUNTED = 'ac4b1da1d'
 /** Cards to use from the graveyard and exile stand beside the hand. */
-export const BESIDE_HAND = 'f81bbfd05'
+export const BESIDE_HAND = 'ac4b1da1d'
 /** The last share of a cast answers, the rest goes where it destroys. */
-export const SHARES_ANSWER = 'f81bbfd05'
+export const SHARES_ANSWER = 'ac4b1da1d'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
