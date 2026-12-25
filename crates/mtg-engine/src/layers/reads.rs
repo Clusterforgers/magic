@@ -418,6 +418,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::NthCastThisTurn(_)
         | Pred::Attacking
         | Pred::AttackingAlone
+        | Pred::Clread22BlockingAlone
         | Pred::AttackingBattle
         | Pred::Blocking
         | Pred::Unblocked

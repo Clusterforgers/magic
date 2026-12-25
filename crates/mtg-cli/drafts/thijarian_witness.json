@@ -18,22 +18,10 @@
               }
             },
             "if": {
-              "Any": [
-                { "Matches": { "subject": "Triggering", "selector": ["AttackingAlone"] } },
-                {
-                  "All": [
-                    { "Matches": { "subject": "Triggering", "selector": ["Blocking"] } },
-                    {
-                      "CountOf": {
-                        "subject": { "Each": ["Blocking"] },
-                        "selector": ["Blocking"],
-                        "op": "Eq",
-                        "right": 0
-                      }
-                    }
-                  ]
-                }
-              ]
+              "Matches": {
+                "subject": "Triggering",
+                "selector": [{ "AnyOf": ["AttackingAlone", "Clread22BlockingAlone"] }]
+              }
             },
             "effects": [
               { "Exile": { "what": "Triggering" } },

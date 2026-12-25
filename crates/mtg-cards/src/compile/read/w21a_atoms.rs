@@ -373,6 +373,7 @@ pub(super) fn w21a_suffix_text(pred: &Pred, form: Form) -> Option<String> {
         Pred::TargetsPlayer(Ref::You) => "that targets you".to_owned(),
         Pred::TargetsPlayer(Ref::Opponents) => "that targets an opponent".to_owned(),
         Pred::AttackingAlone if !form.plural() => "that's attacking alone".to_owned(),
+        Pred::Clread22BlockingAlone if !form.plural() => "that's blocking alone".to_owned(),
         Pred::Targeting(objects) if objects.0 == [Pred::This] => "that targets ~".to_owned(),
         Pred::Targeting(objects) => {
             format!("that targets {}", w21a_a(&g13a_in_play(objects, form))?)

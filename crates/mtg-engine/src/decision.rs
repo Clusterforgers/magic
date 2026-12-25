@@ -834,7 +834,9 @@ pub struct BlockOptions {
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<(ObjectId, usize)>>", optional))]
     pub max_blockers: Vec<(ObjectId, usize)>,
     /// The creatures among `blockers` that a rule requires to block (CR 509.1c); the declaration names each of them,
-    /// together with the creatures an attacker that needs several blockers must have. Left out while there are none.
+    /// together with the creatures an attacker that needs several blockers must have. A creature listed several times must
+    /// block that many attackers if able ("blocks each attacking creature this turn if able"). Left out while there are
+    /// none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
     pub required: Vec<ObjectId>,
@@ -939,7 +941,7 @@ impl BlockOptions {
                 }
             }
         }
-        self.w8a_capped(&blocks)
+        self.clread22_all_blocks(self.w8a_capped(&blocks))
     }
 
     /// Whether `blocker`, which the declaration `blocks` leaves out, could be added to it without breaking a rule: it

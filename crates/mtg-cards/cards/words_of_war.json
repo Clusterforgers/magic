@@ -10,23 +10,13 @@
         {
           "Activated": {
             "cost": "{1}",
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
               {
                 "Shield": {
                   "when": { "Draw": {} },
                   "by": {
-                    "InsteadNext": [
-                      {
-                        "Reflexive": {
-                          "targets": [{ "what": "AnyTarget" }],
-                          "effects": [
-                            {
-                              "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 2 }
-                            }
-                          ]
-                        }
-                      }
-                    ]
+                    "InsteadNext": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
                   },
                   "duration": "UntilEndOfTurn"
                 }

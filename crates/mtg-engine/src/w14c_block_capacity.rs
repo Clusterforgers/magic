@@ -31,6 +31,46 @@ pub(crate) fn w14c_extra_blocks(state: &GameState, id: ObjectId) -> usize {
         })
 }
 
+impl BlockOptions {
+    /// The next block a creature owes that must block several attackers and is declared at fewer: one of its attackers
+    /// that has the blockers it needs with it and room for it. A creature that blocks nothing yet is not looked at.
+    pub fn clread22_next_block(
+        &self,
+        blocks: &[(ObjectId, ObjectId)],
+    ) -> Option<(ObjectId, ObjectId)> {
+        self.blockers.iter().find_map(|option| {
+            let of = |held: &&(ObjectId, ObjectId)| held.0 == option.object;
+            let wanted = self.required.iter().filter(|id| **id == option.object);
+            let declared = blocks.iter().filter(of).count();
+            if declared == 0 || declared >= wanted.count().min(option.extra + 1) {
+                return None;
+            }
+            let open = |attacker: &&ObjectId| {
+                let held = blocks.iter().filter(|(_, at)| at == *attacker).count();
+                !blocks.contains(&(option.object, **attacker))
+                    && held < self.limit_for(**attacker)
+                    && held + 1 >= self.needed_for(**attacker)
+            };
+            option
+                .can_block
+                .iter()
+                .find(open)
+                .map(|attacker| (option.object, *attacker))
+        })
+    }
+
+    /// `blocks` with every block the creatures that must block several attackers still owe.
+    pub(crate) fn clread22_all_blocks(
+        &self,
+        mut blocks: Vec<(ObjectId, ObjectId)>,
+    ) -> Vec<(ObjectId, ObjectId)> {
+        while let Some(owed) = self.clread22_next_block(&blocks) {
+            blocks.push(owed);
+        }
+        blocks
+    }
+}
+
 /// Checks the pairs of a block declaration: a blocker is named at most once for each attacker and for no more
 /// attackers than its options allow.
 pub(crate) fn w14c_check_pairs(
@@ -108,4 +148,75 @@ pub(crate) fn w14c_blocker_shares(
         }
     }
     shares
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: a creature listed several times as required blocks that many attackers as far as each has room and the blockers it needs, the declaration that leaves one out is refused, and the automatic one is accepted.
+    use rstest::rstest;
+
+    use super::*;
+    use crate::combat::check_blockers;
+    use crate::decision::BlockerOption;
+
+    const GUARD: ObjectId = ObjectId(1);
+    const BEAR: ObjectId = ObjectId(2);
+
+    /// A Guard that may block three attackers (10, 11 and 12) and must block `listed` of them, and a free Bear.
+    fn options(listed: usize, min: &[(u64, usize)], max: &[(u64, usize)]) -> BlockOptions {
+        let named = |limits: &[(u64, usize)]| {
+            limits
+                .iter()
+                .map(|(attacker, count)| (ObjectId(*attacker), *count))
+                .collect()
+        };
+        let can_block = vec![ObjectId(10), ObjectId(11), ObjectId(12)];
+        BlockOptions {
+            blockers: vec![
+                BlockerOption {
+                    object: GUARD,
+                    can_block: can_block.clone(),
+                    extra: 2,
+                },
+                BlockerOption {
+                    object: BEAR,
+                    can_block,
+                    extra: 0,
+                },
+            ],
+            min_blockers: named(min),
+            max_blockers: named(max),
+            required: vec![GUARD; listed],
+            must_be_blocked: Vec::new(),
+            must_be_blocked_by: None,
+            most: None,
+            cant_alone: Vec::new(),
+            joins: Vec::new(),
+        }
+    }
+
+    #[rstest]
+    #[case::one_of_one(1, &[], &[], &[(1, 10)], true)]
+    #[case::none_of_one(1, &[], &[], &[], false)]
+    #[case::two_of_three(3, &[], &[], &[(1, 10), (1, 12)], false)]
+    #[case::three_of_three(3, &[], &[], &[(1, 10), (1, 11), (1, 12)], true)]
+    #[case::the_third_is_full(3, &[], &[(12, 1)], &[(2, 12), (1, 10), (1, 11)], true)]
+    #[case::the_third_has_room(3, &[], &[(12, 2)], &[(2, 12), (1, 10), (1, 11)], false)]
+    #[case::a_menacing_third_alone(3, &[(12, 2)], &[], &[(1, 10), (1, 11)], true)]
+    #[case::a_menacing_third_with_another(3, &[(12, 3)], &[], &[(1, 10), (1, 11)], true)]
+    fn a_creature_blocks_as_many_attackers_as_it_must(
+        #[case] listed: usize,
+        #[case] min: &[(u64, usize)],
+        #[case] max: &[(u64, usize)],
+        #[case] blocks: &[(u64, u64)],
+        #[case] legal: bool,
+    ) {
+        let options = options(listed, min, max);
+        let blocks: Vec<_> = blocks
+            .iter()
+            .map(|(blocker, attacker)| (ObjectId(*blocker), ObjectId(*attacker)))
+            .collect();
+        assert_eq!(check_blockers(&options, &blocks).is_ok(), legal);
+        assert_eq!(check_blockers(&options, &options.legal_blocks()), Ok(()));
+    }
 }

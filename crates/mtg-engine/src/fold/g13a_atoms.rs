@@ -122,6 +122,55 @@ fn g13a_a_creature_attacks_alone_while_no_other_does(
 }
 
 #[rstest]
+#[case::the_only_blocker(&[("Ox", "Bear")], "Ox", true, true)]
+#[case::one_at_two_attackers(&[("Ox", "Bear"), ("Ox", "Wolf")], "Ox", true, true)]
+#[case::two_at_one_attacker(&[("Ox", "Bear"), ("Elk", "Bear")], "Ox", true, false)]
+#[case::two_at_two_attackers(&[("Ox", "Bear"), ("Elk", "Wolf")], "Elk", true, false)]
+#[case::the_attacker(&[("Ox", "Bear")], "Bear", false, false)]
+fn clread22_a_creature_blocks_alone_while_no_other_does(
+    #[case] blocks: &[(&str, &str)],
+    #[case] name: &str,
+    #[case] blocking: bool,
+    #[case] alone: bool,
+) {
+    let mut game = state(
+        vec![vec![], vec![]],
+        vec![
+            vec![creature("Bear", 2, 2), creature("Wolf", 2, 2)],
+            ["Ox", "Elk", "Guest 1"]
+                .map(|name| creature(name, 2, 2))
+                .to_vec(),
+        ],
+    );
+    let attackers = ["Bear", "Wolf"].map(|name| (id(&game, name), AttackTarget::Player(FOE)));
+    let blocks = blocks.iter().map(|(by, at)| (id(&game, by), id(&game, at)));
+    let blocks = blocks.collect();
+    let named = id(&game, name);
+    let events = [
+        Event::StepBegan {
+            step: Step::BeginCombat,
+        },
+        Event::AttackersDeclared {
+            player: ME,
+            attackers: attackers.to_vec(),
+        },
+        Event::BlockersDeclared {
+            player: FOE,
+            blocks,
+        },
+    ];
+    fold(&mut game, &events);
+    assert_eq!(holds(&game, FOE, Pred::Blocking, name), blocking);
+    assert_eq!(holds(&game, FOE, Pred::Clread22BlockingAlone, name), alone);
+    // Its snapshot holds the same once it has left combat.
+    let shot = crate::snapshot::snapshot(&game, named).unwrap();
+    assert_eq!(
+        (shot.blocking, shot.blocking && shot.alone),
+        (blocking, alone)
+    );
+}
+
+#[rstest]
 #[case::its_planeswalker("Liliana", FOE, true)]
 #[case::another_players_planeswalker("Liliana", ME, false)]
 #[case::the_player_not_a_planeswalker("foe", FOE, false)]

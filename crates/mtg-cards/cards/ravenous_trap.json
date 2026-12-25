@@ -11,22 +11,9 @@
           "FreeCast": {
             "condition": {
               "Compare": {
-                "left": {
-                  "Players": {
-                    "PlayersWhere": {
-                      "who": "Opponents",
-                      "test": {
-                        "Compare": {
-                          "left": { "Tallied": { "who": "You", "what": "CardsGraved" } },
-                          "op": "Ge",
-                          "right": 3
-                        }
-                      }
-                    }
-                  }
-                },
+                "left": { "Tallied": { "who": "Opponents", "what": "CardsGraved" } },
                 "op": "Ge",
-                "right": 1
+                "right": 3
               }
             }
           }

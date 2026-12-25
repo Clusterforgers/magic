@@ -550,6 +550,8 @@ pub enum Pred {
     AttackingPlaneswalkerOf(Ref),
     /// Is the only creature attacking ("attacking alone", CR 506.5).
     AttackingAlone,
+    /// Is the only creature blocking ("blocking alone", CR 506.5).
+    Clread22BlockingAlone,
     /// Is attacking a battle.
     AttackingBattle,
     /// Is attacking the player or a planeswalker they control ("whenever an opponent attacks you and/or a planeswalker you

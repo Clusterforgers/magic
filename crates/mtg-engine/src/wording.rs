@@ -246,6 +246,7 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             }
             Pred::AttackingPlayer(Ref::You) => tail.push("attacking you".to_owned()),
             Pred::AttackingAlone => tail.push("attacking alone".to_owned()),
+            Pred::Clread22BlockingAlone => tail.push("blocking alone".to_owned()),
             Pred::AttackingBattle => tail.push("attacking a battle".to_owned()),
             Pred::AttackingPlayerOrPlaneswalker(Ref::You) => {
                 tail.push("attacking you or a planeswalker you control".to_owned());

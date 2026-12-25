@@ -95,20 +95,23 @@ impl Scope<'_> {
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?
             }
-            Pred::AttackingAlone => {
-                let attackers = self.state.combat().attackers();
-                attackers.len() == 1 && attackers.iter().all(|a| a.object() == reference.id)
-            }
+            // What it was while it was in combat is what counts once it has left, whoever died with it (CR 608.2h).
+            Pred::AttackingAlone => seen.shot.map_or_else(
+                || self.state.combat().is_attacking_alone(reference.id),
+                |shot| shot.alone && shot.attacking.is_some(),
+            ),
+            Pred::Clread22BlockingAlone => seen.shot.map_or_else(
+                || self.state.combat().is_blocking_alone(reference.id),
+                |shot| shot.alone && shot.blocking,
+            ),
             Pred::AttackingPlayerOrPlaneswalker(who) => {
                 self.g13d_attacking_player_or_planeswalker(who, reference)?
             }
             Pred::AttackingBattle => self.rmt8_attacking_battle(reference)?,
-            Pred::Blocking => self
-                .state
-                .combat()
-                .attackers()
-                .iter()
-                .any(|a| a.blockers().contains(&reference.id)),
+            Pred::Blocking => seen.shot.map_or_else(
+                || self.state.combat().is_blocking(reference.id),
+                |shot| shot.blocking,
+            ),
             Pred::Unblocked => self.state.combat().is_unblocked(self.state, reference.id),
             Pred::Blocked => self.state.combat().is_blocked(reference.id),
             Pred::TopOfLibrary => self.fe1a_library_end(reference, seen, true),

@@ -14,17 +14,12 @@
             "targets": [{ "what": "AnyTarget" }],
             "effects": [
               {
-                "DealDamage": {
-                  "to": { "Target": 0 },
-                  "amount": { "When": { "condition": "Kicked", "then": 0, "otherwise": 3 } }
-                }
-              },
-              {
                 "If": {
                   "condition": "Kicked",
                   "then": [
                     { "DealDamage": { "to": { "Target": 0 }, "amount": 10, "unpreventable": true } }
-                  ]
+                  ],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 3 } }]
                 }
               }
             ]

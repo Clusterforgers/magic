@@ -1364,6 +1364,7 @@ impl<'a> Walker<'a> {
             | Pred::NthCastThisTurn(_)
             | Pred::Attacking
             | Pred::AttackingAlone
+            | Pred::Clread22BlockingAlone
             | Pred::AttackingBattle
             | Pred::Blocking
             | Pred::Unblocked

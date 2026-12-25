@@ -48,16 +48,7 @@
                     "AnyOf": [
                       { "SharesColor": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                       {
-                        "Test": {
-                          "left": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
-                          "op": "Eq",
-                          "right": {
-                            "Total": {
-                              "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
-                              "stat": "ManaValue"
-                            }
-                          }
-                        }
+                        "SharesManaValue": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] }
                       }
                     ]
                   }

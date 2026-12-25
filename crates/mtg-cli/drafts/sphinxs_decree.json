@@ -11,20 +11,28 @@
           "Spell": {
             "effects": [
               {
-                "Rule": {
-                  "rule": {
-                    "Cant": {
-                      "who": {
-                        "PlayersWhere": { "who": "Opponents", "test": { "Among": "ActivePlayer" } }
-                      },
-                      "action": {
-                        "Cast": {
-                          "filter": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
-                        }
+                "RepeatEach": {
+                  "over": "Opponents",
+                  "as": "foe",
+                  "effects": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "Cant": {
+                            "who": { "Bound": "foe" },
+                            "action": {
+                              "Cast": {
+                                "filter": [
+                                  { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "duration": "TheirNextTurn"
                       }
                     }
-                  },
-                  "duration": "UntilYourNextTurn"
+                  ]
                 }
               }
             ]

@@ -2948,6 +2948,7 @@ impl<'a> Scope<'a> {
             | Pred::AttackingPlayer(_)
             | Pred::AttackingPlaneswalkerOf(_)
             | Pred::AttackingAlone
+            | Pred::Clread22BlockingAlone
             | Pred::AttackingBattle
             | Pred::AttackingPlayerOrPlaneswalker(_)
             | Pred::Blocking

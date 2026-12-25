@@ -316,6 +316,22 @@ impl CombatState {
         self.attackers.iter().any(|a| a.object == id && a.blocked)
     }
 
+    /// Whether `id` is a blocking creature.
+    pub(crate) fn is_blocking(&self, id: ObjectId) -> bool {
+        self.attackers.iter().any(|a| a.blockers.contains(&id))
+    }
+
+    /// Whether `id` attacks and no other creature does (CR 506.5).
+    pub(crate) fn is_attacking_alone(&self, id: ObjectId) -> bool {
+        matches!(self.attackers.as_slice(), [only] if only.object == id)
+    }
+
+    /// Whether `id` blocks and no other creature does (CR 506.5), whichever attackers it blocks.
+    pub(crate) fn is_blocking_alone(&self, id: ObjectId) -> bool {
+        let mut blocking = self.attackers.iter().flat_map(|a| &a.blockers).peekable();
+        blocking.peek().is_some() && blocking.all(|blocker| *blocker == id)
+    }
+
     /// The band the attacker `id` is in (CR 702.22c).
     pub fn band_of(&self, id: ObjectId) -> Option<&[ObjectId]> {
         self.bands
@@ -790,9 +806,10 @@ pub(crate) fn block_options(state: &GameState, player: PlayerId) -> BlockOptions
         .filter(|option| !crate::block_tax::costs_to_block(state, option))
         .map(|option| option.object)
         .filter(|object| !crate::r286_joins::r286_bound(&joins, *object))
-        .filter(|object| {
-            forced.contains(object)
-                || (must_block(state, *object) && !cant_block_alone(state, *object))
+        .flat_map(|object| {
+            let named = forced.iter().filter(|held| **held == object).count();
+            let any = must_block(state, object) && !cant_block_alone(state, object);
+            std::iter::repeat_n(object, named.max(usize::from(any)))
         })
         .collect();
     let by_kind = crate::r5502_blocked_by_one::r5502_blocked_by_one(state, &blockers);
@@ -898,7 +915,8 @@ fn cant_block_alone_of(state: &GameState, blockers: &[BlockerOption]) -> Vec<Obj
 
 /// Applies the requirements that name attackers to the blockers (`offered` holds every attacker some blocker is offered): a creature that must block an attacker it could block
 /// is offered that attacker (or those) only, and the attackers that must be blocked by some creature are listed.
-/// Returns those attackers and the creatures so bound. A creature that can't block alone is bound by nothing.
+/// Returns those attackers and the creatures so bound, each once for every attacker it must block. A creature that
+/// can't block alone is bound by nothing.
 fn name_requirements(
     state: &GameState,
     offered: &BTreeSet<ObjectId>,
@@ -928,7 +946,8 @@ fn name_requirements(
         }
         option.can_block.retain(|attacker| named.contains(attacker));
         option.extra = option.extra.min(option.can_block.len().saturating_sub(1));
-        forced.push(option.object);
+        // It blocks as many of them as it may, so it is listed once for each (CR 509.1c).
+        forced.extend(std::iter::repeat_n(option.object, option.extra + 1));
     }
     some.retain(|attacker| {
         blockers
@@ -1019,6 +1038,9 @@ pub(crate) fn check_blockers(
                 && options.could_join(*required, answer)
         })
     {
+        return Err(IllegalAnswer::Required("blocker"));
+    }
+    if options.clread22_next_block(answer).is_some() {
         return Err(IllegalAnswer::Required("blocker"));
     }
     if options.unmet_must_be_blocked(answer)

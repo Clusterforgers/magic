@@ -15,15 +15,15 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Count": [{ "OwnedBy": "You" }, { "In": "Graveyard" }] },
-                      "op": "Lt",
+                      "left": { "Count": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
+                      "op": "Ge",
                       "right": 7
                     }
                   },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 4 } }],
-                  "otherwise": [
+                  "then": [
                     { "DealDamage": { "to": { "Target": 0 }, "amount": 6, "unpreventable": true } }
-                  ]
+                  ],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 4 } }]
                 }
               }
             ]
