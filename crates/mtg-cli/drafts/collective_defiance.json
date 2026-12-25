@@ -21,9 +21,7 @@
                         {
                           "Discard": {
                             "who": { "Target": 0 },
-                            "count": {
-                              "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }]
-                            },
+                            "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
                             "as": "discarded"
                           }
                         },

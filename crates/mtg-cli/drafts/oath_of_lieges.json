@@ -43,9 +43,7 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": {
-                        "Count": [{ "Type": "Land" }, { "ControlledBy": { "Target": 0 } }]
-                      },
+                      "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": { "Target": 0 } }] },
                       "op": "Gt",
                       "right": { "Count": [{ "Type": "Land" }, { "ControlledBy": "ActivePlayer" }] }
                     }

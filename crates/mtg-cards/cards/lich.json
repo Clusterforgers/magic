@@ -44,9 +44,7 @@
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
             "effects": [{ "LoseGame": {} }]
           }
         }

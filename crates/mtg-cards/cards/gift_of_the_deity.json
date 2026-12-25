@@ -11,10 +11,7 @@
         {
           "Static": {
             "affected": "Attached",
-            "mods": [
-              { "ModifyPT": { "power": 1, "toughness": 1 } },
-              { "AddKeyword": "Deathtouch" }
-            ],
+            "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }, { "AddKeyword": "Deathtouch" }],
             "condition": {
               "Matches": { "subject": "Attached", "selector": [{ "Color": "Black" }] }
             }

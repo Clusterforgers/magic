@@ -159,5 +159,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (an1) Animations beyond the table feedback (`docs/web.md`)
 - [ ] (pp1) A performance profile on real hardware with real card art
 - [ ] (p1b) A death re-derives the layers only when an effect reads it (`layers.rs` `leaves_alone`, `crowded_turn.rs`)
+- [ ] (lp1) Two rounds of a blink loop compare equal, so it is offered as a loop (CR 732.2a; two Felidar Guardians): `relative` in `loops/watch.rs` makes ids relative and leaves the counter of an `ObjectRef`
 - [ ] (cf1a) A pass on a board of 80 permanents answers under 250 ms: a batch of 180 events works the layers out after each event, for the control check in combat among others (`bot_campaign 4 100056 --games 1`: 301 ms, `6 100038`: 339 ms)
 - [ ] (ts1q) The pass-read games of `mtg-server` (`running/pass_reads.rs`) take back a block a bot cannot pay for, as the `mtg-protocol` games do

@@ -160,7 +160,7 @@ fn a_card_in_the_graveyard_that_pays_to_return(#[case] clause: &str, #[case] rea
 
 fn landfall(then: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":[{{"Type":"Land"}},{{"ControlledBy":"You"}}],"to":"Battlefield"}}}},"targets":[{{"what":{{"Object":[{{"In":"Graveyard"}},{{"OwnedBy":"You"}},{{"AnyOf":[{{"Type":"Artifact"}},{{"Type":"Battle"}},{{"Type":"Creature"}},{{"Type":"Enchantment"}},{{"Type":"Planeswalker"}}]}}]}}}}],"effects":[{{"If":{{"condition":{{"Matches":{{"subject":"Triggering","selector":[{{"Subtype":"{then}"}}]}}}},"then":[{{"May":{{"effects":[{{"Move":{{"what":{{"Target":0}},"to":{{"Battlefield":{{}}}}}}}}]}}}}],"otherwise":[{{"May":{{"effects":[{{"Move":{{"what":{{"Target":0}},"to":"Hand"}}}}]}}}}]}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":[{{"Type":"Land"}},{{"ControlledBy":"You"}}],"to":"Battlefield"}}}},"targets":[{{"what":{{"Object":[{{"AnyOf":[{{"Type":"Artifact"}},{{"Type":"Battle"}},{{"Type":"Creature"}},{{"Type":"Enchantment"}},{{"Type":"Land"}},{{"Type":"Planeswalker"}}]}},{{"Not":{{"Type":"Land"}}}},{{"In":"Graveyard"}},{{"OwnedBy":"You"}}]}}}}],"effects":[{{"If":{{"condition":{{"Matches":{{"subject":"Triggering","selector":[{{"Subtype":"{then}"}}]}}}},"then":[{{"May":{{"effects":[{{"Move":{{"what":{{"Target":0}},"to":{{"Battlefield":{{}}}}}}}}]}}}}],"otherwise":[{{"May":{{"effects":[{{"Move":{{"what":{{"Target":0}},"to":"Hand"}}}}]}}}}]}}}}]}}}}"#
     )
 }
 

@@ -13,6 +13,7 @@
             "cost": [
               { "TapPermanents": { "filter": [{ "Type": "Creature" }, { "Is": "Attached" }] } }
             ],
+            "condition": { "Matches": { "subject": "Attached", "selector": ["Untapped"] } },
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }, { "Not": { "Is": "Attached" } }] } }
             ],
@@ -24,8 +25,7 @@
                   "duration": "UntilEndOfTurn"
                 }
               }
-            ],
-            "condition": { "Matches": { "subject": "Attached", "selector": ["Untapped"] } }
+            ]
           }
         }
       ]

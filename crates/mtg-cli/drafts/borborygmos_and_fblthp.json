@@ -19,9 +19,7 @@
               { "Draw": {} },
               {
                 "Discard": {
-                  "count": {
-                    "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }, { "Type": "Land" }]
-                  },
+                  "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }, { "Type": "Land" }] },
                   "filter": [{ "Type": "Land" }],
                   "optional": true,
                   "as": "discarded"

@@ -34,12 +34,12 @@
             "cost": [
               { "TapPermanents": { "filter": [{ "Type": "Creature" }, { "Is": "Attached" }] } }
             ],
+            "condition": { "Matches": { "subject": "Attached", "selector": ["Untapped"] } },
             "targets": [{ "what": "AnyTarget" }],
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
               { "PutCounters": { "on": "Attached", "counter": { "Other": "-0/-1" } } }
-            ],
-            "condition": { "Matches": { "subject": "Attached", "selector": ["Untapped"] } }
+            ]
           }
         }
       ]

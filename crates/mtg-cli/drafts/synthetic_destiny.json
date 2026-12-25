@@ -34,9 +34,7 @@
                               "revealed_as": "revealed3"
                             }
                           },
-                          {
-                            "Move": { "what": { "Bound": "found2" }, "to": { "Battlefield": {} } }
-                          },
+                          { "Move": { "what": { "Bound": "found2" }, "to": { "Battlefield": {} } } },
                           {
                             "Move": {
                               "what": { "Bound": "revealed3" },

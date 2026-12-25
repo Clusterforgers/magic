@@ -97,16 +97,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
         "vigilance until end of combat stands for the rule (docs/cards-backlog.md)",
     ),
     (
-        "Lagrella, the Magpie",
-        "under your control",
-        "no trigger knows a card as it comes back (docs/cards-backlog.md)",
-    ),
-    (
-        "Lagrella, the Magpie",
-        "+1/+1 counter",
-        "no trigger knows a card as it comes back (docs/cards-backlog.md)",
-    ),
-    (
         "Heirloom Epic",
         "cost {4}",
         "`CreaturesHelpPay` has the four",
