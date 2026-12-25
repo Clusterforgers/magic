@@ -441,6 +441,7 @@ fn too_many_or_too_few(text: &Text, rules: &Value, found: &mut Vec<String>) {
 }
 
 /// The shapes a word of the text makes wrong.
+#[expect(clippy::too_many_lines, reason = "one case after the other")]
 fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
     let mut report = |wrong: bool, message: &str| {
         if wrong {
