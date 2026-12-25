@@ -34,8 +34,9 @@ use crate::registry::{Registry, ResumeReport};
 use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
-    api, bulk_reads, client_errors, deck_groups, decks, delves, favourites, fix_marks, lobbies,
-    my_games, precon_api, prefs, printings, reads, stats, tournaments, tutorial, ws,
+    api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites, feedback,
+    fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, stats, tournaments,
+    tutorial, ws,
 };
 
 struct Inner {
@@ -186,6 +187,10 @@ impl Server {
         };
         let auth = Auth::new(&config.auth, Some(pool.clone()));
         auth.sync_admin()
+            .await
+            .map_err(|error| RecordError::Unavailable(error.to_string()))?;
+        feedback::FeedbackRepo::new(pool.clone())
+            .set_review(config.feedback_review)
             .await
             .map_err(|error| RecordError::Unavailable(error.to_string()))?;
         let tournaments = Tournaments::new(pool.clone());
@@ -420,6 +425,37 @@ fn account_routes() -> Router<AppState> {
         .route("/api/admin/games/{id}/end", post(crate::admin_games::end))
 }
 
+/// The feedback routes: a writer's own pieces and the planned titles, and the admin's reading and planning.
+fn feedback_routes() -> Router<AppState> {
+    Router::new()
+        .route("/api/feedback", get(feedback::mine).post(feedback::send))
+        .route("/api/feedback/{id}", delete(feedback::take_back))
+        .route("/api/feedback/planned", get(feedback::planned))
+        .route(
+            "/api/feedback/planned/{id}/me-too",
+            put(feedback::me_too).delete(feedback::not_me),
+        )
+        .route("/api/admin/card-marks", get(card_marks::list))
+        .route(
+            "/api/admin/card-marks/{account}",
+            delete(card_marks::take_back),
+        )
+        .route("/api/admin/feedback", get(feedback::admin_list))
+        .route(
+            "/api/admin/feedback/friends/{account}",
+            put(feedback::vouch).delete(feedback::unvouch),
+        )
+        .route("/api/admin/feedback/{id}/plan", post(feedback::plan))
+        .route("/api/admin/feedback/{id}/not-now", post(feedback::not_now))
+        .route("/api/admin/feedback/{id}/reopen", post(feedback::reopen))
+        .route("/api/admin/feedback/plans", get(feedback::admin_plans))
+        .route("/api/admin/feedback/plans/{id}/done", post(feedback::done))
+        .route(
+            "/api/admin/feedback/closed/{account}",
+            put(feedback::close).delete(feedback::open),
+        )
+}
+
 /// The Delves routes: the content the web draws, the player's runs, creating, joining by code and acting.
 fn delve_routes() -> Router<AppState> {
     Router::new()
@@ -576,6 +612,7 @@ pub(crate) fn router(state: AppState) -> Router {
         .route("/api/tutorial/end", post(tutorial::end))
         .merge(game_routes())
         .merge(account_routes())
+        .merge(feedback_routes())
         .merge(delve_routes())
         .merge(tournament_routes())
         .merge(stats_routes())

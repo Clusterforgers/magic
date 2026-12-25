@@ -3,7 +3,7 @@
 //! (`/api/decks`), of the fix-mark endpoints (`/api/fix-marks`), of the read endpoints
 //! (`/api/reads`), of the precon endpoints
 //! (`/api/precons`), of the game browser (`/api/lobbies`, joining) and of tournaments
-//! (`/api/tournaments`), of Delves (`/api/delves`) of the player statistics (`/api/stats`) and of the admin's games (`/api/admin/games`), with TypeScript bindings.
+//! (`/api/tournaments`), of Delves (`/api/delves`) of the player statistics (`/api/stats`) and of the admin's games (`/api/admin/games`) and of players' feedback (`/api/feedback`), with TypeScript bindings.
 //!
 //! These are the REST types the web takes from the generated bindings. The body of
 //! `POST /api/games` is still written by hand on both sides.
@@ -17,6 +17,7 @@ mod deck_groups;
 mod decks;
 mod delves;
 mod favourites;
+mod feedback;
 mod fix_marks;
 mod lobbies;
 mod precons;
@@ -68,8 +69,18 @@ pub use delves::{
     DelveLeaderboard, DelveList, DelveOptionView, DelveSummary, DelveView,
 };
 pub use favourites::FavouritePrecons;
+pub use feedback::{
+    AccountCardMarks, AccountCardMarksList, AdminFeedback, AdminFeedbackList, AdminPlan,
+    AdminPlanList, FEEDBACK_PAGE_ROWS, FeedbackBody, FeedbackContext, FeedbackCounts,
+    FeedbackErrorCode, FeedbackKind, FeedbackMark, FeedbackPage, FeedbackReview, FeedbackState,
+    MAX_FEEDBACK_CHARS, MAX_FEEDBACK_OPEN, MAX_FEEDBACK_OPEN_PER_USER, MAX_FEEDBACK_PER_DAY,
+    MAX_FEEDBACK_REASON_CHARS, MAX_FEEDBACK_TITLE_CHARS, MAX_FEEDBACK_VERSION_CHARS,
+    MIN_FEEDBACK_TITLE_CHARS, MyFeedback, MyFeedbackList, NotNowBody, PlanDoneBody,
+    PlanFeedbackBody, PlannedFeedback, PlannedFeedbackList,
+};
 pub use fix_marks::{
-    FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_USER, MAX_FIX_NOTE_CHARS,
+    FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_DAY, MAX_FIX_MARKS_PER_USER,
+    MAX_FIX_NOTE_CHARS,
 };
 pub use lobbies::{
     ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, HostInvite, HostInvites,

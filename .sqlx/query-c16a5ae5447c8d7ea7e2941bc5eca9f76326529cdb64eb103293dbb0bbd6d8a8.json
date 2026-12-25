@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE feedback SET plan_id = NULL, reason = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c16a5ae5447c8d7ea7e2941bc5eca9f76326529cdb64eb103293dbb0bbd6d8a8"
+}

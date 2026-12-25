@@ -1,0 +1,236 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.id, f.user_id, u.username, (c.user_id IS NOT NULL) AS \"closed!\",\n                      (u.is_admin OR EXISTS (SELECT 1 FROM feedback_friends k WHERE k.user_id = f.user_id)) AS \"friend!\", f.kind, f.first, f.second, f.page,\n                      f.release, f.width, f.height, f.game, f.turn, f.step, f.marks, f.reason,\n                      (p.id IS NOT NULL) AS \"planned!\", (p.done_in IS NOT NULL) AS \"done!\",\n                      to_char(f.made_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"created_at!\"\n               FROM feedback f\n               JOIN users u ON u.id = f.user_id\n               LEFT JOIN feedback_closed c ON c.user_id = f.user_id\n               LEFT JOIN feedback_plans p ON p.id = f.plan_id\n               WHERE NOT f.taken_back\n                 AND CASE $1::text\n                       WHEN 'new' THEN f.plan_id IS NULL AND f.reason IS NULL AND c.user_id IS NULL\n                       WHEN 'not_now' THEN f.reason IS NOT NULL\n                       WHEN 'closed' THEN c.user_id IS NOT NULL\n                       ELSE f.plan_id = $2::uuid\n                     END\n                 AND ($3::text IS NULL OR f.kind = $3)\n                 AND ($4::text IS NULL OR f.page = $4)\n                 AND ($5::uuid IS NULL OR f.seq < (SELECT b.seq FROM feedback b WHERE b.id = $5))\n               ORDER BY f.seq DESC LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "username",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "closed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "friend!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "first",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "first"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "second",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "second"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "page",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "page"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "release",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "release"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "width",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "width"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "height",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "height"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "game",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "game"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "turn",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "turn"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "step",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "step"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "marks",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "marks"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "planned!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "done!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "created_at!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e3d0fa80da9b9312471ad3273ac64ec7bf9df2712768aeac2edae99c16210fbd"
+}

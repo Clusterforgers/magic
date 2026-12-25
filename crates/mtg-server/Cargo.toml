@@ -33,6 +33,7 @@ tokio = { workspace = true, features = ["fs", "net", "signal"] }
 tower-http.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+unicode-normalization.workspace = true
 uuid = { workspace = true, features = ["v4"] }
 
 [lints]

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM feedback_plans p WHERE p.id = $1\n                 AND NOT EXISTS (SELECT 1 FROM feedback f WHERE f.plan_id = p.id)\n                 AND NOT EXISTS (SELECT 1 FROM feedback_me_too m WHERE m.plan_id = p.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "abba57030a6e35576bf09a1bb3e48fb1ab6220399a9dab825e975c821fcf5f60"
+}

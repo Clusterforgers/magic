@@ -2,7 +2,7 @@
 
 use crate::common;
 
-use mtg_db::{DbError, FixMarkRepo, MAX_NOTE_CHARS, Marked, RankedMark};
+use mtg_db::{DbError, FixMarkRepo, MAX_NOTE_CHARS, MarkLimits, Marked, RankedMark};
 use mtg_import::ids::OracleId;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -11,6 +11,14 @@ use common::{oracle_of, seeded};
 
 fn user(n: u128) -> Uuid {
     Uuid::from_u128(n)
+}
+
+/// Room for `held` marks and no limit for the day.
+fn held(held: u32) -> MarkLimits {
+    MarkLimits {
+        held,
+        per_day: None,
+    }
 }
 
 /// The marks of the ranking as `(name, count)`.
@@ -214,15 +222,20 @@ async fn an_account_at_its_cap_marks_no_new_card_but_still_changes_a_note(pool: 
         oracle_of("Mountain"),
     );
     for card in [&bolt, &ring] {
-        let made = repo.mark_within(user(1), card, None, 2).await.unwrap();
+        let made = repo
+            .mark_within(user(1), card, None, held(2))
+            .await
+            .unwrap();
         assert!(matches!(made, Marked::Mark(_)), "{made:?}");
     }
     assert_eq!(
-        repo.mark_within(user(1), &mountain, None, 2).await.unwrap(),
+        repo.mark_within(user(1), &mountain, None, held(2))
+            .await
+            .unwrap(),
         Marked::LimitReached
     );
     let renoted = repo
-        .mark_within(user(1), &bolt, Some("new note"), 2)
+        .mark_within(user(1), &bolt, Some("new note"), held(2))
         .await
         .unwrap();
     assert!(
@@ -230,13 +243,20 @@ async fn an_account_at_its_cap_marks_no_new_card_but_still_changes_a_note(pool: 
         "{renoted:?}"
     );
     assert!(matches!(
-        repo.mark_within(user(2), &mountain, None, 2).await.unwrap(),
+        repo.mark_within(user(2), &mountain, None, held(2))
+            .await
+            .unwrap(),
         Marked::Mark(_)
     ));
     assert_eq!(
-        repo.mark_within(user(3), &OracleId(Uuid::from_u128(9).to_string()), None, 2)
-            .await
-            .unwrap(),
+        repo.mark_within(
+            user(3),
+            &OracleId(Uuid::from_u128(9).to_string()),
+            None,
+            held(2)
+        )
+        .await
+        .unwrap(),
         Marked::NoCard
     );
     assert_eq!(repo.list(user(1)).await.unwrap().len(), 2);
@@ -247,9 +267,9 @@ async fn racing_marks_never_pass_the_cap(pool: PgPool) {
     let repo = seeded(pool).await.fix_marks();
     let [a, b, c] = ["Lightning Bolt", "Sol Ring", "Mountain"].map(oracle_of);
     let (x, y, z) = tokio::join!(
-        repo.mark_within(user(1), &a, None, 2),
-        repo.mark_within(user(1), &b, None, 2),
-        repo.mark_within(user(1), &c, None, 2),
+        repo.mark_within(user(1), &a, None, held(2)),
+        repo.mark_within(user(1), &b, None, held(2)),
+        repo.mark_within(user(1), &c, None, held(2)),
     );
     let results = [x.unwrap(), y.unwrap(), z.unwrap()];
     let made = results

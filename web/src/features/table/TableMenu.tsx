@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import { Switch } from '@/components/ui/switch'
 import { parseChoice, useTheme } from '@/hooks/useTheme'
 import type { ThemeChoice } from '@/hooks/useTheme'
+import { TableFeedback } from '@/features/feedback/TableFeedback'
 import { usePlay } from '@/features/game/gameContext'
 import { DeckListDialog, DeckListMenu } from './DeckListDialog'
 import { hasMore } from './deckLists'
@@ -65,7 +66,7 @@ const MODE_WORDS: Record<TableMode, string> = { boss: 'Boss', grid: 'Grid', focu
 /**
  * The table menu at the right of the top bar: the layout (grid or focus, and following the turn), the theme, the card
  * images, the "Show lands" switch (`landPrefs.ts`), the order of the hand (on a phone its only place), the deck lists
- * the viewer may look through (`DeckListDialog`) and
+ * the viewer may look through (`DeckListDialog`), Feedback and
  * Concede. A panel, not a list of commands, since it holds controls that keep their state.
  */
 export function TableMenu({
@@ -186,6 +187,7 @@ export function TableMenu({
               />
             </Section>
           ) : null}
+          <TableFeedback onOpen={() => onOpenChange(false)} />
           {concede ? (
             <Button
               variant="outline"

@@ -12,6 +12,7 @@ use sqlx::PgPool;
 use thiserror::Error;
 
 use crate::credentials::Username;
+use crate::feedback::FeedbackRepo;
 use crate::secret::TokenDigest;
 use crate::user_id::UserId;
 
@@ -157,6 +158,11 @@ impl Accounts {
             username: row.username,
             is_admin: row.is_admin,
         }))
+    }
+
+    /// The feedback beside these accounts.
+    pub(crate) fn feedback(&self) -> FeedbackRepo {
+        FeedbackRepo::new(self.pool.clone())
     }
 
     /// Makes the accounts whose usernames are among `names` (ignoring case) the admins and every other account

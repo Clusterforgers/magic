@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as DecksRouteImport } from './routes/decks'
 import { Route as DelvesRouteImport } from './routes/delves'
+import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LoginRouteImport } from './routes/login'
@@ -74,6 +75,11 @@ const DecksRoute = DecksRouteImport.update({
 const DelvesRoute = DelvesRouteImport.update({
   id: '/delves',
   path: '/delves',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesRoute = GamesRouteImport.update({
@@ -292,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/accounts': typeof AccountsRoute
   '/decks': typeof DecksRoute
   '/delves': typeof DelvesRoute
+  '/feedback': typeof FeedbackRoute
   '/games': typeof GamesRoute
   '/learn': typeof LearnRoute
   '/login': typeof LoginRoute
@@ -340,6 +347,7 @@ export interface FileRoutesByTo {
   '/accounts': typeof AccountsRoute
   '/decks': typeof DecksRoute
   '/delves': typeof DelvesRoute
+  '/feedback': typeof FeedbackRoute
   '/games': typeof GamesRoute
   '/learn': typeof LearnRoute
   '/login': typeof LoginRoute
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/accounts': typeof AccountsRoute
   '/decks': typeof DecksRoute
   '/delves': typeof DelvesRoute
+  '/feedback': typeof FeedbackRoute
   '/games': typeof GamesRoute
   '/learn': typeof LearnRoute
   '/login': typeof LoginRoute
@@ -439,6 +448,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/decks'
     | '/delves'
+    | '/feedback'
     | '/games'
     | '/learn'
     | '/login'
@@ -487,6 +497,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/decks'
     | '/delves'
+    | '/feedback'
     | '/games'
     | '/learn'
     | '/login'
@@ -535,6 +546,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/decks'
     | '/delves'
+    | '/feedback'
     | '/games'
     | '/learn'
     | '/login'
@@ -584,6 +596,7 @@ export interface RootRouteChildren {
   AccountsRoute: typeof AccountsRoute
   DecksRoute: typeof DecksRoute
   DelvesRoute: typeof DelvesRoute
+  FeedbackRoute: typeof FeedbackRoute
   GamesRoute: typeof GamesRoute
   LearnRoute: typeof LearnRoute
   LoginRoute: typeof LoginRoute
@@ -656,6 +669,13 @@ declare module '@tanstack/react-router' {
       path: '/delves'
       fullPath: '/delves'
       preLoaderRoute: typeof DelvesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games': {
@@ -960,6 +980,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsRoute: AccountsRoute,
   DecksRoute: DecksRoute,
   DelvesRoute: DelvesRoute,
+  FeedbackRoute: FeedbackRoute,
   GamesRoute: GamesRoute,
   LearnRoute: LearnRoute,
   LoginRoute: LoginRoute,

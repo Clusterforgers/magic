@@ -186,6 +186,12 @@ function stats([what, one, other]) {
   return found === undefined ? notFound : [200, found]
 }
 
+/** What is planned already, as every player reads it. */
+const PLANNED = [
+  { id: 'plan-1', title: 'A sound when your turn starts', kind: 'idea', mine: false },
+  { id: 'plan-2', title: 'Sort decks by colour', kind: 'idea', mine: false },
+]
+
 /** Two of the circle: the fixture's own answer, else what the first holds about the other. */
 function between(one, other) {
   const listed = STATS.between[`${one}/${other}`]
@@ -225,6 +231,7 @@ export function account({ signedIn = true } = {}) {
     deck('d3', 'Atraxa Superfriends', 'commander', 100, 20),
   ]
   const views = new Map()
+  const said = []
   const guest = [401, { error: 'unauthenticated', message: 'sign in first' }]
   return {
     answer(method, path, body) {
@@ -233,6 +240,24 @@ export function account({ signedIn = true } = {}) {
         return signedIn ? [200, { id: 'ada', username: 'Ada', is_admin: false }] : guest
       if (!signedIn) return null
       if (path.startsWith('/api/stats/')) return stats(path.slice('/api/stats/'.length).split('/'))
+      if (/^\/api\/feedback\/planned\/.+\/me-too$/.test(path)) return [204, null]
+      if (path === '/api/feedback/planned') return [200, { planned: PLANNED }]
+      if (path === '/api/feedback') {
+        if (method === 'POST')
+          said.unshift({
+            id: `said-${said.length}`,
+            me_too: false,
+            kind: body.kind,
+            first: body.first,
+            second: body.second ?? '',
+            created_at: ago(0),
+            state: 'new',
+            title: null,
+            reason: null,
+            done_in: null,
+          })
+        return [method === 'POST' ? 201 : 200, { left_today: 5 - said.length, closed: false, items: said }]
+      }
       if (path === '/api/me/games') return [200, { games: GAMES }]
       if (path.endsWith('/replay')) return [200, FILM.replay]
       if (path.endsWith('/replay/head')) return [200, FILM.head]

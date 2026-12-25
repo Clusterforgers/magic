@@ -17,6 +17,10 @@ const TIME_LINE = '09365c479'
 const END_MOMENTS = '974e0a7a1'
 const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers'
 
+/** The commits from which players give feedback, and a planned title that looks alike takes a "Me too". */
+const FEEDBACK = 'db4da6bf4'
+const FEEDBACK_PLANNED = '7d5bd8be4'
+
 export const SCREENS = [
   {
     id: 'create-game',
@@ -338,6 +342,53 @@ export const SCREENS = [
     ],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,
+  },
+  // Feedback: a sentence from the start page, and one in the middle of a turn that waits for you.
+  {
+    id: 'feedback-send',
+    goal: 'Tell the people who make this that you would like a dark playmat. Your own words are enough.',
+    asks: /feedback|account|play|menu|write|like/i,
+    weight: 1,
+    path: '/',
+    account: {},
+    ways: [
+      {
+        name: 'the window',
+        since: FEEDBACK,
+        steps: [
+          'button Signed in as*',
+          'menuitem Feedback',
+          'button An idea',
+          'field What would you like? = a dark playmat',
+          'button Send',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ page }) => page.getByText('Sent. Thank you.').isVisible(),
+  },
+  {
+    id: 'feedback-me-too',
+    goal: 'Say that you would like to hear a sound when your turn starts.',
+    asks: /feedback|account|play|menu|write|like/i,
+    weight: 1,
+    path: '/',
+    account: {},
+    ways: [
+      {
+        name: 'me too',
+        since: FEEDBACK_PLANNED,
+        steps: [
+          'button Signed in as*',
+          'menuitem Feedback',
+          'button An idea',
+          'field What would you like? = sound when my turn starts',
+          'button Me too',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ page }) => page.getByText('Counted with the others.').isVisible(),
   },
   {
     id: 'stats-nemesis',

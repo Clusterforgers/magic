@@ -50,6 +50,9 @@ const PILES_READ = 'fdfb4a003'
 /** The commit from which a press on a commander damage chip says whose damage it is. */
 const DAMAGE_SAID = 'fdfb4a003'
 
+/** The commit from which players give feedback. */
+const FEEDBACK = 'db4da6bf4'
+
 const shown = async (page, selector, words) =>
   (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0
 
@@ -1217,6 +1220,34 @@ const FLOWS = [
     done: ({ view }) => on(view, 'Grizzly Bears', 2)[0]?.power === 5,
   },
   // A table watched without a seat
+  {
+    id: 'feedback-table',
+    goal: 'You looked for a button that takes a tapped land back and found none. Tell the people who make this, in a few words.',
+    asks: /cast|play|turn|spell|land/i,
+    weight: 1,
+    kinds: ['Priority'],
+    account: {},
+    table: duel({ hand: ['Forest', 'Grizzly Bears'], battlefield: ['Forest*2'] }, { hand: ['Forest'] }),
+    ways: [
+      {
+        name: 'the window',
+        since: FEEDBACK,
+        steps: [
+          'button Table menu',
+          'button Feedback',
+          'button Hard to use',
+          'field What did you want to do? = undo a tapped land',
+          'button Send',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    // The question at the table is still there, unanswered.
+    done: async ({ page, view }) =>
+      view.turn.step === 'Main1' &&
+      on(view, 'Forest', 0).length === 2 &&
+      (await page.getByText('Sent. Thank you.').isVisible()),
+  },
   {
     id: 'watch-graveyard',
     goal: "You are watching. Look through the cards in Bo's graveyard.",

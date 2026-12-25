@@ -315,11 +315,23 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 - Facts read once stay in memory (at most 5,000 games); who sat where, usernames and the sharing switch (`users.show_stats`) are read for every request, so a switch or a removed account counts at once.
 - 401 without a session, 404 for an account that is not to be seen and for one that does not exist, 429 past `AttemptLimits::stats_requests_per_user`, 503 without a database.
 
+### Feedback
+
+`feedback.rs` (routes), `feedback/text.rs` (cleaning), `feedback/marks.rs` ("Look closer") and `feedback/store.rs` (`FeedbackRepo`); the design is [feedback.md](feedback.md), the bodies are in `mtg_protocol::rest::feedback`.
+
+- A writer: `GET` and `POST /api/feedback`, `DELETE /api/feedback/{id}`, `GET /api/feedback/planned`, `PUT` and `DELETE /api/feedback/planned/{id}/me-too`. An admin: `GET /api/admin/feedback` (`state` or `plan`, `kind`, `page`, `before`; 50 a page), `GET /api/admin/feedback/plans`, `POST /api/admin/feedback/{id}/plan`, `/not-now` and `/reopen`, `POST /api/admin/feedback/plans/{id}/done`, `PUT` and `DELETE /api/admin/feedback/closed/{account}` and `/friends/{account}`.
+- Every text passes one pure function: one line of plain text in NFC, at most 3 combining marks on a letter, without control, zero-width, direction, tag and private-use characters; the length counts characters after it. A run of 32 or more hex digits, blanks aside, is refused as a key (`holds_key`).
+- 5 pieces a day and 20 unanswered per account, 500 unanswered in all, counted under one advisory lock; a piece taken back still counts for its day. Requests count per account (`AttemptLimits::feedback_requests_per_user`).
+- Views: `feedback_planned` (title, kind, page, version, count) holds no word of a writer; `feedback_new` holds the friends' new pieces while `feedback_review` says `friends`, which the server writes from `FEEDBACK_REVIEW` at start (`public` until then).
+- Deleting an account deletes its pieces, their words and its "Me too" (`ON DELETE CASCADE`).
+
 ### Fix marks
 
 `fix_marks.rs` and `FixMarkRepo` (`card_fix_marks`): a player marks a card the game does not run whole, or one that misbehaves, as important to fix. Signed-in only; bodies at most 4 KiB.
 
 - One row per account and card; a second `PUT` replaces the note and keeps the time. At most `MAX_FIX_MARKS_PER_USER` (500) per account (409 `fix_mark_limit`; a note on a marked card is always taken), under an advisory lock (`FixMarkRepo::mark_within`). Writes count per account (`AttemptLimits::fix_mark_writes_per_user`).
+- An account reports at most `MAX_FIX_MARKS_PER_DAY` (30) different cards in 24 hours, marks and "Reads wrong" together (429 `fix_mark_day_limit`); an admin has no such limit.
+- `GET /api/admin/card-marks` lists what each account's marks do, the most cards stopped first; `DELETE /api/admin/card-marks/{account}` takes back all its marks and `wrong` verdicts in one transaction (`FixMarkRepo::take_back_all`), so a card nobody else reports plays as it did before. Its `correct` verdicts stay.
 - A note is trimmed, at most `MAX_FIX_NOTE_CHARS` (280), no control character but a line break.
 - No endpoint shows another account's mark. `FixMarkRepo::ranked(limit)` counts accounts per card; `mtg-cli fix-marks` prints it and `check-rules --gaps --marks` weighs gaps by marks.
 - `PUT /api/fix-marks/{oracle_id}` on a card that plays on a draft (`read`, `forge`, `unverified` or proved `partial`) also appends the account's `wrong` verdict, so the card plays by hand from the next game.
@@ -483,6 +495,7 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 | `MTG_REGISTRATION` | `open` | `closed` refuses self-registration. |
 | `MTG_ADMIN_USERNAMES` | unset | The admins' usernames, comma-separated (Admin). |
 | `MTG_ADMIN_USERNAME` | unset | One more admin username. |
+| `FEEDBACK_REVIEW` | `friends` | `public` keeps every new piece of feedback from the view `feedback_new` (Feedback). |
 | `MTG_COOKIE_SECURE` | 0 | `1` marks the session cookie `Secure`. |
 | `MTG_TRUSTED_PROXIES` | 0 | Reverse proxies in front, 0 to 16. |
 | `MTG_SEED` | random | A `u64` every game shuffles with; for tests and replays. |

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM card_reads WHERE user_id = $1 AND verdict = 'wrong'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "32675bd4fdcad1c6dea1357ab530812850d7f16ca05a42b16e438e583d11c66a"
+}

@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (SELECT count(*) FROM feedback f WHERE NOT f.taken_back AND f.plan_id IS NULL AND f.reason IS NULL\n                         AND NOT EXISTS (SELECT 1 FROM feedback_closed c WHERE c.user_id = f.user_id)) AS \"new!\",\n                      (SELECT count(*) FROM feedback_plans WHERE done_in IS NULL) AS \"planned!\",\n                      (SELECT count(*) FROM feedback WHERE NOT taken_back AND reason IS NOT NULL) AS \"not_now!\",\n                      (SELECT count(*) FROM feedback_plans WHERE done_in IS NOT NULL) AS \"done!\",\n                      (SELECT count(*) FROM feedback_closed) AS \"closed!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "new!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "planned!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "not_now!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "done!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "closed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "97ca67c2838420ad4108de059ee8f22cfdff5de1744783b996cb69fcb8b06502"
+}

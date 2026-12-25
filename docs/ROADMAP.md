@@ -30,6 +30,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Choice times: anonymous sums of how long each kind of choice takes per release, printed by `mtg-cli choice-times` (`docs/server.md`).
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
+- Feedback: players write briefly with one tip at a time and see what became of it, an admin reads and plans it, nothing written acts by itself, card marks have a daily limit and are taken back per account (`docs/feedback.md`).
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
@@ -67,7 +68,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ch1) Players and spectators talk in one chat with emoji by `:name:`, `@name`, reactions to lines and to the table, and speech bubbles (`docs/chat.md`)
 - [ ] (ch2) A line can hold a GIF from KLIPY, off until the server has a key (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
-- [ ] (fb1) Players give brief feedback with help in wording it and see what became of it; an admin reads and plans it, and nothing written acts by itself (`docs/feedback.md`)
+- [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
