@@ -340,9 +340,7 @@ pub fn held_interaction(seen: &Seen<'_>, share: f64) -> f64 {
 pub fn open_mana(seen: &Seen<'_>, bodies: &[Body]) -> u32 {
     let open = bodies
         .iter()
-        .filter(|body| {
-            body.controller == seen.seat() && !body.tapped && (body.is_land() || body.makes_mana)
-        })
+        .filter(|body| body.controller == seen.seat() && !body.tapped && body.source)
         .count();
     u32::try_from(open).unwrap_or(u32::MAX)
 }

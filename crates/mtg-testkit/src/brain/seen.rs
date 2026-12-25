@@ -41,6 +41,8 @@ pub struct Body {
     pub rules: usize,
     /// Whether a printed ability of it adds mana.
     pub makes_mana: bool,
+    /// Whether it gives its controller mana: a land that only finds another does not.
+    pub source: bool,
     /// Whether its card is an Aura.
     pub aura: bool,
     /// Its loyalty counters, for a planeswalker.
@@ -362,6 +364,9 @@ impl<'a> Seen<'a> {
             mana_value: if hidden { 0 } else { object.mana_value() },
             rules,
             makes_mana,
+            source: makes_mana
+                || chars.types.contains(CardType::Land)
+                    && (!follows(Rule::Sources) || !chars.abilities.is_empty()),
             aura: !hidden && card.subtypes.iter().any(|kind| kind.0 == "Aura"),
             loyalty,
             keys: Keys::of(&keywords_of(self.state, id)),

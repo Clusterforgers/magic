@@ -510,7 +510,7 @@ impl Search {
             sources: seen
                 .bodies()
                 .iter()
-                .filter(|body| body.controller == self.seat && (body.is_land() || body.makes_mana))
+                .filter(|body| body.controller == self.seat && body.source)
                 .count(),
         }
     }
