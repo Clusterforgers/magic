@@ -1,16 +1,13 @@
 // Goal: a seat's Commands (first and on show at the start), the log, the chat and the stack are tabs of one side area that is a column from L up (always open), a 44 px rail at M that opens a panel over the table, and a sheet from the top bar below that; the Chat and Stack tabs say how much is new (unread chat of other seats, spells on the stack) and the log marks nothing as new, nothing counts while its tab is on show, and what was on show when the reader looked away has been read.
 import { act, screen, waitFor, within } from '@testing-library/react'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { appendChat, appendLog } from '@/play/store'
 import type { PlayState } from '@/play/store'
 import type { EventView } from '@/protocol/generated'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { TableHarness } from '@/test-utils/tableHarness'
-import { preloadCommands } from './SideTabs'
 
 // The panel draws in the first pass once its code is in.
-beforeAll(preloadCommands)
-
 const WIDE = { width: 1600, height: 1000 }
 const MEDIUM = { width: 1100, height: 800 }
 const NARROW = { width: 800, height: 900 }

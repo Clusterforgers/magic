@@ -487,9 +487,10 @@ pub enum Duration {
     /// Until end of turn, or until any player rolls this number on a die after the effect began, whichever comes first
     /// ("until end of turn, or until any player rolls a 1, whichever comes first"). Only a continuous effect lasts this way.
     UntilEndOfTurnOrRolled(u32),
-    /// Until the end of the next turn of the player the reference names, a name the resolution bound to that player
-    /// ("until the end of defending player's next turn, that player gets two rad counters whenever they cast a spell"):
-    /// it ends with the first turn of theirs that ends after the turn it began in. Only a delayed trigger lasts this way.
+    /// Until the end of the next turn of the player the reference names, in a delayed trigger a name the resolution bound to
+    /// that player ("until the end of defending player's next turn, that player gets two rad counters whenever they cast a
+    /// spell", "They may play those cards until the end of their next turn"): it ends with the first turn of theirs that
+    /// ends after the turn it began in. Only a delayed trigger and a rule last this way.
     R6700UntilEndOfTheirNextTurn(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Ref),
     /// For as long as the player the reference names, a name the resolution bound to that player, has a counter of the
     /// kind ("For as long as they have a contract counter, when they lose the game, ..."): it ends the first time they have
@@ -531,7 +532,7 @@ pub struct CastPermission {
     /// They are cast without paying their mana costs.
     #[serde(default, skip_serializing_if = "crate::effect::is_false")]
     pub free: bool,
-    /// They are cast as though they had flash.
+    /// They are cast as though they had flash; with `free` or `rather`, only a cast through the permission is.
     #[serde(default, skip_serializing_if = "crate::effect::is_false")]
     pub flash: bool,
     /// Only the objects the reference names when the rule begins, as the objects they are then (CR 400.7: a card that
@@ -560,8 +561,8 @@ pub struct CastPermission {
     /// How the mana of a cast through it may be spent: as mana of any color or of any type ("spend mana as though it were mana of any color").
     #[serde(default, skip_serializing_if = "SpendAs::is_normal")]
     pub spend_as: SpendAs,
-    /// The permission is open only while this holds for the controller of the rule ("during any turn you attacked with a
-    /// token, you may play that card"); always when absent.
+    /// The permission is open only while this holds for the player who casts, `You` in it ("during any turn you attacked with
+    /// a token, you may play that card", "The first spell each player casts during each of their turns"); always when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub when: Option<Condition>,
     /// It opens no zone: its free cast or `rather` cost is offered for every cast the player may make anyway, from a hand,

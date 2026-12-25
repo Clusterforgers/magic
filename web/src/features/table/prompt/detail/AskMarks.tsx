@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import type { ObjectId } from '@/protocol/generated'
 import { useBoardBadges } from './boardBadges'
 import type { BadgeTone, BoardBadge } from './boardBadges'
@@ -65,7 +65,7 @@ function litRules(id: ObjectId): string {
  * "asking" badge, what triggered it has "just entered" (or "cause"), a prompt's own badges (the numbers of triggers
  * being ordered) and the card a hovered chip or row points at. Decoration: the band and the column say the same in words.
  */
-export function AskMarks() {
+export const AskMarks = memo(function AskMarks() {
   const asker = useAsker()
   const { badges, lit } = useBoardBadges()
   const shown = usePreviewTarget()?.id ?? null
@@ -94,4 +94,4 @@ export function AskMarks() {
   }, [asker, badges, lit, shown, objectsById, entries])
   if (css === '') return null
   return <style data-slot="ask-marks">{css}</style>
-}
+})

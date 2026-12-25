@@ -10,7 +10,7 @@
         {
           "Activated": {
             "cost": "{W}{U}{B}{R}{G}",
-            "limit": "OncePerGame",
+            "limit": "PowerUp",
             "effects": [
               { "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } },
               { "LookAtTop": { "count": 7, "as": "top" } },

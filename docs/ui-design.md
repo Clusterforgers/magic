@@ -148,7 +148,7 @@ Four themes mark the phase; a step maps to one by the step alone (`turn/phase.ts
 | Combat    | beginning of combat to end of combat | swords  | vermillion     |
 | Ending    | end step, cleanup                    | moon    | reddish purple |
 
-The table root carries `data-phase` and `phase.css` points `phase`, `phase-soft` and `on-phase` at that set (neutral outside turns). The theme reaches the top bar's 3 px rule, the turn badge, the ladder, the strip's 2 px edge and a wash of at most 6 % over the table.
+The table root carries `data-phase` and `phase.css` points `phase`, `phase-soft` and `on-phase` at that set on the bar and the strip (neutral outside turns). The theme reaches the top bar's 3 px rule, the turn badge, the ladder, the strip's 2 px edge and a wash of at most 6 % over the table.
 
 - Never colour alone: the badge and ladder carry the icon and name. The hues follow Okabe and Ito; none is yellow or orange, the gold of your turn.
 - Text on accent and tint 4.5:1; the accent against every surface 3:1; any two accents, and an accent and the gold, differ by CIEDE2000 12 or more under full vision and the three dichromacies (`phaseTokens.test.ts`).

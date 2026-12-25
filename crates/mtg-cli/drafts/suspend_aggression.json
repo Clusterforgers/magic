@@ -22,27 +22,18 @@
                 }
               },
               {
-                "If": {
-                  "condition": {
-                    "Matches": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [{ "OwnedBy": "You" }]
+                "Rule": {
+                  "rule": {
+                    "MayCast": {
+                      "who": { "OwnerOf": { "Bound": "exiled" } },
+                      "from": "Exile",
+                      "only": { "Bound": "exiled" },
+                      "play": true
                     }
                   },
-                  "then": [
-                    {
-                      "Rule": {
-                        "rule": {
-                          "MayCast": {
-                            "from": "Exile",
-                            "only": { "Bound": "exiled" },
-                            "play": true
-                          }
-                        },
-                        "duration": "UntilEndOfYourNextTurn"
-                      }
-                    }
-                  ]
+                  "duration": {
+                    "R6700UntilEndOfTheirNextTurn": { "OwnerOf": { "Bound": "exiled" } }
+                  }
                 }
               }
             ]

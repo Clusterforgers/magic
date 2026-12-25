@@ -101,7 +101,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
 - [ ] (pf4h) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
-- [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
+- [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
+- [ ] (pf5b) A choice of cards on a phone draws the table once (now its overlay opens in a second commit, 100 components more), and the four side tabs draw once per question
+- [ ] (pf5c) A frame that changes a few elements of the table costs under 1 ms of style on a phone at 4x (1 to 2 ms now).
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (um7) The attack scene of `/dev/table?boss=1` offers no teammate as a defender (`dev/prompts.ts`)

@@ -36,7 +36,6 @@ pub(super) fn r285_wordings(ability: &Ability, texts: &mut Vec<String>) {
         unless_exiled(&value),
         hexproof_unless_fighting(&value),
         enter_tapped(&value),
-        prevent_one(&value),
         graveyard_keywords(&value),
         monarch_controls(&value),
         trap_costs(&value),
@@ -815,18 +814,6 @@ fn monarch_controls(value: &Value) -> Vec<String> {
         return Vec::new();
     }
     vec!["The monarch controls enchanted creature".to_owned()]
-}
-
-/// "If a source an opponent controls would deal damage to you or a permanent you control, prevent 1 of that damage."
-fn prevent_one(value: &Value) -> Vec<String> {
-    let shape = json!({ "Replacement": {
-        "when": { "Damage": { "to": { "Union": ["You", { "Each": [{ "ControlledBy": "You" }] }] }, "source": [{ "ControlledBy": "Opponents" }] } },
-        "by": { "PreventUpTo": 1 }
-    } });
-    if value != &shape {
-        return Vec::new();
-    }
-    vec!["If a source an opponent controls would deal damage to you or a permanent you control, prevent 1 of that damage".to_owned()]
 }
 
 /// "except it's a Reflection in addition to its other creature types": the copy's added creature type said as the card

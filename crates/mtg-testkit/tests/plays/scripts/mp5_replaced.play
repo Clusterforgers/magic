@@ -314,7 +314,7 @@ gy 0 Firebolt
 do
 cast Firebolt > p1
 settle
-y
+cards Firebolt
 target p1
 settle
 life 1 18

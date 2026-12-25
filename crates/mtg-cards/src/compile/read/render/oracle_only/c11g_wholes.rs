@@ -136,7 +136,7 @@ const C11G_WHOLES: [(&str, &str); 41] = [
         "Counter target spell. You may cast a spell with equal or lesser mana value from your hand without paying its mana cost.",
     ),
     (
-        r#"{"Rule":{"rule":{"MayCast":{"what":[{"Subtype":"Zombie"},{"Type":"Creature"}],"free":true}}}}"#,
+        r#"{"Rule":{"rule":{"MayCast":{"what":[{"Subtype":"Zombie"},{"Type":"Creature"}],"free":true,"any_cast":true}}}}"#,
         "You may pay {0} rather than pay the mana cost for Zombie creature spells you cast.",
     ),
     (

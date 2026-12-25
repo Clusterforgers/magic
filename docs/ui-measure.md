@@ -11,6 +11,8 @@ node web/bench/readers.mjs prepare --run <dir>           # the pictures and goal
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
 ```
 
+How fast the pages load and answer is measured by `web/bench/speed.mjs` ([performance.md](performance.md), Web client).
+
 Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-handler`: it reserves address space for every WebAssembly memory. A single play varies by a few words; `--repeats 5 --only <flow>` tells whether a flow the whole set calls worse is.
 
 | Option             | Does                                                                      |
@@ -37,6 +39,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types, `css X << a|b` pastes the lines a and b (one chord).
 - `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
 - `comes` gives a flow whose next question waits for another seat more time (ms) for its targets to come.
+- Two presses are at least 320 ms apart, as a hand needs, and the aim is taken after the wait: the table takes no press on the pass button for 300 ms after a payment.
 - `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would
 - A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. When a branch is merged as one commit, these name that commit; the runner refuses a commit that neither version nor HEAD holds. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
 - `account` answers the pages' requests from `lib/account.mjs`: a player with decks, precons and past games (`signedIn: false` for a guest). `before` are steps that lead up to the start and are not measured; `otherTab` opens the same address in a new tab after them.

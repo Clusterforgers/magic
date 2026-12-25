@@ -27,18 +27,12 @@
                   },
                   "once": false,
                   "until": "UntilYourNextTurn",
+                  "targets": [{ "what": "Player" }],
                   "effects": [
                     {
-                      "Reflexive": {
-                        "targets": [{ "what": "Player" }],
-                        "effects": [
-                          {
-                            "Mill": {
-                              "who": { "Target": 0 },
-                              "count": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
-                            }
-                          }
-                        ]
+                      "Mill": {
+                        "who": { "Target": 0 },
+                        "count": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
                       }
                     }
                   ]

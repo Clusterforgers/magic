@@ -17,7 +17,7 @@
                     {
                       "Shield": {
                         "when": { "Damage": { "source": [{ "Is": "Triggering" }], "combat": true } },
-                        "by": { "Multiply": 2 },
+                        "by": { "MultiplyNext": 2 },
                         "duration": "UntilEndOfTurn"
                       }
                     }

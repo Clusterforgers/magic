@@ -17,6 +17,11 @@ const BUSY_MS = 2500
 const RESTS_MS = 1500
 const QUIET_MS = 120
 const HEARD_MS = 3000
+/**
+ * The least time between two presses, in ms. No player aims at the next control sooner, and the table takes no press on
+ * the pass button for 300 ms after a payment (`carryOver.ts`): a play faster than that measures the guard.
+ */
+const HAND_MS = 320
 const STORED = 'cookies,local_storage,indexeddb,cache_storage,service_workers'
 /** After how many looks at a target that is there and covered the script scrolls to it. */
 const HIDDEN_LOOKS = 12
@@ -315,6 +320,7 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
     const lines = [...planned]
     const presses = []
     let opened = 0
+    let pressed = Number.NEGATIVE_INFINITY
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index]
       if (line === 'pass') {
@@ -324,8 +330,12 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
       }
       const step = stepOf(line === 'pass' ? 'css [data-slot="primary-action"]' : line)
       const locator = locate(page, step.target)
+      // Before the aim, not after it: a target that still moves is pressed where it stands then.
+      const early = pressed + HAND_MS - Date.now()
+      if (early > 0) await page.waitForTimeout(early)
       const spot = step.key === undefined ? await reach(page, locator, step.target, flow.comes) : {}
       const marks = await page.evaluate(() => ({ ...window.__bench }))
+      pressed = Date.now()
       if (step.key !== undefined) {
         await page.keyboard.press(step.key)
         spot.keys = 1

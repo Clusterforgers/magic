@@ -11,7 +11,7 @@ import { forecastScene } from '../dev/combatScene'
 import { buildFixture } from '../dev/fixture'
 import { creatureOutlook } from './forecast'
 import { outlookText } from './forecastText'
-import { RectProviderContext } from './rects'
+import { RectProviderContext, tableOf } from './rects'
 import type { Rect } from './geometry'
 import { GameTable } from '../GameTable'
 
@@ -114,8 +114,11 @@ describe('the lines over the table', () => {
   it('is inside the table grid, which is positioned and has a stacking context of its own, with the shared strip above the lines', () => {
     const { table } = scene()
     const overlay = must(table.overlay())
-    expect(overlay.parentElement).toHaveAttribute('data-slot', 'table-grid')
-    expect(overlay.parentElement).toHaveClass('relative', 'isolate')
+    const grid = must(tableOf(overlay))
+    expect(grid).toHaveAttribute('data-slot', 'table-grid')
+    expect(grid).toHaveClass('relative', 'isolate')
+    // What stands between the two makes no box, so it has no stacking context of its own.
+    if (overlay.parentElement !== grid) expect(overlay.parentElement).toHaveClass('contents')
     expect(must(table.container.querySelector('[data-region="shared"]'))).toHaveClass('z-20')
     expect(overlay.querySelector('[data-layer="lines"]')).toHaveClass('z-10')
     expect(overlay.querySelector('[data-layer="ghost"]')).toHaveClass('z-30')

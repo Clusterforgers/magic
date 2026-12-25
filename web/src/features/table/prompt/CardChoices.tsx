@@ -28,6 +28,7 @@ import type { PromptCardSize } from './PromptCard'
 import { useRestingPreview } from './restingPreview'
 import { usePromptKeys } from './usePromptKeys'
 import { apartWords, equalCards, pressedOf } from './equalCards'
+import { CHOICE_OVER, useRootMark } from '../useRootMark'
 import { shownTwins, twinNumbers, twinStyle } from './twins'
 
 /** What the search box and the players' row take of the panel, in px, for the layout to leave room for. */
@@ -181,6 +182,7 @@ export function CardChoices({
     host !== null && cards.some((id) => drawn.has(id) || objects.get(id)?.zone === 'Battlefield')
   const pick = usePickOnBoard(onBoard)
   const hidden = onBoard && pick?.hidden === true
+  useRootMark(CHOICE_OVER, host !== null && !hidden)
   // Twins are numbered on their pictures and on the table; the one pointed at or focused is ringed on the table.
   const numbers = useMemo(() => {
     const heads = new Set(cards)

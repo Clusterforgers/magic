@@ -66,22 +66,24 @@ pub(super) fn w21a_place(
 ) -> Option<(Vec<String>, Option<String>)> {
     let (arrived, suffixes): (Vec<String>, Vec<String>) = suffixes
         .into_iter()
-        .partition(|suffix| suffix == W21A_ARRIVED);
+        .partition(|suffix| suffix == W21A_ARRIVED || suffix == CLREAD15_ARRIVED_ANYWHERE);
     let (graved, mut suffixes): (Vec<String>, Vec<String>) = suffixes
         .into_iter()
         .partition(|suffix| suffix == W21A_GRAVED);
-    if !arrived.is_empty() {
-        // "cards in your graveyard that were put there from the battlefield this turn".
+    if let [arrived] = arrived.as_slice() {
+        // "cards in your graveyard that were put there from the battlefield this turn", "... from anywhere this turn".
         let place = match zone.as_deref()? {
             "from your graveyard" => "in your graveyard",
             "from a graveyard" => "in a graveyard",
+            "from an opponent's graveyard" => "in an opponent's graveyard",
             _ => return None,
         };
         let verb = if plural { "were" } else { "was" };
-        suffixes.push(format!(
-            "{place} that {verb} put there from the battlefield this turn"
-        ));
+        suffixes.push(format!("{place} that {verb} {arrived}"));
         return Some((suffixes, None));
+    }
+    if !arrived.is_empty() {
+        return None;
     }
     if graved.is_empty() {
         return Some((suffixes, zone));
@@ -147,7 +149,7 @@ pub(super) fn w21a_zone_first(preds: &[Pred]) -> Vec<Pred> {
     let mut preds = preds.to_vec();
     if preds
         .iter()
-        .any(|pred| matches!(pred, Pred::ArrivedFrom(_)))
+        .any(|pred| matches!(pred, Pred::ArrivedFrom(_) | Pred::ArrivedThisTurn))
         && let Some(zone) = preds
             .iter()
             .position(|pred| *pred == Pred::In(ZoneKind::Graveyard))
@@ -164,6 +166,9 @@ pub(super) fn w21a_zone_first(preds: &[Pred]) -> Vec<Pred> {
 
 /// The marker the writer gives `ArrivedFrom` the battlefield, which `phrase_text` says with the zone it is in.
 pub(super) const W21A_ARRIVED: &str = "put there from the battlefield this turn";
+
+/// The marker the writer gives `ArrivedThisTurn`, said like the one above.
+pub(super) const CLREAD15_ARRIVED_ANYWHERE: &str = "put there from anywhere this turn";
 
 /// An adjective of this module before the noun.
 pub(super) fn w21a_adjective(word: &str) -> Option<Pred> {
@@ -364,6 +369,7 @@ pub(super) fn w21a_suffix_text(pred: &Pred, form: Form) -> Option<String> {
         Pred::R113HasWay(crate::value::CastWay::Warp) => "with warp".to_owned(),
         Pred::GravedThisTurn => W21A_GRAVED.to_owned(),
         Pred::ArrivedFrom(ZoneKind::Battlefield) => W21A_ARRIVED.to_owned(),
+        Pred::ArrivedThisTurn => CLREAD15_ARRIVED_ANYWHERE.to_owned(),
         Pred::TargetsPlayer(Ref::You) => "that targets you".to_owned(),
         Pred::TargetsPlayer(Ref::Opponents) => "that targets an opponent".to_owned(),
         Pred::AttackingAlone if !form.plural() => "that's attacking alone".to_owned(),

@@ -14,7 +14,7 @@
               {
                 "AddMana": {
                   "mana": { "Fixed": ["Red", "Red"] },
-                  "only": [{ "Spell": { "subtypes": ["Room"] } }, "OtherCosts"]
+                  "only": [{ "Spell": { "subtypes": ["Room"] } }, { "Special": "Unlock" }]
                 }
               }
             ]

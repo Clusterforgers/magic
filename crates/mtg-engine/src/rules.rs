@@ -1316,6 +1316,12 @@ impl Cast {
         !self.free && self.rather.is_none() && self.instead.is_none() && self.from == Some(zone)
     }
 
+    /// Whether the permission lets its cards be cast as though they had flash for their mana cost: one that waives or replaces
+    /// the cost gives flash to a cast through it alone.
+    pub(crate) fn clread16_flash_alone(&self) -> bool {
+        self.flash && !self.free && self.rather.is_none() && self.instead.is_none()
+    }
+
     /// Whether the permission reaches the zone `card` is in for `player`: another player's graveyard, hand or library only
     /// when the permission names the cards it covers or their owner ("from an opponent's graveyard", "from that player's
     /// hand"), so "from your graveyard" stays at home.
@@ -1348,7 +1354,7 @@ impl Cast {
         (!self.opens_no_zone || r305c_cast_anyway(state, player, card))
             && self.c11b_open(state)
             && self.r5503_open(state)
-            && self.when_holds(state)
+            && self.when_holds(state, player)
             && self.who.contains(&player)
             && self.reaches(player, card)
             && self
@@ -1364,10 +1370,11 @@ impl Cast {
                     .unwrap_or(false))
     }
 
-    /// Whether the condition of the permission holds for its controller now; a condition that cannot be read does not.
-    fn when_holds(&self, state: &GameState) -> bool {
+    /// Whether the condition of the permission holds for `player`, who would cast through it; a condition that cannot be read
+    /// does not.
+    fn when_holds(&self, state: &GameState, player: PlayerId) -> bool {
         self.when.as_ref().is_none_or(|condition| {
-            Scope::announcing(state, self.controller, self.source)
+            Scope::announcing(state, player, self.source)
                 .holds(condition)
                 .unwrap_or(false)
         })

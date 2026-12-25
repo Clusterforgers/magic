@@ -281,7 +281,14 @@ interface OpponentsProps {
  * The opponents' area. Grid mode: one opponent is a wide board beside a pod column, more are two or three columns of
  * a one-line pod over a board. Focus mode: a strip of tiles, two lines high, and the focused opponent's board below.
  */
-export function Opponents({ plan, size, pod, onFocusSeat, foldLands = false, room }: OpponentsProps) {
+export const Opponents = memo(function Opponents({
+  plan,
+  size,
+  pod,
+  onFocusSeat,
+  foldLands = false,
+  room,
+}: OpponentsProps) {
   if (plan.shape === 'focus') {
     return (
       <div data-layout="focus" className="flex min-h-0 min-w-0 flex-col gap-2">
@@ -303,7 +310,7 @@ export function Opponents({ plan, size, pod, onFocusSeat, foldLands = false, roo
     )
   }
   return <OpponentGrid plan={plan} size={size} room={room} />
-}
+})
 
 /** The seat's result as a thin strip: its name and how it left the game. */
 export function LeftStrip({ seat }: { seat: PlayerId }) {

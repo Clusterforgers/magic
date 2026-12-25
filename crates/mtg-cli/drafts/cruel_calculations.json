@@ -14,11 +14,7 @@
               {
                 "Draw": {
                   "count": {
-                    "Count": [
-                      { "In": "Graveyard" },
-                      { "OwnedBy": { "Target": 0 } },
-                      { "ArrivedFrom": "Library" }
-                    ]
+                    "Tallied": { "who": { "Target": 0 }, "what": { "CardsGravedFrom": "Library" } }
                   }
                 }
               }

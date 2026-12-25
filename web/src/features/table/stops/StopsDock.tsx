@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { anchor } from '@/features/learn/anchors'
 import { FastForward, Gamepad2, Layers, SkipForward, SlidersHorizontal } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -10,6 +11,7 @@ import { paceMarks, stopsButtonName } from './stopModel'
 import type { PaceMark } from './stopModel'
 import { PASS_TURN } from './PassTurnToggle'
 import { StopsBar } from './StopsBar'
+import { useFullControlKeys } from './useFullControlKeys'
 
 const MARK_ICON: Record<PaceMark, typeof Gamepad2> = {
   fullControl: Gamepad2,
@@ -24,10 +26,10 @@ const MARK_ICON: Record<PaceMark, typeof Gamepad2> = {
  * triggers", "Pass until my turn" and the stack stops), so they take no room of the dock until they are wanted. The
  * button says at a glance what is held: the count of stops and a mark for each setting that is not at rest (Full
  * Control on, passing until the own turn, triggers auto-skipped, a stack-stop level other than the first). The popover
- * stays in the page while shut, so the Keep toggle and the picked side keep their state and the Control keys go on
- * working. Beside a question's sentence (`compact`) the button is its icon and marks, named for a screen reader.
+ * is in the page while open; the Keep toggle and the picked side live above it (`StopControlsProvider`), and the button
+ * keeps the Control keys working. Beside a question's sentence (`compact`) the button is its icon and marks, named for a screen reader.
  */
-export function StopsDock({ compact = false }: { compact?: boolean }) {
+export const StopsDock = memo(function StopsDock({ compact = false }: { compact?: boolean }) {
   const { shown, count, mode, passing, skipping, level } = usePlay(
     useShallow((state) => ({
       shown: canSetStops(state),
@@ -38,6 +40,7 @@ export function StopsDock({ compact = false }: { compact?: boolean }) {
       level: stackStopsOf(state.autoChoices),
     })),
   )
+  useFullControlKeys(shown)
   if (!shown) return null
   const marks = paceMarks({ mode, passing, skipping, level })
   return (
@@ -80,7 +83,6 @@ export function StopsDock({ compact = false }: { compact?: boolean }) {
         })}
       </PopoverTrigger>
       <PopoverContent
-        keepMounted
         side="top"
         align="end"
         data-stops-panel=""
@@ -91,4 +93,4 @@ export function StopsDock({ compact = false }: { compact?: boolean }) {
       </PopoverContent>
     </Popover>
   )
-}
+})

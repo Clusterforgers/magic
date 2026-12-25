@@ -43,6 +43,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             return Ok(Run::events(Vec::new()));
         };
         (&Duration::UntilYourNextEndStep, player)
+    } else if let Duration::R6700UntilEndOfTheirNextTurn(who) = duration {
+        // "They may play those cards until the end of their next turn": as long as one until the end of their own next turn.
+        let Some(player) = cx.scope.players(who)?.first().copied() else {
+            return Ok(Run::events(Vec::new()));
+        };
+        (&Duration::UntilEndOfYourNextTurn, player)
     } else {
         (duration, cx.controller())
     };
@@ -164,12 +170,15 @@ fn fixed_choices(scope: &Scope<'_>, rule: &GameRule) -> GameRule {
 /// Writes in the one player a quality names by this resolution, as a fixed seat, since the rule is read after the
 /// resolution is over: "you gain protection from that player", "you may play the top card of their library", "spells that
 /// player casts cost {2} less". An ability the rule holds is left alone, as its targets and names are its own.
-fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
+pub(super) fn fix_named_player(scope: &Scope<'_>, value: &mut Value) -> bool {
     match value {
         Value::Object(fields) => {
             for whose in ["ControlledBy", "OwnedBy"] {
                 if let Some(named) = fields.get(whose)
-                    && (named.get("Bound").is_some() || named.get("Target").is_some())
+                    && (named.get("Bound").is_some()
+                        || named.get("Target").is_some()
+                        || named == "Triggering"
+                        || named == "TriggeringPlayer")
                     && let Ok(named) = serde_json::from_value::<mtg_cards::refs::Ref>(named.clone())
                     && let Ok([player]) = scope.players(&named).as_deref()
                     && let Some(seat) = super::continuous::r110_seat_of(*player)

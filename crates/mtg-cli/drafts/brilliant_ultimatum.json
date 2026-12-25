@@ -26,7 +26,13 @@
                   "over": { "Bound": "pile" },
                   "as": "one",
                   "effects": [
-                    { "CastFromZone": { "what": { "Bound": "one" }, "free": true, "play": true } }
+                    {
+                      "CastFromZone": {
+                        "what": { "Each": [{ "Is": { "Bound": "pile" } }, { "In": "Exile" }] },
+                        "free": true,
+                        "play": true
+                      }
+                    }
                   ]
                 }
               }

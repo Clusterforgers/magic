@@ -1,9 +1,11 @@
-// Goal: a battlefield fits its cards to the room its zone has: without layout the cards keep the sizes they were given; with it each row takes the card width the fit engine answers for the seat's rows (lands at 0.8), a face drops to the short variant under 76 px, a zone that cannot fit at the floor says how many permanents are cut off, a resize fits again, and a zone that scrolls fades the edge that hides more; with stacks on, the rows draw exactly the boxes the fit counts, tapped or not, and the count and the fade still show at the floor.
+// Goal: a battlefield fits its cards to the room its zone has: without layout the cards keep the sizes they were given; with it each row takes the card width the fit engine answers for the seat's rows (lands at 0.8), a face drops to the short variant under 76 px, a zone that cannot fit at the floor says how many permanents are cut off, a resize fits again while a question right after it moves nothing, and a zone that scrolls fades the edge that hides more; with stacks on, the rows draw exactly the boxes the fit counts, tapped or not, and the count and the fade still show at the floor.
 import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PriorityOptions } from '@/protocol/generated'
 import type { RowKind } from './cardModel'
 import { LAND_SCALE } from './fit'
 import type { FitBox } from './fit'
+import { noteResize } from './resizeSettle'
 import { battlefieldStacks, layoutSeat } from './rowStacks'
 import { fadeOf } from './useEdgeFade'
 import { must } from '@/test-utils/batches'
@@ -150,6 +152,40 @@ describe('a battlefield with room', () => {
     const { place } = expected(table, 1, 'far', { width: 420, height: 160 })
     expect(widthOf(rowOf(1, 'creatures'))).toBe(`${place('creatures').width}px`)
     expect(widthOf(rowOf(1, 'creatures'))).not.toBe(before)
+  })
+
+  it('keeps the size it stands at when a question comes right after a resize of the window', () => {
+    // A room a little larger than the one before holds its size, where a fit from nothing takes the next one up.
+    const wide = { width: 1000, height: 500 }
+    room.width = wide.width
+    room.height = wide.height
+    const table = renderTable({ seats: 2 })
+    const width = widthOf(rowOf(0, 'creatures'))
+    const fresh = (height: number): string =>
+      `${expected(table, 0, 'near', { ...wide, height }).place('creatures').width}px`
+    const height = [...Array(200).keys()].map((more) => 500 + more).find((each) => fresh(each) !== width) ?? 0
+    room.height = height
+    resized()
+    expect(widthOf(rowOf(0, 'creatures'))).toBe(width)
+    noteResize(performance.now())
+    const object = must(battlefieldStacks(table.store.getState(), 0, false).plain.lands[0]?.ids[0])
+    const asked: PriorityOptions = {
+      playable_lands: [],
+      castable: [],
+      mana_abilities: [{ source: { object, ability: 0 }, produces: 'Green' }],
+      can_act: true,
+      can_pass: true,
+    }
+    table.update(() => ({ pending: { id: 4, decision: { player: 0, kind: { Priority: asked } } } }))
+    expect(document.querySelector(`button[data-object-id="${object}"]`)).toHaveAttribute(
+      'data-highlight',
+      'legal',
+    )
+    expect(widthOf(rowOf(0, 'creatures'))).toBe(width)
+    room.height = height + 1
+    noteResize(performance.now())
+    resized()
+    expect(widthOf(rowOf(0, 'creatures')), 'a new room fits from nothing').toBe(fresh(height + 1))
   })
 
   it('never goes under the 44 px floor and counts the permanents cut off at the bottom', () => {

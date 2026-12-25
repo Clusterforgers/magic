@@ -66,28 +66,19 @@
                   },
                   "once": false,
                   "this_turn": true,
+                  "targets": [
+                    {
+                      "what": {
+                        "Object": [{ "Type": "Creature" }, { "ControlledBy": "TriggeringPlayer" }]
+                      }
+                    }
+                  ],
                   "effects": [
                     {
-                      "Reflexive": {
-                        "targets": [
-                          {
-                            "what": {
-                              "Object": [
-                                { "Type": "Creature" },
-                                { "ControlledBy": "TriggeringPlayer" }
-                              ]
-                            }
-                          }
-                        ],
-                        "effects": [
-                          {
-                            "DealDamage": {
-                              "source": "Dealer",
-                              "to": { "Target": 0 },
-                              "amount": "Triggering"
-                            }
-                          }
-                        ]
+                      "DealDamage": {
+                        "source": "Dealer",
+                        "to": { "Target": 0 },
+                        "amount": "Triggering"
                       }
                     }
                   ]

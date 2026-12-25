@@ -9,7 +9,7 @@ import type { Rect } from './geometry'
 import { useEffectLines } from './effectLines'
 import { anchorKey, anchorsOf } from './plan'
 import type { LineSpec } from './plan'
-import { RectProviderContext, shapesOf, useAnchorRects } from './rects'
+import { RectProviderContext, shapesOf, tableOf, useAnchorRects } from './rects'
 import type { DrawnLine } from './rects'
 import { useCombatPlan } from './useCombatPlan'
 import { useStackArrows } from './useStackArrows'
@@ -77,8 +77,10 @@ function BundleLabels({ drawn }: { drawn: readonly DrawnLine[] }) {
       width: Math.min(outer.right, window.innerWidth) - left,
       height: Math.min(outer.bottom, window.innerHeight) - top,
     }
-    const strip = element.closest('[data-slot="combat-overlay"]')?.parentElement
-    const sheet = strip?.querySelector('[data-slot="shared-sheet"]')?.getBoundingClientRect()
+    const overlay = element.closest('[data-slot="combat-overlay"]')
+    const sheet = (overlay === null ? null : tableOf(overlay))
+      ?.querySelector('[data-slot="shared-sheet"]')
+      ?.getBoundingClientRect()
     const placed: Rect[] =
       sheet === undefined ? [] : [{ x: sheet.left, y: sheet.top, width: sheet.width, height: sheet.height }]
     for (const label of element.children) {

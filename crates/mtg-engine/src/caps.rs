@@ -1213,6 +1213,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.MayInstead",
     "ReplaceBy.IntoLibrary.Optional",
     "ReplaceBy.Multiply",
+    "ReplaceBy.MultiplyNext",
     "ReplaceBy.LossTimes",
     "ReplaceBy.Add",
     "ReplaceBy.Half",

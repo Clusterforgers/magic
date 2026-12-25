@@ -106,10 +106,16 @@ function edgeOf(
   return { left, top, width: EDGE_PX, height: EDGE_PX }
 }
 
+/** The table the lines at `origin` are drawn over: what holds them, past the wrapper of what comes and goes (`data-beside`). */
+export function tableOf(origin: Element): Element | null {
+  const parent = origin.parentElement
+  return parent?.hasAttribute('data-beside') === true ? parent.parentElement : parent
+}
+
 /** The provider that reads the page. */
 export const domRects: RectProvider = {
   measure(anchors, origin) {
-    const scope: ParentNode = origin.parentElement ?? document
+    const scope: ParentNode = tableOf(origin) ?? document
     const base = origin.getBoundingClientRect()
     const found = new Map<string, Rect>()
     for (const anchor of anchors) {
@@ -360,7 +366,7 @@ export function useAnchorRects(
   })
   useLayoutEffect(() => {
     const element = origin.current
-    const root = element?.parentElement
+    const root = element === null ? null : tableOf(element)
     if (element == null || root == null) return
     let live = true
     const measure = (): void => {

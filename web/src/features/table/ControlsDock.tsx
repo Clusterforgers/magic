@@ -1,5 +1,5 @@
 import { HoldTip } from './HoldTip'
-import { createContext, useContext, useRef, useState } from 'react'
+import { memo, createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight } from 'lucide-react'
@@ -62,11 +62,11 @@ export function InControlsDock({ children }: { children: ReactNode }) {
  * It grows upwards over the corner of your board only for a decision that needs more. The pass controls never scroll or
  * leave the dock: the head gives way first.
  */
-export function ControlsDock() {
+export const ControlsDock = memo(function ControlsDock() {
   const phone = useContext(HomeSlotsContext)?.phone === true
   // A phone's dock is other elements: it is mounted anew, so what watches the dock's parts watches the new ones.
   return <Dock key={phone ? 'phone' : 'desk'} />
-}
+})
 
 function Dock() {
   const setSlot = useContext(SetSlotContext)

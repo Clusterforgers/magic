@@ -1,4 +1,4 @@
-// Goal: the turn badge measures its words again whenever a part beside them changes its width, so a phase tag that gains its name never leaves half a word of the step in view.
+// Goal: the turn badge measures its words again whenever a part beside them changes its width, so a phase tag that gains its name never leaves half a word of the step in view, and a new step asks for no layout inside its commit.
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { renderTable } from '@/test-utils/tableHarness'
@@ -71,4 +71,22 @@ it('drops a whole piece once the phase tag takes its room', () => {
   width.tag = 36
   resized(tag)
   expect(dropped()).toBe(0)
+})
+
+it('asks for no size while a step is drawn, and measures it once the observer tells', () => {
+  const { store } = renderTable({ fixture: buildFixture({ seats: 4 }) })
+  const badge = document.querySelector('[data-slot="turn-badge"]') as Element
+  const measured = vi.mocked(Element.prototype.getBoundingClientRect)
+  const ofBadge = () => measured.mock.contexts.filter((one) => badge.contains(one as Element)).length
+  for (const step of ['Draw', 'Main1', 'DeclareAttackers', 'End'] as const) {
+    measured.mockClear()
+    act(() =>
+      store.setState((state) =>
+        state.view === null ? {} : { view: { ...state.view, turn: { ...state.view.turn, step } } },
+      ),
+    )
+    expect(ofBadge(), step).toBe(0)
+    resized(badge)
+    expect(ofBadge(), step).toBeGreaterThan(0)
+  }
 })

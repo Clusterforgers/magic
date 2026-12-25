@@ -455,6 +455,20 @@ fn scope_of<'a>(
     }
 }
 
+/// The objects `named` stands for in the resolution under way, which a payment asked for by it speaks of ("you may exile
+/// it"): what caused the trigger, what an earlier step named, the card its source became. `None` outside a resolution.
+pub(crate) fn clread16_named_now(
+    state: &GameState,
+    named: &mtg_cards::refs::Ref,
+) -> Option<Vec<ObjectRef>> {
+    let resolving = state.resolving()?;
+    let object = state.object(resolving.object)?;
+    let rules = rules_of(state, object)?;
+    scope_of(state, object, resolving, &rules)
+        .objects(named)
+        .ok()
+}
+
 /// Whether each target the spell or ability `id` chose is legal now, one list for each target specification in the
 /// order of its chosen targets: the check it makes as it resolves (CR 608.2b). Empty while it chose none.
 pub fn targets_legal(state: &GameState, id: ObjectId) -> Vec<Vec<bool>> {

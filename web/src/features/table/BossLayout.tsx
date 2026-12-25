@@ -5,7 +5,7 @@
  * are smaller, an empty ally or idle own board is a line, and a hand dock with nothing in it is a slim bar. On a phone both
  * sides are tile strips over one board.
  */
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -95,13 +95,13 @@ function Minions({
  * A side with no permanent keeps its room (`splitBoss`): the boss's pod and its empty board, so its first permanents
  * move no row.
  */
-export function BossSide(props: BossSideProps) {
+export const BossSide = memo(function BossSide(props: BossSideProps) {
   return (
     <BossBarContext value={true}>
       <BossSideBody {...props} />
     </BossBarContext>
   )
-}
+})
 
 /** The zones and lands chip of the focused board of the boss's side, beside its tiles on a short phone. */
 function StripZones({ seat }: { seat: PlayerId | null }) {
@@ -338,7 +338,15 @@ function OwnBoard({
 }
 
 /** The party: the other heroes over your board, which takes the rest of the row. */
-export function PartySide({ plan, size, pod, band, shares, phone, short = false }: PartySideProps) {
+export const PartySide = memo(function PartySide({
+  plan,
+  size,
+  pod,
+  band,
+  shares,
+  phone,
+  short = false,
+}: PartySideProps) {
   const own = <OwnBoard plan={plan} size={size} pod={pod} oneRow={phone} />
   if (plan.allies.length === 0) return own
   return (
@@ -355,4 +363,4 @@ export function PartySide({ plan, size, pod, band, shares, phone, short = false 
       {own}
     </div>
   )
-}
+})

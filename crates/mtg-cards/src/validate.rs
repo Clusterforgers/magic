@@ -2739,6 +2739,16 @@ impl<'a> Walker<'a> {
                 );
             });
         }
+        // A permission that names neither a zone nor its cards would open every zone its player reaches.
+        if permission.from.is_none()
+            && permission.only.is_none()
+            && !permission.any_cast
+            && (permission.free || permission.rather.is_some())
+        {
+            self.problem(
+                "a free cast or another cost names the zone or the cards, or is `any_cast` for the casts a player may make anyway",
+            );
+        }
         if let Some(limit) = permission.limit {
             self.uses("CastPermission", "limit");
             if limit == 0 || permission.only.is_none() {
@@ -8555,6 +8565,7 @@ impl Walker<'_> {
         if matches!(
             by,
             ReplaceBy::PreventNext
+                | ReplaceBy::MultiplyNext(_)
                 | ReplaceBy::PreventNextAnd(_)
                 | ReplaceBy::InsteadNext(_)
                 | ReplaceBy::RedirectUpTo { .. }
@@ -11708,6 +11719,19 @@ mod tests {
     #[case::colorless_for_all(
         r#"{"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"ColorlessAsAnyColor"}}}}"#,
         false
+    )]
+    #[case::clread16_free_from_no_zone(
+        r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"free":true}}}}"#,
+        false
+    )]
+    #[case::clread16_another_cost_from_no_zone(
+        r#"{"Rule":{"rule":{"MayCast":{"rather":[{"PayLife":2}]}}}}"#,
+        false
+    )]
+    #[case::clread16_free_for_every_cast(r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"free":true,"any_cast":true}}}}"#, true)]
+    #[case::clread16_free_from_a_hand(
+        r#"{"Rule":{"rule":{"MayCast":{"from":"Hand","free":true}}}}"#,
+        true
     )]
     #[case::mana_as_any_type_for_casts_anyone_makes(
         r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"spend_as":"AnyType"}}}}"#,

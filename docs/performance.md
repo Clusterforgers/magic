@@ -1,6 +1,6 @@
 # Performance
 
-How load time, list speed, precon views, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
+How load time, list speed, precon views, the web client, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
 
 ## Client load
 
@@ -8,6 +8,47 @@ How load time, list speed, precon views, bot load, payments, the checker's judgi
 - Bundles: `vite build` with source maps, sizes per chunk at gzip level 9; `web/src/bundleBudget.test.ts` holds the budgets.
 - Rules: React and the router sit in a vendor chunk apart from the app code, so a release that changes app code only refetches the app chunks; nginx serves the build's precompressed `.gz` twins; the Latin font is preloaded; hashed assets are immutable for a year, the page `no-cache`.
 - Pictures: the server fetches from the Scryfall CDN at most 8 at once, starts 25 ms apart, and a game's warm-up uses 4 of those slots, so a picture a player opens never queues behind it ([server.md](server.md), Pictures).
+
+## Web client
+
+How soon a page and a table stand, how soon a press shows its answer and how evenly the table moves, above all on a phone.
+
+- Method: `node web/bench/speed.mjs --a <ref> [--b <ref>] [--only load,press,motion,memory] [--moves cast,pay] [--cpu 4,6] [--repeats 5]` builds both versions, serves them over HTTP/2 with the headers of `deploy/nginx.conf`, plays them in turn in headless Chromium and prints medians. `load`: a first and a later visit to `/` and to a four-seat table on a phone (390x844, 150 ms, 1.6 Mbit/s), with every request, what loads twice and the script never run. `press`: ten moves of a four-seat Commander game (land, cast, pay, resolve, target, attack, pass, turn, search, trigger) from the press to the first change and the settled screen (its last change but the turn's clock), with the script, style, layout and paint of Chromium's own trace, the elements styled and the bytes received. `motion`: frames over 16.7 and 33 ms at rest, on hover and in a drag. `memory`: heap, elements and listeners of a game of 40 turns and after leaving it.
+
+Medians on one machine in turn, the version before these rules → this one.
+
+| First and later visit, phone | 4x CPU | 6x CPU |
+| --- | --- | --- |
+| `/` stands, first visit | 2.83 → 2.38 s | 2.97 → 2.68 s |
+| `/` stands, again | 0.67 → 0.67 s | 1.28 → 1.01 s |
+| Table painted, first visit | 5.45 → 2.37 s | 5.68 → 2.58 s |
+| Table asks its question, first visit | 6.88 → 4.72 s | 7.45 → 5.19 s |
+| Table asks its question, again | 2.39 → 1.91 s | 3.18 → 2.61 s |
+| Requests of a first table | 127 → 32 (789 → 713 kB) | the same |
+
+| Press, phone at 4x CPU | First change, ms | Settled, ms | Frames over 33 ms | Script, ms | Style, ms | Layout, ms | Paint, ms | Elements styled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| land | 71 → 55 | 2,625 → 1,867 | 2 → 2 | 296 → 307 | 326 → 225 | 37 → 42 | 479 → 242 | 4,613 → 1,106 |
+| cast | 86 → 51 | 1,777 → 1,882 | 4 → 3 | 429 → 343 | 294 → 382 | 70 → 67 | 453 → 240 | 3,263 → 1,548 |
+| pay | 215 → 121 | 2,508 → 2,635 | 3 → 2 | 424 → 359 | 530 → 254 | 58 → 52 | 457 → 206 | 7,437 → 1,690 |
+| resolve | 92 → 46 | 2,192 → 2,366 | 2 → 2 | 249 → 210 | 283 → 117 | 39 → 27 | 480 → 164 | 3,206 → 894 |
+| target | 263 → 183 | 2,464 → 2,601 | 3 → 3 | 458 → 361 | 360 → 449 | 76 → 90 | 366 → 238 | 4,307 → 2,439 |
+| attack | 170 → 96 | 2,667 → 2,639 | 1 → 1 | 344 → 228 | 243 → 333 | 45 → 43 | 484 → 263 | 2,047 → 928 |
+| pass | 110 → 47 | 1,834 → 1,886 | 2 → 2 | 311 → 286 | 285 → 206 | 50 → 41 | 485 → 216 | 2,918 → 1,351 |
+| turn | 118 → 63 | 2,790 → 2,001 | 10 → 7 | 1,001 → 800 | 908 → 319 | 167 → 112 | 224 → 245 | 16,287 → 3,094 |
+| search | 112 → 67 | 2,236 → 2,346 | 5 → 4 | 500 → 410 | 445 → 177 | 87 → 83 | 387 → 189 | 6,904 → 1,675 |
+| trigger | 101 → 48 | 2,182 → 2,334 | 5 → 2 | 333 → 290 | 406 → 159 | 43 → 48 | 476 → 200 | 4,923 → 1,001 |
+
+- On a desk at 1x the first change comes after 5 to 46 ms (14 to 59 before) and styles 0.5 to 4.4 thousand elements (3 to 18 before). Settled is the last line of a notice fading, a length of its own.
+- Style time in cast, target and attack does not fall on the phone: a frame costs 1 to 2 ms of style however few elements change, and more frames are drawn.
+- Motion on a desk at 4x: hovering twelve cards styles 9,867 → 264 elements in 570 → 37 ms, with 11 → 4 frames over 33 ms; a drag 550 → 114 ms and 6 → 4 frames; at rest none.
+- Memory of a game of 40 turns: 18.6 → 16.9 MB; after leaving 13.6 → 12.6 MB, and 0.2 MB, no element and no listener more after each further visit.
+
+- Cause, load: a visit found its files one after another (a hundred for a table, each named by the one before), opened its socket after the table's code and shared the line with the pictures of the deck. Cause, moves: most of the style time went to elements that did not change. A `:has()` on the page's root or the table is asked again at every change below it; an element that comes and goes as the last child of the table makes every `:last-child` rule count again; a custom property on the table's root reaches every card. Each styled all 500 to 1,200 elements.
+- Rules, load: the page names the files of its address itself, in stages, what opens the socket before the table ([web.md](web.md), chunks); what a first table does not show loads right behind it; Play loads the table ahead; pictures load ahead only after the table drew its own.
+- Rules, moves: a state the styles ask of the whole page is a mark on the root (`useRootMark`), never a `:has()` on what holds the table; what comes and goes beside the table stands in a parent of its own (`data-beside`); a theme's tokens stand on the parts that wear it; a decision brings its marks in its own commit (`prompt/opening.ts`); a region is memoised and a shut panel is not drawn; a size is read from a `ResizeObserver`, not inside a commit; a shadow pulses in steps under a pixel (`your-turn-glow`), since each change of it is painted anew.
+- Server: a move at four seats sends 0.3 to 14 kB, a turn 28 kB in 21 messages (8 kB gzipped); the socket does not compress. Files come precompressed and immutable, the page `no-cache`, so a later visit loads under 2 kB; no server change gains 3%.
+- Bounds, all counted: `bundleBudget.test.ts` (kB and files of each first visit), `renders.test.tsx` (components each question draws at four seats), `beside.test.tsx`, `useRootMark.test.tsx` (no stylesheet looks down the whole table), `phaseCss.test.ts`, `TurnBadge.test.tsx`, `yourTurnCss.test.ts` (paints of the glow), `opening.test.tsx`, `prefetch.test.ts`, `icons.test.ts`.
 
 ## Deck lists
 
@@ -146,7 +187,7 @@ Where the time goes, ranked. Each number names its command; a wall time carries 
 - Server: the game actor times the stages of each move (engine, asking, views, append, records, announce) and logs them at debug under `mtg_server::moves`; a move over `SLOW_MOVE` (250 ms) is a `slow move` warning (`crates/mtg-server/tests/it/slow_moves.rs`). The `mtg-server` example `move_load` (`GAMES`, `MOVES`, `WORKERS`) plays four-seat bot games through the actors on the local Postgres and prints each stage's mean, p50, p95 and share, and the serialisation per message.
 - Checker: the `mtg-cli` example `checker_cost` compiles every Commander-legal card of the Oracle Cards download, judges them all and times every ability's writers (`written_variants`); `--only compile|judge|write` runs one phase, `--every N` takes a slice for callgrind, `--setup` only loads the cards and `--dump FILE` writes every verdict (`scripts/judge-diff.sh`).
 - Writers: the `mtg-cards` example `words_cost OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG]` times every ability of the corpus and the drafts in worker processes and prints per ability the wordings, the distinct ones and a hash of them sorted and in order; two outputs with equal hashes word every card alike. The 25,897 abilities take 10 minutes of CPU, 3 over ten seconds each (Spinal Embrace 31 s, Reno and Rude 19 s, Jor Kadeen 12 s) and 74 over one.
-- Web: `MTG_PROFILE=1 pnpm exec vitest run src/features/table/updateProfile.test.tsx` prints the commits, rendered and whole-tree milliseconds and CPU milliseconds of each kind of game update at 4 and 12 seats of 40 permanents (a tap, a step and an answer commit the table once, a decision twice: its words come in a deferred commit; no update sets off a nested one); `pnpm build` gives the chunk sizes `bundleBudget.test.ts` holds.
+- Web: `MTG_PROFILE=1 pnpm exec vitest run src/features/table/updateProfile.test.tsx` prints the commits, rendered and whole-tree milliseconds and CPU milliseconds of each kind of game update at 4 and 12 seats of 40 permanents (a tap, a step and an answer commit the table once, a decision twice: its words come in a deferred commit; no update sets off a nested one), and the same with `renders.test.tsx` prints the components each question draws; `web/bench/speed.mjs` times the built client (Web client); `pnpm build` gives the chunk sizes `bundleBudget.test.ts` holds.
 - Tests: `scripts/profile.sh tests` ranks the binaries of the last gate and full runs and the slowest tests on record (`~/.cache/mtg-check`), slow-list entries marked; `cargo test --workspace --no-run --timings` times each compile unit.
 
 | # | Finding | Measure | Command | Line |

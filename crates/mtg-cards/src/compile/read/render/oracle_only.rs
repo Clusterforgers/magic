@@ -16,7 +16,6 @@ mod attach_it;
 mod attach_to_it;
 mod attack_player;
 mod bare;
-mod battalion;
 mod blink;
 mod bounce_all;
 mod c10_cen_land_look;
@@ -1543,8 +1542,6 @@ fn add_sz3(ability: &Ability, texts: &mut Vec<String>) {
     at_least::add(ability, texts);
     pass(texts);
     attach_it::add(ability, texts);
-    pass(texts);
-    battalion::add(ability, texts);
     pass(texts);
     cast_free::add(ability, texts);
     pass(texts);

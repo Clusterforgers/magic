@@ -55,12 +55,21 @@ fn anchor(
     })
 }
 
-/// The duration with the attachment an `R6112bWhileAttached` effect follows fixed as the object it is now (CR 611.2b);
-/// any other duration as it is.
+/// The duration with the attachment an `R6112bWhileAttached` effect follows fixed as the object it is now, and the player
+/// a condition of `R113While` names fixed as that seat (CR 611.2b); any other duration as it is.
 fn r6112b_fixed(
     cx: &Cx<'_>,
     duration: mtg_cards::modify::Duration,
 ) -> Result<mtg_cards::modify::Duration, ResolveError> {
+    // The condition of `R113While` is read after this resolution, which alone knows the player a name of it stands for.
+    if let mtg_cards::modify::Duration::R113While(held) = &duration {
+        let fixed = serde_json::to_value(held).ok().and_then(|mut value| {
+            super::rule::fix_named_player(&cx.scope, &mut value)
+                .then(|| serde_json::from_value(value).ok())
+                .flatten()
+        });
+        return Ok(fixed.map_or(duration, mtg_cards::modify::Duration::R113While));
+    }
     let mtg_cards::modify::Duration::R6112bWhileAttached(by) = &duration else {
         return Ok(duration);
     };
@@ -218,7 +227,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let duration = &marked;
     let anchor = anchor(cx, duration)?;
     let mut made = 0u64;
-    for (player, objects) in l294_turn_holders(cx, duration, &named) {
+    for (player, objects) in clread15_each_alone(duration, l294_turn_holders(cx, duration, &named))
+    {
         for (modification, open) in &modifications {
             if objects.is_empty() && open.is_none() {
                 continue;
@@ -244,6 +254,33 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     Ok(Run::events(events))
+}
+
+/// The objects of an effect that follows what lies on each of them (a counter, an Aura, being tapped), one effect each:
+/// "for as long as each of those lands has an awakening counter on it" ends for the land that loses its counter and goes
+/// on for the others (CR 611.2b).
+fn clread15_each_alone(
+    duration: &mtg_cards::modify::Duration,
+    held: Vec<(PlayerId, Vec<ObjectRef>)>,
+) -> Vec<(PlayerId, Vec<ObjectRef>)> {
+    use mtg_cards::modify::Duration;
+    if !matches!(
+        duration,
+        Duration::WhileTapped
+            | Duration::WhileHasCounter(_)
+            | Duration::WhileEnchanted
+            | Duration::R113While(_)
+            | Duration::R6112bWhileAttached(_)
+    ) {
+        return held;
+    }
+    held.into_iter()
+        .flat_map(|(player, objects)| {
+            objects
+                .into_iter()
+                .map(move |object| (player, vec![object]))
+        })
+        .collect()
 }
 
 /// What is chosen as the effect begins, once for each change: the color or card type of "protection from the color of your

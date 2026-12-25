@@ -33,6 +33,25 @@
                     }
                   ]
                 }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "Cant": { "who": "EachPlayer", "action": { "PlayLands": [{ "In": "Hand" }] } }
+                  },
+                  "duration": "UntilYourNextTurn"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "Cant": {
+                      "who": "EachPlayer",
+                      "action": { "Cast": { "filter": [{ "In": "Hand" }] } }
+                    }
+                  },
+                  "duration": "UntilYourNextTurn"
+                }
               }
             ]
           }

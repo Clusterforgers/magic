@@ -16,17 +16,14 @@
               {
                 "GrantAbility": {
                   "Replacement": {
-                    "when": { "Damage": { "to": "You" } },
-                    "by": { "PreventUpTo": 1 }
-                  }
-                }
-              },
-              {
-                "GrantAbility": {
-                  "Replacement": {
                     "when": {
                       "Damage": {
-                        "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                        "to": {
+                          "Union": [
+                            "You",
+                            { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                          ]
+                        }
                       }
                     },
                     "by": { "PreventUpTo": 1 }
@@ -57,17 +54,14 @@
               {
                 "GrantAbility": {
                   "Replacement": {
-                    "when": { "Damage": { "to": "You" } },
-                    "by": { "PreventUpTo": 2 }
-                  }
-                }
-              },
-              {
-                "GrantAbility": {
-                  "Replacement": {
                     "when": {
                       "Damage": {
-                        "to": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                        "to": {
+                          "Union": [
+                            "You",
+                            { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                          ]
+                        }
                       }
                     },
                     "by": { "PreventUpTo": 2 }

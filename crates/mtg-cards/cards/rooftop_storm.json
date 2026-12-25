@@ -10,7 +10,11 @@
         {
           "Rule": {
             "rule": {
-              "MayCast": { "what": [{ "Subtype": "Zombie" }, { "Type": "Creature" }], "free": true }
+              "MayCast": {
+                "what": [{ "Subtype": "Zombie" }, { "Type": "Creature" }],
+                "free": true,
+                "any_cast": true
+              }
             }
           }
         }

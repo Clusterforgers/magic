@@ -1,0 +1,184 @@
+number	slug	verdict	fault	fixed
+2422	the_destined_warrior	right		
+2423	resplendent_marshal	right		
+2424	rescue_from_the_underworld	right		
+2425	super_adaptoid	right		
+2426	soul_foundry	right		
+2427	kaya_orzhov_usurper	right		
+2429	aegar_the_freezing_flame	right		
+2430	turncoat_kunoichi	right		
+2431	dawnbreak_reclaimer	edge	with no creature card in an opponent's graveyard nobody chose yours	fixed
+2432	endless_whispers	right		
+2433	beacon_bolt	right		
+2434	labyrinth_raptor	right		
+2435	hydroblast	right		
+2436	lantern_of_revealing	right		
+2437	monkey_cage	edge	a second creature entering before the sacrifice made no Monkeys	fixed (cl-writers4)
+2438	push_the_limit	right		
+2439	oath_of_lieges	right		
+2440	turn_the_earth	right		
+2441	kumenas_awakening	right		
+2443	will_kenrith	right		
+2447	brilliant_ultimatum	edge	the order in which the pile is played was fixed	fixed
+2448	cloudspire_coordinator	right		
+2449	into_the_night	right		
+2450	helm_of_kaldra	right		
+2451	druidic_ritual	right		
+2455	coffin_queen	right		
+2456	vraska_swarms_eminence	right		
+2458	path_of_bravery	edge	attacking creatures of a teammate were not counted	fixed
+2460	simian_sling	edge	the Sling dealt the damage of the equipped creature	fixed
+2461	dark_dabbling	right		
+2462	last_light_of_durins_day	right		
+2466	hand_of_emrakul	right		
+2469	scholarship_sponsor	right		
+2470	haunt_the_network	right		
+2471	thurid_mare_of_destiny	edge	noncreature Pegasus and Unicorn spells were copied	fixed (cl-writers4)
+2472	the_final_days	right		
+2473	curse_of_the_pierced_heart	right		
+2475	infernal_offering	edge	the two creatures were sacrificed one after the other	fixed
+2477	spy_network	wrong	the look at face-down creatures was missing	fixed
+2478	gusthas_scepter	right		
+2479	turtles_forever	right		
+2480	travel_through_caradhras	edge	the library was shuffled with no search	fixed
+2482	cataclysm	right		
+2483	fireminds_foresight	right		
+2485	reverent_mantra	right		
+2488	burn_from_within	edge	the creature was exiled later although it was dealt no damage	fixed
+2489	fell_gravship	right		
+2490	frenzied_gorespawn	edge	the target of each opponent was optional	fixed
+2491	tadeas_juniper_ascendant	wrong	creatures with greater power could block the untapped creature	fixed
+2492	knowledge_exploitation	right		
+2494	scattering_stroke	edge	the mana was accepted at the clash, not at the main phase	fixed
+2495	gutless_plunderer	right		
+2497	embermouth_sentinel	right		
+2499	dark_matter_manipulator	right		
+2500	fortified_beachhead	right		
+2501	svogthos_the_restless_tomb	right		
+2503	gelatinous_cube	right		
+2504	take_for_a_ride	right		
+2505	coin_of_fate	right		
+2507	simic_manipulator	right		
+2510	niveous_wisps	edge	the card was drawn before the creature was tapped	fixed
+2511	sibylline_soothsayer	right		
+2512	scheming_fence	wrong	mana as though of any color to activate the taken abilities was missing	fixed
+2513	showstopping_surprise	right		
+2514	lighthouse_chronologist	right		
+2515	galvanoth	edge	the card was judged, not the spell: the instant side of a creature card was left out	fixed
+2516	homer_the_hermit	right		
+2517	sporogenic_infection	right		
+2518	phyrexian_ingester	right		
+2519	wave_of_vitriol	right		
+2521	wall_of_nets	right		
+2522	volatile_arsonist_dire_strain_anarchist	right		
+2523	embalmers_tools	right		
+2524	boiling_rock_rioter	right		
+2525	azula_ruthless_firebender	right		
+2526	captivating_glance	right		
+2528	herald_of_the_forgotten	right		
+2529	ib_halfheart_goblin_tactician	wrong	no damage: the blockers were looked for after the sacrifice	fixed (cl-read14)
+2530	huatli_warrior_poet	right		
+2532	eye_of_jace	right		
+2533	way_of_the_cryomancer	right		
+2535	queen_kayla_bin_kroog	right		
+2536	too_evil_to_stay_dead	right		
+2537	spark_of_creativity	right		
+2539	edea_possessed_sorceress	right		
+2541	preston_garvey_minuteman	right		
+2542	lichs_mirror	right		
+2544	zimones_experiment	right		
+2545	basandra_battle_seraph	right		
+2548	undercellar_sweep	right		
+2549	garruk_relentless_garruk_the_veil_cursed	edge	the sacrifice of the back face was optional	fixed (cl-writers4)
+2550	reclaim_the_wastes	right		
+2551	caravan_vigil	right		
+2552	lazav_familiar_stranger	right		
+2553	strength_of_the_tajuru	right		
+2555	dunedain_rangers	right		
+2557	lifeline	right		
+2558	brood_birthing	right		
+2561	chandras_regulator	right		
+2563	ambitious_dragonborn	right		
+2566	moment_of_truth	edge	an order was asked for cards put on top in between	fixed
+2570	the_eleventh_hour	right		
+2572	part_in_friendship	right		
+2573	storm_windrider	right		
+2576	conspiracy_unraveler	wrong	the other cost was offered for cards in the graveyard and in exile that could not be cast	fixed
+2577	chandra_pyromaster	right		
+2580	primal_prayers	edge	flash reached casts for the mana cost, and the energy cost worked from the hand alone	fixed
+2581	nick_fury_agent_of_s_h_i_e_l_d	wrong	power-up was a once-per-game ability: no cheaper cost the turn it entered	fixed
+2583	no_witnesses	right		
+2584	street_urchin	right		
+2586	garruk_veiled_butcher	right		
+2587	skull_storm	right		
+2591	don_leo_problem_solvers	right		
+2596	undead_sprinter	wrong	no +1/+1 counter when cast from the graveyard	fixed
+2597	quicksilver_brash_blur	right		
+2598	boneyard_parley	right		
+2599	gandalf_westward_voyager	right		
+2600	gollum_riddle_master	right		
+2601	kinzu_of_the_bleak_coven	wrong	the payment was never possible: the creature that died was not found as its cost	fixed
+2603	akromas_blessing	right		
+2604	author_of_shadows	edge	the graveyards of teammates were exiled	fixed
+2605	proctor_of_potential	right		
+2606	hew_the_entwood	edge	artifact lands entered untapped	fixed
+2607	hypergenesis	right		
+2610	lavabrink_floodgates	right		
+2611	mister_fantastic	right		
+2614	malik_grim_manipulator	edge	the first choice is public, not secret	no (clread16b)
+2616	wort_the_raidmother	right		
+2617	lodestone_bauble	wrong	nobody drew: the owner was looked up after the cards had moved	fixed
+2618	hostile_investigator	right		
+2620	abeyance	right		
+2622	tolarian_contempt	right		
+2623	mwonvuli_beast_tracker	right		
+2624	cult_of_the_waxing_moon	right		
+2625	thunderous_debut	right		
+2626	ka_zar_of_the_savage_land	right		
+2627	fraying_line	right		
+2629	pain_magnification	right		
+2630	the_cloning_of_shredder	edge	with two cards exiled it copied both instead of one	fixed
+2631	savage_punch	right		
+2632	callous_sell_sword_burn_together	right		
+2633	alaundo_the_seer	right		
+2634	breathless_knight	right		
+2636	the_coming_of_galactus	right		
+2637	tempt_with_immortality	right		
+2638	clone_shell	edge	the card was revealed, not turned face up, so a noncreature card stayed hidden	fixed
+2641	marut	right		
+2644	grim_giganotosaurus	edge	it destroyed itself while it is an artifact	fixed
+2645	innocuous_researcher	right		
+2646	absorbing_man_and_titania	right		
+2647	drachnyen	right		
+2648	spiteful_repossession	right		
+2649	stalwart_successor	right		
+2650	hellcarver_demon	right		
+2655	osgood_operation_double	wrong	the spell was copied on the stack; it creates a token	fixed (cl-writers4)
+2656	ms_marvel_kamala_khan	right		
+2657	unravel	right		
+2659	vengeful_pharaoh	edge	the attacker was destroyed although the card had left the graveyard	fixed (cl-writers4)
+2660	night_nurse_healer_of_heroes	right		
+2661	rootwire_amalgam	right		
+2662	scythe_specter	right		
+2664	surgical_extraction	right		
+2667	over_the_top	right		
+2668	fateful_tempest	right		
+2669	the_elderspell	right		
+2670	opalescence	right		
+2671	ashling_the_extinguisher	right		
+2672	the_rani	right		
+2673	torsten_founder_of_benalia	wrong	no card was taken or put back: cards named by a step were looked for on the battlefield	fixed
+2677	cruel_calculations	edge	cards that had left the graveyard again were not counted	fixed
+2679	prismatic_ending	right		
+2680	suppression_field	right		
+2684	thought_stalker_warlock	right		
+2685	blood_speaker	wrong	the return to the hand was optional	fixed
+2686	rowan_kenrith	right		
+2687	mystic_barrier	wrong	the chosen side was forgotten after the trigger, so nobody was restricted	fixed
+2690	weftwalking	wrong	the free first spell worked for its controller only, and for cards in any zone	fixed
+2691	magitek_scythe	right		
+2692	end_hostilities	right		
+2694	thunderbolts_conspiracy	right		
+2697	nomad_mythmaker	edge	the Aura entered first and was attached after, also to a creature it cannot enchant	fixed
+2698	arcee_sharpshooter_arcee_acrobatic_coupe	right		
+2700	delifs_cone	right		

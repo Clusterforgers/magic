@@ -1,4 +1,4 @@
-// Goal: whatever a player's pod has to say, a long name, a life of seven digits, six kinds of mana, five commanders' damage, effects, crowns, eighty cards in a graveyard, a full exile and all of it at once, it is said whole, cut with a sign or counted: nothing leaves the pod, lies on another part or is cut across, a pod fills its column and a card is a finger high on touch, in a duel, a grid, focus tiles, six seats, Two-Headed Giant and a boss fight at every size.
+// Goal: whatever a player's pod has to say, a long name, a life of seven digits, six kinds of mana, five commanders' damage, effects, crowns, eighty cards in a graveyard, a full exile and all of it at once, it is said whole, cut with a sign or counted: nothing leaves the pod, lies on another part or is cut across, a pod fills its column and a card is a finger high on touch, in a duel, a grid, focus tiles, six seats, Two-Headed Giant and a boss fight at every size; and the log breaks a long name in its column.
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 import { seatFaults } from './seatAudit'
@@ -122,3 +122,15 @@ for (const [table, query, prompt] of [
     }
   })
 }
+
+test('the log breaks a name without a space instead of scrolling sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&pod=worst`)
+  const line = page.locator('li[data-kind]', { hasText: 'WWWW' }).first()
+  await line.waitFor({ state: 'attached' })
+  const wider = await line.evaluate((one) => {
+    const list = one.closest('ol')?.parentElement
+    return list ? list.scrollWidth - list.clientWidth : Number.NaN
+  })
+  expect(wider).toBe(0)
+})

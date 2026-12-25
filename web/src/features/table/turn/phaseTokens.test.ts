@@ -17,9 +17,12 @@ const SURFACES = ['background', 'surface', 'table', 'raised'] as const
 const MIN_DIFFERENCE = 12
 
 const phaseCss = readFileSync(join(import.meta.dirname, 'phase.css'), 'utf8')
-const wash = /color-mix\(in srgb, var\(--phase\) (\d+(?:\.\d+)?)%, var\(--table\)\)/.exec(phaseCss)
+// One rule for each phase; the strongest counts, should they ever differ.
+const washes = [
+  ...phaseCss.matchAll(/color-mix\(in srgb, var\(--phase-[a-z]+\) (\d+(?:\.\d+)?)%, var\(--table\)\)/g),
+].map((match) => Number(match[1]))
 /** The share of the accent the table's ground takes, as the stylesheet writes it. */
-const WASH = Number(wash?.[1] ?? Number.NaN) / 100
+const WASH = Math.max(...washes) / 100
 
 const tokens = (id: PhaseId): [string, string, string] => [
   `phase-${id}`,
@@ -58,7 +61,7 @@ describe('the tokens', () => {
 
 describe('the wash', () => {
   it('is read from the stylesheet, at most 6 % of the accent over the table', () => {
-    expect(Number.isFinite(WASH)).toBe(true)
+    expect(washes).toHaveLength(4)
     expect(WASH).toBeGreaterThan(0)
     expect(WASH).toBeLessThanOrEqual(0.06)
   })

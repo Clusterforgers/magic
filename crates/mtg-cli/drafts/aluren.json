@@ -17,7 +17,8 @@
                   { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
                 ],
                 "free": true,
-                "flash": true
+                "flash": true,
+                "any_cast": true
               }
             }
           }

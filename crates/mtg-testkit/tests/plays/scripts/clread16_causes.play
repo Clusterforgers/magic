@@ -1,0 +1,546 @@
+=== Rooftop Storm: a Zombie in a graveyard is not castable, one in the hand is free
+players 2
+bf 0 Rooftop Storm
+gy 0 Dregscape Zombie
+hand 0 Gravebane Zombie; Grizzly Bears
+do
+can Gravebane Zombie
+cannot gy:Dregscape Zombie
+cannot Grizzly Bears
+=== Aluren: a creature is free at any time from a hand, never from a graveyard
+players 2
+at 5 1 Main1
+bf 0 Aluren
+gy 0 Hill Giant
+hand 0 Grizzly Bears; Serra Angel
+do
+pass
+can Grizzly Bears
+cannot gy:Hill Giant
+cannot Serra Angel
+=== Aluren: a creature paid for keeps its own timing
+players 2
+at 5 1 Main1
+bf 0 Aluren; Forest*2
+hand 0 Grizzly Bears
+do
+pass
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+taps 0 0
+=== Primal Prayers: flash only for a creature cast for energy
+players 2
+at 4 1 Main1
+bf 0 Primal Prayers; Forest*2
+hand 0 Grizzly Bears
+do
+pass
+cannot Grizzly Bears
+until 5.Main1
+can Grizzly Bears
+=== Runeforge Champion: a Rune in a graveyard stays there
+players 2
+bf 0 Runeforge Champion; Plains
+gy 0 Rune of Sustenance
+hand 0 Rune of Sustenance
+do
+can hand:Rune of Sustenance
+cannot gy:Rune of Sustenance
+=== Weftwalking: the first spell of each player on their own turn is free, the second is not
+players 2
+at 4 1 Main1
+bf 0 Weftwalking
+hand 0 Hill Giant; Shock
+hand 1 Serra Angel; Grizzly Bears
+do
+cast Serra Angel
+settle
+count 1 Serra Angel 1
+cannot Grizzly Bears
+pass
+cannot Shock
+until 5.Main1
+can Hill Giant
+=== Bridge from Below: a Bridge exiled in answer makes no Zombie
+players 2
+bf 0 Grizzly Bears; Mountain
+bf 1 Relic of Progenitus; Forest
+gy 0 Bridge from Below
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+resolve
+pass
+act Relic of Progenitus#1
+settle
+count 0 Zombie 0
+=== Bridge from Below: a Bridge that stays makes one
+players 2
+bf 0 Grizzly Bears; Mountain
+gy 0 Bridge from Below
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+settle
+count 0 Zombie 1
+=== Nick Fury: power-up costs less the turn he enters
+players 2
+bf 0 Plains; Island; Swamp; Mountain; Forest
+hand 0 Nick Fury, Agent of S.H.I.E.L.D.
+do
+cast Nick Fury, Agent of S.H.I.E.L.D.
+settle
+act Nick Fury, Agent of S.H.I.E.L.D.
+settle
+on Nick Fury, Agent of S.H.I.E.L.D. +1/+1 2
+=== Undead Sprinter: a counter when it comes from the graveyard, none from the hand
+players 2
+bf 0 Swamp*3; Mountain*4; Grizzly Bears
+gy 0 Undead Sprinter
+hand 0 Shock; Undead Sprinter
+do
+cannot gy:Undead Sprinter
+cast Shock > Grizzly Bears
+settle
+cast gy:Undead Sprinter
+settle
+on Undead Sprinter +1/+1 1
+=== Worldheart Phoenix: two counters from the graveyard
+players 2
+bf 0 Swamp; Mountain; Island; Plains; Forest
+gy 0 Worldheart Phoenix
+do
+cast gy:Worldheart Phoenix
+settle
+on Worldheart Phoenix +1/+1 2
+=== Worldheart Phoenix: none from the hand
+players 2
+bf 0 Mountain*4
+hand 0 Worldheart Phoenix
+do
+cast Worldheart Phoenix
+settle
+on Worldheart Phoenix +1/+1 0
+=== Blood Speaker: it returns with no question
+players 2
+bf 0 Swamp*5
+gy 0 Blood Speaker
+hand 0 Archfiend of Depravity
+lib 0 Swamp*3
+do
+cast Archfiend of Depravity
+settle
+zone hand 0 Blood Speaker
+=== Simian Sling: the equipped creature deals the damage
+players 2
+at 5 0 Main1
+bf 0 Vampire Nighthawk; Simian Sling !a0.0
+bf 1 Grizzly Bears
+do
+until Att
+attack Vampire Nighthawk>1
+settle
+life 1 20
+=== Infernal Offering: both creatures go at once and each player draws two
+players 2
+bf 0 Swamp*5; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Infernal Offering
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Infernal Offering
+settle
+size hand 0 2
+size hand 1 2
+count 0 Grizzly Bears 1
+count 1 Hill Giant 1
+=== Travel Through Caradhras: no Redhorn Pass vote, no shuffle
+players 2
+bf 0 Forest*7
+hand 0 Travel Through Caradhras
+gy 0 Shock; Grizzly Bears
+do
+cast Travel Through Caradhras
+settle
+opt mines
+settle
+opt mines
+settle
+size hand 0 2
+noevent Shuffled
+=== Burn from Within: X is 0, so the creature is not exiled later
+players 2
+bf 0 Mountain*3
+bf 1 Grizzly Bears
+hand 0 Burn from Within; Shock
+do
+cast Burn from Within
+num 0
+target Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+=== Burn from Within: a creature it damaged is exiled later
+players 2
+bf 0 Mountain*4
+bf 1 Grizzly Bears
+hand 0 Burn from Within; Shock
+do
+cast Burn from Within
+num 1
+target Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+zone exile Grizzly Bears
+=== Frenzied Gorespawn: a creature of each opponent must be chosen
+players 3
+bf 0 Swamp*4; Mountain*4; Forest*4
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Frenzied Gorespawn
+do
+cast Frenzied Gorespawn
+settle
+refuse target Grizzly Bears
+target Grizzly Bears; Hill Giant
+settle
+=== Sylvan Primordial: a permanent of each opponent must be chosen
+players 3
+bf 0 Forest*7
+bf 1 Sol Ring; Island
+bf 2 Mind Stone
+hand 0 Sylvan Primordial
+lib 0 Forest*5
+do
+cast Sylvan Primordial
+settle
+refuse target Sol Ring
+target Sol Ring; Mind Stone
+settle
+cards Forest; Forest
+settle
+count 0 Forest 9
+=== Scattering Stroke: the mana is offered at the next main phase
+players 2
+at 4 1 Main1
+bf 0 Island*4
+bf 1 Forest*2
+lib 0 Serra Angel; Forest*4
+lib 1 Forest*4
+hand 0 Scattering Stroke
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+pass
+cast Scattering Stroke > stack:Grizzly Bears
+settle
+n
+n
+settle
+until 5.Main1
+settle
+y
+event ManaAdded
+zone gy 1 Grizzly Bears
+=== Niveous Wisps
+players 2
+bf 0 Plains
+bf 1 Grizzly Bears
+hand 0 Niveous Wisps
+do
+cast Niveous Wisps > Grizzly Bears
+settle
+tapped Grizzly Bears
+=== Galvanoth: the instant side of a creature card is cast
+players 2
+at 4 1 Main1
+bf 0 Galvanoth
+lib 0 Bonecrusher Giant // Stomp; Forest*4
+do
+until 5.Upkeep
+settle
+y
+y
+target p1
+settle
+life 1 18
+=== Author of Shadows: a teammate keeps their graveyard
+players 4
+teams teams
+bf 0 Swamp*5
+gy 0 Shock
+gy 1 Grizzly Bears
+gy 2 Hill Giant
+gy 3 Shock
+hand 0 Author of Shadows
+do
+cast Author of Shadows
+settle
+cards Grizzly Bears
+settle
+zone gy 0 Shock
+zone gy 2 Hill Giant
+zone exile Grizzly Bears; Shock
+=== Hew the Entwood: an artifact land enters tapped
+players 2
+bf 0 Mountain*5
+lib 0 Darksteel Citadel; Sol Ring; Forest*4
+hand 0 Hew the Entwood
+do
+cast Hew the Entwood
+settle
+cards Mountain; Mountain
+settle
+cards Darksteel Citadel; Sol Ring
+settle
+tapped Darksteel Citadel
+untapped Sol Ring
+=== Clone Shell: the exiled creature comes under the controller of the Shell
+players 2
+bf 0 Island*5; Mountain
+lib 0 Serra Angel; Forest*5
+hand 0 Clone Shell; Shock
+do
+cast Clone Shell
+settle
+cards Serra Angel
+settle
+cards Forest; Forest; Forest
+settle
+cast Shock > Clone Shell
+settle
+count 0 Serra Angel 1
+=== Grim Giganotosaurus: an artifact Giganotosaurus survives its own trigger
+players 2
+bf 0 Grim Giganotosaurus; Mycosynth Lattice; Forest*8; Swamp*4
+bf 1 Grizzly Bears; Sol Ring
+do
+act Grim Giganotosaurus
+settle
+count 0 Grim Giganotosaurus 1
+count 1 Sol Ring 0
+=== Cruel Calculations: cards that left the graveyard again still count
+players 2
+bf 0 Island*8; Swamp*8
+bf 1 Relic of Progenitus; Forest
+lib 0 Forest*20
+lib 1 Forest*20
+hand 0 Cruel Calculations; Archive Trap
+do
+cast Archive Trap > p1
+settle
+pass
+act Relic of Progenitus#1
+settle
+cast Cruel Calculations > p1
+settle
+size hand 0 13
+=== Nomad Mythmaker: only a creature the Aura can enchant is offered
+players 2
+bf 0 Nomad Mythmaker; Plains; Akroma, Angel of Wrath; Hill Giant
+gy 1 Firebreathing
+do
+act Nomad Mythmaker > gy:Firebreathing
+settle
+refuse cards Akroma, Angel of Wrath
+cards Hill Giant
+settle
+attached Firebreathing to Hill Giant
+count 0 Firebreathing 1
+=== Iridescent Drake: the Aura enters attached to it with no question
+players 2
+bf 0 Island*4
+bf 1 Hill Giant
+gy 1 Firebreathing
+hand 0 Iridescent Drake
+do
+cast Iridescent Drake
+settle
+target gy:Firebreathing
+settle
+attached Firebreathing to Iridescent Drake
+=== Mystic Barrier: only the nearest player to the chosen side is attacked
+players 4
+at 4 3 Main1
+bf 0 Mystic Barrier
+bf 0 Grizzly Bears
+do
+until 5.Upkeep
+settle
+opt left
+settle
+until Att
+refuse attack Grizzly Bears>3
+refuse attack Grizzly Bears>2
+attack Grizzly Bears>1
+=== Dawnbreak Reclaimer: with no creature card of an opponent, one of yours still comes back
+players 2
+bf 0 Dawnbreak Reclaimer
+gy 0 Hill Giant
+do
+until End
+settle
+y
+settle
+count 0 Hill Giant 1
+=== Scheming Fence: mana of any color pays for the abilities it took
+players 2
+bf 0 Plains*2; Island*2
+bf 1 Avarax
+hand 0 Scheming Fence
+do
+cast Scheming Fence
+settle
+cards Avarax
+settle
+act Scheming Fence
+settle
+pt Scheming Fence 3/3
+=== Tadeas, Juniper Ascendant: a creature with greater power does not block the one it untapped
+players 2
+at 5 0 Main1
+bf 0 Tadeas, Juniper Ascendant; Giant Spider
+bf 1 Hill Giant; Grizzly Bears
+do
+until Att
+attack Giant Spider>1
+settle
+untapped Giant Spider
+until Blk
+refuse block Hill Giant>Giant Spider
+block Grizzly Bears>Giant Spider
+=== Ib Halfheart: the creatures that blocked the sacrificed Goblin are dealt the damage
+players 2
+at 5 0 Main1
+bf 0 Ib Halfheart, Goblin Tactician; Goblin Guide
+bf 1 Hill Giant
+do
+until Att
+attack Goblin Guide>1
+until Blk
+block Hill Giant>Goblin Guide
+settle
+zone gy 1 Hill Giant
+zone gy 0 Goblin Guide
+=== Lodestone Bauble: the player whose cards moved draws at the next upkeep
+players 2
+at 5 0 Main1
+bf 0 Lodestone Bauble; Forest
+gy 1 Island; Mountain; Shock
+lib 1 Forest*6
+do
+act Lodestone Bauble
+target gy:Island; gy:Mountain
+settle
+cards Mountain; Island
+settle
+size gy 1 1
+until 6.Draw
+settle
+size hand 1 2
+=== Kruphix's Insight: the enchantment cards among the revealed cards are taken
+players 2
+bf 0 Forest*3
+lib 0 Rancor; Pacifism; Shock; Forest*8
+hand 0 Kruphix's Insight
+do
+cast Kruphix's Insight
+settle
+cards Rancor; Pacifism
+settle
+zone hand 0 Rancor; Pacifism
+=== Knickknack Ouphe: an Aura card among the revealed cards enters
+players 2
+bf 0 Forest*5
+lib 0 Rancor; Shock; Forest*8
+hand 0 Knickknack Ouphe
+do
+cast Knickknack Ouphe
+num 2
+settle
+cards Rancor
+settle
+count 0 Rancor 1
+=== Tamiyo, Collector of Tales: the cards of the chosen name go to the hand, the rest to the graveyard
+players 2
+at 5 0 Main1
+bf 0 Tamiyo, Collector of Tales
+lib 0 Shock; Shock; Forest; Hill Giant; Forest*4
+do
+act Tamiyo, Collector of Tales
+settle
+name Shock
+settle
+zone hand 0 Shock; Shock
+zone gy 0 Forest; Hill Giant
+=== Torsten, Founder of Benalia: creature and land cards among the revealed cards go to the hand
+players 2
+bf 0 Forest*7; Plains*2
+lib 0 Hill Giant; Forest; Shock; Sol Ring; Forest*8
+hand 0 Torsten, Founder of Benalia
+do
+cast Torsten, Founder of Benalia
+settle
+cards Hill Giant; Forest
+settle
+zone hand 0 Hill Giant; Forest
+size lib 0 10
+=== Shadow Kin: a creature card among the milled cards is copied
+players 2
+at 4 1 Main1
+bf 0 Shadow Kin
+lib 0 Forest*2; Hill Giant; Forest*4
+lib 1 Forest*8
+do
+until 5.Upkeep
+settle
+y
+settle
+count 0 Hill Giant 1
+=== Moment of Truth: one card each to the hand, the graveyard and the bottom
+players 2
+bf 0 Island*2
+lib 0 Hill Giant; Shock; Sol Ring; Forest*3
+hand 0 Moment of Truth
+do
+cast Moment of Truth
+settle
+cards Hill Giant
+settle
+cards Shock
+settle
+zone hand 0 Hill Giant
+zone gy 0 Shock; Moment of Truth
+size lib 0 4
+=== Academy Rector: the card that died is exiled as the payment
+players 2
+bf 0 Academy Rector; Mountain
+lib 0 Pacifism; Opalescence; Forest*3
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Academy Rector
+settle
+y
+settle
+cards Opalescence
+settle
+zone exile Academy Rector
+count 0 Opalescence 1
+=== Kinzu of the Bleak Coven: only the creature that died is exiled for the copy
+players 2
+bf 0 Kinzu of the Bleak Coven; Hill Giant; Mountain
+gy 0 Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+zone exile Hill Giant
+zone gy 0 Grizzly Bears; Lightning Bolt
+life 0 18
+pt Hill Giant 1/1

@@ -1,4 +1,4 @@
-// Goal: the phase stylesheet points the live theme tokens at the right set for each of the four phases and only under the table root, tints the table by at most 6 %, fades a change of theme in the design system's 200 ms inside the no-preference block only and turns the fade off under reduced motion, changes nothing but colours, and is part of the app's stylesheet.
+// Goal: the phase stylesheet points the live theme tokens at the right set for each of the four phases, only under the table root and only on the parts that wear the theme (a token on the root reaches every card, which are all styled again at each phase), tints the table by at most 6 %, fades a change of theme in the design system's 200 ms inside the no-preference block only and turns the fade off under reduced motion, changes nothing but colours, and is part of the app's stylesheet.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -20,6 +20,7 @@ const rulesOutside = rulesIn(outside).filter((rule) => rule.selector !== '')
 
 const IDS = Object.keys(PHASES) as PhaseId[]
 const ROOT_SLOT = "[data-slot='table-grid']"
+const TOKENS = '[data-phase-tokens]'
 const WASHED = `${ROOT_SLOT}[data-phase] > [data-slot='table-main']`
 const FADING = `${ROOT_SLOT} [data-themed]`
 
@@ -30,7 +31,7 @@ const declared = (body: string): Map<string, string> =>
 
 describe('the themes', () => {
   it.each(IDS)('points the live tokens at the set of %s under the table root', (id) => {
-    const rule = rulesOutside.find((entry) => entry.selector === `${ROOT_SLOT}[data-phase='${id}']`)
+    const rule = rulesOutside.find((entry) => entry.selector === `${ROOT_SLOT}[data-phase='${id}'] ${TOKENS}`)
     expect(rule, `a rule for ${id}`).toBeDefined()
     expect([...declared(rule?.body ?? '')]).toEqual([
       ['--phase', `var(--phase-${id})`],
@@ -42,7 +43,7 @@ describe('the themes', () => {
   it('has one rule for each phase and no other rule that sets a live token', () => {
     const setters = rulesOutside.filter((rule) => /--(phase|phase-soft|on-phase)\s*:/.test(rule.body))
     expect(setters.map((rule) => rule.selector).sort()).toEqual(
-      IDS.map((id) => `${ROOT_SLOT}[data-phase='${id}']`).sort(),
+      IDS.map((id) => `${ROOT_SLOT}[data-phase='${id}'] ${TOKENS}`).sort(),
     )
   })
 
@@ -62,18 +63,19 @@ describe('the themes', () => {
 })
 
 describe('the wash', () => {
-  const rule = rulesOutside.find((entry) => entry.selector === WASHED)
+  const washed = (id: PhaseId) => `${ROOT_SLOT}[data-phase='${id}'] > [data-slot='table-main']`
 
   it('lies over the main area of a table that has a phase, and only there', () => {
-    expect(rule).toBeDefined()
-    expect(rulesOutside.filter((entry) => /background/.test(entry.body))).toHaveLength(1)
+    const grounds = rulesOutside.filter((entry) => /background/.test(entry.body))
+    expect(grounds.map((entry) => entry.selector).sort()).toEqual(IDS.map(washed).sort())
   })
 
-  it('is the accent mixed into the table’s ground, at most 6 %', () => {
-    const match = /background-color:\s*color-mix\(in srgb, var\(--phase\) ([\d.]+)%, var\(--table\)\)/.exec(
-      rule?.body ?? '',
-    )
-    expect(match, rule?.body).not.toBeNull()
+  it.each(IDS)('is the accent of %s mixed into the table’s ground, at most 6 %', (id) => {
+    const body = rulesOutside.find((entry) => entry.selector === washed(id))?.body ?? ''
+    const match = new RegExp(
+      `background-color:\\s*color-mix\\(in srgb, var\\(--phase-${id}\\) ([\\d.]+)%, var\\(--table\\)\\)`,
+    ).exec(body)
+    expect(match, body).not.toBeNull()
     expect(Number(match?.[1])).toBeGreaterThan(0)
     expect(Number(match?.[1])).toBeLessThanOrEqual(6)
   })

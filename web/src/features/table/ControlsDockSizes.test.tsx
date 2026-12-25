@@ -123,9 +123,11 @@ describe.each(SIZES)('the dock at %i x %i', (width, height, expected) => {
     expect(dock()).toContainElement(last)
   })
 
-  it('has the pace settings once in the page, behind the Stops button', () => {
-    dockOf({ width, height })
+  it('has the pace settings once in the page, behind the Stops button', async () => {
+    const { user } = dockOf({ width, height })
     expect(dock().querySelectorAll('[data-slot="stops-button"]')).toHaveLength(1)
+    expect(document.querySelector('[data-slot="stop-ladder"]'), 'drawn while shut').toBeNull()
+    await user.click(must(dock().querySelector<HTMLElement>('[data-slot="stops-button"]')))
     for (const slot of ['stop-ladder', 'full-control', 'auto-skip', 'pass-turn', 'stack-stops']) {
       expect(document.querySelectorAll(`[data-slot="${slot}"]`), slot).toHaveLength(1)
       expect(dock().querySelector(`[data-slot="${slot}"]`), slot).toBeNull()

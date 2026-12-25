@@ -17,7 +17,12 @@
         },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This", { "WasCast": {} }], "to": "Battlefield" } },
+            "when": {
+              "ZoneChange": {
+                "what": ["This", { "WasCast": { "by": "You" } }],
+                "to": "Battlefield"
+              }
+            },
             "if": {
               "All": [
                 { "AtTrigger": "YourTurn" },

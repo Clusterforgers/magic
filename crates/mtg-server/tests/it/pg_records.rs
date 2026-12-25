@@ -15,6 +15,7 @@ use mtg_server::{
 use net::{TestServer, bot_config, two_seats};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 use uuid::Uuid;
 
 fn config(seed: u64) -> ServerConfig {
@@ -259,6 +260,11 @@ const HOLD_RESULT: &str = r"
 
 #[sqlx::test(migrations = false)]
 async fn of_all_a_game_writes_only_its_result_waits_for_the_disk(pool: PgPool) {
+    // The session default is `on`, as on the live server; the local development database sets it off.
+    let options = (*pool.connect_options())
+        .clone()
+        .options([("synchronous_commit", "on")]);
+    let pool = PgPoolOptions::new().connect_with(options).await.unwrap();
     migrate(&pool).await.unwrap();
     sqlx::raw_sql(NOTE_COMMITS).execute(&pool).await.unwrap();
     let seed = 4;

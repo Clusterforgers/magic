@@ -17,7 +17,8 @@ export interface ClosesOnPlay {
  */
 export function useClosesOnPlay(open: boolean, close: () => void): ClosesOnPlay {
   const marks = useMarksStore()
-  const asked = usePlay((state) => state.pending?.id ?? null)
+  // A shut list follows no decision: each table has a dozen, and every question would draw them all.
+  const asked = usePlay((state) => (open ? (state.pending?.id ?? null) : null))
   // The decision that stood when a card of the list was pressed for it.
   const pressedFor = useRef<typeof asked>(null)
   const played = useRef(false)

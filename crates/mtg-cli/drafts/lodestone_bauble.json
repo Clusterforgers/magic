@@ -28,6 +28,7 @@
               }
             ],
             "effects": [
+              { "Bind": { "what": { "OwnerOf": { "Target": 0 } }, "as": "owner" } },
               {
                 "Move": {
                   "what": { "Target": 0 },
@@ -37,7 +38,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": { "who": { "OwnerOf": { "Target": 0 } } } }]
+                  "effects": [{ "Draw": { "who": { "Bound": "owner" } } }]
                 }
               }
             ]

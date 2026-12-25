@@ -4,9 +4,11 @@
 
 use super::amounts::count_word;
 use super::counters::kind_text;
+use super::selectors::color_name;
 use super::triggers::subject_text;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::trigger::{ReplaceBy, ReplaceWhen};
+use mtg_core::card::CardType;
 
 /// Whether the event is one this module writes.
 pub(super) fn handles(when: &ReplaceWhen) -> bool {
@@ -78,8 +80,47 @@ fn recipient(to: Option<&Ref>) -> Option<(String, &'static str)> {
         Some(Ref::EachPlayer) => ("a player".to_owned(), "that player"),
         Some(Ref::This) => ("~".to_owned(), "it"),
         Some(Ref::Each(what)) => (subject_text(what)?, "it"),
+        Some(Ref::Union(parts)) => clread15_recipients(parts)?,
         Some(_) => return None,
     })
+}
+
+/// A player together with what that player controls: "an opponent or a permanent an opponent controls", "you or another
+/// permanent you control"; `None` for objects of anyone else.
+fn clread15_recipients(parts: &[Ref]) -> Option<(String, &'static str)> {
+    let [player, Ref::Each(what)] = parts else {
+        return None;
+    };
+    let (player_text, again) = match player {
+        Ref::Opponents => ("an opponent", "that player or permanent"),
+        Ref::You => ("you", "you or that permanent"),
+        _ => return None,
+    };
+    let theirs = |pred: &Pred| matches!(pred, Pred::ControlledBy(who) if who == player);
+    if !what.0.iter().any(theirs) {
+        return None;
+    }
+    Some((format!("{player_text} or {}", subject_text(what)?), again))
+}
+
+/// The words before "source you control" that name its color or kind: "red", "red or artifact".
+fn clread15_source_kind(pred: &Pred) -> Option<String> {
+    match pred {
+        Pred::Color(color) => Some(color_name(*color).to_owned()),
+        Pred::Type(CardType::Artifact) => Some("artifact".to_owned()),
+        Pred::AnyOf(either) => match either.as_slice() {
+            [
+                first @ Pred::Color(_),
+                second @ (Pred::Color(_) | Pred::Type(_)),
+            ] => Some(format!(
+                "{} or {}",
+                clread15_source_kind(first)?,
+                clread15_source_kind(second)?
+            )),
+            _ => None,
+        },
+        _ => None,
+    }
 }
 
 /// The source of damage as a subject, and whether it is a "source" that "that source" may name again.
@@ -90,6 +131,11 @@ fn dealer(source: &Selector) -> Option<(String, bool)> {
         [Pred::ControlledBy(Ref::Opponents)] => ("a source an opponent controls".to_owned(), true),
         [Pred::Other, Pred::ControlledBy(Ref::You)] => {
             ("another source you control".to_owned(), true)
+        }
+        [kind, Pred::ControlledBy(Ref::You)] if clread15_source_kind(kind).is_some() => {
+            let kind = clread15_source_kind(kind)?;
+            let article = if kind.starts_with('a') { "an" } else { "a" };
+            (format!("{article} {kind} source you control"), true)
         }
         [Pred::Is(Ref::Attached)] => ("enchanted creature".to_owned(), false),
         [Pred::AnyOf(kinds)] if *kinds == ep27_instant_or_sorcery() => {
@@ -110,7 +156,6 @@ const fn kind(combat: Option<bool>) -> &'static str {
 
 /// The kinds of "an instant or sorcery source".
 fn ep27_instant_or_sorcery() -> Vec<Pred> {
-    use mtg_core::card::CardType;
     vec![Pred::Type(CardType::Instant), Pred::Type(CardType::Sorcery)]
 }
 
@@ -118,9 +163,7 @@ fn ep27_instant_or_sorcery() -> Vec<Pred> {
 fn ep27_again(to: Option<&Ref>, again: &str) -> Vec<String> {
     let mut found = vec![again.to_owned()];
     if let Some(Ref::Each(what)) = to
-        && what
-            .0
-            .contains(&Pred::Type(mtg_core::card::CardType::Creature))
+        && what.0.contains(&Pred::Type(CardType::Creature))
     {
         found.push("that creature".to_owned());
     }
@@ -250,6 +293,9 @@ fn damage(
                         .map(|passive| format!("{passive}, prevent {number} of that damage")),
                 );
             }
+        }
+        ReplaceBy::PreventAllBut(kept) if *kept > 0 => {
+            found.push(format!("{head}, prevent all but {kept} of that damage"));
         }
         _ => {}
     }

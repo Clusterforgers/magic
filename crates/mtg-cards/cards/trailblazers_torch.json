@@ -20,7 +20,7 @@
               {
                 "DealDamage": {
                   "source": "Triggering",
-                  "to": { "Each": [{ "Type": "Creature" }, { "Blocks": "Attached" }] },
+                  "to": { "Each": [{ "Type": "Creature" }, { "Blocks": "Triggering" }] },
                   "amount": 2
                 }
               }

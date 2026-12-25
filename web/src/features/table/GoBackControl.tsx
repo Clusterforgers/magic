@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { memo, useEffect } from 'react'
 import { Undo2 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
@@ -21,7 +21,7 @@ const REQUEST = lazyPart(() => import('./GoBackRequestLine').then((module) => mo
  * Decline for a seat asked, "Waiting for Bo…" with Cancel for the asker; then a short line saying how it ended or why a
  * go-back was refused, which goes by itself.
  */
-export function GoBackControl() {
+export const GoBackControl = memo(function GoBackControl() {
   const { session } = useGame()
   const { offer, refused, request, notice, me, online, playing, takeBack } = usePlay(
     useShallow((state) => ({
@@ -112,4 +112,4 @@ export function GoBackControl() {
       )}
     </div>
   )
-}
+})

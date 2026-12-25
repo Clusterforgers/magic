@@ -214,8 +214,15 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   // The card width and shape drawn last: the next fit keeps them while they fit (`fitHeld`), so one permanent more or
   // less does not resize the board. Read when the inputs change, written once the fit is drawn.
   const hold = useRef<FitHold | null>(null)
-  // A window resized a moment ago fits afresh while its regions settle, so growing it back gives the size a fresh load has.
-  const held = (): FitHold | null => (settling(performance.now()) ? null : hold.current)
+  // A window resized a moment ago fits afresh while its regions settle, so growing it back gives the size a fresh load
+  // has. Only the room does that: a question that comes in that moment finds the cards as they stand.
+  const lastRoom = useRef({ content, most, least })
+  const { current: room } = lastRoom
+  const roomMoved = room.content !== content || room.most !== most || room.least !== least
+  useLayoutEffect(() => {
+    lastRoom.current = { content, most, least }
+  }, [content, most, least])
+  const held = (): FitHold | null => (roomMoved && settling(performance.now()) ? null : hold.current)
   // The fit of the box alone, which a grid of boards shares out as one size; it never depends on that size.
   // It keeps the corner the dock covers at the common decisions where that costs no card size, so those decisions
   // move nothing; else only the corner the dock covers now.
@@ -263,6 +270,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
             least,
             hold: held(),
           }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `held` is read when the room or the cards change
     [
       alone,
       aloneWidth,

@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Replacement": {
-            "when": { "Enters": { "what": ["This", { "WasCast": {} }] } },
+            "when": { "Enters": { "what": ["This", { "WasCast": { "by": "You" } }] } },
             "by": { "WithCounters": { "counter": { "Other": "revival" }, "count": 8 } }
           }
         },

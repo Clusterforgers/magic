@@ -12,19 +12,32 @@
             "effects": [
               { "Vote": { "options": { "Named": ["redhorn_pass", "mines_of_moria"] } } },
               {
-                "Search": {
-                  "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
-                  "count": { "min": 0, "max": { "Players": { "Bound": "redhorn_pass" } } },
-                  "as": "found"
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Players": { "Bound": "redhorn_pass" } },
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    {
+                      "Search": {
+                        "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                        "count": { "min": 0, "max": { "Players": { "Bound": "redhorn_pass" } } },
+                        "as": "found"
+                      }
+                    },
+                    {
+                      "Move": {
+                        "what": { "Bound": "found" },
+                        "to": { "Battlefield": { "tapped": true } }
+                      }
+                    },
+                    { "Shuffle": {} }
+                  ]
                 }
               },
-              {
-                "Move": {
-                  "what": { "Bound": "found" },
-                  "to": { "Battlefield": { "tapped": true } }
-                }
-              },
-              { "Shuffle": {} },
               {
                 "Choose": {
                   "from": { "Each": [{ "OwnedBy": "You" }, { "In": "Graveyard" }] },

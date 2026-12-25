@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { PendingDecision } from '@/play/store'
@@ -87,9 +87,9 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
  * prompt is keyed by decision id: a new decision remounts it with an empty selection. Once the table is idle it loads
  * the rare prompts, so one asked later draws at once.
  */
-export function PromptHost() {
+export const PromptHost = memo(function PromptHost() {
   const pending = usePlay(ownDecision)
   useEffect(() => whenIdle(() => void preloadRarePrompts()), [])
   if (pending === null) return null
   return <PromptScope key={pending.id} pending={pending} />
-}
+})

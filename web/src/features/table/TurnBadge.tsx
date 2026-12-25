@@ -57,8 +57,12 @@ function useBadgeFit(pieces: readonly string[]) {
         piece.toggleAttribute('data-dropped', kept[at] === false)
       }
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return undefined
+    if (typeof ResizeObserver === 'undefined') {
+      measure()
+      return undefined
+    }
+    // The observer tells the first sizes in the same frame, after the layout and before the paint. Asking for them here
+    // would force a layout of the whole table inside every commit that names a step.
     const watch = new ResizeObserver(measure)
     watch.observe(box)
     // The phase tag before the words, which gains its name on some screens, takes its room from a badge at its full width.

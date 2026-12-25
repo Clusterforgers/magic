@@ -32,7 +32,12 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
             "effects": [
-              { "Reveal": { "what": { "Remembered": { "on": "This", "slot": "imprinted" } } } },
+              {
+                "R406TurnUpExiled": {
+                  "what": { "Remembered": { "on": "This", "slot": "imprinted" } },
+                  "as": "turned"
+                }
+              },
               {
                 "If": {
                   "condition": {
