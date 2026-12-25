@@ -1,5 +1,5 @@
-//! The windows of a live table ([`crate::windows`]) for one brain. A bot that waits for a moment it is never asked at never plays what it kept for it, so
-//! the games that measure bots are played with these windows ([`Seated`]).
+//! The windows of a live table ([`crate::windows`]) for one brain. A bot that waits for a moment it is never asked at
+//! never plays what it kept for it, so the games that measure bots are played with these windows ([`Seated`]).
 
 use std::time::Instant;
 
