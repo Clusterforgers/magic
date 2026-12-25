@@ -10,6 +10,7 @@ use mtg_engine::zones::Zone;
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
 use super::priority::Window;
+use super::rules;
 use super::seen::Seen;
 
 /// Whether `play` searches for a land with nothing the turn still needs: the seat gives up a permanent of its own that
@@ -24,7 +25,7 @@ pub(super) fn now(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> boo
     let (Some(rule), Some(body)) = (finds_land(seen, *ability), seen.body(ability.object)) else {
         return false;
     };
-    let free = !body.makes_mana && !cost_of(rule).contains("Mana(");
+    let free = !body.makes_mana && !rules::costs_mana(rule);
     !body.is_creature() && (free || seen.turn().step() == Step::Main2)
 }
 
@@ -40,31 +41,10 @@ fn finds_land<'s>(seen: &Seen<'s>, ability: AbilityRef) -> Option<&'s Ability> {
         .rules
         .get(ability.ability)?
         .as_ref();
-    let effects = format!("{:?}", rule.effects());
-    let land = LAND_WORDS.iter().any(|word| effects.contains(word));
     (rule.targets().is_empty()
-        && cost_of(rule).contains("SacrificeSelf")
-        && effects.contains("Search {")
-        && land)
-        .then_some(rule)
-}
-
-/// What a search for a land names.
-const LAND_WORDS: [&str; 6] = [
-    "Type(Land)",
-    "\"Plains\"",
-    "\"Island\"",
-    "\"Swamp\"",
-    "\"Mountain\"",
-    "\"Forest\"",
-];
-
-/// The cost of an activated ability as its rules write it.
-fn cost_of(rule: &Ability) -> String {
-    match rule {
-        Ability::Activated { cost, .. } => format!("{cost:?}"),
-        _ => String::new(),
-    }
+        && rules::gives_itself_up(rule)
+        && rules::any(rule.effects(), &rules::finds_land))
+    .then_some(rule)
 }
 
 /// What a colour the seat lacks is worth beside the land a search finds.
@@ -90,8 +70,7 @@ pub(super) fn growing(seen: &Seen<'_>, plays: &[PriorityAction]) -> Vec<Priority
                 let Ability::Triggered { when, .. } = rule.as_ref() else {
                     return false;
                 };
-                let when = format!("{when:?}");
-                when.contains("Type(Land)") && when.contains("to: Some(Battlefield)")
+                rules::waits_for_entry(when, &rules::lands)
             })
         })
     };

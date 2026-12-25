@@ -1,11 +1,12 @@
-//! Goal: at a table that asks at the windows of a live game, every level of bot uses a permanent that finds a land in
-//! its own turn, whatever the land, the colours it lacks and the cards beside it; without the rules it waits for an
-//! opponent's end step it is never asked at.
+//! Goal: at a table that asks at the windows of a live game, every level of bot does in its own turn what it would
+//! otherwise keep for an opponent's end step it is never asked at: it uses a permanent that finds a land, whatever the
+//! land, the colours it lacks and the cards beside it, and spends mana that is left over unless an answer waits for it.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_engine::decision::{Answer, PriorityAction};
 use mtg_engine::turn::Step;
@@ -14,7 +15,7 @@ use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
 use mtg_testkit::brain::windows::{Seated, Windows, asked};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
-use mtg_testkit::cards::{creature, forest, island, mountain, swamp};
+use mtg_testkit::cards::{cost as mana, creature, forest, island, mountain, swamp};
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
 use mtg_testkit::scenario::ready;
@@ -166,6 +167,74 @@ fn a_search_that_costs_mana_waits_for_the_spells_of_the_turn() {
         let used = plays(table(finder, vec![bear]), 9, seated(Level::Normal, 99.0));
         assert_eq!(used[0], "Bear", "{finder}: {used:?}");
     }
+}
+
+/// An artifact with one activated ability, written as JSON.
+fn device(name: &str, cost: &str, effect: &str) -> Arc<CardDefinition> {
+    let rules = format!(r#"{{"Activated":{{"cost":{cost},"effects":[{effect}]}}}}"#);
+    let device = CardDefinition::new(name)
+        .with_type(CardType::Artifact)
+        .with_mana_cost(mana(1, &[]));
+    Arc::new(device.with_rules(serde_json::from_str(&rules).unwrap()))
+}
+
+/// What mana that is left over can go to: on the table, or in the hand.
+fn outlets() -> Vec<(Arc<CardDefinition>, bool)> {
+    let draw = r#"{"Draw":{}}"#;
+    let store = r#"{"PutCounters":{"on":"This","counter":"charge"}}"#;
+    vec![
+        (
+            device("Clue", r#"[{"Mana":"{2}"},"SacrificeSelf"]"#, draw),
+            true,
+        ),
+        (device("Tome", r#"[{"Mana":"{2}"},"Tap"]"#, draw), true),
+        (device("Vault", r#"[{"Mana":"{1}"},"Tap"]"#, store), true),
+        (card("Consider").unwrap(), false),
+        (card("Opt").unwrap(), false),
+        (card("Brainstorm").unwrap(), false),
+    ]
+}
+
+/// Seat 0's turn 9 in its second main phase with `lands` Islands, `outlet` in play or in hand and `hand`.
+fn end_of_turn(
+    (outlet, out): (Arc<CardDefinition>, bool),
+    lands: usize,
+    mut hand: Vec<Arc<CardDefinition>>,
+) -> Engine {
+    let mut board = vec![ready(island()); lands];
+    if out {
+        board.push(ready(outlet));
+    } else {
+        hand.push(outlet);
+    }
+    Scenario::new(4)
+        .at(9, 0, Step::Main2)
+        .hand(0, hand)
+        .library(0, vec![island(); 40])
+        .battlefield(0, board)
+        .build()
+        .unwrap()
+}
+
+#[rstest]
+fn mana_left_over_is_spent_in_the_own_turn(
+    #[values(Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
+) {
+    for outlet in outlets() {
+        let name = outlet.0.name.clone();
+        let used = plays(end_of_turn(outlet, 6, Vec::new()), 9, seated(level, 99.0));
+        assert_eq!(used, [name], "{level:?}");
+    }
+}
+
+#[rstest]
+#[case::too_few(2, false)]
+#[case::enough_for_both(3, true)]
+fn mana_an_answer_waits_for_is_not_left_over(#[case] lands: usize, #[case] spent: bool) {
+    let answer = vec![card("Counterspell").unwrap()];
+    let table = end_of_turn(outlets().swap_remove(2), lands, answer);
+    let used = plays(table, 9, seated(Level::Normal, 99.0));
+    assert_eq!(!used.is_empty(), spent, "{used:?}");
 }
 
 #[test]

@@ -201,6 +201,7 @@ fn main() {
                         .collect();
                     let options = PlayOptions {
                         max_answers: 30_000,
+                        auto_pass: true,
                         ..PlayOptions::default()
                     };
                     let _ = play_brains(setup, seed, options, &mut brains);

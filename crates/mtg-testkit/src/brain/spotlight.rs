@@ -3,6 +3,8 @@
 //! weighs a hero by threat minus the attention they already got, and leaves a hero past their share of the recent
 //! pressure alone unless they are an overwhelming threat or the only hero standing.
 
+use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{Target, TargetOptions};
 use mtg_engine::combat::{AttackTarget, defending_player};
@@ -10,6 +12,7 @@ use mtg_engine::decision::AttackOptions;
 use mtg_engine::spotlight;
 use mtg_engine::spotlight_aim::{self, Aim};
 
+use super::rules;
 use super::seen::Seen;
 
 /// How much a point of attention lowers a hero's worth as a target.
@@ -129,13 +132,19 @@ pub(crate) fn sweeps(card: &mtg_cards::CardDefinition, index: Option<usize>) -> 
             }
             _ => false,
         };
-        let text = format!("{:?}", rule.effects());
-        untargeted
-            && text.contains("Each")
-            && ["Destroy {", "Exile {", "DealDamage", "Sacrifice"]
-                .iter()
-                .any(|word| text.contains(word))
+        untargeted && rules::any(rule.effects(), &hits_many)
     })
+}
+
+/// Whether `effect` destroys, exiles, damages or has sacrificed for each player or object.
+fn hits_many(effect: &Effect) -> bool {
+    match effect {
+        Effect::RepeatEach { effects, .. } => rules::any(effects, &|effect| {
+            rules::removes(effect) || matches!(effect, Effect::Sacrifice { .. })
+        }),
+        Effect::Sacrifice { who, .. } => rules::many(who) || *who == Ref::Opponents,
+        effect => rules::removed(effect).is_some_and(rules::many),
+    }
 }
 
 /// Whether the seat holds `play` back: a boss's side keeps its sweepers in its first [`RESTRAINT_TURNS`] turns, so the

@@ -158,6 +158,8 @@ pub enum Rule {
     Sources = 48,
     /// A land is searched for in the seat's own turn as soon as nothing is lost by it, first for a colour it lacks.
     Searches = 49,
+    /// Mana a turn leaves over goes to abilities in the seat's own second main phase, where every table asks it.
+    Leftover = 50,
 }
 
 /// Whether the current thread plays by `rule`.

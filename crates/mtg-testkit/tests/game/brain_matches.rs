@@ -39,6 +39,7 @@ fn winner(levels: &[Level], seed: u64) -> Option<PlayerId> {
         .collect();
     let options = PlayOptions {
         max_answers: 20_000,
+        auto_pass: true,
         ..PlayOptions::default()
     };
     let outcome = play_brains(setup, seed, options, &mut brains).unwrap();
@@ -232,6 +233,7 @@ fn every_level_plays_long_games_to_the_end(#[case] seats: usize, #[case] mode: O
         (0..seats).map(|seat| every_brain(seed, seat)).collect();
     let options = PlayOptions {
         max_answers: 40_000,
+        auto_pass: true,
         ..PlayOptions::default()
     };
     let outcome = play_brains(setup, seed, options, &mut brains).unwrap();

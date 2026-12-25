@@ -8,8 +8,8 @@ use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Engine};
 use mtg_protocol::{FullControlMode, Stop, YieldUntil};
 use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::windows::{Windows, asked as asked_of_bots};
 use mtg_testkit::cards::{forest, free_creature, instant, island, mountain, plains, swamp};
+use mtg_testkit::windows::asks as bots_are_asked;
 use mtg_testkit::{RandomBot, Scenario, ready};
 use rstest::rstest;
 
@@ -241,7 +241,7 @@ fn commander_game(seed: u64, limit: usize) -> Asked {
         };
         let seat = decision.player.index();
         let ask = verdict(&decision, &stops, &mut yields, engine.state()) == Verdict::Ask;
-        asked.apart += usize::from(ask != asked_of_bots(engine.state(), &decision, Windows::Live));
+        asked.apart += usize::from(ask != bots_are_asked(engine.state(), &decision));
         let answer = match &decision.kind {
             DecisionKind::Priority(options) => {
                 if ask {

@@ -1,11 +1,9 @@
-//! The windows of a live table: at which of its priorities a seat is asked, and where the table passes for it at once
-//! (`docs/protocol.md`). A bot that waits for a moment it is never asked at never plays what it kept for it, so
+//! The windows of a live table ([`crate::windows`]) for one brain. A bot that waits for a moment it is never asked at never plays what it kept for it, so
 //! the games that measure bots are played with these windows ([`Seated`]).
 
 use std::time::Instant;
 
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
-use mtg_engine::turn::Step;
+use mtg_engine::decision::{Answer, PriorityAction};
 use mtg_engine::{Decision, Engine, GameState};
 
 use super::SeatBrain;
@@ -31,27 +29,9 @@ impl Windows {
     }
 }
 
-/// Whether the holder of `decision` in `state` is asked under `windows`; every question but a priority is. A live table
-/// asks a seat that can act in its own main phases, as attackers and blockers are declared, and with an object of
-/// another seat on the stack.
+/// Whether the holder of `decision` in `state` is asked under `windows`; every question but a priority is.
 pub fn asked(state: &GameState, decision: &Decision, windows: Windows) -> bool {
-    let DecisionKind::Priority(options) = &decision.kind else {
-        return true;
-    };
-    let seat = decision.player;
-    let step = state.turn().step();
-    let own = state.is_active(seat);
-    let answers = state.stack().iter().any(|id| {
-        state
-            .object(*id)
-            .is_some_and(|object| object.controller() != seat)
-    });
-    let declared = matches!(step, Step::DeclareAttackers | Step::DeclareBlockers);
-    let live = answers || declared || (own && step.is_main());
-    match windows {
-        Windows::All => true,
-        Windows::Live => options.can_act && live,
-    }
+    windows == Windows::All || crate::windows::asks(state, decision)
 }
 
 /// A brain at a table with [`Windows`]: where the table does not ask, the seat passes unasked.
