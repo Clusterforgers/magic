@@ -68,11 +68,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
         "five colors and six card types in one sum",
     ),
     ("Hedron Alignment", "number 4", "four zones, each listed"),
-    (
-        "Moment of Truth",
-        "number 2",
-        "the two cards left of three are looked at again",
-    ),
     ("Planequake", "number 10", "a number outside the game"),
     (
         "Return to Dust",
@@ -85,16 +80,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
         "Tarkir Charm",
         "color Red",
         "the mode is another card, given by name",
-    ),
-    (
-        "Rhino's Rampage",
-        "fight",
-        "no fight tells its excess damage: two strikes at once (docs/cards-backlog.md)",
-    ),
-    (
-        "The Last Agni Kai",
-        "fight",
-        "no fight tells its excess damage: two strikes at once (docs/cards-backlog.md)",
     ),
     (
         "Johan",
