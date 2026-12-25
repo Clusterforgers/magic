@@ -9,6 +9,7 @@
 mod bl1_keywords;
 pub(crate) mod classify;
 mod clauses;
+mod czd_named;
 mod keywords;
 mod linked;
 mod manual;
@@ -556,6 +557,7 @@ fn read_clause(
                 Some(ability) if kind == ClauseKind::Loyalty && stays_unsaid(text, &ability) => {
                     (None, Vec::new())
                 }
+                Some(ability) if czd_named::mistaken(text, &ability) => (None, Vec::new()),
                 single => (single, Vec::new()),
             }
         }

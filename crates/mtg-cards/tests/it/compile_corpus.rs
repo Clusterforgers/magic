@@ -66,6 +66,56 @@ fn same_ability(left: &Ability, right: &Ability) -> bool {
     unlabeled(left) == unlabeled(right)
 }
 
+/// An ability as data without the steps at its end that only keep something in mind for a later ability ("that player
+/// gains 6 life"): the card prints none of them, and the compiler, which reads a clause alone, cannot know.
+fn unkept(ability: &Ability) -> Value {
+    let mut value = unlabeled(ability);
+    let body = value
+        .as_object_mut()
+        .and_then(|map| map.values_mut().next());
+    let effects = body
+        .and_then(|body| body.get_mut("effects"))
+        .and_then(Value::as_array_mut);
+    if let Some(effects) = effects {
+        while effects.len() > 1
+            && effects
+                .last()
+                .is_some_and(|step| step.get("Remember").is_some() || step.get("Forget").is_some())
+        {
+            effects.pop();
+        }
+    }
+    value
+}
+
+#[rstest::rstest]
+#[case::kept_for_later(
+    r#"[{"LoseLife":{"who":{"Target":0},"amount":6}},{"Forget":{"slot":"seen"}},{"Remember":{"what":{"Target":0},"slot":"seen"}}]"#,
+    true
+)]
+#[case::kept_first(
+    r#"[{"Remember":{"what":{"Target":0},"slot":"seen"}},{"LoseLife":{"who":{"Target":0},"amount":6}}]"#,
+    false
+)]
+#[case::another_amount(
+    r#"[{"LoseLife":{"who":{"Target":0},"amount":5}},{"Remember":{"what":{"Target":0},"slot":"seen"}}]"#,
+    false
+)]
+#[case::a_further_step(
+    r#"[{"LoseLife":{"who":{"Target":0},"amount":6}},{"Draw":{}},{"Remember":{"what":{"Target":0},"slot":"seen"}}]"#,
+    false
+)]
+fn only_what_is_kept_in_mind_at_the_end_is_passed_over(#[case] effects: &str, #[case] same: bool) {
+    let of = |effects: &str| -> Ability {
+        serde_json::from_str(&format!(
+            r#"{{"Spell":{{"targets":[{{"what":"Player"}}],"effects":{effects}}}}}"#
+        ))
+        .unwrap()
+    };
+    let read = of(r#"[{"LoseLife":{"who":{"Target":0},"amount":6}}]"#);
+    assert_eq!(unkept(&of(effects)) == unlabeled(&read), same);
+}
+
 /// Whether every clause is read and the compiled abilities are the file's, face by face.
 fn reproduces(compiled: &Compiled, by_hand: &Card) -> bool {
     compiled.card.as_ref().is_some_and(|card| {
@@ -95,8 +145,9 @@ fn every_ability_the_compiler_reads_is_in_the_hand_written_file() {
         let by_hand = library.card(&printed.oracle_id).unwrap();
         for (face, ability) in card.abilities() {
             let written = &by_hand.faces[face].abilities;
-            if !ability.is_manual() && !written.iter().any(|written| same_ability(written, ability))
-            {
+            let read = unlabeled(ability);
+            let held = |written: &Ability| unlabeled(written) == read || unkept(written) == read;
+            if !ability.is_manual() && !written.iter().any(held) {
                 strange.push(format!(
                     "{} (face {face}): {} is not in the hand-written file",
                     printed.name,

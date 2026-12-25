@@ -25,8 +25,8 @@
                   }
                 }
               },
-              { "Exile": { "what": { "Each": [{ "In": "Hand" }] } } },
-              { "Exile": { "what": { "Each": [{ "In": "Graveyard" }] } } }
+              { "Exile": { "what": { "Each": [{ "In": "Graveyard" }] } } },
+              { "Exile": { "what": { "Each": [{ "In": "Hand" }] } } }
             ]
           }
         },

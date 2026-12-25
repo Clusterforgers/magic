@@ -34,15 +34,13 @@
                   "as": "sagas"
                 }
               },
-              {
-                "Let": {
-                  "as": "removed",
-                  "amount": { "CountOf": { "of": { "Bound": "sagas" }, "filter": [] } }
-                }
-              },
               { "RemoveCounters": { "from": { "Bound": "sagas" }, "counter": { "Other": "lore" } } },
               {
-                "PutCounters": { "on": "This", "counter": "+1/+1", "count": { "Bound": "removed" } }
+                "PutCounters": {
+                  "on": "This",
+                  "counter": "+1/+1",
+                  "count": { "CountOf": { "of": { "Bound": "sagas" }, "filter": [] } }
+                }
               }
             ]
           }

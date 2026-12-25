@@ -3,6 +3,7 @@
 //! white and blue Elemental creature with flying and vigilance."), "with all creature types", "with \"Whenever this
 //! creature attacks, ...\"" and "It can't be blocked this turn." read into one `Continuous` effect of the card.
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -401,11 +402,13 @@ fn leading(sentence: &str) -> String {
 /// The wordings of an animated enchantment: each wording with "It's still a land." closes with "It's still an
 /// enchantment." instead; added after every other writer so it takes none of their room.
 pub(super) fn still_an_enchantment(texts: &[String]) -> Vec<String> {
+    // The list can be long enough that looking through it for each wording takes minutes.
+    let held: HashSet<&str> = texts.iter().map(String::as_str).collect();
     texts
         .iter()
         .filter(|text| text.contains(STILL_A_LAND))
         .map(|text| text.replace(STILL_A_LAND, STILL_AN_ENCHANTMENT))
-        .filter(|text| !texts.contains(text))
+        .filter(|text| !held.contains(text.as_str()))
         .collect()
 }
 

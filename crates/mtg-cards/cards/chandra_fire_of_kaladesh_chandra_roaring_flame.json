@@ -1,7 +1,7 @@
 {
   "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
   "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Chandra, Fire of Kaladesh",
@@ -33,11 +33,13 @@
                     }
                   },
                   "then": [
-                    { "Exile": { "what": "This", "as": "exiled" } },
+                    { "Exile": { "what": "This", "as": "chandra" } },
                     {
                       "Move": {
-                        "what": { "Bound": "exiled" },
-                        "to": { "Battlefield": { "transformed": true } }
+                        "what": { "Bound": "chandra" },
+                        "to": {
+                          "Battlefield": { "under": { "OwnerOf": "This" }, "transformed": true }
+                        }
                       }
                     }
                   ]
@@ -69,9 +71,35 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this loyalty ability by hand",
-            "span": { "start": 108, "end": 276 }
+          "Loyalty": {
+            "cost": { "Minus": 7 },
+            "effects": [
+              { "DealDamage": { "to": "Opponents", "amount": 6 } },
+              {
+                "CreateEmblem": {
+                  "who": {
+                    "PlayersWhere": {
+                      "who": "Opponents",
+                      "test": {
+                        "Compare": {
+                          "left": { "DamageDealtByTo": { "by": "This", "to": "You" } },
+                          "op": "Gt",
+                          "right": 0
+                        }
+                      }
+                    }
+                  },
+                  "abilities": [
+                    {
+                      "Triggered": {
+                        "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+                        "effects": [{ "DealDamage": { "to": "You", "amount": 3 } }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

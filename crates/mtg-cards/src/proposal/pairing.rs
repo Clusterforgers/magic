@@ -18,7 +18,7 @@ use crate::compile::{
 use crate::effect::Effect;
 use crate::keyword::Keyword;
 use crate::modify::{GameRule, Modification};
-use crate::refs::{Pred, ZoneKind};
+use crate::refs::{Pred, Ref, ZoneKind};
 use crate::support::{PrintedCard, PrintedFace};
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
@@ -424,14 +424,17 @@ fn says_both(held: &Ability, other: &Ability, clause: &str) -> bool {
             *from == ZoneKind::Stack && clause.contains(". When you do, ")
         }
         (Ability::Rule { .. }, Ability::Triggered { when, .. }) => {
-            let used = matches!(
-                when,
-                TriggerPattern::Did {
-                    action: crate::did::Action::R8002UsedPermission,
-                    ..
-                }
-            );
-            used && clause.contains(". When you do, ")
+            // "When they do" where anyone may use it, each player for themself.
+            let TriggerPattern::Did {
+                action: crate::did::Action::R8002UsedPermission,
+                who,
+                ..
+            } = when
+            else {
+                return false;
+            };
+            (*who == Ref::You && clause.contains(". When you do, "))
+                || (Ref::is_each_player(who) && clause.contains(". When they do, "))
         }
         (Ability::Replacement { .. }, Ability::AltCast { .. }) => {
             clause.starts_with("You may cast ") && clause.contains(". If you do, it enters with ")
@@ -1409,8 +1412,26 @@ impl<'a> Pairer<'a> {
                     });
                 }
             }
+            if !matches!(state, Some(ClauseState::Reads { .. }))
+                && let Some(ability) = self.czd_whole_roll(head)
+            {
+                state = Some(ClauseState::Reads { ability });
+            }
             self.slots[at].state = state;
         }
+    }
+
+    /// The ability of a clause that rolls a die, when it is written toward that clause and all rows of its table together.
+    fn czd_whole_roll(&self, head: usize) -> Option<usize> {
+        let ClauseState::Reads { ability } = self.slots[head].state.as_ref()? else {
+            return None;
+        };
+        let rows: Vec<usize> = (head + 1..self.slots.len())
+            .take_while(|&row| is_die_row(&self.slots[row].clause.text))
+            .collect();
+        let text = format!("{}\n{}", unflavored(&self.slots[head]), self.joined(&rows));
+        self.clx_reads(self.abilities.get(*ability)?, &text)
+            .then_some(*ability)
     }
 
     /// An ability no wording equals is written toward each open clause of its kind, a spell toward its lines together.
@@ -1433,6 +1454,8 @@ impl<'a> Pairer<'a> {
                     for slot in open {
                         self.settle(at, slot, ClauseState::Reads { ability: at });
                     }
+                } else if rolls_dice(ability) {
+                    self.czb_table(at, ability, &open);
                 }
             } else if rolls_dice(ability) {
                 self.czb_table(at, ability, &open);
@@ -1623,7 +1646,14 @@ impl<'a> Pairer<'a> {
         let named = kinds.iter().any(|kind| other(kind));
         let attached =
             || serde_json::to_string(ability).is_ok_and(|data| data.contains("\"Attached\""));
-        !(named && attached()) && clx_says(ability, text)
+        if named && attached() {
+            return false;
+        }
+        let itself = self
+            .names
+            .first()
+            .and_then(|name| super::czd_own_name::as_itself(ability, name));
+        clx_says(itself.as_ref().unwrap_or(ability), text)
     }
 
     /// A clause that joins static abilities stands for them together: each sentence it comes apart into is one of them.
@@ -2012,6 +2042,21 @@ mod tests {
         PERMISSION,
         "Once each turn, you may cast an artifact spell from the top of your library. When you do, draw a card.",
         0
+    )]
+    #[case::the_use_of_a_permission_by_another(
+        PERMISSION,
+        "Once each turn, you may cast an artifact spell from the top of your library. When they do, draw a card.",
+        1
+    )]
+    #[case::the_use_of_the_permission_of_each_player(
+        &PERMISSION.replace(r#""who":"You","#, "").replace(r#"{"what":[{"Type""#, r#"{"who":"ActivePlayer","what":[{"Type""#),
+        "During each player's turn, that player may cast an artifact spell from the top of their library. When they do, draw a card.",
+        0
+    )]
+    #[case::the_use_of_the_permission_of_each_player_said_of_you(
+        &PERMISSION.replace(r#""who":"You","#, ""),
+        "Once each turn, you may cast an artifact spell from the top of your library. When you do, draw a card.",
+        1
     )]
     #[case::a_permission_alone(
         PERMISSION,

@@ -502,6 +502,23 @@ fn fixed_words(value: &Value, how: &[&str], holes: &Holes) -> Option<Vec<String>
     })
 }
 
+/// The token after which the one target of a row is known: the end of the sentence that chooses it, when more follows.
+fn named_early(row: &Row, way: &[Token]) -> Option<usize> {
+    if row.targets.len() != 1 {
+        return None;
+    }
+    let mut chosen = false;
+    way.iter().position(|token| {
+        let Token::Words(words) = token else {
+            return false;
+        };
+        let words = words.split(' ');
+        let ends = chosen && words.clone().next() == Some(".");
+        chosen |= words.clone().any(|word| word == "target");
+        ends
+    })
+}
+
 impl Script<'_> {
     /// The places after the rows of a kind that have the part, with how many steps each took.
     fn rows(&self, kind: &str, part: &Value, place: &Place) -> Vec<(usize, Place)> {
@@ -533,8 +550,17 @@ impl Script<'_> {
                     continue;
                 }
                 for way in &row.ways {
-                    for on in self.way(way, &holes, place) {
+                    let early = named_early(row, way);
+                    let after = |on: Place| match early {
+                        Some(_) => Self::chose(row, &holes, on),
+                        None => on,
+                    };
+                    let (head, tail) = way.split_at(early.unwrap_or(way.len()));
+                    let heads = self.way(head, &holes, place).into_iter().map(after);
+                    let whole = heads.flat_map(|on| self.way(tail, &holes, &on));
+                    for on in whole {
                         let on = match &row.nouns {
+                            _ if early.is_some() => on,
                             _ if !row.targets.is_empty() => Self::chose(row, &holes, on),
                             Some((nouns, many)) => {
                                 let now = if kind == "step" {
@@ -556,7 +582,8 @@ impl Script<'_> {
                                     was: Vec::new(),
                                     nouns: nouns.clone(),
                                     many: *many,
-                                    player: kind == "player",
+                                    player: kind == "player"
+                                        || nouns.iter().any(|noun| noun == "player"),
                                 })
                             }
                             None => on,
@@ -686,7 +713,10 @@ impl Script<'_> {
             ["time" | "ahead"] => self.timed(value, words[0] == "ahead", place),
             // The last thing named, which the words mean without a name.
             ["known"] => {
-                let at = place.find(super::clx_names::plain(value), true);
+                // "That many cards": a count is named after what was counted.
+                let counted = value.as_str().map(|name| json!({ "Bound": name }));
+                let find = |named| place.find(super::clx_names::plain(named), true);
+                let at = find(value).or_else(|| counted.as_ref().and_then(find));
                 let last = at.is_some_and(|at| {
                     let said = &place.said[at];
                     !place.said[at + 1..]

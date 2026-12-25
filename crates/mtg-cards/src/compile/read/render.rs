@@ -737,6 +737,7 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     said_again(&mut texts);
     super::clread5_enters_as::clread5_keep(ability, &mut texts);
     oracle_only::clread21_keep_process(ability, &mut texts);
+    super::czd_joints::keep_apart(ability, &mut texts);
     texts
 }
 
@@ -803,6 +804,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
         super::table_work::anew(ability, ep23_written_anew)
     });
     let mut texts = super::written_memo::or_last_resort(ability, texts, written_variants);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     super::wf27_writers::wf27_last_wordings(ability, &mut texts);
     super::r285_writers::r285_wordings(ability, &mut texts);
     super::gf1_dealt::gf1_wordings(ability, written_variants, &mut texts);
@@ -867,6 +871,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1ct_bite::gn1ct_bite_wordings(ability, written_variants, &mut texts);
     super::gn1ct_grants::gn1ct_equipment_wordings(ability, &mut texts);
     super::gn1ct_grants::gn1ct_commander_wordings(&mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     super::r5510_wholes::r5510_add_wholes(ability, &mut texts);
     super::r6018_wholes::r6018_add_wholes(ability, &mut texts);
     super::r6100_wholes::r6100_add_wholes(ability, &mut texts);
@@ -954,6 +961,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r113_03_wholes::r113_03_wordings(ability, &mut texts);
     super::r6007_wholes::r6007_wordings(ability, &mut texts);
     super::r5523_drafted::r5523_wordings(ability, written_variants, &mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     // Only a triggered animation is printed on an enchantment; an activated one, on a land, keeps its room.
     if matches!(ability, Ability::Triggered { .. }) {
         let more = becomes::still_an_enchantment(&texts);
@@ -970,6 +980,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     }
     // Steps no writer words together are worded as the steps before the last and the last naming its target again.
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     // A source and its one target named together.
     super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
     // Two last steps under opposite conditions, also beside the wordings of other writers.
@@ -984,6 +997,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::zm1_events::zm1_event_wordings(ability, written_variants, &mut texts);
     // The other wordings of a move and of the card a flicker returns.
     super::zm1_moves::zm1_move_wordings(ability, &mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     // Token counts the writers above word one way only (dt1).
     super::dt1_tokens::dt1_token_wordings(ability, written_variants, &mut texts);
     super::dt1_instead::dt1_instead_wordings(ability, written_variants, &mut texts);
@@ -2000,6 +2016,8 @@ fn written(
                     sentences.push(wf26_unregenerated(writer.single(what), what));
                 }
             }
+            // "If C, A and B" and "you may A and B" hold B too.
+            group if super::czd_joints::spreads(group) => return None,
             group => sentences.push(
                 writer
                     .r11w_damage_pair(group)
