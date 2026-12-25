@@ -1,12 +1,12 @@
 import type { CoachMark } from '@/features/learn/anchors'
 import type { CSSProperties } from 'react'
-import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { CardRow } from './CardRow'
 import { TaxChips } from './CommanderChips'
 import type { CommanderChip } from './CommanderChips'
 import { CORNER_GAP_PX, PARTNER_HEAD_PX } from './cornerFit'
 import type { CornerPlan } from './cornerFit'
+import { PodRow } from './PodRow'
 import { ZoneButton } from './ZoneButton'
 import { ZonePicture } from './ZonePicture'
 import { ZONE_ICON } from './PodParts'
@@ -107,26 +107,25 @@ export function SeatCorner({
   const group = `${owner}'s zones`
   if (plan === null) {
     // No room for the least picture is none for a small card either (it is as high), so the chips come whole.
-    // The tax chip takes its place in the one row (the zone chips then are the small ones, which leave it the room)
-    // instead of a row of its own, which a pod column at the least height has no room for.
-    const taxed = tax.length > 0
-    const sized = taxed ? ({ density: 'line', className: 'min-w-7 flex-1' } as const) : {}
+    // The tax chip takes its place in the one row instead of a row of its own, which a pod column at the least height has
+    // no room for; what the row cannot hold whole is counted at its end.
     return (
-      <div
-        role="group"
-        aria-label={group}
-        data-slot="corner-chips"
-        className={cn(
-          'min-w-0 gap-1',
-          taxed ? 'flex flex-wrap' : cn('grid', commanders.length > 0 ? 'grid-cols-3' : 'grid-cols-2'),
-        )}
-      >
-        <ZoneButton zone="graveyard" owner={owner} ids={graveyard} coach={graveyardCoach} {...sized} />
-        <ZoneButton zone="exile" owner={owner} ids={exile} {...sized} />
-        {commanders.length > 0 ? (
-          <ZoneButton zone="command" owner={owner} ids={commanders} {...sized} />
-        ) : null}
-        <TaxChips chips={tax} density="line" compact className="shrink-0" />
+      <div role="group" aria-label={group}>
+        <PodRow slot="corner-chips" owner={owner} className="h-6 pointer-coarse:h-8">
+          <ZoneButton
+            zone="graveyard"
+            owner={owner}
+            ids={graveyard}
+            coach={graveyardCoach}
+            density="line"
+            className="flex-1"
+          />
+          <ZoneButton zone="exile" owner={owner} ids={exile} density="line" className="flex-1" />
+          {commanders.length > 0 ? (
+            <ZoneButton zone="command" owner={owner} ids={commanders} density="line" className="flex-1" />
+          ) : null}
+          <TaxChips chips={tax} density="line" compact className="shrink-0" />
+        </PodRow>
       </div>
     )
   }

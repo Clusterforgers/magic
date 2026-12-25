@@ -165,7 +165,7 @@ export const Card = memo(function Card({
         highlight === undefined ? null : abilityOnly ? ABILITY_ONLY : HIGHLIGHT[highlight],
         picked ? PICKED : null,
         sourceLit ? SOURCE_LIT : null,
-        object.permanent?.phased_out === true ? 'opacity-50 saturate-50' : null,
+        object.permanent?.phased_out === true ? 'saturate-50' : null,
         // A card that says why it is dimmed is read whole while it says so.
         note?.hint === undefined
           ? null

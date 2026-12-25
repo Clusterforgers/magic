@@ -77,8 +77,10 @@ export const MARKS = {
   phasedOut: {
     name: 'phased out',
     form: 'look',
+    // A tapped picture lies on its side in the box of the card and fills a part of it.
+    share: 0.25,
     on: `${CARD}[data-phased-out]`,
-    off: `${CARD}[data-phased-out] { opacity: 1 !important; filter: none !important }`,
+    off: `${CARD}[data-phased-out] { filter: none !important } ${CARD}[data-phased-out] > [data-slot="card-face"]::after { content: none !important } ${CARD}[data-phased-out] [data-slot="card-picture"] img { filter: none !important }`,
   },
   // What the question asks.
   legal: {
@@ -190,10 +192,25 @@ export const MARKS = {
   forecast: badge('what the top of the stack does to a card', '[data-slot="stack-forecast"]'),
   lifeForecast: badge('the life a seat will have', '[data-slot="life-forecast"]'),
   // Time and place in the turn.
+  stepNow: {
+    name: 'the step the turn is in, on the ladder',
+    form: 'look',
+    on: '[data-slot="step-ladder"] li[data-state="current"]',
+    off: '[data-slot="step-ladder"] li[data-state="current"] { background: none !important; border-color: transparent !important }',
+  },
+  phaseNow: badge('the sign of the phase the turn is in', '[data-slot="phase-run"][data-current] > svg'),
+  // The stack.
+  stackTop: badge('the top of the stack', '[data-stack-chip][aria-label^="Top of the stack"]'),
+  stackChip: badge(
+    'a spell or ability on the stack',
+    '[data-stack-chip]:not([aria-label^="Top of the stack"])',
+  ),
+  stackMore: badge('how many more are on the stack', '[data-slot="stack-more"]'),
   clock: badge('the time left to answer', '[data-slot="response-clock"]'),
   turnTime: badge('the time a seat has left', '[data-slot="turn-time"]'),
   bank: badge('time from the bank', '[data-slot="bank-mark"]'),
   // Seats.
+  out: badge('a seat that is out of the game', '[data-slot="seat-out"]'),
   priority: badge('who has priority', '[data-slot="priority-dot"]'),
   waiting: badge('whom the game waits for', '[data-slot="waiting-mark"]'),
   away: badge('away', '[data-slot="away-mark"]'),

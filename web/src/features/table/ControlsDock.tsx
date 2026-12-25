@@ -1,3 +1,4 @@
+import { HoldTip } from './HoldTip'
 import { createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -133,6 +134,7 @@ function Dock() {
       <div data-slot="yield-slot" className="max-w-full min-w-0 empty:hidden">
         <YieldIndicator />
       </div>
+      {phone && lineTaken === null ? <HoldTip /> : null}
       <div
         data-slot="stops-slot"
         className={cn(

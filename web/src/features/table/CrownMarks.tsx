@@ -2,6 +2,7 @@
 import { Crown, Flag } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
+import { cn } from '@/lib/utils'
 import { usePlay } from '@/features/game/gameContext'
 import type { PlayerId } from '@/protocol/generated'
 import { crownFacts } from './standing'
@@ -43,9 +44,17 @@ export function CrownMarks({
         slot="crown-mark"
         plain={plain}
         data={{ 'data-crown': fact.key }}
-        className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
+        className="flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground"
       >
-        <Icon aria-hidden="true" className="size-3" strokeWidth={2.5} />
+        <Icon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
+        {/* The word stands where the pod or tile has its width; a panel has rules of its own (`podRow.css`). */}
+        <span
+          aria-hidden="true"
+          data-slot="crown-word"
+          className={cn('hidden', plain ? '@min-[13rem]/name:inline' : '@min-[21rem]:inline')}
+        >
+          {fact.label}
+        </span>
       </WordsMark>
     )
   })

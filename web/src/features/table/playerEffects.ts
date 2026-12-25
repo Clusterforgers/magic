@@ -279,7 +279,7 @@ export function designationFacts(player: PlayerView, owner: string): EffectFacts
     facts.push({
       key: 'Dungeon',
       icon: 'dungeon',
-      label: player.dungeon.room,
+      label: `Dungeon: ${player.dungeon.room}`,
       tone: 'neutral',
       detail: dungeonWords(owner, player.dungeon),
     })

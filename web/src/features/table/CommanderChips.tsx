@@ -120,6 +120,7 @@ export function TaxChips({ chips, density, className, compact = false, brief = f
       aria-label={chip.words}
       title={chip.words}
       data-slot="commander-tax"
+      data-give="1"
       className={cn(
         SHAPE[density],
         density !== 'tile' && 'bg-muted',
@@ -155,14 +156,18 @@ export function DamageChips({ chips, density, className, compact = false, brief 
         data-level={level}
         className={cn(
           SHAPE[density],
-          brief ? 'shrink-0' : 'min-w-0 max-w-full',
+          // A figure alone is whole or not there (`PodRow` counts it); only a commander's name gives way.
+          brief || compact ? 'shrink-0' : 'min-w-0 max-w-full',
           LEVEL_TONE[level],
           level !== 'plain' && 'font-semibold',
           className,
         )}
       >
         <Swords aria-hidden="true" className="size-3.5 shrink-0" />
-        <span aria-hidden="true" className={brief ? FULL : 'min-w-0 truncate tabular-nums'}>
+        <span
+          aria-hidden="true"
+          className={brief ? FULL : compact ? 'shrink-0 tabular-nums' : 'min-w-0 truncate tabular-nums'}
+        >
           {compact ? chip.figure : chip.text}
         </span>
         {brief ? (

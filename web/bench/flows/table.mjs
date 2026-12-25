@@ -35,6 +35,24 @@ const duel = (you, across = bo, rest = {}) => ({ seats: [you, across], ...rest }
 const four = (you, across = { hand: ['Forest'], battlefield: ['Forest*2'] }) => ({
   seats: [you, across, across, across],
 })
+/** Two-Headed Giant: you and Cy against Bo and Di. */
+const heads = (you, at) => ({
+  seats: [
+    you,
+    { hand: ['Forest'], battlefield: ['Forest*2'] },
+    { hand: ['Forest'], battlefield: ['Forest*2', 'Grizzly Bears'] },
+    { hand: ['Forest'], battlefield: ['Forest*2'] },
+  ],
+  house_rules: { teams: { mode: 'two_headed_giant', seats: [0, 1, 0, 1] } },
+  ...(at === undefined ? {} : { at }),
+})
+/** A duel in its middle, with cards in both graveyards. */
+const WATCHED = {
+  seats: [
+    { hand: ['Forest*3'], battlefield: ['Forest*4', 'Centaur Courser'], graveyard: ['Giant Growth'] },
+    { hand: ['Swamp*2'], battlefield: ['Swamp*4', 'Dregscape Zombie'], graveyard: ['Doom Blade', 'Swamp'] },
+  ],
+}
 const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
@@ -1039,6 +1057,73 @@ const FLOWS = [
     fewest: { clicks: 1, questions: 1 },
     done: ({ answers }) => last(answers, 'P170aAssignSectors')?.[0]?.[1] === 'Beta',
   },
+  // Two-Headed Giant
+  {
+    id: 'team-attack',
+    goal: 'Attack the other team with both of your creatures.',
+    asks: /attack/i,
+    weight: 1,
+    kinds: ['DeclareAttackers'],
+    table: heads({ battlefield: ['Forest*3', 'Centaur Courser', 'Grizzly Bears'] }, OWN_COMBAT),
+    steps: ['button Attack with all|All', 'button Confirm*', 'pass'],
+    also: ['card Centaur Courser @0', 'card Grizzly Bears @0'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => life(view, 1) === 25,
+  },
+  {
+    id: 'team-burn',
+    goal: 'Deal 3 damage to the other team with Lightning Bolt.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: heads({ hand: ['Lightning Bolt', 'Hill Giant'], battlefield: ['Mountain'] }),
+    steps: ['hand Lightning Bolt', 'player 1', 'button Pay for me', 'button Confirm*', 'pass'],
+    touch: ['hand Lightning Bolt', 'button Bo*', 'button Pay for me', 'button Confirm*', 'pass'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => life(view, 1) === 27,
+  },
+  {
+    id: 'team-help',
+    goal: "Make your teammate Cy's Grizzly Bears bigger with Giant Growth.",
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: heads({ hand: ['Giant Growth', 'Craw Wurm'], battlefield: ['Forest'] }),
+    steps: ['hand Giant Growth', 'card Grizzly Bears @2', 'button Pay for me', 'button Confirm*', 'pass'],
+    touch: ['hand Giant Growth', 'pick Grizzly Bears', 'button Pay for me', 'button Confirm*', 'pass'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => on(view, 'Grizzly Bears', 2)[0]?.power === 5,
+  },
+  // A table watched without a seat
+  {
+    id: 'watch-graveyard',
+    goal: "You are watching. Look through the cards in Bo's graveyard.",
+    asks: /watch|spectat|game|turn/i,
+    weight: 1,
+    kinds: ['Priority'],
+    watch: true,
+    account: {},
+    table: WATCHED,
+    lead: { until: { kind: 'Priority' } },
+    steps: ['button Graveyard* @1'],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByRole('dialog').getByText('Doom Blade').count()) > 0,
+  },
+  {
+    id: 'watch-log',
+    goal: 'You are watching. Open the log to read what happened so far.',
+    asks: /watch|spectat|game|turn/i,
+    weight: 1,
+    kinds: ['Priority'],
+    watch: true,
+    account: {},
+    table: WATCHED,
+    lead: { until: { kind: 'Priority' } },
+    steps: ['tab Log'],
+    touch: ['button Commands, log, chat and stack*', 'tab Log'],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByRole('log').filter({ visible: true }).count()) > 0,
+  },
 ]
 
 /** The commit from which a payment opens laid out, so nothing is pressed to have the game propose one. */
@@ -1059,4 +1144,45 @@ function withPaymentLaidOut(flow) {
   }
 }
 
-export const TABLE = FLOWS.map(withPaymentLaidOut)
+/** The commit from which an arrow key lands on your cards while nothing has the keyboard. */
+const ARROWS = 'ab2b804c4'
+
+/**
+ * The flows also played by keyboard alone: every target is walked to (`walk` in lib/play.mjs), `key` presses one key.
+ * Without steps of its own a flow keeps the ones of the mouse.
+ */
+const BY_KEYS = {
+  'keep-hand': undefined,
+  'play-land': undefined,
+  'cast-creature': undefined,
+  removal: undefined,
+  'burn-player': ['hand Lightning Bolt', 'button Bo', 'button Confirm*', 'pass'],
+  'modal-spell': ['hand Boros Charm', 'row 4 damage', 'button Bo', 'button Confirm*', 'pass'],
+  'to-combat': undefined,
+  'attack-all': undefined,
+  'attack-one': undefined,
+  'block-one': undefined,
+  'end-turn': ['key Enter'],
+  'discard-hand-size': ['key Enter', 'hand Forest', 'button Confirm*'],
+}
+
+/** `flow` for a player whose hands never leave the keyboard. */
+function byKeys(flow) {
+  const { steps, touch: _, ways, ...rest } = flow
+  const path = BY_KEYS[flow.id] ?? steps ?? ways.at(-1).steps
+  return {
+    ...rest,
+    id: `${flow.id}-keys`,
+    goal: `${flow.goal} Use only the keyboard.`,
+    weight: 1,
+    keyboard: true,
+    ways: [
+      { name: 'Tab from place to place', until: ARROWS, steps: path },
+      { name: 'an arrow to the cards', since: ARROWS, arrows: true, steps: path },
+    ],
+  }
+}
+
+const PLAYED = FLOWS.map(withPaymentLaidOut)
+
+export const TABLE = [...PLAYED, ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys)]

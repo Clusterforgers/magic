@@ -11,6 +11,8 @@ const checked = async (page, role, name) => {
   return states.includes('true')
 }
 
+const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers'
+
 export const SCREENS = [
   {
     id: 'create-game',
@@ -361,5 +363,32 @@ export const SCREENS = [
         .first()
         .inputValue()
         .catch(() => '0')) !== '0',
+  },
+  // The boss table of a Delve: the real table over a made-up fight, since a real one needs an account and its run
+  {
+    id: 'boss-attack',
+    goal: 'Attack the boss, Cy, with Pelakka Wurm. Keep the others home.',
+    asks: /attack/i,
+    weight: 1,
+    dev: true,
+    path: BOSS_ATTACK,
+    shows: 'button Attack with all',
+    steps: ['card Pelakka Wurm @0', 'player 2', 'button Confirm*'],
+    fewest: { clicks: 3, questions: 1 },
+    done: async ({ page }) =>
+      (await page.locator('[data-decision-id]').count()) === 0 &&
+      (await page.locator('[data-region="table"], [data-seat]').count()) > 0,
+  },
+  {
+    id: 'boss-ability',
+    goal: 'Find out what the ability Brood III of the boss does.',
+    asks: /attack|boss|fight/i,
+    weight: 1,
+    dev: true,
+    path: BOSS_ATTACK,
+    shows: 'button Attack with all',
+    steps: ['button Brood III*'],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => says(page, 'create three 1/1 black Rat'),
   },
 ]

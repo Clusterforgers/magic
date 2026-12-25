@@ -101,7 +101,9 @@ describe('the hit area', () => {
     const coarse = blockAfter(hit, '@media (pointer: coarse)')
     expect(coarse).toMatch(/&::after/)
     expect(coarse).toMatch(/position: absolute/)
-    expect(coarse).toMatch(/inset-block: min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\)/)
+    expect(coarse).toMatch(
+      /inset-block: calc\(min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\) \+ var\(--hit-shift, 0px\)\)\s+calc\(min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\) - var\(--hit-shift, 0px\)\)/,
+    )
     expect(coarse).toMatch(/inset-inline: min\(0px, calc\(\(100% - var\(--hit-min\)\) \/ 2\)\)/)
     expect(hit.replace(coarse, '')).not.toMatch(/inset|width|height|padding/)
   })

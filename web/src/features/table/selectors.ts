@@ -28,7 +28,8 @@ export function splitBattlefield(view: StateView, objects: Objects): ReadonlyMap
   const cached = splits.get(view)
   if (cached !== undefined) return cached
   const bySeat = new Map<PlayerId, BattlefieldRows>()
-  for (const id of view.battlefield.cards ?? NO_IDS) {
+  // A phased-out permanent keeps its place at the end of its row as a ghost: it comes back (CR 702.26).
+  for (const id of [...(view.battlefield.cards ?? NO_IDS), ...(view.phased_out ?? NO_IDS)]) {
     const object = objects[id]
     if (object === undefined) continue
     let rows = bySeat.get(object.controller)

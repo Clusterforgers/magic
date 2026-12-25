@@ -43,6 +43,7 @@ import {
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { PlayerFace } from '../PlayerFace'
+import { TargetSeat } from '../TargetSeat'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
@@ -347,6 +348,9 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       </Button>
     )
 
+  // A phone's bar has no line for a list over its answers. Where a press on a player answers, the players stand among
+  // the answers; otherwise the pods and the cards take the presses, say what each has, and Undo takes a press back.
+  const noRoom = home === 'bar' && offTable.length === 0
   const playerButtons = players.map((target) => {
     const chosenNow = has(target)
     return (
@@ -362,13 +366,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         {chosenNow ? <Check aria-hidden="true" strokeWidth={3} /> : null}
         {'Player' in target ? <PlayerFace seat={target.Player} /> : null}
         <span className="min-w-0 truncate">{labelOf(target)}</span>
+        {'Player' in target && home === 'bar' && !noRoom ? <TargetSeat seat={target.Player} /> : null}
         {divide !== undefined && chosenNow ? ` · ${shareOf(picked, target)}` : null}
       </Button>
     )
   })
-  // A phone's bar has no line for a list over its answers. Where a press on a player answers, the players stand among
-  // the answers; otherwise the pods and the cards take the presses, say what each has, and Undo takes a press back.
-  const noRoom = home === 'bar' && offTable.length === 0
   const playersAnswer = noRoom && onPress && pending === null
 
   return (
@@ -383,7 +385,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
               {[...tileCounts]
                 .map(
                   ([seat, count]) =>
-                    `[data-seat-tile='${seat}']::after{content:'${count} ${count === 1 ? 'target' : 'targets'} on this board'}`,
+                    `[data-seat-tile='${seat}']::after{content:'${count} ${count === 1 ? 'target' : 'targets'} here'}`,
                 )
                 .join('')}
             </style>

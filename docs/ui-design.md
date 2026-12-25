@@ -113,7 +113,7 @@ The table is a `100dvh` grid that never scrolls the page: opponents on top, the 
 - Lands fold: on a grid and a phone every board carries a lands chip ("Lands 7"); a desktop grid shows lands, a phone folds them, the menu's "Show lands" turns every board, and a prompt beyond priority that marks a land lays them out.
 - Seats: 2 draws one wide opponent board beside a pod column; 3 and 4 columns of line pods; 5 or more, or a column under 280 px, a tile strip and one focused board that follows the active seat (Focus mode). Opponent boards shrink before yours; at a grid your creatures keep 60 px first and reach 90 px before the opponents' boards keep their last step of size; no opponent's cards are wider than yours. A row keeps the height its boards draw cards in, and your board takes what the opponents' cannot use.
 - Your pod column also takes the corner the strip leaves beside it, so it is 44 px higher than your board's row and keeps its place while a choice overlay trades the strip and your board.
-- Pods hold still: each row is one line of fixed height (what does not fit scrolls sideways), slots stay for what comes and goes, and a pod column's rows follow from its height alone.
+- Pods hold still: each row is one line of fixed height (what does not fit whole is counted in a "+N" that lists it), slots stay for what comes and goes, and a pod column's rows follow from its height alone.
 - Teams: pods and tiles carry the team chip in the team's colour; in Two-Headed Giant the shared life is large on the team's first seat and small with "shared" on the teammate's.
 - Boss mode: the boss's side on top with its abilities as chips, the party's boards over yours; the boss's side keeps its pod and an empty board from the start so nothing jumps ([web.md](web.md), Delves).
 - Empty boards: an opponents' row keeps at least a quarter of the room and says "No permanents on the battlefield"; your row is never smaller than theirs.
@@ -239,12 +239,12 @@ Every decision has one home that holds its question and answers; who asks and th
 
 #### The board
 
-| Mark     | On                                                     | Look                                                  |
-| -------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| legal    | what a press can choose                                | green ring, lifted 3 px; a pod or tile a "Target" tag |
-| chosen   | what is chosen                                         | crimson ring and a check                              |
-| proposed | sources of a laid-out payment                          | dashed primary edge, turned, "pays U"                 |
-| asking   | the asking card, and the top item's source at priority | gold glow, "asking"                                   |
+| Mark     | On                                                     | Look                                                                    |
+| -------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| legal    | what a press can choose                                | green ring, lifted 3 px; a pod or tile a "Target" tag                   |
+| chosen   | what is chosen                                         | crimson ring and a check                                                |
+| proposed | sources of a laid-out payment                          | dashed primary edge, turned, "pays U"                                   |
+| asking   | the asking card, and the top item's source at priority | gold glow, "asking"                                                     |
 | the rest | everything else during a board choice                  | opacity 0.4 (a picture at half light), less colour; names stay readable |
 
 - A board choice is answered by pressing the table: targets, cards on the table, a payment, attackers, blockers, damage. Priority is not one; it dims only unplayable hand cards.
@@ -274,6 +274,7 @@ A card or player an effect is about to change wears a forecast badge across its 
 
 | Key                | Does                                                                                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arrows             | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
 | A                  | moves the focus to the answers in the home                                                                                                        |
 | Tab                | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
 | Enter, Space       | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
@@ -520,7 +521,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 
 - One element has one `box-shadow` and one `outline`: a mark that sets either takes the place of the one before it. A ring is a Tailwind ring (its parts compose), a second line on the same element is the outline, and a raw `box-shadow` repeats the ring's parts (`OWN_RING`).
 - Rings on a card: legal is a 2 px gold line with a dark gap, so a gold-framed card without it never looks legal; chosen is a wide crimson one with a check; the keyboard's focus (`FOCUS_RING`) is a line in the text's colour outside both, and wins over every other outline.
-- Seats: one that may be attacked has a dashed gold edge, the one chosen a solid one; a player who can be a target has a "Target" tag, a chosen one "✓ Target" in crimson. These lines are drawn inside the seat's box, since a column of pods cuts off what stands outside.
+- Seats: one that may be attacked has a dashed gold edge, the one chosen a solid one; a player who can be a target has a "Target" tag, a chosen one "✓ Target" in crimson, in a place of its own: the row beside it ends before the tag. These lines are drawn inside the seat's box, since a column of pods cuts off what stands outside.
 - A mark has words where they fit and its sign where they do not (`faceMarks.ts`), never a cut word. A text face makes room for its marks: the type goes first, then the cost of a card in play, then the keywords, last the name's second line. Over a picture the marks stand on the stat box when there is no room beside it.
 - A counter is its kind in words and how many; what has no room is "3 more", since a plus and a number beside counters reads as a bonus.
 - What the card is doing (attacking, blocking) comes before who checked its rules.

@@ -34,6 +34,7 @@ import {
 } from './layout'
 import type { TableMode } from './layout'
 import { PodScaleContext } from './podRoom'
+import { useTableArrows } from './prompt/useTableArrows'
 import { ChoiceOverlayContext, useChoiceOverlayHost } from './prompt/choiceOverlay'
 import { createMarksStore, MarksContext } from './prompt/marks'
 import { followDecisions } from './prompt/opening'
@@ -168,6 +169,7 @@ const Table = memo(function Table() {
     noteScreen(screenHint)
     return () => noteScreen(null)
   }, [screenHint])
+  useTableArrows()
   // A short phone keeps the boss's pod and the party's strip to one line each, so your row keeps a band of your cards.
   const short = regions.phone && shortPhone(regions.main.height)
   const folding = options.foldLands ?? FOLD_LANDS_BY_DEFAULT

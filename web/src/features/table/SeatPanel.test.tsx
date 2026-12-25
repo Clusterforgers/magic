@@ -310,10 +310,12 @@ describe('graveyard and exile', () => {
   })
 })
 
-/** The rows of a pod that hold chips: each is one line that scrolls sideways, never a wrapping one. */
+/** The rows of a pod that hold chips: each is one line of whole chips with a count of the rest, never a wrapping one. */
 function expectOneLine(row: Element | null): void {
-  expect(row).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'shrink-0')
-  expect(row).not.toHaveClass('flex-wrap')
+  expect(row).toHaveClass('shrink-0')
+  const chips = must(row?.querySelector('[data-slot="pod-chips"]'))
+  expect(chips).toHaveClass('whitespace-nowrap')
+  expect(chips.className).not.toMatch(/overflow|flex-wrap/)
 }
 
 describe('the rows of a line pod', () => {
@@ -378,7 +380,9 @@ describe('the panel', () => {
     expect(pool).toHaveAttribute('data-slot', 'mana-slot')
     expect(pool).toHaveClass('h-6')
     expectOneLine(must(pool))
-    expect(pool).toBeEmptyDOMElement()
+    // Empty it keeps its height, so mana that floats moves nothing.
+    expect(must(pool).textContent).toBe('')
+    expect(must(pool).className).not.toContain(':hidden')
   })
 
   it('gives every row above the pictures one height: the name, then the life beside the hand, library and clocks', () => {
@@ -439,7 +443,7 @@ describe('the panel', () => {
     },
   )
 
-  it('measures nothing of itself: its chips are one row under the pictures, cut inside the pod', () => {
+  it('measures nothing of itself: its chips are one row under the pictures, gone while there is none', () => {
     show(0)
     const pod = panel('Alice (you)')
     expect(pod).toHaveClass('flex-col', 'min-w-0')
@@ -447,7 +451,7 @@ describe('the panel', () => {
     expect(pod.querySelector('[data-slot="pod-top-scroll"]')).toBeNull()
     const chips = must(pod.querySelector<HTMLElement>('[data-slot="pod-counts"]'))
     expectOneLine(chips)
-    expect(chips).toHaveClass('empty:hidden')
+    expect(chips.className).toContain(':empty]:hidden')
     // The chips come after the corner, so the first of them lengthens the pod at its foot.
     expect(chips.previousElementSibling).toHaveAttribute('role', 'group')
     expect(chips.querySelectorAll('[data-slot^="commander-"]').length).toBeGreaterThan(1)

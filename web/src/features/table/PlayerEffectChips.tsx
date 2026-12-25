@@ -99,10 +99,11 @@ function EmblemChip({
       data-slot="player-effect"
       data-effect={effect.key}
       data-tone={effect.tone}
-      className={cn(DENSITY[density].chip, 'max-w-36 shrink-0 text-foreground hover:brightness-110')}
+      data-terse=""
+      className={cn(DENSITY[density].chip, 'max-w-36 min-w-6 shrink-0 text-foreground hover:brightness-110')}
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />
-      <span aria-hidden="true" className="truncate">
+      <span aria-hidden="true" data-words="" className="truncate">
         {effect.label}
       </span>
     </button>
@@ -118,7 +119,11 @@ function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude
       words={[effect.detail]}
       title={effect.label}
       slot="player-effect"
-      data={{ 'data-effect': effect.key, 'data-tone': effect.tone }}
+      data={{
+        'data-effect': effect.key,
+        'data-tone': effect.tone,
+        'data-terse': effect.colors === undefined ? '' : undefined,
+      }}
       className={cn(
         DENSITY[density].chip,
         'shrink-0',
@@ -128,7 +133,7 @@ function EffectChip({ effect, density }: { effect: EffectFacts; density: Exclude
     >
       <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon, TONE[effect.tone])} />
       {effect.colors === undefined ? (
-        <span aria-hidden="true" className="truncate">
+        <span aria-hidden="true" data-words="" className="truncate">
           {effect.label}
         </span>
       ) : (

@@ -115,7 +115,7 @@ describe('the rows of a pod', () => {
     ['a column not measured: the least pictures', null, 3, false, 'roomy', 44],
     ['the least column with pictures', 196, 3, false, 'tight', 44],
     ['a px under it: chips', 195, 3, false, 'cramped', null],
-    ['a column of no height', 0, 3, false, 'cramped', null],
+    ['a column of no height', 0, 3, false, 'slim', null],
     ['a tight column whose three pictures are as wide as the pod allows', 209, 3, false, 'tight', 48],
     ['the last tight column', 209, 2, false, 'tight', 48],
     ['the mana on two lines, the chips after the pool, from 210 px', 210, 3, false, 'snug', 44],
@@ -152,7 +152,12 @@ describe('the rows of a pod', () => {
     ['the last snug column', 247, false, true],
     ['a roomy pod', 248, false, true],
     ['a tight pod', 205, false, false],
-    ['a cramped pod', 150, false, false],
+    ['a cramped pod', 160, false, false],
+    ['a slim pod', 120, false, true],
+    ['the lowest slim pod with a row under its zones', 94, false, true],
+    ['a slim pod lower than that', 93, false, false],
+    ['a slim pod under a finger', 110, true, true],
+    ['a slim pod under a finger lower than that', 109, true, false],
     ['a snug pod under a finger, whose rows are higher', 247, true, false],
     ['a snug pod under a finger from 248 px', 248, true, true],
     ['a roomy pod under a finger', 256, true, true],
@@ -172,7 +177,7 @@ describe('the rows of a pod', () => {
   })
 
   it('never take a row away as the column grows, and step a picture down by 4 px at most', () => {
-    const rank: PodTier[] = ['cramped', 'tight', 'snug', 'roomy']
+    const rank: PodTier[] = ['slim', 'cramped', 'tight', 'snug', 'roomy']
     for (const slots of [2, 3]) {
       for (const extra of [0, PARTNER_HEAD_PX]) {
         for (const coarse of [false, true]) {
@@ -186,11 +191,11 @@ describe('the rows of a pod', () => {
             }
             expect(now.tier).toBeGreaterThanOrEqual(last.tier)
             expect(now.width).toBeGreaterThanOrEqual(now.tier === last.tier ? last.width : last.width - 4)
-            expect(plan.corner === null).toBe(plan.tier === 'cramped')
+            expect(plan.corner === null).toBe(plan.tier === 'cramped' || plan.tier === 'slim')
             if (plan.tier !== 'roomy') expect(now.width).toBeLessThanOrEqual(CORNER_SNUG_PX)
             last = now
           }
-          expect(last).toEqual({ tier: 7, width: slots === 2 ? CORNER_MAX_PX : 48 })
+          expect(last).toEqual({ tier: 9, width: slots === 2 ? CORNER_MAX_PX : 48 })
         }
       }
     }

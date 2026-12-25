@@ -50,15 +50,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
+- [ ] (rg4) Every chip of a pod is 44 px to a finger in a window under 640 px high too, where the dock lies over the lower ones (now 34 to 42)
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
 - [ ] (ub1) In a library search the number keys pick the numbered card while the search box is empty, or the numbers wait until the box is left (`ChooseCards.tsx`)
 - [ ] (uw1) What a card asks as it enters (a color, a type, how to pay) and the text of its additional costs can be read at the question without standing there: as `asking.text` it is 13 to 16 words more (`mtg-protocol/src/asking.rs`)
-- [ ] (ub4) On a phone the shared strip names who has priority while the server passes for you; it says "Waiting for the game" there, the wide strip "Alice has priority" (`SharedStrip.tsx`)
-- [ ] (ub5) A player's effect chip that a narrow pod cannot show whole counts in a "+N" instead of being cut at the edge (`PlayerEffectChips.tsx`)
 - [ ] (uw2a) The last 1.7 % of the corpus' triggers and 3.5 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (dm4a) On cards under 60 px the owner's name, "goes back" and "can't attack you" stay words, not signs (four seats at 1280x720)
-- [ ] (dm7) The dungeon room, the monarch and the initiative say their word where a reader first looks: today the pod has the room's name and a badge without words
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
@@ -87,17 +84,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
-- [ ] (um4) The interface measure plays the keyboard path, a spectator's table, the boss table and Two-Headed Giant (`docs/ui-measure.md`)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
-- [ ] (um12) On a phone on its side a pod shows that its graveyard, exile and command zone wait under its fold (`Seats.tsx`; now the cards' tops fade under your pod and nothing shows under an opponent's)
-- [ ] (um13) A phone's zone chips and the stack's "+N more" chip have 44 px press areas that touch no neighbour (33 px wide side by side, 40x24 in the strip)
-- [ ] (um14) Outside the lessons a phone's table tells once that holding a card shows it and its commands (`fingerHold.ts`)
-- [ ] (um15) At 820 px with four seats or a boss the strip's priority line is whole or gone, never cut (`StripMeta`)
-- [ ] (um16) The stack lesson walks to its end in `learn-course.spec.ts` every time: a press on a held pass button always shakes the coach card (at the steps `trigger` and `open` a press can stay without an answer)
-- [ ] (um17) The paint audit judges the arrows, the step ladder, the response clock, the stack's chips, an eliminated seat, a phased-out card and the marks that move (`web/e2e/paintMarks.ts`)
-- [ ] (um18) The "Target" tag of a pod leaves its mana and clock in view (`docs/ui-design.md`)
-- [ ] (um19) The attractions and contraptions chips of a seat pod stay inside the pod on the four-seat table (`web/e2e/playtest-fit.spec.ts`).
-- [ ] (um20) A blocker's shield, hourglass and rules mark do not overlap over a small picture, two By hand marks do not meet on a tucked card, and the three shield signs look less alike.
+- [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
+- [ ] (um7) The attack scene of `/dev/table?boss=1` offers no teammate as a defender (`dev/prompts.ts`)
 - [ ] (pc2a) A precon page opens within 0.5 s on its first request after the compiled rows change: card decisions carry over a compile that leaves a card's rows as they were (now every decision is dropped, and the first page of each precon takes 1 to 6 s)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed

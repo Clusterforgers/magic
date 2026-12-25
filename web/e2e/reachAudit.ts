@@ -74,6 +74,11 @@ export interface Reach {
  */
 export function reach(ask: ReachAsk): Reach {
   const SEEN = 0.9
+  /**
+   * The least room of words that end in an ellipsis: under it a letter or two say nothing. A player's name on a pod
+   * (`h3`) may give way further to what an attack does to them: the dot of the seat's colour stands before it.
+   */
+  const LETTERS = 26
   const root = document.documentElement
   const inner = { width: root.clientWidth, height: root.clientHeight }
   const scroll = { width: root.scrollWidth, height: root.scrollHeight }
@@ -307,7 +312,10 @@ export function reach(ask: ReachAsk): Reach {
     const parent = node.parentElement
     if (text === '' || parent === null) continue
     if (modal !== null && !modal.contains(parent)) continue
-    if (parent.closest('[inert], [aria-hidden="true"], [hidden], svg, [role="img"]') !== null) continue
+    // What a screen reader skips is painted all the same: a chip's figure is as cut to the eye as any other word.
+    if (parent.closest('[inert], [hidden], svg') !== null) continue
+    // The letter of a mana symbol: its line is higher than its disc, its ink is not.
+    if (text.length === 1 && parent.closest('[aria-hidden="true"], [role="img"]') !== null) continue
     if (exempt !== '' && parent.closest(exempt) !== null) continue
     const style = styleOf(parent)
     if (
@@ -368,6 +376,18 @@ export function reach(ask: ReachAsk): Reach {
             if (meant) {
               // A line past the clamp is not there to read; a line cut across is cut inside the box that means it.
               if (after < 1) gone = true
+              else if (
+                upStyle.textOverflow === 'ellipsis' &&
+                up.closest('h3') === null &&
+                text.length > 3 &&
+                x.end - x.start < LETTERS
+              )
+                cutText.add(
+                  `cut short: "${text.slice(0, 32)}" at ${Math.round(line.left)},${Math.round(line.top)} is left ${Math.round(x.end - x.start)} px, by ${named(up)}`,
+                )
+            } else if (after < 1 && upStyle.flexWrap === 'wrap') {
+              // A row that wraps under its own edge leaves out whole what it has no room for.
+              gone = true
             } else if (clipper === null) clipper = up
           }
         }

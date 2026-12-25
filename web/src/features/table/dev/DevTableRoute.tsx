@@ -26,6 +26,7 @@ import { parseStopSpec } from './stopSpec'
 import { menuCandidates, useOpenDevMenu } from '../manual/devMenu'
 import { useOpenDevPanel } from '../manual/panel/devPanel'
 import { showLexicon } from '../lexicon/lexiconStore'
+import { holdTipStore } from '../holdTip'
 import { tourStore } from '../tour/tourStore'
 import { TOUR } from '../tour/tourSteps'
 import { setSideFolded } from '../sideFold'
@@ -59,6 +60,10 @@ function useRealIds(
 function useDevHelp(tour: string | undefined, lexicon: string | undefined): void {
   useEffect(() => {
     if (tour === undefined) return
+    if (tour === 'hold') {
+      holdTipStore.setState({ told: true })
+      return
+    }
     const step = TOUR.findIndex((each) => each.id === tour)
     tourStore.setState({ step: Math.max(0, step) })
   }, [tour])
@@ -103,6 +108,7 @@ export function DevTableRoute() {
     spirit,
     rework,
     bare,
+    phased,
     alone,
     takeback,
     goback,
@@ -166,6 +172,7 @@ export function DevTableRoute() {
       spirit,
       rework,
       bare,
+      phased,
       alone,
       previewMs: preview,
       stops: stops === undefined ? undefined : parseStopSpec(stops),
@@ -191,6 +198,7 @@ export function DevTableRoute() {
     spirit,
     rework,
     bare,
+    phased,
     alone,
     states,
     equip,

@@ -14,8 +14,8 @@ interface Stop {
   url: string
   /** What is drawn once the page is up. */
   ready: string
-  /** Something to open on it (a menu, a popover, a dialog): `press` is clicked while `shows` is not drawn. */
-  open?: { press: string; shows: string }
+  /** Something to open on it (a menu, a popover, a dialog): `press` is clicked while `shows` is not drawn; `maybe`: a window with room for everything has no such button. */
+  open?: { press: string; shows: string; maybe?: true }
   /** Held to every screen of `SCREENS`; the other stops to the `core` ones. */
   every?: true
   /** Shown to an account: the header then has every tab of an account, in its row or under More. */
@@ -65,6 +65,12 @@ const table = (name: string, query: string, open?: Stop['open']): Stop => ({
 /** A table stop held to every screen. */
 const crowded = (name: string, query: string): Stop => ({ ...table(name, query), every: true })
 
+/** The same with something open on it. */
+const every = (name: string, query: string, open: Stop['open']): Stop => ({
+  ...table(name, query, open),
+  every: true,
+})
+
 const dev = (name: string, path: string, ready = 'main h1'): Stop => ({
   name,
   fits: false,
@@ -87,11 +93,11 @@ const STOPS: readonly Stop[] = [
   table('4 seats, asked to let a seat go back', `${PRIORITY}&goback=ask`),
   table('4 seats, waiting on the table to go back', `${PRIORITY}&goback=wait`),
   table('2 seats, asked to let a seat go back', 'seats=2&prompt=priority&turn=you&goback=ask'),
-  table('4 seats, the table menu open', PRIORITY, {
+  every('4 seats, the table menu open', PRIORITY, {
     press: 'button[aria-label="Table menu"]',
     shows: '[data-slot="popover-content"][data-open]',
   }),
-  table('4 seats, the Stops popover open', PRIORITY, {
+  every('4 seats, the Stops popover open', PRIORITY, {
     press: `${CONTROLS} [data-slot="stops-button"]`,
     shows: '[data-slot="popover-content"][data-open] [data-slot="stop-ladder"]',
   }),
@@ -119,7 +125,18 @@ const STOPS: readonly Stop[] = [
   table('4 seats, assigning damage', 'seats=4&prompt=damage'),
   table('4 seats, a discard', 'seats=4&prompt=discard'),
   table('4 seats, bottoming cards', 'seats=4&prompt=bottom'),
-  table('4 seats, a yes-or-no question', 'seats=4&prompt=ask-may'),
+  crowded('4 seats, a yes-or-no question', 'seats=4&prompt=ask-may'),
+  every('4 seats, everything about a crowded pod open', `${PRIORITY}&counters=1&doing=1`, {
+    press: '[data-slot="pod-row-more"]',
+    maybe: true,
+    shows: '[data-slot="pod-all"][data-open]',
+  }),
+  crowded('4 seats, counters and marks on every player', `${PRIORITY}&counters=1&doing=1`),
+  table('4 seats, cards that hold something', `${PRIORITY}&holds=1&states=1`),
+  table('4 seats, a crowded stack', 'seats=4&crowd=1'),
+  table('6 seats, some out of the game', 'seats=6&alone=1'),
+  table('4 seats, a question on a clock', 'seats=4&prompt=priority-clock'),
+  table('4 seats, the tip of a held card', `${PRIORITY}&tour=hold`),
   crowded('6 seats, paying a cost', 'seats=6&prompt=pay'),
   table('4 seats, paying a cost with the side column folded', 'seats=4&prompt=pay&side=folded'),
   table('12 seats in focus mode', 'seats=12&prompt=priority&turn=you'),
@@ -175,7 +192,9 @@ async function show(session: CDPSession, screen: Screen): Promise<void> {
 async function opened(page: Page, stop: Stop): Promise<void> {
   if (stop.open === undefined) return
   if (await page.locator(stop.open.shows).first().isVisible()) return
-  await page.locator(stop.open.press).first().click()
+  const press = page.locator(stop.open.press).filter({ visible: true }).first()
+  if (stop.open.maybe === true && !(await press.isVisible())) return
+  await press.click()
   await page.locator(stop.open.shows).first().waitFor()
 }
 
@@ -245,7 +264,7 @@ test.describe('the gate itself', () => {
     scrolls,
   })
 
-  test('names a control outside the window, one cut off, one covered, one too big for its scrolling box, a cut line and a sideways scroll', async ({
+  test('names a control outside the window, one cut off, one covered, one too big for its scrolling box, a cut line, a word without its letters and a sideways scroll', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 800, height: 400 })
@@ -255,6 +274,8 @@ test.describe('the gate itself', () => {
       <div style="height:20px;overflow:auto"><button style="height:60px">Tall</button></div>
       <div style="height:30px;overflow:auto"><div style="height:90px"></div><button style="height:24px">Scrolled to</button></div>
       <p style="width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ends in an ellipsis on purpose</p>
+      <p style="width:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" aria-hidden="true">Nothing left</p>
+      <div style="display:flex;flex-wrap:wrap;width:80px;height:20px;overflow:hidden"><span style="width:80px">First</span><span>Wrapped away whole</span></div>
       <div data-exempt style="height:10px;overflow:hidden"><button style="height:30px">Exempt</button></div>
       <button id="under" style="position:absolute;left:300px;top:0;width:100px;height:30px">Under</button>
       <div style="position:absolute;left:290px;top:0;width:120px;height:40px;background:#000"></div>
@@ -272,6 +293,7 @@ test.describe('the gate itself', () => {
       'covered: button "Under", 0 of 9 points free, under div',
       'cut off: button "Below the window", 0 % in view, by the window',
       'cut text: "Half a line", by div "Half a line"',
+      'cut short: "Nothing left" is left 20 px, by p "Nothing left"',
       'scrolls sideways 900 > 800',
       expect.stringMatching(/^scrolls down \d+ > 400$/),
     ])

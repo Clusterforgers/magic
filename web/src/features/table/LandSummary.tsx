@@ -43,6 +43,8 @@ export function LandSummary({
     <button
       type="button"
       data-slot="land-summary"
+      // In a row too short for all its chips the words go first: the open mana beside it says more.
+      data-terse=""
       {...coach}
       data-open={fold.open || undefined}
       aria-expanded={fold.open}
@@ -63,12 +65,15 @@ export function LandSummary({
       <span aria-hidden="true" className="min-w-0 truncate tabular-nums">
         {fold.open && !short ? (
           // A narrow pod keeps the room for its zones: the mountain and the chevron say it.
-          <span className="@max-md:hidden">Hide lands</span>
+          <span data-words="" className="@max-md:hidden">
+            Hide lands
+          </span>
         ) : (
           <>
-            Lands {tally.count}
+            <span data-words="">Lands </span>
+            {tally.count}
             {tally.tapped === 0 ? null : (
-              <span className={cn('font-normal max-sm:hidden', short && 'hidden')}>
+              <span data-words="" className={cn('font-normal max-sm:hidden', short && 'hidden')}>
                 {' '}
                 · {tally.tapped} tapped
               </span>

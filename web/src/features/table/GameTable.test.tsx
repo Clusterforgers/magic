@@ -121,7 +121,7 @@ describe('focus mode', () => {
         return { ...state, view }
       },
     })
-    expect(tile(container, 3)).toHaveTextContent('Eliminated')
+    expect(tile(container, 3)).toHaveTextContent(/Out.*ran out of life/)
     expect(tile(container, 3)).toHaveAccessibleName(expect.stringContaining('eliminated'))
   })
 

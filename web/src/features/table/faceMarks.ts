@@ -191,13 +191,17 @@ function layMarks(state: FaceState, { parts, span, fontPx, narrow }: FaceBox): F
   // The marks after the counters keep their place as signs: the words and the counters can be cut short, they can not.
   const kept = asking.map((one) => one.sign)
   const all = chipsOf(signs)
-  const chips = all.filter((_, at) => taken(chipBoxes(all.slice(0, at + 1))) <= rows)
+  // On the lowest face the number and the by-hand mark can leave less room than one sign.
+  const chips = all.filter(
+    (_, at) => !wide(chipBoxes(all.slice(at, at + 1))) && taken(chipBoxes(all.slice(0, at + 1))) <= rows,
+  )
   const lead = chipBoxes(chips)
   // The most lines of words for what it is doing that fit beside `others`.
   const beside = (others: readonly MarkBox[]): DoingMark[] => {
     for (let lines = DOING_LINES; lines >= 1; lines -= 1) {
       const marks = doings(lines)
-      if (taken(lead, doingBoxes(marks, fontPx), others) <= rows) return marks
+      const boxes = doingBoxes(marks, fontPx)
+      if (!wide(boxes) && taken(lead, boxes, others) <= rows) return marks
     }
     return []
   }
@@ -223,7 +227,7 @@ function layMarks(state: FaceState, { parts, span, fontPx, narrow }: FaceBox): F
     const summed = kind === 'grants' && !narrow && left >= 2
     const how = whole || summed ? 'words' : 'sign'
     const boxes = whole ? words : summed ? [{ px: span, lines: Math.min(left, linesIn(words)) }] : [sign]
-    if (taken(drawn, boxes) > rows) continue
+    if (wide(boxes) || taken(drawn, boxes) > rows) continue
     if (kind === 'grants' && how === 'words') grantRows = Math.max(2, linesIn(boxes))
     shown.set(kind, how)
     drawn.push(...boxes)

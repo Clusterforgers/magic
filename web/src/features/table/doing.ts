@@ -42,6 +42,8 @@ export interface Doing {
   title?: boolean
   /** The same in fewer, whole words for a small card: "No block"; the label where it is short. */
   brief?: string
+  /** The fewest words, for a card too small for the others: "Truce", "Back". They stand without the sign. */
+  least?: string
   /** The whole sentence for the preview and a screen reader: "Chosen creature type: Elf". */
   words: string
   /** The colors it names, drawn as pips. */
@@ -166,6 +168,9 @@ const BRIEF: Readonly<Record<string, string>> = {
   "Doesn't untap": 'No untap',
 }
 
+/** The one word that tells a restriction on the smallest card. */
+const LEAST: Readonly<Record<string, string>> = { "Can't attack you": 'Truce', 'No abilities': 'Blank' }
+
 const GOAD = ': it attacks each combat if able, and someone else if able'
 
 /** The keywords that change what a creature can do in play; haste shows itself by the sick mark that is not there. */
@@ -209,6 +214,7 @@ function modified(object: ObjectView, at: DoingContext): Doing[] {
       kind: 'restrict',
       label: shown.join(', '),
       brief: shown.map((label) => BRIEF[label] ?? label).join(', '),
+      ...(shown[0] !== undefined && LEAST[shown[0]] !== undefined ? { least: LEAST[shown[0]] } : {}),
       words: [...new Set(words)].join('. '),
       ids: [...new Set(ids)],
     })
@@ -259,7 +265,7 @@ function owned(object: ObjectView, at: DoingContext): Doing[] {
       kind: 'owner',
       label: soon ? `Back to ${whom(object.owner, at)}` : mine ? 'Yours' : `${owner}'s`,
       // The clock before it says that it goes back.
-      ...(soon ? { brief: mine ? 'Yours' : `${owner}'s` } : {}),
+      ...(soon ? { brief: mine ? 'Yours' : `${owner}'s`, least: 'Back' } : {}),
       words: `${mine ? 'Your' : `${owner}'s`} card, controlled by ${whom(object.controller, at)}${until}${from}`,
       seat: object.owner,
       ...(soon ? { soon } : {}),

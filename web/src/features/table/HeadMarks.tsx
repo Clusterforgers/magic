@@ -1,3 +1,4 @@
+import './headMarks.css'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { usePlay } from '@/features/game/gameContext'
@@ -60,6 +61,7 @@ export function HeadMarks({ id, count = 1, children }: HeadMarksProps) {
       {tapped === undefined && count < 2 ? null : (
         <span
           data-slot="head-count"
+          data-count={count > 1 ? count : undefined}
           className={cn(
             'flex h-4 items-center gap-px rounded-full bg-foreground text-xs leading-4 font-semibold text-background tabular-nums',
             count > 1 ? 'px-1' : 'px-0.5',

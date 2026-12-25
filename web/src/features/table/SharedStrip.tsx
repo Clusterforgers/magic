@@ -58,18 +58,24 @@ function WorkingMark() {
   )
 }
 
+/**
+ * Beside a note the priority line waits for a strip that holds the top spell's name too: the note and the spell say more.
+ */
+const ROOMY = 'sm:@max-[60rem]/strip:in-[[data-slot=strip-status]:has([data-slot=nothing-to-do])]:hidden'
+
 /** Who has priority over the key to the combat lines: two short lines, together the height of a stack chip. */
 function StripMeta({ holder, className }: { holder: string; className?: string }) {
   return (
     <div
       data-slot="strip-meta"
       className={cn(
-        'flex shrink-0 flex-col justify-center gap-0.5 whitespace-nowrap text-xs leading-4 empty:hidden [&_[data-slot=combat-key]]:flex-nowrap [&_[data-slot=combat-key]]:gap-x-3',
+        '@max-[42rem]/strip:in-[[data-slot=strip-status]:has([data-slot=nothing-to-do])]:[&_[data-slot=combat-key]]:hidden',
+        'flex shrink-0 flex-col justify-center whitespace-nowrap text-xs leading-4 empty:hidden [&_[data-slot=combat-key]]:flex-nowrap [&_[data-slot=combat-key]]:gap-x-3',
         className,
       )}
     >
       {holder === '' ? null : (
-        <p data-slot="priority" title={holder} className="text-muted-foreground max-sm:sr-only">
+        <p data-slot="priority" title={holder} className={cn('text-muted-foreground max-sm:sr-only', ROOMY)}>
           {holder}
         </p>
       )}
@@ -93,13 +99,15 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
   // A replay waits for nobody: its line says whose turn and step it is at this step, as the turn badge does.
   const line = usePlay((state) => (replay ? replayLine(bannerInputOf(state), name) : null))
   const away = usePlay(useStable((state) => (replay ? [] : awaySeats(state, waitingOn(state)))))
-  const status = line ?? waitingText(waiting, name)
   const mine = usePlay((state) => ownDecision(state) !== null)
   const yourTurn = usePlay(isYourTurn)
   const holder = priorityText(priority, stage, name)
   const seat = usePlay((state) => state.seat)
   // Beside this seat's own decision, "You have priority" says what the home already shows.
   const ownPriority = priority !== null && seat !== null && priorityHolders(priority).includes(seat)
+  // The server passes for this seat while it holds priority: then the holder is the status, and is said once.
+  const passing = !mine && ownPriority && line === null && waiting.kind === 'idle' && stage === 'Turns'
+  const status = line ?? (passing ? holder : waitingText(waiting, name))
   return (
     <section
       aria-label="Turn and priority"
@@ -118,22 +126,24 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
         // The edge takes the colour of the phase; on your turn the gold glow of `your-turn-cue` lies outside it.
         data-themed=""
         className={cn(
-          'strip-room pointer-events-auto absolute inset-0 flex items-center overflow-hidden plaque rounded-xl border-2 border-phase px-3 max-sm:px-2',
+          '@container/strip strip-room pointer-events-auto absolute inset-0 flex items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible plaque rounded-xl border-2 border-phase px-3 max-sm:px-2',
           yourTurn && 'your-turn-cue',
         )}
       >
-        <div data-slot="strip-row" className="flex min-w-0 flex-1 items-center gap-x-3">
+        <div data-slot="strip-row" className="flex min-w-0 flex-1 items-center gap-x-3 self-stretch">
           <div
             data-slot="strip-stack"
             // A stack that can fold keeps room for the top chip and "+N more" ("+N" on a phone) whole, folded or not, so
             // folding never changes the room the chips are measured in; the status line truncates first.
-            className="flex min-w-0 shrink-[4] items-center overflow-hidden flex-1 has-data-[can-fold]:min-w-28 sm:has-data-[can-fold]:min-w-48 max-sm:[&_[data-slot=stack-more-word]]:sr-only"
+            className="flex min-w-0 shrink-[4] items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible flex-1 has-data-[can-fold]:min-w-28 sm:has-data-[can-fold]:min-w-48 max-sm:[&_[data-slot=stack-more-word]]:sr-only"
           >
             <StackChips />
           </div>
           <div
             data-slot="strip-status"
-            className="flex min-w-0 has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
+            // What does not fit beside the status wraps under the strut, which is as high as the strip: a part of this
+            // line stands whole or not at all.
+            className="flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
           >
             {mine ? null : (
               <p
@@ -141,9 +151,20 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
                 aria-live="polite"
                 aria-atomic="true"
                 title={status}
-                className="min-w-0 shrink truncate text-sm font-medium"
+                // The note that explains why nothing is asked says more than who holds priority, so it stands first.
+                className={cn(
+                  'max-w-full min-w-0 shrink truncate text-sm font-medium',
+                  passing && 'order-1',
+                  passing && ROOMY,
+                )}
               >
-                {status}
+                {/* A phone's line leaves its room to the top spell: how many have passed is on the pods. */}
+                {status.split(' · ')[0]}
+                {status.includes(' · ') ? (
+                  <span className={cn(passing && 'max-sm:sr-only')}>
+                    {status.slice(status.indexOf(' · '))}
+                  </span>
+                ) : null}
                 {away.length === 0 ? null : (
                   <span data-slot="away-note">
                     {' · '}
@@ -162,7 +183,10 @@ export function SharedStrip({ inset = 0 }: { inset?: number }) {
               <OpeningStatus />
             </div>
             <TeamConsult phone />
-            <StripMeta holder={mine && ownPriority ? '' : holder} className="ms-auto shrink-0 items-end" />
+            <StripMeta
+              holder={(mine && ownPriority) || passing ? '' : holder}
+              className="ms-auto shrink-0 items-end"
+            />
           </div>
           <div className="max-w-[40%] min-w-0 shrink">
             <TurnTicker />

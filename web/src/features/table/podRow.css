@@ -1,0 +1,110 @@
+/*
+ * A row of a pod shows whole chips (`PodRow`): one that does not fit is not drawn, and the "+N" at the end counts it. The
+ * list behind "+N" draws every chip on a line of its own with its words beside it: its tooltip, else its spoken name.
+ */
+[data-slot='pod-chips'] [data-past] {
+  display: none;
+}
+
+/* The shorter form of a chip: without the words its sign, spoken name and popover say. */
+[data-slot='pod-chips'] [data-short] [data-words] {
+  display: none;
+}
+
+[data-slot='pod-chips'] [data-short][role='group'] {
+  gap: 0.125rem;
+  padding-inline: 0.25rem;
+}
+
+/* The room of the "+N" at the end, which a chip that grows leaves free. */
+[data-slot='pod-chips'][data-more] {
+  padding-inline-end: 2.25rem;
+
+  @media (pointer: coarse) {
+    padding-inline-end: 3rem;
+  }
+}
+
+/* A chip is whole or not there, also one of a group without a box of its own (`contents`). */
+[data-slot='pod-chips'] > *,
+[data-slot='pod-chips'] .contents > * {
+  flex-shrink: 0;
+}
+
+[data-slot='pod-chips'][data-measuring] > *,
+[data-slot='pod-chips'][data-measuring] .contents > * {
+  flex: none;
+}
+
+[data-slot='pod-all']
+  :is([role='img'], button, [role='group']:not(.contents))[aria-label]:not(:is([role='img'], button) *) {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 2rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  white-space: normal;
+  text-align: start;
+
+  & > [data-words] {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  /* The picture of a pile's top card is for a glance; here the words say it. */
+  & > [data-slot='zone-thumbs'] {
+    display: none;
+  }
+
+  &::after {
+    content: attr(aria-label);
+    position: static;
+    min-width: 0;
+    transform: none;
+    color: var(--foreground);
+    font-weight: 400;
+  }
+
+  &[title]::after {
+    content: attr(title);
+  }
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+
+/*
+ * A panel's name row says the one crown of its seat in its word alone, unless an attack or a second crown needs the
+ * place; beside a crown the city's blessing keeps its sign, and so it does in the low pod of a phone on its side.
+ */
+[data-variant='panel']:not([data-tier='slim'])
+  [data-slot='pod-name-row']:not(
+    :has(
+      [data-slot='attack-badge'],
+      [data-slot='walker-forecast'],
+      [data-slot='crown-mark'] + [data-slot='crown-mark']
+    )
+  )
+  [data-slot='crown-mark'] {
+  padding-inline: 0.375rem;
+
+  & > svg {
+    display: none;
+  }
+  & > [data-slot='crown-word'] {
+    display: inline;
+  }
+}
+
+[data-variant='panel']
+  [data-slot='pod-name-row']:has([data-slot='crown-mark'])
+  :is([data-effect] [data-words], [data-slot='you-mark']),
+[data-variant='panel'][data-tier='slim'] [data-slot='pod-name-row'] [data-effect] [data-words] {
+  display: none;
+}

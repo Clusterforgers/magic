@@ -102,13 +102,19 @@ export const POD_CHIPS_ROW_PX = 240
 /** The least pod column the split leaves: it holds a cramped pod, whose zones are a row of chips (156 px). */
 export const POD_CRAMPED_PX = 160
 
+/** What a cramped pod needs under a finger, whose rows of chips are 8 px higher, in px. */
+export const POD_CRAMPED_COARSE_PX = 172
+
+/** The least column of a slim pod that has a row for its mana and chips under its zones, in px; `coarse` under a finger. */
+export const POD_SLIM_ROWS_PX = { fine: 94, coarse: 110 } as const
+
 /**
  * How a pod panel lays its rows out: `roomy` keeps the mana block (sources over pool) above the pictures and the
  * chips under them; `snug` keeps the block, so the mana reads without scrolling, and its chips follow the pool on its
- * line, in closer gaps, or keep their row under the pictures where the column holds it (`PodPlan.chipsRow`); `tight` folds mana and chips into one row; `cramped` also draws the zones as chips. A row of chips scrolls
- * sideways where it is too short.
+ * line, in closer gaps, or keep their row under the pictures where the column holds it (`PodPlan.chipsRow`); `tight` folds mana and chips into one row; `cramped` also draws the zones as chips; `slim` (a phone on its
+ * side) stands the life beside the name over one line with the count of every zone, which opens them all in a list.
  */
-export type PodTier = 'roomy' | 'snug' | 'tight' | 'cramped'
+export type PodTier = 'roomy' | 'snug' | 'tight' | 'cramped' | 'slim'
 
 /** The widest picture of a pod that is not roomy: its rows come before its pictures. */
 export const CORNER_SNUG_PX = 48
@@ -133,12 +139,16 @@ export interface PodInput {
 export interface PodPlan {
   tier: PodTier
   corner: CornerPlan | null
-  /** The chips have a row of their own under the pictures: a roomy pod, and a snug one from `POD_CHIPS_ROW_PX`. */
+  /** The chips have a row of their own under the pictures: a roomy pod, and a snug one from `POD_CHIPS_ROW_PX`; a slim one has a row for its mana and chips. */
   chipsRow: boolean
 }
 
 /** The room of a `tier` pod's corner in a column of `height` px: the column less the pod's fixed rows, gaps, edge and padding. */
-export function cornerRoom(height: number, tier: Exclude<PodTier, 'cramped'>, coarse = false): number {
+export function cornerRoom(
+  height: number,
+  tier: Exclude<PodTier, 'cramped' | 'slim'>,
+  coarse = false,
+): number {
   const line = coarse ? POD_ROW.lineCoarse : POD_ROW.line
   const gap = tier === 'snug' ? POD_GAP_CLOSE_PX : POD_GAP_PX
   const head = POD_EDGE_PX + 2 * POD_PAD_PX + POD_ROW.name + gap + POD_ROW.life + gap
@@ -187,6 +197,10 @@ export function planPod(input: PodInput): PodPlan {
     })
     if (found === null) continue
     return { tier, corner: tier === 'roomy' ? found : capped(found), chipsRow: tier === 'roomy' }
+  }
+  if (height < (coarse ? POD_CRAMPED_COARSE_PX : POD_CRAMPED_PX - 4)) {
+    const rows = height >= (coarse ? POD_SLIM_ROWS_PX.coarse : POD_SLIM_ROWS_PX.fine)
+    return { tier: 'slim', corner: null, chipsRow: rows }
   }
   return { tier: 'cramped', corner: null, chipsRow: false }
 }

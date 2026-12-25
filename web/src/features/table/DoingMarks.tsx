@@ -66,11 +66,24 @@ const cutName = (one: Doing, lines: string[], fits: (line: string) => boolean): 
   return []
 }
 
+/** What the smallest card writes: the fewest words without the sign, the start of an owner's name, else the sign alone. */
+function least(one: Doing, fits: (line: string) => boolean): { lines: string[]; sign: boolean } {
+  if (one.least !== undefined && fits(one.least)) return { lines: [one.least], sign: false }
+  if (one.kind === 'owner' && one.soon !== true) {
+    const name = one.label.replace(/'s$/, '')
+    for (let kept = name.length - 1; kept >= LEAST_LETTERS; kept -= 1) {
+      const short = `${name.slice(0, kept).trimEnd()}…`
+      if (fits(short)) return { lines: [short], sign: false }
+    }
+  }
+  return { lines: [], sign: true }
+}
+
 /**
  * The words of a mark in `span` px and at most `maxLines` lines, none cut: with its sign beside them, and where that
  * would drop a word, alone (the words say what the sign does). A color or a player keeps its sign, which is the value.
  */
-export function doingWords(
+function wordsIn(
   one: Doing,
   span: number,
   font: number,
@@ -100,12 +113,32 @@ export function doingWords(
     const letters = text.replace(/[….\s]/g, '').length
     return letters < Math.min(LEAST_LETTERS, one.label.length) ? 0 : letters
   }
-  if (value) return { lines: told(beside) === 0 ? [] : beside.lines, sign: true }
   const alone = layoutWords(items, { span, fontPx: font, maxLines })
+  if (value) {
+    if (told(beside) > 0) return { lines: beside.lines, sign: true }
+    // The words name the player as the dot does.
+    const named = one.seat !== undefined && !alone.cut && told(alone) > 0 && alone.lines.join(' ') === full
+    return named ? { lines: alone.lines, sign: false } : least(one, fits)
+  }
   // A letter or two more is not worth the sign.
   if ((!alone.cut && alone.lines.join(' ') === full) || told(alone) > told(beside) + 2)
     return { lines: cutName(one, alone.lines, fits), sign: false }
-  return { lines: told(beside) === 0 ? [] : cutName(one, beside.lines, fits), sign: true }
+  const lines = told(beside) === 0 ? [] : cutName(one, beside.lines, fits)
+  return lines.length > 0 ? { lines, sign: true } : least(one, fits)
+}
+
+/** What a mark gains in px where its padding is 2 px a side instead of 4. */
+const TIGHT_PX = 4
+
+/** `wordsIn`, and where only the sign would stand, the words that fit with less padding (`tight`). */
+export function doingWords(
+  one: Doing,
+  span: number,
+  font: number,
+  maxLines: number,
+): { lines: string[]; sign: boolean; tight?: true } {
+  const found = wordsIn(one, span, font, maxLines)
+  return found.lines.length > 0 ? found : { ...wordsIn(one, span + TIGHT_PX, font, maxLines), tight: true }
 }
 
 /** A mark as it is drawn: its whole words by line, whether its sign stands before them, and what is left out after it. */
@@ -113,6 +146,8 @@ export interface DoingMark {
   one: Doing
   lines: readonly string[]
   sign: boolean
+  /** With less padding, for the smallest cards. */
+  tight?: true
   rest: readonly Doing[]
 }
 
@@ -149,14 +184,14 @@ const DOT_PX = 10
 
 /** The boxes of the marks in their rows (`rowsOf`). */
 export function doingBoxes(marks: readonly DoingMark[], font: number): MarkBox[] {
-  return marks.map(({ one, lines, sign, rest }) => {
+  return marks.map(({ one, lines, sign, tight, rest }) => {
     const signs =
       (one.colors ?? []).length > 0
         ? (one.colors ?? []).length * SIGN_PX
         : (one.kind === 'owner' && one.soon !== true ? 0 : SIGN_PX) + (one.seat === undefined ? 0 : DOT_PX)
     const words = Math.max(markPx('', font), ...lines.map((line) => markPx(line, font)))
     return {
-      px: words + (sign ? signs : 0) + (rest.length > 0 ? SIGN_PX : 0),
+      px: words - (tight === true ? TIGHT_PX : 0) + (sign ? signs : 0) + (rest.length > 0 ? SIGN_PX : 0),
       lines: Math.max(1, lines.length),
     }
   })
@@ -170,14 +205,15 @@ interface DoingMarksProps {
 
 /** The marks of `doingMarks`. */
 export function DoingMarks({ marks, text }: DoingMarksProps) {
-  return marks.map(({ one, lines, sign, rest }) => (
+  return marks.map(({ one, lines, sign, tight, rest }) => (
     <span
       key={one.key}
       data-slot="card-doing"
       data-kind={one.kind}
       title={one.words}
       className={cn(
-        'flex h-fit max-w-full min-w-0 shrink-0 items-center gap-0.5 rounded-sm bg-background px-1 font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-border-strong',
+        'flex h-fit max-w-full min-w-0 shrink-0 items-center gap-0.5 rounded-sm bg-background font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-border-strong',
+        tight === true ? 'px-0.5' : 'px-1',
         text,
         lines.length > 1 ? 'leading-3.5' : 'leading-4',
       )}

@@ -338,7 +338,7 @@ describe('the size of the pictures', () => {
   })
 
   it('keeps one row of zone chips, with no card cut by the column, where there is no room for the least picture', () => {
-    show({ room: { height: 100 } })
+    show({ room: { height: 180 } })
     const bo = pod('Bo')
     expect(bo.querySelector('[data-slot="seat-corner"]')).toBeNull()
     expect(within(bo).getByRole('button', { name: 'Graveyard 5 cards, opens the list' })).toHaveTextContent(
@@ -356,8 +356,8 @@ describe('the size of the pictures', () => {
     expect(tax).toHaveTextContent('+4')
   })
 
-  it.each<[string, (view: StateView) => void, string, number]>([
-    ['a commander that was cast', () => undefined, 'flex', 4],
+  it.each<[string, (view: StateView) => void, number]>([
+    ['a commander that was cast', () => undefined, 4],
     [
       'a commander that was never cast',
       (view) => {
@@ -366,18 +366,15 @@ describe('the size of the pictures', () => {
           commander.casts = 0
         }
       },
-      'grid-cols-3',
       3,
     ],
-  ])('keeps the chips in one row with %s: %s', (_name, edit, layout, chips) => {
-    show({ room: { height: 100 }, edit })
+  ])('keeps the chips in one row with %s', (_name, edit, chips) => {
+    show({ room: { height: 180 }, edit })
     const row = must(pod('Bo').querySelector<HTMLElement>('[data-slot="corner-chips"]'))
-    expect(row).toHaveClass(layout)
     // The zone chips, and the tax chip when the commander has one, all as direct children of the one row.
-    expect(
-      [...row.children].filter((child) => child.getAttribute('data-slot') !== 'commander-tax'),
-    ).toHaveLength(3)
-    expect(row.children).toHaveLength(chips)
+    const drawn = [...must(row.querySelector('[data-slot="pod-chips"]')).children]
+    expect(drawn.filter((child) => child.getAttribute('data-slot') !== 'commander-tax')).toHaveLength(3)
+    expect(drawn).toHaveLength(chips)
   })
 
   it.each<[string, number, 'picture' | 'chips']>([
@@ -399,7 +396,12 @@ describe('the rows of a pod by its column', () => {
   const slots = (name: string): Array<string | null> =>
     [...pod(name).children]
       .filter((child) => !child.classList.contains('sr-only') && child.childElementCount > 0)
-      .map((child) => child.getAttribute('data-slot'))
+      .map(
+        (child) =>
+          child.getAttribute('data-slot') ??
+          child.querySelector('[data-pod-row]')?.getAttribute('data-slot') ??
+          null,
+      )
 
   it.each<[string, number | null, string, string[]]>([
     [
@@ -436,13 +438,13 @@ describe('the rows of a pod by its column', () => {
     expect(slots('Bo')).toEqual(rows)
   })
 
-  it('folds pool, sources and chips of a tight or cramped pod into one line that scrolls sideways', () => {
+  it('folds pool, sources and chips of a tight or cramped pod into one line of whole chips', () => {
     show({ room: { height: 180 } })
     const bo = pod('Bo')
     expect(bo.querySelector('[data-slot="mana-slot"]')).toBeNull()
     const more = must(bo.querySelector('[data-slot="pod-more"]'))
-    expect(more).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'h-7', 'shrink-0')
-    expect(more).not.toHaveClass('flex-wrap')
+    expect(more).toHaveClass('h-7', 'shrink-0')
+    expect(more).toHaveAttribute('data-pod-row')
     expect(more.querySelector('[data-slot="mana-sources"]')).not.toBeNull()
     expect(more.querySelector('[data-slot="commander-damage"]')).not.toBeNull()
   })
@@ -457,10 +459,14 @@ describe('the rows of a pod by its column', () => {
     expect(sources.querySelector('[data-slot="mana-sources"]')).not.toBeNull()
     expect(sources.querySelector('[data-slot="commander-damage"]')).toBeNull()
     const pool = must(bo.querySelector('[data-slot="mana-slot"]'))
-    expect(pool).toHaveClass('overflow-x-auto', 'whitespace-nowrap', 'h-7', 'shrink-0')
+    expect(pool).toHaveClass('h-7', 'shrink-0')
+    expect(pool).toHaveAttribute('data-pod-row')
     expect(pool.querySelector('[data-slot="commander-damage"]')).not.toBeNull()
     // What floats leads its line: the chips come after it.
-    expect(pool.firstElementChild?.querySelector('[data-slot="commander-damage"]') ?? null).toBeNull()
+    expect(must(pool.querySelector('[data-slot="pod-chips"]')).firstElementChild).not.toHaveAttribute(
+      'data-slot',
+      'commander-damage',
+    )
   })
 
   it("has no scroller and no cap of its own: the corner is the pod's own row and the column scrolls a pod it cannot hold", () => {

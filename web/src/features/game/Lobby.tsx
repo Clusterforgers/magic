@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
 import { cn } from '@/lib/utils'
+import { useAfterDelay } from '@/hooks/useAfterDelay'
 import { arrived, startsOnArrival } from '@/lib/startOnArrival'
 import { gameFormat } from '@/lib/houseRules'
 import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
@@ -40,6 +41,25 @@ import { VisibilityToggle } from './VisibilityToggle'
 
 /** The seat that made the game: the only one that hands out the invite link and the code, lists the game, closes it and removes players. */
 const HOST_SEAT = 0
+
+/** How long a game made to start at once may take before its lobby shows what it waits for. */
+const START_OVERDUE_MS = 5000
+
+/** The way into a game that starts by itself: an empty page, and a line once it takes longer than a blink. */
+function GameStarting() {
+  const slow = useAfterDelay(true)
+  return (
+    <PageShell>
+      <p
+        role="status"
+        data-slot="game-starting"
+        className={cn('text-center text-muted-foreground', !slow && 'sr-only')}
+      >
+        Shuffling the decks…
+      </p>
+    </PageShell>
+  )
+}
 
 /** What `Lobby` takes. */
 export interface LobbyProps {
@@ -185,6 +205,12 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
     session.ready()
   }, [starting, game, session])
 
+  // Such a game shows no lobby on its way: the player chose everything before. The lobby is there once something holds
+  // the start up, a seat without its deck or a server that does not begin.
+  const [quick] = useState(() => startsOnArrival(game))
+  const overdue = useAfterDelay(quick, START_OVERDUE_MS)
+  const passing = quick && !overdue && controls.stopped === null && (mine === undefined || mine.deck != null)
+
   function toggleReady(event: MouseEvent<HTMLButtonElement>): void {
     // The second click of a double click is not a second decision: on a fast connection the label has flipped by then.
     if (event.detail > 1) return
@@ -193,6 +219,8 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
 
   const summary = lobbyStatus(rows)
   const format = gameFormat(tableFormat)
+
+  if (passing) return <GameStarting />
 
   // `grid-cols-1` is `minmax(0, 1fr)`: a long unbroken name or username may not stretch the column past the screen.
   return (

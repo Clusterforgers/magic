@@ -130,7 +130,8 @@ describe('the tile', () => {
       },
     })
     expect(table.container).toBeTruthy()
-    expect(tile(3)).toHaveTextContent('Eliminated')
+    expect(tile(3)).toHaveTextContent(/Out.*ran out of life/)
+    expect(tile(3)).not.toHaveTextContent('40')
     expect(tile(3)).toHaveClass('border-destructive')
     expect(tile(3)).toHaveAccessibleName(expect.stringContaining('eliminated'))
   })

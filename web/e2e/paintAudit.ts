@@ -348,9 +348,14 @@ async function settled(page: Page): Promise<void> {
   }
 }
 
-/** A picture of the page as it stands, its motion stopped by `STILL`. */
+/** Holds every animation at one moment of it, `ms` after its start, so a mark that moves is judged where it is then. */
+export const heldAt = (ms: number): string =>
+  `[data-slot="combat-overlay"] { visibility: hidden !important } *, *::before, *::after { animation-play-state: paused !important; animation-delay: -${ms}ms !important; transition: none !important; caret-color: transparent !important }`
+
+/** A picture of the page as it stands, its motion stopped by `STILL` or `heldAt`. */
 export async function picture(page: Page): Promise<string> {
-  return (await page.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' })).toString('base64')
+  // `disabled` would put an endless animation back to its start.
+  return (await page.screenshot({ animations: 'allow', caret: 'hide', scale: 'css' })).toString('base64')
 }
 
 /** How far from its box a mark may paint, in px. */
@@ -382,16 +387,18 @@ function apart(worn: readonly [Mark, Found[]][]): [Mark, Found[]][][] {
 
 /**
  * What the pixels say about each element that wears one of `marks` (at most `most` of each), by the place of the mark in
- * the list; a mark nothing wears is left out. `under` keeps other rules in force in every picture.
+ * the list; a mark nothing wears is left out. `under` keeps other rules in force in every picture; `still` stops the
+ * motion (`STILL`, or `heldAt` for one moment of it).
  */
 export async function paintsOf(
   page: Page,
   marks: readonly Mark[],
   most = 12,
   under = '',
+  still = STILL,
 ): Promise<Map<Mark, Paint[]>> {
   const found = new Map<Mark, Paint[]>()
-  const clean = await withRules(page, STILL + under)
+  const clean = await withRules(page, still + under)
   const measure = async (): Promise<[Mark, Found[]][]> => {
     const all: [Mark, Found[]][] = []
     for (const mark of marks) {
@@ -432,6 +439,120 @@ export async function paintsOf(
   await clean()
   return found
 }
+
+/** What the pixels say about one arrow. */
+export interface ArrowPaint {
+  /** The arrow's name on the overlay, such as `attack:71`. */
+  what: string
+  /** An attack between two other seats: drawn faint on purpose, so `FAINT` is enough. */
+  faint: boolean
+  /** The share of its line that stands out from the table under it, its edge or its colour. */
+  drawn: number
+  /** Whether its head stands out so too. */
+  head: boolean
+}
+
+/** The contrast of an arrow that is no business of the viewer's: to be found by who looks for it. */
+export const FAINT = 1.35
+/** The least share of an arrow that is to be seen: it crosses cards, and none may swallow it. */
+export const MIN_ARROW = 0.8
+
+/** The arrows of the table as they are painted, each read along its line and at its head. */
+export async function arrowsOf(page: Page, most = 12): Promise<ArrowPaint[]> {
+  const motion = '*, *::before, *::after { animation: none !important; transition: none !important }'
+  const clean = await withRules(page, motion)
+  await settled(page)
+  const lines = await page.evaluate((limit) => {
+    // A line runs under the strip between the boards and shows there as a faint copy.
+    const strips = [...document.querySelectorAll('[data-slot="shared-sheet"]')].map((strip) =>
+      strip.getBoundingClientRect(),
+    )
+    const seen = (point: DOMPoint) =>
+      !strips.some(
+        (box) =>
+          point.x > box.left - 4 &&
+          point.x < box.right + 4 &&
+          point.y > box.top - 4 &&
+          point.y < box.bottom + 4,
+      ) &&
+      point.x >= 0 &&
+      point.y >= 0 &&
+      point.x < innerWidth &&
+      point.y < innerHeight
+    return [...document.querySelectorAll<SVGGElement>('[data-slot="combat-overlay"] .combat-group')]
+      .slice(0, limit)
+      .map((group) => {
+        const read = (selector: string, count: number) => {
+          const path = group.querySelector<SVGPathElement>(selector)
+          const matrix = path?.getScreenCTM()
+          if (path === null || matrix == null) return []
+          const length = path.getTotalLength()
+          return Array.from({ length: count }, (_, at) =>
+            path.getPointAtLength((length * (at + 0.5)) / count).matrixTransform(matrix),
+          )
+            .filter(seen)
+            .map(({ x, y }) => [x, y] as const)
+        }
+        return {
+          what: group.dataset['line'] ?? '',
+          faint: Number(getComputedStyle(group).opacity) < 0.6,
+          line: read('.combat-line', 60),
+          head: read('.combat-head', 12),
+        }
+      })
+  }, most)
+  const on = await picture(page)
+  const back = await withRules(page, '[data-slot="combat-overlay"] { visibility: hidden !important }')
+  const off = await picture(page)
+  await back()
+  await clean()
+  return page.evaluate(
+    async ([with_, without, all, low, full]) => {
+      const read = async (data: string) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')
+        if (context === null) throw new Error('no canvas')
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, image.width, image.height)
+      }
+      const [a, b] = await Promise.all([read(with_), read(without)])
+      const light = (image: ImageData, x: number, y: number): number => {
+        const at = (Math.min(y, image.height - 1) * image.width + Math.min(x, image.width - 1)) * 4
+        const part = (index: number, weight: number) => {
+          const value = (image.data[at + index] ?? 0) / 255
+          return weight * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+        }
+        return part(0, 0.2126) + part(1, 0.7152) + part(2, 0.0722)
+      }
+      const ratio = (one: number, two: number) => (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
+      /** Whether the line or the dark edge beside it stands out near a point of it. */
+      const shows = ([x, y]: readonly [number, number], least: number): boolean => {
+        for (let dy = -3; dy <= 3; dy += 1)
+          for (let dx = -3; dx <= 3; dx += 1) {
+            const [px, py] = [Math.max(0, Math.round(x + dx)), Math.max(0, Math.round(y + dy))]
+            if (ratio(light(a, px, py), light(b, px, py)) >= least) return true
+          }
+        return false
+      }
+      return all.map(({ what, faint, line, head }) => {
+        const least = faint ? low : full
+        return {
+          what,
+          faint,
+          drawn: line.length === 0 ? 1 : line.filter((point) => shows(point, least)).length / line.length,
+          head: head.length === 0 || head.some((point) => shows(point, least)),
+        }
+      })
+    },
+    [on, off, lines, FAINT, MIN_CONTRAST] as const,
+  )
+}
+
+/** Why an arrow cannot be followed, in words; empty when it can. */
+export const arrowFaults = ({ what, drawn, head }: ArrowPaint): string[] => [
+  ...(drawn < MIN_ARROW ? [`the arrow ${what}: ${percent(drawn)} of its line is to be seen`] : []),
+  ...(head ? [] : [`the arrow ${what}: its head is not to be seen`]),
+]
 
 const percent = (value: number) => `${Math.round(value * 100)} %`
 

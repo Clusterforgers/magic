@@ -1,4 +1,4 @@
-// Goal: the table's selectors split the shared battlefield by controller and row, filter exile by owner, read the stack top first and pick the default focus, and they hand back the same list while its content is the same.
+// Goal: the table's selectors split the shared battlefield by controller and row with the phased-out permanents last, filter exile by owner, read the stack top first and pick the default focus, and they hand back the same list while its content is the same.
 import { describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { create, useStore } from 'zustand'
@@ -36,6 +36,24 @@ function withView(view: StateView): PlayState {
 }
 
 describe('splitBattlefield', () => {
+  it('keeps a phased-out permanent as the last of its row, with its controller', () => {
+    const view = clone(must(state.view))
+    const ghost = must(
+      view.objects.find((object) => object.zone === 'Battlefield' && object.controller === 1),
+    )
+    const before = must(splitBattlefield(view, state.objectsById).get(1))
+    const row = must(
+      (['creatures', 'other', 'lands'] as const).find((kind) => before[kind].includes(ghost.id)),
+    )
+    const gone = { ...view, phased_out: [ghost.id] }
+    gone.battlefield = {
+      ...view.battlefield,
+      cards: (view.battlefield.cards ?? []).filter((id) => id !== ghost.id),
+    }
+    const after = must(splitBattlefield(gone, state.objectsById).get(1))
+    expect(after[row]).toEqual([...before[row].filter((id) => id !== ghost.id), ghost.id])
+  })
+
   const rows = splitBattlefield(must(state.view), state.objectsById)
 
   it('gives every seat 16 lands, 14 creatures and 10 other permanents', () => {

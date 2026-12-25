@@ -1,6 +1,7 @@
 /** The marks of a narrow compact face (`NARROW_PX`): an icon or a glyph of a few characters that reads whole, the words kept for a screen reader and the tooltip. */
 import {
   BatteryLow,
+  BrickWall,
   CheckCheck,
   CircleDot,
   Cog,
@@ -19,11 +20,10 @@ import {
   RotateCw,
   ScanSearch,
   Shield,
-  ShieldAlert,
-  ShieldCheck,
   Skull,
   Sparkles,
   Swords,
+  UserRoundCheck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -45,7 +45,7 @@ const STATUS_ICON: Partial<Record<string, LucideIcon>> = {
   Tapped: RotateCw,
   Sick: Hourglass,
   Attacking: Swords,
-  Blocked: ShieldAlert,
+  Blocked: BrickWall,
   Blocking: Shield,
   'Face down': EyeOff,
   'Back face': Repeat,
@@ -87,6 +87,12 @@ function turnedRank(chip: StatusChip): number | null {
   return null
 }
 
+/** The states as the lowest face on its side draws them beside its number: "Tapped" last, which lying down says too. */
+export function lowMarks(chips: readonly StatusChip[]): StatusChip[] {
+  const rank = (chip: StatusChip): number => (chip.kind === 'tapped' ? 5 : (turnedRank(chip) ?? 4))
+  return [...chips].sort((a, b) => rank(a) - rank(b))
+}
+
 /**
  * The marks a compact turned face too short for its art row draws beside its stat box, most important first:
  * Attacking or Blocking, Blocked, damage, Sick, Tapped. The row shows as many as fit whole, in this order.
@@ -105,13 +111,13 @@ export function turnedMarks(chips: readonly StatusChip[]): StatusChip[] {
 export function linkGlyph(kind: 'host' | 'protector', name: string): Glyph {
   return kind === 'host'
     ? { icon: Paperclip, text: '', words: `On ${name}` }
-    : { icon: ShieldCheck, text: '', words: `Protected by ${name}` }
+    : { icon: UserRoundCheck, text: '', words: `Protected by ${name}` }
 }
 
 const MUST_ICON: Partial<Record<string, LucideIcon>> = {
   'Must attack': Swords,
   'Must block': Shield,
-  'Must be blocked': ShieldAlert,
+  'Must be blocked': BrickWall,
 }
 
 /** The notes of a cost that takes a target of its own spell or ability (`costTarget.ts`), drawn as their icon alone. */

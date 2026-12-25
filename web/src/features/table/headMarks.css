@@ -1,0 +1,46 @@
+/*
+ * The name of a card that another one covers ends before the marks on its line (`HeadMarks`), so neither lies over the
+ * other. Its marks lower down are said on that line, and one that would look out from under the next card is not drawn.
+ */
+:is([data-tucked], [data-covered]):has(> [data-slot='head-marks']) {
+  & [data-name] {
+    padding-inline-end: calc(var(--head-hand, 0px) + var(--head-counter, 0px) + var(--head-count, 0px));
+  }
+  &:has(> [data-slot='head-marks'] [data-spot='head']) {
+    --head-hand: 1rem;
+  }
+  &:has(> [data-slot='head-marks'] [data-slot='head-counter']) {
+    --head-counter: 2rem;
+  }
+  &:has(> [data-slot='head-marks'] [data-slot='head-count']) {
+    --head-count: 0.75rem;
+  }
+  &:has(> [data-slot='head-marks'] [data-count]) {
+    --head-count: 1.25rem;
+  }
+  &:has(> [data-slot='head-marks'] [data-count] [data-slot='head-tapped']) {
+    --head-count: 2rem;
+  }
+  & [data-spot]:not([data-spot='head']) {
+    display: none;
+  }
+}
+
+/*
+ * A phased-out card is a ghost: a mist lies over its text face, and its picture is grey and dim under its marks. The card itself is not
+ * faded, since its words and figures would fade with it.
+ */
+[data-object-id][data-phased-out] > [data-slot='card-face']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--foreground) 30%, transparent);
+  pointer-events: none;
+}
+[data-object-id][data-phased-out] [data-slot='card-picture'] img {
+  filter: grayscale(1) brightness(0.55);
+}
+[data-object-id][data-phased-out]:has([data-slot='card-picture']) > [data-slot='card-face']::after {
+  content: none;
+}

@@ -9,7 +9,7 @@ import { CardRow } from './CardRow'
 import { exileGroups, holdersOf } from './exileGroups'
 import { useSeatNamer, useViewerSeat } from './names'
 import { SatchelMarks } from './campaign/SatchelMarks'
-import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
+import { CountChip, LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { cardCount, legalWords, zoneLabel, zoneOpenLabel, zoneTitle, ZONE_NAME } from './podFigures'
 import type { ZoneKey } from './podFigures'
@@ -201,12 +201,14 @@ export function ZoneButton({
         aria-label={ids.length === 0 ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)}
         title={zoneTitle(zone, ids.length, legal)}
         data-zone={zone}
+        data-none={ids.length === 0 ? '' : undefined}
         data-legal={legal > 0 ? legal : undefined}
         onClick={() => setOpen(true)}
         {...coach}
         className={cn(
           'min-w-0 text-xs',
-          line ? 'gap-0.5 px-0.5' : 'gap-1 px-1.5',
+          // Two chips side by side each keep a finger's 44 px.
+          line ? 'gap-0.5 px-0.5 pointer-coarse:min-w-11' : 'gap-1 px-1.5',
           thumbs !== false && 'h-auto py-px',
           legal > 0 && cn('relative', LEGAL_RING),
           className,
@@ -221,5 +223,31 @@ export function ZoneButton({
       </Button>
       <ZoneDialog zone={zone} owner={owner} ids={ids} marks={marks} open={open} onOpenChange={setOpen} />
     </>
+  )
+}
+
+/** The count of a zone inside a control that opens them all, ringed while a card in it can be played or used. */
+export function ZoneFigure({
+  zone,
+  ids,
+  count,
+  coach,
+}: {
+  zone: ZoneKey
+  ids: readonly ObjectId[]
+  count: number
+  coach?: CoachMark | undefined
+}) {
+  const legal = useLegalCount(zone === 'command' ? NONE : ids)
+  return (
+    <span {...coach} data-legal={legal > 0 ? legal : undefined} className="relative inline-flex">
+      <CountChip
+        zone={zone}
+        count={count}
+        density="tile"
+        className={cn(legal > 0 && cn('rounded-sm', LEGAL_RING))}
+      />
+      {legal > 0 ? <LegalBadge /> : null}
+    </span>
   )
 }

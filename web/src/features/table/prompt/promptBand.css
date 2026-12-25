@@ -517,6 +517,39 @@
     pointer-events: none;
   }
 }
+/* A tile's figures end before the tag, so none lies half under it. */
+[data-board-choice='ChooseTargets'] [data-seat-tile][data-defender] [data-slot='tile-figures'] {
+  margin-right: 3.75rem;
+}
+/*
+ * The tag has a place of its own: the last row of chips keeps it free and counts what then does not fit (`PodRow`); on
+ * a pod that ends in pictures it lies on the art of the last one, over its count and under its name.
+ */
+[data-board-choice='ChooseTargets'] [data-seat][data-defender] {
+  &[data-variant='line'] > [data-pod-row]:last-of-type,
+  &[data-variant='panel'] > [data-slot='pod-counts'] {
+    margin-inline-end: 4.25rem;
+  }
+  &[data-variant='panel']:has(> [data-slot='seat-corner']:last-child)::before {
+    right: 0.75rem;
+    bottom: 1.875rem;
+  }
+  &[data-tier='cramped'] [data-slot='corner-chips'] {
+    margin-inline-end: 3.125rem;
+  }
+  &[data-tier='slim'] {
+    & [data-slot='pod-zones'] {
+      padding-inline-end: 3.75rem;
+      & > :has([data-zone='library'], [data-zone='command']) {
+        display: none;
+      }
+    }
+    &::before {
+      top: 2.375rem;
+      bottom: auto;
+    }
+  }
+}
 [data-board-choice='ChooseTargets'] :is([data-seat], [data-seat-tile])[data-defender='chosen'] {
   outline: 3px solid var(--selected);
   outline-offset: -3px;
@@ -525,8 +558,17 @@
     background: var(--selected);
     color: var(--on-selected);
   }
+  &:is([data-tier='cramped'], [data-tier='slim'])::before {
+    content: '✓';
+  }
 }
+/* In the place of the figures while it stands: a line of its own would push the name out of the tile. */
 [data-board-choice='ChooseTargets'] [data-seat-tile]::after {
+  position: absolute;
+  left: 0.5rem;
+  right: 4.25rem;
+  bottom: 0.125rem;
+  background: var(--card);
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--primary);

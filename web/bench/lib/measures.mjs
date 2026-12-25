@@ -15,7 +15,7 @@ export const MEASURES = [
     flow: 1,
     all: 0.1,
     main: true,
-    of: (play) => play.steps.length,
+    of: (play) => play.steps.reduce((total, step) => total + (step.keys ?? 1), 0),
   },
   {
     id: 'questions',
@@ -127,7 +127,11 @@ export const MEASURES = [
     flow: 4,
     all: 2,
     main: false,
-    of: (play) => Math.min(...play.steps.map((step) => step.size)),
+    // A key has no side.
+    of: (play) => {
+      const sides = play.steps.map((step) => step.size).filter((side) => side !== undefined)
+      return sides.length === 0 ? undefined : Math.min(...sides)
+    },
   },
   {
     id: 'small',

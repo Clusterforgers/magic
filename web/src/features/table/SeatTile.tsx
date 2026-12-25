@@ -49,6 +49,8 @@ import { GhostIcon } from 'lucide-react'
 import { WaitingMark } from './WaitingMark'
 import { waitingMarkText } from './waitingMarkText'
 import { useIsReplay } from './tableOptions'
+import { describeLoss } from '@/features/game/outcome'
+import { SeatOut } from './SeatOut'
 
 interface SeatTileProps {
   seat: PlayerId
@@ -188,21 +190,25 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
           <SeatForecast seat={seat} />
           <WalkerForecast seat={seat} short />
           <LifeForecast seat={seat} />
-          <LifeFx
-            seat={seat}
-            className={cn(
-              'text-xl leading-6 font-semibold tabular-nums',
-              // The teammate's tile shows the shared total quieter: the team's first seat carries it.
-              team?.life === 'teammate' && 'text-base text-muted-foreground',
-              player.life <= 5 && 'text-destructive',
-            )}
-          >
-            {team?.life === 'teammate' ? <span className="mr-1 text-xs font-medium">shared</span> : null}
-            {player.spirit ? (
-              <GhostIcon aria-hidden="true" className="mr-1 inline size-4 text-spirit" />
-            ) : null}
-            {player.life}
-          </LifeFx>
+          {eliminated ? (
+            <SeatOut as="span" seat={seat} className="text-lg leading-6 font-semibold" />
+          ) : (
+            <LifeFx
+              seat={seat}
+              className={cn(
+                'text-xl leading-6 font-semibold tabular-nums',
+                // The teammate's tile shows the shared total quieter: the team's first seat carries it.
+                team?.life === 'teammate' && 'text-base text-muted-foreground',
+                player.life <= 5 && 'text-destructive',
+              )}
+            >
+              {team?.life === 'teammate' ? <span className="mr-1 text-xs font-medium">shared</span> : null}
+              {player.spirit ? (
+                <GhostIcon aria-hidden="true" className="mr-1 inline size-4 text-spirit" />
+              ) : null}
+              {player.life}
+            </LifeFx>
+          )}
         </span>
       </span>
       {/* A figure that does not fit the tile wraps to a line it hides, the last first, so none is cut across; the
@@ -215,7 +221,11 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
           line && 'hidden',
         )}
       >
-        <DamageChips chips={chips.damage} density="tile" />
+        {player.lost === null ? (
+          <DamageChips chips={chips.damage} density="tile" />
+        ) : (
+          <span className="text-destructive">{describeLoss(player.lost)}</span>
+        )}
         <PlayerCounterChips owner={name} player={player} density="tile" />
         {chipZones(counts).map((zone) => (
           <Fragment key={zone}>
@@ -231,9 +241,6 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
         <PlayerEffectChips owner={name} player={player} density="tile" />
         <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
         <UntappedSources seat={seat} className="shrink-0 flex-nowrap" />
-        {eliminated ? (
-          <b className="shrink-0 rounded bg-destructive/10 px-1 text-destructive">Eliminated</b>
-        ) : null}
       </span>
     </button>
   )
