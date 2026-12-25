@@ -95,6 +95,22 @@ describe('a card being read', () => {
     document.removeEventListener('keydown', heard)
   })
 
+  it.each([
+    ['m', 0],
+    ['k', 0],
+    ['1', 0],
+    ['Enter', 1],
+  ])('with a button of the card focused, "%s" is heard behind it %i times', async (key, times) => {
+    await reading()
+    const heard = vi.fn()
+    document.addEventListener('keydown', heard)
+    const button = must(must(preview()).querySelector('button'))
+    button.focus()
+    fireEvent.keyDown(button, { key })
+    expect(heard).toHaveBeenCalledTimes(times)
+    document.removeEventListener('keydown', heard)
+  })
+
   it('closes on a press on a control, which stays unpressed', async () => {
     const { user } = await reading()
     const clicked = vi.fn()

@@ -10,12 +10,11 @@ import {
   ScrollTextIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { ComponentProps, CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChatBox } from '@/features/chat/ChatBox'
 import { ReactButton } from '@/features/chat/ReactButton'
 import { cn } from '@/lib/utils'
@@ -27,6 +26,7 @@ import { promptInStrip } from './prompt/ownDecision'
 import { setSideFolded } from './sideFold'
 import { countLabel } from './sideCounts'
 import type { SideTab } from './sideCounts'
+import { SideTabBar } from './SideTabBar'
 import { StackPanel } from './StackPanel'
 
 const TABS: ReadonlyArray<{ tab: SideTab; label: string; Icon: LucideIcon }> = [
@@ -92,57 +92,63 @@ function useSideName(): string {
   return usePlay((state) => state.seat !== null) ? SEATED_NAME : SPECTATOR_NAME
 }
 
-/** The panels; only the one on show is in the page. */
-function Panels() {
+const PANEL_CLASS: Record<SideTab, string> = {
+  commands: 'h-full',
+  log: 'h-full',
+  chat: 'flex h-full flex-col',
+  stack: 'h-full overflow-y-auto',
+}
+
+function panelOf(tab: SideTab): ReactNode {
+  if (tab === 'commands') return <COMMANDS.Part />
+  if (tab === 'log') return <LogPanel />
+  if (tab === 'stack') return <StackPanel />
   return (
     <>
-      <TabsContent value="commands" className="h-full">
-        <COMMANDS.Part />
-      </TabsContent>
-      <TabsContent value="log" className="h-full">
-        <LogPanel />
-      </TabsContent>
-      <TabsContent value="chat" className="flex h-full flex-col">
-        <ReactButton inChat />
-        <div className="min-h-0 flex-1">
-          <ChatBox />
-        </div>
-      </TabsContent>
-      <TabsContent value="stack" className="h-full overflow-y-auto">
-        <StackPanel />
-      </TabsContent>
+      <ReactButton inChat />
+      <div className="min-h-0 flex-1">
+        <ChatBox />
+      </div>
     </>
   )
 }
 
-// A press on the tab bar goes through `activate`, so Base UI's own change of value is left out.
-const noChange = (): void => undefined
+/** The panel on show; `tie` names it by its tab. */
+function Panel({ tab, tie }: { tab: SideTab; tie: ComponentProps<'div'> }) {
+  return (
+    <div key={tab} data-slot="tabs-content" {...tie} className={cn('min-h-0 flex-1', PANEL_CLASS[tab])}>
+      {panelOf(tab)}
+    </div>
+  )
+}
 
 /** Log, Chat and Stack as tabs with their counts, and the panel of the one on show. */
 function TabbedPanels({ listClassName }: { listClassName?: string }) {
   const side = useSide()
   const tabs = useTabs()
   return (
-    <Tabs value={side.tab} onValueChange={noChange} className="min-h-0 flex-1 gap-0">
-      <TabsList className={cn('m-2 w-auto', listClassName)}>
-        {tabs.map(({ tab, label }) => (
-          <TabsTrigger
-            key={tab}
-            value={tab}
-            {...tabAnchor(tab)}
-            className="min-w-0 flex-auto gap-1 px-1"
-            onClick={() => side.activate(tab)}
-          >
+    <SideTabBar
+      tab={side.tab}
+      listClassName={cn('m-2 w-auto', listClassName)}
+      tabs={tabs.map(({ tab, label }) => ({
+        tab,
+        ...tabAnchor(tab),
+        className: 'min-w-0 flex-auto gap-1 px-1',
+        onClick: () => side.activate(tab),
+        children: (
+          <>
             {label}
             {/* Explicit space: a screen reader joins the pieces of a name, and an inline span adds none. */}{' '}
             <Count tab={tab} />
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      <div className="min-h-0 flex-1 px-2 pb-2">
-        <Panels />
-      </div>
-    </Tabs>
+          </>
+        ),
+      }))}
+      panel={(tie) => (
+        <div className="min-h-0 flex-1 px-2 pb-2">
+          <Panel tab={side.tab} tie={tie} />
+        </div>
+      )}
+    />
   )
 }
 
@@ -165,55 +171,60 @@ function Rail() {
       onKeyDown={close}
       className="relative flex min-h-0 flex-col items-center border-l bg-surface py-1"
     >
-      <Tabs value={side.tab} onValueChange={noChange} orientation="vertical" className="min-h-0 flex-1 gap-0">
-        <TabsList className="flex-col bg-transparent p-0">
-          {tabs.map(({ tab, label, Icon }) => {
-            const count = side.counts[tab]
-            return (
-              <TabsTrigger
-                key={tab}
-                value={tab}
-                {...tabAnchor(tab)}
-                aria-label={count === 0 ? label : `${label}, ${countLabel(count)} ${COUNT_WORDS[tab]}`}
-                title={label}
-                className="relative size-11"
-                onClick={() => side.activate(tab)}
-              >
+      <SideTabBar
+        tab={side.tab}
+        upright
+        listClassName="flex-col bg-transparent p-0"
+        tabs={tabs.map(({ tab, label, Icon }) => {
+          const count = side.counts[tab]
+          return {
+            tab,
+            ...tabAnchor(tab),
+            'aria-label': count === 0 ? label : `${label}, ${countLabel(count)} ${COUNT_WORDS[tab]}`,
+            title: label,
+            className: 'relative size-11',
+            onClick: () => side.activate(tab),
+            children: (
+              <>
                 <Icon aria-hidden="true" className="size-5" />
                 <Count tab={tab} hidden className="absolute top-0.5 right-0.5 h-4 min-w-4 text-xs" />
-              </TabsTrigger>
-            )
-          })}
-        </TabsList>
-        {side.foldable ? (
-          // The viewer folded the column here: this opens it again, and the choice is kept for the next game.
-          <Button
-            variant="ghost"
-            size="icon"
-            data-slot="side-unfold"
-            aria-label="Open the side panel"
-            title="Open the side panel"
-            className="mt-auto size-11"
-            onClick={() => {
-              side.setOpen(false)
-              setSideFolded(false)
-            }}
-          >
-            <PanelRightOpenIcon aria-hidden="true" className="size-5" />
-          </Button>
-        ) : null}
-        {side.open && side.mount !== null
-          ? createPortal(
-              <div
-                data-slot="rail-panel"
-                className="pointer-events-auto absolute inset-y-0 right-0 w-80 border-l bg-surface p-2 shadow-e2"
-              >
-                <Panels />
-              </div>,
-              side.mount,
-            )
-          : null}
-      </Tabs>
+              </>
+            ),
+          }
+        })}
+        after={
+          side.foldable ? (
+            // The viewer folded the column here: this opens it again, and the choice is kept for the next game.
+            <Button
+              variant="ghost"
+              size="icon"
+              data-slot="side-unfold"
+              aria-label="Open the side panel"
+              title="Open the side panel"
+              className="mt-auto size-11"
+              onClick={() => {
+                side.setOpen(false)
+                setSideFolded(false)
+              }}
+            >
+              <PanelRightOpenIcon aria-hidden="true" className="size-5" />
+            </Button>
+          ) : null
+        }
+        panel={(tie) =>
+          side.open && side.mount !== null
+            ? createPortal(
+                <div
+                  data-slot="rail-panel"
+                  className="pointer-events-auto absolute inset-y-0 right-0 w-80 border-l bg-surface p-2 shadow-e2"
+                >
+                  <Panel tab={side.tab} tie={tie} />
+                </div>,
+                side.mount,
+              )
+            : null
+        }
+      />
     </aside>
   )
 }

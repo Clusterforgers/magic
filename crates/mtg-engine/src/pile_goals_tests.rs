@@ -1,5 +1,6 @@
 //! Goal: a graveyard says how far it is for each number of cards, card types or kinds of card that a card of its player
-//! asks for, wherever in an ability the number stands; a card in hand is told to its owner alone, a face-down or another
+//! asks for, wherever in an ability the number stands, and for the cards of another player that count it as an
+//! opponent's or as anyone's; a card in hand is told to its owner alone, a face-down or another
 //! player's permanent and a comparison of anything else to nobody.
 
 use std::sync::Arc;
@@ -21,6 +22,12 @@ const SPELLS: &str = r#"{"Count":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"
 const PERMANENTS: &str = r#"{"Count":[{"OwnedBy":"You"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"In":"Graveyard"}]}"#;
 const CREATURES: &str = r#"{"Count":[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]}"#;
 const ON_THE_TABLE: &str = r#"{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#;
+const OF_AN_OPPONENT: &str =
+    r#"{"Largest":{"who":"Opponents","of":[{"In":"Graveyard"},{"OwnedBy":"You"}]}}"#;
+const OF_ANYONE: &str =
+    r#"{"Largest":{"who":"EachPlayer","of":[{"In":"Graveyard"},{"OwnedBy":"You"}]}}"#;
+const IN_HAND_OF_AN_OPPONENT: &str =
+    r#"{"Largest":{"who":"Opponents","of":[{"In":"Hand"},{"OwnedBy":"You"}]}}"#;
 const ANY_GRAVEYARD: &str = r#"{"Count":[{"In":"Graveyard"}]}"#;
 
 fn card(name: &str, kind: CardType) -> Arc<CardDefinition> {
@@ -72,14 +79,17 @@ fn a_number_asked_for_is_told_with_the_count(
         vec![asker(amount, "Ge", need), asker(amount, "Ge", need)],
     );
     for own in [true, false] {
-        let goals = pile_goals(&game, PlayerId(0), own);
+        let goals = pile_goals(&game, PlayerId(0), |of| own && of == PlayerId(0));
         let [goal] = &goals[..] else {
             panic!("one goal, not {goals:?}");
         };
         assert_eq!((goal.what.as_str(), goal.have), (what, have));
         assert_eq!(goal.need, u32::try_from(need).unwrap());
         assert_eq!(goal.cards, game.zone(Zone::Battlefield));
-        assert_eq!(pile_goals(&game, PlayerId(1), own), []);
+        assert_eq!(
+            pile_goals(&game, PlayerId(1), |of| own && of == PlayerId(1)),
+            []
+        );
     }
 }
 
@@ -87,17 +97,49 @@ fn a_number_asked_for_is_told_with_the_count(
 #[case::one_card(CARDS, "Ge", 1)]
 #[case::fewer(CARDS, "Lt", 7)]
 #[case::permanents_in_play(ON_THE_TABLE, "Ge", 3)]
+#[case::an_opponents_hand(IN_HAND_OF_AN_OPPONENT, "Ge", 3)]
 #[case::every_graveyard(ANY_GRAVEYARD, "Ge", 7)]
 fn any_other_comparison_is_no_goal(#[case] amount: &str, #[case] op: &str, #[case] need: i32) {
     let game = game(vec![], vec![asker(amount, op, need)]);
-    assert_eq!(pile_goals(&game, PlayerId(0), true), []);
+    assert_eq!(pile_goals(&game, PlayerId(0), |of| of == PlayerId(0)), []);
+}
+
+/// Seat 1 asks about the graveyard of seat 0, which holds five cards; seat 0's own cards ask nothing.
+#[rstest]
+#[case::on_the_table(OF_AN_OPPONENT, false, [Some(5), None], [Some(5), None])]
+#[case::in_hand(OF_AN_OPPONENT, true, [None, None], [Some(5), None])]
+#[case::of_anyone(OF_ANYONE, false, [Some(5), Some(0)], [Some(5), Some(0)])]
+fn a_card_asks_about_the_graveyard_of_another_player(
+    #[case] amount: &str,
+    #[case] in_hand: bool,
+    #[case] read_by_0: [Option<u32>; 2],
+    #[case] read_by_1: [Option<u32>; 2],
+) {
+    let asker = vec![asker(amount, "Ge", 8)];
+    let (hand, table) = if in_hand {
+        (asker, vec![])
+    } else {
+        (vec![], asker)
+    };
+    let mut setup = setup(vec![vec![], hand], vec![vec![], table]);
+    setup.players[0].graveyard = vec![card("Elk", CardType::Creature); 5];
+    let game = GameState::from_setup(&setup).unwrap();
+    for (viewer, wanted) in [read_by_0, read_by_1].into_iter().enumerate() {
+        let have = [0, 1].map(|seat| {
+            let goals = pile_goals(&game, PlayerId(seat), |of| {
+                of == PlayerId::from_index(viewer)
+            });
+            goals.first().map(|goal| goal.have)
+        });
+        assert_eq!(have, wanted, "read by {viewer}");
+    }
 }
 
 #[test]
 fn a_card_in_hand_is_told_to_its_owner_alone() {
     let game = game(vec![asker(CARDS, "Ge", 7)], vec![asker(TYPES, "Ge", 4)]);
     let whats = |own| -> Vec<String> {
-        pile_goals(&game, PlayerId(0), own)
+        pile_goals(&game, PlayerId(0), |of| own && of == PlayerId(0))
             .into_iter()
             .map(|goal| goal.what)
             .collect()
@@ -119,5 +161,5 @@ fn a_face_down_permanent_tells_nothing() {
         },
     )
     .unwrap();
-    assert_eq!(pile_goals(&game, PlayerId(0), true), []);
+    assert_eq!(pile_goals(&game, PlayerId(0), |of| of == PlayerId(0)), []);
 }

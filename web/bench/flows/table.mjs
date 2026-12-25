@@ -1382,6 +1382,30 @@ const BY_KEYS = {
   'discard-hand-size': ['key Enter', 'hand Forest', 'button Confirm*'],
 }
 
+/** The commit from which the opening hand has a key for each answer. */
+const OPENING_KEYS = '828474378'
+/** The commit from which a question lets go of the card that asked it: Enter answers and an arrow lands on a target. */
+const LETS_GO = '5a7fbe6d0'
+
+/** The commit from which the opponents stand before the player themself: Bo is the first of two players. */
+const FOE_FIRST = '8f955d410'
+
+/** Shorter ways by keyboard, with the commit that opened them; without one the number keys were there before. */
+const SHORT = {
+  'keep-hand': [{ since: OPENING_KEYS, steps: ['key k'] }],
+  'cast-creature': [{ since: LETS_GO, steps: ['hand Grizzly Bears', 'key Enter', 'pass'] }],
+  removal: [{ since: LETS_GO, steps: ['hand Doom Blade', 'card Centaur Courser @1', 'key Enter', 'pass'] }],
+  'burn-player': [
+    { since: LETS_GO, until: FOE_FIRST, steps: ['hand Lightning Bolt', 'key 2', 'key Enter', 'pass'] },
+    { since: FOE_FIRST, steps: ['hand Lightning Bolt', 'key 1', 'key Enter', 'pass'] },
+  ],
+  'modal-spell': [
+    { steps: ['hand Boros Charm', 'key 1', 'button Bo', 'button Confirm*', 'pass'] },
+    { since: LETS_GO, until: FOE_FIRST, steps: ['hand Boros Charm', 'key 1', 'key 2', 'key Enter', 'pass'] },
+    { since: FOE_FIRST, steps: ['hand Boros Charm', 'key 1', 'key 1', 'key Enter', 'pass'] },
+  ],
+}
+
 /** `flow` for a player whose hands never leave the keyboard. */
 function byKeys(flow) {
   const { steps, touch: _, ways, ...rest } = flow
@@ -1395,6 +1419,7 @@ function byKeys(flow) {
     ways: [
       { name: 'Tab from place to place', until: ARROWS, steps: path },
       { name: 'an arrow to the cards', since: ARROWS, arrows: true, steps: path },
+      ...(SHORT[flow.id] ?? []).map((way) => ({ name: 'the keys of the answers', arrows: true, ...way })),
     ],
   }
 }

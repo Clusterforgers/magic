@@ -53,16 +53,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a hand card tapped before it has risen it moves 25 to 32 px, so an early press meets the row below (`useBoxAt.ts`)
-- [ ] (ua13) A press on a marked card counts while the code of its question still loads (a page loaded anew in the middle of a question), shown first with a delayed load in a browser (`prompt/marks.ts`, `later.ts`)
-- [ ] (ua14) The spoken name of a card holds the words seen on it: axe names 5 to 15 cards a table (`label-content-name-mismatch`), so speech control finds a card by what it shows (`web/src/features/table`)
-- [ ] (ua15) The stops of the bar are one stop of the Tab key, with the arrows between them: keeping a hand takes 11 presses of the keyboard on a wide screen, 10 of them past the bar (`keep-hand-keys`)
 - [ ] (rd1) A card of the opening hand in the floating panel and a row of the triggers to order take the keyboard's focus, so R reads them without a mouse (`OpeningHand.tsx`, `OrderTriggers.tsx`)
 - [ ] (rd2) A press on a relic in a pod opens its card: `custom-cards.spec.ts` finds none for Lantern of Embers, and on a phone the turn badge is cut beside the phase pill
 - [ ] (rd3) The scroll bar of a crowded hand takes the pointer as soon as the hand is drawn: `hand-pick.spec.ts` finds a card over it on a phone, and in a third of its runs at 1644x947
-- [ ] (us9) A graveyard's goals cover cards that count an opponent's graveyard ("an opponent has eight or more cards in their graveyard", `pile_goals.rs`)
-- [ ] (us10) A reader who sees a tile for the first time knows the open mana as mana: the disc with its number is not read today (`UntappedSources.tsx`, `SeatTile.tsx`)
-- [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
 - [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
@@ -106,8 +99,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
-- [ ] (pf5b) A choice of cards on a phone draws the table once (now its overlay opens in a second commit, 100 components more), and the four side tabs draw once per question
-- [ ] (pf5c) A frame that changes a few elements of the table costs under 1 ms of style on a phone at 4x (1 to 2 ms now).
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
@@ -131,6 +122,12 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
+- [ ] (us12) What the strip says of skipped steps and of a cast ends in whole words on a phone ("Skipped Beginning of c…")
+- [ ] (us13) More than twelve targets that all stand on the table are chosen on the table: the window of pictures (`WINDOW_FROM`) covers the board they stand on
+- [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
+- [ ] (us15) The marks of a tile say what they count to a new player: readers take the graveyard's skull for poison or deaths and find no meaning in the crown, the exile sign and "+6"
+- [ ] (us16) A press beside a reveal, a die or a coin on a phone, where they cover the boards, ends them
+- [ ] (us17) `keyboard-turn.spec.ts` finds a by-hand mark in sight to judge its contrast: the first one of its table is hidden
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

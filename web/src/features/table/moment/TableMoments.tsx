@@ -44,15 +44,21 @@ function Heading({ words, why, onDismiss }: { words: string; why: string | null;
 function Reveal({
   moment,
   crowded,
+  aside,
   onDismiss,
 }: {
   moment: RevealMoment
+  aside: number
   crowded: boolean
   onDismiss(): void
 }) {
   const seat = useVoicedNamer()
   const viewport = useViewport()
-  const width = revealWidth(moment.cards.length, viewport, crowded)
+  const width = revealWidth(
+    moment.cards.length,
+    { width: viewport.width - aside, height: viewport.height },
+    crowded,
+  )
   const who = seat(moment.player)
   return (
     <section
@@ -130,10 +136,10 @@ function Coin({ moment, still, onDismiss }: { moment: CoinMoment; still: boolean
  * What every seat is shown for a moment: the cards a player revealed, large, a die a player rolled, landing on its
  * result, and a coin a player flipped, landing on its side. They stand at the top of the table for `momentMs`, never
  * take the pointer outside their own panel (the table stays playable under them), and go with a click on Dismiss or
- * Escape. Under reduced motion nothing moves. The log
- * says the same in words, so this is a way to see it, not the only one.
+ * Escape. `aside` is the width of the side area, which they leave free: a question may stand there. Under reduced motion
+ * nothing moves. The log says the same in words, so this is a way to see it, not the only one.
  */
-export function TableMoments() {
+export function TableMoments({ aside = 0 }: { aside?: number }) {
   const moments = useMoments()
   const items = useStore(moments.store, (state) => state.items)
   const reduced = useReducedMotion()
@@ -151,6 +157,7 @@ export function TableMoments() {
     <div
       data-slot="moments"
       className="pointer-events-none fixed inset-x-2 top-14 z-[55] flex flex-wrap items-start justify-center gap-3"
+      style={aside > 0 ? { right: aside + 8 } : undefined}
     >
       {items.map((moment) =>
         moment.kind === 'reveal' ? (
@@ -158,6 +165,7 @@ export function TableMoments() {
             key={moment.key}
             moment={moment}
             crowded={items.length > 1}
+            aside={aside}
             onDismiss={() => moments.dismiss(moment.key)}
           />
         ) : moment.kind === 'coin' ? (

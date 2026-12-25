@@ -60,9 +60,17 @@ export const momentMs = (moment: Moment): number => (moment.kind === 'reveal' ? 
 export interface MomentInput {
   /** The log entries of one batch, with the cards its reveals showed. */
   entries: readonly LogEntry[]
+  /** The entries before the batch: a spell that asked something began to resolve in them. */
+  earlier?: readonly LogEntry[]
   /** The name of an object the table holds or held, or undefined. */
   nameOf(id: number): string | undefined
+  /** The viewer's own seat, null for a spectator. */
+  viewer: PlayerId | null
 }
+
+/** Whether every one of `cards` lies in the hand of `seat`, who holds them before their eyes already. */
+const inHandOf = (cards: readonly ObjectView[], seat: PlayerId | null): boolean =>
+  seat !== null && cards.every(({ zone }) => typeof zone === 'object' && 'Hand' in zone && zone.Hand === seat)
 
 /** An event with a payload: the plain ones (`"DamageCleared"`) carry no card and no roll. */
 type Payload = Exclude<Event, string>
@@ -96,11 +104,12 @@ function coinOf(event: Payload): Omit<CoinMoment, 'kind' | 'key' | 'why'> | null
 /**
  * The moments of a batch, in the order of its events. A reveal is public (`Event::Revealed`), so every seat has one;
  * a look at a library (`LibraryLooked`) is the looker's alone and a hidden event names no card, so neither makes a
- * moment. A reveal whose cards the viewer's view never held makes none. The spell or ability that was resolving at the
+ * moment. A reveal whose cards the viewer's view never held makes none, nor does one of cards in the viewer's own hand: no
+ * window covers their table to show them what they hold. The spell or ability that was resolving at the
  * event is the reason a line gives.
  */
-export function momentsOf({ entries, nameOf }: MomentInput): Moment[] {
-  const contexts = eventContexts(entries.map((entry) => entry.event))
+export function momentsOf({ entries, earlier = [], nameOf, viewer }: MomentInput): Moment[] {
+  const contexts = eventContexts([...earlier, ...entries].map((entry) => entry.event)).slice(earlier.length)
   const moments: Moment[] = []
   entries.forEach((entry, index) => {
     const event = publicOf(entry)
@@ -110,7 +119,8 @@ export function momentsOf({ entries, nameOf }: MomentInput): Moment[] {
     const key = `${entry.seq}`
     if ('Revealed' in event) {
       const cards = entry.seen ?? []
-      if (cards.length > 0) moments.push({ kind: 'reveal', key, player: event.Revealed.player, cards, why })
+      if (cards.length > 0 && !inHandOf(cards, viewer))
+        moments.push({ kind: 'reveal', key, player: event.Revealed.player, cards, why })
       return
     }
     const coin = coinOf(event)
@@ -133,6 +143,10 @@ export function withMoments(current: readonly Moment[], more: readonly Moment[])
 /** The least and the most a revealed card's picture is wide, in px: as compact as the cards of the table. */
 export const REVEAL_MIN_PX = 72
 export const REVEAL_MAX_PX = 150
+/** The most on a phone, whose window would cover an opponent's whole board. */
+export const REVEAL_PHONE_MAX_PX = 96
+/** Under this width a window is a phone's, in px. */
+const PHONE_PX = 640
 
 /** A card's height over its width. */
 const ASPECT = 7 / 5
@@ -148,7 +162,7 @@ const SIDE_ROOM_PX = 56
 
 /**
  * How wide the picture of each of `count` revealed cards is: as large as the window allows (a card and its name line at
- * most `HEIGHT_SHARE` of its height, and all the width the cards share), never over `REVEAL_MAX_PX` and never under
+ * most `HEIGHT_SHARE` of its height, and all the width the cards share), never over `REVEAL_MAX_PX` (`REVEAL_PHONE_MAX_PX` on a phone) and never under
  * `REVEAL_MIN_PX`, below which the tiles wrap and the list scrolls. With `crowded` (another moment stands with the
  * cards) they may take less of the height.
  */
@@ -160,7 +174,12 @@ export function revealWidth(
   const n = Math.max(1, count)
   const byRow = (window.width - SIDE_ROOM_PX - CARD_GAP_PX * (n - 1)) / n
   const byHeight = (window.height * (crowded ? CROWDED_HEIGHT_SHARE : HEIGHT_SHARE) - CAPTION_PX) / ASPECT
-  return Math.floor(Math.max(REVEAL_MIN_PX, Math.min(REVEAL_MAX_PX, byRow, byHeight)))
+  return Math.floor(
+    Math.max(
+      REVEAL_MIN_PX,
+      Math.min(window.width < PHONE_PX ? REVEAL_PHONE_MAX_PX : REVEAL_MAX_PX, byRow, byHeight),
+    ),
+  )
 }
 
 /** The ticks a roll runs through before it lands, and how long each takes, in ms. */

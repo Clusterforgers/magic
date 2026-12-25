@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import { useContext } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { anchor } from '@/features/learn/anchors'
@@ -14,7 +15,7 @@ import {
   tableAreas,
 } from './layout'
 import type { Regions } from './layout'
-import { openingPlace, useOpeningInOverlay } from './prompt/choiceOverlay'
+import { ChoiceOverlayContext, openingPlace, useOpeningInOverlay } from './prompt/choiceOverlay'
 import { kindKey } from './prompt/detail/asking'
 import { isBoardChoice } from './prompt/home'
 import { ownDecision } from './prompt/ownDecision'
@@ -44,8 +45,6 @@ interface TableGridProps {
   overlay?: ReactNode
   /** The decision's detail as a sheet over the hand, where no column holds it (`prompt/detail/DecisionSheet`). */
   sheet?: ReactNode
-  /** The centre overlay of a card prompt (`prompt/choiceOverlay`): its element's ref and whether it is open. */
-  choice?: { open: boolean; ref: Ref<HTMLDivElement> }
   /** The width in px of the corner beside the strip that your pod column reaches into (`podLift`); 0 where it keeps to its row. */
   podCorner?: number
 }
@@ -97,7 +96,6 @@ export function TableGrid({
   sidePanel,
   overlay,
   sheet,
-  choice,
   podCorner = 0,
 }: TableGridProps) {
   // Read here, so a change of phase redraws the frame alone: the regions are elements made by the table and stay as they were.
@@ -109,6 +107,7 @@ export function TableGrid({
   })
   // A choice of cards covers both boards, your board above the strip; the opening hand stands over the whole table and
   // dims the opponents and the strip only, so your board, your life and the hand dock stay in view while you decide.
+  const choice = useContext(ChoiceOverlayContext)
   const opening = useOpeningInOverlay()
   const swap = choice?.open === true && !opening
   const place = openingPlace(regions.main.width, podColumnPx(regions.main))
@@ -182,12 +181,12 @@ export function TableGrid({
             className="pointer-events-none relative z-15 bg-scrim"
           />
         ) : null}
-        {choice === undefined ? null : (
+        {choice === null ? null : (
           // Over both boards, which `CHOICE_AREAS` puts next to each other, down to the top of the strip's sheet. The
           // opening hand stands over the whole table instead, centred and clear of your pod (`openingPlace`): the host
           // lets presses through to your board around its panel.
           <div
-            ref={choice.ref}
+            ref={choice.attach}
             data-slot="choice-host"
             data-opening-place={opening ? (place.inset > 0 ? 'table' : 'top') : undefined}
             hidden={!choice.open}

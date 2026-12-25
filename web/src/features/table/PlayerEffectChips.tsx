@@ -75,6 +75,11 @@ function DrawnColors({ colors }: { colors: readonly (readonly [Color, Color])[] 
   )
 }
 
+/** A chip's name aloud: the words on it first, then what it means. */
+function spokenEffect({ label, detail }: EffectFacts): string {
+  return detail.startsWith(label) ? detail : `${label}. ${detail}`
+}
+
 /**
  * An emblem's chip: a button whose hover or focus shows the emblem in the card preview, a relic of a Delves fight in
  * its frame, and whose press pins it there.
@@ -96,7 +101,7 @@ function EmblemChip({
     <button
       type="button"
       {...handlers}
-      aria-label={effect.detail}
+      aria-label={spokenEffect(effect)}
       data-object-id={object}
       data-slot="player-effect"
       data-effect={effect.key}
@@ -130,6 +135,7 @@ function EffectChip({
   return (
     <WordsMark
       words={[effect.detail]}
+      name={spokenEffect(effect)}
       title={effect.label}
       slot="player-effect"
       data={{
@@ -231,7 +237,7 @@ function TileEffect({ effect, later = false }: { effect: EffectFacts; later?: bo
   return (
     <span
       role="img"
-      aria-label={effect.detail}
+      aria-label={spokenEffect(effect)}
       title={effect.detail}
       data-slot="player-effect"
       data-effect={effect.key}

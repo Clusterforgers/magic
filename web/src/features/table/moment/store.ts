@@ -67,6 +67,9 @@ export function createMoments(timers: Timers = browserTimers): Moments {
   }
 }
 
+/** How many entries before a batch are searched for the spell that is resolving. */
+const LOOK_BACK = 200
+
 /**
  * Puts the moments of every batch the play store applies from now on on show; returns the function that stops
  * watching. A snapshot (a resync, a reconnect) is no batch, so it replays nothing.
@@ -77,7 +80,16 @@ export function watchMoments(store: PlayStore, moments: Moments): () => void {
     if (step === null) return
     const nameOf = (id: number): string | undefined =>
       step.after.objectsById[id]?.name ?? step.before.objectsById[id]?.name ?? next.logNames[id]
-    moments.show(momentsOf({ entries: step.entries, nameOf }))
+    const from = next.log.length - step.entries.length
+    const earlier = next.log.slice(Math.max(0, from - LOOK_BACK), from)
+    moments.show(
+      momentsOf({
+        entries: step.entries,
+        earlier,
+        nameOf,
+        viewer: next.view?.spectator === true ? null : next.seat,
+      }),
+    )
   })
 }
 

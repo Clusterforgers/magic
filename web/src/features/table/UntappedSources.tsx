@@ -19,18 +19,21 @@ function disc(kinds: readonly ManaType[]): string {
  * The untapped mana sources of a seat by colour: a symbol and its number for every kind at least one source can make,
  * so a glance tells what the seat could still pay. Draws nothing while no source is untapped. `dense` draws them
  * close, so the six kinds stand on one line of a pod column. With `total` a row without room for them says how many
- * sources there are in one figure, whose disc has their colours.
+ * sources there are in one figure, whose disc has their colours and which says that it is mana.
  */
 export function UntappedSources({
   seat,
   className,
   dense = false,
   total = false,
+  bare = false,
 }: {
   seat: PlayerId
   className?: string
   dense?: boolean
   total?: boolean
+  /** The one figure goes without its word, in a row crowded by what may kill the seat; `narrow`: in a narrow tile only. */
+  bare?: boolean | 'narrow'
 }) {
   const counts = usePlay(
     useShallow((state) => {
@@ -70,6 +73,7 @@ export function UntappedSources({
             style={{ background: disc(shown.map(({ type }) => type)) }}
           />
           <span className="font-semibold tabular-nums">{counts.at(-1)}</span>
+          {bare === true ? null : <span className={bare ? '@max-[13rem]/tile:hidden' : undefined}>mana</span>}
         </span>
       ) : null}
       {shown.map(({ type, count }) => (

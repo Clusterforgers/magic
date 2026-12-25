@@ -409,7 +409,7 @@ export function PromptLayout({
   const home = here ? null : found
   const side = useContext(SideContext)
   const at = choicesAt(name, home, inline, folded)
-  useHomeKeys(home !== null, askedByCard(name))
+  useHomeKeys(home !== null || here, askedByCard(name))
   const windowHost = useWindowHost(at === 'window' && hasContent(choices))
   // A card choice picked on the table hides its overlay; Show choices then stands with the answers (`pickOnBoard.ts`).
   const pick = usePickOnBoardHost()

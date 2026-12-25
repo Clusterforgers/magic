@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
   useMemo,
 } from 'react'
+import { flushSync } from 'react-dom'
 import type { ObjectId } from '@/protocol/generated'
 import type { Highlight } from '../cardModel'
 
@@ -108,9 +109,12 @@ export interface MarksStore {
   clearNotes(owner?: string): void
   /**
    * Puts the marks and notes a decision opens with, written by no prompt: its prompt publishing the same tells no card,
-   * and the prompt before it takes none of them away as it leaves.
+   * and the prompt before it takes none of them away as it leaves. A press before the prompt is there (its code still
+   * loads) is kept: the card shows it at once, and the prompt gets it as it comes.
    */
   open(opening: Opening): void
+  /** Whether a prompt writes the marks now. */
+  taken(): boolean
   /** A click or key press on a marked card, with the element it was on; goes to the published handler. */
   select(id: ObjectId, from?: HTMLElement): void
   /** True when a drop of the card on the table plays it: a land to play or a spell to cast, never an ability. */
@@ -132,6 +136,10 @@ export function createMarksStore(): MarksStore {
   let droppable: ReadonlySet<ObjectId> = NO_DROPS
   let dropper: CardSelect | undefined
   let writer: string | undefined
+  /** Whether a decision has opened whose prompt has not taken its marks over yet. */
+  let waiting = false
+  /** The cards pressed meanwhile, in their order. */
+  let early: readonly ObjectId[] = []
   const listeners = new Map<ObjectId, Set<() => void>>()
   const notify = (ids: Iterable<ObjectId>): void => {
     for (const id of ids) for (const listener of [...(listeners.get(id) ?? [])]) listener()
@@ -168,6 +176,25 @@ export function createMarksStore(): MarksStore {
     notes = kept
     notify(changed)
   }
+  /** A press the prompt is not there for yet: a second one on the same card takes the first back, as it would then. */
+  const keep = (id: ObjectId): void => {
+    const mark = marks.get(id)
+    if (mark !== 'legal' && mark !== 'selected') return
+    early = early.includes(id) ? early.filter((other) => other !== id) : [...early, id]
+    if (toggling) replace(new Map(marks).set(id, mark === 'legal' ? 'selected' : 'legal'), true)
+  }
+  /** Gives the prompt that took the marks over the presses kept for it, each after it drew the one before. */
+  const catchUp = (onSelect: CardSelect): void => {
+    const kept = early
+    early = []
+    queueMicrotask(() => {
+      for (const id of kept) {
+        const mark = marks.get(id)
+        if (handler !== onSelect) return
+        if (mark === 'legal' || mark === 'selected') flushSync(() => onSelect(id))
+      }
+    })
+  }
   return {
     markOf: (id) => marks.get(id),
     toggles: () => toggling,
@@ -185,14 +212,21 @@ export function createMarksStore(): MarksStore {
     },
     publish(next, onSelect, toggles) {
       handler = onSelect
+      waiting = false
       replace(next, toggles)
+      if (onSelect !== undefined && early.length > 0) catchUp(onSelect)
     },
     clear(onSelect) {
       if (onSelect !== undefined && onSelect !== handler) return
       handler = undefined
+      waiting = false
+      early = []
       replace(NO_MARKS, false)
     },
-    select: (id, from) => handler?.(id, from),
+    select(id, from) {
+      if (handler !== undefined) handler(id, from)
+      else if (waiting) keep(id)
+    },
     drops: (id) => dropper !== undefined && droppable.has(id),
     publishDrops(ids, onDrop) {
       droppable = ids
@@ -211,9 +245,12 @@ export function createMarksStore(): MarksStore {
       writer = undefined
       replaceNotes(NO_NOTES)
     },
+    taken: () => handler !== undefined,
     open(opening) {
       handler = undefined
       writer = undefined
+      waiting = true
+      early = []
       replace(opening.marks, opening.toggles)
       replaceNotes(opening.notes)
     },

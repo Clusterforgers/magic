@@ -274,18 +274,18 @@ A card or player an effect is about to change wears a forecast badge across its 
 
 #### Keys
 
-| Key                | Does                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arrows             | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
-| A                  | moves the focus to the answers in the home                                                                                                        |
-| Tab                | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
-| Enter, Space       | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
-| Escape             | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
-| R                  | reads the card under the mouse or the focus, and closes it again                                                                                  |
-| V                  | shows the table through a window, and the window again                                                                                            |
-| letters on buttons | press that answer                                                                                                                                 |
+| Key             | Does                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arrows          | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
+| A               | moves the focus to the answer: the filled button, else the first mode, player or lit card, and what backs out last                                |
+| Tab             | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
+| Enter, Space    | on a lit object chooses it; Enter with nothing focused presses the primary answer                                                                 |
+| Escape          | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
+| R               | reads the card under the mouse or the focus, and closes it again                                                                                  |
+| V               | shows the table through a window, and the window again                                                                                            |
+| keys on buttons | press that answer; the players of a target question have 1, 2 and on                                                                              |
 
-Focus starts on the answer the clock would give. Every motion of a decision is still under reduced motion.
+Focus starts on the answer the clock would give. A card keeps the focus only while the new question takes it (`useLetGo`), so Enter presses the main answer and an arrow lands on what is lit. Every motion of a decision is still under reduced motion.
 
 ### Flows of several steps
 

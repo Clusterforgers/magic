@@ -1,4 +1,5 @@
-//! How full the graveyard of a player is for the cards that ask for it (threshold, delirium, descend, spell mastery):
+//! How full the graveyard of a player is for the cards that ask for it (threshold, delirium, descend, spell mastery,
+//! an opponent's eight cards):
 //! the count the rules make now beside the number they ask for, with the cards that ask.
 
 use std::collections::HashMap;
@@ -29,10 +30,23 @@ pub struct PileGoal {
     pub cards: Vec<ObjectId>,
 }
 
-/// One "`need` or more `what` in your graveyard" of a card.
+/// Whose graveyard a card asks about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Whose {
+    /// "Your graveyard".
+    Yours,
+    /// "An opponent has ... in their graveyard".
+    Opponents,
+    /// "A single graveyard".
+    Anyones,
+}
+
+/// One "`need` or more `what` in your graveyard", or in that of one other player, of a card.
 #[derive(Debug, Clone, PartialEq)]
 struct Asked {
+    whose: Whose,
     what: String,
+    /// The count, written for the owner of the graveyard.
     amount: Amount,
     need: u32,
 }
@@ -42,11 +56,19 @@ type Known = HashMap<usize, (Weak<Ability>, Arc<[Asked]>)>;
 
 static KNOWN: LazyLock<RwLock<Known>> = LazyLock::new(RwLock::default);
 
-/// The goals of the graveyard of `seat`, nearest number first, asked by the face-up permanents they control and the
-/// cards in their graveyard; with `own`, also by the cards in their hand and command zone, which no other player reads.
-pub fn pile_goals(state: &GameState, seat: PlayerId, own: bool) -> Vec<PileGoal> {
+/// The goals of the graveyard of `seat`, smallest number first, asked by face-up permanents and cards in graveyards, and
+/// by the cards in the hand and command zone of each player whose hand the viewer `reads`. A card asks about its own
+/// player's graveyard, or about that of an opponent or of anyone.
+pub fn pile_goals(
+    state: &GameState,
+    seat: PlayerId,
+    reads: impl Fn(PlayerId) -> bool,
+) -> Vec<PileGoal> {
     let mut goals: Vec<PileGoal> = Vec::new();
-    for object in state.objects().filter(|one| asks(one, seat, own)) {
+    for object in state.objects() {
+        let Some(asker) = asker_of(object, &reads) else {
+            continue;
+        };
         // A permanent has the abilities of the face in use; a card anywhere else may be played as any of its faces.
         let card = object.card();
         let rules: Vec<&Arc<Ability>> = if object.zone() == Zone::Battlefield {
@@ -55,6 +77,14 @@ pub fn pile_goals(state: &GameState, seat: PlayerId, own: bool) -> Vec<PileGoal>
             rules_of_every_face(card).collect()
         };
         for asked in rules.into_iter().flat_map(|rules| asked_by(rules).to_vec()) {
+            let about = match asked.whose {
+                Whose::Yours => asker == seat,
+                Whose::Opponents => state.is_opponent(asker, seat),
+                Whose::Anyones => true,
+            };
+            if !about {
+                continue;
+            }
             let scope = Scope::announcing(state, seat, object.reference());
             let Some(have) = scope
                 .amount(&asked.amount)
@@ -80,17 +110,17 @@ pub fn pile_goals(state: &GameState, seat: PlayerId, own: bool) -> Vec<PileGoal>
     goals
 }
 
-/// Whether the goals of `seat` count what `object` asks.
-fn asks(object: &GameObject, seat: PlayerId, own: bool) -> bool {
+/// The player for whom `object` asks, if what it asks counts for a viewer who `reads` these hands.
+fn asker_of(object: &GameObject, reads: impl Fn(PlayerId) -> bool) -> Option<PlayerId> {
     match object.zone() {
-        Zone::Battlefield => object.controller() == seat && object.face_down.is_none(),
-        Zone::Graveyard(of) => of == seat,
-        Zone::Hand(of) | Zone::Command(of) => own && of == seat,
-        _ => false,
+        Zone::Battlefield if object.face_down.is_none() => Some(object.controller()),
+        Zone::Graveyard(of) => Some(of),
+        Zone::Hand(of) | Zone::Command(of) if reads(of) => Some(of),
+        _ => None,
     }
 }
 
-/// What an ability asks of its player's graveyard, read once per ability.
+/// What an ability asks of a graveyard, read once per ability.
 fn asked_by(ability: &Arc<Ability>) -> Arc<[Asked]> {
     let key = Arc::as_ptr(ability) as usize;
     if let Some((_, asked)) = KNOWN
@@ -132,7 +162,7 @@ fn conditions(tree: &serde_json::Value, found: &mut Vec<Asked>) {
     }
 }
 
-/// The goal of "two or more ... in your graveyard"; none for any other comparison, and none for one card, which is there
+/// The goal of "two or more ... in your graveyard" or "an opponent has two or more ... in their graveyard"; none for any other comparison, and none for one card, which is there
 /// or not.
 fn goal_of(condition: &Condition) -> Option<Asked> {
     let Condition::Compare {
@@ -144,14 +174,27 @@ fn goal_of(condition: &Condition) -> Option<Asked> {
         return None;
     };
     let need = u32::try_from(*need).ok().filter(|need| *need > 1)?;
-    let what = match left {
+    let (whose, amount) = match left {
+        // "You" of the selector is each of the players compared.
+        Amount::Largest { who, of } => {
+            let whose = match who {
+                Ref::Opponents => Whose::Opponents,
+                Ref::EachPlayer => Whose::Anyones,
+                _ => return None,
+            };
+            (whose, Amount::Count(of.clone()))
+        }
+        _ => (Whose::Yours, left.clone()),
+    };
+    let what = match &amount {
         Amount::Count(of) => format!("{}cards", kinds_of(of)?),
         Amount::CardTypes(of) if kinds_of(of)?.is_empty() => "card types".to_owned(),
         _ => return None,
     };
     Some(Asked {
+        whose,
         what,
-        amount: left.clone(),
+        amount,
         need,
     })
 }

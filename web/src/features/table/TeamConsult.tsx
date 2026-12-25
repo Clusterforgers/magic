@@ -1,5 +1,5 @@
 import { UsersIcon } from 'lucide-react'
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useContext } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -7,7 +7,7 @@ import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import { consultable, useOwnAdvice } from './consult'
 import { useSeatNamer } from './names'
-import { useOverlayRoom } from './prompt/choiceOverlay'
+import { OverlayPlaceContext } from './prompt/choiceOverlay'
 
 const ConsultPanel = lazy(() => import('./ConsultPanel').then((module) => ({ default: module.ConsultPanel })))
 
@@ -18,9 +18,9 @@ const ConsultPanel = lazy(() => import('./ConsultPanel').then((module) => ({ def
 export function TeamConsult({ phone, className }: { phone: boolean; className?: string }) {
   const seats = usePlay(useShallow(consultable))
   const name = useSeatNamer()
-  const room = useOverlayRoom()
+  const place = useContext(OverlayPlaceContext)
   // One copy: the strip's on a phone, the opening list's elsewhere.
-  if (seats.length === 0 || room.phone !== phone) return null
+  if (seats.length === 0 || place.phone !== phone) return null
   return (
     <span data-slot="team-consult" className={cn('inline-flex shrink-0 gap-1', className)}>
       {seats.map((seat) => (

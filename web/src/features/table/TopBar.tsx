@@ -41,11 +41,11 @@ function HomeLink({ narrow = false }: { narrow?: boolean }) {
     </>
   )
   return router === undefined || router === null ? (
-    <a href="/" aria-label="Home" className={HOME}>
+    <a href="/" aria-label="Magic, home" className={HOME}>
       {content}
     </a>
   ) : (
-    <Link to="/" aria-label="Home" className={HOME}>
+    <Link to="/" aria-label="Magic, home" className={HOME}>
       {content}
     </Link>
   )

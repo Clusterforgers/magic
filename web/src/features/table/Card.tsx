@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { cardLabel } from './cardModel'
 import type { Highlight } from './cardModel'
-import { ABILITY_ONLY, FOCUS_RING, HIGHLIGHT, PICKED, SIZE, SOURCE_LIT } from './cardSize'
+import { ABILITY_ONLY, FOCUS_RING, HIGHLIGHT, NARROW_PX, PICKED, SIZE, SOURCE_LIT } from './cardSize'
 import type { CardSize } from './cardSize'
 import { AbilityCue } from './AbilityCue'
 import { CardFace } from './CardFace'
@@ -153,7 +153,10 @@ export const Card = memo(function Card({
       data-fx={fxAttr(fx)}
       data-fx-side={fxSide(fx)}
       aria-label={
-        cardLabel(object, role, links, listKey?.toUpperCase()) +
+        cardLabel(object, role, links, listKey?.toUpperCase(), {
+          states: drawnWidth >= NARROW_PX,
+          type: size !== 'compact' && !tapped,
+        }) +
         (extra === undefined ? '' : `, ${extra}`) +
         words +
         outlookWords(outlook)

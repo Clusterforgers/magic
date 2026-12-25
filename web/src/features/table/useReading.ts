@@ -133,8 +133,10 @@ export function useReading(
       const at = event.target instanceof Element ? event.target : null
       // A menu, a reminder or a field over the panel, the chat among them, keeps its keys.
       if ((at !== null && at.closest(OVER) !== null) || inField(at)) return
-      if (box.contains(at) && !isFocusFree(at) && event.key !== 'Escape') return
       const key = hotkeyOf(event)
+      // A button of the panel keeps Enter, Space and the arrows; a letter would answer the question under the card.
+      const letter = key !== null && key !== ' '
+      if (box.contains(at) && !isFocusFree(at) && event.key !== 'Escape' && !letter) return
       event.stopImmediatePropagation()
       event.preventDefault()
       if (event.key === 'Escape' || event.key === 'Enter' || key === READ_KEY) close()

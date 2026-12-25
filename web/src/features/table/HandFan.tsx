@@ -542,6 +542,7 @@ function HandSlot({
       }}
       data-slot="hand-slot"
       data-back={back || undefined}
+      data-lifts={lifts || undefined}
       data-commander={commander || undefined}
       data-library-top={top || undefined}
       data-satchel={satchel || undefined}

@@ -23,7 +23,7 @@ describe('priorityText', () => {
     ['nothing to do', options(), null, 'Nothing to play; pass to go on.'],
     ['a land', options({ playable_lands: [1] }), null, 'Play a land, or pass.'],
     ['a spell', options({ castable: [1] }), null, 'Cast a spell, or pass.'],
-    ['mana', options({ mana_abilities: [mana] }), null, 'Tap for mana, or pass.'],
+    ['mana', options({ mana_abilities: [mana] }), null, 'Nothing to play; pass to go on.'],
     ['an ability', options({ abilities: [{ object: 7, ability: 0 }] }), null, 'Use an ability, or pass.'],
     [
       'an ability and mana',

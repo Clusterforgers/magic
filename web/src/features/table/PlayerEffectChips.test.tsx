@@ -37,7 +37,7 @@ describe('PlayerEffectChips', () => {
   it.each(['panel', 'line'] as const)('draws a chip per effect in the %s pod, words and all', (place) => {
     show(place, EFFECTS)
     expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose", 'Hexproof', '+1 land'])
-    expect(screen.getByRole('button', { name: "Bo can't lose the game." })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Bo can't lose the game\.$/ })).toBeInTheDocument()
     expect(chips().every((chip) => chip.dataset.tone !== undefined)).toBe(true)
   })
 
