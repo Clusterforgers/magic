@@ -579,6 +579,7 @@ impl Script<'_> {
                 }
             }
         }
+        found.extend(self.worded_steps(effects, place));
         found.extend(self.shares_verb(effects, place));
         self.of_their_choice(effects, place, &mut found);
         found.extend(self.both_do(effects, place));
@@ -1155,6 +1156,7 @@ impl Script<'_> {
                 place.did.clear();
                 continue;
             }
+            super::czc_done::note_move(kind, body, &mut place);
             let new = body.get("as").and_then(Value::as_str);
             // What a step makes without a name is still the last thing named.
             let name = new.map_or_else(
@@ -1608,6 +1610,12 @@ impl Script<'_> {
             && let Some(found) = self.when_discarded(condition, then, place)
         {
             return found;
+        }
+        if otherwise.is_empty() {
+            let found = self.when_this_way(condition, then, place);
+            if !found.is_empty() {
+                return found;
+            }
         }
         let mut starts = Vec::new();
         if let Some(on) = self.lit(place, "if") {

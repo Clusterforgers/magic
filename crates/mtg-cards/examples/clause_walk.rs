@@ -2,7 +2,10 @@
 //! around it, and prints which of them it says now and where it stops in the others.
 //!
 //! `clause_walk FILE [--out FILE] [--only WORDS] [SLUG...]`: FILE is the output of `draft_gaps`; `--only` keeps the
-//! clauses that hold the words. The time of every clause over two seconds goes to the error output.
+//! clauses that hold the words. The time of every clause over two seconds goes to the error output. `--near` asks for the
+//! near misses of each clause that is said (`tests/it/common/near.rs`) and prints those said as well: each is a wrong rule
+//! that would read back as the print, or no miss at all. `--words` reads the small wordings from a file in place of the
+//! built-in `czc_words.txt`, so a row is tried without a build.
 #![allow(
     clippy::print_stdout,
     clippy::print_stderr,
@@ -18,11 +21,44 @@ use std::time::Instant;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::clx_walk;
 
+#[path = "../tests/it/common/near.rs"]
+mod near;
+
 /// One open clause: the draft, the clause and its ability.
 struct Open {
     slug: String,
     clause: String,
     ability: String,
+}
+
+/// The near misses of a clause that are said as well, a line for each.
+fn misses(open: &Open) -> String {
+    let mut out = String::new();
+    let Ok(ability) = serde_json::from_str::<Ability>(&open.ability) else {
+        return out;
+    };
+    let bare = open.clause.split_once(" \u{2014} ").map(|(_, bare)| bare);
+    let texts = [Some(open.clause.as_str()), bare];
+    let mut texts = texts.into_iter().flatten();
+    let Some(clause) = texts.find(|text| clx_walk(&ability, text).0) else {
+        return out;
+    };
+    for other in near::clauses(clause) {
+        if clx_walk(&ability, &other).0 {
+            let _ = writeln!(out, "\tCLAUSE\t{}", other.replace('\n', "\\n"));
+        }
+    }
+    let value = serde_json::to_value(&ability).unwrap();
+    for other in near::rules(&value) {
+        let Ok(changed) = serde_json::from_value::<Ability>(other) else {
+            continue;
+        };
+        if changed != ability && clx_walk(&changed, clause).0 {
+            let changed = serde_json::to_string(&changed).unwrap();
+            let _ = writeln!(out, "\tRULES\t{changed}");
+        }
+    }
+    out
 }
 
 /// The line of one clause.
@@ -62,10 +98,16 @@ fn line(open: &Open) -> Option<String> {
 fn main() {
     let mut args = std::env::args().skip(1);
     let (mut file, mut out, mut only, mut slugs) = (None, None, None, Vec::new());
+    let mut near = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--out" => out = args.next(),
             "--only" => only = args.next(),
+            "--near" => near = true,
+            "--words" => {
+                let text = std::fs::read_to_string(args.next().expect("a table")).unwrap();
+                mtg_cards::compile::czc_try_words(&text).unwrap();
+            }
             _ if file.is_none() => file = Some(arg),
             _ => slugs.push(arg),
         }
@@ -109,7 +151,10 @@ fn main() {
                 while let at = next.fetch_add(1, Ordering::Relaxed)
                     && let Some(one) = open.get(at)
                 {
-                    if let Some(line) = line(one) {
+                    if let Some(mut line) = line(one) {
+                        if near && line.split('\t').nth(1) == Some("says") {
+                            line = format!("{line}\n{}", misses(one).trim_end());
+                        }
                         found.lock().unwrap().push((at, line));
                     }
                 }

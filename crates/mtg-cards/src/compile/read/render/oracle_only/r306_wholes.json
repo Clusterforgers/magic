@@ -326,30 +326,6 @@
    "Triggered": {
     "when": {
      "StepBegins": {
-      "step": "BeginCombat",
-      "whose": "You"
-     }
-    },
-    "effects": [
-     {
-      "Pay": {
-       "cost": [
-        {
-         "CollectEvidence": 4
-        }
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "At the beginning of combat on your turn, you may collect evidence 4."
- ],
- [
-  {
-   "Triggered": {
-    "when": {
-     "StepBegins": {
       "step": "End",
       "whose": "You"
      }
@@ -455,62 +431,6 @@
    }
   },
   "At the beginning of your end step, choose a player. They put two +1/+1 counters on a creature they control. Choose a second player to draw a card. Then choose a third player to create two Treasure tokens."
- ],
- [
-  {
-   "Triggered": {
-    "when": {
-     "Visit": {}
-    },
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        {
-         "Type": "Creature"
-        },
-        {
-         "ControlledBy": "You"
-        }
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "BecomeCopy": {
-       "what": {
-        "Each": [
-         {
-          "Type": "Creature"
-         },
-         {
-          "ControlledBy": "You"
-         },
-         {
-          "Not": {
-           "Is": {
-            "Target": 0
-           }
-          }
-         }
-        ]
-       },
-       "of": {
-        "Target": 0
-       },
-       "except": [
-        {
-         "RemoveSupertype": "Legendary"
-        }
-       ],
-       "duration": "UntilEndOfTurn"
-      }
-     }
-    ]
-   }
-  },
-  "Visit — Choose target creature you control. Each other creature you control becomes a copy of that creature until end of turn, except it isn't legendary."
  ],
  [
   {
@@ -1133,36 +1053,6 @@
    }
   },
   "Visit — Roll a six-sided die. Put a number of luck counters on ~ equal to the result and create a Treasure token. Then if there are six or more luck counters on ~, claim the prize!"
- ],
- [
-  {
-   "Triggered": {
-    "when": {
-     "Prize": {}
-    },
-    "effects": [
-     {
-      "CreateToken": {
-       "token": {
-        "Named": "treasure"
-       },
-       "count": 2
-      }
-     },
-     {
-      "Sacrifice": {
-       "filter": [
-        "This"
-       ]
-      }
-     },
-     {
-      "OpenAttraction": {}
-     }
-    ]
-   }
-  },
-  "Prize — Create two Treasure tokens, then sacrifice ~ and open an Attraction."
  ],
  [
   {

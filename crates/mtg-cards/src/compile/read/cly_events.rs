@@ -395,7 +395,7 @@ impl Script<'_> {
         if !self.work() {
             return Vec::new();
         }
-        let mut found = Vec::new();
+        let mut found = self.worded("event", when, place);
         if let Some(events) = when.get("AnyOf").and_then(Value::as_array) {
             if events.len() <= EVENTS {
                 let mut events = events.clone();

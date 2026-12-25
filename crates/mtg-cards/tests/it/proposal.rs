@@ -238,7 +238,7 @@ fn loyalty_abilities_whose_effects_have_writers_read_back(#[case] card: &str, #[
 
 #[rstest]
 #[case::a_modification("Sliver Legion", "sliver_legion.json", "ModifyPT")]
-#[case::a_rule("Manascape Refractor", "manascape_refractor.json", "Rule")]
+#[case::a_search("Maralen of the Mornsong", "maralen_of_the_mornsong.json", "Search")]
 fn a_construct_without_a_writer_cannot_be_read_back_and_is_named(
     #[case] card: &str,
     #[case] file: &str,

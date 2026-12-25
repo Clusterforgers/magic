@@ -85,6 +85,9 @@ impl Script<'_> {
             "OpeningReveal" => self.shown_at_the_start(body, place),
             _ => Vec::new(),
         };
+        if !matches!(kind, "Static" | "Rule" | "Replacement" | "CostModifier") {
+            found.extend(self.worded("ability", ability, place));
+        }
         if kind == "Activated" {
             found.extend(self.exhausts(body, place));
             if found.is_empty() {

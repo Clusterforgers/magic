@@ -1,7 +1,7 @@
 {
   "oracle_id": "795a2b09-2ed1-4bc8-b6c9-fb26a81e6790",
   "name": "Shaun & Rebecca, Agents",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Shaun & Rebecca, Agents",
@@ -9,9 +9,20 @@
       "abilities": [
         { "Keyword": "Vigilance" },
         {
-          "Manual": {
-            "reason": "you apply this triggered ability by hand",
-            "span": { "start": 10, "end": 154 }
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              {
+                "Search": {
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "Named": "The Animus" }],
+                  "as": "found"
+                }
+              },
+              { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
+              { "Shuffle": {} }
+            ]
           }
         },
         {

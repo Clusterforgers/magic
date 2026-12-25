@@ -2,11 +2,11 @@
 //! that is not read back (draft, how many such clauses it has, state, printed clause, nearest wording or the construct
 //! without a writer, the ability as JSON), then a line for each draft the checker accepts.
 //!
-//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [--dir DIR] [SLUG...]`: every draft or those named; `--from` names a file with one
+//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [--dir DIR] [--words FILE] [SLUG...]`: every draft or those named; `--from` names a file with one
 //! slug a line, `--all` adds the shortest wordings of each ability whose clause is not read back, `--reach` a line with
 //! where the writer toward a clause stops: the words after the last whole step up to the last one said, those that
 //! follow, and the step no words were found for, `--dir` another folder laid out as `drafts/`, such as cards of the
-//! corpus with their fixtures. With `--out` each draft is written as it is done, and the error output names every draft
+//! corpus with their fixtures, `--words` a table of small wordings in place of the built-in `czc_words.txt`. With `--out` each draft is written as it is done, and the error output names every draft
 //! that takes over ten seconds, those still under way once a minute.
 #![allow(
     clippy::print_stdout,
@@ -26,7 +26,7 @@ use std::time::Instant;
 use mtg_cards::ability::Ability;
 use mtg_cards::builtin;
 use mtg_cards::card::Card;
-use mtg_cards::compile::{clx_walk, written_variants};
+use mtg_cards::compile::{clx_walk, czc_try_words, written_variants};
 use mtg_cards::proposal::{ClauseState, Report, Verdict, check, check_exact};
 use mtg_cards::validate::named_cards;
 use mtg_cli::drafts::{DraftMeta, par_map};
@@ -146,6 +146,10 @@ fn main() {
             "--all" => extra.all = true,
             "--reach" => extra.reach = true,
             "--dir" => dir = args.next().expect("a folder").into(),
+            "--words" => {
+                let file = args.next().expect("a file of small wordings");
+                czc_try_words(&std::fs::read_to_string(file).unwrap()).unwrap();
+            }
             "--from" => {
                 let text = std::fs::read_to_string(args.next().expect("a file")).unwrap();
                 slugs.extend(text.split_whitespace().map(str::to_owned));

@@ -51,7 +51,7 @@ pub use read::{
     render_variants, rules_words, same_text, same_written_text, static_pair_texts, subject_group,
     table_words, target_phrases, without_header, written_variants, written_within,
 };
-pub use read::{ClxReach, clx_says, clx_walk};
+pub use read::{ClxReach, clx_says, clx_walk, czc_try_words};
 
 /// Reads a dungeon room's text as a clause of this kind, with no face of its own.
 pub fn w11d_room_clause(text: &str, kind: ClauseKind) -> Option<Ability> {

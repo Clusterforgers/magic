@@ -1,7 +1,7 @@
 {
   "oracle_id": "450a07f5-709c-48a6-aaa8-ddbd7da4fd2e",
   "name": "Rampaging Raptor",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Rampaging Raptor",
@@ -24,9 +24,21 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 67, "end": 227 }
+          "Triggered": {
+            "when": { "DealsDamage": { "source": ["This"], "to": "Opponents", "combat": true } },
+            "targets": [
+              {
+                "what": {
+                  "Either": [
+                    { "Object": [{ "Type": "Planeswalker" }, { "ControlledBy": "Triggering" }] },
+                    { "Object": [{ "Type": "Battle" }, { "ProtectedBy": "Triggering" }] }
+                  ]
+                }
+              }
+            ],
+            "effects": [
+              { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": "Triggering" } }
+            ]
           }
         }
       ]

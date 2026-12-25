@@ -137,25 +137,6 @@
  ],
  [
   {
-   "Activated": {
-    "cost": "{1}",
-    "by": "Opponents",
-    "effects": [
-     {
-      "Rule": {
-       "rule": {
-        "CantBeRegenerated": "This"
-       },
-       "duration": "UntilEndOfTurn"
-      }
-     }
-    ]
-   }
-  },
-  "{1}: ~ can't be regenerated this turn. Only your opponents may activate this ability."
- ],
- [
-  {
    "Triggered": {
     "when": {
      "ZoneChange": {

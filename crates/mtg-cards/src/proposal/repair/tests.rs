@@ -395,6 +395,14 @@ fn an_invented_x_is_the_number_the_text_states(
         "effects": [{ "LoseLife": { "amount": "X" } }]
     } }])
 )]
+#[case::any_number_of_the_counters(
+    "",
+    "Remove any number of +1/+1 counters from ~: Create that many 1/1 tokens.",
+    json!([{ "Activated": {
+        "cost": [{ "RemoveCounters": { "counter": "+1/+1", "count": "X" } }],
+        "effects": [{ "CreateToken": { "count": "X" } }]
+    } }])
+)]
 fn a_real_or_unsettled_x_is_left_alone(
     #[case] mana_cost: &str,
     #[case] text: &str,

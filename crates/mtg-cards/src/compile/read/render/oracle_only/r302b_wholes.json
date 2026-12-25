@@ -155,61 +155,6 @@
  ],
  [
   {
-   "Spell": {
-    "effects": [
-     {
-      "CreateToken": {
-       "token": {
-        "Custom": {
-         "name": "Elemental Cat",
-         "colors": [
-          "Red"
-         ],
-         "types": [
-          "Creature"
-         ],
-         "subtypes": [
-          "Elemental",
-          "Cat"
-         ],
-         "power": 1,
-         "toughness": 1,
-         "abilities": [
-          {
-           "Keyword": "Haste"
-          }
-         ]
-        }
-       },
-       "count": "X",
-       "as": "cats"
-      }
-     },
-     {
-      "DelayedTrigger": {
-       "when": {
-        "StepBegins": {
-         "step": "End"
-        }
-       },
-       "effects": [
-        {
-         "Exile": {
-          "what": {
-           "Bound": "cats"
-          }
-         }
-        }
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "Create X 1/1 red Elemental Cat creature tokens with haste. Exile them at the beginning of the next end step."
- ],
- [
-  {
    "CostModifier": {
     "applies_to": [
      "This"
@@ -222,30 +167,6 @@
    }
   },
   "During turns other than yours, this spell costs {3} more to cast."
- ],
- [
-  {
-   "Spell": {
-    "effects": [
-     {
-      "Move": {
-       "what": {
-        "Each": [
-         {
-          "Not": {
-           "Type": "Land"
-          }
-         }
-        ]
-       },
-       "to": "Hand"
-      }
-     },
-     "EndTurn"
-    ]
-   }
-  },
-  "Return all nonland permanents to their owners' hands. End the turn."
  ],
  [
   {
@@ -278,33 +199,6 @@
    }
   },
   "As an additional cost to cast this spell, sacrifice all creatures you control."
- ],
- [
-  {
-   "Spell": {
-    "targets": [
-     {
-      "what": "AnyTarget"
-     }
-    ],
-    "effects": [
-     {
-      "DealDamage": {
-       "to": {
-        "Target": 0
-       },
-       "amount": {
-        "Stat": {
-         "of": "Paid",
-         "stat": "Power"
-        }
-       }
-      }
-     }
-    ]
-   }
-  },
-  "~ deals damage to any target equal to the total power of the sacrificed creatures."
  ],
  [
   {
@@ -625,105 +519,6 @@
       }
      },
      {
-      "Exile": {
-       "what": {
-        "Each": [
-         {
-          "In": "Graveyard"
-         },
-         {
-          "OwnedBy": {
-           "ControllerOf": {
-            "Target": 0
-           }
-          }
-         },
-         {
-          "SharesName": {
-           "Target": 0
-          }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "Search": {
-       "of": {
-        "ControllerOf": {
-         "Target": 0
-        }
-       },
-       "zone": "Hand",
-       "also": [
-        "Library"
-       ],
-       "filter": [
-        {
-         "SharesName": {
-          "Target": 0
-         }
-        }
-       ],
-       "count": {
-        "min": 0,
-        "max": null
-       },
-       "as": "found"
-      }
-     },
-     {
-      "Exile": {
-       "what": {
-        "Bound": "found"
-       }
-      }
-     },
-     {
-      "Shuffle": {
-       "who": {
-        "ControllerOf": {
-         "Target": 0
-        }
-       }
-      }
-     }
-    ]
-   }
-  },
-  "Counter target instant or sorcery spell. Search its controller's graveyard, hand, and library for all cards with the same name as that spell and exile them. Then that player shuffles."
- ],
- [
-  {
-   "Spell": {
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        "Spell",
-        {
-         "AnyOf": [
-          {
-           "Type": "Instant"
-          },
-          {
-           "Type": "Sorcery"
-          }
-         ]
-        }
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "Counter": {
-       "what": {
-        "Target": 0
-       }
-      }
-     },
-     {
       "Search": {
        "of": {
         "ControllerOf": {
@@ -886,86 +681,6 @@
    }
   },
   "Counter target sorcery spell.\nIf there are four or more card types among cards in your graveyard, search the graveyard, hand, and library of that spell's controller for any number of cards with the same name as that spell, exile those cards, then that player shuffles."
- ],
- [
-  {
-   "Spell": {
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        "Spell",
-        {
-         "AnyOf": [
-          {
-           "Type": "Instant"
-          },
-          {
-           "Type": "Sorcery"
-          }
-         ]
-        }
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "Counter": {
-       "what": {
-        "Target": 0
-       }
-      }
-     },
-     {
-      "RevealUntil": {
-       "who": {
-        "ControllerOf": {
-         "Target": 0
-        }
-       },
-       "filter": [
-        {
-         "AnyOf": [
-          {
-           "Type": "Instant"
-          },
-          {
-           "Type": "Sorcery"
-          }
-         ]
-        }
-       ],
-       "as": "found",
-       "revealed_as": "revealed"
-      }
-     },
-     {
-      "CastFromZone": {
-       "who": {
-        "ControllerOf": {
-         "Target": 0
-        }
-       },
-       "what": {
-        "Bound": "found"
-       },
-       "free": true
-      }
-     },
-     {
-      "Shuffle": {
-       "who": {
-        "ControllerOf": {
-         "Target": 0
-        }
-       }
-      }
-     }
-    ]
-   }
-  },
-  "Counter target instant or sorcery spell. Its controller reveals cards from the top of their library until they reveal an instant or sorcery card. That player may cast that card without paying its mana cost. Then the player shuffles."
  ],
  [
   {
@@ -1309,51 +1024,6 @@
    }
   },
   "Choose target spell, then flip a coin. If you win the flip, gain control of that spell and you may choose new targets for it. If you lose the flip, counter that spell."
- ],
- [
-  {
-   "Spell": {
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        "Spell"
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "If": {
-       "condition": {
-        "Compare": {
-         "left": {
-          "Stat": {
-           "of": {
-            "Target": 0
-           },
-           "stat": "ManaValue"
-          }
-         },
-         "op": "Eq",
-         "right": "X"
-        }
-       },
-       "then": [
-        {
-         "Counter": {
-          "what": {
-           "Target": 0
-          }
-         }
-        }
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "Counter target spell if its mana value is X."
  ],
  [
   {

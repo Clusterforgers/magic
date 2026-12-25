@@ -33,11 +33,7 @@
                   "then": [
                     {
                       "Search": {
-                        "filter": [
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Flying" },
-                          { "ControlledBy": "You" }
-                        ],
+                        "filter": [{ "Type": "Creature" }, { "HasKeyword": "Flying" }],
                         "reveal": true,
                         "as": "found3"
                       }

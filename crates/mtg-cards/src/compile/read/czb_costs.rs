@@ -214,8 +214,8 @@ impl Script<'_> {
     /// One cost, in the words of the other writers or in those here.
     fn one_cost(&self, cost: &Value, least: bool, place: &Place) -> Vec<Place> {
         let picks = entry(cost).is_some_and(|(_, body)| body.get("count") == Some(&json!("X")));
-        let mut found = Vec::new();
-        if !picks {
+        let mut found = self.worded("cost", cost, place);
+        if !picks && found.is_empty() {
             let alone =
                 json!({ "Activated": { "cost": [cost], "effects": [{ "Proliferate": {} }] } });
             let stood = Self::stood_whole(&alone);
