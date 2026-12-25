@@ -15,7 +15,7 @@ const REST_MOVED: &str = "rest_moved";
 
 /// The sentences the effects at the front of the list are, and how many effects they take; `None` for another shape.
 pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
-    let (who, filter, after, held) = match effects {
+    let (who, filter, after, scope) = match effects {
         [
             Effect::RevealUntil {
                 who,
@@ -61,7 +61,7 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
     );
     let (middle, used) = middle(after, filter)?;
     let tail = after.get(used)?;
-    let tails = tails(tail, &voice, matches!(middle, Middle::Put), held)?;
+    let tails = tails(tail, &voice, matches!(middle, Middle::Put), scope)?;
     let text = match middle {
         Middle::Put => format!("{head}. {tails}"),
         Middle::Sentence(said) => format!("{head}. {said}. {tails}"),
@@ -281,7 +281,7 @@ fn middle(after: &[Effect], filter: &Selector) -> Option<(Middle, usize)> {
 }
 
 /// Where the other cards go: the bottom of the library in a random order, in the words the cards use for them.
-fn tails(step: &Effect, voice: &Voice, put: bool, held: Rest) -> Option<String> {
+fn tails(step: &Effect, voice: &Voice, put: bool, scope: Rest) -> Option<String> {
     let step = serde_json::to_value(step).ok()?;
     let moved = step.get("Move")?;
     (moved.as_object()?.len() == 2
@@ -302,7 +302,7 @@ fn tails(step: &Effect, voice: &Voice, put: bool, held: Rest) -> Option<String> 
                 return (voice.puts == "put")
                     .then(|| format!("Put that card onto the battlefield and the rest {place}"));
             }
-            Some(match held {
+            Some(match scope {
                 Rest::Others => format!("{} the rest {place}", capital(voice.puts)),
                 Rest::All => uncast(voice, &place),
             })
@@ -315,7 +315,7 @@ fn tails(step: &Effect, voice: &Voice, put: bool, held: Rest) -> Option<String> 
         {
             Some(format!("{} the rest {place}", capital(voice.puts)))
         }
-        [both, exile] if !put && held == Rest::Others && *exile == json!({"In": "Exile"}) => {
+        [both, exile] if !put && scope == Rest::Others && *exile == json!({"In": "Exile"}) => {
             let [one, other] = both.get("AnyOf")?.as_array()?.as_slice() else {
                 return None;
             };

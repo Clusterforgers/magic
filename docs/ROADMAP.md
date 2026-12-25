@@ -137,6 +137,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (st1a) One answer holds the `PlayerStats` of every circle member, in place of one request each (`docs/player-stats.md`, Wanted facts)
 - [ ] (st1b) `GameStats` answers a guest of that table by the seat's token (`docs/player-stats.md`, Wanted facts)
+- [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 
 ## Delves
