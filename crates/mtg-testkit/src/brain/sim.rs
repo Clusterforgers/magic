@@ -54,8 +54,7 @@ pub struct Settings {
     pub careful: bool,
     /// Whether a main-phase play is judged with the best play that can follow it.
     pub sequences: bool,
-    /// Whether each decision is searched in a world whose hidden cards are redealt ([`Engine::redeal`]), where every
-    /// seat plays its lands and spells in simulations as the seat itself does.
+    /// Whether every seat plays its lands and spells in simulations as the seat itself does.
     pub fair: bool,
     /// How the evaluation weighs the coming turn's attacks.
     pub weights: Weights,
@@ -552,7 +551,13 @@ impl Search {
                 }
             }
         }
+        if let Some(no) = crate::loop_answer::declined(engine, decision) {
+            return no;
+        }
         match &decision.kind {
+            DecisionKind::Loop(options) => {
+                crate::loop_answer::simulated(engine.state(), player, options)
+            }
             DecisionKind::Priority(options)
                 if self.plays_left.get(player.index()).is_some_and(|n| *n > 0) =>
             {
