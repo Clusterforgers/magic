@@ -1350,6 +1350,7 @@ impl<'a> Walker<'a> {
             | Pred::Paired
             | Pred::EnteredThisTurn
             | Pred::SummoningSick
+            | Pred::Clread21NewToController
             | Pred::R114Enlisted
             | Pred::MilledThisTurn
             | Pred::DiscardedThisTurn

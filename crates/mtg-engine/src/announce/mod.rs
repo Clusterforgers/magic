@@ -419,6 +419,8 @@ pub(crate) struct Done {
     pub(crate) r112_choosers: Vec<PlayerId>,
     /// The opponent picked by position among those offered, waiting to be recorded.
     pub(crate) r112_picked: Option<usize>,
+    /// The player the controller picked to choose the modes, by position among those who could (`modes`).
+    pub(crate) clread21_mode_decider: Option<usize>,
     /// The life the cost modifiers add to the spell's cost, worked out with its total cost and paid with its other parts.
     pub(crate) modifier_life: u32,
     /// The Flagbearer pick of a target specification of several targets (`r5509_flagbearer`).
@@ -632,6 +634,7 @@ impl Pending {
         match answered {
             Answered::Modes(_) => Phase::Modes,
             Answered::Way(_) if self.done.asked == Some(Phase::Face) => Phase::Face,
+            Answered::Way(_) if self.done.asked == Some(Phase::Modes) => Phase::Modes,
             Answered::Way(_) | Answered::Number(_) | Answered::Assisted(_)
                 if self.done.asked == Some(Phase::Assist) =>
             {
@@ -699,6 +702,9 @@ impl Pending {
                 self.done.w2f_kind_picked = u8::try_from(pick).ok();
                 self.done.r110_picked = Some(pick);
                 self.done.r114_picked = Some(pick);
+            }
+            Answered::Way(pick) if wanted == Phase::Modes => {
+                self.done.clread21_mode_decider = Some(pick);
             }
             Answered::Way(pick) if wanted == Phase::Targets => self.done.r112_picked = Some(pick),
             Answered::Way(pick) if wanted == Phase::Payment => self.done.r114_rolled.push(pick),

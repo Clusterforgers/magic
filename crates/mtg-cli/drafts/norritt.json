@@ -25,7 +25,7 @@
                     { "Type": "Creature" },
                     { "Not": { "Subtype": "Wall" } },
                     { "ControlledBy": "ActivePlayer" },
-                    { "Not": "EnteredThisTurn" }
+                    { "Not": "Clread21NewToController" }
                   ]
                 }
               }

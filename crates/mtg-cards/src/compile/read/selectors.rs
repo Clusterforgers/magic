@@ -844,6 +844,10 @@ fn suffix_text_main(pred: &Pred, form: Form) -> Option<String> {
         Pred::ControlledBy(Ref::Triggering) => "that player controls".to_owned(),
         Pred::EnteredThisTurn => "that entered this turn".to_owned(),
         Pred::SummoningSick => "that has summoning sickness".to_owned(),
+        Pred::Clread21NewToController => {
+            "its controller hasn't controlled continuously since the beginning of the turn"
+                .to_owned()
+        }
         Pred::MilledThisTurn => "that was milled this turn".to_owned(),
         Pred::DiscardedThisTurn => "that was discarded this turn".to_owned(),
         Pred::DrawnThisTurn => "drawn this turn".to_owned(),

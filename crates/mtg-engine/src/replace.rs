@@ -2342,14 +2342,7 @@ impl Pass<'_> {
                 continue;
             };
             if slot.applied.contains(&origin)
-                || (shield.once
-                    && self.spent.contains(&effect.id)
-                    && (matches!(
-                        shield.instead,
-                        Some(ReplaceBy::Instead(_) | ReplaceBy::Redirect { .. })
-                    ) || !shield.then.is_empty()
-                        || shield.left.is_some()
-                        || self.next_source.get(&effect.id) != Some(source)))
+                || self.clread21_time_over(effect.id, shield, *source)
                 || !self.shield_covers(effect, shield, *source, *target)?
             {
                 continue;
@@ -3077,7 +3070,10 @@ impl Pass<'_> {
             (ReplaceBy::RedirectUpTo { most, .. }, Unit::Damage { .. }) => {
                 self.r6f_redirect_up_to(at, candidate, *most, applied);
             }
-            (ReplaceBy::Redirect { .. }, Unit::Damage { .. }) => {
+            (ReplaceBy::Redirect { .. }, Unit::Damage { source, .. }) => {
+                if let Origin::Shield(id) = candidate.origin {
+                    self.next_source.entry(id).or_insert(*source);
+                }
                 self.end_once_shield(candidate);
                 self.r6f_redirect_up_to(at, candidate, u32::MAX, applied);
             }
@@ -5036,6 +5032,7 @@ fn zone_word(zone: Zone) -> &'static str {
 }
 
 mod clread19_redirect;
+mod clread21_next_time;
 mod clread7_barred;
 mod copied_counters;
 mod cost_counters;

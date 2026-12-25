@@ -229,7 +229,10 @@ impl<'a> Reader<'a> {
             Effect::ChangeTargets { what, to, .. } => {
                 if matches!(
                     to,
-                    NewTargets::Another | NewTargets::Choose | NewTargets::One
+                    NewTargets::Another
+                        | NewTargets::Clread22AnotherCreature
+                        | NewTargets::Choose
+                        | NewTargets::One
                 ) {
                     self.to(what, -3.0);
                 }

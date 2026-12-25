@@ -1,0 +1,656 @@
+=== Kamahl's Will: several creatures deal their damage as one event
+players 2
+bf 0 Forest*4; Grizzly Bears; Memnite
+bf 1 Ripjaw Raptor
+hand 0 Kamahl's Will
+do
+cast Kamahl's Will
+mode 1
+target Ripjaw Raptor
+settle
+damaged Ripjaw Raptor 3
+size hand 1 1
+=== Case of the Gateway Express: one damage from each, dealt at once
+players 2
+bf 0 Plains*3; Grizzly Bears; Memnite; Hill Giant
+bf 1 Ripjaw Raptor
+hand 0 Case of the Gateway Express
+do
+cast Case of the Gateway Express
+settle
+target Ripjaw Raptor
+settle
+damaged Ripjaw Raptor 3
+size hand 1 1
+=== Moonlight Hunt: the Wolves of a draft strike at once too
+players 2
+bf 0 Forest*3; Fearless Pup*2
+bf 1 Ripjaw Raptor
+hand 0 Moonlight Hunt
+do
+cast Moonlight Hunt > Ripjaw Raptor
+settle
+size hand 1 1
+=== Two strikes are two events: each enrages
+players 2
+bf 0 Mountain*2
+bf 1 Ripjaw Raptor
+hand 0 Shock*2
+do
+cast Shock > Ripjaw Raptor
+settle
+cast Shock > Ripjaw Raptor
+settle
+size hand 1 2
+=== Withering Wisps: creatures and players are dealt damage by one event
+players 2
+bf 0 Withering Wisps; Snow-Covered Swamp
+bf 1 Ripjaw Raptor; Memnite
+do
+act Withering Wisps
+settle
+life 0 19
+life 1 19
+count 1 Memnite 0
+size hand 1 1
+=== Time Reaper: only a card of the player who was dealt damage
+players 3
+bf 0 Time Reaper; Plains*2
+bf 1 Memnite
+bf 2 Grizzly Bears
+hand 0 Swords to Plowshares*2
+do
+cast Swords to Plowshares > Grizzly Bears
+settle
+cast Swords to Plowshares > Memnite
+settle
+until Att
+attack Time Reaper>1
+settle
+until Dmg
+refuse target exile:Grizzly Bears
+target exile:Memnite
+settle
+life 0 23
+zone exile Grizzly Bears
+=== Meddle: the new target is a creature, never a player
+players 2
+at 4 1 Main1
+bf 0 Island*2; Grizzly Bears
+bf 1 Mountain; Hill Giant
+hand 0 Meddle
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Meddle > stack:Lightning Bolt
+settle
+target Hill Giant
+settle
+count 0 Grizzly Bears 1
+count 1 Hill Giant 0
+life 0 20
+life 1 20
+=== Meddle: with no other creature the target stays
+players 2
+at 4 1 Main1
+bf 0 Island*2; Grizzly Bears
+bf 1 Mountain
+hand 0 Meddle
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Meddle > stack:Lightning Bolt
+settle
+count 0 Grizzly Bears 0
+life 0 20
+life 1 20
+=== Meddle: a creature the spell can't target is no new target
+players 2
+at 4 1 Main1
+bf 0 Island*2; Grizzly Bears; Slippery Bogle
+bf 1 Mountain
+hand 0 Meddle
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Meddle > stack:Lightning Bolt
+settle
+count 0 Grizzly Bears 0
+count 0 Slippery Bogle 1
+=== Total War: a creature that came this turn is spared, haste or not
+players 2
+bf 0 Total War; Mountain*4; Grizzly Bears; Hill Giant
+hand 0 Goblin Guide; Memnite
+do
+cast Goblin Guide
+settle
+cast Memnite
+settle
+until Att
+attack Grizzly Bears>1
+settle
+count 0 Grizzly Bears 1
+count 0 Goblin Guide 1
+count 0 Memnite 1
+count 0 Hill Giant 0
+=== Total War: nothing is spared for having haste
+players 2
+bf 0 Total War; Goblin Guide; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+count 0 Goblin Guide 0
+=== Siren's Call: only what the player has controlled all turn is destroyed
+players 2
+at 4 1 Main1
+bf 0 Island; Hill Giant
+bf 1 Mountain*4; Grizzly Bears !t; Wall of Frost !t
+hand 0 Siren's Call
+hand 1 Goblin Guide; Memnite
+do
+cast Goblin Guide
+settle
+cast Memnite
+settle
+pass
+cast Siren's Call
+settle
+until End
+settle
+count 1 Grizzly Bears 0
+count 1 Wall of Frost 1
+count 1 Memnite 1
+count 0 Hill Giant 1
+=== Nettling Imp: not a creature that came this turn
+players 2
+at 4 1 Main1
+bf 0 Nettling Imp
+bf 1 Grizzly Bears
+hand 1 Memnite
+do
+cast Memnite
+settle
+pass
+refuse act Nettling Imp > Memnite
+target Grizzly Bears
+settle
+=== Mob Mentality: a Wall that attacks alone is not all the others
+players 2
+bf 0 Grizzly Bears; Mob Mentality !a0.0
+bf 0 Rolling Stones; Wall of Frost
+do
+until Att
+attack Wall of Frost>1
+settle
+pt Grizzly Bears 2/2
+=== Mob Mentality: X counts the Wall that attacks with them
+players 2
+bf 0 Grizzly Bears; Mob Mentality !a0.0
+bf 0 Rolling Stones; Wall of Frost; Hill Giant
+do
+until Att
+attack Grizzly Bears>1; Wall of Frost>1; Hill Giant>1
+settle
+pt Grizzly Bears 5/2
+=== Laquatus's Creativity: as many are discarded as were drawn
+players 2
+bf 0 Island*5
+hand 1 Shock*2
+lib 1 Forest*6
+hand 0 Laquatus's Creativity
+do
+cast Laquatus's Creativity > p1
+settle
+cards Shock; Shock
+settle
+zone hand 1 Forest; Forest
+size gy 1 2
+=== Book Burning: one player takes 6, no card is milled
+players 2
+bf 0 Mountain*2
+lib 1 Forest*8
+hand 0 Book Burning
+do
+cast Book Burning > p1
+settle
+n
+settle
+y
+settle
+life 1 14
+size lib 1 8
+=== Book Burning: no one does
+players 2
+bf 0 Mountain*2
+lib 1 Forest*8
+hand 0 Book Burning
+do
+cast Book Burning > p1
+settle
+n
+settle
+n
+settle
+life 1 20
+size lib 1 2
+=== Glarecaster: one shield for the creature and you, used up at once
+players 2
+bf 0 Glarecaster; Plains*6; Withering Wisps; Snow-Covered Swamp*3
+do
+act Glarecaster > p1
+settle
+act Withering Wisps
+settle
+life 0 20
+damaged Glarecaster 0
+life 1 17
+act Withering Wisps
+settle
+life 0 19
+damaged Glarecaster 1
+life 1 16
+=== Channel Harm: damage to you and to your permanents at once is one sum
+players 2
+at 4 1 Main1
+bf 0 Plains*6; Grizzly Bears
+bf 1 Withering Wisps; Snow-Covered Swamp; Ripjaw Raptor
+hand 0 Channel Harm
+do
+pass
+cast Channel Harm > Ripjaw Raptor
+settle
+act Withering Wisps
+settle
+y
+settle
+y
+settle
+life 0 20
+damaged Grizzly Bears 0
+damaged Ripjaw Raptor 3
+=== Awe Strike: all the damage a creature would deal at that time is prevented
+players 2
+at 4 1 Main1
+bf 0 Plains; Grizzly Bears; Memnite
+bf 1 Hill Giant
+hand 0 Awe Strike
+do
+until Att
+attack Hill Giant>0
+until Blk
+block Grizzly Bears>Hill Giant; Memnite>Hill Giant
+pass
+cast Awe Strike > Hill Giant
+settle
+until Dmg
+damage Grizzly Bears=2; Memnite=1
+settle
+count 0 Grizzly Bears 1
+count 0 Memnite 1
+life 0 23
+=== Flameskull: one of the two cards may be played
+players 2
+bf 0 Flameskull; Mountain*7
+lib 0 Shock; Mountain; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Flameskull
+settle
+can exile:Shock
+can exile:Flameskull
+cast exile:Flameskull
+settle
+count 0 Flameskull 1
+cannot exile:Shock
+=== Stomping Slabs: finds one of its name among the seven
+players 2
+bf 0 Mountain*3
+lib 0 Forest; Stomping Slabs; Forest*7
+hand 0 Stomping Slabs
+do
+cast Stomping Slabs > p1
+settle
+cards Forest; Stomping Slabs; Forest; Forest; Forest; Forest; Forest
+settle
+life 1 13
+=== Stomping Slabs: none of its name
+players 2
+bf 0 Mountain*3
+lib 0 Forest*9
+hand 0 Stomping Slabs
+do
+cast Stomping Slabs > p1
+settle
+life 1 20
+=== Dancing Sword: the creature is no Equipment
+players 2
+bf 0 Grizzly Bears; Dancing Sword !a0.0; Swamp*3; Memnite
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+y
+settle
+is Dancing Sword Creature
+is Dancing Sword Construct
+is Dancing Sword Artifact
+isnt Dancing Sword Equipment
+pt Dancing Sword 2/1
+=== Haunted Plate Mail: no Equipment until the turn ends
+players 2
+bf 0 Haunted Plate Mail
+do
+act Haunted Plate Mail
+settle
+is Haunted Plate Mail Creature
+isnt Haunted Plate Mail Equipment
+until 2.Main1
+is Haunted Plate Mail Equipment
+isnt Haunted Plate Mail Creature
+=== Kitesail Skirmisher: a creature that attacks the same planeswalker
+players 2
+bf 0 Kitesail Skirmisher; Hill Giant; Grizzly Bears; Memnite
+bf 1 Jace Beleren !l3; Chandra Nalaar !l3
+do
+until Att
+attack Kitesail Skirmisher>Jace Beleren; Hill Giant>Jace Beleren; Grizzly Bears>1; Memnite>Chandra Nalaar
+settle
+refuse target Grizzly Bears
+refuse target Memnite
+target Hill Giant
+settle
+=== Kitesail Skirmisher: a creature that attacks the same player
+players 2
+bf 0 Kitesail Skirmisher; Hill Giant; Grizzly Bears
+bf 1 Jace Beleren !l3
+do
+until Att
+attack Kitesail Skirmisher>1; Hill Giant>Jace Beleren; Grizzly Bears>1
+settle
+refuse target Hill Giant
+target Grizzly Bears
+settle
+=== Aladdin's Lamp: the draw replaced looks at as many cards as X was
+players 2
+bf 0 Aladdin's Lamp; Island*6
+hand 0 Divination
+lib 0 Forest; Shock; Mountain; Plains*4
+do
+act Aladdin's Lamp
+num 3
+settle
+cast Divination
+settle
+cards Mountain
+settle
+zone hand 0 Mountain; Plains
+=== Goblin Charbelcher
+players 2
+bf 0 Goblin Charbelcher; Plains*3
+lib 0 Shock; Opt; Forest; Island*4
+do
+act Goblin Charbelcher > p1
+settle
+cards Shock; Opt; Forest
+settle
+life 1 18
+=== Goblin Charbelcher: a Mountain doubles
+players 2
+bf 0 Goblin Charbelcher; Plains*3
+lib 0 Shock; Opt; Mountain; Island*4
+do
+act Goblin Charbelcher > p1
+settle
+cards Shock; Opt; Mountain
+settle
+life 1 16
+=== Lost in the Woods: a Forest takes the attacker out of combat
+players 2
+at 4 1 Main1
+bf 0 Lost in the Woods
+lib 0 Forest; Island*4
+bf 1 Hill Giant
+do
+until Att
+attack Hill Giant>0
+settle
+until Main2
+life 0 20
+=== Lost in the Woods: another card does not
+players 2
+at 4 1 Main1
+bf 0 Lost in the Woods
+lib 0 Island*4
+bf 1 Hill Giant
+do
+until Att
+attack Hill Giant>0
+settle
+until Main2
+life 0 17
+=== Invasion of Pyrulea: a land on top is drawn
+players 2
+bf 0 Forest*5; Island*2
+lib 0 Forest; Island*6
+hand 0 Invasion of Pyrulea // Gargantuan Slabhorn
+do
+cast Invasion of Pyrulea
+settle
+scry
+settle
+zone hand 0 Forest
+=== Disciple of Caelus Nin: what phased out stays out, of every player
+players 2
+bf 0 Plains*5; Hill Giant
+bf 1 Mountain*2; Grizzly Bears
+hand 0 Disciple of Caelus Nin
+do
+cast Disciple of Caelus Nin
+settle
+cards Hill Giant
+settle
+cards Grizzly Bears
+settle
+count 0 Plains 0
+count 1 Mountain 0
+until 2.Main1
+count 1 Mountain 0
+count 1 Grizzly Bears 1
+until 3.Main1
+count 0 Plains 0
+=== Misfortune: the caster picks the opponent who chooses the mode, who suffers it
+players 3
+bf 0 Island; Swamp; Mountain; Forest; Island
+bf 1 Hill Giant
+bf 2 Grizzly Bears; Serra Angel
+hand 0 Misfortune
+do
+cast Misfortune
+opt 1
+mode 1
+settle
+life 0 20
+life 1 20
+life 2 16
+count 1 Hill Giant 1
+count 2 Grizzly Bears 1
+on Serra Angel -1/-1 1
+on Hill Giant -1/-1 0
+=== Misfortune: a lone opponent chooses without a question to the caster
+players 2
+bf 0 Island; Swamp; Mountain; Forest; Island
+bf 1 Serra Angel
+hand 0 Misfortune
+do
+cast Misfortune
+mode 1
+settle
+life 1 16
+=== Insatiable Frugivore: the process again for each three cards exiled, and not with two left
+players 2
+bf 0 Swamp*4
+gy 0 Shock; Opt; Bitterblossom; Memnite; Forest; Island; Plains; Mountain
+hand 0 Insatiable Frugivore
+do
+cast Insatiable Frugivore
+settle
+y
+cards Shock; Opt; Bitterblossom
+settle
+y
+cards Memnite; Forest; Island
+settle
+n
+settle
+count 0 Food 3
+size gy 0 2
+=== Insatiable Frugivore: with two cards one Food is made
+players 2
+bf 0 Swamp*4
+gy 0 Shock; Opt
+hand 0 Insatiable Frugivore
+do
+cast Insatiable Frugivore
+settle
+n
+settle
+count 0 Food 1
+size gy 0 2
+=== Cultivator Colossus: a card and another pass for each land
+players 2
+bf 0 Forest*7
+lib 0 Island; Shock; Opt; Memnite
+hand 0 Cultivator Colossus; Plains
+do
+cast Cultivator Colossus
+settle
+y
+settle
+y
+settle
+count 0 Plains 1
+count 0 Island 1
+size lib 0 2
+=== Cultivator Colossus: declined, nothing is drawn
+players 2
+bf 0 Forest*7
+lib 0 Island; Shock; Opt; Memnite
+hand 0 Cultivator Colossus; Plains
+do
+cast Cultivator Colossus
+settle
+n
+settle
+count 0 Plains 0
+size lib 0 4
+=== Grindstone: two cards that share a color go on, two that do not end it
+players 2
+bf 0 Grindstone; Island*3
+lib 1 Shock; Lightning Bolt; Opt; Hill Giant; Shock; Shock; Shock; Shock
+do
+act Grindstone > p1
+settle
+size gy 1 4
+=== Grindstone: lands and artifacts share no color
+players 2
+bf 0 Grindstone; Island*3
+lib 1 Mountain; Mountain; Shock; Shock; Shock; Shock
+do
+act Grindstone > p1
+settle
+size gy 1 2
+=== Zimone and Dina: once more with eight lands, never a third time
+players 2
+bf 0 Zimone and Dina; Memnite; Forest*7
+lib 0 Shock; Shock; Shock; Shock; Shock
+hand 0 Island; Plains; Mountain
+do
+act Zimone and Dina
+settle
+cards Island
+settle
+cards Plains
+settle
+size lib 0 3
+size hand 0 3
+=== Zimone and Dina: with seven lands the process is done once
+players 2
+bf 0 Zimone and Dina; Memnite; Forest*6
+lib 0 Shock; Shock; Shock; Shock; Shock
+hand 0 Island; Plains; Mountain
+do
+act Zimone and Dina
+settle
+cards Island
+settle
+size lib 0 4
+size hand 0 3
+=== Sphinx's Tutelage: nonland cards of one color go on
+players 2
+bf 0 Sphinx's Tutelage; Island*6
+lib 0 Forest; Forest; Forest
+hand 0 Shock
+lib 1 Shock; Lightning Bolt; Opt; Hill Giant; Shock; Shock
+do
+act Sphinx's Tutelage
+settle
+cards Shock
+settle
+target p1
+settle
+size gy 1 4
+=== Hooded Hydra: five counters as it is turned face up
+players 2
+at 5 0 Main1
+bf 0 Island*3; Forest*5
+hand 0 Cloudform
+lib 0 Hooded Hydra; Forest*4
+do
+cast Cloudform
+settle
+faceup ?Hooded Hydra
+opt 0
+settle
+on Hooded Hydra +1/+1 5
+pt Hooded Hydra 5/5
+=== Bubble Smuggler: four counters as it is turned face up
+players 2
+at 5 0 Main1
+bf 0 Island*11
+hand 0 Cloudform; Bubble Smuggler
+lib 0 Bubble Smuggler; Forest*4
+do
+cast Cloudform
+settle
+faceup ?Bubble Smuggler
+opt 0
+settle
+on Bubble Smuggler +1/+1 4
+=== Crowd-Control Warden: a counter for each other creature, entering and turned face up
+players 2
+at 5 0 Main1
+bf 0 Island*3; Forest*5; Memnite; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Cloudform
+lib 0 Crowd-Control Warden; Forest*4
+do
+cast Cloudform
+settle
+faceup ?Crowd-Control Warden
+settle
+on Crowd-Control Warden +1/+1 2
+=== Crowd-Control Warden: entering
+players 2
+at 5 0 Main1
+bf 0 Forest*5; Plains*5; Memnite
+bf 1 Hill Giant
+hand 0 Crowd-Control Warden
+do
+cast Crowd-Control Warden
+opt 0
+settle
+on Crowd-Control Warden +1/+1 1

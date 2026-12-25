@@ -85,6 +85,8 @@ pub enum NewTargets {
     One,
     /// "Change the target ... The new target must be a player.": as `Another`, among the players only.
     AnotherPlayer,
+    /// "Change that spell's target to another creature.": as `Another`, among the creatures only.
+    Clread22AnotherCreature,
     /// "Reselect its target at random": the only target becomes a target chosen at random from among all its legal
     /// targets, the current one included (CR 115.7d).
     Random,

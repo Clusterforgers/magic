@@ -17,7 +17,8 @@
                   "Object": [
                     { "Type": "Creature" },
                     { "Not": { "Subtype": "Wall" } },
-                    { "ControlledBy": "ActivePlayer" }
+                    { "ControlledBy": "ActivePlayer" },
+                    { "Not": "Clread21NewToController" }
                   ]
                 }
               }

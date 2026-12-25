@@ -191,3 +191,17 @@ the number of targets or the divided amount of a "when you do" reads a name noth
 what a "dies" trigger saw leave is asked for by its past and found by nobody	CR 603.10a	next_of_kin cemetery_puca	2	engine: `Ref::Departed` reads the snapshots of the event
 a target card in a graveyard is looked for on the battlefield	CR 109.2a	the_spot_living_portal	1	validator (causes::shape)
 the permanent that gave the ability is asked for its controller after it is sacrificed	CR 608.2h	hold_for_ransom	1	validator (causes::shape)
+several objects that each deal damage deal it one after the other, so what is dealt damage sees several events	CR 120.4, 608.2c, 603.2c	kamahls_will nissas_judgment case_of_the_gateway_express moonlight_hunt	45	engine: a `RepeatEach` whose body is one `DealDamage` is one batch (`resolve/tree.rs`)
+"the next time damage would be dealt" covers one hit of the damage dealt at that time	CR 614.9, 615.7	mirrorwood_treefolk awe_strike glarecaster goblin_psychopath	15	engine: `replace/clread21_next_time.rs`
+damage to you and to your permanents is written as two shields, so "that much" is two amounts	CR 615.5	channel_harm comeuppance glarecaster	3	drafts: one shield over a `Union`
+"one of those cards" of two steps is looked for on the battlefield, so the clause does nothing	CR 109.2a	flameskull stomping_slabs	2	engine: `clread16_zones_of_named` reads an `AnyOf` of names
+X of the ability that made a shield is lost when the shield runs its steps	CR 107.3, 611.2c	aladdins_lamp	1	engine: `resolve/prim/r370_bound.rs` keeps the X and the kept numbers
+an Equipment that becomes a creature stays an Equipment though the text says it isn't one	CR 205.1b	dancing_sword haunted_plate_mail	2	drafts: `R2051RemoveSubtype`
+"attacking the same player or planeswalker" finds the player alone	CR 506.3	kitesail_skirmisher	1	engine: `AttackingPlayer` takes the planeswalker `Against` names
+"didn't control continuously since the beginning of the turn" is read from summoning sickness or entering, which haste and a change of control escape	CR 302.6	sirens_call total_war nettling_imp norritt arcums_whistle	5	drafts: `Pred::Clread21NewToController`
+a card "they own" of the player dealt damage may be any player's	CR 108.3, 603.7	time_reaper	1	drafts
+the new target of "to another creature" may be a player	CR 115.7	meddle quicksilver_dragon	2	engine: `NewTargets::Clread22AnotherCreature`
+"Permanents can't phase in" names the permanents of the battlefield, where nothing phased out is found	CR 702.26	disciple_of_caelus_nin	1	draft: the rule covers every player's permanents
+of several opponents who could choose a mode the first in turn order does	CR 700.2e	fatal_lore library_of_lat_nam misfortune	3	engine: `announce/modes.rs` asks the controller
+two damage steps of one sentence to a group and to someone else are two events	CR 120.4, 608.2c	pestilence crypt_rats breath_of_darigaaz	70	engine: `clread21_same_blow` in `resolve/tree.rs`
+a card put elsewhere in the library it is in loses the name the move gives it	CR 400.7	goblin_charbelcher lost_in_the_woods stomping_slabs	4	engine: `resolve/prim/moved_as.rs`

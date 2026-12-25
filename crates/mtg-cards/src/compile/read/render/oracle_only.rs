@@ -81,6 +81,8 @@ mod clread10_hands;
 mod clread10_until;
 mod clread17_mana_value_size;
 mod clread19_removed;
+mod clread21_face_up;
+mod clread21_repeats;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;
@@ -767,6 +769,11 @@ pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
     r304c_wordings::add(ability, texts);
 }
 
+/// Leaves out "repeat this process" where it would be about more or less than the steps repeated.
+pub(super) fn clread21_keep_process(ability: &Ability, texts: &mut Vec<String>) {
+    clread21_repeats::keep(ability, texts);
+}
+
 /// Adds the wordings of fix pass 9 and of round 7 (r7c), a search of your library and/or graveyard, fix20's "each
 /// player ..., then ..." join, rr1's lasting rules and passes over the targets, and pe1's permissions to play exiled cards.
 fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
@@ -796,6 +803,10 @@ fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
     clread9_idioms::add(ability, texts);
     pass(texts);
     rr1_passes::add(ability, texts);
+    pass(texts);
+    clread21_repeats::add(ability, texts);
+    pass(texts);
+    clread21_face_up::add(ability, texts);
     pass(texts);
     pe1_permissions::add(ability, texts);
     pass(texts);

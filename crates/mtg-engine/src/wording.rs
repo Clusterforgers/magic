@@ -226,6 +226,9 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::Not(inner) if negated(inner).is_some() => adjectives.extend(negated(inner)),
             Pred::EnteredThisTurn => tail.push("that entered this turn".to_owned()),
             Pred::SummoningSick => tail.push("with summoning sickness".to_owned()),
+            Pred::Clread21NewToController => tail.push(
+                "its controller hasn't controlled continuously since the turn began".to_owned(),
+            ),
             Pred::DiscardedThisTurn => tail.push("that was discarded this turn".to_owned()),
             Pred::MilledThisTurn => tail.push("that was milled this turn".to_owned()),
             Pred::DrawnThisTurn => tail.push("drawn this turn".to_owned()),

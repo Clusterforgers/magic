@@ -8,6 +8,7 @@ use mtg_core::card::CardType;
 
 use super::{ResolveError, Scope, Seen, zone_kind};
 use crate::announce::payments;
+use crate::choose::Target;
 use crate::combat::AttackTarget;
 use crate::keywords::suspend::time_counter;
 use crate::keywords::{OptionalKind, keywords_of};
@@ -82,9 +83,14 @@ impl Scope<'_> {
             Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
             Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
             Pred::AttackingPlayer(who) => {
-                let attacked = self.players(who)?;
-                matches!(self.mp6_attacked(reference, seen),
-                    Some(AttackTarget::Player(player)) if attacked.contains(&player))
+                match self.mp6_attacked(reference, seen) {
+                    Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
+                    Some(AttackTarget::Planeswalker(attacked)) => self
+                        .refs(who)?
+                        .iter()
+                        .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
+                    None => false,
+                }
             }
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?

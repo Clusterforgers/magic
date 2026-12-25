@@ -12,7 +12,13 @@
         {
           "Triggered": {
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
-            "targets": [{ "what": { "Object": [{ "Not": "FaceDown" }, { "In": "Exile" }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "Not": "FaceDown" }, { "OwnedBy": "Triggering" }, { "In": "Exile" }]
+                }
+              }
+            ],
             "effects": [
               {
                 "Move": {

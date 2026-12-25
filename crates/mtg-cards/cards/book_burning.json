@@ -1,0 +1,27 @@
+{
+  "oracle_id": "644a8946-4890-4c2b-978f-02eedc95b5ad",
+  "name": "Book Burning",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Book Burning",
+      "oracle_fingerprint": "4cf1f5854603a1eaf6ebb8e17bba7da4",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "Player" }],
+            "effects": [
+              {
+                "Pay": {
+                  "who": "EachPlayer",
+                  "cost": [{ "DamageToYou": 6 }],
+                  "unpaid": [{ "Mill": { "who": { "Target": 0 }, "count": 6 } }]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -257,7 +257,9 @@ fn drive(
     continues: bool,
 ) -> Result<(Inline, i64), ResolveError> {
     let mut resolving = Resolving::begin(object);
-    resolving.bindings.extend(bound.iter().cloned());
+    // What a shield fixed as it began is what a step before the first one bound: names, kept numbers and the X.
+    let start = resolving.position.clone();
+    crate::fold::step_done(&mut resolving, &start, bound, &[]).map_err(ResolveError::Invalid)?;
     let mut events = Vec::new();
     let mut steps = 0_usize;
     let mut moved = std::collections::BTreeSet::new();

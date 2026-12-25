@@ -737,6 +737,7 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
     said_again(&mut texts);
     super::clread5_enters_as::clread5_keep(ability, &mut texts);
+    oracle_only::clread21_keep_process(ability, &mut texts);
     texts
 }
 
@@ -2391,7 +2392,10 @@ fn is_imperative(effect: &Effect) -> bool {
                 | Effect::TurnFaceDown { .. }
                 | Effect::CopySpell { .. }
                 | Effect::ChangeTargets {
-                    to: NewTargets::Another | NewTargets::One | NewTargets::AnotherPlayer,
+                    to: NewTargets::Another
+                        | NewTargets::One
+                        | NewTargets::AnotherPlayer
+                        | NewTargets::Clread22AnotherCreature,
                     ..
                 }
         )

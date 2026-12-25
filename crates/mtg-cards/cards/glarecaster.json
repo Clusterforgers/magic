@@ -15,14 +15,7 @@
             "effects": [
               {
                 "Shield": {
-                  "when": { "Damage": { "to": "This" } },
-                  "by": { "Redirect": { "to": { "Target": 0 }, "next": true } },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "Shield": {
-                  "when": { "Damage": { "to": "You" } },
+                  "when": { "Damage": { "to": { "Union": ["This", "You"] } } },
                   "by": { "Redirect": { "to": { "Target": 0 }, "next": true } },
                   "duration": "UntilEndOfTurn"
                 }

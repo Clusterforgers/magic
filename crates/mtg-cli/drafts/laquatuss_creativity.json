@@ -12,23 +12,13 @@
             "targets": [{ "what": "Player" }],
             "effects": [
               {
-                "Draw": {
-                  "who": { "Target": 0 },
-                  "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
-                  "as": "drawn"
+                "Let": {
+                  "as": "cards",
+                  "amount": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] }
                 }
               },
-              {
-                "Discard": {
-                  "who": { "Target": 0 },
-                  "count": {
-                    "Sum": [
-                      { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
-                      { "Times": { "by": -1, "of": { "Bound": "drawn~moved" } } }
-                    ]
-                  }
-                }
-              }
+              { "Draw": { "who": { "Target": 0 }, "count": { "Bound": "cards" } } },
+              { "Discard": { "who": { "Target": 0 }, "count": { "Bound": "cards" } } }
             ]
           }
         }
