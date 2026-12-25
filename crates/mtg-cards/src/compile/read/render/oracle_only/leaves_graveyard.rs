@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::refs::{Pred, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 
@@ -27,13 +28,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.starts_with("Whenever ") && text.contains(" dies, "))
-        .map(|text| {
-            text.replacen(
-                " dies, ",
-                " is put into a graveyard from the battlefield, ",
-                1,
-            )
-        })
+        .map(|text| text.swap_once(" dies, ", " is put into a graveyard from the battlefield, "))
         .collect();
     texts.extend(found);
 }

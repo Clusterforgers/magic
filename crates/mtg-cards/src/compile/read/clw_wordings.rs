@@ -5,6 +5,7 @@
 //! meaning (`clw_phrases`).
 
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The wordings of the ability under clw's rules.
 pub(super) fn clw_wordings(
@@ -63,7 +64,7 @@ fn is_sentence(text: &str) -> bool {
         "Choose ",
         "Until ",
     ];
-    let steps = text.split_once(": ").map_or(text, |(_, steps)| steps);
+    let steps = text.cut_once(": ").map_or(text, |(_, steps)| steps);
     // A cost has one colon, and an event names its player once.
     let joined_costs = text
         .split(['"', '\n'])

@@ -1,6 +1,7 @@
 //! Two objects returned to the hand in one sentence: "Return this creature and target creature you control to their
 //! owner's hand." The renderers write a sentence for each return.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::variants;
@@ -38,10 +39,10 @@ fn w8c_joined(text: &str) -> Option<Vec<String>> {
     let owner = " to its owner's hand.";
     let (first, second) = W8C_SECOND
         .iter()
-        .find_map(|opening| text.split_once(&format!("{owner}{opening}")))?;
+        .find_map(|opening| text.cut_once(&format!("{owner}{opening}")))?;
     let (head, one) = first
-        .split_once("Return ")
-        .or_else(|| first.split_once("return "))?;
+        .cut_once("Return ")
+        .or_else(|| first.cut_once("return "))?;
     let other = second.strip_suffix(owner)?;
     if one.contains('.') || other.contains('.') {
         return None;

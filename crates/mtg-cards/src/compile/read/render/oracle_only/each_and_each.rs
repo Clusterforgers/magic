@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 
 /// Adds the wordings of damage to each of two card types.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -20,9 +21,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let at = text.find(" damage to each ")? + " damage to each ".len();
+            let at = text.place_of(" damage to each ")? + " damage to each ".len();
             let (head, tail) = text.split_at(at);
-            let (first, rest) = tail.split_once(" or ")?;
+            let (first, rest) = tail.cut_once(" or ")?;
             let second = rest.split([' ', ',', '.']).next().unwrap_or("");
             (!first.contains(' ') && !second.is_empty())
                 .then(|| format!("{head}{first} and each {rest}"))

@@ -3,6 +3,7 @@
 //! upkeep trigger ("except it has "At the beginning of your upkeep, if this creature isn't a token, ..."") and "have
 //! equip {0} as long as ...".
 
+use crate::seek::Seek as _;
 use std::sync::Arc;
 
 use super::{c5_mr_swapped, c5_mr_twin};
@@ -50,7 +51,7 @@ fn c5_mr_unless_token(granted: &Ability) -> Vec<String> {
     c5_mr_twin(json.as_str(), C5_MR_NOT_TOKEN, "")
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ")?;
+            let (head, rest) = text.cut_once(", ")?;
             head.starts_with("At the beginning of ")
                 .then(|| format!("{head}, if ~ isn't a token, {rest}"))
         })

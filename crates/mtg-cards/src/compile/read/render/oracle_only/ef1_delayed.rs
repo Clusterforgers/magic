@@ -7,6 +7,7 @@
 //! `w4d_later`'s and `w5c_later`'s.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::twin_json::{inner_mut, lowered};
@@ -235,7 +236,7 @@ fn named_back(sentence: &str, name: &str) -> String {
     } else {
         format!("{name}'s")
     };
-    let text = sentence.replace("~'s", &possessive).replace('~', name);
+    let text = sentence.swap_all("~'s", &possessive).replace('~', name);
     if sentence.starts_with('~') {
         capitalized(&text)
     } else {

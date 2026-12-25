@@ -9,6 +9,7 @@ use crate::ability::CostChange;
 use crate::effect::{Effect, ValueKind};
 use crate::modify::{Duration, GameRule, Modification};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 use mtg_core::color::Color;
 
@@ -102,7 +103,7 @@ pub fn g10d_spell_cost_wordings(texts: &[String]) -> Vec<String> {
                 .iter()
                 .find_map(|lead| text.find(lead).map(|at| (at, lead.starts_with('U'))))?;
             let rest = &text[start + "until your next turn, ".len()..];
-            let end = rest.find(" to cast")? + " to cast".len();
+            let end = rest.place_of(" to cast")? + " to cast".len();
             let clause = &rest[..end];
             clause.contains(" cost {").then_some(())?;
             let mut chars = clause.chars();

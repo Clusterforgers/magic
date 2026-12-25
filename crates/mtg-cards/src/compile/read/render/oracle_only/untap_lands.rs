@@ -2,6 +2,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of an untap of up to some lands without the owner named.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -15,9 +16,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let at = text.find("ntap up to ")?;
+            let at = text.place_of("ntap up to ")?;
             let (head, tail) = text.split_at(at);
-            let tail = tail.replacen(" lands you control", " lands", 1);
+            let tail = tail.swap_once(" lands you control", " lands");
             (tail != text[at..]).then(|| format!("{head}{tail}"))
         })
         .collect();

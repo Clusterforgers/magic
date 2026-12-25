@@ -4,6 +4,7 @@
 //! creature an opponent controls. They don't untap during their controllers' next untap steps."
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -71,7 +72,7 @@ pub(super) fn gn1jg_wordings(
         return;
     };
     for text in written(&probe) {
-        let Some(at) = text.find("ntap ").filter(|at| *at > 0) else {
+        let Some(at) = text.place_of("ntap ").filter(|at| *at > 0) else {
             continue;
         };
         let head = &text[..at - 1];

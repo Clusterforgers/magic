@@ -6,6 +6,7 @@ use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// The texts of an ability with the group of a pump worded "each <group> gets" beside "<group> get".
 pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
@@ -45,11 +46,11 @@ pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
                     let from = format!("{plain} {many} ");
                     if text.contains(&from) {
                         let singular = text
-                            .replacen(&from, &format!("{each} {one} "), 1)
-                            .replacen(" and gain ", " and gains ", 1)
-                            .replacen(" and lose ", " and loses ", 1)
-                            .replacen(" and have ", " and has ", 1)
-                            .replacen(" and become ", " and becomes ", 1);
+                            .swap_once(&from, &format!("{each} {one} "))
+                            .swap_once(" and gain ", " and gains ")
+                            .swap_once(" and lose ", " and loses ")
+                            .swap_once(" and have ", " and has ")
+                            .swap_once(" and become ", " and becomes ");
                         found.push(singular);
                     }
                 }

@@ -2,6 +2,8 @@
 //! this creature have hexproof", "it gets +1/+1, has reach, and can't block", "whenever this creature attacks or blocks".
 //! Each sentence keeps the condition the printed one states for all, and is proven like a clause of its own.
 
+use crate::seek::Seek as _;
+
 /// The most sentences one clause is told apart into, and the most ways that are tried.
 const MOST: usize = 6;
 const WAYS: usize = 48;
@@ -111,7 +113,7 @@ fn lead(text: &str) -> (&str, &str) {
 fn subject(main: &str) -> Option<&str> {
     VERBS
         .iter()
-        .filter_map(|verb| main.find(&format!(" {verb}")))
+        .filter_map(|verb| main.place_of(&format!(" {verb}")))
         .min()
         .map(|at| &main[..at])
         .filter(|subject| !subject.is_empty() && !subject.contains([',', '"', '.']))
@@ -214,7 +216,7 @@ fn predicates(text: &str) -> Vec<Vec<String>> {
                     )
                 }
                 Some(&"its ") => format!("{who}'s {}", &words["its ".len()..]),
-                Some(_) => words.replace("to block it do so", &format!("to block {who} do so")),
+                Some(_) => words.swap_all("to block it do so", &format!("to block {who} do so")),
             };
             sentence(&format!("{head}{words}{shared}"))
         });
@@ -236,7 +238,7 @@ fn agreed(text: &str) -> String {
     ];
     let (head, main) = lead(text);
     let main = if one.iter().any(|start| main.starts_with(start)) {
-        main.replacen(" have ", " has ", 1)
+        main.swap_once(" have ", " has ")
     } else {
         main.to_owned()
     };
@@ -276,7 +278,7 @@ fn phrase_after(text: &str) -> Option<usize> {
     if let Some(one) = alone.iter().find(|one| text.starts_with(**one)) {
         return Some(one.len());
     }
-    let end = text.find(" you control")?;
+    let end = text.place_of(" you control")?;
     let nouns = &text[..end];
     (nouns.split(' ').count() <= 4 && !nouns.contains([',', '.', '"']))
         .then_some(end + " you control".len())
@@ -316,7 +318,7 @@ fn two_bans(text: &str) -> Vec<Vec<String>> {
                 continue;
             }
             // "Can't attack, block, or crew Vehicles": what stays together is a list of two.
-            let first = said[..at].replace(", ", " or ");
+            let first = said[..at].swap_all(", ", " or ");
             found.push(vec![
                 sentence(&format!("{head}{first}")),
                 sentence(&format!("{head}{after}")),
@@ -356,7 +358,7 @@ fn keywords_if(text: &str) -> Vec<Vec<String>> {
         .collect();
     let mut told = Vec::new();
     for part in &parts {
-        let Some((what, when)) = part.split_once(" if ") else {
+        let Some((what, when)) = part.cut_once(" if ") else {
             return Vec::new();
         };
         let color = when.strip_prefix("it's ").zip(who.strip_prefix("Each "));
@@ -376,8 +378,8 @@ fn costs_and_mana(text: &str) -> Vec<Vec<String>> {
     let text = text.trim_end_matches('.');
     let less = " less to cast if ";
     if let Some((first, second)) = text
-        .split_once(" and {")
-        .or_else(|| text.split_once(". It also costs {"))
+        .cut_once(" and {")
+        .or_else(|| text.cut_once(". It also costs {"))
         && first.starts_with("This spell costs {")
         && first.contains(less)
         && second.contains(less)
@@ -394,7 +396,7 @@ fn costs_and_mana(text: &str) -> Vec<Vec<String>> {
         let told: Option<Vec<String>> = lands
             .split(", ")
             .map(|part| {
-                let (land, mana) = part.strip_prefix("and ").unwrap_or(part).split_once(" produce ")?;
+                let (land, mana) = part.strip_prefix("and ").unwrap_or(part).cut_once(" produce ")?;
                 let land = if land == "Plains" { land } else { land.strip_suffix('s')? };
                 let a = if land.starts_with('I') { "an" } else { "a" };
                 Some(format!(
@@ -423,11 +425,11 @@ fn sentences(text: &str) -> Option<Vec<String>> {
     for part in &mut parts[1..] {
         let (head, main) = lead(part);
         let head = head
-            .replace(
+            .swap_all(
                 "s long as it's ",
                 &format!("s long as {} is ", who.to_lowercase()),
             )
-            .replace(" they're ", &format!(" {} are ", who.to_lowercase()));
+            .swap_all(" they're ", &format!(" {} are ", who.to_lowercase()));
         let started = !head.is_empty();
         let main = ["It ", "it ", "They ", "they ", "Its ", "its "]
             .iter()
@@ -494,7 +496,7 @@ pub(super) fn apart(text: &str) -> Vec<Vec<String>> {
         for way in std::iter::once(way.clone()).chain(more) {
             let way: Vec<String> = way
                 .iter()
-                .map(|told| told.replace(" an additional +", " +"))
+                .map(|told| told.swap_all(" an additional +", " +"))
                 .collect();
             if (2..=MOST).contains(&way.len()) && !found.contains(&way) {
                 found.push(way);
@@ -508,7 +510,7 @@ pub(super) fn apart(text: &str) -> Vec<Vec<String>> {
 /// A clause with "Otherwise" as two sentences under the same condition: the second is true of the ability whose condition
 /// is that of the first, denied.
 pub(super) fn otherwise(text: &str) -> Option<[String; 2]> {
-    let (first, second) = text.split_once(". Otherwise, ")?;
+    let (first, second) = text.cut_once(". Otherwise, ")?;
     let (head, main) = lead(first);
     let who = subject(main)?;
     let when = tail(first).unwrap_or_default();

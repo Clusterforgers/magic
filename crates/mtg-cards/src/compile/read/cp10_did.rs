@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Map, Value, json};
 
 use crate::ability::Ability;
@@ -210,7 +211,7 @@ fn if_you_do(
     let mut out = Vec::new();
     for text in written(&twin).into_iter().take(CP10_DID_TEXTS) {
         for said in &steps {
-            let Some(found) = text.find(&format!(". {said}")) else {
+            let Some(found) = text.place_of(&format!(". {said}")) else {
                 continue;
             };
             out.extend(after_if_you_do(&text[..found], &text[found + 2..]));

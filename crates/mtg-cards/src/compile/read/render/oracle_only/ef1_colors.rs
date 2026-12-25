@@ -7,6 +7,7 @@
 //! words: the size comes first, then the color, the types, the keywords and the abilities in quotes.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use serde_json::json;
@@ -137,7 +138,7 @@ pub(super) fn add(
 fn sentence(text: &str, said: &str, predicate: &str) -> String {
     let replaced = text.replacen(said, predicate, 1);
     if predicate.ends_with(".\"") {
-        replaced.replace(".\".", ".\"")
+        replaced.swap_all(".\".", ".\"")
     } else {
         replaced
     }

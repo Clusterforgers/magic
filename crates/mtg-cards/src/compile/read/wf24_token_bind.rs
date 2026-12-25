@@ -3,6 +3,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::token_binds::TOKENS;
@@ -229,17 +230,17 @@ pub(super) fn wf24_and_attach(texts: &mut Vec<String>) {
     let mut joined: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(" token. Attach ~ to it"))
-        .map(|text| text.replacen(" token. Attach ~ to it", " token and attach ~ to it", 1))
+        .map(|text| text.swap_once(" token. Attach ~ to it", " token and attach ~ to it"))
         .collect();
     joined.extend(
         texts
             .iter()
             .filter(|text| {
-                text.split_once(" enters, ")
+                text.cut_once(" enters, ")
                     .is_some_and(|(head, _)| !head.contains('~'))
                     && text.ends_with(" attach ~ to it.")
             })
-            .map(|text| text.replacen(" attach ~ to it.", " attach ~ to that creature.", 1)),
+            .map(|text| text.swap_once(" attach ~ to it.", " attach ~ to that creature.")),
     );
     // "You may have each opponent lose 1 life": a choice of yours about what other players do.
     joined.extend(
@@ -247,10 +248,9 @@ pub(super) fn wf24_and_attach(texts: &mut Vec<String>) {
             .iter()
             .filter(|text| text.contains(", you may each other player loses "))
             .map(|text| {
-                text.replacen(
+                text.swap_once(
                     ", you may each other player loses ",
                     ", you may have each opponent lose ",
-                    1,
                 )
             }),
     );
@@ -259,7 +259,7 @@ pub(super) fn wf24_and_attach(texts: &mut Vec<String>) {
         texts
             .iter()
             .filter(|text| text.starts_with("Whenever ~ attacks") && text.contains(", double ~'s "))
-            .map(|text| text.replacen(", double ~'s ", ", double its ", 1)),
+            .map(|text| text.swap_once(", double ~'s ", ", double its ")),
     );
     // "At the beginning of the upkeep of enchanted creature's controller, put a -1/-1 counter on that creature."
     joined.extend(texts.iter().filter_map(|text| {
@@ -267,7 +267,7 @@ pub(super) fn wf24_and_attach(texts: &mut Vec<String>) {
         rest.contains(" on enchanted creature").then(|| {
             format!(
                 "{UPKEEP}{}",
-                rest.replace(" on enchanted creature", " on that creature")
+                rest.swap_all(" on enchanted creature", " on that creature")
             )
         })
     }));

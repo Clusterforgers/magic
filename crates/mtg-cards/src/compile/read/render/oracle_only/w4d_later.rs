@@ -3,6 +3,7 @@
 //! return that card to the battlefield under your control." The sentence is the trigger and effects of the delayed
 //! trigger written as an ability of their own, the object it waits for written as `~` and then named back.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::twin_json::lowered;
@@ -194,7 +195,7 @@ fn named_back(text: &str, name: &str) -> String {
     } else {
         format!("{name}'s")
     };
-    text.replace("~'s", &possessive).replace('~', name)
+    text.swap_all("~'s", &possessive).replace('~', name)
 }
 
 /// The heads of the delayed trigger: "At the beginning of the next end step, ", "When ~ dies this turn, ".
@@ -247,7 +248,7 @@ fn bodies(effects: &[Value]) -> Vec<String> {
     let others: Vec<String> = texts
         .iter()
         .filter(|text| text.contains("each other creature"))
-        .map(|text| text.replace("each other creature", "each creature other than ~"))
+        .map(|text| text.swap_all("each other creature", "each creature other than ~"))
         .collect();
     texts.extend(others);
     texts

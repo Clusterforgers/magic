@@ -21,6 +21,7 @@ use crate::compile::read::selectors::{Form, phrase_text};
 use crate::compile::read::triggers::condition_text;
 use crate::cost::{Cost, CostItem};
 use crate::refs::{Pred, Selector, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Adds the wordings of the shapes this family writes.
@@ -70,7 +71,7 @@ fn conditioned(ability: &Ability) -> Vec<String> {
     for text in crate::compile::written_variants(&plain) {
         for said in &conditions {
             if text.starts_with("If ")
-                && let Some((head, rest)) = text.split_once(", ")
+                && let Some((head, rest)) = text.cut_once(", ")
                 && head.contains(" would ")
             {
                 texts.push(format!("{head} while {said}, {rest}"));
@@ -124,7 +125,7 @@ fn at_random(ability: &Ability) -> Vec<String> {
     crate::compile::written_variants(&plain)
         .into_iter()
         .filter(|text| text.matches(&said).count() == 1)
-        .map(|text| text.replacen(&said, &format!("target {noun} chosen at random "), 1))
+        .map(|text| text.swap_once(&said, &format!("target {noun} chosen at random ")))
         .collect()
 }
 
@@ -243,9 +244,9 @@ fn either_color_tapped(ability: &Ability) -> Vec<String> {
     crate::compile::written_variants(&rebuilt)
         .into_iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(": ")?;
+            let (head, rest) = text.cut_once(": ")?;
             (head.starts_with("Tap ") && head.matches(&said).count() == 1).then(|| {
-                let head = head.replacen(&said, &format!(" {first} and/or {second} creatures"), 1);
+                let head = head.swap_once(&said, &format!(" {first} and/or {second} creatures"));
                 format!("{head}: {rest}")
             })
         })
@@ -443,9 +444,9 @@ fn another_player(ability: &Ability) -> Vec<String> {
         .into_iter()
         .filter(|text| text.matches("target player").count() == 1)
         .filter_map(|text| {
-            let (head, body) = text.split_once(", ")?;
+            let (head, body) = text.cut_once(", ")?;
             body.starts_with('~').then(|| {
-                let body = body.replacen("target player", "the chosen player", 1);
+                let body = body.swap_once("target player", "the chosen player");
                 format!("{head}, choose another target player. {body}")
             })
         })

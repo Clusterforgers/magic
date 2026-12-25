@@ -7,6 +7,7 @@ use super::bare::with_effects;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a trigger that destroys the dealer of the damage.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -47,6 +48,6 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         variants(&plain)
             .iter()
             .filter(|text| text.contains("destroy ~"))
-            .map(|text| text.replacen("destroy ~", "destroy that creature", 1)),
+            .map(|text| text.swap_once("destroy ~", "destroy that creature")),
     );
 }

@@ -4,6 +4,7 @@
 //! it. "It deals that much damage" after "Whenever a creature you control deals damage" is said of that creature, never of the
 //! card with the ability. The writers word any of these on their way to another, so the wordings are judged once they are all written.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -88,8 +89,8 @@ fn keep_if(ability: &Ability, written: fn(&Ability) -> Vec<String>, texts: &mut 
 
 /// Whether the wording says a condition right after the event of its trigger: "When ~ enters, if C, X.".
 fn after_event(text: &str) -> bool {
-    let start = text.split_once(" — ").map_or(text, |(_, rest)| rest);
-    let sentence = start.split_once(". ").map_or(start, |(first, _)| first);
+    let start = text.cut_once(" — ").map_or(text, |(_, rest)| rest);
+    let sentence = start.cut_once(". ").map_or(start, |(first, _)| first);
     ["When ", "Whenever ", "At the "]
         .iter()
         .any(|opening| sentence.starts_with(opening))

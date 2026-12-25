@@ -5,6 +5,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Condition;
 
@@ -97,7 +98,7 @@ fn each_opponent_attacked(ability: &Ability) -> Vec<String> {
     }
     let mut found = Vec::new();
     for text in super::render::written_variants(&plain) {
-        let Some((head, rest)) = text.split_once(", create ") else {
+        let Some((head, rest)) = text.cut_once(", create ") else {
             continue;
         };
         let Some(token) = rest.strip_suffix(" that's tapped and attacking.") else {
@@ -144,10 +145,10 @@ fn anthem_wordings(text: &str) -> Vec<String> {
 
 /// "that's a Cat, an Elemental, or a Beast" as "that's a Cat, Elemental, or Beast".
 fn bare_list(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("that's ")?;
-    let (list, tail) = rest.split_once(" gets ").map_or_else(
+    let (head, rest) = text.cut_once("that's ")?;
+    let (list, tail) = rest.cut_once(" gets ").map_or_else(
         || {
-            rest.split_once(" get ")
+            rest.cut_once(" get ")
                 .map(|(l, t)| (l, format!(" get {t}")))
         },
         |(l, t)| Some((l, format!(" gets {t}"))),
@@ -187,12 +188,12 @@ fn subtype_items(list: &str) -> Option<Vec<(&str, &str)>> {
 /// control get +1/+1.": two subtypes, and "has" after it as "have".
 fn plural_group(text: &str) -> Option<String> {
     let rest = text.strip_prefix("Each other creature you control that's ")?;
-    let (list, tail) = rest.split_once(" gets ")?;
+    let (list, tail) = rest.cut_once(" gets ")?;
     let items = subtype_items(list)?;
     let [(_, first), (_, second)] = items.as_slice() else {
         return None;
     };
-    let tail = tail.replace(" and has ", " and have ");
+    let tail = tail.swap_all(" and has ", " and have ");
     Some(format!(
         "Other {first} and {second} creatures you control get {tail}"
     ))

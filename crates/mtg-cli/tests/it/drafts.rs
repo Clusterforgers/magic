@@ -25,6 +25,9 @@ use mtg_cli::drafts::{self, DraftItem, DraftMeta, FIXTURES, Misfit, misfits_prov
 use mtg_cli::w2a_promote::fixture::{w2a_oracle_cards, w2a_records};
 use mtg_import::scryfall::{CardRecord, cards, cards_jsonl};
 use mtg_testkit::corpus::printed_card;
+use serde::{Deserialize, Serialize};
+
+use crate::kept::{Kept, Known, digest};
 
 /// The drafts directory of this crate.
 pub fn dir() -> PathBuf {
@@ -299,10 +302,20 @@ fn shape_problems(
     (problems, hash)
 }
 
-/// On the slow list, so `scripts/check.sh affected` and `all` run it: a few drafts whose wordings explode hold it for
-/// minutes (`docs/performance.md`, Profile).
-#[test]
-fn the_checker_marks_every_draft_unchecked_and_completes_it_as_written() {
+/// How many tests a walk over every draft is cut into, so that the runner spreads it over the cores: a test takes its
+/// part as `#[values(0, 1, ..)] part: usize`.
+pub const PARTS: usize = 24;
+
+/// On the slow list, so `scripts/check.sh affected`, `release` and `all` run it. A draft is judged again only when
+/// something its verdict hangs on changed (`common/kept.rs` of `mtg-cards`).
+#[rstest::rstest]
+fn the_checker_marks_every_draft_unchecked_and_completes_it_as_written(
+    #[values(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+    )]
+    part: usize,
+) {
+    assert!(part < PARTS);
     let (items, mut problems) = items();
     let library = builtin::library().unwrap();
     let names = names_of(items);
@@ -312,14 +325,14 @@ fn the_checker_marks_every_draft_unchecked_and_completes_it_as_written() {
         names: &names,
         known: &mtg_cli::w2a_promote::w2a_known_names(library),
         caps: &caps,
+        kept: Kept::of("drafts", include_str!("drafts.rs")),
+        found: Known::new(&names),
+        runs: digest(&[format!("{caps:?}")]),
     };
     let metas = metas(items);
-    let jobs: Vec<_> = items.iter().zip(&metas).collect();
-    problems.extend(
-        par_map(&jobs, |&(item, meta)| checker_problems(item, meta, &judge))
-            .into_iter()
-            .flatten(),
-    );
+    for (item, meta) in items.iter().zip(&metas).skip(part).step_by(PARTS) {
+        problems.extend(checker_problems(item, meta, &judge));
+    }
     assert!(problems.is_empty(), "{}", by_slug(problems));
 }
 
@@ -330,33 +343,76 @@ struct Judge<'a> {
     names: &'a BTreeSet<String>,
     known: &'a BTreeSet<String>,
     caps: &'a Caps,
+    /// The verdicts of earlier runs.
+    kept: Kept,
+    /// `names`, found in the texts of a draft.
+    found: Known<'a>,
+    /// A digest of `caps`.
+    runs: String,
+}
+
+/// What the checker finds with a draft, as it is kept between runs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Finding {
+    /// The word of the verdict.
+    verdict: String,
+    /// Whether a clause reads back as other text.
+    differs: bool,
+    /// Whether an ability is left that no clause stands for.
+    strays: bool,
+    /// The first problem of the rules.
+    problem: Option<String>,
+    /// Whether the checker completes the rules as they are written.
+    as_written: bool,
+}
+
+/// What `check`, or `check_exact` for a draft judged as written, finds with the draft.
+fn finding(item: &Item, exact: bool, judge: &Judge) -> Finding {
+    let shown = serde_json::to_string(&item.printed).unwrap();
+    let named = judge.found.found_in(&[&item.text, &shown]);
+    let way = if exact { "exact" } else { "repaired" };
+    let inputs = [way, &item.text, &shown, &named, &judge.runs];
+    judge.kept.verdict(&item.slug, &inputs, || {
+        let checker = if exact { check_exact } else { check };
+        let report = checker(
+            &item.text,
+            &item.printed,
+            judge.library,
+            judge.names,
+            judge.caps,
+        );
+        for name in report.rules.iter().flat_map(named_cards) {
+            let name = name.to_lowercase();
+            assert!(
+                !judge.names.contains(&name) || named.lines().any(|line| line == name),
+                "{}: `{name}` is not in the key of the verdict",
+                item.slug
+            );
+        }
+        Finding {
+            verdict: report.verdict().word().to_owned(),
+            differs: report
+                .clauses
+                .iter()
+                .any(|clause| matches!(clause.state, ClauseState::Differs { .. })),
+            strays: !report.strays.is_empty(),
+            problem: report.problems.first().map(ToString::to_string),
+            as_written: report.rules.as_ref() == Some(&item.card),
+        }
+    })
 }
 
 /// The problems the checker finds with a draft: a verdict other than `Unchecked` (or the one its proof, a matched
 /// Forge translation or its `differs` mark allows), a clause that reads back as other text against its `differs` mark,
 /// or rules it completes differently.
 fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String> {
-    let Judge {
-        library,
-        names,
-        known,
-        caps,
-    } = *judge;
     let mut problems = Vec::new();
     let slug = &item.slug;
     let proof = proof_of(meta);
     let trusted = meta.source.as_deref() == Some("forge") && meta.oracle_matches;
     // A Forge draft is judged as written, as `promote --draft` and the offer judge it: a repair would change it.
-    let checker = if meta.source.as_deref() == Some("forge") {
-        check_exact
-    } else {
-        check
-    };
-    let report = checker(&item.text, &item.printed, library, names, caps);
-    let differs = report
-        .clauses
-        .iter()
-        .any(|clause| matches!(clause.state, ClauseState::Differs { .. }));
+    let found = finding(item, meta.source.as_deref() == Some("forge"), judge);
+    let differs = found.differs;
     // A draft that reads back as other text plays on, Unverified, once it is marked `differs`.
     if differs && !meta.differs {
         problems.push(format!(
@@ -364,37 +420,37 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
         ));
     }
     // An ability no clause is left for may carry the mark too: the checker calls the draft a mismatch for it.
-    if meta.differs && !differs && report.strays.is_empty() {
+    if meta.differs && !differs && !found.strays {
         problems.push(format!(
             "{slug}: marked `differs`, but every clause reads back: drop the mark"
         ));
     }
-    match report.verdict() {
+    let is = |verdict: Verdict| found.verdict == verdict.word();
+    match () {
         // A proved partial draft is accepted as `Partial`; the proof carries it.
-        Verdict::Accepted if proof.is_some() => {}
-        Verdict::Unchecked => {}
-        Verdict::Mismatch if trusted || meta.differs => {}
+        () if is(Verdict::Accepted) && proof.is_some() => {}
+        () if is(Verdict::Unchecked) => {}
+        () if is(Verdict::Mismatch) && (trusted || meta.differs) => {}
         // A draft that names a card with neither a corpus file nor a draft cannot join the corpus.
-        Verdict::Accepted
-            if mtg_cli::w2a_promote::w2a_names_outside(
-                library,
+        () if is(Verdict::Accepted)
+            && mtg_cli::w2a_promote::w2a_names_outside(
+                judge.library,
                 &item.card,
                 &item.printed,
-                known,
+                judge.known,
             ) => {}
-        Verdict::Accepted => problems.push(format!(
+        () if is(Verdict::Accepted) => problems.push(format!(
             "{slug}: the checker accepts it now: promote it as a corpus card and delete the draft"
         )),
-        other => problems.push(format!(
+        () => problems.push(format!(
             "{slug}: the checker finds it {}{}",
-            other.word(),
-            report
-                .problems
-                .first()
+            found.verdict,
+            found
+                .problem
                 .map_or(String::new(), |problem| format!(": {problem}"))
         )),
     }
-    if report.rules.as_ref() != Some(&item.card) {
+    if !found.as_written {
         problems.push(format!("{slug}: the checker completes it differently"));
     }
     problems

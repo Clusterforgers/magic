@@ -5,6 +5,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
+use crate::seek::Seek as _;
 
 /// A swap: the text the rules must hold, the renderers' words and the card's words.
 type Swap = (&'static str, &'static str, &'static str);
@@ -64,8 +65,8 @@ const SWAPS: [Swap; 10] = [
 
 /// "if you control no Pest creature tokens, create ..." as "if you don't control a Pest creature token, create ...".
 fn single_token(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(", if you control no ")?;
-    let (kind, tail) = rest.split_once(" creature tokens, ")?;
+    let (head, rest) = text.cut_once(", if you control no ")?;
+    let (kind, tail) = rest.cut_once(" creature tokens, ")?;
     let article = if kind.starts_with(['A', 'E', 'I', 'O', 'U']) {
         "an"
     } else {

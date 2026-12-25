@@ -12,6 +12,7 @@ use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::did::Action;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::{MoreCounters, ReplaceBy, TriggerPattern};
 use crate::value::{Amount, CounterKind};
 
@@ -43,7 +44,7 @@ fn r403_combat_pairs() -> impl Iterator<Item = (String, String)> {
 fn r403_it_twin(text: &str) -> Option<String> {
     let rest = text.strip_prefix("As long as ")?;
     let noun = R403_ATTACHED.iter().find(|noun| rest.starts_with(**noun))?;
-    let (condition, body) = rest.split_once(", it ")?;
+    let (condition, body) = rest.cut_once(", it ")?;
     Some(format!("As long as {condition}, {noun} {body}"))
 }
 
@@ -73,7 +74,7 @@ pub(super) fn r403_read(
         && let Some((joined, twin)) =
             r403_combat_pairs().find(|(joined, _)| text.contains(joined.as_str()))
     {
-        return read(&text.replacen(&joined, &twin, 1));
+        return read(&text.swap_once(&joined, &twin));
     }
     if kind == ClauseKind::Triggered
         && let Some((head, body)) = text.split_once(R403_HAS_COUNTERS)
@@ -123,16 +124,16 @@ fn r403_has_counters() -> crate::value::Condition {
 /// "As long as C, if X, R" as the twin "If X while C, R".
 fn r403_while_twin(text: &str) -> Option<String> {
     let rest = text.strip_prefix("As long as ")?;
-    let (condition, rest) = rest.split_once(", if ")?;
-    let (event, result) = rest.split_once(", ")?;
+    let (condition, rest) = rest.cut_once(", if ")?;
+    let (event, result) = rest.cut_once(", ")?;
     Some(format!("If {event} while {condition}, {result}"))
 }
 
 /// "If X while C, R" as "As long as C, if X, R".
 fn r403_as_long_as(text: &str) -> Option<String> {
     let rest = text.strip_prefix("If ")?;
-    let (head, result) = rest.split_once(", ")?;
-    let (event, condition) = head.split_once(" while ")?;
+    let (head, result) = rest.cut_once(", ")?;
+    let (event, condition) = head.cut_once(" while ")?;
     Some(format!("As long as {condition}, if {event}, {result}"))
 }
 
@@ -525,8 +526,8 @@ fn r403_same_counters() -> Effect {
 
 /// "your choice of a A, B, or C counter" as "your choice of a A counter, a B counter, or a C counter".
 fn r403_choice_twin(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("your choice of a ")?;
-    let (list, tail) = rest.split_once(" counter on ")?;
+    let (head, rest) = text.cut_once("your choice of a ")?;
+    let (list, tail) = rest.cut_once(" counter on ")?;
     let (leading, final_kind) = list.rsplit_once(", or ")?;
     let mut kinds: Vec<&str> = leading.split(", ").collect();
     kinds.push(final_kind);
@@ -599,8 +600,8 @@ fn r403_article(word: &str) -> &'static str {
 
 /// "your choice of a A counter, a B counter, or a C counter" as "your choice of a A, B, or C counter".
 fn r403_choice_joined(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("your choice of ")?;
-    let (list, tail) = rest.split_once(" counter on ")?;
+    let (head, rest) = text.cut_once("your choice of ")?;
+    let (list, tail) = rest.cut_once(" counter on ")?;
     let (leading, final_kind) = list.rsplit_once(" counter, or ")?;
     let mut kinds: Vec<&str> = leading.split(" counter, ").collect();
     kinds.push(final_kind);
@@ -621,9 +622,9 @@ fn r403_choice_joined(text: &str) -> Option<String> {
 
 /// "enters with A and B on it" read as the twin "enters with A on it" with the counters B besides.
 fn r403_also_read(text: &str, read: &impl Fn(&str) -> Option<Ability>) -> Option<Ability> {
-    let (head, rest) = text.split_once(" enters with ")?;
-    let (counted, tail) = rest.split_once(" on it")?;
-    let (first, more) = counted.split_once(" and ")?;
+    let (head, rest) = text.cut_once(" enters with ")?;
+    let (counted, tail) = rest.cut_once(" on it")?;
+    let (first, more) = counted.cut_once(" and ")?;
     let tokens = tokenize(more);
     let mut r = Reader::new(&tokens, false);
     let (kind, number) = super::counters::entering(&mut r)?;
@@ -673,7 +674,7 @@ pub(super) fn r403_wordings(
         for text in texts.iter() {
             for (joined, twin) in r403_combat_pairs() {
                 if text.contains(twin.as_str()) {
-                    more.push(text.replacen(&twin, &joined, 1));
+                    more.push(text.swap_once(&twin, &joined));
                 }
             }
         }
@@ -695,7 +696,7 @@ pub(super) fn r403_wordings(
             let Some(noun) = R403_ATTACHED.iter().find(|noun| rest.starts_with(**noun)) else {
                 continue;
             };
-            if let Some((condition, body)) = rest.split_once(&format!(", {noun} ")) {
+            if let Some((condition, body)) = rest.cut_once(&format!(", {noun} ")) {
                 more.push(format!("As long as {condition}, it {body}"));
             }
         }
@@ -755,10 +756,10 @@ fn r403_counter_wordings(
             also.clear();
         }
         for text in written(&twin) {
-            let Some((head, rest)) = text.split_once(" enters with ") else {
+            let Some((head, rest)) = text.cut_once(" enters with ") else {
                 continue;
             };
-            if let Some((first, tail)) = rest.split_once(" on it") {
+            if let Some((first, tail)) = rest.cut_once(" on it") {
                 more.push(format!(
                     "{head} enters with {first} and {words} on it{tail}"
                 ));
@@ -776,7 +777,7 @@ fn r403_counter_wordings(
             *intervening_if = None;
         }
         for text in written(&twin) {
-            if let Some((head, body)) = text.split_once(", ") {
+            if let Some((head, body)) = text.cut_once(", ") {
                 more.push(format!("{head}{R403_HAS_COUNTERS}{body}"));
             }
         }

@@ -8,6 +8,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
 use mtg_core::card::CardType;
@@ -717,7 +718,7 @@ pub(super) fn dt1_target_wordings(
             if text.matches(" to any target").count() != 1 {
                 continue;
             }
-            let new = text.replacen(" to any target", &format!(" to {said}"), 1);
+            let new = text.swap_once(" to any target", &format!(" to {said}"));
             if !texts.contains(&new) {
                 texts.push(new);
             }
@@ -842,11 +843,11 @@ pub(super) fn dt1_equal_wordings(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(" deals X damage to ") && text.contains(", where X is "));
     for text in worded.take(DT1_TAKE) {
-        let Some(at) = text.find(" deals X damage to ") else {
+        let Some(at) = text.place_of(" deals X damage to ") else {
             continue;
         };
         let rest = &text[at + " deals X damage to ".len()..];
-        let Some(comma) = rest.find(", where X is ") else {
+        let Some(comma) = rest.place_of(", where X is ") else {
             continue;
         };
         let recipient = &rest[..comma];

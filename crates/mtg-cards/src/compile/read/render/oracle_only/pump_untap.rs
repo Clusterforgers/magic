@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a group pumped until end of turn and untapped.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -26,9 +27,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "Until end of turn, each N W controls gets S. Then untap all Ns W controls" as "Ns W controls get S until end of
 /// turn. Untap them".
 fn grouped(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once("Until end of turn, each ")?;
-    let (pumped, rest) = rest.split_once(" gets ")?;
-    let (stats, rest) = rest.split_once(". Then untap all ")?;
+    let (head, rest) = text.cut_once("Until end of turn, each ")?;
+    let (pumped, rest) = rest.cut_once(" gets ")?;
+    let (stats, rest) = rest.cut_once(". Then untap all ")?;
     let controls = pumped.split_once(' ')?.1;
     let plural_group = rest.split_once(controls)?.0;
     let tail = rest.split_once(controls)?.1;

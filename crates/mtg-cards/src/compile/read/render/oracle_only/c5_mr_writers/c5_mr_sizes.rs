@@ -7,6 +7,7 @@
 use super::{c5_mr_swapped, c5_mr_twin, c5_mr_twin_all};
 use crate::ability::Ability;
 use crate::modify::Modification;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The size of the target doubled, and the +1/+1 the renderers write instead.
@@ -73,7 +74,7 @@ pub(super) fn add(ability: &Ability, json: &str, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("up to two target ") && text.ends_with('.'))
         .map(|text| {
-            let text = text.replacen("up to two target ", "up to X target ", 1);
+            let text = text.swap_once("up to two target ", "up to X target ");
             let head = text.strip_suffix('.').unwrap_or(&text);
             format!("{head}, where X is the number of times ~ was kicked.")
         })
@@ -84,9 +85,9 @@ pub(super) fn add(ability: &Ability, json: &str, texts: &mut Vec<String>) {
 /// "create ..., then it deals X damage to any target, where X is the number of ..." for "create .... Then ~ deals damage
 /// to any target equal to the number of ...", with "you create" opening the effects written "create".
 fn c5_mr_then_it_deals(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(". Then ~ deals damage to ")?;
-    let (target, count) = rest.split_once(" equal to the number of ")?;
-    let head = head.replacen(", you create ", ", create ", 1);
+    let (head, rest) = text.cut_once(". Then ~ deals damage to ")?;
+    let (target, count) = rest.cut_once(" equal to the number of ")?;
+    let head = head.swap_once(", you create ", ", create ");
     Some(format!(
         "{head}, then it deals X damage to {target}, where X is the number of {count}"
     ))
@@ -122,7 +123,7 @@ fn c5_mr_each_sum(ability: &Ability, texts: &mut Vec<String>) {
     let seconds = alone(second);
     let mut found = Vec::new();
     for text in alone(first) {
-        let Some((head, kind)) = text.split_once(" for each ") else {
+        let Some((head, kind)) = text.cut_once(" for each ") else {
             continue;
         };
         for other in &seconds {

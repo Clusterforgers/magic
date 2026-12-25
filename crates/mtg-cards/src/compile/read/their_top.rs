@@ -8,6 +8,7 @@ use super::tokens::Reader;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{EXILED, Effect};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// "exiles the top twenty cards of their library" after the subject `who`, a player other than you and the one of the
 /// event (whose wording is "exile the top card of that player's library").
@@ -62,9 +63,9 @@ fn possessive(text: &str) -> Option<String> {
     ]
     .into_iter()
     .find(|(written, ..)| text.contains(&format!("{written} exiles the top ")))?;
-    let at = text.find(&format!("{written} exiles the top "))?;
+    let at = text.place_of(&format!("{written} exiles the top "))?;
     let rest = &text[at + written.len() + " exiles ".len()..];
-    let end = rest.find(" of their library")?;
+    let end = rest.place_of(" of their library")?;
     Some(format!(
         "{}{verb} {} of {subject}'s library{}",
         &text[..at],

@@ -4,6 +4,7 @@
 use super::twin_variants;
 use crate::ability::Ability;
 use crate::refs::Pred;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The copy of the permanent of the event, and the copy of a sacrificed creature the renderers write.
@@ -31,17 +32,17 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let mut said = Vec::new();
     for text in twin_variants(ability, EVENT, SACRIFICED) {
         let text = text
-            .replace(
+            .swap_all(
                 ". Then this ability triggers only once each turn.",
                 ". Do this only once each turn.",
             )
-            .replace(
+            .swap_all(
                 " This ability triggers only once each turn.",
                 " Do this only once each turn.",
             );
-        said.push(text.replace("the sacrificed creature", "it"));
+        said.push(text.swap_all("the sacrificed creature", "it"));
         if let Some(kind) = &kind {
-            said.push(text.replace("the sacrificed creature", &format!("that {kind}")));
+            said.push(text.swap_all("the sacrificed creature", &format!("that {kind}")));
         }
     }
     texts.extend(said);

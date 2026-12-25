@@ -11,6 +11,7 @@
 //! - Creatures that attack the opponents and their planeswalkers stand as attacking creatures: "creatures attacking your
 //!   opponents and/or planeswalkers they control get +2/+0", never said of every attacking creature.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::selectors::{Form, phrase_text};
@@ -146,7 +147,7 @@ fn spent(value: &Value, written: fn(&Ability) -> Vec<String>) -> Option<Vec<Stri
             ),
             _ => return None,
         };
-        let text = text.replacen(&words.0, &words.1, 1);
+        let text = text.swap_once(&words.0, &words.1);
         // Another step that names artifacts could have taken the words of the count.
         (!text.contains(COUNTED.1)).then_some(text)
     };
@@ -167,7 +168,7 @@ fn attacking(value: &Value, written: fn(&Ability) -> Vec<String>) -> Option<Vec<
     });
     let plain: Ability = serde_json::from_value(plain).ok()?;
     let said = |text: String| {
-        let (before, after) = text.split_once("ttacking creatures ")?;
+        let (before, after) = text.cut_once("ttacking creatures ")?;
         let (head, first) = match before.strip_suffix('A') {
             Some(head) => (head, "Creatures"),
             None => (before.strip_suffix('a')?, "creatures"),
@@ -224,8 +225,8 @@ fn named(value: &Value, written: fn(&Ability) -> Vec<String>) -> Option<Vec<Stri
     };
     let said = |text: String| {
         let said = text
-            .replace(" with flying", &format!(" named {name}"))
-            .replace(" without flying", &format!(" not named {name}"));
+            .swap_all(" with flying", &format!(" named {name}"))
+            .swap_all(" without flying", &format!(" not named {name}"));
         (said != text && !said.to_lowercase().contains("flying")).then_some(said)
     };
     let ability: Ability = serde_json::from_value(plain.clone()).ok()?;
@@ -235,7 +236,7 @@ fn named(value: &Value, written: fn(&Ability) -> Vec<String>) -> Option<Vec<Stri
         let every = |text: String| {
             let text = said(text)?;
             (text.matches(" in your graveyard").count() == 1)
-                .then(|| text.replacen(" in your graveyard", " in each graveyard", 1))
+                .then(|| text.swap_once(" in your graveyard", " in each graveyard"))
         };
         texts.extend(written(&yours).into_iter().filter_map(every));
     }
@@ -341,7 +342,7 @@ fn distributed(value: &Value, written: fn(&Ability) -> Vec<String>) -> Option<Ve
         if text.matches(&on).count() != 1 {
             continue;
         }
-        if let Some((before, after)) = text.split_once(&on) {
+        if let Some((before, after)) = text.cut_once(&on) {
             distributing(before, after, &many, step.get("count")?, &mut said);
         }
     }
@@ -369,7 +370,7 @@ fn distributing(before: &str, after: &str, many: &str, count: &Value, said: &mut
     if many.contains(" and Vehicles") {
         among.push(format!(
             "any number of {}",
-            many.replacen(" and Vehicles", " and/or Vehicles", 1)
+            many.swap_once(" and Vehicles", " and/or Vehicles")
         ));
     }
     if let Some(fixed) = count.as_u64() {

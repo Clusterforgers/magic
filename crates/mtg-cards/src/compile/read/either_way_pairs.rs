@@ -7,6 +7,7 @@ use super::render::written_variants;
 use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::refs::Selector;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use serde_json::{Value, json};
 
@@ -78,7 +79,7 @@ fn fight_texts(named: &Ability, dealt: &Ability) -> Vec<String> {
         ) if what == blocking && against.0.is_empty() => written_variants(named)
             .into_iter()
             .filter_map(|text| {
-                let at = text.find(" attacks, ")?;
+                let at = text.place_of(" attacks, ")?;
                 Some(format!(
                     "{} attacks or blocks, {}",
                     &text[..at],
@@ -109,7 +110,7 @@ fn blocks_either(named: &Ability, kind: &Selector) -> Vec<String> {
     let mut texts = Vec::new();
     for text in written_variants(&stand) {
         let Some(at) = text
-            .find(" attacks, ")
+            .place_of(" attacks, ")
             .filter(|_| text.starts_with("Whenever "))
         else {
             continue;
@@ -118,8 +119,8 @@ fn blocks_either(named: &Ability, kind: &Selector) -> Vec<String> {
         texts.push(format!("{head}{body}"));
         // The event's creature is "it" after "attacks"; the sentence names it "that creature".
         let spoken = body
-            .replace(" it.", " that creature.")
-            .replace(" it ", " that creature ");
+            .swap_all(" it.", " that creature.")
+            .swap_all(" it ", " that creature ");
         if let Some(joined) = and_its_controller(&spoken).filter(|_| hits_both(named)) {
             texts.push(format!("{head}{joined}"));
         }
@@ -163,7 +164,7 @@ fn hits_both(ability: &Ability) -> bool {
 /// "~ deals 3 damage to that creature and 3 damage to that creature's controller." for the two blows the renderers
 /// write as two sentences.
 fn and_its_controller(body: &str) -> Option<String> {
-    let (first, second) = body.split_once(". Then ")?;
+    let (first, second) = body.cut_once(". Then ")?;
     let amount = first
         .strip_prefix("~ deals ")?
         .strip_suffix(" damage to that creature")?;

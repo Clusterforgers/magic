@@ -15,6 +15,7 @@ mod linked;
 mod manual;
 mod normalize;
 mod read;
+use crate::seek::Seek as _;
 pub(crate) use read::r116_is_reminder_token;
 pub use un34_sheets::sticker_keywords;
 pub(crate) use un34_sheets::sticker_line;
@@ -761,7 +762,7 @@ fn r116_first_and_last(face: &PrintedFace) -> Option<String> {
         _ => return None,
     };
     let short = format!("{first} {last}");
-    let text = face.oracle_text.replace(&face.name, "");
+    let text = face.oracle_text.swap_all(&face.name, "");
     text.match_indices(&short)
         .any(|(at, _)| {
             let before = text[..at].chars().next_back();
@@ -804,7 +805,7 @@ fn first_name(face: &PrintedFace) -> Option<String> {
         && first.chars().next().is_some_and(char::is_uppercase)
         && first.chars().count() > 2
         && !["The", "Der", "Die", "Los", "Las", "Les"].contains(&first);
-    let text = face.oracle_text.replace(&face.name, "");
+    let text = face.oracle_text.swap_all(&face.name, "");
     let alone = text.match_indices(first).any(|(at, _)| {
         let before = text[..at].chars().next_back();
         let after = &text[at + first.len()..];
@@ -877,7 +878,7 @@ pub fn creature_at(face: &PrintedFace) -> Option<i32> {
         .oracle_text
         .split("It's an artifact creature at ")
         .nth(1)
-        .and_then(|rest| rest.split_once("+.)"))
+        .and_then(|rest| rest.cut_once("+.)"))
         .and_then(|(number, _)| number.parse::<i32>().ok());
     if reminded.is_some() {
         return reminded;

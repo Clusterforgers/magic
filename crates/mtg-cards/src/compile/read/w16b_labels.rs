@@ -1,6 +1,8 @@
 //! Wordings of w16 that add no rule: ability words, the article "an", a creature type followed by "creature", the
 //! anaphoric "the creature's", and a subject or "Then" that opens a sentence the other side leaves out.
 
+use crate::seek::Seek as _;
+
 /// The text with each of the wordings below written one way.
 pub(super) fn normal(text: &str) -> String {
     let mut text = text.to_owned();
@@ -73,7 +75,7 @@ fn capital(word: &str) -> String {
 
 /// "Landfall \u{2014} Whenever a land enters, ..." as "Whenever a land enters, ...": an ability word says nothing.
 fn ability_word(text: &str) -> Option<String> {
-    let (label, rest) = text.split_once(" \u{2014} ")?;
+    let (label, rest) = text.cut_once(" \u{2014} ")?;
     ABILITY_WORDS
         .contains(&label.to_ascii_lowercase().as_str())
         .then(|| capital(rest))
@@ -290,7 +292,7 @@ fn pieces(text: &str) -> Vec<&str> {
 /// "Each player loses 2 life. You draw two cards." as "... Then draw two cards.", and ", you gain control" as ", gain
 /// control": the sentence is an order to its controller, and "Then" only orders the sentences.
 fn opening(original: &str) -> Option<String> {
-    let text = original.replace(", then ", ". ");
+    let text = original.swap_all(", then ", ". ");
     let mut out = String::with_capacity(text.len());
     let mut sentence = true;
     for piece in pieces(&text) {

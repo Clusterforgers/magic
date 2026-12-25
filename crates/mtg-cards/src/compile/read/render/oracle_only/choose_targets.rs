@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a doubling of counters on any number of targets that choose them first.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -16,7 +17,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (head, targets) = text.split_once(" each of any number of target ")?;
+            let (head, targets) = text.cut_once(" each of any number of target ")?;
             Some(format!(
                 "Choose any number of target {targets} {head} each of them."
             ))

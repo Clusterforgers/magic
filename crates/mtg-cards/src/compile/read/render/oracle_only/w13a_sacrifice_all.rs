@@ -2,6 +2,7 @@
 //! rules sacrifice as many as the group counts; the sacrifice is written for one ("sacrifice a non-Ogre creature you
 //! control") and the words are put in the plural.
 
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::w4d_parts::{parts, with_effects};
@@ -36,11 +37,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "sacrifice a non-Ogre creature you control" as "sacrifice all non-Ogre creatures you control".
 fn w13a_plural(text: &str) -> Option<String> {
-    let (lead, rest) = text.split_once("acrifice a ")?;
+    let (lead, rest) = text.cut_once("acrifice a ")?;
     if lead.ends_with("you s") {
         return None;
     }
-    let (kind, tail) = rest.split_once("creature ")?;
+    let (kind, tail) = rest.cut_once("creature ")?;
     if kind.contains(' ') && !kind.ends_with(' ') {
         return None;
     }

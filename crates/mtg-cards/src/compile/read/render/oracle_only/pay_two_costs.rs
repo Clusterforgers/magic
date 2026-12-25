@@ -5,6 +5,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Adds the wordings of a payment of mana and a fixed amount of life, from the wordings of the payment of the mana.
@@ -35,7 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             variants(&mana_only)
                 .iter()
                 .filter(|text| text.contains(&from))
-                .map(|text| text.replacen(&from, &to, 1)),
+                .map(|text| text.swap_once(&from, &to)),
         );
     }
 }

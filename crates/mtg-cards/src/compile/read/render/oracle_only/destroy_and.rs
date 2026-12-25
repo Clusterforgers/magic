@@ -5,6 +5,7 @@ use super::super::super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that join the destruction of a second group to the first with "and all".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -39,7 +40,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|text| text.contains(&sentence))
-                    .map(|text| text.replacen(&sentence, &joined, 1)),
+                    .map(|text| text.swap_once(&sentence, &joined)),
             );
         }
     }

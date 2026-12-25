@@ -3,6 +3,7 @@
 //! words of that comparison are swapped for the two qualities.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -48,7 +49,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     for text in wordings(&value) {
         if text.matches(&from).count() == 1 {
-            texts.push(text.replace(&from, &to));
+            texts.push(text.swap_all(&from, &to));
         }
     }
 }

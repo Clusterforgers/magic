@@ -2,6 +2,7 @@
 //! creature types until end of turn", "Until end of turn, it gets +1/+1 and becomes a Doctor."), and several targets
 //! are also "each of them".
 
+use crate::seek::Seek as _;
 use std::cmp::Reverse;
 
 /// The durations a sentence may close with, the longest first.
@@ -53,7 +54,10 @@ fn gn1j_parts<'a>(sentence: &'a str, subjects: &[String]) -> Option<Parts<'a>> {
     if body.contains(". ") {
         return None;
     }
-    let (opening, rest) = match body.strip_prefix("Until ").and_then(|_| body.find(", ")) {
+    let (opening, rest) = match body
+        .strip_prefix("Until ")
+        .and_then(|_| body.place_of(", "))
+    {
         Some(at) => body.split_at(at + 2),
         None => ("", body),
     };
@@ -118,7 +122,7 @@ pub(super) fn gn1j_joins(
         .map_or(("", head), |(before, sentence)| {
             (&head[..before.len() + 2], sentence)
         });
-    let (cost, sentence) = match sentence.split_once(": ") {
+    let (cost, sentence) = match sentence.cut_once(": ") {
         Some((cost, sentence)) if before.is_empty() && !cost.contains(". ") => {
             (&head[..cost.len() + 2], sentence)
         }

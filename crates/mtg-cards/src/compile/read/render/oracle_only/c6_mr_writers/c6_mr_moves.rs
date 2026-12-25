@@ -2,6 +2,7 @@
 //! "If you do, [one step] and [the next steps]", "Target player returns a ... card from their graveyard to their hand",
 //! "from your hand or graveyard onto the battlefield" and "you may play that card without paying its mana cost".
 
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use super::{c6_mr_name_after, c6_mr_swapped, c6_mr_twin_all, c6_mr_written};
@@ -133,7 +134,7 @@ fn c6_mr_their_card(json: &str, texts: &mut Vec<String>) {
     let Some(rest) = json.strip_prefix(C6_MR_THEIR_CARD) else {
         return;
     };
-    let Some((preds, tail)) = rest.split_once("]},\"as\":\"") else {
+    let Some((preds, tail)) = rest.cut_once("]},\"as\":\"") else {
         return;
     };
     let Some(name) = tail.get(..tail.find('"').unwrap_or(tail.len())) else {

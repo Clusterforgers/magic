@@ -8,6 +8,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The card itself, as "it" or by its name.
@@ -83,7 +84,7 @@ pub(super) fn add(texts: &mut Vec<String>) {
     // "..., you put a stun counter on target creature attacking you." is the older "..., choose target creature attacking
     // you. Put a stun counter on that creature."
     for text in texts.iter() {
-        let Some((head, rest)) = text.split_once(", you put ") else {
+        let Some((head, rest)) = text.cut_once(", you put ") else {
             continue;
         };
         if let Some(counters) = rest.strip_suffix(" on target creature that's attacking you.") {
@@ -95,7 +96,7 @@ pub(super) fn add(texts: &mut Vec<String>) {
     // A trigger about a spell alone names that spell, not "that spell or ability".
     for text in texts.iter() {
         if text.contains("target of a spell, that spell or ability's controller") {
-            found.push(text.replace(
+            found.push(text.swap_all(
                 "target of a spell, that spell or ability's controller",
                 "target of a spell, that spell's controller",
             ));

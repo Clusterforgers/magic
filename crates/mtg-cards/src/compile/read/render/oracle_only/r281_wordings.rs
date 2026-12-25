@@ -7,6 +7,7 @@ use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::effect::{Effect, NewTargets, Produce};
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use crate::spend::{SpecialAction, SpendFact, SpendFilter, SpendOn};
 use mtg_core::card::CardType;
 use mtg_core::card::Supertype;
@@ -20,10 +21,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 && text.contains(" cards revealed this way into your hand")
         })
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " cards revealed this way into your hand",
                 " cards from among them into your hand",
-                1,
             )
         })
         .collect();
@@ -32,10 +32,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.ends_with(": Shuffle enchanted creature into its owner's library."))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 ": Shuffle enchanted creature into its owner's library.",
                 ": Enchanted creature's owner shuffles it into their library.",
-                1,
             )
         })
         .collect();
@@ -85,10 +84,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 .iter()
                 .filter(|text| text.contains(": You may choose new targets for target "))
                 .map(|text| {
-                    text.replacen(
+                    text.swap_once(
                         ": You may choose new targets for target ",
                         ": You may change the targets of target ",
-                        1,
                     )
                 })
                 .collect();
@@ -152,7 +150,7 @@ fn costs_said(ability: &Ability, texts: &mut Vec<String>) {
     }
     let mut said = Vec::new();
     for text in variants(&plain) {
-        if let Some((head, rest)) = text.split_once(": ")
+        if let Some((head, rest)) = text.cut_once(": ")
             && head.contains(symbol)
         {
             said.push(format!("{}: {rest}", head.replacen(symbol, &words, 1)));
@@ -164,7 +162,7 @@ fn costs_said(ability: &Ability, texts: &mut Vec<String>) {
     let more: Vec<String> = shaped
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(": ")?;
+            let (head, rest) = text.cut_once(": ")?;
             head.contains(symbol)
                 .then(|| format!("{}: {rest}", head.replacen(symbol, &words, 1)))
         })
@@ -232,7 +230,7 @@ fn with_sentence(ability: &Ability, sentence: &str, texts: &mut Vec<String>) {
     }];
     for text in variants(&plain) {
         if text.contains(": Draw a card.") {
-            texts.push(text.replacen(": Draw a card.", &format!(": {sentence}"), 1));
+            texts.push(text.swap_once(": Draw a card.", &format!(": {sentence}")));
         }
     }
 }
@@ -268,7 +266,7 @@ fn with_mana(ability: &Ability, texts: &mut Vec<String>, sentence: impl Fn(&str,
         when_spent: None,
     }];
     for text in variants(&plain) {
-        if let Some((head, rest)) = text.split_once(": Add ")
+        if let Some((head, rest)) = text.cut_once(": Add ")
             && let Some(mana) = rest.strip_suffix('.')
         {
             texts.push(sentence(head, mana));

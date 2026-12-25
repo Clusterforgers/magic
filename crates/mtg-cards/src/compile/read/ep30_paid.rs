@@ -6,6 +6,7 @@ use super::costs::additional_texts;
 use crate::ability::{Ability, CostChange};
 use crate::cost::{Cost, CostItem};
 use crate::refs::Pred;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The cost paid all at once: the one part of a repeatable cost with its count X ("exile X white cards from your hand"),
@@ -106,7 +107,7 @@ pub(super) fn ep30_paid_texts(first: &Ability, second: &Ability) -> Vec<String> 
             }
             // "tap X untapped creatures you control" as "you may tap any number of untapped creatures you control".
             let body = head.strip_prefix("As an additional cost to cast ~, ")?;
-            let (verb, rest) = body.split_once(" X ")?;
+            let (verb, rest) = body.cut_once(" X ")?;
             (verb == "tap").then(|| {
                 format!("As an additional cost to cast ~, you may {verb} any number of {rest}")
             })

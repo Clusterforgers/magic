@@ -3,6 +3,7 @@
 //! creature gets +3/-3 and loses all creature types until end of turn." Parts joined by "and" read into one
 //! `Continuous` effect, in the order of the words, and the writer says them back in the order of the data.
 
+use crate::seek::Seek as _;
 use mtg_core::card::Subtype;
 
 use super::amounts::counted_stats;
@@ -402,7 +403,7 @@ pub(super) fn wordings(texts: &[String]) -> Vec<String> {
     for text in texts {
         for words in [END_OF_TURN, NEXT_TURN] {
             let inside = format!(" {words}");
-            let Some(at) = text.find(&inside) else {
+            let Some(at) = text.place_of(&inside) else {
                 continue;
             };
             let (before, after) = (&text[..at], &text[at + inside.len()..]);
@@ -412,7 +413,7 @@ pub(super) fn wordings(texts: &[String]) -> Vec<String> {
                 .map(|colon| colon + 2)
                 .or_else(|| {
                     (before.starts_with("When") || before.starts_with("At "))
-                        .then(|| before.find(", ").map(|comma| comma + 2))
+                        .then(|| before.place_of(", ").map(|comma| comma + 2))
                         .flatten()
                 })
                 .or_else(|| before.rfind(". ").map(|stop| stop + 2))

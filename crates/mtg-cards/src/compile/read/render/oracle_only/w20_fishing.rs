@@ -5,6 +5,7 @@
 //! sentences between them.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::r6d_kind::all_texts;
@@ -47,7 +48,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     };
     for exile in &exiled {
-        let Some(at) = exile.find(", exile ") else {
+        let Some(at) = exile.place_of(", exile ") else {
             continue;
         };
         let head = &exile[..at + 2];

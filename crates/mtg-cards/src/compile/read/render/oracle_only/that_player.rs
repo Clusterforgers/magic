@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::refs::ZoneKind;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Adds the wording that calls the controller of the object that went to a graveyard "that player".
@@ -22,7 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(", that permanent's controller "))
-        .map(|text| text.replacen(", that permanent's controller ", ", that player ", 1))
+        .map(|text| text.swap_once(", that permanent's controller ", ", that player "))
         .collect();
     texts.extend(found);
 }

@@ -3,6 +3,7 @@
 //! and played as the card itself, an ability of a card in the graveyard or in exile that works on the battlefield, a
 //! label whose limit is missing, and a backup that gives other abilities than those after it.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -123,9 +124,7 @@ fn elsewhere(rules: &Value, clause: &str) -> bool {
 
 /// Whether the clause has a label of a limit the ability does not have.
 fn unlimited(rules: &Value, clause: &str) -> bool {
-    let label = clause
-        .split_once(" \u{2014} ")
-        .map_or("", |(label, _)| label);
+    let label = clause.cut_once(" \u{2014} ").map_or("", |(label, _)| label);
     LABELS.iter().any(|(word, limit)| {
         label == *word
             && rules
@@ -157,7 +156,7 @@ fn another_type(rules: &Value, host: &str, clause: &str) -> bool {
 /// with the card itself.
 fn itself_for_host(rules: &Value, clause: &str) -> bool {
     let steps = match rules.get("Triggered") {
-        Some(_) => clause.split_once(", ").map_or(clause, |(_, steps)| steps),
+        Some(_) => clause.cut_once(", ").map_or(clause, |(_, steps)| steps),
         None => clause,
     };
     let host = |text: &str| {

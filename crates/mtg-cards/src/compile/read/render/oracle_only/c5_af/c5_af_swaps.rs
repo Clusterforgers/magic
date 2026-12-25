@@ -3,6 +3,7 @@
 
 use super::c5_af_json;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// What the rules must hold for a swap to apply.
 type C5AfGuard = fn(&str) -> bool;
@@ -124,8 +125,8 @@ fn c5_af_returns_itself(rules: &str) -> bool {
 /// "Each Fungus or Saproling you control has "{T}: Add {G}."." as "Each Fungus and Saproling you control has ...".
 fn c5_af_each_and(text: &str) -> Option<String> {
     let rest = text.strip_prefix("Each ")?;
-    let (kinds, tail) = rest.split_once(" you control has ")?;
-    let (first, second) = kinds.split_once(" or ")?;
+    let (kinds, tail) = rest.cut_once(" you control has ")?;
+    let (first, second) = kinds.cut_once(" or ")?;
     let tail = tail
         .strip_suffix(".\".")
         .map_or_else(|| tail.to_owned(), |quote| format!("{quote}.\""));
@@ -135,7 +136,7 @@ fn c5_af_each_and(text: &str) -> Option<String> {
 /// "You gain X life. Then put a number of +1/+1 counters on target creature you control equal to the revealed card's
 /// power." as the gain and the counters by X, "where X is the sacrificed creature's power".
 fn c5_af_where_sacrificed(text: &str) -> Option<String> {
-    let (cost, rest) = text.split_once(": You gain X life. Then put a number of ")?;
+    let (cost, rest) = text.cut_once(": You gain X life. Then put a number of ")?;
     let what = rest.strip_suffix(" equal to the revealed card's power.")?;
     Some(format!(
         "{cost}: You gain X life and put X {what}, where X is the sacrificed creature's power."
@@ -161,8 +162,8 @@ fn c5_af_prevent_all(text: &str) -> Option<String> {
 /// "~ enters with X +1/+1 counters on it, where X is one plus ..." as "... with a number of +1/+1 counters on it equal to
 /// one plus ...".
 fn c5_af_equal_to(text: &str) -> Option<String> {
-    let (head, rest) = text.split_once(" enters with X ")?;
-    let (counters, count) = rest.split_once(" on it, where X is ")?;
+    let (head, rest) = text.cut_once(" enters with X ")?;
+    let (counters, count) = rest.cut_once(" on it, where X is ")?;
     Some(format!(
         "{head} enters with a number of {counters} on it equal to {count}"
     ))

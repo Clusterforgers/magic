@@ -5,6 +5,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::selectors::spec_text;
@@ -104,11 +105,11 @@ fn capital(text: &str) -> String {
 /// of 0 does what no payment does).
 fn tails(tail: &str, kind: &str) -> Vec<String> {
     let paid = format!("the amount of {kind} paid this way");
-    let mut shape = tail.replace(
+    let mut shape = tail.swap_all(
         "-X/-X until end of turn",
         &format!("-1/-1 until end of turn for each {kind} paid this way"),
     );
-    shape = shape.replace(
+    shape = shape.swap_all(
         "mana value X or less",
         &format!("mana value less than or equal to {paid}"),
     );
@@ -124,7 +125,7 @@ fn tails(tail: &str, kind: &str) -> Vec<String> {
 
 /// ". If you do, ~ deals ..." as ". ~ deals ...".
 fn without_if_you_do(tail: &str) -> String {
-    match tail.split_once(". If you do, ") {
+    match tail.cut_once(". If you do, ") {
         Some((before, after)) => format!("{before}. {}", capital(after)),
         None => tail.to_owned(),
     }
@@ -132,7 +133,7 @@ fn without_if_you_do(tail: &str) -> String {
 
 /// "Choose target creature. ..." with the target named later as "that creature", "the creature" or "that permanent".
 fn chosen_first(text: &str, target: &str) -> Vec<String> {
-    let text = &text.replace(&capital(target), target);
+    let text = &text.swap_all(&capital(target), target);
     if text.matches(target).count() != 1 {
         return Vec::new();
     }
@@ -144,7 +145,8 @@ fn chosen_first(text: &str, target: &str) -> Vec<String> {
     let mut out = Vec::new();
     for calling in callings {
         let renamed = text.replace(target, &calling);
-        let renamed = renamed.replace(&format!(". {calling}"), &format!(". {}", capital(&calling)));
+        let renamed =
+            renamed.swap_all(&format!(". {calling}"), &format!(". {}", capital(&calling)));
         out.push(format!("Choose {target}. {}", capital(&renamed)));
     }
     out
@@ -183,7 +185,7 @@ pub(super) fn l31b_wordings(
     };
     let mut found = Vec::new();
     for text in base {
-        let lower = text.replacen("Pay X life", MARK, 1);
+        let lower = text.swap_once("Pay X life", MARK);
         if lower.matches(MARK).count() != 1 {
             continue;
         }
@@ -207,10 +209,10 @@ pub(super) fn l31b_wordings(
 /// "destroy all artifacts, creatures, and enchantments with ..." as "destroy each artifact, creature, and enchantment
 /// with ...": a list of card types said one by one.
 fn each_of_all(text: &str) -> String {
-    let Some((before, rest)) = text.split_once("destroy all ") else {
+    let Some((before, rest)) = text.cut_once("destroy all ") else {
         return text.to_owned();
     };
-    let Some((list, tail)) = rest.split_once(" with ") else {
+    let Some((list, tail)) = rest.cut_once(" with ") else {
         return text.to_owned();
     };
     let words: Option<Vec<&str>> = list

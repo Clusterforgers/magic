@@ -6,6 +6,7 @@
 use crate::ability::Ability;
 use crate::modify::Modification;
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 
 /// "~ is the chosen type.": the card's land types set to the basic land type chosen as it entered; and a trigger whose
@@ -34,7 +35,7 @@ pub(super) fn r4700_wordings(
             *intervening_if = None;
         }
         for text in written(&plain) {
-            let text = text.replacen(", ", &format!(", if {said}, "), 1);
+            let text = text.swap_once(", ", &format!(", if {said}, "));
             if !texts.contains(&text) {
                 texts.push(text);
             }

@@ -1,6 +1,7 @@
 //! cly: damage that is prevented or changed ("prevent all combat damage that would be dealt to you this turn", "if a source
 //! would deal damage to ~, it deals double that damage to ~ instead") and the draw a shield replaces.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clx_names::you;
@@ -554,7 +555,7 @@ impl Script<'_> {
                 && one.get("AnyOf").is_some()
                 && let Some((words, _)) = kinds(one)
             {
-                let words = words.replace(" or ", " and ");
+                let words = words.swap_all(" or ", " and ");
                 starts.extend(self.lit(place, &format!("{words} spells you cast cost")));
             }
         } else if let [this, one] = sel

@@ -3,6 +3,7 @@
 use super::super::super::count_word;
 use crate::ability::Ability;
 use crate::effect::{Effect, TokenRef};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Adds the wordings of a spell or ability that creates two or more Clue tokens as an investigation repeated.
@@ -35,7 +36,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|text| text.contains(&from))
-                    .map(|text| text.replacen(&from, &into, 1))
+                    .map(|text| text.swap_once(&from, &into))
                     .collect::<Vec<_>>()
             })
             .collect();

@@ -3,6 +3,7 @@
 //! white and blue Elemental creature with flying and vigilance."), "with all creature types", "with \"Whenever this
 //! creature attacks, ...\"" and "It can't be blocked this turn." read into one `Continuous` effect of the card.
 
+use crate::seek::Seek as _;
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -448,13 +449,7 @@ pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
         texts
             .iter()
             .filter(|text| text.contains("Enchanted creature becomes a"))
-            .map(|text| {
-                text.replacen(
-                    "Enchanted creature becomes a",
-                    "Enchanted land becomes a",
-                    1,
-                )
-            })
+            .map(|text| text.swap_once("Enchanted creature becomes a", "Enchanted land becomes a"))
             .collect()
     } else {
         Vec::new()
@@ -475,7 +470,7 @@ pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
         ];
         for text in texts.iter().filter(|text| text.contains(&closed)) {
             for form in &forms {
-                found.push(text.replacen(&closed, &format!("{form}."), 1).replace(
+                found.push(text.swap_once(&closed, &format!("{form}.")).swap_all(
                     &format!("{STILL_A_LAND}. ~ can't be blocked this turn"),
                     &format!("{STILL_A_LAND}. It can't be blocked this turn"),
                 ));
@@ -505,7 +500,7 @@ fn quoted_wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
         let first = format!("\"{first}\"");
         for text in texts.iter().filter(|text| text.contains(&first)) {
             for other in others {
-                found.push(text.replace(&first, &format!("\"{other}\"")));
+                found.push(text.swap_all(&first, &format!("\"{other}\"")));
             }
         }
     }

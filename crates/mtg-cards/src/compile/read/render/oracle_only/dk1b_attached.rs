@@ -8,6 +8,7 @@ use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 use std::sync::LazyLock;
 
@@ -33,7 +34,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     for text in variants(&plain) {
         let text = if zones > 0 {
-            text.replacen(" from your hand", " from your hand or graveyard", 1)
+            text.swap_once(" from your hand", " from your hand or graveyard")
         } else {
             text
         };
@@ -131,5 +132,5 @@ fn host_words(ability: &Value, to: &Value) -> Option<String> {
 /// The wording with "Aura and/or Equipment" for "Aura or Equipment", which Oracle uses for several cards.
 fn and_or(text: &str) -> Option<String> {
     text.contains(" Aura or Equipment ")
-        .then(|| text.replace(" Aura or Equipment ", " Aura and/or Equipment "))
+        .then(|| text.swap_all(" Aura or Equipment ", " Aura and/or Equipment "))
 }

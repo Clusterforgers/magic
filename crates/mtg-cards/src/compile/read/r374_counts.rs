@@ -8,6 +8,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind};
 
@@ -270,7 +271,7 @@ fn choose_then_draw(
         written(&twin)
             .iter()
             .filter(|text| text.ends_with(", draw a card."))
-            .map(|text| text.replace(", draw a card.", &format!(", {step}.")))
+            .map(|text| text.swap_all(", draw a card.", &format!(", {step}.")))
             .filter_map(|text| match &said {
                 Some((stand, real)) => text.contains(stand).then(|| text.replace(stand, real)),
                 None => Some(text),
@@ -367,7 +368,7 @@ fn unless_it_has(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Opt
         written(&twin)
             .iter()
             .filter(|text| text.contains(". That creature "))
-            .map(|text| text.replacen(". That creature ", &said, 1))
+            .map(|text| text.swap_once(". That creature ", &said))
             .collect(),
     )
 }
@@ -429,7 +430,7 @@ fn target_deals_damage(
     }
     let mut found = Vec::new();
     for text in written(&twin) {
-        let Some((cost, rest)) = text.split_once(": Tap ") else {
+        let Some((cost, rest)) = text.cut_once(": Tap ") else {
             continue;
         };
         let Some(target) = rest.strip_suffix('.') else {

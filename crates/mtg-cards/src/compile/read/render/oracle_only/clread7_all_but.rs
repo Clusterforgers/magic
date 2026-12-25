@@ -2,6 +2,7 @@
 //! reach", "can't be blocked except by Walls and/or creatures with flying", "damage that would be dealt by creatures
 //! other than Werewolves and Wolves". The data holds the creatures that are none of these.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -34,7 +35,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         }
         if text.contains(&blocked) {
             texts.extend(left_out.allowed().iter().map(|allowed| {
-                text.replace(&blocked, &format!("can't be blocked except by {allowed}"))
+                text.swap_all(&blocked, &format!("can't be blocked except by {allowed}"))
             }));
         } else if let Some(others) = left_out.others() {
             texts.push(text.replace(MARKED, &others));

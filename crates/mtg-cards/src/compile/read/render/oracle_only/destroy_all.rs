@@ -5,6 +5,7 @@ use super::super::super::subtypes::plural_subtype;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// Adds the wordings of a destruction of every creature of one type.
@@ -28,8 +29,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             .iter()
             .filter(|text| text.contains(&long))
             .flat_map(|text| {
-                let plain = text.replacen(&long, &short, 1);
-                let joined = plain.replacen(". Then destroy", ", then destroy", 1);
+                let plain = text.swap_once(&long, &short);
+                let joined = plain.swap_once(". Then destroy", ", then destroy");
                 [plain, joined]
             })
             .collect();

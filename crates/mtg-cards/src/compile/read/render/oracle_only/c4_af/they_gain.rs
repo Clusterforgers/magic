@@ -3,6 +3,7 @@
 
 use super::text::json;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The array that follows `marker` in `rules`, up to its closing bracket.
 fn array_after(rules: &str, marker: &str) -> Option<String> {
@@ -37,7 +38,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// The text with the group of its "Then ... gain" sentence named by a pronoun.
 fn pronoun(text: &str) -> Vec<String> {
-    let Some(at) = text.find(". Then ") else {
+    let Some(at) = text.place_of(". Then ") else {
         return Vec::new();
     };
     let rest = &text[at + ". Then ".len()..];

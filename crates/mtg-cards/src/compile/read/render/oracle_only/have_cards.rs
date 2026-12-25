@@ -3,6 +3,7 @@
 
 use super::super::super::amounts::count_word;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that say the player "has" the cards, with the number in words.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -25,7 +26,7 @@ fn have(text: &str) -> Option<String> {
     let from = "if there are ";
     let at = text.find(from)?;
     let rest = &text[at + from.len()..];
-    let (digits, tail) = rest.split_once(" or more ")?;
+    let (digits, tail) = rest.cut_once(" or more ")?;
     let word = count_word(digits.parse().ok()?)?;
     tail.split(", ")
         .next()?

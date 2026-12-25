@@ -8,6 +8,7 @@ use super::triggers::{event_creature, itself_acts};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 
 /// The ways every ability names the card at the start of a sentence: `(written with ~, written with the pronoun)`.
 const SENTENCE: [(&str, &str); 3] = [
@@ -73,7 +74,7 @@ pub(super) fn of_the_group(ability: &Ability, texts: &mut Vec<String>) {
         let (named, those) = (format!(". {capital} "), format!(". Those {noun} "));
         for text in texts.iter() {
             if text.contains(&format!("each {single}")) && text.contains(&named) {
-                pronouns.push(text.replacen(&named, &those, 1));
+                pronouns.push(text.swap_once(&named, &those));
             }
         }
     }
@@ -163,7 +164,7 @@ pub(super) fn you_after_the_attached(ability: &Ability, texts: &mut Vec<String>)
                 || text.starts_with("Whenever enchanted creature ")
         })
         .filter_map(|text| {
-            let (head, tail) = text.split_once(", ")?;
+            let (head, tail) = text.cut_once(", ")?;
             CONTROLLER_VERBS
                 .iter()
                 .any(|verb| tail.starts_with(verb))
@@ -193,7 +194,7 @@ pub(super) fn that_creature_after_an_attach(ability: &Ability, texts: &mut Vec<S
         .iter()
         .flat_map(|text| {
             SENTENCE.iter().filter_map(|(_, pronoun)| {
-                let named = pronoun.replace(". It ", ". That creature ");
+                let named = pronoun.swap_all(". It ", ". That creature ");
                 text.contains(pronoun)
                     .then(|| text.replacen(pronoun, &named, 1))
             })

@@ -6,6 +6,7 @@
 //!   cast is the entry with that fact as the intervening "if"; a cast or a kick never changes later.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -87,7 +88,7 @@ pub(super) fn cast_wordings(
     };
     written(&plain)
         .iter()
-        .filter_map(|text| text.split_once(", "))
+        .filter_map(|text| text.cut_once(", "))
         .flat_map(|(event, rest)| {
             words
                 .iter()

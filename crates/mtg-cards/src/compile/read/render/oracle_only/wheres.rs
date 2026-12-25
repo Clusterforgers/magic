@@ -4,6 +4,7 @@
 use super::super::super::selectors::type_name;
 use crate::ability::Ability;
 use crate::refs::{Pred, Selector, TargetSpec, Targetable, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The characteristics a clause names.
@@ -20,7 +21,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|t| t.contains(&said))
-                    .map(|t| t.replace(&said, &died)),
+                    .map(|t| t.swap_all(&said, &died)),
             );
         }
     }
@@ -32,7 +33,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|t| t.contains(&said))
-                    .map(|t| t.replace(&said, &named)),
+                    .map(|t| t.swap_all(&said, &named)),
             );
         }
     }

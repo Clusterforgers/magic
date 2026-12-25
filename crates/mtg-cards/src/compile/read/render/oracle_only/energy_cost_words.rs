@@ -3,6 +3,7 @@
 use super::super::super::amounts::count_word;
 use crate::ability::Ability;
 use crate::cost::CostItem;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Adds the wordings of an activation that pays more than one energy counter with the number in words.
@@ -29,7 +30,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             texts
                 .iter()
                 .filter(|text| text.contains(&symbols))
-                .map(|text| text.replacen(&symbols, &words, 1)),
+                .map(|text| text.swap_once(&symbols, &words)),
         );
     }
     texts.extend(found);

@@ -3,6 +3,7 @@
 //! fighter is the creature the permanent is attached to ("Whenever enchanted creature blocks or becomes blocked by a
 //! creature, the other creature gains first strike until end of turn.").
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::either_way_pairs::same_but_dealer;
@@ -67,7 +68,7 @@ pub(super) fn clread11_fight_texts(named: &Ability, dealt: &Ability) -> Vec<Stri
     let against = format!("{} {phrase}", article(&phrase));
     let mut texts = Vec::new();
     for text in written_variants(&stand) {
-        let Some((head, body)) = text.split_once(" attacks, ") else {
+        let Some((head, body)) = text.cut_once(" attacks, ") else {
             continue;
         };
         if !head.starts_with("Whenever ") {
@@ -163,7 +164,7 @@ fn called(body: &str, other: &str) -> String {
     let body = body
         .strip_prefix("it ")
         .map_or_else(|| body.to_owned(), |rest| format!("{other} {rest}"));
-    body.replace(" it.", &format!(" {other}."))
-        .replace(" it ", &format!(" {other} "))
-        .replace("that creature", other)
+    body.swap_all(" it.", &format!(" {other}."))
+        .swap_all(" it ", &format!(" {other} "))
+        .swap_all("that creature", other)
 }

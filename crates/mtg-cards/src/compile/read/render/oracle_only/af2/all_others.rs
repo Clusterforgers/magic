@@ -6,6 +6,7 @@ use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::modify::Duration;
 use crate::refs::{Pred, Ref};
+use crate::seek::Seek as _;
 
 /// Adds the wordings that put the duration last and name the group with "all".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -31,7 +32,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         let said: Vec<String> = texts
             .iter()
             .filter_map(|text| {
-                let at = text.find(&from)?;
+                let at = text.place_of(&from)?;
                 let (head, rest) = (&text[..at], &text[at + from.len()..]);
                 let (change, tail) = rest.split_once('.')?;
                 Some(format!(

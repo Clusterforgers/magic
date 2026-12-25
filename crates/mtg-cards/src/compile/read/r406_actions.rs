@@ -7,6 +7,7 @@ use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::r406_actions::r406_is_replaced;
 use crate::refs::{Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 use crate::value::Amount;
 
@@ -98,7 +99,7 @@ fn around(step: &Effect) -> Option<String> {
 /// The replacement of a keyword action the text words, among the step lists the writer knows.
 pub(super) fn r406_read(text: &str) -> Option<Ability> {
     let lowered = text.strip_prefix("If ")?;
-    let (subject, rest) = lowered.split_once(" would ")?;
+    let (subject, rest) = lowered.cut_once(" would ")?;
     let when = if rest.starts_with("explore,") || rest.starts_with("connive,") {
         let tokens = super::tokens::tokenize(subject);
         let mut r = super::tokens::Reader::new(&tokens, false);

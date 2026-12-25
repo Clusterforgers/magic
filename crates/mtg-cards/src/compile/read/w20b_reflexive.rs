@@ -8,6 +8,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Ref, TargetSpec};
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// What the step before "When you do" is: a sacrifice, which the follow-up depends on, or a keyword action that is always done.
@@ -249,7 +250,7 @@ pub(super) fn w20b_variants(
         match after {
             W20bAfter::Payment | W20bAfter::Sacrifice => {
                 if text.matches(". If you do, ").count() == 1 {
-                    out.push(text.replacen(". If you do, ", ". When you do, ", 1));
+                    out.push(text.swap_once(". If you do, ", ". When you do, "));
                 }
             }
             W20bAfter::Action => {

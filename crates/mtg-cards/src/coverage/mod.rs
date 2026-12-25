@@ -14,14 +14,13 @@ mod tests;
 pub use render::DEFAULT_TOP;
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::panic::resume_unwind;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::ability::Ability;
 use crate::assemble::printed_gaps;
 use crate::builtin;
 use crate::card::{Card, ImplStatus};
 use crate::compile::{Compiled, compile};
+use crate::cores::par_map_on;
 use crate::draft::ReadState;
 use crate::load::{GeneratedRules, Library, Source, canonical};
 use crate::support::{Caps, PrintedCard, READBACK_DIFFERS, Support, SupportRecord, support};
@@ -360,6 +359,25 @@ pub fn analyze_on(
     caps: &Caps,
     threads: usize,
 ) -> Report {
+    let names = cards
+        .iter()
+        .flat_map(|card| {
+            let printed = &card.printed;
+            std::iter::once(&printed.name).chain(printed.faces.iter().map(|face| &face.name))
+        })
+        .map(|name| name.to_lowercase())
+        .collect();
+    analyze_among(cards, hand_written, caps, names, threads)
+}
+
+/// [`analyze_on`] for a part of the cards that may name any of `names`, the lowercase names of them all.
+pub fn analyze_among(
+    cards: &[PreconCard],
+    hand_written: &Library,
+    caps: &Caps,
+    names: BTreeSet<String>,
+    threads: usize,
+) -> Report {
     let mut distinct: BTreeMap<&str, (&PrintedCard, BTreeMap<String, u32>)> = BTreeMap::new();
     for card in cards {
         let entry = distinct
@@ -387,13 +405,7 @@ pub fn analyze_on(
     let context = Context {
         hand_written,
         caps,
-        names: distinct
-            .values()
-            .flat_map(|(printed, _)| {
-                std::iter::once(&printed.name).chain(printed.faces.iter().map(|face| &face.name))
-            })
-            .map(|name| name.to_lowercase())
-            .collect(),
+        names,
         tokens,
         token_ids,
     };
@@ -419,27 +431,7 @@ fn judged(
     let judge_one = |(printed, copies): &(&PrintedCard, BTreeMap<String, u32>)| {
         judge(printed, copies.clone(), context)
     };
-    if threads <= 1 {
-        return cards.iter().map(judge_one).collect();
-    }
-    let next = AtomicUsize::new(0);
-    std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..threads.min(cards.len()))
-            .map(|_| {
-                scope.spawn(|| {
-                    let mut out = Vec::new();
-                    while let Some(card) = cards.get(next.fetch_add(1, Ordering::Relaxed)) {
-                        out.push(judge_one(card));
-                    }
-                    out
-                })
-            })
-            .collect();
-        workers
-            .into_iter()
-            .flat_map(|worker| worker.join().unwrap_or_else(|panic| resume_unwind(panic)))
-            .collect()
-    })
+    par_map_on(threads, cards, judge_one)
 }
 
 fn judge(

@@ -3,6 +3,8 @@
 //! spell, damage prevented from a kind of source, a second action on the same object, and a trigger's object that
 //! enters under your control.
 
+use crate::seek::Seek as _;
+
 /// The text with each of the forms below written one way.
 pub(super) fn normal(text: &str) -> String {
     let mut text = text.to_owned();
@@ -128,13 +130,13 @@ fn becomes_sets(text: &str) -> Option<String> {
 /// is a Spirit, it becomes ..."), the change with "bpt" for "base power and toughness", and whether it lasts until end
 /// of turn.
 fn becomes_head(sentence: &str) -> (&str, String, bool) {
-    let (cost, rest) = match sentence.split_once(": ") {
+    let (cost, rest) = match sentence.cut_once(": ") {
         Some((cost, rest)) if !cost.contains(' ') || cost.contains('{') => {
             (&sentence[..cost.len() + 2], rest)
         }
         _ => ("", sentence),
     };
-    let (head, rest) = match rest.split_once(", ") {
+    let (head, rest) = match rest.cut_once(", ") {
         Some((condition, tail)) if condition.starts_with("If ") && !condition.contains('"') => {
             (&sentence[..cost.len() + condition.len() + 2], tail)
         }
@@ -153,17 +155,21 @@ fn becomes_head(sentence: &str) -> (&str, String, bool) {
         until = true;
         rest = change.to_owned();
     }
-    (head, rest.replace("base power and toughness", "bpt"), until)
+    (
+        head,
+        rest.swap_all("base power and toughness", "bpt"),
+        until,
+    )
 }
 
 /// What "becomes a 3/2 Human Faerie Rogue", "becomes a Spirit with bpt 4/4" or "becomes a Human Warrior with trample"
 /// sets: the kind, the base sizes it names, a keyword after "with" it gains, and whether a list of keywords may follow.
 fn becomes_kind(rest: &str) -> Option<(&str, Vec<&str>, Option<&str>, bool)> {
-    let (kind, with) = match rest.split_once(" with bpt ") {
+    let (kind, with) = match rest.cut_once(" with bpt ") {
         Some((kind, with)) => (kind, Some(with)),
         None => (rest, None),
     };
-    let (kind, given) = match kind.split_once(" with ") {
+    let (kind, given) = match kind.cut_once(" with ") {
         Some((kind, given)) if KEYWORDS.contains(&given) => (kind, Some(given)),
         _ => (kind, None),
     };
@@ -206,9 +212,9 @@ fn becomes_sentence(sentence: &str) -> Option<String> {
         return None;
     }
     let predicate = rest[marker + 1..]
-        .replace(", and ", "|")
-        .replace(", ", "|")
-        .replace(" and ", "|");
+        .swap_all(", and ", "|")
+        .swap_all(", ", "|")
+        .swap_all(" and ", "|");
     let mut size = None;
     let mut kinds: Vec<&str> = Vec::new();
     let mut gains: Vec<&str> = Vec::new();
@@ -277,7 +283,7 @@ fn any_number(text: &str) -> Option<String> {
     let (kind, bound) = after.split_once(WHERE)?;
     let end = bound.find(['.', '\n']).unwrap_or(bound.len());
     let pool = bound[..end].trim_end_matches(" on the battlefield");
-    let same = |text: &str| text.replace("and/or", "and");
+    let same = |text: &str| text.swap_all("and/or", "and");
     let (kind_same, pool_same) = (same(kind), same(pool));
     let named = kind_same.strip_prefix(pool_same.as_str())?;
     // Another "X" in the targets ("with total mana value X or less") is not the number the bound counts.
@@ -319,7 +325,7 @@ fn mana_restriction(text: &str) -> Option<String> {
         return Some(canon(before, kind, after));
     }
     let (before, rest, after) = between_ci(text, "spend this mana only to cast ", " ability")?;
-    let (kind, tail) = rest.split_once(" spell or to activate ")?;
+    let (kind, tail) = rest.cut_once(" spell or to activate ")?;
     if tail != "a" && tail != "an" {
         return None;
     }
@@ -338,7 +344,7 @@ fn prevent_damage(text: &str) -> Option<String> {
             format!("Prevent all damage from [{source}] to [{object}]")
         };
         if let Some(rest) = sentence.strip_prefix("Prevent all damage that would be dealt to ") {
-            let (object, source) = rest.split_once(" by ")?;
+            let (object, source) = rest.cut_once(" by ")?;
             let source = match source.strip_suffix(" sources") {
                 Some(kind) => kind,
                 None => source.strip_suffix('s')?,
@@ -347,16 +353,16 @@ fn prevent_damage(text: &str) -> Option<String> {
         }
         if let Some(rest) = sentence.strip_prefix("Prevent all damage that ")
             && let Some((source, object)) = rest
-                .split_once(" would deal to ")
-                .or_else(|| rest.split_once(" would deals to "))
+                .cut_once(" would deal to ")
+                .or_else(|| rest.cut_once(" would deals to "))
         {
             let object = object.strip_suffix('s')?;
             return Some(canon(source, object));
         }
         let rest = sentence.strip_prefix("Prevent that damage if ")?;
         if let Some((source, object)) = rest
-            .split_once(" would deal damage to ")
-            .or_else(|| rest.split_once(" would deals damage to "))
+            .cut_once(" would deal damage to ")
+            .or_else(|| rest.cut_once(" would deals damage to "))
         {
             let article = |text: &str| -> String {
                 text.strip_prefix("an ")
@@ -374,12 +380,12 @@ fn prevent_damage(text: &str) -> Option<String> {
 /// turn": a second action on the same object.
 pub(super) fn early(text: &str) -> Option<String> {
     let changed = text
-        .replace(", then that creature can't ", " and can't ")
-        .replace(". That creature can't ", " and can't ")
-        .replace(", then it can't ", " and can't ")
-        .replace(". It can't ", " and can't ")
-        .replace(" and it can't ", " and can't ")
-        .replace(", then it gains ", " and it gains ");
+        .swap_all(", then that creature can't ", " and can't ")
+        .swap_all(". That creature can't ", " and can't ")
+        .swap_all(", then it can't ", " and can't ")
+        .swap_all(". It can't ", " and can't ")
+        .swap_all(" and it can't ", " and can't ")
+        .swap_all(", then it gains ", " and it gains ");
     (changed != text).then_some(changed)
 }
 
@@ -411,7 +417,7 @@ fn enters_under_you(text: &str) -> Option<String> {
     let mut out = text.to_owned();
     for verb in ["enters", "enter"] {
         let said = format!(" {verb} under your control");
-        while let Some(at) = out.find(&said) {
+        while let Some(at) = out.place_of(&said) {
             let opening = ["Whenever ", "When "]
                 .iter()
                 .filter_map(|word| out[..at].rfind(word).map(|start| start + word.len()))
@@ -434,13 +440,13 @@ fn enters_under_you(text: &str) -> Option<String> {
 /// card" is "it", and "that land" is "that permanent" (the noun repeats what the text already says).
 fn small_forms(text: &str) -> Option<String> {
     let mut changed = text
-        .replace(" and/or ", " and ")
-        .replace(" owners' ", " owner's ")
-        .replace("an energy counter", "{E}")
-        .replace("a energy counter", "{E}")
-        .replace("1 energy counter", "{E}");
+        .swap_all(" and/or ", " and ")
+        .swap_all(" owners' ", " owner's ")
+        .swap_all("an energy counter", "{E}")
+        .swap_all("a energy counter", "{E}")
+        .swap_all("1 energy counter", "{E}");
     for count in 2..=9 {
-        changed = changed.replace(&format!("{count} energy counters"), &"{E}".repeat(count));
+        changed = changed.swap_all(&format!("{count} energy counters"), &"{E}".repeat(count));
     }
     for (from, to) in [
         ("that card's", "its"),
@@ -484,7 +490,7 @@ fn self_it(text: &str) -> Option<String> {
             OTHER_OBJECTS.contains(&word.to_ascii_lowercase().as_str())
         });
         if word_end && alone {
-            let to = phrase.replace(" it", " ~");
+            let to = phrase.swap_all(" it", " ~");
             changed.replace_range(at..end, &to);
         }
     }
@@ -496,16 +502,16 @@ fn self_it(text: &str) -> Option<String> {
 /// library".
 fn owner_shuffles(text: &str) -> Option<String> {
     let mut changed = text
-        .replace(
+        .swap_all(
             "~'s owner shuffles it into their library",
             "shuffle ~ into its owner's library",
         )
-        .replace(
+        .swap_all(
             "shuffles ~ into its owner's library",
             "shuffle ~ into its owner's library",
         );
-    if let Some((head, tail)) = changed.split_once("Choose target ")
-        && let Some((kind, rest)) = tail.split_once(". Its owner shuffles it into their library")
+    if let Some((head, tail)) = changed.cut_once("Choose target ")
+        && let Some((kind, rest)) = tail.cut_once(". Its owner shuffles it into their library")
     {
         changed = format!("{head}Target {kind}'s owner shuffles it into their library{rest}");
     }

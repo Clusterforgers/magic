@@ -1,6 +1,7 @@
 //! Stage 2: the text of a face as clauses. A line is a clause, a keyword line is one clause per
 //! keyword, and the lines of a mode list or a level block belong to the clause they follow.
 
+use crate::seek::Seek as _;
 use std::ops::Range;
 
 use super::keywords;
@@ -66,7 +67,7 @@ pub fn split(text: &Normalized) -> Vec<RawClause> {
 /// Where the first sentence of "This land enters tapped. As it enters, choose a color." ends, in characters from the
 /// start of the line: entering tapped and the choice made as it enters are two abilities on one line.
 fn entering_split(line: &str) -> Option<usize> {
-    let (first, rest) = line.split_once(". ")?;
+    let (first, rest) = line.cut_once(". ")?;
     let tapped =
         first.ends_with(" enters tapped") || first.ends_with(" enters the battlefield tapped");
     (tapped && rest.starts_with("As ")).then(|| first.chars().count() + 1)
@@ -75,7 +76,7 @@ fn entering_split(line: &str) -> Option<usize> {
 /// Where the first sentence of "You may exert ~ as it attacks. When you do, ..." ends: the exert (CR 701.43) and its
 /// reflexive trigger are two abilities on one line.
 fn w9d_exert_split(line: &str) -> Option<usize> {
-    let (first, rest) = line.split_once(". ")?;
+    let (first, rest) = line.cut_once(". ")?;
     let exert = first.contains("exert ") && first.ends_with(" attacks");
     (exert && rest.starts_with("When you do, ")).then(|| first.chars().count() + 1)
 }
@@ -87,7 +88,7 @@ pub type WordBlock<'a> = (Vec<&'a str>, Vec<(&'a str, &'a str)>);
 /// words in the same order ("• Khans — ..."), as the word and the text after its dash; `None` for any other clause.
 pub fn word_block(text: &str) -> Option<WordBlock<'_>> {
     let mut lines = text.lines();
-    let (subject, choice) = lines.next()?.strip_prefix("As ")?.split_once(", choose ")?;
+    let (subject, choice) = lines.next()?.strip_prefix("As ")?.cut_once(", choose ")?;
     let enters = subject.ends_with(" enters") || subject.ends_with(" enters the battlefield");
     let words: Vec<&str> = choice.strip_suffix('.')?.split(" or ").collect();
     let plain = |word: &str| {
@@ -100,7 +101,7 @@ pub fn word_block(text: &str) -> Option<WordBlock<'_>> {
     }
     let mut modes = Vec::new();
     for (line, word) in lines.by_ref().zip(&words) {
-        let (name, body) = line.strip_prefix("\u{2022} ")?.split_once(" \u{2014} ")?;
+        let (name, body) = line.strip_prefix("\u{2022} ")?.cut_once(" \u{2014} ")?;
         (name == *word && !body.is_empty()).then_some(())?;
         modes.push((name, body));
     }
@@ -130,7 +131,7 @@ pub fn is_class_block(text: &str) -> bool {
 /// `{3}{U}: Level 2`, the line that opens a level of a Class (CR 716.2): the level it gives and the mana cost of the
 /// level up ability. The lines under it are the abilities of the Class from that level.
 pub fn class_header(line: &str) -> Option<(u32, &str)> {
-    let (cost, level) = line.split_once(": Level ")?;
+    let (cost, level) = line.cut_once(": Level ")?;
     let symbols = cost.starts_with('{')
         && cost.ends_with('}')
         && cost
@@ -152,7 +153,7 @@ pub fn is_station_block(text: &str) -> bool {
 /// `9+ | Flying`, the line that opens a station block: its threshold (the charge counters the block needs) and the text
 /// after the bar, which is the first line of the block.
 pub fn station_header(line: &str) -> Option<(i32, &str)> {
-    let (threshold, rest) = line.split_once("+ | ")?;
+    let (threshold, rest) = line.cut_once("+ | ")?;
     if threshold.is_empty() || !threshold.chars().all(|c| c.is_ascii_digit()) {
         return None;
     }

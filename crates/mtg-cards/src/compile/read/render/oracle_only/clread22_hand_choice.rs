@@ -3,6 +3,7 @@
 //! "... If you don't, that player discards two cards." The steps are written as a plain discard of such a card with the
 //! other steps after it, whose first sentence makes way for the choice.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -108,7 +109,7 @@ fn read(steps: &[Value]) -> Option<Choice> {
 
 /// "target opponent discards a nonland card. That player discards two cards." as the reveal, the choice and both ways.
 fn sentences(text: &str, choice: &Choice) -> Option<String> {
-    let (before, after) = text.split_once(" discards ")?;
+    let (before, after) = text.cut_once(" discards ")?;
     // The one the hand belongs to is named by the plain discard, in its first sentence.
     (before.ends_with("arget opponent") || before.ends_with("arget player")).then_some(())?;
     let (what, rest) = after.split_once('.')?;

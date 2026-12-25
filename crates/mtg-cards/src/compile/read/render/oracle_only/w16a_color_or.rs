@@ -2,6 +2,7 @@
 //! two colors are written as a subtype no card has ("W16amark creature") and the words are swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -23,7 +24,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let mark = format!("a {W16A_COLORS} ");
     for text in wordings(&value) {
         if text.matches(W16A_COLORS).count() == 1 && text.contains(&mark) {
-            texts.push(text.replace(&mark, &format!("a {first} or {second} ")));
+            texts.push(text.swap_all(&mark, &format!("a {first} or {second} ")));
         }
     }
 }

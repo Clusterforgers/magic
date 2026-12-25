@@ -1,7 +1,7 @@
 //! Goal: a spell whose words take the card writers minutes holds up no table: every seat's view and question is drawn in seconds at each step while Spinal Embrace is cast in combat, takes a creature of an opponent, untaps it and gives it up at the end step for life equal to its toughness.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::characteristics::controller_of;
@@ -11,6 +11,7 @@ use mtg_engine::zones::Zone;
 use mtg_protocol::{AskingView, StateView};
 use mtg_testkit::cards::{free_creature, island, swamp};
 use mtg_testkit::corpus::card;
+use mtg_testkit::stopwatch::Stopwatch;
 use mtg_testkit::{Driver, Scenario, ready, tapped};
 
 /// Far above what the bounded words take and far below what the unbounded ones do.
@@ -18,7 +19,7 @@ const PATIENCE: Duration = Duration::from_secs(20);
 
 /// Draws what every seat sees and is asked.
 fn draw(driver: &Driver) {
-    let started = Instant::now();
+    let started = Stopwatch::start();
     for seat in 0..4 {
         let viewer = PlayerId::from_index(seat);
         let _ = StateView::for_player(driver.state(), viewer);
@@ -26,7 +27,7 @@ fn draw(driver: &Driver) {
             let _ = AskingView::of(driver.state(), viewer, decision);
         }
     }
-    assert!(started.elapsed() < PATIENCE, "{:?}", started.elapsed());
+    assert!(started.worked() < PATIENCE, "{:?}", started.worked());
 }
 
 #[test]

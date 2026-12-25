@@ -9,6 +9,7 @@ use super::standin::with_effects;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::{Step, TriggerPattern};
 use crate::value::Amount;
 use serde_json::{Value, json};
@@ -46,7 +47,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 written
                     .iter()
                     .filter(|text| text.contains("\nThreshold \u{2014} "))
-                    .map(|text| text.replacen("Threshold \u{2014} ", "", 1)),
+                    .map(|text| text.swap_once("Threshold \u{2014} ", "")),
             );
             texts.extend(written);
         }

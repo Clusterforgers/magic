@@ -55,7 +55,7 @@ pub struct PlayOptions {
     pub check_offers: u64,
     /// End a game the [`Watchdog`] stops as [`FailureKind::Runaway`] with its report, in place of panicking with it.
     pub runaway_fails: bool,
-    /// Stop the game as a runaway once it has run for this long (checked after each answer); none never.
+    /// Stop the game as a runaway once its thread has used this much processor time (checked after each answer); none never.
     pub time_limit: Option<Duration>,
 }
 

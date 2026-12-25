@@ -4,6 +4,7 @@
 //! dealt to another target instead. The ability is written with the plain shield of the next damage to you in its
 //! place, whose sentence makes way for its own.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::r9w_shields::chosen_source;
@@ -68,7 +69,7 @@ fn worded(value: &Value, body: &str) -> Option<Vec<String>> {
         format!("he next time {chosen} would deal damage to you this turn, prevent that damage");
     let texts = wordings(&plain);
     let own = texts.iter().filter_map(|text| {
-        let (before, after) = text.split_once(&mark)?;
+        let (before, after) = text.cut_once(&mark)?;
         let (before, capital) = before
             .strip_suffix('T')
             .map(|before| (before, true))

@@ -3,6 +3,7 @@
 //! your hand and the other into your graveyard".
 
 use super::{c6_mr_name_after, c6_mr_swapped, c6_mr_twin_all, c6_mr_written};
+use crate::seek::Seek as _;
 
 /// The head of a look whose count is worked out, not fixed.
 const C6_MR_LOOK: &str = r#"{"LookAtTop":{"count":{"#;
@@ -75,11 +76,11 @@ fn c6_mr_cast_among(json: &str, texts: &mut Vec<String>) {
     let found: Vec<String> = c6_mr_twin_all(json, &[(&cast, &kept)])
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once("You may put ")?;
-            let (what, tail) = rest.split_once(" from among them into your hand.")?;
+            let (head, rest) = text.cut_once("You may put ")?;
+            let (what, tail) = rest.cut_once(" from among them into your hand.")?;
             let spell = what
-                .replacen("nonland card", "spell", 1)
-                .replacen(" card", " spell", 1);
+                .swap_once("nonland card", "spell")
+                .swap_once(" card", " spell");
             Some(format!(
                 "{head}You may cast {spell} from among them without paying its mana cost.{tail}"
             ))

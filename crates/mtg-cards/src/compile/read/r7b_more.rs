@@ -2,6 +2,8 @@
 //! vowel, "then" between two things one player does, an implied "you" after "and", "that has" for "with" a counter, and
 //! "it" for the card a flicker returns.
 
+use crate::seek::Seek as _;
+
 /// The card types a list after "each" may name.
 const TYPES: [&str; 6] = [
     "artifact",
@@ -56,7 +58,7 @@ const NOT_AN: [&str; 4] = ["one", "uni", "use", "eu"];
 pub(super) fn an_vowel(text: &str) -> Vec<String> {
     let mut out = String::with_capacity(text.len() + 4);
     let mut rest = text;
-    while let Some(at) = rest.find(" a ") {
+    while let Some(at) = rest.place_of(" a ") {
         let after = &rest[at + 3..];
         let vowel = after.starts_with(['a', 'e', 'i', 'o', 'A', 'E', 'I', 'O'])
             && !NOT_AN
@@ -133,8 +135,8 @@ pub(super) fn and_you(text: &str) -> Vec<String> {
             out.push(format!("{} and {}", &text[..at], &text[at + 9..]));
         }
     }
-    if let Some(open) = text.find("\"At the beginning of your ")
-        && let Some(comma) = text[open..].find(", you ")
+    if let Some(open) = text.place_of("\"At the beginning of your ")
+        && let Some(comma) = text[open..].place_of(", you ")
     {
         let at = open + comma;
         let verb = text[at + 6..].split(' ').next().unwrap_or_default();
@@ -150,7 +152,7 @@ pub(super) fn that_has(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for (at, _) in text.match_indices(" with a ") {
         let rest = &text[at + 8..];
-        let Some(end) = rest.find(" counter on it") else {
+        let Some(end) = rest.place_of(" counter on it") else {
             continue;
         };
         if rest[..end].contains(' ') {

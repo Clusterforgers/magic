@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{DieRow, Effect};
+use crate::seek::Seek as _;
 
 /// The effects of the ability that a roll of it may end.
 fn effects_of(ability: &mut Ability) -> Option<&mut Vec<Effect>> {
@@ -107,6 +108,6 @@ fn numbered_sides(text: &str) -> Option<String> {
 /// "If the result is 3 or less, you lose that much life.": the row of the lowest results of a roll, its amount of the
 /// result said as "that much".
 pub fn fix23_low_row(highest: u32, steps: &str) -> String {
-    let steps = steps.replace("life equal to the result", "that much life");
+    let steps = steps.swap_all("life equal to the result", "that much life");
     format!("if the result is {highest} or less, {steps}")
 }

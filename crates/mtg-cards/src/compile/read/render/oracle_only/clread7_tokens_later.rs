@@ -3,6 +3,7 @@
 //! token with menace and haste. Exile it at the beginning of the next end step." The step must act on every token of the
 //! creation, and nothing else of the ability may name them.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -101,7 +102,7 @@ fn said(value: &Value, before: &[Value], delayed: &Value) -> Option<Vec<String>>
     let mut texts = Vec::new();
     for text in with_effects(value, lead) {
         // "Activate only as a sorcery." stays the last sentence.
-        let (made, limit) = match text.find(" Activate only ") {
+        let (made, limit) = match text.place_of(" Activate only ") {
             Some(at) => text.split_at(at),
             None => (text.as_str(), ""),
         };

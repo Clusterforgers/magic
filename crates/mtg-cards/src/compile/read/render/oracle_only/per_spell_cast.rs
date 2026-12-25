@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::json;
 
 /// Adds the wordings of a trigger that creates one token for each spell the controller cast this turn.
@@ -26,7 +27,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let said: Vec<String> = variants(&plain)
         .iter()
-        .filter_map(|text| text.split_once(", "))
+        .filter_map(|text| text.cut_once(", "))
         .map(|(event, step)| format!("{event}, for each spell you've cast this turn, {step}"))
         .collect();
     texts.extend(said);

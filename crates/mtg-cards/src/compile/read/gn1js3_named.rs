@@ -4,6 +4,7 @@
 //! this way, ...", "If you sacrifice an Island this way, ..."), and the one card's opposite kind said as "Otherwise".
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use std::collections::HashSet;
 
 use serde_json::{Value, json};
@@ -115,7 +116,7 @@ fn gn1js3_rewritten(text: &str, verb: &str, style: Gn1js3Style) -> Option<String
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     let mut changed = false;
-    while let Some(at) = rest.find(&said_way) {
+    while let Some(at) = rest.place_of(&said_way) {
         let end = at + said_way.len();
         let head = &rest[..at];
         let opens = head.rfind("If ").max(head.rfind("if "));
@@ -149,7 +150,7 @@ fn gn1js3_otherwise(text: &str) -> Option<String> {
             continue;
         };
         let rest = &text[at + opening.len()..];
-        let Some((kind, _)) = rest.split_once(", ") else {
+        let Some((kind, _)) = rest.cut_once(", ") else {
             continue;
         };
         let bare = kind
@@ -158,7 +159,7 @@ fn gn1js3_otherwise(text: &str) -> Option<String> {
             .unwrap_or(kind);
         for article in ["a", "an"] {
             let denied = format!(". {opening}{article} non{bare}, ");
-            if let Some(found) = text.find(&denied) {
+            if let Some(found) = text.place_of(&denied) {
                 return Some(format!(
                     "{}. Otherwise, {}",
                     &text[..found],

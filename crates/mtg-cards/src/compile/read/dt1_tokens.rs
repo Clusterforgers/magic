@@ -9,6 +9,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::{Effect, TokenRef};
 use crate::keyword::Keyword;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, TallyEvent};
 use mtg_core::card::CardType;
@@ -50,7 +51,7 @@ fn died_one(filter: &Selector) -> Option<String> {
     });
     creature.then_some(())?;
     let one = phrase_text(filter, Form::Count)?;
-    let one = one.replace(" you control", " you controlled");
+    let one = one.swap_all(" you control", " you controlled");
     Some(format!("{one} that died this turn"))
 }
 
@@ -94,10 +95,10 @@ pub(super) fn dt1_token_wordings(
 fn dt1_equip_last(texts: &mut Vec<String>) {
     let mut more = Vec::new();
     for text in texts.iter() {
-        let Some((head, rest)) = text.split_once(" with equip ") else {
+        let Some((head, rest)) = text.cut_once(" with equip ") else {
             continue;
         };
-        let Some((cost, quoted)) = rest.split_once(" and \"") else {
+        let Some((cost, quoted)) = rest.cut_once(" and \"") else {
             continue;
         };
         // The quoted abilities end the sentence: `"Equipped creature gets +1/+0.".` or `"... +1/+0."`.
@@ -132,7 +133,7 @@ fn dt1_each_first(texts: &mut Vec<String>) {
     let more: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (start, capital) = match (text.find("create "), text.find("Create ")) {
+            let (start, capital) = match (text.place_of("create "), text.place_of("Create ")) {
                 (Some(low), Some(high)) => (low.min(high), high < low),
                 (Some(low), None) => (low, false),
                 (None, Some(high)) => (high, true),
@@ -142,7 +143,7 @@ fn dt1_each_first(texts: &mut Vec<String>) {
             let end = rest.find('.')?;
             let (sentence, tail) = rest.split_at(end);
             (!sentence.contains('"')).then_some(())?;
-            let (made, each) = sentence.split_once(" for each ")?;
+            let (made, each) = sentence.cut_once(" for each ")?;
             let made = made.strip_prefix(if capital { "Create " } else { "create " })?;
             let lead = if capital { "For each" } else { "for each" };
             Some(format!("{head}{lead} {each}, create {made}{tail}"))
@@ -158,12 +159,12 @@ fn dt1_counter_pronouns(texts: &mut Vec<String>) {
     let more: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let at = text.find("for each ")?;
+            let at = text.place_of("for each ")?;
             let (head, tail) = text.split_at(at);
             tail.contains(" counter on ~").then(|| {
                 format!(
                     "{head}{}",
-                    tail.replacen(" counter on ~", " counter on it", 1)
+                    tail.swap_once(" counter on ~", " counter on it")
                 )
             })
         })
@@ -217,7 +218,7 @@ fn dt1_trigger_counters(
     }
     super::written_memo::as_parts(|| {
         for text in written(&stand).into_iter().take(DT1_TAKE) {
-            let Some(at) = text.find("for each ") else {
+            let Some(at) = text.place_of("for each ") else {
                 continue;
             };
             let (head, tail) = text.split_at(at);
@@ -225,7 +226,7 @@ fn dt1_trigger_counters(
                 continue;
             }
             for to in [" counter on that creature", " counter on it"] {
-                let made = format!("{head}{}", tail.replacen(" counter on ~", to, 1));
+                let made = format!("{head}{}", tail.swap_once(" counter on ~", to));
                 if !made.contains('~') && !texts.contains(&made) {
                     texts.push(made);
                 }

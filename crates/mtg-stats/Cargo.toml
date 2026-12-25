@@ -16,6 +16,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+mtg-features.workspace = true
 mtg-testkit.workspace = true
 proptest.workspace = true
 rstest.workspace = true

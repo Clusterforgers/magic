@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The numbers of poison counters a card asks for, as the JSON of the opponent's check and as words.
 const COUNTS: [(u32, &str); 4] = [(2, "two"), (3, "three"), (4, "four"), (5, "five")];
@@ -18,10 +19,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             .iter()
             .filter(|text| text.contains("each opponent loses 1 life"))
             .map(|text| {
-                text.replacen(
+                text.swap_once(
                     "each opponent loses 1 life",
                     &format!("each opponent who has {word} or more poison counters loses 1 life"),
-                    1,
                 )
             })
             .collect();

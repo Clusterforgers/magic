@@ -3,6 +3,7 @@
 //! battlefield ...") and the object whose characteristic an amount is ("You lose life equal to that card's mana value.").
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 
 /// The sentence of a Clue token, as the keyword action words it.
 const CLUE: (&str, &str) = ("create a Clue token", "investigate");
@@ -39,11 +40,11 @@ fn investigate(text: &str) -> Option<String> {
 
 /// "Return it to the battlefield" for "Return that card to the battlefield" in the sentence after an exile.
 fn pronoun(text: &str) -> Option<String> {
-    let at = text.find(". Return that card to the battlefield")?;
+    let at = text.place_of(". Return that card to the battlefield")?;
     let (before, after) = text.split_at(at);
     Some(format!(
         "{before}{}",
-        after.replacen("Return that card", "Return it", 1)
+        after.swap_once("Return that card", "Return it")
     ))
 }
 
@@ -54,7 +55,7 @@ fn owners(text: &str) -> Vec<Option<String>> {
         .filter(|marker| text.contains(**marker))
         .flat_map(|marker| {
             OWNERS.iter().map(move |owner| {
-                let named = marker.replace("its ", owner);
+                let named = marker.swap_all("its ", owner);
                 Some(text.replacen(*marker, &named, 1))
             })
         })

@@ -6,6 +6,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The same group in the plural with "all" and in the singular with "each".
@@ -74,26 +75,26 @@ fn w4g_extend(texts: &mut Vec<String>, rewrite: impl Fn(&str) -> Option<String>)
 /// `with "~ can't block.". If X` is printed `with "This token can't block." If X`: the quote's period ends the sentence.
 fn w4g_quote_ends_sentence(text: &str) -> Option<String> {
     text.contains(".\". ")
-        .then(|| text.replace(".\". ", ".\" "))
+        .then(|| text.swap_all(".\". ", ".\" "))
 }
 
 /// `with flying and menace and "..."` is printed `with flying, menace, and "..."`.
 fn w4g_keywords_before_quote(text: &str) -> Option<String> {
-    let quote = text.find(" and \"")?;
+    let quote = text.place_of(" and \"")?;
     let (head, rest) = text.split_at(quote);
     let with = head.rfind(" with ")?;
     let keywords = &head[with + " with ".len()..];
     if keywords.contains(',') || keywords.contains('"') || keywords.matches(" and ").count() != 1 {
         return None;
     }
-    let listed = keywords.replacen(" and ", ", ", 1);
+    let listed = keywords.swap_once(" and ", ", ");
     let rest = &rest[" and".len()..];
     Some(format!("{} with {listed}, and{rest}", &head[..with]))
 }
 
 /// `tokens with "..." named Blue Horror.` is printed `tokens named Blue Horror with "..."`.
 fn w4g_name_before_quote(text: &str) -> Option<String> {
-    let close = text.find("\" named ")?;
+    let close = text.place_of("\" named ")?;
     let open = text[..close].rfind(" with \"")?;
     let quote = &text[open + 1..=close];
     let after = &text[close + "\" named ".len()..];
@@ -108,7 +109,7 @@ fn w4g_name_before_quote(text: &str) -> Option<String> {
 /// `with mana value X, where X is Y.` is printed `with mana value equal to Y.`, and `Create X <tokens>, where X is Y.` is
 /// printed `Create a number of <tokens> equal to Y.`; only where the text names X nowhere else.
 fn w4g_where_x_equal_to(text: &str) -> Option<String> {
-    let at = text.find(", where X is ")?;
+    let at = text.place_of(", where X is ")?;
     let (head, tail) = text.split_at(at);
     let rest = &tail[", where X is ".len()..];
     let xs = text
@@ -139,7 +140,7 @@ fn w4g_counter_on_it(text: &str) -> Option<String> {
         .find_map(|holder| {
             let rest = text.strip_prefix(&format!("Whenever {holder} attacks, "))?;
             let on = format!(" on {holder}.");
-            let at = rest.find(&on)?;
+            let at = rest.place_of(&on)?;
             let head = &rest[..at];
             (head.ends_with(" counter") || head.ends_with(" counters")).then(|| {
                 format!(
@@ -153,12 +154,12 @@ fn w4g_counter_on_it(text: &str) -> Option<String> {
 /// "they lose 1 life and you put a counter on target creature that player controls": "they control" once "they" names
 /// the player.
 fn w4g_they_control(text: &str) -> Option<String> {
-    let they = text.find(" they ")?;
+    let they = text.place_of(" they ")?;
     let (head, tail) = text.split_at(they);
     tail.contains(" that player controls").then(|| {
         format!(
             "{head}{}",
-            tail.replace(" that player controls", " they control")
+            tail.swap_all(" that player controls", " they control")
         )
     })
 }

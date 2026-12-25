@@ -6,6 +6,7 @@
 //! was spent to cast that spell".
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -44,8 +45,8 @@ fn gn1cte_event_type(ability: &Ability) -> Option<String> {
 /// sentence after the trigger.
 fn gn1cte_named_again(text: &str, kind: &str) -> Option<String> {
     let named = format!("that {kind}");
-    let mut out = text.replace("that creature", &named);
-    if let Some((head, rest)) = out.split_once(", ")
+    let mut out = text.swap_all("that creature", &named);
+    if let Some((head, rest)) = out.cut_once(", ")
         && let Some(rest) = rest.strip_prefix("it ")
     {
         out = format!("{head}, {named} {rest}");
@@ -58,9 +59,9 @@ fn gn1cte_another(text: &str) -> Option<String> {
     let put = "put a ";
     let first = text.find(put)?;
     let rest = &text[first + put.len()..];
-    let (counter, _) = rest.split_once(" counter on ")?;
+    let (counter, _) = rest.cut_once(" counter on ")?;
     let said = format!("put a {counter} counter on ");
-    let second = first + put.len() + rest.find(&said)?;
+    let second = first + put.len() + rest.place_of(&said)?;
     let object_first = text[first + said.len()..].split([' ', '.', ',']).next()?;
     let object_second = text[second + said.len()..].split([' ', '.', ',']).next()?;
     (object_first == object_second).then(|| {
@@ -94,7 +95,7 @@ fn gn1cte_counters_twice(ability: &Ability) -> bool {
 /// The text with "~ can't be blocked by creatures without defender this turn" said of the group: "Creatures without
 /// defender can't block ~ this turn".
 fn gn1cte_cant_block(text: &str) -> Option<String> {
-    let (head, rest) = match text.split_once(": ") {
+    let (head, rest) = match text.cut_once(": ") {
         Some((cost, rest)) => (format!("{cost}: "), rest),
         None => (String::new(), text),
     };
@@ -119,7 +120,7 @@ fn gn1cte_cant_block(text: &str) -> Option<String> {
 /// The text with "gain X life, where X is that creature's toughness." said as "gain life equal to that creature's
 /// toughness.", when X names nothing else.
 fn gn1cte_life_equal(text: &str) -> Option<String> {
-    let (head, amount) = text.split_once(" gain X life, where X is ")?;
+    let (head, amount) = text.cut_once(" gain X life, where X is ")?;
     if head.contains(" X ") || amount.contains(" X ") || amount.contains(". ") {
         return None;
     }
@@ -129,15 +130,15 @@ fn gn1cte_life_equal(text: &str) -> Option<String> {
 /// The text with ~ said as "it" in the rest of a sentence that opens with a condition on the card's kind ("If this
 /// creature is a Warrior, put a flying counter on it and it becomes ..."), outside quoted abilities.
 fn gn1cte_it_after_kind(text: &str) -> Option<String> {
-    let open = text.find("If ")?;
+    let open = text.place_of("If ")?;
     let after = &text[open + 3..];
-    let subject_end = after.find(" is a")?;
+    let subject_end = after.place_of(" is a")?;
     let subject = &after[..subject_end];
     let named = subject == "~"
         || subject
             .strip_prefix("this ")
             .is_some_and(|noun| !noun.is_empty() && !noun.contains(' '));
-    let comma = after.find(", ")?;
+    let comma = after.place_of(", ")?;
     if !named || comma < subject_end {
         return None;
     }
@@ -223,7 +224,7 @@ pub(super) fn gn1cte_wordings(ability: &Ability, texts: &mut Vec<String>) {
                 .filter(|text| !text.contains("opponent you attacked this turn"))
                 .filter(|text| text.contains("for each opponent you attacked"))
                 .map(|text| {
-                    text.replace(
+                    text.swap_all(
                         "for each opponent you attacked",
                         "for each player being attacked",
                     )

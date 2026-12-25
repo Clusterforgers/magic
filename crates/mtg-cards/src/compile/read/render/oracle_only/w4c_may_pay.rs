@@ -13,6 +13,7 @@ use crate::ability::Ability;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
 use crate::refs::{Ref, Selector};
+use crate::seek::Seek as _;
 
 /// Adds the wordings of an ability whose one effect is a choice or a payment around steps; a trigger on an attack of
 /// "one of your opponents" is also printed "an opponent".
@@ -84,13 +85,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let heads: Vec<String> = texts[start..]
         .iter()
         .filter(|text| text.contains(" attacks one of your opponents, "))
-        .map(|text| {
-            text.replacen(
-                " attacks one of your opponents, ",
-                " attacks an opponent, ",
-                1,
-            )
-        })
+        .map(|text| text.swap_once(" attacks one of your opponents, ", " attacks an opponent, "))
         .collect();
     texts.extend(heads);
 }
@@ -104,7 +99,7 @@ fn may_pay(ability: &Ability, cost: &Cost, paid: &[Effect], texts: &mut Vec<Stri
             continue;
         };
         if reflexive {
-            let linked = text.replacen(". If you do, ", ". When you do, ", 1);
+            let linked = text.swap_once(". If you do, ", ". When you do, ");
             texts.extend(standin::with_effects(ability, &linked));
         }
         texts.extend(standin::with_effects(ability, &text));

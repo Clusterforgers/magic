@@ -3,6 +3,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::sync::OnceLock;
 
 use serde_json::{Value, json};
@@ -94,7 +95,7 @@ fn cost_head(body: &Value, written: fn(&Ability) -> Vec<String>) -> Option<Strin
 /// graveyard written from its twin that asks for a Swamp, the condition's last part changed.
 fn upkeep_above(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<String> {
     upkeep_above_text(body, written)
-        .map_or_default(|text| vec![text.replace("this card.", "~."), text])
+        .map_or_default(|text| vec![text.swap_all("this card.", "~."), text])
 }
 
 /// [`upkeep_above`] with the card called "this card".
@@ -278,7 +279,7 @@ fn redirect_to_owner(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<
         .filter_map(|text| {
             text.contains(" is dealt to target creature you control instead")
                 .then(|| {
-                    text.replace(
+                    text.swap_all(
                         " is dealt to target creature you control instead",
                         " is dealt to its owner instead",
                     )
@@ -370,7 +371,7 @@ fn balloon_copy(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<Strin
     written(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", except it's a ")?;
+            let (head, rest) = text.cut_once(", except it's a ")?;
             let (size, kind) = rest.split_once(' ')?;
             let kind = kind.strip_suffix(" creature in addition to its other types.")?;
             Some(format!(
@@ -537,10 +538,9 @@ pub(super) fn r300b_two_zone_texts(first: &Ability, second: &Ability) -> Vec<Str
         .filter_map(|text| {
             text.contains(" from your graveyard to the battlefield")
                 .then(|| {
-                    text.replacen(
+                    text.swap_once(
                         " from your graveyard to the battlefield",
                         " from your graveyard or from exile to the battlefield",
-                        1,
                     )
                 })
         })
@@ -585,8 +585,8 @@ fn remove_one_or_more(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec
         .filter(|text| text.contains("Remove X ") && text.contains(" deals X damage "))
         .map(|text| {
             let text = text
-                .replacen("Remove X ", "Remove one or more ", 1)
-                .replacen(" deals X damage ", " deals that much damage ", 1);
+                .swap_once("Remove X ", "Remove one or more ")
+                .swap_once(" deals X damage ", " deals that much damage ");
             format!("{text} Convert ~.")
         })
         .collect()

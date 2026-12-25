@@ -9,6 +9,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::Step;
 use crate::value::{Amount, Cmp, Condition, StatKind, TurnTally};
 
@@ -72,9 +73,9 @@ fn target_nouns(targets: &[TargetSpec]) -> Vec<&'static str> {
 fn branch_sentences(text: &str, targets: &[TargetSpec]) -> Vec<String> {
     let mut out = vec![text.to_owned()];
     let nouns = target_nouns(targets);
-    if let Some((head, to)) = text.split_once(" damage to ") {
+    if let Some((head, to)) = text.cut_once(" damage to ") {
         // The source again: "~ deals" or "it deals"; the recipient left out or named again.
-        let heads = [head.to_owned(), head.replacen("~ deals", "it deals", 1)];
+        let heads = [head.to_owned(), head.swap_once("~ deals", "it deals")];
         for head in heads.iter().filter(|head| head.contains(" deals ")) {
             out.push(format!("{head} damage"));
             out.push(format!("{head} damage to {to}"));

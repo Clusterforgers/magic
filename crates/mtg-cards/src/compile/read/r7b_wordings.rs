@@ -7,6 +7,7 @@
 
 use super::subtypes::{creature_types, plural_subtype};
 use crate::compile::read::ability_json::text_of;
+use crate::seek::Seek as _;
 
 /// The most wordings the rows add to the wordings of one ability: the rows chain, so a long text could multiply them.
 const LIMIT: usize = 128;
@@ -118,7 +119,7 @@ fn symbol(text: &str) -> Option<(&str, &str)> {
 pub(super) fn quote_period(text: &str) -> Vec<String> {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
-    while let Some(at) = rest.find(".\"") {
+    while let Some(at) = rest.place_of(".\"") {
         let after = &rest[at + 2..];
         if let Some(tail) = after.strip_prefix('.') {
             out.push_str(&rest[..at + 2]);
@@ -539,7 +540,7 @@ fn same_subject<'a>(first: &str, second: &'a str) -> Option<&'a str> {
 /// +1/-1 or -1/+1 until end of turn": the controller chooses one, in any order.
 pub(super) fn your_choice(text: &str) -> Vec<String> {
     const EOT: &str = " until end of turn";
-    let Some(first_end) = text.find(" until end of turn or ") else {
+    let Some(first_end) = text.place_of(" until end of turn or ") else {
         return Vec::new();
     };
     let head = &text[..first_end];

@@ -4,6 +4,7 @@
 use super::{Form, Writer, count_word, phrase_text, points_text};
 use crate::effect::Effect;
 use crate::refs::{Ref, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 impl Writer<'_> {
@@ -39,7 +40,7 @@ pub(super) fn among_text(spec: &TargetSpec) -> Option<String> {
         Targetable::AnyTarget => "targets".to_owned(),
         Targetable::Object(selector) => format!(
             "target {}",
-            phrase_text(selector, Form::Targets)?.replacen(" or ", " and/or ", 1)
+            phrase_text(selector, Form::Targets)?.swap_once(" or ", " and/or ")
         ),
         _ => return None,
     };

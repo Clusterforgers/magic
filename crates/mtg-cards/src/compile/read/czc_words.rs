@@ -2,6 +2,7 @@
 //! the same holes. What fills a hole is said by the walk (`clx_toward`) as anywhere else, so a row holds a wording and
 //! never a card. A part of the data the row does not name refuses it.
 
+use crate::seek::Seek as _;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -165,7 +166,7 @@ fn either(line: &str) -> Vec<String> {
 fn tokens(way: &str) -> Result<Vec<Token>, String> {
     let mut found = Vec::new();
     // The clause has the mark after a plural as a word of its own.
-    let way = way.replace("s' ", "s ' ");
+    let way = way.swap_all("s' ", "s ' ");
     let mut rest = way.as_str();
     while let Some((head, tail)) = rest.split_once('<') {
         let (hole, after) = tail

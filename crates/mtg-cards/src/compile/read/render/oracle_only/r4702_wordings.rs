@@ -5,6 +5,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::amounts::count_word;
@@ -54,7 +55,7 @@ fn r4702_emblem_of_chosen_type(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     let Ok(twin_emblem) =
-        serde_json::from_str::<Value>(&emblem_text.replace(&chosen, "\"ChosenSubtype\""))
+        serde_json::from_str::<Value>(&emblem_text.swap_all(&chosen, "\"ChosenSubtype\""))
     else {
         return;
     };
@@ -67,10 +68,9 @@ fn r4702_emblem_of_chosen_type(ability: &Ability, texts: &mut Vec<String>) {
             .into_iter()
             .filter(|text| text.matches("You get an emblem").count() == 1)
             .map(|text| {
-                text.replacen(
+                text.swap_once(
                     "You get an emblem",
                     "Choose a creature type. You get an emblem",
-                    1,
                 )
             }),
     );
@@ -124,10 +124,9 @@ fn r4702_lose_land_types(ability: &Ability, texts: &mut Vec<String>) {
             .into_iter()
             .filter(|text| text.matches(" have \"").count() == 1)
             .map(|text| {
-                text.replacen(
+                text.swap_once(
                     " have \"",
                     &format!("{named} lose all land types and abilities, and they gain \""),
-                    1,
                 )
             }),
     );
@@ -196,7 +195,7 @@ fn r4702_named_from_top(ability: &Ability, texts: &mut Vec<String>) {
         crate::compile::written_variants(&twin)
             .into_iter()
             .filter(|text| text.matches("You gain 7 life").count() == 1)
-            .map(|text| text.replacen("You gain 7 life", &steps, 1)),
+            .map(|text| text.swap_once("You gain 7 life", &steps)),
     );
     texts.extend(found);
 }

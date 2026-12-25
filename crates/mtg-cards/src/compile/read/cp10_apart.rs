@@ -7,6 +7,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -126,7 +127,7 @@ fn predicates(body: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<String>
         .filter_map(|text| {
             let said = text
                 .strip_prefix("~ ")
-                .or_else(|| text.split_once(", ~ ").map(|(_, said)| said))?;
+                .or_else(|| text.cut_once(", ~ ").map(|(_, said)| said))?;
             Some(said.strip_suffix('.').unwrap_or(said).to_owned())
         })
         .collect()
@@ -139,7 +140,7 @@ fn joined(text: &str, said: &[Vec<String>; 2]) -> Vec<String> {
     for subject in SUBJECTS {
         let mark = format!(". {subject}");
         let mut from = 0;
-        while let Some(found) = text[from..].find(&mark) {
+        while let Some(found) = text[from..].place_of(&mark) {
             let at = from + found;
             let rest = &text[at + mark.len()..];
             let before = &text[..at];

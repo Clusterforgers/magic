@@ -2,6 +2,7 @@
 //! their hand. You choose a nonland card from that player's graveyard or hand and exile it.", and the leave to cast it
 //! after that. The rest of the ability is said as for a card chosen from the hand alone.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::twin_json::inner_mut;
@@ -39,7 +40,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         return;
     }
     for text in wordings(&value) {
-        let Some((opening, rest)) = text.split_once(" from it") else {
+        let Some((opening, rest)) = text.cut_once(" from it") else {
             continue;
         };
         let Some(rest) = [

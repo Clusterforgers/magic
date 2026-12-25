@@ -3,6 +3,8 @@
 //! long as it's red, it has trample." A condition ahead of the sentence is said with every part; one after it could
 //! belong to the last part alone or to all, so that such a clause is not taken apart.
 
+use crate::seek::Seek as _;
+
 /// The verbs a static sentence says of its subject.
 const VERBS: [&str; 19] = [
     "gets", "get", "has", "have", "can", "can't", "is", "are", "attacks", "attack", "doesn't",
@@ -100,7 +102,7 @@ fn headed(sentence: &str) -> (&str, &str) {
     let opens = ["As long as ", "During your turn, "]
         .iter()
         .any(|word| sentence.starts_with(word));
-    match sentence.find(", ").filter(|_| opens) {
+    match sentence.place_of(", ").filter(|_| opens) {
         Some(at) => sentence.split_at(at + 2),
         None => ("", sentence),
     }
@@ -123,13 +125,13 @@ fn parsed(sentence: &str) -> Option<(&str, &str, &str)> {
 fn bounded(text: &str) -> bool {
     WHEN.iter()
         .chain(&BOUNDS)
-        .any(|word| text.replace(" if able", "").contains(word))
+        .any(|word| text.swap_all(" if able", "").contains(word))
 }
 
 /// Whether the part says when it is true.
 fn timed(text: &str) -> bool {
     WHEN.iter()
-        .any(|word| text.replace(" if able", "").contains(word))
+        .any(|word| text.swap_all(" if able", "").contains(word))
 }
 
 /// The sentence of a part: the condition ahead, the words, and the first letter as a sentence has it.
@@ -310,7 +312,7 @@ fn shielded(body: &str) -> Option<Vec<String>> {
         return None;
     }
     let (what, spared) = body.split_once(TO)?;
-    let (spared, by) = match spared.split_once(" by ") {
+    let (spared, by) = match spared.cut_once(" by ") {
         Some((spared, by)) => (spared, format!(" by {by}")),
         None => (spared, String::new()),
     };

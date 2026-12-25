@@ -6,6 +6,7 @@
 //! their optional step is "If they don't" or "If that player doesn't" before any list of steps.
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use std::cell::Cell;
 
 use serde_json::{Value, json};
@@ -224,7 +225,7 @@ fn cp5_refusals(ability: &Ability, wordings: Vec<String>) -> Vec<String> {
     for text in wordings {
         if theirs && text.contains("If they don't, ") {
             for noun in ["that player doesn't", "the player doesn't"] {
-                out.push(text.replace("If they don't, ", &format!("If {noun}, ")));
+                out.push(text.swap_all("If they don't, ", &format!("If {noun}, ")));
             }
         }
         out.push(text);
@@ -339,10 +340,10 @@ fn cp5_that_many(rest: &str) -> Vec<String> {
         return Vec::new();
     }
     let said = rest
-        .replace("up to X target ", "up to that many target ")
-        .replace(" X target ", " that many target ")
-        .replace("draw X cards", "draw that many cards")
-        .replace(" X damage", " that much damage");
+        .swap_all("up to X target ", "up to that many target ")
+        .swap_all(" X target ", " that many target ")
+        .swap_all("draw X cards", "draw that many cards")
+        .swap_all(" X damage", " that much damage");
     if said.contains(" X ") || said.contains("X/") {
         return Vec::new();
     }
@@ -351,7 +352,7 @@ fn cp5_that_many(rest: &str) -> Vec<String> {
     for verb in ["get", "gain"] {
         let plain = format!("target creatures {verb} ");
         if said.contains(&plain) {
-            out.push(said.replace(&plain, &format!("target creatures each {verb} ")));
+            out.push(said.swap_all(&plain, &format!("target creatures each {verb} ")));
         }
     }
     out
@@ -368,7 +369,7 @@ fn cp5_any_number(first: &str) -> Vec<(String, Vec<String>)> {
         return out;
     };
     let rest = rest.strip_prefix("you ").unwrap_or(rest);
-    let Some((verb, tail)) = rest.split_once(" any number of ") else {
+    let Some((verb, tail)) = rest.cut_once(" any number of ") else {
         return out;
     };
     if verb.contains(' ') {

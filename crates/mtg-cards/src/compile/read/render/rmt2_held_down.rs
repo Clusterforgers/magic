@@ -5,6 +5,7 @@
 use super::Writer;
 use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref, Selector, Targetable};
+use crate::seek::Seek as _;
 
 /// The plural name of each card type the selector names besides the controller, in order: "creatures and lands".
 fn kinds(selector: &Selector) -> Option<String> {
@@ -52,7 +53,7 @@ pub fn rmt2_held_down_wordings(texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(" controls don't untap during their next untap step"))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 "during their next untap step",
                 "during that player's next untap step",
             )
@@ -69,7 +70,7 @@ pub fn rmt2_protection_wordings(texts: &mut Vec<String>) {
     const TURN: &str = " until end of turn or ";
     let mut found = Vec::new();
     for text in texts.iter() {
-        let Some(at) = text.find(" gains protection from ") else {
+        let Some(at) = text.place_of(" gains protection from ") else {
             continue;
         };
         let head = &text[..at];
@@ -105,7 +106,7 @@ pub fn rmt2_they_control_wordings(texts: &mut Vec<String>) {
         .filter_map(|text| {
             let at = text.find(FIRST)? + FIRST.len();
             let rest = &text[at..];
-            let again = rest.find(" target player controls")?;
+            let again = rest.place_of(" target player controls")?;
             if rest[..again].contains([',', '.', ';']) {
                 return None;
             }
@@ -113,7 +114,7 @@ pub fn rmt2_they_control_wordings(texts: &mut Vec<String>) {
                 "{}{}{}",
                 &text[..at],
                 &rest[..again],
-                rest[again..].replacen(" target player controls", " they control", 1)
+                rest[again..].swap_once(" target player controls", " they control")
             ))
         })
         .collect();
@@ -125,7 +126,7 @@ pub fn rmt2_twice_wordings(texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.contains("manifest dread and manifest dread"))
-        .map(|text| text.replace("manifest dread and manifest dread", "manifest dread twice"))
+        .map(|text| text.swap_all("manifest dread and manifest dread", "manifest dread twice"))
         .collect();
     texts.add_new(found);
 }

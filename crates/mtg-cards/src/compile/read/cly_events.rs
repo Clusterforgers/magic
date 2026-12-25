@@ -2,6 +2,7 @@
 //! Ninjas you control", "enchanted creature"), the verb, and to whom or from where. Two events of one subject share it
 //! ("~ enters or attacks").
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clx_steps::{entry, list};
@@ -1182,7 +1183,7 @@ impl Script<'_> {
                         continue;
                     };
                     for on in self.a_group(&what, &on) {
-                        found.extend(self.lit(&on, &end.replace("HAND", hand)));
+                        found.extend(self.lit(&on, &end.swap_all("HAND", hand)));
                     }
                 }
             }

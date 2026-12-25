@@ -6,6 +6,7 @@
 //! chosen creatures, copies for each of the permanents that entered, and an owner's graveyard shuffled away.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::selectors::{Form, phrase_text};
@@ -34,7 +35,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         let cards: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(" cards from your graveyard have "))
-            .map(|text| text.replace(" from your graveyard have ", " in your graveyard have "))
+            .map(|text| text.swap_all(" from your graveyard have ", " in your graveyard have "))
             .collect();
         texts.extend(cards);
         return;
@@ -81,8 +82,8 @@ fn rk3_said(value: &Value, sentence: &str) -> Vec<String> {
         .iter()
         .filter_map(|text| {
             let (head, tail) = text
-                .split_once("Draw a card.")
-                .or_else(|| text.split_once("draw a card."))?;
+                .cut_once("Draw a card.")
+                .or_else(|| text.cut_once("draw a card."))?;
             let opens = head.is_empty() || head.ends_with(": ") || head.ends_with(". ");
             let sentence = if opens {
                 super::super::capitalize(sentence)
@@ -152,9 +153,9 @@ fn rk3_in_plain_words(value: &Value, steps: &[Value]) -> Vec<String> {
             })
             .flat_map(|text| {
                 let said = text
-                    .replace(" put a number of ", " put ")
-                    .replace(" equal to that spell's power", " equal to its power");
-                [said.replace(" on that creature ", " on it "), said]
+                    .swap_all(" put a number of ", " put ")
+                    .swap_all(" equal to that spell's power", " equal to its power");
+                [said.swap_all(" on that creature ", " on it "), said]
             })
             .collect();
         found.extend(again);
@@ -186,7 +187,7 @@ fn rk3_milled_said(text: &str) -> Vec<String> {
         .filter(|text| text.contains("put ") && text.contains(" from among them into your hand"))
         .map(|text| {
             let (before, after) = text
-                .split_once(" from among them into your hand")
+                .cut_once(" from among them into your hand")
                 .unwrap_or((text, ""));
             let (head, cards) = before.rsplit_once("put ").unwrap_or((before, ""));
             format!("{head}return {cards} from among them to your hand{after}")
@@ -479,7 +480,7 @@ fn rk3_dealer(value: &Value, steps: &[Value]) -> Vec<String> {
     with_effects(value, &[json!({ "DealDamage": deals })])
         .iter()
         .filter(|text| text.matches(", ~ deals ").count() == 1)
-        .map(|text| text.replace(", ~ deals ", ", it deals "))
+        .map(|text| text.swap_all(", ~ deals ", ", it deals "))
         .collect()
 }
 
@@ -542,7 +543,7 @@ fn rk3_chosen_kind(first: &Value, second: &Value) -> Vec<String> {
     clauses(&[plain])
         .iter()
         .filter_map(|text| {
-            let (verb, after) = text.split_once(" all creature")?;
+            let (verb, after) = text.cut_once(" all creature")?;
             let (noun, after) = ["s", " cards"]
                 .iter()
                 .find_map(|noun| Some((noun, after.strip_prefix(noun)?)))?;
@@ -599,7 +600,7 @@ fn rk3_the_rest(first: &Value, second: &Value) -> Vec<String> {
         (said.matches("target ").count() == 1 && !said.starts_with("target ")).then(|| {
             format!(
                 "choose {}, then destroy the rest",
-                said.replace("target ", "")
+                said.swap_all("target ", "")
             )
         })
     })
@@ -660,7 +661,7 @@ fn rk3_each_target(spec: &TargetSpec, only: &Value) -> Vec<String> {
     clauses(&[json!({ key: all })])
         .iter()
         .filter_map(|text| {
-            let (verb, rest) = text.strip_prefix("each player ")?.split_once("s ")?;
+            let (verb, rest) = text.strip_prefix("each player ")?.cut_once("s ")?;
             Some(format!("two target players each {verb} {rest}"))
         })
         .collect()
@@ -702,7 +703,7 @@ fn rk3_revealed_number(value: &Value, steps: &[Value]) -> Vec<String> {
     let Some(cards) = serde_json::from_value(group.clone())
         .ok()
         .and_then(|group| phrase_text(&group, Form::All))
-        .map(|cards| cards.replace(" from your hand", " in your hand"))
+        .map(|cards| cards.swap_all(" from your hand", " in your hand"))
     else {
         return Vec::new();
     };
@@ -768,8 +769,8 @@ fn rk3_card(preds: &[Value]) -> Option<String> {
     ])
     .iter()
     .find_map(|text| {
-        let (_, after) = text.split_once("You may reveal ")?;
-        let (card, _) = after.split_once(" from among them")?;
+        let (_, after) = text.cut_once("You may reveal ")?;
+        let (card, _) = after.cut_once(" from among them")?;
         Some(card.to_owned())
     })
 }
@@ -978,7 +979,7 @@ fn rk3_may_then(only: &Value) -> Vec<String> {
     clauses(steps)
         .iter()
         .filter_map(|text| {
-            let (first, then) = text.split_once(". ")?;
+            let (first, then) = text.cut_once(". ")?;
             let two =
                 !then.contains(". ") && !then.starts_with("If ") && !first.contains("you may");
             two.then(|| {
@@ -1016,7 +1017,7 @@ fn rk3_another_target(value: &Value) -> Vec<String> {
         .into_iter()
         .filter(|text| text.matches("another target ").count() == 1)
         .flat_map(|text| {
-            let same = text.replace(" its controller controls", " with the same controller");
+            let same = text.swap_all(" its controller controls", " with the same controller");
             [text, same]
         })
         .collect()
@@ -1061,10 +1062,9 @@ fn rk3_if_it_was(value: &Value) -> Vec<String> {
                 .filter(|after| !after.starts_with("if ") && after.contains(" to the battlefield"))
         })
         .flat_map(|after| {
-            let owners = after.replacen(
+            let owners = after.swap_once(
                 "return that card from your graveyard to the battlefield tapped",
                 "return it to the battlefield tapped under its owner's control",
-                1,
             );
             [after.to_owned(), owners].map(|after| format!("When ~ dies, if {said}, {after}"))
         })

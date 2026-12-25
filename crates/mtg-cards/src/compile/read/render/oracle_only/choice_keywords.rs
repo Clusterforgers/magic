@@ -7,6 +7,7 @@ use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::keyword::Keyword;
 use crate::modify::Modification;
+use crate::seek::Seek as _;
 
 /// A keyword as the card words it: "reach", "first strike".
 fn word(keyword: &Keyword) -> Option<String> {
@@ -91,7 +92,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let one = format!("gains {} ", words[0]);
     for text in variants(&plain) {
         if text.contains(&one) {
-            texts.push(text.replacen(&one, &format!("gains {choice} "), 1));
+            texts.push(text.swap_once(&one, &format!("gains {choice} ")));
         }
     }
 }

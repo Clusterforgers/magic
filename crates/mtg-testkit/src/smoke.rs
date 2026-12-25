@@ -39,7 +39,7 @@ const LANDS: usize = 16;
 /// sooner, at the watchdog's cap on a turn.
 const MAX_ANSWERS: usize = 50_000;
 
-/// Wall-clock time after which a game counts as stuck: a game of the suites takes well under a second, so a card whose
+/// Processor time after which a game counts as stuck: a game of the suites takes well under a second, so a card whose
 /// every answer is slow (a mana ability that searches the whole table) fails the gate instead of holding it for minutes.
 const TIME_LIMIT: Duration = Duration::from_secs(20);
 

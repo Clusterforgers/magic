@@ -5,6 +5,7 @@ use super::super::super::{Form, article, phrase_text};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// Whether the one target is a card in a zone.
@@ -37,7 +38,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         let said: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(&asked))
-            .map(|text| text.replacen(&asked, &format!("{asked} card"), 1))
+            .map(|text| text.swap_once(&asked, &format!("{asked} card")))
             .collect();
         texts.extend(said);
     }

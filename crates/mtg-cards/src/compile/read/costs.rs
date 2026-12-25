@@ -11,6 +11,7 @@ use crate::ability::Ability;
 use crate::cost::{Alike, Cost, CostItem};
 use crate::mana::ManaCostX;
 use crate::refs::{Pred, Ref, Selector, TargetSet, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, CounterKind};
 use mtg_core::card::{CardType, Subtype};
 
@@ -1158,7 +1159,7 @@ pub(super) fn additional_texts(cost: &Cost, required: bool) -> Vec<String> {
             .iter()
             .filter_map(|text| {
                 let body = text.strip_prefix("As an additional cost to cast ~, ")?;
-                let (verb, rest) = body.split_once(" X ")?;
+                let (verb, rest) = body.cut_once(" X ")?;
                 matches!(verb, "sacrifice" | "exile" | "discard" | "remove").then(|| {
                     format!("As an additional cost to cast ~, you may {verb} any number of {rest}")
                 })

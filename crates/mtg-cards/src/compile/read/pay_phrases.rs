@@ -4,6 +4,7 @@
 use super::costs;
 use crate::cost::{Cost, CostItem};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The verb phrase of the payment, or `None` for a payment it does not word.
@@ -24,7 +25,7 @@ pub(super) fn phrase(cost: &Cost) -> Option<String> {
         }
         // The counters come off the card itself: "remove a +1/+1 counter from it".
         [CostItem::RemoveCounters { .. }] => {
-            Some(lower(&costs::text(cost)?)?.replace(" from ~", " from it"))
+            Some(lower(&costs::text(cost)?)?.swap_all(" from ~", " from it"))
         }
         // "draw a card", "draw two cards" (r5b).
         [CostItem::Draw(count @ Amount::Fixed(1..))] => {

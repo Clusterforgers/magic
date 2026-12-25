@@ -8,6 +8,7 @@ use super::{defining, render, where_x};
 use crate::ability::Ability;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// After "pay": "X life, where X is ..." up to the period; the amount X names. X then reads in the sentence after "If you
@@ -51,7 +52,7 @@ pub(super) fn c10_pa_wordings(ability: &Ability) -> Vec<String> {
     let mut found = Vec::new();
     for said in defining::value_texts(amount) {
         for text in render::variants(&replaced) {
-            if let Some(at) = text.find("pay X life.") {
+            if let Some(at) = text.place_of("pay X life.") {
                 let (head, tail) = text.split_at(at + "pay X life".len());
                 found.push(format!("{head}, where X is {said}{tail}"));
             }

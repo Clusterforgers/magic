@@ -1,10 +1,14 @@
 //! Pairing: which ability of a proposal stands for which clause of the printed text, and whether the renderers write it back as that clause.
 
+use crate::seek::Seek as _;
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use super::blame;
 use super::blocks;
 use super::clread18_joined::{joined_parts, said_alike};
+use super::lately;
 use super::{ClauseReport, ClauseState, Stray};
 use crate::ability::Ability;
 
@@ -13,7 +17,7 @@ use crate::compile::{
     Clause, ClauseKind, block_plan, clx_says, creature_at, cza_calls_itself_that, cza_pair_says,
     die_row, die_row_texts, either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
     r4708_reveal_group_texts, read_keyword, read_keywords, same_written_text, static_pair_texts,
-    written_variants, written_within,
+    written_variants,
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
@@ -116,7 +120,7 @@ impl Paired {
         let Some(clause) = self.read_by(face, ability) else {
             return true;
         };
-        let steps = clause.text.split_once(", ").map_or("", |(_, steps)| steps);
+        let steps = clause.text.cut_once(", ").map_or("", |(_, steps)| steps);
         steps
             .split(|c: char| !c.is_alphabetic())
             .any(|word| matches!(word, "player" | "opponent" | "they" | "them" | "their"))
@@ -125,7 +129,7 @@ impl Paired {
     /// Whether the clause of the ability is about cards put into a graveyard from anywhere, which tokens are not (CR 108.2b).
     fn says_card(&mut self, face: usize, ability: usize) -> bool {
         self.read_by(face, ability).is_some_and(|clause| {
-            (clause.text.split_once(" put into "))
+            (clause.text.cut_once(" put into "))
                 .filter(|(_, to)| to.contains("graveyard from anywhere"))
                 .is_some_and(|(what, _)| what.ends_with("card is") || what.ends_with("cards are"))
         })
@@ -331,7 +335,7 @@ fn kinds_of(ability: &Ability) -> &'static [ClauseKind] {
 /// The clause without its ability word ("Landfall — "), which is flavor, and without the numerals of a Saga chapter;
 /// the name of a mode on a later line ("Choose one —\n• Disarm — ...") is no ability word.
 fn stripped(text: &str) -> &str {
-    let Some((word, rest)) = text.split_once(" \u{2014} ") else {
+    let Some((word, rest)) = text.cut_once(" \u{2014} ") else {
         return text;
     };
     // "Max speed" is no flavor: it is the condition of the ability (CR 702.179).
@@ -349,7 +353,7 @@ fn stripped(text: &str) -> &str {
     // The name of a chapter after its numerals is flavor too ("I, II — Heavenly Strike — ..."); a quoted ability is no
     // name ("II — This Saga gains "Landfall — ...").
     if numerals {
-        return match rest.split_once(" \u{2014} ") {
+        return match rest.cut_once(" \u{2014} ") {
             Some((name, _)) if name.contains('"') => rest,
             _ => stripped(rest),
         };
@@ -376,7 +380,7 @@ fn r7c_unworded(text: &str) -> Option<String> {
     let mut rest = text;
     let mut found = false;
     // A sentence ends at ". ", or at ".\n" between the clauses of one ability.
-    while let Some(at) = [rest.find(". "), rest.find(".\n")]
+    while let Some(at) = [rest.place_of(". "), rest.place_of(".\n")]
         .into_iter()
         .flatten()
         .min()
@@ -384,7 +388,7 @@ fn r7c_unworded(text: &str) -> Option<String> {
         let (head, after) = rest.split_at(at + 2);
         out.push_str(head);
         rest = after;
-        let Some((word, tail)) = rest.split_once(" \u{2014} ") else {
+        let Some((word, tail)) = rest.cut_once(" \u{2014} ") else {
             continue;
         };
         let capital = word.chars().next().is_some_and(char::is_uppercase);
@@ -404,7 +408,7 @@ fn r7c_unworded(text: &str) -> Option<String> {
 /// leveler (`LEVEL 2-6`), of a Class (`{3}{U}: Level 2`) or of a Station (`8+ | Flying`).
 fn is_block(text: &str) -> bool {
     let head = text.lines().next().unwrap_or("");
-    let station = head.split_once("+ | ").is_some_and(|(threshold, _)| {
+    let station = head.cut_once("+ | ").is_some_and(|(threshold, _)| {
         !threshold.is_empty() && threshold.chars().all(|c| c.is_ascii_digit())
     });
     head.starts_with("LEVEL ")
@@ -487,11 +491,12 @@ fn gendered(text: &str) -> bool {
 }
 
 /// The variant sharing the longest prefix with the clause; a gendered wording is a last resort unless the clause is gendered.
-fn closest(variants: Vec<String>, wanted: &str) -> Option<String> {
+fn closest(variants: &[String], wanted: &str) -> Option<String> {
     let person = gendered(wanted);
     variants
-        .into_iter()
+        .iter()
         .max_by_key(|variant| (person || !gendered(variant), common_prefix(variant, wanted)))
+        .cloned()
 }
 
 /// The number of leading characters two texts share.
@@ -570,7 +575,7 @@ struct Pairer<'a> {
     places: Vec<Option<u32>>,
     strays: Vec<Stray>,
     /// The wordings of each ability once written: the exact match and the report of a leftover ask for the same.
-    written: Vec<Option<Vec<String>>>,
+    written: Vec<Option<Rc<[String]>>>,
 }
 
 impl<'a> Pairer<'a> {
@@ -676,11 +681,9 @@ impl<'a> Pairer<'a> {
     }
 
     /// The wordings of the ability at `at`, written the first time they are asked for.
-    fn written(&mut self, at: usize) -> Vec<String> {
+    fn written(&mut self, at: usize) -> Rc<[String]> {
         let abilities = self.abilities;
-        self.written[at]
-            .get_or_insert_with(|| written_within(&abilities[at], MOST_WORK).0)
-            .clone()
+        Rc::clone(self.written[at].get_or_insert_with(|| lately::written(&abilities[at])))
     }
 
     /// Marks an ability as standing for the clause at `slot`.
@@ -716,14 +719,17 @@ impl<'a> Pairer<'a> {
 
     /// The wording with the attached object named by the face's own attachment: the data keeps "what the source is
     /// attached to" and the face says whether that is equipped or enchanted, and what an Aura enchants.
-    fn attached(&self, variant: &str) -> String {
+    fn attached<'v>(&self, variant: &'v str) -> Cow<'v, str> {
         let (word, noun) = &self.attachment;
         let enchanted = format!("nchanted {noun}");
         let (from, to) = match *word {
             "equipped" => ("nchanted creature", "quipped creature"),
             "enchanted" => ("quipped creature", enchanted.as_str()),
-            _ => return variant.to_owned(),
+            _ => return Cow::Borrowed(variant),
         };
+        if !variant.contains(from) && !variant.contains("nchanted creature") {
+            return Cow::Borrowed(variant);
+        }
         // A quoted ability belongs to the object that gains it, which names its own attachment ("enchanted permanent
         // ... has "Equipped creature has lifelink."").
         let outside_quotes = |text: &str, from: &str, to: &str| {
@@ -741,15 +747,15 @@ impl<'a> Pairer<'a> {
         };
         let variant = outside_quotes(variant, from, to);
         if *word == "enchanted" && noun != "creature" {
-            return outside_quotes(&variant, "nchanted creature", &enchanted);
+            return Cow::Owned(outside_quotes(&variant, "nchanted creature", &enchanted));
         }
-        variant
+        Cow::Owned(variant)
     }
 
     /// Whether a written wording is the clause text; the face's own names count as `~` in it, as in the clause.
     fn same(&self, variant: &str, text: &str) -> bool {
         let worded = self.attached(variant);
-        let variant = worded.as_str();
+        let variant = worded.as_ref();
         if same_written_text(variant, text) {
             return true;
         }
@@ -867,10 +873,10 @@ impl<'a> Pairer<'a> {
             let heads = self.written(at);
             let found = self.slots.iter().position(|slot| {
                 let split = if keyword {
-                    slot.text.split_once(". ")
+                    slot.text.cut_once(". ")
                 } else {
                     slot.text
-                        .find(". This ability costs ")
+                        .place_of(". This ability costs ")
                         .map(|end| (&slot.text[..=end], &slot.text[end + 2..]))
                 };
                 let Some((line, rule)) = split else {
@@ -1405,7 +1411,7 @@ impl<'a> Pairer<'a> {
                     .iter()
                     .any(|written| same_written_text(written, text))
                 {
-                    let written = closest(wanted.to_vec(), text).unwrap_or_default();
+                    let written = closest(wanted, text).unwrap_or_default();
                     state = Some(ClauseState::Differs {
                         ability: *ability,
                         written,
@@ -1873,9 +1879,7 @@ impl<'a> Pairer<'a> {
 
 /// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
 pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
-    unmatched_by(ability, at, wanted, clause, || {
-        written_within(ability, MOST_WORK).0
-    })
+    unmatched_by(ability, at, wanted, clause, || lately::written(ability))
 }
 
 /// A clause whose ability only the stand-in writers word, and otherwise than printed, has no writer.
@@ -1897,7 +1901,7 @@ fn unmatched_by(
     at: usize,
     wanted: &str,
     clause: &str,
-    written: impl FnOnce() -> Vec<String>,
+    written: impl FnOnce() -> Rc<[String]>,
 ) -> ClauseState {
     if let Ability::Keyword(_) = ability {
         return match read_keyword(clause) {
@@ -1914,7 +1918,7 @@ fn unmatched_by(
             },
         };
     }
-    match closest(written(), wanted) {
+    match closest(&written(), wanted) {
         Some(written) => ClauseState::Differs {
             ability: at,
             written,
@@ -2382,8 +2386,9 @@ impl Pairer<'_> {
         let theirs = self.written(at);
         let theirs: HashSet<&str> = theirs.iter().map(String::as_str).collect();
         self.written(at - 1)
-            .into_iter()
+            .iter()
             .filter(|text| theirs.contains(text.as_str()))
+            .cloned()
             .collect()
     }
 }
@@ -2519,18 +2524,18 @@ mod w19r_tests {
             "When ~ enters, it deals 1 damage.",
         ]);
         assert_eq!(
-            closest(variants.clone(), "When ~ enters, it deals 2 damage."),
+            closest(&variants, "When ~ enters, it deals 2 damage."),
             Some("When ~ enters, it deals 1 damage.".to_owned())
         );
         assert_eq!(
-            closest(variants, "When ~ enters, she deals 2 damage."),
+            closest(&variants, "When ~ enters, she deals 2 damage."),
             Some("When ~ enters, she deals 1 damage.".to_owned())
         );
     }
 
     #[test]
     fn nothing_is_shown_without_a_wording() {
-        assert_eq!(closest(Vec::new(), "Draw a card."), None);
+        assert_eq!(closest(&[], "Draw a card."), None);
     }
 }
 
@@ -2558,7 +2563,7 @@ mod written_tests {
         for (at, ability) in abilities.iter().enumerate() {
             let kept = pairer.written[at].clone().unwrap_or_default();
             assert!(!kept.is_empty(), "{ability:?}");
-            assert_eq!(kept, written_variants(ability));
+            assert_eq!(*kept, *written_variants(ability));
             assert_eq!(pairer.written(at), kept);
         }
     }

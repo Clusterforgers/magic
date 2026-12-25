@@ -11,6 +11,7 @@ use super::triggers::article;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Ref, Targetable};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, CounterKind};
 
 /// The counters whose effect the rules of the game give and the engine does not play (CR 122.1: exalted and decayed
@@ -138,7 +139,7 @@ pub(super) fn pronouns_after_none(ability: &Ability, texts: &[String]) -> Vec<St
     texts
         .iter()
         .filter(|text| text.contains(", return ~ to its owner's hand"))
-        .map(|text| text.replacen(", return ~ to", ", return it to", 1))
+        .map(|text| text.swap_once(", return ~ to", ", return it to"))
         .collect()
 }
 

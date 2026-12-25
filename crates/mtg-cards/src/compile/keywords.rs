@@ -1,5 +1,6 @@
 //! Stage 4: keyword lines. Which words are keywords, and the keywords the DSL declares read with their parameters.
 
+use crate::seek::Seek as _;
 use std::ops::Range;
 use std::str::FromStr;
 
@@ -413,7 +414,7 @@ pub fn read_all(item: &str) -> Option<Vec<Keyword>> {
         return Some(vec![Keyword::CrewOnce(power)]);
     }
     if found.name == "kicker"
-        && let Some((first, second)) = found.rest.split_once(" and/or ")
+        && let Some((first, second)) = found.rest.cut_once(" and/or ")
     {
         let kicker = |rest: &str| spell_cost(rest.trim()).map(Keyword::Kicker);
         return Some(vec![kicker(first)?, kicker(second)?]);
@@ -441,8 +442,8 @@ fn hexproof_qualities(rest: &str) -> Option<Vec<Selector>> {
         ])])]);
     }
     lower
-        .replace(", and ", ", ")
-        .replace(" and ", ", ")
+        .swap_all(", and ", ", ")
+        .swap_all(" and ", ", ")
         .split(", ")
         .map(hexproof_quality)
         .collect()
@@ -810,8 +811,8 @@ fn creature_types(text: &str) -> Option<DeckCondition> {
         .strip_prefix("Each creature card in your starting deck is a ")?
         .strip_suffix(" card")?;
     let kinds: Vec<Pred> = list
-        .replace(", or ", ", ")
-        .replace(" or ", ", ")
+        .swap_all(", or ", ", ")
+        .swap_all(" or ", ", ")
         .split(", ")
         .map(|kind| Pred::Subtype(Subtype(kind.trim().to_owned())))
         .collect();
@@ -1128,8 +1129,8 @@ fn protections(rest: &str) -> Option<Vec<Selector>> {
     let words = rest.strip_prefix("from ")?.trim_end_matches('.');
     // "from blue, from black, and from red" (bl1) lists as "from blue and from black".
     let words = words
-        .replace(", and from ", " and from ")
-        .replace(", from ", " and from ");
+        .swap_all(", and from ", " and from ")
+        .swap_all(", from ", " and from ");
     let qualities: Vec<Selector> = words
         .split(" and from ")
         .map(|part| protection(&format!("from {part}")))

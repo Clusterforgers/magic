@@ -6,6 +6,7 @@
 //! by creature tokens this turn") and the owner of a card from an opponent's graveyard as "that player".
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::Value;
 
 use crate::ability::Ability;
@@ -62,7 +63,7 @@ fn gn1js3_spell_stat(text: &str) -> Option<String> {
     let mut out = text.to_owned();
     for stat in GN1JS3_STATS {
         for pronoun in ["its", "her", "his"] {
-            out = out.replace(
+            out = out.swap_all(
                 &format!("If {pronoun} {stat} is "),
                 &format!("If that spell's {stat} is "),
             );
@@ -142,7 +143,7 @@ fn gn1js3_exile_of_player(text: &str) -> Option<String> {
                 ". Exile the top card of that player's library",
             ),
         ] {
-            out = out.replace(&opening, said);
+            out = out.swap_all(&opening, said);
         }
     }
     (out != text).then_some(out)
@@ -159,10 +160,10 @@ fn capital(text: &str) -> String {
 /// "exile the top X cards of target player's library, where X is its mana value." as "exile cards equal to its mana
 /// value from the top of target player's library.", when X names nothing else.
 fn gn1js3_cards_equal(text: &str) -> Option<String> {
-    let start = text.find("xile the top X cards of ")?;
+    let start = text.place_of("xile the top X cards of ")?;
     let after = &text[start + "xile the top X cards of ".len()..];
-    let (library, rest) = after.split_once(" library, where X is ")?;
-    let end = rest.find(". ").unwrap_or(rest.len());
+    let (library, rest) = after.cut_once(" library, where X is ")?;
+    let end = rest.place_of(". ").unwrap_or(rest.len());
     let amount = rest[..end].trim_end_matches('.');
     let tail = &rest[amount.len()..];
     if amount.contains(" X ") || tail.contains(" X ") || text[..start].contains(" X ") {
@@ -177,14 +178,14 @@ fn gn1js3_cards_equal(text: &str) -> Option<String> {
 /// The subject of a second change said again after "and" left out: "creatures you control gain first strike and
 /// trample until end of turn and creatures you control can't be blocked by creature tokens this turn".
 fn gn1js3_subject_once(text: &str) -> Option<String> {
-    let (head, body) = text.split_once(", ")?;
-    let verb = body.find(" gain ").or_else(|| body.find(" get "))?;
+    let (head, body) = text.cut_once(", ")?;
+    let verb = body.place_of(" gain ").or_else(|| body.place_of(" get "))?;
     let subject = &body[..verb];
     if subject.is_empty() || subject.contains(". ") {
         return None;
     }
     let again = format!(" and {subject} ");
-    let at = body.find(&again)?;
+    let at = body.place_of(&again)?;
     Some(format!(
         "{head}, {} and {}",
         &body[..at],
@@ -225,7 +226,7 @@ fn gn1js3_moves_event(value: &Value) -> bool {
 /// "Until end of turn, target creature has base power 1 or it has base toughness 1 until end of turn." said with its
 /// subject and duration once: "... has base power 1 or base toughness 1."
 fn gn1js3_duration_once(text: &str) -> Option<String> {
-    let opening = text.find("Until end of turn, ")?;
+    let opening = text.place_of("Until end of turn, ")?;
     let (either, said) = [
         " or base toughness ",
         " or it has base toughness ",
@@ -248,7 +249,7 @@ fn gn1js3_types_capital(text: &str, kinds: &[String]) -> Option<String> {
     for kind in kinds {
         let lower = kind.to_lowercase();
         if lower != *kind {
-            out = out.replace(
+            out = out.swap_all(
                 &format!(" {lower}s you control"),
                 &format!(" {kind}s you control"),
             );
@@ -416,7 +417,7 @@ pub(super) fn gn1js3_phrase_wordings(ability: &Ability, texts: &mut Vec<String>)
             texts
                 .iter()
                 .filter(|text| text.contains("outlaw permanents"))
-                .map(|text| text.replace("outlaw permanents", "outlaws")),
+                .map(|text| text.swap_all("outlaw permanents", "outlaws")),
         );
     }
     if ability.effects().len() == 2 && json.matches("\"Continuous\"").count() == 2 {
@@ -428,7 +429,7 @@ pub(super) fn gn1js3_phrase_wordings(ability: &Ability, texts: &mut Vec<String>)
                 .iter()
                 .filter(|text| text.contains(" from an opponent's graveyard"))
                 .filter(|text| text.contains("its owner loses "))
-                .map(|text| text.replace("its owner loses ", "that player loses ")),
+                .map(|text| text.swap_all("its owner loses ", "that player loses ")),
         );
     }
     super::gn1js3_named::gn1js3_add(texts, &more);

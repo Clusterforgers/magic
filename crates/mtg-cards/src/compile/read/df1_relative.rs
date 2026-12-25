@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::cell::Cell;
 
 use serde_json::{Value, json};
@@ -140,8 +141,8 @@ pub(super) fn df1_relative_wordings(
             .iter()
             .filter(|_| colored)
             .map(|text| {
-                text.replace("that are one or more colors", "that aren't colorless")
-                    .replace("that's one or more colors", "that isn't colorless")
+                text.swap_all("that are one or more colors", "that aren't colorless")
+                    .swap_all("that's one or more colors", "that isn't colorless")
             })
             .collect::<Vec<_>>();
         texts.add_new(said.into_iter().chain(negated));

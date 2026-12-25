@@ -1,6 +1,7 @@
 //! "Exile cards from the top of your library until you exile a legendary card", written from an exiling or from a reveal that
 //! exiles the card found and then the rest under names of their own, what the player may do with the card found, and where the rest go.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::library::filter_text;
@@ -351,7 +352,7 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
             "each other card exiled this way",
             "the rest of those exiled cards",
         ] {
-            if let Some(at) = text.find("Put the rest on the bottom") {
+            if let Some(at) = text.place_of("Put the rest on the bottom") {
                 let mut said = text.clone();
                 said.replace_range(at + 4..at + 12, other);
                 found.push(said);
@@ -383,7 +384,7 @@ pub fn add(ability: &Ability, texts: &mut Vec<String>) {
     for text in texts.iter() {
         for opening in ["When you cast ", "when you cast "] {
             if let Some(at) = text.find(opening)
-                && let Some(turn) = text[at..].find(" this turn, ")
+                && let Some(turn) = text[at..].place_of(" this turn, ")
                 && !text[at..at + turn].contains(['.', ','])
             {
                 let mut said = text.clone();

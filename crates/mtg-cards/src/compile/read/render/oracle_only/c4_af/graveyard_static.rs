@@ -5,6 +5,7 @@
 use super::super::twin_json::{lowered, twin};
 use crate::ability::Ability;
 use crate::refs::ZoneKind;
+use crate::seek::Seek as _;
 
 /// The group as the renderers write it and as the card writes it.
 const GROUPS: [(&str, &str); 2] = [
@@ -62,7 +63,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 fn graveyard(text: &str) -> String {
     match text
         .strip_prefix("As long as ")
-        .and_then(|rest| rest.split_once(", "))
+        .and_then(|rest| rest.cut_once(", "))
     {
         Some((condition, body)) => {
             format!("As long as ~ is in your graveyard and {condition}, {body}")

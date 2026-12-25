@@ -5,6 +5,7 @@ use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that call the card "it" in a sacrifice that a payment avoids.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -22,7 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter(|text| text.contains("sacrifice ~ unless"))
-        .map(|text| text.replacen("sacrifice ~ unless", "sacrifice it unless", 1))
+        .map(|text| text.swap_once("sacrifice ~ unless", "sacrifice it unless"))
         .collect();
     texts.extend(said);
 }

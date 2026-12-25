@@ -165,10 +165,10 @@ mod tests {
             who: Ref::You,
             bind: None,
         }];
-        let started = std::time::Instant::now();
+        let started = crate::stopwatch::Stopwatch::start();
         for _ in 0..20_000 {
             assert!(text(&effects, |_| None).is_none());
         }
-        assert!(started.elapsed().as_secs() < 2, "{:?}", started.elapsed());
+        assert!(started.worked().as_secs() < 2, "{:?}", started.worked());
     }
 }

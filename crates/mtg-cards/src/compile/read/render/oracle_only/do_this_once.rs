@@ -2,6 +2,7 @@
 //! creature card ... Do this only once each turn." The renderers write "Then this ability triggers only once each turn."
 
 use crate::ability::{Ability, Limit};
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a trigger limited to once each turn that say "Do this only once each turn".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -16,10 +17,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(" Then this ability triggers only once each turn."))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " Then this ability triggers only once each turn.",
                 " Do this only once each turn.",
-                1,
             )
         })
         .collect();

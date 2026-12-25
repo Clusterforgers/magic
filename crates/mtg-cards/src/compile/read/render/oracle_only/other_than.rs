@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::refs::{Pred, Targetable};
+use crate::seek::Seek as _;
 
 const OPENING: &str = "Until end of turn, ";
 
@@ -10,7 +11,7 @@ const OPENING: &str = "Until end of turn, ";
 fn duration_last(text: &str) -> Option<String> {
     let at = text.find(OPENING)?;
     let (head, rest) = (&text[..at], &text[at + OPENING.len()..]);
-    let (sentence, tail) = match rest.split_once(". ") {
+    let (sentence, tail) = match rest.cut_once(". ") {
         Some((sentence, tail)) => (sentence, format!(". {tail}")),
         None => (rest.strip_suffix('.')?, ".".to_owned()),
     };

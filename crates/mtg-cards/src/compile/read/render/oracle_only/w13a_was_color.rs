@@ -3,6 +3,7 @@
 //! the words are swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::{capitalized, wordings};
@@ -43,8 +44,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let to = format!("if that creature was {colors}");
     for text in wordings(&value) {
         let swapped = text
-            .replace(&from, &to)
-            .replace(&capitalized(&from), &capitalized(&to));
+            .swap_all(&from, &to)
+            .swap_all(&capitalized(&from), &capitalized(&to));
         if swapped != text {
             texts.push(swapped);
         }

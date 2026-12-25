@@ -7,6 +7,7 @@ use super::super::super::written_variants;
 use crate::ability::Ability;
 use crate::cost::{Cost, CostItem};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// Adds the wordings of such an ability.
@@ -47,7 +48,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         if !text.starts_with("Tap enchanted creature:") {
             continue;
         }
-        texts.push(match text.split_once(" Activate only ") {
+        texts.push(match text.cut_once(" Activate only ") {
             Some((body, only)) => format!("{body} Activate only {held} and only {only}"),
             None => format!("{text} Activate only {held}."),
         });

@@ -10,6 +10,7 @@ use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The words of the return after "return the exiled card(s) ", each with where the cards go.
@@ -81,7 +82,7 @@ impl Return {
 /// name or as "this enchantment"; none for another clause.
 fn return_of(text: &str) -> Option<Return> {
     let rest = text.strip_prefix("When ")?;
-    let (subject, rest) = rest.split_once(" leaves the battlefield, return the exiled ")?;
+    let (subject, rest) = rest.cut_once(" leaves the battlefield, return the exiled ")?;
     (subject == "~" || subject.starts_with("this ")).then_some(())?;
     let rest = rest
         .strip_prefix("cards ")

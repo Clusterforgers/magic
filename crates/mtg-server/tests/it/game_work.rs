@@ -12,6 +12,7 @@ use mtg_engine::format::{DeckError, FormatRules, MulliganRule, Normal};
 use mtg_engine::player::LossReason;
 use mtg_engine::{Answer, Event, GameSetup, GameState, replay};
 use mtg_protocol::{ClientMessage, DecisionId, ErrorCode, ServerMessage, WorkStage};
+use mtg_testkit::stopwatch::Stopwatch;
 
 use mtg_server::bots::{BotLevel, BotPace, BotSeat, Thinkers, spawn_bot_seat};
 use mtg_server::choice_times::ChoiceCounts;
@@ -247,11 +248,11 @@ impl Two {
     /// Plays `moves` moves of the quick game; each stays within the bound.
     async fn others_play(&mut self, moves: usize) {
         for _ in 0..moves {
-            let begun = Instant::now();
+            let begun = Stopwatch::start();
             let (at, id, _) = passive_until_priority(&self.quick, &mut self.others).await;
             self.others[at].say(&self.quick, pass(id)).await;
             self.quick.status().await.unwrap();
-            assert!(begun.elapsed() < BOUND, "{:?}", begun.elapsed());
+            assert!(begun.awake() < BOUND, "{:?}", begun.awake());
         }
     }
 
@@ -523,10 +524,10 @@ async fn a_game_that_hangs_again_and_again_is_refused_its_moves_until_a_thread_i
     two.clients[at].drain();
 
     // Refused unheard: the table does not work on it.
-    let begun = Instant::now();
+    let begun = Stopwatch::start();
     two.pass(at, id).await;
     two.slow.status().await.unwrap();
-    assert!(begun.elapsed() < limits().limit);
+    assert!(begun.awake() < limits().limit);
     let heard = two.clients[at].drain();
     assert_eq!(stages(&heard), []);
     assert_eq!(refusals(&heard)[0].0, ErrorCode::Unfinished);
@@ -740,9 +741,9 @@ async fn healthz_tells_a_stuck_game_from_a_stuck_process(
         games.push(game);
     }
     let healthz = async || {
-        let begun = Instant::now();
+        let begun = Stopwatch::start();
         let reply = Box::pin(net::get(server.addr, "/healthz")).await;
-        assert!(begun.elapsed() < BOUND, "{:?}", begun.elapsed());
+        assert!(begun.awake() < BOUND, "{:?}", begun.awake());
         (reply.status, reply.text())
     };
     assert_eq!(healthz().await, (200, "ok".to_owned()));

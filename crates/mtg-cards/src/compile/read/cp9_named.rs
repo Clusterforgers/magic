@@ -8,6 +8,7 @@
 //! is ~, it's legendary in addition to its other types, and it has hexproof and this ability", CR 707.9b).
 
 use crate::compile::read::ability_json::{ability_of, value_of};
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::copies::{self, Subject};
@@ -211,7 +212,7 @@ fn cp9_unbind(steps: &mut Vec<Value>, unbound: &mut Vec<String>) {
             let reflexive = steps[at + 1].to_string();
             if reflexive.contains(&bound)
                 && let Ok(named) =
-                    serde_json::from_str::<Value>(&reflexive.replace(&bound, &what.to_string()))
+                    serde_json::from_str::<Value>(&reflexive.swap_all(&bound, &what.to_string()))
             {
                 steps[at + 1] = named;
                 steps.remove(at);
@@ -335,7 +336,7 @@ fn cp9_chosen_values(
                 return;
             }
             let Ok(Value::Array(renamed)) =
-                serde_json::from_str::<Value>(&rest.replace(&read, &json!(kind.1).to_string()))
+                serde_json::from_str::<Value>(&rest.swap_all(&read, &json!(kind.1).to_string()))
             else {
                 return;
             };
@@ -373,7 +374,7 @@ fn cp9_chosen_values(
         for noun in ["permanents", "permanent"] {
             let long = format!("{noun} of {that} on the battlefield");
             if said.contains(&long) {
-                cp9_push(texts, said.replace(&long, &format!("{noun} of {that}")));
+                cp9_push(texts, said.swap_all(&long, &format!("{noun} of {that}")));
             }
         }
         cp9_push(texts, said);
@@ -474,7 +475,7 @@ fn cp9_copy_exceptions(except: &[Modification], texts: &mut Vec<String>) {
         .collect();
     for text in saying {
         for other in &others {
-            cp9_push(texts, text.replacen(&said, other, 1));
+            cp9_push(texts, text.swap_once(&said, other));
         }
     }
 }

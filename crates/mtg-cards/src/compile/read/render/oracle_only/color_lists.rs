@@ -1,6 +1,8 @@
 //! Three colors in a row: "create a 1/1 red, green, and white Sand Warrior creature token." The renderers join the
 //! colors of a token with "and" between each pair.
 
+use crate::seek::Seek as _;
+
 /// The five colors, as a token's name list words them.
 const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
 
@@ -18,7 +20,7 @@ fn listed(text: &str) -> Option<String> {
                 .enumerate()
                 .filter(|(c, _)| *c != a && *c != b)
             {
-                out = out.replace(
+                out = out.swap_all(
                     &format!("{first} and {second} and {third}"),
                     &format!("{first}, {second}, and {third}"),
                 );

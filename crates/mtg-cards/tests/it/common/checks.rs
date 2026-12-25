@@ -142,11 +142,16 @@ impl Corpus {
     /// The imported record of each fixture file with the file's name, in file-name order. The repository's fixture
     /// does not change during a run, so its 11 000 files are read once per process and shared.
     pub fn records_with_files(&self) -> Vec<(String, CardRecord)> {
-        static REPO: OnceLock<Vec<(String, CardRecord)>> = OnceLock::new();
         if self.fixture == super::fixture_dir() {
-            return REPO.get_or_init(|| self.read_records()).clone();
+            return self.repo_records().to_vec();
         }
         self.read_records()
+    }
+
+    /// The records of the repository's fixture, read once per process.
+    fn repo_records(&self) -> &'static [(String, CardRecord)] {
+        static REPO: OnceLock<Vec<(String, CardRecord)>> = OnceLock::new();
+        REPO.get_or_init(|| self.read_records())
     }
 
     /// The imported record of each fixture file with the file's name, read from the files.
@@ -201,12 +206,20 @@ impl Corpus {
 
     /// The imported cards of the fixture.
     pub fn printed(&self) -> Vec<PrintedCard> {
-        static REPO: OnceLock<Vec<PrintedCard>> = OnceLock::new();
-        let read = || self.records().iter().map(super::printed_of).collect();
         if self.fixture == super::fixture_dir() {
-            return REPO.get_or_init(read).clone();
+            return Corpus::repo_printed().to_vec();
         }
-        read()
+        self.records().iter().map(super::printed_of).collect()
+    }
+
+    /// The imported cards of the repository's fixture, read once per process.
+    pub fn repo_printed() -> &'static [PrintedCard] {
+        static REPO: OnceLock<Vec<PrintedCard>> = OnceLock::new();
+        REPO.get_or_init(|| {
+            (Corpus::repo().repo_records().iter())
+                .map(|(_, record)| super::printed_of(record))
+                .collect()
+        })
     }
 
     /// Every file of the directory (the tokens too) with its text and the canonical text it should have; with
@@ -256,18 +269,24 @@ impl Corpus {
 
     /// The library of the directory, validated; a file the loader refuses stops the test with the commands that mend it.
     pub fn library(&self) -> Library {
-        static REPO: OnceLock<Library> = OnceLock::new();
-        let load = || {
-            Library::load_dir(&self.dir).unwrap_or_else(|errors| {
-                panic!("{errors}\n(a missing or stale fingerprint: run `{UPDATE}`; see {ADDING})")
-            })
-        };
         if self.dir == super::cards_dir() {
-            update_repo_once();
-            // The repository's files change only in `update_repo_once`, so one load serves the run.
-            return REPO.get_or_init(load).clone();
+            return Corpus::repo_library().clone();
         }
-        load()
+        self.load()
+    }
+
+    fn load(&self) -> Library {
+        Library::load_dir(&self.dir).unwrap_or_else(|errors| {
+            panic!("{errors}\n(a missing or stale fingerprint: run `{UPDATE}`; see {ADDING})")
+        })
+    }
+
+    /// The library of the repository's directory: its files change only in [`update_repo_once`], so one load serves the
+    /// run.
+    pub fn repo_library() -> &'static Library {
+        static REPO: OnceLock<Library> = OnceLock::new();
+        update_repo_once();
+        REPO.get_or_init(|| Corpus::repo().load())
     }
 
     /// Every card file without exactly one fixture record, and every fixture record without exactly one card file.

@@ -3,10 +3,11 @@
 
 use super::clw_phrases::Told;
 use super::subtypes::plural_subtype;
+use crate::seek::Seek as _;
 
 /// "that player discards" as "that opponent discards", after an event or a step whose one player is an opponent.
 pub(super) fn that_opponent(text: &str, _: &Told) -> Vec<String> {
-    let Some((head, rest)) = text.split_once("that player ") else {
+    let Some((head, rest)) = text.cut_once("that player ") else {
         return Vec::new();
     };
     let other = [
@@ -42,7 +43,7 @@ pub(super) fn on_the_battlefield(text: &str, _: &Told) -> Vec<String> {
 /// "Remove X charge counters from ~: ~ deals X damage" as "Remove any number of ...: ~ deals that much damage": the
 /// number is chosen as the cost is paid.
 pub(super) fn any_number_in_cost(text: &str, _: &Told) -> Vec<String> {
-    let Some((cost, effect)) = text.split_once(": ") else {
+    let Some((cost, effect)) = text.cut_once(": ") else {
         return Vec::new();
     };
     let once = |part: &str| {
@@ -54,7 +55,7 @@ pub(super) fn any_number_in_cost(text: &str, _: &Told) -> Vec<String> {
     if !cost.contains("emove X ") || cost.contains("{X}") || !once(cost) || !once(effect) {
         return Vec::new();
     }
-    let cost = cost.replacen("emove X ", "emove any number of ", 1);
+    let cost = cost.swap_once("emove X ", "emove any number of ");
     [
         (" deals X damage", " deals that much damage"),
         ("raw X cards", "raw that many cards"),
@@ -73,7 +74,7 @@ pub(super) fn all_are(text: &str, told: &Told) -> Vec<String> {
     let changed = text
         .strip_prefix("Each ")
         .filter(|_| told.is_static)
-        .and_then(|rest| rest.split_once(" is a"))
+        .and_then(|rest| rest.cut_once(" is a"))
         .and_then(|(group, kind)| {
             let kind = kind.strip_prefix(' ').or_else(|| kind.strip_prefix("n "))?;
             let kind = kind.strip_suffix(" in addition to its other types.")?;
@@ -111,7 +112,7 @@ pub(super) fn puts_onto(text: &str, _: &Told) -> Vec<String> {
         .iter()
         .find_map(|verb| {
             let (before, what) = head.rsplit_once(verb)?;
-            let put = verb.replace("return", "put");
+            let put = verb.swap_all("return", "put");
             (!what.contains(['.', ','])).then(|| {
                 format!("{before}{put}{what} from their graveyard onto the battlefield{tail}")
             })
@@ -131,7 +132,7 @@ pub(super) fn only_as_a_sorcery(text: &str, _: &Told) -> Vec<String> {
         return vec![format!("{head}{step}. Activate only as a sorcery.")];
     }
     text.contains(" Then activate only ")
-        .then(|| text.replacen(" Then activate only ", " Activate only ", 1))
+        .then(|| text.swap_once(" Then activate only ", " Activate only "))
         .into_iter()
         .collect()
 }
@@ -148,7 +149,7 @@ pub(super) fn they_of_the_event(text: &str, _: &Told) -> Vec<String> {
 
 /// "that much damage plus 1 instead" with the one it is dealt to, said once more.
 pub(super) fn to_that_player(text: &str, _: &Told) -> Vec<String> {
-    let Some((event, change)) = text.split_once(", it deals ") else {
+    let Some((event, change)) = text.cut_once(", it deals ") else {
         return Vec::new();
     };
     let one = [
@@ -174,7 +175,7 @@ pub(super) fn same_is_true(text: &str, _: &Told) -> Vec<String> {
     let head = text[..at].trim_end_matches(['i', 'I']);
     let mut keywords = Vec::new();
     for part in text[at + IF.len()..].split(IF) {
-        let Some((keyword, gains)) = part.split_once(", ~ gains ") else {
+        let Some((keyword, gains)) = part.cut_once(", ~ gains ") else {
             return Vec::new();
         };
         let after = gains

@@ -5,6 +5,7 @@
 use crate::ability::Ability;
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// Every zone of a game, as the selector of a static ability over all of them lists it.
@@ -25,8 +26,8 @@ pub(super) fn ep22_variants(ability: &Ability, texts: &mut Vec<String>) {
     let additional: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(". Give that ")?;
-            let (noun, tail) = rest.split_once(" another counter of that kind")?;
+            let (head, rest) = text.cut_once(". Give that ")?;
+            let (noun, tail) = rest.cut_once(" another counter of that kind")?;
             Some(format!(
                 "{head}. Put an additional counter of that kind on that {noun}{tail}"
             ))
@@ -36,7 +37,7 @@ pub(super) fn ep22_variants(ability: &Ability, texts: &mut Vec<String>) {
     let won: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (before, tail) = text.split_once(" for each coin that comes up heads")?;
+            let (before, tail) = text.cut_once(" for each coin that comes up heads")?;
             let (head, steps) = before.rsplit_once(". ")?;
             let mut chars = steps.chars();
             let steps = chars
