@@ -1,4 +1,4 @@
-// Goal: the page an invite link opens shows the code in its normal form, whatever case and hyphens the address had, above one Join button; a signed-in visitor joins in one click and a guest gives a name on the page, remembered for the next time, both through the Play page's hook, one request at a time, to the seat link in the fragment (the bare page for an account's seat); a code that cannot be one is said so without a request; a code no open game has, a full game and a started one end in a sentence with the ways to Play and to Create a game, the words for an unknown, a closed and an invite game being the same; every failure that sending again can mend stays on the form with the wait from Retry-After; and focus lands on the first control the person needs.
+// Goal: the page an invite link opens shows the code in its normal form, whatever case and hyphens the address had, above one Join button; a signed-in visitor joins in one click and a guest gives a name on the page, remembered for the next time, both through the Play page's hook, one request at a time, to the seat link in the fragment (the bare page for an account's seat); a code that cannot be one is said so without a request; a code no open game has, a full game and a started one end in a sentence with the ways to Play and to Create a game, the words for an unknown, a closed and an invite game being the same; a started game the server names is offered to watch first; every failure that sending again can mend stays on the form with the wait from Retry-After; and focus lands on the first control the person needs.
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -337,6 +337,20 @@ describe('a code the server refuses', () => {
     expect(playLink()).toHaveAccessibleDescription(words)
     expect(screen.queryByTestId('game-stub')).not.toBeInTheDocument()
   }
+
+  it.each([true, false])('offers to watch a game that started, signed in: %s', async (signedIn) => {
+    const lobbies = fakeLobbies()
+    lobbies.joinByCode.mockRejectedValueOnce(new LobbyError('started', 409, 'x', null, [], 'g7'))
+    const { user } = await open({ lobbies, ...(signedIn ? { store: accountStore('signed-in') } : {}) })
+    if (signedIn) await user.click(joinButton())
+    else await joinAs(user, 'Cy')
+    expect(await screen.findByRole('alert')).toHaveTextContent('The game has started')
+    const watch = screen.getByRole('link', { name: 'Watch' })
+    expect(watch).toHaveAttribute('href', '/watch/g7')
+    await waitFor(() => expect(watch).toHaveFocus())
+    expect(playLink()).toHaveAttribute('href', '/')
+    expect(screen.queryByRole('button', { name: 'Join game' })).not.toBeInTheDocument()
+  })
 
   it.each(noGame)(
     '(%s) ends in the one sentence of the Play page, for a signed-in visitor',

@@ -64,7 +64,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
 - [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
 - [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
-- [ ] (sp2) A player who is out of the game, and whose team is too, watches the rest from any side as a spectator does; a take-back that brings them in again is refused once they have seen a hand
+- [ ] (sp3) Who watched a game is offered the friends' next one from its end screen, once that one runs (`/api/games/{id}/again` answers players alone)
+- [ ] (pf5d) The visit to a table weighs 540 kB again (544 now, `bundleBudget.test.ts`): what only a finished game shows loads with its end
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
@@ -126,10 +127,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
-- [ ] (pg1) Play again after a game with friends opens the same table for the same players with one link, which the server must make; today Create game starts from nothing (`GameOver.tsx`)
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
-- [ ] (pg3) The lobby on a phone fits two screens: one Copy invite link, the deck folded once it is chosen (`Lobby.tsx`)
-- [ ] (pg4) A player finds how to turn the sounds off from the menu bar: readers guess the account menu, unsure (`AppShell.tsx`)
 - [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)

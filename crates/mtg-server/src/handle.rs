@@ -1,5 +1,6 @@
 //! The cheap-clone front door to a running game actor.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use mtg_core::house::HouseRuleError;
@@ -15,7 +16,7 @@ use tokio::time::Instant;
 
 use crate::choice_times::ChoiceCounts;
 use crate::game_id::GameId;
-use crate::seat_deck::ChosenDeck;
+use crate::seat_deck::{ChosenDeck, SeatDecks};
 use crate::seats::{Seats, WatchId, Watcher};
 use crate::table::Reply;
 use crate::talk::Talk;
@@ -202,6 +203,10 @@ pub(crate) enum Command {
     /// A copy of the running engine, for a server bot to search; `None` in the lobby.
     Table {
         reply: Reply<Option<Box<Engine>>>,
+    },
+    /// The decks of the seats; `None` for a game made without any to choose.
+    Decks {
+        reply: oneshot::Sender<Option<Arc<SeatDecks>>>,
     },
     /// Ends the game for an admin: every seat and spectator hears why, and the actor stops.
     Abort {
@@ -477,6 +482,21 @@ impl GameHandle {
             .await
             .map_err(|_| GameClosed)?;
         answer.await.map_err(|_| GameClosed)
+    }
+
+    /// The decks the seats chose; `None` for a game made without any to choose.
+    pub(crate) async fn decks(&self) -> Result<Option<Arc<SeatDecks>>, GameClosed> {
+        let (reply, answer) = oneshot::channel();
+        self.commands
+            .send(Command::Decks { reply })
+            .await
+            .map_err(|_| GameClosed)?;
+        answer.await.map_err(|_| GameClosed)
+    }
+
+    /// Whether `seat` keeps its hand from spectators.
+    pub(crate) fn hides_hand(&self, seat: PlayerId) -> bool {
+        self.seats.hides_hand(seat)
     }
 
     /// The actor's view of the game right now.

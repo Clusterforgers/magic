@@ -41,7 +41,15 @@ import { HomeSlotsProvider } from './prompt/useDecisionHome'
 import { createPreviewStore, PreviewContext } from './preview'
 import { Opponents, SeatArea } from './Seats'
 import { BossSide, PartySide } from './BossLayout'
-import { bossSidesKey, defaultFocusOf, handSeat, parseBossSides, seatCountOf, turnLeft } from './selectors'
+import {
+  bossSidesKey,
+  defaultFocusOf,
+  handSeat,
+  parseBossSides,
+  seatCountOf,
+  teamIsOut,
+  turnLeft,
+} from './selectors'
 import { AskMarks } from './prompt/detail/AskMarks'
 import { DecisionSheet } from './prompt/detail/DecisionSheet'
 import { SharedStrip } from './SharedStrip'
@@ -88,12 +96,13 @@ const Table = memo(function Table() {
   useFullBleed()
   const { session } = useGame()
   useSoundCues(session.store, options.sounds ?? SOUNDS_BY_DEFAULT)
-  const { seat, seatCount, ready, spectator } = usePlay(
+  const { seat, seatCount, ready, spectator, out } = usePlay(
     useShallow((state) => ({
       seat: state.seat,
       seatCount: seatCountOf(state),
       ready: state.view !== null,
       spectator: state.view?.spectator === true,
+      out: teamIsOut(state),
     })),
   )
   // A spectator holds no seat, so the table is drawn from the first seat's side, its hand face down; a replay holds the
@@ -285,7 +294,7 @@ const Table = memo(function Table() {
                                         peek={regions.phone}
                                       />
                                     }
-                                    controls={spectator ? <SpectatorControls /> : <ControlsDock />}
+                                    controls={spectator || out ? <SpectatorControls /> : <ControlsDock />}
                                     side={<SideTabs />}
                                     sidePanel={
                                       <SidePanelMount

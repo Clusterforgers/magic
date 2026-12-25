@@ -17,6 +17,9 @@ const LOBBY_CODES: Record<LobbyErrorCode, true> = {
   full: true,
   started: true,
   not_claimed: true,
+  not_over: true,
+  not_again: true,
+  seat_gone: true,
   payload_too_large: true,
   unsupported_media_type: true,
   too_many_attempts: true,
@@ -61,6 +64,8 @@ export class LobbyError extends Error {
   readonly retryAfter: number | null
   /** Why a deck was refused (422 `deck_blocked`: no card the database knows); empty for every other failure. */
   readonly issues: readonly Issue[]
+  /** The game a code named once it had started (409 `started`, `StartedBody`), which can be watched; else null. */
+  readonly game: string | null
 
   constructor(
     code: LobbyFailureCode,
@@ -68,6 +73,7 @@ export class LobbyError extends Error {
     message: string,
     retryAfter: number | null = null,
     issues: readonly Issue[] = [],
+    game: string | null = null,
   ) {
     super(message)
     this.name = 'LobbyError'
@@ -75,6 +81,7 @@ export class LobbyError extends Error {
     this.status = status
     this.retryAfter = retryAfter
     this.issues = issues
+    this.game = game
   }
 }
 
@@ -108,7 +115,8 @@ export function lobbyFailure(response: Response, body: unknown): LobbyError {
   if (isRecord(body) && isText(body.error) && isText(body.message)) {
     const code = isLobbyErrorCode(body.error) || isDeckChoiceErrorCode(body.error) ? body.error : 'unknown'
     const issues = code === 'deck_blocked' ? issuesOf(body) : []
-    return new LobbyError(code, response.status, body.message, waitOf(response), issues)
+    const game = code === 'started' && isText(body.game) ? body.game : null
+    return new LobbyError(code, response.status, body.message, waitOf(response), issues, game)
   }
   return new LobbyError(
     'bad_response',
@@ -140,6 +148,9 @@ const MESSAGES: Record<LobbyFailureCode, (error: LobbyError) => string> = {
   started: () => 'That game has already started.',
   not_claimed: () =>
     'That seat was made with the game, not taken through the game browser or a code, so it cannot be given back.',
+  not_over: () => 'That game is not over yet.',
+  not_again: () => 'This kind of game is not played again from here.',
+  seat_gone: () => 'You gave up your seat at the next table. Ask its host for the link.',
   payload_too_large: () => 'The request was too big for the server. Use a shorter name.',
   unsupported_media_type: () => OUT_OF_DATE,
   too_many_attempts: (error) =>
@@ -164,7 +175,7 @@ const MESSAGES: Record<LobbyFailureCode, (error: LobbyError) => string> = {
 }
 
 /** What a lobby control was doing when it failed; a few codes read better with that said. */
-export type LobbyAbout = 'visibility' | 'close' | 'remove' | 'leave' | 'deck' | 'teams'
+export type LobbyAbout = 'visibility' | 'close' | 'remove' | 'leave' | 'deck' | 'teams' | 'again'
 
 const GONE = 'This game is no longer open. The host may have closed it, or it may have started.'
 
@@ -202,6 +213,10 @@ const ABOUT: Record<LobbyAbout, Partial<Record<LobbyFailureCode, string>>> = {
     started: 'The game has already started, so a seat can no longer be given back.',
     not_claimed:
       "This seat came with the game's own link, so it cannot be given back. Close this tab to stop playing it.",
+  },
+  again: {
+    not_found: 'That table cannot be opened again. Create a new game instead.',
+    rate_limited: 'Too many tables were opened from here. Try again in a minute.',
   },
   deck: {
     forbidden: 'You can only choose the deck of your own seat.',

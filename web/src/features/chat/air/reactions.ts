@@ -8,7 +8,7 @@ import { BUBBLE_PX, EDGE_PX, LINE_PX } from './place'
 import type { Room } from './place'
 
 /** How long a reaction stays, in ms. */
-export const REACTION_MS = 2200
+export const REACTION_MS = 3500
 
 /** The side of a reaction, in px. */
 export const REACTION_PX = 26

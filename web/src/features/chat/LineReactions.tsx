@@ -1,6 +1,7 @@
 import { SmilePlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
+import { mySeat } from '@/play/store'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { sameWho, selfWho } from '@/play/talk'
@@ -27,7 +28,7 @@ export function LineReactions({ line }: { line: number }) {
   const { session } = useGame()
   const everyone = usePlay((state) => state.chatReactions.get(line))
   const prefs = useTalkPrefs()
-  const seat = usePlay((state) => state.seat)
+  const seat = usePlay(mySeat)
   const watcher = usePlay((state) => state.chatSelf)
   if (everyone === undefined) return null
   const me = selfWho({ seat, watcher })

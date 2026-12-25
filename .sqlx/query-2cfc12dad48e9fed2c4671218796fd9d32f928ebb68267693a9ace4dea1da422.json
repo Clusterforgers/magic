@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,\n                      failure_reason, extract(epoch FROM now() - created_at)::float8 AS \"age_secs!\"\n               FROM games WHERE status IN ('lobby', 'running') ORDER BY created_at, id",
+  "query": "SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,\n                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS \"age_secs!\"\n               FROM games WHERE status IN ('lobby', 'running') ORDER BY created_at, id",
   "describe": {
     "columns": [
       {
@@ -104,6 +104,17 @@
       },
       {
         "ordinal": 9,
+        "name": "follows",
+        "type_info": "UuidArray",
+        "origin": {
+          "Table": {
+            "table": "games",
+            "name": "follows"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
         "name": "age_secs!",
         "type_info": "Float8",
         "origin": "Expression"
@@ -122,8 +133,9 @@
       true,
       true,
       true,
+      false,
       null
     ]
   },
-  "hash": "53b8a0516397cf9308ad29782984ff2972c11ccbcb7d72a8c6f8432e8c6ffd5c"
+  "hash": "2cfc12dad48e9fed2c4671218796fd9d32f928ebb68267693a9ace4dea1da422"
 }

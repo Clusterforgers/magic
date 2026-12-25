@@ -1,4 +1,4 @@
-// Goal: every named seat of the lobby shows its deck to the whole table as the deck's name, format and a count of cards played by hand (one, many or none), a seat without a deck says "no deck yet", an open seat and a page that has only the lookup say nothing about decks, a deck that breaks the table's rules carries a warning every seat sees, the summary waits for a seat without a deck to choose one, and no card name ever reaches the page, whatever the roster carries.
+// Goal: every named seat of the lobby shows its deck to the whole table as the deck's name and, only where they set it apart, a format other than the table's and a count of cards played by hand, a seat without a deck says "no deck yet", an open seat and a page that has only the lookup say nothing about decks, a deck that breaks the table's rules carries a warning every seat sees, the summary waits for a seat without a deck to choose one, and no card name ever reaches the page, whatever the roster carries.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { SeatDeck } from '@/protocol/generated'
@@ -50,11 +50,9 @@ describe('what each seat shows the table', () => {
     ['', false, false],
   ]
 
-  it('writes name, format and the count of manual cards for a seat that has a deck', async () => {
+  it('writes the name of the deck, and a format and cards by hand only where there is something to say', async () => {
     await lobby(TABLE)
-    expect(deckLine(rows()[0] as HTMLElement)).toBe(
-      'Deck: Mono Green Stompers, Normal, no cards played by hand',
-    )
+    expect(deckLine(rows()[0] as HTMLElement)).toBe('Deck: Mono Green Stompers')
     expect(deckLine(rows()[1] as HTMLElement)).toBe('Deck: Burn, Modern, 3 cards played by hand')
     expect(deckLine(rows()[2] as HTMLElement)).toBe('Deck: Pauper Mill, Pauper, 1 card played by hand')
   })
@@ -109,10 +107,7 @@ describe('what each seat shows the table', () => {
         ['Bea', true, false, null],
       ]),
     )
-    expect(rows().map(deckLine)).toEqual([
-      'Deck: Mono Green Stompers, Normal, no cards played by hand',
-      'Deck: no deck yet',
-    ])
+    expect(rows().map(deckLine)).toEqual(['Deck: Mono Green Stompers', 'Deck: no deck yet'])
     h.fail()
     expect(rows().map(deckLine)).toEqual([null, null])
   })

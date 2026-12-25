@@ -2,7 +2,7 @@
 import { broughtIn, buttons, exposed, focused, instrument, locate, moved, newWords, survey } from './page.mjs'
 import { expertTime } from './klm.mjs'
 import { account, answerFrom } from './account.mjs'
-import { bridge, seatGame } from './table.mjs'
+import { bridge, Seat, seatGame } from './table.mjs'
 
 export const SIZES = [
   { name: '1400x900', width: 1400, height: 900, touch: false },
@@ -123,6 +123,9 @@ export function rooms(browser) {
   }
 }
 
+/** Bo's token at each table made by `invitation`, by its address. */
+const hosts = new Map()
+
 /** The address of an invite: Bo made a game for two on the real server and waits in its lobby. */
 async function invitation(servers) {
   const seats = [{ name: 'Bo', deck: 'mono-green' }, { name: 'Seat 2' }]
@@ -132,7 +135,82 @@ async function invitation(servers) {
     body: JSON.stringify({ format: 'normal', visibility: 'invite', held: 1, seats }),
   })
   if (!made.ok) throw new Error(`no game to be invited to: ${await made.text()}`)
-  return `/join/${(await made.json()).code}`
+  const { code, seats: links } = await made.json()
+  hosts.set(`/join/${code}`, links[0].token)
+  return `/join/${code}`
+}
+
+/** The address of an invite whose game went on without you: Bo's friend Cy took the last seat, and both are ready. */
+async function begun(servers) {
+  const path = await invitation(servers)
+  const code = path.split('/').at(-1)
+  const taken = await fetch(`${servers.server}/api/join`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code, name: 'Cy', deck: 'mono-red' }),
+  })
+  if (!taken.ok) throw new Error(`no seat for Cy: ${await taken.text()}`)
+  const { game, token } = await taken.json()
+  const host = hosts.get(path)
+  const players = [
+    new Seat(seatSocket(servers, game, host), 'Bo'),
+    new Seat(seatSocket(servers, game, token), 'Cy'),
+  ]
+  for (const player of players) {
+    await player.join(game, servers.protocol)
+    player.say({ type: 'Ready' })
+  }
+  await players[1].look()
+  for (const player of players) player.close()
+  return path
+}
+
+const seatSocket = (servers, game, token) => `${servers.server.replace('http', 'ws')}/ws/${game}/${token}`
+
+/** A game of `names` on the real server with everybody ready: its id, the tokens and the open seats. */
+async function dealt(servers, names) {
+  const decks = ['mono-red', 'mono-green', 'mono-green']
+  const seats = names.map((name, index) => ({ name, deck: decks[index] }))
+  const answer = await fetch(`${servers.server}/api/games`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ format: 'normal', visibility: 'invite', held: names.length, seats }),
+  })
+  if (!answer.ok) throw new Error(`no game to play: ${await answer.text()}`)
+  const { game, seats: links } = await answer.json()
+  const players = links.map(({ token }, index) => new Seat(seatSocket(servers, game, token), names[index]))
+  for (const player of players) {
+    await player.join(game, servers.protocol)
+    player.say({ type: 'Ready' })
+  }
+  await players[0].look()
+  return { game, players, url: `/game/${game}#seat=0&token=${links[0].token}` }
+}
+
+/** The address of your seat in a game with Bo that has just ended: Bo gave it up on the real server. */
+async function finished(servers) {
+  const { players, url } = await dealt(servers, ['Ada', 'Bo'])
+  const over = new Promise((resolve, reject) => {
+    const late = setTimeout(() => reject(new Error('the game with Bo never ended')), 10_000)
+    players[0].heard = ({ type }) => {
+      if (type !== 'GameOver') return
+      clearTimeout(late)
+      resolve()
+    }
+  })
+  players[1].say({ type: 'Concede' })
+  await over
+  for (const player of players) player.close()
+  return url
+}
+
+/** The address of your seat in a game you are out of while Bo and Cy play on. */
+async function outOf(servers) {
+  const { players, url } = await dealt(servers, ['Ada', 'Bo', 'Cy'])
+  players[0].say({ type: 'Concede' })
+  await players[1].look()
+  for (const player of players) player.close()
+  return url
 }
 
 /** Opens the flow's start on `servers` in `room` and returns the page, ready to be pressed. */
@@ -178,7 +256,16 @@ export async function open(room, servers, flow, size) {
       await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
     }
   } else {
-    const path = flow.invited === true ? await invitation(servers) : flow.path
+    const path =
+      flow.invited === true
+        ? await invitation(servers)
+        : flow.begun === true
+          ? await begun(servers)
+          : flow.finished === true
+            ? await finished(servers)
+            : flow.out === true
+              ? await outOf(servers)
+              : flow.path
     await page.goto(`${flow.dev === true ? servers.dev : servers.web}${path}`)
   }
   if (flow.before !== undefined) {

@@ -1,4 +1,4 @@
-// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same quick game again first, a new game, the Play page and, for an account, My games and Stats with room for the awards, which a guest's page does not have.
+// Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same table again after a game with others, the same quick game after one against bots, a quick or a new game for a watcher, who is told of the players by name whichever side they sat on, the Play page and, for an account, My games and Stats with room for the awards, which a guest's page does not have.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
@@ -129,9 +129,9 @@ const ICON = {
   conceded: 'lucide-flag',
 }
 
-const shown = (game: GameContextValue) => (
+const shown = (game: GameContextValue, watch = false) => (
   <GameContext value={game}>
-    <GameOver />
+    <GameOver watch={watch} />
   </GameContext>
 )
 
@@ -238,7 +238,7 @@ describe('the result', () => {
   it('lists no seats when the page never saw the board, and still offers the way on', async () => {
     await renderInRouter(shown(endedGame({ result: { Winner: 1 }, board: false })))
     expect(screen.queryByRole('list', { name: 'How each seat finished' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Create another game' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
   })
 
   it('shows nothing while there is no result', async () => {
@@ -250,15 +250,18 @@ describe('the result', () => {
 })
 
 describe('the ways on', () => {
-  it('offers a new game, the replay and the Play page to a guest', async () => {
+  it('offers the table again, the replay and the Play page to a guest', async () => {
     await renderInRouter(shown(endedGame({ result: { Winner: 0 }, lost: { 1: 'ZeroLife' } })))
     const links = screen
       .getAllByRole('link')
       .filter((link) => link.closest('main, [data-slot="page"]') !== null)
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Create another game', '/new'],
       ['Watch the replay', '/replay/over'],
       ['Back to Play', '/'],
+    ])
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Play again',
+      'Another deck',
     ])
     expect(document.querySelector('[data-slot="end-awards"]')).toBeNull()
   })
@@ -278,11 +281,11 @@ describe('the ways on', () => {
       within(page)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Create another game', 'Watch the replay', 'Back to Play'])
+    ).toEqual(['Watch the replay', 'Back to Play'])
   })
 
-  it('makes a quick game the one primary button and the others outlined', async () => {
-    await renderInRouter(shown(endedGame({ result: 'Draw' })))
+  it('makes a quick game the one primary button of a watcher and the others outlined', async () => {
+    await renderInRouter(shown(endedGame({ result: 'Draw' }), true))
     const quick = screen.getByRole('button', { name: 'Quick game' })
     expect(quick).toHaveClass('bg-primary')
     for (const name of ['Create another game', 'Back to Play'])
@@ -291,22 +294,57 @@ describe('the ways on', () => {
     expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
   })
 
+  it('makes the table again the one primary button of a player', async () => {
+    await renderInRouter(shown(endedGame({ result: 'Draw' })))
+    expect(screen.getByRole('button', { name: 'Play again' })).toHaveClass('bg-primary')
+    expect(screen.getByRole('button', { name: 'Another deck' })).not.toHaveClass('bg-primary')
+  })
+
   it.each([
-    ['the quick game of this tab in one press beside its opponents', 'over', ['Play again', '1 bot'], 0],
-    ['any other game a quick game or a new one', 'another', ['Quick game'], 1],
-  ])('offers after %s', async (_, kept, names, created) => {
+    [
+      'the quick game of this tab in one press beside its opponents',
+      'over',
+      false,
+      ['Play again', '1 bot'],
+      0,
+    ],
+    ['a game somebody watched a quick game or a new one', 'another', true, ['Quick game'], 1],
+  ])('offers after %s', async (_, kept, watch, names, created) => {
     saveSetup(kept, {
       choice: { against: 'bots', players: 2, level: 'normal' },
       deck: { id: 'd1', name: 'Burn', format: 'freeform' },
       name: 'Ada',
       botDecks: [],
     })
-    await renderInRouter(shown(endedGame({ result: 'Draw' })))
+    await renderInRouter(shown(endedGame({ result: 'Draw' }), watch))
     window.sessionStorage.clear()
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(names)
     expect(screen.queryAllByRole('link', { name: 'Create another game' })).toHaveLength(created)
     fireEvent.click(screen.getByRole('button', { name: /^(Quick game|1 bot)/ }))
     expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
+  })
+})
+
+describe('who watched', () => {
+  it.each([
+    ['the winner', 1, null],
+    ['the loser', 0, null],
+    ['a player who was out and looked from the winner’s side', 1, 0],
+  ])('is no player for sitting beside %s', async (_, beside, held) => {
+    const game = endedGame({ result: { Winner: 1 }, lost: { 0: 'Conceded' }, me: beside })
+    game.session.store.setState((state) => ({
+      heldSeat: held,
+      view: state.view && { ...state.view, spectator: true },
+    }))
+    await renderInRouter(shown(game, held === null))
+    const heading = screen.getByRole('heading', { level: 1 })
+    if (held === null) {
+      expect(heading).not.toHaveTextContent(/you/i)
+      expect(screen.queryByText('you')).not.toBeInTheDocument()
+    } else {
+      expect(heading).toHaveTextContent('You lost')
+      expect(screen.getByText('you').closest('li')).toHaveTextContent('Seat 1')
+    }
   })
 })
 

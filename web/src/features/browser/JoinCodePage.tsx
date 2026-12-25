@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { CircleAlertIcon } from 'lucide-react'
+import { CircleAlertIcon, EyeIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Loading } from '@/components/Loading'
@@ -35,6 +35,40 @@ function CodeLine({ shown }: { shown: string }) {
         {shown}
       </dd>
     </dl>
+  )
+}
+
+/** The game went on without the visitor, who may still see it: Watch first, Play beside it. */
+function Late({ game }: { game: string }) {
+  const watch = useRef<HTMLAnchorElement>(null)
+  const said = useId()
+  useEffect(() => {
+    watch.current?.focus()
+  }, [])
+  return (
+    <>
+      <div role="alert" className="grid gap-1">
+        <p className="font-semibold">The game has started</p>
+        <p id={said} className="text-sm text-muted-foreground">
+          All seats are taken, but you can watch.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          ref={watch}
+          to="/watch/$gameId"
+          params={{ gameId: game }}
+          aria-describedby={said}
+          className={cn(buttonVariants({ size: 'lg' }))}
+        >
+          <EyeIcon aria-hidden="true" />
+          Watch
+        </Link>
+        <Link to="/" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
+          Play
+        </Link>
+      </div>
+    </>
   )
 }
 
@@ -171,7 +205,7 @@ export interface JoinCodePageProps {
  * `/join/$code`: where an invite link leads. It shows the code in its normal form and one Join button; a guest also
  * gives a name here, and a signed-in visitor joins as the account. A code that cannot be one is said so without asking
  * the server. A code no open game has, or a game that is full or started, ends in a sentence and the way back to Play or
- * to Create game; a failure that sending again could mend stays on the form.
+ * to Create game, and one that started is offered to watch; a failure that sending again could mend stays on the form.
  */
 export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
   usePageTitle('Join a game')
@@ -179,6 +213,7 @@ export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
   const status = useAuth((state) => state.status)
   const username = useAuth((state) => state.user?.username ?? null)
   const join = useJoinGame(api)
+  const late = join.codeFailure?.game
   const spent = join.codeFailure?.final === true ? join.codeFailure.text : null
 
   let body: ReactNode
@@ -192,7 +227,7 @@ export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
     body = (
       <>
         <CodeLine shown={codeText(normal)} />
-        <DeadEnd title="Could not join">{spent}</DeadEnd>
+        {late === undefined ? <DeadEnd title="Could not join">{spent}</DeadEnd> : <Late game={late} />}
       </>
     )
   } else {

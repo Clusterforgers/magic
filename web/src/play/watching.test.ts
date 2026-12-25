@@ -1,9 +1,11 @@
-// Goal: a spectator's session moves with the server: the table turns to a side only with the snapshot from there, a change of side leaves nothing of the history the other side was told, the side chosen is asked for again after a reload and forgotten with the tab, and a player's session holds who watches and whether the own hand is hidden.
+// Goal: a spectator's session moves with the server: the table turns to a side only with the snapshot from there, a change of side leaves nothing of the history the other side was told, the side chosen is asked for again after a reload and forgotten with the tab, a player's session holds who watches and whether the own hand is hidden, and a player who is out keeps their seat while they look from another side, which they are given again after a reconnect.
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { WatchSide } from '@/protocol/generated'
 import { clone } from '@/test-utils/batches'
 import { startSession } from '@/test-utils/harness'
+import { GAME } from '@/test-utils/socketSetup'
 import { lateJoin } from '@/test-utils/transcripts'
+import { mySeat } from './store'
 import { savedWatchSide, saveWatchSide } from './watchSide'
 
 beforeEach(() => sessionStorage.clear())
@@ -78,5 +80,44 @@ describe('a player who is watched', () => {
     expect(h.state().handHidden).toBe(false)
     h.deliver({ type: 'HandHidden', on: true })
     expect(h.state().handHidden).toBe(true)
+  })
+})
+
+describe('a player who is out', () => {
+  /** The player's own view, with the seats of `lost` out of the game. */
+  function playerView(lost: readonly number[]) {
+    const state = { ...clone(lateJoin.expected), stage: 'Turns' as const, result: null }
+    state.players = state.players.map((player) => ({
+      ...player,
+      lost: lost.includes(player.seat) ? ('Conceded' as const) : null,
+    }))
+    return { type: 'Snapshot' as const, seq: 0, state }
+  }
+
+  it('keeps their seat while they look from another side', () => {
+    const h = startSession()
+    h.join()
+    h.deliver(playerView([0]))
+    expect(mySeat(h.state())).toBe(0)
+    h.session.watchFrom(1)
+    h.deliver(watching(1), viewFrom(1))
+    expect(h.state()).toMatchObject({ seat: 1, watchSide: 1, heldSeat: 0 })
+    expect(mySeat(h.state())).toBe(0)
+    h.session.watchFrom(null)
+    h.deliver(watching(null), viewFrom(null))
+    expect(mySeat(h.state())).toBe(0)
+  })
+
+  it.each<[string, WatchSide | undefined, number[], number]>([
+    ['they had chosen one', { Player: 1 }, [0], 1],
+    ['they had chosen none', undefined, [0], 0],
+    ['they play on', { Player: 1 }, [], 0],
+  ])('asks for the side again after a reload once: %s', (_, saved, lost, times) => {
+    const h = startSession()
+    if (saved !== undefined) saveWatchSide(GAME, saved)
+    h.join()
+    h.deliver(playerView(lost))
+    h.deliver(playerView(lost))
+    expect(h.sentOf('WatchFrom')).toHaveLength(times)
   })
 })

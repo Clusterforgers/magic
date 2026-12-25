@@ -64,6 +64,9 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
   const floating = host !== null
   const panel = useRef<HTMLDivElement>(null)
   const rest = usePanelRest(panel, host)
+  const waiting = others.length === 0 ? '' : decidingText(others.map(name))
+  // Three answers fill a phone's row.
+  const told = !floating && (home === 'bar' ? (options.r115_powders ?? []).length === 0 : others.length > 0)
   const buttons = (
     <>
       <Button className="h-10 px-4" {...anchor('opening.keep')} onClick={() => answer({ Mulligan: 'Keep' })}>
@@ -91,14 +94,15 @@ export const MulliganPrompt: PromptComponent<'Mulligan'> = ({ options }) => {
         </Button>
       ))}
       <OwnAdvice />
-      {others.length === 0 || floating ? null : (
-        // Beside the answers on their row, cut with an ellipsis where it is long: whole in its tooltip.
+      {!told ? null : (
+        // Beside the answers on their row, cut with an ellipsis where it is long: whole in its tooltip. A phone keeps its
+        // place once everybody has decided, so the answers never move under the finger.
         <p
           data-slot="mulligan-waiting"
-          title={decidingText(others.map(name))}
+          title={waiting}
           className="min-w-0 truncate text-sm text-muted-foreground"
         >
-          {decidingText(others.map(name))}
+          {waiting}
         </p>
       )}
     </>

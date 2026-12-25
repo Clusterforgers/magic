@@ -134,9 +134,8 @@ impl Registry {
     /// game gets that seat back, without a token.
     ///
     /// `Listing` finds public games only; for any other game it answers [`ClaimError::NotFound`],
-    /// as for a game that does not exist. A started game answers [`ClaimError::Started`] before
-    /// any seat is looked for (even for an account that holds one), a full lobby
-    /// [`ClaimError::Full`].
+    /// as for a game that does not exist. A started game answers [`ClaimError::Started`] to
+    /// everybody but an account that holds a seat, a full lobby [`ClaimError::Full`].
     pub async fn claim(
         &self,
         game: GameId,
@@ -167,9 +166,7 @@ impl Registry {
             .ok_or(ClaimError::NotFound)?;
         let _turn = table.turn.lock().await;
         let status = table.handle.status().await;
-        if status.map_err(|_| ClaimError::NotFound)?.started {
-            return Err(ClaimError::Started);
-        }
+        let started = status.map_err(|_| ClaimError::NotFound)?.started;
         // The table's rules only warn: the seat is told how many it breaks.
         let deck = deck.map(|deck| deck.for_table(table.format, &table.house_rules).0);
 
@@ -185,6 +182,9 @@ impl Registry {
                     seat: PlayerId::from_index(own),
                     token: None,
                 });
+            }
+            if started {
+                return Err(ClaimError::Started);
             }
             let open = entry.seats.iter().position(|s| s.state == SeatState::Open);
             PlayerId::from_index(open.ok_or(ClaimError::Full)?)

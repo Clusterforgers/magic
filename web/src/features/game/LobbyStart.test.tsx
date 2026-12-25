@@ -1,12 +1,15 @@
-// Goal: the lobby of a game made to start at once presses Ready for its creator, once, only when the seat has a deck, and any other lobby waits for the player; the switch that hides the hand from spectators stands beside Ready.
+// Goal: the lobby of a game made to start at once presses Ready for its creator, once, only when the seat has a deck, and any other lobby waits for the player; the switch that hides the hand from spectators stands once in the lobby, wide or narrow.
 import { fireEvent, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { arrived, startOnArrival } from '@/lib/startOnArrival'
 import { jsonResponse } from '@/test-utils/fakeFetch'
 import { GAME_ID, renderGame } from '@/test-utils/gameHarness'
 import { lobbyMessage, SEAT_DECK } from '@/test-utils/lobbyFrames'
 
-afterEach(() => arrived(GAME_ID))
+afterEach(() => {
+  arrived(GAME_ID)
+  vi.unstubAllGlobals()
+})
 
 async function lobby(deck: typeof SEAT_DECK | null) {
   const h = await renderGame({
@@ -55,7 +58,11 @@ describe('starting on arrival', () => {
 })
 
 describe('a hand kept from spectators', () => {
-  it('is switched beside Ready, before the game starts', async () => {
+  it.each([
+    ['wide', true],
+    ['narrow', false],
+  ])('is switched once in a %s lobby, before the game starts', async (_, matches) => {
+    vi.stubGlobal('matchMedia', () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     const h = await lobby(SEAT_DECK)
     const toggle = screen.getByRole('switch', { name: 'Spectators see my hand' })
     expect(toggle).toBeChecked()

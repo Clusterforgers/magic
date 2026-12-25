@@ -245,6 +245,7 @@ fn the_bindings_carry_the_deck_types_and_keep_the_roster_field_optional() {
         "SeatDeck.ts",
         "ChooseDeck.ts",
         "DeckBlockedBody.ts",
+        "StartedBody.ts",
         "DeckChoiceErrorCode.ts",
     ] {
         assert!(files.contains_key(needed), "missing {needed}");

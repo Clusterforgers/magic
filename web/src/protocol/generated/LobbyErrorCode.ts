@@ -5,4 +5,4 @@
  *
  * `message` is for people and may change, the code is for programs.
  */
-export type LobbyErrorCode = "invalid_request" | "invalid_name" | "unauthenticated" | "forbidden_origin" | "forbidden" | "not_found" | "full" | "started" | "not_claimed" | "payload_too_large" | "unsupported_media_type" | "too_many_attempts" | "rate_limited" | "accounts_unavailable" | "lobbies_unavailable" | "unavailable" | "internal";
+export type LobbyErrorCode = "invalid_request" | "invalid_name" | "unauthenticated" | "forbidden_origin" | "forbidden" | "not_found" | "full" | "started" | "not_claimed" | "not_over" | "not_again" | "seat_gone" | "payload_too_large" | "unsupported_media_type" | "too_many_attempts" | "rate_limited" | "accounts_unavailable" | "lobbies_unavailable" | "unavailable" | "internal";

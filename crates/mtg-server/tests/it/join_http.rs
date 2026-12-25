@@ -282,7 +282,11 @@ async fn a_full_game_and_a_started_game_say_so() {
         let reply = join_code(server.addr, &game.code, Some("Zed")).await;
         assert_eq!(reply.status, 409, "{expected}: {}", reply.text());
         assert_eq!(reply.error_code(), expected);
+        // Only a game that can be watched is named, and only to one who has its code.
+        let named = (expected == "started").then_some(game.id.as_str());
+        assert_eq!(reply.json()["game"].as_str(), named);
     }
+    assert_eq!(started.json().get("game"), None);
 }
 
 #[tokio::test]

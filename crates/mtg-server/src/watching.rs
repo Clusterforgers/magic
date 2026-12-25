@@ -4,15 +4,28 @@
 use std::sync::Arc;
 
 use mtg_core::ids::PlayerId;
-use mtg_protocol::{PROTOCOL_VERSION, ServerMessage, Viewer, WatchSide};
+use mtg_engine::GameState;
+use mtg_engine::player::Player;
+use mtg_protocol::{ErrorCode, PROTOCOL_VERSION, ServerMessage, Viewer, WatchSide};
 use tokio::sync::mpsc::Receiver;
 
 use crate::actor::{GameActor, Phase};
 use crate::handle::JoinError;
 use crate::presence;
+use crate::running::Rejection;
 use crate::seats::{WatchId, Watcher};
 use crate::store::EventStore;
 use crate::table::Reply;
+
+/// Whether `seat` and everybody on its team is out of the game. No take-back brings them in again: the engine undoes
+/// nothing that came before a loss.
+fn is_out(state: &GameState, seat: PlayerId) -> bool {
+    !state
+        .players()
+        .iter()
+        .map(Player::id)
+        .any(|player| state.is_alive(player) && state.are_teammates(player, seat))
+}
 
 /// A spectator's connection as the game answers it: its name and its queue.
 pub(crate) type Watch = (WatchId, Receiver<ServerMessage>);
@@ -61,6 +74,23 @@ impl<S: EventStore> GameActor<S> {
         let room = self.chat_room(number);
         self.seats.tell_watcher(watch.0, &room);
         reply.send(Ok(watch));
+    }
+
+    /// `seat` looks at the game from `side`, as a spectator does: only for a player who is out with their whole team,
+    /// since whoever still plays may see no other hand.
+    pub(crate) fn look_from(&mut self, seat: PlayerId, side: WatchSide) {
+        let Phase::Running(running) = &self.phase else {
+            self.refuse(seat, crate::actor::not_started());
+            return;
+        };
+        if !is_out(running.engine.state(), seat) {
+            let reason = "a player sits at their own seat";
+            self.refuse(seat, Rejection::new(ErrorCode::BadMessage, reason));
+            return;
+        }
+        let name = self.room.seat_name(seat).to_owned();
+        // Shown once the task is done ([`GameActor::perform`]).
+        self.seats.look_from(seat, &name, side.player());
     }
 
     /// Shows the game anew to every spectator whose side, or whose view of a hand, changed since it was last shown it, or

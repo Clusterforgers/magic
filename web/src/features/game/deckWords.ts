@@ -5,6 +5,7 @@
  */
 import { formatLabel } from '@/features/decks/format'
 import { cardsByHand } from '@/lib/byHand'
+import type { GameFormat } from '@/lib/houseRules'
 import type { Issue, SeatDeck } from '@/protocol/generated'
 
 /** The format of a seat's deck as people say it: a built-in deck is a Normal deck, the rest keep their names. */
@@ -13,6 +14,15 @@ export const deckFormat = (key: string): string => (key === 'normal' ? 'Normal' 
 /** "Burn, Modern, 3 cards played by hand": the deck as the table hears it; its warnings show apart (`tableWarning`). */
 export function deckWords(deck: SeatDeck): string {
   return `${deck.name}, ${deckFormat(deck.format)}, ${cardsByHand(deck.manual_cards)}`
+}
+
+/** A deck in the list of seats: its name, then only what sets it apart, another format than the table's and cards by hand. */
+export function seatDeckWords(deck: SeatDeck, table: GameFormat): string {
+  return [
+    deck.name,
+    ...(deck.format !== table ? [deckFormat(deck.format)] : []),
+    ...(deck.manual_cards > 0 ? [cardsByHand(deck.manual_cards)] : []),
+  ].join(', ')
 }
 
 /** Whether two decks are the same to the table: the same name, format, count and warnings. */

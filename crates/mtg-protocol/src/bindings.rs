@@ -18,11 +18,11 @@ use crate::rest::{
     DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView, FavouritePrecons,
     FeedbackBody, FeedbackErrorCode, FixMarkBody, FixMarkList, GameInfo, HostInvites,
     ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined, LinePrintingBody,
-    LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NotNowBody, PasswordChange,
-    PasswordReset, PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList, PreconErrorCode,
-    PreconList, PreconView, PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody,
-    ReadCard, ReadQueue, Replay, ReplayHead, SeatTeamBody, TeamsBody, UserPrefs, UserView,
-    VisibilityBody, WatchingSetting,
+    LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NextGame, NextGameBody,
+    NotNowBody, PasswordChange, PasswordReset, PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList,
+    PreconErrorCode, PreconList, PreconView, PreferredPrintingBody, PreferredPrintings,
+    PrintingList, ReadBody, ReadCard, ReadQueue, Replay, ReplayHead, SeatTeamBody, StartedBody,
+    TeamsBody, UserPrefs, UserView, VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{CardSupport, MissingCards};
@@ -119,6 +119,8 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     JoinRequest::export_all(&config)?;
     JoinCodeRequest::export_all(&config)?;
     Joined::export_all(&config)?;
+    NextGame::export_all(&config)?;
+    NextGameBody::export_all(&config)?;
     HostInvites::export_all(&config)?;
     VisibilityBody::export_all(&config)?;
     TeamsBody::export_all(&config)?;
@@ -127,6 +129,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     ChooseDeck::export_all(&config)?;
     DeckChoiceErrorCode::export_all(&config)?;
     DeckBlockedBody::export_all(&config)?;
+    StartedBody::export_all(&config)?;
     PreconList::export_all(&config)?;
     PreconView::export_all(&config)?;
     PreconErrorCode::export_all(&config)?;

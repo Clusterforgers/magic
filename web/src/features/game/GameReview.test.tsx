@@ -56,7 +56,7 @@ describe('looking back at a finished game', () => {
     await h.user.click(screen.getByRole('button', { name: 'Show result' }))
     expect(strip()).toBeNull()
     expect(screen.getByRole('heading', { name: 'You won' })).toHaveFocus()
-    expect(screen.getByRole('link', { name: 'Create another game' })).toHaveAttribute('href', '/new')
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Play' })).toHaveAttribute('href', '/')
   })
 

@@ -7,17 +7,18 @@ import { anchor } from '@/features/learn/anchors'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useAuth } from '@/features/auth/context'
 import { cn } from '@/lib/utils'
 import { useAfterDelay } from '@/hooks/useAfterDelay'
-import { arrived, startsOnArrival } from '@/lib/startOnArrival'
+import { arrived, readiesOnArrival, startsOnArrival } from '@/lib/startOnArrival'
 import { gameFormat } from '@/lib/houseRules'
 import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
 import type { DecksApi } from '@/net/decks'
 import { preconsApi as sharedPrecons } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
 import { LobbyChat } from '@/features/chat/LobbyChat'
-import { DeckChooser } from './DeckChooser'
+import { DeckChooser, WIDE_QUERY } from './DeckChooser'
 import { useGame, usePlay } from './gameContext'
 import { Invites } from './Invites'
 import { CopyInvite, JoinInvite } from './JoinInvite'
@@ -102,6 +103,8 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
   const host = hosted && seat === HOST_SEAT
   const known = lookup.game?.visibility
   const tableFormat = lookup.game?.format ?? 'normal'
+  const format = gameFormat(tableFormat)
+  const wide = useMediaQuery(WIDE_QUERY, true)
   const tableRules = lookup.game?.house_rules
   const controls = useLobbyControls({ api, game, token, started: lookup.game?.started === true })
   const visibility = useVisibility({
@@ -152,6 +155,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
       <LobbySeatRow
         key={row.seat}
         row={row}
+        format={format}
         host={hosted && row.seat === HOST_SEAT}
         account={accounts.bySeat.get(row.seat) ?? null}
         team={
@@ -198,9 +202,10 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
     if (stoppedByRequest && asking === null) note.current?.focus()
   }, [stoppedByRequest, asking])
 
-  // A game made to start at once (a quick game against bots) needs no press here: its deck was chosen on the way in.
+  // A game made to start at once (a quick game against bots) and a table played again need no press here: the deck was
+  // chosen on the way in.
   // It waits for the server's roster, the one place that says whether the seat holds its deck.
-  const starting = open && mine?.deck != null && !ready && startsOnArrival(game)
+  const starting = open && mine?.deck != null && !ready && readiesOnArrival(game)
   useEffect(() => {
     if (!starting) return
     arrived(game)
@@ -220,7 +225,6 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
   }
 
   const summary = lobbyStatus(rows)
-  const format = gameFormat(tableFormat)
 
   if (passing) return <GameStarting />
 
@@ -345,7 +349,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         <Invites game={game} invites={invites} mine={seat} />
 
         {/* Set once, so it stands here and not in the bar, which takes its room from the decks. */}
-        {seat === null ? null : <ShowHandSwitch />}
+        {seat === null || !wide ? null : <ShowHandSwitch />}
       </div>
 
       {/* On a phone this wrapper takes no box of its own, so the Ready bar can stick to the bottom of the page. */}
@@ -394,6 +398,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
           )}
         </ReadyBar>
       </div>
+
+      {/* On a phone the bar holds what is pressed now; this switch is set once, below the deck. */}
+      {seat === null || wide ? null : <ShowHandSwitch />}
 
       {/* After Ready in the reading order, so the one control that ends something is the last. */}
       {!editable ? null : (

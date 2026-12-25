@@ -102,7 +102,7 @@ const FULL: readonly Full[] = [
     name: 'the end of a game of four',
     path: '/dev/table?result=won&seats=4',
     fitsFrom: 0,
-    actions: { 'Quick game': 'main button[aria-haspopup="dialog"]', 'Back to Play': 'main a[href="/"]' },
+    actions: { 'Play again': '[data-slot="table-again"] button', 'Back to Play': 'main a[href="/"]' },
     exempt: ['[aria-hidden="true"]:has(> [data-slot="win-piece"])', '[data-slot="end-moments"]'],
     signedIn: true,
     ready: 'main ul[aria-label="Best moments of this game"]',

@@ -9,6 +9,7 @@ import { ownDecision } from './prompt/ownDecision'
 import { SideContext } from './sideContext'
 import type { SideState } from './sideContext'
 import { useTalkPrefs } from '@/play/talkPrefs'
+import { mySeat } from '@/play/store'
 import { unreadChat } from './sideCounts'
 import { TableOptionsContext } from './tableOptions'
 import type { SideTab } from './sideCounts'
@@ -101,7 +102,7 @@ export function SideProvider({
   )
   const prefs = useTalkPrefs()
   const chat = usePlay((state) =>
-    unreadChat(state.chat, seen.chat, { seat: state.seat, watcher: state.chatSelf }, prefs),
+    unreadChat(state.chat, seen.chat, { seat: mySeat(state), watcher: state.chatSelf }, prefs),
   )
   const stack = usePlay((state) => state.view?.stack.count ?? 0)
 

@@ -85,7 +85,7 @@ pub use fix_marks::{
 pub use lobbies::{
     ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, HostInvite, HostInvites,
     JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame, LobbyList,
-    SeatTeamBody, TeamsBody, Visibility, VisibilityBody,
+    NextGame, NextGameBody, SeatTeamBody, StartedBody, TeamsBody, Visibility, VisibilityBody,
 };
 pub use precons::{
     PRECON_DECK_PREFIX, PreconBoard, PreconCardView, PreconErrorCode, PreconList, PreconListItem,

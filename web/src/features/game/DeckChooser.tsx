@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { GameFormat } from '@/lib/houseRules'
@@ -85,7 +86,7 @@ function deckKinds(format: GameFormat, signedIn: boolean): { kind: Kind; label: 
  * curve and every card. A press on a row takes the deck; the arrow keys only select it, and "Use this deck" or Enter
  * takes that one. A deck that breaks the table's
  * rules is taken with a warning, listed under the seat's deck. The choice shows at once with a spinner; a refusal puts
- * the old choice back and says why.
+ * the old choice back and says why. Under 1000 px a deck taken here folds the list away behind Change deck.
  */
 export function DeckChooser({
   api,
@@ -119,6 +120,10 @@ export function DeckChooser({
   const wide = useMediaQuery(WIDE_QUERY, true)
   const root = useRef<HTMLElement>(null)
   const watching = wide || sheet || ready
+  // On a phone the list folds once the player took a deck here, so the lobby ends under it; Change deck opens it again.
+  const settled = choice.pending === null ? choice.chosenId : null
+  const [unfolded, setUnfolded] = useState<string | null>(null)
+  const folded = !wide && !ready && current != null && settled !== null && unfolded !== settled
   const restedId = useDebouncedValue(selected?.id ?? null, REST_MS)
   const rested = watching && selected !== null && selected.id === restedId ? selected : null
   const details = useDeckDetails(decks, precons, rested)
@@ -155,6 +160,13 @@ export function DeckChooser({
       favourites={signedIn ? favourites : undefined}
     />
   )
+  // The row that was pressed is gone with the list: the focus and the window go to what is left of it.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!folded) return
+    title.current?.focus({ preventScroll: true })
+    title.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [folded])
   const known = selected !== null && current != null && selected.name === current.name
   const previewName = selected === null || known || ready ? null : selected.name
   useEffect(() => {
@@ -181,6 +193,17 @@ export function DeckChooser({
     },
     onChoose: take,
   }
+  // On a phone the draw stands beside the heading while the seat has no deck, which saves the list a row.
+  const beside = !wide && !ready && current === null
+  const random = (
+    <RandomDeckChoice
+      signedIn={signedIn}
+      groups={deckGroups.groups}
+      current={choice.pending?.id ?? choice.chosenId}
+      disabled={busy}
+      onChoose={(pick) => choice.choose(pick)}
+    />
+  )
   return (
     <section
       ref={root}
@@ -191,15 +214,11 @@ export function DeckChooser({
     >
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="grid min-w-0 gap-1 lg:[@media(max-height:700px)]:flex lg:[@media(max-height:700px)]:flex-wrap lg:[@media(max-height:700px)]:items-baseline lg:[@media(max-height:700px)]:gap-x-3">
-          <h2 id="deck-title" tabIndex={-1} className="text-lg font-semibold outline-none">
+          <h2 id="deck-title" ref={title} tabIndex={-1} className="text-lg font-semibold outline-none">
             Your deck
           </h2>
           <p data-slot="deck-current" className="text-sm [overflow-wrap:anywhere]">
-            {current === undefined
-              ? null
-              : current === null
-                ? 'You have no deck yet. Choose one to press Ready.'
-                : deckWords(current)}
+            {current === undefined ? null : current === null ? 'No deck yet.' : deckWords(current)}
           </p>
           {current == null || current.warnings === 0 ? null : (
             <LegalityWarning
@@ -210,7 +229,9 @@ export function DeckChooser({
             />
           )}
         </div>
-        {ready || current == null ? null : wide ? (
+        {beside ? (
+          random
+        ) : ready || current == null ? null : wide ? (
           <Button
             type="button"
             variant="outline"
@@ -220,10 +241,23 @@ export function DeckChooser({
             Change
           </Button>
         ) : (
-          <Button type="button" variant="outline" size="sm" disabled={!known} onClick={() => setSheet(true)}>
-            <EyeIcon aria-hidden="true" />
-            View deck
-          </Button>
+          <div className="flex gap-2">
+            {folded ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setUnfolded(settled)}>
+                Change deck
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!known}
+              onClick={() => setSheet(true)}
+            >
+              <EyeIcon aria-hidden="true" />
+              View deck
+            </Button>
+          </div>
         )}
       </div>
       {ready ? (
@@ -239,13 +273,7 @@ export function DeckChooser({
         </>
       ) : (
         <>
-          <RandomDeckChoice
-            signedIn={signedIn}
-            groups={deckGroups.groups}
-            current={choice.pending?.id ?? choice.chosenId}
-            disabled={busy}
-            onChoose={(pick) => choice.choose(pick)}
-          />
+          {beside ? null : <div className={folded ? 'hidden' : 'contents'}>{random}</div>}
           <div className="grid min-h-0 flex-1 gap-4 min-[1000px]:grid-rows-[minmax(0,1fr)] min-[1000px]:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] min-[1280px]:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
             <Tabs
               value={shown}
@@ -256,7 +284,7 @@ export function DeckChooser({
                 setSelected(null)
                 setOpened((before) => new Set(before).add(next.kind))
               }}
-              className="flex min-h-0 flex-col gap-3"
+              className={cn('min-h-0 flex-col gap-3', folded ? 'hidden' : 'flex')}
             >
               <TabsList aria-label="Kinds of deck" className="max-w-full">
                 {kinds.map((entry) => (
@@ -320,7 +348,8 @@ export function DeckChooser({
         data-slot="deck-note"
         aria-live="polite"
         aria-atomic="true"
-        className="text-sm text-muted-foreground empty:hidden"
+        // On a phone the deck's name stands right above it.
+        className={cn('text-sm text-muted-foreground empty:hidden', !wide && 'sr-only')}
       >
         {choice.note}
       </p>

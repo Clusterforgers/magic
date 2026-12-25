@@ -129,7 +129,7 @@ describe('game over', () => {
     expect(results[1]).toHaveTextContent('Seat 2Bo')
     expect(results[1]).toHaveTextContent('Lost: ran out of life')
     expect(results[1]).toHaveTextContent('life 0')
-    expect(screen.getByRole('link', { name: 'Create another game' })).toHaveAttribute('href', '/new')
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
     expect(document.title).toBe('Game over · Magic')
   })
 
@@ -138,7 +138,7 @@ describe('game over', () => {
     const list = screen.getByRole('list', { name: 'How each seat finished' })
     expect(list).toHaveClass('overflow-y-auto')
     expect(list).toHaveClass('min-h-0')
-    expect(screen.getByRole('link', { name: 'Create another game' })).not.toBe(list)
+    expect(screen.getByRole('button', { name: 'Play again' })).not.toBe(list)
   })
 
   it('keeps the result when the server closes the socket afterwards, with no connection notice', async () => {
@@ -183,7 +183,7 @@ describe('game over', () => {
     expect(screen.getByRole('heading', { name: 'The game is a draw' })).toBeInTheDocument()
     expect(screen.getByText('Nobody won.')).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'How each seat finished' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Create another game' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument()
   })
 
   it('names seats “Seat N” when the server could not be asked for names', async () => {
@@ -236,7 +236,7 @@ describe('the win celebration, from the server’s own end of game', () => {
     if (burst) expect(banner()).toBeNull()
     else expect(banner()).toHaveTextContent('Ana won')
     // The celebration never stands in the way of the ways on.
-    const ways = screen.getByRole('link', { name: 'Create another game' })
+    const ways = screen.getByRole('button', { name: 'Play again' })
     expect(ways.closest('[aria-hidden="true"]')).toBeNull()
     for (const piece of pieces()) expect(piece.closest('.pointer-events-none')).not.toBeNull()
   })

@@ -6,6 +6,7 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::GameSetup;
 use tokio::task::JoinSet;
 
+use super::again::slots_of;
 use super::{Cause, Entry, Parts, Registry, SeatSlot};
 use crate::actor::{StartError, resume_named};
 use crate::game_id::GameId;
@@ -248,6 +249,7 @@ impl Registry {
             seats,
             bots: bots.0.iter().map(|bot| bot.seat).collect(),
             delve,
+            follows: record.follows.clone(),
         };
         let holders = records
             .holders(id)
@@ -372,16 +374,7 @@ fn unpack(
         decks,
         bots: (recipe.bots.clone(), recipe.seed),
         format: recipe.format,
-        seats: record
-            .seats
-            .iter()
-            .map(|seat| SeatSlot {
-                state: seat.state,
-                name: seat.name.clone(),
-                digest: seat.token_digest.map(TokenDigest::from_bytes),
-                user: seat.user,
-            })
-            .collect(),
+        seats: slots_of(record),
         setup,
     })
 }

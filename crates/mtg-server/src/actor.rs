@@ -513,6 +513,10 @@ impl<S: EventStore> GameActor<S> {
                 };
                 reply.send(table);
             }
+            Command::Decks { reply } => {
+                // A caller that stopped waiting needs no answer.
+                let _ = reply.send(self.decks.clone());
+            }
             Command::Abort { reason, reply } => {
                 let over = matches!(&self.phase, Phase::Running(running) if running.engine.result().is_some());
                 if over {
@@ -589,6 +593,10 @@ impl<S: EventStore> GameActor<S> {
 
     /// Queues a snapshot, the seat's pending decision and the result for a game that is running.
     fn sync(&mut self, seat: PlayerId) {
+        // One who watches is shown the side they watch from, once the task is done.
+        if self.seats.show_again(seat) {
+            return;
+        }
         if let Phase::Running(running) = &self.phase {
             let connected = self.seats.connected();
             for mut message in running.sync_messages(seat) {
@@ -614,10 +622,7 @@ impl<S: EventStore> GameActor<S> {
                 seat,
                 Rejection::new(ErrorCode::BadMessage, "join through the game handle"),
             ),
-            ClientMessage::WatchFrom { .. } => self.refuse(
-                seat,
-                Rejection::new(ErrorCode::BadMessage, "a player sits at their own seat"),
-            ),
+            ClientMessage::WatchFrom { side } => self.look_from(seat, side),
             ClientMessage::HideHand { .. } => self.hand_hidden(seat).await,
             ClientMessage::Chat { text, calls } => {
                 self.say(ChatWho::Seat(seat), Talk::Line { text, calls });
