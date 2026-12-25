@@ -35,9 +35,23 @@
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               {
-                "Pay": {
-                  "cost": [{ "ExiledToGraveyard": { "filter": [{ "ExiledWith": "This" }] } }],
-                  "paid": [
+                "Choose": {
+                  "from": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "as": "exiled"
+                }
+              },
+              { "Move": { "what": { "Bound": "exiled" }, "to": "Graveyard", "as": "put" } },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "put" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
                     { "CreateToken": { "token": { "Named": "clue" } } },
                     { "Performed": { "action": "Investigated" } }
                   ]

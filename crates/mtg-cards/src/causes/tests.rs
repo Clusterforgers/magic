@@ -213,6 +213,26 @@ fn a_name_only_one_side_has_is_found(
 }
 
 #[rstest]
+#[case::a_vengeance_from_anywhere("Sorcery \u{2014} Vengeance", json!([{"Draw": {}}]), true)]
+#[case::a_vengeance_from_the_graveyard("Sorcery \u{2014} Vengeance", json!([{"Keyword": "Aftermath"}, {"Draw": {}}]), false)]
+#[case::another_sorcery("Sorcery \u{2014} Adventure", json!([{"Draw": {}}]), false)]
+fn a_vengeance_is_cast_from_the_graveyard_only(
+    #[case] type_line: &str,
+    #[case] rules: Value,
+    #[case] wrong: bool,
+) {
+    let mut face = printed("Draw a card.");
+    face.type_line = type_line.to_owned();
+    let mut found = Vec::new();
+    vocabulary::check(&Text::of(&face), &Facts::of(&rules), &mut found);
+    assert_eq!(
+        found.iter().any(|one| one.contains("Vengeance")),
+        wrong,
+        "{found:?}"
+    );
+}
+
+#[rstest]
 #[case::reminder("Draw a card. (Then destroy two Goblins.)")]
 #[case::ability_word("Goblin Tactics \u{2014} Draw a card.")]
 #[case::own_name("When Test Face enters, draw a card.")]

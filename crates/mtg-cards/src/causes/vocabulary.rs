@@ -536,6 +536,10 @@ fn costs(text: &Text, facts: &Facts<'_>, found: &mut Vec<String>) {
 
 /// The types, keywords, colors, counters, costs and numbers only one side has.
 pub(super) fn check(text: &Text, facts: &Facts<'_>, found: &mut Vec<String>) {
+    // A subtype whose rule stands in the reminder text only: cast from the graveyard and from nowhere else, then exiled.
+    if text.type_line.contains("Vengeance") && !facts.has("Aftermath") {
+        found.push("clause_missing: a Vengeance is cast only from the graveyard".to_owned());
+    }
     unexplained(text, facts, found);
     unanswered(text, facts, found);
     counters(text, facts, found);

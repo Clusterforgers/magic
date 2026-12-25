@@ -16,12 +16,12 @@
                 "ModifyPT": {
                   "power": {
                     "Sum": [
-                      { "Count": [{ "Subtype": "Assassin" }, { "ControlledBy": "You" }, "Other"] },
+                      { "Count": [{ "Subtype": "Assassin" }, "Other", { "ControlledBy": "You" }] },
                       {
                         "Count": [
                           { "Subtype": "Assassin" },
-                          { "OwnedBy": "You" },
-                          { "In": "Graveyard" }
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" }
                         ]
                       }
                     ]

@@ -1,4 +1,4 @@
-//! Goal: "if you do" after a step that is not a "may" asks what the step did: a land that sacrifices itself and then searches (Obscura Storefront, Maestros Theater), a payment of a land that buys a search (Springbloom Druid), a sacrifice of the card followed by a search of creatures only while an opponent controls three or more (Defense of the Heart) and a removal of every counter whose absence puts one back (Bounty of the Luxa) play as printed at tables of two, three and four seats, and a table that leaves the condition false changes nothing.
+//! Goal: "if you do" after a step that is not a "may" asks what the step did: a land that sacrifices itself and then searches (Obscura Storefront, Maestros Theater), a payment of a land that buys a search (Springbloom Druid), a sacrifice of the card followed by a search of creatures only while an opponent controls three or more (Defense of the Heart) a removal of every counter whose absence puts one back (Bounty of the Luxa) and counters put for the cards in hand, which is discarded only when one was put (Thought Gorger), play as printed at tables of two, three and four seats, and a table that leaves the condition false changes nothing.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common::{names, on_battlefield, pid};
@@ -229,6 +229,49 @@ fn bounty_of_the_luxa_waits_for_its_controllers_first_main_phase(
     driver.idle_until(2, Step::Main1)?;
     settle(&mut driver, true)?;
     assert_eq!(flood(&driver), 0);
+    assert_replays(&driver);
+    Ok(())
+}
+
+#[rstest]
+#[case::three_cards_in_hand(3, false, 3, 0)]
+#[case::an_empty_hand(0, false, 0, 0)]
+#[case::counters_cant_be_put(3, true, 0, 3)]
+fn a_hand_is_discarded_only_when_counters_were_put_for_it(
+    #[case] hand: usize,
+    #[case] solemn: bool,
+    #[case] counters: u32,
+    #[case] kept: usize,
+    #[values(2, 3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let mut cards = vec!["Thought Gorger"];
+    cards.extend(std::iter::repeat_n("Grizzly Bears", hand));
+    let mut scenario = Scenario::new(seats)
+        .at(1, 0, Step::Main1)
+        .hand_named(0, cards)
+        .battlefield(0, std::iter::repeat_with(|| ready(swamp())).take(4));
+    if solemn {
+        scenario = scenario.battlefield_named(1, ["Solemnity"]);
+    }
+    let mut driver = Driver::from_scenario(scenario)?;
+    driver.cast("Thought Gorger")?;
+    settle(&mut driver, true)?;
+    let gorger = on_battlefield(driver.state(), "Thought Gorger").unwrap();
+    let put: u32 = driver
+        .state()
+        .object(gorger)
+        .unwrap()
+        .permanent()
+        .unwrap()
+        .counters()
+        .map(|(_, count)| count)
+        .sum();
+    assert_eq!(put, counters);
+    assert_eq!(names(driver.state(), Zone::Hand(pid(0))).len(), kept);
+    assert_eq!(
+        count(&driver, Zone::Graveyard(pid(0)), "Grizzly Bears"),
+        hand - kept
+    );
     assert_replays(&driver);
     Ok(())
 }

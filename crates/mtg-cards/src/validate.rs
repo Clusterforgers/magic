@@ -2024,7 +2024,7 @@ impl<'a> Walker<'a> {
     /// `Performed`: "if you do" of the effect just before its `If`.
     fn performed(&mut self) {
         self.uses("Condition", "Performed");
-        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile`, a `Move` or a `RemoveCounters` took something; any other effect before it waits.
+        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile`, a `Move` or a `RemoveCounters` took something and a `PutCounters` put one; any other effect before it waits.
         if !self.after_may {
             self.uses("Condition", "Performed.Other");
         }
@@ -4864,6 +4864,8 @@ impl Walker<'_> {
                             | Effect::Sacrifice { .. }
                             | Effect::SacrificeUpTo { .. }
                             | Effect::RemoveCounters { .. }
+                            // Counters log an event only when at least one is put, none under "counters can't be put".
+                            | Effect::PutCounters { .. }
                             // A discard logs an event for each card discarded, none from an empty hand.
                             | Effect::Discard { .. }
                             | Effect::R110MoveOneOrMore { .. }

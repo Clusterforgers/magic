@@ -99,6 +99,10 @@ fn names(list: &[&str]) -> BTreeSet<String> {
     r#"{"Spell":{"effects":[{"Mill":{}},{"If":{"condition":{"Not":"Performed"},"then":[{"Draw":{}}]}}]}}"#,
     &["Ability.Spell", "Condition.Performed", "Condition.Performed.Other", "Effect.Draw", "Effect.If", "Effect.Mill"]
 )]
+#[case::if_you_put_counters(
+    r#"{"Spell":{"effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}},{"If":{"condition":"Performed","then":[{"Draw":{}}]}}]}}"#,
+    &["Ability.Spell", "Condition.Performed", "Effect.Draw", "Effect.If", "Effect.PutCounters"]
+)]
 #[case::if_you_do_not_exile(
     r#"{"Spell":{"effects":[{"Exile":{"what":"This"}},{"If":{"condition":{"Not":"Performed"},"then":[{"Draw":{}}]}}]}}"#,
     &["Ability.Spell", "Condition.Performed", "Effect.Draw", "Effect.Exile", "Effect.If"]
