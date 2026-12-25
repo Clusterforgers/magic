@@ -26,7 +26,7 @@ const LogLine = memo(function LogLine({ line }: { line: FoldedLine }) {
       data-manual={manual}
       data-kind={kind}
       className={cn(
-        'px-1 py-0.5',
+        'min-w-0 px-1 py-0.5 [overflow-wrap:anywhere]',
         kind === 'turn' &&
           'mt-2 border-t border-border pt-2 font-semibold first:mt-0 first:border-t-0 first:pt-0.5',
         kind === 'step' && 'pt-1.5 pb-0 text-xs font-medium tracking-wide uppercase',
@@ -41,7 +41,7 @@ const LogLine = memo(function LogLine({ line }: { line: FoldedLine }) {
           ))}
         </span>
       )}
-      <span>
+      <span className="min-w-0">
         <SymbolText text={text} words={keywords} />
       </span>
       {spoken === '' ? null : <span className="sr-only">: {spoken}</span>}
