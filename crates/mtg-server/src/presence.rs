@@ -90,13 +90,12 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
-    /// Tells the connected seats who watches and from where, when that changed since they were last told.
+    /// Tells everybody at the table who watches and from where, when that changed since they were last told. A spectator who
+    /// cannot take the message is dropped by the send and is news again, so the list the table holds in the end is true.
     pub(crate) fn tell_spectators(&mut self) {
-        let Some(watchers) = self.seats.spectator_news() else {
-            return;
-        };
-        let message = spectators(watchers);
-        self.seats.broadcast(&message);
+        while let Some(watchers) = self.seats.spectator_news() {
+            self.seats.broadcast(&spectators(watchers));
+        }
     }
 
     /// Tells a seat that just joined whether its hand is hidden from spectators, when it is, and who watches, when some do.

@@ -1,4 +1,4 @@
-//! Goal: players and spectators share one chat, in the lobby and in the game: everybody hears a line under its speaker's name, whoever joins reads the latest hundred, an account that watches is one person however many pages it has, a line of one who sees or has seen a hand is marked, two of one name are two, the limit stops one person and tells them alone, and a line moves nothing in the game.
+//! Goal: players and spectators share one chat, in the lobby and in the game: everybody hears a line under its speaker's name, whoever joins reads the latest hundred, an account that watches is one person however many pages it has, the list of who watches is true also when sending it finds one of them gone, a line of one who sees or has seen a hand is marked, two of one name are two, the limit stops one person and tells them alone, and a line moves nothing in the game.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -11,7 +11,7 @@ use mtg_protocol::{ClientMessage, ServerMessage, WatchSide, WatcherView};
 use mtg_server::talk::{
     LIMIT_WINDOW, LINES_AT_ONCE, REACTIONS_AT_ONCE, Talk, WATCHERS_REACTIONS_AT_ONCE,
 };
-use mtg_server::{GameHandle, MemoryStore, UserId, WatchId, Watcher, spawn_game_with};
+use mtg_server::{GameConfig, GameHandle, MemoryStore, UserId, WatchId, Watcher, spawn_game_with};
 use rstest::rstest;
 use uuid::Uuid;
 
@@ -177,6 +177,39 @@ async fn two_pages_of_one_account_are_one_person_under_one_name() {
     assert_eq!(clients[0].until(watching).await, 1);
     drop(again);
     assert_eq!(clients[0].until(watching).await, 0);
+}
+
+#[rstest]
+#[case(2)]
+#[case(4)]
+#[tokio::test]
+async fn a_spectator_the_list_itself_finds_gone_is_off_the_list_at_once(#[case] players: usize) {
+    let config = GameConfig {
+        seat_queue: 48,
+        ..roomy()
+    };
+    let setup = table_setup(players, 3);
+    let handle = spawn_game_with(game_id(1), setup, MemoryStore::new(), config).unwrap();
+    let (mut clients, _) = start_table(&handle, players).await;
+    // Reads nothing more, so one of the lists that follow is the one its queue has no room for.
+    let (lazy, _, _, number) = Page::open(&handle, account(1, "Lazy")).await;
+    let mut pages = Vec::new();
+    for n in 2..100 {
+        pages.push(Page::open(&handle, account(n, "Eve")).await.0);
+        for page in &mut pages {
+            page.client.drain();
+        }
+        let told: Vec<_> = clients.iter_mut().map(lists).collect();
+        let here = !lazy.client.inbox.is_closed();
+        for lists in &told {
+            let last = lists.last().unwrap();
+            assert_eq!(last.contains(&Some(number)), here, "with {n} who watch");
+        }
+        if !here {
+            return;
+        }
+    }
+    panic!("the spectator who reads nothing is still sent everything");
 }
 
 /// Whether the table is told that the next line of `page`, and the list, come from somebody who sees hands.

@@ -457,23 +457,19 @@ impl<S: EventStore> GameActor<S> {
                 None => std::future::pending().await,
             }
         };
-        let sent = match early.take() {
-            Some(sent) => sent,
+        if early.is_none() {
             // Biased: a command already waiting may have been sent before the clock ran out.
-            None => tokio::select! {
+            *early = tokio::select! {
                 biased;
-                sent = inbox.recv() => sent?,
+                sent = inbox.recv() => Some(sent?),
                 // A client that hung up without a word closed its queue: the lobby, or the table that plays, hears of
                 // it as of a `Leave`.
                 () = self.seats.client_gone() => return Some(Task::Departures),
                 () = clock => return Some(Task::Expire),
-            },
-        };
-        if due.is_some_and(|due| due <= sent.at) {
-            *early = Some(sent);
-            return Some(Task::Expire);
+            };
         }
-        Some(Task::Command(Box::new(sent.command)))
+        let sent = early.take_if(|sent| due.is_none_or(|due| sent.at < due));
+        Some(sent.map_or(Task::Expire, |sent| Task::Command(Box::new(sent.command))))
     }
 
     /// How many events the engine's log holds; none in the lobby.
