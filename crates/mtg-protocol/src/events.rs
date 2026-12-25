@@ -1,6 +1,7 @@
 //! Projecting the engine's event log for one viewer without leaking hidden cards.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::Cause;
@@ -18,7 +19,7 @@ use ts_rs::TS;
 
 use crate::diff::{ObjectDiff, diff};
 use crate::error::ProtocolError;
-use crate::project::{visible_objects, zone_is_visible_in};
+use crate::project::{OpenViews, zone_is_visible_in};
 use crate::view::{ObjectView, TableView};
 
 /// What a viewer learns about an event that moved or revealed hidden cards: who and how many, never which.
@@ -950,15 +951,93 @@ pub fn project_events(
     viewers: &[PlayerId],
     from_seq: u64,
 ) -> Result<Vec<EventBatch>, ProtocolError> {
-    let mut state = before.clone();
-    let seen = {
+    project_after(
+        before,
+        None,
+        events,
+        viewers,
+        from_seq,
+        &mut KeptViews::default(),
+    )
+}
+
+/// What each viewer saw of a game where the last batches ended, kept for the next ones, whose state before is that state.
+/// It holds one view for each viewer of those batches and depends on the log up to there alone: whoever cuts the log
+/// forgets it ([`KeptViews::forget`]).
+#[derive(Debug, Clone, Default)]
+pub struct KeptViews {
+    /// The log position the views are of.
+    at: u64,
+    seen: BTreeMap<PlayerId, Arc<Vec<Arc<ObjectView>>>>,
+}
+
+impl KeptViews {
+    /// Forgets every view: the log was cut or another one took its place.
+    pub fn forget(&mut self) {
+        self.seen.clear();
+    }
+
+    /// The view `viewer` had at `from_seq`, if it was kept.
+    fn of(&self, viewer: PlayerId, from_seq: u64) -> Option<Arc<Vec<Arc<ObjectView>>>> {
+        (self.at == from_seq)
+            .then(|| self.seen.get(&viewer).map(Arc::clone))
+            .flatten()
+    }
+}
+
+/// [`project_events`] for a move of a running game: `after` is the engine's state once `events` happened, if there is one,
+/// whose layers it may hold already, and `kept` what the viewers saw at the end of the move before, which this move's end replaces.
+pub fn project_move(
+    before: &GameState,
+    after: Option<&GameState>,
+    events: &[Event],
+    viewers: &[PlayerId],
+    from_seq: u64,
+    kept: &mut KeptViews,
+) -> Result<Vec<EventBatch>, ProtocolError> {
+    project_after(before, after, events, viewers, from_seq, kept)
+}
+
+/// [`project_events`], the views of the state after read off `after` when it is given, else off the folded copy.
+fn project_after(
+    before: &GameState,
+    after: Option<&GameState>,
+    events: &[Event],
+    viewers: &[PlayerId],
+    from_seq: u64,
+    kept: &mut KeptViews,
+) -> Result<Vec<EventBatch>, ProtocolError> {
+    let seen: Vec<Arc<Vec<Arc<ObjectView>>>> = {
         let _kept = before.keep_readings();
+        let views = OpenViews::of(before);
         viewers
             .iter()
-            .map(|viewer| visible_objects(before, *viewer))
+            .map(|viewer| {
+                kept.of(*viewer, from_seq)
+                    .unwrap_or_else(|| Arc::new(views.seen_by(*viewer)))
+            })
             .collect()
     };
-    project_into(&mut state, events, viewers, from_seq, seen).map(|(batches, _)| batches)
+    let mut state = before.clone();
+    let folded = fold_for(&mut state, events, viewers)?;
+    let state = after.unwrap_or(&state);
+    let _readings = state.keep_readings();
+    let views = OpenViews::of(state);
+    kept.at = from_seq + events.len() as u64;
+    kept.seen.clear();
+    Ok(viewers
+        .iter()
+        .zip(folded.views)
+        .zip(folded.sightings)
+        .zip(folded.skipped)
+        .zip(seen)
+        .map(|((((viewer, events), sighted), skipped), seen)| {
+            let (batch, now) =
+                finish_batch(&views, *viewer, from_seq, skipped, events, sighted, &seen);
+            kept.seen.insert(*viewer, Arc::new(now));
+            batch
+        })
+        .collect())
 }
 
 /// Projects consecutive steps of a log for one viewer, folding one state through them: each step gets the batch
@@ -966,7 +1045,7 @@ pub fn project_events(
 /// the next one's view before, so it is worked out once.
 pub struct StepProjector {
     state: GameState,
-    seen: Vec<ObjectView>,
+    seen: Vec<Arc<ObjectView>>,
     viewer: PlayerId,
     from_seq: u64,
 }
@@ -974,7 +1053,7 @@ pub struct StepProjector {
 impl StepProjector {
     /// A projector for `viewer` from `state`, the state before the event at log position `from_seq`.
     pub fn new(state: GameState, viewer: PlayerId, from_seq: u64) -> StepProjector {
-        let seen = visible_objects(&state, viewer);
+        let seen = OpenViews::of(&state).seen_by(viewer);
         StepProjector {
             state,
             seen,
@@ -991,7 +1070,7 @@ impl StepProjector {
             skipped,
         } = fold_for(&mut self.state, events, &[self.viewer])?;
         let (batch, now) = finish_batch(
-            &self.state,
+            &OpenViews::of(&self.state),
             self.viewer,
             self.from_seq,
             skipped.into_iter().sum(),
@@ -1003,30 +1082,6 @@ impl StepProjector {
         self.from_seq += events.len() as u64;
         Ok(batch)
     }
-}
-
-/// Folds `events` into `state` (the state before them) and projects them for each of `viewers`, whose views of that
-/// state are `seen`; answers the batches and each viewer's view of the folded state.
-fn project_into(
-    state: &mut GameState,
-    events: &[Event],
-    viewers: &[PlayerId],
-    from_seq: u64,
-    seen: Vec<Vec<ObjectView>>,
-) -> Result<(Vec<EventBatch>, Vec<Vec<ObjectView>>), ProtocolError> {
-    let folded = fold_for(state, events, viewers)?;
-    let state = &*state;
-    let _kept = state.keep_readings();
-    Ok(viewers
-        .iter()
-        .zip(folded.views)
-        .zip(folded.sightings)
-        .zip(folded.skipped)
-        .zip(seen)
-        .map(|((((viewer, events), sighted), skipped), seen)| {
-            finish_batch(state, *viewer, from_seq, skipped, events, sighted, &seen)
-        })
-        .unzip())
 }
 
 /// What folding a batch's events tells each viewer: the events as each sees them and the cards shown to each.
@@ -1084,15 +1139,15 @@ fn fold_for(
 
 /// The batch of `viewer` for a batch folded into `state`, whose view before it was `seen`, with its view of `state`.
 fn finish_batch(
-    state: &GameState,
+    views: &OpenViews<'_>,
     viewer: PlayerId,
     from_seq: u64,
     skipped: u64,
     events: Vec<EventView>,
     sighted: Vec<ObjectView>,
-    seen: &[ObjectView],
-) -> (EventBatch, Vec<ObjectView>) {
-    let now = visible_objects(state, viewer);
+    seen: &[Arc<ObjectView>],
+) -> (EventBatch, Vec<Arc<ObjectView>>) {
+    let now = views.seen_by(viewer);
     // Nothing precedes the first batch, so a client that joined before the game starts needs every object.
     let ObjectDiff { objects, gone } = diff(seen, &now, from_seq == 0);
     let shown = sighted
@@ -1102,7 +1157,7 @@ fn finish_batch(
     let batch = EventBatch {
         from_seq,
         events,
-        table: Box::new(TableView::of(state, viewer)),
+        table: Box::new(TableView::of(views.state(), viewer)),
         objects,
         gone,
         shown,
@@ -1181,7 +1236,7 @@ pub fn project_window(
     let (log, state, hosts) = fold_views(before, events, viewer, |state| {
         note_names(state, viewer, &mut names);
     })?;
-    for shown in visible_objects(&state, viewer) {
+    for shown in OpenViews::of(&state).seen_by(viewer) {
         if !shown.name.is_empty() {
             names.remove(&shown.id);
         }

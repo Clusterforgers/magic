@@ -4,8 +4,11 @@
 //! (`docs/performance.md`, Profile).
 //!
 //! `cargo run --profile profiling -p mtg-server --example move_load` with `GAMES` (default 4), `MOVES` (answers per
-//! game, default 300), `SEATS` (default 4), `WORKERS` (runtime threads, default 4), `TIMED` (1 counts the choice times) and `DATABASE_URL` (default the
-//! local docker database; a scratch database `move_load_<pid>` is made beside it and dropped at the end).
+//! game, default 300), `SEATS` (default 4), `WORKERS` (runtime threads, default 4), `KEEP_MS` (how long a
+//! thread of the pool lives idle, default tokio's 10,000; 0 moves as after a pause that long), `AHEAD` (0 words no card
+//! before a move needs it), `LOOK_MS` (how long a seat looks at its opening hand, default 0), `TIMED` (1 counts the choice
+//! times) and `DATABASE_URL` (default the local docker database; a scratch database `move_load_<pid>` is made beside it
+//! and dropped at the end).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -18,7 +21,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use mtg_core::ids::PlayerId;
 use mtg_protocol::{ClientMessage, ServerMessage};
@@ -93,6 +96,7 @@ fn main() {
     let workers = usize::try_from(env("WORKERS", 4)).unwrap();
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(workers)
+        .thread_keep_alive(Duration::from_millis(env("KEEP_MS", 10_000)))
         .enable_all()
         .build()
         .unwrap()
@@ -126,6 +130,7 @@ async fn run() {
             auto_pass: true,
             ..Pace::MANUAL
         },
+        words_ahead: env("AHEAD", 1) == 1,
     };
     let timed = env("TIMED", 0) == 1;
     let counts = ChoiceCounts::default();
@@ -204,6 +209,9 @@ async fn play(mut table: Table, seat: usize, seed: u64, moves: usize) {
         wire.messages.fetch_add(1, Ordering::Relaxed);
         let answer = match message {
             ServerMessage::Decision { id, decision, .. } if decision.player == me => {
+                if last.is_none() {
+                    tokio::time::sleep(Duration::from_millis(env("LOOK_MS", 0))).await;
+                }
                 let answer = bot.choose(&decision);
                 last = Some((id, decision));
                 Some((id, answer))
@@ -251,6 +259,7 @@ fn report(wire: &Wire, secs: f64) {
     for stage in [
         "total_us",
         "engine_us",
+        "asking_us",
         "views_us",
         "append_us",
         "records_us",
@@ -269,6 +278,19 @@ fn report(wire: &Wire, secs: f64) {
             at(0.95),
             at(1.0),
             sum as f64 * 100.0 / total.max(1) as f64
+        );
+    }
+    let mut slowest: Vec<_> = moves.iter().collect();
+    slowest.sort_by_key(|m| std::cmp::Reverse(m["total_us"]));
+    for m in slowest.iter().take(5) {
+        println!(
+            "slow: {} us, engine {}, asking {}, views {}, append {}, {} events",
+            m["total_us"],
+            m["engine_us"],
+            m["asking_us"],
+            m["views_us"],
+            m["append_us"],
+            m["events"]
         );
     }
     let messages = wire.messages.load(Ordering::Relaxed).max(1);

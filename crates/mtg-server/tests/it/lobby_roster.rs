@@ -338,6 +338,7 @@ async fn a_client_that_cannot_keep_up_is_dropped_and_the_others_are_told_of_the_
         seat_queue: MIN_QUEUE,
         command_queue: 64,
         pace: Pace::MANUAL,
+        ..GameConfig::default()
     };
     let handle =
         spawn_game_with(game_id(7), table_setup(3, 3), MemoryStore::new(), config).unwrap();

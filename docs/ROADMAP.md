@@ -40,7 +40,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Live game
 
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
-- [ ] (lv2a) The engine and the wording check a stop flag in the loops that can run long, so a move the server gives up ends its thread and a bot's search gives its slot back
 - [ ] (lv2b) The `magic` chart takes the three probes of `docs/deploy.md`, Operations
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent (Kiki-Jiki with Pestermite at four seats: 400 iterations take 2.3 s, shared by target lists 35 %, state-based actions 29 % and the full priority options 15 %)
 
@@ -87,11 +86,17 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Tooling
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
+- [ ] (pf4a) The layers keep each effect's set and amount until an event writes what it reads, so an event that changes one permanent runs no whole pass (`docs/engine.md`, Continuous effects)
+- [ ] (pf4b) The writers give an ability the same wordings whatever was written before it, so the stand-ins of a question share the rest of the ability and no first clause takes over 100 ms (`docs/performance.md`, Questions)
+- [ ] (pf4c) A playout leaves out why cards cannot be played, which no bot reads (3% of a thought)
+- [ ] (pf4e) The set of a static ability that names cards in several zones ("the same is true for creature cards you own that aren't on the battlefield") is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
+- [ ] (pf4f) `bot_tournament` measures what two times the rollouts are worth in games won, at the live clock and at half of it, over some hundred games on a quiet machine
+- [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) follows what a live thought plays out now, two and a half times as much, with the Delves difficulty measured again
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
-- [ ] (pf4a) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
-- [ ] (pf4b) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
+- [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
+- [ ] (pf4h) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)

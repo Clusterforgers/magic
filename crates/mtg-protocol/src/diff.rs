@@ -1,6 +1,7 @@
 //! What changed in a viewer's objects between the state before a batch and the state after it.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use mtg_core::ids::ObjectId;
 
@@ -18,12 +19,17 @@ pub(crate) struct ObjectDiff {
 /// Compares two views of one viewer's objects, each in id order, and keeps that order.
 ///
 /// With `everything`, `objects` is the whole new view rather than only what changed.
-pub(crate) fn diff(before: &[ObjectView], after: &[ObjectView], everything: bool) -> ObjectDiff {
-    let known: BTreeMap<ObjectId, &ObjectView> = before.iter().map(|o| (o.id, o)).collect();
+pub(crate) fn diff(
+    before: &[Arc<ObjectView>],
+    after: &[Arc<ObjectView>],
+    everything: bool,
+) -> ObjectDiff {
+    let known: BTreeMap<ObjectId, &ObjectView> = before.iter().map(|o| (o.id, &**o)).collect();
     let kept: BTreeSet<ObjectId> = after.iter().map(|o| o.id).collect();
     ObjectDiff {
         objects: after
             .iter()
+            .map(|o| &**o)
             .filter(|&o| everything || known.get(&o.id).copied() != Some(o))
             .cloned()
             .collect(),
@@ -152,26 +158,29 @@ mod tests {
         #[case] changed: &[u64],
         #[case] vanished: &[u64],
     ) {
-        let build = |list: &[(u64, Zone, i32)]| -> Vec<ObjectView> {
+        let build = |list: &[(u64, Zone, i32)]| -> Vec<Arc<ObjectView>> {
             list.iter()
-                .map(|&(id, zone, p)| object(id, zone, p))
+                .map(|&(id, zone, p)| Arc::new(object(id, zone, p)))
                 .collect()
         };
         let result = diff(&build(before), &build(after), false);
         assert_eq!(ids(&result.objects), changed);
         assert_eq!(gone(&result), vanished);
         let everything = diff(&build(before), &build(after), true);
-        assert_eq!(ids(&everything.objects), ids(&build(after)));
+        assert_eq!(
+            ids(&everything.objects),
+            after.iter().map(|&(id, ..)| id).collect::<Vec<_>>()
+        );
         assert_eq!(gone(&everything), vanished, "gone ignores `everything`");
     }
 
-    fn views() -> impl Strategy<Value = Vec<ObjectView>> {
+    fn views() -> impl Strategy<Value = Vec<Arc<ObjectView>>> {
         // Zone and power vary per id, so some ids repeat unchanged between two draws and some differ.
         prop::collection::btree_map(0u64..24, (0u8..3, 0i32..3), 0..16).prop_map(|map| {
             map.into_iter()
                 .map(|(id, (zone, power))| {
                     let zone = [FIELD, HAND, Zone::Exile][usize::from(zone)];
-                    object(id, zone, power)
+                    Arc::new(object(id, zone, power))
                 })
                 .collect()
         })
@@ -182,7 +191,7 @@ mod tests {
         fn replaying_the_diff_on_the_old_view_gives_the_new_one(before in views(), after in views()) {
             let result = diff(&before, &after, false);
             let mut replayed: BTreeMap<ObjectId, ObjectView> =
-                before.iter().map(|o| (o.id, o.clone())).collect();
+                before.iter().map(|o| (o.id, ObjectView::clone(o))).collect();
             for object in &result.objects {
                 replayed.insert(object.id, object.clone());
             }
@@ -190,9 +199,9 @@ mod tests {
                 replayed.remove(id);
             }
             let expected: BTreeMap<ObjectId, ObjectView> =
-                after.iter().map(|o| (o.id, o.clone())).collect();
+                after.iter().map(|o| (o.id, ObjectView::clone(o))).collect();
             prop_assert_eq!(replayed, expected);
-            let old: BTreeMap<ObjectId, &ObjectView> = before.iter().map(|o| (o.id, o)).collect();
+            let old: BTreeMap<ObjectId, &ObjectView> = before.iter().map(|o| (o.id, &**o)).collect();
             for object in &result.objects {
                 prop_assert!(old.get(&object.id).copied() != Some(object), "unchanged object listed");
             }

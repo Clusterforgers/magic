@@ -67,6 +67,7 @@ mod identity_view;
 mod improvise_hidden;
 mod impulse_hidden;
 mod invasion_search_hidden;
+mod kept_views;
 mod keyword_view;
 mod left_to_table_hidden;
 mod lobby_message;

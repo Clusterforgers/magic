@@ -46,7 +46,8 @@ fn crowd(size: usize) -> GameState {
     };
     apply_event(&mut game, &declared).unwrap();
     game.turn.step = Step::DeclareBlockers;
-    game
+    // A plain clone keeps nothing worked out before.
+    game.clone()
 }
 
 /// How many times the layers were worked out while `read` ran.

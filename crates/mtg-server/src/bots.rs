@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
 use mtg_engine::Decision;
 use mtg_engine::Engine;
@@ -307,12 +308,16 @@ impl BotBrain {
         // Raised when the wait is given up, so a search past its deadline stops instead of burning its slot.
         let cancel = Arc::new(AtomicBool::new(false));
         let stop = brain::clock::Stop::at(asked_at + self.deadline).or_cancel(Arc::clone(&cancel));
+        let given_up = Arc::clone(&cancel);
         let thinking = thinkers.think(move |share| {
             if let Some(brain) = alone.brain.as_mut() {
                 brain.set_budget(share);
                 brain.set_asked(asked_at);
             }
-            let answer = brain::clock::stopping(stop, || alone.answer(&asked, table.as_deref()));
+            // A step of the engine that runs on after the wait ends too, so the slot comes back.
+            let answer = halt::until(Halt::when(given_up), || {
+                brain::clock::stopping(stop, || alone.answer(&asked, table.as_deref()))
+            });
             (alone, answer)
         });
         let thought = tokio::time::timeout(self.deadline, thinking).await;
@@ -896,6 +901,47 @@ mod tests {
             self.ended.store(true, Ordering::SeqCst);
             Answer::Priority(PriorityAction::Pass)
         }
+    }
+
+    /// A brain whose engine step runs without end and never reads the clock of the search.
+    struct Stuck {
+        ended: Arc<AtomicBool>,
+    }
+
+    impl Drop for Stuck {
+        fn drop(&mut self) {
+            self.ended.store(true, Ordering::SeqCst);
+        }
+    }
+
+    impl SeatBrain for Stuck {
+        fn choose(&mut self, _decision: &Decision, _table: Option<&Engine>) -> Answer {
+            loop {
+                halt::check();
+                std::hint::spin_loop();
+            }
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_engine_step_past_the_deadline_is_halted_and_gives_its_slot_back() {
+        let ended = Arc::new(AtomicBool::new(false));
+        let stuck = Stuck {
+            ended: Arc::clone(&ended),
+        };
+        let mut bot = BotBrain::new(1, SEAT, BotLevel::Normal)
+            .with_brain(Box::new(stuck))
+            .with_deadline(Duration::from_millis(100));
+        let thinkers = Thinkers::new(1);
+        let decision = priority(vec![ObjectId(4)], vec![]);
+        let answer = bot.think(decision.clone(), None, &thinkers).await;
+        assert_eq!(answer, safe_answer(&decision));
+        let freed = tokio::time::timeout(Duration::from_secs(5), thinkers.think(|_| ())).await;
+        assert!(
+            freed.is_ok_and(|done| done.is_some()),
+            "the slot stayed taken"
+        );
+        assert!(ended.load(Ordering::SeqCst), "the step never ended");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

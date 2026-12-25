@@ -429,6 +429,8 @@ pub struct GameState {
     pub(crate) rules_possible: bool,
     /// The rules in force, gathered when first asked for and dropped at the next event that can change them.
     pub(crate) rules_cache: RulesCache,
+    /// Whether everything done before a player gets priority was found done, until an event other than priority's own.
+    pub(crate) checked: crate::checked::Checked,
     /// What the cards of the game can do that the engine looks for only when they can.
     pub(crate) possible: Possible,
     pub(crate) result: Option<GameResult>,
@@ -603,37 +605,48 @@ impl GameState {
         self.is_alive(player).then_some(player)
     }
 
-    /// The objects that may be attached, in id order: none while no card of the game attaches (`Possible::attachments`),
-    /// so a snapshot of each permanent of a crowded table does not scan the table.
-    fn attachable(&self) -> impl Iterator<Item = ObjectId> + '_ {
-        self.possible
-            .attachments
-            .then(|| self.objects().map(GameObject::id))
-            .into_iter()
-            .flatten()
+    /// The permanents that may be attached, in no order: none while no card of the game attaches
+    /// (`Possible::attachments`), so a snapshot of each permanent of a crowded table does not scan the table.
+    fn attachable(&self) -> &[ObjectId] {
+        if self.possible.attachments {
+            self.zone(Zone::Battlefield)
+        } else {
+            &[]
+        }
+    }
+
+    /// The permanents `attached` holds for, in id order.
+    fn attached(&self, attached: impl Fn(ObjectId) -> bool) -> Vec<ObjectId> {
+        let mut ids: Vec<ObjectId> = self
+            .attachable()
+            .iter()
+            .copied()
+            .filter(|id| attached(*id))
+            .collect();
+        ids.sort_unstable();
+        ids
     }
 
     /// The permanents attached to the player `player`, in id order.
     pub fn attachments_of_player(&self, player: PlayerId) -> Vec<ObjectId> {
-        self.attachable()
-            .filter(|attached| self.player_host_of(*attached) == Some(player))
-            .collect()
+        self.attached(|id| self.player_host_of(id) == Some(player))
     }
 
     /// The permanents attached to `id`, in id order.
     pub fn attachments_of(&self, id: ObjectId) -> Vec<ObjectId> {
-        self.attachable()
-            .filter(|attached| self.host_of(*attached) == Some(id))
-            .collect()
+        self.attached(|attached| self.host_of(attached) == Some(id))
     }
 
     /// Every host with the permanents attached to it, each list in id order: `attachments_of` for all hosts in one pass.
     pub fn attachment_index(&self) -> BTreeMap<ObjectId, Vec<ObjectId>> {
         let mut index: BTreeMap<ObjectId, Vec<ObjectId>> = BTreeMap::new();
         for attached in self.attachable() {
-            if let Some(host) = self.host_of(attached) {
-                index.entry(host).or_default().push(attached);
+            if let Some(host) = self.host_of(*attached) {
+                index.entry(host).or_default().push(*attached);
             }
+        }
+        for ids in index.values_mut() {
+            ids.sort_unstable();
         }
         index
     }

@@ -51,6 +51,7 @@ fn reason_now(
     (pool, sources, life): (&ManaPool, &[ManaOption], i32),
     restricted: bool,
 ) -> Option<Unplayable> {
+    mtg_core::halt::check();
     ways::hindrance_now(state, player, id, pool, sources, life)
         .or(restricted.then_some(Unplayable::Restricted))
 }

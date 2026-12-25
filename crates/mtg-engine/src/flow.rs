@@ -45,62 +45,81 @@ pub(crate) fn next(state: &GameState) -> Progress {
 /// The objects of players who left first (CR 800.4a), then a resolution (state-based actions wait for it to end,
 /// CR 704.3), then the end of the game when one player is left (CR 104.2a), then state-based actions to a fixpoint, then the game-end check, then the legend rule, then the state triggers whose state is true (CR 603.8), then the triggered
 /// abilities waiting for the stack (CR 603.3), then the turn structure.
+///
+/// Priority passing from seat to seat changes nothing these checks read, so a state found done stays done until another
+/// event (`checked.rs`).
 fn next_in_turns(state: &GameState) -> Progress {
+    if state.checked.holds() {
+        debug_assert!(
+            before_priority(state).is_none(),
+            "a pass of priority left something to do before the turn goes on"
+        );
+    } else if let Some(progress) = before_priority(state) {
+        return progress;
+    } else {
+        state.checked.note();
+    }
+    steps::next(state)
+}
+
+/// What comes before the turn structure in [`next_in_turns`]; `None` once all of it is done.
+fn before_priority(state: &GameState) -> Option<Progress> {
     let departing = sba::departures_first(state);
     if !departing.is_empty() {
-        return Progress::Events(departing);
+        return Some(Progress::Events(departing));
     }
     if state.resolving().is_some() {
-        return resolve::next(state);
+        return Some(resolve::next(state));
     }
     if let Some(ended) = sba::game_over(state) {
-        return Progress::Events(vec![ended]);
+        return Some(Progress::Events(vec![ended]));
     }
     // A card exiled until a permanent leaves returns the moment it has left, before anything is checked (CR 610.3).
     let returning = exile_return::returns(state);
     if !returning.is_empty() {
-        return Progress::Events(returning);
+        return Some(Progress::Events(returning));
     }
     // So does a permanent phased out until a permanent leaves (Oubliette).
     let released = crate::phasing::w11b_releases(state);
     if !released.is_empty() {
-        return Progress::Events(released);
+        return Some(Progress::Events(released));
     }
     // Sectors are lost the moment no permanent with space sculptor is left, so no block restriction outlives them.
     if let Some(lost) = crate::p170a_sectors::p170a_lost(state) {
-        return Progress::Events(vec![lost]);
+        return Some(Progress::Events(vec![lost]));
     }
     let actions = sba::check(state);
     if !actions.is_empty() {
-        return Progress::Events(actions);
+        return Some(Progress::Events(actions));
     }
-    if let Some(progress) = settle(state) {
-        return progress;
+    let settling = settle(state);
+    if settling.is_some() {
+        return settling;
     }
     // The legend rule is a state-based action that asks (CR 704.5j); it waits for the end of the game and the removal of
     // the objects of players who left, so it never asks about a permanent that is gone.
     if let Some(decision) = legend::decision(state) {
-        return Progress::Decide(decision);
+        return Some(Progress::Decide(decision));
     }
     // So is the owner's choice to put a commander from a graveyard or exile into the command zone (CR 903.9a).
     if let Some(decision) = commanders::decision(state) {
-        return Progress::Decide(decision);
+        return Some(Progress::Decide(decision));
     }
     // And the assignment of creatures in no sector to sectors of space sculptor (its release notes).
     if let Some(decision) = crate::p170a_sectors::p170a_question(state) {
-        return Progress::Decide(decision);
+        return Some(Progress::Decide(decision));
     }
     // A state is true where a player would receive priority, after state-based actions (CR 603.8).
     let states = triggers::state_triggers(state);
     if !states.is_empty() {
-        return Progress::Events(
+        return Some(Progress::Events(
             states
                 .into_iter()
                 .map(|trigger| Event::AbilityTriggered(Box::new(trigger)))
                 .collect(),
-        );
+        ));
     }
-    triggers::sweep(state).unwrap_or_else(|| steps::next(state))
+    triggers::sweep(state)
 }
 
 /// The game-end check, then the removal of eliminated players' objects and ended effects.

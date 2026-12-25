@@ -49,6 +49,7 @@ pub fn roomy() -> GameConfig {
         seat_queue: 8192,
         command_queue: 64,
         pace: Pace::MANUAL,
+        ..GameConfig::default()
     }
 }
 

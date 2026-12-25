@@ -13,7 +13,7 @@ pub use player_effects::{PlayerEffect, player_effect_sources, player_effects};
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
@@ -3253,23 +3253,24 @@ static NONE: RulesInForce = RulesInForce {
 
 /// The rules of a state, built when first asked for and dropped when the state changes.
 #[derive(Default)]
-pub(crate) struct RulesCache(OnceLock<RulesInForce>);
+pub(crate) struct RulesCache(Arc<OnceLock<RulesInForce>>);
 
 impl RulesCache {
-    /// Forgets the result: the state it was built for has changed.
+    /// Forgets the result: the state it was built for has changed. A twin of the state before the change keeps it.
     pub(crate) fn reset(&mut self) {
-        self.0 = OnceLock::new();
+        match Arc::get_mut(&mut self.0) {
+            Some(rules) => drop(rules.take()),
+            None => self.0 = Arc::default(),
+        }
     }
 
-    /// Forgets the result if there is one.
-    pub(crate) fn reset_if_built(&mut self) {
-        if self.0.get().is_some() {
-            self.reset();
-        }
+    /// The cache of a copy that is the same state until one of the two changes.
+    pub(crate) fn twin(&self) -> RulesCache {
+        RulesCache(Arc::clone(&self.0))
     }
 }
 
-// A clone is a state of its own that gathers its own rules when it first needs them.
+// A clone may be changed by hand, so it gathers its own rules when it first needs them; `GameState::twin` shares them.
 impl Clone for RulesCache {
     fn clone(&self) -> Self {
         RulesCache::default()

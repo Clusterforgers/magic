@@ -42,6 +42,7 @@ fn spent() -> bool {
 }
 
 fn take(work: usize) {
+    mtg_core::halt::check();
     LEFT.set(LEFT.get().map(|left| left.saturating_sub(work)));
 }
 

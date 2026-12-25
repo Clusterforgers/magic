@@ -938,7 +938,7 @@ impl Running {
         keep_unchanged: bool,
         run: impl FnOnce(&mut Engine) -> Result<Vec<Event>, EngineError>,
     ) -> Result<Step, EngineError> {
-        let before = self.engine.state().clone();
+        let before = self.engine.state().twin();
         let checkpoint = self.engine.checkpoint();
         let banks = self.banks.clone();
         let times = self.times.clone();

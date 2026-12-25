@@ -6,6 +6,16 @@ use std::sync::Arc;
 use super::Engine;
 use crate::events::Event;
 
+impl Clone for Engine {
+    fn clone(&self) -> Engine {
+        Engine {
+            events: self.events.clone(),
+            dropped: self.dropped.clone(),
+            ..self.without_log()
+        }
+    }
+}
+
 impl Engine {
     /// The engine without its log: the state, the decision and what is answered of it, whose copies share what they can.
     /// It takes no step until [`Engine::with_log`] makes it whole. The events cut by earlier rewinds are left out, so a
@@ -14,7 +24,7 @@ impl Engine {
     pub fn without_log(&self) -> Engine {
         Engine {
             setup: Arc::clone(&self.setup),
-            state: self.state.clone(),
+            state: self.state.twin(),
             events: Vec::new(),
             decision: self.decision.clone(),
             shown: self.shown.clone(),
@@ -30,6 +40,7 @@ impl Engine {
             fail_soft: self.fail_soft,
             watch: self.watch.clone(),
             looping: self.looping,
+            reading: self.reading,
         }
     }
 

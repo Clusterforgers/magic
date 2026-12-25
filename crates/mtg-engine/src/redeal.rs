@@ -21,6 +21,8 @@ impl Engine {
         // The cards a question offers the viewer lie where it saw them.
         let offered = crate::sight::offered_to(self.state(), viewer);
         let state = self.state_mut();
+        // The world is changed by hand, not by events: what was worked out of the real table is not its own.
+        state.forget_readings();
         let players: Vec<PlayerId> = state
             .players()
             .iter()
