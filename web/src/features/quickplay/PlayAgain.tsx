@@ -1,27 +1,27 @@
-import { useNavigate } from '@tanstack/react-router'
-import { CircleAlertIcon, RotateCcwIcon } from 'lucide-react'
+import { CircleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { useAuth, useAuthStore } from '@/features/auth/context'
-import { fragmentOf, seatLinkPath } from '@/lib/seatLink'
-import { api } from '@/net/api'
-import { preconsApi } from '@/net/precons'
-import { makeQuickGame, quickFailure } from './makeQuickGame'
+import { quickFailure, SHARED_APIS } from './makeQuickGame'
 import type { QuickPlayApis } from './makeQuickGame'
+import { PlayDeck } from './PlayDeck'
 import type { QuickSetup } from './quickPlay'
+import { useStartGame } from './useStartGame'
 
-/** One press for the same game again: the same deck, table size and bots, started at once. A refusal says why. */
+/**
+ * One press for the same game again: the same deck, table size and bots, started at once, and beside it the way to
+ * another deck or other opponents. A refusal says why.
+ */
 export function PlayAgain({
   setup,
-  apis = { games: api, precons: preconsApi },
+  onChoose,
+  apis = SHARED_APIS,
 }: {
   setup: QuickSetup
+  /** Opens the quick game dialog. */
+  onChoose(from: HTMLElement): void
   apis?: Pick<QuickPlayApis, 'games' | 'precons'>
 }) {
-  const navigate = useNavigate()
-  const auth = useAuthStore()
-  const signedIn = useAuth((state) => state.status === 'signed-in')
+  const start = useStartGame(apis)
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
@@ -30,13 +30,7 @@ export function PlayAgain({
     setPending(true)
     setFailure(null)
     try {
-      const seat = await makeQuickGame(setup, apis)
-      if (signedIn) void auth.getState().loadGames()
-      await navigate({
-        to: '/game/$gameId',
-        params: { gameId: seat.game },
-        hash: fragmentOf(seatLinkPath(seat.game, 0, seat.token)),
-      })
+      await start(setup)
     } catch (error) {
       setFailure(quickFailure(error, setup.deck))
     } finally {
@@ -46,18 +40,18 @@ export function PlayAgain({
 
   return (
     <>
-      <Button
-        size="lg"
-        loading={pending}
-        data-slot="play-again"
-        className="col-span-2 sm:col-auto"
-        onClick={() => void again()}
-      >
-        {pending ? null : <RotateCcwIcon aria-hidden="true" />}
-        Play again
-      </Button>
+      <PlayDeck
+        wide
+        atOnce
+        name={setup.deck.name}
+        words="Play again"
+        choice={setup.choice}
+        starting={pending}
+        onStart={() => void again()}
+        onChoose={onChoose}
+      />
       {failure === null ? null : (
-        <Alert variant="destructive" className="order-last col-span-2 basis-full">
+        <Alert variant="destructive" className="order-last basis-full">
           <CircleAlertIcon aria-hidden="true" />
           <AlertDescription className="text-foreground">{failure}</AlertDescription>
         </Alert>

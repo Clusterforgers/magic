@@ -23,7 +23,223 @@ const FEEDBACK_PLANNED = 'e3fa215da'
 /** The commit from which a player sees who watches and hides their hand from them. */
 const WATCHED_BY = '74907b6fc'
 
+/** The commit from which Play on a deck starts at once against the opponents of the last game. */
+const ONE_PRESS = '60f896204'
+
+/** The commit from which the front page's main button plays the last deck again. */
+const LAST_DECK_FIRST = 'e506c6e56'
+
+/** The commit from which a phone saves a deck from the search. */
+const SAVE_BY_SEARCH = '5dc6497b2'
+
+/** What the browser kept of a player whose last game was Mono-Red Burn against two bots. */
+const PLAYED_BEFORE = {
+  'magic.quickPlay': { against: 'bots', players: 3, level: 'normal' },
+  'magic.quickPlay.deck': { id: 'd1', name: 'Mono-Red Burn', format: 'freeform' },
+}
+
 export const SCREENS = [
+  // The commonest wishes of an evening (docs/ui-design.md, What people come for)
+  {
+    id: 'play-last',
+    goal: 'Play the deck you played last, Mono-Red Burn, against two bots again.',
+    asks: /game|play|join|create|start/i,
+    weight: 3,
+    path: '/',
+    account: {},
+    remembers: PLAYED_BEFORE,
+    ways: [
+      { name: 'the dialog', until: LAST_DECK_FIRST, steps: ['button Quick game', 'button Start game'] },
+      { name: 'one press', since: LAST_DECK_FIRST, steps: ['button Play Mono-Red Burn'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,
+  },
+  {
+    id: 'friends-game',
+    goal: 'Set up a game for you and three friends and copy the link you send them.',
+    asks: /game|play|join|create|start/i,
+    weight: 3,
+    path: '/',
+    account: {},
+    ways: [
+      { name: 'the form', steps: ['link Create game', 'button Create game', 'button Copy invite link'] },
+      {
+        name: 'the quick game',
+        steps: [
+          'button Quick game',
+          'css input[name="against"][value="friends"]',
+          'button Open lobby',
+          'button Copy invite link',
+        ],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ page }) => says(page, 'Copied'),
+  },
+  {
+    id: 'import-play',
+    goal: 'You copied a deck list from another site. Bring it in and play it against bots.',
+    asks: /deck/i,
+    weight: 2,
+    path: '/decks',
+    account: {},
+    remembers: PLAYED_BEFORE,
+    ways: [
+      {
+        name: 'the dialog',
+        until: ONE_PRESS,
+        steps: [
+          'button Import deck',
+          'css #import-text << 4 Lightning Bolt|4 Goblin Guide|20 Mountain',
+          'button Save deck',
+          'button Play this deck',
+          'button Start game',
+        ],
+      },
+      {
+        name: 'one press',
+        since: ONE_PRESS,
+        steps: [
+          'button Import deck',
+          'css #import-text << 4 Lightning Bolt|4 Goblin Guide|20 Mountain',
+          'button Save deck',
+          'button Play this deck',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,
+  },
+  {
+    id: 'swap-card',
+    goal: 'In your deck Mono-Red Burn, take out one Lava Spike, put in one Skullcrack and save it.',
+    asks: /game|play|join|create|deck/i,
+    weight: 3,
+    path: '/',
+    account: {},
+    ways: [
+      {
+        name: 'the save bar',
+        until: SAVE_BY_SEARCH,
+        steps: [
+          'link Decks',
+          'link Edit Mono-Red Burn',
+          'button Remove one Lava Spike',
+          'css input[placeholder^="Search by name"] = Skull',
+          'button Add Skullcrack*',
+          'button Save',
+        ],
+        touch: [
+          'link Decks',
+          'link Edit Mono-Red Burn',
+          'button Remove one Lava Spike',
+          'button Search',
+          'css input[placeholder^="Search by name"] = Skull',
+          'button Add Skullcrack*',
+          'button Deck*',
+          'button Save',
+        ],
+      },
+      {
+        name: 'save beside the search',
+        since: SAVE_BY_SEARCH,
+        steps: [
+          'link Decks',
+          'link Edit Mono-Red Burn',
+          'button Remove one Lava Spike',
+          'css input[placeholder^="Search by name"] = Skull',
+          'button Add Skullcrack*',
+          'button Save',
+        ],
+        touch: [
+          'link Decks',
+          'link Edit Mono-Red Burn',
+          'button Remove one Lava Spike',
+          'button Search',
+          'css input[placeholder^="Search by name"] = Skull',
+          'button Add Skullcrack*',
+          'button Save the deck',
+        ],
+      },
+    ],
+    fewest: { clicks: 6, questions: 4 },
+    done: ({ page }) => says(page, /^(All changes saved\.|Saved)$/),
+  },
+  {
+    id: 'continue-game',
+    goal: 'You left a game with Bo in the middle. Go back to it.',
+    asks: /game|play|join|create|continue/i,
+    weight: 3,
+    path: '/',
+    account: { left: 'running' },
+    steps: ['link Continue your game with*'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.pathname.startsWith('/game/'),
+  },
+  {
+    id: 'last-night',
+    goal: 'See again how your last game against Cy went.',
+    asks: /game|play|join|create|continue/i,
+    weight: 2,
+    path: '/',
+    account: {},
+    steps: ['link My games', 'css [data-game$="7b01"] a'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ url }) => url.pathname.startsWith('/replay/'),
+  },
+  {
+    id: 'join-link',
+    goal: 'A friend sent you this link. Join the game as Ada.',
+    asks: /game|join|name/i,
+    weight: 3,
+    path: '/join',
+    invited: true,
+    steps: ['css main input = Ada', 'button Join*'],
+    fewest: { clicks: 2, questions: 1 },
+    done: ({ url }) => url.pathname.startsWith('/game/'),
+  },
+  {
+    id: 'sign-in',
+    goal: 'Sign in as Ada.',
+    asks: /game|play|join|create|sign/i,
+    weight: 2,
+    path: '/',
+    account: { signedIn: false },
+    steps: [
+      'link Sign in',
+      'css input[name="username"] = Ada',
+      'css input[name="password"] = correct horse battery',
+      'css main button[type="submit"]',
+    ],
+    fewest: { clicks: 4, questions: 2 },
+    done: ({ page }) => page.getByRole('button', { name: /Signed in as/ }).isVisible(),
+  },
+  {
+    id: 'lobby-deck-ready',
+    goal: 'Play the deck Mono Red Giants in this game and say that you are ready.',
+    asks: /ready|deck|wait|lobby/i,
+    weight: 3,
+    dev: true,
+    path: '/dev/lobby',
+    steps: ['css [data-deck-option="mono-red"]', 'button Ready'],
+    fewest: { clicks: 2, questions: 1 },
+    done: ({ page }) => says(page, /^Not ready$/),
+  },
+  {
+    id: 'cards-missing',
+    goal: 'Find out how many cards of the game play by themselves so far.',
+    asks: /game|play|join|create|card/i,
+    weight: 1,
+    path: '/',
+    account: {},
+    ways: [
+      { name: 'the bar', steps: ['link Card support'] },
+      { name: 'the More menu', steps: ['button More*', 'menuitem Card support'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ url }) => url.pathname === '/support',
+  },
   {
     id: 'watched-hide',
     goal: 'Gina has started to watch your game. Keep Gina from seeing your cards.',
@@ -264,6 +480,56 @@ export const SCREENS = [
     steps: ['button Play Mono-Red Burn', 'button Start game'],
     fewest: { clicks: 1, questions: 1 },
     done: ({ url }) => url.pathname.startsWith('/game/'),
+  },
+  {
+    id: 'deck-play-again',
+    goal: 'You always play against two bots. Play a game with your deck Kitchen Table Elves.',
+    asks: /deck/i,
+    weight: 3,
+    path: '/decks',
+    account: {},
+    remembers: PLAYED_BEFORE,
+    ways: [
+      {
+        name: 'the dialog',
+        until: ONE_PRESS,
+        steps: ['button Play Kitchen Table Elves', 'button Start game'],
+      },
+      { name: 'one press', since: ONE_PRESS, steps: ['button Play Kitchen Table Elves'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,
+  },
+  {
+    id: 'deck-opponents',
+    goal: 'Play your deck Kitchen Table Elves against three bots this time, not two.',
+    asks: /deck/i,
+    weight: 1,
+    path: '/decks',
+    account: {},
+    remembers: PLAYED_BEFORE,
+    ways: [
+      {
+        name: 'the dialog',
+        until: ONE_PRESS,
+        steps: [
+          'button Play Kitchen Table Elves',
+          'css input[name="players"][value="4"]',
+          'button Start game',
+        ],
+      },
+      {
+        name: 'the button beside Play',
+        since: ONE_PRESS,
+        steps: [
+          'button Choose opponents for Kitchen Table Elves',
+          'css input[name="players"][value="4"]',
+          'button Start game',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: async ({ page }) => (await page.locator('[data-region="hand"]').count()) > 0,
   },
   {
     id: 'import-typo',

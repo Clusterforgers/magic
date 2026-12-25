@@ -51,8 +51,8 @@ export interface DeckActions extends LineActions {
   rename: (name: string) => void
   setFormat: (format: string) => void
   save: () => void
-  /** Saves what is unsaved, then starts a game with the deck; `from` takes the focus back. */
-  play: (from: HTMLElement) => void
+  /** Saves what is unsaved, then starts a game with the deck, or asks whom to play first (`choose`); `from` takes the focus back. */
+  play: (from: HTMLElement, choose: boolean) => void
 }
 
 /** The views of the pane's body: the cards by zone, the deck in numbers, and the cards played by hand. */
@@ -83,6 +83,10 @@ interface DeckPaneProps {
   onFind?: (kind: FindKind) => void
   /** The fix-mark endpoints; with them a card that is not Verified gets the flag in its row. */
   fixMarks?: FixMarksApi
+  /** Whether Play starts without asking whom to play. */
+  playsAtOnce?: boolean
+  /** The deck's game is being made. */
+  starting?: boolean
   /** Tells the page the cards played by hand were asked for, so it brings the pane into view under `lg`. */
   onShowHand?: () => void
   /** Sets the display of the pane (`flex` or `hidden`), which the page switches under the M breakpoint. */
@@ -112,6 +116,8 @@ export function DeckPane({
   onFind = () => undefined,
   fixMarks,
   onShowHand = () => undefined,
+  playsAtOnce,
+  starting,
   className,
 }: DeckPaneProps) {
   const id = useId()
@@ -403,7 +409,13 @@ export function DeckPane({
           </TabsContent>
         </div>
       </Tabs>
-      <SaveBar status={status} onSave={actions.save} onPlay={total === 0 ? undefined : actions.play} />
+      <SaveBar
+        status={status}
+        onSave={actions.save}
+        onPlay={total === 0 ? undefined : actions.play}
+        atOnce={playsAtOnce}
+        starting={starting}
+      />
     </section>
   )
 }

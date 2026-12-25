@@ -38,6 +38,7 @@ const KNOWN = {
   'Goblin Guide': ['{R}', 1, 'Creature — Goblin Scout'],
   'Lightning Bolt': ['{R}', 1, 'Instant'],
   'Lava Spike': ['{R}', 1, 'Sorcery — Arcane'],
+  Skullcrack: ['{1}{R}', 2, 'Instant'],
   Mountain: ['', 0, 'Basic Land — Mountain'],
 }
 const hit = (name) => {
@@ -186,6 +187,37 @@ function stats([what, one, other]) {
   return found === undefined ? notFound : [200, found]
 }
 
+/** The lines of Mono-Red Burn, the deck the builder opens: `[count, name]`. */
+const BURN = [
+  [4, 'Goblin Guide'],
+  [4, 'Lightning Bolt'],
+  [4, 'Lava Spike'],
+  [48, 'Mountain'],
+]
+
+/** A deck as the builder reads it, its lines from `[count, name]` pairs. */
+function viewOf(listed, lines) {
+  const cards = lines.map(([count, name]) => ({ zone: 'main', count, printing_id: null, card: hit(name) }))
+  const checked = lines.map(([count, name]) => ({
+    oracle_id: id(name),
+    name,
+    zone: 'main',
+    count,
+    support: 'verified',
+    reasons: [],
+  }))
+  return { ...listed, notes: '', cards, check: null, report: report(listed.format, checked) }
+}
+
+const nameOf = (oracle) => Object.keys(KNOWN).find((name) => id(name) === oracle) ?? 'Mountain'
+
+/** One page of the cards whose name holds what was searched for. */
+function searched(query) {
+  const words = (query.get('q') ?? '').toLowerCase()
+  const cards = Object.keys(KNOWN).filter((name) => name.toLowerCase().includes(words))
+  return { cards: cards.map(hit), total: cards.length, page: 1, per_page: 40 }
+}
+
 /** What is planned already, as every player reads it. */
 const PLANNED = [
   { id: 'plan-1', title: 'A sound when your turn starts', kind: 'idea', mine: false },
@@ -221,23 +253,30 @@ function between(one, other) {
 
 /**
  * What the account of one play answers: `[status, body]` of a call, or null for what the real server answers. A guest
- * (`signedIn: false`) has the precons alone. The bench server knows no precon, so a game made here is made there from
+ * (`signedIn: false`) has the precons alone until a sign-in, which takes any password. `left: 'running'` makes the game
+ * with Bo one that is being played instead of a lobby. The bench server knows no precon, so a game made here is made there from
  * its built-in decks (`create`).
  */
-export function account({ signedIn = true } = {}) {
+export function account({ signedIn: atFirst = true, left = 'lobby' } = {}) {
+  let signedIn = atFirst
   const decks = [
     deck('d1', 'Mono-Red Burn', 'freeform', 60, 1),
     deck('d2', 'Kitchen Table Elves', 'freeform', 60, 4),
     deck('d3', 'Atraxa Superfriends', 'commander', 100, 20),
   ]
-  const views = new Map()
+  const views = new Map([['d1', viewOf(decks[0], BURN)]])
+  const games = GAMES.map((game) => (game.status === 'lobby' ? { ...game, status: left } : game))
   const said = []
   const guest = [401, { error: 'unauthenticated', message: 'sign in first' }]
   return {
-    answer(method, path, body) {
+    answer(method, path, body, query = new URLSearchParams()) {
       if (path === '/api/precons') return [200, { precons: PRECONS, judging: false }]
       if (path === '/api/auth/me')
         return signedIn ? [200, { id: 'ada', username: 'Ada', is_admin: false }] : guest
+      if (path === '/api/auth/login' && method === 'POST') {
+        signedIn = true
+        return [200, { id: 'ada', username: 'Ada', is_admin: false }]
+      }
       if (!signedIn) return null
       if (path.startsWith('/api/stats/')) return stats(path.slice('/api/stats/'.length).split('/'))
       if (/^\/api\/feedback\/planned\/.+\/me-too$/.test(path)) return [204, null]
@@ -258,7 +297,7 @@ export function account({ signedIn = true } = {}) {
           })
         return [method === 'POST' ? 201 : 200, { left_today: 5 - said.length, closed: false, items: said }]
       }
-      if (path === '/api/me/games') return [200, { games: GAMES }]
+      if (path === '/api/me/games') return [200, { games }]
       if (path.endsWith('/replay')) return [200, FILM.replay]
       if (path.endsWith('/replay/head')) return [200, FILM.head]
       if (path === '/api/me/deck-groups') return [200, { groups: [] }]
@@ -266,7 +305,8 @@ export function account({ signedIn = true } = {}) {
       if (path === '/api/decks/import') return [200, read(body.text)]
       if (path === '/api/decks/check') {
         const names = Object.keys(KNOWN)
-        const cards = body.cards.map((line) => ({
+        // A lobby asks about a stored deck by its id alone.
+        const cards = (body.cards ?? []).map((line) => ({
           oracle_id: line.oracle_id,
           name: names.find((name) => id(name) === line.oracle_id) ?? 'Mountain',
           zone: line.zone,
@@ -274,7 +314,7 @@ export function account({ signedIn = true } = {}) {
           support: 'verified',
           reasons: [],
         }))
-        return [200, report(body.format, cards)]
+        return [200, report(body.format ?? 'freeform', cards)]
       }
       if (path === '/api/decks' && method === 'POST') {
         const total = body.cards.reduce((sum, line) => sum + line.count, 0)
@@ -293,6 +333,16 @@ export function account({ signedIn = true } = {}) {
       }
       if (path === '/api/decks') return [200, { decks }]
       const one = /^\/api\/decks\/([^/]+)$/.exec(path)
+      if (one !== null && method === 'PUT' && views.has(one[1])) {
+        const listed = { ...decks.find((each) => each.id === one[1]), name: body.name, format: body.format }
+        const saved = viewOf(
+          listed,
+          body.cards.map((line) => [line.count, nameOf(line.oracle_id)]),
+        )
+        views.set(one[1], saved)
+        return [200, saved]
+      }
+      if (path === '/api/cards') return [200, searched(query)]
       if (one !== null) return views.has(one[1]) ? [200, views.get(one[1])] : notFound
       return null
     },
@@ -310,12 +360,12 @@ export function account({ signedIn = true } = {}) {
 export async function answerFrom(page, world) {
   await page.route('**/api/**', async (route) => {
     const request = route.request()
-    const { pathname } = new URL(request.url())
+    const { pathname, searchParams } = new URL(request.url())
     const text = request.postData()
     const body = text === null ? null : JSON.parse(text)
     if (pathname === '/api/games' && request.method() === 'POST')
       return route.continue({ postData: JSON.stringify(world.create(body)) })
-    const found = world.answer(request.method(), pathname, body)
+    const found = world.answer(request.method(), pathname, body, searchParams)
     if (found === null) return route.continue()
     return route.fulfill({ status: found[0], json: found[1] })
   })

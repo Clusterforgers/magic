@@ -101,3 +101,13 @@ export const FIXTURE_MY_GAMES: readonly MyGame[] = [
     reason: null,
   },
 ]
+
+/** Four games to continue, the first with names and a deck name as long as they get. */
+export const MANY_MY_GAMES: readonly MyGame[] = ['a', 'b'].flatMap((letter) =>
+  FIXTURE_MY_GAMES.map((game) => ({
+    ...game,
+    game: `${game.game}-${letter}`,
+    deck: 'Atraxa, Praetors’ Voice: Superfriends with Counters and Proliferate',
+    others: [1, 2, 3].map((seat) => ({ seat, name: LONG_HOST, user: null })),
+  })),
+)

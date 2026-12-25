@@ -49,8 +49,8 @@ const EYEBROW: Record<EndKind, string> = {
 
 /**
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
- * played it, its best moments in the replay, and the ways on (the same quick game again, another one, a new game, the Play page and, for an account, My
- * games and Stats). `onReview` adds a button that closes the result for a look at the final table and log (see
+ * played it, its best moments in the replay, and the ways on: the same quick game again, or a quick game and a new one
+ * after any other, then the looks back and the Play page. The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
@@ -155,58 +155,49 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             </Suspense>
           </div>
         ) : null}
-        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-          {setup === null ? null : <PlayAgain setup={setup} />}
-          <Button
-            size="lg"
-            variant={setup === null ? 'default' : 'outline'}
-            aria-haspopup="dialog"
-            className="col-span-2 sm:col-auto"
-            onClick={(event) => play(null, event.currentTarget)}
-          >
-            <BotIcon aria-hidden="true" />
-            Quick game
-          </Button>
-          <Link
-            to="/new"
-            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'col-span-2 sm:col-auto')}
-          >
-            <PlusIcon aria-hidden="true" />
-            Create another game
-          </Link>
-          {onReview === undefined || view === null ? null : (
-            <Button
-              size="lg"
-              variant="outline"
-              data-slot="review-open"
-              className="col-span-2 sm:col-auto"
-              onClick={onReview}
-            >
-              <EyeIcon aria-hidden="true" />
-              Look at the table and log
-            </Button>
-          )}
-          <Link
-            to="/replay/$gameId"
-            params={{ gameId: game }}
-            data-slot="replay-open"
-            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}
-          >
-            Watch the replay
-          </Link>
-          <Link to="/" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-            Back to Play
-          </Link>
-          {signedIn ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
+          {setup === null ? (
             <>
-              <Link to="/games" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-                My games
-              </Link>
-              <Link to="/stats" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-                Stats
+              <Button
+                size="lg"
+                aria-haspopup="dialog"
+                className="max-sm:w-full"
+                onClick={(event) => play(null, event.currentTarget)}
+              >
+                <BotIcon aria-hidden="true" />
+                Quick game
+              </Button>
+              <Link
+                to="/new"
+                className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'max-sm:w-full')}
+              >
+                <PlusIcon aria-hidden="true" />
+                Create another game
               </Link>
             </>
-          ) : null}
+          ) : (
+            <PlayAgain setup={setup} onChoose={(from) => play(null, from)} />
+          )}
+          {/* The looks back stand under the ways to the next game; the pages of the bar above are not said again. */}
+          <div className="flex basis-full flex-wrap gap-2 sm:gap-3">
+            {onReview === undefined || view === null ? null : (
+              <Button variant="outline" data-slot="review-open" className="max-sm:w-full" onClick={onReview}>
+                <EyeIcon aria-hidden="true" />
+                Look at the table and log
+              </Button>
+            )}
+            <Link
+              to="/replay/$gameId"
+              params={{ gameId: game }}
+              data-slot="replay-open"
+              className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}
+            >
+              Watch the replay
+            </Link>
+            <Link to="/" className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}>
+              Back to Play
+            </Link>
+          </div>
         </div>
       </section>
       {dialog}

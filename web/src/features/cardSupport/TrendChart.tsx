@@ -150,10 +150,10 @@ export function TrendChart({ history }: { history: readonly SupportPoint[] }) {
           <table className="w-full text-left text-xs tabular-nums">
             <thead className="text-muted-foreground">
               <tr>
-                <th className="py-1 pr-2 font-medium">Date</th>
-                <th className="py-1 pr-2 font-medium">Release</th>
+                <th className="py-1 pr-1 sm:pr-2 font-medium">Date</th>
+                <th className="py-1 pr-1 sm:pr-2 font-medium">Release</th>
                 {BANDS.map((band) => (
-                  <th key={band.key} className="py-1 pl-2 text-right font-medium whitespace-nowrap">
+                  <th key={band.key} className="py-1 pl-1 sm:pl-2 align-bottom text-right font-medium">
                     {band.word}
                   </th>
                 ))}
@@ -162,10 +162,10 @@ export function TrendChart({ history }: { history: readonly SupportPoint[] }) {
             <tbody>
               {[...points].reverse().map(({ point }) => (
                 <tr key={point.taken_at} className="border-t border-border">
-                  <td className="py-1 pr-2 whitespace-nowrap">{shortDate(point.taken_at)}</td>
-                  <td className="py-1 pr-2">{point.release ?? '–'}</td>
+                  <td className="py-1 pr-1 sm:pr-2 whitespace-nowrap">{shortDate(point.taken_at)}</td>
+                  <td className="py-1 pr-1 sm:pr-2">{point.release ?? '–'}</td>
                   {BANDS.map((band) => (
-                    <td key={band.key} className="py-1 pl-2 text-right">
+                    <td key={band.key} className="py-1 pl-1 sm:pl-2 text-right">
                       {shareOf(band, point)}
                     </td>
                   ))}

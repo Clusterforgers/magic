@@ -282,8 +282,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
               style={{ width: `${summary.seats === 0 ? 0 : (summary.ready / summary.seats) * 100}%` }}
             />
           </div>
-          <p data-slot="lobby-headline" className="text-base font-medium">
-            {summary.headline}
+          {/* Two lines are kept, so the seats stand still as the names in it come and go. */}
+          <p data-slot="lobby-summary" className="min-h-[2lh] text-base font-medium [overflow-wrap:anywhere]">
+            {summaryText(rows)}
           </p>
           {shownTeams === null ? (
             <ul aria-label="Seats" className={cn('divide-y rounded-lg border', seatListClasses(rows.length))}>
@@ -309,9 +310,6 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
               )}
             </>
           )}
-          <p data-slot="lobby-summary" className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-            {summaryText(rows)}
-          </p>
           <p
             data-slot="lobby-removed"
             aria-live="polite"

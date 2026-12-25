@@ -5,7 +5,7 @@ import { createAuthStore, offlineAccounts } from '@/features/auth/store'
 import { DecksPage } from '../DecksPage'
 import { startDecks } from '../fakeDecks'
 import { startGroups } from '../groups/fakeGroups'
-import { DECKS_FIXTURE_MARKER, FIXTURE_DECK_LIST, FIXTURE_GROUPS } from './fixture'
+import { DECKS_FIXTURE_MARKER, FIXTURE_DECK_LIST, FIXTURE_GROUPS, manyDecks } from './fixture'
 import type { DevView } from './decksSearch'
 
 /** The moment the ages count to, so the shots do not change from day to day. */
@@ -16,21 +16,21 @@ const never = new Promise<never>(() => undefined)
 /** The deck and group servers of a view, in memory: saving, deleting and grouping change them for the page's life. */
 function devDecksWorld(view: DevView) {
   const decks = startDecks({
-    decks: view === 'empty' ? [] : [...FIXTURE_DECK_LIST],
+    decks: view === 'empty' ? [] : view === 'many' ? manyDecks(80) : [...FIXTURE_DECK_LIST],
     unavailable: view === 'unavailable',
     override: {
       ...(view === 'loading' ? { list: () => never } : {}),
       ...(view === 'error' ? { list: () => Promise.reject(new TypeError('Failed to fetch')) } : {}),
     },
   })
-  const groups = startGroups(view === 'groups' ? [...FIXTURE_GROUPS] : [])
+  const groups = startGroups(view === 'groups' || view === 'many' ? [...FIXTURE_GROUPS] : [])
   return { decks: decks.api, groups: groups.api }
 }
 
 /**
  * `/dev/decks?view=groups`: the real Decks page signed in as Ada over decks and groups in memory. `view` is `groups`
- * (three groups, one folded, a deck in two and one in none), `list` (the same decks without groups), `empty`,
- * `loading`, `error` or `unavailable` (a server without decks).
+ * (three groups, one folded, a deck in two and one in none), `list` (the same decks without groups),
+ * `many` (eighty decks), `empty`, `loading`, `error` or `unavailable` (a server without decks).
  */
 export function DevDecksRoute() {
   const { view } = useSearch({ from: '/dev/decks' })

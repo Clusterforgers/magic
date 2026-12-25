@@ -1,4 +1,4 @@
-// Goal: the site header of a guest, an account and the admin fits at 1920, 1440, 1280, 1024, 768, 390 and 360 px wide: nothing in it is cut off or scrolls sideways, Create, the theme and the account stay in the window, and every tab of the variant is either in the row or under More, whose menu fits too. Each width is a fresh context of its own, so no page is resized under a click.
+// Goal: the site header of a guest, an account and the admin fits at 1920, 1440, 1280, 1024, 768, 390 and 360 px wide: nothing in it is cut off or scrolls sideways, Create, the theme and the account stay in the window, and every tab of the variant is either in the row or under More (from 1280 px only the rare ones), whose menu fits too. Each width is a fresh context of its own, so no page is resized under a click.
 import { expect, test } from './test'
 import type { Browser, Page } from '@playwright/test'
 import { measure, problemsOf, TEXT_FLOOR } from './layoutAudit'
@@ -7,7 +7,7 @@ import { WEB_URL } from './ports'
 
 const WIDTHS = [1920, 1440, 1280, 1024, 768, 390, 360] as const
 
-const GUEST_TABS = ['Play', 'Precons']
+const GUEST_TABS = ['Play', 'Precons', 'Learn']
 const ACCOUNT_TABS = [
   'Play',
   'Precons',
@@ -16,9 +16,12 @@ const ACCOUNT_TABS = [
   'Stats',
   'Tournaments',
   'Delves',
-  'Review cards',
   'Card support',
+  'Learn',
+  'Review cards',
 ]
+/** The tabs of an account that are under More at every width. */
+const RARE = ['Learn', 'Review cards']
 
 /** A header variant: who is signed in, if anyone, and what the header must show. */
 interface Variant {
@@ -125,7 +128,8 @@ for (const variant of VARIANTS) {
       }
       const names = [...row, ...menu].map((name) => name.replace(/\d+\+?$/, '').trim())
       if (names.join('|') !== variant.tabs.join('|')) broken.push(`${width}: tabs ${names.join(', ')}`)
-      if (width >= 1280 && menu.length > 0) broken.push(`${width}: More holds ${menu.join(', ')}`)
+      const extra = menu.filter((name) => !RARE.some((rare) => name.startsWith(rare)))
+      if (width >= 1280 && extra.length > 0) broken.push(`${width}: More holds ${extra.join(', ')}`)
       await page.context().close()
     }
     expect(broken).toEqual([])

@@ -35,8 +35,9 @@ interface EndMomentsProps {
   tries?: readonly number[]
 }
 
+// Positioned, so the words for a screen reader inside it scroll with it and never widen the page.
 const ROW =
-  'flex h-full items-stretch gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:grid sm:auto-cols-fr sm:grid-flow-col sm:gap-3'
+  'relative flex h-full items-stretch gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:grid sm:auto-cols-fr sm:grid-flow-col sm:gap-3'
 
 export function EndMoments({ game, teams, nameOf, fetch, tries = TRIES_MS }: EndMomentsProps) {
   const account = useAuth((state) => state.user?.id ?? '')

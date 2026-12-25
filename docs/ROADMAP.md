@@ -126,7 +126,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
-- [ ] (us6) Play on a deck row starts the game against the remembered bots with one press; the choice of opponents stands beside it (flow `deck-play`)
+- [ ] (pg1) Play again after a game with friends opens the same table for the same players with one link, which the server must make; today Create game starts from nothing (`GameOver.tsx`)
+- [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
+- [ ] (pg3) The lobby on a phone fits two screens: one Copy invite link, the deck folded once it is chosen (`Lobby.tsx`)
+- [ ] (pg4) A player finds how to turn the sounds off from the menu bar: readers guess the account menu, unsure (`AppShell.tsx`)
 - [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)

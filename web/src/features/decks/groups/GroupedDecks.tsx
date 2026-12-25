@@ -109,7 +109,7 @@ function GroupSection({
               No decks here. Drag a deck onto this group, or tick the group in the deck’s menu.
             </p>
           ) : (
-            <ul aria-label={`Decks in ${name}`} className="grid gap-3">
+            <ul aria-label={`Decks in ${name}`} className="grid gap-2">
               {children}
             </ul>
           )}

@@ -19,6 +19,9 @@ const TABLE = /\/src\/features\/table\/GameTable\.tsx$/
 /** What the table loads right behind itself. */
 const LATER = /\/src\/features\/table\/laterParts\.ts$/
 
+/** What starts a quick game, which every page with a deck loads whole. */
+const QUICK_PLAY = /\/src\/features\/quickplay\//
+
 /** Every module that loads when `roots` do; with `later`, also what they load on demand. */
 function loadedWith(roots: readonly string[], context: Context, later = false): Set<string> {
   const found = new Set(roots)
@@ -57,6 +60,7 @@ function assign(context: Context): Map<string, string> {
     else if (id === ENTRY) continue
     else if (app.has(id)) chunks.set(id, 'app')
     else if (!played && later.has(id) && !play.has(id)) chunks.set(id, elsewhere.has(id) ? 'words' : 'later')
+    else if (!played && play.has(id) && QUICK_PLAY.test(id)) chunks.set(id, 'quickplay')
     else if ((!played && !later.has(id)) || PAGE.test(id)) continue
     else if (play.has(id)) chunks.set(id, 'common')
     else if (elsewhere.has(id)) chunks.set(id, game.has(id) ? 'kit' : 'cards')
@@ -66,14 +70,14 @@ function assign(context: Context): Map<string, string> {
 }
 
 /** The chunks in the order they need each other: each holds code its own modules or a later chunk's need. */
-const ORDER = ['vendor', 'app', 'common', 'kit', 'cards', 'words', 'game', 'table', 'later']
+const ORDER = ['vendor', 'app', 'common', 'kit', 'cards', 'words', 'game', 'table', 'later', 'quickplay']
 
 /**
  * Which modules go together. Left to itself the build makes a file of every set of pages that shares something, a
  * hundred for a visit to the table. Here what a visit loads together is one chunk: `vendor` (React and the router, whose
  * name survives a release) and `app` on every page, `common` for Play and a game, `kit` and `cards` for what other pages
  * share with a game and with the table, `game` and `table` for themselves, `words` and `later`
- * for what the table loads right behind it, shared with other pages and not. What a page needs stands in its own chunk or
+ * for what the table loads right behind it, shared with other pages and not, `quickplay` for the play button of a deck. What a page needs stands in its own chunk or
  * an earlier one of these, so no page loads the table for a button. Everything else is split page by page.
  */
 export function chunkGroups(): Group[] {

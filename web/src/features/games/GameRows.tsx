@@ -6,7 +6,15 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 import { timeSince } from '@/lib/timeSince'
 import type { MyGame } from '@/protocol/generated'
-import { continueLabel, othersText, removeLabel, replayLabel, resultText, STATUS_LABEL } from './format'
+import {
+  continueLabel,
+  othersText,
+  removeLabel,
+  replayLabel,
+  resultText,
+  STATUS_LABEL,
+  wonBy,
+} from './format'
 
 // The Play page's breakpoint: a table from here up, stacked rows under it.
 const TABLE_FROM = '(min-width: 64rem)'
@@ -32,9 +40,26 @@ export interface GameRowsProps {
   onRemove: (game: MyGame) => void
 }
 
-/** The state of a game as a badge: a word as well as a tone. */
-function State({ game }: { game: MyGame }) {
-  return <Pill tone={TONE[game.status]}>{STATUS_LABEL[game.status]}</Pill>
+/** Where a game stands: how a finished one ended, else its state as a badge, and why a failed one cannot go on. */
+function Standing({ game }: { game: MyGame }) {
+  const result = resultText(game)
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      {game.status === 'finished' ? null : <Pill tone={TONE[game.status]}>{STATUS_LABEL[game.status]}</Pill>}
+      {result === null ? null : (
+        // A reason is a sentence: it wraps in a measure of its own instead of widening the column.
+        <span
+          className={cn(
+            'max-w-md [overflow-wrap:anywhere]',
+            game.status === 'finished' && 'font-medium text-foreground',
+            wonBy(game) && 'text-success',
+          )}
+        >
+          {result}
+        </span>
+      )}
+    </span>
+  )
 }
 
 /** "5 minutes ago" in a `<time>` that carries the game's creation stamp. */
@@ -109,9 +134,6 @@ function GamesTable({ games, now, stale, removing, onRemove }: GameRowsProps) {
             Players
           </th>
           <th scope="col" className={HEAD}>
-            State
-          </th>
-          <th scope="col" className={HEAD}>
             Result
           </th>
           <th scope="col" className={HEAD}>
@@ -126,45 +148,26 @@ function GamesTable({ games, now, stale, removing, onRemove }: GameRowsProps) {
         </tr>
       </thead>
       <tbody className="[&>tr:last-child>*]:border-b-0">
-        {games.map((game) => {
-          const result = resultText(game)
-          return (
-            <tr key={game.game} data-game={game.game} data-status={game.status}>
-              <th
-                scope="row"
-                className={cn(CELL, 'font-medium [overflow-wrap:anywhere]', stale && 'text-muted-foreground')}
-              >
-                {othersText(game)}
-              </th>
-              <td className={CELL}>
-                <State game={game} />
-              </td>
-              <td className={cn(CELL, stale && 'text-muted-foreground')}>
-                {result === null ? (
-                  <span className="text-muted-foreground">
-                    <span aria-hidden="true">–</span>
-                    <span className="sr-only">Not over</span>
-                  </span>
-                ) : (
-                  // A reason is a sentence: it wraps in a measure of its own instead of widening the column.
-                  <span className="block max-w-md [overflow-wrap:anywhere]">{result}</span>
-                )}
-              </td>
-              <td className={cn(CELL, '[overflow-wrap:anywhere]', stale && 'text-muted-foreground')}>
-                {game.deck === undefined ? null : <span className="block">{game.deck}</span>}
-                <span className="block text-xs text-muted-foreground">
-                  {game.name}, seat {game.seat + 1}
-                </span>
-              </td>
-              <td className={cn(CELL, 'whitespace-nowrap text-muted-foreground')}>
-                <Age game={game} now={now} />
-              </td>
-              <td className={cn(CELL, 'text-right')}>
-                <Action game={game} removing={removing} onRemove={onRemove} />
-              </td>
-            </tr>
-          )
-        })}
+        {games.map((game) => (
+          <tr key={game.game} data-game={game.game} data-status={game.status}>
+            <th
+              scope="row"
+              className={cn(CELL, 'font-medium [overflow-wrap:anywhere]', stale && 'text-muted-foreground')}
+            >
+              {othersText(game)}
+            </th>
+            <td className={cn(CELL, stale && 'text-muted-foreground')}>
+              <Standing game={game} />
+            </td>
+            <td className={cn(CELL, '[overflow-wrap:anywhere] text-muted-foreground')}>{game.deck}</td>
+            <td className={cn(CELL, 'whitespace-nowrap text-muted-foreground')}>
+              <Age game={game} now={now} />
+            </td>
+            <td className={cn(CELL, 'text-right')}>
+              <Action game={game} removing={removing} onRemove={onRemove} />
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   )
@@ -174,39 +177,34 @@ function GamesTable({ games, now, stale, removing, onRemove }: GameRowsProps) {
 function GamesList({ games, now, stale, removing, onRemove }: GameRowsProps) {
   return (
     <ul aria-label="Your games, newest first" className="grid">
-      {games.map((game) => {
-        const result = resultText(game)
-        return (
-          <li
-            key={game.game}
-            data-game={game.game}
-            data-status={game.status}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0"
-          >
-            <div className="grid min-w-0 gap-1">
-              <p
-                className={cn(
-                  'text-base font-medium [overflow-wrap:anywhere]',
-                  stale ? 'text-muted-foreground' : 'text-foreground',
-                )}
-              >
-                <span className="font-normal text-muted-foreground">With </span>
-                {othersText(game)}
-              </p>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <State game={game} />
-                <Age game={game} now={now} />
-              </p>
-              {result === null ? null : <p className="text-sm font-medium">{result}</p>}
-              <p className="text-sm [overflow-wrap:anywhere] text-muted-foreground">
-                {game.deck === undefined ? '' : `${game.deck} · `}
-                {game.name}, seat {game.seat + 1}
-              </p>
-            </div>
-            <Action game={game} removing={removing} onRemove={onRemove} />
-          </li>
-        )
-      })}
+      {games.map((game) => (
+        <li
+          key={game.game}
+          data-game={game.game}
+          data-status={game.status}
+          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0"
+        >
+          <div className="grid min-w-0 gap-1">
+            <p
+              className={cn(
+                'text-base font-medium [overflow-wrap:anywhere]',
+                stale ? 'text-muted-foreground' : 'text-foreground',
+              )}
+            >
+              <span className="font-normal text-muted-foreground">With </span>
+              {othersText(game)}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <Standing game={game} />
+              <Age game={game} now={now} />
+            </p>
+            {game.deck === undefined ? null : (
+              <p className="text-sm [overflow-wrap:anywhere] text-muted-foreground">{game.deck}</p>
+            )}
+          </div>
+          <Action game={game} removing={removing} onRemove={onRemove} />
+        </li>
+      ))}
     </ul>
   )
 }

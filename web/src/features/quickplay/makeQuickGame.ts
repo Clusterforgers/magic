@@ -3,10 +3,12 @@ import { pickBotPrecons } from '@/features/create/form'
 import { describeApiError } from '@/features/create/apiErrors'
 import { saveInvites } from '@/lib/invites'
 import { startOnArrival } from '@/lib/startOnArrival'
-import { ApiError } from '@/net/api'
+import { api, ApiError } from '@/net/api'
 import type { Api } from '@/net/api'
+import { decksApi } from '@/net/decks'
 import type { DecksApi } from '@/net/decks'
 import { cachedPrecons } from '@/net/listCache'
+import { preconsApi } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
 import { botsIn, gameFormatOf, quickRequest, saveSetup } from './quickPlay'
 import type { PlayDeck, QuickSetup } from './quickPlay'
@@ -17,6 +19,9 @@ export interface QuickPlayApis {
   precons: Pick<PreconsApi, 'list'>
   decks: Pick<DecksApi, 'list'>
 }
+
+/** The page's own clients. */
+export const SHARED_APIS: QuickPlayApis = { games: api, precons: preconsApi, decks: decksApi }
 
 /** Why no quick game stands, in words for the player. */
 export class QuickGameError extends Error {}

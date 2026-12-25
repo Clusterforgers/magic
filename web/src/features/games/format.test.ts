@@ -13,6 +13,7 @@ import {
   resultText,
   STATUS_LABEL,
   turnsText,
+  wonBy,
 } from './format'
 
 describe('joinNames', () => {
@@ -184,5 +185,19 @@ describe('findGames', () => {
     ['nobody', []],
   ])('%j finds %j', (query, found) => {
     expect(findGames(GAMES, query).map((game) => game.game)).toEqual(found)
+  })
+})
+
+describe('wonBy', () => {
+  it.each([
+    ['the seat won', { result: { Winner: 0 } }, true],
+    ['another seat won', { result: { Winner: 1 } }, false],
+    ['the team won', { result: { Team: 1 }, team: 1 }, true],
+    ['the other team won', { result: { Team: 0 }, team: 1 }, false],
+    ['a draw', { result: 'Draw' as const }, false],
+    ['no result', { result: null }, false],
+  ])('%s', (_, over, won) => {
+    expect(wonBy(listed({ status: 'finished', seat: 0, ...over }))).toBe(won)
+    expect(wonBy(listed({ status: 'running', seat: 0, ...over }))).toBe(false)
   })
 })

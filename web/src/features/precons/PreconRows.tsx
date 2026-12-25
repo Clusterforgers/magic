@@ -1,7 +1,7 @@
-import { PlayIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LegalityPill } from '@/features/decks/LegalityPill'
 import { ToRead } from '@/features/decks/ToRead'
+import { PlayDeck } from '@/features/quickplay/PlayDeck'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 import type { PreconListItem } from '@/protocol/generated'
@@ -22,6 +22,12 @@ export interface RowsProps {
   onDetails(precon: PreconListItem, opener: HTMLElement): void
   /** Starts a game with a precon; `opener` is the button that asked. */
   onPlay(precon: PreconListItem, opener: HTMLElement): void
+  /** Asks whom to play a precon against. */
+  onChoose(precon: PreconListItem, opener: HTMLElement): void
+  /** Whether Play starts without asking. */
+  atOnce: boolean
+  /** The code of the precon whose game is being made, else null. */
+  starting: string | null
   /** The account's favourites; none for a guest, who has no star. */
   favourites?: Favourites
 }
@@ -31,7 +37,15 @@ const legalityId = (precon: PreconListItem): string => `precon-legality-${precon
 const cardsLabel = (precon: PreconListItem): string => `${precon.card_count} cards`
 
 /** The Details and Play buttons of a row. Play is there for every deck; a legality warning is said beside the badge. */
-function Actions({ precon, onDetails, onPlay, favourites }: RowsProps & { precon: PreconListItem }) {
+function Actions({
+  precon,
+  onDetails,
+  onPlay,
+  onChoose,
+  atOnce,
+  starting,
+  favourites,
+}: RowsProps & { precon: PreconListItem }) {
   return (
     <div className="flex items-center gap-2">
       {favourites === undefined ? null : (
@@ -47,18 +61,15 @@ function Actions({ precon, onDetails, onPlay, favourites }: RowsProps & { precon
         Details
       </Button>
       {/* Brass line, not filled: it leads its row, and a list of them stays a list. */}
-      <Button
-        type="button"
-        variant="row"
-        data-play={precon.code}
-        aria-label={`Play ${precon.name}`}
-        aria-describedby={precon.summary.legal ? undefined : legalityId(precon)}
-        aria-haspopup="dialog"
-        onClick={(event) => onPlay(precon, event.currentTarget)}
-      >
-        <PlayIcon aria-hidden="true" />
-        Play
-      </Button>
+      <PlayDeck
+        name={precon.name}
+        size="default"
+        describedBy={precon.summary.legal ? undefined : legalityId(precon)}
+        atOnce={atOnce}
+        starting={starting === precon.code}
+        onStart={(from) => onPlay(precon, from)}
+        onChoose={(from) => onChoose(precon, from)}
+      />
     </div>
   )
 }

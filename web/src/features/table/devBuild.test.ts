@@ -1,4 +1,4 @@
-// Goal: the production build contains nothing of the dev table, dev deal page, dev lobby, dev precons, dev unvalidated, dev read, dev decks, dev Play, dev replay and dev builder fixtures (their marker text, card names and seat names are in no output file, so no dev page's search parser brings its fixture into the entry), while a build with DEV on does contain them, so the check could fail.
+// Goal: the production build contains nothing of the dev table, dev deal page, dev lobby, dev precons, dev unvalidated, dev read, dev decks, dev Play, dev games, dev replay and dev builder fixtures (their marker text, card names and seat names are in no output file, so no dev page's search parser brings its fixture into the entry), while a build with DEV on does contain them, so the check could fail.
 import { execFile } from 'node:child_process'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -12,6 +12,7 @@ import { BULK_READS_FIXTURE_MARKER } from '@/features/bulk-reads/dev/fixture'
 import { READS_FIXTURE_MARKER } from '@/features/reads/dev/fixture'
 import { SUPPORT_FIXTURE_MARKER } from '@/features/cardSupport/dev/fixture'
 import { DECKS_FIXTURE_MARKER, LONG_DECK_NAME } from '@/features/decks/dev/fixture'
+import { GAMES_FIXTURE_MARKER } from '@/features/games/dev/fixture'
 import { LONG_HOST, PLAY_FIXTURE_MARKER } from '@/features/browser/dev/fixture'
 import { REPLAY_FIXTURE_MARKER } from '@/features/replay/dev/fixture'
 import { BUILDER_FIXTURE_MARKER } from '@/features/builder/dev/fixture'
@@ -57,6 +58,7 @@ const FIXTURE_TRACES = [
   DECKS_FIXTURE_MARKER,
   LONG_DECK_NAME,
   PLAY_FIXTURE_MARKER,
+  GAMES_FIXTURE_MARKER,
   LONG_HOST,
   REPLAY_FIXTURE_MARKER,
   BUILDER_FIXTURE_MARKER,
@@ -105,6 +107,7 @@ describe('the dev table route in a build', () => {
     expect(bulk).toMatch(/DevBulkReadRoute/)
     expect(filesWith(development, DECKS_FIXTURE_MARKER)[0]).toMatch(/DevDecksRoute/)
     expect(filesWith(development, PLAY_FIXTURE_MARKER)[0]).toMatch(/DevPlayRoute/)
+    expect(filesWith(development, GAMES_FIXTURE_MARKER)[0]).toMatch(/DevGamesRoute/)
     expect(filesWith(development, REPLAY_FIXTURE_MARKER)[0]).toMatch(/DevReplayRoute/)
     expect(filesWith(development, BUILDER_FIXTURE_MARKER)[0]).toMatch(/DevBuilderRoute/)
   }, 90_000)

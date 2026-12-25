@@ -1,5 +1,5 @@
-// Goal: the Play page lists the open games as cards with the host, format, seats, decks, age and a Join named after the game, counts them in a polite status, dims and explains a full game, waits 300 ms before it draws a skeleton, shows an empty list with both ways forward, keeps the old rows dimmed beside an error with Retry, filters a long list, and offers a join code field that checks the code before it asks anybody. A running game is offered to watch.
-import { screen, within } from '@testing-library/react'
+// Goal: the Play page lists the open games as cards with the host, format, seats, decks, age and a Join named after the game, counts them in a polite status, dims and explains a full game, waits 300 ms before it draws a skeleton, shows an empty list with both ways forward, keeps the old rows dimmed beside an error with Retry, filters a long list, and offers a join code field that checks the code before it asks anybody. A running game is offered to watch. Its main button is the last quick game again, Quick game when there was none.
+import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { installFakeClock, removeFakeClock, settle } from '@/test-utils/fakeClock'
@@ -7,6 +7,8 @@ import { LobbyError } from '@/net/lobbyErrors'
 import { fakeLobbies, lobbyRow, lobbyRows } from '@/test-utils/lobbies'
 import type { FakeLobbies } from '@/test-utils/lobbies'
 import { renderInRouter } from '@/test-utils/router'
+import { saveChoice, saveLastDeck } from '@/features/quickplay/quickPlay'
+import { saveGuestName } from './guestName'
 import { PlayPage } from './PlayPage'
 
 beforeEach(installFakeClock)
@@ -372,5 +374,23 @@ describe('filters', () => {
     await settle(5_000)
     expect(group()).not.toBeInTheDocument()
     expect(hosts()).toEqual(['A1', 'B1', 'C1', 'D1'])
+  })
+})
+
+describe('the main button', () => {
+  afterEach(() => window.localStorage.clear())
+
+  it('is Quick game until a game was made, then the last deck beside its opponents', async () => {
+    await open(fakeLobbies(lobbyRows(1)))
+    expect(screen.getByRole('button', { name: 'Quick game' })).toBeInTheDocument()
+    cleanup()
+    saveGuestName('Bea')
+    saveChoice({ against: 'bots', players: 3, level: 'normal' })
+    saveLastDeck({ id: 'precon:c21', name: 'Quantum Quandrix', format: 'commander' })
+    const { user } = await open(fakeLobbies(lobbyRows(1)))
+    expect(screen.getByRole('button', { name: 'Play Quantum Quandrix' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Quick game' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^2 bots/ }))
+    expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
   })
 })
