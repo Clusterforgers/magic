@@ -86,6 +86,8 @@ pub fn change(deep: &mut Deep, name: &str, value: f64) {
         "scale" => deep.scale = value,
         "explore" => deep.explore = value,
         "turns" => deep.turns = value as u32,
+        "leaf" => deep.leaf = value as u8,
+        "work" => deep.work = Some(value as u32),
         "judged" => deep.judged = value > 0.0,
         other => panic!("unknown setting {other}"),
     }

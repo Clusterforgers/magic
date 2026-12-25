@@ -416,7 +416,7 @@ pub fn mode_misaimed(seen: &Seen<'_>, source: ObjectId, mode: usize) -> bool {
             Effect::Modal { modes, .. } => modes.get(mode).map(|mode| &mode.targets),
             _ => None,
         });
-        let index = u16::try_from(mode).ok();
+        let index = u8::try_from(mode).ok();
         targets.is_some_and(|targets| {
             targets.iter().enumerate().any(|(at, spec)| {
                 wrong_side_only(seen, source, spec, of_ability(card, rule, index, at))
