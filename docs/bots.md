@@ -92,12 +92,21 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Hard, duels, the combat damage alone | 52.7 ± 2.1% | 164 |
 | Very Hard, duels, equal work, the race alone | 52.4 ± 4.0% (undecided) | 84 |
 | Hard, four-seat pods of the duel decks, equal work | 58.2 ± 7.7% (undecided) | 49 |
-| Hard, four-seat pods of the duel decks, on a clock (0.4 of a live one) | 45.8 ± 9.7% (undecided) | 36 |
+| Hard, four-seat pods of the duel decks, on a clock (0.4 of a live one) | 54.9 ± 7.1% (undecided) | 92 |
+| Hard, four-seat pods of real precons, on a clock (0.4 of a live one) | 55.9 ± 8.3% (undecided) | 68 |
+
+- Several opponents counted as one (`Weights::rivals`), against the sum of their standings, equal work:
+
+| Games | Won | Opponents outlasted | Deals |
+| --- | --- | --- | --- |
+| Hard, four-seat pods of the duel decks | 61.3 ± 5.8% | 54.8 ± 3.4% | 120 |
+| Hard, four-seat pods of real precons | 53.6 ± 5.3% | 50.0 ± 3.4% | 139 |
+| Normal, four-seat pods of the duel decks | 50.8 ± 2.8% | 48.5 ± 1.7% | 500 |
 
 - The same games take less thinking: on a live clock the mean answer in duels falls from 251 to 56 ms for Very Hard and from 92 to 30 ms for Hard, since a race ends once it is decided, and Hard's in Commander pods from 123 to 91 ms.
 - What time buys, four times the work against one: Very Hard in duels 53.7 ± 3.6% (150 deals), about 13 Elo a doubling; Hard in four-seat pods 56.4 ± 4.8% (179 deals), about 22 Elo a doubling.
 - Hard scores 61.6 ± 3.8% against Normal in duels (138 deals: 102 split, 34 won both ways, 2 lost both ways), Very Hard 48 ± 7% against Hard (30 deals). About three deals in four go to the same seat whoever plays it, so win rates between bots show judgement only weakly.
-- What limits the search in duels is the evaluation, not time: a quarter of the budget picks the same answer in 86% of the searches, the heuristic answer stands in 86%, and the best root answer is worth 0.3 ± 0.2 points of a hundred more than it. The evaluation names the winner of a duel in 46% of the positions before turn 12 and in 57% from then on. In Commander pods it is rollouts: the best answer is worth 1.7 ± 1.5 points more, and Hard's clock pays for eight rollouts among four answers.
+- What limits the search in duels is the evaluation, not time: a quarter of the budget picks the same answer in 86% of the searches, the heuristic answer stands in 86%, and the best root answer is worth 0.3 ± 0.2 points of a hundred more than it. The standing names the winner of a duel in 70.8 ± 1.6% of 1,200 positions of Normal's games, where half of twenty playouts from the same position name it in 77.4 ± 1.2%: 65% in the first two rounds, 78% in rounds 5 and 6, 88% from round 10 (`examples/foresight.rs`). In four-seat pods the standing names it in 33% of the positions, where 25% is a guess. In Commander pods it is rollouts: the best answer is worth 1.7 ± 1.5 points more, and Hard's clock pays for eight rollouts among four answers.
 - No gain, not kept: `doubt` 0.5 (46 ± 10%, 41 pod deals), rollouts that stop short of a round of the table, rollouts that judge only the seat's own casts, and rollouts that try activated abilities (not one result changed in 72 duel deals).
 - Normal keeps 40 simulations: Hard's searches for Normal scored 59.6% but aimed a Pacifism at its own team in Two-Headed Giant.
 - Normal in a redealt world against the same bot simulating at the real table, whose coins and hidden cards it then foresees: it wins 47.3 ± 3.7% of the four-seat precon pods and outlasts 48.1 ± 2.3% (200 deals, equal work), and not one of 500 duel deals changes its result. Slips per 100 precon pods are 296 ± 43 and 309 ± 46 (200 deals), 90 of the first a worse card or target picked. A move takes 1.64 ms of processor time on average against 1.57.
@@ -107,4 +116,4 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 - Slips per 100 pods of the real precons, Normal, on 100 deals no rule was made on (seeds from 90000, `SENSE=12`, the rules of play alone, against all of them): 1181 and 303. Fetch lands left uncracked 352 and 1, a worse card or target picked 156 and 80, open players spared 125 and 6, cards that find others held 113 and 38, mana spent early 61 and 10, engines risked 57 and 1, a worse answer 42 and 15, a small X 39 and 14, crews larger than needed 38 and 0, Equipment left lying 29 and 8. Unchanged: castable permanents held 33 and 33, plays that hurt their own seat 24 and 25. On the same five pods Hard ended six turns with a permanent castable and nothing held without the rule `Late`, and none with it.
 - The needs rules show no loss of strength for Normal (`normal` against `sense-12`): 50.5 ± 7.1% over 190 games in pods of precon and themed decks (`tables`), 55.0 ± 5.6% over 300 in pods of duel decks, 52.5 ± 4.9% over 400 duels, 50.7 ± 5.7% over 300 with `DECKS=auras`. Hard is not measured: 12 of 24 duels.
 - Real precons, Normal, 394 pods: the weakest are Built From Scratch (C14), 1 win in 26, and Counter Intelligence (EOC), 0 in 16, where a seat wins 25%; both are mostly among the first two seats out. With 182 precons and few games each, no other result stands out from chance.
-- Evaluation fits so far (`eval_tune`, SPSA over the 32 policy constants) lowered the held-out loss but played even or lost suite cases, so the hand-set values stay.
+- Evaluation fits so far play no better, so the hand-set values stay: `eval_tune` (SPSA over the policy constants) lowers the held-out loss but plays even or loses suite cases; a model of the chance to win fitted to playouts names the winner of pods of 45 precons it never saw in 35.6% against 32.1% and wins 56.0 ± 2.1% of the duel-deck pods, but 39.4 ± 7.4% of the precon pods; weights set by what a gift of life, a card or a creature adds to that chance score 48.3 ± 3.1%.

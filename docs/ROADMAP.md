@@ -132,8 +132,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
 - [ ] (ai54a) Very Hard beats main's Very Hard by 62% in 4-player and Commander pods and Hard main's Hard by 58% in 4-player pods, with SPRT significance (`docs/bots.md`)
-- [ ] (ai60) The evaluation names the winner of a duel in 65% or more of the positions from turn 12 on, 57% now (`examples/probe`, `brain/eval.rs`)
-- [ ] (ai61) The race wins four-seat pods of the duel decks on a live clock too, with the margin that takes (`Deep::doubt`: 46 ± 10% at 1, 56 ± 13% at 2) (`brain/race.rs`)
+- [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts from the position do, 77% against 71% now, and the same ceiling is known for pods (`examples/foresight.rs`, `brain/eval.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
