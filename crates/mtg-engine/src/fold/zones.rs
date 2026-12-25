@@ -1173,6 +1173,8 @@ fn leave_game(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
     }
     state.combat.remove_object(id);
     state.combat.permanent_left(id);
+    // An emblem that would end with the turn is gone already and ends no second time.
+    state.r6051_emblems.retain(|other| *other != id);
     let owner = object.owner;
     // A scheme that leaves is no longer in motion.
     if let Ok(player) = player_mut(state, owner)
