@@ -43,9 +43,9 @@ const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
 /** The commit from which a spectator chooses whose side they watch from. */
-const SIDES = '655be48b1'
+const SIDES = '74907b6fc'
 /** The commit from which a press in the top bar shows the table an emoji. */
-const ONE_PRESS_REACTS = '61e86fb67'
+const ONE_PRESS_REACTS = '74907b6fc'
 
 /** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
 const SPARED = '76b466c07'
@@ -56,7 +56,7 @@ const PILES_READ = 'fdfb4a003'
 const DAMAGE_SAID = 'fdfb4a003'
 
 /** The commit from which players give feedback. */
-const FEEDBACK = 'db4da6bf4'
+const FEEDBACK = 'e3fa215da'
 
 const shown = async (page, selector, words) =>
   (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0

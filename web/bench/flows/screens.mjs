@@ -12,16 +12,16 @@ const checked = async (page, role, name) => {
 }
 
 /** The commit from which a replay has its time line. */
-const TIME_LINE = '09365c479'
+const TIME_LINE = '85950e815'
 /** The commit from which the end screen offers the moments of the game. */
-const END_MOMENTS = '974e0a7a1'
+const END_MOMENTS = '85950e815'
 const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers'
 
 /** The commits from which players give feedback, and a planned title that looks alike takes a "Me too". */
-const FEEDBACK = 'db4da6bf4'
-const FEEDBACK_PLANNED = '7d5bd8be4'
+const FEEDBACK = 'e3fa215da'
+const FEEDBACK_PLANNED = 'e3fa215da'
 /** The commit from which a player sees who watches and hides their hand from them. */
-const WATCHED_BY = '7150ec8e1'
+const WATCHED_BY = '74907b6fc'
 
 export const SCREENS = [
   {
