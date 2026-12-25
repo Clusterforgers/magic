@@ -6,6 +6,7 @@ import { orderRule } from '../../autoSkips'
 import { RulesText } from '../../RulesText'
 import { useCoarsePointer } from '../../useCoarsePointer'
 import { ArtDisc, LeadChip } from '../detail/AskerChip'
+import { usePreviewHandlers } from '../../usePreviewHandlers'
 import { lightHandlers, publishBadges } from '../detail/boardBadges'
 import type { BoardBadge } from '../detail/boardBadges'
 import { Kicker } from '../detail/DecisionDetail'
@@ -59,9 +60,13 @@ function RowWords({
   first: boolean
   times: number
 }) {
+  // The row's click picks its place; its source is read as any card is.
+  const { onFocus: _focus, onBlur: _blur, onClick: _click, ...look } = usePreviewHandlers(source?.id ?? -1)
   return (
     <>
-      <ArtDisc object={source} name={name} className="size-8 rounded-md" />
+      <span {...look}>
+        <ArtDisc object={source} name={name} className="size-8 rounded-md" />
+      </span>
       <span className="grid min-w-0">
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[0.8125rem] leading-[1.125rem] font-semibold">
           <span className="max-w-full truncate">{name}</span>

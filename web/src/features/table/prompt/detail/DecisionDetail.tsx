@@ -70,6 +70,8 @@ function useAskedText(
 function AskEntry({ asker, tag }: { asker: ShownAsker; tag: string }) {
   const words = useAskedText(asker)
   const preview = usePreviewHandlers(asker.object?.id ?? -1)
+  // The picture is read as any card is; the text beside it holds words that open on a press of their own.
+  const { onFocus: _f, onBlur: _b, onPointerEnter: _in, onPointerLeave: _out, ...look } = preview
   const light = lightHandlers(asker.board)
   return (
     <div
@@ -89,6 +91,7 @@ function AskEntry({ asker, tag }: { asker: ShownAsker; tag: string }) {
       <span
         aria-hidden="true"
         data-slot="ask-card"
+        {...(asker.object === undefined ? {} : look)}
         className="relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-lg shadow-e2 [--card-h:8rem] [--card-w:5.75rem] in-data-[where=sheet]:[--card-h:5.75rem] in-data-[where=sheet]:[--card-w:4.125rem]"
       >
         {asker.object === undefined ? (

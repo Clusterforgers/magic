@@ -1,4 +1,4 @@
-// Goal: a pinned table preview closes on a press outside its panel and outside the card it shows (mouse or touch) and on Escape, lets that press reach its target, switches to another card that is clicked, and a hovered preview ignores presses.
+// Goal: a pinned table preview closes on a press outside its panel and outside the card it shows (mouse or touch) and on Escape, keeps that press from the control or card under it, and a hovered preview ignores presses.
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { must } from '@/test-utils/batches'
@@ -37,7 +37,7 @@ describe('dismissing a pinned preview', () => {
     expect(preview()).toHaveAttribute('data-pinned', 'true')
   })
 
-  it('closes on a press on a control and the press still reaches it', async () => {
+  it('closes on a press on a control and the press does nothing else', async () => {
     const { user, first } = mount()
     let pressed = 0
     const control = document.createElement('button')
@@ -46,14 +46,16 @@ describe('dismissing a pinned preview', () => {
     await user.click(first)
     await user.click(control)
     expect(preview()).toBeNull()
-    expect(pressed).toBe(1)
+    expect(pressed).toBe(0)
     control.remove()
   })
 
-  it('switches to another card that is clicked', async () => {
+  it('closes on a press on another card, which the next press opens', async () => {
     const { user, first, second } = mount()
     await user.click(first)
     const before = named()
+    await user.click(second)
+    expect(preview()?.hasAttribute('data-pinned') ?? false).toBe(false)
     await user.click(second)
     expect(preview()).toHaveAttribute('data-pinned', 'true')
     expect(named()).not.toBe(before)

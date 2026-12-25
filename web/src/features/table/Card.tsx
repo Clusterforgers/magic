@@ -28,6 +28,8 @@ import { useIsSourceLit } from './modifiers'
 import { useCardMark, useMarksStore } from './prompt/marks'
 import type { CardSelect } from './prompt/marks'
 import { handMarkWords, revealedPlace } from './revealed'
+import { pressedByFinger, pressedByKey } from './pointerRest'
+import { ownDecision } from './prompt/ownDecision'
 import { combatRoleIn } from './selectors'
 import { useLinks } from './useLinks'
 import { usePreviewHandlers } from './usePreviewHandlers'
@@ -109,7 +111,11 @@ export const Card = memo(function Card({
             if (note?.blocked !== undefined) tellBlocked(id, element, note.line, note.blocked)
             else if (note === undefined && waitsForOthers(session.store.getState(), id))
               tellBlocked(id, element, undefined, {})
-            shown.onClick(event)
+            // While a question waits, a mouse that pressed the wrong card goes on to the right one or to the answer: the
+            // card it rests on is large already, and a pin would take that next press.
+            const asked = ownDecision(session.store.getState())?.decision.kind
+            const waits = asked !== undefined && !('Priority' in asked)
+            if (!waits || pressedByFinger() || pressedByKey()) shown.onClick(event)
           },
         }
       : shown

@@ -1,74 +1,17 @@
-//! Goal: a pinned card preview never lies over a board's cards: a board it overlaps narrows on that side to keep its cards beside the panel (down to a least width), a board it misses keeps its width, and a hovered preview finds empty room beside the cards at its full size where there is some and keeps its side until a mark comes under it.
-import { act, render, renderHook, screen } from '@testing-library/react'
-import { useRef } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+//! Goal: a card preview, hovered or pinned, finds empty room beside the cards of the boards at its full size where there is some, and a hovered one keeps its side until a mark comes under it.
+import { renderHook } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import type { Anchor, Viewport } from './preview'
 import { boxOf, fitClear, meets, panelBox } from './previewClear'
-import type { Box, ClearBox } from './previewClear'
-import { GAP_PX, previewFit } from './previewFit'
-import {
-  boardInset,
-  NO_INSET,
-  reservePreview,
-  usePreviewFit,
-  usePreviewInset,
-  ZONE_KEEP_PX,
-} from './previewReserve'
+import type { ClearBox } from './previewClear'
+import { previewFit } from './previewFit'
+import { usePreviewFit } from './previewPlace'
 
-const box = (left: number, top: number, right: number, bottom: number): Box => ({ left, top, right, bottom })
 const rect = (left: number, top: number, right: number, bottom: number): Anchor => ({
   left,
   top,
   width: right - left,
   height: bottom - top,
-})
-
-describe('boardInset', () => {
-  const zone = box(180, 300, 1560, 860)
-
-  it.each([
-    ['a panel at the right', box(1300, 64, 1860, 860), { left: 0, right: 1560 - 1300 + GAP_PX }],
-    ['a panel at the left', box(12, 64, 500, 860), { left: 500 - 180 + GAP_PX, right: 0 }],
-    ['a panel above the board', box(1300, 64, 1860, 290), NO_INSET],
-    ['a panel beside the board', box(1570, 64, 1860, 860), NO_INSET],
-    ['no panel', null, NO_INSET],
-    ['a panel over nearly all of it', box(200, 64, 1860, 860), { left: 0, right: 1560 - 180 - ZONE_KEEP_PX }],
-  ])('insets the board for %s', (_, panel, inset) => {
-    expect(boardInset(zone, panel)).toEqual(inset)
-  })
-
-  it('keeps every card of the narrowed board out of the panel', () => {
-    const panel = box(1300, 64, 1860, 860)
-    const inset = boardInset(zone, panel)
-    expect(zone.right - inset.right).toBeLessThan(panel.left)
-  })
-})
-
-function Zone() {
-  const ref = useRef<HTMLDivElement>(null)
-  const inset = usePreviewInset(ref)
-  return <div ref={ref} data-testid="zone" data-left={inset.left} data-right={inset.right} />
-}
-
-describe('usePreviewInset', () => {
-  afterEach(() => {
-    act(() => reservePreview(null))
-    vi.restoreAllMocks()
-  })
-
-  it('narrows the zone while a preview is reserved over it and widens it again once the preview is gone', () => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      DOMRect.fromRect({ x: 180, y: 300, width: 1380, height: 560 }),
-    )
-    render(<Zone />)
-    const zone = screen.getByTestId('zone')
-    expect(zone.dataset.right).toBe('0')
-    act(() => reservePreview(box(1300, 64, 1860, 860)))
-    expect(zone.dataset.right).toBe(String(1560 - 1300 + GAP_PX))
-    expect(zone.dataset.left).toBe('0')
-    act(() => reservePreview(null))
-    expect(zone.dataset.right).toBe('0')
-  })
 })
 
 describe('fitClear beside the board cards', () => {

@@ -36,14 +36,9 @@ interface OrderRowProps {
 
 /** One card of the strip: its place, its picture and the two buttons that move it. Hover and focus preview the card. */
 function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowProps) {
-  const preview = usePreviewHandlers(id)
+  const { onFocus, onBlur, ...look } = usePreviewHandlers(id)
   return (
-    <li
-      data-card={id}
-      onFocus={preview.onFocus}
-      onBlur={preview.onBlur}
-      className="flex min-w-0 flex-col items-center gap-1"
-    >
+    <li data-card={id} onFocus={onFocus} onBlur={onBlur} className="flex min-w-0 flex-col items-center gap-1">
       <span className="text-xs tabular-nums">
         <span className="text-muted-foreground">{place + 1}.</span>
         <span className="sr-only"> {label}</span>
@@ -51,11 +46,7 @@ function OrderRow({ id, object, label, place, count, size, onMove }: OrderRowPro
         {place === count - 1 && count > 1 ? <span className="text-muted-foreground"> (last)</span> : null}
       </span>
       {/* A tap reads the card, as a finger has no hover. */}
-      <span
-        onClick={preview.onClick}
-        onPointerEnter={preview.onPointerEnter}
-        onPointerLeave={preview.onPointerLeave}
-      >
+      <span {...look}>
         <PromptPicture object={object} size={size} />
       </span>
       <span className="flex shrink-0 gap-1 pointer-coarse:w-full">

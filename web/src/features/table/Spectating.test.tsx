@@ -238,7 +238,7 @@ describe('a player who is watched', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Table menu' }))
     for (const name of ['Rules lexicon', 'Table tour'])
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Signs on the cards' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Signs and keys' }))
     expect(await screen.findByRole('dialog', { name: /signs/i })).toBeInTheDocument()
     vi.unstubAllGlobals()
   })

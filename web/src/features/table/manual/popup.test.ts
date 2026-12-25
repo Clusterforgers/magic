@@ -1,6 +1,6 @@
-// Goal: a popup opened at any point of any window size lies fully inside the window, `margin` from each edge, and a popup larger than the window sits at the margin.
+// Goal: a popup opened at any point of any window size lies fully inside the window, `margin` from each edge, and a popup larger than the window sits at the margin. Beside a pinned card it leaves the card in sight wherever there is room.
 import { describe, expect, it } from 'vitest'
-import { clampToView } from './popup'
+import { besidePanel, clampToView } from './popup'
 
 const SIZE = { width: 288, height: 400 }
 const WIDE = { width: 1400, height: 900 }
@@ -39,5 +39,20 @@ describe('clampToView', () => {
     expect(top).toBeGreaterThanOrEqual(8)
     expect(left + SIZE.width).toBeLessThanOrEqual(WIDE.width - 8)
     expect(top + SIZE.height).toBeLessThanOrEqual(WIDE.height - 8)
+  })
+})
+
+describe('besidePanel', () => {
+  const W = 288
+  const VIEW = 1400
+  it.each([
+    { name: 'no panel', left: 100, panel: null, want: 100 },
+    { name: 'clear of it', left: 600, panel: { left: 10, right: 430 }, want: 600 },
+    { name: 'over a panel at the left', left: 217, panel: { left: 10, right: 430 }, want: 438 },
+    { name: 'over a panel at the right', left: 900, panel: { left: 970, right: 1390 }, want: 674 },
+    { name: 'the nearer of two sides', left: 700, panel: { left: 500, right: 800 }, want: 808 },
+    { name: 'no room on either side', left: 60, panel: { left: 8, right: 1390 }, want: 60 },
+  ])('$name', ({ left, panel, want }) => {
+    expect(besidePanel(left, W, panel, VIEW)).toBe(want)
   })
 })

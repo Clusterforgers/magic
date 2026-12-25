@@ -1,6 +1,6 @@
 /**
  * The line a press on a card that cannot be played shows above the card for a moment (`blockedTell.ts`): calm, one line,
- * gone after a few seconds, at the next press elsewhere or on Escape. It is spoken politely, so a screen reader hears it.
+ * gone after a few seconds, at the next press elsewhere, on Escape or with the card read beside it. It is spoken politely, so a screen reader hears it.
  */
 import { useEffect, useState } from 'react'
 import { usePlay } from '@/features/game/gameContext'
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { useSeatNamer } from './names'
 import { anchorOf, useBlockedTell, waitingLine } from './blockedTell'
 import type { TellAnchor } from './blockedTell'
+import { usePreviewStore } from './preview'
 import { waitingOn, waitingText } from './turnText'
 import { SymbolText } from './SymbolText'
 
@@ -26,6 +27,7 @@ const SETTLE_MS = 260
 export function BlockedTell() {
   const tell = useBlockedTell((state) => state.tell)
   const hush = useBlockedTell((state) => state.hush)
+  const preview = usePreviewStore()
   const name = useSeatNamer()
   const waiting = usePlay((state) =>
     tell === null || tell.line !== undefined ? null : waitingText(waitingOn(state), name),
@@ -39,13 +41,21 @@ export function BlockedTell() {
     const escape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') hush(tell.token)
     }
+    // The press or key that closes the card pinned with the line goes no further than that card (`useReading.ts`).
+    let read = preview.get()?.pinned === true
+    const closed = preview.subscribe(() => {
+      const pinned = preview.get()?.pinned === true
+      if (read && !pinned) hush(tell.token)
+      read = pinned
+    })
     document.addEventListener('pointerdown', away, true)
     document.addEventListener('keydown', escape)
     return () => {
+      closed()
       document.removeEventListener('pointerdown', away, true)
       document.removeEventListener('keydown', escape)
     }
-  }, [tell, hush])
+  }, [tell, hush, preview])
   // A pressed hand card may still be rising; the line follows it once it has settled.
   const [settled, setSettled] = useState<{ token: number; anchor: TellAnchor } | null>(null)
   useEffect(() => {

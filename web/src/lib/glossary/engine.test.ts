@@ -176,6 +176,7 @@ const COSTS: Record<string, string> = {
   Mill: 'Mill',
   Tap: 'Tap',
   TapPermanents: 'Tap',
+  Clread23TapAlike: 'Tap',
   TapPower: 'Tap',
   Untap: 'Untap',
   UntapPermanents: 'Untap',

@@ -2,6 +2,9 @@
 
 const sum = (steps, key) => steps.reduce((total, step) => total + (step[key] ?? 0), 0)
 
+/** The presses of a step: a pointer that only rests or scrolls presses nothing. */
+const pressesOf = (step) => step.keys ?? (['rest', 'wheel', 'swipe'].includes(step.how) ? 0 : 1)
+
 /**
  * `of` reads a play (`lib/play.mjs`); `flow` is the change that matters in one flow, `all` the one that matters in the
  * weighted mean of all flows; `main` measures decide whether a version is better, every one of them can make it worse.
@@ -15,7 +18,7 @@ export const MEASURES = [
     flow: 1,
     all: 0.1,
     main: true,
-    of: (play) => play.steps.reduce((total, step) => total + (step.keys ?? 1), 0),
+    of: (play) => play.steps.reduce((total, step) => total + pressesOf(step), 0),
   },
   {
     id: 'questions',

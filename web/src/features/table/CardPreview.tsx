@@ -1,6 +1,7 @@
 import { anchor } from '@/features/learn/anchors'
 import { BookOpen, ChevronDown, Crosshair, EllipsisVertical, Hand, X } from 'lucide-react'
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { ReadDialog } from '@/features/reads/ReadDialog'
@@ -12,7 +13,7 @@ import { SupportMark } from '@/features/decks/SupportMark'
 import { BY_HAND_TITLE } from '@/lib/byHand'
 import { READ_IT, UNVERIFIED_MEANING } from '@/lib/toRead'
 import { cn } from '@/lib/utils'
-import type { ObjectView } from '@/protocol/generated'
+import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { costPips, costText, typeLine } from './cardModel'
 import { keywordNotes, manaSaid, rulesOf, stateFacts } from './inspect'
 import { tapsFor } from './manaMade'
@@ -44,9 +45,11 @@ import { outlookText } from './combat/forecastText'
 import { useVoicedNamer, useViewerSeat } from './names'
 import { speak } from './speech'
 import { usePreviewStore, usePreviewTarget } from './preview'
-import { usePreviewDismiss } from './usePreviewDismiss'
+import { useReading } from './useReading'
 import type { Dock, PreviewTarget } from './preview'
-import { usePreviewFit } from './previewReserve'
+import { readingIsNew } from './holdTip'
+import { pressedByKey } from './pointerRest'
+import { usePreviewFit } from './previewPlace'
 import { useKeepClear } from './keepClear'
 import { activatedLines, combatText, controlText, zoneText } from './previewText'
 import { clausesOf } from './manual/clauses'
@@ -77,7 +80,8 @@ const DOCK: Record<Dock, string> = {
  * The large view of the card under the pointer or keyboard focus, with its abilities text. It docks at the edge of
  * the screen away from its card and draws the picture up to twice the size the table gives it (`previewFit`), so it
  * never covers what it shows and the card's own text reads. It keeps off the prompt's strip and the docks
- * (`fitClear`, `keepClear`). A click or a held finger pins it; Escape, Close or a press outside it and its card dismisses it.
+ * (`fitClear`, `keepClear`). A card held, a right click, R or a click that does nothing else pins it, and Escape, Close or a
+ * press anywhere outside it closes it and does nothing else (`useReading`).
  * Nothing is subscribed to until a card is shown, so the idle preview costs a game no renders.
  */
 export function CardPreview() {
@@ -127,16 +131,40 @@ function FactRow({ label, slot, children }: { label: string; slot?: string; chil
   )
 }
 
-/** A quiet foot on a hovered panel whose lines run past its height: the rest shows once the card is pinned. */
+/**
+ * A quiet foot on a hovered panel whose lines run past its height. Until the player has read a few cards it names the
+ * way to the rest, in the words of the device in use.
+ */
 function MoreHint() {
+  const how = readingIsNew()
+    ? pressedByKey()
+      ? 'Press R to read it all'
+      : 'Right-click the card to read it all'
+    : null
   return (
     <div aria-hidden="true" data-slot="preview-more" className="pointer-events-none sticky bottom-0 h-0">
       <p className="absolute inset-x-0 bottom-0 -mx-3 -mb-3 flex items-center justify-center gap-1 bg-linear-to-t from-popover from-60% to-transparent px-3 pt-7 pb-2.5 text-xs font-medium text-muted-foreground">
         <ChevronDown aria-hidden="true" className="size-3.5" />
-        More below
+        {how ?? 'More below'}
       </p>
     </div>
   )
+}
+
+/** A window of the page, and the window a question lays its cards out in. */
+const DIALOG = '[data-slot="dialog-content"]'
+const CHOICES = '[data-slot="choice-overlay"], [data-slot="opening-hand"]'
+
+/** The window matching `kind` that the card `id` stands in, or null for a card on the table. */
+function windowOf(id: ObjectId, kind: string): Element | null {
+  const cards = document.querySelectorAll(
+    `[data-object-id="${id}"], [data-candidate="${id}"], [data-opening-card="${id}"]`,
+  )
+  for (const card of cards) {
+    const host = card.closest(kind)
+    if (host !== null) return host
+  }
+  return null
 }
 
 function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card: Reading) => void }) {
@@ -154,20 +182,22 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
   useEffect(() => {
     // A pinned card that left the game would otherwise stay "shown" with nothing to draw.
     if (gone) store.dismiss()
+    // A pinned preview has its own Escape (`useReading`).
     const close = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return
-      // A pinned preview takes the press for itself: a prompt's Undo waits for the next one.
-      if (pinned) event.preventDefault()
-      store.dismiss()
+      if (event.key === 'Escape' && !pinned) store.dismiss()
     }
     document.addEventListener('keydown', close)
     return () => document.removeEventListener('keydown', close)
   }, [gone, store, pinned])
   if (object === undefined || held === undefined) return null
   // The face switch starts over with every card.
-  return (
+  // A window of cards takes a press outside of it for a wish to close, so a card read in one is drawn in it.
+  const host = pinned ? windowOf(id, DIALOG) : null
+  const among = host !== null || (pinned && windowOf(id, CHOICES) !== null)
+  const panel = (
     <PreviewPanel
       key={id}
+      room={target.menu === true ? NO_ROOM : among ? WINDOW_ROOM : ROOM}
       target={target}
       held={held}
       object={object}
@@ -175,10 +205,13 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
       onRead={onRead}
     />
   )
+  return host === null ? panel : createPortal(panel, host)
 }
 
 interface PanelProps {
   target: PreviewTarget
+  /** The room a pinned panel may take. */
+  room: FitRoom
   /** The object as the view holds it. */
   held: ObjectView
   /** The object as the preview shows it: an ability on the stack as its source. */
@@ -188,11 +221,15 @@ interface PanelProps {
 }
 
 const ROOM: FitRoom = { info: INFO_COLUMN_PX, sheet: true }
+/** Beside the open commands the panel stays as the hovered one stood. */
+const NO_ROOM: FitRoom = {}
+/** Over a window of cards it stays as narrow, so the other cards of the window stay in sight. */
+const WINDOW_ROOM: FitRoom = { sheet: true }
 const NO_HOLDS: readonly Hold[] = []
 /** What stands between a hovered card's first words and the list of what changes it: its name, type and state. */
 const HEAD_PX = 124
 
-function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps) {
+function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRead }: PanelProps) {
   const store = usePreviewStore()
   const name = useVoicedNamer()
   const { id, pinned } = target
@@ -220,21 +257,29 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const { CardAction } = useContext(TableOptionsContext)
   const clear = useKeepClear()
-  const fit = usePreviewFit(target, clear, ROOM)
+  const fit = usePreviewFit(target, clear, fitRoom)
   const { faces, own, flips } = usePreviewFaces(object)
   const [turned, setTurned] = useState<number | null>(null)
   const holds = useHolds(object)
   const viewer = useViewerSeat()
   const [large, setLarge] = useState<string | null>(null)
   const panel = useRef<HTMLDivElement>(null)
-  usePreviewDismiss(target, panel, store)
   const [clipped, setClipped] = useState(false)
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- measured after every render; only a change is set
   useLayoutEffect(() => {
     const box = panel.current
-    const over = !pinned && box !== null && box.scrollHeight > box.clientHeight + 1
+    const over = !pinned && box !== null && box.scrollHeight > box.clientHeight + box.scrollTop + 1
     setClipped((was) => (was === over ? was : over))
   })
+
+  // The wheel scrolls the panel (`useReading`): at its last line nothing is below.
+  useEffect(() => {
+    const box = panel.current
+    if (box === null || pinned) return undefined
+    const look = (): void => setClipped(box.scrollHeight > box.clientHeight + box.scrollTop + 1)
+    box.addEventListener('scroll', look, { passive: true })
+    return () => box.removeEventListener('scroll', look)
+  }, [pinned])
 
   const shown = flips && pinned ? (turned ?? own) : own
   const other = shown !== own
@@ -263,24 +308,20 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
   const stickers = object.stickers ?? []
   const showMana = mana !== null && !manaSaid(mana, rules)
   const hasFacts = object.cost_now !== undefined || showMana || lights.length > 0 || stickers.length > 0
-  const close = (): void => {
-    // The card that opened the preview takes the focus back, so the keyboard goes on from it: while the pin
-    // still holds, as focus on a card shows its preview otherwise.
-    document.querySelector<HTMLElement>(`[data-object-id="${id}"]`)?.focus()
-    store.dismiss()
-  }
   const read = (): void => {
     if (readable === null) return
     onRead(readable)
     store.dismiss()
   }
-  // On touch the preview is how a card's manual menu is reached; a right click opens it with a mouse.
+  // How a finger reaches the card's commands; a right click and M open them with the card beside them.
   const commands = (): void => {
     const opener = document.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)
-    const { left, bottom } = panel.current?.getBoundingClientRect() ?? { left: 0, bottom: 0 }
+    const button = panel.current?.querySelector('[data-slot="preview-commands"]') ?? panel.current
+    const { left, bottom } = button?.getBoundingClientRect() ?? { left: 0, bottom: 0 }
     store.dismiss()
     menus?.open({ id, x: left, y: bottom, opener })
   }
+  const close = useReading(target, panel, store, commanded ? commands : undefined)
   const step = other || ability ? null : nextStep(object, printed)
   const lines =
     other || ability ? [] : [...(step === null ? [] : [step]), ...doingLines(object, links.doing ?? [])]
@@ -322,6 +363,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
       aria-label="Card preview"
       {...anchor('preview')}
       ref={panel}
+      tabIndex={pinned ? -1 : undefined}
       data-testid="card-preview"
       data-dock={dock}
       data-layout={wide ? 'wide' : fit.sheet === true ? 'sheet' : beside ? 'beside' : 'stacked'}
@@ -336,7 +378,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
         height: wide ? Math.min(fit.maxHeight, high) : undefined,
       }}
       className={cn(
-        'fixed z-[60] rounded-xl bg-popover p-3 text-popover-foreground shadow-lg ring-1 ring-foreground/15',
+        'fixed z-[60] rounded-xl bg-popover p-3 outline-none text-popover-foreground shadow-lg ring-1 ring-foreground/15',
         DOCK[dock],
         wide ? 'flex gap-3 overflow-hidden' : 'overflow-x-hidden overflow-y-auto',
         beside ? 'flex gap-3' : null,
@@ -414,7 +456,8 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
               size="icon-sm"
               data-slot="preview-commands"
               aria-label="Commands for this card"
-              className="-mt-1 hidden shrink-0 pointer-coarse:inline-flex"
+              title="Commands (M)"
+              className="-mt-1 shrink-0"
               onClick={commands}
             >
               <EllipsisVertical aria-hidden="true" />

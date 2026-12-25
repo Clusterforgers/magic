@@ -7,6 +7,9 @@ import { INFO_COLUMN_PX, INFO_SHARE, previewFit, roomyFit } from './previewFit'
 const CARD: Anchor = { left: 100, top: 300, width: 60, height: 84 }
 const ROOM = { info: INFO_COLUMN_PX, sheet: true }
 
+const meets = (a: ReturnType<typeof panelBox>, b: Anchor): boolean =>
+  a.left < b.left + b.width && a.right > b.left && a.top < b.top + b.height && a.bottom > b.top
+
 describe('roomyFit', () => {
   it.each<[number, number, boolean]>([
     [1920, 1080, true],
@@ -57,8 +60,6 @@ describe('roomyFit', () => {
 
 describe('fitClear for a pinned preview', () => {
   const viewport: Viewport = { width: 1440, height: 900 }
-  const meets = (a: ReturnType<typeof panelBox>, b: Anchor): boolean =>
-    a.left < b.left + b.width && a.right > b.left && a.top < b.top + b.height && a.bottom > b.top
 
   it.each<[string, Anchor]>([
     ['at the right, where the panel would stand', { left: 1200, top: 200, width: 160, height: 48 }],
@@ -90,13 +91,14 @@ describe('the side of a pinned panel with its text column', () => {
   ]
   const kept = pods.map((pod) => ({ ...pod, kind: 'pod' as const }))
 
-  it.each<[string, Anchor]>([
-    ['a card on the right half', { left: 900, top: 400, width: 76, height: 106 }],
-    ['a card on the left half', { left: 300, top: 400, width: 76, height: 106 }],
-  ])('stands off the pods at the left for %s, as the board narrows beside it', (_case, card) => {
+  it.each<[string, Anchor, 'left' | 'right']>([
+    ['a card on the right half', { left: 900, top: 400, width: 76, height: 106 }, 'left'],
+    ['a card on the left half', { left: 300, top: 400, width: 76, height: 106 }, 'right'],
+  ])('keeps off %s before the pods, as the board stands still', (_case, card, dock) => {
     const fit = fitClear(card, viewport, kept, [card], ROOM)
-    expect(fit.dock).toBe('right')
+    expect(fit.dock).toBe(dock)
     expect(fit.info).toBe(INFO_COLUMN_PX)
+    expect(meets(panelBox(fit, viewport), card)).toBe(false)
   })
 
   it('still keeps a hovered panel off its card before the pods', () => {

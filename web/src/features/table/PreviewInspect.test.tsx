@@ -256,7 +256,7 @@ describe('the pinned preview', () => {
     ['a wide window', 1440, 900, 'wide'],
     ['a phone', 390, 844, 'sheet'],
   ])(
-    'on %s closes with its button, which gives the card the focus back, and with Escape',
+    'on %s closes with its button and with Escape, and gives the focus back only to a player on the keyboard',
     async (_w, w, h, layout) => {
       resize(w, h)
       const { panel, button, user } = await preview(CREATURE, () => undefined, printing('Flying'), true)
@@ -264,11 +264,14 @@ describe('the pinned preview', () => {
       expect(panel).toHaveAttribute('data-pinned', 'true')
       await user.click(within(panel).getByRole('button', { name: 'Close preview' }))
       expect(screen.queryByTestId('card-preview')).toBeNull()
-      expect(button).toHaveFocus()
-      await user.click(button)
-      expect(screen.getByTestId('card-preview')).toBeInTheDocument()
+      // Space would play the card a mouse has just read.
+      expect(button).not.toHaveFocus()
+      await user.keyboard('{Tab}')
+      act(() => button.focus())
+      await user.keyboard('r')
+      expect(screen.getByTestId('card-preview')).toHaveAttribute('data-pinned', 'true')
       await user.keyboard('{Escape}')
-      expect(screen.queryByTestId('card-preview')).toBeNull()
+      expect(button).toHaveFocus()
     },
   )
 

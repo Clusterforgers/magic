@@ -217,7 +217,7 @@ async function outOf(servers) {
 export async function open(room, servers, flow, size) {
   const context = await room(servers, size)
   let page = await context.newPage()
-  const seen = { answers: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
+  const seen = { answers: [], read: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
   const world = flow.account === undefined ? null : account(flow.account)
   if (world !== null) await answerFrom(page, world)
   if (flow.remembers !== undefined)
@@ -297,7 +297,56 @@ export async function open(room, servers, flow, size) {
 const boxOf = async (locator) =>
   (await locator.count()) === 0 ? null : ((await locator.evaluate(exposed).catch(() => null))?.box ?? null)
 
+/** How long a press is kept down to count as held, in ms (`HOLD_MS` of the table is 500). */
+const HELD_MS = 620
+/** How far a player turns the wheel to reach the end of a card's text, in px. */
+const WHEEL_PX = 1200
+
+/** What a player does with the pointer besides a press: rest it, hold the press, use the other button or the wheel. */
+async function gesture(page, how, { x, y }, size) {
+  if (size.touch) {
+    const finger = await page.context().newCDPSession(page)
+    if (how === 'swipe') {
+      await finger.send('Input.synthesizeScrollGesture', { x, y, yDistance: -WHEEL_PX, speed: 4000 })
+      return
+    }
+    if (how !== 'hold') throw new Error(`a finger cannot ${how}`)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await page.waitForTimeout(HELD_MS)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    return
+  }
+  // A pointer that comes to a card moves over it; one put there by a script does not.
+  await page.mouse.move(x + 5, y + 5)
+  await page.mouse.move(x, y)
+  if (how === 'hold') {
+    await page.mouse.down()
+    await page.waitForTimeout(HELD_MS)
+    await page.mouse.up()
+  } else if (how === 'right') await page.mouse.click(x, y, { button: 'right' })
+  else if (how === 'wheel') await page.mouse.wheel(0, WHEEL_PX)
+}
+
+/** The card whose large picture shows its last line now, or null. */
+const readToTheEnd = (page) =>
+  page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="card-preview"]')
+    const last = panel?.querySelector('[data-slot="preview-where"]')?.getBoundingClientRect()
+    if (last === undefined) return null
+    for (
+      let box = panel.querySelector('[data-slot="preview-where"]');
+      box !== null;
+      box = box.parentElement
+    ) {
+      const { top, bottom } = box.getBoundingClientRect()
+      if (last.top < top - 1 || last.bottom > bottom + 1) return null
+      if (box === panel) break
+    }
+    return panel.querySelector('[data-slot="preview-name"]')?.textContent ?? null
+  })
+
 async function press(page, step, spot, size) {
+  if (step.how !== undefined) return gesture(page, step.how, spot, size)
   if (size.touch) await page.touchscreen.tap(spot.x, spot.y)
   else await page.mouse.click(spot.x, spot.y)
   if (step.text !== undefined) {
@@ -375,9 +424,12 @@ async function restless(page) {
 
 /**
  * `css textarea << 4 Shock|20 Mountain` pastes the lines after the press; `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
- * a version whose first press only shows the card; everything else is one press.
+ * a version whose first press only shows the card. `rest hand Shock` brings the mouse over it, `hold` keeps the press
+ * down until it counts as held, `right` is the mouse's other button, `wheel` turns the wheel over it and `swipe` is a finger that scrolls it; everything else is one press.
  */
 export function stepOf(line) {
+  const other = /^(rest|hold|right|wheel|swipe) (.*)$/.exec(line)
+  if (other !== null) return { target: other[2], how: other[1] }
   const chord = /^key (.*)$/.exec(line)
   if (chord !== null) return { target: line, key: chord[1] }
   const again = /^(.*?) until (.*)$/.exec(line)
@@ -394,7 +446,16 @@ async function reached(flow, page, seen, within = 4000) {
     const [seat] = seen.across
     const view = seat === undefined ? null : await seat.look()
     const url = new URL(page.url())
-    if (await flow.done({ answers: seen.answers, view, url, page, id: (name) => idOf(view, name) }))
+    if (
+      await flow.done({
+        answers: seen.answers,
+        read: seen.read,
+        view,
+        url,
+        page,
+        id: (name) => idOf(view, name),
+      })
+    )
       return true
     if (Date.now() > until) return false
     await page.waitForTimeout(100)
@@ -451,6 +512,8 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
         spot.keys = keys
       } else await press(page, step, spot, size)
       await settled(page, seen)
+      const read = await readToTheEnd(page)
+      if (read !== null) seen.read.push(read)
       const after = await surveyed(page)
       const now = await page.evaluate(() => ({ ...window.__bench }))
       const jump = moved(before.boxes, after.boxes)

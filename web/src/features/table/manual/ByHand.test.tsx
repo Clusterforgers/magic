@@ -13,7 +13,7 @@ import { buildFixture } from '../dev/fixture'
 import { setDetailFetcher } from '../printed'
 import { ByHandMark } from './ByHand'
 import { ManualMenuProvider } from './ManualMenu'
-import { HOLD_MS } from '../fingerHold'
+import { HOLD_MS } from '@/lib/cardHold'
 
 const ID = 900
 const STASIS: ManualClause[] = [

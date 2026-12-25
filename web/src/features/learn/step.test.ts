@@ -82,6 +82,13 @@ describe('textParts', () => {
   })
 
   it.each([
+    [false, 'Right-click it or hold it to read it all: that never plays it.'],
+    [true, 'Holding it never plays it.'],
+  ])('says how a card is read whole for a coarse pointer %s', (coarse, want) => {
+    expect(plainText(textParts('{read}', words, coarse))).toBe(want)
+  })
+
+  it.each([
     [false, 'Shortcut: right-click it. Tap it.'],
     [true, 'Shortcut: press and hold it, then press the three dots. Tap it.'],
   ])('says the way to a card`s menu for a coarse pointer %s', (coarse, want) => {

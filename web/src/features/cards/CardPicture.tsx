@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type {
   FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
@@ -9,7 +9,9 @@ import { createPortal } from 'react-dom'
 import { XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SupportMark } from '@/features/decks/SupportMark'
+import { useCardHold } from '@/lib/cardHold'
 import { cardWords } from '@/lib/lineMarks'
+import { swallowPress } from '@/lib/swallow'
 import { cn } from '@/lib/utils'
 import type { Support } from '@/protocol/generated'
 import { CardImage } from './CardImage'
@@ -85,6 +87,9 @@ export function CardPicture({
   )
 }
 
+const fitOf = (element: HTMLElement) =>
+  hoverFit(element.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight })
+
 /** What the hover preview says under the picture, beside the name. */
 export interface HoverInfo {
   /** The type line of the whole card. */
@@ -101,9 +106,10 @@ export interface HoverInfo {
  * Wraps a card's name or tile so hovering it shows the card large, as the table's preview does: a panel docked at the
  * side of the window away from the element (`hoverFit`), with the picture up to 480 px wide and, under it, the name,
  * the type line and how far the game plays the card. Hover is for a mouse only. Every wrapper shares one preview
- * (`hoverPreview`): with `pin`, a click (or Enter and Space, focus showing it) pins the panel until its Close button,
- * Escape or a second click on the same card, and while a card is pinned other hovers show nothing. Without `pin` the
- * element's own click acts (it opens a dialog) and pins nothing. The panel is drawn into the page's body, or into the
+ * (`hoverPreview`): a card held, a right click or R pins the panel, as at the table, and with `pin` a click (or Enter
+ * and Space, focus showing it) does too. A press anywhere outside the panel closes it and does nothing else, and so do its
+ * Close button, Escape and R; while a card is pinned other hovers show nothing. Without `pin` the element's own click acts
+ * (it opens a dialog) and pins nothing. The panel is drawn into the page's body, or into the
  * dialog around the element, so no clipping or contained ancestor moves or hides it.
  */
 export function HoverPicture({
@@ -136,6 +142,7 @@ export function HoverPicture({
   }, [])
   const shown = target?.key === key ? target : null
   const pinned = shown?.pinned === true
+  const panel = useRef<HTMLSpanElement>(null)
   // A wrapper that leaves the page takes its preview with it, pinned or not.
   useEffect(
     () => () => {
@@ -143,20 +150,39 @@ export function HoverPicture({
     },
     [key],
   )
+  const up = shown !== null
   useEffect(() => {
-    if (!pinned) return
-    const close = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return
+    if (!up) return undefined
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      const typed =
+        event.target instanceof Element && event.target.closest('input, textarea, select') !== null
+      const reads = event.key.toLowerCase() === 'r' && !typed
+      if (!reads && !(pinned && event.key === 'Escape')) return
       event.preventDefault()
+      event.stopImmediatePropagation()
+      const at = hoverPreview.get()?.at
+      if (pinned) hoverPreview.dismiss()
+      else if (at !== undefined) hoverPreview.pin(key, at)
+    }
+    const away = (event: PointerEvent): void => {
+      if (!pinned || (event.target instanceof Node && panel.current?.contains(event.target) === true)) return
+      swallowPress(event)
       hoverPreview.dismiss()
     }
-    document.addEventListener('keydown', close)
-    return () => document.removeEventListener('keydown', close)
-  }, [pinned])
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('pointerdown', away, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('pointerdown', away, true)
+    }
+  }, [up, pinned, key])
+  const read = (element: HTMLElement): void => {
+    if (!pinned) hoverPreview.pin(key, fitOf(element))
+  }
+  const hold = useCardHold(read, read)
   // With Text only a bare picture draws nothing, so there is nothing to hover or press.
   if (pin && choice === 'text' && children.type === CardPicture) return null
-  const fitOf = (element: HTMLElement) =>
-    hoverFit(element.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight })
   const press = (element: HTMLElement) => hoverPreview.pin(key, fitOf(element))
   const reasons = [...new Set(info?.reasons ?? [])]
   return (
@@ -165,6 +191,7 @@ export function HoverPicture({
       className={cn('flex min-w-0', pin && 'cursor-zoom-in', className)}
       data-slot="hover-target"
       data-pinned={pinned || undefined}
+      {...hold}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') hoverPreview.show(key, fitOf(event.currentTarget))
       }}
@@ -192,6 +219,7 @@ export function HoverPicture({
         ? null
         : createPortal(
             <span
+              ref={panel}
               role={pinned ? 'group' : undefined}
               aria-label={pinned ? 'Card preview' : undefined}
               data-slot="hover-picture"
@@ -203,6 +231,8 @@ export function HoverPicture({
               )}
               // The panel sits inside the wrapper in React's tree: its presses must not pin or unpin the card again.
               onClick={(event) => event.stopPropagation()}
+              onPointerDown={(event) => event.stopPropagation()}
+              onContextMenu={(event) => event.stopPropagation()}
               onKeyDown={(event) => event.stopPropagation()}
               style={{
                 left: shown.at.left,

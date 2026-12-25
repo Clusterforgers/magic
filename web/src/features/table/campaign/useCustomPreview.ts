@@ -10,6 +10,7 @@ import { KIND_WORDS, useTableContent } from './useBossAbilities'
 export interface CustomPreviewHandlers {
   'data-object-id': number
   onClick(event: MouseEvent<HTMLElement>): void
+  onContextMenu(event: MouseEvent<HTMLElement>): void
   onPointerEnter(event: PointerEvent<HTMLElement>): void
   onPointerLeave(): void
   onFocus(event: FocusEvent<HTMLElement>): void
@@ -18,7 +19,7 @@ export interface CustomPreviewHandlers {
 
 /**
  * Hover (mouse only) and focus show the custom card of `ability` of the boss `owner` in the card preview, leaving
- * hides it, a press pins it (a second press closes it); null without an ability. `all` are the boss's abilities, whose
+ * hides it, a press or a right click pins it; null without an ability. `all` are the boss's abilities, whose
  * phases a phase's preview lists.
  */
 export function useCustomPreview(
@@ -36,6 +37,10 @@ export function useCustomPreview(
   return {
     'data-object-id': id,
     onClick: (event) => preview.pin(id, anchorOf(event.currentTarget), undefined, shown()),
+    onContextMenu(event) {
+      event.preventDefault()
+      preview.pin(id, anchorOf(event.currentTarget), undefined, shown())
+    },
     onPointerEnter(event) {
       if (event.pointerType === 'mouse') preview.show(id, anchorOf(event.currentTarget), undefined, shown())
     },
