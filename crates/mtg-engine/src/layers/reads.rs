@@ -405,6 +405,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::SummoningSick
         | Pred::R114Enlisted
         | Pred::MilledThisTurn
+        | Pred::DiscardedThisTurn
         | Pred::DrawnThisTurn
         | Pred::LastDrawnThisTurn
         | Pred::HasAdventure
@@ -424,7 +425,6 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::CastFrom(_)
         | Pred::HasCounter(_)
         | Pred::CounterCount { .. }
-        | Pred::CanEnchantSource
         | Pred::XInCost
         | Pred::R6008PaidBySpent
         | Pred::PhyrexianInCost
@@ -484,6 +484,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::R114CouldTarget(who)
         | Pred::TargetsPlayer(who)
         | Pred::OwnedBy(who)
+        | Pred::ExiledBy(who)
         | Pred::ProtectedBy(who)
         | Pred::AttackingPlayer(who)
         | Pred::AttackingPlaneswalkerOf(who)
@@ -503,6 +504,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::DamagedThisTurnBy(who)
         | Pred::AttachedTo(who)
         | Pred::EnchantableBy(who)
+        | Pred::CanEnchant(who)
         | Pred::ManaFrom(who)
         | Pred::PairedWith(who)
         | Pred::SameCard(who)

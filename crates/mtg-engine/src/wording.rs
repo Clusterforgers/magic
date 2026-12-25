@@ -193,6 +193,7 @@ fn card_phrase(selector: &Selector) -> (String, String) {
 }
 
 /// [`phrase`], of `cards` when the zone they lie in is said elsewhere.
+#[allow(clippy::too_many_lines)]
 fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
     let (mut adjectives, mut nouns, mut tail) = (Vec::new(), Vec::new(), Vec::new());
     let (mut zone, mut yours, mut theirs, mut this) = (None, false, false, false);
@@ -225,6 +226,7 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::Not(inner) if negated(inner).is_some() => adjectives.extend(negated(inner)),
             Pred::EnteredThisTurn => tail.push("that entered this turn".to_owned()),
             Pred::SummoningSick => tail.push("with summoning sickness".to_owned()),
+            Pred::DiscardedThisTurn => tail.push("that was discarded this turn".to_owned()),
             Pred::MilledThisTurn => tail.push("that was milled this turn".to_owned()),
             Pred::DrawnThisTurn => tail.push("drawn this turn".to_owned()),
             Pred::LastDrawnThisTurn => tail.push("drawn last this turn".to_owned()),

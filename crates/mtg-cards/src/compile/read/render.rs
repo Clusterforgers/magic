@@ -3375,8 +3375,13 @@ impl Writer<'_> {
             Effect::Fight {
                 what: Ref::Triggering,
                 with,
+                excess_as: None,
             } => format!("that creature fights {}", self.object(with)?),
-            Effect::Fight { what, with } => {
+            Effect::Fight {
+                what,
+                with,
+                excess_as: None,
+            } => {
                 format!("{} fights {}", self.object(what)?, self.object(with)?)
             }
             Effect::Regenerate { what } => format!("regenerate {}", self.object(what)?),

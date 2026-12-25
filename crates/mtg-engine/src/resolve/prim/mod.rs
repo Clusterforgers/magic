@@ -23,6 +23,7 @@ mod cast_from_zone;
 mod change_targets;
 mod choose;
 mod choose_at_random;
+mod choose_secretly;
 mod choose_value;
 mod chooser_words;
 mod cle3_divide_damage;
@@ -490,6 +491,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::FlipCoin { .. } => flip_coin::run(cx, effect),
         Effect::Clash { .. } => w9b_clash::run(cx, effect),
         Effect::Vote { .. } => vote::run(cx, effect),
+        Effect::ChooseObjectsSecretly { .. } => choose_secretly::run(cx, effect),
         Effect::ChooseNumbers { .. } => dk27_numbers::run(cx, effect),
         Effect::ChooseWords { .. } => r376_choose_words::run(cx, effect),
         Effect::R112GuessNumber { .. } => r112_guess::run(cx, effect),
@@ -573,7 +575,7 @@ mod tests {
         {"VillainousChoice":{"who":"Opponents","first":[],"second":[]}},
         {"Either":{"first":[],"second":[]}},
         {"OneOf":{"options":[[],[],[]]}},
-        {"ChooseWords":{"words":["silence","snitch"],"secret":true}},
+        {"ChooseObjectsSecretly":{"from":"This","as":"chosen"}}, {"ChooseWords":{"words":["silence","snitch"],"secret":true}},
         {"R122NoteCounters":{"what":"This","as":"noted"}}, {"R115RevealContest":{"as":"winner"}}
     ]"#;
 
@@ -593,7 +595,7 @@ mod tests {
     #[test]
     fn the_capabilities_name_exactly_the_effects_that_run() {
         let effects: Vec<Effect> = serde_json::from_str(EFFECTS).unwrap();
-        assert_eq!(effects.len(), 190, "one sample for each variant of Effect");
+        assert_eq!(effects.len(), 191, "one sample for each variant of Effect");
         let game = state(
             vec![vec![], vec![]],
             vec![vec![creature("Bear", 2, 2)], vec![]],
@@ -815,6 +817,7 @@ mod tests {
         "Effect.VillainousChoice",
         "Effect.Either",
         "Effect.OneOf",
+        "Effect.ChooseObjectsSecretly",
         "Effect.ChooseWords",
         "Effect.R122NoteCounters",
         "Effect.R115RevealContest",

@@ -13,38 +13,17 @@
             "targets": [{ "what": "Opponent" }],
             "effects": [
               {
-                "Choose": {
+                "ChooseObjectsSecretly": {
+                  "who": { "Union": ["You", { "Target": 0 }] },
                   "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] },
-                  "as": "yours"
-                }
-              },
-              {
-                "Choose": {
-                  "who": { "Target": 0 },
-                  "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] },
-                  "as": "theirs"
-                }
-              },
-              {
-                "Reveal": {
-                  "what": {
-                    "Each": [
-                      { "AnyOf": [{ "Is": { "Bound": "yours" } }, { "Is": { "Bound": "theirs" } }] }
-                    ]
-                  }
+                  "as": "chosen"
                 }
               },
               {
                 "Sacrifice": {
                   "who": { "Target": 0 },
-                  "filter": [
-                    { "AnyOf": [{ "Is": { "Bound": "yours" } }, { "Is": { "Bound": "theirs" } }] }
-                  ],
-                  "count": {
-                    "Count": [
-                      { "AnyOf": [{ "Is": { "Bound": "yours" } }, { "Is": { "Bound": "theirs" } }] }
-                    ]
-                  }
+                  "filter": [{ "Is": { "Bound": "chosen" } }],
+                  "count": { "Count": [{ "Is": { "Bound": "chosen" } }] }
                 }
               }
             ]

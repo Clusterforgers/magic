@@ -72,7 +72,7 @@ number	slug	verdict	fault	fixed
 1712	acolyte_of_bahamut	right		
 1713	ed_e_lonesome_eyebot	edge	attacking creatures of teammates are not counted	fixed
 1714	gaddock_teeg	right		
-1716	valduk_keeper_of_the_flame	edge	no attachments are counted once it has left	left: clread13a
+1716	valduk_keeper_of_the_flame	edge	no attachments are counted once it has left	fixed in the engine: an ability on the stack reads what it names as it last was, attachments included
 1717	sphinx_ambassador	right		
 1718	calamity_bearer	right		
 1720	disa_the_restless	right		

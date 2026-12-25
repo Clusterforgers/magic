@@ -37,7 +37,8 @@
                   { "OwnedBy": "Opponents" },
                   { "HasCounter": { "Other": "ice" } }
                 ],
-                "from": "Exile"
+                "from": "Exile",
+                "spend_as": "SnowAsAnyColor"
               }
             }
           }

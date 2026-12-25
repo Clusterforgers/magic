@@ -61,17 +61,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }
             _ => continue,
         };
-        if let (Some(excess), DamageTarget::Object(id)) = (excess, target)
-            && let Some(lethal) = damage::lethal_for_excess(cx.state(), id, dealer.has_deathtouch())
-        {
-            // Damage that protection prevents is not dealt, so none of it is beyond lethal (CR 120.10).
-            let over = if !unpreventable
-                && crate::replace::protection_of(cx.state(), source.id, target).is_some()
-            {
-                0
-            } else {
-                amount.saturating_sub(lethal)
-            };
+        if let (Some(excess), DamageTarget::Object(id)) = (excess, target) {
+            let over = damage::beyond_lethal(
+                cx.state(),
+                (source.id, dealer.has_deathtouch()),
+                id,
+                (amount, *unpreventable),
+            );
             beyond = beyond.saturating_add(over);
             if excess.to.is_some() {
                 amount -= over;

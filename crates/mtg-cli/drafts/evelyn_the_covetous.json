@@ -28,7 +28,7 @@
           "Rule": {
             "rule": {
               "MayCast": {
-                "what": [{ "HasCounter": { "Other": "collection" } }],
+                "what": [{ "HasCounter": { "Other": "collection" } }, { "ExiledBy": "You" }],
                 "from": "Exile",
                 "play": true,
                 "once": true,

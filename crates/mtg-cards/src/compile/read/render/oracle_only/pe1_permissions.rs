@@ -353,6 +353,7 @@ fn mana_words(spend: SpendAs, cards: Cards) -> Vec<String> {
         SpendAs::AnyType => ("mana", "type"),
         SpendAs::AnyColor => ("mana", "color"),
         SpendAs::ColorlessAsAnyColor => ("colorless mana", "color"),
+        SpendAs::SnowAsAnyColor => ("mana from snow sources", "color"),
     };
     let spells: &[&str] = if cards.one {
         &["that spell", "it"]

@@ -10,10 +10,8 @@
         {
           "Triggered": {
             "when": {
-              "Batch": {
-                "DealsDamage": {
-                  "source": [{ "Not": { "Type": "Creature" } }, { "ControlledBy": "You" }]
-                }
+              "DealsDamage": {
+                "source": [{ "Not": { "Type": "Creature" } }, { "ControlledBy": "You" }]
               }
             },
             "effects": [{ "GainLife": { "amount": "Triggering" } }]

@@ -88,6 +88,7 @@ fn pool_mut(state: &mut GameState, id: PlayerId) -> Result<&mut ManaPool, Engine
 /// follow from the current state, which indicates an engine bug or a corrupt log.
 pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     mtg_core::halt::check();
+    crate::last_seen::before(state, event);
     // What the layers make of the permanents is read from the state, which this event changes.
     // The rules in force read the same things, so they go with the layers.
     let changes_layers = !crate::layers::leaves_alone(event)

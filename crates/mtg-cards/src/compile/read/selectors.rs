@@ -636,6 +636,9 @@ fn this_turn_suffix(r: &mut Reader<'_>) -> Option<Pred> {
     if r.words(super::w13b_mill_rad::W13B_MILLED_THIS_TURN) {
         return Some(Pred::MilledThisTurn);
     }
+    if r.words("that was discarded this turn") {
+        return Some(Pred::DiscardedThisTurn);
+    }
     if r.words("that has an Adventure") || r.words("that have an Adventure") {
         return Some(Pred::HasAdventure);
     }
@@ -842,6 +845,7 @@ fn suffix_text_main(pred: &Pred, form: Form) -> Option<String> {
         Pred::EnteredThisTurn => "that entered this turn".to_owned(),
         Pred::SummoningSick => "that has summoning sickness".to_owned(),
         Pred::MilledThisTurn => "that was milled this turn".to_owned(),
+        Pred::DiscardedThisTurn => "that was discarded this turn".to_owned(),
         Pred::DrawnThisTurn => "drawn this turn".to_owned(),
         Pred::LastDrawnThisTurn => "drawn last this turn".to_owned(),
         Pred::HasAdventure => "that has an Adventure".to_owned(),

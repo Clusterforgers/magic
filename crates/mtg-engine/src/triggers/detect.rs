@@ -65,6 +65,8 @@ pub(super) enum Happened {
     },
     /// A player lost the game (CR 104.3).
     R1043Lost { player: PlayerId },
+    /// The card of a permanent that left the battlefield arrived in the zone it went to.
+    Arrived { object: ObjectId, to: Zone },
     /// An object moved between zones.
     Moved {
         object: ObjectId,
@@ -648,6 +650,39 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
     })
 }
 
+/// The card of a permanent that moved, as it arrives in the zone it went to.
+const fn arrived(moved: &Happened) -> Option<Happened> {
+    match moved {
+        Happened::Moved {
+            object,
+            from: Zone::Battlefield,
+            to,
+            ..
+        } if !matches!(to, Zone::Battlefield) => Some(Happened::Arrived {
+            object: *object,
+            to: *to,
+        }),
+        _ => None,
+    }
+}
+
+/// Whether the pattern is of cards put into a zone from anywhere ("whenever a land card is put into your graveyard from
+/// anywhere"): that is no ability of what leaves the battlefield (CR 603.6c), so the card is judged as it lies in that
+/// zone, by the abilities there are once it does. A pattern that names an object ("~", "that creature") follows it from
+/// where it was.
+fn of_arrivals(pattern: &TriggerPattern) -> bool {
+    let TriggerPattern::ZoneChange {
+        what,
+        from: None,
+        to: Some(to),
+    } = pattern
+    else {
+        return false;
+    };
+    *to != ZoneKind::Battlefield
+        && !(what.0.iter()).any(|pred| matches!(pred, Pred::This | Pred::Is(_)))
+}
+
 /// What happened in `events`, in order. `pre` is the state before them and `post` the state after.
 /// Each attacker with the player it attacks, or the controller of the planeswalker it attacks (CR 508.3a).
 fn c10_pa_attacked_players(
@@ -682,7 +717,9 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
     for (at, event) in events.iter().enumerate() {
         let start = found.len();
         let look = Look::at(pre, post, events, at);
-        found.extend(moved(pre, event, post));
+        let moved = moved(pre, event, post);
+        found.extend(moved.as_ref().and_then(arrived));
+        found.extend(moved);
         found.extend(dk1c5_happened(pre, post, look.earlier, event));
         found.extend(dk26_unattached(pre, event));
         found.extend(r288_final_chapter::r288_happened(pre, event, post));
@@ -1863,11 +1900,28 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             let named = |kind: &Option<ZoneKind>, zone: Zone| {
                 kind.is_none_or(|kind| zone_kind(zone) == kind)
             };
+            // `Happened::Arrived` tells the ability of the cards a permanent becomes.
+            if *from == Zone::Battlefield && of_arrivals(pattern) {
+                return None;
+            }
             let reference = object(*moved)?;
             (named(left, *from) && named(entered, *to) && scope.selects(what, reference).ok()?)
                 .then(|| {
                     cle2_with_attached(cause(state, vec![Target::Object(reference)]), state, what)
                 })
+        }
+        (
+            TriggerPattern::ZoneChange { what, to, .. },
+            Happened::Arrived {
+                object: card,
+                to: zone,
+            },
+        ) => {
+            let reference = object(*card)?;
+            (of_arrivals(pattern)
+                && *to == Some(zone_kind(*zone))
+                && scope.selects(what, reference).ok()?)
+            .then(|| cause(state, vec![Target::Object(reference)]))
         }
         // A resolved spell moves with no cause; a countered one with `Countered`.
         (
@@ -3116,9 +3170,9 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
     match (pattern, happened) {
         // A batch among the patterns waits for the events together, the others for each event alone.
         (TriggerPattern::AnyOf(inner), _)
-            if inner
-                .iter()
-                .any(|member| matches!(member, TriggerPattern::Batch(_))) =>
+            if inner.iter().any(|member| {
+                matches!(member, TriggerPattern::Batch(_)) || of_each_source(member)
+            }) =>
         {
             inner
                 .iter()
@@ -3138,6 +3192,10 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
         (TriggerPattern::Batch(inner), Happened::Batch(members)) => {
             batch_causes(inner, members.iter(), scope)
         }
+        (one, Happened::Batch(members)) if of_each_source(one) => {
+            source_causes(one, members, scope)
+        }
+        (one, Happened::Damaged { .. }) if of_each_source(one) => Vec::new(),
         // The first damage of a turn to an object is the batch that holds the first event to it.
         (TriggerPattern::Nth { event, nth: 1 }, Happened::Batch(members))
             if matches!(&**event, TriggerPattern::Batch(inner)
@@ -3297,6 +3355,36 @@ fn about_targets(pattern: &TriggerPattern) -> bool {
         TriggerPattern::AnyOf(patterns) => patterns.iter().all(about_targets),
         _ => false,
     }
+}
+
+/// Whether the pattern is of a source that deals damage, whatever it deals it to: the damage one source deals at once is
+/// one event, however many players and permanents it is dealt to (CR 603.2c; the Blaze Commando and Tamanoa rulings). A
+/// pattern that names what is dealt the damage is an event of each of those.
+const fn of_each_source(pattern: &TriggerPattern) -> bool {
+    matches!(pattern, TriggerPattern::DealsDamage { to: None, .. })
+}
+
+/// The causes of a pattern `of_each_source` in the events of a batch: one for each source, its amount the damage in all.
+fn source_causes(pattern: &TriggerPattern, members: &[Happened], scope: &Scope<'_>) -> Vec<Cause> {
+    let mut sources: Vec<ObjectId> = Vec::new();
+    for member in members {
+        if let Happened::Damaged { source, .. } = member
+            && !sources.contains(source)
+        {
+            sources.push(*source);
+        }
+    }
+    let of = |one: ObjectId| {
+        let dealt = members.iter().filter(
+            move |member| matches!(member, Happened::Damaged { source, .. } if *source == one),
+        );
+        batch_causes(pattern, dealt, scope)
+    };
+    let mut found: Vec<Cause> = sources.into_iter().flat_map(of).collect();
+    for cause in &mut found {
+        cause.source = cause.dealers.first().copied();
+    }
+    found
 }
 
 /// The causes of the `members` of a batch that `inner` finds: one for each spell or ability that targets, else one for each

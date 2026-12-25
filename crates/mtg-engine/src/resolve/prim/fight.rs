@@ -1,5 +1,5 @@
 //! `Effect::Fight` (CR 701.14): each creature deals damage equal to its power to the other, once, if both are creatures
-//! on the battlefield.
+//! on the battlefield. The damage beyond lethal dealt to the second is kept under a name (CR 120.10).
 
 use mtg_cards::effect::Effect;
 use mtg_core::card::CardType;
@@ -11,7 +11,7 @@ use crate::combat::DamageTarget;
 use crate::damage::{self, Dealer};
 use crate::events::Event;
 use crate::object::ObjectRef;
-use crate::resolve::{Cx, ResolveError, Run};
+use crate::resolve::{Cx, LET, Next, ResolveError, Run};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -38,18 +38,34 @@ fn fighter(state: &GameState, object: ObjectRef) -> Option<Fighter> {
 ///
 /// A creature that is gone or no longer a creature makes the fight deal nothing, and a reference that names nobody (a
 /// target that was illegal, "up to one" chosen as none) is no fight. A creature fighting itself deals its damage to
-/// itself twice.
+/// itself twice. With `excess_as`, what the creatures `with` names are dealt beyond lethal is added up and kept under the
+/// name.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::Fight { what, with } = effect else {
+    let Effect::Fight {
+        what,
+        with,
+        excess_as,
+    } = effect
+    else {
         return Err(wrong_effect("Fight"));
     };
     let state = cx.state();
     let mut events: Vec<Event> = Vec::new();
+    let mut beyond = 0_u32;
     for first in cx.scope.objects(what)? {
         for second in cx.scope.objects(with)? {
             let (Some(a), Some(b)) = (fighter(state, first), fighter(state, second)) else {
                 continue;
             };
+            if excess_as.is_some() {
+                let deathtouch = Dealer::live(state, a.id).has_deathtouch();
+                beyond = beyond.saturating_add(damage::beyond_lethal(
+                    state,
+                    (a.id, deathtouch),
+                    b.id,
+                    (a.damage, false),
+                ));
+            }
             for (dealer, recipient, amount) in [(&a, &b, a.damage), (&b, &a, b.damage)] {
                 events.extend(damage::dealt_by(
                     state,
@@ -71,5 +87,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }
         }
     }
-    Ok(Run::events(events))
+    Ok(Run::Done {
+        events,
+        bound: excess_as
+            .iter()
+            .map(|name| (format!("{LET}{beyond}:{name}"), Vec::new()))
+            .collect(),
+        snapshots: Vec::new(),
+        next: Next::Sibling,
+    })
 }

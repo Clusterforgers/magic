@@ -1,0 +1,35 @@
+=== Johan: a creature that came after the ability attacks without tapping while Johan is untapped
+players 2
+at 5 0 Main1
+bf 0 Johan; Grizzly Bears; Island*4
+bf 1 Hill Giant
+hand 0 Ray of Command
+do
+until 5.Begin
+settle
+y
+settle
+cast Ray of Command > Hill Giant
+resolve
+until Att
+refuse attack Johan>1
+attack Grizzly Bears>1; Hill Giant>1
+untapped Grizzly Bears
+untapped Hill Giant
+=== Johan: tapped before attackers are declared, he spares none
+players 2
+at 5 0 Main1
+bf 0 Johan; Grizzly Bears; Island
+hand 0 Twiddle
+do
+until 5.Begin
+settle
+y
+settle
+cast Twiddle > Johan
+settle
+y
+opt 0
+until Att
+attack Grizzly Bears>1
+tapped Grizzly Bears

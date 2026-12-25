@@ -45,7 +45,7 @@ const C5_SZ_WHOLES: [(&str, &str); 15] = [
         "{T}: Create a 2/2 white and blue Knight creature token with vigilance. Activate only if you've cast two or more spells this turn.",
     ),
     (
-        r#"{"Triggered":{"when":{"Batch":{"DealsDamage":{"source":[{"Color":"Red"},{"ControlledBy":"You"}]}}},"effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}"#,
+        r#"{"Triggered":{"when":{"DealsDamage":{"source":[{"Color":"Red"},{"ControlledBy":"You"}]}},"effects":[{"PutCounters":{"on":"This","counter":"+1/+1"}}]}}"#,
         "Whenever a red source you control deals damage to one or more permanents and/or players, put a +1/+1 counter on ~.",
     ),
     (

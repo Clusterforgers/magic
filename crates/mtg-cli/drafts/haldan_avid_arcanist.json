@@ -12,7 +12,11 @@
           "Rule": {
             "rule": {
               "MayCast": {
-                "what": [{ "Not": { "Type": "Creature" } }, { "HasCounter": { "Other": "fetch" } }],
+                "what": [
+                  { "Not": { "Type": "Creature" } },
+                  { "HasCounter": { "Other": "fetch" } },
+                  { "ExiledBy": "You" }
+                ],
                 "from": "Exile",
                 "play": true,
                 "spend_as": "AnyColor"

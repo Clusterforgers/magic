@@ -42,7 +42,7 @@
                   "from": {
                     "Each": [
                       { "Subtype": "Aura" },
-                      "CanEnchantSource",
+                      { "CanEnchant": "This" },
                       { "OwnedBy": "You" },
                       { "Compare": { "stat": "ManaValue", "op": "Le", "to": "X" } },
                       { "In": "Hand" }

@@ -415,6 +415,7 @@ fn scope_of<'a>(
     if let Some(ability) = ability {
         snapshots.push(ability.snapshot());
         snapshots.extend(ability.cause().iter().flat_map(|c| c.snapshots.iter()));
+        snapshots.extend(&ability.attached);
     }
     // A modal ability announced the targets of the modes it chose, one mode after the other; inside a mode
     // `Target(0)` is that mode's first.

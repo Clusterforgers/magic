@@ -1,4 +1,4 @@
-//! Goal: `Pred::CanEnchantSource` holds for an Aura card in a hand exactly when its enchant ability lets it enchant the source ("an Aura card that could enchant this creature", CR 303.4), whoever controls the source.
+//! Goal: `Pred::CanEnchant` holds for an Aura card in a hand exactly when its enchant ability lets it enchant the source ("an Aura card that could enchant this creature", CR 303.4), whoever controls the source.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::refs::Selector;
@@ -49,7 +49,7 @@ fn an_aura_could_enchant_the_source_when_its_restriction_allows_it(
         .unwrap()
         .reference();
     let selector: Selector =
-        serde_json::from_str(r#"[{"Subtype":"Aura"},"CanEnchantSource"]"#).unwrap();
+        serde_json::from_str(r#"[{"Subtype":"Aura"},{"CanEnchant":"This"}]"#).unwrap();
     let scope = Scope::announcing(driver.state(), pid(0), source);
     assert_eq!(scope.selects(&selector, card).unwrap(), could);
     Ok(())

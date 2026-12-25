@@ -2591,9 +2591,10 @@ impl<'a> Scope<'a> {
                 .objects(named)?
                 .into_iter()
                 .any(|object| object == reference || self.as_it_left(object) == reference),
-            Pred::CanEnchantSource => {
-                crate::attach::legal_host_entering(state, reference.id, self.source.id)
-            }
+            Pred::CanEnchant(hosts) => self.objects(hosts)?.iter().any(|host| {
+                let here = (state.object(host.id)).is_some_and(|now| now.counter() == host.counter);
+                here && crate::attach::legal_host_entering(state, reference.id, host.id)
+            }),
             Pred::ManaFrom(makers) => {
                 let makers = self.objects(makers)?;
                 seen.zone == Zone::Stack
@@ -2748,6 +2749,9 @@ impl<'a> Scope<'a> {
                         *enlisted == reference.id && by.contains(enlisting)
                     })
             }
+            Pred::DiscardedThisTurn => state
+                .object(reference.id)
+                .is_some_and(|card| state.discarded_this_turn(card.owner(), reference.id)),
             Pred::MilledThisTurn => state.object_tallied(reference, None, Tally::W13bMilled) > 0,
             Pred::R117SurveilledBy(who) => self
                 .players(who)?
@@ -2806,6 +2810,12 @@ impl<'a> Scope<'a> {
             Pred::R114CouldTarget(spell) => self.r114_could_target(spell, reference)?,
             Pred::ControlledBy(who) => self.players(who)?.contains(&seen.controller),
             Pred::OwnedBy(who) => self.players(who)?.contains(&seen.owner),
+            Pred::ExiledBy(who) => {
+                let by = (state.object(reference.id))
+                    .filter(|card| card.counter() == reference.counter)
+                    .and_then(crate::object::GameObject::exiled_by);
+                by.is_some_and(|by| self.players(who).is_ok_and(|players| players.contains(&by)))
+            }
             Pred::ProtectedBy(who) => {
                 let players = self.players(who)?;
                 crate::battle::protector(state, reference.id)

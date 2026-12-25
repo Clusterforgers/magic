@@ -1,0 +1,88 @@
+=== Minimus Containment: the artifact is a Treasure and nothing else
+players 2
+at 5 0 Main1
+bf 0 Bonesplitter; Plains*3
+hand 0 Minimus Containment
+do
+cast Minimus Containment > Bonesplitter
+settle
+is Bonesplitter Artifact
+isnt Bonesplitter Equipment
+is Bonesplitter Treasure
+=== Papalymo: every opponent chooses before anyone sacrifices
+players 3
+at 5 0 Main1
+bf 0 Papalymo Totolymo; Mountain*5
+bf 1 Grizzly Bears; Runeclaw Bear
+bf 2 Hill Giant
+hand 0 Shock
+do
+cast Shock > p1
+settle
+act Papalymo Totolymo
+resolve
+ask choose-cards 1
+count 1 Grizzly Bears 1
+cards Runeclaw Bear
+settle
+count 1 Runeclaw Bear 0
+count 1 Grizzly Bears 1
+count 2 Hill Giant 0
+=== Nemata: a Saproling for each creature exiled instead of dying, made by an ability of its own
+players 2
+at 5 0 Main1
+bf 0 Nemata, Primeval Warden; Mountain*2
+bf 1 Llanowar Elves; Grizzly Bears
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+resolve
+order
+stack 2
+count 0 Saproling 0
+settle
+count 0 Saproling 2
+size exile 2
+=== Rest in Peace: what the players sacrifice at once is exiled at once
+players 3
+at 5 0 Main1
+bf 0 Rest in Peace; Ketramose, the New Dawn; Memnite; Swamp*2
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Innocent Blood
+lib 0 Forest*5
+do
+cast Innocent Blood
+resolve
+cards Memnite
+settle
+life 0 19
+=== Mardu Siegebreaker: the tokens enter at the same time, one attacking each opponent
+players 3
+at 5 0 Main1
+bf 0 Soul Warden; Llanowar Elves; Plains; Mountain; Swamp
+hand 0 Mardu Siegebreaker
+do
+cast Mardu Siegebreaker
+settle
+target Llanowar Elves
+settle
+until 5.Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Llanowar Elves 2
+=== Nemata: what the players sacrifice at once under her replacement is exiled at once
+players 3
+at 5 0 Main1
+bf 0 Nemata, Primeval Warden; Ketramose, the New Dawn; Memnite; Swamp*2
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Innocent Blood
+lib 0 Forest*5
+do
+cast Innocent Blood
+resolve
+cards Memnite
+settle
+life 0 19
+count 0 Saproling 2

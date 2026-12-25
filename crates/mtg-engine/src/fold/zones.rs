@@ -14,6 +14,7 @@ use crate::events::{Event, ZoneCause};
 use crate::keywords::OptionalKind;
 use crate::library::{Scried, Surveilled};
 use crate::object::{FaceDown, GameObject, ObjectKind, ObjectRef, PermanentState};
+use crate::rules::PlayedAs;
 use crate::state::{GameState, Tally};
 use crate::zones::{Placement, Zone};
 
@@ -111,6 +112,7 @@ pub(super) fn move_object(
     object.r110_foretell_cost = None;
     object.exiled_until = None;
     object.exiled_from_hand = None;
+    object.exiled_by = None;
     object.encoded_on = None;
     object.haunting = None;
     object.r707_kept = None;
@@ -442,7 +444,7 @@ fn land_played(
     if from != Zone::Hand(player) {
         state.tally(player, Tally::R5522PlayedNotFromHand);
     }
-    note_permission_used(state, player, object, from, None);
+    note_permission_used(state, player, object, from, PlayedAs::Land);
     move_object(state, object, Zone::Battlefield, Placement::Top)?;
     set_controller(state, object, player);
     if let Some(permanent) = state
@@ -522,14 +524,14 @@ fn note_permission_used(
     player: PlayerId,
     object: ObjectId,
     from: Zone,
-    way: Option<CastWay>,
+    kind: PlayedAs,
 ) {
     if let Some((source, covered)) =
-        crate::rules::c11b_once_source(state, player, object, from, way)
+        crate::rules::c11b_once_source(state, player, object, from, kind)
     {
         state.tally_object(source, None, Tally::C11bOnceUsed(covered));
     }
-    if let Some(key) = crate::rules::r5503_limit_use(state, player, object, from) {
+    if let Some(key) = crate::rules::r5503_limit_use(state, player, object, from, kind) {
         *state.p158_limit_uses.entry(key).or_default() += 1;
     }
 }
@@ -596,7 +598,7 @@ fn spell_cast(
     let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
     // Read before the tally below closes a permission that works once each turn.
     let riders = crate::rules::r401_cast_riders(state, player, object, from, choices.way);
-    note_permission_used(state, player, object, from, choices.way);
+    note_permission_used(state, player, object, from, PlayedAs::Spell(choices.way));
     // The tax counts casts from the command zone (CR 903.8).
     state.commanders.cast(object, from);
     state.satchels.cast(object, from);
@@ -715,20 +717,14 @@ fn link_haunting(state: &mut GameState, card: ObjectId, cause: &ZoneCause) {
     }
 }
 
-/// The card that moved and those of a merged permanent (`apart`) that went to exile with it (CR 729.3) wait for what brings
-/// them back: a permanent that leaves, or a new monarch.
+/// The card that moved and those of a merged permanent (`apart`) that went to exile with it (CR 729.3) keep who exiled them
+/// and wait for what brings them back: a permanent that leaves, or a new monarch.
 fn wait_in_exile(
     state: &mut GameState,
     (moved, apart): (ObjectId, &[ObjectId]),
     cause: ZoneCause,
     from: Zone,
 ) {
-    if !matches!(
-        cause,
-        ZoneCause::ExiledUntil { .. } | ZoneCause::ExiledUntilMonarch { .. }
-    ) {
-        return;
-    }
     let with_it = apart.iter().copied().filter(|id| {
         state
             .objects
@@ -736,7 +732,16 @@ fn wait_in_exile(
             .is_some_and(|card| card.zone == Zone::Exile)
     });
     let cards: Vec<ObjectId> = std::iter::once(moved).chain(with_it).collect();
+    // The spell or ability that resolves exiles them for its controller.
+    let by = (state.resolving.as_ref())
+        .and_then(|resolving| state.object(resolving.object))
+        .map(GameObject::controller);
     for card in cards {
+        if let Some(card) = state.objects.get_mut(&card)
+            && card.zone == Zone::Exile
+        {
+            card.exiled_by = by;
+        }
         match cause {
             ZoneCause::ExiledUntil { by } => exiled_until(state, card, by, from),
             ZoneCause::ExiledUntilMonarch { by } => {
@@ -805,8 +810,12 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 .get(object)
                 .map_or_else(Vec::new, crate::merged::cards_apart);
             let r110_kept = crate::r110_foretell::r110_kept_cost(state, *cause, *object);
+            let discarder = put_after_discard(state, *object, (*from, *to));
             move_object(state, *object, *to, Placement::Top)?;
             crate::r110_foretell::r110_keep(state, *object, r110_kept);
+            if let Some(player) = discarder {
+                tally_discarded_card(state, player, *object);
+            }
             if *cause == ZoneCause::Discarded
                 && let Zone::Hand(player) = *from
             {
@@ -952,18 +961,41 @@ fn w13b_tally_milled(state: &mut GameState, id: ObjectId) {
     }
 }
 
-/// Counts the card `id` among the discards of `player` this turn when it lies in a graveyard (mayhem, CR 702.190a), and
-/// the player's discards, wherever the card is later.
+/// Counts the player's discards this turn, wherever the card is later, and the card `id` as one of them (mayhem, CR
+/// 702.190a).
 fn tally_discard(state: &mut GameState, player: PlayerId, id: ObjectId) {
     state.tally(player, Tally::Discarded);
     state.log_event(mtg_cards::value::TallyEvent::Discarded, player, id);
+    tally_discarded_card(state, player, id);
+}
+
+/// Counts the card itself as discarded by `player` this turn, in a graveyard or in the exile its madness sent it to.
+fn tally_discarded_card(state: &mut GameState, player: PlayerId, id: ObjectId) {
     let lies_there = state
         .object(id)
-        .filter(|card| matches!(card.zone(), Zone::Graveyard(_)))
+        .filter(|card| matches!(card.zone(), Zone::Graveyard(_) | Zone::Exile))
         .map(GameObject::reference);
     if let Some(reference) = lies_there {
         state.tally_object(reference, Some(player), Tally::Discarded);
     }
+}
+
+/// The player who discarded the card this turn when its own ability now puts it from exile into a graveyard: a card
+/// whose madness was not used is still a card discarded this turn (CR 702.35b).
+fn put_after_discard(state: &GameState, id: ObjectId, way: (Zone, Zone)) -> Option<PlayerId> {
+    let (Zone::Exile, Zone::Graveyard(_)) = way else {
+        return None;
+    };
+    let resolving = state.object(state.resolving()?.object)?;
+    if resolving.ability()?.source().id != id {
+        return None;
+    }
+    let card = state.object(id)?.reference();
+    state
+        .players()
+        .iter()
+        .map(crate::player::Player::id)
+        .find(|player| state.object_tallied(card, Some(*player), Tally::Discarded) > 0)
 }
 
 /// Sets how a permanent that an effect put onto the battlefield entered: tapped or not, under whose control.
@@ -1175,6 +1207,12 @@ fn leave_game(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
     state.combat.permanent_left(id);
     // An emblem that would end with the turn is gone already and ends no second time.
     state.r6051_emblems.retain(|other| *other != id);
+    // Its stickers go with it, and a card face down in an Attraction or Contraption deck leaves the deck.
+    if state.un34.on.contains_key(&id) {
+        state.un34.on.remove(&id);
+    }
+    crate::un33_attractions::fold_left(state, id, object.zone);
+    crate::p170b_contraptions::fold_left(state, id, object.zone);
     let owner = object.owner;
     // A scheme that leaves is no longer in motion.
     if let Ok(player) = player_mut(state, owner)

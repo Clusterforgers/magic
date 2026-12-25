@@ -1305,8 +1305,10 @@ pub(crate) struct Cast {
     pub(crate) opens_no_zone: bool,
     /// What a spell cast through it gets.
     pub(crate) riders: Vec<CastRider>,
-    /// At most this many of the `only` objects may be cast or played through it within the turn.
+    /// At most this many of the `only` objects may be cast or played through it while it lasts.
     pub(crate) limit: Option<u32>,
+    /// The effect that gives it; none for one an ability of the source holds.
+    pub(crate) effect: Option<EffectId>,
 }
 
 impl Cast {
@@ -1389,13 +1391,14 @@ impl Cast {
                     == 0)
     }
 
-    /// What tells the permissions of one source apart: the cards it covers, 0 for every card ("you may play a land and
-    /// cast a permanent spell of each permanent type from your graveyard").
+    /// What tells the permissions of one source apart: the effect that gives it (each resolution gives one of its own), or
+    /// for a static one the cards it covers, 0 for every card ("you may play a land and cast a permanent spell of each
+    /// permanent type from your graveyard").
     fn mp4_covered(&self) -> u64 {
-        if self.what.is_empty() {
-            0
-        } else {
-            crate::hash::stable_hash(&self.what)
+        match self.effect {
+            Some(effect) => crate::hash::stable_hash(&(effect, &self.what)),
+            None if self.what.is_empty() => 0,
+            None => crate::hash::stable_hash(&self.what),
         }
     }
 
@@ -1404,24 +1407,23 @@ impl Cast {
         (self.source, self.mp4_covered())
     }
 
-    /// Whether a permission with a limit has room for another card while it lasts (its uses counted by its source and
-    /// the first object it names, over every turn it spans). Any other permission always has.
+    /// Whether a permission with a limit has room for another card while it lasts, over every turn it spans. Any other
+    /// permission always has.
     pub(crate) fn r5503_open(&self, state: &GameState) -> bool {
         self.limit.is_none_or(|limit| {
-            let key = self.r5503_key();
-            state.p158_limit_uses.get(&key).copied().unwrap_or(0) < limit
+            let used = state.p158_limit_uses.get(&self.limit_key());
+            used.copied().unwrap_or(0) < limit
         })
     }
 
-    /// What keys the uses of a limited permission: its source, the first object it names, else its source, and the cards
-    /// it covers, so the permissions of "for each nonland card type, you may cast a spell of that type" count apart.
-    fn r5503_key(&self) -> LimitKey {
-        let first = self.only.as_ref().and_then(|only| only.first().copied());
-        (
-            self.source,
-            first.unwrap_or(self.source),
-            self.mp4_covered(),
-        )
+    /// What keys the uses of a limited permission.
+    fn limit_key(&self) -> LimitKey {
+        (self.effect, self.source, self.mp4_covered())
+    }
+
+    /// Whether its uses are counted: it works once each turn or for a number of cards.
+    const fn counted(&self) -> bool {
+        self.once || self.limit.is_some()
     }
 
     /// Whether the permission lets `player` play the land `card` from the zone it is in.
@@ -1612,6 +1614,7 @@ impl RulesInForce {
                         opens_no_zone: false,
                         riders: Vec::new(),
                         limit: None,
+                        effect: None,
                     });
                 }
                 return;
@@ -1645,6 +1648,7 @@ impl RulesInForce {
                 opens_no_zone: false,
                 riders: Vec::new(),
                 limit: None,
+                effect: None,
             });
         }
     }
@@ -2083,6 +2087,7 @@ impl RulesInForce {
                 if let Some(source) = source {
                     self.casts.push(Cast {
                         limit: *limit,
+                        effect: None,
                         riders: riders.clone(),
                         opens_no_zone: *any_cast,
                         controller,
@@ -2127,6 +2132,7 @@ impl RulesInForce {
                             opens_no_zone: false,
                             riders: Vec::new(),
                             limit: None,
+                            effect: None,
                         });
                     }
                 }
@@ -3041,9 +3047,13 @@ impl Drop for Gathering {
 /// Gathers the rules in force in `state`.
 fn gather(state: &GameState) -> RulesInForce {
     let mut found = RulesInForce::default();
-    each_rule(state, |rule, controller, source, held| {
+    each_rule(state, |rule, controller, source, effect| {
+        let before = found.casts.len();
         found.put(rule, controller, source);
-        if let (true, Some(source), Rule::SpellCost { .. }) = (held, source, rule) {
+        for cast in &mut found.casts[before..] {
+            cast.effect = effect;
+        }
+        if let (None, Some(source), Rule::SpellCost { .. }) = (effect, source, rule) {
             found
                 .static_spell_costs
                 .push((rule.clone(), controller, source));
@@ -3062,9 +3072,12 @@ pub(crate) fn rules_by_source(state: &GameState) -> Vec<(Rule, PlayerId, Option<
     found
 }
 
-/// Calls `found` with each rule in force in `state`, its controller, its source and whether an ability of the source
-/// holds it (a static rule, not an effect's).
-fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<ObjectRef>, bool)) {
+/// Calls `found` with each rule in force in `state`, its controller, its source and the effect that made it: none for a
+/// static rule, which an ability of the source holds.
+fn each_rule(
+    state: &GameState,
+    mut found: impl FnMut(&Rule, PlayerId, Option<ObjectRef>, Option<EffectId>),
+) {
     for effect in state
         .rule_effects()
         .iter()
@@ -3079,9 +3092,14 @@ fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<Ob
         {
             let players: Vec<PlayerId> = attacked.iter().chain(or_attacked).copied().collect();
             let now = crate::later_arrivals::rule_now(state, rule, group, &players);
-            found(&now, effect.controller, effect.source, false);
+            found(&now, effect.controller, effect.source, Some(effect.id));
         } else {
-            found(&effect.rule, effect.controller, effect.source, false);
+            found(
+                &effect.rule,
+                effect.controller,
+                effect.source,
+                Some(effect.id),
+            );
         }
     }
     if !state.rules_possible {
@@ -3136,7 +3154,7 @@ fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<Ob
                     continue;
                 }
                 if let Ok(lowered) = lower_rule(&scope, rule) {
-                    found(&lowered, controller, Some(object.reference()), true);
+                    found(&lowered, controller, Some(object.reference()), None);
                 }
             }
         }
@@ -3589,6 +3607,9 @@ pub(crate) fn fold_expired(state: &mut GameState, id: EffectId) -> Result<(), En
     if state.rule_effects.len() == before {
         return Err(invalid(format!("unknown rule {id:?}")));
     }
+    state
+        .p158_limit_uses
+        .retain(|(effect, ..), _| *effect != Some(id));
     Ok(())
 }
 
@@ -4117,7 +4138,7 @@ pub(crate) fn ep24_spend_as(
             match spend_as {
                 SpendAs::AnyType => return SpendAs::AnyType,
                 SpendAs::AnyColor => found = SpendAs::AnyColor,
-                SpendAs::Normal | SpendAs::ColorlessAsAnyColor => {}
+                SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => {}
             }
         }
     }
@@ -4524,8 +4545,8 @@ fn r305c_cast_anyway(state: &GameState, player: PlayerId, card: &GameObject) -> 
 /// What the uses of a permission that works once each turn are counted by: its source and the cards it covers.
 pub(crate) type OnceKey = (ObjectRef, u64);
 
-/// What the uses of a limited permission are counted by: its source, the first object it names and the cards it covers.
-pub(crate) type LimitKey = (ObjectRef, ObjectRef, u64);
+/// What the uses of a limited permission are counted by: the effect that gives it, its source and the cards it covers.
+pub(crate) type LimitKey = (Option<EffectId>, ObjectRef, u64);
 
 /// The permissions to cast cards in force: the one place a cast reads them (`ways`).
 pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
@@ -4547,85 +4568,112 @@ pub(crate) fn may_use_once_permission(state: &GameState, events: &[crate::events
         && cast_permissions(state).iter().any(|cast| cast.once)
 }
 
-/// The source and key of the limited permission a cast or land play of `card` by `player` from `from` uses up: the first
-/// permission with a limit that covers it, when no permission without one for that zone does. None for a card from a
-/// hand or the command zone.
+/// How a card leaves its zone to be played: what tells the permission it goes through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PlayedAs {
+    /// Played as a land.
+    Land,
+    /// Cast, in the way chosen; none for its mana cost.
+    Spell(Option<mtg_cards::value::CastWay>),
+}
+
+/// Whether a cast for `way` works in any zone the card can be cast from for its mana cost, so it goes through the
+/// permission that opens the zone: the mana cost itself, an alternative cost of the card and the keywords that name no zone.
+fn opened_with_its_zone(way: Option<mtg_cards::value::CastWay>) -> bool {
+    way.is_none_or(|way| {
+        way == mtg_cards::value::CastWay::Alternative
+            || crate::mp1_ways_anywhere::open_anywhere(way)
+    })
+}
+
+/// The permission whose use the play of `card` by `player` from `from` counts: the first that covers it as it is played,
+/// when each one that does counts its uses. A land goes through a permission to play cards, a cast for the mana cost or a
+/// cost of the card that works in every zone (`mp1_ways_anywhere`: dash, evoke, face down) through one that opens the zone
+/// (neither from the player's own hand or a command zone), a free cast through a free one, and a cast for the cost a
+/// permission puts in place of the mana cost through the first with such a cost, which is the way that cast takes
+/// (`ways::rather_way`). None for a way that names its zone itself (flashback).
+fn counted_permission(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    from: Zone,
+    kind: PlayedAs,
+) -> Option<&Cast> {
+    use mtg_cards::value::CastWay;
+    let casts = cast_permissions(state);
+    let zone = crate::resolve::zone_kind(from);
+    let away = !cle3_starts_at_home(player, from);
+    let laid = match kind {
+        PlayedAs::Spell(Some(CastWay::FaceDown)) => crate::face_down::laid_down(state, card),
+        _ => None,
+    };
+    let judged = laid.as_ref().unwrap_or(state);
+    let card = judged.object(card)?;
+    let covering = casts
+        .iter()
+        .filter(|cast| cast.covers(judged, player, card));
+    let through = match kind {
+        PlayedAs::Land if away => {
+            first_uncounted(covering.filter(|cast| cast.play && cast.from == Some(zone)))
+        }
+        PlayedAs::Spell(Some(CastWay::Free)) => first_uncounted(covering.filter(|cast| cast.free)),
+        PlayedAs::Spell(way) => {
+            let covering: Vec<&Cast> = covering.collect();
+            let rather = covering
+                .iter()
+                .copied()
+                .find(|cast| way == Some(CastWay::Alternative) && cast.instead.is_some());
+            if rather.is_some() {
+                rather
+            } else if away && opened_with_its_zone(way) {
+                first_uncounted(
+                    covering
+                        .into_iter()
+                        .filter(|cast| cast.adds_to_printed(zone)),
+                )
+            } else {
+                None
+            }
+        }
+        PlayedAs::Land => None,
+    }?;
+    through.counted().then_some(through)
+}
+
+/// The first of `covering` that counts no uses, else the first of them.
+fn first_uncounted<'a>(covering: impl Iterator<Item = &'a Cast>) -> Option<&'a Cast> {
+    covering.min_by_key(|cast| cast.counted())
+}
+
+/// The key of the limited permission the play of `card` by `player` from `from` uses up (`counted_permission`).
 pub(crate) fn r5503_limit_use(
     state: &GameState,
     player: PlayerId,
     card: ObjectId,
     from: Zone,
+    kind: PlayedAs,
 ) -> Option<LimitKey> {
-    if cle3_starts_at_home(player, from) {
-        return None;
-    }
-    let card = state.object(card)?;
-    let zone = crate::resolve::zone_kind(from);
-    let covering: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|cast| cast.from == Some(zone) && cast.covers(state, player, card))
-        .collect();
-    if covering.iter().any(|cast| cast.limit.is_none()) {
-        return None;
-    }
-    covering.first().map(|cast| cast.r5503_key())
+    counted_permission(state, player, card, from, kind)
+        .filter(|cast| cast.limit.is_some())
+        .map(Cast::limit_key)
 }
 
-/// The key of the permission that works once each turn which a cast of `card` by `player` from `from` for `way` uses
-/// up: a cast for the mana cost or face down from a zone other than a hand or the command zone that no other permission for that zone
-/// covers, through the first such permission that covers it; a free cast as `r5503_free_once_source` finds it. None for any
-/// other cast.
+/// The key of the permission that works once each turn which the play of `card` by `player` from `from` uses up
+/// (`counted_permission`).
 pub(crate) fn c11b_once_source(
     state: &GameState,
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    way: Option<mtg_cards::value::CastWay>,
+    kind: PlayedAs,
 ) -> Option<OnceKey> {
-    if way == Some(mtg_cards::value::CastWay::Alternative) {
-        return r400_rather_once_source(state, player, card);
-    }
-    if way == Some(mtg_cards::value::CastWay::Free) {
-        return r5503_free_once_source(state, player, card);
-    }
-    let down = way == Some(mtg_cards::value::CastWay::FaceDown);
-    if way.is_some() && !down || cle3_starts_at_home(player, from) {
-        return None;
-    }
-    let view = down
-        .then(|| crate::face_down::laid_down(state, card))
-        .flatten();
-    let judged = view.as_ref().unwrap_or(state);
-    let card = judged.object(card)?;
-    let zone = crate::resolve::zone_kind(from);
-    let covering: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|cast| cast.adds_to_printed(zone) && cast.covers(judged, player, card))
-        .collect();
-    if covering.iter().any(|cast| !cast.once) {
-        return None;
-    }
-    covering.first().map(|cast| cast.mp4_once_key())
+    counted_permission(state, player, card, from, kind)
+        .filter(|cast| cast.once)
+        .map(Cast::mp4_once_key)
 }
 
-/// The key of the permission that works once each turn which a free cast of `card` by `player` uses up: the first free
-/// permission that covers the card, when every free one that does works once each turn; none otherwise.
-fn r5503_free_once_source(state: &GameState, player: PlayerId, card: ObjectId) -> Option<OnceKey> {
-    let card = state.object(card)?;
-    let covering: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|cast| cast.free && cast.covers(state, player, card))
-        .collect();
-    if covering.iter().any(|cast| !cast.once) {
-        return None;
-    }
-    covering.first().map(|cast| cast.mp4_once_key())
-}
-
-/// The riders a cast of `card` by `player` from `from` for `way` takes from the permission it goes through: a cast for the
-/// mana cost or face down from a zone other than a hand or the command zone, a free cast, or a cast for the cost a permission puts in
-/// place of the mana cost goes through the first permission that covers it, one that works once each turn after the others (as [`c11b_once_source`] counts it). None for any other
-/// cast.
+/// The riders a cast of `card` by `player` from `from` for `way` takes from the permission it goes through, found as
+/// `counted_permission` does: one whose uses are counted comes after the others.
 pub(crate) fn r401_cast_riders(
     state: &GameState,
     player: PlayerId,
@@ -4637,7 +4685,7 @@ pub(crate) fn r401_cast_riders(
     // A cast for the cost a permission puts in place of the mana cost (Glimpse the Cosmos) takes that permission's riders.
     let rather = way == Some(mtg_cards::value::CastWay::Alternative);
     let down = way == Some(mtg_cards::value::CastWay::FaceDown);
-    if (way.is_some() && !free && !rather && !down) || cle3_starts_at_home(player, from) {
+    if (!free && !opened_with_its_zone(way)) || cle3_starts_at_home(player, from) {
         return Vec::new();
     }
     let view = down
@@ -4648,37 +4696,42 @@ pub(crate) fn r401_cast_riders(
         return Vec::new();
     };
     let zone = crate::resolve::zone_kind(from);
-    let mut covering: Vec<&Cast> = cast_permissions(state)
+    let opening: Vec<&Cast> = cast_permissions(state)
         .iter()
         .filter(|cast| {
-            !cast.opens_no_zone
-                && cast.from == Some(zone)
-                && (if free {
-                    cast.free
-                } else if rather {
-                    cast.rather.is_some() || cast.instead.is_some()
-                } else {
-                    cast.adds_to_printed(zone)
-                })
-                && cast.covers(judged, player, card)
+            !cast.opens_no_zone && cast.from == Some(zone) && cast.covers(judged, player, card)
         })
         .collect();
-    covering.sort_by_key(|cast| cast.once);
+    let with_cost = |cast: &Cast| cast.rather.is_some() || cast.instead.is_some();
+    // A card's own alternative cost goes through the permission that opens the zone.
+    let rather = rather && opening.iter().any(|cast| with_cost(cast));
+    let mut covering: Vec<&Cast> = opening
+        .into_iter()
+        .filter(|cast| {
+            if free {
+                cast.free
+            } else if rather {
+                with_cost(cast)
+            } else {
+                cast.adds_to_printed(zone)
+            }
+        })
+        .collect();
+    covering.sort_by_key(|cast| cast.counted());
     covering.first().map_or_default(|cast| cast.riders.clone())
 }
 
-/// Whether `player` may spend colorless mana as though it were mana of any color to cast `spell` from the zone it is in: a
-/// permission that covers it says so (CR 609.4b).
-pub(crate) fn en1_colorless_as_any(
+/// Whether a permission that lets `player` cast `spell` from the zone it is in says that some of the mana is spent as
+/// `spend_as` says (`ColorlessAsAnyColor`, `SnowAsAnyColor`; CR 609.4b).
+pub(crate) fn permission_spends_as(
     state: &GameState,
     player: PlayerId,
     spell: &GameObject,
+    spend_as: SpendAs,
 ) -> bool {
     let zone = crate::resolve::zone_kind(spell.zone());
     cast_permissions(state).iter().any(|cast| {
-        cast.spend_as == SpendAs::ColorlessAsAnyColor
-            && cast.from == Some(zone)
-            && cast.covers(state, player, spell)
+        cast.spend_as == spend_as && cast.from == Some(zone) && cast.covers(state, player, spell)
     })
 }
 
@@ -4700,19 +4753,8 @@ pub(crate) fn en1_land_riders(
         .iter()
         .filter(|cast| cast.play && cast.from == Some(zone) && cast.covers(state, player, card))
         .collect();
-    covering.sort_by_key(|cast| (cast.once, !cast.riders.is_empty()));
+    covering.sort_by_key(|cast| (cast.counted(), !cast.riders.is_empty()));
     covering.first().map_or_default(|cast| cast.riders.clone())
-}
-
-/// The key of the permission that works once each turn whose cost a cast of `card` by `player` for an alternative cost
-/// pays: the first permission that covers the card with a cost in place of the mana cost, which is the way that cast
-/// takes (`ways::rather_way`); none when that permission works every time.
-fn r400_rather_once_source(state: &GameState, player: PlayerId, card: ObjectId) -> Option<OnceKey> {
-    let card = state.object(card)?;
-    let rather = cast_permissions(state)
-        .iter()
-        .find(|cast| cast.instead.is_some() && cast.covers(state, player, card))?;
-    rather.once.then(|| rather.mp4_once_key())
 }
 
 /// The taxes on blocking in force: the one place the block declaration reads this rule (`block_tax`).

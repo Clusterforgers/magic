@@ -13,7 +13,7 @@
               {
                 "Move": {
                   "what": {
-                    "Each": [{ "OwnedBy": "You" }, { "ArrivedFrom": "Hand" }, { "In": "Graveyard" }]
+                    "Each": [{ "OwnedBy": "You" }, "DiscardedThisTurn", { "In": "Graveyard" }]
                   },
                   "to": "Hand"
                 }

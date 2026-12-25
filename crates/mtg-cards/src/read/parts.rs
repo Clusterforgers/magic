@@ -555,6 +555,9 @@ fn permission_terms(ctx: &Ctx, permission: &CastPermission) -> String {
         SpendAs::ColorlessAsAnyColor => {
             terms += ", spending colorless mana as though it were mana of any color";
         }
+        SpendAs::SnowAsAnyColor => {
+            terms += ", spending mana from snow sources as though it were mana of any color";
+        }
     }
     if permission.flash {
         terms += " as though it had flash";

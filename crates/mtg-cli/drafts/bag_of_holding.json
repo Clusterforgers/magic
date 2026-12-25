@@ -10,7 +10,16 @@
         {
           "Triggered": {
             "when": { "Discarded": { "by": "You" } },
-            "effects": [{ "Exile": { "what": "Triggering" } }]
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Triggering", "selector": [{ "In": "Graveyard" }] }
+                  },
+                  "then": [{ "Exile": { "what": "Triggering" } }]
+                }
+              }
+            ]
           }
         },
         {

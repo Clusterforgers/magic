@@ -1,6 +1,6 @@
-451	mardu_siegebreaker	edge	tokens are made one opponent at a time	left
+451	mardu_siegebreaker	edge	tokens are made one opponent at a time	fixed
 452	orcrist_goblin_cleaver	right		Verified
-453	breaching_dragonstorm	edge	reads the mana value of the card, not of the spell cast	left
+453	breaching_dragonstorm	edge	reads the mana value of the card, not of the spell cast	fixed
 454	leyline_of_the_void	right		
 455	ozai_the_phoenix_king	right		
 456	neyali_suns_vanguard	wrong	"you attacked with a token" counts any player's attack	fixed
@@ -16,11 +16,11 @@
 466	the_mending_of_dominaria	right		
 467	white_lotus_tile	right		
 468	detection_tower	right		
-469	the_second_doctor	edge	the restriction starts with an upkeep trigger instead of from the start of the turn	left
+469	the_second_doctor	edge	the restriction starts with an upkeep trigger instead of from the start of the turn	fixed
 470	rose_room_treasurer	right		
 471	sephiroth_fallen_hero	right		
 472	shadow_of_the_second_sun	right		
-473	syncopate	edge	the exile shield stays when the counter fails	left
+473	syncopate	edge	the exile shield stays when the counter fails	fixed
 474	nibelheim_aflame	right		
 475	guild_artisan	right		
 476	haunting_voyage	right		Verified
@@ -31,7 +31,7 @@
 481	extinguisher_battleship	right		
 482	bonny_pall_clearcutter	right		
 483	transmute_artifact	right		
-484	papalymo_totolymo	edge	the opponents sacrifice one after another	left
+484	papalymo_totolymo	edge	the opponents sacrifice one after another	fixed
 485	kefka_dancing_mad	wrong	the exiled cards are never cast (a stale name); life is lost between the casts, not after all of them	fixed
 486	flow_state	right		
 487	shadow_of_the_goblin	right		
@@ -89,9 +89,9 @@
 539	selvalas_stampede	right		
 540	vonas_hunger	right		
 541	stonehewer_giant	right		
-542	vesuvan_duplimancy	edge	no token once the spell or its target has left	left
+542	vesuvan_duplimancy	edge	no token once the spell or its target has left	fixed
 543	muxus_goblin_grandee	right		
-544	molten_psyche	edge	the players discard and draw one after another	left
+544	molten_psyche	edge	the players discard and draw one after another	fixed
 545	inquisitors_flail	right		
 546	mana_echoes	edge	shares any subtype, not a creature type	fixed
 547	bottle_cap_blast	right		
@@ -103,7 +103,7 @@
 553	children_of_korlis	right		
 554	nahiris_lithoforming	right		
 555	demonic_junker	right		
-556	bag_of_holding	edge	a card already in exile by madness may be marked	left
+556	bag_of_holding	edge	a card already in exile by madness may be marked	fixed
 557	cori_steel_cutter	right		
 558	shared_summons	right		Verified
 559	rug_of_smothering	right		

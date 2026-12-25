@@ -52,7 +52,7 @@ number	slug	verdict	fault	fixed
 969	summoning_materia	right		
 971	sword_coast_sailor	right		
 972	vision_of_love	right		
-973	mighty_servant_of_leuk_o	edge	counts every crewing of the turn, not this one	left
+973	mighty_servant_of_leuk_o	edge	counts every crewing of the turn, not this one	fixed
 974	katilda_dawnhart_martyr_katildas_rising_dawn	right		
 975	kindred_charge	edge	haste is a copiable value of the tokens	fixed
 976	whisperwood_elemental	right		
@@ -116,7 +116,7 @@ number	slug	verdict	fault	fixed
 1037	jolted_awake	right		
 1039	jhoira_of_the_ghitu	right		
 1040	shaman_of_forgotten_ways	right		
-1041	yusri_fortunes_flame	edge	flips and their results are interleaved	left
+1041	yusri_fortunes_flame	edge	flips and their results are interleaved	fixed
 1042	the_peregrine_dynamo	right		
 1043	arcum_dagsson	right		
 1044	kimahri_valiant_guardian	right		
@@ -130,7 +130,7 @@ number	slug	verdict	fault	fixed
 1052	command_the_dreadhorde	right		
 1054	vivien_monsters_advocate	right		
 1055	requiem_monolith	right		
-1056	ochre_jelly	edge	the token gets its counters after it entered	left
+1056	ochre_jelly	edge	the token gets its counters after it entered	fixed
 1057	gwaihir_the_windlord	right		proven
 1058	cosmic_rebirth	right		
 1059	balan_wandering_knight	right		

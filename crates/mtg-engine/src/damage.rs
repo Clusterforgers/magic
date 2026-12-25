@@ -127,6 +127,22 @@ pub(crate) fn lethal_for_excess(state: &GameState, id: ObjectId, deathtouch: boo
     lethal
 }
 
+/// How much of `amount` damage from `source` to the object is beyond lethal (CR 120.10): none for an object that has no
+/// lethal damage, and none of the damage protection prevents, which is not dealt.
+pub(crate) fn beyond_lethal(
+    state: &GameState,
+    (source, deathtouch): (ObjectId, bool),
+    id: ObjectId,
+    (amount, unpreventable): (u32, bool),
+) -> u32 {
+    let prevented = !unpreventable
+        && crate::replace::protection_of(state, source, DamageTarget::Object(id)).is_some();
+    match lethal_for_excess(state, id, deathtouch) {
+        Some(lethal) if !prevented => amount.saturating_sub(lethal),
+        _ => 0,
+    }
+}
+
 /// What an attacker's damage amounts to in one step: dealt as it stands or waiting for its controller's division.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Division {

@@ -44,7 +44,7 @@ pub(super) fn plainer(effects: &[Value]) -> Option<Vec<Value>> {
     let mut changed = false;
     for at in 0..steps.len().saturating_sub(1) {
         let host = &steps[at + 1]["Move"];
-        let to_this = host["to"]["BattlefieldAttached"]["to"] == "This";
+        let could = json!({ "CanEnchant": host["to"]["BattlefieldAttached"]["to"] });
         let Some(choose) = steps[at].get("Choose") else {
             continue;
         };
@@ -60,9 +60,9 @@ pub(super) fn plainer(effects: &[Value]) -> Option<Vec<Value>> {
         let taken = host["what"]["Bound"] == choose["as"] && host["what"]["Bound"].is_string();
         let sel = list(&choose["from"], "Each");
         let aura = sel.contains(&json!({ "Subtype": "Aura" }));
-        if to_this && taken && aura && sel.contains(&json!("CanEnchantSource")) {
+        if taken && aura && sel.contains(&could) {
             let mut sel = sel.to_vec();
-            sel.retain(|item| item != "CanEnchantSource");
+            sel.retain(|item| *item != could);
             steps[at]["Choose"]["from"]["Each"] = Value::Array(sel);
             changed = true;
         }

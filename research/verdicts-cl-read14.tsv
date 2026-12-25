@@ -11,7 +11,7 @@ number	slug	verdict	fault	fixed
 1892	unexpected_results	right		
 1893	zimone_and_dina	right		
 1894	mishra_eminent_one	edge	the copy was not an artifact when the target stopped being one	fixed
-1896	galvanic_relay	edge	a trigger of the next upkeep gives the permission, so it can be responded to and starts after untap	no (clread14b)
+1896	galvanic_relay	edge	a trigger of the next upkeep gives the permission, so it can be responded to and starts after untap	fixed
 1898	stillness_in_motion	right		
 1900	indominus_rex_alpha	right		
 1902	ozox_the_clattering_king	right		
@@ -34,7 +34,7 @@ number	slug	verdict	fault	fixed
 1938	overencumbered	right		
 1939	indomitable_creativity	right		
 1940	willowdusk_essence_seer	right		
-1941	talent_of_the_telepath	edge	known: clread9e	no
+1941	talent_of_the_telepath	edge	known: clread9e	fixed
 1942	stuck_in_summoners_sanctum	right		
 1943	dire_strain_rampage	edge	the destroyed land was judged where it went, not as it was	fixed
 1947	vial_smasher_gleeful_grenadier	right		
@@ -138,7 +138,7 @@ number	slug	verdict	fault	fixed
 2092	dimir_machinations	right		
 2094	the_war_in_heaven	right		
 2095	treasure_keeper	right		
-2096	sovereigns_of_lost_alara	edge	the search also offers Auras that could not enchant the creature	no (clread14c)
+2096	sovereigns_of_lost_alara	edge	the search also offers Auras that could not enchant the creature	fixed
 2098	legate_lanius_caesars_ace	right		
 2099	hide_in_plain_sight	right		
 2100	aid_from_the_cowl	right		

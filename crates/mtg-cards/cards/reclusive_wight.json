@@ -12,9 +12,11 @@
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "if": {
               "Compare": {
-                "left": { "Count": [{ "Not": { "Type": "Land" } }, { "ControlledBy": "You" }] },
+                "left": {
+                  "Count": [{ "Not": { "Type": "Land" } }, { "ControlledBy": "You" }, "Other"]
+                },
                 "op": "Ge",
-                "right": 2
+                "right": 1
               }
             },
             "effects": [{ "Sacrifice": { "filter": ["This"] } }]

@@ -1108,6 +1108,7 @@ impl<'a> Walker<'a> {
             Pred::Drafted(_) => self.uses("Pred", "Drafted"),
             Pred::ControlledBy(r)
             | Pred::OwnedBy(r)
+            | Pred::ExiledBy(r)
             | Pred::ProtectedBy(r)
             | Pred::DamagedThisTurnBy(r)
             | Pred::R117SurveilledBy(r)
@@ -1158,7 +1159,7 @@ impl<'a> Walker<'a> {
             Pred::HasKeyword(keyword) => self.keyword(keyword),
             // An Aura is attached to a permanent, or to a player it enchants ("Curses attached to you").
             Pred::AttachedTo(r) => self.reference(r, Kind::Either),
-            Pred::EnchantableBy(r) => self.reference(r, Kind::Object),
+            Pred::EnchantableBy(r) | Pred::CanEnchant(r) => self.reference(r, Kind::Object),
             Pred::ChosenAs(name)
             | Pred::R6600OnlyControllersColor(name)
             | Pred::P170aInSector(name) => self.chosen_as(name),
@@ -1340,6 +1341,7 @@ impl<'a> Walker<'a> {
             | Pred::SummoningSick
             | Pred::R114Enlisted
             | Pred::MilledThisTurn
+            | Pred::DiscardedThisTurn
             | Pred::DrawnThisTurn
             | Pred::LastDrawnThisTurn
             | Pred::DamagedThisTurn
@@ -1359,7 +1361,6 @@ impl<'a> Walker<'a> {
             | Pred::ChosenColor
             | Pred::R112SharesColorWithSpent
             | Pred::R121SharesColorWithMade
-            | Pred::CanEnchantSource
             | Pred::XInCost
             | Pred::PhyrexianInCost
             | Pred::GenericCost(_)
@@ -2751,9 +2752,9 @@ impl<'a> Walker<'a> {
         }
         if let Some(limit) = permission.limit {
             self.uses("CastPermission", "limit");
-            if limit == 0 || permission.only.is_none() {
+            if limit == 0 {
                 self.at("limit", |w| {
-                    w.problem("a limit counts one or more of the objects `only` names");
+                    w.problem("a limit counts one or more casts");
                 });
             }
         }
@@ -5461,9 +5462,18 @@ impl Walker<'_> {
                 }
             }
             Effect::RestartGame { keep } => w.at("keep", |w| w.selector(keep)),
-            Effect::Fight { what, with } => {
+            Effect::Fight {
+                what,
+                with,
+                excess_as,
+            } => {
                 w.at("what", |w| w.reference(what, Kind::Object));
                 w.at("with", |w| w.reference(with, Kind::Object));
+                if let Some(name) = excess_as {
+                    w.uses("Effect", "Fight.Excess");
+                    w.at("excess_as", |w| w.bind(name, Kind::Either));
+                    w.scope.numbers.insert(name.clone());
+                }
             }
             Effect::Remember { what, per, .. } => {
                 w.at("what", |w| w.reference(what, Kind::Either));
@@ -6205,6 +6215,19 @@ impl Walker<'_> {
                 for word in words {
                     w.at("words", |w| w.bind(word, Kind::Player));
                 }
+            }
+            Effect::ChooseObjectsSecretly { who, from, bind } => {
+                w.at("who", |w| match who {
+                    // "you and target opponent each secretly choose"
+                    Ref::Union(parts) if parts.len() > 1 => {
+                        for part in parts {
+                            w.reference(part, Kind::Player);
+                        }
+                    }
+                    who => w.reference(who, Kind::Player),
+                });
+                w.at("from", |w| w.reference(from, Kind::Object));
+                w.at("as", |w| w.bind(bind, Kind::Object));
             }
             Effect::ChooseNumbers {
                 who,

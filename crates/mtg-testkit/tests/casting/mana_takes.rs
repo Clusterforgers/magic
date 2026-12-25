@@ -94,6 +94,8 @@ fn casts(driver: &mut Driver) -> usize {
 #[case::a_prospector_sacrifices_itself("{R}", &["Skirk Prospector"], 1)]
 #[case::a_goblin_for_two_prospectors("{R}{R}", &["Skirk Prospector", "Skirk Prospector"], 1)]
 #[case::each_prospector_adds_one("{R}{R}{R}", &["Skirk Prospector", "Skirk Prospector"], 0)]
+#[case::the_last_use_takes_the_prospector("{R}{R}", &["Skirk Prospector", "Goblin Spy"], 1)]
+#[case::the_prospector_is_taken_once("{R}{R}{R}", &["Skirk Prospector", "Goblin Spy"], 0)]
 #[case::one_prospector_two_goblins("{R}{R}", &["Skirk Prospector", "Goblin Spy", "Putrid Goblin"], 1)]
 #[case::one_prospector_three_goblins("{R}{R}{R}", &["Skirk Prospector", "Goblin Spy", "Putrid Goblin", "Boggart Ram-Gang"], 1)]
 #[case::a_land_beside_the_uses("{R}{R}{R}", &["Skirk Prospector", "Goblin Spy", "Putrid Goblin", "Mountain"], 1)]

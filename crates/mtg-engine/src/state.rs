@@ -393,6 +393,9 @@ pub struct GameState {
     /// The permanent a view of the replacement step puts onto the battlefield to judge it: its mana cost is not yet counted
     /// for devotion. Never set in a game.
     pub(crate) mp6_judged: Option<ObjectId>,
+    /// The latest event took a permanent off the battlefield (`last_seen`); it follows from the log, so the fingerprint
+    /// leaves it out.
+    pub(crate) leaving: crate::last_seen::Run,
     pub(crate) limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     /// The once-each-game abilities used, as `limits_spent`; a new turn keeps them.
     pub(crate) game_limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
@@ -923,7 +926,8 @@ impl GameState {
     /// mayhem (CR 702.190a). A card that left the graveyard and came back is a new object and was not discarded.
     pub(crate) fn discarded_this_turn(&self, player: PlayerId, id: ObjectId) -> bool {
         self.object(id).is_some_and(|card| {
-            self.object_tallied(card.reference(), Some(player), Tally::Discarded) > 0
+            matches!(card.zone(), Zone::Graveyard(_))
+                && self.object_tallied(card.reference(), Some(player), Tally::Discarded) > 0
         })
     }
 

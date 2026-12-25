@@ -352,6 +352,8 @@ impl PutOnStack {
 pub struct AbilityObject {
     pub(crate) source: ObjectRef,
     pub(crate) snapshot: Snapshot,
+    /// What was attached to the permanents it reads as those left the battlefield (`last_seen`).
+    pub(crate) attached: Vec<Snapshot>,
     pub(crate) index: usize,
     pub(crate) origin: AbilitySource,
     pub(crate) rules: Arc<Ability>,

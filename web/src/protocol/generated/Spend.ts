@@ -31,4 +31,8 @@ r112_way?: CastWay,
 /**
  * How much of the generic mana is an X paid one mana of each of that many colors (`r112_x_colors`).
  */
-r112_x_one_each?: number, };
+r112_x_one_each?: number, 
+/**
+ * Whether mana from a snow source pays each colored symbol (`SpendAs::SnowAsAnyColor`, CR 609.4b).
+ */
+snow_any_color?: boolean, };

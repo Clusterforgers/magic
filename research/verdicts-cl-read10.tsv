@@ -1,7 +1,7 @@
 number	slug	verdict	fault	fixed
 1086	case_of_the_stashed_skeleton	right		
 1087	the_balrog_durins_bane	right		
-1088	colfenors_urn	edge	counts only the cards still in exile; the print counts every card ever exiled	left (clread10b)
+1088	colfenors_urn	edge	counts only the cards still in exile; the print counts every card ever exiled	fixed
 1089	baron_strucker_hydra_overlord	right		
 1090	hostile_negotiations	wrong	the exiled cards were sealed: their controller could not look at them	fixed; abstract_performance too
 1091	prime_speaker_vannifar	right		
@@ -57,7 +57,7 @@ number	slug	verdict	fault	fixed
 1141	bartz_and_boko	right		
 1142	kaalia_zenith_seeker	right		
 1143	nicol_bolas_planeswalker	right		
-1144	lazav_dimir_mastermind	edge	a creature card that was no creature on the battlefield does not count	left (corpus convention)
+1144	lazav_dimir_mastermind	edge	a creature card that was no creature on the battlefield does not count	fixed
 1145	zero_point_ballad	wrong	returned only a card you own	fixed
 1146	evie_frye	wrong	the discard was optional	fixed
 1147	scrap_mastery	right		
@@ -74,7 +74,7 @@ number	slug	verdict	fault	fixed
 1158	lily_bowen_raging_grandma	right		
 1159	homing_sliver	right		
 1160	into_the_pit	right		
-1161	welcome_the_dead	edge	counts only the cards still in the graveyard	left (clread10c)
+1161	welcome_the_dead	edge	counts only the cards still in the graveyard	fixed
 1162	geralf_the_fleshwright	right		
 1163	oversimplify	right		
 1164	magus_lucea_kane	wrong	an activated ability with {X} was never copied	fixed
@@ -144,8 +144,8 @@ number	slug	verdict	fault	fixed
 1228	mindleech_mass	right		
 1229	kethis_the_hidden_hand	right		
 1230	primo_the_unbounded	right		
-1231	sin_prodder	edge	reads whether the card is in the graveyard, not whether a player chose it	left (clread10d)
-1232	littjara_mirrorlake	edge	the counter is put after the token entered, not as it enters	left (clread9d)
+1231	sin_prodder	edge	reads whether the card is in the graveyard, not whether a player chose it	fixed
+1232	littjara_mirrorlake	edge	the counter is put after the token entered, not as it enters	fixed
 1233	hive_mind	right		
 1234	eowyn_lady_of_rohan	right		
 1235	chain_assassination	right		
