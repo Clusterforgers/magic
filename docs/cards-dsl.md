@@ -246,7 +246,7 @@ Errors name the file and the path inside it; all are collected.
 
 | Module | Finds |
 |---|---|
-| `causes/words.rs` | Words of the text that nothing in the rules answers. Each line of `words.txt` is `cause \| words \| names that answer them`; `a/b` is either word, `_` any word, `*` any words of the sentence, `each:` asks for an answer for each time the words are said, `Key=value` and `Parent>Key` narrow an answer. |
+| `causes/words.rs` | Words of the text that nothing in the rules answers. Each line of `words.txt` is `cause \| words \| names that answer them`; `a/b` is either word, `!a/b` neither of them next, `_` any word, `*` any words of the sentence, `each:` asks for an answer for each time the words are said, `Key=value` and `Parent>Key` narrow an answer. |
 | `causes/vocabulary.rs` | Subtypes, keywords, colors, counters, costs and numbers that only the text or only the rules have. |
 | `causes/timing.rs` | When, how often, for whom and for how long an ability works: "your upkeep", "if" right after the event, the step an event happened in, "once each turn", "until end of turn, whenever", one trigger for one event, cards that enter together. |
 | `causes/shape.rs` | Rules that are wrong whatever the card says: what is asked of an object after it moved, a limit asked after the choice, counters put on after a card entered, a target whose controller only its group names. |

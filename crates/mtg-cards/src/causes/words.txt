@@ -1,5 +1,5 @@
 # Words that ask for something in the rules. One line each: the cause, the words, what the rules of the face then have.
-# Words: `a/b` either word, `_` any one word, `*` any words of the same sentence.
+# Words: `a/b` either word, `!a/b` neither of them next, `_` any one word, `*` any words of the same sentence.
 # Rules (any one of them): `Key` a key or a word of the rules, `Key=Value` a value, `Parent>Key` a key right below another.
 # `a+b` is a word of the rules with a space in it.
 # `each` before the words: as many places in the rules as in the text.
@@ -41,7 +41,8 @@ clause_missing | same name | SharesName Named SameName Name
 comparison | different names | DifferentNames distinct Name
 comparison | different mana values | distinct ManaValue DifferentManaValues
 comparison | power/toughness/value/total less than | Lt Below Le
-comparison | power/toughness/value/total greater than | Gt Lt Number DieResult
+comparison | power/toughness/value/total greater than !or | Gt Lt Number DieResult
+comparison | power/toughness/value/total greater than or equal | Ge Le Gt Lt Number DieResult
 comparison | value _ or less | Le AtMost max Below total within ChooseWithin
 comparison | power _ or less | Le AtMost max TotalPowerAtMost
 comparison | toughness _ or less | Le AtMost max
@@ -98,14 +99,14 @@ clause_missing | the initiative | TakeInitiative Initiative
 clause_missing | connive/connives | Connive Connived
 clause_missing | explore/explores | Explore Explored ExploredLand ExploredNonland
 not_the_action | manifest | Manifest ManifestedDread
-clause_missing | roll/rolls | RollDice DiceRolled Rule>rule Visit R112RollStore R120RandomAction R114RollDie RollPlanarDie RolledToVisit
+clause_missing | roll/rolls | RollDice DiceRolled Rule>rule Visit R112RollStore R120RandomAction R114RollDie RollPlanarDie RolledToVisit RollToVisit
 clause_missing | flip/flips | FlipCoin Flip CoinFlipped CoinsFlipped CoinFlipWon R120RandomAction R6700FirstFlipsHeads FlipTwoCoins
-clause_missing | vote/votes | Vote VotedAs FinishedVoting R6400ChoosesVotes VoteAgain
+clause_missing | vote/votes | Vote VotedAs FinishedVoting R6400ChoosesVotes VoteAgain ExtraVote
 clause_missing | modified | Modified
 clause_missing | enchanted creature | Attached HasAttached
 clause_missing | equipped creature | Attached HasAttached
 clause_missing | blocking | Blocking BlockedBy Blocks BecomesBlocked blocking BlockTax CanBlock Step R109DefenderAssigns
-clause_missing | attacking | Attacking Attacks attacking AttackingPlayer AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
+clause_missing | attacking | Attacking Attacks attacking AttackingPlayer AttackingPlayerOrPlaneswalker AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
 clause_missing | you own | OwnedBy owner In R6012ChooseOrExiled
 clause_missing | under your control | under You controller TokenCreation Performed BattlefieldUnderYours RestartGame
 clause_missing | can't be countered | CantBeCountered Uncounterable BeCountered
@@ -131,7 +132,7 @@ the_other_keywords | first strike | FirstStrike first_strike first strike first+
 the_other_keywords | double strike | DoubleStrike double strike double+strike Double+strike
 as_it_enters | transformed | transformed Transformed Transform Craft ExileTransformed HasTransformed
 cost_when | ability/abilities cost/costs * less | Changed CostModifier Reduce
-old_types_stay | becomes/becoming * named | SetName Named name SetNames Custom Sized CopyOf
+old_types_stay | becomes/becoming * named | SetName Named name SetNames Custom Sized CopyOf SharesName
 duration | until the end of their next turn | R6700UntilEndOfTheirNextTurn
 clause_missing | as though it were mana of any | spend_as R112SpendAs SpendColorAs R111SpendColorAs SpendManaAs ExileFound
 clause_missing | has/have undaunted | Undaunted

@@ -14,6 +14,8 @@ enum Step {
     Any,
     /// Any words up to the end of the sentence.
     Gap,
+    /// None of these words here; the place itself is not taken.
+    Not(Vec<String>),
 }
 
 /// Words to look for in a text.
@@ -21,7 +23,8 @@ enum Step {
 pub(super) struct Cue(Vec<Step>);
 
 impl Cue {
-    /// The cue as it is written: `a/b` either word, `_` any one word, `*` any words of the same sentence.
+    /// The cue as it is written: `a/b` either word, `!a/b` neither of them next, `_` any one word, `*` any words of the
+    /// same sentence.
     pub(super) fn of(written: &str) -> Self {
         Cue(written
             .split_whitespace()
@@ -30,7 +33,11 @@ impl Cue {
                 "*" => Step::Gap,
                 // The text writes `and/or` as one word.
                 "and/or" => Step::Word(["and", "or", "and/or"].map(str::to_owned).to_vec()),
-                word => Step::Word(word.split('/').map(str::to_owned).collect()),
+                word => {
+                    let either = |words: &str| words.split('/').map(str::to_owned).collect();
+                    word.strip_prefix('!')
+                        .map_or_else(|| Step::Word(either(word)), |not| Step::Not(either(not)))
+                }
             })
             .collect())
     }
@@ -50,6 +57,9 @@ impl Cue {
                     (0..last)
                         .find_map(|skip| Self::end(rest, words.get(skip..)?).map(|end| skip + end))
                 }),
+            Step::Not(none) => (!words.first().is_some_and(|word| none.contains(word)))
+                .then(|| Self::end(rest, words))
+                .flatten(),
             Step::Any => match words.split_first() {
                 Some((word, after)) if word != "." && word != "," => {
                     Self::end(rest, after).map(|end| end + 1)
@@ -193,6 +203,7 @@ pub(super) mod tests {
                 Step::Word(any) => any.first().cloned().unwrap_or_default(),
                 Step::Any => "thing".to_owned(),
                 Step::Gap => "and so on".to_owned(),
+                Step::Not(_) => String::new(),
             })
             .collect();
         Text::of(&PrintedFace {
@@ -239,6 +250,24 @@ pub(super) mod tests {
                     row.written
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_word_that_must_not_follow_leaves_the_longer_words_to_a_row_of_their_own() {
+        let cue = Cue::of("power greater than !or/half");
+        for (text, times) in [
+            ("power greater than 3", 1),
+            ("power greater than", 1),
+            ("power greater than or equal to 3", 0),
+            ("power greater than half", 0),
+            (
+                "power greater than 3 or power greater than or equal to 4",
+                1,
+            ),
+        ] {
+            let words: Vec<String> = text.split(' ').map(str::to_owned).collect();
+            assert_eq!(cue.count(&words), times, "{text}");
         }
     }
 
