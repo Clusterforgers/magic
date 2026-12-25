@@ -404,9 +404,8 @@ fn alone(rules: &Value, found: &mut Vec<String>) {
     );
 }
 
-/// The shapes a word of the text makes wrong.
-#[expect(clippy::too_many_lines, reason = "one case after the other")]
-fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
+/// The players and cards a word of the text means, played as more or fewer of them.
+fn too_many_or_too_few(text: &Text, rules: &Value, found: &mut Vec<String>) {
     let mut report = |wrong: bool, message: &str| {
         if wrong {
             found.push(message.to_owned());
@@ -439,6 +438,15 @@ fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
         !text.says("tapped this way") && in_a_row(rules, keeps_only_the_turned),
         "what doesn't untap is only what the step turned: a permanent already tapped is meant too",
     );
+}
+
+/// The shapes a word of the text makes wrong.
+fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
+    let mut report = |wrong: bool, message: &str| {
+        if wrong {
+            found.push(message.to_owned());
+        }
+    };
     report(
         has(rules, "AnyType") && !text.says("any type"),
         "mana of any type may be spent, the text allows any color (CR 609.4b)",
@@ -545,5 +553,6 @@ fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
 pub(super) fn check(text: &Text, rules: &Value, found: &mut Vec<String>) {
     found.extend(asks_what_left(text, rules));
     alone(rules, found);
+    too_many_or_too_few(text, rules, found);
     with_the_text(text, rules, found);
 }
