@@ -20,6 +20,7 @@ fn r408_pact_line(effect: &Effect) -> Option<String> {
         this_turn: false,
         until: None,
         targets,
+        unless_paid: None,
     } = effect
     else {
         return None;

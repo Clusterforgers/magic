@@ -146,12 +146,20 @@ pub enum Rule {
     },
     /// The spells can't be countered.
     CantBeCountered(Vec<ObjectRef>),
-    /// The spell enters with additional +1/+1 counters and gains a keyword: mana with such a rider was spent to cast it.
+    /// The spell enters with additional counters and gains a keyword: mana with such a rider was spent to cast it, or an
+    /// effect says so.
     EntersWith {
         /// The spell, on the stack.
         spell: ObjectRef,
-        /// The additional +1/+1 counters it enters with.
+        /// The additional counters it enters with.
         counters: u32,
+        /// The kind of those counters.
+        #[serde(
+            default = "CounterKind::plus_one",
+            skip_serializing_if = "CounterKind::is_plus_one"
+        )]
+        #[cfg_attr(feature = "ts", ts(as = "Option<CounterKind>", optional))]
+        counter: CounterKind,
         /// The keyword the permanent gains.
         #[cfg_attr(feature = "ts", ts(type = "unknown"))]
         keyword: Option<Keyword>,
@@ -164,6 +172,8 @@ pub enum Rule {
     },
     /// The permanents can't be regenerated.
     CantBeRegenerated(Vec<ObjectRef>),
+    /// Damage that would be dealt to these permanents can't be prevented or dealt to another recipient instead.
+    DamageStaysOn(Vec<ObjectRef>),
     /// The players can't gain life.
     CantGainLife(Vec<PlayerId>),
     /// The players can't lose life (CR 119.8).
@@ -475,6 +485,14 @@ pub enum Rule {
         effects: Vec<mtg_cards::effect::Effect>,
         /// The object or player the spell that began the rule targeted, as it was then (CR 611.2c).
         fixed: Vec<crate::choose::Target>,
+    },
+    /// The rule's controller may pay the mana once, any time they have priority, to call off a delayed trigger that waits: a
+    /// special action (CR 116.2) offered as ending an effect is (`e15g_paid`).
+    PayToCallOff {
+        /// What it costs.
+        cost: ManaCost,
+        /// The trigger called off.
+        trigger: crate::triggers::DelayedId,
     },
     /// The players may pay the cost to ignore the other effects of the rule's source until end of turn (CR 116.2).
     PayToIgnoreBy {
@@ -985,6 +1003,7 @@ impl RuleEffect {
             | Rule::MustBlock(named)
             | Rule::CantBeCountered(named)
             | Rule::CantBeRegenerated(named)
+            | Rule::DamageStaysOn(named)
             | Rule::R119PlaysRevealed(named)
             | Rule::R6500CounterCap { named, .. }
             | Rule::MayCast {
@@ -1017,6 +1036,10 @@ impl RuleEffect {
                 Target::Object(named) => gone(named),
                 Target::Player(_) => false,
             }),
+            Rule::PayToCallOff { trigger, .. } => !state
+                .delayed()
+                .iter()
+                .any(|waiting| waiting.id() == *trigger),
             Rule::PreventDamage(shield) => shield.spent(state),
             _ => false,
         }
@@ -1076,6 +1099,8 @@ pub(crate) struct RulesInForce {
     must_block: BTreeSet<ObjectId>,
     uncounterable: BTreeSet<ObjectId>,
     unregenerable: BTreeSet<ObjectId>,
+    /// The permanents whose damage can't be prevented or dealt to another recipient.
+    damage_stays: BTreeSet<ObjectId>,
     no_life_gain: BTreeSet<PlayerId>,
     no_life_loss: BTreeSet<PlayerId>,
     no_damage_loss: BTreeSet<PlayerId>,
@@ -1716,6 +1741,7 @@ impl RulesInForce {
             Rule::BlockLimitEach { most, who } => self.w14a_limit_blocks(*most, who),
             Rule::CantBeCountered(named) => self.uncounterable.extend(ids(named)),
             Rule::CantBeRegenerated(named) => self.unregenerable.extend(ids(named)),
+            Rule::DamageStaysOn(named) => self.damage_stays.extend(ids(named)),
             Rule::CantGainLife(players) => self.no_life_gain.extend(players),
             Rule::CantLoseLife(players) => self.no_life_loss.extend(players),
             Rule::NoLifeLossFromDamage(players) => self.no_damage_loss.extend(players),
@@ -1985,6 +2011,7 @@ impl RulesInForce {
             | Rule::NoLegendRuleFor(_)
             | Rule::PayToIgnore(_)
             | Rule::PayToIgnoreBy { .. }
+            | Rule::PayToCallOff { .. }
             | Rule::AbilitiesAsThoughHaste(_)
             | Rule::Clread13LoyaltyAnyTimeOf(_)
             | Rule::UntapDuring { .. } => {
@@ -2456,6 +2483,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::BlockLimit(most) => Rule::BlockLimit(*most),
         GameRule::BlockLimitEach { most, who } => w14a_block_limit_each(scope, *most, who)?,
         GameRule::CantBeCountered(who) => Rule::CantBeCountered(objects(who, Zone::Stack)?),
+        GameRule::DamageStaysOn(who) => Rule::DamageStaysOn(objects(who, Zone::Battlefield)?),
         GameRule::CantBeRegenerated(who) => {
             Rule::CantBeRegenerated(objects(who, Zone::Battlefield)?)
         }
@@ -2886,6 +2914,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::R6600AdaptsFresh(named)
         | Rule::MustBlock(named)
         | Rule::CantBeCountered(named)
+        | Rule::DamageStaysOn(named)
         | Rule::CantBeRegenerated(named)
         | Rule::R119PlaysRevealed(named)
         | Rule::R6500CounterCap { named, .. }
@@ -2993,6 +3022,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::BlockLimit(_)
         | Rule::NoLegendRuleFor(_)
         | Rule::PayToIgnore(_)
+        | Rule::PayToCallOff { .. }
         | Rule::R114PayToDo { .. }
         | Rule::AbilitiesAsThoughHaste(_)
         | Rule::Clread13LoyaltyAnyTimeOf(_)
@@ -3182,6 +3212,7 @@ static NONE: RulesInForce = RulesInForce {
     must_block: BTreeSet::new(),
     uncounterable: BTreeSet::new(),
     unregenerable: BTreeSet::new(),
+    damage_stays: BTreeSet::new(),
     no_life_gain: BTreeSet::new(),
     no_damage_loss: BTreeSet::new(),
     life_floors: BTreeMap::new(),
@@ -4490,6 +4521,11 @@ pub fn search_top(state: &GameState, player: PlayerId) -> Option<u32> {
 /// reads this rule.
 pub fn own_spells_cant_search(state: &GameState, player: PlayerId) -> bool {
     state.rules().no_own_search.contains(&player)
+}
+
+/// Whether damage to the permanent `id` can't be prevented or dealt instead to another recipient (Whippoorwill).
+pub(crate) fn damage_stays_on(state: &GameState, id: ObjectId) -> bool {
+    state.rules().damage_stays.contains(&id)
 }
 
 /// Whether the damage `dealer` would deal can't be prevented: the one place a prevention effect reads this rule. A source

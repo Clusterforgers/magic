@@ -41,11 +41,16 @@ impl Scope<'_> {
 
 impl Scope<'_> {
     /// The player who caused the events a `Caused` pattern matches (`Ref::R115Causer`): the player of the cause as the
-    /// pattern is matched, the one the trigger kept as it resolves.
+    /// pattern is matched, the one the trigger kept as it resolves; for a permanent that entered, else the player it entered
+    /// under, who put it there.
     pub(super) fn r115_causer(&self) -> Vec<crate::choose::Target> {
         self.caused
             .map(|caused| caused.player)
             .or_else(|| self.cause.and_then(|cause| cause.r115_causer))
+            .or_else(|| {
+                let entered = self.cause?.snapshots.first()?;
+                (entered.zone == crate::zones::Zone::Battlefield).then_some(entered.controller)
+            })
             .map(crate::choose::Target::Player)
             .into_iter()
             .collect()

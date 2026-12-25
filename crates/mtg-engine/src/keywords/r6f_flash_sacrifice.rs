@@ -67,6 +67,7 @@ impl KeywordRules for FlashSacrifice {
                         count: Amount::one(),
                         bind: None,
                     }],
+                    unless_paid: None,
                 },
             ],
         }]

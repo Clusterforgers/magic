@@ -93,6 +93,8 @@ describe('spendAllows', () => {
     ['a cost with X pays a spell with X', spell({}, true), ['CostWithX'], true],
     ['a cost with X pays an ability with X', { ...ability, has_x: true }, ['CostWithX'], true],
     ['a cost without X is not paid by it', spell(), ['CostWithX'], false],
+    ['a cost with {C} pays a spell with {C}', { ...spell(), has_colorless: true }, ['CostWithColorless'], true],
+    ['a cost without {C} is not paid by it', spell(), ['CostWithColorless'], false],
     ['other costs pay neither a spell nor an ability', undefined, ['OtherCosts'], true],
     ['other costs do not pay a spell', spell(), ['OtherCosts'], false],
     ['your commander', spell({ your_commander: true }), [onSpell({ facts: ['YourCommander'] })], true],

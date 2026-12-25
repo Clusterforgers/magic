@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::card::TokenSpec;
 use crate::cost::Cost;
+use crate::did::Action;
+use crate::mana::ManaCostX;
 use crate::modify::{CastPermission, Duration, GameRule, Modification, SpendAs};
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, ZoneKind};
 use crate::spend::{ManaLasts, SpendOn, WhenSpent};
@@ -165,8 +167,8 @@ pub enum Destination {
         /// Enters under this player's control; its owner's when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         under: Option<Ref>,
-        /// Enters with its back face up (CR 712.14a); a card that is not a transforming double-faced card stays where it
-        /// is.
+        /// Enters with its back face up (CR 712.14a), a flip card flipped (CR 710.2); a card of any other layout stays
+        /// where it is.
         #[serde(default, skip_serializing_if = "is_false")]
         transformed: bool,
         /// Counters it enters with, each kind with its number (undying: one +1/+1 counter).
@@ -593,6 +595,31 @@ pub enum ValueKind {
     },
 }
 
+/// The event of a permanent `what` names regenerating, which `Effect::Regenerate` waits for by its own shield.
+pub fn regenerates(what: &Ref) -> TriggerPattern {
+    let named = if *what == Ref::This {
+        Pred::This
+    } else {
+        Pred::Is(what.clone())
+    };
+    TriggerPattern::Did {
+        action: Action::Regenerated,
+        who: Ref::each_player(),
+        what: Selector(vec![named]),
+    }
+}
+
+/// Who may pay what to call a delayed trigger off: once, any time they have priority before its event, a special action
+/// that does not use the stack (CR 116.2).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnlessPaid {
+    /// Who may pay, read as the trigger is set up.
+    pub who: Ref,
+    /// The mana.
+    pub cost: ManaCostX,
+}
+
 /// One instruction of a spell or ability. Optional fields have defaults: `who` is the
 /// controller, an `Amount` is one, `source` is the ability's source.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -853,6 +880,10 @@ pub enum Effect {
     Regenerate {
         /// The permanents given a regeneration shield.
         what: Ref,
+        /// What happens when one regenerates this way, by this shield and no other ("when it regenerates this way, put a
+        /// +1/+1 counter on it"): a delayed trigger, `Triggering` the permanent.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        then: Vec<Effect>,
     },
     /// Removes creatures from combat (CR 506.4): an attacker stops attacking, a blocker stops blocking; nothing else
     /// about them changes.
@@ -1240,7 +1271,8 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
-    /// The permanent spells `spell` names enter the battlefield with `count` additional +1/+1 counters on them as they
+    /// The permanent spells `spell` names enter the battlefield with `count` additional counters on them, +1/+1 ones unless
+    /// `counter` names another kind, as they
     /// resolve (CR 614.1c): "that creature enters with an additional +1/+1 counter on it" after a creature spell is cast.
     SpellEntersWith {
         /// The spells on the stack.
@@ -1248,6 +1280,12 @@ pub enum Effect {
         /// How many counters, worked out now.
         #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
         count: Amount,
+        /// The kind of counter ("enters with an additional loyalty counter on it").
+        #[serde(
+            default = "CounterKind::plus_one",
+            skip_serializing_if = "CounterKind::is_plus_one"
+        )]
+        counter: CounterKind,
     },
     /// Moves counters from one object onto another (CR 122.5); the first object gives up what it has, up to the count.
     /// When `from` names several objects ("from other permanents you control"), each gives up to the count in turn.
@@ -1567,6 +1605,12 @@ pub enum Effect {
     /// other than the goader if able.
     Goad {
         /// The creatures goaded.
+        what: Ref,
+    },
+    /// Ends the goading of creatures ("each creature you control is no longer goaded"): every effect that goaded them
+    /// stops for them, whoever goaded them; a permanent that says a creature is goaded goes on saying so.
+    EndGoad {
+        /// The creatures no longer goaded.
         what: Ref,
     },
     /// A creature fights another (CR 701.14): each deals damage equal to its power to the other.
@@ -2903,6 +2947,9 @@ pub enum Effect {
         /// control, ..."; CR 603.4): checked as it would trigger and as it resolves.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         intervening_if: Option<Condition>,
+        /// A price that calls it off, paid at any time before its event ("unless they pay {2} before that step").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        unless_paid: Option<UnlessPaid>,
     },
     /// A reflexive triggered ability ("when you do", CR 603.12): when the step before it was carried out, a trigger with
     /// its own `targets` goes on the stack the next time a player would receive priority and runs `effects`; with no

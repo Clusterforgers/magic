@@ -22,6 +22,7 @@ mod c8_eg_cards;
 mod campaign_seats;
 mod card_lists;
 mod cipher;
+mod cle5_offers;
 mod cle_room_copies;
 mod clread13_first_spells;
 #[path = "../common/mod.rs"]

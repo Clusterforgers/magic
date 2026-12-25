@@ -65,6 +65,7 @@ impl KeywordRules for Encore {
                     this_turn: false,
                     targets: Vec::new(),
                     effects: vec![sacrifice_them()],
+                    unless_paid: None,
                 },
             ],
         }]

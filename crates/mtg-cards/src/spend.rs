@@ -389,6 +389,8 @@ pub enum SpendOn {
     OtherCosts,
     /// Paying a cost that has {X} in it, of a spell or of an ability.
     CostWithX,
+    /// Paying any cost that has {C} in it, of a spell, of an ability or one an effect asks for.
+    CostWithColorless,
     /// Paying a cumulative upkeep cost (CR 702.24a): "Spend this mana only to pay cumulative upkeep costs".
     CumulativeUpkeep,
     /// Not a restriction: the mana may be spent on anything, and spending it on a spell of the kind sets off the effects
@@ -530,6 +532,7 @@ impl SpendOn {
             SpendOn::Ability(filter) => SpendOn::Ability(filter.resolved(chosen)?),
             SpendOn::CostWithX => SpendOn::CostWithX,
             SpendOn::OtherCosts => SpendOn::OtherCosts,
+            SpendOn::CostWithColorless => SpendOn::CostWithColorless,
             SpendOn::CumulativeUpkeep => SpendOn::CumulativeUpkeep,
             SpendOn::When(rider) => rider.entry(chosen, rider.source)?,
             SpendOn::Uncounterable(filter) => SpendOn::Uncounterable(filter.resolved(chosen)?),

@@ -5,7 +5,7 @@
 # `each` before the words: as many places in the rules as in the text.
 sorcery_speed | activate only as a sorcery | Sorcery
 no_regeneration | can't be regenerated | regenerate CantBeRegenerated
-clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented
+clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented DamageStaysOn
 clause_missing | only once each turn | limit once GainAbilitiesOfOnceEachTurn CrewOnce
 clause_missing | without paying its/their mana cost/costs | free FreeCast Free
 as_it_enters | enters with | Enters EntersWithCounter EntersWith SpellEntersWith counters SpellCast Moved Move R6012fPayAnyAmount Alternative AltCast
@@ -63,7 +63,7 @@ may_or_must | you may | May may optional min=0 MayCast Pay P160CastWithin FreeCa
 may_or_must | up to | min=0 max optional up_to ChooseValue most repeatable UpToInDeck BlocksAdditional AdditionalLandPlays R119CanBeBeamedUp SacrificeUpTo
 may_or_must | any number of | min=0 max X min free SacrificeUpTo optional BlocksAdditional AnyNumberInDeck within ask among Times up_to Devour Step Number per R109AssignsAmongDefenders R112RerollStored R6701RemoveAmong PayAnyTimes ExileCardTypes R6501RedistributeLife ChangeTargets ExileFromGraveyard TapPower
 may_or_must | if able | must Must MustAttack MustBlock Rule>rule ChangeTargets MustPlay
-may_or_must | unless | Unless unless Pay condition intervening_if Not AttackTax Activate BlockTax activating PerPlayer CantBlock R109LethalFromOneSource BlockWithOthers AttackWithOthers UntilPaid
+may_or_must | unless | Unless unless Pay condition intervening_if Not AttackTax Activate BlockTax activating PerPlayer CantBlock R109LethalFromOneSource BlockWithOthers AttackWithOthers UntilPaid unless_paid
 clause_missing | instead | Replacement otherwise If instead Shield Rule>rule Modal When Sum excess R6008FaceDown Clash
 clause_missing | except | except Not Replacement except_draw_step LoseAbilitiesExceptMana first_in_draw_step MinBlockers R111GainNonManaAbilitiesOf ExilePermanents
 clause_missing | maximum hand size | MaxHandSize NoMaxHandSize Rule>rule

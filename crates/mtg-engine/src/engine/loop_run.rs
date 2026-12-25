@@ -8,8 +8,8 @@ use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::events::Event;
 use crate::loops::{
-    How, LOOP_CAP, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife, LoopOffer, LoopOptions, LoopStep,
-    LoopSummary, LoopTokens, Taken,
+    How, LOOP_CAP, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife, LoopOffer, LoopOptions,
+    LoopStep, LoopSummary, LoopTokens, Taken,
 };
 use crate::state::{GameResult, Stage};
 
@@ -43,19 +43,32 @@ impl Engine {
             return Ok(());
         };
         let bounded = found.bounded();
-        if found.mandatory() {
-            // No one can do anything else: a loop that never ends is a draw (CR 104.4b), one that ends runs to its end.
-            let more = if bounded {
-                self.repeat_loop(&found.cycle(), &found.cards, None, LOOP_CAP)?
-            } else {
-                self.draw_by_loop(&found.cards)?
-            };
-            events.extend(more);
+        let driven = !found.drivers.is_empty();
+        // A cycle that shows cards of a library gives its players something new to act on, so nobody's passes are given
+        // for them; the driver of a loop that mills chose it, and may say how often.
+        if found.draws() && !(driven && found.mills()) {
             return Ok(());
         }
-        let driven = !found.drivers.is_empty();
+        if found.mandatory() {
+            // No one can do anything else: a loop that never ends is a draw (CR 104.4b), one that ends runs to its end.
+            // Counters and damage that pile up on a permanent may end it, so it first runs on for a while.
+            let times = match (bounded, found.wear.up) {
+                (true, _) => LOOP_CAP,
+                (false, true) => LOOP_PROOF,
+                (false, false) => 0,
+            };
+            if times > 0 {
+                let (ran, more) = self.repeat_loop(&found.cycle(), &found.cards, None, times)?;
+                events.extend(more);
+                if bounded || ran < times || self.state.result().is_some() {
+                    return Ok(());
+                }
+            }
+            events.extend(self.draw_by_loop(&found.cards)?);
+            return Ok(());
+        }
         // A loop that spends something other than life (mana, cards) ends by itself and needs no shortcut.
-        if driven && bounded && !found.drains_life_only() {
+        if driven && found.spends() {
             return Ok(());
         }
         let candidates = if driven {
@@ -67,7 +80,11 @@ impl Engine {
         let options = LoopOptions {
             cards: found.cards.clone(),
             per_iteration: LoopStep {
-                tokens: tokens_of(&self.events[found.log.0..found.log.1]),
+                tokens: tokens_of(
+                    self.events
+                        .get(found.log.0..found.log.1)
+                        .unwrap_or_default(),
+                ),
                 life: found.life.clone(),
             },
             mandatory: !driven,
@@ -124,7 +141,9 @@ impl Engine {
             }
             LoopAnswer::Repeat(times) => {
                 self.advance()?;
-                self.repeat_loop(&offer.cycle, &offer.options.cards, player, times)
+                let (_, events) =
+                    self.repeat_loop(&offer.cycle, &offer.options.cards, player, times)?;
+                Ok(events)
             }
             LoopAnswer::Draw => self.draw_by_loop(&offer.options.cards),
             LoopAnswer::Stop => {
@@ -157,14 +176,15 @@ impl Engine {
 
     /// Repeats `cycle`, a cycle of the loop of `cards`, up to `times` times from the priority point it starts at, giving
     /// each recorded answer with the ids of the iteration; it stops early when the game ends, a question differs or an
-    /// answer is no longer legal (CR 732.5). Logs `LoopRepeated` after the events it made.
+    /// answer is no longer legal (CR 732.5). Logs `LoopRepeated` after the events it made; returns the iterations run
+    /// and the events.
     fn repeat_loop(
         &mut self,
         cycle: &LoopCycle,
         cards: &[String],
         player: Option<PlayerId>,
         times: u32,
-    ) -> Result<Vec<Event>, EngineError> {
+    ) -> Result<(u32, Vec<Event>), EngineError> {
         let mark = self.events.len();
         let lives: Vec<(PlayerId, i64)> = self.lives();
         self.looping = true;
@@ -183,17 +203,21 @@ impl Engine {
                 .state
                 .zone(crate::zones::Zone::Battlefield)
                 .len()
-                .max(1);
+                .max(1)
+                + self.state.stack().len();
             if work > LOOP_WORK && done > 0 {
                 break;
             }
             let base = self.state.next_object;
             for given in &cycle.answers {
-                let fits = self
-                    .decision
-                    .as_ref()
-                    .is_some_and(|d| d.player == given.player && d.kind.name() == given.kind);
-                let answer = crate::loops::absolute(&given.answer, base);
+                let fits = self.decision.as_ref().is_some_and(|d| {
+                    d.player == given.player
+                        && d.kind.name() == given.kind
+                        && given.at.is_none_or(|at| {
+                            crate::loops::shape_at(&self.state, given.player) == at
+                        })
+                });
+                let answer = crate::loops::absolute(&self.state, &given.answer, base);
                 let Some(answer) = answer.filter(|_| fits) else {
                     break 'run;
                 };
@@ -239,7 +263,7 @@ impl Engine {
         let event = Event::LoopRepeated(Box::new(summary));
         crate::fold::apply_event(&mut self.state, &event)?;
         self.events.push(event);
-        Ok(self.events[mark..].to_vec())
+        Ok((done, self.events[mark..].to_vec()))
     }
 
     /// Works out every option of the priority decision the engine waits on, which a shortcut made with a pass alone.

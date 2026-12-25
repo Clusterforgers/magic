@@ -429,7 +429,11 @@ pub(super) fn only(r: &mut Reader<'_>) -> Option<Vec<SpendOn>> {
         }
         r.need(LEAD)?;
         if r.words("on costs that contain") {
-            return (r.symbol()? == "X").then(|| vec![SpendOn::CostWithX]);
+            return match r.symbol()? {
+                "X" => Some(vec![SpendOn::CostWithX]),
+                "C" => Some(vec![SpendOn::CostWithColorless]),
+                _ => None,
+            };
         }
         r.need("to")?;
         if let Some(uses) = r6103_uses(r) {
@@ -671,6 +675,7 @@ pub(super) fn one_spell_text(filter: &SpendFilter) -> Option<String> {
 }
 
 /// The sentence the uses are written as, with its capital and no period; `None` for uses the readers do not write.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 pub(super) fn text(only: &[SpendOn]) -> Option<String> {
     if let Some(text) = super::t15d_spend::t15d_text(only) {
         return Some(text);
@@ -693,6 +698,7 @@ pub(super) fn text(only: &[SpendOn]) -> Option<String> {
         }
         [SpendOn::Enters(bonus)] => enters_text(bonus)?,
         [SpendOn::CostWithX] => "Spend this mana only on costs that contain {X}".to_owned(),
+        [SpendOn::CostWithColorless] => "Spend this mana only on costs that contain {C}".to_owned(),
         [SpendOn::CumulativeUpkeep] => {
             "Spend this mana only to pay cumulative upkeep costs".to_owned()
         }
@@ -738,6 +744,21 @@ pub(super) fn text(only: &[SpendOn]) -> Option<String> {
             format!(
                 "Spend this mana only to cast {kind}spells{CHOSEN_TYPE} or activate an ability of {} {kind}source{CHOSEN_TYPE}",
                 super::triggers::article(&kind)
+            )
+        }
+        // "Spend this mana only to cast a colorless spell, activate an ability of a colorless permanent, or pay a cost that
+        // contains {C}."
+        [
+            SpendOn::Spell(spell),
+            SpendOn::Ability(source),
+            SpendOn::CostWithColorless,
+        ] if spell.facts == [SpendFact::Colorless]
+            && source.facts == [SpendFact::Colorless, SpendFact::OnBattlefield]
+            && !unworded(spell) =>
+        {
+            format!(
+                "Spend this mana only to cast {}, activate an ability of a colorless permanent, or pay a cost that contains {{C}}",
+                one_spell_text(spell)?
             )
         }
         // "Spend this mana only to cast an Assassin spell or a spell that has freerunning, or to activate an ability of an

@@ -163,6 +163,9 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
         T::State { .. } | T::DayNightChanges { .. } => Binds::NOTHING,
         T::R120DealsExactly { .. } => Binds::NOTHING.by_a_dealer(),
         T::PlayerAttacks { .. } => Binds::PLAYER.against_one(),
+        T::ZoneChange { to, .. } if *to == Some(crate::refs::ZoneKind::Battlefield) => {
+            Binds::OBJECT.against_one()
+        }
         T::ZoneChange { .. }
         | T::ZoneChangeExcept { .. }
         | T::ResolvedToGraveyard { .. }

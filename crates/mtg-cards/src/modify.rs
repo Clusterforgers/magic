@@ -97,7 +97,8 @@ pub enum Modification {
     /// Adds these colors to the ones it has (layer 5): "is a black Zombie in addition to its other colors".
     AddColors(Vec<Color>),
     /// Makes the color the resolution chose under this name the only color (layer 5): "becomes the color of your choice".
-    /// Only an effect of a spell or ability has it, never a static ability.
+    /// Only an effect of a spell or ability has it, never a static ability. After the mana of a mana ability the name
+    /// `mana` stands for the color of that mana ("Add one mana of any color. This creature becomes that color").
     SetColorsChosen(String),
     /// Makes the land type the resolution chose under this name the only land type (layer 4): "becomes the basic land type
     /// of your choice". Only an effect of a spell or ability has it.
@@ -1194,6 +1195,9 @@ pub enum GameRule {
     CantBeCountered(Ref),
     /// The permanents can't be regenerated (CR 701.19c): a regeneration shield does nothing to their destruction.
     CantBeRegenerated(Ref),
+    /// Damage that would be dealt to the permanents can't be prevented or dealt instead to another permanent or player
+    /// (CR 614.9, 614.17).
+    DamageStaysOn(Ref),
     /// The players can't gain life.
     CantGainLife(Ref),
     /// The players can't lose life (CR 119.8): damage is dealt to them without a loss of life, they pay no life, and an

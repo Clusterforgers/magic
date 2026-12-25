@@ -8,7 +8,7 @@ import type { WhenSpent } from "./WhenSpent";
 /**
  * One thing mana may be spent on; a restriction lists the uses that are allowed.
  */
-export type SpendOn = { "Spell": SpendFilter } | { "Ability": SpendFilter } | "OtherCosts" | "CostWithX" | "CumulativeUpkeep" | { "When": WhenSpent } | { "Uncounterable": SpendFilter } | "Snow" | { "Enters": EntersBonus } | { "Special": SpecialAction } | "R112NotGeneric" | { "R114LastExiled": { 
+export type SpendOn = { "Spell": SpendFilter } | { "Ability": SpendFilter } | "OtherCosts" | "CostWithX" | "CostWithColorless" | "CumulativeUpkeep" | { "When": WhenSpent } | { "Uncounterable": SpendFilter } | "Snow" | { "Enters": EntersBonus } | { "Special": SpecialAction } | "R112NotGeneric" | { "R114LastExiled": { 
 /**
  * The card as it is in exile, filled in as the mana is added; a card file leaves it out.
  */

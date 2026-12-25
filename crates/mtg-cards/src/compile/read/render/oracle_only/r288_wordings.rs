@@ -580,6 +580,7 @@ fn delayed_this_turn(effects: &[Effect]) -> Vec<String> {
             until: None,
             targets,
             effects,
+            unless_paid: None,
         },
     ] = effects
     else {

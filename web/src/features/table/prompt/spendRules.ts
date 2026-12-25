@@ -95,6 +95,7 @@ export function spendAllows(spend: PaySpend | undefined, only: readonly SpendOn[
   return uses.some((on) => {
     if (on === 'Snow' || on === 'R112NotGeneric') return false
     if (on === 'CostWithX') return kind !== 'Other' && spend?.has_x === true
+    if (on === 'CostWithColorless') return spend?.has_colorless === true
     // A special action and a cumulative upkeep cost are paid as costs that are neither a spell's nor an ability's.
     if (on === 'OtherCosts')
       return kind === 'Other' || kind === 'CumulativeUpkeep' || typeof kind === 'object'
@@ -118,6 +119,7 @@ export function useWords(on: SpendOn): string {
   if (on === 'Snow') return 'anything'
   if (on === 'R112NotGeneric') return 'colored symbols'
   if (on === 'CostWithX') return 'costs with {X}'
+  if (on === 'CostWithColorless') return 'costs with {C}'
   if (on === 'OtherCosts') return 'other costs'
   if (on === 'CumulativeUpkeep') return 'cumulative upkeep costs'
   if ('Ability' in on) return 'abilities'

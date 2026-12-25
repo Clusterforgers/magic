@@ -417,6 +417,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
         ),
         GameRule::Combat { who, quirk } => r400_combat_words(ctx, who, quirk),
         GameRule::CantBeCountered(who) => format!("{} can't be countered", phrase::who(ctx, who)),
+        GameRule::DamageStaysOn(who) => format!(
+            "damage that would be dealt to {} can't be prevented or dealt instead to another permanent or player",
+            phrase::who(ctx, who)
+        ),
         GameRule::CantBeRegenerated(who) => {
             format!("{} can't be regenerated", phrase::who(ctx, who))
         }

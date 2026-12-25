@@ -18,12 +18,15 @@
                   },
                   "then": [
                     {
-                      "DealDamage": { "to": { "Target": 0 }, "amount": "X", "unpreventable": true }
+                      "Rule": {
+                        "rule": { "DamageStaysOn": { "Target": 0 } },
+                        "duration": "UntilEndOfTurn"
+                      }
                     }
-                  ],
-                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "X" } }]
+                  ]
                 }
-              }
+              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": "X" } }
             ]
           }
         }

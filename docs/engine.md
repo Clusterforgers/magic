@@ -240,6 +240,8 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - `Pay` in an effect asks `YesNo`; a player who cannot pay gets `YesNoOptions::only_no`, so nothing shows it. A player who says yes pays the mana first, from the sources the other parts would leave (`Price::claimed`, CR 601.2h), then picks what those parts take.
 - Mana abilities: plain `{T}: Add` is printed; `mana_shape` (`mtg-cards`) reads the rest the engine runs. A hand card that exiles itself for mana (`ManaOption::exile`) is a source spent last.
 - A mana ability of a shape `mana_shape` does not read is announced (`r281_at_priority`): listed in `abilities`, resolves before priority (CR 605.3a), and while paying it is activated through `PayOptions.announced` and `PayChoice::Activate` (CR 601.2g); its mana counts for `castable` (`r281_mana`). One whose cost asks what to tap, sacrifice or exile (`mana_announced`: Holdout Settlement) is listed in `abilities` too, for the player to pick; a payment picks itself, and it never counts for `can_act`.
+- Every play a priority window offers is accepted when it is answered as offered (`mtg-testkit`, `offers.rs`, `cle5_offers`). The offer and the announcement judge the cost with the same sources: a permanent the cost sacrifices, returns to a hand or exiles may be tapped for mana first (CR 601.2g, 601.2h, 602.2b; `mana_takes::r5506_leave_to_parts`), and the move follows the mana. Targets that depend on each other are offered while some choice of all of them exists (`choose/targets.rs`, `unmet_in_turn`), and never more of them than a divided amount has shares (CR 601.2d).
+- An effect after the mana of a mana ability names its color as `mana` (`Modification::SetColorsChosen`): "This creature becomes that color".
 - `Cost.OneOf` as an `Effect::Pay` asks each named player in turn (`r281_pay_one_of.rs`); `SpendFact::Kicked` mana pays a kicked spell (`r281_kicked_spend.rs`).
 - Multi-face cards (`CardDefinition.layout`, `faces`), face-down objects (`GameObject::face_down`), merged permanents (`merged.rs`; mutate and meld), flip, prepare and Rooms (`dk1c5_rooms.rs`) are modelled in the files named; `announce/face.rs` asks which face to cast (601.2a). `Effect::LockOrUnlockDoor`, `TurnFaceDown` and `Harness` have their own events.
 - An ability whose cost or target is measured by X (`XCost::Parts`) offers the X for which both a cost and a target exist.
@@ -402,12 +404,33 @@ A phased-out permanent (CR 702.26) is treated as though it does not exist (`phas
 
 Loops follow CR 104.4b and 732 (`loops/`, `engine/loop_run.rs`).
 
-- Detection: every answer is noted with how it was given (forced, a pass with or without `can_act`, a choice), and every priority decision outside an announcement is a point with a shape (turn, step, holder, stack) and counts (`loops/shape.rs`) that leave ids out. A cycle of up to 24 points (`MAX_PERIOD`) through the stack, with events and no random draw, repeated three times in one step with equal changes, is a loop. The record clears at a new step, a manual action, a concession, a restore or a take-back.
-- A loop is mandatory when nobody chose and nobody passed while able to act; bounded when some count falls each cycle.
-- A mandatory unbounded loop draws the game (CR 104.4b): `LoopDrawn {cards}`, `GameEnded { Draw }`. A mandatory bounded one runs to its end as a shortcut.
+- Detection: every answer is noted with how it was given (forced, a pass with or without `can_act`, a choice), and every priority decision outside an announcement is a point with a shape (turn, step, holder, the top of the stack) and counts (`loops/shape.rs`) that leave ids out. A cycle of up to 96 points (`MAX_PERIOD`) with events and no random number, repeated three times in one turn with the same answers, is a loop when its counts change alike: equally, or by amounts that grow evenly for life and counters. The record clears at a new turn, a manual action, a concession, a restore or a take-back.
+- Answers compare by what they name: an id made in the cycle counts from the cycle's first (`relative`), and an `ObjectRef` keeps its id with the counter it has when the answer is given, so a permanent that is blinked each round is the same piece. The rest of the stack may grow; a cycle that only empties it is none.
+- Wear (`shape::wear`): a permanent that loses counters, or comes closer to dying of damage or -1/-1 counters, in every one of the three cycles pays a cost that runs out.
+- A loop is mandatory when nobody chose and nobody passed while able to act; bounded when some count falls each cycle, or poison rises.
+- A mandatory unbounded loop draws the game (CR 104.4b): `LoopDrawn {cards}`, `GameEnded { Draw }`. One that piles counters or damage on a permanent first runs `LOOP_PROOF` (200) rounds, as an ability may wait for them. A mandatory bounded one runs to its end as a shortcut.
+- A loop that shows cards of a library is no shortcut (CR 732.2a), unless its driver mills them.
 - Any other loop is offered as `DecisionKind::Loop` (`LoopOptions`) to the first chooser in turn order (CR 732.4); loops spending anything but life are not offered. Answers: `LoopAnswer::Repeat(n)`, `Stop` (`LoopStopped`) or, when allowed, `Draw`. The offer is logged (`LoopOffered`) and held until the next event, so a rebuilt engine asks it again.
 - House simplification of CR 732.2b: others are not asked to accept the shortcut; they get priority after it.
 - Running replays the cycle's answers through `apply`, stopping early at game end, a differing question or illegal answer (CR 732.5), `LOOP_CAP` (10,000 iterations, also the most a turn runs) or `LOOP_WORK` (90,000 permanent-iterations). While running, priority offers only a pass (`priority::as_shortcut`). It logs `LoopRepeated(LoopSummary)`.
+
+What a round makes, and what comes of it (`tests/plays/scripts/cle5_*.play`):
+
+| Round | Example | Outcome |
+|---|---|---|
+| Mana | Basalt Monolith with Power Artifact; Devoted Druid with Vizier of Remedies; Pili-Pala with Grand Architect; Peregrine Drake with Deadeye Navigator; Isochron Scepter with Dramatic Reversal | offered |
+| Tokens | Midnight Guard with Presence of Gond; Dualcaster Mage with Twinflame; Kiki-Jiki with Pestermite | offered |
+| Permanents entering (blink) | two Felidar Guardians with Impact Tremors | offered |
+| Permanents dying | Gravecrawler with Phyrexian Altar; Kitchen Finks with Melira and a sacrifice outlet | offered |
+| Counters | two Enduring Scalelords; Spike Feeder with Archangel of Thune; Scurry Oak with Rosie Cotton | offered |
+| Damage or life | Walking Ballista with Heliod; Sanguine Bond with Exquisite Blood | offered, ends with a player |
+| Mill | Felidar Guardians with Altar of the Brood; Basalt Monolith with Mesmeric Orb | offered |
+| Combats | Savage Ventmaw with Aggravated Assault | offered |
+| Nothing, with no choice | three Oblivion Rings; Worldgorger Dragon with Animate Dead; Polyraptor with an enrage source | draw |
+| Damage, with no choice | Stuffy Doll with Guilty Conscience | runs until the player loses |
+| Turns | Time Sieve with Thopter Assembly | not offered: a card is drawn each turn |
+| Cards drawn | Niv-Mizzet with Curiosity | not offered: the cards are not known |
+| A cost that runs out | Walking Ballista without lifelink, Devoted Druid alone, Goblin Bombardment | not offered |
 
 ## Extra turns and phases
 

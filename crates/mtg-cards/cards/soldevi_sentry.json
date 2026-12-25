@@ -12,12 +12,10 @@
             "cost": "{1}",
             "targets": [{ "what": "Opponent" }],
             "effects": [
-              { "Regenerate": { "what": "This" } },
               {
-                "DelayedTrigger": {
-                  "when": { "Did": { "action": "Regenerated", "what": ["This"] } },
-                  "this_turn": true,
-                  "effects": [
+                "Regenerate": {
+                  "what": "This",
+                  "then": [
                     {
                       "May": {
                         "who": { "Target": 0 },

@@ -652,6 +652,20 @@ impl<'a> Walker<'a> {
         self.misbound.extend(faults);
     }
 
+    /// The price that calls a delayed trigger off: mana without {X}, paid by a player.
+    fn unless_paid(&mut self, price: Option<&crate::effect::UnlessPaid>) {
+        let Some(price) = price else {
+            return;
+        };
+        self.uses("DelayedTrigger", "unless_paid");
+        self.at("unless_paid", |w| {
+            w.at("who", |w| w.reference(&price.who, Kind::Player));
+            if price.cost.has_x() {
+                w.problem("the price that calls a delayed trigger off has no {X}");
+            }
+        });
+    }
+
     /// Enters a delayed trigger, which names the objects its creating ability called so when its own event is about none
     /// (CR 603.7c); returns the event around it.
     fn delayed_event(&mut self, when: &TriggerPattern) -> Option<Vec<Binds>> {
@@ -5474,6 +5488,7 @@ impl Walker<'_> {
             | Effect::Harness { what }
             | Effect::Plot { what }
             | Effect::Goad { what }
+            | Effect::EndGoad { what }
             | Effect::Explore { what }
             | Effect::GainSuspend { what, .. }
             => w.at("what", |w| w.reference(what, Kind::Object)),
@@ -6324,7 +6339,7 @@ impl Walker<'_> {
                     w.problem("a counter chosen at random is chosen among two or more kinds");
                 }
             }
-            Effect::SpellEntersWith { spell, count } => {
+            Effect::SpellEntersWith { spell, count, .. } => {
                 w.at("spell", |w| w.reference(spell, Kind::Object));
                 w.at("count", |w| w.amount(count));
             }
@@ -6780,7 +6795,18 @@ impl Walker<'_> {
                     w.problem("a Class starts at level 1 and gains level 2 or more");
                 }
             }
-            Effect::Regenerate { what } => w.at("what", |w| w.reference(what, Kind::Object)),
+            Effect::Regenerate { what, then } => {
+                w.at("what", |w| w.reference(what, Kind::Object));
+                if !then.is_empty() {
+                    w.uses("Regenerate", "then");
+                    let when = crate::effect::regenerates(what);
+                    let outer = w.delayed_event(&when);
+                    let saved = std::mem::replace(&mut w.scope.in_trigger, true);
+                    w.effect_list("then", then, false);
+                    w.scope.in_trigger = saved;
+                    w.event = outer;
+                }
+            }
             Effect::R116Assimilate { what } => w.at("what", |w| w.reference(what, Kind::Object)),
             Effect::RemoveFromCombat { what, .. } | Effect::R6400Block { what, .. }
             | Effect::R115ExchangeBlocks { what }
@@ -6865,8 +6891,10 @@ impl Walker<'_> {
                 when,
                 effects,
                 targets,
+                unless_paid,
                 ..
             } if !targets.is_empty() => {
+                w.unless_paid(unless_paid.as_ref());
                 w.at("when", |w| w.trigger_pattern(when));
                 // Targets of its own, as a reflexive trigger has: its effects name them and see the bound names.
                 let mut inner = Scope::new(targets, true);
@@ -6883,8 +6911,10 @@ impl Walker<'_> {
                 when,
                 effects,
                 intervening_if,
+                unless_paid,
                 ..
             } => {
+                w.unless_paid(unless_paid.as_ref());
                 w.at("when", |w| w.trigger_pattern(when));
                 let outer = w.delayed_event(when);
                 let saved = std::mem::replace(&mut w.scope.in_trigger, true);
@@ -7720,6 +7750,7 @@ impl Walker<'_> {
             | GameRule::MustBlock(who)
             | GameRule::CantBeCountered(who)
             | GameRule::CantBeRegenerated(who)
+            | GameRule::DamageStaysOn(who)
             | GameRule::Combat { who, .. } => {
                 if let GameRule::Combat {
                     quirk: crate::modify::CombatQuirk::AttackIfAnyAttacks(among),

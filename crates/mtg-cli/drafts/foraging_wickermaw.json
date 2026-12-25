@@ -18,60 +18,12 @@
             "cost": "{1}",
             "limit": "OncePerTurn",
             "effects": [
+              { "AddMana": { "mana": { "AnyColor": 1 } } },
               {
-                "OneOf": {
-                  "options": [
-                    [
-                      { "AddMana": { "mana": { "Fixed": ["White"] } } },
-                      {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [{ "SetColors": ["White"] }],
-                          "duration": "UntilEndOfTurn"
-                        }
-                      }
-                    ],
-                    [
-                      { "AddMana": { "mana": { "Fixed": ["Blue"] } } },
-                      {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [{ "SetColors": ["Blue"] }],
-                          "duration": "UntilEndOfTurn"
-                        }
-                      }
-                    ],
-                    [
-                      { "AddMana": { "mana": { "Fixed": ["Black"] } } },
-                      {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [{ "SetColors": ["Black"] }],
-                          "duration": "UntilEndOfTurn"
-                        }
-                      }
-                    ],
-                    [
-                      { "AddMana": { "mana": { "Fixed": ["Red"] } } },
-                      {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [{ "SetColors": ["Red"] }],
-                          "duration": "UntilEndOfTurn"
-                        }
-                      }
-                    ],
-                    [
-                      { "AddMana": { "mana": { "Fixed": ["Green"] } } },
-                      {
-                        "Continuous": {
-                          "affected": "This",
-                          "mods": [{ "SetColors": ["Green"] }],
-                          "duration": "UntilEndOfTurn"
-                        }
-                      }
-                    ]
-                  ]
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [{ "SetColorsChosen": "mana" }],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

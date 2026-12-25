@@ -184,6 +184,10 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             return Some(Next::Drop);
         }
         options.max = options.max.min(left);
+        // Every target of a divided amount gets at least one of it (CR 601.2d).
+        if let Some(shared) = super::division::amount(ctx, work.choices, &specs[index]) {
+            options.max = options.max.min(shared).max(options.min);
+        }
         if let Targetable::AtRandom(_) = &specs[index].what {
             pick(ctx, work, options.legal, options.max);
             continue;

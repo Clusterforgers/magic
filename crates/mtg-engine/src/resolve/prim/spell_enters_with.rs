@@ -1,4 +1,4 @@
-//! `Effect::SpellEntersWith`: a permanent spell enters with additional +1/+1 counters as it resolves (CR 614.1c).
+//! `Effect::SpellEntersWith`: a permanent spell enters with additional counters as it resolves (CR 614.1c).
 
 use mtg_cards::effect::Effect;
 use mtg_cards::modify::Duration;
@@ -15,7 +15,12 @@ use crate::zones::Zone;
 /// becomes the counters, worked out now; the rule is spent once the spell leaves the stack. Nothing happens for a spell
 /// that has resolved or left, or for a count of zero or less.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::SpellEntersWith { spell, count } = effect else {
+    let Effect::SpellEntersWith {
+        spell,
+        count,
+        counter,
+    } = effect
+    else {
         return Err(wrong_effect("SpellEntersWith"));
     };
     let counters = u32::try_from(cx.scope.amount(count)?).unwrap_or(0);
@@ -36,6 +41,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 rule: Rule::EntersWith {
                     spell: named,
                     counters,
+                    counter: counter.clone(),
                     keyword: None,
                     this_turn: false,
                     until_your_next_turn: false,

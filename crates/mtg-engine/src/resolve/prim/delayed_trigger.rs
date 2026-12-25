@@ -1,9 +1,12 @@
 //! `Effect::DelayedTrigger`: a delayed triggered ability is set up (CR 603.7).
 
 use mtg_cards::effect::Effect;
+use mtg_cards::modify::Duration;
 use mtg_cards::refs::Ref;
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::Amount;
+
+use mtg_core::ids::EffectId;
 
 use std::sync::Arc;
 
@@ -14,6 +17,7 @@ use crate::copies::KeptSpell;
 use crate::events::Event;
 use crate::object::ObjectRef;
 use crate::resolve::{Cx, ResolveError, Run, spell_ability};
+use crate::rules::{Rule, RuleEffect};
 use crate::snapshot::{Snapshot, snapshot};
 use crate::triggers::{DelayedCreated, DelayedId};
 
@@ -117,6 +121,37 @@ fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> 
 /// Sets the delayed trigger up with the names this resolution has bound so far, as they are now; it triggers on the
 /// next event its pattern describes (`docs/cards-dsl.md`, Triggers, replacement and layers).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
+    let trigger = created(cx, effect)?;
+    let mut events = Vec::new();
+    if let Effect::DelayedTrigger {
+        unless_paid: Some(price),
+        ..
+    } = effect
+    {
+        // Each player named may pay for all: the first payment calls the trigger off.
+        let state = cx.state();
+        for (payer, at) in cx.scope.players(&price.who)?.into_iter().zip(0u64..) {
+            events.push(Event::RuleCreated {
+                effect: Box::new(RuleEffect {
+                    id: EffectId(state.next_effect + at),
+                    rule: Rule::PayToCallOff {
+                        cost: price.cost.rest().clone(),
+                        trigger: trigger.id,
+                    },
+                    duration: Duration::Forever,
+                    source: Some(cx.scope.source),
+                    controller: payer,
+                    turn: state.turn().number(),
+                }),
+            });
+        }
+    }
+    events.insert(0, Event::DelayedTriggerCreated(Box::new(trigger)));
+    Ok(Run::events(events))
+}
+
+/// The delayed trigger `effect` sets up.
+fn created(cx: &Cx<'_>, effect: &Effect) -> Result<DelayedCreated, ResolveError> {
     let Effect::DelayedTrigger {
         intervening_if,
         when,
@@ -125,6 +160,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         until,
         targets,
         effects,
+        unless_paid: _,
     } = effect
     else {
         return Err(wrong_effect("DelayedTrigger"));
@@ -161,30 +197,48 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         other => other,
     };
-    Ok(Run::events(vec![Event::DelayedTriggerCreated(Box::new(
-        DelayedCreated {
-            id: DelayedId(state.next_delayed),
-            source,
-            snapshot,
-            controller: cx.controller(),
-            ability,
-            when,
-            once: *once,
-            this_turn: *this_turn,
-            until: until.clone(),
-            // With targets of its own, `Target(i)` in its effects names them, not the targets of this resolution.
-            effects: if targets.is_empty() {
-                fixed_target_stats(cx, effects)?
-            } else {
-                effects.clone()
-            },
-            targets: targets.clone(),
-            intervening_if,
-            bindings,
-            kept: kept(cx, effects),
-            origin: from,
+    Ok(DelayedCreated {
+        id: DelayedId(state.next_delayed),
+        source,
+        snapshot,
+        controller: cx.controller(),
+        ability,
+        when,
+        once: *once,
+        this_turn: *this_turn,
+        until: until.clone(),
+        // With targets of its own, `Target(i)` in its effects names them, not the targets of this resolution.
+        effects: if targets.is_empty() {
+            fixed_target_stats(cx, effects)?
+        } else {
+            effects.clone()
         },
-    ))]))
+        targets: targets.clone(),
+        intervening_if,
+        bindings,
+        kept: kept(cx, effects),
+        origin: from,
+        shield: None,
+    })
+}
+
+/// The trigger set up for `effects` on the next event `when` describes this turn, with the names bound so far.
+pub(super) fn waiting(
+    cx: &Cx<'_>,
+    when: &TriggerPattern,
+    effects: &[Effect],
+) -> Result<DelayedCreated, ResolveError> {
+    let effect = Effect::DelayedTrigger {
+        when: when.clone(),
+        once: true,
+        this_turn: true,
+        until: None,
+        targets: Vec::new(),
+        effects: effects.to_vec(),
+        intervening_if: None,
+        unless_paid: None,
+    };
+    created(cx, &effect)
 }
 
 /// The spell whose resolution this is, as it is now, when the delayed ability copies it ("copy this spell", epic CR

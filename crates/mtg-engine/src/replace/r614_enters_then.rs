@@ -4,21 +4,36 @@
 //! permanent is there, so no player can act in between (the land can't be tapped for mana first).
 
 use mtg_cards::effect::Effect;
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::w5d_instead::Ran;
 use super::{Applied, Candidate, Item, Origin, Pass, Unit, slots_of};
 use crate::characteristics::controller_of_object;
 use crate::resolve::{Inline, w5d_run_instead};
 use crate::state::GameState;
+use crate::zones::Zone;
 
-/// The player who would put a permanent onto the battlefield that would enter under `controller`'s control: the controller
-/// of the spell or ability resolving, else the player it enters under (who plays a land, or whose spell resolves into it).
-pub(super) fn r614_putter(state: &GameState, controller: PlayerId) -> PlayerId {
-    state
+/// The player who puts a permanent onto the battlefield from the zone `from`, under `controller`'s control, while a spell
+/// or ability of `causer` resolves: the player who plays it, whose spell it was, or whose own hand or library it comes
+/// from ("its controller may search their library"), else `causer`.
+pub(crate) fn putter(causer: Option<PlayerId>, from: Zone, controller: PlayerId) -> PlayerId {
+    match from {
+        Zone::Stack => controller,
+        Zone::Hand(owner) | Zone::Library(owner) if owner == controller => controller,
+        _ => causer.unwrap_or(controller),
+    }
+}
+
+/// The player who would put `object` onto the battlefield, under `controller`'s control, as `state` stands.
+pub(super) fn r614_putter(state: &GameState, object: ObjectId, controller: PlayerId) -> PlayerId {
+    let causer = state
         .resolving()
         .and_then(|resolving| state.object(resolving.object()))
-        .map_or(controller, |object| controller_of_object(state, object))
+        .map(|object| controller_of_object(state, object));
+    match state.object(object) {
+        Some(entering) => putter(causer, entering.zone(), controller),
+        None => causer.unwrap_or(controller),
+    }
 }
 
 impl Pass<'_> {
@@ -32,10 +47,10 @@ impl Pass<'_> {
         unit: &Unit,
         applied: Vec<Origin>,
     ) -> Applied {
-        let Unit::Enter { controller, .. } = unit else {
+        let Unit::Enter { object, controller } = unit else {
             return Applied::Done;
         };
-        let putter = r614_putter(self.state, *controller);
+        let putter = r614_putter(self.state, *object, *controller);
         let mut cause = self.w5d_cause(at, unit);
         cause.r115_causer = Some(putter);
         let mut entered = self.state.clone();

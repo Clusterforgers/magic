@@ -11,12 +11,10 @@
           "Activated": {
             "cost": "{1}",
             "effects": [
-              { "Regenerate": { "what": "This" } },
               {
-                "DelayedTrigger": {
-                  "when": { "Did": { "action": "Regenerated", "what": ["This"] } },
-                  "this_turn": true,
-                  "effects": [{ "PutCounters": { "on": "This", "counter": "-1/-1" } }]
+                "Regenerate": {
+                  "what": "This",
+                  "then": [{ "PutCounters": { "on": "This", "counter": "-1/-1" } }]
                 }
               }
             ]

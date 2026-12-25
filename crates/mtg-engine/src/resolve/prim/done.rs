@@ -91,6 +91,7 @@ fn reports(effect: &Effect) -> Reports {
         | Effect::Surveil { .. }
         | Effect::Proliferate { .. }
         | Effect::Goad { .. }
+        | Effect::EndGoad { .. }
         | Effect::Fight { .. }
         | Effect::BecomeMonarch { .. }
         | Effect::ReduceSpeed { .. }

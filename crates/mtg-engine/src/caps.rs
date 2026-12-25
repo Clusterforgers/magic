@@ -446,6 +446,9 @@ const RUNS: &[&str] = &[
     "Effect.TimeTravel",
     "Effect.GainSuspend",
     "Effect.Goad",
+    "Effect.EndGoad",
+    "Regenerate.then",
+    "DelayedTrigger.unless_paid",
     "Effect.Fight",
     "Effect.Explore",
     "Effect.Connive",
@@ -677,6 +680,7 @@ const RUNS: &[&str] = &[
     "Rule.IgnoreHexproof",
     "Rule.CantBeCountered",
     "Rule.CantBeRegenerated",
+    "Rule.DamageStaysOn",
     "Rule.CantGainLife",
     "Rule.CantLoseLife",
     "Rule.NoLifeLossFromDamage",
@@ -1829,6 +1833,7 @@ mod tests {
     #[case::ignored_hexproof("Rule.IgnoreHexproof", true)]
     #[case::spells_that_cant_be_countered("Rule.CantBeCountered", true)]
     #[case::no_regeneration("Rule.CantBeRegenerated", true)]
+    #[case::damage_that_stays("Rule.DamageStaysOn", true)]
     #[case::no_life_gain("Rule.CantGainLife", true)]
     #[case::no_life_loss("Rule.CantLoseLife", true)]
     #[case::no_life_loss_from_damage("Rule.NoLifeLossFromDamage", true)]

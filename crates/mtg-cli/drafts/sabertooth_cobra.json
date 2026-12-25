@@ -17,16 +17,9 @@
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep", "whose": { "Bound": "player" } } },
                   "effects": [
-                    {
-                      "Pay": {
-                        "who": { "Bound": "player" },
-                        "cost": "{2}",
-                        "unpaid": [
-                          { "PutCounters": { "on": { "Bound": "player" }, "counter": "poison" } }
-                        ]
-                      }
-                    }
-                  ]
+                    { "PutCounters": { "on": { "Bound": "player" }, "counter": "poison" } }
+                  ],
+                  "unless_paid": { "who": { "Bound": "player" }, "cost": "{2}" }
                 }
               }
             ]

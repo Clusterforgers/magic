@@ -1,0 +1,35 @@
+=== Infinite Reflection copies the creature it entered attached to, though it is moved in response
+players 2
+at 2 0 Main1
+bf 0 Island*8; Hill Giant; Grizzly Bears; Ornithopter
+hand 0 Infinite Reflection; Aura Graft
+do
+cast Infinite Reflection > Hill Giant
+resolve
+cast Aura Graft > Infinite Reflection
+resolve
+cards Grizzly Bears
+settle
+count 0 Hill Giant 3
+=== Infinite Reflection: a token it enchants stays the model, and tokens copy nothing
+players 2
+at 2 0 Main1
+bf 0 Island*6; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Infinite Reflection
+do
+cast Infinite Reflection > Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 0
+=== Infinite Reflection: a creature that enters later is a copy of the creature it enchants now
+players 2
+at 2 0 Main1
+bf 0 Island*6; Forest*2; Hill Giant
+hand 0 Infinite Reflection; Grizzly Bears
+do
+cast Infinite Reflection > Hill Giant
+settle
+cast Grizzly Bears
+settle
+count 0 Hill Giant 2

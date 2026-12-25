@@ -103,6 +103,7 @@ pub(super) fn rmt3_spell_enters_text(effect: &Effect) -> Option<String> {
     let Effect::SpellEntersWith {
         spell: Ref::Triggering,
         count,
+        counter: CounterKind::PlusOnePlusOne,
     } = effect
     else {
         return None;
@@ -150,6 +151,7 @@ pub(super) fn rmt3_next_cast_text(effect: &Effect) -> Option<String> {
         this_turn: true,
         targets: delayed_targets,
         effects,
+        unless_paid: None,
     } = effect
     else {
         return None;

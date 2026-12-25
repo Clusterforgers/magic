@@ -62,7 +62,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
-- [ ] (rp2b) Bots finish the four-seat Commander game of the fixture decks with seed 99 (`Level::Easy`): the engine offers a prepared spell it then calls an illegal answer
 - [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
 - [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
 - [ ] (sp2) A player who is out of the game, and whose team is too, watches the rest from any side as a spectator does; a take-back that brings them in again is refused once they have seen a hand
@@ -165,7 +164,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (an1) Animations beyond the table feedback (`docs/web.md`)
 - [ ] (pp1) A performance profile on real hardware with real card art
 - [ ] (p1b) A death re-derives the layers only when an effect reads it (`layers.rs` `leaves_alone`, `crowded_turn.rs`)
-- [ ] (lp1) Two rounds of a blink loop compare equal, so it is offered as a loop (CR 732.2a; two Felidar Guardians): `relative` in `loops/watch.rs` makes ids relative and leaves the counter of an `ObjectRef`
-- [ ] (lp2) A loop that adds a counter to a permanent each round is offered as a loop (CR 732.2a; two Enduring Scalelords): `counts` in `loops/shape.rs` puts the counters of a permanent into its key
+- [ ] (lp3) A loop of whole turns (Time Sieve with Thopter Assembly) is offered as a number of turns: a card drawn each turn keeps it from being one now
 - [ ] (cf1a) A pass on a board of 80 permanents answers under 250 ms: a batch of 180 events works the layers out after each event, for the control check in combat among others (`bot_campaign 4 100056 --games 1`: 301 ms, `6 100038`: 339 ms)
 - [ ] (ts1q) The pass-read games of `mtg-server` (`running/pass_reads.rs`) take back a block a bot cannot pay for, as the `mtg-protocol` games do
