@@ -66,7 +66,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Level | Suite (86 cases, untimed, seed 7) | Abilities (11 of them) |
 | --- | --- | --- |
 | Easy | 40% | 5/11 |
-| Normal | 97% | 11/11 |
+| Normal | 100% | 11/11 |
 | Hard | 97% | 11/11 |
 | Very Hard | 97% | 11/11 |
 
@@ -80,7 +80,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Very Hard | 369 → 0 | 1319 → 0 | 101 → 2 (Corrupted Conscience, Unwilling Recruit) |
 
 - With `DECKS=auras`, Normal against Normal without `brain/aim` scores 50.3% over 600 games (Elo +2, −26 to +30): the aim costs no strength.
-- The suite's longest Very Hard answer is 3.8 s. In timed Commander pods 4 to 18% of Hard's priority judgements run out of budget; the fallback still finds a play in 94% of them.
+- The suite's longest Very Hard answer is 1.1 s. In timed Commander pods 4 to 18% of Hard's priority judgements run out of budget; the fallback still finds a play in 94% of them.
 - Against the legacy brains of the same level on the interaction pairings, untimed: Hard 1v1 59.1% over 232 games (+64 Elo, SPRT H1 accepted); Normal and Very Hard are even.
 - Race, options on demand and combat damage together, against the same level without them (95% intervals over deals played both ways; SPRT accepts the gain unless noted):
 
