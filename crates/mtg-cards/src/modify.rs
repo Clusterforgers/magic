@@ -97,7 +97,8 @@ pub enum Modification {
     /// Adds these colors to the ones it has (layer 5): "is a black Zombie in addition to its other colors".
     AddColors(Vec<Color>),
     /// Makes the color the resolution chose under this name the only color (layer 5): "becomes the color of your choice".
-    /// Only an effect of a spell or ability has it, never a static ability.
+    /// Only an effect of a spell or ability has it, never a static ability. After the mana of a mana ability the name
+    /// `mana` stands for the color of that mana ("Add one mana of any color. This creature becomes that color").
     SetColorsChosen(String),
     /// Makes the land type the resolution chose under this name the only land type (layer 4): "becomes the basic land type
     /// of your choice". Only an effect of a spell or ability has it.
@@ -439,10 +440,10 @@ pub enum Duration {
     /// controller's next untap step", CR 502.3), or of a player an untap limit names ("creatures don't untap during
     /// target player's next untap step"): only those rules last this long.
     NextUntapStep,
-    /// For as long as every object the effect names is still on the battlefield with a counter of the kind ('Each of those
-    /// creatures can't attack you for as long as it has a vow counter on it'): it ends when one of them loses its last counter
-    /// of the kind or leaves, and a counter put on another permanent later changes nothing. Only a continuous effect that
-    /// names its objects (a reference, not a group) lasts this way.
+    /// For as long as an object the effect names is still on the battlefield with a counter of the kind ('Each of those
+    /// creatures can't attack you for as long as it has a vow counter on it'), each object alone: it ends for the one that
+    /// loses its last counter of the kind or leaves, and a counter put on another permanent later changes nothing. Only a
+    /// continuous effect that names its objects (a reference, not a group) lasts this way.
     WhileHasCounter(Box<CounterKind>),
     /// For as long as every object the effect names is still on the battlefield with an Aura attached ("gain control of
     /// target creature for as long as that creature is enchanted", CR 611.2b): it ends when one of them is no longer
@@ -496,6 +497,9 @@ pub enum Duration {
     /// spell", "They may play those cards until the end of their next turn"): it ends with the first turn of theirs that
     /// ends after the turn it began in. Only a delayed trigger and a rule last this way.
     R6700UntilEndOfTheirNextTurn(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Ref),
+    /// Until the end of the turn after the one it begins in, whoever's turn that is ("This turn and next turn, creatures
+    /// can't attack").
+    Clread23UntilEndOfNextTurn,
     /// For as long as the player the reference names, a name the resolution bound to that player, has a counter of the
     /// kind ("For as long as they have a contract counter, when they lose the game, ..."): it ends the first time they have
     /// none and does not come back. Only a delayed trigger lasts this way.
@@ -1194,6 +1198,9 @@ pub enum GameRule {
     CantBeCountered(Ref),
     /// The permanents can't be regenerated (CR 701.19c): a regeneration shield does nothing to their destruction.
     CantBeRegenerated(Ref),
+    /// Damage that would be dealt to the permanents can't be prevented or dealt instead to another permanent or player
+    /// (CR 614.9, 614.17).
+    DamageStaysOn(Ref),
     /// The players can't gain life.
     CantGainLife(Ref),
     /// The players can't lose life (CR 119.8): damage is dealt to them without a loss of life, they pay no life, and an

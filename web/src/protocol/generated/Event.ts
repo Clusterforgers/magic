@@ -631,7 +631,11 @@ attackers: Array<ObjectId>, } } | { "Regenerated": {
 /**
  * The permanent.
  */
-object: ObjectId, } } | { "DamageRemoved": { 
+object: ObjectId, 
+/**
+ * The shield used up, which tells "regenerates this way" from another way; none for a printed regeneration.
+ */
+shield?: EffectId, } } | { "DamageRemoved": { 
 /**
  * The permanent.
  */

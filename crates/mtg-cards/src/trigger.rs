@@ -374,7 +374,7 @@ pub enum TriggerPattern {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         chosen_color: bool,
     },
-    /// A creature matching the selector blocks.
+    /// A creature matching the selector blocks: once for each blocker, however many attackers it blocks (CR 509.3a).
     Blocks {
         /// The blocker.
         what: Selector,

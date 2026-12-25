@@ -266,6 +266,10 @@ fn targetable(ctx: &Ctx, what: &Targetable, plural: bool) -> String {
             format!("{} of an opponent's choice", targetable(ctx, what, plural))
         }
         Targetable::PlayerAmong(among) => noun(&format!("player among {}", who(ctx, among))),
+        Targetable::Clread23AsChosen(among) => noun(&format!(
+            "player among {} as the target is chosen",
+            who(ctx, among)
+        )),
     }
 }
 
@@ -782,6 +786,7 @@ pub(super) fn duration(value: &Duration) -> String {
         Duration::R6700UntilEndOfTheirNextTurn(_) => {
             "until the end of that player's next turn".to_owned()
         }
+        Duration::Clread23UntilEndOfNextTurn => "until the end of the next turn".to_owned(),
         Duration::R122WhilePlayerHasCounter(_, counter) => {
             format!(
                 "for as long as that player has a {} counter",

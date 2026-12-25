@@ -307,10 +307,9 @@ function specialActions(options: PriorityOptions): Special[] {
     ...(options.plottable ?? []).map((id): Special => [id, 'Plot', { Plot: id }]),
     ...(options.r120_discardable ?? []).map((id): Special => [id, 'Discard', { R120Discard: id }]),
     ...(options.turnable ?? []).map((id): Special => [id, 'Turn face up', { TurnFaceUp: id }]),
-    // A prepared permanent is listed with its spell face alone; the faces of a castable card (an adventure, a split
-    // card's half) are asked by its cast.
+    // The faces of a castable card (an adventure, a split card's half) are asked by its cast.
     ...(options.faces ?? [])
-      .filter((face) => face.face === 1 && !face.land && !options.castable.includes(face.card))
+      .filter((face) => face.prepared)
       .map((face): Special => [face.card, 'Cast prepared', { CastPrepared: face.card }]),
   ]
 }

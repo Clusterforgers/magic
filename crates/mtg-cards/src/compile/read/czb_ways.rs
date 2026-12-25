@@ -27,8 +27,10 @@ fn may_be_regenerated(step: &Value) -> Option<Value> {
             _ => {}
         }
     }
-    let (kind, _) = entry(step)?;
-    if !matches!(kind, "Destroy" | "Pay" | "DelayedTrigger" | "RepeatEach") {
+    let (kind, body) = entry(step)?;
+    // "Destroy target creature if it's white": of two cases the sentence would not say which one it is about.
+    let one_case = kind == "If" && body.get("otherwise").is_none();
+    if !one_case && !matches!(kind, "Destroy" | "Pay" | "DelayedTrigger" | "RepeatEach") {
         return None;
     }
     let (mut plain, mut count) = (step.clone(), 0);

@@ -1,0 +1,184 @@
+number	slug	verdict	fault	fixed
+4623	concussive_bolt	right		
+4624	kindle_the_carnage	right		
+4626	neverending_torment	right		
+4632	ajanis_aid	right		
+4635	stronghold_gambit	right		
+4636	canal_courier	edge	an attacker of a planeswalker counts as one attacking another player, and so does the Courier itself	yes
+4638	sandstalker_moloch	right		
+4641	aura_barbs	right		
+4643	nettling_imp	right		
+4647	lilianas_defeat	right		
+4652	magnanimous_magistrate	wrong	too few reprieve counters still return the card	yes
+4655	dominarias_judgment	right		
+4658	angry_mob	right		
+4664	mythos_of_vadrok	right		
+4666	grim_captains_call	right		
+4667	graceful_takedown	right		
+4672	gaze_of_pain	edge	the target is chosen after the choice to deal the damage, not as the trigger goes on the stack	yes
+4674	so_tiny	right		
+4676	gaze_of_the_gorgon	wrong	a creature that regenerated has left combat, so nothing that blocked it is destroyed	yes, with Venomous Breath
+4688	amplifire	right		
+4689	ballroom_brawlers	right		
+4690	noxious_vapors	right		
+4692	bound_determined	right		
+4695	venser_visionary_traveler	right		
+4698	grisly_sigil	edge	a source that dealt it combat and noncombat damage counts as combat only	yes
+4699	precognition	right		
+4706	goblin_artisans	right		
+4707	foriysian_totem	right		
+4708	clarion_ultimatum	edge	a card already found is offered again for the next permanent	no: clread23e
+4709	shield_of_the_righteous	right		
+4710	the_lady_of_otaria	edge	a land you controlled but do not own is left out	yes
+4711	naya_soulbeast	right		
+4715	skill_borrower	right		
+4716	ogre_battlecaster	wrong	the pump waits for a cast that is over, and {R}{R} is paid apart from the costs of the spell	the pump; the cost is clread23b
+4721	keeper_of_the_dead	edge	whether the opponent has fewer cards is asked again on resolution	yes, with every Keeper
+4727	skeleton_scavengers	right		
+4728	spell_contortion	right		
+4731	rakdos_riteknife	right		
+4732	relive_the_past	edge	the three enter one after another and become creatures afterwards	yes
+4733	tsabos_assassin	right		
+4735	ruthless_instincts	right		
+4739	gauntlets_of_chaos	edge	sharing any card type is enough (two enchantment creatures of other types)	yes
+4741	swift_silence	right		
+4742	oriss_samite_guardian	right		
+4743	haphazard_bombardment	right		
+4745	nebuchadnezzar	right		
+4746	warden_of_the_wall	right		
+4749	forbidden_ritual	right		
+4750	lavabrink_venturer	edge	with no word chosen it has protection from even	yes
+4753	null_summoner	right		
+4756	flames_of_the_blood_hand	right		
+4758	weight_of_conscience	wrong	the cost asks for creatures sharing a type with the Aura, which has none: never payable	yes
+4762	ignorant_bliss	right		
+4763	bladecoil_serpent	right		
+4768	stand_or_fall	right		
+4769	whipgrass_entangler	right		
+4772	demonic_hordes	right		
+4780	traitors_clutch	right		
+4782	alarum	right		
+4783	flames_of_the_raze_boar	right		
+4795	hobble	right		
+4800	omen_of_fire	right		
+4802	no_quarter	wrong	the powers are compared before the creatures are known: it never triggers	yes
+4804	unnatural_hunger	right		
+4806	bioplasm	right		
+4810	savage_offensive	right		
+4811	sword_of_the_ages	edge	the Sword itself is not exiled	yes
+4816	echo_chamber	right		
+4817	eye_of_singularity	right		
+4819	remove_enchantments	right		
+4825	animate_artifact	right		
+4826	bite_down_on_crime	right		
+4828	heretics_punishment	right		
+4830	deadly_complication	right		
+4831	shamans_trance	wrong	no card of another graveyard can be played, not even by its flashback	no, clread23c
+4832	genju_of_the_fields	right		
+4839	twinning_glass	wrong	a spell that has left the stack does not count as cast this turn	yes
+4840	gemini_engine	right		
+4845	basalt_golem	right		
+4846	goblin_researcher	wrong	the card can no longer be played once the Researcher is gone	yes
+4847	primordial_ooze	right		
+4852	creepy_puppeteer	edge	creatures put onto the battlefield attacking count as attacked with	yes
+4854	shapeshifters_marrow	right		
+4858	silent_assassin	edge	the delayed trigger is lost when the turn has no later end of combat	yes
+4860	mindblaze	right		
+4861	dubious_challenge	right		
+4865	scorching_lava	right		
+4867	skophos_maze_warden	right		
+4869	rumbling_ruin	right		
+4872	builders_bane	edge	an artifact a replacement sent elsewhere counts as put into a graveyard	yes
+4880	laquatuss_champion	edge	leaves before its first trigger resolved: the second one knows no player	no, clread23d
+4881	wellspring	right		
+4883	sutured_ghoul	edge	entering from the graveyard it may exile itself	yes
+4885	emergent_haunting	right		
+4887	stench_of_evil	right		
+4888	rohgahh_of_kher_keep	wrong	only the Kobolds of Kher Keep you control are tapped and handed over	yes
+4889	odds_ends	right		
+4892	forget	right		
+4893	rite_of_ruin	right		
+4901	archaics_agony	right		
+4905	pyrrhic_revival	right		
+4909	gabriel_angelfire	right		
+4910	artifact_ward	right		
+4911	phantom_carriage	right		
+4929	devouring_rage	right		
+4930	unmoored_ego	edge	the hidden zones are chosen from, not searched	yes, with The Stone Brain
+4935	game_preserve	right		
+4940	grind_dust	right		
+4942	ritual_of_subdual	right		
+4944	aggression	right		
+4945	struggle_for_sanity	right		
+4946	extrapolate_the_impossible	edge	revealing is not optional	yes
+4947	hour_of_glory	right		
+4948	snowblind	right		
+4959	rhystic_lightning	right		
+4961	akron_legionnaire	right		
+4963	last_rites	right		
+4965	explosive_revelation	right		
+4967	henge_walker	right		
+4968	dreams_of_the_dead	right		
+4973	coax_from_the_blind_eternities	right		
+4975	phantasmal_mount	edge	the creature is sacrificed by its controller, not by you	yes
+4978	vampirism	right		
+4979	excavator	wrong	the land sacrificed is unknown once the ability has resolved: no landwalk	yes
+4980	kjeldoran_royal_guard	right		
+4981	living_inferno	right		
+4983	cyclone	right		
+4984	stangg	right		
+4985	clear_the_stage	edge	the card is returned without the choice	yes
+4986	flunk	edge	with more than seven cards in hand the creature grows	yes
+4994	word_of_undoing	right		
+4996	deicide	right		
+4997	beckett_mariner_impetuous_ensign	right		
+5000	hakim_loreweaver	right		
+5001	nissas_encouragement	edge	three searches and two shuffles instead of one search	yes
+5003	gruesome_discovery	right		
+5013	rhystic_circle	wrong	the shield stands outside the clause "if no one does"	yes
+5014	peace_talks	wrong	the next turn is covered from its upkeep trigger on only	yes
+5015	ghostfire	right		
+5017	rally_the_horde	right		
+5020	scars_of_the_veteran	wrong	the number of damage prevented is lost before the end step (engine: a delayed trigger set up by a replacement)	yes
+5022	rivals_duel	right		
+5023	legions_end	right		
+5025	gaeas_balance	right		
+5029	kitsune_palliator	right		
+5037	corrosion	right		
+5039	hedron_alignment	right		
+5040	walking_sponge	right		
+5042	leeches	right		
+5047	steam_vines	right		
+5054	murderous_spoils	right		
+5057	elephant_resurgence	right		
+5060	mourners_shield	right		
+5063	dwindle	edge	one trigger for each attacker blocked	yes
+5065	sheltered_valley	right		
+5069	searing_rays	right		
+5070	three_wishes	right		
+5072	thirsting_axe	right		
+5076	goblin_kites	right		
+5078	arcums_whistle	right		
+5084	bogardan_phoenix	right		
+5085	suppress	edge	the controller of the spell may look at the cards exiled face down	yes
+5088	whippoorwill	right		
+5090	spirespine	right		
+5094	rakdos_augermage	right		
+5096	infernal_denizen	wrong	with one Swamp it is sacrificed and nothing else happens	yes
+5097	soulquake	right		
+5099	sun_blessed_guardian_furnace_blessed_conqueror	right		
+5102	specters_shriek	right		
+5103	brain_pry	right		
+5104	friendly_fire	edge	the damage to the creature and to the player are two events	yes
+5107	visions	right		
+5110	keeper_of_the_mind	edge	whether the opponent has more cards is asked again on resolution	yes, with every Keeper
+5111	razor_boomerang	right		
+5113	pale_moon	right		
+5115	dream_fighter	right		
+5119	insubordination	edge	a creature that left deals no damage to its controller	yes
+5126	grenzos_rebuttal	right		
+5127	linessa_zephyr_mage	right		
+5135	aquamorph_entity	wrong	turned face up it asks for no form and is 0/0	no, clread23a
+5136	dermoplasm	right		
+5138	sengir_nosferatu	right		
+5140	petra_sphinx	right		

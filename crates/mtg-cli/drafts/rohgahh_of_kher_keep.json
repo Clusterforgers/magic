@@ -26,7 +26,6 @@
                                   "Not": {
                                     "AnyOf": [
                                       { "Not": { "Type": "Creature" } },
-                                      { "Not": { "ControlledBy": "You" } },
                                       { "Not": { "Named": "Kobolds of Kher Keep" } }
                                     ]
                                   }
@@ -49,7 +48,6 @@
                                   "Not": {
                                     "AnyOf": [
                                       { "Not": { "Type": "Creature" } },
-                                      { "Not": { "ControlledBy": "You" } },
                                       { "Not": { "Named": "Kobolds of Kher Keep" } }
                                     ]
                                   }

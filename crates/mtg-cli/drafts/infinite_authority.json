@@ -13,27 +13,27 @@
             "when": {
               "AnyOf": [
                 {
-                  "Blocks": {
-                    "what": [{ "Is": "Attached" }],
-                    "blocking": [
+                  "BecomesBlocked": {
+                    "what": [
                       { "Type": "Creature" },
                       { "Compare": { "stat": "Toughness", "op": "Le", "to": 3 } }
-                    ]
+                    ],
+                    "by": [{ "Is": "Attached" }]
                   }
                 },
                 {
-                  "BecomesBlocked": {
-                    "what": [{ "Is": "Attached" }],
-                    "by": [
+                  "Blocks": {
+                    "what": [
                       { "Type": "Creature" },
                       { "Compare": { "stat": "Toughness", "op": "Le", "to": 3 } }
-                    ]
+                    ],
+                    "blocking": [{ "Is": "Attached" }]
                   }
                 }
               ]
             },
             "effects": [
-              { "Bind": { "what": "Against", "as": "other" } },
+              { "Bind": { "what": "Triggering", "as": "other" } },
               { "Bind": { "what": "Attached", "as": "first" } },
               {
                 "DelayedTrigger": {

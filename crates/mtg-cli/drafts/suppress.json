@@ -14,6 +14,7 @@
               {
                 "ExileHidden": {
                   "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
+                  "sealed": true,
                   "as": "cards"
                 }
               },

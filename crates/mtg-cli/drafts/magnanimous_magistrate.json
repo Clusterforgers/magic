@@ -36,23 +36,38 @@
             },
             "effects": [
               {
-                "May": {
-                  "effects": [
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Counters": { "on": "This", "counter": { "Other": "reprieve" } } },
+                      "op": "Ge",
+                      "right": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                    }
+                  },
+                  "then": [
                     {
-                      "RemoveCounters": {
-                        "from": "This",
-                        "counter": { "Other": "reprieve" },
-                        "count": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": "Performed",
-                        "then": [
+                      "May": {
+                        "effects": [
                           {
-                            "Move": {
-                              "what": { "Arrived": { "of": "Triggering", "zone": "Graveyard" } },
-                              "to": { "Battlefield": {} }
+                            "RemoveCounters": {
+                              "from": "This",
+                              "counter": { "Other": "reprieve" },
+                              "count": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                            }
+                          },
+                          {
+                            "If": {
+                              "condition": "Performed",
+                              "then": [
+                                {
+                                  "Move": {
+                                    "what": {
+                                      "Arrived": { "of": "Triggering", "zone": "Graveyard" }
+                                    },
+                                    "to": { "Battlefield": {} }
+                                  }
+                                }
+                              ]
                             }
                           }
                         ]

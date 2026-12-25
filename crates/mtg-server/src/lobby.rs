@@ -284,14 +284,16 @@ impl<S: EventStore> GameActor<S> {
     /// first) and whenever a queue closes while the actor is idle.
     pub(crate) fn announce_departures(&mut self) {
         self.tell_spectators();
-        if !self.in_lobby() {
+        if self.in_lobby() {
+            self.seats.connected();
+            if self.seats.take_gone() {
+                self.push_roster();
+            }
+        } else {
             self.push_presence();
-            return;
         }
-        self.seats.connected();
-        if self.seats.take_gone() {
-            self.push_roster();
-        }
+        // The news of a seat may have found a spectator gone.
+        self.tell_spectators();
     }
 
     /// Whether the table plays with manual cards: what the roster says while the game is in its

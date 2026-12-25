@@ -35,6 +35,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             this_turn: false,
             targets: delayed_targets,
             effects: later,
+            unless_paid: None,
         },
     ] = effects.as_slice()
     else {

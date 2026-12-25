@@ -64,6 +64,7 @@ pub(super) fn zm1_move_phrases(effect: &Effect) -> Vec<String> {
 }
 
 /// The wordings of the move of the cards exiled with ~ to their owners' hands or onto the battlefield.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 fn zm1_exiled_with(selector: &Selector, to: &Destination) -> Option<Vec<String>> {
     let kind = zm1_exiled_kind(selector)?;
     let mut phrases = Vec::new();

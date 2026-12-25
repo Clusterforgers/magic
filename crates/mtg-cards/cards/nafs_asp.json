@@ -11,19 +11,11 @@
           "Triggered": {
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer" } },
             "effects": [
-              { "Bind": { "what": "Triggering", "as": "player" } },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Draw", "whose": { "Bound": "player" } } },
-                  "effects": [
-                    {
-                      "Pay": {
-                        "who": { "Bound": "player" },
-                        "cost": "{1}",
-                        "unpaid": [{ "LoseLife": { "who": { "Bound": "player" }, "amount": 1 } }]
-                      }
-                    }
-                  ]
+                  "when": { "StepBegins": { "step": "Draw", "whose": "Triggering" } },
+                  "effects": [{ "LoseLife": { "who": "Triggering", "amount": 1 } }],
+                  "unless_paid": { "who": "Triggering", "cost": "{1}" }
                 }
               }
             ]

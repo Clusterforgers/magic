@@ -179,7 +179,7 @@ step [{"Move":{"what":{"Each":[{"OwnedBy":"You"},{"In":"Hand"}]},"to":{"Library"
   put the cards in your hand on the bottom of your library in any order , then draw that many cards
 each {"ManaSpent":{"of":null,"from":{"subtypes":["$t"]}}}
   mana from a <t kind> spent to cast ~
-step [{"Move":{"what":"This","to":{"Battlefield":{"under":"You"}},"as":"$m"}},{"Flip":{"what":{"Bound":"$m"}}}]
+step {"Move":{"what":"This","to":{"Battlefield":{"under":"You","transformed":true}}}}
   return it to the battlefield flipped
 clause {"CounterCount":{"kind":"$c","op":"Ge","to":1}}
   that has a <c ctr> counter on it
@@ -196,9 +196,6 @@ each {"Count":[{"ExiledWith":"This"},{"In":"Exile"}]}
   card exiled with it
 step {"Move":{"what":{"Each":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]},{"Is":{"Bound":"$m"}},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}]},"to":"Hand"}}
   put all instant and sorcery cards from among them into your hand
-step {"If":{"condition":{"Compare":{"left":{"Life":"$t:target"},"op":"Gt","right":{"Life":"You"}}},"then":"$e"}}
-  @t {"what":"Opponent"}
-  choose target opponent who has more life than you do as you activate this ability . <e steps>
 event {"Batch":{"DealsDamage":{"source":[],"to":"You","combat":true}}}
   you're dealt combat damage
 step [{"Continuous":{"affected":"$o","mods":[{"SetController":"ActivePlayer"}],"duration":"Forever"}},{"Untap":{"what":"$o"}}]
@@ -1642,3 +1639,11 @@ step {"RemoveAllCounters":{"from":"$p"}}
   <p do lose> all counters
 step "EndTurn"
   end the turn
+adj {"Not":"Attacking"}
+  nonattacking
+ability {"Rule":{"rule":{"ManaProduced":{"what":"$q","who":"EachPlayer","change":{"OnlyType":"Colorless"}}}}}
+  if <q one> is tapped for mana , it produces colorless mana instead of any other type
+step {"Rule":{"rule":{"ManaProduced":{"what":"$q","who":"EachPlayer","change":{"OnlyType":"Colorless"}}},"duration":"UntilEndOfTurn"}}
+  until end of turn , if a player taps <q one> for mana , it produces colorless mana instead of any other type
+step {"Rule":{"rule":{"ManaProduced":{"what":"$q","who":"You","change":{"OnlyType":"$c"}}},"duration":"UntilEndOfTurn"}}
+  until end of turn , if you tap <q one> for mana , it produces <c sym> instead of any other type

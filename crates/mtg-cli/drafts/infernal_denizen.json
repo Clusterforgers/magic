@@ -11,11 +11,18 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
-              { "Sacrifice": { "filter": [{ "Subtype": "Swamp" }], "count": 2 } },
               {
                 "If": {
-                  "condition": { "Not": "Performed" },
-                  "then": [
+                  "condition": {
+                    "Compare": {
+                      "left": { "Count": [{ "Subtype": "Swamp" }, { "ControlledBy": "You" }] },
+                      "op": "Ge",
+                      "right": 2
+                    }
+                  },
+                  "then": [{ "Sacrifice": { "filter": [{ "Subtype": "Swamp" }], "count": 2 } }],
+                  "otherwise": [
+                    { "Sacrifice": { "filter": [{ "Subtype": "Swamp" }], "count": 2 } },
                     { "Tap": { "what": "This" } },
                     { "Choose": { "from": "Opponents", "as": "opp" } },
                     {

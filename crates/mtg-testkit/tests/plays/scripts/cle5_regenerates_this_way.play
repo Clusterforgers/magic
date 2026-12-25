@@ -1,0 +1,89 @@
+=== Debt of Loyalty: the creature it saves changes sides for good
+players 2
+at 2 0 Main1
+bf 0 Plains*3; Swamp*3
+bf 1 Hill Giant
+hand 0 Debt of Loyalty; Murder
+do
+cast Debt of Loyalty > Hill Giant
+settle
+count 0 Hill Giant 0
+cast Murder > Hill Giant
+settle
+count 0 Hill Giant 1
+tapped Hill Giant
+until 4.Main1
+count 0 Hill Giant 1
+=== Debt of Loyalty: resolved without a destruction it gains nothing, whatever other shield waits
+players 2
+at 2 0 Main1
+bf 0 Plains*4; Swamp*3
+bf 1 Hill Giant
+hand 0 Debt of Loyalty; Death Ward
+do
+cast Death Ward > Hill Giant
+settle
+cast Debt of Loyalty > Hill Giant
+settle
+count 0 Hill Giant 0
+=== Debt of Loyalty: never destroyed, never gained
+players 2
+at 2 0 Main1
+bf 0 Plains*3
+bf 1 Hill Giant
+hand 0 Debt of Loyalty
+do
+cast Debt of Loyalty > Hill Giant
+settle
+until 4.Main1
+count 0 Hill Giant 0
+=== Skeleton Scavengers: a counter for each regeneration its own ability made
+players 2
+at 2 0 Main1
+bf 0 Skeleton Scavengers !p1; Swamp*8
+hand 0 Murder*2
+do
+act Skeleton Scavengers
+settle
+cast Murder > Skeleton Scavengers
+settle
+on Skeleton Scavengers +1/+1 2
+=== Skeleton Scavengers: Death Ward's shield is not its own
+players 2
+at 2 0 Main1
+bf 0 Skeleton Scavengers !p1; Swamp*4; Plains
+hand 0 Murder; Death Ward
+do
+cast Death Ward > Skeleton Scavengers
+settle
+cast Murder > Skeleton Scavengers
+settle
+on Skeleton Scavengers +1/+1 1
+=== Matopi Golem: two shields, one used, one counter
+players 2
+at 2 0 Main1
+bf 0 Matopi Golem; Swamp*5
+hand 0 Murder
+do
+act Matopi Golem
+settle
+act Matopi Golem
+settle
+cast Murder > Matopi Golem
+settle
+on Matopi Golem -1/-1 1
+=== Matopi Golem: both shields used, two counters
+players 2
+at 2 0 Main1
+bf 0 Matopi Golem; Swamp*8
+hand 0 Murder*2
+do
+act Matopi Golem
+settle
+act Matopi Golem
+settle
+cast Murder > Matopi Golem
+settle
+cast Murder > Matopi Golem
+settle
+on Matopi Golem -1/-1 2

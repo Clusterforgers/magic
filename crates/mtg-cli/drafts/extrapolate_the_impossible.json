@@ -11,17 +11,25 @@
           "Spell": {
             "effects": [
               {
-                "Search": {
-                  "zone": "Outside",
-                  "filter": [{ "OwnedBy": "You" }],
-                  "count": { "min": 2, "max": 2 },
-                  "reveal": true,
-                  "distinct": true,
-                  "as": "found"
+                "May": {
+                  "effects": [
+                    {
+                      "Search": {
+                        "zone": "Outside",
+                        "filter": [{ "OwnedBy": "You" }],
+                        "count": { "min": 2, "max": 2 },
+                        "reveal": true,
+                        "distinct": true,
+                        "as": "found"
+                      }
+                    },
+                    {
+                      "Choose": { "who": "Opponents", "from": { "Bound": "found" }, "as": "chosen" }
+                    },
+                    { "Move": { "what": { "Bound": "chosen" }, "to": "Hand" } }
+                  ]
                 }
-              },
-              { "Choose": { "who": "Opponents", "from": { "Bound": "found" }, "as": "chosen" } },
-              { "Move": { "what": { "Bound": "chosen" }, "to": "Hand" } }
+              }
             ]
           }
         }

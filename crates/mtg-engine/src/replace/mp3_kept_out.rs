@@ -13,6 +13,7 @@ impl Pass<'_> {
         self.slots.retain(|slot| {
             !matches!(&slot.item, Item::One(
                 Event::Transformed { object: named, .. }
+                | Event::Flipped { object: named }
                 | Event::Attached { object: named, .. }
                 | Event::AttachedToPlayer { object: named, .. },
             ) if *named == object)

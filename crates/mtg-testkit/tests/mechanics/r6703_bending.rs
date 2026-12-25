@@ -1,7 +1,7 @@
 //! Goal: each of the four bendings (a waterbend cost paid, an earthbend, a firebending ability resolving, an airbend)
 //! is logged for its player once, triggers "whenever you <bend>" of that player and "whenever an opponent <bend>s" of
 //! the others at every table size, and counts for the turn, so Avatar Aang transforms exactly when all four were done
-//! this turn (Avatar Aang rulings).
+//! this turn (Avatar Aang rulings); a land earthbent by an attack trigger attacks from the next combat on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -10,7 +10,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::refs::Ref;
 use mtg_core::card::CardType;
-use mtg_engine::decision::{Answer, PayChoice};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::events::{Bending, Event};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -230,5 +230,67 @@ fn avatar_aang_draws_for_each_bending_and_transforms_after_all_four(
         .iter()
         .any(|event| matches!(event, Event::Transformed { object, .. } if *object == aang));
     assert_eq!(transformed, transforms);
+    Ok(())
+}
+
+/// Answers passively up to seat 0's next declaration of attackers and returns the names it may attack with.
+fn next_attack(driver: &mut Driver) -> Result<Vec<String>, ScriptError> {
+    for _ in 0..500 {
+        let decision = driver.decision()?.clone();
+        if let DecisionKind::DeclareAttackers(options) = &decision.kind
+            && decision.player == pid(0)
+        {
+            let name = |id| driver.state().object(id).unwrap().card().name.clone();
+            return Ok(options.attackers.iter().map(|a| name(a.object)).collect());
+        }
+        driver.answer_passively()?;
+    }
+    panic!("seat 0 never attacks again");
+}
+
+/// The ability resolves once the attackers are declared (CR 508.1, 508.2), so the land joins no attack before the next one.
+#[rstest]
+fn a_land_earthbent_by_an_attack_attacks_from_the_next_combat_on(
+    #[values(2, 3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let toph = "Toph, Earthbending Master";
+    let mut scenario = Scenario::new(seats)
+        .at(2, 0, Step::Main1)
+        .battlefield(0, [ready(card(toph).unwrap())])
+        .hand(0, [forest()]);
+    for seat in 0..seats {
+        scenario = scenario.library(seat, (0..9).map(|_| free_creature("Extra", 1, 1)));
+    }
+    let mut driver = Driver::from_scenario(scenario)?;
+    let life = |driver: &Driver| driver.state().player(pid(1)).unwrap().life();
+    driver.play_land("Forest")?;
+    assert_eq!(
+        next_attack(&mut driver)?,
+        [toph],
+        "no land is a creature yet"
+    );
+    let before = life(&driver);
+    driver.attack(&[(toph, 1)])?;
+    let offered = next_attack(&mut driver)?;
+    let toph_hits = before - life(&driver);
+    let power = card(toph).unwrap().power.unwrap();
+    assert_eq!(
+        toph_hits, power,
+        "only Toph dealt damage in the first combat"
+    );
+    assert_eq!(
+        offered,
+        [toph, "Forest"],
+        "a turn later the land may attack"
+    );
+
+    let before = life(&driver);
+    driver.attack(&[("Forest", 1)])?;
+    next_attack(&mut driver)?;
+    assert_eq!(
+        before - life(&driver),
+        2,
+        "earthbent twice with one experience counter"
+    );
     Ok(())
 }

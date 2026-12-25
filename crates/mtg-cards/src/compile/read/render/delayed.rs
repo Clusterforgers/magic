@@ -31,6 +31,7 @@ impl Writer<'_> {
                 this_turn: false,
                 targets: delayed_targets,
                 effects: later,
+                unless_paid: None,
             },
             ..,
         ] = effects
@@ -107,6 +108,7 @@ impl Writer<'_> {
                 this_turn: false,
                 targets: delayed_targets,
                 effects: later,
+                unless_paid: None,
             },
             ..,
         ] = effects

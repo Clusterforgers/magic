@@ -6,13 +6,18 @@
 //! of times, counted when it is offered) and runs effects that ask nothing. Every way to use one is a [`ManaOption`],
 //! offered at priority and to pay for a spell or an ability.
 
+use std::borrow::Cow;
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mtg_cards::AbilityDef;
 use mtg_cards::ability::Ability;
 use mtg_cards::assemble::{ManaProduced, mana_shape};
 use mtg_cards::cost::CostItem;
+use mtg_cards::effect::Effect;
+use mtg_cards::modify::Modification;
 use mtg_core::card::CardType;
+use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 
@@ -802,6 +807,7 @@ pub(crate) fn logged_activation(
 /// The events of `player` using the mana ability `option` stands for: the payment of its cost (life, energy, counters,
 /// the tap and the sacrifice), the mana added to their pool, and what it does besides (a painland's damage, an egg's
 /// draw), all at once (CR 605.3b).
+#[allow(clippy::too_many_lines)] // one step for every part of the cost
 pub(crate) fn activation(
     state: &GameState,
     player: PlayerId,
@@ -913,9 +919,30 @@ pub(crate) fn activation(
             .flatten();
         let now = paid.as_ref().unwrap_or(state);
         let object = now.object(id).unwrap_or(object);
-        events.extend(run_inline(now, player, object, shape.then, own)?);
+        let then = of_that_color(shape.then, &option.r120_own_made());
+        events.extend(run_inline(now, player, object, &then, own)?);
     }
     Ok(events)
+}
+
+/// The effects after the mana with the color of the mana `made` written in for the name `mana`
+/// (`Modification::SetColorsChosen`); colorless mana makes the object colorless.
+fn of_that_color<'a>(then: &'a [Effect], made: &[ManaType]) -> Cow<'a, [Effect]> {
+    let named = |wanted: &Modification| matches!(wanted, Modification::SetColorsChosen(name) if name == "mana");
+    let says = |effect: &Effect| matches!(effect, Effect::Continuous { mods, .. } if mods.iter().any(named));
+    if !then.iter().any(says) {
+        return Cow::Borrowed(then);
+    }
+    let colors: BTreeSet<Color> = made.iter().filter_map(|mana| mana.color()).collect();
+    let mut then = then.to_vec();
+    for effect in &mut then {
+        if let Effect::Continuous { mods, .. } = effect {
+            for wanted in mods.iter_mut().filter(|wanted| named(wanted)) {
+                *wanted = Modification::SetColors(colors.iter().copied().collect());
+            }
+        }
+    }
+    Cow::Owned(then)
 }
 
 /// The mana `option` adds for `player` from `id`: its own under its restriction, then each restricted extra a triggered

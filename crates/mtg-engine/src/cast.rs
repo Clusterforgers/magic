@@ -300,6 +300,11 @@ pub(crate) fn payment_decision(
     can_cancel: bool,
     reserved_life: u32,
 ) -> Option<PayOptions> {
+    let told = match spend.paying(&cost) {
+        std::borrow::Cow::Owned(told) => Some(told),
+        std::borrow::Cow::Borrowed(_) => None,
+    };
+    let spend = told.unwrap_or(spend);
     let seat = state.player(player)?;
     // The life another part of the cost pays is not there for the mana.
     let life = seat
@@ -485,7 +490,7 @@ fn payment_events(
         .map(|step| step.source.object)
         .chain(taken.iter().flatten().flatten().copied())
         .collect();
-    let (later, announced) = r5506_sacrificed_after_mana(announced, &tapping);
+    let (later, announced) = r5506_moved_after_mana(announced, &tapping);
     events.extend(announced);
     // The creatures and artifacts tapped and the cards exiled to help pay (CR 702.51, CR 702.126, CR 702.66), before the mana.
     for object in payment
@@ -541,15 +546,12 @@ fn payment_events(
     Ok(events)
 }
 
-/// The sacrifices among `announced` of the permanents `tapping` that the payment's mana abilities tap (their sources
+/// The sacrifices, returns and exiles among `announced` of the permanents `tapping` that the payment's mana abilities tap (their sources
 /// and what their costs take), taken out to follow the mana activations (CR 601.2g, 601.2h), and the rest of
 /// `announced`.
-fn r5506_sacrificed_after_mana(
-    announced: Vec<Event>,
-    tapping: &[ObjectId],
-) -> (Vec<Event>, Vec<Event>) {
+fn r5506_moved_after_mana(announced: Vec<Event>, tapping: &[ObjectId]) -> (Vec<Event>, Vec<Event>) {
     announced.into_iter().partition(|event| {
-        matches!(event, Event::ZoneChanged { object, from: Zone::Battlefield, cause: ZoneCause::Sacrificed, .. }
+        matches!(event, Event::ZoneChanged { object, from: Zone::Battlefield, .. }
             if tapping.contains(object))
     })
 }

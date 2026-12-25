@@ -361,6 +361,7 @@ pub fn delaying(when: TriggerPattern, once: bool, effects: Vec<Effect>) -> Abili
             this_turn: false,
             targets: Vec::new(),
             effects,
+            unless_paid: None,
         }],
     }
 }

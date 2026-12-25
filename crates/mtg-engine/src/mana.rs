@@ -1336,6 +1336,7 @@ pub fn can_afford_with(
     life: i32,
     spend: &Spend,
 ) -> bool {
+    let spend = &*spend.paying(cost);
     if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
         return costs
             .iter()
@@ -1482,6 +1483,7 @@ pub fn auto_payment_with(
     life: i32,
     spend: &Spend,
 ) -> Option<Payment> {
+    let spend = &*spend.paying(cost);
     if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
         let mut best = None;
         for cost in &costs {
@@ -1702,6 +1704,7 @@ pub fn check_payment_with(
     spend: &Spend,
     payment: &Payment,
 ) -> Result<Spent, PaymentError> {
+    let spend = &*spend.paying(cost);
     if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
         // The refusal told is the one of the cost as it is printed, the first.
         let mut refused = None;
@@ -1961,6 +1964,7 @@ pub fn complete_payment_with(
     spend: &Spend,
     partial: &Payment,
 ) -> Result<Payment, PaymentError> {
+    let spend = &*spend.paying(cost);
     if crate::r112_not_generic::r112_present(pool, sources, spend) {
         // Each way to set such mana aside that keeps what the partial payment names of it.
         let rest = crate::r112_not_generic::r112_strip(partial, sources);

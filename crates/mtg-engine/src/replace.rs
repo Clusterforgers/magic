@@ -53,7 +53,7 @@ use crate::events::{DeathCause, Event, ResolutionOutcome, StateRule, ZoneCause};
 use crate::keywords::{self, Holder, OptionalKind};
 use crate::object::{Chosen, GameObject, ObjectKind, ObjectRef};
 use crate::resolve::{Scope, zone_kind};
-use crate::rules::{DamageShield, Rule, RuleEffect, damage_cant_be_prevented};
+use crate::rules::{DamageShield, Rule, RuleEffect, damage_cant_be_prevented, damage_stays_on};
 use crate::state::GameState;
 use crate::tokens::TokenCreated;
 use crate::turn::Step;
@@ -1053,6 +1053,18 @@ enum Action {
 }
 
 impl Action {
+    /// Whether it deals damage to another recipient (CR 614.9).
+    fn moves_damage(&self) -> bool {
+        matches!(
+            self,
+            Action::Replace(
+                ReplaceBy::Redirect { .. }
+                    | ReplaceBy::RedirectUpTo { .. }
+                    | ReplaceBy::RedirectCounted { .. }
+            )
+        )
+    }
+
     /// Whether this prevents damage, which a rule can forbid.
     fn prevents(&self) -> bool {
         matches!(
@@ -1719,7 +1731,7 @@ impl Pass<'_> {
                 let Some(reference) = self.reference(*object) else {
                     return Ok(false);
                 };
-                let putter = r614_enters_then::r614_putter(self.state, *controller);
+                let putter = r614_enters_then::r614_putter(self.state, *object, *controller);
                 scope.selects(what, reference)? && scope.players(by)?.contains(&putter)
             }
             _ => false,
@@ -1737,6 +1749,14 @@ impl Pass<'_> {
         ) || matches!(
             unit,
             Unit::Damage { source, .. } if damage_cant_be_prevented(self.state, *source, self.combat_damage())
+        ) || self.stays(unit)
+    }
+
+    /// Whether the damage can't be prevented or dealt instead to another recipient.
+    fn stays(&self, unit: &Unit) -> bool {
+        matches!(
+            unit,
+            Unit::Damage { target: DamageTarget::Object(to), .. } if damage_stays_on(self.state, *to)
         )
     }
 
@@ -1871,8 +1891,12 @@ impl Pass<'_> {
             found.sort_by_key(|candidate| candidate.origin);
             return Ok(found);
         }
-        if !unpreventable {
-            found.extend(self.shield_candidates(slot, &unit)?);
+        // A shield that deals the damage elsewhere prevents nothing, so it works on damage that can't be prevented.
+        let mut shields = self.shield_candidates(slot, &unit)?;
+        shields.retain(|shield| !unpreventable || !shield.action.prevents());
+        found.extend(shields);
+        if self.stays(&unit) {
+            found.retain(|candidate| !candidate.action.moves_damage());
         }
         if matches!(&unit, Unit::Move { .. }) {
             found.extend(self.move_rule_candidates(slot));
@@ -2993,7 +3017,10 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::Regenerate) => {
                 if let Some(object) = destroyed(&self.slots[at].item) {
                     self.slots[at] = Slot {
-                        item: Item::One(Event::Regenerated { object }),
+                        item: Item::One(Event::Regenerated {
+                            object,
+                            shield: None,
+                        }),
                         applied: vec![candidate.origin],
                         frozen: true,
                     };
@@ -3504,7 +3531,10 @@ impl Pass<'_> {
         self.spent.insert(id);
         self.touched.push(id);
         self.slots[at] = Slot {
-            item: Item::One(Event::Regenerated { object }),
+            item: Item::One(Event::Regenerated {
+                object,
+                shield: Some(id),
+            }),
             applied: vec![candidate.origin],
             frozen: true,
         };
@@ -3730,6 +3760,7 @@ impl Pass<'_> {
                 intervening_if: None,
                 kept: None,
                 origin: crate::abilities::AbilitySource::default(),
+                shield: None,
             },
         )))
     }
@@ -3777,6 +3808,7 @@ impl Pass<'_> {
                 intervening_if: None,
                 kept: None,
                 origin: crate::abilities::AbilitySource::default(),
+                shield: None,
             },
         )))
     }
@@ -5040,6 +5072,7 @@ mod damage_counters;
 mod day;
 mod r304_as_enters;
 mod r614_enters_then;
+pub(crate) use r614_enters_then::putter;
 
 /// An exception of a copy as it enters with its base power and toughness worked out now ("its power and toughness are
 /// equal to this creature's power and toughness", CR 707.9b): the amounts are read before the copy begins.

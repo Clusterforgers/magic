@@ -89,9 +89,8 @@ fn r110_impact_resonance_divides_the_most_one_source_dealt_to_one(
         settle(&mut driver, true)?;
     }
     driver.begin_cast("Impact Resonance")?;
-    if zaps == 0 {
-        driver.choose_targets(&[])?;
-    } else {
+    // Nothing to divide leaves no target to choose (CR 601.2d).
+    if zaps > 0 {
         let chosen: Vec<Target> = ["Ogre", "Giant"]
             .iter()
             .map(|name| driver.target_named(name).unwrap())

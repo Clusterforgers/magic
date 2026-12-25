@@ -1,0 +1,49 @@
+=== Wildfield Borderpost: the only land is tapped for mana and then returned
+players 2
+at 2 0 Main1
+bf 0 Swamp
+hand 0 Wildfield Borderpost
+do
+cast Wildfield Borderpost
+settle
+count 0 Wildfield Borderpost 1
+count 0 Swamp 0
+size hand 0 1
+=== Wildfield Borderpost: a tapped land makes no mana, so it cannot pay
+players 2
+at 2 0 Main1
+bf 0 Swamp !t
+hand 0 Wildfield Borderpost
+do
+refuse cast Wildfield Borderpost
+=== Perilous Forays: the creature sacrificed is tapped for the mana first
+players 2
+at 2 0 Main1
+bf 0 Perilous Forays; Llanowar Elves
+lib 0 Forest*4
+do
+act Perilous Forays
+settle
+zone gy 0 Llanowar Elves
+=== Perilous Forays: a summoning sick creature makes no mana
+players 2
+at 2 0 Main1
+bf 0 Perilous Forays; Llanowar Elves !s
+do
+refuse act Perilous Forays
+=== Perilous Forays: another creature is sacrificed and a land pays
+players 2
+at 2 0 Main1
+bf 0 Perilous Forays; Grizzly Bears; Forest
+lib 0 Forest*4
+do
+act Perilous Forays
+settle
+zone gy 0 Grizzly Bears
+=== a card with two faces: the card being cast is not there to discard for its mana
+players 2
+at 2 0 Main1
+bf 0 Swamp; Bog Witch
+hand 0 Harvest Hand // Scrounged Scythe
+do
+refuse cast Harvest Hand

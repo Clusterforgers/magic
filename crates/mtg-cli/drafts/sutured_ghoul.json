@@ -16,12 +16,18 @@
                 {
                   "Choose": {
                     "from": {
-                      "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
+                      "Each": [
+                        "Other",
+                        { "Type": "Creature" },
+                        { "In": "Graveyard" },
+                        { "OwnedBy": "You" }
+                      ]
                     },
                     "count": {
                       "min": 0,
                       "max": {
                         "Count": [
+                          "Other",
                           { "Type": "Creature" },
                           { "In": "Graveyard" },
                           { "OwnedBy": "You" }

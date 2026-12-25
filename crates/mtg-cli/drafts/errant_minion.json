@@ -12,26 +12,15 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": { "ControllerOf": "Attached" } } },
             "effects": [
+              { "PayAnyTimes": { "who": "Triggering", "cost": "{1}", "as": "paid" } },
               {
-                "Pay": {
-                  "who": { "ControllerOf": "Attached" },
-                  "cost": "{2}",
-                  "unpaid": [
-                    {
-                      "Pay": {
-                        "who": { "ControllerOf": "Attached" },
-                        "cost": "{1}",
-                        "paid": [
-                          { "DealDamage": { "to": { "ControllerOf": "Attached" }, "amount": 1 } }
-                        ],
-                        "unpaid": [
-                          { "DealDamage": { "to": { "ControllerOf": "Attached" }, "amount": 2 } }
-                        ]
-                      }
-                    }
-                  ]
+                "Shield": {
+                  "when": { "Damage": { "to": "Triggering", "source": ["This"] } },
+                  "by": { "R121PreventCountedNext": { "Bound": "paid" } },
+                  "duration": "UntilEndOfTurn"
                 }
-              }
+              },
+              { "DealDamage": { "to": "Triggering", "amount": 2 } }
             ]
           }
         }

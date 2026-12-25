@@ -56,6 +56,7 @@ fn steps() -> [Effect; 2] {
                 each_target: None,
                 each_player: false,
             }],
+            unless_paid: None,
         },
     ]
 }

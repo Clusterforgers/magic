@@ -240,8 +240,8 @@ pub struct PriorityOptions {
     pub companion: bool,
     /// The faces of the cards with several faces that can be cast or played now, with their costs: a split card's halves, an
     /// Adventure, the back face of a modal double-faced card. `castable` and `playable_lands` list the card itself. A
-    /// prepared permanent whose spell its controller can cast is listed with its spell face and no entry in `castable`
-    /// (`PriorityAction::CastPrepared`).
+    /// prepared permanent whose spell its controller can cast is listed with its spell face, marked
+    /// `prepared`, and no entry in `castable` (`PriorityAction::CastPrepared`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<FaceOption>>", optional))]
     pub faces: Vec<FaceOption>,
@@ -546,6 +546,10 @@ pub struct FaceOption {
     pub cost: Option<ManaCost>,
     /// Whether the face is a land to play, not a spell to cast.
     pub land: bool,
+    /// Whether `card` is a prepared permanent and the face its spell, cast with `PriorityAction::CastPrepared`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub prepared: bool,
 }
 
 /// Options while paying for a spell.

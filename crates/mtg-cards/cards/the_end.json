@@ -1,0 +1,59 @@
+{
+  "oracle_id": "835c195a-8c35-4076-896d-8d2972cac270",
+  "name": "The End",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "The End",
+      "oracle_fingerprint": "d49b4e2c35ee456d8f1efd1d2121d501",
+      "abilities": [
+        {
+          "CostModifier": {
+            "applies_to": ["This"],
+            "change": "Reduce",
+            "mana": "{2}",
+            "condition": { "Compare": { "left": { "Life": "You" }, "op": "Le", "right": 5 } }
+          }
+        },
+        {
+          "Spell": {
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }]
+                }
+              }
+            ],
+            "effects": [
+              { "Exile": { "what": { "Target": 0 } } },
+              {
+                "Search": {
+                  "of": { "ControllerOf": { "Target": 0 } },
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "SharesName": { "Target": 0 } }],
+                  "count": { "min": 0, "max": null },
+                  "as": "found"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found" }, "as": "exiled" } },
+              { "Shuffle": { "who": { "ControllerOf": { "Target": 0 } } } },
+              {
+                "Draw": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "count": {
+                    "Count": [
+                      { "Is": { "Bound": "exiled" } },
+                      { "In": "Exile" },
+                      { "ArrivedFrom": "Hand" }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

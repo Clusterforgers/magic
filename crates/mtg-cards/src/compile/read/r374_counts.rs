@@ -390,6 +390,7 @@ fn target_deals_damage(
             until: None,
             targets,
             effects: steps,
+            unless_paid: None,
         },
     ] = effects.as_slice()
     else {

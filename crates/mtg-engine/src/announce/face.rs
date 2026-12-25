@@ -12,7 +12,8 @@ use crate::choose::{ChoiceOption, Choices, OptionOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::faces;
 use crate::mana::ManaPool;
-use crate::priority::mana_options;
+use crate::priority::{abilities_now, mana_options};
+use crate::r281_mana_at_priority::r281_cast_mana;
 use crate::state::GameState;
 
 /// Settles the face of the spell `card`, or returns the question that does or the end of the cast.
@@ -33,14 +34,11 @@ pub(super) fn run(
     } else {
         let seat = state.player(player)?;
         let pool: ManaPool = seat.mana().clone();
-        faces::castable_faces(
-            state,
-            player,
-            card,
-            &pool,
-            &mana_options(state, player),
-            seat.life(),
-        )
+        // Judged with the mana the offer was judged with, that of the abilities a payment has announced included.
+        let abilities = abilities_now(state, player).0;
+        let taps = mana_options(state, player);
+        let sources = r281_cast_mana(state, player, &abilities, &taps);
+        faces::castable_faces(state, player, card, &pool, &sources, seat.life())
     };
     let picked = match usable.as_slice() {
         [] => return Some(Next::Drop),

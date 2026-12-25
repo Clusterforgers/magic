@@ -13,9 +13,7 @@
               { "Mill": { "count": 4, "as": "milled" } },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "Attacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
-                  },
+                  "when": { "Attacks": { "what": [{ "Type": "Creature" }] } },
                   "once": false,
                   "this_turn": true,
                   "effects": [

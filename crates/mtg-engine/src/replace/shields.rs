@@ -854,7 +854,10 @@ fn a_destruction_is_replaced_by_regeneration_and_uses_the_shield_up() {
     assert_eq!(
         result,
         [
-            Event::Regenerated { object: bear },
+            Event::Regenerated {
+                object: bear,
+                shield: Some(shield)
+            },
             Event::RuleExpired { id: shield }
         ]
     );
@@ -912,12 +915,18 @@ fn a_permanent_that_cant_be_regenerated_ignores_its_shield(#[values(2, 3, 4)] se
 fn cant_be_regenerated_covers_only_the_permanents_it_names() {
     let mut table = game(2, Vec::new());
     let rule = regenerates(&table, "Bear1");
-    begin(&mut table, "Bear1", rule);
+    let own = begin(&mut table, "Bear1", rule);
     let named = table.object(id(&table, "Bear0")).unwrap().reference();
     begin(&mut table, "Bear0", Rule::CantBeRegenerated(vec![named]));
     let bear = id(&table, "Bear1");
     let result = run(&table, &[destroy(&table, "Bear1", ZoneCause::Destroyed)]);
-    assert_eq!(result.first(), Some(&Event::Regenerated { object: bear }));
+    assert_eq!(
+        result.first(),
+        Some(&Event::Regenerated {
+            object: bear,
+            shield: Some(own)
+        })
+    );
 }
 
 #[test]
@@ -936,8 +945,14 @@ fn one_shield_is_used_by_one_destruction_and_two_by_two() {
     assert_eq!(
         result,
         [
-            Event::Regenerated { object: bear },
-            Event::Regenerated { object: bear },
+            Event::Regenerated {
+                object: bear,
+                shield: Some(first)
+            },
+            Event::Regenerated {
+                object: bear,
+                shield: Some(second)
+            },
             batch[2].clone(),
             Event::RuleExpired { id: first },
             Event::RuleExpired { id: second },
@@ -970,7 +985,10 @@ fn regeneration_comes_before_the_effects_that_replace_the_move() {
     assert_eq!(
         run(&table, std::slice::from_ref(&moved)),
         [
-            Event::Regenerated { object: bear },
+            Event::Regenerated {
+                object: bear,
+                shield: Some(shield)
+            },
             Event::RuleExpired { id: shield }
         ]
     );

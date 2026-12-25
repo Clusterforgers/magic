@@ -11,6 +11,7 @@ use mtg_engine::state::GameResult;
 use mtg_protocol::{ClientMessage, SeatDeck, ServerMessage, WatchSide};
 use thiserror::Error;
 use tokio::sync::{mpsc, oneshot, watch};
+use tokio::time::Instant;
 
 use crate::choice_times::ChoiceCounts;
 use crate::game_id::GameId;
@@ -87,6 +88,37 @@ pub struct GameStatus {
     /// Seats nobody holds (open for a join to claim, or given back), in seat order; none once the
     /// game runs.
     pub open: Vec<PlayerId>,
+}
+
+/// What a handle asked of the actor, and when.
+#[derive(Debug)]
+pub(crate) struct Sent {
+    /// When the handle asked: a clock that had run out by then goes first.
+    pub(crate) at: Instant,
+    /// What it asked.
+    pub(crate) command: Command,
+}
+
+/// The way from the handles of a game to its actor.
+#[derive(Debug, Clone)]
+pub(crate) struct Commands(mpsc::Sender<Sent>);
+
+impl Commands {
+    /// A queue of at most `length` commands (at least one) and where the actor reads it.
+    pub(crate) fn new(length: usize) -> (Commands, mpsc::Receiver<Sent>) {
+        let (sender, inbox) = mpsc::channel(length.max(1));
+        (Commands(sender), inbox)
+    }
+
+    async fn send(&self, command: Command) -> Result<(), GameClosed> {
+        let at = Instant::now();
+        let sent = self.0.send(Sent { at, command }).await;
+        sent.map_err(|_| GameClosed)
+    }
+
+    fn is_closed(&self) -> bool {
+        self.0.is_closed()
+    }
 }
 
 /// What a handle asks of the actor.
@@ -184,7 +216,7 @@ pub(crate) enum Command {
 #[derive(Debug, Clone)]
 pub struct GameHandle {
     id: GameId,
-    commands: mpsc::Sender<Command>,
+    commands: Commands,
     /// The status the actor published last, between two of its commands.
     glance: watch::Receiver<Option<GameStatus>>,
     /// The connections of the game, for what must not wait until the actor is free: whose hand spectators see.
@@ -194,7 +226,7 @@ pub struct GameHandle {
 impl GameHandle {
     pub(crate) fn new(
         id: GameId,
-        commands: mpsc::Sender<Command>,
+        commands: Commands,
         glance: watch::Receiver<Option<GameStatus>>,
         seats: Seats,
     ) -> GameHandle {

@@ -27,6 +27,7 @@ pub fn w2g_next_cast(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         this_turn,
         targets: Vec::new(),
         effects: effects?,
+        unless_paid: None,
     }])
 }
 
@@ -40,6 +41,7 @@ pub(super) fn w2g_next_cast_text(effect: &Effect) -> Option<String> {
         this_turn,
         targets: delayed_targets,
         effects,
+        unless_paid: None,
     } = effect
     else {
         return None;

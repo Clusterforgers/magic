@@ -35,40 +35,29 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
-              { "Move": { "what": { "Target": 1 }, "to": { "Battlefield": {} } } },
-              { "Move": { "what": { "Target": 2 }, "to": { "Battlefield": {} } } },
               {
-                "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [
-                    { "AddType": "Creature" },
-                    { "AddSubtype": "Elemental" },
-                    { "SetPT": { "power": 5, "toughness": 5 } }
-                  ],
-                  "duration": "Forever"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Target": 1 },
-                  "mods": [
-                    { "AddType": "Creature" },
-                    { "AddSubtype": "Elemental" },
-                    { "SetPT": { "power": 5, "toughness": 5 } }
-                  ],
-                  "duration": "Forever"
-                }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Target": 2 },
-                  "mods": [
-                    { "AddType": "Creature" },
-                    { "AddSubtype": "Elemental" },
-                    { "SetPT": { "power": 5, "toughness": 5 } }
-                  ],
-                  "duration": "Forever"
+                "Move": {
+                  "what": {
+                    "Each": [
+                      {
+                        "AnyOf": [
+                          { "Is": { "Target": 0 } },
+                          { "Is": { "Target": 1 } },
+                          { "Is": { "Target": 2 } }
+                        ]
+                      },
+                      { "In": "Graveyard" }
+                    ]
+                  },
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [
+                        { "AddType": "Creature" },
+                        { "AddSubtype": "Elemental" },
+                        { "SetPT": { "power": 5, "toughness": 5 } }
+                      ]
+                    }
+                  }
                 }
               }
             ]

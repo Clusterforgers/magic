@@ -10,21 +10,25 @@
         {
           "Activated": {
             "cost": ["Tap", { "Mana": "{W}" }],
-            "targets": [{ "what": "Opponent" }],
-            "effects": [
+            "targets": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Life": { "Target": 0 } },
-                      "op": "Gt",
-                      "right": { "Life": "You" }
+                "what": {
+                  "Clread23AsChosen": {
+                    "PlayersWhere": {
+                      "who": "Opponents",
+                      "test": {
+                        "Compare": {
+                          "left": { "Life": "You" },
+                          "op": "Gt",
+                          "right": { "Life": "Asker" }
+                        }
+                      }
                     }
-                  },
-                  "then": [{ "GainLife": { "amount": 3 } }]
+                  }
                 }
               }
-            ]
+            ],
+            "effects": [{ "GainLife": { "amount": 3 } }]
           }
         }
       ]

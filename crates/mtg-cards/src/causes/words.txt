@@ -5,7 +5,7 @@
 # `each` before the words: as many places in the rules as in the text.
 sorcery_speed | activate only as a sorcery | Sorcery
 no_regeneration | can't be regenerated | regenerate CantBeRegenerated
-clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented
+clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented DamageStaysOn
 clause_missing | only once each turn | limit once GainAbilitiesOfOnceEachTurn CrewOnce
 clause_missing | without paying its/their mana cost/costs | free FreeCast Free
 as_it_enters | enters with | Enters EntersWithCounter EntersWith SpellEntersWith counters SpellCast Moved Move R6012fPayAnyAmount Alternative AltCast
@@ -33,7 +33,7 @@ type_word_lost | nonartifact | Artifact
 type_word_lost | nonbasic | Basic NonbasicLandCardName NonbasicLandType Cave
 type_word_lost | basic land | Basic BasicLandTypes Subtype AddSubtype Tower BasicLandType ChooseValue R116Rulebreaker R111OpponentAndName R111NamesWithOpponent R117SharesBasicLandType RemoveType
 type_word_lost | historic | Legendary
-type_word_lost | tapped/untapped creature/creatures/permanent/permanents/artifact/artifacts | Tapped Untapped Tap Untap TapPermanents TapPower
+type_word_lost | tapped/untapped creature/creatures/permanent/permanents/artifact/artifacts | Tapped Untapped Tap Untap TapPermanents TapPower Clread23TapAlike
 one_target_twice | another target | Other distinct Not Another Self same bounds
 another_player | another/other player/players | OtherPlayers PlayersWhere Not Other SetController OthersGainLife R112LifeLostByOthers TradeAfterDraft LookAtAnyPack Another TopOfLibrary
 clause_missing | you lose the game | LoseGame
@@ -63,7 +63,7 @@ may_or_must | you may | May may optional min=0 MayCast Pay P160CastWithin FreeCa
 may_or_must | up to | min=0 max optional up_to ChooseValue most repeatable UpToInDeck BlocksAdditional AdditionalLandPlays R119CanBeBeamedUp SacrificeUpTo
 may_or_must | any number of | min=0 max X min free SacrificeUpTo optional BlocksAdditional AnyNumberInDeck within ask among Times up_to Devour Step Number per R109AssignsAmongDefenders R112RerollStored R6701RemoveAmong PayAnyTimes ExileCardTypes R6501RedistributeLife ChangeTargets ExileFromGraveyard TapPower
 may_or_must | if able | must Must MustAttack MustBlock Rule>rule ChangeTargets MustPlay
-may_or_must | unless | Unless unless Pay condition intervening_if Not AttackTax Activate BlockTax activating PerPlayer CantBlock R109LethalFromOneSource BlockWithOthers AttackWithOthers UntilPaid
+may_or_must | unless | Unless unless Pay condition intervening_if Not AttackTax Activate BlockTax activating PerPlayer CantBlock R109LethalFromOneSource BlockWithOthers AttackWithOthers UntilPaid unless_paid
 clause_missing | instead | Replacement otherwise If instead Shield Rule>rule Modal When Sum excess R6008FaceDown Clash
 clause_missing | except | except Not Replacement except_draw_step LoseAbilitiesExceptMana first_in_draw_step MinBlockers R111GainNonManaAbilitiesOf ExilePermanents
 clause_missing | maximum hand size | MaxHandSize NoMaxHandSize Rule>rule
@@ -87,7 +87,7 @@ clause_missing | loses _ life | LoseLife LifeLoss LifeLost
 not_the_action | fight/fights | Fight Fought
 clause_missing | phase/phases out | PhaseOut PhasedOut Rephase
 clause_missing | untap/untaps | Untap Untapped DoesntUntap NextUntapStep Tapped MayStayTapped TappedForMana TapOrUntap UntapLimit OtherPlayers UntapPermanents SetLandTypes skip_untap
-clause_missing | tap/taps | Tap Tapped TapPermanents TapFor Taps TappedForMana TapOrUntap ManaProduced TapPower PhaseOut R605TapOthersLands
+clause_missing | tap/taps | Tap Tapped TapPermanents TapFor Taps TappedForMana TapOrUntap ManaProduced TapPower PhaseOut R605TapOthersLands Clread23TapAlike
 clause_missing | skip/skips | Skip SkipStep Cant SkipDrawStep SkipNext Rule>rule Instead Prevent skip_untap
 clause_missing | prevent | Prevent Shield PreventDamage Damage Pay
 clause_missing | exchange/exchanges | Exchange ExchangeControl ExchangeLife ExchangeLifeWithToughness R612MayExchangeTextBoxes R612ExchangeTextBoxes TradeAfterDraft R113ExchangeRoll SetPower Library Hand

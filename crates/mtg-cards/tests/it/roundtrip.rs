@@ -1232,7 +1232,10 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             }
         ),
         (game_rule(), duration()).prop_map(|(rule, duration)| Effect::Rule { rule, duration }),
-        reference().prop_map(|what| Effect::Regenerate { what }),
+        reference().prop_map(|what| Effect::Regenerate {
+            what,
+            then: Vec::new()
+        }),
         (
             proptest::option::of(reference()),
             selector(),
@@ -1313,6 +1316,7 @@ fn effect() -> impl Strategy<Value = Effect> {
                     this_turn: false,
                     targets: Vec::new(),
                     effects,
+                    unless_paid: None,
                 }
             }),
             (

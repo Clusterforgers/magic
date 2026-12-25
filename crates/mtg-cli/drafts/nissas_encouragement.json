@@ -13,36 +13,22 @@
               {
                 "Search": {
                   "also": ["Graveyard"],
-                  "filter": [{ "Named": "Forest" }],
+                  "filter": [
+                    {
+                      "AnyOf": [
+                        { "Named": "Forest" },
+                        { "Named": "Brambleweft Behemoth" },
+                        { "Named": "Nissa, Genesis Mage" }
+                      ]
+                    }
+                  ],
+                  "count": { "min": 0, "max": null },
                   "reveal": true,
+                  "distinct": true,
                   "as": "found"
                 }
               },
               { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-              {
-                "Search": {
-                  "also": ["Graveyard"],
-                  "filter": [{ "Named": "Brambleweft Behemoth" }],
-                  "reveal": true,
-                  "as": "found2"
-                }
-              },
-              { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
-              {
-                "If": {
-                  "condition": { "Searched": { "zone": "Library" } },
-                  "then": [{ "Shuffle": {} }]
-                }
-              },
-              {
-                "Search": {
-                  "also": ["Graveyard"],
-                  "filter": [{ "Named": "Nissa, Genesis Mage" }],
-                  "reveal": true,
-                  "as": "found3"
-                }
-              },
-              { "Move": { "what": { "Bound": "found3" }, "to": "Hand" } },
               {
                 "If": {
                   "condition": { "Searched": { "zone": "Library" } },

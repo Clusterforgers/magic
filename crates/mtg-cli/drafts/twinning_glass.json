@@ -18,21 +18,16 @@
                       { "In": "Hand" },
                       { "OwnedBy": "You" },
                       {
-                        "SharesName": {
-                          "Each": [
-                            { "DidThisTurn": { "event": "SpellCast" } },
-                            {
-                              "AnyOf": [
-                                { "In": "Stack" },
-                                { "In": "Battlefield" },
-                                { "In": "Graveyard" },
-                                { "In": "Exile" },
-                                { "In": "Hand" },
-                                { "In": "Library" },
-                                { "In": "Command" }
-                              ]
+                        "Test": {
+                          "left": {
+                            "Tally": {
+                              "event": "SpellCast",
+                              "who": "EachPlayer",
+                              "filter": [{ "SharesName": "Candidate" }]
                             }
-                          ]
+                          },
+                          "op": "Ge",
+                          "right": 1
                         }
                       }
                     ]

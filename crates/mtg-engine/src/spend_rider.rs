@@ -190,6 +190,7 @@ fn delayed(
         intervening_if: None,
         kept: None,
         origin: crate::abilities::AbilitySource::default(),
+        shield: None,
     })
 }
 
@@ -229,6 +230,7 @@ fn enters_with(
                     } else {
                         bonus.counters
                     },
+                    counter: CounterKind::PlusOnePlusOne,
                     keyword: bonus.keyword.clone(),
                     this_turn: bonus.this_turn,
                     until_your_next_turn: bonus.until_your_next_turn,
@@ -254,7 +256,7 @@ fn r300b_command_casts(state: &GameState, spell: ObjectRef) -> u32 {
 }
 
 /// What the spell `id` gets as it resolves into a permanent from the riders of the mana spent to cast it: its
-/// additional +1/+1 counters, proposed with the move (CR 614.1c), and the keywords it gains on the battlefield.
+/// additional counters, proposed with the move (CR 614.1c), and the keywords it gains on the battlefield.
 pub(crate) fn entering(state: &GameState, id: ObjectId) -> Vec<Event> {
     let Some(object) = state.object(id) else {
         return Vec::new();
@@ -265,12 +267,13 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Vec<Event> {
         ..on_stack
     };
     let mut events = Vec::new();
-    let mut counters = 0u32;
+    let mut counters: Vec<(CounterKind, u32)> = Vec::new();
     let mut made = 0u64;
     for effect in state.rule_effects() {
         let Rule::EntersWith {
             spell,
             counters: more,
+            counter,
             keyword,
             this_turn,
             until_your_next_turn,
@@ -281,7 +284,10 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Vec<Event> {
         if *spell != on_stack {
             continue;
         }
-        counters = counters.saturating_add(*more);
+        match counters.iter_mut().find(|(kind, _)| kind == counter) {
+            Some((_, count)) => *count = count.saturating_add(*more),
+            None => counters.push((counter.clone(), *more)),
+        }
         if let Some(keyword) = keyword {
             let gained = ContinuousEffect::new(
                 EffectId(state.next_effect + made),
@@ -303,15 +309,15 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Vec<Event> {
             });
         }
     }
-    if counters > 0 {
-        events.insert(
-            0,
+    let counters = counters.into_iter().filter(|(_, count)| *count > 0);
+    counters
+        .map(|(counter, count)| {
             Event::CountersChanged(CountersChanged {
                 on: Target::Object(permanent),
-                counter: CounterKind::PlusOnePlusOne,
-                delta: i32::try_from(counters).unwrap_or(i32::MAX),
-            }),
-        );
-    }
-    events
+                counter,
+                delta: i32::try_from(count).unwrap_or(i32::MAX),
+            })
+        })
+        .chain(events)
+        .collect()
 }

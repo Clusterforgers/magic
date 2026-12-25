@@ -13,7 +13,7 @@ use mtg_cards::mana_trigger::mp3_mana_trigger as mana_trigger;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::{CounterKind, DayNight, TallyEvent};
-use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 mod by_hand;
 mod did;
@@ -33,7 +33,7 @@ use crate::combat::{AttackTarget, DamageForm, DamageTarget};
 use crate::counters::CountersChanged;
 use crate::events::{Event, ResolutionOutcome, ZoneCause};
 use crate::library::Surveilled;
-use crate::object::{GameObject, ObjectKind, ObjectRef};
+use crate::object::{GameObject, ObjectKind, ObjectRef, PermanentState};
 use crate::r60310_granter::r60310_kept;
 use crate::replace::in_combat_damage;
 use crate::resolve::{Scope, zone_kind};
@@ -1778,6 +1778,8 @@ fn about_players_and_permanents(
 struct Used<'a> {
     limits: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     delayed: BTreeSet<DelayedId>,
+    /// The regeneration shields the batch used up.
+    shields: BTreeSet<EffectId>,
     /// The spell or ability that caused the batch, for `TriggerPattern::Caused`.
     caused: Option<super::CausedBy>,
     /// The state after the batch, in which the "if" of a trigger on an activation is judged.
@@ -1792,6 +1794,34 @@ fn cause(state: &GameState, subjects: Vec<Target>) -> Cause {
 /// `cause` with `other`, an object the event is not about, as it is in `state`: its controller is known once it is gone.
 fn seen_too(mut cause: Cause, state: &GameState, other: ObjectRef) -> Cause {
     cause.snapshots.extend(snapshot(state, other.id));
+    cause
+}
+
+/// The cause of a trigger on `entered` entering the battlefield from the zone `from`: that of an Aura or an Equipment goes
+/// against what it entered attached to, whatever it is moved to later. It names the player who put it there when that is
+/// not its controller.
+fn entered_by(
+    mut cause: Cause,
+    scope: &Scope<'_>,
+    what: &Selector,
+    entered: ObjectRef,
+    from: Zone,
+) -> Cause {
+    let state = scope.state;
+    let Some(object) = state.object(entered.id) else {
+        return cause;
+    };
+    let host = (object.permanent().and_then(PermanentState::attached_to))
+        .filter(|_| mtg_cards::binds::enters_attached(what));
+    let host = host.and_then(|host| state.object(host.id));
+    if let Some(host) = host {
+        cause.against = Some(Target::Object(host.reference()));
+        cause.snapshots.extend(snapshot(state, host.id()));
+    }
+    let controller = controller_of_object(state, object);
+    let causer = scope.caused.map(|caused| caused.player);
+    let putter = crate::replace::putter(causer, from, controller);
+    cause.r115_causer = Some(putter).filter(|putter| *putter != controller);
     cause
 }
 
@@ -1913,7 +1943,13 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             let reference = object(*moved)?;
             (named(left, *from) && named(entered, *to) && scope.selects(what, reference).ok()?)
                 .then(|| {
-                    cle2_with_attached(cause(state, vec![Target::Object(reference)]), state, what)
+                    let cause = cause(state, vec![Target::Object(reference)]);
+                    let cause = cle2_with_attached(cause, state, what);
+                    if *to == Zone::Battlefield {
+                        entered_by(cause, scope, what, reference, *from)
+                    } else {
+                        cause
+                    }
                 })
         }
         (
@@ -2896,19 +2932,8 @@ fn matching_permanents(
                 && picks(&Selector::this(), on)?)
             .then(|| counted(state, vec![Target::Object(on)], happened.amount()))
         }
-        (TriggerPattern::Blocks { what, blocking }, Happened::Blocked { blocker, attacker })
-            if blocking.is_empty() =>
-        {
-            let (blocker, attacker) = (object(*blocker)?, object(*attacker)?);
-            picks(what, blocker)?.then(|| Cause {
-                source: Some(blocker),
-                against: Some(Target::Object(attacker)),
-                ..seen_too(cause(state, vec![Target::Object(blocker)]), state, attacker)
-            })
-        }
-        (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers })
-            if !blocking.is_empty() =>
-        {
+        // Once for each blocker, however many attackers it blocks (CR 509.3a).
+        (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers }) => {
             let blocker = object(*blocker)?;
             if !picks(what, blocker)? {
                 return None;
@@ -3889,6 +3914,9 @@ fn delayed(
     for waiting in post.delayed() {
         if used.delayed.contains(&waiting.id())
             || waiting.lapsed(post)
+            || waiting
+                .shield
+                .is_some_and(|shield| !used.shields.contains(&shield))
             || crate::mana_bonus::mp3_delayed_mana(waiting)
         {
             continue;
@@ -3984,6 +4012,13 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
     let mut used = Used {
         caused: super::cause_of(pre, events, post),
         after: Some(post),
+        shields: events
+            .iter()
+            .filter_map(|event| match event {
+                Event::Regenerated { shield, .. } => *shield,
+                _ => None,
+            })
+            .collect(),
         ..Used::default()
     };
     match super::counter_putters::by_putter(used.caused, events) {
@@ -5063,6 +5098,7 @@ mod tests {
             intervening_if: None,
             kept: None,
             origin: AbilitySource::default(),
+            shield: None,
         }))
     }
 

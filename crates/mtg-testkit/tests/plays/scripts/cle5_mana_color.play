@@ -1,0 +1,49 @@
+=== Foraging Wickermaw: the mana comes without the stack, and the creature takes its color
+players 2
+at 2 0 Main1
+bf 0 Foraging Wickermaw; Forest
+hand 0 Lightning Bolt
+do
+isnt Foraging Wickermaw Red
+mana Forest
+mana Foraging Wickermaw for R
+is Foraging Wickermaw Red
+isnt Foraging Wickermaw White
+cast Lightning Bolt > p1
+settle
+life 1 17
+until 3.Main1
+isnt Foraging Wickermaw Red
+=== Foraging Wickermaw: once each turn
+players 2
+at 2 0 Main1
+bf 0 Foraging Wickermaw; Forest*2
+do
+mana Forest
+mana Foraging Wickermaw for W
+is Foraging Wickermaw White
+mana Forest
+refuse mana Foraging Wickermaw for B
+is Foraging Wickermaw White
+=== two Foraging Wickermaws: each takes the color of its own mana
+players 2
+at 2 0 Main1
+bf 0 Foraging Wickermaw*2; Forest*2
+do
+mana Forest
+mana Forest
+mana Foraging Wickermaw for U
+mana Foraging Wickermaw for B
+is Foraging Wickermaw~1 Blue
+is Foraging Wickermaw~2 Black
+isnt Foraging Wickermaw~2 Blue
+=== Foraging Wickermaw: used while a spell is paid for
+players 2
+at 2 0 Main1
+bf 0 Foraging Wickermaw; Forest
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 1 17
+is Foraging Wickermaw Red

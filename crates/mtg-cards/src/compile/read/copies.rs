@@ -181,6 +181,7 @@ pub fn token_copy(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             } else {
                 sacrifice_them(copy)
             }],
+            unless_paid: None,
         });
     }
     Some(effects)
@@ -477,6 +478,7 @@ fn populate_later(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             this_turn: false,
             targets: Vec::new(),
             effects: vec![sacrifice_them(token)],
+            unless_paid: None,
         },
     ])
 }
@@ -1352,6 +1354,7 @@ pub(super) fn delay_text(created: &Effect, delayed: &Effect, plural: bool) -> Op
         this_turn: false,
         targets: delayed_targets,
         effects,
+        unless_paid: None,
     } = delayed
     else {
         return None;

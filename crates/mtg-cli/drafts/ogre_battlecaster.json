@@ -42,10 +42,7 @@
                       }
                     },
                     {
-                      "DelayedTrigger": {
-                        "when": {
-                          "SpellCast": { "what": [{ "Is": { "Bound": "cast" } }], "by": "You" }
-                        },
+                      "Reflexive": {
                         "effects": [
                           {
                             "Continuous": {
@@ -53,7 +50,9 @@
                               "mods": [
                                 {
                                   "ModifyPT": {
-                                    "power": { "Stat": { "of": "Triggering", "stat": "ManaValue" } },
+                                    "power": {
+                                      "Stat": { "of": { "Bound": "cast" }, "stat": "ManaValue" }
+                                    },
                                     "toughness": 0
                                   }
                                 }
@@ -61,7 +60,13 @@
                               "duration": "UntilEndOfTurn"
                             }
                           }
-                        ]
+                        ],
+                        "if": {
+                          "Matches": {
+                            "subject": { "Bound": "cast" },
+                            "selector": [{ "In": "Stack" }]
+                          }
+                        }
                       }
                     }
                   ]

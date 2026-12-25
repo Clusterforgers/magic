@@ -3,11 +3,6 @@
 /// The face, words of the finding it is excused from, and why.
 pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
     (
-        "Dark Intimations",
-        "loyalty counter",
-        "no rule gives a spell another counter than +1/+1 as it enters: docs/cards-backlog.md",
-    ),
-    (
         "Red Herring",
         "exchange/exchanges",
         "the rules are those of another card of the name: docs/cards-backlog.md",
@@ -105,11 +100,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
         "Warp World",
         "one after the other",
         "the text itself has the enchantments follow",
-    ),
-    (
-        "Whippoorwill",
-        "can't be prevented",
-        "no rule keeps damage from being moved (docs/cards-backlog.md)",
     ),
 ];
 

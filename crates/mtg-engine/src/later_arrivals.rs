@@ -182,6 +182,7 @@ pub(crate) fn begin_rule(
         | GameRule::MustBlock(who)
         | GameRule::CantBeCountered(who)
         | GameRule::CantBeRegenerated(who)
+        | GameRule::DamageStaysOn(who)
         | GameRule::MustBlockAttacker { who, .. }
         | GameRule::Combat { who, .. }
         | GameRule::Cant { who, .. }
@@ -226,6 +227,7 @@ pub(crate) fn rule_now(
         Rule::MustAttack(named)
         | Rule::MustBlock(named)
         | Rule::CantBeRegenerated(named)
+        | Rule::DamageStaysOn(named)
         | Rule::MustBlockAttacker {
             blockers: named, ..
         }

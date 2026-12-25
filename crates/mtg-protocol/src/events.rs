@@ -2040,6 +2040,7 @@ mod tests {
                 intervening_if: None,
                 kept: None,
                 origin: mtg_engine::abilities::AbilitySource::default(),
+                shield: None,
             }))
         };
         assert_eq!(told(&t.state, &created(t.hand), OWNER), Ok(()));

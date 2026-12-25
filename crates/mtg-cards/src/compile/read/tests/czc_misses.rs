@@ -6,6 +6,25 @@ use rstest::rstest;
 use super::czb_toward::{Swaps, refused};
 
 #[rstest]
+#[case::returns_flipped(
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Move":{"what":"This","to":{"Battlefield":{"under":"You","transformed":true}}}}]}}"#,
+    "When this creature dies, return it to the battlefield flipped.",
+    &[
+        ("flipped", "tapped"),
+        (" flipped", ""),
+        ("return it", "return that creature"),
+        ("dies", "leaves the battlefield"),
+    ],
+    &[
+        (r#","transformed":true"#, ""),
+        (r#""under":"You""#, r#""under":"Opponents""#),
+        (r#""to":"Graveyard""#, r#""to":"Exile""#),
+        (
+            r#"{"under":"You","transformed":true}}}}"#,
+            r#"{"under":"You"}},"as":"moved"}},{"Flip":{"what":{"Bound":"moved"}}}"#,
+        ),
+    ],
+)]
 #[case::that_player_discards(
     r#"{"Activated":{"cost":[{"Mana":"{1}"},"Tap"],"targets":[{"what":"Player"}],"effects":[{"Draw":{"who":{"Target":0}}},{"Discard":{"who":{"Target":0},"as":"discarded"}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"discarded"},"selector":[{"Type":"Artifact"}],"op":"Eq","right":1}},"then":[{"Untap":{"what":"This"}}]}}]}}"#,
     "{1}, {T}: Target player draws a card, then discards a card. If that player discards an artifact card this way, untap this creature.",

@@ -13,7 +13,11 @@ pub(crate) use watch::{Found, How, Taken, Watch, absolute};
 /// The most iterations one shortcut runs, and the most a turn runs in all.
 pub const LOOP_CAP: u32 = 10_000;
 
-/// The work one shortcut may do: the permanents on the battlefield summed over its iterations. Every step of the engine
+/// The iterations a loop no one can stop runs before it is called endless, where it piles up counters or damage on a
+/// permanent that an ability may wait for (Darksteel Reactor).
+pub const LOOP_PROOF: u32 = 200;
+
+/// The work one shortcut may do: the permanents and the objects on the stack summed over its iterations. Every step of the engine
 /// reads every permanent, so a loop that makes a permanent each time costs the square of its iterations; the shortcut
 /// stops once it has done this much (a few hundred iterations of a growing loop, thousands of one that stays small).
 pub const LOOP_WORK: usize = 90_000;
@@ -28,7 +32,7 @@ pub struct LoopOptions {
     pub per_iteration: LoopStep,
     /// No player made a choice in the loop: it runs by itself, and the asked player is the first who could respond.
     pub mandatory: bool,
-    /// Something runs out (life), so the loop ends by itself.
+    /// Something runs out (life) or fills up (poison), so the loop ends by itself.
     pub bounded: bool,
     /// The most iterations the answer may ask for (0 once the turn has run its cap).
     pub max: u32,
@@ -132,6 +136,10 @@ pub struct LoopCycle {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct CycleAnswer {
+    /// The fingerprint of the priority point the answer is given at; none for the answer to another question.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub at: Option<u64>,
     /// Who answered.
     pub player: PlayerId,
     /// The kind of question (`DecisionKind::name`).
@@ -159,7 +167,9 @@ impl Found {
             answers: self
                 .answers
                 .iter()
-                .map(|(taken, answer)| CycleAnswer {
+                .enumerate()
+                .map(|(nth, (taken, answer))| CycleAnswer {
+                    at: self.points.get(&nth).copied(),
                     player: taken.player,
                     kind: taken.kind.to_owned(),
                     answer: answer.clone(),

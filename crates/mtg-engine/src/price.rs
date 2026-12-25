@@ -112,6 +112,7 @@ const fn unpaid(item: &CostItem) -> &'static str {
         CostItem::OwnManaCostLess(_) => "Cost.OwnManaCostLess",
         CostItem::RemoveCountersAmong { .. } => "Cost.RemoveCountersAmong",
         CostItem::TapPermanents { .. } => "Cost.TapPermanents",
+        CostItem::Clread23TapAlike { .. } => "Cost.Clread23TapAlike",
         CostItem::TapPower { .. } => "Cost.TapPower",
         CostItem::ExileFromGraveyard { .. } => "Cost.ExileFromGraveyard",
         CostItem::R112ExileFromOneGraveyard { .. } => "Cost.R112ExileFromOneGraveyard",

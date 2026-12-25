@@ -550,7 +550,10 @@ fn permanents(ctx: &Ctx, effect: &Effect) -> Option<String> {
             phrase::who(ctx, with)
         ),
         Effect::Goad { what } => format!("goad {}", phrase::who(ctx, what)),
-        Effect::Regenerate { what } => format!("regenerate {}", phrase::who(ctx, what)),
+        Effect::EndGoad { what } => format!("end the goading of {}", phrase::who(ctx, what)),
+        Effect::Regenerate { what, then } if then.is_empty() => {
+            format!("regenerate {}", phrase::who(ctx, what))
+        }
         Effect::R116Assimilate { what } => format!("assimilate {}", phrase::who(ctx, what)),
         Effect::Reattack {
             what,
@@ -950,6 +953,7 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
 }
 
 /// The blocks that repeat, delay or last: for each, a later trigger, a continuous effect.
+#[allow(clippy::too_many_lines)] // one arm for every shape
 fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
     match effect {
         Effect::RepeatEach { over, effects, .. } => {
@@ -997,6 +1001,16 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             out.push(Step::new(depth, format!("{head}:")));
             list(ctx, effects, depth + 1, out);
         }
+        Effect::Regenerate { what, then } => {
+            out.push(Step::new(
+                depth,
+                format!(
+                    "regenerate {}, and when it regenerates this way:",
+                    phrase::who(ctx, what)
+                ),
+            ));
+            list(ctx, then, depth + 1, out);
+        }
         Effect::DelayedTrigger {
             intervening_if: None,
             when,
@@ -1005,6 +1019,7 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             this_turn,
             until,
             targets,
+            unless_paid,
         } => {
             let scope = match until {
                 Some(until) => format!(" {}", phrase::duration(until)),
@@ -1012,9 +1027,16 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
                 None => String::new(),
             };
             let times = if *once { "the next time" } else { "each time" };
+            let paid = unless_paid.as_ref().map_or_else(String::new, |price| {
+                format!(
+                    " unless {} paid {} before",
+                    phrase::who(ctx, &price.who),
+                    price.cost
+                )
+            });
             out.push(Step::new(
                 depth,
-                format!("{times}{scope}, {}:", parts::trigger(ctx, when)),
+                format!("{times}{scope}, {}{paid}:", parts::trigger(ctx, when)),
             ));
             if targets.is_empty() {
                 list(ctx, effects, depth + 1, out);

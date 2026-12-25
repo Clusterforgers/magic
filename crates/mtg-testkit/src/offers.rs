@@ -24,14 +24,16 @@ pub struct Unanswered {
     pub action: PriorityAction,
     /// The name of the card or permanent the action is about.
     pub name: String,
+    /// How the last try ended: the answer refused, or the question it was left at.
+    pub why: String,
 }
 
 impl fmt::Display for Unanswered {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{:?} on turn {}: {:?} ({})",
-            self.player, self.turn, self.action, self.name
+            "{:?} on turn {}: {:?} ({}): {}",
+            self.player, self.turn, self.action, self.name, self.why
         )
     }
 }
@@ -60,14 +62,18 @@ pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswere
     priority_actions(options)
         .into_iter()
         .filter(is_play)
-        .filter(|action| {
-            !(0..tries).any(|attempt| taken(engine, decision.player, action, seed, attempt))
-        })
-        .map(|action| Unanswered {
-            player: decision.player,
-            turn: engine.state().turn().number(),
-            name: name_of(engine, &action),
-            action,
+        .filter_map(|action| {
+            let mut why = String::new();
+            for attempt in 0..tries {
+                why = taken(engine, decision.player, &action, seed, attempt).err()?;
+            }
+            (tries > 0).then(|| Unanswered {
+                player: decision.player,
+                turn: engine.state().turn().number(),
+                name: name_of(engine, &action),
+                action,
+                why,
+            })
         })
         .collect()
 }
@@ -99,30 +105,35 @@ fn did_something(events: &[Event]) -> bool {
 }
 
 /// Whether one try at `action` on a copy of `engine` gets past its announcement: the announcement is answered by
-/// `player`'s seeded bot, paying automatically on the first try and never cancelling.
+/// `player`'s seeded bot, paying automatically on the first try and never cancelling; else how it ended.
 fn taken(
     engine: &Engine,
     player: PlayerId,
     action: &PriorityAction,
     seed: u64,
     attempt: u64,
-) -> bool {
+) -> Result<(), String> {
     let mut copy = engine.clone();
     let mark = copy.events().len();
-    if copy.apply(Answer::Priority(action.clone())).is_err() {
-        return false;
-    }
+    copy.apply(Answer::Priority(action.clone()))
+        .map_err(|refusal| refusal.to_string())?;
+    let done = |events: &[Event], last: &str| {
+        did_something(events)
+            .then_some(())
+            .ok_or_else(|| format!("{events:?} after {last}"))
+    };
+    let mut last = "no answer".to_owned();
     let stream = u64::try_from(player.index()).unwrap_or(0) + 1;
     let mut bot = RandomBot::new(seed ^ attempt.rotate_left(17), stream);
     for _ in 0..MAX_STEPS {
         if copy.events().len() > mark {
-            return did_something(&copy.events()[mark..]);
+            return done(&copy.events()[mark..], &last);
         }
         let Some(decision) = copy.decision().cloned() else {
-            return true;
+            return Ok(());
         };
         if decision.player != player || matches!(decision.kind, DecisionKind::Priority(_)) {
-            return false;
+            return Err(format!("left at {:?}", decision.kind.name()));
         }
         let answer = match &decision.kind {
             DecisionKind::PayMana(options) if attempt == 0 || !options.can_cancel => {
@@ -133,9 +144,9 @@ fn taken(
                 answer => answer,
             },
         };
-        if copy.apply(answer).is_err() {
-            return false;
-        }
+        last = format!("{answer:?} to {:?}", decision.kind);
+        copy.apply(answer)
+            .map_err(|refusal| format!("{refusal}: {last}"))?;
     }
-    did_something(&copy.events()[mark..])
+    done(&copy.events()[mark..], &last)
 }

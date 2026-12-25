@@ -82,6 +82,8 @@ mod clread16_named;
 mod clread17_bans;
 mod clread18_suspended;
 mod clread20_aimed;
+mod clread24_compared;
+mod clread24_search;
 mod clread5_enters_as;
 mod clw_choose;
 mod clw_clauses;

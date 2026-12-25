@@ -3391,6 +3391,7 @@ impl Writer<'_> {
             Effect::TapOrUntap { what } => format!("tap or untap {}", self.object(what)?),
             Effect::Goad { what } if self.named && self.single(what) => "goad it".to_owned(),
             Effect::Goad { what } => format!("goad {}", self.object(what)?),
+            Effect::EndGoad { what } => format!("{} is no longer goaded", self.object(what)?),
             Effect::Suspect { what } if self.named && self.single(what) => "suspect it".to_owned(),
             Effect::Suspect { what } => format!("suspect {}", self.object(what)?),
             Effect::Fight {
@@ -3405,7 +3406,9 @@ impl Writer<'_> {
             } => {
                 format!("{} fights {}", self.object(what)?, self.object(with)?)
             }
-            Effect::Regenerate { what } => format!("regenerate {}", self.object(what)?),
+            Effect::Regenerate { what, then } if then.is_empty() => {
+                format!("regenerate {}", self.object(what)?)
+            }
             Effect::R116Assimilate { what } => format!("assimilate {}", self.object(what)?),
             Effect::Counter { what, bind: None } => format!("counter {}", self.object(what)?),
             _ => return None,

@@ -22,6 +22,17 @@
                   "duration": "UntilYourNextTurn"
                 }
               },
+              {
+                "Rule": {
+                  "rule": {
+                    "Cant": {
+                      "who": "EachPlayer",
+                      "action": { "PlayLands": [{ "ChosenAs": "name" }] }
+                    }
+                  },
+                  "duration": "UntilYourNextTurn"
+                }
+              },
               { "Draw": {} }
             ]
           }

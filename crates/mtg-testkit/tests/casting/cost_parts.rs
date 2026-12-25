@@ -259,8 +259,12 @@ fn nothing_is_asked_when_there_is_nothing_to_choose() -> Result<(), ScriptError>
     Scenario::new(2).battlefield(0, [ready(drummer("Drum")), ready(free_creature("Wolf", 2, 2))]).battlefield(1, [ready(free_creature("Ogre", 3, 3))]),
     false
 )]
-#[case::the_only_land_pays_the_mana_so_it_cannot_also_be_returned(
+#[case::the_only_land_is_tapped_for_the_mana_and_then_returned(
     Scenario::new(2).battlefield(0, [ready(returner("Returner")), ready(forest())]),
+    true
+)]
+#[case::the_only_land_is_tapped_so_it_pays_no_mana(
+    Scenario::new(2).battlefield(0, [ready(returner("Returner")), tapped(forest())]),
     false
 )]
 #[case::a_land_to_return_and_another_for_the_mana(
@@ -447,8 +451,14 @@ fn untapped_creatures_are_tapped_and_the_question_is_left_out_when_exactly_enoug
     Ok(())
 }
 
-#[test]
-fn a_land_is_returned_to_its_owners_hand_and_does_not_pay_the_mana() -> Result<(), ScriptError> {
+/// Mana abilities are activated before the costs are paid (CR 601.2g, 601.2h, 602.2b): the returned land may pay.
+#[rstest]
+#[case::the_other_land_pays("Island", ["Forest Battlefield to Hand(PlayerId(0)) (Moved)", "activated", "on the stack", "tap Island", "mana spent"])]
+#[case::the_returned_land_pays_first("Forest", ["activated", "on the stack", "tap Forest", "Forest Battlefield to Hand(PlayerId(0)) (Moved)", "mana spent"])]
+fn a_land_is_returned_to_its_owners_hand_and_may_pay_the_mana_first(
+    #[case] tapped_for_mana: &str,
+    #[case] expected: [&str; 5],
+) -> Result<(), ScriptError> {
     let mut driver = table(Scenario::new(2).battlefield(
         0,
         [
@@ -462,21 +472,11 @@ fn a_land_is_returned_to_its_owners_hand_and_does_not_pay_the_mana() -> Result<(
     assert_eq!(from, ["Forest", "Island"]);
     assert_eq!(text, "Return a land you control to its owner's hand.");
     choose(&mut driver, Zone::Battlefield, &["Forest"])?;
-    // The payment is of the other land alone.
     let options = driver.pay_options()?.clone();
     assert_eq!(options.cost.to_string(), "{1}");
-    assert_eq!(options.sources.len(), 1);
-    let events = driver.pay_tapping(&["Island"], 0)?;
-    assert_eq!(
-        story(&driver, &events),
-        [
-            "Forest Battlefield to Hand(PlayerId(0)) (Moved)",
-            "activated",
-            "on the stack",
-            "tap Island",
-            "mana spent"
-        ]
-    );
+    assert_eq!(options.sources.len(), 2);
+    let events = driver.pay_tapping(&[tapped_for_mana], 0)?;
+    assert_eq!(story(&driver, &events), expected);
     assert_eq!(
         names(driver.state(), Zone::Hand(pid(0)))
             .last()

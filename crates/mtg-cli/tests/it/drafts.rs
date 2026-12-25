@@ -363,7 +363,8 @@ fn checker_problems(item: &Item, meta: &DraftMeta, judge: &Judge) -> Vec<String>
             "{slug}: a clause reads back as other text, and the draft is not marked `differs`"
         ));
     }
-    if meta.differs && !differs {
+    // An ability no clause is left for may carry the mark too: the checker calls the draft a mismatch for it.
+    if meta.differs && !differs && report.strays.is_empty() {
         problems.push(format!(
             "{slug}: marked `differs`, but every clause reads back: drop the mark"
         ));

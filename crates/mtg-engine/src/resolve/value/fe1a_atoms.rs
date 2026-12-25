@@ -35,7 +35,9 @@ impl Scope<'_> {
         }))
     }
 
-    /// Whether the object is blocked by one of the named objects or, with `blocks`, blocks one of them.
+    /// Whether the object is blocked by one of the named objects or, with `blocks`, blocks one of them. A named object that
+    /// has left the battlefield is read as it last was there (CR 608.2h): "Sacrifice this creature: Destroy target
+    /// creature blocking it." still finds the blocker.
     fn fe1a_blocked(
         &self,
         named: &Ref,
@@ -44,13 +46,29 @@ impl Scope<'_> {
     ) -> Result<bool, ResolveError> {
         let others = self.objects(named)?;
         let named = |id| others.iter().any(|o| o.id == id);
-        Ok(self.state.combat().attackers().iter().any(|attacker| {
+        let combat = self.state.combat();
+        let now = combat.attackers().iter().any(|attacker| {
             if blocks {
                 named(attacker.object()) && attacker.blockers().contains(&reference.id)
             } else {
                 attacker.object() == reference.id && attacker.blockers().iter().any(|b| named(*b))
             }
-        }))
+        });
+        let stands = |object: &ObjectRef| {
+            (self.state.object(object.id)).is_some_and(|here| {
+                here.counter() == object.counter && here.zone().is_permanent_zone()
+            })
+        };
+        Ok(now
+            || stands(&reference)
+                && others.iter().filter(|other| !stands(other)).any(|gone| {
+                    let pair = if blocks {
+                        (gone.id, reference.id)
+                    } else {
+                        (reference.id, gone.id)
+                    };
+                    combat.clread24_parted.contains(&pair)
+                }))
     }
 
     /// Whether `seen` is an ability on the stack that the keyword `name` adds.
@@ -69,6 +87,23 @@ impl Scope<'_> {
             .is_some_and(|keyword| named_keyword(&keyword, name))
     }
 
+    /// Whether the object attacks a player or a planeswalker among `who`.
+    fn attacks_one_of(
+        &self,
+        who: &Ref,
+        reference: ObjectRef,
+        seen: &Seen<'_>,
+    ) -> Result<bool, ResolveError> {
+        Ok(match self.mp6_attacked(reference, seen) {
+            Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
+            Some(AttackTarget::Planeswalker(attacked)) => self
+                .refs(who)?
+                .iter()
+                .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
+            None => false,
+        })
+    }
+
     /// Whether a predicate of this module holds for the object; false for any other predicate.
     pub(super) fn fe1a_pred(
         &self,
@@ -82,16 +117,7 @@ impl Scope<'_> {
             },
             Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
             Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
-            Pred::AttackingPlayer(who) => {
-                match self.mp6_attacked(reference, seen) {
-                    Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
-                    Some(AttackTarget::Planeswalker(attacked)) => self
-                        .refs(who)?
-                        .iter()
-                        .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
-                    None => false,
-                }
-            }
+            Pred::AttackingPlayer(who) => self.attacks_one_of(who, reference, seen)?,
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?
             }

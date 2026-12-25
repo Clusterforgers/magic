@@ -15,11 +15,9 @@
               {
                 "Move": {
                   "what": "This",
-                  "to": { "Battlefield": { "under": "You" } },
-                  "as": "moved"
+                  "to": { "Battlefield": { "under": "You", "transformed": true } }
                 }
-              },
-              { "Flip": { "what": { "Bound": "moved" } } }
+              }
             ]
           }
         }

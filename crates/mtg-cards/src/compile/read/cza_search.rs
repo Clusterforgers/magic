@@ -131,7 +131,10 @@ impl Script<'_> {
 
     /// The places after the object whose name the cards share. A permanent that was exiled is asked for as it was: a
     /// token's name is gone with it (CR 111.7), so the exiled object is named only as "that card".
-    fn namesake_of(&self, with: &Value, place: &Place) -> Vec<Place> {
+    pub(super) fn namesake_of(&self, with: &Value, place: &Place) -> Vec<Place> {
+        if let Some(on) = self.clread24_named_by_deed(with, place) {
+            return vec![on];
+        }
         if place.find(with, false).is_none()
             && let Some(index) = place.find(with, true)
         {

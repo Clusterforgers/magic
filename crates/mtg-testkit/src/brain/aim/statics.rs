@@ -203,7 +203,9 @@ impl<'a> Reader<'a> {
             | GameRule::UntapLimit { who, .. }
             | GameRule::MaxHandSize { who, .. }
             | GameRule::CantCastSpells { who, .. } => (self.whose(who), -3.0),
-            GameRule::CantBeRegenerated(who) => (self.whose(who), -0.5),
+            GameRule::CantBeRegenerated(who) | GameRule::DamageStaysOn(who) => {
+                (self.whose(who), -0.5)
+            }
             GameRule::IgnoreHexproof {
                 what: Some(what), ..
             } => (self.whose(what), -2.0),

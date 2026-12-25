@@ -662,6 +662,10 @@ pub enum Event {
     Regenerated {
         /// The permanent.
         object: ObjectId,
+        /// The shield used up, which tells "regenerates this way" from another way; none for a printed regeneration.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        shield: Option<EffectId>,
     },
     /// All damage marked on a permanent was removed in place of its destruction (umbra armor, CR 702.89a).
     DamageRemoved {
@@ -2231,7 +2235,7 @@ impl Event {
             | Event::PermanentPhasedIn { object }
             | Event::RemovedFromCombat { object }
             | Event::R6400Unblocked { attacker: object }
-            | Event::Regenerated { object }
+            | Event::Regenerated { object, .. }
             | Event::DamageRemoved { object }
             | Event::CardDrawn { object, .. }
             | Event::CardDiscarded { object, .. }

@@ -20,6 +20,10 @@ traits: SpendTraits,
  */
 has_x?: boolean, 
 /**
+ * The cost paid has {C} in it; read off the cost as it is paid ([`Spend::paying`]).
+ */
+has_colorless?: boolean, 
+/**
  * Which mana pays each colored symbol and `{C}` when a rule lets mana be spent as though it were another type
  * (`r111_spend_as`); each pays its own type when absent.
  */
