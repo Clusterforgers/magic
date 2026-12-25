@@ -4,16 +4,17 @@
 
 use std::time::Instant;
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
 use mtg_engine::{Decision, Engine};
 
 use super::clock;
 use super::deep::{candidates, rollout_settings};
 use super::eval::Weights;
-use super::glance::apply_rollout;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Start, minimal, reached};
 use super::threat;
+use crate::bot::apply_answer;
 use mtg_engine::decision::{Answer, PriorityAction};
 
 /// Redealt worlds an answer must win in to count as a forced win.
@@ -66,7 +67,17 @@ pub fn forced_win(
             .into_iter()
             .take(TRIED)
             .take_while(|_| !clock::stopped())
-            .find(|answer| (0..WORLDS).all(|world| wins(engine, seat, answer, key ^ (world + 1))))
+            .find(|answer| {
+                (0..WORLDS).all(|world| {
+                    // A world whose step the clock ends proves no win.
+                    halt::caught(|| {
+                        halt::until(until.map_or_default(Halt::at), || {
+                            wins(engine, seat, answer, key ^ (world + 1))
+                        })
+                    })
+                    .unwrap_or(false)
+                })
+            })
     };
     match until {
         Some(until) => clock::stopping(clock::Stop::at(until), probe),
@@ -85,7 +96,8 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
     let start = Start {
         turn: world.state().turn().number(),
     };
-    if apply_rollout(&mut world, &decision, answer.clone()).is_err() {
+    world.set_reading(Some(super::reading::rollout(seat)));
+    if apply_answer(&mut world, &decision, answer.clone()).is_err() {
         return false;
     }
     let mut rollout = Search::new(seat, rollout_settings(Weights::NORMAL), key);
@@ -102,11 +114,11 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
             return false;
         }
         let quick = rollout.quick(&world, &decision);
-        if apply_rollout(&mut world, &decision, quick).is_err() {
+        if apply_answer(&mut world, &decision, quick).is_err() {
             let Some(fallback) = minimal(&decision) else {
                 break;
             };
-            if apply_rollout(&mut world, &decision, fallback).is_err() {
+            if apply_answer(&mut world, &decision, fallback).is_err() {
                 break;
             }
         }

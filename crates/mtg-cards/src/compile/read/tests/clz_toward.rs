@@ -625,6 +625,19 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
         (r#",{"Not":{"Subtype":"Vehicle"}}"#, ""),
     ],
 )]
+#[case::neither_kind_by_its_adjectives(
+    r#"{"Activated":{"cost":["Tap"],"effects":[{"LookAtTop":{"as":"top"}},{"Reveal":{"what":{"Bound":"top"}}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"top"},"selector":[{"Not":{"Type":"Land"}},{"Not":{"Type":"Creature"}}],"op":"Ge","right":1}},"then":[{"GainLife":{"amount":2}}]}}]}}"#,
+    "{T}: Reveal the top card of your library. If it's a noncreature, nonland card, you gain 2 life.",
+    &[
+        ("noncreature, nonland", "noncreature"),
+        ("noncreature, nonland", "creature, nonland"),
+        ("it's a", "it isn't a"),
+    ],
+    &[
+        (r#"{"Not":{"Type":"Land"}},"#, ""),
+        (r#"{"Not":{"Type":"Creature"}}"#, r#"{"Type":"Creature"}"#),
+    ],
+)]
 #[case::for_each_returned(
     r#"{"Spell":{"effects":[{"Choose":{"from":{"Each":[{"Subtype":"Plains"},{"ControlledBy":"You"}]},"count":{"min":0,"max":{"Count":[{"Subtype":"Plains"},{"ControlledBy":"You"}]}},"as":"p"}},{"Move":{"what":{"Bound":"p"},"to":"Hand","as":"m"}},{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"Bound":"m~moved"},"toughness":{"Bound":"m~moved"}}}],"duration":"UntilEndOfTurn"}}]}}"#,
     "Return any number of Plains you control to their owner's hand. Creatures you control get +1/+1 until end of turn for each Plains returned this way.",

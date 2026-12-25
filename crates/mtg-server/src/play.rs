@@ -3,9 +3,7 @@
 use mtg_core::ids::PlayerId;
 use mtg_engine::manual::ManualAction;
 use mtg_engine::{Answer, EngineError, Event, GameState};
-use mtg_protocol::{
-    DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, project_events,
-};
+use mtg_protocol::{DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, project_move};
 use thiserror::Error;
 use tokio::time::Instant;
 
@@ -248,7 +246,17 @@ impl<S: EventStore> GameActor<S> {
         let mut batches = if viewers.is_empty() {
             Vec::new()
         } else {
-            project_events(before, events, &viewers, from_seq)?
+            let after = match &self.phase {
+                Phase::Running(running) => Some(running.engine.state()),
+                Phase::Lobby { .. } => None,
+            };
+            let batches = project_move(before, after, events, &viewers, from_seq, &mut self.views)?;
+            debug_assert!(
+                mtg_protocol::project_events(before, events, &viewers, from_seq)
+                    .is_ok_and(|fresh| fresh == batches),
+                "the kept views show another game than the state does"
+            );
+            batches
         };
         self.times.views += started.elapsed();
         self.times.viewers += viewers.len();
@@ -282,10 +290,12 @@ impl<S: EventStore> GameActor<S> {
         let Phase::Running(running) = &self.phase else {
             return;
         };
+        let started = Instant::now();
         if let Some(decision) = running.engine.offered_decision() {
             let asking = self.asking(&decision);
             self.asked = vec![(decision, asking)];
         }
+        self.times.asking += started.elapsed();
     }
 
     /// Cuts the stored log back to `from_seq` and saves `events` after it; nothing is projected, since every viewer gets
@@ -296,6 +306,7 @@ impl<S: EventStore> GameActor<S> {
         from_seq: u64,
     ) -> Result<Vec<(PlayerId, EventBatch)>, CommitError> {
         let started = Instant::now();
+        self.views.forget();
         if !self.ticket.save() {
             return Err(CommitError::GivenUp);
         }
@@ -310,6 +321,7 @@ impl<S: EventStore> GameActor<S> {
     /// Tells every connected seat and spectator the game after a cut of the log: a snapshot marked `rewound`, who the
     /// game waits for, the seat's pending decision and the result, then each notice.
     pub(crate) fn announce_cut(&mut self, notices: Vec<(PlayerId, ServerMessage)>) {
+        self.views.forget();
         let Phase::Running(running) = &mut self.phase else {
             return;
         };

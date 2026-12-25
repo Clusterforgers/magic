@@ -518,24 +518,20 @@
   }
 }
 /* A tile's figures end before the tag, so none lies half under it. */
-[data-board-choice='ChooseTargets'] [data-seat-tile][data-defender] [data-slot='tile-figures'] {
+[data-board-choice='ChooseTargets'] [data-seat-tile][data-defender] [data-slot='tile-row'] {
   margin-right: 3.75rem;
 }
 /*
- * The tag has a place of its own: the last row of chips keeps it free and counts what then does not fit (`PodRow`); on
- * a pod that ends in pictures it lies on the art of the last one, over its count and under its name.
+ * The tag has a place of its own: the last row of chips keeps it free and counts what then does not fit (`PodRow`); a
+ * pod column without marks has it under the end of its list of cards, which keeps a line for it.
  */
 [data-board-choice='ChooseTargets'] [data-seat][data-defender] {
   &[data-variant='line'] > [data-pod-row]:last-of-type,
-  &[data-variant='panel'] > [data-slot='pod-counts'] {
+  &[data-variant='panel'] > [data-slot='pod-marks'] {
     margin-inline-end: 4.25rem;
   }
-  &[data-variant='panel']:has(> [data-slot='seat-corner']:last-child)::before {
-    right: 0.75rem;
-    bottom: 1.875rem;
-  }
-  &[data-tier='cramped'] [data-slot='corner-chips'] {
-    margin-inline-end: 3.125rem;
+  &[data-tier='full'] [data-slot='pile-list'] {
+    margin-block-end: 0.75rem;
   }
   &[data-tier='slim'] {
     & [data-slot='pod-zones'] {
@@ -558,7 +554,7 @@
     background: var(--selected);
     color: var(--on-selected);
   }
-  &:is([data-tier='cramped'], [data-tier='slim'])::before {
+  &[data-tier='slim']::before {
     content: '✓';
   }
 }

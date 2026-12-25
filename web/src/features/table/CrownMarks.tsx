@@ -16,11 +16,14 @@ export function CrownMarks({
   seat,
   owner,
   plain = false,
+  word,
 }: {
   seat: PlayerId
   owner: string
   /** Inside a tile, which is one button and says the words itself. */
   plain?: boolean
+  /** The badge says its word (beside other marks in words) or never does (beside a name); else as its width allows. */
+  word?: boolean
 }) {
   const turn = usePlay(
     useShallow((state) => ({
@@ -47,11 +50,14 @@ export function CrownMarks({
         className="flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground"
       >
         <Icon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
-        {/* The word stands where the pod or tile has its width; a panel has rules of its own (`podRow.css`). */}
+        {/* The word stands where the tile has its width. */}
         <span
           aria-hidden="true"
           data-slot="crown-word"
-          className={cn('hidden', plain ? '@min-[13rem]/name:inline' : '@min-[21rem]:inline')}
+          className={cn(
+            word !== true && 'hidden',
+            word === undefined && (plain ? '@min-[13rem]/name:inline' : '@min-[21rem]:inline'),
+          )}
         >
           {fact.label}
         </span>

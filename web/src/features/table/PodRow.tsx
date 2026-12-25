@@ -1,4 +1,4 @@
-/** One row of a pod: the chips that fit stand whole, a "+N" at its end counts the rest and opens the list of them all in words. */
+/** One row of a pod, or a block of a few lines: the chips that fit stand whole, a "+N" at its end counts the rest and opens the list of them all in words. */
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
@@ -25,7 +25,7 @@ function chipsOf(row: Element): HTMLElement[] {
  * shorter form (`data-terse`) takes it (`data-short`, `podRow.css`). It measures again whenever
  * the row or any chip in it changes its size and whenever chips come, go or change their words, before the next paint.
  */
-function useRowFit(row: RefObject<HTMLElement | null>): number {
+export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1): number {
   const [more, setMore] = useState(0)
   useLayoutEffect(() => {
     const element = row.current
@@ -44,7 +44,13 @@ function useRowFit(row: RefObject<HTMLElement | null>): number {
       // No layout (a test, a hidden table): every chip stands.
       const drawn = room === 0 ? [] : chips.filter((chip) => chip.offsetWidth > 1)
       const widths = drawn.map(widthOf)
-      const over = widths.reduce((sum, width) => sum + width + GAP_PX, -GAP_PX) > room
+      const over = !fitRow(
+        widths.map((width) => ({ width, give: 0, empty: false })),
+        room,
+        GAP_PX,
+        0,
+        lines,
+      ).kept.every(Boolean)
       const terse = over ? drawn.filter((chip) => chip.dataset['terse'] !== undefined) : []
       for (const chip of terse) chip.dataset['short'] = ''
       const shorts = new Map(terse.map((chip) => [chip, widthOf(chip)]))
@@ -63,6 +69,7 @@ function useRowFit(row: RefObject<HTMLElement | null>): number {
         room,
         GAP_PX,
         coarse ? MORE_COARSE_PX : MORE_PX,
+        lines,
       )
       delete element.dataset['measuring']
       element.toggleAttribute('data-more', found.more > 0)
@@ -86,7 +93,7 @@ function useRowFit(row: RefObject<HTMLElement | null>): number {
       sizes?.disconnect()
       changes?.disconnect()
     }
-  }, [row])
+  }, [row, lines])
   return more
 }
 
@@ -130,7 +137,7 @@ export function PodList({
       <PopoverContent
         align="end"
         data-slot="pod-all"
-        className="w-auto max-w-[min(20rem,calc(100vw-1rem))] min-w-48 gap-1 p-3 text-sm"
+        className="relative max-h-[min(var(--available-height),calc(100dvh-2rem))] w-auto max-w-[min(20rem,calc(100vw-1rem))] min-w-48 gap-1 overflow-y-auto p-3 text-sm"
       >
         <PopoverTitle>{owner}</PopoverTitle>
         {list}
@@ -149,6 +156,7 @@ export function PodRow({
   className,
   coach,
   folds = false,
+  lines = 1,
   children,
 }: {
   slot: string
@@ -158,10 +166,12 @@ export function PodRow({
   coach?: CoachMark | undefined
   /** The row takes no room while it holds nothing; else it keeps its height for what comes. */
   folds?: boolean
+  /** The most lines the chips wrap to; the block is as high as those it needs. */
+  lines?: number
   children: ReactNode
 }) {
   const row = useRef<HTMLDivElement>(null)
-  const more = useRowFit(row)
+  const more = useRowFit(row, lines)
   return (
     <div
       {...coach}
@@ -176,7 +186,11 @@ export function PodRow({
       <div
         ref={row}
         data-slot="pod-chips"
-        className="flex h-full min-w-0 items-center gap-1 whitespace-nowrap *:shrink-0"
+        data-lines={lines > 1 ? lines : undefined}
+        className={cn(
+          'flex min-w-0 items-center gap-1 whitespace-nowrap *:shrink-0',
+          lines > 1 ? 'flex-wrap' : 'h-full',
+        )}
       >
         {children}
       </div>
@@ -187,7 +201,14 @@ export function PodRow({
           label={`${more} more about ${owner}, shows them all`}
           title={`${more} more: show them all`}
           // A finger presses a box of 44 px around the sign, moved as every press area of its row is (`--hit-shift`).
-          className="absolute top-[calc(50%+var(--hit-shift,0px))] right-0 flex min-w-8 -translate-y-1/2 items-center rounded-lg pointer-coarse:h-11 pointer-coarse:min-w-11"
+          className={cn(
+            'absolute right-0 flex min-w-8 -translate-y-1/2 items-center rounded-lg pointer-coarse:min-w-11',
+            // Only the row of a two-line pod has the room for it: elsewhere the box is the sign's and the area reaches past it.
+            slot === 'pod-figures' ? 'pointer-coarse:h-11' : 'pointer-coarse:h-8',
+            lines > 1
+              ? 'top-[calc(100%-0.75rem+var(--hit-shift,0px))] pointer-coarse:top-[calc(100%-1rem+var(--hit-shift,0px))]'
+              : 'top-[calc(50%+var(--hit-shift,0px))]',
+          )}
           list={children}
         >
           <span className="relative top-[calc(-1*var(--hit-shift,0px))] flex h-6 min-w-full items-center justify-center rounded-lg border border-border-strong bg-background text-xs font-semibold tabular-nums pointer-coarse:h-8">

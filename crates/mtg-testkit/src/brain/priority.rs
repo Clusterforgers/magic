@@ -605,7 +605,7 @@ fn judge_plays(
             complete = false;
             break;
         }
-        let Some((mut outcome, after)) =
+        let Some((mut outcome, mut after)) =
             search.played(engine, Answer::Priority(play.clone()), horizon)
         else {
             continue;
@@ -652,6 +652,8 @@ fn judge_plays(
             score
         };
         if follow_ups {
+            // The plays that may follow are read off the game it leads to.
+            after.read_all();
             scored.push((score, play.clone(), after));
         }
         let ties = spare(seen, window, play) && score >= baseline.score;

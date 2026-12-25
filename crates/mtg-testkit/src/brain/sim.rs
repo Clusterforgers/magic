@@ -19,11 +19,10 @@ use super::aim;
 use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
 use super::eval::{Weights, evaluate_with};
-use super::glance::apply_rollout;
 use super::seen::Seen;
 use super::targets::{rank_targets, target_answer};
 use super::threat;
-use crate::bot::RandomBot;
+use crate::bot::{RandomBot, apply_answer};
 
 /// The most answers one simulation gives before it is scored where it stands.
 pub(crate) const SIM_STEPS: usize = 400;
@@ -328,7 +327,8 @@ impl Search {
     }
 
     /// The outcome of giving `answer` to the decision pending in `engine` and playing on to `horizon`, with the game
-    /// where it stopped; `None` when the budget is spent or the answer is refused.
+    /// where it stopped ([`Engine::read_all`] before its options are read); `None` when the budget is spent or the
+    /// answer is refused.
     pub fn played(
         &mut self,
         engine: &Engine,
@@ -353,7 +353,8 @@ impl Search {
         let start = Start {
             turn: sim.state().turn().number(),
         };
-        apply_rollout(&mut sim, &decision, answer).ok()?;
+        sim.set_reading(Some(super::reading::rollout(self.seat)));
+        apply_answer(&mut sim, &decision, answer).ok()?;
         self.asked.clear();
         self.prime(&sim);
         self.settle(sim, start, horizon, 0)
@@ -434,9 +435,9 @@ impl Search {
                 return self.branch(&engine, &decision, start, horizon, depth);
             }
             let answer = self.quick(&engine, &decision);
-            if apply_rollout(&mut engine, &decision, answer).is_err() {
+            if apply_answer(&mut engine, &decision, answer).is_err() {
                 let fallback = minimal(&decision)?;
-                apply_rollout(&mut engine, &decision, fallback).ok()?;
+                apply_answer(&mut engine, &decision, fallback).ok()?;
             }
         }
         let outcome = self.stands(&engine);
@@ -476,7 +477,7 @@ impl Search {
             }
             self.sims_left -= 1;
             let mut sim = engine.clone();
-            if apply_rollout(&mut sim, decision, target_answer(options, vec![target])).is_err() {
+            if apply_answer(&mut sim, decision, target_answer(options, vec![target])).is_err() {
                 continue;
             }
             if let Some(played) = self.settle(sim, start, horizon, depth + 1)
@@ -658,7 +659,8 @@ impl Search {
             }
             let play = PriorityAction::CastSpell(id);
             let mut copy = engine.clone();
-            if apply_rollout(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
+            copy.set_reading(Some(super::reading::rollout(seat)));
+            if apply_answer(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
                 continue;
             }
             let start = Start {
@@ -678,11 +680,11 @@ impl Search {
                     break;
                 }
                 let answer = self.quick(&copy, &next);
-                if apply_rollout(&mut copy, &next, answer).is_err() {
+                if apply_answer(&mut copy, &next, answer).is_err() {
                     let Some(fallback) = minimal(&next) else {
                         break;
                     };
-                    if apply_rollout(&mut copy, &next, fallback).is_err() {
+                    if apply_answer(&mut copy, &next, fallback).is_err() {
                         break;
                     }
                 }

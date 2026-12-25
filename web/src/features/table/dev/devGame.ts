@@ -36,6 +36,7 @@ import { withHolds } from './holdsScene'
 import { withEquip } from './equip'
 import { withRevealed } from './revealScene'
 import { withPlayerCounters } from './countersScene'
+import { withPod } from './podScene'
 import { withOneVoice } from './blockedScene'
 import { detailRewound } from './detailScene'
 import { endedWith, withTeams } from './endScene'
@@ -332,6 +333,8 @@ export interface FixtureGameOptions extends FixtureOptions {
   crowd?: true
   /** The first opponent's revealed hand cards and top card, a revealed card of the viewer's and two notes join the table (`dev/revealScene.ts`). */
   reveal?: true
+  /** The cases of a player's pod on every seat, joined by dots (`dev/podScene.ts`). */
+  pod?: string | undefined
   /** Counters on every player join the table (`dev/countersScene.ts`). */
   counters?: true
   /** What resolved abilities leave behind joins the table (`dev/doingScene.ts`), on a table with fewer permanents unless it names a number. */
@@ -608,7 +611,8 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
   const ghosted = options.phased === true ? withPhasedOut(bared) : bared
   const lone = options.alone === true ? withLastStanding(ghosted) : ghosted
   const voiced = name === 'priority-blocked' ? withOneVoice(lone) : lone
-  const left = options.turn === 'left' ? withActiveLeft(voiced) : voiced
+  const podded = options.pod === undefined ? voiced : withPod(voiced, options.pod)
+  const left = options.turn === 'left' ? withActiveLeft(podded) : podded
   const stood = options.standing === undefined ? left : withStanding(left, options.standing)
   const fixture =
     options.names === 'long' ? { ...stood, names: stood.names.map((_, at) => longName(at)) } : stood

@@ -10,8 +10,10 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CSSProperties, KeyboardEvent } from 'react'
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
+import { whenIdle } from '@/features/cards/prefetch'
 import { usePlay } from '@/features/game/gameContext'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -19,12 +21,18 @@ import { cn } from '@/lib/utils'
 import { SIDE_DECISION_MIN_PX } from './layout'
 import { ChatPanel } from './ChatPanel'
 import { LogPanel } from './LogPanel'
-import { CommandsPanel } from './manual/panel/CommandsPanel'
+import { lazyPart } from './lazyPart'
 import { useSide } from './sideContext'
 import { setSideFolded } from './sideFold'
 import { countLabel } from './sideCounts'
 import type { SideTab } from './sideCounts'
 import { StackPanel } from './StackPanel'
+
+// The tab is opened by a press: its code loads apart from the table, once the table is idle.
+const COMMANDS = lazyPart(() => import('./manual/panel/CommandsPanel').then((module) => module.CommandsPanel))
+
+/** Loads the code of the Commands tab, so the panel draws at once when it is opened. */
+export const preloadCommands = (): Promise<unknown> => COMMANDS.load()
 
 const TABS: ReadonlyArray<{ tab: SideTab; label: string; Icon: LucideIcon }> = [
   { tab: 'commands', label: 'Commands', Icon: HandIcon },
@@ -94,7 +102,7 @@ function Panels() {
   return (
     <>
       <TabsContent value="commands" className="h-full">
-        <CommandsPanel />
+        <COMMANDS.Part />
       </TabsContent>
       <TabsContent value="log" className="h-full">
         <LogPanel />
@@ -116,6 +124,7 @@ const noChange = (): void => undefined
 function TabbedPanels({ listClassName }: { listClassName?: string }) {
   const side = useSide()
   const tabs = useTabs()
+  useEffect(() => whenIdle(() => void preloadCommands()), [])
   return (
     <Tabs value={side.tab} onValueChange={noChange} className="min-h-0 flex-1 gap-0">
       <TabsList className={cn('m-2 w-auto', listClassName)}>

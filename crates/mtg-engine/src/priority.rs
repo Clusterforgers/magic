@@ -924,13 +924,19 @@ thread_local! {
 /// priority decision allows, since walking the battlefield for every other option at each of them makes a loop that
 /// adds a permanent each cycle cost the square of its iterations.
 pub(crate) fn as_shortcut<T>(run: impl FnOnce() -> T) -> T {
-    let was = SHORTCUT.with(|on| on.replace(true));
-    let out = run();
-    SHORTCUT.with(|on| on.set(was));
-    out
+    /// Ends the shortcut, also when `run` is halted or panics.
+    struct Restore(bool);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            SHORTCUT.with(|on| on.set(self.0));
+        }
+    }
+    let _restore = Restore(SHORTCUT.with(|on| on.replace(true)));
+    run()
 }
 
-/// The options of a priority decision as a loop shortcut makes it: a pass, and nothing worked out.
+/// The options of a priority decision as a loop shortcut makes it, or a playout that reads none: a pass, and nothing worked
+/// out.
 fn shortcut_options() -> PriorityOptions {
     PriorityOptions {
         playable_lands: Vec::new(),
@@ -956,36 +962,10 @@ fn shortcut_options() -> PriorityOptions {
     }
 }
 
-/// Whether a player passes the priority it gets in a state, whatever it may do there.
-pub type Passes = fn(&GameState, PlayerId) -> bool;
-
-thread_local! {
-    /// Where the simulations of a search on this thread pass ([`passing_where`]).
-    static PASSES: std::cell::Cell<Option<Passes>> = const { std::cell::Cell::new(None) };
-}
-
-/// Runs `run`, the step of a simulation whose players pass priority where `passes` says so: those priority decisions
-/// offer a pass alone, so nothing else is worked out for them. A search plays its copies so, never the game itself.
-pub fn passing_where<T>(passes: Passes, run: impl FnOnce() -> T) -> T {
-    /// Puts back what was set before, also when `run` panics.
-    struct Restore(Option<Passes>);
-    impl Drop for Restore {
-        fn drop(&mut self) {
-            PASSES.with(|cell| cell.set(self.0));
-        }
-    }
-    let _restore = Restore(PASSES.with(|cell| cell.replace(Some(passes))));
-    run()
-}
-
 /// The options of the priority decision `player` holds: a pass alone while a loop shortcut runs
-/// ([`as_shortcut`]) or where a simulation passes ([`passing_where`]), else everything.
+/// ([`as_shortcut`]), else everything.
 pub(crate) fn priority_decision_options(state: &GameState, player: PlayerId) -> PriorityOptions {
-    if SHORTCUT.with(std::cell::Cell::get)
-        || PASSES
-            .with(std::cell::Cell::get)
-            .is_some_and(|passes| passes(state, player))
-    {
+    if SHORTCUT.with(std::cell::Cell::get) {
         shortcut_options()
     } else {
         priority_options(state, player)
@@ -1324,33 +1304,6 @@ mod tests {
         cards.extend(vec![forest(); lands]);
         let game = state(vec![vec![], vec![]], vec![cards, vec![]]);
         assert_eq!(offered(&game), expected);
-    }
-
-    #[test]
-    fn a_simulation_offers_a_pass_alone_where_its_player_passes() {
-        let cards = vec![gadget("[]", false), forest()];
-        let game = state(vec![vec![], vec![]], vec![cards.clone(), cards]);
-        let offers = |player: u64| {
-            priority_decision_options(&game, PlayerId(player))
-                .abilities
-                .len()
-        };
-        let second_passes: Passes = |_, player| player == PlayerId(1);
-        assert_eq!((offers(0), offers(1)), (1, 1));
-        assert_eq!(
-            passing_where(second_passes, || (offers(0), offers(1))),
-            (1, 0)
-        );
-        assert!(passing_where(second_passes, || priority_decision_options(
-            &game,
-            PlayerId(1)
-        )
-        .can_pass));
-        let panicked = std::panic::catch_unwind(|| {
-            passing_where(second_passes, || panic!("a refused answer"))
-        });
-        assert!(panicked.is_err());
-        assert_eq!((offers(0), offers(1)), (1, 1), "also after a panic");
     }
 
     #[rstest]

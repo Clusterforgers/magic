@@ -1,9 +1,13 @@
 // Goal: the dev table's `?panel=` reaches the Commands panel from the side the table opens on (the log) in a few steps, in the column, on the rail and from a phone's sheet.
 import { act } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { Viewport } from '../../layout'
 import { showPanel } from './devPanel'
+import { preloadCommands } from '../../SideTabs'
+
+// The panel draws in the first pass once its code is in.
+beforeAll(preloadCommands)
 
 describe('showPanel', () => {
   it.each<[string, Viewport]>([

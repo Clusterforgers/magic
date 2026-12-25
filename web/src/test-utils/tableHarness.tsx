@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
+import { beforeAll } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
 import type { GameContextValue } from '@/features/game/gameContext'
 import type { GameLookup } from '@/features/game/useGameInfo'
@@ -15,9 +16,14 @@ import { planTable } from '@/features/table/layout'
 import type { TablePlan, Viewport } from '@/features/table/layout'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from '@/features/table/tableOptions'
 import type { TableOptions } from '@/features/table/tableOptions'
+import { preloadCommands } from '@/features/table/SideTabs'
+import { preloadLists } from '@/features/table/ZoneButton'
 import type { Session } from '@/play/session'
 import { createPlayStore } from '@/play/store'
 import type { PlayState, PlayStore } from '@/play/store'
+
+// What loads on demand is in before a test opens it, as it is at a table that has been idle once.
+beforeAll(() => Promise.all([preloadCommands(), preloadLists()]))
 
 /** What a table test sets up. */
 export interface TableSetup {

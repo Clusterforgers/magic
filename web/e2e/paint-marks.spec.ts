@@ -64,6 +64,7 @@ const SCENES: [string, string, MarkName[]][] = [
   ['a trigger that asks', 'seats=2&turn=you&prompt=ask-may', ['asking']],
   ['a turn with a choice of plays', 'seats=4&prompt=priority-main', ['legal', 'turnFrame']],
   ['a boss fight', 'boss=0&rework=2', ['turnFrame']],
+  ['a pod with all it can say', 'seats=2&pod=uses.exile.effects.damage', ['pileUse', 'podMark', 'podDamage']],
   ['cards that hold something', 'seats=2&holds=1', ['status', 'doing', 'grant', 'foreign']],
   ['cards that are doing something', 'seats=4&doing=1', ['status', 'doing', 'counter', 'pile']],
 ]

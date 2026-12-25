@@ -61,3 +61,41 @@ describe('fitRow', () => {
     }
   })
 })
+
+describe('a block of several lines', () => {
+  test.each<[string, number[], number, number, number]>([
+    ['two chips to a line', [70, 70, 70, 70], 2, 4, 0],
+    ['a chip alone on its line where the next does not fit beside it', [100, 100, 100], 3, 3, 0],
+    ['the last line keeps the room of the count', [100, 100, 100], 2, 2, 1],
+    ['a chip as wide as the row leaves none for the count', [100, 152, 100], 2, 2, 1],
+    ['one line', [70, 70, 70], 1, 1, 2],
+  ])('%s', (_, widths, lines, kept, more) => {
+    const fit = fitRow(
+      widths.map((width) => chip(width)),
+      152,
+      4,
+      32,
+      lines,
+    )
+    expect([fit.kept.filter(Boolean).length, fit.more]).toEqual([kept, more])
+  })
+
+  test('shows more the more lines it has, and counts what it does not show', () => {
+    const widths = [90, 40, 120, 30, 60, 60, 152, 20, 75]
+    let before = 0
+    for (let lines = 1; lines <= 9; lines += 1) {
+      const fit = fitRow(
+        widths.map((width) => chip(width)),
+        152,
+        4,
+        32,
+        lines,
+      )
+      const kept = fit.kept.filter(Boolean).length
+      expect(kept + fit.more).toBe(widths.length)
+      expect(kept).toBeGreaterThanOrEqual(before)
+      before = kept
+    }
+    expect(before).toBe(widths.length)
+  })
+})

@@ -207,6 +207,7 @@ pub(super) fn written(ability: &Ability, write: fn(&Ability) -> Vec<String>) -> 
     if let Some(found) = found {
         return found;
     }
+    mtg_core::halt::check();
     if spent() {
         return Vec::new();
     }

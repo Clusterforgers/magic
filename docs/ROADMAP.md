@@ -31,16 +31,15 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
-- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
+- Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
-- Interface measure: 60 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
+- Interface measure: 93 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
 - Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, card jobs under 1 GiB, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
 ## Live game
 
 - [ ] (d1b) The release script's steps as a GitHub Actions workflow on a published release (`docs/deploy.md`)
-- [ ] (lv2a) The engine and the wording check a stop flag in the loops that can run long, so a move the server gives up ends its thread and a bot's search gives its slot back
 - [ ] (lv2b) The `magic` chart takes the three probes of `docs/deploy.md`, Operations
 - [ ] (lp2a) A loop that makes a permanent each cycle runs thousands of iterations in one shortcut: trigger scan, target lists and state-based actions no longer read every permanent (Kiki-Jiki with Pestermite at four seats: 400 iterations take 2.3 s, shared by target lists 35 %, state-based actions 29 % and the full priority options 15 %)
 
@@ -63,6 +62,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ua7) The menu of a card shows a way back, not only Escape and a press beside it
 - [ ] (ua8) "None" on an optional copy as a permanent enters says what then enters
 - [ ] (ua9) Ninjutsu pressed before blocks answers when it can be used, not that the creature spell is sorcery speed
+- [ ] (us1) A graveyard's list says how far threshold, delirium and the like are for the cards that ask for them, from the server's count (`ZoneList.tsx`)
+- [ ] (us2) An opponent's tile names the effect that hinders it most, in place of the count of its effects (`SeatTile.tsx`)
+- [ ] (us3) A focused seat's second pod does not repeat the figures its tile shows (`Seats.tsx`)
+- [ ] (us4) A pod's marks are drawn 32 px high to a finger with a 44 px press area; `web/bench` counts the drawn box as a small control (`bench/lib/page.mjs`, `WordsMark.tsx`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
@@ -87,11 +90,17 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Tooling
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
+- [ ] (pf4a) The layers keep each effect's set and amount until an event writes what it reads, so an event that changes one permanent runs no whole pass (`docs/engine.md`, Continuous effects)
+- [ ] (pf4b) The writers give an ability the same wordings whatever was written before it, so the stand-ins of a question share the rest of the ability and no first clause takes over 100 ms (`docs/performance.md`, Questions)
+- [ ] (pf4c) A playout leaves out why cards cannot be played, which no bot reads (3% of a thought)
+- [ ] (pf4e) The set of a static ability that names cards in several zones ("the same is true for creature cards you own that aren't on the battlefield") is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
+- [ ] (pf4f) `bot_tournament` measures what two times the rollouts are worth in games won, at the live clock and at half of it, over some hundred games on a quiet machine
+- [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) follows what a live thought plays out now, two and a half times as much, with the Delves difficulty measured again
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1o) The drafts checker test leaves the slow list: it judges every draft within 60 s in a gate (198 s and 780 CPU-s alone on 4 cores)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
-- [ ] (pf4a) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
-- [ ] (pf4b) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
+- [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
+- [ ] (pf4h) The writers search their texts without setting a search up each time (`str::replace` and `find` with fixed words, over a hundred writers): it is 40% of the slowest read-backs and 22% of the others (`read_cost --only`)
 - [ ] (pf1n) Every decision brings its card marks in the commit that brings it, as a priority decision does (`prompt/opening.ts`; now a targets, attackers, blockers, mana or card choice marks in a nested update)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)

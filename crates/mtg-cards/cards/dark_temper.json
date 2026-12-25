@@ -16,23 +16,12 @@
                   "condition": {
                     "Compare": {
                       "left": { "Count": [{ "Color": "Black" }, { "ControlledBy": "You" }] },
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Count": [{ "Color": "Black" }, { "ControlledBy": "You" }] },
                       "op": "Ge",
                       "right": 1
                     }
                   },
-                  "then": [{ "Destroy": { "what": { "Target": 0 } } }]
+                  "then": [{ "Destroy": { "what": { "Target": 0 } } }],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
                 }
               }
             ]

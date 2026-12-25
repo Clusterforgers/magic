@@ -1,9 +1,10 @@
 //! Times the wordings of every ability of the corpus and the drafts and fingerprints them, so a change to the writers
 //! shows what it costs and whether any set of wordings changed.
 //!
-//! `cargo run --release -p mtg-cards --example words_cost -- OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG] [--table]`
+//! `cargo run --release -p mtg-cards --example words_cost -- OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG] [--table | --asked]`
 //!
-//! `--table` times the words the table shows (`rules_words`) instead of every wording.
+//! `--table` times the words the table shows (`rules_words`) instead of every wording, `--asked` the clauses its questions
+//! mark in them (`asked_clause` for every effect of its first and second level).
 //!
 //! Each line of `OUT.tsv`: card, face and ability; milliseconds; wordings; distinct wordings; the hash of the sorted
 //! distinct wordings; the hash of the distinct wordings in the order written. An ability over the limit, or whose
@@ -22,7 +23,8 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{rules_words, written_variants};
+use mtg_cards::compile::{AskedPlace, asked_clause, rules_words, written_variants};
+use mtg_cards::effect::branches;
 use sha2::{Digest, Sha256};
 
 /// One ability to write: where it stands and its JSON.
@@ -34,7 +36,7 @@ struct Job {
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--worker") {
-        work(args.iter().any(|arg| arg == "--table"));
+        work(mode(&args));
         return Ok(());
     }
     let value = |name: &str| {
@@ -45,7 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let limit = value("--limit").map_or(Ok(60), |v| v.parse())?;
     let jobs = value("--jobs").map_or(Ok(4), |v| v.parse())?;
     let only = value("--only");
-    let table = args.iter().any(|arg| arg == "--table");
+    let table = mode(&args);
     let abilities = abilities(only.as_deref())?;
     let next = AtomicUsize::new(0);
     let lines = Mutex::new(vec![String::new(); abilities.len()]);
@@ -63,6 +65,33 @@ fn main() -> Result<(), Box<dyn Error>> {
     let lines = lines.into_inner().unwrap_or_else(PoisonError::into_inner);
     std::fs::write(out, lines.concat())?;
     Ok(())
+}
+
+/// The flag that says what is timed, every wording without one.
+fn mode(args: &[String]) -> Option<&'static str> {
+    ["--table", "--asked"]
+        .into_iter()
+        .find(|flag| args.iter().any(|arg| arg == flag))
+}
+
+/// The clauses the questions of `ability` mark in its words, "-" where none is found.
+fn clauses(ability: &Ability) -> Vec<String> {
+    let Some(words) = rules_words(ability) else {
+        return Vec::new();
+    };
+    let words = words.replace('~', "Seer");
+    let mut paths = Vec::new();
+    for (at, effect) in ability.effects().iter().enumerate() {
+        paths.push(vec![at]);
+        for (branch, list) in branches(effect).iter().enumerate() {
+            paths.extend((0..list.len()).map(|inner| vec![at, branch, inner]));
+        }
+    }
+    let marked = |path: &Vec<usize>| {
+        asked_clause(ability, AskedPlace::Effect(path), "Seer", &words)
+            .map_or_else(|| "-".to_owned(), |span| format!("{path:?} {span:?}"))
+    };
+    paths.iter().map(marked).collect()
 }
 
 /// Every ability of the corpus and the drafts, each JSON once, or those of the cards in `only`.
@@ -108,10 +137,10 @@ struct Worker {
 }
 
 impl Worker {
-    fn start(table: bool) -> std::io::Result<Self> {
+    fn start(table: Option<&'static str>) -> std::io::Result<Self> {
         let mut child = Command::new(std::env::current_exe()?)
             .arg("--worker")
-            .args(table.then_some("--table"))
+            .args(table)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()?;
@@ -150,7 +179,7 @@ fn run(
     next: &AtomicUsize,
     lines: &Mutex<Vec<String>>,
     limit: Duration,
-    table: bool,
+    table: Option<&'static str>,
 ) -> std::io::Result<()> {
     let mut worker = Worker::start(table)?;
     loop {
@@ -176,17 +205,17 @@ fn run(
 }
 
 /// The worker: an ability per line in, its measure per line out.
-fn work(table: bool) {
+fn work(table: Option<&'static str>) {
     for line in std::io::stdin().lines().map_while(Result::ok) {
         let Ok(ability) = serde_json::from_str::<Ability>(&line) else {
             println!("0\tunread\t\t\t");
             continue;
         };
         let start = Instant::now();
-        let texts = if table {
-            rules_words(&ability).into_iter().collect()
-        } else {
-            written_variants(&ability)
+        let texts = match table {
+            Some("--table") => rules_words(&ability).into_iter().collect(),
+            Some(_) => clauses(&ability),
+            None => written_variants(&ability),
         };
         let ms = start.elapsed().as_secs_f64() * 1e3;
         let mut seen = HashSet::new();

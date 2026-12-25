@@ -14,8 +14,6 @@
               {
                 "what": {
                   "Object": [
-                    { "Supertype": "Legendary" },
-                    { "Not": { "Named": "Staff of Eden, Vault's Key" } },
                     {
                       "AnyOf": [
                         { "Type": "Artifact" },
@@ -26,6 +24,8 @@
                         { "Type": "Planeswalker" }
                       ]
                     },
+                    { "Supertype": "Legendary" },
+                    { "Not": { "SharesName": "This" } },
                     { "In": "Graveyard" }
                   ]
                 }

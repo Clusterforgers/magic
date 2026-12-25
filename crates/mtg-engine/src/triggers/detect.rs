@@ -4,7 +4,6 @@
 //! A look-back event (an object leaves the battlefield, CR 603.10a) is judged against the state before the batch:
 //! the abilities that worked, and the objects as they were. Every other event is judged against the state after.
 
-use std::cell::OnceCell;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -3598,31 +3597,75 @@ fn object_triggers(
     }
 }
 
-/// The permanents of a state that have a triggered ability, with the abilities they have, in battlefield order: found once
-/// for all the events of a batch instead of once for each event, since only these can trigger on any of them.
-struct Watchers(Vec<(ObjectId, Held)>);
+/// The objects of a state that have a triggered ability where they are, with those abilities: only these can trigger on
+/// any event. Listed once for as long as the layers are kept (`GameState::watching_permanents`), since an object's abilities change
+/// only with them.
+#[derive(Debug, PartialEq)]
+pub(crate) struct Watchers(Box<[(ObjectId, Watched)]>);
 
-/// The abilities of an object with their addresses.
-type Held = Vec<(AbilityRef, Arc<Ability>)>;
+/// The triggered abilities of an object with their addresses.
+type Watched = Box<[(AbilityRef, Arc<Ability>)]>;
 
 impl Watchers {
-    fn of(state: &GameState) -> Watchers {
-        let mut watchers = Vec::new();
-        for &id in state.zone(Zone::Battlefield) {
+    /// The permanents, in battlefield order.
+    pub(crate) fn permanents(state: &GameState) -> Watchers {
+        Self::among(state.zone(Zone::Battlefield).iter().map(|&id| {
             let abilities = abilities_of(state, id);
-            if abilities
-                .iter()
-                .any(|(_, rules)| matches!(**rules, Ability::Triggered { .. }))
-            {
-                watchers.push((id, abilities));
-            }
+            (id, abilities)
+        }))
+    }
+
+    /// The cards that are not on the battlefield and work from the zone they are in (a graveyard, a hand, exile, the
+    /// command zone, a library, the stack), in id order.
+    pub(crate) fn elsewhere(state: &GameState) -> Watchers {
+        if !state.possible.elsewhere {
+            return Watchers(Box::default());
         }
-        Watchers(watchers)
+        let working = state.working_objects();
+        Self::among(
+            working
+                .iter()
+                .filter_map(|id| state.object(*id))
+                .filter(|object| object.zone() != Zone::Battlefield)
+                .map(|object| {
+                    let here = working_here(object)
+                        .map(|(address, rules)| (address, Arc::clone(rules)))
+                        .chain(provided_here(state, object));
+                    (object.id(), here.collect())
+                }),
+        )
+    }
+
+    fn among(objects: impl Iterator<Item = (ObjectId, Vec<(AbilityRef, Arc<Ability>)>)>) -> Self {
+        Watchers(
+            objects
+                .filter_map(|(id, mut abilities)| {
+                    abilities.retain(|(_, rules)| matches!(**rules, Ability::Triggered { .. }));
+                    (!abilities.is_empty()).then(|| (id, abilities.into_boxed_slice()))
+                })
+                .collect(),
+        )
     }
 }
 
 /// The triggered abilities of the permanents of `state` that trigger on `happened`.
-fn permanents(
+fn permanents(state: &GameState, happened: &Happened, found: &mut Vec<Triggered>, used: &mut Used) {
+    let watching = state.watching_permanents();
+    triggered_among(state, watching, happened, found, used);
+}
+
+/// The triggered abilities of the cards of `state` that are not on the battlefield and work from the zone they are in
+/// that trigger on `happened`. They are judged against the same state as the permanents, so a card in the graveyard
+/// before a creature dies is there when that death is looked back at (CR 603.10a).
+fn elsewhere(state: &GameState, happened: &Happened, found: &mut Vec<Triggered>, used: &mut Used) {
+    if state.possible.elsewhere {
+        let watching = state.watching_elsewhere();
+        triggered_among(state, watching, happened, found, used);
+    }
+}
+
+/// The triggered abilities of `watchers` that trigger on `happened`.
+fn triggered_among(
     state: &GameState,
     watchers: &Watchers,
     happened: &Happened,
@@ -3636,35 +3679,8 @@ fn permanents(
         object_triggers(
             state,
             object,
-            ZoneKind::Battlefield,
-            abilities.iter().cloned(),
-            happened,
-            found,
-            used,
-        );
-    }
-}
-
-/// The triggered abilities of the cards of `state` that are not on the battlefield and work from the zone they are in
-/// (a graveyard, a hand, exile, the command zone, a library, the stack) that trigger on `happened`, in id order. They
-/// are judged against the same state as the permanents, so a card in the graveyard before a creature dies is there when
-/// that death is looked back at (CR 603.10a).
-fn elsewhere(state: &GameState, happened: &Happened, found: &mut Vec<Triggered>, used: &mut Used) {
-    if !state.possible.elsewhere {
-        return;
-    }
-    for id in state.working_objects().iter() {
-        let Some(object) = state.object(*id).filter(|o| o.zone() != Zone::Battlefield) else {
-            continue;
-        };
-        let here = working_here(object)
-            .map(|(address, rules)| (address, Arc::clone(rules)))
-            .chain(provided_here(state, object));
-        object_triggers(
-            state,
-            object,
             zone_kind(object.zone()),
-            here,
+            abilities.iter().cloned(),
             happened,
             found,
             used,
@@ -3876,15 +3892,11 @@ fn detect_caused(
     used: &mut Used,
 ) {
     let all = happenings(pre, events, post);
-    let (before, after) = (OnceCell::new(), OnceCell::new());
     for happened in &all {
-        let (state, watching) = if happened.looks_back() {
-            (pre, before.get_or_init(|| Watchers::of(pre)))
-        } else {
-            (post, after.get_or_init(|| Watchers::of(post)))
-        };
+        mtg_core::halt::check();
+        let state = if happened.looks_back() { pre } else { post };
         let first = found.len();
-        permanents(state, watching, happened, found, used);
+        permanents(state, happened, found, used);
         elsewhere(state, happened, found, used);
         delayed(state, post, happened, found, used);
         forbid_triggers(state, happened, found, first);
@@ -3893,13 +3905,12 @@ fn detect_caused(
     let (back, forward): (Vec<Happened>, Vec<Happened>) =
         all.into_iter().partition(Happened::looks_back);
     let mut starts = Vec::new();
-    for (state, watching, members) in [(pre, &before, back), (post, &after, forward)] {
+    for (state, members) in [(pre, back), (post, forward)] {
         if !members.is_empty() {
             starts.push(found.len());
             let together = Happened::Batch(members);
-            let watching = watching.get_or_init(|| Watchers::of(state));
             let first = found.len();
-            permanents(state, watching, &together, found, used);
+            permanents(state, &together, found, used);
             elsewhere(state, &together, found, used);
             // A delayed trigger waits for a batch as a printed one does ("whenever that creature deals damage this turn").
             delayed(state, post, &together, found, used);

@@ -56,7 +56,7 @@ describe('the pods', () => {
     expect(chip).toHaveAttribute('data-level', level)
     expect(chip).toHaveTextContent(text)
     expect(chip).toHaveAccessibleName(
-      `${lethal === undefined ? damage : `${damage} of ${lethal}`} commander damage from Atraxa, Praetors’ Voice${level === 'lethal' ? ', lethal' : ''}`,
+      `${text}: ${lethal === undefined ? damage : `${damage} of ${lethal}`} commander damage from Atraxa, Praetors’ Voice${level === 'lethal' ? ', lethal' : ''}`,
     )
   })
 
@@ -77,7 +77,7 @@ describe('the pods', () => {
       })
     }
     expect(must(pod(2).querySelector('[data-slot="commander-damage"]'))).toHaveAccessibleName(
-      `6 of 21 commander damage from ${shown}`,
+      expect.stringMatching(new RegExp(` 6/21: 6 of 21 commander damage from ${shown}$`)),
     )
   })
 
@@ -89,15 +89,15 @@ describe('the pods', () => {
   it('draws both commanders of a partner pair in the 168 px pod of an opponent', () => {
     // Seat 0's partners seen from seat 1 across a duel, whose pods have room for cards.
     show(undefined, buildFixture({ seats: 2, viewer: 1 }))
-    const list = within(pod(0)).getByRole('list', { name: "Alice's command zone" })
+    const list = within(pod(0)).getByRole('group', { name: "Alice's commander" })
     expect(
       within(list)
         .getAllByRole('button')
         .map((card) => card.getAttribute('aria-label')),
     ).toEqual([expect.stringMatching(/^Tymna the Weaver/), expect.stringMatching(/^Thrasios, Triton Hero/)])
-    expect(chips(pod(0), 'commander-tax')).toEqual([
-      'Tymna the Weaver: cast 1 time from the command zone, tax 2 mana',
-    ])
+    expect(within(list).getByRole('button', { name: /^Tymna/ })).toHaveAccessibleName(
+      /cast 1 time from the command zone, tax 2 mana/,
+    )
   })
 
   it('shows a seat lost to commander damage as such', () => {

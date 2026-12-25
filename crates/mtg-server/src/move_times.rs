@@ -14,6 +14,8 @@ pub const SLOW_MOVE: Duration = Duration::from_millis(250);
 /// The time one move spent in each measured stage; the engine and the bookkeeping around it are the rest.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct MoveTimes {
+    /// Working out what asks the next decision: the words of its options.
+    pub(crate) asking: Duration,
     /// Projecting the events for every viewer.
     pub(crate) views: Duration,
     /// Writing the events to the store (or cutting the log back).
@@ -32,7 +34,7 @@ impl MoveTimes {
     /// The part of `total` outside the measured stages: the engine (the answer, the passes for idle seats and the next
     /// decisions) and the actor's bookkeeping.
     pub(crate) fn engine(&self, total: Duration) -> Duration {
-        total.saturating_sub(self.views + self.append + self.records + self.announce)
+        total.saturating_sub(self.asking + self.views + self.append + self.records + self.announce)
     }
 
     /// Logs a move of `game` that took `total` in all, if it stored events: at debug level always, and as a warning
@@ -48,6 +50,7 @@ impl MoveTimes {
             %game,
             total_us = us(total),
             engine_us = us(engine),
+            asking_us = us(self.asking),
             views_us = us(self.views),
             append_us = us(self.append),
             records_us = us(self.records),
@@ -63,6 +66,7 @@ impl MoveTimes {
                 %game,
                 total_ms = ms(total),
                 engine_ms = ms(engine),
+                asking_ms = ms(self.asking),
                 views_ms = ms(self.views),
                 append_ms = ms(self.append),
                 records_ms = ms(self.records),
@@ -83,6 +87,7 @@ mod tests {
     #[test]
     fn the_engine_is_the_rest_of_the_move() {
         let times = MoveTimes {
+            asking: Duration::from_millis(4),
             views: Duration::from_millis(3),
             append: Duration::from_millis(200),
             records: Duration::from_millis(1),
@@ -92,7 +97,7 @@ mod tests {
         };
         assert_eq!(
             times.engine(Duration::from_millis(256)),
-            Duration::from_millis(50)
+            Duration::from_millis(46)
         );
         assert_eq!(times.engine(Duration::from_millis(100)), Duration::ZERO);
     }

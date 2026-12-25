@@ -415,9 +415,6 @@ impl Script<'_> {
         {
             return self.cle3_is_card(subject, card, place);
         }
-        if yes && let Some(any) = neither(sel) {
-            return self.is_a(subject, &[any], false, place);
-        }
         // A face-down permanent is a creature whatever card lies under it: its kind says nothing of the card.
         let hidden = self.words.iter().any(|word| word == "face-down");
         if hidden
@@ -455,7 +452,10 @@ impl Script<'_> {
             };
             starts.extend(verbs.iter().filter_map(|verb| self.lit(&on, verb)));
         }
-        let mut found = Vec::new();
+        let mut found = match neither(sel) {
+            Some(any) if yes => self.is_a(subject, &[any], false, place),
+            _ => Vec::new(),
+        };
         if yes && let [one] = sel {
             found.extend(self.did_this_turn(subject, one, place));
         }

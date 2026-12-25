@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{AskedPlace, asked_clause, mode_line};
+use mtg_cards::compile::{AskedPlace, mode_line};
 use mtg_cards::effect::Effect;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -24,7 +24,7 @@ use ts_rs::TS;
 use crate::question;
 use crate::view::ObjectView;
 use crate::wording::target_spans;
-use crate::wording_memo::rules_words_of;
+use crate::wording_memo::{clause_asked, rules_words_of};
 
 /// The spell or ability a decision belongs to, for the seat that answers.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
@@ -677,7 +677,7 @@ fn marked(
             AskedPart::Modes(path) => AskedPlace::Modes(path),
             AskedPart::Effect(path) => AskedPlace::Effect(path),
         };
-        asked_clause(&asked.rules, place, name, text)
+        clause_asked(&asked.rules, place, name, text)
     });
     match placed {
         Some(span) => utf16_span(text, span.start, span.end),

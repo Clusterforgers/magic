@@ -29,8 +29,8 @@ pub mod wording;
 pub use asking::{AskingCause, AskingView, RunEntryView, RunView};
 pub use error::ProtocolError;
 pub use events::{
-    EventBatch, EventView, HiddenEvent, LogHost, LogName, LogWindow, SNAPSHOT_LOG, SNAPSHOT_NAMES,
-    StepProjector, project_events, project_log, project_window,
+    EventBatch, EventView, HiddenEvent, KeptViews, LogHost, LogName, LogWindow, SNAPSHOT_LOG,
+    SNAPSHOT_NAMES, StepProjector, project_events, project_log, project_move, project_window,
 };
 pub use forecast_cache::forecasts_worked_out;
 pub use message::{
@@ -54,4 +54,4 @@ pub use view::{
     ModifierView, ObjectView, PermanentView, PlayableView, PlayerEffectSourceView, PlayerView,
     PriorityView, StateView, TableView, TokenOfferView, TriggerView, TurnView, ZoneView,
 };
-pub use wording_memo::{with_fresh_wordings, wordings_worded};
+pub use wording_memo::{with_fresh_wordings, word_card, wordings_worded};

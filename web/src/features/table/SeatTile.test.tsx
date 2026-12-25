@@ -59,7 +59,7 @@ describe('the tile', () => {
     show(2)
     const chip = within(tile(2)).getByRole('img', { name })
     expect(chip).toHaveTextContent(count)
-    expect(chip.parentElement).toBe(tile(2).children[1])
+    expect(chip.closest('[data-slot="tile-figures"]')).not.toBeNull()
   })
 
   it('draws the command zone chip only once the zone holds a card', () => {

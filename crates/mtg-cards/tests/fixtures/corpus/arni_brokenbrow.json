@@ -119,19 +119,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 16867,
-  "penny_rank": 7346,
+  "edhrec_rank": 17181,
+  "penny_rank": 7477,
   "preview": {
     "source": "Crendor",
     "source_uri": "https://twitter.com/crendor/status/1350258533019897858",
     "previewed_at": "2021-01-16"
   },
   "prices": {
-    "usd": "0.22",
-    "usd_foil": "0.31",
+    "usd": "0.20",
+    "usd_foil": "0.26",
     "usd_etched": null,
-    "eur": "0.15",
-    "eur_foil": "0.32",
+    "eur": "0.13",
+    "eur_foil": "0.25",
     "tix": "0.02"
   },
   "related_uris": {

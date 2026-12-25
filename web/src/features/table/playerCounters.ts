@@ -27,6 +27,11 @@ export function playerCounterWords(name: string, count: number): string {
   return `${count} ${name} ${count === 1 ? 'counter' : 'counters'}`
 }
 
+/** The word beside a counter's number: "2 tickets", "4 poison"; the kinds the game counts by name alone keep it. */
+export function counterWord(name: string, count: number): string {
+  return name === 'ticket' && count !== 1 ? 'tickets' : name
+}
+
 /** The chips of the counters on `player`, in the order the view lists the kinds; a kind with a count of 0 is left out. */
 export function playerCounterChips(player: Pick<PlayerView, 'counters'>): PlayerCounterChip[] {
   return (player.counters ?? [])

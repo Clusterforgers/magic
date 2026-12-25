@@ -436,9 +436,11 @@ impl ServerConfig {
     /// `MTG_DWELL_MS`, `MTG_REGISTRATION`, `MTG_ADMIN_USERNAME`, `MTG_COOKIE_SECURE`, `MTG_TRUSTED_PROXIES`, `MTG_SEED`,
     /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
     pub fn from_env() -> Result<ServerConfig, ConfigError> {
-        ServerConfig::from_lookup(|key| {
+        let mut config = ServerConfig::from_lookup(|key| {
             std::env::var_os(key).map(|value| value.to_string_lossy().into_owned())
-        })
+        })?;
+        config.game.words_ahead = true;
+        Ok(config)
     }
 
     /// Like [`ServerConfig::from_env`] with variables supplied by `lookup`; blank values count as unset.

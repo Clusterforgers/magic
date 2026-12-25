@@ -19,7 +19,7 @@ export function attackWords(group: AttackGroup, from: string, names: readonly st
 }
 
 /**
- * The attacks at a seat as badges on its pod or tile, one per attacking seat in that seat's colour ("⚔ 3"), dashed
+ * The attacks at a seat as badges on its pod or tile, one per attacking seat in that seat's colour ("⚔ 3", the next "2"), dashed
  * while the attack is still being chosen. They stand in for lines that would cross the table from a board to a pod
  * (boss mode draws the lines as well); nothing is drawn while nobody attacks the seat. On the viewer's own pod they
  * name "you" for a screen reader.
@@ -38,7 +38,7 @@ function Badges({ seat }: { seat: PlayerId }) {
   const at = seat === viewer ? 'you' : undefined
   return (
     <>
-      {groups.map((group) => {
+      {groups.map((group, place) => {
         const words = attackWords(
           group,
           group.from === undefined ? 'A player' : name(group.from),
@@ -58,12 +58,13 @@ function Badges({ seat }: { seat: PlayerId }) {
               group.from === undefined ? undefined : ({ '--seat-hue': seatHue(group.from) } as CSSProperties)
             }
             className={cn(
-              'inline-flex h-6 shrink-0 items-center gap-1 rounded-full border-2 bg-background px-1.5 text-xs font-semibold tabular-nums',
+              'inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 rounded-full border-2 bg-background px-1.5 text-xs font-semibold tabular-nums',
               'border-[oklch(0.6_0.14_var(--seat-hue,78))] text-[oklch(0.42_0.12_var(--seat-hue,78))] dark:border-[oklch(0.74_0.13_var(--seat-hue,78))] dark:text-[oklch(0.88_0.09_var(--seat-hue,78))]',
               group.pending && 'border-dashed',
             )}
           >
-            <Swords aria-hidden="true" className="size-3.5" />
+            {/* The swords stand once: the badges beside the first are further attackers, and the name keeps its room. */}
+            {place === 0 ? <Swords aria-hidden="true" className="size-3.5" /> : null}
             {group.attackers.length}
           </span>
         )

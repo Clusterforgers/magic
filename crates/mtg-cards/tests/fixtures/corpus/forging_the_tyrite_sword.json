@@ -139,19 +139,19 @@
   "textless": false,
   "booster": true,
   "story_spotlight": true,
-  "edhrec_rank": 8550,
-  "penny_rank": 12814,
+  "edhrec_rank": 8908,
+  "penny_rank": 12980,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://magic.wizards.com/en/articles/archive/feature/planeswalkers-guide-kaldheim-part-1-2021-01-08",
     "previewed_at": "2021-01-08"
   },
   "prices": {
-    "usd": "0.34",
-    "usd_foil": "0.38",
+    "usd": "0.29",
+    "usd_foil": "0.41",
     "usd_etched": null,
-    "eur": "0.24",
-    "eur_foil": "0.40",
+    "eur": "0.12",
+    "eur_foil": "0.37",
     "tix": "0.03"
   },
   "related_uris": {

@@ -9,17 +9,18 @@
 
 use std::time::Duration;
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::{Decision, Engine};
 
 use super::clock::Budget;
 use super::eval::{DECIDED, Weights, evaluate_with};
-use super::glance::{apply_rollout, apply_walk};
 use super::race::Race;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Settings, Start, minimal, reached};
-use super::{combat, priority, targets};
+use super::{combat, priority, reading, targets};
+use crate::bot::apply_answer;
 
 /// How a deep search spends its budget on one decision.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -492,6 +493,7 @@ pub fn ismcts(
         let key = seed ^ u64::from(round + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15);
         let mut world = engine.clone();
         world.redeal(seat, key);
+        world.set_reading(Some(reading::tree(seat)));
         let mut rollout = Search::new(seat, settings, key).judged(deep.judged);
         rollout.prime(&world);
         let start = Start {
@@ -500,138 +502,150 @@ pub fn ismcts(
         let mut path: Vec<(usize, usize)> = Vec::new();
         let mut node = Some(0);
         let mut cut = false;
-        for step in 0..SIM_STEPS {
-            let Some(decision) = world.decision().cloned() else {
-                break;
-            };
-            if world.result().is_some()
-                || reached(&world, &decision, start, Horizon::Turns(turns), step)
-            {
-                break;
-            }
-            if step > 0 && budget.out() {
-                cut = true;
-                break;
-            }
-            let mut answer = None;
-            let own = decision.player == seat;
-            let opposing_reply = !own
-                && node.is_some()
-                && !Seen::new(world.state(), seat).is_teammate(decision.player)
-                && match &decision.kind {
-                    DecisionKind::DeclareBlockers(_) => true,
-                    DecisionKind::Priority(options) => {
-                        !counter_replies(&world, seat, options).is_empty()
+        // The hard stop ends a step under way too: on a crowded board one takes longer than the clock has left.
+        let played = halt::caught(|| {
+            halt::until(budget.hard.map_or_default(Halt::at), || {
+                for step in 0..SIM_STEPS {
+                    let Some(decision) = world.decision().cloned() else {
+                        break;
+                    };
+                    if world.result().is_some()
+                        || reached(&world, &decision, start, Horizon::Turns(turns), step)
+                    {
+                        break;
                     }
-                    _ => false,
-                };
-            if let Some(at) = node
-                && (own || opposing_reply)
-            {
-                let offered = if step == 0 {
-                    Vec::new()
-                } else if own {
-                    let mut offered =
-                        candidates(&world, seat, &decision, &[], deep.forecasts, deep.targets);
-                    let view = Seen::new(world.state(), seat);
-                    offered.retain(|answer| {
+                    if step > 0 && budget.out() {
+                        cut = true;
+                        break;
+                    }
+                    let mut answer = None;
+                    let own = decision.player == seat;
+                    let opposing_reply = !own
+                        && node.is_some()
+                        && !Seen::new(world.state(), seat).is_teammate(decision.player)
+                        && match &decision.kind {
+                            DecisionKind::DeclareBlockers(_) => true,
+                            DecisionKind::Priority(options) => {
+                                !counter_replies(&world, seat, options).is_empty()
+                            }
+                            _ => false,
+                        };
+                    if let Some(at) = node
+                        && (own || opposing_reply)
+                    {
+                        let offered = if step == 0 {
+                            Vec::new()
+                        } else if own {
+                            let mut offered = candidates(
+                                &world,
+                                seat,
+                                &decision,
+                                &[],
+                                deep.forecasts,
+                                deep.targets,
+                            );
+                            let view = Seen::new(world.state(), seat);
+                            offered.retain(|answer| {
                         !matches!(answer, Answer::Priority(play) if super::aim::misaimed(&view, play))
                     });
-                    offered
-                } else {
-                    match &decision.kind {
-                        DecisionKind::DeclareBlockers(options) => combat::block_candidates(
-                            &world,
-                            decision.player,
-                            options,
-                            deep.forecasts,
-                        )
-                        .into_iter()
-                        .map(Answer::DeclareBlockers)
-                        .collect(),
-                        DecisionKind::Priority(options) => {
-                            let mut replies = vec![Answer::Priority(PriorityAction::Pass)];
-                            replies.extend(
-                                counter_replies(&world, seat, options)
-                                    .into_iter()
-                                    .map(|id| Answer::Priority(PriorityAction::CastSpell(id))),
-                            );
-                            replies
-                        }
-                        _ => Vec::new(),
-                    }
-                };
-                // A node belongs to whoever first chose there; a choice of another seat passes it by (the rollout
-                // answers it) and the walk goes on at the owner's next choice.
-                let owner = owners.get(at).copied().flatten();
-                let mine = step == 0
-                    || (!offered.is_empty() && owner.is_none_or(|o| o == decision.player));
-                if mine
-                    && owner.is_none()
-                    && let Some(slot) = owners.get_mut(at)
-                {
-                    *slot = Some(decision.player);
-                }
-                let available: Vec<usize> = if !mine {
-                    Vec::new()
-                } else if step == 0 {
-                    vec![racer]
-                } else {
-                    offered
-                        .into_iter()
-                        .map(|offered| {
-                            if let Some(index) = tree[at].iter().position(|c| c.answer == offered) {
-                                index
-                            } else {
-                                tree[at].push(Child::new(offered));
-                                tree[at].len() - 1
-                            }
-                        })
-                        .collect()
-                };
-                if !available.is_empty() {
-                    for index in &available {
-                        tree[at][*index].available += 1;
-                    }
-                    let pick = if step == 0 {
-                        Some(racer)
-                    } else {
-                        select(&tree[at], &available, deep.explore, !own)
-                    };
-                    if let Some(pick) = pick {
-                        path.push((at, pick));
-                        let child = &tree[at][pick];
-                        answer = Some(child.answer.clone());
-                        node = if child.visits == 0 {
-                            // Expanded: the rest of this iteration is a rollout.
-                            None
-                        } else if let Some(next) = child.next {
-                            Some(next)
+                            offered
                         } else {
-                            tree.push(Vec::new());
-                            owners.push(None);
-                            let next = tree.len() - 1;
-                            tree[at][pick].next = Some(next);
-                            Some(next)
+                            match &decision.kind {
+                                DecisionKind::DeclareBlockers(options) => combat::block_candidates(
+                                    &world,
+                                    decision.player,
+                                    options,
+                                    deep.forecasts,
+                                )
+                                .into_iter()
+                                .map(Answer::DeclareBlockers)
+                                .collect(),
+                                DecisionKind::Priority(options) => {
+                                    let mut replies = vec![Answer::Priority(PriorityAction::Pass)];
+                                    replies.extend(
+                                        counter_replies(&world, seat, options).into_iter().map(
+                                            |id| Answer::Priority(PriorityAction::CastSpell(id)),
+                                        ),
+                                    );
+                                    replies
+                                }
+                                _ => Vec::new(),
+                            }
                         };
+                        // A node belongs to whoever first chose there; a choice of another seat passes it by (the rollout
+                        // answers it) and the walk goes on at the owner's next choice.
+                        let owner = owners.get(at).copied().flatten();
+                        let mine = step == 0
+                            || (!offered.is_empty() && owner.is_none_or(|o| o == decision.player));
+                        if mine
+                            && owner.is_none()
+                            && let Some(slot) = owners.get_mut(at)
+                        {
+                            *slot = Some(decision.player);
+                        }
+                        let available: Vec<usize> = if !mine {
+                            Vec::new()
+                        } else if step == 0 {
+                            vec![racer]
+                        } else {
+                            offered
+                                .into_iter()
+                                .map(|offered| {
+                                    if let Some(index) =
+                                        tree[at].iter().position(|c| c.answer == offered)
+                                    {
+                                        index
+                                    } else {
+                                        tree[at].push(Child::new(offered));
+                                        tree[at].len() - 1
+                                    }
+                                })
+                                .collect()
+                        };
+                        if !available.is_empty() {
+                            for index in &available {
+                                tree[at][*index].available += 1;
+                            }
+                            let pick = if step == 0 {
+                                Some(racer)
+                            } else {
+                                select(&tree[at], &available, deep.explore, !own)
+                            };
+                            if let Some(pick) = pick {
+                                path.push((at, pick));
+                                let child = &tree[at][pick];
+                                answer = Some(child.answer.clone());
+                                node = if child.visits == 0 {
+                                    // Expanded: the rest of this iteration is a rollout.
+                                    None
+                                } else if let Some(next) = child.next {
+                                    Some(next)
+                                } else {
+                                    tree.push(Vec::new());
+                                    owners.push(None);
+                                    let next = tree.len() - 1;
+                                    tree[at][pick].next = Some(next);
+                                    Some(next)
+                                };
+                            }
+                        }
+                    }
+                    let answer = answer.unwrap_or_else(|| rollout.quick(&world, &decision));
+                    if node.is_none() {
+                        world.set_reading(Some(reading::rollout(seat)));
+                    }
+                    if apply_answer(&mut world, &decision, answer).is_err() {
+                        let Some(fallback) = minimal(&decision) else {
+                            break;
+                        };
+                        if apply_answer(&mut world, &decision, fallback).is_err() {
+                            break;
+                        }
                     }
                 }
-            }
-            let answer = answer.unwrap_or_else(|| rollout.quick(&world, &decision));
-            let apply = if node.is_some() {
-                apply_walk
-            } else {
-                apply_rollout
-            };
-            if apply(&mut world, &decision, answer).is_err() {
-                let Some(fallback) = minimal(&decision) else {
-                    break;
-                };
-                if apply(&mut world, &decision, fallback).is_err() {
-                    break;
-                }
-            }
-        }
+            });
+        });
+        cut |= played.is_none();
         if cut {
             break;
         }

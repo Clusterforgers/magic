@@ -351,84 +351,41 @@ test.describe('the development table with 40 permanents a seat', () => {
     await atEverySize(page, ['hand', 'life', 'primary'], onTable('three stack items'))
   })
 
-  test('draws each seat’s corner as pictures of 44 px or more, and the opponent’s pod column does not scroll at 1920x1080, 1440x900 and 1366x768 (chips there)', async ({
+  test('fills each pod column to its foot and names the cards that matter in its piles, without scrolling, at every size', async ({
     page,
   }) => {
-    await page.goto(`${DEV_WEB_URL}/dev/table?board=duel&prompt=priority&turn=you`)
+    await page.goto(`${DEV_WEB_URL}/dev/table?board=duel&prompt=priority&turn=you&pod=uses.exile`)
     await page.locator(THINGS.primary).waitFor()
-    // The pod column of a seat: whether it scrolls, how its corner is drawn and the pictures in it.
+    // Both pod columns: whether they scroll, what the pod leaves empty under it, its counts and the cards it lists.
     const read = () =>
-      page.evaluate(() => {
-        const read = (seat: number) => {
-          const column = document.querySelector(`[data-slot="pod-column"]:has([data-seat="${seat}"])`)
-          if (column === null) return null
+      page.evaluate(() =>
+        [...document.querySelectorAll('[data-slot="pod-column"]')].map((column) => {
           const box = column.getBoundingClientRect()
-          const corner = column.querySelector('[data-slot="seat-corner"]')
-          const pictures =
-            corner === null
-              ? []
-              : [...corner.querySelectorAll('button[data-zone], [data-slot="corner-commander"]')]
-          const rects = pictures.map((picture) => picture.getBoundingClientRect())
+          const pod = column.querySelector('section[data-seat]')?.getBoundingClientRect()
           return {
             scrolls: column.scrollHeight > column.clientHeight + 1,
-            corner: corner !== null,
-            pictures: pictures.length,
-            narrowest: rects.length === 0 ? null : Math.min(...rects.map((rect) => Math.round(rect.width))),
-            lowest: rects.length === 0 ? null : Math.min(...rects.map((rect) => Math.round(rect.height))),
-            inside: rects.every(
-              (rect) =>
-                rect.left >= box.left - 0.5 &&
-                rect.right <= box.right + 0.5 &&
-                rect.bottom <= box.bottom + 0.5,
-            ),
+            empty: pod === undefined ? -1 : Math.round(box.bottom - pod.bottom),
+            counts: column.querySelectorAll('[data-slot="seat-corner"] button[data-zone]').length,
+            cards: column.querySelectorAll('[data-pile-card]').length,
           }
-        }
-        return { opponent: read(1), you: read(0) }
-      })
-    // At 1366x768 the pictures would draw the opponent's creatures wider than yours: the pod keeps its chips and does not
-    // scroll (opponent boards shrink first).
-    await page.setViewportSize({ width: 1366, height: 768 })
-    await expect
-      .poll(async () => (await read()).opponent, { message: '1366x768: the opponent pod' })
-      .toMatchObject({ scrolls: false })
-    for (const [width, height] of [
-      [1920, 1080],
-      [1440, 900],
-    ] as const) {
-      await page.setViewportSize({ width, height })
-      // The board split settles once the prompt sheet has told it the room it wants over the opponents' row.
-      await expect
-        .poll(async () => (await read()).opponent, {
-          message: `${width}x${height}: the opponent's corner`,
-        })
-        .toMatchObject({ corner: true, scrolls: false, pictures: 3 })
-      // Your row settles with the opponents': both are read once neither moves.
-      await expect
-        .poll(async () => (await read()).you, { message: `${width}x${height}: your pod settles` })
-        .toMatchObject({ scrolls: false })
-      const { opponent, you } = await read()
-      // The commander, the graveyard and the exile of the opponent; the graveyard and the exile of yours.
-      expect(opponent, `${width}x${height}: the opponent's pod`).toMatchObject({
-        scrolls: false,
-        inside: true,
-        pictures: 3,
-      })
-      expect(opponent?.narrowest, `${width}x${height}: the opponent's pictures`).toBeGreaterThanOrEqual(44)
-      expect(opponent?.lowest, `${width}x${height}: the opponent's pictures`).toBeGreaterThanOrEqual(62)
-      expect(you, `${width}x${height}: your pod`).toMatchObject({ scrolls: false, inside: true, pictures: 2 })
-      expect(you?.narrowest, `${width}x${height}: your pictures`).toBeGreaterThanOrEqual(44)
-    }
-    // Where the column is too short for the least picture, the chips are back and nothing is drawn under 44 px.
-    for (const size of SIZES) {
+        }),
+      )
+    for (const size of SIZES.filter((size) => size.breakpoint !== 'xs')) {
       await page.setViewportSize({ width: size.width, height: size.height })
-      await page.waitForTimeout(250)
-      const { opponent } = await read()
-      if (opponent === null || !opponent.corner) continue
-      expect(
-        opponent.narrowest,
-        `${size.width}x${size.height}: the opponent's pictures`,
-      ).toBeGreaterThanOrEqual(44)
-      expect(opponent.inside, `${size.width}x${size.height}: the pictures are inside the column`).toBe(true)
+      const label = `${size.width}x${size.height}`
+      await expect
+        .poll(
+          async () => {
+            const columns = await read()
+            return (
+              columns.length === 2 &&
+              columns.every((one) => !one.scrolls && one.empty >= -1 && one.empty <= 6 && one.counts >= 2)
+            )
+          },
+          { message: `${label}: the pods fill their columns` },
+        )
+        .toBe(true)
+      for (const one of await read()) expect(one.cards, `${label}: cards named`).toBeGreaterThan(0)
     }
   })
 
@@ -546,7 +503,6 @@ test.describe('the development table with 40 permanents a seat', () => {
           const box = column.getBoundingClientRect()
           const cards = [...column.querySelectorAll('[data-object-id]')]
           return {
-            picture: column.querySelector('[data-slot="seat-corner"]') !== null,
             cards: cards.length,
             outside: cards.filter((card) => {
               const rect = card.getBoundingClientRect()
@@ -571,11 +527,8 @@ test.describe('the development table with 40 permanents a seat', () => {
         marks.filter((mark) => mark.font < 12).map((mark) => mark.text),
         `${label}: marks under 12 px`,
       ).toEqual([])
-      // A corner of pictures keeps every card inside its column; a corner of chips draws no card at all.
-      for (const column of columns) {
+      for (const column of columns)
         expect(column.outside, `${label}: a card of a pod column leaves it`).toBe(0)
-        if (!column.picture) expect(column.cards, `${label}: a column of chips has no card`).toBe(0)
-      }
     }
   })
 
@@ -618,7 +571,7 @@ test.describe('the development table with 40 permanents a seat', () => {
     }
   })
 
-  test('puts the commander tax in the row of the opponent’s zone chips, so its pod column does not scroll at 1440x900 and 1366x768', async ({
+  test('puts the commander tax beside the commander or in the count of its zone, so its pod column does not scroll at 1440x900 and 1366x768', async ({
     page,
   }) => {
     const read = () =>
@@ -627,9 +580,10 @@ test.describe('the development table with 40 permanents a seat', () => {
         return {
           found: column !== null,
           scrolls: column === null ? null : column.scrollHeight > column.clientHeight + 1,
-          chips: column?.querySelector('[data-slot="corner-chips"]') != null,
-          // The tax as a chip of the one row of chips, and none in a row of its own under it.
-          taxInRow: column?.querySelector('[data-slot="corner-chips"] [data-slot="commander-tax"]') != null,
+          named: column?.querySelector('[data-slot="corner-commander"]') != null,
+          // The tax beside the commander's name, else as the figure of the command zone's count.
+          tax: column?.querySelector('[data-slot="corner-commander"] [data-slot="commander-tax"]') != null,
+          zone: column?.querySelector('button[data-zone="command"]')?.textContent?.trim() ?? '',
           taxRow: column?.querySelector('[data-slot="commander-chips"]') != null,
         }
       })
@@ -646,7 +600,8 @@ test.describe('the development table with 40 permanents a seat', () => {
       const seen = await read()
       const label = `${size.width}x${size.height}`
       expect(seen.taxRow, `${label}: the tax has no row of its own`).toBe(false)
-      if (seen.chips) expect(seen.taxInRow, `${label}: the tax is a chip of the zone chips' row`).toBe(true)
+      if (seen.named) expect(seen.tax, `${label}: the tax stands beside the name`).toBe(true)
+      else if (seen.zone !== '') expect(seen.zone, `${label}: the tax stands in the count`).toMatch(/^\+\d/)
       // The column that holds the pod's blocks and one row of chips at the least height (150 px) and does not scroll.
       if (size.width === 1440 || size.width === 1366) {
         expect(seen.scrolls, `${label}: the opponent's pod column scrolls`).toBe(false)
@@ -1184,7 +1139,7 @@ test.describe('the play-session findings at laptop and desktop sizes', () => {
           const column = document.querySelector('[data-slot="pod-column"]:has([data-seat="0"])')
           if (column === null) return -1
           // The chips' row is apart from the mana's (a roomy pod, or a snug one of `OWN_POD_PX`), which alone may scroll sideways.
-          const chips = column.querySelector('[data-slot="pod-counts"]')
+          const chips = column.querySelector('[data-slot="pod-marks"]')
           if (chips === null) return -2
           return Math.max(column.scrollHeight - column.clientHeight, chips.scrollWidth - chips.clientWidth)
         })

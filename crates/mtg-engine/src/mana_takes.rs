@@ -135,6 +135,7 @@ fn search(
     better: &dyn Fn(&Payment, &Payment) -> bool,
     budget: &mut usize,
 ) -> Option<Payment> {
+    mtg_core::halt::check();
     let payment = plan(sources)?;
     let all = used(held, sources, &payment);
     if assignment(&all).is_some() {

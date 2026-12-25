@@ -20,6 +20,8 @@ pub(crate) struct CardFacts {
     elsewhere: bool,
     /// One of them is a characteristic-defining ability (CR 604.3), which works in every zone.
     defines: bool,
+    /// One it prints is a static ability that works from a zone other than the battlefield, or from anywhere.
+    applies_elsewhere: bool,
 }
 
 impl CardFacts {
@@ -28,6 +30,8 @@ impl CardFacts {
         let mut facts = CardFacts::default();
         for rules in rules_of_every_face(definition) {
             facts.note(rules);
+            facts.applies_elsewhere |=
+                matches!(**rules, Ability::Static { .. }) && beyond_the_battlefield(rules);
             if let Ability::Keyword(keyword) = &**rules {
                 added_by(keyword).iter().for_each(|added| facts.note(added));
             }
@@ -36,10 +40,20 @@ impl CardFacts {
     }
 
     fn note(&mut self, ability: &Ability) {
-        self.elsewhere |=
-            works_elsewhere(ability) || works_anywhere(ability) || works_in_exile_too(ability);
+        self.elsewhere |= beyond_the_battlefield(ability);
         self.defines |= matches!(ability, Ability::Static { defining: true, .. });
     }
+}
+
+/// Whether `ability` works from a zone other than the battlefield, or from anywhere.
+pub(crate) fn beyond_the_battlefield(ability: &Ability) -> bool {
+    works_elsewhere(ability) || works_anywhere(ability) || works_in_exile_too(ability)
+}
+
+/// Whether `object`, which is not on the battlefield, may print a static ability that works where it is: a pass over the
+/// layers reads the abilities of these alone (`layers::statics_elsewhere`).
+pub(crate) fn may_apply_elsewhere(object: &GameObject) -> bool {
+    !as_printed(object) || object.facts.applies_elsewhere
 }
 
 /// Whether the abilities of `object` are the ones its card prints with those its keywords add, read as the facts were:
@@ -105,6 +119,44 @@ mod tests {
     fn facts_of_printed_rules(#[case] rules: Vec<Ability>, #[case] facts: (bool, bool)) {
         let read = CardFacts::of(&card(rules));
         assert_eq!((read.elsewhere, read.defines), facts);
+    }
+
+    #[rstest]
+    #[case::of_the_battlefield(
+        r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}]}}"#,
+        false
+    )]
+    #[case::of_a_hand(
+        r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Flash"}],"from":"Hand"}}"#,
+        true
+    )]
+    #[case::of_a_graveyard(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"from":"Graveyard"}}"#, true)]
+    #[case::of_exile(r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"AddKeyword":"Haste"}],"from":"Exile"}}"#, true)]
+    #[case::no_static(r#"{"Keyword":"Haste"}"#, false)]
+    fn a_card_passed_over_has_no_static_that_works_where_it_is(
+        #[case] ability: &str,
+        #[case] wanted: bool,
+    ) {
+        let rules: Ability = serde_json::from_str(ability).unwrap();
+        let of = |zone| {
+            GameObject::new(
+                ObjectId(900),
+                PlayerId(0),
+                Arc::new(card(vec![rules.clone()])),
+                zone,
+            )
+        };
+        assert_eq!(may_apply_elsewhere(&of(Zone::Exile)), wanted);
+        for zone in [
+            Zone::Hand(PlayerId(0)),
+            Zone::Graveyard(PlayerId(0)),
+            Zone::Exile,
+        ] {
+            let object = of(zone);
+            let applies = crate::ability_reader::working_here(&object)
+                .any(|(_, rules)| matches!(**rules, Ability::Static { .. }));
+            assert!(!applies || may_apply_elsewhere(&object), "{zone:?}");
+        }
     }
 
     #[test]

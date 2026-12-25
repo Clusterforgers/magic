@@ -177,6 +177,20 @@ export const MARKS = {
     off: `${CARD}[data-picked] { outline-color: transparent !important }`,
     dashed: true,
   },
+  // What a player's pod says.
+  pileUse: badge(
+    'a card of a pile that has a use',
+    ':is([data-pile-card][data-use], [data-slot="pile-use"]):not([data-past])',
+  ),
+  // A chip that a row counts under "+N" (`data-past`) is not on the screen.
+  podMark: badge(
+    'an effect or a counter of a player',
+    ':is([data-slot="player-effect"], [data-slot="player-counter"]):not([data-past], [data-past] *)',
+  ),
+  podDamage: badge(
+    'the damage a commander dealt',
+    '[data-slot="commander-damage"]:not([data-past], [data-past] *)',
+  ),
   // Combat.
   attacked: {
     name: 'the edge of an attacked seat',

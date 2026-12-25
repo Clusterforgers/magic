@@ -798,6 +798,19 @@ fn unwritten(printed: &PrintedCard, compiled: &Compiled, by_hand: &Card) -> (usi
                         Some(clause.text[..=end].to_owned())
                     }),
             );
+            // A word that limits an ability is a rule of it, not flavor, so the clause is asked with it too.
+            wanted.extend(
+                compiled
+                    .clauses
+                    .iter()
+                    .filter(|clause| clause.face == face && clause.kind == ClauseKind::Activated)
+                    .filter(|clause| {
+                        ["Exhaust", "Power-up", "Boast", "Forecast"]
+                            .iter()
+                            .any(|word| clause.text.starts_with(&format!("{word} \u{2014} ")))
+                    })
+                    .map(|clause| clause.text.clone()),
+            );
         }
         if matches!(ability, Ability::CostModifier { .. }) {
             for clause in compiled.clauses.iter().filter(|clause| clause.face == face) {
