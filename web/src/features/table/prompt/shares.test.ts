@@ -1,4 +1,4 @@
-/** Goal: for any order of presses, the shares of a division never pass the total, keep one for each target still to be chosen, and can be sent exactly when enough targets hold all of it; a press on a new target joins it, on a chosen one gives it one more and, once nothing is left, takes it back; what is left can be given at once; and the words say "dies" from the lethal share on. */
+/** Goal: for any order of presses, the shares of a division never pass the total, keep one for each target still to be chosen, and can be sent exactly when enough targets hold all of it; a press on a new target joins it, on a chosen one gives it one more and, once nothing is left, takes it back; what is left can be given at once, what destroys a creature first; and the words say "dies" from the lethal share on. */
 import { describe, expect, it } from 'vitest'
 import type { Target } from '@/protocol/generated'
 import {
@@ -7,6 +7,7 @@ import {
   lethalFor,
   pressedShare,
   restGiven,
+  restWords,
   sharedNoun,
   shareOf,
   sharesFit,
@@ -90,6 +91,80 @@ describe('numbers', () => {
     ]
     expect(amounts(restGiven(shares, rule(8)))).toEqual([4, 4])
     expect(restGiven([], rule(3))).toEqual([])
+  })
+
+  it.each<[string, Shares, number, number[]]>([
+    [
+      'the cheapest kills first',
+      [
+        [A, 1],
+        [B, 1],
+      ],
+      4,
+      [1, 3],
+    ],
+    [
+      'a kill it cannot reach left aside',
+      [
+        [A, 1],
+        [B, 1],
+      ],
+      3,
+      [1, 2],
+    ],
+    [
+      'a player before a creature that dies already',
+      [
+        [A, 1],
+        [C, 1],
+      ],
+      4,
+      [1, 3],
+    ],
+    [
+      'evenly once every one dies',
+      [
+        [A, 1],
+        [B, 3],
+      ],
+      6,
+      [3, 3],
+    ],
+  ])('gives the rest to %s', (_words, shares, total, given) => {
+    // One damage destroys A, three destroy B, and C is a player.
+    const lethal = (target: Target) => (target === A ? 1 : target === B ? 3 : undefined)
+    expect(amounts(restGiven(shares, rule(total), lethal))).toEqual(given)
+  })
+
+  it.each<[Shares, number, string]>([
+    [[[A, 1]], 4, 'Give all 4'],
+    [
+      [
+        [A, 1],
+        [B, 1],
+      ],
+      4,
+      'Destroy both',
+    ],
+    [
+      [
+        [A, 1],
+        [B, 1],
+      ],
+      3,
+      'Split the rest',
+    ],
+    [
+      [
+        [A, 1],
+        [C, 1],
+      ],
+      4,
+      'Split the rest',
+    ],
+  ])('names what giving the rest of %j does (%i in all)', (shares, total, words) => {
+    const lethal = (target: Target) => (target === A ? 1 : target === B ? 3 : undefined)
+    expect(restWords(shares, restGiven(shares, rule(total), lethal), total, lethal)).toBe(words)
   })
 
   it('knows what is spare and who may join', () => {

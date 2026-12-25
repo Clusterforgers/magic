@@ -45,6 +45,7 @@ import { appendChat, appendLog, createPlayStore, mergeHistory } from './store'
 import type { PlayState, PlayStore } from './store'
 import { applyBatch, batchEnd, fromFirstBatch, fromSnapshot, indexById, withBank, withPresence } from './view'
 import { createAwayClocks } from './awayClocks'
+import { asAnswered, asShown } from './jointly'
 import { refusalNotice } from '@/features/table/whyWords'
 
 /** The longest chat line the server accepts, in characters (`MAX_CHAT_CHARS` in `crates/mtg-server/src/actor.rs`). */
@@ -597,7 +598,7 @@ export function createSession(deps: SessionDeps): Session {
     setState({
       pending: {
         id: message.id,
-        decision: message.decision,
+        ...asShown(message.decision, message.asking),
         ...(message.deadline_ms === undefined ? {} : { deadlineMs: message.deadline_ms }),
         ...(message.show_after_ms === undefined ? {} : { showAfterMs: message.show_after_ms }),
         ...(message.asking === undefined ? {} : { asking: message.asking }),
@@ -615,7 +616,11 @@ export function createSession(deps: SessionDeps): Session {
 
   function answerPending(answer: Answer): boolean {
     const { pending } = getState()
-    if (pending === null || !socket.send({ type: 'Answer', decision: pending.id, answer })) return false
+    if (
+      pending === null ||
+      !socket.send({ type: 'Answer', decision: pending.id, answer: asAnswered(pending.counts, answer) })
+    )
+      return false
     lastAnswered = pending.id
     sentCount += 1
     answeredAt = sentCount

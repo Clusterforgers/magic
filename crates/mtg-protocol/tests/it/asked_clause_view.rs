@@ -191,3 +191,37 @@ fn the_words_around_the_clause_are_the_spells_own() {
         Some("Draw a card. Put up to two +1/+1 counters on target creature.")
     );
 }
+
+/// A may about up to six creatures, targeted together.
+const TAP: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]},"bounds":{"min":0,"max":6}}],"effects":[
+    {"May":{"effects":[{"Tap":{"what":{"Target":0}}}]}}
+]}}"#;
+
+/// A may asks by name about every target it is for, as long as the list is short enough to read.
+#[rstest]
+#[case::one(1, Some("Bear 0"))]
+#[case::two(2, Some("Bear 0 and Bear 1"))]
+#[case::four(4, Some("Bear 0, Bear 1, Bear 2 and Bear 3"))]
+#[case::too_many_to_name(5, None)]
+fn a_may_names_the_targets_it_is_for(#[case] count: usize, #[case] names: Option<&str>) {
+    let bears = (0..count).map(|at| ready(free_creature(&format!("Bear {at}"), 2, 2)));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .battlefield(1, bears)
+            .hand(0, [sorcery("Spell", TAP)])
+            .library(0, [forest()]),
+    )
+    .unwrap();
+    let targets: Vec<Target> = (0..count)
+        .map(|at| driver.target_named(&format!("Bear {at}")).unwrap())
+        .collect();
+    driver.cast_at("Spell", &targets).unwrap();
+    while !matches!(driver.decision().unwrap().kind, DecisionKind::YesNo(_)) {
+        driver.pass().unwrap();
+    }
+    let question = asking(&driver).question.unwrap();
+    match names {
+        Some(names) => assert_eq!(question, format!("Tap {names}?")),
+        None => assert!(!question.contains("Bear"), "{question}"),
+    }
+}

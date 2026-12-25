@@ -43,6 +43,11 @@ export function pressedCard(chosen: readonly ObjectId[], id: ObjectId, hi: numbe
   return chosen.length < hi ? [...chosen, id] : chosen
 }
 
+/** The answer that takes no permanent: what a permanent does that may enter as a copy, else "None". */
+export function noCardLabel(text: string): string {
+  return / for this to enter as a copy of\.$/u.test(text) ? 'Enter as itself' : 'None'
+}
+
 const cardWord = (n: number): string => (n === 1 ? 'card' : 'cards')
 
 /** The sentence for a choice that came without words of its own, from the fewest and most. */

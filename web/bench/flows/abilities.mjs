@@ -9,6 +9,8 @@ import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 const PRESSED_ON_THE_BOARD = '4f76190bc'
 const GIFT_IN_ONE_PRESS = '4f76190bc'
 const ONE_MODE_ANSWERS = '4f76190bc'
+/** A search asks for the places of its cards with the cards. */
+const PLACES_ASKED = 'bdbaa81d6'
 const TARGET_KEPT = '4f76190bc'
 
 const rich = {
@@ -100,15 +102,26 @@ export const ABILITIES = [
       battlefield: ['Forest*3'],
       library: ['Forest*4', 'Island*3', 'Swamp*3', 'Craw Wurm*5', 'Plains*4'],
     }),
-    steps: [
-      'hand Cultivate',
-      PAY,
-      'pick Forest',
-      'pick Island',
-      'button Confirm*',
-      'pick Forest until button Confirm*',
-      'button Confirm*',
-      'pass',
+    ways: [
+      {
+        name: 'the cards, then their places',
+        until: PLACES_ASKED,
+        steps: [
+          'hand Cultivate',
+          PAY,
+          'pick Forest',
+          'pick Island',
+          'button Confirm*',
+          'pick Forest until button Confirm*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'the cards with their places',
+        since: PLACES_ASKED,
+        steps: ['hand Cultivate', PAY, 'pick Forest', 'pick Island', 'button Confirm*', 'pass'],
+      },
     ],
     fewest: { clicks: 4, questions: 3 },
     done: ({ view }) => on(view, 'Forest', 0).length === 4 && gone(view, 'Island', 0),

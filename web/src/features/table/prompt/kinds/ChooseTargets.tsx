@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button'
 import { CHOSEN_BUTTON } from '../../ChosenMark'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId, Target, TargetChoice } from '@/protocol/generated'
+import { costPips } from '../../cardModel'
+import { SIZE } from '../../cardSize'
+import { ManaPips } from '../../ManaPips'
 import { useSeatNamer } from '../../names'
 import { CardChoices } from '../CardChoices'
 import { uniqueNames } from '../combatText'
@@ -16,6 +19,7 @@ import {
   lethalFor,
   pressedShare,
   restGiven,
+  restWords,
   sharedNoun,
   shareOf,
   sharesFit,
@@ -28,6 +32,7 @@ import {
 import type { ShareRule, Shares } from '../shares'
 import { markCards, useCardMarks } from '../marks'
 import { useOwnCardIds } from '../ownCards'
+import { totalFor } from '../numberChoice'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import {
@@ -37,6 +42,7 @@ import {
   sameTarget,
   subjectWords,
   targetKey,
+  countedSentence,
   targetsSentence,
   totalWords,
 } from '../targetText'
@@ -73,10 +79,11 @@ const NO_IDS: readonly ObjectId[] = []
  * target, the viewer's own or their teammates', or take all back. Targets that share an amount
  * (`divide`) take one of it with each press; the share stands on the target, with "dies" where it is lethal, a row each
  * changes it by number, and one button gives what is left. With a most for the total mana value the sentence tells the total so far, and a
- * target that would go over it is neither marked nor taken.
+ * target that would go over it is neither marked nor taken. Targets that X counts (`counts`) are asked in its place: the
+ * sentence says the X and the total cost they make.
  */
 export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
-  const { answer, asking, id: decisionId } = usePrompt()
+  const { answer, asking, counts, id: decisionId } = usePrompt()
   const own = useOwnCardIds()
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
@@ -237,9 +244,17 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       send([[target, 1]])
       return
     }
+    // The press that gives out the last of a shared amount answers while the cast can be taken back; a trigger's shares
+    // wait for Confirm.
+    if (divide !== undefined && options.can_cancel === true && (has(target) || fits(target, chosen))) {
+      const next = pressedShare(picked, target, rule)
+      if (givenOf(next) > givenOf(picked) && sharesFit(next, rule)) {
+        send(next)
+        return
+      }
+    }
     pick(target)
-    // The last target of an exact or full number answers while the cast can be taken back (`answersWhenFull`); shares
-    // wait for Confirm, since the last of them is often moved.
+    // The last target of an exact or full number answers while the cast can be taken back (`answersWhenFull`).
     if (
       divide === undefined &&
       !has(target) &&
@@ -294,10 +309,13 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
 
   const subject = subjectWords(source?.name, triggered)
   const wording = options.wording ?? ''
+  const { home } = useDecisionHome()
   const sentence =
-    divide === undefined
-      ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
-      : sharesSentence(subject, wording, noun, picked, rule)
+    counts !== undefined
+      ? countedSentence(subject, wording, chosen.length, max, home === 'bar')
+      : divide === undefined
+        ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
+        : sharesSentence(subject, wording, noun, picked, rule)
   const totalText = totalWords(options.legal, total, chosen)
   const allies = useAllies()
   const quick = quickButtons<Target>({
@@ -319,7 +337,10 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       return true
     },
   })
-  const rest = divide === undefined || givenOf(picked) === rule.total ? picked : restGiven(picked, rule)
+  const rest =
+    divide === undefined || givenOf(picked) === rule.total
+      ? picked
+      : restGiven(picked, rule, (target) => lethalFor(divide, options.legal, target))
   const shareBadges = useMemo(() => {
     if (divide === undefined) return badges
     const all = new Map<ObjectId, string>(badges)
@@ -329,11 +350,29 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     }
     return all
   }, [divide, badges, picked, options.legal])
-  const asked = totalText === '' ? sentence : `${sentence} ${totalText}`
+  const price =
+    counts?.cost === undefined || chosen.length === 0
+      ? undefined
+      : totalFor(counts.cost, counts.per_x ?? 0, chosen.length)
+  const asked =
+    price !== undefined ? (
+      <>
+        {sentence} Total cost{' '}
+        <ManaPips
+          pips={costPips(price)}
+          sizeClass={SIZE.compact.pip}
+          label="Total cost"
+          className="inline-flex align-middle"
+        />
+      </>
+    ) : totalText === '' ? (
+      sentence
+    ) : (
+      `${sentence} ${totalText}`
+    )
   const text = pending === null ? asked : <CostTargetText warning={pending.warning} />
 
   // Over the rows of the shares where the panel shows them, else beside Confirm.
-  const { home } = useDecisionHome()
   const giveRest =
     divide === undefined || chosen.length === 0 ? null : (
       <Button
@@ -344,7 +383,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         className="aria-disabled:opacity-50 pointer-coarse:h-11"
         onClick={() => change(rest)}
       >
-        {chosen.length === 1 ? `Give all ${divide.total}` : 'Split the rest'}
+        {restWords(picked, rest, divide.total, (target) => lethalFor(divide, options.legal, target))}
       </Button>
     )
 
@@ -500,7 +539,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             disabled={divide === undefined ? chosen.length < min : !sharesFit(picked, rule)}
             onClick={() => send(picked)}
           >
-            Confirm targets
+            {counts === undefined ? 'Confirm targets' : `Confirm X = ${chosen.length}`}
           </Button>
           {home === 'panel' ? null : giveRest}
           <Button

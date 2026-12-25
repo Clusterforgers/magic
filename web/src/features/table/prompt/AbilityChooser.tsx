@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import type { MenuTarget } from '../manual/menuStore'
 import { containerOf, useReturnFocus } from '../manual/popup'
@@ -33,7 +34,7 @@ const items = (panel: HTMLElement): HTMLElement[] => [
 /**
  * Which play a card with several should make: a menu at the card, off the card and the pass buttons (`useBoxAt`). Focus
  * moves to the first line on open and back to the card on close; the number keys pick a line, arrows, Home and End move
- * along them, Escape, Tab and a press outside close it. It draws inside the dialog its card sits in (a zone's list), else on the page.
+ * along them, Back, Escape, Tab and a press outside close it. It draws inside the dialog its card sits in (a zone's list), else on the page.
  */
 export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }: AbilityChooserProps) {
   const panel = useRef<HTMLDivElement>(null)
@@ -98,9 +99,22 @@ export function AbilityChooser({ target, plays, blocked = [], onPick, onClose }:
       style={{ '--mx': `${target.x}px`, '--my': `${target.y}px` } as CSSProperties}
       className="fixed z-[70] flex max-h-[min(36rem,calc(100dvh-1rem))] w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-e2 max-sm:inset-x-2 max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[72dvh] sm:top-(--my) sm:left-(--mx)"
     >
-      <div className="grid gap-0.5 border-b px-3 py-2">
-        <p className="truncate text-sm font-medium">{name}</p>
-        <p className="text-xs text-muted-foreground">Choose what to do</p>
+      <div className="flex items-center gap-2 border-b py-1.5 pr-2 pl-3">
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <p className="truncate text-sm font-medium">{name}</p>
+          <p className="text-xs text-muted-foreground">Choose what to do</p>
+        </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          tabIndex={-1}
+          data-slot="chooser-back"
+          aria-keyshortcuts="Escape"
+          className="pointer-coarse:h-11 pointer-coarse:px-4"
+          onClick={onClose}
+        >
+          Back
+        </Button>
       </div>
       <div
         role="menu"

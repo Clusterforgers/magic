@@ -52,9 +52,13 @@ const PHRASE_ENDS: [&str; 26] = [
 ];
 
 /// Words before "target" that belong to its phrase ("any target", "another target", "up to two target").
-const PHRASE_STARTS: [&str; 11] = [
-    "any", "another", "other", "one", "two", "three", "four", "five", "X", "each", "of",
+const PHRASE_STARTS: [&str; 16] = [
+    "any", "another", "other", "one", "two", "three", "four", "five", "six", "seven", "eight",
+    "nine", "ten", "X", "each", "of",
 ];
+
+/// The words before "target" that belong to its phrase only together.
+const PHRASE_LEADS: [&str; 2] = ["up to", "any number of"];
 
 /// The activated abilities of `id` in oracle wording: the plain tap-for-mana abilities of `mana` first, then every
 /// activated and loyalty ability `abilities_of` lists, with the address `PriorityOptions.abilities` uses. `name` stands
@@ -347,14 +351,18 @@ fn find_word(text: &str, word: &str) -> Option<usize> {
     })
 }
 
-/// Where the phrase of a target begins in the text before "target": the words of `PHRASE_STARTS` and "up to" just
-/// before it belong to it.
+/// Where the phrase of a target begins in the text before "target": the words of `PHRASE_STARTS` and `PHRASE_LEADS`
+/// just before it belong to it.
 fn phrase_start(before: &str) -> usize {
     let mut kept = before.trim_end();
     loop {
         let word = kept.rsplit(' ').next().unwrap_or_default();
-        let taken = if kept == "up to" || kept.ends_with(" up to") {
-            "up to".len()
+        let lead = PHRASE_LEADS.iter().find(|lead| {
+            kept.strip_suffix(**lead)
+                .is_some_and(|before| before.is_empty() || before.ends_with(' '))
+        });
+        let taken = if let Some(lead) = lead {
+            lead.len()
         } else if PHRASE_STARTS.contains(&word) {
             word.len()
         } else {

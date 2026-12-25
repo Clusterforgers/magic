@@ -34,6 +34,19 @@ export function yesNoLabels(verb: string | undefined, other?: string): { yes: st
   return verb === undefined || verb === '' ? { yes: 'Yes', no: 'No' } : { yes: verb, no: other ?? "Don't" }
 }
 
+/** The question of a yes that leads to a number, asked with it: "Pay {X}?" is "How much mana do you pay?". */
+export function howMuch(question: string): string {
+  if (/^pay \{X\}\?$/iu.test(question)) return 'How much mana do you pay?'
+  const life = /^pay X (life|\{E\})\?$/iu.exec(question)
+  if (life !== null) return `How much ${life[1] === 'life' ? 'life' : 'energy'} do you pay?`
+  return question === '' ? 'How much do you pay?' : question
+}
+
+/** The button that pays `n`: the verb of the yes with the number in place of its X. */
+export function payWords(yes: string | undefined, n: number): string {
+  return yes !== undefined && /\bX\b/u.test(yes) ? yes.replace(/\{X\}|\bX\b/u, String(n)) : `Pay ${n}`
+}
+
 /** The option question: the engine's words after the asker, else a plain one. */
 export function optionSentence(asker: string, text: string): string {
   return `${asker}: ${text === '' ? 'choose one.' : text}`

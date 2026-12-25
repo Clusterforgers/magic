@@ -187,6 +187,7 @@ mod tests {
             can_cancel,
             cheapest: Vec::new(),
             barred: Vec::new(),
+            totals: Vec::new(),
         })
     }
 

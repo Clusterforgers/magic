@@ -17,6 +17,7 @@ import {
   choose,
 } from '../lib/table.mjs'
 import { ABILITIES } from './abilities.mjs'
+import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
 /** Two-Headed Giant: you and Cy against Bo and Di. */
@@ -367,12 +368,25 @@ const FLOWS = [
       {
         name: 'targets and shares in one',
         since: '0c50dcf18',
+        until: SHARES_ANSWER,
         steps: [
           'hand Arc Lightning',
           'card Grizzly Bears @1',
           'card Llanowar Elves @1',
           'card Grizzly Bears @1',
           'button Confirm*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'the last share answers',
+        since: SHARES_ANSWER,
+        steps: [
+          'hand Arc Lightning',
+          'card Grizzly Bears @1',
+          'card Llanowar Elves @1',
+          'card Grizzly Bears @1',
           'button Confirm*',
           'pass',
         ],
@@ -559,8 +573,20 @@ const FLOWS = [
       {
         name: 'the pod names the card',
         since: PILES_READ,
+        until: BESIDE_HAND,
         steps: [
           'css [data-seat="0"] :is([data-pile-card], [data-slot="pile-use"])[aria-label^="Faithless Looting"]',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the card stands beside the hand',
+        since: BESIDE_HAND,
+        steps: [
+          'hand Faithless Looting',
           'button Confirm*',
           'hand Mountain',
           'hand Mountain #2',
@@ -1281,4 +1307,9 @@ function byKeys(flow) {
 
 const PLAYED = FLOWS.map(withPaymentLaidOut)
 
-export const TABLE = [...PLAYED, ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys), ...ABILITIES]
+export const TABLE = [
+  ...PLAYED,
+  ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys),
+  ...ABILITIES,
+  ...ASKS,
+]

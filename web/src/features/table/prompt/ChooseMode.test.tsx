@@ -1,7 +1,7 @@
 /** Goal: the modes stand beside the picture of the card they are modes of; for a choice of one mode, of several, of up to some and of a repeating mode (a spell that can be taken back and a trigger that cannot), the prompt asks in the card's words, answers the indices of the modes (not their places) in the order on the card, closes the rest when the most are chosen, sends Cancel only when allowed, starts with focus on what the clock would do, takes number keys and leaves them to a text field. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { ModeOption, ModeOptions } from '@/protocol/generated'
+import type { ManaCost, ModeOption, ModeOptions } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 
@@ -242,5 +242,32 @@ describe('the picture', () => {
     expect(picture.getAttribute('aria-hidden')).toBe('true')
     expect(picture.compareDocumentPosition(list()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(picture).getByText(spell.name)).toBeInTheDocument()
+  })
+})
+
+describe('modes that cost', () => {
+  const red = (generic: number): ManaCost => [{ Generic: generic }, { Colored: 'Red' }]
+  const totals = [
+    { modes: [], mana: red(0) },
+    { modes: [1], mana: red(1) },
+    { modes: [3], mana: red(3) },
+    { modes: [1, 3], mana: red(4) },
+  ]
+  const total = () => screen.queryByLabelText(/^Total cost/)?.getAttribute('aria-label')
+
+  it('show the total cost with those chosen, whatever the order of the presses', async () => {
+    const { mode, user } = mount({ modes: MODES.slice(0, 2), max: 3, can_cancel: false, totals })
+    const seen = [total()]
+    for (const place of [1, 0, 1]) {
+      await user.click(mode(place))
+      seen.push(total())
+    }
+    expect(new Set(seen).size).toBe(4)
+    expect(seen.map((words) => words?.includes('4'))).toEqual([false, false, true, false])
+  })
+
+  it('show none where the server gives none', () => {
+    mount({ max: 3 })
+    expect(total()).toBeUndefined()
   })
 })

@@ -60,15 +60,47 @@ export function pressedShare(shares: Shares, target: Target, rule: ShareRule): S
     : withShare(shares, target, 0, rule)
 }
 
-/** What is left given to the chosen targets as evenly as it goes, the lowest shares first. */
-export function restGiven(shares: Shares, rule: ShareRule): Shares {
+/**
+ * What is left given to the chosen targets: first what destroys the ones it still can (`lethal`), the cheapest first,
+ * then as evenly as it goes, the lowest shares first, past the ones that are destroyed already.
+ */
+export function restGiven(
+  shares: Shares,
+  rule: ShareRule,
+  lethal: (target: Target) => number | undefined = () => undefined,
+): Shares {
   if (shares.length < Math.max(1, rule.min)) return shares
-  const next = shares.map(([target, share]) => [target, share] as [Target, number])
-  for (let left = rule.total - givenOf(shares); left > 0; left -= 1) {
-    const least = next.reduce((low, entry) => (entry[1] < low[1] ? entry : low))
-    least[1] += 1
+  const next = shares.map(([target, share]) => ({ target, share, missing: (lethal(target) ?? 0) - share }))
+  let left = rule.total - givenOf(shares)
+  for (const entry of [...next].sort((a, b) => a.missing - b.missing)) {
+    if (entry.missing <= 0 || entry.missing > left) continue
+    entry.share += entry.missing
+    left -= entry.missing
   }
-  return next
+  const dies = ({ target, share }: { target: Target; share: number }): boolean =>
+    share >= (lethal(target) ?? Infinity)
+  const open = next.some((entry) => !dies(entry)) ? next.filter((entry) => !dies(entry)) : next
+  for (; left > 0; left -= 1) {
+    const least = open.reduce((low, entry) => (entry.share < low.share ? entry : low))
+    least.share += 1
+  }
+  return next.map(({ target, share }) => [target, share])
+}
+
+/** The button that gives `rest`: what comes of it where every target is then destroyed, else what it does. */
+export function restWords(
+  shares: Shares,
+  rest: Shares,
+  total: number,
+  lethal: (target: Target) => number | undefined,
+): string {
+  const dies = ([target, share]: Shares[number]): boolean => share >= (lethal(target) ?? Infinity)
+  if (shares.length === 1) return `Give all ${total}`
+  return rest !== shares && rest.every(dies)
+    ? shares.length === 2
+      ? 'Destroy both'
+      : `Destroy all ${shares.length}`
+    : 'Split the rest'
 }
 
 /** What is divided: "damage" or "counters", from the engine's words. */

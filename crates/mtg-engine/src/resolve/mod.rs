@@ -47,7 +47,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-pub use as_one::{AsOne, as_one};
+pub use as_one::{AsOne, Then, as_one};
 pub use asked::{
     AskedAt, AskedPart, asked_at, effect_on_card, effects_from, modes_asked, stack_rules,
 };

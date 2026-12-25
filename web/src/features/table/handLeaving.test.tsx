@@ -1,14 +1,16 @@
-// Goal: a cast or a land played leaves the hand on the press, before the server's batch, in every layout; any other answer leaves the hand alone; a refusal brings the card back; under reduced motion the card only fades.
+// Goal: a cast or a land played leaves the hand on the press, before the server's batch, in every layout; any other answer leaves the hand alone; a refusal brings the card back; a card that acts, by a cast or an ability, closes its own preview; under reduced motion the card only fades.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { act } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Answer } from '@/protocol/generated'
+import { must } from '@/test-utils/batches'
 import { blockAfter } from '@/test-utils/cssBlocks'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
 import { withBoss } from './dev/devGame'
 import type { Fixture } from './dev/fixture'
-import { leavingCard } from './handLeaving'
+import { actingCard, leavingCard } from './handLeaving'
 import type { Viewport } from './layout'
 
 describe('leavingCard', () => {
@@ -20,8 +22,9 @@ describe('leavingCard', () => {
     ['a pass', { Priority: 'Pass' }, null],
     ['an activation', { Priority: { Activate: { object: 4, ability: 0 } } }, null],
     ['a discard', { Discard: [3] }, null],
-  ])('%s', (_name, answered, card) => {
+  ])('%s', (name, answered, card) => {
     expect(leavingCard({ answered })).toBe(card)
+    expect(actingCard({ answered })).toBe(name === 'an activation' ? 4 : card)
   })
 })
 
@@ -50,6 +53,21 @@ describe('the hand on a cast', () => {
     // The server refuses: the session clears the answer in flight, and the card stands in its place again.
     h.update(() => ({ answered: null }))
     expect(second).not.toHaveAttribute('data-leaving')
+  })
+
+  it.each<[string, (card: number) => Answer, boolean]>([
+    ['an ability of the card', (card) => ({ Priority: { Activate: { object: card, ability: 0 } } }), false],
+    ['a cast of the card', (card) => ({ Priority: { CastSpell: card } }), false],
+    ['a cast of another', (card) => ({ Priority: { CastSpell: card + 1 } }), true],
+  ])('takes the preview of the card away for %s only as it acts', (_name, answer, stays) => {
+    const h = renderTable({ seats: 2 })
+    const card = idOf(must(slots()[0]))
+    const face = must(slots()[0]?.querySelector<HTMLElement>('button[data-object-id]'))
+    const preview = () => document.querySelector('[data-testid="card-preview"]')
+    act(() => face.focus())
+    expect(preview()).not.toBeNull()
+    h.update(() => ({ pending: null, answered: answer(card) }))
+    expect(preview() !== null).toBe(stays)
   })
 
   it('leaves the hand alone for a pass', () => {

@@ -593,12 +593,22 @@ const isRunEntry = (value: unknown): value is RunEntryView =>
   [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
   [value.name, value.text].every((words) => words === undefined || isText(words))
 
+/** The question an answer leads to: a number, targets or how many cards go to the first place. */
+function isThen(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  if (value.Split !== undefined) return isCount(value.Split)
+  if (value.Number !== undefined) return isRecord(value.Number) && isCount(value.Number.min)
+  const { Targets } = value
+  return isRecord(Targets) && isCount(Targets.min) && isCount(Targets.max) && Array.isArray(Targets.legal)
+}
+
 /** A run of questions answered at once: how many, the card of each, and how many can be a yes. */
 const isAsOne = (value: unknown): value is AsOne =>
   isRecord(value) &&
   isCount(value.times) &&
   (value.cards === undefined || isIdList(value.cards)) &&
-  (value.most_yes === undefined || isCount(value.most_yes))
+  (value.most_yes === undefined || isCount(value.most_yes)) &&
+  (value.then === undefined || isThen(value.then))
 /** Whether `value` is a target and its share. */
 function isShare(value: unknown): value is [Target, number] {
   return Array.isArray(value) && value.length === 2 && isRecord(value[0]) && isCount(value[1])
@@ -641,7 +651,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps, as_one } = value
+  const { clause, cause, run, steps, as_one, places } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -650,6 +660,7 @@ function isAsking(value: unknown): value is AskingView {
     (run === undefined ||
       (isRecord(run) && isCount(run.id) && isCount(run.index) && isListOf(run.entries, isRunEntry))) &&
     (steps === undefined || isListOf(steps, isAnnouncedStep)) &&
+    (places === undefined || isListOf(places, isText)) &&
     (as_one === undefined || isAsOne(as_one))
   )
 }

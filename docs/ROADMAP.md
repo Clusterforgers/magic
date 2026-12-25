@@ -51,21 +51,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rg3) `reach.spec.ts` holds the signed-in pages (Decks, My games, Tournaments, Delves, Settings) on the accounts server
 - [ ] (rg4) Every chip of a pod is 44 px to a finger in a window under 640 px high too, where the dock lies over the lower ones (now 34 to 42)
 - [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
-- [ ] (fl3) Equal triggers are one row with a count, and a run shows the outcome of its done triggers (`OrderTriggers.tsx`, `detail/runMemory.ts`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
-- [ ] (ua1) "You may pay {X}" (join forces) is one question: a number, or not to pay
-- [ ] (ua2) A choice made for each of several targets (Sepulchral Primordial) names the card it is about (`mtg-protocol/src/question.rs`)
-- [ ] (ua3) The total of a spell whose modes cost (spree, escalate) stands beside its modes while they are chosen
-- [ ] (ua4) X that counts targets follows from the targets chosen instead of being asked first
-- [ ] (ua5) A search with two places (Cultivate) shows both places in one question
-- [ ] (ua6) A card with an ability or a cast in the graveyard or in exile can be pressed without opening the zone first
-- [ ] (ua7) The menu of a card shows a way back, not only Escape and a press beside it
-- [ ] (ua8) "None" on an optional copy as a permanent enters says what then enters
-- [ ] (ua9) Ninjutsu pressed before blocks answers when it can be used, not that the creature spell is sorcery speed
 - [ ] (us1) A graveyard's list says how far threshold, delirium and the like are for the cards that ask for them, from the server's count (`ZoneList.tsx`)
 - [ ] (us2) An opponent's tile names the effect that hinders it most, in place of the count of its effects (`SeatTile.tsx`)
 - [ ] (us3) A focused seat's second pod does not repeat the figures its tile shows (`Seats.tsx`)
 - [ ] (us4) A pod's marks are drawn 32 px high to a finger with a 44 px press area; `web/bench` counts the drawn box as a small control (`bench/lib/page.mjs`, `WordsMark.tsx`)
+- [ ] (ua10) On a phone with a full hand a card to use from the graveyard or exile is one press away, as beside a smaller hand, without room from the hand (`besideHand.ts`)
+- [ ] (ua11) On a phone "Select all" of targets on the table stands whole in the bar: now its lower edge is cut and the area scrolls (`QuickSelect.tsx`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards

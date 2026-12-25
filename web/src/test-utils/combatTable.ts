@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
 import { buildFixture } from '@/features/table/dev/fixture'
 import type { Fixture } from '@/features/table/dev/fixture'
+import { asShown } from '@/play/jointly'
 import type { TableOptions } from '@/features/table/tableOptions'
 import type {
   Answer,
@@ -81,7 +82,7 @@ export function renderDecision(
       ...state,
       pending: {
         id,
-        decision: { player: 0, kind },
+        ...asShown({ player: 0, kind }, asking),
         ...(asking === undefined ? {} : { asking }),
       },
     }),

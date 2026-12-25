@@ -94,6 +94,22 @@ export function targetsSentence({ subject, wording, question, min, max, chosen }
   return `${head} Confirm the targets, or choose up to ${max - chosen} more.`
 }
 
+/**
+ * The live sentence of targets that say what X is: whom to choose, then the X they make and what is left to do. `brief`
+ * leaves out what "Confirm X = 0" says as well, for a bar with one line.
+ */
+export function countedSentence(
+  subject: string,
+  wording: string,
+  chosen: number,
+  max: number,
+  brief = false,
+): string {
+  if (chosen === 0)
+    return `${subject}: choose ${wording === '' ? 'X targets' : wording}, up to ${max}.${brief ? '' : ' X is how many you choose.'}`
+  return `${subject}: X is ${chosen}.${chosen < max ? ` Confirm, or choose up to ${max - chosen} more.` : ''}`
+}
+
 /** "Mulldrifter's", and "Grizzly Bears'" for a name that ends in an s. */
 export function possessive(name: string): string {
   return name.endsWith('s') ? `${name}'` : `${name}'s`

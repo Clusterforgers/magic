@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { ObjectId, ObjectView, PlayerId, PlayerView } from '@/protocol/generated'
+import { BESIDE_LABEL, besideNow, besideRoom, besideZone, NONE_BESIDE } from './besideHand'
 import { castCostLine } from './commander'
 import { HandBacks } from './Hand'
 import { dockLayouts, HAND_GAP_PX, handDockNeed, settleKey, settleNeed } from './handFit'
@@ -81,6 +82,30 @@ function satchelInHand(
       const words = cost === '' ? SATCHEL_WORDS : `${SATCHEL_WORDS}, costs ${cost}`
       return [id, { tax: 0, words, satchel: true }]
     })
+}
+
+/** The cards you can use from a graveyard or from exile this turn, each with where it is. */
+function useBeside(): ReadonlyMap<ObjectId, HandCommander> {
+  const turn = usePlay((state) => state.view?.turn.number ?? -1)
+  const objects = usePlay((state) => state.objectsById)
+  const options = usePlay((state) => {
+    const kind = state.pending?.decision.kind
+    return typeof kind === 'object' && 'Priority' in kind ? kind.Priority : undefined
+  })
+  const [held, setHeld] = useState(NONE_BESIDE)
+  const now = besideNow(held, turn, options, objects)
+  if (now !== held) setHeld(now)
+  return useMemo(
+    () =>
+      new Map(
+        now.ids.flatMap((id): [ObjectId, HandCommander][] => {
+          const from = besideZone(objects[id])
+          if (from === undefined) return []
+          return [[id, { tax: 0, words: from === 'exile' ? 'in exile' : 'in the graveyard', from }]]
+        }),
+      ),
+    [now, objects],
+  )
 }
 
 /** Where a Satchel card at the head of the dock is, in the words of its spoken name. */
@@ -175,11 +200,21 @@ export const HandDock = memo(function HandDock({
       main.style.removeProperty(HAND_GROW_VAR)
     }
   }, [need])
+  const beside = useBeside()
   const sink = room === null ? 0 : handSink(room.height, peek)
   // A card of a peek row rises by its lift and by what the dock's edge hides of it, so a lifted card shows whole.
   const sunk = (fan: HandLayout | undefined): HandLayout | undefined =>
     fan === undefined || sink === 0 ? fan : { ...fan, lift: fan.lift + sink }
   const layout = sunk(layouts?.hand)
+  const aside =
+    layouts === undefined || cards === null || beside.size === 0
+      ? undefined
+      : besideRoom(layouts, {
+          width: lineWidth,
+          hand: cards.length,
+          commanders: waiting.size,
+          count: beside.size,
+        })
   const size = layout !== undefined && layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'
   return (
     <section
@@ -205,10 +240,24 @@ export const HandDock = memo(function HandDock({
         aria-hidden={floating || undefined}
         style={sink > 0 ? { position: 'relative', top: sink } : undefined}
         className={cn(
-          'flex size-full min-h-0 min-w-0 items-end justify-center gap-1',
+          'relative flex size-full min-h-0 min-w-0 items-end justify-center gap-1',
           floating && 'invisible',
         )}
       >
+        {aside === undefined || aside.shown === 0 ? null : (
+          // Out of the line, in its free edge: the hand neither moves nor shrinks for it.
+          <div data-slot="hand-beside" className="absolute bottom-0 left-0 flex h-full items-end">
+            <HandFan
+              ids={[...beside.keys()].slice(0, aside.shown)}
+              label={BESIDE_LABEL}
+              size={aside.layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'}
+              cost
+              layout={sunk(aside.layout)}
+              commanders={beside}
+              plays
+            />
+          </div>
+        )}
         {cards === null || waiting.size === 0 ? null : (
           // As high as the dock and no higher: the fan inside stands taller (the room for a lifted card) and the
           // divider is this box's edge, so it must not follow the fan up into the battlefield.

@@ -16,6 +16,7 @@ import type {
   GameResult,
   LobbySeat,
   LogHost,
+  NumberOptions,
   ObjectId,
   GoBackOffer,
   GoBackRefusal,
@@ -58,6 +59,8 @@ export interface PendingDecision {
   showAfterMs?: number
   /** The spell or ability that asks, as the server sent it; absent for a decision none asks. */
   asking?: AskingView
+  /** The options of the X that the targets asked for count, when the targets are asked in its place (`jointly.ts`). */
+  counts?: NumberOptions
 }
 
 /**

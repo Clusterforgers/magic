@@ -16,3 +16,13 @@ export function leavingCard(state: Pick<PlayState, 'answered'>): ObjectId | null
   if ('PlayLandFace' in action) return action.PlayLandFace[0]
   return null
 }
+
+/** The card the answer in flight acts with: one that leaves, or one whose ability is activated. */
+export function actingCard(state: Pick<PlayState, 'answered'>): ObjectId | null {
+  const { answered } = state
+  if (typeof answered === 'object' && answered !== null && 'Priority' in answered) {
+    const action = answered.Priority
+    if (typeof action === 'object' && 'Activate' in action) return action.Activate.object
+  }
+  return leavingCard(state)
+}
