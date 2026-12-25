@@ -1,19 +1,23 @@
 //! How a bot answers a loop offer: a loop that never ends by itself is a draw, one that helps the seat runs a sensible
 //! number of times (to its end when it ends by itself), and one that does not help is stopped. A loop that grows
 //! without end runs once a turn: offered again it is stopped, and the choice that drives it is declined
-//! ([`declined`]), as is any offer taken often enough in one turn ([`Again`]).
+//! ([`declined`]), as is any offer taken often enough in one turn ([`Again`]); a source that must be given a target or
+//! an object is given another one instead.
 
 use std::hash::{Hash, Hasher};
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::{CardsChoice, TargetChoice, YesNoChoice};
+use mtg_engine::choose::{CardsChoice, Target, TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind};
 use mtg_engine::hash::StableHasher;
 use mtg_engine::loops::{LoopAnswer, LoopOptions, LoopStep};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameState};
 
+use crate::brain::choices::pick_cards;
+use crate::brain::seen::Seen;
 use crate::brain::sim::durable;
+use crate::brain::targets::{rank_targets, target_answer};
 
 /// Iterations a bot runs of a loop that grows without end, once a turn.
 pub const GROWING: u32 = 100;
@@ -23,6 +27,9 @@ pub const AGAIN: usize = 3;
 
 /// Offers of one source, by its name, a bot takes in a turn, not counting those that hurt its opponents.
 pub const OFFERS: usize = 30;
+
+/// Rounds a turn a seat aims triggers of one name at permanents of one name, when each comes from a new object.
+pub const AIMS: usize = 5;
 
 /// Iterations of such a loop in a game a bot plays out in its head: enough to show what it is worth.
 pub const SIMULATED: u32 = 20;
@@ -129,6 +136,21 @@ pub struct Again {
     turn: u32,
     taken: Vec<u64>,
     offers: Offers,
+    aimed: Vec<Aimed>,
+}
+
+/// How often sources of one name took objects of one name, where their player had to give them one.
+#[derive(Debug, Clone)]
+struct Aimed {
+    source: String,
+    target: String,
+    /// The source that asked last.
+    from: ObjectId,
+    rounds: usize,
+    /// What had resolved this turn the last time: triggers that go on the stack together are one round.
+    resolved: usize,
+    /// The least the seat's opponents had left to lose: a round that takes more is not counted.
+    least: usize,
 }
 
 impl Again {
@@ -136,13 +158,7 @@ impl Again {
     /// [`OFFERS`] times from sources of its name this turn; until then the offer is noted as taken.
     pub fn declined(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         let (source, no) = refusal(decision)?;
-        let turn = engine.state().turn().number();
-        if self.turn != turn {
-            *self = Again {
-                turn,
-                ..Again::default()
-            };
-        }
+        self.begin(engine);
         let here = position(engine, decision.player, source);
         if self.taken.iter().filter(|taken| **taken == here).count() >= AGAIN {
             return Some(no);
@@ -150,6 +166,149 @@ impl Again {
         self.taken.push(here);
         self.offers.refused(engine, decision, OFFERS)
     }
+
+    /// Forgets the turn before.
+    fn begin(&mut self, engine: &Engine) {
+        let turn = engine.state().turn().number();
+        if self.turn != turn {
+            *self = Again {
+                turn,
+                ..Again::default()
+            };
+        }
+    }
+
+    /// The answer to `decision` when it makes its player take an object ([`forced`]) and may so bring itself back for
+    /// ever, as sources of its name took objects of one name too often this turn: the best of the others on that side.
+    /// Without another a target is dropped after [`OFFERS`] rounds, and a choice goes on.
+    pub fn elsewhere(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
+        let (id, open) = forced(decision)?;
+        self.begin(engine);
+        let (source, held) = (name(engine, id)?, &self.aimed);
+        let aimed = |object: ObjectId| {
+            let target = name(engine, object)?;
+            let known = |aimed: &&Aimed| aimed.target == target && aimed.source == source;
+            held.iter().find(known)
+        };
+        let rounds = |object: ObjectId| aimed(object).map_or(0, |aimed| aimed.rounds);
+        let worn = open.iter().copied().max_by_key(|object| rounds(*object))?;
+        // A new object of the name each round is how a trigger brings itself back; one that stays may have its reasons.
+        let targets = matches!(decision.kind, DecisionKind::ChooseTargets(_));
+        let anew = aimed(worn).is_some_and(|aimed| aimed.from != id);
+        let most = if targets && anew { AIMS } else { OFFERS };
+        if rounds(worn) < most {
+            return None;
+        }
+        let seen = Seen::new(engine.state(), decision.player);
+        let side = |object: ObjectId| {
+            engine
+                .state()
+                .object(object)
+                .map(|object| seen.is_teammate(object.controller()))
+        };
+        let left = |object: ObjectId| rounds(object) < most && side(object) == side(worn);
+        match &decision.kind {
+            DecisionKind::ChooseTargets(options) => {
+                let mut options = options.clone();
+                options
+                    .legal
+                    .retain(|target| matches!(target, Target::Object(object) if left(object.id)));
+                match rank_targets(&seen, &options).first() {
+                    Some(best) => Some(target_answer(&options, vec![*best])),
+                    None if rounds(worn) >= OFFERS => {
+                        Some(Answer::ChooseTargets(TargetChoice::Remove))
+                    }
+                    None => None,
+                }
+            }
+            DecisionKind::ChooseCards(options) => {
+                let mut options = options.clone();
+                options.from.retain(|card| left(*card));
+                let any = !options.from.is_empty();
+                any.then(|| Answer::ChooseCards(CardsChoice(pick_cards(&seen, &options))))
+            }
+            _ => None,
+        }
+    }
+
+    /// Notes the object `answer` takes for a question that asks for one ([`forced`]).
+    pub fn note(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
+        let Some((from, _)) = forced(decision) else {
+            return;
+        };
+        let taken = match answer {
+            Answer::ChooseTargets(TargetChoice::Targets(targets)) => match targets.first() {
+                Some(Target::Object(object)) => Some(object.id),
+                _ => None,
+            },
+            Answer::ChooseCards(CardsChoice(cards)) => cards.first().copied(),
+            _ => None,
+        };
+        let target = taken.and_then(|object| name(engine, object));
+        let (Some(source), Some(target)) = (name(engine, from), target) else {
+            return;
+        };
+        self.begin(engine);
+        let (resolved, left) = (resolved(engine), left_to_lose(engine, decision.player));
+        let known = |aimed: &&mut Aimed| aimed.target == target && aimed.source == source;
+        match self.aimed.iter_mut().find(known) {
+            Some(aimed) => {
+                aimed.rounds += usize::from(aimed.resolved != resolved && left >= aimed.least);
+                aimed.resolved = resolved;
+                aimed.from = from;
+                aimed.least = aimed.least.min(left);
+            }
+            None => self.aimed.push(Aimed {
+                source: source.to_owned(),
+                target: target.to_owned(),
+                from,
+                rounds: 1,
+                resolved,
+                least: left,
+            }),
+        }
+    }
+}
+
+/// The object that asks and the objects it may take, when `decision` makes its player take one: the one target of a
+/// trigger or the one object of a choice.
+fn forced(decision: &Decision) -> Option<(ObjectId, Vec<ObjectId>)> {
+    match &decision.kind {
+        DecisionKind::ChooseTargets(options) => {
+            let single = options.min == 1 && options.max == 1 && options.apart.is_empty();
+            let plain = options.together.is_none() && options.total.is_none();
+            let objects = options.legal.iter().filter_map(|target| match target {
+                Target::Object(object) => Some(object.id),
+                _ => None,
+            });
+            (options.triggered && single && plain).then(|| (options.source, objects.collect()))
+        }
+        DecisionKind::ChooseCards(options) => {
+            let single = options.min == 1 && options.max == 1 && !options.can_cancel;
+            let plain = options.total.is_none() && options.groups.is_empty();
+            (single && plain).then(|| (options.source, options.from.clone()))
+        }
+        _ => None,
+    }
+}
+
+/// The name of the object `id`, which a token keeps once it has ceased to exist: its trigger still asks.
+fn name(engine: &Engine, id: ObjectId) -> Option<&str> {
+    let here = engine.state().object(id);
+    here.map(|object| object.card().name.as_str()).or_else(|| {
+        engine.events().iter().rev().find_map(|event| match event {
+            Event::TokenCreated(token) if token.object == id => Some(token.name.as_str()),
+            _ => None,
+        })
+    })
+}
+
+/// How many spells and abilities have resolved this turn.
+fn resolved(engine: &Engine) -> usize {
+    let turn = engine.events().iter().rev();
+    turn.take_while(|event| !matches!(event, Event::TurnBegan { .. }))
+        .filter(|event| matches!(event, Event::ResolutionEnded { .. }))
+        .count()
 }
 
 /// How often each player took an offer of each source by name, but for those that bring an opponent closer to losing.
@@ -170,13 +329,13 @@ impl Offers {
     /// counted, unless the opponents have less left to lose than ever before: a loop that kills runs to its end.
     pub fn refused(&mut self, engine: &Engine, decision: &Decision, most: usize) -> Option<Answer> {
         let (source, no) = refusal(decision)?;
-        let (player, source) = (decision.player, &engine.state().object(source)?.card().name);
+        let (player, source) = (decision.player, name(engine, source)?);
         let left = left_to_lose(engine, player);
-        let known = |taken: &&mut Taken| taken.player == player && taken.source == *source;
+        let known = |taken: &&mut Taken| taken.player == player && taken.source == source;
         let Some(taken) = self.0.iter_mut().find(known) else {
             self.0.push(Taken {
                 player,
-                source: source.clone(),
+                source: source.to_owned(),
                 times: 1,
                 least: left,
             });
@@ -210,9 +369,7 @@ fn position(engine: &Engine, player: PlayerId, source: ObjectId) -> u64 {
     let state = engine.state();
     let mut hasher = StableHasher::default();
     durable(engine, player).hash(&mut hasher);
-    if let Some(object) = state.object(source) {
-        object.card().name.hash(&mut hasher);
-    }
+    name(engine, source).hash(&mut hasher);
     (state.stack().len(), state.effects().len()).hash(&mut hasher);
     for player in state.players() {
         player.mana().total().hash(&mut hasher);
@@ -234,11 +391,8 @@ fn stopped(engine: &Engine, player: PlayerId, source: ObjectId) -> bool {
             Event::LoopStopped { player: by } => stop = *by == player,
             // The offer a stop answers is the last before it.
             Event::LoopOffered(offer) if std::mem::take(&mut stop) => {
-                let name = engine
-                    .state()
-                    .object(source)
-                    .map(|object| &object.card().name);
-                if name.is_some_and(|name| offer.options.cards.contains(name)) {
+                let cards = &offer.options.cards;
+                if name(engine, source).is_some_and(|name| cards.iter().any(|card| card == name)) {
                     return true;
                 }
             }

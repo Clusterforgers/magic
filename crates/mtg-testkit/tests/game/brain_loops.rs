@@ -1,19 +1,20 @@
-//! Goal: no loop holds a table of bots, whether or not the engine sees it: a bot runs one that grows without end once a turn, a hundred times where the engine offers it and some dozens of times by hand, and then lets it end, one that brings the same position back stops after a few rounds, one that wins runs until it has won, and the games a bot plays out in its head cut each short.
+//! Goal: no loop holds a table of bots, whether or not the engine sees it: a bot runs one that grows without end once a turn, a hundred times where the engine offers it and some dozens of times by hand, and then lets it end, one that brings the same position back stops after a few rounds, one that wins runs until it has won, one that asks for a target or an object its player must give is given another one, and the games a bot plays out in its head cut each short.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
-use mtg_core::card::CardType;
+use mtg_core::card::{CardType, Supertype};
+use mtg_core::color::Color;
 use mtg_core::mana::ManaCost;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameResult};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Horizon, Level, Search, Settings, brain, paced_brain};
-use mtg_testkit::cards::{forest, plains};
+use mtg_testkit::cards::{creature, forest, mountain, plains};
 use mtg_testkit::corpus::card;
 use mtg_testkit::loop_answer::{GROWING, OFFERS};
 use mtg_testkit::{Scenario, ready};
@@ -64,8 +65,44 @@ fn loops(name: &str) -> (Vec<Arc<CardDefinition>>, Arc<CardDefinition>) {
         ),
         "counters" => (vec![grower(), grower()], seed),
         "drain" => (vec![grower(), grower(), drain()], seed),
+        "twins" => (
+            Vec::new(),
+            Arc::new(
+                CardDefinition::clone(&entering(
+                    "Twin",
+                    r#"{"May":{"effects":[{"CreateToken":{"token":{"CopyOf":{"of":"This"}}}}]}}"#,
+                    "",
+                ))
+                .with_supertype(Supertype::Legendary),
+            ),
+        ),
+        "spawn" => (
+            vec![creature("Bear", 2, &[Color::Green], 2, 2)],
+            entering(
+                "Spawner",
+                r#"{"CreateToken":{"token":{"CopyOf":{"of":{"Target":0}}}}}"#,
+                r#""targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"#,
+            ),
+        ),
+        "populates" => (
+            vec![creature("Bear", 2, &[Color::Green], 2, 2)],
+            entering(
+                "Breeder",
+                r#"{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"one"}},{"CreateToken":{"token":{"CopyOf":{"of":{"Bound":"one"}}}}}"#,
+                "",
+            ),
+        ),
         other => panic!("{other}"),
     }
+}
+
+/// A creature that costs nothing and does `effects` as it enters.
+fn entering(name: &str, effects: &str, targets: &str) -> Arc<CardDefinition> {
+    let when = r#""when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}}"#;
+    made(
+        name,
+        &format!(r#"{{"Triggered":{{{when},{targets}"effects":[{effects}]}}}}"#),
+    )
 }
 
 /// A table of `seats` whose seat 0 can start the loop `name`, a "you may" driving each: Enchanted Evening makes Ondu
@@ -90,7 +127,7 @@ fn table(seats: usize, name: &str) -> Scenario {
 fn played(mut table: Engine, level: Level, seed: u64, most: usize) -> Engine {
     let mut bots: Vec<_> = (0..table.state().players().len())
         .map(|seat| match level {
-            Level::Hard => paced_brain(level, seed, pid(seat)),
+            Level::Hard | Level::VeryHard => paced_brain(level, seed, pid(seat)),
             _ => brain(level, seed, pid(seat), false),
         })
         .collect();
@@ -136,6 +173,16 @@ fn a_bot_runs_a_growing_loop_once_and_lets_it_end(
     }
 }
 
+/// Creatures that copy themselves as they enter: by a "may" of a token that has ceased to exist by then, a target the
+/// player has to choose and a choice it has to make.
+#[rstest]
+fn a_creature_that_copies_itself_ends(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values("twins", "spawn", "populates")] name: &str,
+) {
+    played(table(2, name).build().unwrap(), level, 1, ANSWERS);
+}
+
 /// The engine does not see this loop, which takes more rounds to win than a bot takes offers that lead nowhere.
 #[rstest]
 fn a_loop_that_wins_is_run_until_it_has_won(
@@ -173,4 +220,40 @@ fn a_simulated_loop_makes_few_tokens(
         .unwrap();
     let permanents = after.state().zone(Zone::Battlefield).len();
     assert!((20..60).contains(&permanents), "{permanents} permanents");
+}
+
+/// Seat 0 has cast Venser, Fervent Forger beside an opponent's Venser: "When Venser enters, ... create two tokens that
+/// are copies of target permanent an opponent controls", with no way to say no, so each copy of the other Venser may
+/// copy it again.
+fn vensers(seats: usize) -> Engine {
+    let venser = || card("Venser, Fervent Forger").unwrap();
+    let angel = creature("Angel", 4, &[Color::White], 6, 6);
+    let theirs = [angel, card("Thran Dynamo").unwrap()].map(ready);
+    let mut scenario = Scenario::new(seats)
+        .at(5, 0, Step::Main1)
+        .hand(0, [venser()])
+        .battlefield(0, (0..6).map(|_| ready(mountain())))
+        .battlefield(1, [ready(venser())].into_iter().chain(theirs));
+    for seat in 0..seats {
+        scenario = scenario.library(seat, (0..20).map(|_| forest()));
+    }
+    let mut table = scenario.build().unwrap();
+    let DecisionKind::Priority(options) = &table.decision().unwrap().kind else {
+        panic!("{:?}", table.decision());
+    };
+    let cast = PriorityAction::CastSpell(options.castable[0]);
+    table.apply(Answer::Priority(cast)).unwrap();
+    table.apply(Answer::PayMana(PayChoice::Auto)).unwrap();
+    table
+}
+
+#[rstest]
+fn a_trigger_that_must_be_aimed_does_not_bring_itself_back_for_ever(
+    #[values(Level::Easy, Level::Normal, Level::Hard, Level::VeryHard)] level: Level,
+    #[values(2, 4)] seats: usize,
+) {
+    let end = played(vensers(seats), level, 3, 300);
+    let copied = |event: &&Event| matches!(event, Event::TokenCreated(_));
+    let tokens = end.events().iter().filter(copied).count();
+    assert!(tokens >= 2, "{tokens} tokens");
 }
