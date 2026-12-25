@@ -53,6 +53,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
 - [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a hand card tapped before it has risen it moves 25 to 32 px, so an early press meets the row below (`useBoxAt.ts`)
 - [ ] (ua13) A press on a marked card counts while the code of its question still loads (a page loaded anew in the middle of a question), shown first with a delayed load in a browser (`prompt/marks.ts`, `later.ts`)
+- [ ] (ua14) The spoken name of a card holds the words seen on it: axe names 5 to 15 cards a table (`label-content-name-mismatch`), so speech control finds a card by what it shows (`web/src/features/table`)
 - [ ] (us9) A graveyard's goals cover cards that count an opponent's graveyard ("an opponent has eight or more cards in their graveyard", `pile_goals.rs`)
 - [ ] (us10) A reader who sees a tile for the first time knows the open mana as mana: the disc with its number is not read today (`UntappedSources.tsx`, `SeatTile.tsx`)
 - [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
