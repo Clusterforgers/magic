@@ -76,8 +76,15 @@ const FLOWS = [
       {
         name: 'the player among the answers',
         since: '1647ade9a',
+        until: '4f76190bc',
         steps: ['card Goblin Bombardment @0', 'card Goblin Piker @0', 'player 1', 'pass'],
         touch: ['card Goblin Bombardment @0', 'pick Goblin Piker', 'button Bo', 'pass'],
+      },
+      {
+        name: 'the creature on the board of a phone too',
+        since: '4f76190bc',
+        steps: ['card Goblin Bombardment @0', 'card Goblin Piker @0', 'player 1', 'pass'],
+        touch: ['card Goblin Bombardment @0', 'card Goblin Piker @0', 'button Bo', 'pass'],
       },
     ],
     fewest: { clicks: 3, questions: 3 },
