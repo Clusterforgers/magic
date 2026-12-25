@@ -94,7 +94,9 @@ fn named_twice(rules: &Value) -> bool {
             let colors = matches!(key.as_str(), "SetColors" | "AddColors" | "colors");
             let twice = |items: &Vec<Value>| {
                 (items.iter().enumerate()).any(|(at, item)| {
-                    let counts = colors || key == "mods" && item.get("AddType").is_some();
+                    let counts = colors
+                        || matches!(key.as_str(), "mods" | "except")
+                            && item.get("AddType").is_some();
                     counts && items[..at].contains(item)
                 })
             };
@@ -222,6 +224,12 @@ mod tests {
         )
     }
 
+    fn copy_types(first: &str) -> String {
+        format!(
+            r#"{{"Triggered":{{"when":{{"Attacks":{{"what":["This"]}}}},"effects":[{{"CreateToken":{{"token":{{"CopyOf":{{"of":{{"Target":0}},"except":[{{"AddType":"{first}"}},{{"AddType":"Creature"}}]}}}}}}}}]}}}}"#
+        )
+    }
+
     fn no_auras(kind: &str) -> String {
         format!(
             r#"{{"Rule":{{"rule":{{"Cant":{{"who":{{"Each":[{{"Type":"{kind}"}},{{"Is":"Attached"}}]}},"action":{{"BeAttachedBy":[{{"Subtype":"Aura"}},"Other"]}}}}}}}}}}"#
@@ -270,6 +278,18 @@ mod tests {
     #[case::one_color_twice(colors("Black", "Black"), BLACK_AND_GREEN, None, true)]
     #[case::two_types(types("Artifact"), "~ becomes an artifact creature.", None, false)]
     #[case::one_type_twice(types("Creature"), "~ becomes an artifact creature.", None, true)]
+    #[case::a_copys_two_types(
+        copy_types("Artifact"),
+        "create a token that's a copy, except it's an artifact creature.",
+        None,
+        false
+    )]
+    #[case::a_copys_type_twice(
+        copy_types("Creature"),
+        "create a token that's a copy, except it's an artifact creature.",
+        None,
+        true
+    )]
     #[case::the_enchanted_land(no_auras("Land"), NO_AURAS, Some("land"), false)]
     #[case::another_type(no_auras("Enchantment"), NO_AURAS, Some("land"), true)]
     #[case::a_type_the_clause_says(
