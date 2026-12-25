@@ -2684,3 +2684,4 @@ Zone|PhasedOut
 Zone|Stack
 + ReplayMoment.on: string | null # a head stored before lists no moments, and a missing name reads as none
 + Duration|Clread17UntilExilesAnother # a new variant: no older page holds one
++ TableView.hiding?: Array<PlayerId> # optional: older pages leave it out

@@ -34,11 +34,16 @@ fn config(seed: u64) -> ServerConfig {
     config
 }
 
-/// Checks that a spectator's table lists no hand.
+/// Checks that a spectator is shown no library and no hand but that of the side it sits on.
 fn public_only(table: &TableView) {
     assert!(table.spectator);
     for player in &table.players {
-        assert_eq!(player.hand.cards, None, "a hand listed to a spectator");
+        if player.seat != table.viewer {
+            assert_eq!(
+                player.hand.cards, None,
+                "a hand listed to a spectator who sits on another side"
+            );
+        }
         assert_eq!(
             player.library.cards, None,
             "a library listed to a spectator"
@@ -53,7 +58,7 @@ struct Watched {
     losses: usize,
 }
 
-/// Reads a spectator's socket to the end, checking every view it is sent is public.
+/// Reads a spectator's socket to the end, checking that no view it is sent shows a library or the hand of another side.
 async fn watch_to_the_end(mut socket: WsClient) -> Watched {
     let (mut attacks, mut losses) = (0, 0);
     loop {
@@ -63,7 +68,8 @@ async fn watch_to_the_end(mut socket: WsClient) -> Watched {
                 public_only(&batch.table);
                 for object in batch.objects.iter().chain(&batch.shown) {
                     assert!(
-                        !matches!(object.zone, Zone::Hand(_) | Zone::Library(_)),
+                        !matches!(object.zone, Zone::Hand(of) if of != batch.table.viewer)
+                            && !matches!(object.zone, Zone::Library(_)),
                         "a spectator was shown {} in a {:?}",
                         object.name,
                         object.zone
@@ -101,8 +107,12 @@ async fn watch_opening(
     let path = format!("/ws/{game}/watch");
     let mut watching = open(server.addr, &path, &[("Cookie", stranger.cookie.as_str())]).await;
     assert_eq!(watching.welcome(game).await, PlayerId::from_index(seats));
+    assert!(
+        matches!(watching.message().await, ServerMessage::Watching { .. }),
+        "a watcher hears first whose side it sees"
+    );
     let ServerMessage::Snapshot { state, .. } = watching.message().await else {
-        panic!("a watcher starts with a snapshot");
+        panic!("the picture of the game follows");
     };
     public_only(&state.table);
     assert_eq!(state.table.format, "commander");

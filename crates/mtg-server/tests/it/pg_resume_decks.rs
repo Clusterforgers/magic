@@ -426,7 +426,7 @@ async fn a_recipe_stored_before_fingerprints_existed_resumes_unchecked_and_warns
         let lines = log_lines_of(game);
         let warning = lines
             .iter()
-            .find(|line| line.contains("WARN") && !line.contains("slow append"))
+            .find(|line| line.contains("WARN") && !line.contains(": slow "))
             .unwrap_or_else(|| panic!("no warning in {lines:?}"));
         assert!(warning.contains("without a deck check"), "{warning}");
     }
