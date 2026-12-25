@@ -320,6 +320,20 @@ fn r5518_alike_part(item: &CostItem) -> Result<(Part, bool), &'static str> {
     Ok((part, x))
 }
 
+/// The pick of permanents alike as a set to tap (`CostItem::Clread23TapAlike`).
+fn clread23_tap_alike(
+    filter: &Selector,
+    count: &Amount,
+    alike: Alike,
+    item: &CostItem,
+) -> Result<(Part, bool), &'static str> {
+    let (mut part, x) = pick(Kind::Tap, filter, count, item)?;
+    if let Part::Pick(picked) = &mut part {
+        picked.alike = Some(alike);
+    }
+    Ok((part, x))
+}
+
 /// The parts of the cost items beyond the common picks: damage, unattaching, exiling the top, evidence, blight, behold,
 /// a move into the library and forage.
 #[allow(clippy::too_many_lines)]
@@ -327,6 +341,11 @@ fn read_more(item: &CostItem) -> Result<Option<(Part, bool)>, &'static str> {
     Ok(Some(match item {
         CostItem::ExileSpell { filter } => pick(Kind::ExileSpell, filter, &Amount::one(), item)?,
         CostItem::AlikeFromHand { .. } => r5518_alike_part(item)?,
+        CostItem::Clread23TapAlike {
+            filter,
+            count,
+            alike,
+        } => clread23_tap_alike(filter, count, *alike, item)?,
         CostItem::DamageToYou(count) => {
             let (number, x) = amount(count, item)?;
             (Part::Damage(number), x)

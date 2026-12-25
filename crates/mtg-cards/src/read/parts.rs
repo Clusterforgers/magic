@@ -101,6 +101,12 @@ fn cost_item(ctx: &Ctx, item: &CostItem) -> String {
         CostItem::TapPermanents { filter, count } => {
             format!("tap {} you control", taken(ctx, count, filter))
         }
+        CostItem::Clread23TapAlike { filter, count, .. } => {
+            format!(
+                "tap {} you control that are alike",
+                taken(ctx, count, filter)
+            )
+        }
         CostItem::ExileFromGraveyard {
             filter,
             count,

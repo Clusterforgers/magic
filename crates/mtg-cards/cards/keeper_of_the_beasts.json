@@ -13,7 +13,7 @@
             "targets": [
               {
                 "what": {
-                  "PlayerAmong": {
+                  "Clread23AsChosen": {
                     "PlayersWhere": {
                       "who": "Opponents",
                       "test": {
@@ -31,7 +31,6 @@
               }
             ],
             "effects": [
-              { "Bind": { "what": { "Target": 0 }, "as": "opponent" } },
               {
                 "CreateToken": {
                   "token": {

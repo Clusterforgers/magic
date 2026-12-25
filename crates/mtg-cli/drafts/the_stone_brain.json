@@ -15,14 +15,11 @@
             "effects": [
               { "ChooseValue": { "kind": { "CardName": [] }, "as": "name" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "OwnedBy": { "Target": 0 } },
-                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Hand" }, { "In": "Library" }] },
-                      { "ChosenAs": "name" }
-                    ]
-                  },
+                "Search": {
+                  "of": { "Target": 0 },
+                  "zone": "Graveyard",
+                  "also": ["Hand", "Library"],
+                  "filter": [{ "ChosenAs": "name" }],
                   "count": { "min": 0, "max": 4 },
                   "as": "found"
                 }

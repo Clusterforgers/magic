@@ -1,6 +1,8 @@
 //! `ChooseTargets`: who and what a target specification may name, the decision that picks them, and the
 //! recheck on resolution that uses the same rule (CR 115, 608.2b).
 
+use std::borrow::Cow;
+
 use mtg_cards::refs::{
     AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable,
 };
@@ -363,7 +365,7 @@ fn candidates(scope: &Scope<'_>, what: &Targetable) -> Result<Vec<Target>, Resol
             })
             .collect(),
         // The players the reference names now, in seat order: those still in the game.
-        Targetable::PlayerAmong(among) => {
+        Targetable::PlayerAmong(among) | Targetable::Clread23AsChosen(among) => {
             let named = scope.refs(among)?;
             players().filter(|t| named.contains(t)).collect()
         }
@@ -422,6 +424,18 @@ pub fn legal_targets(
     controller: PlayerId,
 ) -> Vec<Target> {
     legal_for(state, spec, source, controller, None, None, None, &[], None)
+}
+
+/// What a target of the specification is rechecked against on resolution (CR 608.2b): the specification itself, or any
+/// player where the choice alone asked for more (`Targetable::Clread23AsChosen`).
+pub(crate) fn clread23_rechecked(spec: &TargetSpec) -> Cow<'_, TargetSpec> {
+    match &spec.what {
+        Targetable::Clread23AsChosen(_) => Cow::Owned(TargetSpec {
+            what: Targetable::Player,
+            ..spec.clone()
+        }),
+        _ => Cow::Borrowed(spec),
+    }
 }
 
 /// [`legal_targets`] for an ability that triggered: what it triggered on is what "that player" in the specification

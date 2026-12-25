@@ -18,12 +18,30 @@
             "when": { "Attacks": { "what": ["This"] } },
             "if": {
               "AtTrigger": {
-                "CountOf": {
-                  "subject": { "Each": ["Other", { "Type": "Creature" }, "Attacking"] },
-                  "selector": [{ "Not": { "AttackingPlayer": "Against" } }],
-                  "op": "Ge",
-                  "right": 1
-                }
+                "All": [
+                  {
+                    "CountOf": {
+                      "subject": "This",
+                      "selector": [{ "AttackingPlayer": "EachPlayer" }],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  {
+                    "CountOf": {
+                      "subject": {
+                        "Each": [
+                          "Other",
+                          { "Type": "Creature" },
+                          { "AttackingPlayer": "EachPlayer" }
+                        ]
+                      },
+                      "selector": [{ "Not": { "AttackingPlayer": "Against" } }],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  }
+                ]
               }
             },
             "effects": [

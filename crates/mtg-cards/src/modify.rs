@@ -497,6 +497,9 @@ pub enum Duration {
     /// spell", "They may play those cards until the end of their next turn"): it ends with the first turn of theirs that
     /// ends after the turn it began in. Only a delayed trigger and a rule last this way.
     R6700UntilEndOfTheirNextTurn(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Ref),
+    /// Until the end of the turn after the one it begins in, whoever's turn that is ("This turn and next turn, creatures
+    /// can't attack").
+    Clread23UntilEndOfNextTurn,
     /// For as long as the player the reference names, a name the resolution bound to that player, has a counter of the
     /// kind ("For as long as they have a contract counter, when they lose the game, ..."): it ends the first time they have
     /// none and does not come back. Only a delayed trigger lasts this way.

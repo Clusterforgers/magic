@@ -22,11 +22,11 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "DamageDealers": { "to": { "Target": 0 }, "by": [] } },
-                      "op": "Gt",
-                      "right": {
-                        "DamageDealers": { "to": { "Target": 0 }, "by": [], "combat": true }
-                      }
+                      "left": {
+                        "TallyTo": { "event": "R6100NoncombatDamaged", "to": { "Target": 0 } }
+                      },
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [

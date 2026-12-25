@@ -29,7 +29,7 @@
                             "DealDamage": {
                               "to": { "Bound": "player" },
                               "amount": {
-                                "Destroyed": [
+                                "CleDied": [
                                   { "Type": "Artifact" },
                                   { "ControlledBy": { "Bound": "player" } }
                                 ]

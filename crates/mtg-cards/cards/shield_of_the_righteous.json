@@ -15,7 +15,9 @@
         },
         {
           "Triggered": {
-            "when": { "BecomesBlocked": { "what": [], "by": [{ "Is": "Attached" }] } },
+            "when": {
+              "BecomesBlocked": { "what": [{ "Type": "Creature" }], "by": [{ "Is": "Attached" }] }
+            },
             "effects": [
               {
                 "Continuous": {

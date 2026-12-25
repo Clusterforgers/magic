@@ -11,14 +11,14 @@
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, { "Not": "Attacking" }] } }],
             "effects": [
+              { "Untap": { "what": { "Target": 0 } } },
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [{ "ModifyPT": { "power": 1, "toughness": 3 } }],
                   "duration": "UntilEndOfTurn"
                 }
-              },
-              { "Untap": { "what": { "Target": 0 } } }
+              }
             ]
           }
         }

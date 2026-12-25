@@ -25,7 +25,12 @@
                 "what": {
                   "Object": [
                     { "ControlledBy": "Opponents" },
-                    { "SharesType": { "Target": 0 } },
+                    {
+                      "SharesTypeOf": {
+                        "with": { "Target": 0 },
+                        "types": ["Artifact", "Creature", "Land"]
+                      }
+                    },
                     {
                       "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }, { "Type": "Land" }]
                     }

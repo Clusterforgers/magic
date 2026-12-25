@@ -17,14 +17,18 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "End", "whose": { "ControllerOf": "Attached" } } },
-            "if": {
-              "Compare": {
-                "left": { "Count": [{ "Is": "Attached" }, { "Not": "AttackedThisTurn" }] },
-                "op": "Ge",
-                "right": 1
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Not": {
+                      "Matches": { "subject": "Attached", "selector": ["AttackedThisTurn"] }
+                    }
+                  },
+                  "then": [{ "Destroy": { "what": "Attached" } }]
+                }
               }
-            },
-            "effects": [{ "Destroy": { "what": "Attached" } }]
+            ]
           }
         }
       ]

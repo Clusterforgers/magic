@@ -16,13 +16,8 @@
         },
         {
           "Triggered": {
-            "when": {
-              "BecomesBlocked": {
-                "what": [{ "Type": "Creature" }],
-                "by": [{ "Type": "Creature" }, { "Is": "Attached" }]
-              }
-            },
-            "effects": [{ "Destroy": { "what": "Dealer" } }]
+            "when": { "Blocks": { "what": [{ "Is": "Attached" }] } },
+            "effects": [{ "Destroy": { "what": "Attached" } }]
           }
         }
       ]

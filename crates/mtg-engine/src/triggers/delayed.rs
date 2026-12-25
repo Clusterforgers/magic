@@ -290,6 +290,7 @@ impl Delayed {
             | Duration::R113UntilTheirNextEndStep
             | Duration::UntilCastFromExile
             | Duration::UntilCreatureSpellCast
+            | Duration::Clread23UntilEndOfNextTurn
             | Duration::UntilEndOfTurnOrRolled(_) => true,
         }
     }

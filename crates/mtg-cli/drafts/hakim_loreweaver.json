@@ -14,14 +14,14 @@
             "condition": {
               "All": [
                 "YourTurn",
+                { "Step": "Upkeep" },
                 {
                   "Compare": {
                     "left": { "Count": [{ "Subtype": "Aura" }, { "AttachedTo": "This" }] },
                     "op": "Eq",
                     "right": 0
                   }
-                },
-                { "Step": "Upkeep" }
+                }
               ]
             },
             "targets": [
@@ -46,11 +46,7 @@
             "cost": [{ "Mana": "{U}{U}" }, "Tap"],
             "effects": [
               {
-                "Destroy": {
-                  "what": {
-                    "Each": [{ "Subtype": "Aura" }, { "AttachedTo": { "Each": ["This"] } }]
-                  }
-                }
+                "Destroy": { "what": { "Each": [{ "Subtype": "Aura" }, { "AttachedTo": "This" }] } }
               }
             ]
           }

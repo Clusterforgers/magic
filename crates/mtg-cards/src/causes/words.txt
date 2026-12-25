@@ -33,7 +33,7 @@ type_word_lost | nonartifact | Artifact
 type_word_lost | nonbasic | Basic NonbasicLandCardName NonbasicLandType Cave
 type_word_lost | basic land | Basic BasicLandTypes Subtype AddSubtype Tower BasicLandType ChooseValue R116Rulebreaker R111OpponentAndName R111NamesWithOpponent R117SharesBasicLandType RemoveType
 type_word_lost | historic | Legendary
-type_word_lost | tapped/untapped creature/creatures/permanent/permanents/artifact/artifacts | Tapped Untapped Tap Untap TapPermanents TapPower
+type_word_lost | tapped/untapped creature/creatures/permanent/permanents/artifact/artifacts | Tapped Untapped Tap Untap TapPermanents TapPower Clread23TapAlike
 one_target_twice | another target | Other distinct Not Another Self same bounds
 another_player | another/other player/players | OtherPlayers PlayersWhere Not Other SetController OthersGainLife R112LifeLostByOthers TradeAfterDraft LookAtAnyPack Another TopOfLibrary
 clause_missing | you lose the game | LoseGame
@@ -87,7 +87,7 @@ clause_missing | loses _ life | LoseLife LifeLoss LifeLost
 not_the_action | fight/fights | Fight Fought
 clause_missing | phase/phases out | PhaseOut PhasedOut Rephase
 clause_missing | untap/untaps | Untap Untapped DoesntUntap NextUntapStep Tapped MayStayTapped TappedForMana TapOrUntap UntapLimit OtherPlayers UntapPermanents SetLandTypes skip_untap
-clause_missing | tap/taps | Tap Tapped TapPermanents TapFor Taps TappedForMana TapOrUntap ManaProduced TapPower PhaseOut R605TapOthersLands
+clause_missing | tap/taps | Tap Tapped TapPermanents TapFor Taps TappedForMana TapOrUntap ManaProduced TapPower PhaseOut R605TapOthersLands Clread23TapAlike
 clause_missing | skip/skips | Skip SkipStep Cant SkipDrawStep SkipNext Rule>rule Instead Prevent skip_untap
 clause_missing | prevent | Prevent Shield PreventDamage Damage Pay
 clause_missing | exchange/exchanges | Exchange ExchangeControl ExchangeLife ExchangeLifeWithToughness R612MayExchangeTextBoxes R612ExchangeTextBoxes TradeAfterDraft R113ExchangeRoll SetPower Library Hand

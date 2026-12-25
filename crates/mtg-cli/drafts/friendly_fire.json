@@ -22,30 +22,7 @@
               { "Reveal": { "what": { "Bound": "revealed" } } },
               {
                 "DealDamage": {
-                  "to": { "Target": 0 },
-                  "amount": {
-                    "Total": {
-                      "of": [
-                        { "Is": { "Bound": "revealed" } },
-                        {
-                          "AnyOf": [
-                            { "In": "Battlefield" },
-                            { "In": "Hand" },
-                            { "In": "Library" },
-                            { "In": "Graveyard" },
-                            { "In": "Exile" },
-                            { "In": "Stack" }
-                          ]
-                        }
-                      ],
-                      "stat": "ManaValue"
-                    }
-                  }
-                }
-              },
-              {
-                "DealDamage": {
-                  "to": { "ControllerOf": { "Target": 0 } },
+                  "to": { "Union": [{ "Target": 0 }, { "ControllerOf": { "Target": 0 } }] },
                   "amount": {
                     "Total": {
                       "of": [

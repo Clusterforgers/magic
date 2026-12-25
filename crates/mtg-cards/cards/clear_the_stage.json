@@ -41,7 +41,11 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }]
+                  "then": [
+                    {
+                      "May": { "effects": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }] }
+                    }
+                  ]
                 }
               }
             ]

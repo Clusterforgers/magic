@@ -2924,19 +2924,8 @@ fn matching_permanents(
                 && picks(&Selector::this(), on)?)
             .then(|| counted(state, vec![Target::Object(on)], happened.amount()))
         }
-        (TriggerPattern::Blocks { what, blocking }, Happened::Blocked { blocker, attacker })
-            if blocking.is_empty() =>
-        {
-            let (blocker, attacker) = (object(*blocker)?, object(*attacker)?);
-            picks(what, blocker)?.then(|| Cause {
-                source: Some(blocker),
-                against: Some(Target::Object(attacker)),
-                ..seen_too(cause(state, vec![Target::Object(blocker)]), state, attacker)
-            })
-        }
-        (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers })
-            if !blocking.is_empty() =>
-        {
+        // Once for each blocker, however many attackers it blocks (CR 509.3a).
+        (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers }) => {
             let blocker = object(*blocker)?;
             if !picks(what, blocker)? {
                 return None;

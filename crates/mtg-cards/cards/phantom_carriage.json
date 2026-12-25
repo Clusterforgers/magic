@@ -23,8 +23,7 @@
                               { "HasKeywordNamed": "Flashback" },
                               { "HasKeywordNamed": "Disturb" }
                             ]
-                          },
-                          { "OwnedBy": "You" }
+                          }
                         ],
                         "as": "found"
                       }

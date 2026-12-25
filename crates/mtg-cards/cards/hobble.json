@@ -17,10 +17,11 @@
         { "Static": { "affected": "Attached", "mods": ["CantAttack"] } },
         {
           "Static": {
-            "affected": {
-              "Each": [{ "Type": "Creature" }, { "Is": "Attached" }, { "Color": "Black" }]
-            },
-            "mods": ["CantBlock"]
+            "affected": "Attached",
+            "mods": ["CantBlock"],
+            "condition": {
+              "Matches": { "subject": "Attached", "selector": [{ "Color": "Black" }] }
+            }
           }
         }
       ]

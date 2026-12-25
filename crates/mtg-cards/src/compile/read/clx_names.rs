@@ -492,6 +492,25 @@ impl Script<'_> {
                     }
                 }
             }
+            // "Choose target opponent who has more life than you do as you activate this ability".
+            if !many
+                && let Some(among) = what.get("Clread23AsChosen")
+                && let Ok(among) = serde_json::from_value(among.clone())
+                && let Some(words) = super::r9w_players::clread23_as_chosen(&among)
+                && let Some(on) = self.lit(&on, &format!("target {words}"))
+            {
+                let noun = if words.starts_with("opponent") {
+                    "opponent"
+                } else {
+                    "player"
+                };
+                let said = Said {
+                    player: true,
+                    nouns: vec![noun.to_owned()],
+                    ..someone(&name, noun, false)
+                };
+                found.push((on.saying(said), false));
+            }
             if !many
                 && let Some(but) = super::clz_both::any_but(what)
                 && place.find(&but, false).is_some()

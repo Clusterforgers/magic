@@ -15,8 +15,6 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "EndCombat" } },
-                  "once": false,
-                  "this_turn": true,
                   "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
                 }
               }

@@ -52,8 +52,8 @@ use super::still_there;
 use crate::abilities::Cause;
 use crate::announce::{kicked_with, payments, r117_paid_with};
 use crate::characteristics::{Characteristics, characteristics, controller_of, seen_as};
-use crate::choose::legal_from;
 use crate::choose::{Choices, Target};
+use crate::choose::{clread23_rechecked, legal_from};
 use crate::keywords::{self, OptionalKind, gift};
 use crate::layers::counts::Kinds;
 use crate::layers::{Held, View, outside};
@@ -1416,7 +1416,7 @@ impl<'a> Scope<'a> {
         };
         let legal = legal_from(
             self.state,
-            spec,
+            &clread23_rechecked(spec),
             self.source,
             &self.snapshots,
             self.controller,
@@ -1482,7 +1482,9 @@ impl<'a> Scope<'a> {
             )),
             Targetable::Player => self.refs(&Ref::EachPlayer),
             Targetable::Opponent => self.refs(&Ref::Opponents),
-            Targetable::PlayerAmong(among) => self.refs(among),
+            Targetable::PlayerAmong(among) | Targetable::Clread23AsChosen(among) => {
+                self.refs(among)
+            }
             Targetable::Together { .. }
             | Targetable::Another { .. }
             | Targetable::ChosenBy { .. }
@@ -1508,7 +1510,7 @@ impl<'a> Scope<'a> {
         let spec = self.specs.get(index)?;
         Some(legal_from(
             self.state,
-            spec,
+            &clread23_rechecked(spec),
             self.source,
             &self.snapshots,
             self.controller,

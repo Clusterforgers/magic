@@ -214,6 +214,7 @@ const RUNS: &[&str] = &[
     "Cost.Pick.FilterX",
     "Cost.RevealFromHand",
     "Cost.AlikeFromHand",
+    "Cost.Clread23TapAlike",
     "Cost.OneOf",
     "Cost.TapPower",
     "Cost.Changed",
@@ -629,6 +630,7 @@ const RUNS: &[&str] = &[
     "Duration.UntilCreatureSpellCast",
     "Duration.UntilEndOfTurnOrRolled",
     "Duration.R6700UntilEndOfTheirNextTurn",
+    "Duration.Clread23UntilEndOfNextTurn",
     "Duration.R122WhilePlayerHasCounter",
     "Effect.Rule",
     "Effect.Regenerate",
@@ -938,6 +940,7 @@ const RUNS: &[&str] = &[
     "Target.R112OpponentChooses",
     "Target.AtRandom",
     "Target.PlayerAmong",
+    "Target.Clread23AsChosen",
     "Effect.FlipCoin",
     "Effect.Clash",
     "Effect.Modal.AtRandom",
@@ -1928,6 +1931,9 @@ mod tests {
     #[case::every_mode_under_a_condition("Effect.Modal.AllIf", true)]
     #[case::voting("Effect.Vote", true)]
     #[case::a_kept_number("Effect.Let", true)]
+    #[case::clread23_tapping_permanents_alike("Cost.Clread23TapAlike", true)]
+    #[case::clread23_a_player_judged_as_chosen("Target.Clread23AsChosen", true)]
+    #[case::clread23_this_turn_and_the_next("Duration.Clread23UntilEndOfNextTurn", true)]
     #[case::modes_chosen_by_another_player("Effect.Modal.Who", true)]
     #[case::c10_vp_planechase("Effect.Planechase", true)]
     #[case::adding_mana("Effect.AddMana", true)]

@@ -15,10 +15,8 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": { "Count": [{ "Is": "Attached" }, { "Not": "AttackedThisTurn" }] },
-                      "op": "Ge",
-                      "right": 1
+                    "Not": {
+                      "Matches": { "subject": "Attached", "selector": ["AttackedThisTurn"] }
                     }
                   },
                   "then": [{ "DealDamage": { "to": "Triggering", "amount": 2 } }]

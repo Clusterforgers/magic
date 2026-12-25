@@ -10,18 +10,15 @@
         {
           "Triggered": {
             "when": {
-              "BecomesBlocked": {
-                "what": [{ "Type": "Creature" }],
-                "by": [
-                  { "Type": "Creature" },
-                  {
-                    "Test": {
-                      "left": { "Stat": { "of": "Candidate", "stat": "Power" } },
-                      "op": "Lt",
-                      "right": { "Stat": { "of": "Triggering", "stat": "Power" } }
-                    }
-                  }
-                ]
+              "BecomesBlocked": { "what": [{ "Type": "Creature" }], "by": [{ "Type": "Creature" }] }
+            },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Stat": { "of": "Dealer", "stat": "Power" } },
+                  "op": "Lt",
+                  "right": { "Stat": { "of": "Triggering", "stat": "Power" } }
+                }
               }
             },
             "effects": [{ "Destroy": { "what": "Dealer" } }]
@@ -30,18 +27,15 @@
         {
           "Triggered": {
             "when": {
-              "BecomesBlocked": {
-                "what": [
-                  { "Type": "Creature" },
-                  {
-                    "Test": {
-                      "left": { "Stat": { "of": "Candidate", "stat": "Power" } },
-                      "op": "Lt",
-                      "right": { "Stat": { "of": "Dealer", "stat": "Power" } }
-                    }
-                  }
-                ],
-                "by": [{ "Type": "Creature" }]
+              "BecomesBlocked": { "what": [{ "Type": "Creature" }], "by": [{ "Type": "Creature" }] }
+            },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Stat": { "of": "Triggering", "stat": "Power" } },
+                  "op": "Lt",
+                  "right": { "Stat": { "of": "Dealer", "stat": "Power" } }
+                }
               }
             },
             "effects": [{ "Destroy": { "what": "Triggering" } }]

@@ -21,7 +21,7 @@
                   "Tally": {
                     "event": "Died",
                     "who": "EachPlayer",
-                    "filter": [{ "Type": "Land" }, { "ControlledBy": "You" }, { "OwnedBy": "You" }]
+                    "filter": [{ "Type": "Land" }, { "ControlledBy": "You" }]
                   }
                 },
                 "op": "Ge",

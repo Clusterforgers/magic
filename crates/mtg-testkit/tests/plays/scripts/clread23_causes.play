@@ -1,0 +1,547 @@
+=== Gaze of the Gorgon: a creature that regenerated has left combat, its blocker is destroyed all the same
+players 2
+bf 0 Grizzly Bears; Forest*4
+hand 0 Gaze of the Gorgon
+bf 1 Hill Giant; Memnite
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+cast Gaze of the Gorgon > Grizzly Bears
+settle
+until Main2
+count 0 Grizzly Bears 1
+zone gy 1 Hill Giant
+count 1 Memnite 1
+=== Venomous Breath: the attacker the creature blocked
+players 2
+bf 0 Craw Wurm; Memnite
+bf 1 Grizzly Bears; Forest*4
+hand 1 Venomous Breath
+do
+until Att
+attack Craw Wurm>1; Memnite>1
+until Blk
+block Grizzly Bears>Craw Wurm
+pass
+cast Venomous Breath > Grizzly Bears
+settle
+until Main2
+zone gy 0 Craw Wurm
+count 0 Memnite 1
+=== Rohgahh of Kher Keep: a Kobold another player controls goes with it
+players 3
+bf 0 Rohgahh of Kher Keep
+bf 1 Hill Giant
+bf 2 Kher Keep; Mountain*2
+at 3 2 Main1
+lib 0 Forest*5
+do
+act Kher Keep
+settle
+until 4.Upkeep
+settle
+show
+=== Keeper of the Dead: the difference counts as the ability is activated
+players 2
+bf 0 Keeper of the Dead; Swamp
+gy 0 Grizzly Bears*2
+bf 1 Hill Giant; Forest
+gy 1 Memnite
+do
+refuse act Keeper of the Dead > p1 | Hill Giant
+=== Keeper of the Dead: a graveyard that fills up afterwards changes nothing
+players 2
+bf 0 Keeper of the Dead; Swamp
+gy 0 Grizzly Bears*2
+bf 1 Hill Giant; Memnite; Carrion Feeder
+do
+act Keeper of the Dead > p1 | Hill Giant
+pass
+act Carrion Feeder
+cards Memnite
+settle
+zone gy 1 Memnite; Hill Giant
+=== Keeper of the Mind: a card fewer in hand on resolution still draws
+players 2
+bf 0 Keeper of the Mind; Island
+bf 1 Mountain
+hand 1 Shock; Forest
+do
+act Keeper of the Mind > p1
+pass
+cast Shock > p0
+settle
+size hand 0 1
+=== Keeper of the Mind: one card more is not two
+players 2
+bf 0 Keeper of the Mind; Island
+hand 1 Shock
+do
+refuse act Keeper of the Mind > p1
+=== Keeper of the Flame: life gained in response
+players 2
+life 0 19
+bf 0 Keeper of the Flame; Mountain
+bf 1 Hill Giant
+do
+act Keeper of the Flame > p1
+settle
+life 1 18
+refuse act Keeper of the Flame > p1
+=== Keeper of the Beasts: as many creatures are not more
+players 2
+bf 0 Keeper of the Beasts; Forest
+bf 1 Hill Giant
+do
+refuse act Keeper of the Beasts > p1
+=== Weight of Conscience: two creatures of one type pay
+players 2
+bf 0 Plains; Grizzly Bears; Runeclaw Bear; Weight of Conscience !a1.0
+bf 1 Hill Giant
+do
+act Weight of Conscience
+settle
+zone exile Hill Giant
+=== Weight of Conscience: two creatures of different types do not
+players 2
+bf 0 Plains; Grizzly Bears; Hill Giant; Weight of Conscience !a1.0
+bf 1 Hill Giant
+do
+act Weight of Conscience
+stack 0
+count 1 Hill Giant 1
+=== Magnanimous Magistrate: five counters do not pay for a Craw Wurm
+players 2
+bf 0 Magnanimous Magistrate; Craw Wurm; Swamp*2
+hand 0 Doom Blade
+do
+cast Doom Blade > Craw Wurm
+settle
+zone gy 0 Doom Blade; Craw Wurm
+=== Infernal Denizen: one Swamp is not two
+players 2
+bf 0 Infernal Denizen; Swamp; Forest
+bf 1 Hill Giant
+at 2 1 End
+do
+until Upkeep
+settle
+y
+tapped Infernal Denizen
+=== Infernal Denizen: two Swamps
+players 2
+bf 0 Infernal Denizen; Swamp*2; Forest
+bf 1 Hill Giant
+at 2 1 End
+do
+until Upkeep
+settle
+size gy 0 2
+count 0 Infernal Denizen 1
+=== Flunk: more than seven cards never make it larger
+players 2
+bf 0 Swamp*2
+hand 0 Flunk
+bf 1 Hill Giant
+hand 1 Shock*9
+do
+cast Flunk > Hill Giant
+settle
+pt Hill Giant 3/3
+=== Flunk: five cards
+players 2
+bf 0 Swamp*2
+hand 0 Flunk
+bf 1 Hill Giant
+hand 1 Shock*5
+do
+cast Flunk > Hill Giant
+settle
+pt Hill Giant 1/1
+=== Excavator: landwalk of the land sacrificed
+players 2
+bf 0 Excavator; Island; Hill Giant
+bf 1 Island; Craw Wurm
+do
+act Excavator > Hill Giant
+settle
+until Att
+attack Hill Giant>1
+until Blk
+refuse block Craw Wurm>Hill Giant
+=== Excavator: of no other land
+players 2
+bf 0 Excavator; Swamp; Hill Giant
+bf 1 Island; Craw Wurm
+do
+act Excavator > Hill Giant
+settle
+until Att
+attack Hill Giant>1
+until Blk
+block Craw Wurm>Hill Giant
+=== Twinning Glass: a spell that has resolved was cast this turn
+players 2
+bf 0 Twinning Glass; Mountain*2
+hand 0 Shock*2; Lightning Bolt
+do
+cast Shock > p1
+settle
+act Twinning Glass
+settle
+y
+target p1
+settle
+life 1 16
+zone hand 0 Lightning Bolt
+=== Rhystic Circle: someone pays, no source is chosen
+players 2
+bf 0 Rhystic Circle; Plains
+bf 1 Mountain*2
+hand 1 Shock
+do
+act Rhystic Circle
+settle
+n
+y
+ask priority
+=== Peace Talks: this turn and the next one, not the one after
+players 2
+bf 0 Plains*2; Hill Giant
+hand 0 Peace Talks
+bf 1 Mountain; Craw Wurm
+hand 1 Shock
+do
+cast Peace Talks
+settle
+until 2.Main1
+refuse cast Shock > Hill Giant
+refuse cast Shock > p0
+until 2.End
+refuse cast Shock > p0
+until 3.Main1
+pass
+cast Shock > p0
+settle
+life 0 18
+=== Dwindle: a creature that blocks two attackers is destroyed once
+players 2
+bf 0 Hill Giant; Craw Wurm; Dwindle !a1.0
+bf 1 Palace Guard
+do
+until Att
+attack Hill Giant>1; Craw Wurm>1
+until Blk
+block Palace Guard>Hill Giant; Palace Guard>Craw Wurm
+stack 1
+settle
+zone gy 1 Palace Guard
+=== Gauntlets of Chaos: two creatures that share a type
+players 2
+bf 0 Gauntlets of Chaos; Island*5; Grizzly Bears
+bf 1 Hill Giant; Forest
+do
+act Gauntlets of Chaos > Grizzly Bears
+refuse target Forest
+target Hill Giant
+settle
+count 0 Hill Giant 1
+count 1 Grizzly Bears 1
+=== Gaze of Pain: the target is chosen as the trigger goes on the stack
+players 2
+bf 0 Swamp*2; Grizzly Bears
+hand 0 Gaze of Pain
+bf 1 Memnite
+do
+cast Gaze of Pain
+settle
+until Att
+attack Grizzly Bears>1
+until Blk
+block -
+target Memnite
+settle
+y
+settle
+until Main2
+life 1 20
+zone gy 1 Memnite
+=== Canal Courier: the other attacker is at a planeswalker
+players 3
+bf 0 Canal Courier; Grizzly Bears
+bf 1 Hill Giant
+bf 2 Jace Beleren !l3
+do
+until Att
+attack Canal Courier>1; Grizzly Bears>Jace Beleren
+stack 0
+=== Canal Courier: two players are attacked
+players 3
+bf 0 Canal Courier; Grizzly Bears
+bf 1 Hill Giant
+do
+until Att
+attack Canal Courier>1; Grizzly Bears>2
+stack 1
+settle
+until Blk
+refuse block Hill Giant>Canal Courier
+=== Clear the Stage: the card is left where it is
+players 2
+bf 0 Swamp*5; Craw Wurm
+hand 0 Clear the Stage
+gy 0 Memnite
+bf 1 Hill Giant
+do
+cast Clear the Stage > Hill Giant | Memnite
+settle
+n
+size hand 0 0
+=== Nissa's Encouragement: one search finds a card of each name
+players 2
+bf 0 Forest*5
+hand 0 Nissa's Encouragement
+lib 0 Forest*2; Nissa, Genesis Mage; Memnite
+do
+cast Nissa's Encouragement
+settle
+opt 0
+refuse cards Forest; Forest
+cards Forest; Nissa, Genesis Mage
+size hand 0 2
+=== Unmoored Ego: a draw for each card from the hand
+players 2
+bf 0 Swamp*3; Island*3
+hand 0 Unmoored Ego
+hand 1 Shock*2; Memnite
+gy 1 Shock
+lib 1 Forest*3
+do
+cast Unmoored Ego > p1
+settle
+name Shock
+cards Shock; Shock; gy:Shock
+size exile 3
+size hand 1 3
+=== Relive the Past: all enter at once as creatures
+players 2
+bf 0 Forest*4; Plains*3
+hand 0 Relive the Past
+gy 0 Sol Ring; Forest
+do
+cast Relive the Past > Sol Ring | gy:Forest
+settle
+pt Sol Ring 5/5
+is Sol Ring Creature
+=== Friendly Fire: one event
+players 2
+bf 0 Mountain*4
+hand 0 Friendly Fire
+bf 1 Hill Giant
+hand 1 Lightning Bolt
+do
+cast Friendly Fire > Hill Giant
+settle
+life 1 19
+=== Ogre Battlecaster: pumped by the spell it casts
+players 2
+bf 0 Ogre Battlecaster; Mountain*3
+gy 0 Shock
+do
+until Att
+attack Ogre Battlecaster>1
+target Shock
+settle
+y
+y
+target p1
+resolve
+pt Ogre Battlecaster 4/3
+settle
+life 1 18
+zone exile Shock
+=== Silent Assassin: activated once combat is over
+players 2
+bf 0 Silent Assassin; Swamp*4; Craw Wurm
+bf 1 Wall of Frost
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Wall of Frost>Craw Wurm
+act Silent Assassin > Wall of Frost
+settle
+until Main2
+zone gy 1 Wall of Frost
+=== Grisly Sigil: combat and noncombat damage by one source
+players 2
+bf 0 Swamp; Prodigal Pyromancer
+hand 0 Grisly Sigil
+bf 1 Wall of Frost
+do
+act Prodigal Pyromancer > Wall of Frost
+settle
+cast Grisly Sigil
+costs -
+target Wall of Frost
+settle
+damaged Wall of Frost 4
+life 0 23
+=== Grisly Sigil: combat damage alone
+players 2
+bf 0 Swamp; Grizzly Bears
+hand 0 Grisly Sigil
+bf 1 Wall of Frost
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Wall of Frost>Grizzly Bears
+until Main2
+cast Grisly Sigil
+costs -
+target Wall of Frost
+settle
+damaged Wall of Frost 3
+life 0 21
+=== Goblin Researcher: playable in the turn it attacked, though it has died
+players 2
+bf 0 Mountain*8; Swamp*2
+hand 0 Goblin Researcher; Doom Blade
+lib 0 Shock; Forest*5
+lib 1 Forest*5
+bf 1 Forest
+do
+cast Goblin Researcher
+settle
+until 3.Main1
+refuse cast Shock > p1
+until 3.Att
+attack Goblin Researcher>1
+cast Doom Blade > Goblin Researcher
+settle
+cast Shock > p1
+settle
+life 1 18
+=== No Quarter: the lesser power dies, on either side
+players 2
+bf 0 No Quarter; Grizzly Bears; Craw Wurm; Serra Angel
+bf 1 Hill Giant; Memnite; Runeclaw Bear
+do
+until Att
+attack Grizzly Bears>1; Craw Wurm>1
+until Blk
+block Hill Giant>Grizzly Bears; Memnite>Craw Wurm
+settle
+zone gy 0 Grizzly Bears
+zone gy 1 Memnite
+count 1 Hill Giant 1
+=== No Quarter: equal power
+players 2
+bf 0 No Quarter; Grizzly Bears
+bf 1 Runeclaw Bear
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Runeclaw Bear>Grizzly Bears
+stack 0
+=== Sword of the Ages
+players 2
+bf 0 Sword of the Ages; Grizzly Bears; Hill Giant; Memnite
+do
+act Sword of the Ages
+num 2
+cards Grizzly Bears; Hill Giant
+target p1
+settle
+life 1 15
+size exile 3
+=== Scars of the Veteran: a number a shield kept reaches the end step
+players 2
+bf 0 Plains*5; Grizzly Bears
+hand 0 Scars of the Veteran
+bf 1 Mountain*2
+hand 1 Lightning Bolt*2
+do
+cast Scars of the Veteran > Grizzly Bears
+settle
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Grizzly Bears 0
+until End
+settle
+pt Grizzly Bears 2/5
+=== Sacred Boon: the same number, the creature named
+players 2
+bf 0 Plains*5; Grizzly Bears
+hand 0 Sacred Boon
+bf 1 Mountain*2
+hand 1 Lightning Bolt*2
+do
+cast Sacred Boon > Grizzly Bears
+settle
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+until End
+stack 1
+settle
+pt Grizzly Bears 2/5
+=== Infinite Authority: each creature blocked, not the blocker once
+players 2
+bf 0 Whipgrass Entangler; Kitsune Palliator
+bf 1 Infinite Authority !a1.1; Palace Guard
+do
+until Att
+attack Whipgrass Entangler>1; Kitsune Palliator>1
+until Blk
+block Palace Guard>Whipgrass Entangler; Palace Guard>Kitsune Palliator
+settle
+until EndC
+settle
+until Main2
+size gy 0 2
+until End
+settle
+pt Palace Guard 3/6
+=== Lavabrink Venturer: an even mana value may target a creature protected from odd
+players 2
+bf 0 Plains*3; Mountain*2
+hand 0 Lavabrink Venturer; Incinerate
+do
+cast Lavabrink Venturer
+settle
+opt 0
+settle
+cast Incinerate > Lavabrink Venturer
+settle
+count 0 Lavabrink Venturer 0
+=== Lavabrink Venturer: an odd mana value may not
+players 2
+bf 0 Plains*3; Mountain
+hand 0 Lavabrink Venturer; Shock
+do
+cast Lavabrink Venturer
+settle
+opt 0
+settle
+refuse cast Shock > Lavabrink Venturer
+=== Infinite Authority: a small creature that blocks the enchanted one
+players 2
+bf 0 Hill Giant
+bf 1 Grizzly Bears; Infinite Authority !a0.0
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+settle
+until EndC
+settle
+until End
+settle
+size gy 1 1

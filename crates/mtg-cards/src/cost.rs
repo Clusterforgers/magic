@@ -202,6 +202,16 @@ pub enum CostItem {
         /// What the chosen cards have in common.
         alike: Alike,
     },
+    /// Tap untapped permanents of the payer that match and are alike as a set ("Tap two untapped creatures you control that
+    /// share a creature type").
+    Clread23TapAlike {
+        /// Which permanents may be chosen.
+        filter: Selector,
+        /// How many.
+        count: Amount,
+        /// What the chosen permanents have in common.
+        alike: Alike,
+    },
     /// The source deals damage to the payer ("{CARDNAME} deals 2 damage to you").
     DamageToYou(Amount),
     /// Each other player gains this much life ("you may have each other player gain 6 life").
@@ -455,6 +465,7 @@ impl CostItem {
             | CostItem::Sacrifice { count, .. }
             | CostItem::Discard { count, .. }
             | CostItem::TapPermanents { count, .. }
+            | CostItem::Clread23TapAlike { count, .. }
             | CostItem::ExileFromGraveyard { count, .. }
             | CostItem::R112ExileFromOneGraveyard { count, .. }
             | CostItem::R113BottomFromOneGraveyard { count, .. }
@@ -499,6 +510,7 @@ impl Cost {
             | CostItem::Sacrifice { count, .. }
             | CostItem::Discard { count, .. }
             | CostItem::TapPermanents { count, .. }
+            | CostItem::Clread23TapAlike { count, .. }
             | CostItem::ExileFromGraveyard { count, .. }
             | CostItem::R112ExileFromOneGraveyard { count, .. }
             | CostItem::R113BottomFromOneGraveyard { count, .. }

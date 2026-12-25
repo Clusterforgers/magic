@@ -962,6 +962,9 @@ pub enum Targetable {
     /// A player the reference names ("target opponent who lost life this turn": a `PlayersWhere`), worked out as the
     /// target is chosen and again on resolution (CR 608.2b).
     PlayerAmong(Ref),
+    /// A player the reference names as the target is chosen only ("target opponent who has more life than you do as you
+    /// activate this ability"): on resolution it is legal while it could be a target player at all.
+    Clread23AsChosen(Ref),
 }
 
 impl Targetable {

@@ -296,7 +296,10 @@ impl Kind {
 
 fn kind_of_targetable(what: &Targetable) -> Kind {
     match what {
-        Targetable::Player | Targetable::Opponent | Targetable::PlayerAmong(_) => Kind::Player,
+        Targetable::Player
+        | Targetable::Opponent
+        | Targetable::PlayerAmong(_)
+        | Targetable::Clread23AsChosen(_) => Kind::Player,
         Targetable::Object(_) | Targetable::PerPlayer { .. } => Kind::Object,
         Targetable::Together { what, .. }
         | Targetable::Another { what, .. }
@@ -2422,6 +2425,7 @@ impl<'a> Walker<'a> {
                     | CostItem::UntapPermanents { filter, count }
                     | CostItem::RevealFromHand { filter, count }
                     | CostItem::AlikeFromHand { filter, count, .. }
+                    | CostItem::Clread23TapAlike { filter, count, .. }
                     | CostItem::ReturnToHand { filter, count }
                     | CostItem::ExilePermanents { filter, count }
                     | CostItem::Behold { filter, count, .. }
@@ -2991,6 +2995,7 @@ impl<'a> Walker<'a> {
                     | CostItem::RevealFromHand { .. }
                     | CostItem::AlikeFromHand { .. }
                     | CostItem::TapPermanents { .. }
+                    | CostItem::Clread23TapAlike { .. }
                     | CostItem::TapPower { .. }
                     | CostItem::ReturnToHand { .. }
                     | CostItem::ExilePermanents { .. }
@@ -4331,6 +4336,10 @@ impl Walker<'_> {
             }
             Targetable::PlayerAmong(among) => {
                 self.uses("Target", "PlayerAmong");
+                self.at("among", |w| w.reference(among, Kind::Player));
+            }
+            Targetable::Clread23AsChosen(among) => {
+                self.uses("Target", "Clread23AsChosen");
                 self.at("among", |w| w.reference(among, Kind::Player));
             }
             Targetable::AnyTarget | Targetable::Player | Targetable::Opponent => {}
@@ -7159,8 +7168,10 @@ impl Walker<'_> {
             self.at(format!("targets[{i}]"), |w| w.target_spec(spec));
         }
         self.effect_list("effects", effects, top);
-        for index in 0..targets.len() {
-            if !self.scope.used.contains(&index) {
+        for (index, spec) in targets.iter().enumerate() {
+            // A player judged as the ability is activated decides whether it can be activated, whatever the steps name.
+            let judged = matches!(spec.what, Targetable::Clread23AsChosen(_));
+            if !judged && !self.scope.used.contains(&index) {
                 self.at(format!("targets[{index}]"), |w| {
                     w.problem(format!("target {index} is never used"));
                 });
@@ -9401,6 +9412,7 @@ fn picks(cost: &Cost) -> bool {
                 | CostItem::ExilePermanents { .. }
                 | CostItem::ExileSpell { .. }
                 | CostItem::TapPermanents { .. }
+                | CostItem::Clread23TapAlike { .. }
                 | CostItem::UntapPermanents { .. }
                 | CostItem::TapPower { .. }
                 | CostItem::CollectEvidence(_)

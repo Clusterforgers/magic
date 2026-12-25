@@ -1297,6 +1297,8 @@ mod clread22_chosen_source;
 mod clread22_hand_choice;
 mod clread22_redirects_and_traps;
 mod clread22_unpreventable;
+mod clread23_as_chosen;
+mod clread23_words;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;

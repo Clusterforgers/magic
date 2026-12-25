@@ -49,7 +49,10 @@ impl Said<'_> {
                 let spec = self.target(|what| {
                     matches!(
                         what,
-                        Targetable::Player | Targetable::Opponent | Targetable::PlayerAmong(_)
+                        Targetable::Player
+                            | Targetable::Opponent
+                            | Targetable::PlayerAmong(_)
+                            | Targetable::Clread23AsChosen(_)
                     )
                 })?;
                 if self.named {
