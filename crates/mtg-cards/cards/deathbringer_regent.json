@@ -13,7 +13,12 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "if": {
               "All": [
-                { "Matches": { "subject": "This", "selector": [{ "CastFrom": "Hand" }] } },
+                {
+                  "Matches": {
+                    "subject": "This",
+                    "selector": [{ "WasCast": { "by": "You", "from": "Hand" } }]
+                  }
+                },
                 {
                   "Compare": {
                     "left": { "Count": [{ "Type": "Creature" }, "Other"] },

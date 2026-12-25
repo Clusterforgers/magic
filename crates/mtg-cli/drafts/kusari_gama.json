@@ -45,7 +45,7 @@
                   "to": {
                     "Each": [
                       { "Type": "Creature" },
-                      { "ControlledBy": "Defending" },
+                      { "ControlledBy": { "ControllerOf": "Triggering" } },
                       { "Not": { "Is": "Triggering" } }
                     ]
                   },

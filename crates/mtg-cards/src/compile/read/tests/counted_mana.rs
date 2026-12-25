@@ -44,6 +44,7 @@ fn counted_mana_and_mana_a_condition_replaces_read_and_write_back(
 #[rstest]
 #[case::a_fixed_count_of_one_type("{T}: Add an amount of {G} equal to two.")]
 #[case::no_instead("{T}: Add {G}. If you control four or more creatures, add {G}{G}.")]
+#[case::no_condition_before_instead("{T}: Add {G}. Instead add {G}{G}.")]
 #[case::no_condition_word("{T}: Add {G}. You control four or more creatures, add {G}{G} instead.")]
 #[case::x_without_a_count("{T}: Add X mana of any one color.")]
 fn near_misses_of_counted_mana_stay_with_the_table(#[case] text: &str) {

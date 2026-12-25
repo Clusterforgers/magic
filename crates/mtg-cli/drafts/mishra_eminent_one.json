@@ -30,6 +30,7 @@
                       "except": [
                         { "SetName": "Mishra's Warform" },
                         { "SetPT": { "power": 4, "toughness": 4 } },
+                        { "AddType": "Artifact" },
                         { "AddType": "Creature" },
                         { "AddSubtype": "Construct" }
                       ]

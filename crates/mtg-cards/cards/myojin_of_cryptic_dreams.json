@@ -11,7 +11,12 @@
           "Replacement": {
             "when": { "Enters": { "what": ["This"] } },
             "by": { "WithCounters": { "counter": { "Other": "indestructible" }, "count": 1 } },
-            "condition": { "Matches": { "subject": "This", "selector": [{ "CastFrom": "Hand" }] } }
+            "condition": {
+              "Matches": {
+                "subject": "This",
+                "selector": [{ "WasCast": { "by": "You", "from": "Hand" } }]
+              }
+            }
           }
         },
         {
@@ -22,17 +27,7 @@
                 "what": {
                   "Object": [
                     "Spell",
-                    { "In": "Stack" },
-                    {
-                      "AnyOf": [
-                        { "Type": "Artifact" },
-                        { "Type": "Creature" },
-                        { "Type": "Enchantment" },
-                        { "Type": "Planeswalker" },
-                        { "Type": "Land" },
-                        { "Type": "Battle" }
-                      ]
-                    },
+                    { "Not": { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] } },
                     { "ControlledBy": "You" }
                   ]
                 }

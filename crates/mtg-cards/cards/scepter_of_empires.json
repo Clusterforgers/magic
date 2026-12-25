@@ -20,28 +20,34 @@
                   "amount": {
                     "When": {
                       "condition": {
-                        "Compare": {
-                          "left": {
-                            "Product": [
-                              {
+                        "All": [
+                          {
+                            "Compare": {
+                              "left": {
                                 "Count": [
                                   { "Type": "Artifact" },
-                                  { "Named": "Crown of Empires" },
-                                  { "ControlledBy": "You" }
+                                  { "ControlledBy": "You" },
+                                  { "Named": "Crown of Empires" }
                                 ]
                               },
-                              {
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          },
+                          {
+                            "Compare": {
+                              "left": {
                                 "Count": [
                                   { "Type": "Artifact" },
-                                  { "Named": "Throne of Empires" },
-                                  { "ControlledBy": "You" }
+                                  { "ControlledBy": "You" },
+                                  { "Named": "Throne of Empires" }
                                 ]
-                              }
-                            ]
-                          },
-                          "op": "Gt",
-                          "right": 0
-                        }
+                              },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        ]
                       },
                       "then": 3,
                       "otherwise": 1

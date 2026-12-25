@@ -35,12 +35,13 @@
               {
                 "May": {
                   "effects": [
-                    { "Destroy": { "what": { "Target": 0 }, "as": "destroyed" } },
+                    { "Destroy": { "what": { "Target": 0 } } },
                     {
                       "If": {
                         "condition": {
-                          "Compare": {
-                            "left": { "Bound": "destroyed~moved" },
+                          "CountOf": {
+                            "subject": { "Arrived": { "of": { "Target": 0 }, "zone": "Graveyard" } },
+                            "selector": [],
                             "op": "Ge",
                             "right": 1
                           }

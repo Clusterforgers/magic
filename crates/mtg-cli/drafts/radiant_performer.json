@@ -11,31 +11,37 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": [{ "CastFrom": "Hand" }] } },
+            "if": {
+              "Matches": {
+                "subject": "This",
+                "selector": [{ "WasCast": { "by": "You", "from": "Hand" } }]
+              }
+            },
             "targets": [
               {
                 "what": {
                   "Object": [
                     { "AnyOf": ["Spell", { "Ability": "Activated" }, { "Ability": "Triggered" }] },
+                    "SingleTarget",
                     {
-                      "R114TargetsOnlyOne": [
-                        {
-                          "AnyOf": [
-                            { "Type": "Artifact" },
-                            { "Type": "Creature" },
-                            { "Type": "Enchantment" },
-                            { "Type": "Land" },
-                            { "Type": "Planeswalker" },
-                            { "Type": "Battle" }
-                          ]
-                        }
+                      "AnyOf": [
+                        { "Targeting": [{ "In": "Battlefield" }] },
+                        { "TargetsPlayer": "EachPlayer" }
                       ]
                     }
                   ]
                 }
               }
             ],
-            "effects": [{ "CopySpell": { "what": { "Target": 0 }, "each_target": [] } }]
+            "effects": [
+              {
+                "CopySpell": {
+                  "what": { "Target": 0 },
+                  "each_target": [{ "In": "Battlefield" }],
+                  "each_player": true
+                }
+              }
+            ]
           }
         }
       ]

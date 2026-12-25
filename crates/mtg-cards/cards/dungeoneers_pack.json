@@ -11,6 +11,7 @@
         {
           "Activated": {
             "cost": [{ "Mana": "{2}" }, "Tap", "SacrificeSelf"],
+            "timing": "Sorcery",
             "effects": [
               { "TakeInitiative": {} },
               { "GainLife": { "amount": 3 } },

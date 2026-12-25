@@ -130,7 +130,12 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
         let mut pairing = Pairer::new(face, abilities, &of_face, (creature_at, names, attachment));
         pairing.cleaved = cleaved;
         let found = pairing.run();
-        paired.clauses.extend(found.clauses);
+        paired
+            .clauses
+            .extend(found.clauses.into_iter().map(|mut clause| {
+                clread14_unworded(&mut clause, abilities);
+                clause
+            }));
         paired.strays.extend(found.strays);
         paired.places.extend(found.places);
     }
@@ -1461,6 +1466,19 @@ impl<'a> Pairer<'a> {
 /// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
 pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
     unmatched_by(ability, at, wanted, clause, || written_variants(ability))
+}
+
+/// A clause whose ability only the stand-in writers word, and otherwise than printed, has no writer.
+fn clread14_unworded(clause: &mut ClauseReport, abilities: &[Ability]) {
+    if let ClauseState::Differs { ability: at, .. } = clause.state
+        && let Some(ability) = abilities.get(at)
+        && crate::compile::clread14_alone(ability)
+    {
+        clause.state = ClauseState::Unwritten {
+            ability: at,
+            construct: blame::construct(ability),
+        };
+    }
 }
 
 /// [`unmatched`] with the wordings of the ability from `written`, which is asked only for an ability no keyword.

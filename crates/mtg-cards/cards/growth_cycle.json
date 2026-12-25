@@ -27,13 +27,25 @@
                         "power": {
                           "Times": {
                             "by": 2,
-                            "of": { "Count": [{ "Named": "Growth Cycle" }, { "In": "Graveyard" }] }
+                            "of": {
+                              "Count": [
+                                { "Named": "Growth Cycle" },
+                                { "OwnedBy": "You" },
+                                { "In": "Graveyard" }
+                              ]
+                            }
                           }
                         },
                         "toughness": {
                           "Times": {
                             "by": 2,
-                            "of": { "Count": [{ "Named": "Growth Cycle" }, { "In": "Graveyard" }] }
+                            "of": {
+                              "Count": [
+                                { "Named": "Growth Cycle" },
+                                { "OwnedBy": "You" },
+                                { "In": "Graveyard" }
+                              ]
+                            }
                           }
                         }
                       }

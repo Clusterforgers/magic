@@ -21,21 +21,10 @@
                 "May": {
                   "effects": [
                     {
-                      "RepeatWhile": {
-                        "condition": { "Compare": { "left": 0, "op": "Eq", "right": 0 } },
-                        "effects": [
-                          {
-                            "Choose": {
-                              "from": {
-                                "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                              },
-                              "as": "pick"
-                            }
-                          },
-                          { "PutCounters": { "on": { "Bound": "pick" }, "counter": "+1/+1" } }
-                        ],
-                        "most": 1000,
-                        "times": { "Counters": { "on": "This", "counter": "+1/+1" } }
+                      "R6702Distribute": {
+                        "among": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "counter": "+1/+1",
+                        "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
                       }
                     }
                   ]

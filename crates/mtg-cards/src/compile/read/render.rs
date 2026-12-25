@@ -1022,6 +1022,7 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     // Keywords of a group, said of the first and carried to the others (clread13).
     super::clread13_same_is_true::clread13_same_is_true(ability, written_variants, &mut texts);
     super::clread13_until::clread13_until(ability, written_variants, &mut texts);
+    super::clread14_stands_for::clread14_wordings(ability, written_variants, &mut texts);
     // The late writers worded steps the fold of two protection options has not met yet (Angelic Intervention).
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     texts

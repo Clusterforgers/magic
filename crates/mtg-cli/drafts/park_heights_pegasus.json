@@ -12,20 +12,26 @@
         {
           "Triggered": {
             "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
-            "if": {
-              "Compare": {
-                "left": {
-                  "Tally": {
-                    "event": "Entered",
-                    "who": "EachPlayer",
-                    "filter": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                  }
-                },
-                "op": "Ge",
-                "right": 2
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Tally": {
+                          "event": "Entered",
+                          "who": "EachPlayer",
+                          "filter": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                        }
+                      },
+                      "op": "Ge",
+                      "right": 2
+                    }
+                  },
+                  "then": [{ "Draw": {} }]
+                }
               }
-            },
-            "effects": [{ "Draw": {} }]
+            ]
           }
         }
       ]

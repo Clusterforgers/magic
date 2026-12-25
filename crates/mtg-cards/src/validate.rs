@@ -7141,6 +7141,12 @@ impl Walker<'_> {
         if counted_done {
             self.problem("\"do this only once each turn\" counts a first step that is a choice");
         }
+        if clread14_asks_spell_of_a_permanent(ability) {
+            self.problem("a permanent that entered is no spell to ask `CastFrom` of; `WasCast` reads how it was cast");
+        }
+        if clread14_hides_mana(ability) {
+            self.problem("a choice between two additions of mana is `Instead` of one `AddMana`, or the ability uses the stack");
+        }
         if from {
             self.uses("Ability", "From");
             // A mana ability from another zone is activated at priority.
@@ -9193,6 +9199,54 @@ fn r111_names_cards_elsewhere(affected: &Ref) -> bool {
         Pred::In(ZoneKind::Hand | ZoneKind::Library | ZoneKind::Graveyard | ZoneKind::Exile))))
 }
 
+/// Whether a trigger on the source's own entry asks `CastFrom` of it in its "if": the source is no spell any more.
+fn clread14_asks_spell_of_a_permanent(ability: &Ability) -> bool {
+    fn asked(pred: &Pred) -> bool {
+        match pred {
+            Pred::CastFrom(_) => true,
+            Pred::Not(inner) => asked(inner),
+            Pred::AnyOf(any) => any.iter().any(asked),
+            _ => false,
+        }
+    }
+    fn reads(condition: &Condition) -> bool {
+        match condition {
+            Condition::Matches {
+                subject: Ref::This,
+                selector,
+            } => selector.0.iter().any(asked),
+            Condition::All(all) | Condition::Any(all) => all.iter().any(reads),
+            Condition::Not(inner) => reads(inner),
+            _ => false,
+        }
+    }
+    matches!(
+        ability,
+        Ability::Triggered {
+            when: TriggerPattern::ZoneChange {
+                what,
+                to: Some(ZoneKind::Battlefield),
+                ..
+            },
+            intervening_if: Some(condition),
+            ..
+        } if what.0.contains(&Pred::This) && reads(condition)
+    )
+}
+
+/// Whether an activated ability without targets adds mana in either branch of a condition and no other way: a mana
+/// ability (CR 605.1a) the engine would put on the stack.
+fn clread14_hides_mana(ability: &Ability) -> bool {
+    let adds = |steps: &[Effect]| {
+        !steps.is_empty()
+            && steps
+                .iter()
+                .all(|step| matches!(step, Effect::AddMana { .. }))
+    };
+    matches!(ability, Ability::Activated { targets, effects, .. } if targets.is_empty()
+        && matches!(effects.as_slice(), [Effect::If { then, otherwise, .. }] if adds(then) && adds(otherwise)))
+}
+
 /// Whether a static ability gives keywords a player can have (hexproof, shroud, protection) to players, and nothing else.
 fn gives_player_keywords(affected: &Ref, mods: &[Modification]) -> bool {
     matches!(
@@ -9955,6 +10009,67 @@ mod tests {
             .into_iter()
             .map(|p| format!("{}: {}", p.path, p.message))
             .collect()
+    }
+
+    /// "When ~ enters, if you cast it from your hand" asks the permanent how it was cast (`WasCast`); `CastFrom` holds for
+    /// a spell alone, so the trigger would never trigger.
+    #[rstest]
+    #[case::the_permanent(
+        "ZoneChange",
+        "Battlefield",
+        r#"{"WasCast":{"by":"You","from":"Hand"}}"#,
+        true
+    )]
+    #[case::a_spell_no_more("ZoneChange", "Battlefield", r#"{"CastFrom":"Hand"}"#, false)]
+    #[case::not_from_there("ZoneChange", "Battlefield", r#"{"Not":{"CastFrom":"Hand"}}"#, false)]
+    #[case::from_a_graveyard("ZoneChange", "Battlefield", r#"{"CastFrom":"Graveyard"}"#, false)]
+    #[case::the_spell_itself("SpellCast", "", r#"{"CastFrom":"Hand"}"#, true)]
+    fn clread14_a_permanent_is_asked_how_it_was_cast(
+        #[case] event: &str,
+        #[case] to: &str,
+        #[case] asked: &str,
+        #[case] good: bool,
+    ) {
+        let to = if to.is_empty() {
+            String::new()
+        } else {
+            format!(r#","to":"{to}""#)
+        };
+        for condition in [
+            format!(r#"{{"Matches":{{"subject":"This","selector":[{asked}]}}}}"#),
+            format!(
+                r#"{{"All":["YourTurn",{{"Matches":{{"subject":"This","selector":[{asked}]}}}}]}}"#
+            ),
+        ] {
+            let found = problems(&format!(
+                r#"{{"Triggered":{{"when":{{"{event}":{{"what":["This"]{to}}}}},"if":{condition},"effects":[{{"Draw":{{}}}}]}}}}"#
+            ));
+            assert_eq!(found.is_empty(), good, "{condition}: {found:?}");
+        }
+    }
+
+    /// Mana added in either branch of a condition is a mana ability only as one `AddMana`; beside a target, for a trigger
+    /// or with another step it is none (CR 605.1a).
+    #[rstest]
+    #[case::two_branches("", r#"[{"AddMana":{"mana":{"Fixed":["Green"]}}}]"#, false)]
+    #[case::with_a_target(
+        r#""targets":[{"what":"Player"}],"#,
+        r#"[{"AddMana":{"mana":{"Fixed":["Green"]}}}]"#,
+        true
+    )]
+    #[case::another_step("", r#"[{"Draw":{}}]"#, true)]
+    fn clread14_mana_of_two_branches_is_one_addition(
+        #[case] targets: &str,
+        #[case] otherwise: &str,
+        #[case] good: bool,
+    ) {
+        let found = problems(&format!(
+            r#"{{"Activated":{{"cost":["Tap"],{targets}"effects":[{{"If":{{"condition":"YourTurn","then":[{{"AddMana":{{"mana":{{"AnyColor":1}}}}}}],"otherwise":{otherwise}}}}}]}}}}"#
+        ));
+        let told = found
+            .iter()
+            .any(|problem| problem.contains("uses the stack"));
+        assert_eq!(!told, good, "{found:?}");
     }
 
     /// What an Aura that left was attached to is `Attached`; a live question finds nothing attached. A choice for each kind

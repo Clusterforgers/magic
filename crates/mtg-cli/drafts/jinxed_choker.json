@@ -39,13 +39,16 @@
         {
           "Activated": {
             "cost": "{3}",
-            "effects": [{ "PutCounters": { "on": "This", "counter": "charge" } }]
-          }
-        },
-        {
-          "Activated": {
-            "cost": "{3}",
-            "effects": [{ "RemoveCounters": { "from": "This", "counter": "charge" } }]
+            "effects": [
+              {
+                "OneOf": {
+                  "options": [
+                    [{ "PutCounters": { "on": "This", "counter": "charge" } }],
+                    [{ "RemoveCounters": { "from": "This", "counter": "charge" } }]
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

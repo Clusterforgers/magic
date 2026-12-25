@@ -15,7 +15,12 @@
               {
                 "PutCounters": {
                   "on": {
-                    "Each": [{ "Type": "Creature" }, "Other", { "Named": "Baloth Packhunter" }]
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "ControlledBy": "You" },
+                      "Other",
+                      { "Named": "Baloth Packhunter" }
+                    ]
                   },
                   "counter": "+1/+1",
                   "count": 2

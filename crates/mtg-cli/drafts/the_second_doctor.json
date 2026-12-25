@@ -29,24 +29,14 @@
                         "condition": "Performed",
                         "then": [
                           {
-                            "DelayedTrigger": {
-                              "when": {
-                                "StepBegins": { "step": "Upkeep", "whose": { "Bound": "player" } }
-                              },
-                              "effects": [
-                                {
-                                  "Continuous": {
-                                    "affected": {
-                                      "Each": [
-                                        { "Type": "Creature" },
-                                        { "ControlledBy": { "Bound": "player" } }
-                                      ]
-                                    },
-                                    "mods": [{ "CantAttackYou": "Both" }],
-                                    "duration": "UntilEndOfTurn"
-                                  }
+                            "Rule": {
+                              "rule": {
+                                "Cant": {
+                                  "who": { "Bound": "player" },
+                                  "action": { "R118Attack": { "you": true, "walkers": true } }
                                 }
-                              ]
+                              },
+                              "duration": "TheirNextTurn"
                             }
                           }
                         ]

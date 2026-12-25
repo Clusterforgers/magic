@@ -28,7 +28,11 @@
                           "Times": {
                             "by": -1,
                             "of": {
-                              "Count": [{ "Named": "Compound Fracture" }, { "In": "Graveyard" }]
+                              "Count": [
+                                { "Named": "Compound Fracture" },
+                                { "OwnedBy": "You" },
+                                { "In": "Graveyard" }
+                              ]
                             }
                           }
                         },
@@ -36,7 +40,11 @@
                           "Times": {
                             "by": -1,
                             "of": {
-                              "Count": [{ "Named": "Compound Fracture" }, { "In": "Graveyard" }]
+                              "Count": [
+                                { "Named": "Compound Fracture" },
+                                { "OwnedBy": "You" },
+                                { "In": "Graveyard" }
+                              ]
                             }
                           }
                         }

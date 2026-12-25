@@ -40,7 +40,11 @@
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
-                  "mods": [{ "AddSubtype": "Spider" }, { "AddSubtype": "Hero" }],
+                  "mods": [
+                    { "AddSupertype": "Legendary" },
+                    { "AddSubtype": "Spider" },
+                    { "AddSubtype": "Hero" }
+                  ],
                   "duration": "Forever"
                 }
               }

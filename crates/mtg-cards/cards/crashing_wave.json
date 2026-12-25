@@ -16,25 +16,12 @@
             "effects": [
               { "Tap": { "what": { "Target": 0 } } },
               {
-                "RepeatWhile": {
-                  "condition": { "Compare": { "left": 0, "op": "Eq", "right": 0 } },
-                  "effects": [
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "Type": "Creature" },
-                            "Tapped",
-                            { "ControlledBy": "Opponents" }
-                          ]
-                        },
-                        "as": "pick"
-                      }
-                    },
-                    { "PutCounters": { "on": { "Bound": "pick" }, "counter": { "Other": "stun" } } }
-                  ],
-                  "most": 1000,
-                  "times": 3
+                "R6702Distribute": {
+                  "among": {
+                    "Each": [{ "Type": "Creature" }, "Tapped", { "ControlledBy": "Opponents" }]
+                  },
+                  "counter": { "Other": "stun" },
+                  "count": 3
                 }
               }
             ]

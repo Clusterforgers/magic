@@ -14,7 +14,14 @@
             "effects": [
               {
                 "PutCounters": {
-                  "on": { "Each": [{ "Type": "Creature" }, { "Named": "Charmed Stray" }, "Other"] },
+                  "on": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "ControlledBy": "You" },
+                      { "Named": "Charmed Stray" },
+                      "Other"
+                    ]
+                  },
                   "counter": "+1/+1"
                 }
               }

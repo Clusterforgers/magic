@@ -23,7 +23,7 @@
                 "DealsDamage": { "source": [{ "Type": "Creature" }], "to": "You", "combat": true }
               }
             },
-            "if": { "Monarch": "You" },
+            "if": { "AtTrigger": { "Monarch": "You" } },
             "effects": [
               { "Tap": { "what": "Dealer" } },
               { "PutCounters": { "on": "Dealer", "counter": { "Other": "stun" } } }

@@ -611,6 +611,8 @@ pub(crate) fn options_for(
         let announced = Choices {
             x,
             modes_by: modes_by.and_then(|player| u8::try_from(player.index()).ok()),
+            // "up to X target cards, where X is the number of permanents target opponent controls"
+            targets: earlier.unwrap_or(&[]).to_vec(),
             optional_costs: paid.to_vec(),
             way,
             ..Choices::default()

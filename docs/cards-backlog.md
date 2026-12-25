@@ -240,8 +240,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clx3) Small wordings `clx_*` has no words for: "the player or planeswalker it's attacking" (Rakdos Roustabout), "of their choice other than enchanted creature" (Sporogenic Infection), a power-up that puts two kinds of counters (Quicksilver, Brash Blur; Donald Blake), "using its mutate ability" where only the data has the cost (Brokkos), "from among them with mana value ..." (Cosmic Cube), "each player chooses ..., destroy the rest" (Divine Reckoning), "choose two target creatures controlled by the same player" (Cannibalize)
 - [ ] (clx4) A clause no writer reads costs `clx_says` up to twenty seconds in a debug build (Lammastide Weave, Kathril, The Biblioplex), nearly all of it in the other writers it asks
 - [ ] (clx7) Older writers outside `clx_*` write "~'s power" for a target's power and the second step of a `May` as a sentence outside the option
-- [ ] (clx8) Three drafts read back whole but search for a card the corpus lacks (Dragonstorm Forecaster, Renowned Weaponsmith, Dark Supplicant); two more wait for a reading (Burning Sun Cavalry, Moonshadow)
-- [ ] (t20c-a) A card named like the source as an amount ("for each card named ~ in each graveyard") and the mana sentence "Add {R}{R}, then add {R} for each ...": Rite of Flame
+- [ ] (clx8) Six drafts read back whole but name a card the corpus lacks (Dragonstorm Forecaster, Renowned Weaponsmith, Dark Supplicant, Bubbling Cauldron, Forging the Tyrite Sword, Kyscu Drake); two more wait for a reading (Burning Sun Cavalry, Moonshadow)
 - [ ] (t20c-b) A writer for "Its controller can't cast spells this turn" after a counter (Render Silent)
 - [ ] (t19c-b) "Choose a creature type" whose steps no writer words of a named type (Elvish Soultiller, Bloodline Shaman, Kindred Charge, For the Ancestors)
 - [ ] (t9a-c) The attack triggers that backup gives on Bright-Palm, Soul Awakener (backup itself plays)
@@ -286,6 +285,11 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (r3w6a) The A to L mismatches left: "you may have it fight", "you and target opponent each create", "another target player", a token "that's all colors", one of two counter removals as a cost; Commodore Guff, Kazuul and Gyome need a rewrite
 - [ ] (r3w5a) Writers for the rules of the r3 samples: a type and a granted ability during your turn (Gourmand's Talent)
 
+- [ ] (clread14a) `SpendAs` by what made the mana ("mana from snow sources as though it were mana of any color"): Draugr Necromancer
+- [ ] (clread14c) An Aura card that could enchant another object than the source (`CanEnchantSource` with a reference), so that a search offers no other: Sovereigns of Lost Alara
+- [ ] (clread14d) "When you do" after a permission, a trigger of its own (`R8002UsedPermission`), pairs with the sentence that gives the permission: The Fourth Doctor and Share the Spoils leave it a stray
+- [ ] (clread14e) Drafts that play as printed but read back as other text without the mark `differs`: Blood on the Snow, Feast of the Victorious Dead, Shield of Kaldra
+- [ ] (clread14f) `MayCast.limit` counts by the permission, not by its source and the first card it names: a second use of an ability over the same exiled cards on a later turn finds the count of the first (Lobelia, Defender of Bag End says `once` with `any_turn` for it)
 
 ## Layouts
 

@@ -14,35 +14,40 @@
             "effects": [
               {
                 "AddMana": {
-                  "mana": { "Fixed": ["Colorless"] },
-                  "times": {
-                    "When": {
-                      "condition": {
-                        "Compare": {
-                          "left": {
-                            "Product": [
-                              {
+                  "mana": {
+                    "Instead": {
+                      "base": { "Fixed": ["Colorless"] },
+                      "when": {
+                        "All": [
+                          {
+                            "Compare": {
+                              "left": {
                                 "Count": [
                                   { "Type": "Creature" },
                                   { "ControlledBy": "You" },
                                   { "Named": "Mine Worker" }
                                 ]
                               },
-                              {
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          },
+                          {
+                            "Compare": {
+                              "left": {
                                 "Count": [
                                   { "Type": "Creature" },
                                   { "ControlledBy": "You" },
                                   { "Named": "Power Plant Worker" }
                                 ]
-                              }
-                            ]
-                          },
-                          "op": "Gt",
-                          "right": 0
-                        }
+                              },
+                              "op": "Ge",
+                              "right": 1
+                            }
+                          }
+                        ]
                       },
-                      "then": 3,
-                      "otherwise": 1
+                      "instead": { "Fixed": ["Colorless", "Colorless", "Colorless"] }
                     }
                   }
                 }

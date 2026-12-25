@@ -111,15 +111,15 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 10885,
-  "penny_rank": 5125,
+  "edhrec_rank": 11008,
+  "penny_rank": 5120,
   "prices": {
     "usd": "0.37",
     "usd_foil": null,
     "usd_etched": null,
-    "eur": "0.17",
+    "eur": "0.14",
     "eur_foil": null,
-    "tix": "0.27"
+    "tix": "0.22"
   },
   "related_uris": {
     "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567528&printed=false",

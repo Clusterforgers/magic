@@ -18,6 +18,24 @@
                   "who": "TriggeringPlayer",
                   "effects": [{ "Draw": { "who": "TriggeringPlayer" } }]
                 }
+              },
+              {
+                "If": {
+                  "condition": "Performed",
+                  "then": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "Cant": {
+                            "who": "TriggeringPlayer",
+                            "action": { "R118Attack": { "you": true, "walkers": true } }
+                          }
+                        },
+                        "duration": "TheirNextTurn"
+                      }
+                    }
+                  ]
+                }
               }
             ]
           }

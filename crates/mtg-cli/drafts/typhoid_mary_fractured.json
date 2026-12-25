@@ -10,58 +10,57 @@
         {
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Tallied": { "who": "You", "what": "Discarded" } },
+                  "op": "Ge",
+                  "right": 1
+                }
+              }
+            },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Tallied": { "who": "You", "what": "Discarded" } },
-                      "op": "Ge",
-                      "right": 1
+                "Modal": {
+                  "modes": [
+                    { "effects": [{ "CreateToken": { "token": { "Named": "treasure" } } }] },
+                    { "effects": [{ "Draw": {} }] },
+                    {
+                      "effects": [
+                        { "LoseLife": { "who": "Opponents", "amount": 2 } },
+                        { "GainLife": { "amount": 2 } }
+                      ]
                     }
-                  },
-                  "then": [
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Tallied": { "who": "You", "what": "Discarded" } },
+                  "op": "Eq",
+                  "right": 0
+                }
+              }
+            },
+            "effects": [
+              {
+                "Modal": {
+                  "at_random": true,
+                  "modes": [
+                    { "effects": [{ "CreateToken": { "token": { "Named": "treasure" } } }] },
+                    { "effects": [{ "Draw": {} }] },
                     {
-                      "OneOf": {
-                        "options": [
-                          [{ "CreateToken": { "token": { "Named": "treasure" } } }],
-                          [{ "Draw": {} }],
-                          [
-                            { "LoseLife": { "who": "Opponents", "amount": 2 } },
-                            { "GainLife": { "amount": 2 } }
-                          ]
-                        ]
-                      }
-                    }
-                  ],
-                  "otherwise": [
-                    { "Let": { "as": "mode", "amount": { "Random": { "min": 1, "max": 3 } } } },
-                    {
-                      "If": {
-                        "condition": {
-                          "Compare": { "left": { "Bound": "mode" }, "op": "Eq", "right": 1 }
-                        },
-                        "then": [{ "CreateToken": { "token": { "Named": "treasure" } } }]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": {
-                          "Compare": { "left": { "Bound": "mode" }, "op": "Eq", "right": 2 }
-                        },
-                        "then": [{ "Draw": {} }]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": {
-                          "Compare": { "left": { "Bound": "mode" }, "op": "Eq", "right": 3 }
-                        },
-                        "then": [
-                          { "LoseLife": { "who": "Opponents", "amount": 2 } },
-                          { "GainLife": { "amount": 2 } }
-                        ]
-                      }
+                      "effects": [
+                        { "LoseLife": { "who": "Opponents", "amount": 2 } },
+                        { "GainLife": { "amount": 2 } }
+                      ]
                     }
                   ]
                 }
