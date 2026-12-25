@@ -1,4 +1,4 @@
-/** Goal: a prompt marks cards through a store that tells only the cards whose mark changed, and a Card acts on a mark (look, spoken name, click) unless its own props say otherwise. */
+/** Goal: a prompt marks cards through a store that tells only the cards whose mark changed, and a Card acts on a mark (look, spoken name, click) unless its own props say otherwise; a press on a card a question offers before its prompt stands goes to that prompt. */
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
@@ -136,6 +136,76 @@ describe('the marks store', () => {
     store.select(1)
     expect(second).toHaveBeenCalledTimes(1)
     expect(store.markOf(1)).toBeUndefined()
+  })
+
+  describe('a press between the opening of a question and its prompt', () => {
+    const opening = (...entries: [number, Highlight][]) => ({
+      marks: marks(...entries),
+      notes: new Map(),
+      toggles: true,
+    })
+    const settled = () => new Promise<void>((done) => queueMicrotask(done))
+
+    it.each<[string, [number, Highlight][], number[], [number, Highlight][], number[]]>([
+      ['goes to the prompt', [[1, 'legal']], [1], [[1, 'legal']], [1]],
+      ['on a chosen card goes to the prompt', [[1, 'selected']], [1], [[1, 'selected']], [1]],
+      [
+        'counts once, the last one',
+        [
+          [1, 'legal'],
+          [2, 'legal'],
+        ],
+        [1, 2],
+        [
+          [1, 'legal'],
+          [2, 'legal'],
+        ],
+        [2],
+      ],
+      ['on a card that is not offered is none', [[1, 'dimmed']], [1], [[1, 'legal']], []],
+      ['on a card the prompt does not offer is none', [[1, 'legal']], [1], [[1, 'dimmed']], []],
+    ])('%s', async (_name, opened, presses, published, answered) => {
+      const store = createMarksStore()
+      const before = vi.fn()
+      const prompt = vi.fn()
+      store.publish(marks([1, 'legal']), before, true)
+      store.open(opening(...opened))
+      for (const id of presses) store.select(id)
+      // The prompt before it leaves after the opening and takes nothing away.
+      store.clear(before)
+      store.publish(marks(...published), prompt, true)
+      await settled()
+      expect(prompt.mock.calls.map(([id]: number[]) => id)).toEqual(answered)
+      expect(before).not.toHaveBeenCalled()
+      store.publish(marks(...published), prompt, true)
+      await settled()
+      expect(prompt).toHaveBeenCalledTimes(answered.length)
+    })
+
+    it.each<[string, (store: MarksStore) => void]>([
+      ['another question opens', (store) => store.open(opening([1, 'legal']))],
+      ['the marks are cleared', (store) => store.clear()],
+    ])('is forgotten when %s', async (_name, next) => {
+      const store = createMarksStore()
+      const prompt = vi.fn()
+      store.open(opening([1, 'legal']))
+      store.select(1)
+      next(store)
+      store.publish(marks([1, 'legal']), prompt, true)
+      await settled()
+      expect(prompt).not.toHaveBeenCalled()
+    })
+
+    it('is not answered by a prompt that has left again', async () => {
+      const store = createMarksStore()
+      const prompt = vi.fn()
+      store.open(opening([1, 'legal']))
+      store.select(1)
+      store.publish(marks([1, 'legal']), prompt, true)
+      store.clear(prompt)
+      await settled()
+      expect(prompt).not.toHaveBeenCalled()
+    })
   })
 
   it('stops telling a card that unsubscribed', () => {
