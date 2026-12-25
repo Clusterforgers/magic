@@ -61,7 +61,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
 - [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
 - [ ] (sp3) Who watched a game is offered the friends' next one from its end screen, once that one runs (`/api/games/{id}/again` answers players alone)
-- [ ] (pf5d) The visit to a table weighs 540 kB again (544 now, `bundleBudget.test.ts`): what only a finished game shows loads with its end
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
