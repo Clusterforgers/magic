@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 import type { PlayerView } from '@/protocol/generated'
 import { DENSITY } from './PodParts'
 import type { ChipDensity } from './PodParts'
-import { playerCounterChips, playerCounterLabel } from './playerCounters'
+import { WordsMark } from './WordsMark'
+import { counterLines, playerCounterChips, playerCounterLabel } from './playerCounters'
 import type { PlayerCounterIcon } from './playerCounters'
 
 const ICON: Record<PlayerCounterIcon, LucideIcon> = {
@@ -34,13 +35,14 @@ export function PlayerCounterChips({
         const label = playerCounterLabel(owner, chip)
         const Icon = chip.icon === null ? null : ICON[chip.icon]
         return (
-          <span
+          <WordsMark
             key={chip.key}
-            role="img"
-            aria-label={label}
+            words={counterLines(chip.key)}
             title={label}
-            data-slot="player-counter"
-            data-kind={chip.key}
+            name={label}
+            slot="player-counter"
+            plain={density === 'tile'}
+            data={{ 'data-kind': chip.key }}
             className={cn(DENSITY[density].chip, 'shrink-0 text-muted-foreground')}
           >
             {Icon === null ? (
@@ -51,7 +53,7 @@ export function PlayerCounterChips({
             <span aria-hidden="true" className="tabular-nums">
               {chip.count}
             </span>
-          </span>
+          </WordsMark>
         )
       })}
     </>

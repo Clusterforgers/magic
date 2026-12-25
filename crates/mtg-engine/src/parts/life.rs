@@ -29,5 +29,9 @@ pub(super) fn events(player: PlayerId, amount: u32) -> Vec<Event> {
     if amount == 0 {
         return Vec::new();
     }
-    vec![Event::LifePaid { player, amount }]
+    vec![Event::LifePaid {
+        player,
+        amount,
+        beyond: 0,
+    }]
 }

@@ -13,9 +13,11 @@
             "by": {
               "WithCounters": {
                 "counter": { "Other": "stun" },
-                "count": { "Sum": [3, { "Times": { "by": -1, "of": "X" } }] }
+                "count": { "Sum": [3, { "Times": { "by": -1, "of": "X" } }] },
+                "tapped": true
               }
-            }
+            },
+            "condition": { "Compare": { "left": "X", "op": "Le", "right": 2 } }
           }
         }
       ]

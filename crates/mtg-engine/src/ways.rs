@@ -322,7 +322,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     let zone = card.zone();
     // A land is played, never cast, except face down: a land card with morph is a 2/2 creature spell then (CR 702.37c).
     if card.base_types().contains(CardType::Land) {
-        return face_down_only(state, player, id);
+        return face_down_only(state, player, card);
     }
     let allowed = match zone {
         Zone::Hand(owner) | Zone::Command(owner) => owner == player,
@@ -445,12 +445,12 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     if let Some(added) = beside {
         ways = ways
             .into_iter()
-            .filter_map(|way| {
-                crate::mp1_ways_anywhere::through(way, &added, &by_permission, printed)
-            })
+            .map(|way| crate::mp1_ways_anywhere::through(way, &added, printed))
             .collect();
     }
     if !own {
+        ways.retain(|way| way.alternative != Some(CastWay::FaceDown));
+        ways.extend(cle2_face_down_permitted(state, player, card, instant));
         spend_as_any(&permissions, &mut ways, printed);
     }
     ep24_rule_costs(state, player, id, &mut ways, printed);
@@ -879,22 +879,60 @@ fn keyword_way(
     })
 }
 
-/// The one way a land card in its owner's hand is cast: face down, when it has morph, megamorph or disguise.
-fn face_down_only(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
-    let in_hand = state
-        .object(id)
-        .is_some_and(|card| card.zone() == Zone::Hand(player));
-    let has = keywords_of(state, id).into_iter().any(|keyword| {
+/// The one way a land card is cast: face down, when it has morph, megamorph or disguise, from its owner's hand or through a
+/// permission.
+fn face_down_only(state: &GameState, player: PlayerId, card: &GameObject) -> Vec<Way> {
+    if card.zone() == Zone::Hand(player) {
+        return if lies_down(state, card.id()) {
+            vec![face_down_way(false)]
+        } else {
+            Vec::new()
+        };
+    }
+    cle2_face_down_permitted(state, player, card, false)
+        .into_iter()
+        .collect()
+}
+
+/// Whether the card has a keyword that lets it be cast face down.
+fn lies_down(state: &GameState, id: ObjectId) -> bool {
+    keywords_of(state, id).into_iter().any(|keyword| {
         matches!(
             keyword,
             Keyword::Morph(_) | Keyword::Megamorph(_) | Keyword::Disguise(_)
         )
-    });
-    if in_hand && has {
-        vec![face_down_way(false)]
-    } else {
-        Vec::new()
+    })
+}
+
+/// The way of casting the card face down from a zone a permission opens for its mana cost: the permission is asked about the
+/// spell as it will lie, a colorless creature spell with no name and mana value 0 (CR 708.4), and what it adds is paid.
+fn cle2_face_down_permitted(
+    state: &GameState,
+    player: PlayerId,
+    card: &GameObject,
+    instant: bool,
+) -> Option<Way> {
+    let zone = zone_kind(card.zone());
+    let open: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.adds_to_printed(zone))
+        .collect();
+    if open.is_empty() || !lies_down(state, card.id()) {
+        return None;
     }
+    let view = crate::face_down::laid_down(state, card.id())?;
+    let lying = view.object(card.id())?;
+    let through: Vec<&Cast> = open
+        .into_iter()
+        .filter(|permission| permission.covers(&view, player, lying))
+        .collect();
+    let added = permit_costs::added(through.iter().copied())?;
+    let printed = card.card().mana_cost.as_ref();
+    Some(crate::mp1_ways_anywhere::through(
+        face_down_way(instant),
+        &added,
+        printed,
+    ))
 }
 
 /// The way of casting a card with morph, megamorph or disguise face down as a 2/2 creature spell for {3} (CR 702.37c, 702.168a).

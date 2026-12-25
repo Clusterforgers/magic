@@ -1,6 +1,6 @@
 //! What the controller of a `PutCountersOf` chooses for each kind of counter it reads (`per_kind`), one `ChooseOption`
 //! for each kind in turn: "for each kind of counter on target permanent, put another counter of that kind on it or remove
-//! one from it" and "for each kind of counter on permanents you control, you may put your choice of a +1/+1 counter or a
+//! one from it", "put a counter of that kind on either of those tokens" and "for each kind of counter on permanents you control, you may put your choice of a +1/+1 counter or a
 //! counter of that kind on ~".
 
 use mtg_cards::effect::PerKind;
@@ -20,12 +20,26 @@ pub(super) enum Pick {
     PlusOne,
     /// Nothing is done.
     Nothing,
+    /// A counter of that kind is put on the holder at this place alone.
+    On(usize),
 }
 
-/// The options of one kind and what each does.
-fn options(kind: &CounterKind, choice: PerKind) -> (Vec<(String, Pick)>, String) {
+/// The options of one kind and what each does; `holders` are the names of the objects that may get the counter.
+fn options(
+    kind: &CounterKind,
+    choice: PerKind,
+    holders: &[String],
+) -> (Vec<(String, Pick)>, String) {
     let name = kind.name();
     match choice {
+        PerKind::Cle2OnOneOfThem => (
+            holders
+                .iter()
+                .enumerate()
+                .map(|(at, holder)| (format!("{holder} ({})", at + 1), Pick::On(at)))
+                .collect(),
+            format!("Put a {name} counter on one of them."),
+        ),
         PerKind::PutOrRemove => (
             vec![
                 (format!("Put another {name} counter"), Pick::Same),
@@ -56,12 +70,15 @@ pub(super) fn l292_picks(
     cx: &Cx<'_>,
     kinds: &[(CounterKind, u32)],
     choice: PerKind,
-    used: usize,
+    (holders, used): (&[String], usize),
 ) -> Result<Result<Vec<Pick>, Run>, ResolveError> {
+    if choice == PerKind::Cle2OnOneOfThem && holders.len() < 2 {
+        return Ok(Ok(vec![Pick::Same; kinds.len()]));
+    }
     let mut picks = Vec::with_capacity(kinds.len());
     let mut choosers = Vec::with_capacity(kinds.len());
     for (kind, _) in kinds {
-        let (offered, text) = options(kind, choice);
+        let (offered, text) = options(kind, choice, holders);
         choosers.push(OptionChooser {
             player: cx.scope.controller,
             options: offered

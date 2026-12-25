@@ -1,0 +1,147 @@
+=== Bloodletter: a payment lost twice over is one loss
+players 2
+bf 0 Bloodletter of Aclazotz; Exquisite Blood
+bf 1 Mana Confluence
+do
+pass
+mana Mana Confluence
+life 1 18
+settle
+life 0 22
+event LifeGained { player: PlayerId(0), amount: 2 }
+noevent LifeGained { player: PlayerId(0), amount: 1 }
+=== Two Bloodletters: four times the life, still one loss
+players 3
+bf 0 Bloodletter of Aclazotz*2; Exquisite Blood
+bf 2 Mana Confluence
+do
+pass
+pass
+mana Mana Confluence
+settle
+life 2 16
+settle
+life 0 24
+noevent LifeGained { player: PlayerId(0), amount: 1 }
+=== Brokers Hideout: "When you do" is a trigger of its own, over the sacrifice
+players 2
+bf 0 Mountain
+hand 0 Brokers Hideout
+lib 0 Forest; Mountain; Forest
+do
+land Brokers Hideout
+resolve
+zone gy 0 Brokers Hideout
+stack 1
+ask priority 0
+settle
+cards Forest
+settle
+count 0 Forest 1
+life 0 21
+=== Maestros Theater, three players: an opponent responds to the reflexive trigger
+players 3
+bf 1 Mountain
+hand 0 Maestros Theater
+hand 1 Lightning Bolt
+lib 0 Swamp; Forest; Swamp
+do
+land Maestros Theater
+resolve
+stack 1
+pass
+cast Lightning Bolt > p0
+resolve
+life 0 17
+stack 1
+settle
+cards Swamp
+settle
+count 0 Swamp 1
+life 0 18
+=== Chandra's Spitfire: two sources of combat damage are no noncombat damage, one spell to each opponent is an event of each
+players 3
+bf 0 Chandra's Spitfire; Swamp*4
+hand 0 Crypt Rats
+do
+cast Crypt Rats
+settle
+pt Chandra's Spitfire 1/3
+act Crypt Rats
+num 1
+settle
+pt Chandra's Spitfire 7/3
+=== Contested Game Ball: three attackers deal damage at once, the ball changes hands once
+players 2
+bf 0 Grizzly Bears; Memnite; Ornithopter
+bf 1 Contested Game Ball !t
+do
+until Att
+attack Grizzly Bears>1; Memnite>1
+until EndC
+settle
+count 0 Contested Game Ball 1
+untapped Contested Game Ball
+=== Sun Droplet and Darien: damage of two attackers is one event
+players 2
+bf 0 Grizzly Bears; Memnite
+bf 1 Sun Droplet; Darien, King of Kjeldor
+do
+until Att
+attack Grizzly Bears>1; Memnite>1
+until Blk
+block -
+pass
+pass
+order 0,1
+stack 2
+settle
+y
+settle
+count 1 Soldier 3
+on Sun Droplet charge 3
+
+=== Resplendent Marshal: the counters wait on the stack for the exile
+players 2
+bf 0 Plains*3; Memnite; Grizzly Bears
+gy 0 Grizzly Bears
+hand 0 Resplendent Marshal
+do
+cast Resplendent Marshal
+settle
+cards Grizzly Bears
+stack 1
+pt Grizzly Bears 2/2
+settle
+pt Grizzly Bears 3/3
+pt Memnite 1/1
+
+=== Superior Spider-Man exiles the card he copies once he is on the battlefield
+players 2
+bf 0 Island*4; Swamp*4
+gy 1 Grizzly Bears; Memnite
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+settle
+cards Grizzly Bears
+stack 1
+size gy 1 2
+settle
+size gy 1 1
+pt Superior Spider-Man 4/4
+is Superior Spider-Man Bear
+
+=== Head of the Hunt: the Wolf is created by a trigger
+players 2
+bf 0 Head of the Hunt; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+cast Shock > Memnite
+resolve
+count 0 Wolf 0
+stack 1
+settle
+count 0 Wolf 1
+size gy 1 0

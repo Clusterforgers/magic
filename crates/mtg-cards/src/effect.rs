@@ -136,6 +136,9 @@ pub enum PerKind {
     /// Put a counter of that kind, a +1/+1 counter instead, or nothing ("you may put your choice of a +1/+1 counter or a
     /// counter of that kind on ~").
     MayPlusOneInstead,
+    /// Put a counter of that kind on one of the objects `on` names ("put a counter of that kind on either of those
+    /// tokens").
+    Cle2OnOneOfThem,
     /// Put a counter of that kind or nothing ("choose a counter on it. You may put an additional counter of that kind on
     /// that permanent").
     May,
@@ -725,6 +728,9 @@ pub enum Effect {
         /// The cards found have different names ("up to three Aura cards with different names").
         #[serde(default, skip_serializing_if = "is_false")]
         distinct: bool,
+        /// What no two of the cards found may share beside the name ("with different powers"), in one zone only.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        differ: Option<crate::refs::TargetSet>,
         /// The name the found cards are bound to.
         #[serde(rename = "as")]
         bind: String,
@@ -1371,8 +1377,9 @@ pub enum Effect {
     JoinAttack {
         /// The creature that joins the attack.
         what: Ref,
-        /// The player it attacks, in place of what the cost's creature attacked or its controller's choice ("It enters
-        /// tapped and attacking that player"): nothing joins when that player can't be attacked.
+        /// The players and planeswalkers its controller chooses among, in place of what the cost's creature attacked or
+        /// every defender ("attacking that player", a union for "attacking that player or a planeswalker they control"):
+        /// nothing joins when none of them can be attacked.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         against: Option<Ref>,
     },
@@ -3413,15 +3420,15 @@ mod tests {
         r#"{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{"tapped":true}}}}"#
     )]
     #[case::search(
-        Effect::Search { who: Ref::You, of: None, zone: ZoneKind::Library, also: Vec::new(), filter: Selector(vec![Pred::Supertype(mtg_core::card::Supertype::Basic)]), count: Bounds::default(), reveal: false, distinct: false, bind: "land".into() },
+        Effect::Search { who: Ref::You, of: None, zone: ZoneKind::Library, also: Vec::new(), filter: Selector(vec![Pred::Supertype(mtg_core::card::Supertype::Basic)]), count: Bounds::default(), reveal: false, distinct: false, differ: None, bind: "land".into() },
         r#"{"Search":{"filter":[{"Supertype":"Basic"}],"as":"land"}}"#
     )]
     #[case::search_of_several_zones(
-        Effect::Search { who: Ref::You, of: None, zone: ZoneKind::Library, also: vec![ZoneKind::Hand, ZoneKind::Graveyard], filter: Selector(vec![Pred::Subtype(mtg_core::card::Subtype("Rune".into()))]), count: Bounds::default(), reveal: false, distinct: false, bind: "rune".into() },
+        Effect::Search { who: Ref::You, of: None, zone: ZoneKind::Library, also: vec![ZoneKind::Hand, ZoneKind::Graveyard], filter: Selector(vec![Pred::Subtype(mtg_core::card::Subtype("Rune".into()))]), count: Bounds::default(), reveal: false, distinct: false, differ: None, bind: "rune".into() },
         r#"{"Search":{"also":["Hand","Graveyard"],"filter":[{"Subtype":"Rune"}],"as":"rune"}}"#
     )]
     #[case::search_of_another_player(
-        Effect::Search { who: Ref::You, of: Some(Ref::Opponents), zone: ZoneKind::Library, also: Vec::new(), filter: Selector(vec![]), count: Bounds::default(), reveal: false, distinct: false, bind: "it".into() },
+        Effect::Search { who: Ref::You, of: Some(Ref::Opponents), zone: ZoneKind::Library, also: Vec::new(), filter: Selector(vec![]), count: Bounds::default(), reveal: false, distinct: false, differ: None, bind: "it".into() },
         r#"{"Search":{"of":"Opponents","filter":[],"as":"it"}}"#
     )]
     #[case::conjure(

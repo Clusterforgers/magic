@@ -417,8 +417,27 @@ describe('the panel', () => {
     const pod = panel('Alice (you)')
     const heading = must(within(pod).getByRole('heading', { name: 'Alice' }).parentElement)
     expect(heading.querySelector('[data-slot="turn-time"]')).toBeNull()
-    expect(pod.querySelector('[data-slot="pod-mana"] [data-slot="turn-time"]')).not.toBeNull()
+    // Beside the hand and the library, so neither row under the name gives its zones' room to it.
+    expect(pod.querySelectorAll('[data-slot="turn-time"]')).toHaveLength(1)
+    expect(pod.querySelector('[data-slot="pod-mana"] [data-slot="turn-time"]')).toBeNull()
+    expect(pod.querySelector('[data-slot="pod-zones"] [data-slot="turn-time"]')).toBeNull()
   })
+
+  it.each(['panel', 'line'] as const)(
+    "says the city's blessing in a word beside the name of a %s",
+    (variant) => {
+      show(
+        0,
+        (view) => {
+          must(view.players[0]).citys_blessing = true
+        },
+        variant,
+      )
+      const name = must(panel('Alice (you)').querySelector<HTMLElement>('[data-slot="pod-name"]'))
+      expect(within(name).getByText('Blessing')).toBeInTheDocument()
+      expect(within(panel('Alice (you)')).getAllByText('Blessing')).toHaveLength(1)
+    },
+  )
 
   it('measures nothing of itself: its chips are one row under the pictures, cut inside the pod', () => {
     show(0)

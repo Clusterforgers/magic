@@ -92,16 +92,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             bound,
             snapshots,
             ..
-        } => {
-            spend_when_done(state, bound);
-            let resolving = resolving_mut(state)?;
-            if crate::resolve::r115_continued::r115_step_done(resolving, position, bound, snapshots)
-                .map_err(invalid)?
-            {
-                return Ok(());
-            }
-            step_done(resolving, position, bound, snapshots).map_err(invalid)
-        }
+        } => fold_step_done(state, position, bound, snapshots),
         Event::R115Continued {
             source,
             controller,
@@ -121,6 +112,28 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
         Event::ResolutionEnded { object, outcome } => end(state, *object, *outcome),
         other => Err(invalid(format!("not a resolution event: {other:?}"))),
     }
+}
+
+/// Folds a finished step where it was done: in the pass of a player, in an ability continued, or in the resolution.
+fn fold_step_done(
+    state: &mut GameState,
+    position: &[usize],
+    bound: &[(String, Vec<Target>)],
+    snapshots: &[crate::snapshot::Snapshot],
+) -> Result<(), EngineError> {
+    spend_when_done(state, bound);
+    let resolving = resolving_mut(state)?;
+    if crate::resolve::cle2_passes::fold_step(resolving, position, bound, snapshots)
+        .map_err(invalid)?
+    {
+        return Ok(());
+    }
+    if crate::resolve::r115_continued::r115_step_done(resolving, position, bound, snapshots)
+        .map_err(invalid)?
+    {
+        return Ok(());
+    }
+    step_done(resolving, position, bound, snapshots).map_err(invalid)
 }
 
 /// Folds a finished step into `resolving`: the next position, the names it bound and the objects it moved away; the
@@ -408,6 +421,7 @@ fn end(state: &mut GameState, id: ObjectId, outcome: ResolutionOutcome) -> Resul
     }
     if resolving_it {
         state.resolving = None;
+        crate::rules::cle2_end_counter_shields(state);
     }
     let keeps = crate::r281_mana_at_priority::r281_keeps_priority(state, id);
     match (kind, outcome) {

@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "DealsDamage": { "source": [], "to": "You" } },
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "You" } } },
             "effects": [
               { "PutCounters": { "on": "This", "counter": "charge", "count": "Triggering" } }
             ]

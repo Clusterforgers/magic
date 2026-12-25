@@ -19,12 +19,15 @@
                   "as": "card"
                 }
               },
-              { "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": {} } } },
               {
-                "PutCounters": {
-                  "on": { "Arrived": { "of": { "Bound": "card" }, "zone": "Battlefield" } },
-                  "counter": "+1/+1",
-                  "count": { "DieResult": "Chosen" }
+                "Move": {
+                  "what": { "Bound": "card" },
+                  "to": {
+                    "R6502BattlefieldAs": {
+                      "becomes": [],
+                      "r110_counters": [["+1/+1", { "DieResult": "Chosen" }]]
+                    }
+                  }
                 }
               },
               { "LoseLife": { "who": "Opponents", "amount": { "DieResult": "Other" } } },

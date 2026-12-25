@@ -22,7 +22,22 @@
               {
                 "Continuous": {
                   "affected": { "Each": [{ "Subtype": "Horror" }, { "ControlledBy": "You" }] },
-                  "mods": [{ "GainAbilitiesOf": { "Target": 0 } }],
+                  "mods": [
+                    { "GainAbilitiesOf": { "Target": 0 } },
+                    {
+                      "GrantAbility": {
+                        "Rule": {
+                          "rule": {
+                            "R111SpendColorAs": {
+                              "who": "You",
+                              "mana": "Blue",
+                              "r112_own_abilities": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

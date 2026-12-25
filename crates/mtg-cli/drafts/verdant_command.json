@@ -41,7 +41,7 @@
                         {
                           "what": {
                             "Object": [
-                              { "Ability": "Activated" },
+                              { "Ability": "Cle2Loyalty" },
                               { "FromSource": [{ "Type": "Planeswalker" }] }
                             ]
                           }

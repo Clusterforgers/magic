@@ -6,10 +6,17 @@ import { cn } from '@/lib/utils'
 import type { ObjectView } from '@/protocol/generated'
 import type { ByHandSpot } from './ByHand'
 
+/** What the mark says in a word: "Read" once a player read the draft, else "Unverified"; null for a card without the mark. */
+export function readWord(object: ObjectView): string | null {
+  if (object.read !== true) return null
+  return object.unverified === true ? UNVERIFIED : 'Read'
+}
+
 /**
  * The mark of a card whose rules run on a draft (`ObjectView.read`): an icon and "Read" in the `support-read` colour, or
  * "Unverified" with a dashed book in the `support-unverified` colour while no player has read it
- * (`ObjectView.unverified`); the icon alone on a small face. It only shows; the card's preview says more.
+ * (`ObjectView.unverified`); the icon alone where the word has no room. It only shows; the card's preview says more. On
+ * a text face (`spot="chip"`) it is as low as the other marks, over a picture it is the size of the by-hand mark.
  */
 export function ReadMark({
   object,
@@ -22,7 +29,8 @@ export function ReadMark({
   compact: boolean
   text: string
 }) {
-  if (object.read !== true) return null
+  const word = readWord(object)
+  if (word === null) return null
   const unverified = object.unverified === true
   const Icon = unverified ? BookDashed : BookOpenCheck
   return (
@@ -33,15 +41,15 @@ export function ReadMark({
       title={unverified ? UNVERIFIED_MEANING : ON_A_READ}
       aria-hidden="true"
       className={cn(
-        'inline-flex items-center justify-center gap-1 rounded-full font-semibold whitespace-nowrap text-background shadow-sm',
+        'inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap text-background shadow-sm',
         unverified ? 'bg-support-unverified' : 'bg-support-read',
-        spot === 'chip' && compact ? 'h-4 min-w-5' : 'h-6 min-w-6',
-        spot === 'corner' ? 'border border-background px-1' : 'px-2',
+        spot === 'chip' ? 'h-4 min-w-5 gap-0.5' : 'h-6 min-w-6 gap-1 border border-background px-1',
+        spot === 'chip' && (compact ? 'px-1' : 'px-1.5'),
         text,
       )}
     >
       <Icon aria-hidden="true" className="size-3 shrink-0" />
-      {compact ? null : <span>{unverified ? UNVERIFIED : 'Read'}</span>}
+      {compact ? null : <span>{word}</span>}
     </span>
   )
 }

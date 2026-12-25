@@ -1,7 +1,5 @@
-//! The reflexive "When you do," (CR 603.12) read into the steps that exist: after "sacrifice it" or a "you may" step the follow-up is an `If`
-//! of `Performed`, after "surveil N" and "scry N" (done at once) it is the next steps, and after "you may pay {C}" or
-//! "you may sacrifice a creature" it is the `paid` steps when they choose a target. After a sacrifice, surveil or scry a "When you do" whose steps choose
-//! a target stays unread. "Put a +1/+1 counter on ~, then it
+//! The reflexive "When you do," (CR 603.12) read into a `Reflexive` step with its own targets, after "sacrifice it", a "you may"
+//! step, "surveil N", "scry N" and a payment. "If you do," after such a step is an `If` of `Performed`. "Put a +1/+1 counter on ~, then it
 //! fights up to one target creature" is the two steps in one sentence. The writer adds the wordings to `variants`.
 
 use super::effects::sentence;
@@ -60,24 +58,19 @@ pub(super) fn w20b_when_you_do(r: &mut Reader<'_>, effects: &mut Vec<Effect>) ->
             break;
         }
     }
-    // The targets of a reflexive trigger are chosen when it goes on the stack, after the step (CR 603.12).
-    if reflexive && r.targets.len() > from {
+    // A trigger of its own, whose targets are chosen when it goes on the stack, after the step (CR 603.12).
+    if reflexive {
         let trigger = w20b_trigger(r, from, &then)?;
         effects.push(trigger);
         return Some(());
     }
     // After a discard only the trigger with targets reads.
     (!matches!(effects.last(), Some(Effect::Discard { .. }))).then_some(())?;
-    // A target of the ability would be chosen before the step, and a missing one would remove the step too (CR 603.3d).
-    (!reflexive || !w20b_uses_target(&then)).then_some(())?;
-    match link {
-        W20bLink::Performed => effects.push(Effect::If {
-            condition: Condition::Performed,
-            then,
-            otherwise: Vec::new(),
-        }),
-        W20bLink::Sequence => effects.extend(then),
-    }
+    effects.push(Effect::If {
+        condition: Condition::Performed,
+        then,
+        otherwise: Vec::new(),
+    });
     Some(())
 }
 
@@ -106,11 +99,6 @@ pub(super) fn w20b_payment_link(r: &mut Reader<'_>) -> Option<bool> {
     };
     r.punct(',').then_some(())?;
     Some(reflexive)
-}
-
-/// Whether some step names a target of the ability.
-pub(super) fn w20b_uses_target(effects: &[Effect]) -> bool {
-    serde_json::to_string(effects).is_ok_and(|json| json.contains("{\"Target\":"))
 }
 
 /// "Put a +1/+1 counter on ~, then it fights up to one target creature defending player controls.": the counter and the
@@ -157,14 +145,7 @@ pub(super) fn w20b_wordings(ability: &Ability, texts: &mut Vec<String>) {
         }
     }
     texts.extend(more);
-    let mut linked: Vec<String> = w20b_sacrifice_texts(ability);
-    for text in texts.iter() {
-        if w20b_has_keyword_action_link(effects) && !w20b_uses_target(effects) {
-            linked.extend(w20b_after_action(text, "surveil "));
-            linked.extend(w20b_after_action(text, "scry "));
-        }
-    }
-    texts.extend(linked);
+    texts.extend(w20b_sacrifice_texts(ability));
 }
 
 /// A counter on the card then a fight of the card, in the steps or in the steps of a payment.
@@ -185,7 +166,7 @@ fn w20b_has_fight_after_counter(effects: &[Effect]) -> bool {
     )
 }
 
-/// "S. When you do, T." and "S. If you do, T." for a sacrifice S and the steps T that depend on it: the steps after the
+/// "S. If you do, T." for a sacrifice S and the steps T that depend on it: the steps after the
 /// link are worded as a spell of their own, as the renderers write a search only as a step of an ability.
 fn w20b_sacrifice_texts(ability: &Ability) -> Vec<String> {
     let [
@@ -213,14 +194,7 @@ fn w20b_sacrifice_texts(ability: &Ability) -> Vec<String> {
     let mut texts = Vec::new();
     for first in variants(&head) {
         for body in variants(&tail) {
-            let links: &[&str] = if w20b_uses_target(then) {
-                &["If you do, "]
-            } else {
-                &["When you do, ", "If you do, "]
-            };
-            for link in links {
-                texts.push(format!("{first} {link}{}", w20b_lowered(&body)));
-            }
+            texts.push(format!("{first} If you do, {}", w20b_lowered(&body)));
         }
     }
     texts
@@ -232,14 +206,6 @@ fn w20b_lowered(sentence: &str) -> String {
     letters.next().map_or_else(String::new, |first| {
         first.to_lowercase().chain(letters).collect()
     })
-}
-
-/// A surveil or scry followed by steps.
-fn w20b_has_keyword_action_link(effects: &[Effect]) -> bool {
-    matches!(
-        effects,
-        [Effect::Surveil { .. } | Effect::Scry { .. }, _, ..]
-    )
 }
 
 /// The text with "When you do, " after the sentence of the keyword action ("surveil 4. You may return ..."): the next

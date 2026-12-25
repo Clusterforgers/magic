@@ -1,6 +1,6 @@
-// Goal: whose turn it is is painted at the table, not only written in class names: in each form of the table (a duel, a grid, tiles, two teams, a boss fight, a phone) exactly the seats that have the turn stand in a frame of the turn's colour with their name on a filled plate, the tile of one has its edge, a merged permanent's preview shows every card in it without a scroll, and nothing of a pod is wider or higher for it.
-import { expect, test } from './test'
+// Goal: whose turn it is is painted at the table, not only written in class names: in each form of the table (a duel, a grid, tiles, two teams, a boss fight, a phone) exactly the seats that have the turn stand in a frame of the turn's colour with their name on a filled plate, the tile of one has its edge, a hovered card's preview shows what the card holds or does next without a scroll, a tap on a mark of a player opens its words, and nothing of a pod is wider or higher for it.
 import { DEV_WEB_URL } from './ports'
+import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 
 // `/dev/table` is on the dev server alone.
@@ -82,19 +82,54 @@ test('a change of turn moves nothing of a pod', async ({ page }) => {
   expect(yours.filter((at, index) => Math.abs(at - (theirs[index] ?? 0)) >= 1)).toEqual([])
 })
 
+/** A card of `?holds=1` and the words of its preview that a hover shows without a scroll. */
+const HOLDS: [string, string, string[]][] = [
+  ['states=1', 'Gemrazer', ['Gemrazer', 'Hill Giant']],
+  ['holds=1', 'Gemrazer', ['Llanowar Elves', 'Arcbound Ravager']],
+  ['holds=1', 'Banisher Priest', ['Serra Angel', 'comes back when this leaves']],
+  ['holds=1', 'Shivan Dragon', ['Clone']],
+  ['holds=1', 'Thalia', ['+2/+0, trample', "+2/+2, can't attack", 'hexproof, haste', '+1/-1']],
+  ['holds=1', 'Pacifism', ['Hill Giant']],
+  ['holds=1', '2 × Pest', ['When this token dies, you gain 1 life.']],
+  ['holds=1', 'Binding the Old Gods', ['Next is chapter II']],
+  ['holds=1', 'Ranger Class', ['Level 2 for']],
+]
+
 for (const [name, viewport] of [
   ['a desktop', DESKTOP],
   ['a low window', { width: 1280, height: 720 }],
 ] as const) {
-  test(`a hover over a merged permanent shows every card in it without a scroll on ${name}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(viewport)
-    await page.goto(`${DEV_WEB_URL}/dev/table?states=1`)
-    await page.locator('[data-object-id]').filter({ hasText: 'Gemrazer' }).first().hover()
-    const cards = page.getByTestId('card-preview').locator('[data-merged-card]')
-    await expect(cards).toHaveCount(2)
-    for (const card of await cards.all()) await expect(card).toBeInViewport({ ratio: 1 })
-    await expect(cards.nth(1)).toContainText('Hill Giant')
+  for (const [query, card, words] of HOLDS) {
+    test(`a hover over ${card} (${query}) shows what it holds without a scroll on ${name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto(`${DEV_WEB_URL}/dev/table?${query}`)
+      await page
+        .locator(`button[data-object-id][aria-label^="${card}"]`)
+        .first()
+        .hover({ position: { x: 12, y: 8 } })
+      const preview = page.getByTestId('card-preview')
+      const text = preview.locator(
+        '[data-hold], [data-slot="preview-doing"] li, [data-slot="preview-rules"] li',
+      )
+      for (const word of words)
+        await expect(text.filter({ hasText: word }).first()).toBeInViewport({ ratio: 1 })
+    })
+  }
+}
+
+for (const mark of ['crown-mark', 'player-counter', 'player-effect', 'ring']) {
+  test(`a tap on a ${mark} says what it stands for`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: PHONE, hasTouch: true, isMobile: true })
+    const query = mark === 'player-counter' ? 'counters=1' : 'doing=1'
+    await page.goto(`${DEV_WEB_URL}/dev/table?${query}&seats=2`)
+    // The other seat's effects stand in its pod, which a tap on its tile opens.
+    if (mark === 'player-effect') await page.locator('[data-seat-tile]').first().tap()
+    const chip = page.locator(`button[data-slot="${mark}"]`).first()
+    await chip.scrollIntoViewIfNeeded()
+    await chip.tap()
+    await expect(page.locator('[data-slot="mark-words"]')).toBeVisible()
+    await page.close()
   })
 }

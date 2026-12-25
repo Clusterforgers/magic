@@ -49,7 +49,7 @@ export async function makeQuickGame(
   const commander = gameFormatOf(deck) === 'commander'
   let botDecks = setup.botDecks ?? []
   if (commander && count > 0 && botDecks.length === 0) {
-    botDecks = pickBotPrecons((await cachedPrecons(precons)).precons, count)
+    botDecks = pickBotPrecons((await cachedPrecons(precons)).precons, count, deck.id)
     if (botDecks.length === 0)
       throw new QuickGameError('This server has no Commander precon for the bots. Play with friends instead.')
   }

@@ -15,16 +15,15 @@ use crate::events::Event;
 /// The change in `player`'s life total an event makes: a gain, a loss, a payment or damage that takes life.
 fn life_change(item: &Item, player: PlayerId) -> i64 {
     match item {
-        Item::One(
-            Event::LifeLost {
-                player: who,
-                amount,
-            }
-            | Event::LifePaid {
-                player: who,
-                amount,
-            },
-        ) if *who == player => -i64::from(*amount),
+        Item::One(Event::LifeLost {
+            player: who,
+            amount,
+        }) if *who == player => -i64::from(*amount),
+        Item::One(Event::LifePaid {
+            player: who,
+            amount,
+            beyond,
+        }) if *who == player => -i64::from(amount.saturating_add(*beyond)),
         Item::One(Event::LifeGained {
             player: who,
             amount,

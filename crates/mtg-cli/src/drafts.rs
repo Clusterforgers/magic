@@ -789,6 +789,18 @@ mod loading_tests {
     //! costly read-back out: a library leaves out the same drafts either way, for drafts that read back as other text too.
     use super::*;
 
+    /// The first `count` drafts whose record marks them `differs`, whichever wait for a reader now.
+    fn marked(count: usize) -> Vec<&'static str> {
+        embedded_meta()
+            .iter()
+            .filter(|(_, text)| {
+                serde_json::from_str::<serde_json::Value>(text).unwrap()["differs"] == true
+            })
+            .map(|(slug, _)| *slug)
+            .take(count)
+            .collect()
+    }
+
     /// The drafts of `slugs` with the cards of their records in `drafts/fixtures`.
     fn drafts_with_cards(slugs: &[&str]) -> Vec<(PrintedCard, Card)> {
         let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -814,8 +826,7 @@ mod loading_tests {
     fn a_library_leaves_out_the_same_drafts_with_or_without_the_read_back() {
         let library = mtg_cards::builtin::library().unwrap();
         // Two drafts marked `differs`, and one the library refuses: a partial draft without a proof.
-        let mut drafts =
-            drafts_with_cards(&["aang_and_katara", "aether_web", "absorbing_man_and_titania"]);
+        let mut drafts = drafts_with_cards(&marked(3));
         drafts[2].1.impl_status = mtg_cards::card::ImplStatus::Partial;
         let read_back: Vec<DraftRules> = drafts
             .iter()

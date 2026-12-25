@@ -34,7 +34,7 @@ import { offersOf } from '../offers'
 import { lastTapOf, swapOptions, takenInstead, withSwap } from '../paySwap'
 import { spendAllows, usesWords } from '../spendRules'
 import { manaByPermanent } from '../priorityText'
-import { isRepeatPress, useCarryOver } from '../carryOver'
+import { useCarryOver } from '../carryOver'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import { useDecisionHome } from '../useDecisionHome'
@@ -598,9 +598,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
         disabled={!covered || waiting}
         data-waiting={(covered && waiting) || undefined}
         className="h-10 px-4 data-waiting:opacity-100"
-        onClick={(event) => {
-          if (!isRepeatPress(event)) answer({ PayMana: { Manual: toPayment(spends, life) } })
-        }}
+        onClick={() => answer({ PayMana: { Manual: toPayment(spends, life) } })}
       >
         Confirm
       </Button>

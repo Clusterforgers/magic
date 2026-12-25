@@ -669,14 +669,22 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// and the wordings of the oracle text that no template reads ("you" after another player's event, "Then" opening a
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
-    super::written_memo::whole(ability, |ability| {
-        if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
-            return texts;
-        }
-        let mut texts = written_of_cards(ability);
-        super::mp1_spells::keep_cards(ability, &mut texts);
-        texts
-    })
+    let mut texts = super::written_memo::whole(ability, |ability| {
+        super::table_work::anew(ability, |ability| {
+            if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
+                return texts;
+            }
+            let mut texts = written_of_cards(ability);
+            super::mp1_spells::keep_cards(ability, &mut texts);
+            // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
+            if super::written_memo::outer() {
+                super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
+            }
+            texts
+        })
+    });
+    super::table_work::shown(&mut texts);
+    texts
 }
 
 /// [`written_variants`] before a limit on the spell cast is told apart from one on the card.
@@ -773,7 +781,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
         super::r5510_own_cost::r5510_wordings_twice(ability, written_variants, &mut texts);
         return texts;
     }
-    let texts = super::written_memo::written(ability, ep23_written_anew);
+    let texts = super::written_memo::written(ability, |ability| {
+        super::table_work::anew(ability, ep23_written_anew)
+    });
     let mut texts = super::written_memo::or_last_resort(ability, texts, written_variants);
     super::wf27_writers::wf27_last_wordings(ability, &mut texts);
     super::r285_writers::r285_wordings(ability, &mut texts);
@@ -1164,23 +1174,30 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
     event_wordings::add(ability, &mut texts);
     super::r7e_events::r7e_add(ability, &mut texts);
     those::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     together::add(&mut texts);
     r11w_batch::add(&mut texts);
     r11w_batch::add_players(&mut texts);
     and_lists::add(ability, &mut texts);
     twins::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     super::shortened::add(&mut texts);
     oracle_only::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     oracle_only::w4a_if::w4a_keep_endings(ability, &mut texts);
     super::cp2_forms::cp2_keep_few(&mut texts);
     done_once_kept(ability, &mut texts);
     texts.extend(super::r5b_performed::variants(ability, written_variants));
     super::r5a_wordings::add(&mut texts);
+    super::table_work::pass(&mut texts);
     super::r6a_wordings::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     super::r6c_wordings::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     g8e_prevent::g8e_wordings(&mut texts);
     w22_shields::w22_wordings(&mut texts);
     w22_shields::w22_goad_wordings(&mut texts);
+    super::table_work::pass(&mut texts);
     rmt2_held_down::rmt2_held_down_wordings(&mut texts);
     rmt2_held_down::rmt2_protection_wordings(&mut texts);
     rmt2_held_down::rmt2_they_control_wordings(&mut texts);
@@ -1188,10 +1205,12 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
     rmt2_held_down::rmt2_dies_wordings(&mut texts);
     w22_moves::w22_graved_wordings(&mut texts);
     w22_moves::w22_library_wordings(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     super::r7e_events::wf24_activated_wordings(&mut texts);
     super::wf24_token_bind::wf24_and_attach(&mut texts);
     super::w19d_suffixes::add(&mut texts);
     super::r6b_wordings::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     super::r7a_wordings::add(ability, &mut texts);
     super::r7d_statics::wordings(&mut texts);
     texts.add_new(super::r7d_statics::creature_attached(
@@ -1199,17 +1218,21 @@ fn written_as_given(ability: &Ability) -> Vec<String> {
         written_variants,
     ));
     super::r7b_wordings::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     r11w_batch::add_any_other(ability, &mut texts);
     super::r11w_tallies::add(&mut texts);
     super::g13a_wordings::add(&mut texts);
+    super::table_work::pass(&mut texts);
     super::cp2_forms::cp2_keep_few(&mut texts);
     super::w14_trailing_if::add(&mut texts);
     super::e16c_attacks::add(ability, &mut texts);
     super::e17b_exile_until::add(ability, &mut texts);
     super::rmt4_wordings::add(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     super::r407_wordings::add(ability, &mut texts);
     super::l293_events::l293_wordings(ability, &mut texts);
     super::r307c_events::r307c_wordings(ability, &mut texts);
+    super::table_work::pass(&mut texts);
     oracle_only::add_last(ability, &mut texts);
     texts
 }

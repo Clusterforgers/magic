@@ -14,8 +14,7 @@
               "SpellCast": {
                 "what": [
                   { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                  "SingleTarget",
-                  { "Targeting": ["This"] }
+                  { "R114TargetsOnlyOne": ["This"] }
                 ]
               }
             },

@@ -5,11 +5,11 @@
 use serde_json::{Value, json};
 
 use super::clx_groups::owner_in;
-use super::clx_text::{Owed, Place, Said};
+use super::clx_text::{LEFT, Owed, Place, Said};
 use super::clx_toward::Script;
 
 /// The words for what an Aura or an Equipment is attached to.
-const ATTACHED: [&str; 8] = [
+const ATTACHED: [&str; 13] = [
     "enchanted creature",
     "equipped creature",
     "enchanted permanent",
@@ -18,6 +18,11 @@ const ATTACHED: [&str; 8] = [
     "enchanted enchantment",
     "enchanted planeswalker",
     "fortified land",
+    "enchanted plains",
+    "enchanted island",
+    "enchanted swamp",
+    "enchanted mountain",
+    "enchanted forest",
 ];
 
 /// "You" as the data writes it.
@@ -63,14 +68,40 @@ pub(super) fn names_player(name: &Value) -> bool {
 impl Script<'_> {
     /// The places after the object, with whether it is several.
     pub(super) fn object(&self, name: &Value, place: &Place) -> Vec<(Place, bool)> {
-        let name = plain(place.still(name).unwrap_or(name));
         let mut found = Vec::new();
+        // "The rest" of what a step before showed: those that still lie there after some were taken.
+        let whole = Some(name).filter(|name| place.others(plain(name)));
+        let but = place.all_but(name);
+        if let Some(cards) = place.still(name).or(whole).or(but).map(plain)
+            && let Some(index) = place.find(cards, false)
+            && place.said[index].nouns.iter().any(|noun| noun == LEFT)
+        {
+            for words in [
+                "the rest",
+                "the other cards",
+                "the rest of them",
+                "the rest of the cards",
+            ] {
+                if let Some(on) = self.lit(place, words) {
+                    found.push((on.again(index), true));
+                }
+            }
+        }
+        let name = plain(place.still(name).unwrap_or(name));
         if name == "This"
             && let Some(on) = self.lit(place, "~")
         {
             let mut on = on.saying(this());
             on.by_name = true;
             found.push((on, false));
+        }
+        // A legendary creature after its name: "~ ... put a +1/+1 counter on him".
+        if name == "This" && place.find(name, false).is_some() {
+            for word in ["he", "him", "she", "her"] {
+                if let Some(on) = self.lit(place, word) {
+                    found.push((on.saying(this()), false));
+                }
+            }
         }
         if name == "Attached" {
             for words in ATTACHED {
@@ -88,6 +119,13 @@ impl Script<'_> {
             }
         }
         if let Some(index) = place.find(name, false) {
+            // "Whenever you cast ~, copy ~": what the event names is the card.
+            if name != "This"
+                && place.said[index].is(&json!("This"), false)
+                && let Some(on) = self.lit(place, "~")
+            {
+                found.push((on.again(index), false));
+            }
             found.extend(self.again(index, place));
             return found;
         }
@@ -103,6 +141,7 @@ impl Script<'_> {
         {
             found.extend(self.owed(at, place));
         }
+        found.extend(self.both(name, place));
         if let Some(sel) = name.get("Each").and_then(Value::as_array) {
             found.extend(self.everyone(sel, name, place));
         }
@@ -123,7 +162,7 @@ impl Script<'_> {
     }
 
     /// A thing named before, by a pronoun or by "that" and a noun of it.
-    fn again(&self, index: usize, place: &Place) -> Vec<(Place, bool)> {
+    pub(super) fn again(&self, index: usize, place: &Place) -> Vec<(Place, bool)> {
         let said = &place.said[index];
         if said.player {
             return self.player_again(index, place);
@@ -151,6 +190,9 @@ impl Script<'_> {
             add("itself");
         }
         for noun in &said.nouns {
+            if noun.starts_with(LEFT) {
+                continue;
+            }
             if noun == "rest" {
                 for words in [
                     "the rest",
@@ -327,6 +369,11 @@ impl Script<'_> {
                 found.extend(self.apostrophe(&on));
             }
         }
+        if *name == "This" && was.is_some() {
+            for word in ["his", "her"] {
+                found.extend(self.lit(place, word));
+            }
+        }
         found
     }
 
@@ -336,6 +383,7 @@ impl Script<'_> {
     }
 
     /// A target at its first place.
+    #[expect(clippy::too_many_lines, reason = "one case after the other")]
     pub(super) fn target(&self, index: u64, place: &Place) -> Vec<(Place, bool)> {
         let Some(spec) = usize::try_from(index)
             .ok()
@@ -352,7 +400,9 @@ impl Script<'_> {
         }
         let what = &spec["what"];
         let mut found = Vec::new();
-        for (on, many) in self.how_many(spec.get("bounds"), place) {
+        let grave = ["an", "opponent", "'s", "graveyard"].map(str::to_owned);
+        let bounds = spec.get("bounds").map(|bounds| boundless(what, bounds));
+        for (on, many) in self.how_many(bounds.as_ref(), place) {
             for (words, noun, player) in [
                 ("Player", "player", true),
                 ("Opponent", "opponent", true),
@@ -375,11 +425,38 @@ impl Script<'_> {
                             },
                             ..someone(&name, noun, many)
                         };
-                        found.push((on.saying(said), many && player));
+                        let on = on.saying(said);
+                        // "Any number of target players each draw a card".
+                        if many && player {
+                            found.extend(self.lit(&on, "each").map(|on| (on, true)));
+                        }
+                        found.push((on, many && player));
                     }
                 }
             }
-            let Some(sel) = what.get("Object").and_then(Value::as_array) else {
+            // "Target spell or nonland permanent an opponent controls".
+            if !many
+                && let Some(sel) = super::cly_owners::spell_or(what)
+                && let Some(on) = self.lit(&on, "target spell or")
+            {
+                for (on, nouns) in self.group(&sel, false, &on) {
+                    let said = Said {
+                        now: vec![name.clone()],
+                        was: Vec::new(),
+                        nouns,
+                        many,
+                        player: false,
+                    };
+                    found.push((on.saying(said), false));
+                }
+            }
+            // Several cards of one graveyard: "two target cards from an opponent's graveyard".
+            let one_grave = what
+                .get("Together")
+                .filter(|set| set["rule"] == "SameController")
+                .map(|set| &set["what"]);
+            let sel = one_grave.unwrap_or(what).get("Object");
+            let Some(sel) = sel.and_then(Value::as_array) else {
                 continue;
             };
             // "Another" is another than the target before it, else than the card.
@@ -414,6 +491,10 @@ impl Script<'_> {
             }
             for (on, sel) in heads {
                 for (on, nouns) in self.group(&sel, many, &on) {
+                    let one = many && self.words[..on.at].ends_with(&grave);
+                    if one != one_grave.is_some() {
+                        continue;
+                    }
                     let said = Said {
                         now: vec![name.clone()],
                         was: Vec::new(),
@@ -421,8 +502,11 @@ impl Script<'_> {
                         many,
                         player: false,
                     };
-                    let on = holder(on, &name, &sel);
-                    found.push((on.saying(said), many));
+                    let on = holder(on, &name, &sel).saying(said);
+                    if many {
+                        found.extend(self.lit(&on, "each").map(|on| (on, true)));
+                    }
+                    found.push((on, many));
                 }
             }
         }
@@ -473,9 +557,27 @@ impl Script<'_> {
         found
     }
 
+    /// Whether the number is as many as there are to choose from.
+    fn all_of(max: &Value, sel: &[Value], place: &Place) -> bool {
+        let shown = sel
+            .iter()
+            .find_map(|item| item.get("Is")?.get("Bound")?.as_str())
+            .map(|name| format!("{}{name}", super::cly_picks::SHOWN));
+        max.get("Count")
+            .and_then(Value::as_array)
+            .is_some_and(|all| all == sel)
+            || shown.is_some_and(|shown| {
+                let known = place.lets.iter().rev().find(|(name, _)| *name == shown);
+                known.is_some_and(|(_, count)| count == max)
+            })
+    }
+
     /// The choice at `at` of the choices not said yet, where a step names it: "a creature card from your hand".
     fn owed(&self, at: usize, place: &Place) -> Vec<(Place, bool)> {
         let owed = place.owed[at].clone();
+        if owed.every {
+            return self.each_one(at, place);
+        }
         // Who chooses is who does the step: a choice of another player is not said by "a card from your hand".
         let doer = place
             .doer
@@ -494,13 +596,9 @@ impl Script<'_> {
         let name = json!({ "Bound": owed.name });
         let sel = owed.from.get("Each").and_then(Value::as_array);
         let from = plain(&owed.from);
-        let owner = sel.and_then(|sel| owner_in(sel).cloned()).or_else(|| {
-            place
-                .owners
-                .iter()
-                .find(|(known, _)| known == from)
-                .map(|(_, owner)| owner.clone())
-        });
+        let owner = sel
+            .and_then(|sel| owner_in(sel).cloned())
+            .or_else(|| super::clx_steps::known_owner(place, from));
         self.choose(owed, place)
             .into_iter()
             .filter_map(|(on, many)| {
@@ -511,7 +609,9 @@ impl Script<'_> {
                 if chosen.contains("at random") {
                     return Some((on, many));
                 }
-                self.lit(&on, "at random").map(|on| (on, many))
+                self.lit(&on, "at random")
+                    .or_else(|| self.lit(&on, "chosen at random"))
+                    .map(|on| (on, many))
             })
             .map(|(mut on, many)| {
                 on = on.owned(&name, owner.as_ref());
@@ -586,6 +686,8 @@ impl Script<'_> {
                             many,
                             player: false,
                         };
+                        let mut on = on;
+                        on.leave(plain(&owed.from), &owed.name);
                         found.push((on.saying(said), many));
                     }
                 }
@@ -638,7 +740,11 @@ impl Script<'_> {
                 }
             }
             if !one && !maybe_one {
-                for (on, many) in self.how_many(Some(&owed.count), place) {
+                let mut counts = self.how_many(Some(&owed.count), place);
+                if owed.count["min"] == json!(0) && Self::all_of(&owed.count["max"], sel, place) {
+                    counts.extend(self.lit(place, "any number of").map(|on| (on, true)));
+                }
+                for (on, many) in counts {
                     if !many {
                         continue;
                     }
@@ -652,6 +758,12 @@ impl Script<'_> {
                         };
                         found_all.push((on.saying(said), true));
                     }
+                }
+            }
+            let of = sel.iter().find_map(|item| item.get("Is"));
+            for (on, _) in &mut found_all {
+                if let Some(of) = of {
+                    on.leave(plain(of), &owed.name);
                 }
             }
             found.extend(found_all);
@@ -711,6 +823,28 @@ impl Script<'_> {
         }
         found
     }
+}
+
+/// The bounds of targets without a most that is as many as there are.
+pub(super) fn boundless(what: &Value, bounds: &Value) -> Value {
+    let most = &bounds["max"];
+    let every = match (what.as_str(), what.get("Object").and_then(Value::as_array)) {
+        (Some("Player"), _) => *most == json!({ "Players": "EachPlayer" }),
+        (Some("Opponent"), _) => *most == json!({ "Players": "Opponents" }),
+        (Some("AnyTarget"), _) => {
+            *most == json!({ "Sum": [{ "Players": "EachPlayer" }, { "Count": [] }] })
+        }
+        (_, Some(sel)) => most
+            .get("Count")
+            .and_then(Value::as_array)
+            .is_some_and(|all| all.len() == sel.len() && sel.iter().all(|item| all.contains(item))),
+        _ => false,
+    };
+    let mut bounds = bounds.clone();
+    if every {
+        bounds["max"] = Value::Null;
+    }
+    bounds
 }
 
 /// The place with the player who holds an object of the selector named: "target creature an opponent controls" names an

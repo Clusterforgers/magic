@@ -586,6 +586,7 @@ impl Held {
             | Modification::AddSubtype(_)
             | Modification::R2051RemoveSubtype(_)
             | Modification::SetCreatureTypes(_)
+            | Modification::Cle2SetArtifactTypes(_)
             | Modification::GrantText(_)
             | Modification::AddNameWords(_)
             | Modification::SetName(_)
@@ -1004,6 +1005,7 @@ fn layer_of(wanted: &Wanted, defining: bool) -> Option<Layer> {
         | Wanted::AddSubtype(_)
         | Wanted::R2051RemoveSubtype(_)
         | Wanted::SetCreatureTypes(_)
+        | Wanted::Cle2SetArtifactTypes(_)
         | Wanted::SetCreatureTypesOf(_)
         | Wanted::SetLandTypesNthChosen(_)
         | Wanted::SetLandTypes(_)
@@ -1244,8 +1246,8 @@ fn compute(state: &GameState) -> Layers {
 }
 
 /// A spell an effect names on the stack is changed by it like a permanent ("target spell becomes red"), and the change
-/// stays with the permanent it becomes (CR 400.7a, `effects::follow_spell`); a card an effect names in exile or a
-/// graveyard is changed by it while it stays there (it gains suspend, it gains flashback until end of turn).
+/// stays with the permanent it becomes (CR 400.7a, `effects::follow_spell`); a card an effect names in exile, a
+/// graveyard or a hand is changed by it while it stays there (it gains suspend, flashback until end of turn or foretell).
 fn hold_named(
     state: &GameState,
     registered: &[&ContinuousEffect],
@@ -1257,7 +1259,7 @@ fn hold_named(
                 if let Some(object) = state.object(reference.id).filter(|object| {
                     matches!(
                         object.zone(),
-                        Zone::Stack | Zone::Exile | Zone::Graveyard(_)
+                        Zone::Stack | Zone::Exile | Zone::Graveyard(_) | Zone::Hand(_)
                     ) && object.kind() != ObjectKind::Ability
                         && object.reference() == *reference
                 }) {

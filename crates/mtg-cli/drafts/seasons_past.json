@@ -11,15 +11,14 @@
           "Spell": {
             "effects": [
               {
-                "Search": {
-                  "zone": "Graveyard",
-                  "filter": [],
+                "Choose": {
+                  "from": { "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },
                   "count": {
                     "min": 0,
                     "max": { "Count": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] }
                   },
-                  "distinct": true,
-                  "as": "cards"
+                  "as": "cards",
+                  "differ": "DifferentManaValues"
                 }
               },
               { "Move": { "what": { "Bound": "cards" }, "to": "Hand" } },

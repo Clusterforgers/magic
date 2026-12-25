@@ -15,24 +15,34 @@
             "limit": "OncePerTurn",
             "effects": [
               {
-                "Continuous": {
-                  "affected": "This",
-                  "mods": [
+                "May": {
+                  "effects": [
                     {
-                      "SetPower": {
-                        "Sum": [
+                      "Continuous": {
+                        "affected": "This",
+                        "mods": [
                           {
-                            "Greatest": {
-                              "of": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
-                              "stat": "Power"
+                            "SetPower": {
+                              "Sum": [
+                                {
+                                  "Greatest": {
+                                    "of": [
+                                      { "Type": "Creature" },
+                                      "Other",
+                                      { "ControlledBy": "You" }
+                                    ],
+                                    "stat": "Power"
+                                  }
+                                },
+                                1
+                              ]
                             }
-                          },
-                          1
-                        ]
+                          }
+                        ],
+                        "duration": "UntilEndOfTurn"
                       }
                     }
-                  ],
-                  "duration": "UntilEndOfTurn"
+                  ]
                 }
               }
             ]

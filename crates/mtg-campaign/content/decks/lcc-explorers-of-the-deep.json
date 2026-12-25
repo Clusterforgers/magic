@@ -346,7 +346,7 @@
       "Enchantment": 7,
       "Instant": 9,
       "Land": 36,
-      "Sorcery": 6
+      "Sorcery": 7
     },
     "subtypes": {
       "Arcane": 1,
@@ -372,7 +372,7 @@
     },
     "tokens": 7,
     "counters": 18,
-    "graveyard": 2,
+    "graveyard": 3,
     "creature_commanders": 0
   }
 }

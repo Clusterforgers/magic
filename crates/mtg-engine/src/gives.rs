@@ -179,6 +179,7 @@ impl Gives {
             | Modification::AddSubtype(_)
             | Modification::R2051RemoveSubtype(_)
             | Modification::SetCreatureTypes(_)
+            | Modification::Cle2SetArtifactTypes(_)
             | Modification::SetLandTypes(_)
             | Modification::AddAllCreatureTypes => GivenRule::ChangeTypes,
             Modification::SetColors(_) | Modification::AddColors(_) => GivenRule::SetColors,

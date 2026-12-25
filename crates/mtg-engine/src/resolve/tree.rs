@@ -13,7 +13,7 @@ use mtg_cards::effect::Effect;
 use super::Next;
 
 /// The branch of a `RepeatEach` that stands for the start of its next pass: no effect of the body, the repeat itself.
-const NEXT_PASS: usize = 1;
+pub(super) const NEXT_PASS: usize = 1;
 
 /// Whether the position is the start of the next pass of a repeat, which holds a branch and no effect index.
 pub(crate) const fn is_next_pass(position: &[usize]) -> bool {
@@ -118,11 +118,8 @@ pub(crate) fn card_path(
     Some(path)
 }
 
-/// Whether `position` is inside a `Together` batch: in its body, not at the effect itself nor past it. The passes of a
-/// repeat over players who act at once are such a batch, the start of each next pass included (`mp4_player_batch`),
-/// unless a process done again and again holds them.
+/// Whether `position` is inside a `Together` batch: in its body, not at the effect itself nor past it.
 pub(crate) fn inside_together(root: &[Effect], chosen: &[usize], position: &[usize]) -> bool {
-    let mut repeated = false;
     let mut list = root;
     let mut path = position;
     while let Some((&index, rest)) = path.split_first() {
@@ -132,13 +129,8 @@ pub(crate) fn inside_together(root: &[Effect], chosen: &[usize], position: &[usi
         if rest.is_empty() {
             return false;
         }
-        if matches!(effect, Effect::Together { .. })
-            || !repeated && super::mp4_player_batch::passes_together(effect)
-        {
+        if matches!(effect, Effect::Together { .. }) {
             return true;
-        }
-        if matches!(effect, Effect::RepeatWhile { .. }) {
-            repeated = true;
         }
         let Some((&branch, deeper)) = rest.split_first() else {
             return false;

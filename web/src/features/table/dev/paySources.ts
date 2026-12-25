@@ -4,6 +4,7 @@
  * carry marks: restricted mana, life, energy, another permanent tapped, and green mana kept in the pool to the end of
  * the turn), and `?prompt=pay-lotus` (paying {1} with a Gilded Lotus of three mana in each colour, a Command Tower and
  * Sol Ring: rows of many options of several pips, and an overpayment whose extra mana floats; `pay-lotus-six` pays {6}),
+ * `?prompt=pay-creature-land` (a payment that needs Mutavault),
  * and `?prompt=pay-crowd` (60 more sources of every kind) and `pay-crowd-120`, a crowded board that must stay quick.
  */
 import type { PendingDecision } from '@/play/store'
@@ -156,6 +157,18 @@ const land = (name: string, produces: ManaType): Source => ({
   effect: `Add one ${produces.toLowerCase()} mana.`,
   options: (object) => [one(object, 0, produces)],
 })
+
+/** The sources of `pay-creature-land`: a land that is more than its mana, which the payment needs. */
+const VILLAGE: readonly Source[] = [
+  {
+    name: 'Mutavault',
+    types: ['Land'],
+    subtypes: [],
+    cost: '{T}',
+    effect: 'Add {C}.',
+    options: (object) => [{ ...one(object, 0, 'Colorless'), other_use: true }],
+  },
+]
 
 /** The kinds of source of a crowded board, in the order they repeat. */
 const CROWD_KINDS: readonly Source[] = [
@@ -350,3 +363,5 @@ export const payCrowdHugeTable = tableWith(crowdOf(120), true)
 export const payCrowd = payWith(crowdOf(60))
 /** Paying for Selesnya Evangel with the 120 sources of `pay-crowd-120`. */
 export const payCrowdHuge = payWith(crowdOf(120))
+export const payCreatureLandTable = tableWith(VILLAGE)
+export const payCreatureLand = payWith(VILLAGE, () => ({ counts: [0, 0, 0, 0, 0, 0] }), [{ Generic: 3 }])

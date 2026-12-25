@@ -93,7 +93,7 @@ export function withDoing(fixture: Fixture): Fixture {
 
   // Cards held in exile by a permanent.
   const angel = put(bo, 'Serra Angel', { zone: 'Exile' })
-  put(me, 'Banisher Priest', { exiled_with: [angel] })
+  edit(angel, { exiled_until: put(me, 'Banisher Priest', { exiled_with: [angel] }) })
   const imprinted = put(me, 'Counterspell', { zone: 'Exile' })
   put(me, 'Isochron Scepter', { exiled_with: [imprinted] })
 
@@ -136,7 +136,7 @@ export function withDoing(fixture: Fixture): Fixture {
   // A copy, and a creature that leaves at the end of the turn.
   const hoof = put(rival(1), 'Craterhoof Behemoth', { keywords: ['Haste'] })
   const clone = put(me, 'Craterhoof Behemoth', {
-    copy: { of: hoof },
+    copy: { of: hoof, printed: 'Clone', printed_identity: { oracle_id: realCard('Clone').oracle } },
     identity: { oracle_id: realCard('Clone').oracle },
     keywords: ['Haste'],
   })
@@ -234,7 +234,18 @@ export function withDoing(fixture: Fixture): Fixture {
       text: 'At the beginning of the next end step, sacrifice Emrakul, the Aeons Torn.',
       about: [eldrazi],
     },
-    { source: 'Silence', controller: me, duration: END },
+    {
+      source: 'Silence',
+      controller: me,
+      duration: END,
+      text: "Your opponents can't cast spells this turn.",
+    },
+    {
+      source: 'Fog',
+      controller: me,
+      duration: END,
+      text: 'Prevent all combat damage that would be dealt this turn.',
+    },
   ]
 
   const bearer = objects.find((object) => object.name === 'Banisher Priest')?.id

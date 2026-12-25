@@ -966,7 +966,7 @@ impl GameObject {
     }
 
     /// The card (or token) the permanent is, whatever it copies: of a merged permanent the topmost.
-    pub(crate) fn own_card(&self) -> &CardDefinition {
+    pub fn own_card(&self) -> &CardDefinition {
         match self.merged() {
             Some(merged) => merged.top().printed(),
             None => &self.def,

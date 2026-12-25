@@ -1,7 +1,7 @@
 {
   "oracle_id": "a37f8381-83a4-4b6b-8176-c90f6a61da74",
   "name": "Ratonhnhaké꞉ton",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Ratonhnhaké꞉ton",
@@ -17,9 +17,51 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 90, "end": 315 }
+          "Triggered": {
+            "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
+            "effects": [
+              {
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Assassin",
+                      "colors": ["Black"],
+                      "types": ["Creature"],
+                      "subtypes": ["Assassin"],
+                      "power": 1,
+                      "toughness": 1,
+                      "abilities": [{ "Keyword": "Menace" }]
+                    }
+                  },
+                  "as": "token"
+                }
+              },
+              {
+                "Reflexive": {
+                  "targets": [
+                    {
+                      "what": {
+                        "Object": [
+                          { "Subtype": "Equipment" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" }
+                        ]
+                      }
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "Move": {
+                        "what": { "Target": 0 },
+                        "to": { "Battlefield": {} },
+                        "as": "equipment"
+                      }
+                    },
+                    { "Attach": { "what": { "Bound": "equipment" }, "to": { "Bound": "token" } } }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

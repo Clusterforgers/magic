@@ -15,7 +15,7 @@
             "mods": [
               "LoseAbilities",
               { "SetColors": [] },
-              { "AddSubtype": "Food" },
+              { "Cle2SetArtifactTypes": ["Food"] },
               { "SetTypes": ["Artifact"] },
               {
                 "GrantAbility": {

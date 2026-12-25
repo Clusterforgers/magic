@@ -114,6 +114,7 @@ export function DevTableRoute() {
     counters,
     crowd,
     doing,
+    holds,
     standing,
     names,
     moments,
@@ -139,7 +140,7 @@ export function DevTableRoute() {
   const game = useMemo(() => {
     // The state cards compare with printed numbers that come from the fixture, unless real cards bring their own.
     if (states === true) setDetailFetcher(cards === 'real' ? (id) => cardsApi.get(id) : printedDetail)
-    if (doing === true) setDetailFetcher(doingDetail)
+    if (doing === true || holds === true) setDetailFetcher(doingDetail)
     // The Rooms scene answers for its own cards, so the doors are named without a server.
     if (prompt === 'priority-rooms') setDetailFetcher(roomDetail)
     return fixtureGame({
@@ -149,6 +150,7 @@ export function DevTableRoute() {
       counters,
       crowd,
       doing,
+      holds,
       standing,
       names,
       seats,
@@ -196,6 +198,7 @@ export function DevTableRoute() {
     counters,
     crowd,
     doing,
+    holds,
     standing,
     names,
     cards,
@@ -269,7 +272,7 @@ export function DevTableRoute() {
               ? roomsApi
               : moments === true
                 ? revealApi
-                : doing === true
+                : doing === true || holds === true
                   ? doingApi
                   : cardsApi
           }

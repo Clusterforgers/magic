@@ -58,7 +58,6 @@
             ]
           }
         },
-        { "Keyword": { "Ward": "{2}" } },
         {
           "Triggered": {
             "when": { "Chapter": { "number": 3 } },
@@ -87,7 +86,8 @@
               }
             ]
           }
-        }
+        },
+        { "Keyword": { "Ward": "{2}" } }
       ]
     }
   ]

@@ -33,16 +33,8 @@
               },
               { "Exile": { "what": { "Bound": "picked" }, "as": "exiled2" } },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled2" },
-                      "selector": [{ "Not": { "Type": "Land" } }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                "Reflexive": {
+                  "effects": [
                     {
                       "PutCounters": {
                         "on": {

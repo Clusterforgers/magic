@@ -256,9 +256,11 @@ fn wf25_removed_wordings(
 fn as_itself(ability: &Ability) -> Option<(Ability, Vec<&'static str>, bool)> {
     let mut value = value_of(ability)?;
     let body = value.get_mut("Triggered")?;
-    // The objects of a batch are "those creatures", one object only where the batch is about the attached permanent.
+    // The objects of a batch are "those creatures", one object only where the batch is about the attached permanent or
+    // about the damage each creature is dealt.
     if let Some(batch) = body.get("when").and_then(|when| when.get("Batch"))
         && !batch.to_string().contains(r#""to":"Attached""#)
+        && !clread12_each_dealt_damage(batch)
     {
         return None;
     }
@@ -288,6 +290,18 @@ fn as_itself(ability: &Ability) -> Option<(Ability, Vec<&'static str>, bool)> {
         return None;
     }
     Some((ability_of(&value).ok()?, swapped, itself))
+}
+
+/// Whether the batch is of the damage dealt to each object of a group by whatever deals it ("a creature is dealt damage"),
+/// one event of each.
+fn clread12_each_dealt_damage(batch: &Value) -> bool {
+    batch.get("DealsDamage").is_some_and(|damage| {
+        damage
+            .get("source")
+            .and_then(Value::as_array)
+            .is_none_or(Vec::is_empty)
+            && damage.pointer("/to/Each").is_some()
+    })
 }
 
 /// Whether a step of the verb acts on the card itself, at any depth.
@@ -579,6 +593,23 @@ pub(super) fn wf25_single_graveyard(
     let Targetable::Object(selector) = &**what else {
         return None;
     };
+    // "Two target cards from an opponent's graveyard": one opponent's, whichever.
+    let theirs = Pred::OwnedBy(Ref::Opponents);
+    if selector.0.contains(&Pred::In(ZoneKind::Graveyard))
+        && selector.0.contains(&theirs)
+        && !spec.bounds.is_one()
+    {
+        let mut cards = selector.clone();
+        cards.0.retain(|pred| *pred != theirs);
+        let text = written(&TargetSpec {
+            what: Targetable::Object(cards),
+            ..spec.clone()
+        })?;
+        return [" from a graveyard", " from graveyards"]
+            .iter()
+            .find_map(|graveyards| text.strip_suffix(graveyards))
+            .map(|cards| format!("{cards} from an opponent's graveyard"));
+    }
     // One graveyard of any player: a graveyard named by its owner is single already.
     if !selector.0.contains(&Pred::In(ZoneKind::Graveyard))
         || selector

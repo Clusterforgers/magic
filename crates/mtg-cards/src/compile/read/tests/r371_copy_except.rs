@@ -2,7 +2,7 @@
 use super::*;
 
 const JACE: &str = "When ~ enters, if ~ was kicked, create a token that's a copy of ~, except it's not legendary and its starting loyalty is 1.";
-const JACE_JSON: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"If":{"condition":"Kicked","then":[{"CreateToken":{"token":{"CopyOf":{"of":"This","except":[{"RemoveSupertype":"Legendary"},{"SetLoyalty":1}]}}}}]}}]}}"#;
+const JACE_JSON: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":"Kicked","effects":[{"CreateToken":{"token":{"CopyOf":{"of":"This","except":[{"RemoveSupertype":"Legendary"},{"SetLoyalty":1}]}}}}]}}"#;
 const RATADRABIK: &str = "Whenever another legendary creature you control dies, create a token that's a copy of that creature, except it's not legendary and it's a 2/2 black Zombie in addition to its other colors and types.";
 const RATADRABIK_JSON: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"Supertype":"Legendary"},"Other",{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"CreateToken":{"token":{"CopyOf":{"of":"Triggering","except":[{"RemoveSupertype":"Legendary"},{"SetPT":{"power":2,"toughness":2}},{"AddColors":["Black"]},{"AddSubtype":"Zombie"}]}}}}]}}"#;
 

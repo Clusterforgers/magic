@@ -15,7 +15,7 @@
                 "of": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
                 "except": [
                   { "SetTypes": ["Artifact"] },
-                  { "AddSubtype": "Vehicle" },
+                  { "Cle2SetArtifactTypes": ["Vehicle"] },
                   { "AddKeyword": { "Crew": 3 } }
                 ]
               }

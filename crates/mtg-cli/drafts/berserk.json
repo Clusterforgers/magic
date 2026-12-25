@@ -7,20 +7,7 @@
       "name": "Berserk",
       "oracle_fingerprint": "ba05bf3a83ab478b6607dfb8ddc0ff63",
       "abilities": [
-        {
-          "CastOnly": {
-            "condition": {
-              "Any": [
-                { "Step": "Upkeep" },
-                { "Step": "Draw" },
-                { "Step": "Main1" },
-                { "Step": "BeginCombat" },
-                { "Step": "DeclareAttackers" },
-                { "Step": "DeclareBlockers" }
-              ]
-            }
-          }
-        },
+        { "CastOnly": { "condition": "Cle2BeforeCombatDamage" } },
         {
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],

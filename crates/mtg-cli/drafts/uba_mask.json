@@ -10,7 +10,18 @@
         {
           "Replacement": {
             "when": { "Draw": { "who": "EachPlayer" } },
-            "by": { "Instead": [{ "ExileTop": { "who": "TriggeringPlayer", "as": "exiled" } }] }
+            "by": {
+              "Instead": [
+                { "ExileTop": { "who": "TriggeringPlayer", "as": "exiled" } },
+                {
+                  "Remember": {
+                    "what": { "Bound": "exiled" },
+                    "slot": "exiled",
+                    "per": "TriggeringPlayer"
+                  }
+                }
+              ]
+            }
           }
         },
         {
@@ -18,7 +29,7 @@
             "rule": {
               "MayCast": {
                 "who": "EachPlayer",
-                "what": [{ "ExiledWith": "This" }, { "ArrivedFrom": "Library" }],
+                "what": [{ "R114ExiledByThem": "This" }, { "ArrivedFrom": "Library" }],
                 "from": "Exile",
                 "play": true
               }

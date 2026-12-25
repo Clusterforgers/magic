@@ -101,7 +101,7 @@ const OPPONENTS_CREATURE: &str = r#"[{"Type":"Creature"},{"ControlledBy":"Oppone
 #[case::a_subtype_and_keyword_with_the_type(
     "You may have this creature enter as a copy of a creature an opponent controls, except it's a Vehicle artifact with crew 3 and it loses all other card types.",
     OPPONENTS_CREATURE,
-    r#"{"SetTypes":["Artifact"]},{"AddSubtype":"Vehicle"},{"AddKeyword":{"Crew":3}}"#
+    r#"{"SetTypes":["Artifact"]},{"Cle2SetArtifactTypes":["Vehicle"]},{"AddKeyword":{"Crew":3}}"#
 )]
 fn a_permanent_may_enter_as_a_copy_with_these_exceptions(
     #[case] text: &str,

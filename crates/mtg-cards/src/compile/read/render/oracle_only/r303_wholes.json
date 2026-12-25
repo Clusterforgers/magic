@@ -975,57 +975,8 @@
  [
   {
    "Spell": {
-    "effects": [
-     {
-      "Move": {
-       "as": "them",
-       "to": {
-        "Battlefield": {}
-       },
-       "what": {
-        "Target": 0
-       }
-      }
-     },
-     {
-      "If": {
-       "condition": {
-        "Compare": {
-         "left": "X",
-         "op": "Ge",
-         "right": 6
-        }
-       },
-       "then": [
-        {
-         "Continuous": {
-          "affected": {
-           "Bound": "them"
-          },
-          "duration": "Forever",
-          "mods": [
-           {
-            "AddType": "Creature"
-           },
-           {
-            "SetPT": {
-             "power": 4,
-             "toughness": 4
-            }
-           }
-          ]
-         }
-        }
-       ]
-      }
-     }
-    ],
     "targets": [
      {
-      "bounds": {
-       "max": "X",
-       "min": 0
-      },
       "what": {
        "Object": [
         {
@@ -1045,8 +996,8 @@
         },
         {
          "Compare": {
-          "op": "Le",
           "stat": "ManaValue",
+          "op": "Le",
           "to": "X"
          }
         },
@@ -1055,6 +1006,59 @@
         },
         {
          "OwnedBy": "You"
+        }
+       ]
+      },
+      "bounds": {
+       "min": 0,
+       "max": "X"
+      }
+     }
+    ],
+    "effects": [
+     {
+      "If": {
+       "condition": {
+        "Compare": {
+         "left": "X",
+         "op": "Ge",
+         "right": 6
+        }
+       },
+       "then": [
+        {
+         "Move": {
+          "what": {
+           "Target": 0
+          },
+          "to": {
+           "R6502BattlefieldAs": {
+            "becomes": [
+             {
+              "AddType": "Creature"
+             },
+             {
+              "SetPT": {
+               "power": 4,
+               "toughness": 4
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       ],
+       "otherwise": [
+        {
+         "Move": {
+          "what": {
+           "Target": 0
+          },
+          "to": {
+           "Battlefield": {}
+          }
+         }
         }
        ]
       }

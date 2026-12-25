@@ -117,7 +117,7 @@
   "textless": false,
   "booster": false,
   "story_spotlight": false,
-  "edhrec_rank": 16765,
+  "edhrec_rank": 16840,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/streets-of-new-capenna-commander",
@@ -125,10 +125,10 @@
   },
   "prices": {
     "usd": "0.48",
-    "usd_foil": "0.30",
+    "usd_foil": "0.32",
     "usd_etched": null,
-    "eur": "0.25",
-    "eur_foil": "0.18",
+    "eur": "0.24",
+    "eur_foil": "0.34",
     "tix": null
   },
   "related_uris": {

@@ -125,6 +125,7 @@ fn leaf_pred() -> impl Strategy<Value = Pred> {
         Just(Pred::Spell),
         Just(Pred::Ability(AbilityKind::Activated)),
         Just(Pred::Ability(AbilityKind::Triggered)),
+        Just(Pred::Ability(AbilityKind::Cle2Loyalty)),
         Just(Pred::Tapped),
         Just(Pred::Untapped),
         Just(Pred::EnteredThisTurn),
@@ -413,6 +414,7 @@ fn spend_on() -> impl Strategy<Value = SpendOn> {
         spend_filter().prop_map(SpendOn::Ability),
         Just(SpendOn::CostWithX),
         (spend_filter(), 1u32..3).prop_map(|(spell, count)| SpendOn::When(Box::new(WhenSpent {
+            abilities: count == 2,
             spell,
             effects: vec![Effect::Scry {
                 who: Ref::You,
@@ -881,6 +883,7 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
                     count,
                     reveal,
                     distinct: false,
+                    differ: None,
                     bind
                 }
             ),
@@ -1015,6 +1018,7 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
                 lasts,
                 when_spent: rider.map(|(spell, count)| {
                     Box::new(WhenSpent {
+                        abilities: false,
                         spell,
                         effects: vec![Effect::Scry {
                             who: Ref::You,

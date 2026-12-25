@@ -8,6 +8,12 @@ import type { MouseEvent } from 'react'
 /** How long after an answer a final Confirm takes no press, in ms: the second press of a double click falls inside. */
 export const CARRY_OVER = 300
 
+/** How long a final Confirm has stood before it takes a press, in ms: a press sooner was aimed at what stood there before. */
+export const SEEN = 150
+
+/** The longest a double click takes, in ms: a Confirm that comes later follows no press and waits for nothing. */
+const DOUBLE_CLICK = 500
+
 /** When the seat of each session last answered. */
 const answeredAt = new WeakMap<object, number>()
 
@@ -24,17 +30,22 @@ export function noteAnswer(session: object, paid = false): void {
 export const justPaid = (session: object): boolean =>
   performance.now() - (paidAt.get(session) ?? Number.NEGATIVE_INFINITY) < CARRY_OVER
 
-const left = (session: object): number =>
-  (answeredAt.get(session) ?? Number.NEGATIVE_INFINITY) + CARRY_OVER - performance.now()
+/** How long a Confirm that came at `shown` still waits, in ms. */
+const left = (session: object, shown: number): number => {
+  const answered = answeredAt.get(session) ?? Number.NEGATIVE_INFINITY
+  const seen = shown - answered < DOUBLE_CLICK ? shown + SEEN : Number.NEGATIVE_INFINITY
+  return Math.max(answered + CARRY_OVER, seen) - performance.now()
+}
 
 /** Whether a final Confirm that has just come still waits for the press before it to be over. */
 export function useCarryOver(session: object): boolean {
-  const [waiting, setWaiting] = useState(() => left(session) > 0)
+  const [shown] = useState(() => performance.now())
+  const [waiting, setWaiting] = useState(() => left(session, shown) > 0)
   useEffect(() => {
     if (!waiting) return undefined
-    const timer = setTimeout(() => setWaiting(false), Math.max(0, left(session)))
+    const timer = setTimeout(() => setWaiting(false), Math.max(0, left(session, shown)))
     return () => clearTimeout(timer)
-  }, [waiting, session])
+  }, [waiting, session, shown])
   return waiting
 }
 

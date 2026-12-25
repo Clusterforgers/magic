@@ -10,7 +10,7 @@ import { fixtureOf } from '@/test-utils/combatTable'
 import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from './Card'
 import type { CardSize } from './cardSize'
-import { counterLabels, counterName, counterWords, linkWords, loyaltyOf, statCounterOf } from './cardModel'
+import { counterChips, counterName, counterWords, linkWords, loyaltyOf, statCounterOf } from './cardModel'
 import type { StatCounter } from './cardModel'
 import { groupPermanents } from './group'
 
@@ -115,7 +115,7 @@ describe('attachments', () => {
       card({ id: 902, name: 'Bonesplitter', types: ['Artifact'] }),
     ])
     const cues = [...container.querySelectorAll('[data-slot="card-grant"]')].map((c) => c.textContent)
-    expect(cues).toEqual(['Pacifism', 'Bonesplitt.'])
+    expect(cues).toEqual(['Pacifism', 'Bonesplitter'])
     expect(screen.getByRole('button').getAttribute('aria-label')).toMatch(
       /Pacifism attached, Bonesplitter attached/,
     )
@@ -139,7 +139,7 @@ describe('the words', () => {
         ['+1/+1', 1],
       ],
     })
-    expect(counterLabels(walker)).toEqual(['+1/+1'])
+    expect(counterChips(walker).map((chip) => chip.key)).toEqual(['+1/+1'])
     expect(counterWords(walker)).toEqual(['loyalty 3', '1 +1/+1 counter'])
     expect(loyaltyOf(walker)).toBe(3)
     expect(loyaltyOf(card())).toBeNull()
@@ -190,7 +190,7 @@ describe('the words', () => {
   ])('%s', (_, over, stat, labels, words) => {
     const object = card(over)
     expect(statCounterOf(object)).toEqual(stat)
-    expect(counterLabels(object)).toEqual(labels)
+    expect(counterChips(object).map((chip) => chip.key)).toEqual(labels)
     expect(counterWords(object)).toEqual(words)
   })
 })

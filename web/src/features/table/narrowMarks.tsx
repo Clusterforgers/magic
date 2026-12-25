@@ -27,7 +27,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { CounterChip, StatusChip } from './cardModel'
+import type { StatusChip } from './cardModel'
+import { glyphPx } from './markLayout'
 import { PAYS_COST_BADGE, TARGETED_BADGE } from './prompt/costTarget'
 
 /** A mark drawn short: an icon, a glyph of at most `GLYPH_MAX` characters, or both; `words` says it in full. */
@@ -100,18 +101,6 @@ export function turnedMarks(chips: readonly StatusChip[]): StatusChip[] {
     .map(({ chip }) => chip)
 }
 
-const COUNTER_ICON: Partial<Record<string, LucideIcon>> = { shield: ShieldCheck }
-
-/** A counter chip as a glyph: "+2" for two +1/+1 counters, "−1" for a −1/−1, its symbol or icon and the count otherwise. */
-export function counterGlyph(chip: CounterChip): Glyph {
-  const words = `${chip.count} ${chip.key} ${chip.count === 1 ? 'counter' : 'counters'}`
-  const count = countText(chip.count)
-  if (chip.tone === 'up') return { icon: null, text: `+${count}`, words }
-  if (chip.tone === 'down') return { icon: null, text: `−${count}`, words }
-  if (chip.symbol !== chip.key) return { icon: null, text: `${chip.symbol}${count}`, words }
-  return { icon: COUNTER_ICON[chip.key] ?? CircleDot, text: count, words }
-}
-
 /** A link of the face (what it is on, who protects it) as an icon; the names stay in its words. */
 export function linkGlyph(kind: 'host' | 'protector', name: string): Glyph {
   return kind === 'host'
@@ -155,6 +144,11 @@ export function noteGlyph(label: string): Glyph {
   return { icon: text === '' ? Info : null, text, words: label }
 }
 
+/** The width in px of `GlyphMark` at a text size: its padding, its icon and its text. */
+export function signPx({ icon, text }: Glyph, fontPx: number): number {
+  return 4 + (icon === null ? 0 : 10) + (icon === null || text === '' ? 0 : 1) + (glyphPx(text) * fontPx) / 11
+}
+
 interface GlyphMarkProps {
   glyph: Glyph
   /** The mark's `data-slot`, as the wide face names it. */
@@ -176,7 +170,7 @@ export function GlyphMark({ glyph, slot, className, tone, quiet = false }: Glyph
       data-glyph
       title={glyph.words}
       className={cn(
-        'inline-flex h-4 shrink-0 items-center gap-px rounded-sm px-0.5 leading-none whitespace-nowrap tabular-nums',
+        'inline-flex h-4 shrink-0 items-center gap-px rounded-sm px-0.5 leading-none whitespace-nowrap',
         className,
       )}
     >

@@ -11,9 +11,7 @@
         {
           "Triggered": {
             "when": {
-              "SpellCast": {
-                "what": ["SingleTarget", { "Targeting": [{ "Type": "Creature" }, "Other"] }]
-              }
+              "SpellCast": { "what": [{ "R114TargetsOnlyOne": [{ "Type": "Creature" }, "Other"] }] }
             },
             "effects": [
               {

@@ -496,6 +496,7 @@ fn is_ability(seen: &Seen<'_>, kind: AbilityKind) -> bool {
                             AbilityKind::Activated,
                             Ability::Activated { .. } | Ability::Loyalty { .. }
                         )
+                        | (AbilityKind::Cle2Loyalty, Ability::Loyalty { .. })
                 )
             })
 }
@@ -1269,6 +1270,8 @@ impl<'a> Scope<'a> {
             .iter()
             .copied()
             .find(|s| s.id == reference.id && s.counter == reference.counter)?;
+        // A token that ceased to exist is still read as the token it was, printed subtypes included (CR 608.2h).
+        let live = self.state.source_object(reference.id);
         Some(Seen {
             owner: shot.owner,
             controller: shot.controller,
@@ -3833,6 +3836,16 @@ impl<'a> Scope<'a> {
         }
         let scanned = self.zones_of(of);
         for (at, pred) in of.0.iter().enumerate() {
+            if let Pred::AttachedTo(host) = pred {
+                let mut rest = of.clone();
+                rest.0.remove(at);
+                for read in self.cle2_attached_as_it_left(host)? {
+                    if !found.iter().any(|one| one.id == read.id) && self.selects(&rest, read)? {
+                        found.push(read);
+                    }
+                }
+                continue;
+            }
             let Pred::Is(named) = pred else {
                 continue;
             };
@@ -3862,6 +3875,30 @@ impl<'a> Scope<'a> {
             }
         }
         Ok(found)
+    }
+
+    /// What was attached to the hosts named that have left the battlefield, each as it was with that host, as far as
+    /// the snapshots hold it (CR 608.2h).
+    fn cle2_attached_as_it_left(&self, host: &Ref) -> Result<Vec<ObjectRef>, ResolveError> {
+        let mut held = Vec::new();
+        for named in self.objects(host)? {
+            let left = self.as_it_left(named);
+            let gone = self.state.object(left.id).is_none_or(|live| {
+                live.counter() != left.counter || live.zone() != Zone::Battlefield
+            });
+            let host = self
+                .snapshots
+                .iter()
+                .find(|shot| gone && shot.reference() == left && shot.zone == Zone::Battlefield);
+            for id in host.into_iter().flat_map(|shot| &shot.attachments) {
+                let was = self
+                    .snapshots
+                    .iter()
+                    .find(|shot| shot.id == *id && shot.zone == Zone::Battlefield);
+                held.extend(was.map(|shot| shot.reference()));
+            }
+        }
+        Ok(held)
     }
 
     fn stats(&self, of: &Selector, stat: StatKind) -> Result<Vec<i64>, ResolveError> {
@@ -4566,13 +4603,20 @@ impl<'a> Scope<'a> {
         matches!(self.entered_choice(), Some(Chosen::Word(chosen)) if chosen == word)
     }
 
-    /// Whether the turn is before its attackers are declared, or in combat after its blockers are declared.
+    /// Whether the turn is before its attackers are declared or before its combat damage, in the first of its combat
+    /// phases, or in combat after its blockers are declared.
     fn rmt1_moment(&self, condition: &Condition) -> bool {
-        let step = self.state.turn().step();
-        if *condition == Condition::BeforeAttackers {
-            step < crate::turn::Step::DeclareAttackers
-        } else {
-            self.in_combat() && step >= crate::turn::Step::DeclareBlockers
+        use crate::turn::Step;
+        let turn = self.state.turn();
+        let before = |first: Step, last: Step| {
+            turn.step() < first && !turn.cle2_has_begun(first) && !turn.cle2_has_begun(last)
+        };
+        match condition {
+            Condition::BeforeAttackers => before(Step::DeclareAttackers, Step::DeclareAttackers),
+            Condition::Cle2BeforeCombatDamage => {
+                before(Step::FirstStrikeDamage, Step::CombatDamage)
+            }
+            _ => self.in_combat() && turn.step() >= Step::DeclareBlockers,
         }
     }
 
@@ -4789,7 +4833,9 @@ impl<'a> Scope<'a> {
             Condition::Step(named) => {
                 crate::triggers::step_matches(*named, self.state.turn().step())
             }
-            Condition::BeforeAttackers | Condition::AfterBlockers => self.rmt1_moment(condition),
+            Condition::BeforeAttackers
+            | Condition::Cle2BeforeCombatDamage
+            | Condition::AfterBlockers => self.rmt1_moment(condition),
             Condition::InCombat => self.in_combat(),
             Condition::FirstCombat => self.in_combat() && self.state.turn().combats() == 1,
             Condition::FirstStep => !self.state.turn().step_began_again(),

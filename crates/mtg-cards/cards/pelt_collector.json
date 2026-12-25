@@ -26,20 +26,14 @@
                 }
               ]
             },
-            "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": { "Stat": { "of": "This", "stat": "Power" } },
-                      "op": "Lt",
-                      "right": { "Stat": { "of": "Triggering", "stat": "Power" } }
-                    }
-                  },
-                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
-                }
+            "if": {
+              "Compare": {
+                "left": { "Stat": { "of": "This", "stat": "Power" } },
+                "op": "Lt",
+                "right": { "Stat": { "of": "Triggering", "stat": "Power" } }
               }
-            ]
+            },
+            "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
           }
         },
         {

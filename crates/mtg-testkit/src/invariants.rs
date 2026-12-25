@@ -1254,7 +1254,11 @@ impl InvariantChecker {
                 ability,
                 origin,
             } => self.check_loyalty_activation(*player, *source, *ability, *origin),
-            Event::LifePaid { player, amount } => self.lose_life(*player, *amount, "life paid"),
+            Event::LifePaid {
+                player,
+                amount,
+                beyond,
+            } => self.lose_life(*player, amount.saturating_add(*beyond), "life paid"),
             Event::LifeLost { player, amount } => self.life_lost(*player, *amount),
             Event::LifeGained { player, amount } => {
                 self.change_life(*player, i64::from(*amount), "life gained")

@@ -26,14 +26,16 @@
         {
           "Triggered": {
             "when": {
-              "DealsDamage": {
-                "source": [],
-                "to": {
-                  "Each": [
-                    { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] },
-                    { "ControlledBy": "Opponents" },
-                    { "HasCounter": { "Other": "bounty" } }
-                  ]
+              "Batch": {
+                "DealsDamage": {
+                  "source": [],
+                  "to": {
+                    "Each": [
+                      { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] },
+                      { "ControlledBy": "Opponents" },
+                      { "HasCounter": { "Other": "bounty" } }
+                    ]
+                  }
                 }
               }
             },

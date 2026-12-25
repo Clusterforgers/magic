@@ -35,11 +35,12 @@ pub(super) fn damage_lost(
             Event::LifeLost {
                 player: who,
                 amount,
-            }
-            | Event::LifePaid {
+            } if *who == player => life.saturating_sub(wanted(*amount)),
+            Event::LifePaid {
                 player: who,
                 amount,
-            } if *who == player => life.saturating_sub(wanted(*amount)),
+                beyond,
+            } if *who == player => life.saturating_sub(wanted(amount.saturating_add(*beyond))),
             Event::LifeGained {
                 player: who,
                 amount,

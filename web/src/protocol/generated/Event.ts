@@ -434,7 +434,11 @@ player: PlayerId,
 /**
  * The life paid, at least 1.
  */
-amount: number, } } | { "CardDrawn": { 
+amount: number, 
+/**
+ * The life lost with the payment beyond its price, where a replacement effect made the loss a multiple.
+ */
+beyond?: number, } } | { "CardDrawn": { 
 /**
  * Who drew.
  */

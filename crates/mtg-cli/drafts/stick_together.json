@@ -72,28 +72,29 @@
                       }
                     },
                     {
-                      "Sacrifice": {
-                        "who": { "Bound": "player" },
-                        "filter": [
-                          { "Type": "Creature" },
-                          { "Not": { "Is": { "Bound": "cleric" } } },
-                          { "Not": { "Is": { "Bound": "rogue" } } },
-                          { "Not": { "Is": { "Bound": "warrior" } } },
-                          { "Not": { "Is": { "Bound": "wizard" } } }
-                        ],
-                        "count": {
-                          "Count": [
-                            { "Type": "Creature" },
-                            { "ControlledBy": { "Bound": "player" } },
-                            { "Not": { "Is": { "Bound": "cleric" } } },
-                            { "Not": { "Is": { "Bound": "rogue" } } },
-                            { "Not": { "Is": { "Bound": "warrior" } } },
-                            { "Not": { "Is": { "Bound": "wizard" } } }
+                      "Bind": {
+                        "what": {
+                          "Union": [
+                            { "Bound": "cleric" },
+                            { "Bound": "rogue" },
+                            { "Bound": "warrior" },
+                            { "Bound": "wizard" }
                           ]
-                        }
+                        },
+                        "as": "party",
+                        "adds": true
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Sacrifice": {
+                  "who": "EachPlayer",
+                  "filter": [{ "Type": "Creature" }, { "Not": { "Is": { "Bound": "party" } } }],
+                  "count": {
+                    "Count": [{ "Type": "Creature" }, { "Not": { "Is": { "Bound": "party" } } }]
+                  }
                 }
               }
             ]

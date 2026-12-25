@@ -1,0 +1,134 @@
+=== Syncopate paid for: the exile ends with it, a later counter puts the spell into the graveyard
+players 2
+bf 0 Island*4; Mountain
+bf 1 Island*4
+hand 0 Lightning Bolt
+hand 1 Syncopate; Counterspell
+do
+cast Lightning Bolt > p1
+pass
+cast Syncopate
+num 1
+target stack:Lightning Bolt
+pass
+pass
+y
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+zone gy 0 Lightning Bolt
+zone exile
+=== Syncopate not paid for exiles the spell
+players 3
+bf 0 Mountain
+bf 1 Island*2
+hand 0 Lightning Bolt
+hand 1 Syncopate
+do
+cast Lightning Bolt > p1
+pass
+cast Syncopate
+num 1
+target stack:Lightning Bolt
+pass
+pass
+pass
+n
+settle
+zone exile Lightning Bolt
+life 1 20
+=== Hateful Eidolon counts the Auras its controller controlled, not an opponent's on the same creature
+players 3
+bf 0 Hateful Eidolon; Grizzly Bears; Mountain*2
+bf 0 Holy Strength !a0.1; Pacifism !a0.1
+bf 1 Holy Strength !a0.1; Pacifism !a0.1
+hand 0 Lightning Bolt; Lightning Bolt
+lib 0 Swamp*5
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Holy Strength; Pacifism; Lightning Bolt; Lightning Bolt
+size hand 0 2
+=== Hateful Eidolon counts a Role token, which is no card in a graveyard
+players 2
+bf 0 Hateful Eidolon; Grizzly Bears; Mountain*2
+hand 0 Monstrous Rage; Lightning Bolt
+lib 0 Swamp*5
+do
+cast Monstrous Rage > Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Monstrous Rage; Lightning Bolt
+size hand 0 1
+=== Hateful Eidolon counts the Auras on itself as it dies with them
+players 2
+bf 0 Hateful Eidolon; Holy Strength !a0.0; Mountain*2
+hand 0 Lightning Bolt; Lightning Bolt
+lib 0 Swamp*5
+do
+cast Lightning Bolt > Hateful Eidolon
+settle
+cast Lightning Bolt > Hateful Eidolon
+settle
+size hand 0 1
+=== Vesuvan Duplimancy copies the target as it last was after it died in response
+players 2
+bf 0 Vesuvan Duplimancy; Grizzly Bears; Forest
+bf 1 Mountain
+hand 0 Giant Growth
+hand 1 Lightning Bolt
+do
+cast Giant Growth > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Grizzly Bears; Giant Growth
+=== Vesuvan Duplimancy: the spell countered in response still makes the token
+players 3
+bf 0 Vesuvan Duplimancy; Grizzly Bears; Forest
+bf 1 Island*2
+hand 0 Giant Growth
+hand 1 Counterspell
+do
+cast Giant Growth > Grizzly Bears
+pass
+cast Counterspell > stack:Giant Growth
+settle
+count 0 Grizzly Bears 2
+=== Kaalia of the Vast: the creature attacks the opponent Kaalia attacks, nobody asks which
+players 4
+bf 0 Kaalia of the Vast
+hand 0 Platinum Angel
+do
+until Att
+attack Kaalia of the Vast>2
+settle
+y
+settle
+count 0 Platinum Angel 1
+until EndC
+life 2 14
+life 1 20
+life 3 20
+=== Threats Undetected finds creatures of different powers, a power once
+players 3
+bf 0 Forest*3
+hand 0 Threats Undetected
+lib 0 Grizzly Bears*2; Memnite; Colossal Dreadmaw; Forest
+do
+cast Threats Undetected
+pass
+pass
+pass
+refuse cards Grizzly Bears; Grizzly Bears; Memnite
+cards Grizzly Bears; Memnite; Colossal Dreadmaw
+opt 1
+ask choose-cards 2
+cards Memnite; Grizzly Bears
+settle
+zone hand 0 Colossal Dreadmaw
+size lib 0 4

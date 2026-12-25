@@ -1,5 +1,5 @@
 // Goal: `?doing=1` shows what resolved abilities leave behind on real cards at every seat count and size of card, as pictures and as text faces: each state has its mark on the card and the same words in the card's spoken name and its preview, a player's marks stand at their name, the top bar lists what lasts or waits, equal-looking tokens that differ are apart, no mark hides behind a count, and a table without any of it draws none.
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { resetImageChoice, setImageChoice } from '@/features/cards/imageSetting'
 import { must } from '@/test-utils/batches'
@@ -53,8 +53,11 @@ describe('the table of what cards are doing', () => {
     renderTable({ fixture: scene(2) })
     for (const [name, words] of STATES) {
       act(() => cardOf(name).focus())
-      const now = within(screen.getByTestId('card-preview')).getByRole('list', { name: 'Right now' })
-      expect(now.textContent, name).toContain(words)
+      const preview = screen.getByTestId('card-preview')
+      const first = [...preview.querySelectorAll('[data-slot="preview-holds"], [data-slot="preview-doing"]')]
+      // A tile writes what ties the card and its name on lines of their own.
+      const text = first.map((part) => part.textContent).join('\n')
+      expect(text, name).toContain(words.replace(/^Exiled with it: /, 'Exiled with it'))
     }
   })
 
@@ -68,12 +71,13 @@ describe('the table of what cards are doing', () => {
 
   it('lists what lasts and waits in the top bar, with what it does and until when', () => {
     renderTable({ fixture: scene(2) })
-    fireEvent.click(screen.getByRole('button', { name: 'On the table: Night, 2 in effect' }))
+    fireEvent.click(screen.getByRole('button', { name: 'On the table: Night, 3 in effect' }))
     const list = screen.getByRole('list', { name: 'In effect now' })
     const text = list.textContent
     expect(text).toContain('Night')
     expect(text).toContain('At the beginning of the next end step, sacrifice Emrakul, the Aeons Torn.')
-    expect(text).toMatch(/Bo can't cast spells.*Lasts until end of turn\./)
+    expect(text).toMatch(/SilenceyoursUntil end of turnBo can't cast spells\./)
+    expect(text).toContain('Prevent all combat damage that would be dealt this turn.')
   })
 
   it.each([2, 4])('marks the monarch and the initiative at one seat each (%i seats)', (seats) => {

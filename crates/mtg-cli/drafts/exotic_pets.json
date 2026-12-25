@@ -26,6 +26,14 @@
                   "count": 2,
                   "as": "fish"
                 }
+              },
+              {
+                "PutCountersOf": {
+                  "on": { "Bound": "fish" },
+                  "of": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "each": 1,
+                  "per_kind": "Cle2OnOneOfThem"
+                }
               }
             ]
           }

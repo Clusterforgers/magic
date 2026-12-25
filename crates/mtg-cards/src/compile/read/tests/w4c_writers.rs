@@ -14,7 +14,7 @@ fn written(json: &str, clause: &str) -> bool {
 }
 
 const SOULHERDER: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"},"Other"]}}],"effects":[{"May":{"effects":[{"Exile":{"what":{"Target":0}}},{"Move":{"what":{"Target":0},"to":{"Battlefield":{}}}}]}}]}}"#;
-const KAALIA: &str = r#"{"Triggered":{"when":{"AttacksPlayer":{"what":["This"],"at":"Opponents"}},"effects":[{"May":{"effects":[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"AnyOf":[{"Subtype":"Angel"},{"Subtype":"Demon"},{"Subtype":"Dragon"}]},{"Type":"Creature"}]},"as":"c"}},{"Move":{"what":{"Bound":"c"},"to":{"Battlefield":{"tapped":true}}}},{"JoinAttack":{"what":{"Bound":"c"},"against":"Defending"}}]}}]}}"#;
+const KAALIA: &str = r#"{"Triggered":{"when":{"AttacksPlayer":{"what":["This"],"at":"Opponents"}},"effects":[{"May":{"effects":[{"Choose":{"from":{"Each":[{"In":"Hand"},{"OwnedBy":"You"},{"AnyOf":[{"Subtype":"Angel"},{"Subtype":"Demon"},{"Subtype":"Dragon"}]},{"Type":"Creature"}]},"as":"c"}},{"Move":{"what":{"Bound":"c"},"to":{"Battlefield":{"tapped":true}}}},{"JoinAttack":{"what":{"Bound":"c"},"against":"Against"}}]}}]}}"#;
 const BRASS: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}},"targets":[{"what":{"Object":[{"Subtype":"Pirate"},{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]}}],"effects":[{"May":{"effects":[{"Move":{"what":{"Target":0},"to":{"Battlefield":{"counters":[[{"Other":"finality"},1]]}}}},{"Continuous":{"affected":{"Target":0},"mods":[{"SetPT":{"power":4,"toughness":4}}],"duration":"Forever"}},{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]}}]}}"#;
 const MAP: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Land"},{"ControlledBy":"Opponents"}],"to":"Battlefield"}},"effects":[{"May":{"effects":[{"Choose":{"from":{"Each":[{"Type":"Land"},{"In":"Hand"},{"OwnedBy":"You"}]},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{}}}}]}}]}}"#;
 const TILLER: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"HasCounter":"-1/-1"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"May":{"effects":[{"Choose":{"from":{"Each":[{"Type":"Land"},{"OwnedBy":"You"},{"AnyOf":[{"In":"Hand"},{"In":"Graveyard"}]}]},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}"#;
@@ -99,11 +99,16 @@ fn writes_the_printed_wording(#[case] json: &str, #[case] clause: &str) {
 )]
 #[case::kaalia_not_attacking(
     KAALIA,
-    ",{\"JoinAttack\":{\"what\":{\"Bound\":\"c\"},\"against\":\"Defending\"}}",
+    ",{\"JoinAttack\":{\"what\":{\"Bound\":\"c\"},\"against\":\"Against\"}}",
     "",
     "attacking"
 )]
-#[case::kaalia_attacking_whom_you_choose(KAALIA, ",\"against\":\"Defending\"", "", "attacking")]
+#[case::cle2_kaalia_attacking_anyone(
+    KAALIA,
+    ",\"against\":\"Against\"",
+    "",
+    "attacking that opponent"
+)]
 #[case::brass_other_size(
     BRASS,
     "\"power\":4,\"toughness\":4",

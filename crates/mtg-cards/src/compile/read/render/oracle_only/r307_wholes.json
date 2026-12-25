@@ -97,17 +97,19 @@
      }
     ],
     "when": {
-     "DealsDamage": {
-      "source": [],
-      "to": {
-       "Each": [
-        {
-         "Subtype": "Dinosaur"
-        },
-        {
-         "ControlledBy": "You"
-        }
-       ]
+     "Batch": {
+      "DealsDamage": {
+       "source": [],
+       "to": {
+        "Each": [
+         {
+          "Subtype": "Dinosaur"
+         },
+         {
+          "ControlledBy": "You"
+         }
+        ]
+       }
       }
      }
     }
@@ -161,17 +163,19 @@
      }
     ],
     "when": {
-     "DealsDamage": {
-      "source": [],
-      "to": {
-       "Each": [
-        {
-         "Subtype": "Dragon"
-        },
-        {
-         "ControlledBy": "You"
-        }
-       ]
+     "Batch": {
+      "DealsDamage": {
+       "source": [],
+       "to": {
+        "Each": [
+         {
+          "Subtype": "Dragon"
+         },
+         {
+          "ControlledBy": "You"
+         }
+        ]
+       }
       }
      }
     }

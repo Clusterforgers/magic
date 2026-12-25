@@ -247,14 +247,7 @@ export function statCounterOf(object: ObjectView): StatCounter | null {
 const inStatBox = (object: ObjectView, kind: CounterKind): boolean =>
   kind === 'loyalty' || (isDefense(kind) && object.types.includes('Battle'))
 
-/** The counters a face shows as badges, such as "+1/+1 ×2" and "charge"; loyalty and a battle's defense are not among them. */
-export function counterLabels(object: ObjectView): string[] {
-  return countersOf(object)
-    .filter(([kind]) => !inStatBox(object, kind))
-    .map(([kind, count]) => (count === 1 ? counterName(kind) : `${counterName(kind)} ×${count}`))
-}
-
-/** A counter as a small chip on a picture: the kind's symbol and how many, tinted for the kinds that move power and toughness. */
+/** A counter as a mark on a card (`counterMarks.ts` writes it): the kind's symbol and how many, tinted for the kinds that move power and toughness. */
 export interface CounterChip {
   key: string
   /** The kind's symbol: "+1/+1", "−1/−1", a skull for poison, a bolt for charge, else its name. */
@@ -268,6 +261,7 @@ const COUNTER_SYMBOL: Partial<Record<string, string>> = {
   '-1/-1': '−1/−1',
   poison: '☠',
   charge: '⚡',
+  shield: 'shld',
 }
 
 /** The counters of a permanent as chips, loyalty and a battle's defense left to the stat box. */
@@ -412,7 +406,8 @@ export function statusChips(object: ObjectView, role: CombatRole | null): Status
   if (role === 'blocking') add('role', 'Blocking')
   if (object.face_down === true) add('identity', 'Face down')
   if (showsBackFace(object)) add('identity', 'Back face')
-  if (object.copy !== undefined) add('identity', 'Copy')
+  // A card that is a copy says what it was (`doing.ts`); a token is only a copy.
+  if (object.copy !== undefined && object.copy.printed === undefined) add('identity', 'Copy')
   if (mergedCount(object) > 1) add('identity', `Merged ×${mergedCount(object)}`)
   if (state?.phased_out === true) add('identity', 'Phased out')
   if (state?.exerted === true) add('identity', 'Exerted')

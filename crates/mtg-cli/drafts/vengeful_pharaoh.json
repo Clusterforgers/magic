@@ -12,12 +12,14 @@
           "Triggered": {
             "when": {
               "AnyOf": [
-                { "DealsDamage": { "source": [], "to": "You", "combat": true } },
+                { "Batch": { "DealsDamage": { "source": [], "to": "You", "combat": true } } },
                 {
-                  "DealsDamage": {
-                    "source": [],
-                    "to": { "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "You" }] },
-                    "combat": true
+                  "Batch": {
+                    "DealsDamage": {
+                      "source": [],
+                      "to": { "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "You" }] },
+                      "combat": true
+                    }
                   }
                 }
               ]

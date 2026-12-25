@@ -48,6 +48,7 @@ pub fn tutor(name: &str) -> Arc<CardDefinition> {
                         count: Bounds::default(),
                         reveal: false,
                         distinct: false,
+                        differ: None,
                         bind: "found".into(),
                     },
                     Effect::Shuffle { who: Ref::You },

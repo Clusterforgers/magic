@@ -15,21 +15,15 @@
                 "to": "Battlefield"
               }
             },
-            "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "Triggering",
-                      "selector": [{ "HasCounter": { "Other": "oil" } }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "PutCounters": { "on": "Triggering", "counter": { "Other": "oil" } } }]
-                }
+            "if": {
+              "CountOf": {
+                "subject": "Triggering",
+                "selector": [{ "HasCounter": { "Other": "oil" } }],
+                "op": "Ge",
+                "right": 1
               }
-            ]
+            },
+            "effects": [{ "PutCounters": { "on": "Triggering", "counter": { "Other": "oil" } } }]
           }
         },
         {

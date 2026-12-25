@@ -7,6 +7,9 @@ use super::clx_groups::{counter, stat_word};
 use super::clx_text::Place;
 use super::clx_toward::Script;
 
+/// What stands among the bound amounts for an event of damage.
+pub(super) const HURT: &str = "?damage";
+
 /// The words of the numbers up to twenty.
 const NUMBERS: [&str; 21] = [
     "zero",
@@ -42,6 +45,17 @@ impl Script<'_> {
                 .flatten()
                 .filter_map(|word| self.lit(place, &word))
                 .collect();
+        }
+        // "Twice X", "three times X".
+        if let Some(times) = amount.get("Times").filter(|times| times["of"] == "X") {
+            let words: &[&str] = match times["by"].as_i64() {
+                Some(2) => &["twice"],
+                Some(3) => &["three times"],
+                _ => &[],
+            };
+            if let Some(on) = words.iter().find_map(|words| self.lit(place, words)) {
+                return self.number(&times["of"], &on);
+            }
         }
         let Some(mut on) = self.lit(place, "x") else {
             return Vec::new();
@@ -83,6 +97,9 @@ impl Script<'_> {
             return self.number(amount, place);
         }
         let mut found = Vec::new();
+        if amount == "Triggering" && place.lets.iter().any(|(name, _)| name == HURT) {
+            found.extend(self.lit(place, "that damage"));
+        }
         if let Some(sel) = amount.get("Count").and_then(Value::as_array) {
             if let Some(on) = self.lit(place, "the number of") {
                 found.extend(self.group(sel, true, &on).into_iter().map(|(on, _)| on));
@@ -136,9 +153,13 @@ impl Script<'_> {
             }
         } else if let Some(times) = amount.get("Times") {
             if let Some(fields) = Self::fields(times, &["by", "of"])
-                && fields.get("by") == Some(&json!(2))
+                && let Some(words) = match fields.get("by").and_then(Value::as_i64) {
+                    Some(2) => Some("twice"),
+                    Some(3) => Some("three times"),
+                    _ => None,
+                }
                 && let Some(of) = fields.get("of")
-                && let Some(on) = self.lit(place, "twice")
+                && let Some(on) = self.lit(place, words)
             {
                 found.extend(self.amount(of, &on));
             }
@@ -154,6 +175,26 @@ impl Script<'_> {
             };
             for on in self.amount(of, &on) {
                 found.extend(self.lit(&on, way));
+            }
+        }
+        if let Some(fields) = amount
+            .get("Total")
+            .and_then(|total| Self::fields(total, &["of", "stat"]))
+            && let (Some(name), Some(stat)) = (
+                fields.get("of").and_then(everywhere),
+                fields.get("stat").and_then(stat_word),
+            )
+            && let Some(index) = place.find(super::clx_names::plain(name), true)
+        {
+            // The one card named, wherever it is: "that card's mana value".
+            if place.said[index].many {
+                if let Some(on) = self.lit(place, &format!("the total {stat} of")) {
+                    found.extend(Self::places(self.object(name, &on)));
+                }
+            } else {
+                for on in self.owner(name, place) {
+                    found.extend(self.lit(&on, stat));
+                }
             }
         }
         for (key, words) in [("Greatest", "the greatest"), ("Total", "the total")] {
@@ -188,6 +229,7 @@ impl Script<'_> {
         {
             found.extend(self.amount(value, place));
         }
+        found.extend(self.measured(amount, place));
         if found.is_empty() {
             let frame = json!({ "GainLife": { "amount": amount } });
             found = self.leaf_after(&frame, &["you", "gain", "life", "equal", "to"], place);
@@ -216,6 +258,7 @@ impl Script<'_> {
                 Some(word.to_owned())
             })
             .collect();
+        found.extend(plain_keyword(keyword));
         found.sort();
         found.dedup();
         found
@@ -309,6 +352,7 @@ impl Script<'_> {
             }
             found.extend(places);
         }
+        found.extend(self.told_condition(condition, place));
         let frame = json!({ "If": { "condition": condition, "then": [{ "Proliferate": {} }] } });
         found.extend(self.leaf_between(&frame, &["if"], &[",", "proliferate"], place));
         found.extend(self.leaf_between(&frame, &["proliferate", "if"], &[], place));
@@ -349,6 +393,14 @@ impl Script<'_> {
 
     /// "It's a creature", "that card was red", "~ isn't tapped".
     fn is_a(&self, subject: &Value, sel: &[Value], yes: bool, place: &Place) -> Vec<Place> {
+        // A face-down permanent is a creature whatever card lies under it: its kind says nothing of the card.
+        let hidden = self.words.iter().any(|word| word == "face-down");
+        if hidden
+            && sel.iter().any(|item| item.get("Type").is_some())
+            && self.words.iter().any(|word| word == "card")
+        {
+            return Vec::new();
+        }
         let mut starts: Vec<Place> = Vec::new();
         let short = if yes {
             &["it's"][..]
@@ -385,12 +437,34 @@ impl Script<'_> {
                 found.extend(self.lit(&on, words));
             }
         }
+        found.extend(self.has_it(subject, sel, yes, place));
+        // The kind it was named by is no word of its own: "that creature is red".
+        let named: Vec<Value> = match place.find(super::clx_names::plain(subject), true) {
+            Some(at) => sel
+                .iter()
+                .filter(|item| {
+                    let kind = item.get("Type").and_then(Value::as_str);
+                    let nouns = &place.said[at].nouns;
+                    !kind.is_some_and(|kind| nouns.contains(&kind.to_lowercase()))
+                })
+                .cloned()
+                .collect(),
+            None => Vec::new(),
+        };
+        if let [one] = named.as_slice()
+            && sel.len() > 1
+        {
+            for on in &starts {
+                found.extend(self.adjective_alone(one, on));
+            }
+        }
         for on in starts {
             // The noun alone: "a creature card" of a card, "a creature" of a permanent; an adjective alone.
             for (on, _) in self.one_of(sel, false, &on) {
                 found.push(on);
             }
-            for extra in [json!({ "In": "Graveyard" }), json!({ "In": "Exile" })] {
+            for zone in ["Pile", "Graveyard", "Exile"] {
+                let extra = json!({ "In": zone });
                 let mut card: Vec<Value> = sel.to_vec();
                 if card.iter().any(|item| item.get("In").is_some()) {
                     continue;
@@ -452,6 +526,16 @@ impl Script<'_> {
             return found;
         };
         let who = &sel[at]["ControlledBy"];
+        if who == "Opponents" && op == "Eq" && right == &json!(0) {
+            let mut rest = sel.to_vec();
+            rest.remove(at);
+            if let Some(on) = self.lit(place, "your opponents control no") {
+                found.extend(self.group(&rest, true, &on).into_iter().map(|(on, _)| on));
+            }
+            if let Some(on) = self.lit(place, "no opponent controls") {
+                found.extend(self.one_of(&rest, false, &on).into_iter().map(|(on, _)| on));
+            }
+        }
         // One of several opponents who control some is not all of them together.
         if who == "Opponents" || who == "EachPlayer" {
             return found;
@@ -507,9 +591,37 @@ impl Script<'_> {
     }
 }
 
+/// The words of a keyword that is a name alone, or a name and a number: "first strike", "toxic 1".
+fn plain_keyword(keyword: &Value) -> Option<String> {
+    let (name, number) = match (keyword.as_str(), super::clx_steps::entry(keyword)) {
+        (Some(name), _) => (name, None),
+        (None, Some((name @ ("Toxic" | "Annihilator" | "Bushido" | "Rampage"), number))) => {
+            (name, Some(number.as_u64()?))
+        }
+        _ => return None,
+    };
+    let mut words = String::new();
+    for letter in name.chars() {
+        if letter.is_uppercase() && !words.is_empty() {
+            words.push(' ');
+        }
+        words.extend(letter.to_lowercase());
+    }
+    if let Some(number) = number {
+        words.push(' ');
+        words.push_str(&number.to_string());
+    }
+    Some(words)
+}
+
 /// The name whose cards an amount counts, wherever they are by now: as many as the step moved.
 pub(super) fn moved(amount: &Value) -> Option<&str> {
-    let sel = amount.get("Count")?.as_array()?;
+    everywhere(amount.get("Count")?)?.get("Bound")?.as_str()
+}
+
+/// The name of the cards a selector takes wherever they are by now.
+fn everywhere(sel: &Value) -> Option<&Value> {
+    let sel = sel.as_array()?;
     let [one, zones] = sel.as_slice() else {
         return None;
     };
@@ -518,5 +630,5 @@ pub(super) fn moved(amount: &Value) -> Option<&str> {
         { "In": "Graveyard" }, { "In": "Exile" }, { "In": "Stack" }
     ] });
     let all = *zones == everywhere;
-    all.then_some(one.get("Is")?.get("Bound")?.as_str()?)
+    all.then_some(one.get("Is")?)
 }

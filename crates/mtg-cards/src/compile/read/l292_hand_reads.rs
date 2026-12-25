@@ -146,7 +146,7 @@ pub(super) fn l292_per_kind_text(
                 .to_owned()
         }),
         // Worded whole by the r61-02 table.
-        PerKind::May => None,
+        PerKind::May | PerKind::Cle2OnOneOfThem => None,
     }
 }
 

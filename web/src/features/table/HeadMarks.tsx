@@ -4,7 +4,9 @@ import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
 import { counterChips, statusChips } from './cardModel'
 import { ByHandMark } from './manual/ByHand'
-import { GlyphMark, counterGlyph, statusGlyph } from './narrowMarks'
+import { counterMarks } from './counterMarks'
+import { useDrawnWidth } from './ImageFace'
+import { GlyphMark, statusGlyph } from './narrowMarks'
 
 interface HeadMarksProps {
   /** The covered card. */
@@ -15,8 +17,9 @@ interface HeadMarksProps {
   children?: ReactNode
 }
 
-// More counters than this leave no name on the one line in view.
-const MOST_COUNTERS = 1
+// The share of the line that a counter may take, and the least px that hold one: the rest is for the name.
+const COUNTER_SHARE = 0.5
+const COUNTER_PX = 36
 
 /**
  * What a card says while another lies over all but its name line (`data-covered`): tapped, a counter, played by hand
@@ -25,9 +28,16 @@ const MOST_COUNTERS = 1
  */
 export function HeadMarks({ id, count = 1, children }: HeadMarksProps) {
   const object = usePlay((state) => state.objectsById[id])
+  const width = useDrawnWidth('compact', true)
   if (object === undefined) return null
   const tapped = statusChips(object, null).find((chip) => chip.kind === 'tapped')
-  const counters = counterChips(object).slice(0, MOST_COUNTERS)
+  // One place: the kind that matters most, and that it is not alone.
+  const counters = counterMarks(counterChips(object), {
+    span: Math.max(COUNTER_PX, width * COUNTER_SHARE),
+    rows: 1,
+    fontPx: 12,
+    single: true,
+  })
   return (
     <span
       aria-hidden="true"
@@ -36,15 +46,16 @@ export function HeadMarks({ id, count = 1, children }: HeadMarksProps) {
     >
       {children}
       <ByHandMark object={object} spot="head" compact text="text-xs" />
-      {counters.map((chip) => (
-        <GlyphMark
-          key={chip.key}
-          glyph={counterGlyph(chip)}
-          slot="head-counter"
-          tone={chip.tone}
-          quiet
-          className="border border-foreground bg-background text-xs font-semibold text-foreground"
-        />
+      {counters.map((mark) => (
+        <span
+          key={mark.key}
+          data-slot="head-counter"
+          data-tone={mark.tone}
+          title={mark.words}
+          className="h-4 shrink-0 rounded-sm bg-background px-1 text-xs font-semibold whitespace-nowrap text-foreground ring-1 ring-foreground ring-inset"
+        >
+          {mark.text}
+        </span>
       ))}
       {tapped === undefined && count < 2 ? null : (
         <span

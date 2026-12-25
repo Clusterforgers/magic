@@ -73,19 +73,13 @@
                       "Choose": {
                         "from": {
                           "Each": [
+                            { "Type": "Creature" },
                             {
                               "AnyOf": [
                                 { "Subtype": "Kraken" },
                                 { "Subtype": "Leviathan" },
                                 { "Subtype": "Octopus" },
-                                {
-                                  "Not": {
-                                    "AnyOf": [
-                                      { "Not": { "Type": "Creature" } },
-                                      { "Not": { "Subtype": "Serpent" } }
-                                    ]
-                                  }
-                                }
+                                { "Subtype": "Serpent" }
                               ]
                             },
                             { "In": "Hand" },

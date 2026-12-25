@@ -2,7 +2,7 @@
 //! engine's modifiers (`mtg_engine::modifiers`) worded, and identical ones from sources of one name added together.
 
 use mtg_cards::ability::{Ability, CostChange};
-use mtg_cards::effect::{Destination, Effect};
+use mtg_cards::effect::{Destination, Effect, branches};
 use mtg_cards::modify::{Attacked, Duration};
 use mtg_cards::read::duration_wording;
 use mtg_cards::refs::{Pred, Ref};
@@ -17,6 +17,7 @@ use mtg_engine::object::{GameObject, ObjectKind};
 use mtg_engine::rules::{PlayerEffect, player_effect_sources};
 use mtg_engine::standing::{PlaySource, lasting, plays_from_exile};
 use mtg_engine::state::GameState;
+use mtg_engine::triggers::effect_words;
 use mtg_engine::zones::Zone;
 
 use crate::project::{Look, Sight, given_keyword_names, type_list};
@@ -432,6 +433,40 @@ fn fate_words(ability: &Ability, about: usize) -> Option<String> {
     Some(format!("{when}, {fate}."))
 }
 
+/// What the rules the card `id` set for a while do, in its words: the sentences of its one ability that sets any, else the
+/// whole of that ability; nothing for a card with two such abilities.
+fn rule_words(state: &GameState, id: ObjectId, name: &str) -> Option<String> {
+    let card = state.source_object(id)?.card();
+    let mut setting = card
+        .rules
+        .iter()
+        .map(|rules| (rules, rule_effects(rules.effects())))
+        .filter(|(_, effects)| !effects.is_empty());
+    let (rules, effects) = setting.next()?;
+    if setting.next().is_some() {
+        return None;
+    }
+    rules_words_of(&Ability::Spell {
+        targets: Vec::new(),
+        effects,
+    })
+    .or_else(|| Some(effect_words(rules, name, Some(card))).filter(|text| !text.is_empty()))
+}
+
+/// The effects among `effects`, at any depth, that change a rule for a while.
+fn rule_effects(effects: &[Effect]) -> Vec<Effect> {
+    effects
+        .iter()
+        .flat_map(|effect| match effect {
+            Effect::Rule { .. } | Effect::Shield { .. } => vec![effect.clone()],
+            _ => branches(effect)
+                .into_iter()
+                .flat_map(rule_effects)
+                .collect(),
+        })
+        .collect()
+}
+
 /// What waits or lasts without a permanent that shows it (`TableView.lasting`).
 pub(crate) fn lasting_views(state: &GameState, viewer: PlayerId) -> Vec<LastingView> {
     let found = lasting(state);
@@ -452,13 +487,14 @@ pub(crate) fn lasting_views(state: &GameState, viewer: PlayerId) -> Vec<LastingV
                     .duration
                     .as_ref()
                     .and_then(|duration| duration_text(duration, &source)),
-                text: entry
-                    .ability
-                    .filter(|_| named_source)
-                    .and_then(|ability| {
+                text: match entry.ability {
+                    _ if !named_source => None,
+                    Some(ability) => {
                         rules_words_of(ability).or_else(|| fate_words(ability, entry.about.len()))
-                    })
-                    .map(|text| named(&text, &source)),
+                    }
+                    None => rule_words(state, entry.source, &source),
+                }
+                .map(|text| named(&text, &source)),
                 source,
                 id,
                 controller: entry.controller,
@@ -584,7 +620,9 @@ fn add(phrase: &mut Phrase, modification: &Modification, host: &str, owner: Play
         Modification::RemoveSupertype(supertype) => format!("Is not {supertype:?}"),
         Modification::AddSubtype(subtype) => format!("Is also {}", subtype.0),
         Modification::R2051RemoveSubtype(subtype) => format!("Is not {}", subtype.0),
-        Modification::SetCreatureTypes(subtypes) | Modification::SetLandTypes(subtypes) => {
+        Modification::SetCreatureTypes(subtypes)
+        | Modification::Cle2SetArtifactTypes(subtypes)
+        | Modification::SetLandTypes(subtypes) => {
             let names: Vec<&str> = subtypes.iter().map(|s| s.0.as_str()).collect();
             format!("Is {}", names.join(" "))
         }

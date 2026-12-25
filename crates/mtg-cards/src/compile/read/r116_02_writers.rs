@@ -121,12 +121,12 @@ mod tests {
         false
     )]
     #[case::life_total(
-        r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"If":{"condition":{"Compare":{"left":{"Life":"You"},"op":"Le","right":0}},"then":[{"Draw":{}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"if":{"Compare":{"left":{"Life":"You"},"op":"Le","right":0}},"effects":[{"Draw":{}}]}}"#,
         "At the beginning of your end step, if your life total is 0 or less, draw a card.",
         true
     )]
     #[case::life_total_greater(
-        r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"If":{"condition":{"Compare":{"left":{"Life":"You"},"op":"Ge","right":0}},"then":[{"Draw":{}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"if":{"Compare":{"left":{"Life":"You"},"op":"Ge","right":0}},"effects":[{"Draw":{}}]}}"#,
         "At the beginning of your end step, if your life total is 0 or less, draw a card.",
         false
     )]

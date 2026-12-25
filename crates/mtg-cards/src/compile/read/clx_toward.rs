@@ -46,6 +46,21 @@ pub(super) struct Script<'a> {
     ask: &'a Cell<usize>,
     /// What the other writers worded.
     leaves: &'a Leaves,
+    /// How far the walk came.
+    pub(super) reach: &'a RefCell<Reach>,
+}
+
+/// How far a walk came in its clause: where the last whole step ended and what could not be said after it.
+#[derive(Debug, Clone, Default)]
+pub struct Reach {
+    /// The words of the clause.
+    pub words: Vec<String>,
+    /// The word after the last whole step.
+    pub whole: usize,
+    /// The word after the last one any part said.
+    pub far: usize,
+    /// The step that stands after the last whole one, empty when none is left.
+    pub next: String,
 }
 
 /// What stands for an object or a player in a part.
@@ -325,7 +340,20 @@ fn says_what_it_is(clause: &str) -> bool {
 
 /// Whether the clause is a wording of the ability.
 pub fn clx_says(ability: &Ability, clause: &str) -> bool {
+    clx_walk(ability, clause).0
+}
+
+/// Whether the clause is a wording of the ability, and how far the walk came in it.
+pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
+    let reach = RefCell::new(Reach::default());
+    let says = says(ability, clause, &reach);
+    (says, reach.into_inner())
+}
+
+/// [`clx_says`] with where the walk came to.
+fn says(ability: &Ability, clause: &str, reach: &RefCell<Reach>) -> bool {
     let words = words_of(clause);
+    reach.borrow_mut().words.clone_from(&words);
     let mut end = words.len();
     while end > 0 && words[end - 1] == "." {
         end -= 1;
@@ -350,6 +378,7 @@ pub fn clx_says(ability: &Ability, clause: &str) -> bool {
         left: &left,
         ask: &ask,
         leaves: &leaves,
+        reach,
     };
     script
         .ability(&value, &Place::start(0))
@@ -365,6 +394,22 @@ impl Script<'_> {
         left > 0
     }
 
+    /// Notes that a part said the words before `at`.
+    fn came(&self, at: usize) {
+        let mut reach = self.reach.borrow_mut();
+        reach.far = reach.far.max(at);
+    }
+
+    /// Notes that a whole step ended before `at` and what stands after it.
+    pub(super) fn ended(&self, at: usize, next: Option<&Value>) {
+        let mut reach = self.reach.borrow_mut();
+        reach.far = reach.far.max(at);
+        if at > reach.whole || (at == reach.whole && next.is_none()) {
+            reach.whole = at;
+            reach.next = next.map_or_else(String::new, Value::to_string);
+        }
+    }
+
     /// The same clause with other targets.
     pub(super) fn with_targets<'b>(&'b self, targets: &'b [Value]) -> Script<'b> {
         Script {
@@ -373,6 +418,19 @@ impl Script<'_> {
             left: self.left,
             ask: self.ask,
             leaves: self.leaves,
+            reach: self.reach,
+        }
+    }
+
+    /// The same targets with another clause.
+    pub(super) fn with_words<'b>(&'b self, words: &'b [String]) -> Script<'b> {
+        Script {
+            words,
+            targets: self.targets,
+            left: self.left,
+            ask: self.ask,
+            leaves: self.leaves,
+            reach: self.reach,
         }
     }
 
@@ -395,6 +453,7 @@ impl Script<'_> {
                 at += 1;
             }
         }
+        self.came(at);
         Some(Place {
             at,
             ..place.clone()
@@ -501,7 +560,7 @@ impl Script<'_> {
     }
 
     /// "For each creature you control": what the one amount counts, by one or by its factor.
-    fn for_each(&self, amounts: &[Value], place: &Place) -> Vec<Place> {
+    pub(super) fn for_each(&self, amounts: &[Value], place: &Place) -> Vec<Place> {
         let mut found = Vec::new();
         let [amount] = amounts else {
             return found;
@@ -513,6 +572,7 @@ impl Script<'_> {
             Some(times) => &times["of"],
             None => amount,
         };
+        found.extend(self.things(amount, false, &on));
         if let Some(sel) = amount.get("Count").and_then(Value::as_array) {
             found.extend(self.group(sel, false, &on).into_iter().map(|(on, _)| on));
         } else if let Some(counters) = amount.get("Counters")
@@ -544,6 +604,15 @@ impl Script<'_> {
             }
         }
         found
+    }
+
+    /// The place with the targets the words chose, for an amount said after them.
+    fn so_far(words: &[String], stood: &Stood, place: Place) -> Place {
+        if words.iter().any(|word| word == "target") {
+            Self::with_reals(place, &stood.reals)
+        } else {
+            place
+        }
     }
 
     /// The words of an amount where a number stands for it: "X", "that many", "damage equal to ...".
@@ -596,6 +665,7 @@ impl Script<'_> {
             && let Some(on) = self.lit(place, next)
         {
             if let Some(on) = self.lit(&on, "equal to") {
+                let on = Self::so_far(&words[..at], stood, on);
                 found.extend(self.amount(amount, &on).into_iter().map(|on| (at + 2, on)));
             }
             let mut on = on;
@@ -674,10 +744,17 @@ impl Script<'_> {
                         && of_all
                         && head > 0
                         && words[head..].join(" ") == time
-                        && let Some(on) = self.lit(place, &format!("{time},"))
                     {
-                        for on in self.follow(&words[..head], &stood, &on, true) {
-                            found.push(Self::with_reals(on, &stood.reals));
+                        // A time that opened the sentence is that of its later steps too.
+                        let starts = if self.opened_by(time, place) {
+                            Some(place.clone())
+                        } else {
+                            self.lit(place, &format!("{time},"))
+                        };
+                        if let Some(on) = starts {
+                            for on in self.follow(&words[..head], &stood, &on, true) {
+                                found.push(Self::with_reals(on, &stood.reals));
+                            }
                         }
                     }
                 }
@@ -689,8 +766,54 @@ impl Script<'_> {
                 break;
             }
         }
+        found.retain(|on| self.holds_on(steps, place, on));
         Self::few(&mut found);
         found
+    }
+
+    /// Whether steps inside a choice or a condition stay in its sentence, or the last is about what one before it made: a
+    /// new sentence is outside.
+    fn holds_on(&self, steps: &[Value], place: &Place, on: &Place) -> bool {
+        let words = &self.words[place.at.min(on.at)..on.at];
+        // The option or the condition itself: a sentence after its first says "if you do" again.
+        if let [step] = steps {
+            let held = match super::clx_steps::entry(step) {
+                Some(("May", body)) => super::clx_steps::list(body, "effects"),
+                Some(("If", body)) => super::clx_steps::list(body, "then"),
+                Some(("Pay", body)) => super::clx_steps::list(body, "paid"),
+                _ => &[],
+            };
+            let free = words.windows(2).any(|pair| {
+                pair[0] == "." && !matches!(pair[1].as_str(), "if" | "when" | "otherwise")
+            });
+            return held.len() < 2 || !free || Self::goes_on(held);
+        }
+        place.inner.is_none() || !words.iter().any(|word| word == ".") || Self::goes_on(steps)
+    }
+
+    /// Whether the last step is about what one before it made.
+    fn goes_on(steps: &[Value]) -> bool {
+        let [before @ .., last] = steps else {
+            return false;
+        };
+        let mut names = Vec::new();
+        for step in before {
+            binds(step, &mut names);
+        }
+        names
+            .iter()
+            .any(|name| super::clx_steps::mentions(last, &json!({ "Bound": name })))
+    }
+
+    /// Whether the sentence of the place opened with the time, which then is that of each of its steps.
+    pub(super) fn opened_by(&self, time: &str, place: &Place) -> bool {
+        let said = &self.words[..place.at.min(self.words.len())];
+        let from = said
+            .iter()
+            .rposition(|word| word == "." || word == "•" || word == ":" || word == "~~")
+            .map_or(0, |at| at + 1);
+        let words: Vec<&str> = time.split(' ').chain([","]).collect();
+        said[from..].len() > words.len() && said[from..].iter().zip(&words).all(|(a, b)| a == b)
     }
 
     /// Whether a step lasts for good in a sentence that a time opens, or beside a step that has a time: the other
@@ -714,11 +837,65 @@ impl Script<'_> {
             || said[from..].join(" ").starts_with("until your next turn")
     }
 
+    /// Whether a pronoun comes before the object that only it can mean: "~ deals damage equal to its power to target
+    /// creature" is about the power of the card.
+    fn before_named(words: &[String], stood: &Stood, place: &Place) -> bool {
+        let new: Vec<&str> = stood
+            .stands
+            .iter()
+            .filter(|stand| !stand.player && place.find(&stand.name, true).is_none())
+            .map(|stand| stand.word.as_str())
+            .collect();
+        if new.is_empty() && stood.reals.is_empty() {
+            return false;
+        }
+        let first = words
+            .iter()
+            .position(|word| word == "target" || new.contains(&word.as_str()));
+        let head = &words[..first.unwrap_or(words.len())];
+        let pronoun = head.iter().enumerate().any(|(at, word)| {
+            (PRONOUNS[..4].contains(&word.as_str())
+                && head.get(at + 1).is_none_or(|next| next != "deals"))
+                || matches!(word.as_str(), "his" | "her")
+        });
+        if !pronoun && !that_object(head) {
+            return false;
+        }
+        // Whether an amount is one of the object not named yet.
+        let data = stood.ability.to_string();
+        let targets = stood
+            .ability
+            .as_object()
+            .and_then(|kinds| kinds.values().next())
+            .map_or(&[][..], |body| super::clx_steps::list(body, "targets"));
+        targets.iter().enumerate().any(|(at, spec)| {
+            let word = spec["what"]["Object"][0]["Subtype"]
+                .as_str()
+                .map(str::to_lowercase);
+            let stands = stood
+                .stands
+                .iter()
+                .any(|stand| word.as_ref() == Some(&stand.word));
+            (!stands || word.is_some_and(|word| new.contains(&word.as_str())))
+                && data.contains(&format!(r#""of":{{"Target":{at}}}"#))
+        })
+    }
+
     /// Whether a wording names all it is about: the other writers write "it" for what an ability of theirs would have
     /// named before, which here is another object.
     fn names_all(words: &[String], stood: &Stood, place: &Place) -> bool {
         let said = |word: &str| words.iter().any(|here| here == word);
         if !stood.stands.iter().all(|stand| said(&stand.word)) {
+            return false;
+        }
+        // "~'s power" is of the card, though the other writers have it for a target as well.
+        let own = words
+            .windows(2)
+            .any(|pair| pair[0] == "~" && pair[1] == "'s");
+        if own && !stood.ability.to_string().contains("\"This\"") {
+            return false;
+        }
+        if Self::before_named(words, stood, place) {
             return false;
         }
         // After two objects a pronoun of the other writers could mean either.
@@ -746,6 +923,10 @@ impl Script<'_> {
         }
         // "That creature's power" of the card itself, where the words before may have named a creature.
         let that = that_object(words);
+        let objects = !stood.reals.is_empty() || stood.stands.iter().any(|stand| !stand.player);
+        if that && objects && stood.ability.to_string().contains(r#""of":"This""#) {
+            return false;
+        }
         if that && stood.stands.iter().all(|stand| stand.player) && stood.reals.is_empty() {
             return Self::only(&json!("This"), place).is_some();
         }
@@ -1077,7 +1258,7 @@ impl Script<'_> {
     }
 
     /// The places after a quoted ability, from its first word to before the closing quote.
-    fn quoted(&self, ability: &Value, place: &Place) -> Vec<Place> {
+    pub(super) fn quoted(&self, ability: &Value, place: &Place) -> Vec<Place> {
         let start = Place::start(place.at);
         let inner = self.with_targets(&[]);
         let mut found = inner.whole_leaf(ability, &start);
@@ -1147,6 +1328,7 @@ impl Script<'_> {
                     let Some(end) = self.lit(&on, "equal to") else {
                         continue;
                     };
+                    let end = Self::so_far(words, stood, end);
                     for on in self.amount(&amount, &end) {
                         ways.push((at, on, verb));
                     }
@@ -1226,6 +1408,7 @@ impl Script<'_> {
                     }
                 };
             if same {
+                self.came(on.at + 1);
                 ways.push((at + 1, on.on(1), None));
             }
         }

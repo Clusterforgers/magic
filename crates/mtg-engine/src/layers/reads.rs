@@ -55,6 +55,7 @@ pub(crate) fn writes(modification: &Modification) -> Traits {
         Modification::AddSubtype(_)
         | Modification::R2051RemoveSubtype(_)
         | Modification::SetCreatureTypes(_)
+        | Modification::Cle2SetArtifactTypes(_)
         | Modification::AddAllCreatureTypes => Traits::SUBTYPES,
         // The land loses its abilities with its land types; a text change rewrites the rules, the keywords and the
         // subtypes.
@@ -122,6 +123,7 @@ pub(crate) fn writes_of_wanted(wanted: &Wanted) -> Traits {
         Wanted::AddSubtype(_)
         | Wanted::R2051RemoveSubtype(_)
         | Wanted::SetCreatureTypes(_)
+        | Wanted::Cle2SetArtifactTypes(_)
         | Wanted::SetCreatureTypesOf(_)
         | Wanted::AddAllCreatureTypes
         | Wanted::SetCreatureTypesChosen(_)
@@ -243,6 +245,7 @@ pub(crate) fn reads_of_modification(wanted: &Wanted) -> Traits {
         | Wanted::AddSubtype(_)
         | Wanted::R2051RemoveSubtype(_)
         | Wanted::SetCreatureTypes(_)
+        | Wanted::Cle2SetArtifactTypes(_)
         | Wanted::SetLandTypes(_)
         | Wanted::SetLandTypesChosen(_)
         | Wanted::SetLandTypesNthChosen(_)
@@ -760,6 +763,7 @@ pub(crate) fn reads_of_condition(condition: &Condition) -> Traits {
         | Condition::IsNight
         | Condition::Step(_)
         | Condition::BeforeAttackers
+        | Condition::Cle2BeforeCombatDamage
         | Condition::AfterBlockers
         | Condition::InCombat
         | Condition::FirstCombat

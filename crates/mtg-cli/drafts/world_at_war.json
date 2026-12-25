@@ -12,7 +12,7 @@
             "effects": [
               {
                 "If": {
-                  "condition": { "Step": "Main2" },
+                  "condition": { "All": [{ "Step": "Main2" }, "FirstStep"] },
                   "then": [
                     { "AddPhase": { "phases": ["Combat", "Main"] } },
                     {
@@ -31,19 +31,28 @@
                   ],
                   "otherwise": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "Main2" } },
-                        "this_turn": true,
-                        "effects": [
-                          { "AddPhase": { "phases": ["Combat", "Main"] } },
+                      "If": {
+                        "condition": { "Not": { "Step": "Main2" } },
+                        "then": [
                           {
                             "DelayedTrigger": {
-                              "when": { "R110ThatCombatBegins": 0 },
+                              "when": { "StepBegins": { "step": "Main2" } },
                               "this_turn": true,
                               "effects": [
+                                { "AddPhase": { "phases": ["Combat", "Main"] } },
                                 {
-                                  "Untap": {
-                                    "what": { "Each": [{ "Type": "Creature" }, "AttackedThisTurn"] }
+                                  "DelayedTrigger": {
+                                    "when": { "R110ThatCombatBegins": 0 },
+                                    "this_turn": true,
+                                    "effects": [
+                                      {
+                                        "Untap": {
+                                          "what": {
+                                            "Each": [{ "Type": "Creature" }, "AttackedThisTurn"]
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
                               ]

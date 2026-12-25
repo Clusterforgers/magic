@@ -8,12 +8,13 @@
 
 mod as_one;
 pub mod asked;
+pub(crate) mod cle2_passes;
+mod clread12_eminence;
 mod counted;
 #[cfg(test)]
 mod counted_tests;
 mod inline;
 mod left;
-mod mp4_player_batch;
 mod mp5_same_object;
 pub(crate) mod prim;
 pub(crate) mod r115_continued;
@@ -160,6 +161,8 @@ pub struct Resolving {
     /// The mana the resolution has spent so far, in the order spent, which "each {B} or {R} spent this way" of a
     /// cumulative upkeep payment reads (CR 702.24a).
     pub(crate) r119_spent: Vec<mtg_core::mana::ManaType>,
+    /// The passes of the repeat under way whose players act at the same time (CR 101.4).
+    pub(crate) cle2_passes: cle2_passes::Passes,
 }
 
 impl Resolving {
@@ -187,6 +190,7 @@ impl Resolving {
             r110_removed: Vec::new(),
             r115_continued: Vec::new(),
             r119_spent: Vec::new(),
+            cle2_passes: cle2_passes::Passes::default(),
         }
     }
 
@@ -634,6 +638,15 @@ fn run_step(
             outcome: ResolutionOutcome::Lapsed,
         }]));
     }
+    if resolving.position == START
+        && unbound(resolving, object)
+        && clread12_eminence::lapsed(state, object, rules)
+    {
+        return Ok(Progress::Done(vec![Event::ResolutionEnded {
+            object: object.id(),
+            outcome: ResolutionOutcome::Lapsed,
+        }]));
+    }
     // "Do this only once each turn": once it was done this turn, the ability does nothing.
     if resolving.position == START
         && let Ability::Triggered {
@@ -685,6 +698,9 @@ fn run_step(
             outcome: ResolutionOutcome::Fizzled,
         }]));
     }
+    if let Some(progress) = cle2_passes::step(state, object, rules, &run)? {
+        return Ok(progress);
+    }
     let effects = rules.effects();
     let chosen = &object.choices().modes;
     let Some(effect) = tree::effect_at(effects, chosen, &resolving.position) else {
@@ -700,6 +716,9 @@ fn run_step(
         Some(kept) => kept,
         None => run(&cx, effect)?,
     };
+    if let Some(waits) = cle2_passes::park(&cx, effects, chosen, effect, &ran) {
+        return Ok(waits);
+    }
     match ran {
         Run::Ask(decision) => Ok(Progress::Ask(decision)),
         Run::Cast(cast) => Ok(Progress::Cast(cast)),

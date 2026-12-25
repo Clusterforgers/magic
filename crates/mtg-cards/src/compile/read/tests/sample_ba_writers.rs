@@ -81,7 +81,7 @@ const NONCOMBAT_DAMAGE: &str = r#","combat":false"#;
 
 fn dealt(source: &str, to: &str, combat: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"DealsDamage":{{"source":[{source}],"to":{to}{combat}}}}},"effects":[{{"May":{{"effects":[{{"CreateToken":{{"token":{{"Custom":{{"name":"Soldier","colors":["White"],"types":["Creature"],"subtypes":["Soldier"],"power":1,"toughness":1}}}},"count":"Triggering"}}}}]}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"Batch":{{"DealsDamage":{{"source":[{source}],"to":{to}{combat}}}}}}},"effects":[{{"May":{{"effects":[{{"CreateToken":{{"token":{{"Custom":{{"name":"Soldier","colors":["White"],"types":["Creature"],"subtypes":["Soldier"],"power":1,"toughness":1}}}},"count":"Triggering"}}}}]}}}}]}}}}"#
     )
 }
 
@@ -145,6 +145,21 @@ fn damage_dealt_to_you_does_not_read_for_another_kind_player_or_source(
     #[case] clause: &str,
 ) {
     assert!(!written(&dealt(source, to, combat), clause), "{clause}");
+}
+
+/// A trigger for each source is not what the wording without a source says.
+#[rstest]
+#[case::damage(ANY_DAMAGE, "Whenever you're dealt damage, ")]
+#[case::combat_damage(COMBAT_DAMAGE, "Whenever you're dealt combat damage, ")]
+fn damage_that_triggers_for_each_source_is_not_you_being_dealt_damage(
+    #[case] combat: &str,
+    #[case] opening: &str,
+) {
+    let each = dealt("", r#""You""#, combat)
+        .replace(r#"{"Batch":{"DealsDamage""#, r#"{"DealsDamage""#)
+        .replace(r#"}},"effects":[{"May""#, r#"},"effects":[{"May""#);
+    let clause = format!("{opening}you may create that many 1/1 white Soldier creature tokens.");
+    assert!(!written(&each, &clause), "{clause}");
 }
 
 /// "Destroy target creature. A creature destroyed this way can't be regenerated."

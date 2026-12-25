@@ -437,6 +437,7 @@ fn payment_events(
         events.push(Event::LifePaid {
             player,
             amount: payment.life,
+            beyond: 0,
         });
     }
     // The spell keeps the mana its cast spends, for "if {R} was spent to cast it" (CR 601.2h).
@@ -1283,7 +1284,8 @@ mod tests {
                 [
                     Event::LifePaid {
                         player: PlayerId(0),
-                        amount: 2
+                        amount: 2,
+                        beyond: 0
                     },
                     Event::SpellCast { .. },
                     ..

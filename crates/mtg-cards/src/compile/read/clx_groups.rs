@@ -204,9 +204,21 @@ impl Script<'_> {
             items.push(json!({ "In": "Pile" }));
         }
         let zone_at = items.iter().position(|item| item.get("In").is_some());
-        let zone = match zone_at {
-            Some(at) => items.remove(at)["In"].clone(),
-            None => json!("Battlefield"),
+        let either_zone = items.iter().position(hand_or_graveyard);
+        let zone = match (zone_at, either_zone) {
+            (Some(at), _) => items.remove(at)["In"].clone(),
+            (None, Some(at)) => {
+                items.remove(at);
+                json!(BOTH)
+            }
+            (None, None) => json!("Battlefield"),
+        };
+        // "Cards exiled with ~" lie in exile.
+        let with = items.iter().any(|item| item.get("ExiledWith").is_some());
+        let zone = if with && zone == "Exile" {
+            json!("Pile")
+        } else {
+            zone
         };
         let mut found = Vec::new();
         self.adjective(&items, &zone, many, place, &mut found);
@@ -290,9 +302,28 @@ impl Script<'_> {
         });
         let mut rest = rest;
         rest.retain(|item| !(item == "Spell" || item == "Token"));
-        if zone == "Pile" && !kinds.is_empty() {
+        let with = items.iter().any(|item| item.get("ExiledWith").is_some());
+        if zone == "Pile" && !kinds.is_empty() && !with {
             // "Islands tapped this way", "creatures sacrificed this way".
             self.noun(items, &json!("Table"), many, place, found);
+        }
+        if zone == "Pile" && kinds.is_empty() && !with {
+            // "For each creature tapped this way": the noun they were named by.
+            let of = items.iter().find_map(|item| item.get("Is"));
+            let at = of.and_then(|of| place.find(plain(of), false));
+            let nouns = at.map(|at| place.said[at].nouns.clone());
+            for noun in nouns.unwrap_or_default() {
+                let word = if many { plural(&noun) } else { noun.clone() };
+                for on in self
+                    .lit(place, &word)
+                    .into_iter()
+                    .filter(|_| !noun.contains(' '))
+                {
+                    for on in self.after_noun(&rest_of(items), &json!("Table"), many, &on) {
+                        found.push((on, vec![noun.clone()]));
+                    }
+                }
+            }
         }
         let card = card && zone != "Table";
         let ending = if spell {
@@ -470,6 +501,15 @@ impl Script<'_> {
                 .cloned()
                 .collect();
             let mut zones = Vec::new();
+            let words: Vec<&str> = if zone == BOTH {
+                vec![
+                    "hand or graveyard",
+                    "graveyard or hand",
+                    "hand and/or graveyard",
+                ]
+            } else {
+                vec![&word]
+            };
             // Another quality may stand before the zone: "creature card with flying from your graveyard".
             for (at, item) in rest.iter().enumerate() {
                 let mut left = rest.clone();
@@ -478,6 +518,14 @@ impl Script<'_> {
                 for on in self.clause(item, many, place) {
                     found.extend(self.after_noun(&left, zone, many, &on));
                 }
+            }
+            if word == "exile"
+                && let Some(owner) = owner
+            {
+                for on in self.clause(&json!({ "OwnedBy": owner }), many, place) {
+                    found.extend(self.after_noun(&rest, zone, many, &on));
+                }
+                return found;
             }
             let random = self.lit(place, "at random");
             for (start, head) in [
@@ -491,7 +539,7 @@ impl Script<'_> {
                 match owner {
                     Some(owner) if word != "exile" => {
                         for on in self.owner(owner, &on) {
-                            zones.extend(self.lit(&on, &word));
+                            zones.extend(words.iter().filter_map(|word| self.lit(&on, word)));
                         }
                         if owner == "Opponents" {
                             zones.extend(self.lit(&on, &format!("an opponent 's {word}")));
@@ -535,7 +583,7 @@ impl Script<'_> {
 
     /// One quality as a clause after the noun.
     #[allow(clippy::too_many_lines)]
-    fn clause(&self, item: &Value, many: bool, place: &Place) -> Vec<Place> {
+    pub(super) fn clause(&self, item: &Value, many: bool, place: &Place) -> Vec<Place> {
         let lits = |all: &[&str]| -> Vec<Place> {
             all.iter()
                 .filter_map(|words| self.lit(place, words))
@@ -592,6 +640,7 @@ impl Script<'_> {
                         &format!("with {a} {kind} counter on them"),
                     ])
                 })
+                .chain(lits(&[&format!("with {kind} counters on them")]))
                 .collect();
         }
         if let Some(name) = item.get("Named").and_then(Value::as_str) {
@@ -601,21 +650,44 @@ impl Script<'_> {
         if let Some(compare) = item.get("Compare") {
             return self.compared(compare, place);
         }
+        if let Some(name) = item.get("ChosenAs").and_then(Value::as_str) {
+            return self.of_the_chosen(name, place);
+        }
         if let Some(of) = item.get("SharesName") {
             return self
                 .lit(place, "with the same name as")
                 .map_or_else(Vec::new, |on| Self::places(self.object(of, &on)));
         }
         if let Some(of) = item.get("AttachedTo") {
-            return self
-                .lit(place, "attached to")
-                .map_or_else(Vec::new, |on| Self::places(self.object(of, &on)));
+            return self.lit(place, "attached to").map_or_else(Vec::new, |on| {
+                let mut found = Self::places(self.object(of, &on));
+                // "Aura attached to a land".
+                if let Some(sel) = of.get("Each").and_then(Value::as_array).filter(|_| !many) {
+                    found.extend(self.one_of(sel, false, &on).into_iter().map(|(on, _)| on));
+                }
+                found
+            });
         }
         for (key, word) in [("Blocks", "blocking"), ("BlockedBy", "blocked by")] {
             if let Some(of) = item.get(key) {
                 return self
                     .lit(place, word)
                     .map_or_else(Vec::new, |on| Self::places(self.object(of, &on)));
+            }
+        }
+        // "Blocking or blocked by ~": the same creature both ways.
+        if let Some([a, b]) = item
+            .get("AnyOf")
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+        {
+            for (one, other) in [(a, b), (b, a)] {
+                if let (Some(of), Some(by)) = (one.get("Blocks"), other.get("BlockedBy"))
+                    && of == by
+                    && let Some(on) = self.lit(place, "blocking or blocked by")
+                {
+                    return Self::places(self.object(of, &on));
+                }
             }
         }
         if let Some(of) = item.get("ExiledWith") {
@@ -750,16 +822,21 @@ impl Script<'_> {
         let Some(fields) = Self::fields(compare, &["stat", "op", "to"]) else {
             return Vec::new();
         };
-        let (Some(stat), Some(op), Some(to)) = (
-            fields.get("stat").and_then(stat_word),
-            fields.get("op").and_then(Value::as_str),
-            fields.get("to"),
-        ) else {
+        let Some(stat) = fields.get("stat").and_then(stat_word) else {
             return Vec::new();
         };
-        let mut found = Vec::new();
         let heads = [format!("with {stat}"), format!("{} {stat} is", "whose")];
-        let Some(on) = heads.iter().find_map(|head| self.lit(place, head)) else {
+        heads
+            .iter()
+            .find_map(|head| self.lit(place, head))
+            .map_or_else(Vec::new, |on| self.compares(compare, &on))
+    }
+
+    /// "2 or less", "less than or equal to ..." after the characteristic.
+    pub(super) fn compares(&self, compare: &Value, on: &Place) -> Vec<Place> {
+        let mut found = Vec::new();
+        let (Some(op), Some(to)) = (compare.get("op").and_then(Value::as_str), compare.get("to"))
+        else {
             return found;
         };
         let tail = match op {
@@ -769,7 +846,7 @@ impl Script<'_> {
             _ => None,
         };
         if let Some(tail) = tail {
-            for on in self.number(to, &on) {
+            for on in self.number(to, on) {
                 found.extend(self.lit(&on, tail));
             }
         }
@@ -781,7 +858,7 @@ impl Script<'_> {
             "Eq" => "equal to",
             _ => return found,
         };
-        if let Some(on) = self.lit(&on, head) {
+        if let Some(on) = self.lit(on, head) {
             found.extend(self.amount(to, &on));
         }
         found
@@ -791,6 +868,25 @@ impl Script<'_> {
     pub(super) fn places(found: Vec<(Place, bool)>) -> Vec<Place> {
         found.into_iter().map(|(place, _)| place).collect()
     }
+}
+
+/// The qualities that are no part of the noun.
+fn rest_of(items: &[Value]) -> Vec<Value> {
+    let mut rest = items.to_vec();
+    rest.retain(|item| !(item == "Spell" || item == "Token"));
+    rest
+}
+
+/// The two zones "from your hand or graveyard" names, as one.
+const BOTH: &str = "Hand or Graveyard";
+
+/// Whether a quality is to lie in a hand or a graveyard.
+fn hand_or_graveyard(item: &Value) -> bool {
+    let zones = super::clx_steps::list(item, "AnyOf");
+    zones.len() == 2
+        && ["Hand", "Graveyard"]
+            .iter()
+            .all(|zone| zones.contains(&json!({ "In": zone })))
 }
 
 /// Who owns the cards of a selector.

@@ -194,7 +194,7 @@ export function emblemFacts(
   return (player.command.cards ?? []).flatMap((id) => {
     const object = objects[id]
     if (object?.kind !== 'Emblem') return []
-    const rules = object.abilities.map(abilityText).join(' ')
+    const rules = [...object.abilities.map(abilityText), ...(object.token_rules ?? [])].join(' ')
     return [
       {
         key: `Emblem:${id}`,
@@ -255,12 +255,15 @@ export function campaignFacts(
   return facts
 }
 
+/** The key of the city's blessing among a seat's effects. */
+export const BLESSING_KEY = 'CitysBlessing'
+
 /** The city's blessing and the dungeon of a seat. */
 export function designationFacts(player: PlayerView, owner: string): EffectFacts[] {
   const facts: EffectFacts[] = []
   if (player.citys_blessing === true)
     facts.push({
-      key: 'CitysBlessing',
+      key: BLESSING_KEY,
       icon: 'city',
       label: 'Blessing',
       tone: 'help',
@@ -307,7 +310,7 @@ export function effectSources(effect: PlayerEffect, player: PlayerView): string[
   return [...new Set(names)]
 }
 
-/** What the effects that `source` set on the players for a while do, in sentences, each once. */
+/** What the effects that `source` set on the players for a while do, in sentences, each once; their end stands beside them. */
 export function lastingDetails(
   source: string,
   players: readonly PlayerView[],
@@ -316,9 +319,26 @@ export function lastingDetails(
   const lines = players.flatMap((player) =>
     (player.sources ?? [])
       .filter((entry) => entry.source === source && entry.duration !== undefined)
-      .map((entry) => effectFacts(entry.effect, nameOf(player.seat)).detail),
+      .map((entry) => effectFacts(entry.effect, nameOf(player.seat)).detail.replace(/ now\.$/, '.')),
   )
-  return [...new Set(lines)]
+  return together(
+    [...new Set(lines)],
+    players.map((player) => nameOf(player.seat)),
+  )
+}
+
+/** Sentences that say the same of several players as one: "Bo can't cast spells. Cy can't cast spells." is "Bo and Cy can't cast spells." */
+function together(lines: readonly string[], names: readonly string[]): string[] {
+  const whom = new Map<string, string[]>()
+  for (const line of lines) {
+    const name = names.find((one) => line.startsWith(`${one} can't `))
+    if (name === undefined) whom.set(line, [])
+    else {
+      const rest = line.slice(name.length)
+      whom.set(rest, [...(whom.get(rest) ?? []), name])
+    }
+  }
+  return [...whom].map(([rest, who]) => `${joinWords(who)}${rest}`)
 }
 
 // The detail ends with what brings the effect and until when, so the pod tells each change by its source.

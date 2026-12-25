@@ -58,6 +58,7 @@ impl Script<'_> {
             "Triggered" => self.triggered(body, place),
             "Activated" | "Loyalty" => self.framed(kind, body, &[], place, None),
             "Replacement" => self.as_enters(body, place),
+            "AltCast" => self.cast_otherwise(body, place),
             _ => Vec::new(),
         };
         if matches!(kind, "Static" | "Rule" | "Replacement" | "CostModifier") {
@@ -65,6 +66,17 @@ impl Script<'_> {
             if kind == "Static" {
                 found.extend(self.sized(body, place));
                 found.extend(self.static_changes(body, place));
+                found.extend(self.becomes(body, place));
+            }
+            if kind == "Replacement" {
+                found.extend(self.enters_as_a_copy(body, place));
+                found.extend(self.damage_changed(body, place));
+            }
+            if kind == "Rule" {
+                found.extend(self.permits(body, false, place));
+            }
+            if kind == "CostModifier" {
+                found.extend(self.costs_less(body, place));
             }
             found.extend(self.as_long_as(kind, body, place));
         }
@@ -193,13 +205,46 @@ impl Script<'_> {
                     .map(|on| (on, Vec::new())),
             );
         }
-        for (mut on, tail) in heads {
+        let mut heads: Vec<(Place, Vec<String>, bool)> = heads
+            .into_iter()
+            .map(|(on, tail)| (on, tail, false))
+            .collect();
+        if kind == "Triggered" && (heads.is_empty() || condition.is_some()) {
+            heads.extend(self.event_heads(&frame, condition, place));
+        }
+        for (mut on, tail, told) in heads {
             on.said.clear();
             on = on.saying(this());
+            if ["DealsDamage", "IsDealtDamage"].iter().any(|kind| {
+                let when = &body["when"];
+                when.get(kind).is_some() || when["Batch"].get(kind).is_some()
+            }) {
+                on.lets
+                    .push((super::clx_amounts::HURT.to_owned(), json!("Triggering")));
+            }
             for said in named {
                 on = on.saying(said.clone());
             }
-            let starts = match condition {
+            // Whose card it is that moved: "a card is put into your graveyard ... return it to your hand".
+            let when = &body["when"];
+            let moved = [
+                &when["ZoneChange"],
+                &when["ZoneChangeExcept"],
+                &when["Batch"]["ZoneChange"],
+            ]
+            .into_iter()
+            .find_map(|when| super::clx_groups::owner_in(list(when, "what")));
+            if let Some(owner) = moved {
+                on = on.owned(&json!("Triggering"), Some(owner));
+            }
+            // A card in its owner's graveyard is yours.
+            let when = &body["when"]["ZoneChange"];
+            let died = when["what"] == json!(["This"]) && when["to"] == "Graveyard";
+            if body.get("from") == Some(&json!("Graveyard")) || died {
+                on = on.owned(&json!("This"), Some(&json!("You")));
+                on.zones.push((json!("This"), "Graveyard".to_owned()));
+            }
+            let starts = match condition.filter(|_| !told) {
                 None => vec![on],
                 Some(condition) => {
                     let mut starts = Vec::new();
@@ -224,6 +269,21 @@ impl Script<'_> {
     fn triggered(&self, body: &Value, place: &Place) -> Vec<Place> {
         let named = Self::event(&body["when"]);
         let mut found = Vec::new();
+        // The condition is asked again as the ability resolves, so its first step need not.
+        let asked = match list(body, "effects") {
+            [one] if body.get("if").is_some() => one
+                .get("If")
+                .filter(|one| one.get("condition") == body.get("if"))
+                .filter(|one| one.get("otherwise").is_none())
+                .map(|one| one["then"].clone()),
+            _ => None,
+        };
+        let plain = asked.map(|steps| {
+            let mut plain = body.clone();
+            plain["effects"] = steps;
+            plain
+        });
+        let body = plain.as_ref().unwrap_or(body);
         if let Some(condition) = body.get("if") {
             let mut bare = body.clone();
             if let Some(fields) = bare.as_object_mut() {
@@ -252,13 +312,37 @@ impl Script<'_> {
             let first = all.next().unwrap_or_default();
             return all.fold(first, |one, other| either_noun(one, &other));
         }
+        if kind == "StepBegins" && body.get("whose") == Some(&json!({ "ControllerOf": "Attached" }))
+        {
+            let host = Said {
+                now: vec![json!("Attached")],
+                was: Vec::new(),
+                nouns: ["creature", "permanent", "land", "artifact"]
+                    .map(str::to_owned)
+                    .to_vec(),
+                many: false,
+                player: false,
+            };
+            let mut player = someone(&json!("Triggering"), "player", false);
+            player.now.extend([
+                json!("TriggeringPlayer"),
+                json!("ActivePlayer"),
+                json!({ "ControllerOf": "Attached" }),
+            ]);
+            return vec![host, player];
+        }
         if kind == "StepBegins" {
             let noun = match body.get("whose").and_then(Value::as_str) {
-                None | Some("EachPlayer") => "player",
                 Some("Opponents") => "opponent",
+                None | Some("EachPlayer" | "AttachedPlayer" | "Chosen") => "player",
                 _ => return Vec::new(),
             };
             let mut said = someone(&json!("Triggering"), noun, false);
+            said.now.extend(
+                body.get("whose")
+                    .filter(|whose| *whose == "AttachedPlayer" || *whose == "Chosen")
+                    .cloned(),
+            );
             said.now.push(json!("TriggeringPlayer"));
             said.now.push(json!("ActivePlayer"));
             return vec![said];
@@ -309,7 +393,7 @@ impl Script<'_> {
                 found.push(someone(&json!("TriggeringPlayer"), noun, false));
             }
         }
-        if what.is_empty() {
+        if what.is_empty() && kind != "SpellCast" {
             return found;
         }
         let is_this = what.iter().any(|item| item == "This");
@@ -358,9 +442,11 @@ impl Script<'_> {
             said
         };
         if kind == "SpellCast" {
-            let mine = what
-                .iter()
-                .any(|item| item.get("ControlledBy") == Some(&json!("You")));
+            let mine = body.get("by") == Some(&json!("You"))
+                || what
+                    .iter()
+                    .any(|item| item.get("ControlledBy") == Some(&json!("You")));
+            let opponents = opponents || body.get("by") == Some(&json!("Opponents"));
             if !mine {
                 found.push(holder(if opponents { "opponent" } else { "player" }));
             }
@@ -375,13 +461,26 @@ impl Script<'_> {
         if kind == "BecomesBlocked" && !by.is_empty() {
             let mut nouns = nouns_of(by);
             nouns.push("permanent".to_owned());
-            found.push(Said {
-                now: vec![json!("Dealer")],
+            let mut now = vec![json!("Dealer")];
+            let this = by.iter().any(|item| item == "This");
+            if this {
+                now.push(json!("This"));
+            }
+            let host = by.iter().find_map(|item| item.get("Is"));
+            now.extend(host.cloned());
+            if host.is_some() {
+                nouns.push("creature".to_owned());
+            }
+            let blocker = Said {
+                now,
                 was: Vec::new(),
                 nouns,
                 many: false,
                 player: false,
-            });
+            };
+            // "~ blocks a creature": the blocker is named first.
+            let at = found.len() - usize::from(this || host.is_some());
+            found.insert(at, blocker);
         }
         if kind == "DealsDamage" {
             match body.get("to").and_then(Value::as_str) {
@@ -433,12 +532,49 @@ impl Script<'_> {
         }
         let changes = |place: &Place| -> Vec<Place> {
             let mut found = self.whole_leaf(&json!({ kind: rest }), place);
-            if kind == "Static" {
-                found.extend(self.static_changes(&rest, place));
+            match kind {
+                "Static" => {
+                    found.extend(self.static_changes(&rest, place));
+                    found.extend(self.becomes(&rest, place));
+                }
+                "Replacement" => found.extend(self.damage_changed(&rest, place)),
+                "Rule" => found.extend(self.permits(&rest, false, place)),
+                "CostModifier" => found.extend(self.costs_less(&rest, place)),
+                _ => {}
             }
             found
         };
+        // "Enchanted land is a 4/4 creature": what the host must be is in its name.
+        let host = &condition["Matches"];
+        if kind == "Static"
+            && Self::fields(condition, &["Matches"]).is_some()
+            && host["subject"] == "Attached"
+            && let [one] = list(host, "selector")
+            && let Some(noun) = one.get("Type").and_then(Value::as_str)
+            && self
+                .lit(place, &format!("enchanted {}", noun.to_lowercase()))
+                .is_some()
+        {
+            found.extend(changes(place));
+        }
         let here = place.clone().saying(this());
+        found.extend(self.first_each_turn(kind, body, place));
+        for (at, words) in super::cly_whiles::spans(condition) {
+            if at {
+                if let Some(on) = self.lit(&here, words) {
+                    found.extend(changes(&on));
+                }
+            } else {
+                found.extend(changes(place).iter().filter_map(|on| self.lit(on, words)));
+            }
+        }
+        if let Some(on) = self.lit(&here, "if") {
+            for on in self.condition(condition, &on) {
+                if let Some(on) = self.lit(&on, ",") {
+                    found.extend(changes(&on));
+                }
+            }
+        }
         if let Some(on) = self.lit(&here, "as long as") {
             for on in self.condition(condition, &on) {
                 if let Some(on) = self.lit(&on, ",") {
@@ -450,8 +586,14 @@ impl Script<'_> {
             if on.said.is_empty() {
                 on = on.saying(this());
             }
-            if let Some(on) = self.lit(&on, "as long as") {
-                found.extend(self.condition(condition, &on));
+            for words in ["as long as", "if"] {
+                if let Some(on) = self.lit(&on, words) {
+                    found.extend(self.condition(condition, &on));
+                }
+            }
+            if let Some(on) = self.lit(&on, "unless") {
+                let other = super::cly_whiles::opposite(condition);
+                found.extend(self.condition(&other, &on));
             }
         }
         found

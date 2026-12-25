@@ -23,7 +23,7 @@ const TONE: Record<MarkTone, string> = {
 const COUNT = 'bg-background text-foreground ring-1 ring-foreground'
 
 // Another seat's attachment has the dashed edge of its tucked card.
-const FOREIGN = 'outline-1 outline-offset-1 outline-dashed outline-foreground'
+const FOREIGN = 'outline-1 outline-dashed outline-foreground'
 
 const ICON: Record<MarkTone, typeof Link2> = { raise: ChevronsUp, restrict: Ban, plain: Link2 }
 

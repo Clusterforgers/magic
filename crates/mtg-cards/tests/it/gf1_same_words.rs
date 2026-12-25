@@ -23,14 +23,6 @@ const SAME: &[(&str, &str)] = &[
         "three kinds of target or one of three kinds",
     ),
     (
-        "discard all the cards in your hand, then draw that many cards.",
-        "the cards discarded, counted as they move or where they are after",
-    ),
-    (
-        "enchanted artifact is a creature with base power and toughness 5/5",
-        "what \"Enchant artifact\" is attached to is an artifact",
-    ),
-    (
         "look at the top two cards of your library. put one of them into your hand and the other",
         "one card has one order",
     ),
@@ -77,10 +69,6 @@ const SAME: &[(&str, &str)] = &[
     (
         "when ~ enters, mill three cards, then you may return a land card",
         "choosing none is not returning one",
-    ),
-    (
-        "when ~ enters, sacrifice it unless it escaped.",
-        "whether it escaped does not change after it entered",
     ),
     (
         "when ~ enters, you may search your library for any number of cards named ~",

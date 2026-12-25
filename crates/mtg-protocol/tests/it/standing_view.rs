@@ -256,11 +256,13 @@ fn a_delayed_trigger_is_listed_with_its_words_and_the_permanent_it_names(
 }
 
 #[rstest]
-#[case::silence("Silence")]
-#[case::fog("Fog")]
-fn a_rule_that_lasts_is_listed_once_until_it_ends(
+#[case::silence("Silence", &["can't cast spells"])]
+#[case::fog("Fog", &["prevent all combat damage"])]
+#[case::protection("Teferi's Protection", &["life total can't change", "protection from everything"])]
+fn a_rule_that_lasts_is_listed_once_with_what_it_does_until_it_ends(
     #[values(2, 3, 4)] seats: usize,
     #[case] name: &str,
+    #[case] does: &[&str],
 ) {
     let mut driver = table(seats, &[name]);
     driver.cast(name).unwrap();
@@ -273,8 +275,13 @@ fn a_rule_that_lasts_is_listed_once_until_it_ends(
         assert_eq!((entry.source.as_str(), entry.waits), (name, false));
         assert_eq!(entry.controller, seat(0));
         assert!(entry.duration.is_some());
+        let text = entry.text.clone().unwrap().to_lowercase();
+        for part in does {
+            assert!(text.contains(part), "{part}: {text}");
+        }
     }
-    driver.idle_until(2, Step::Main1).unwrap();
+    let gone = 1 + u32::try_from(seats).unwrap();
+    driver.idle_until(gone, Step::Main1).unwrap();
     assert_eq!(TableView::of(driver.state(), seat(0)).lasting, []);
 }
 

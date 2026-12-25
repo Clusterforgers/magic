@@ -62,7 +62,8 @@ export function LandSummary({
       <MountainIcon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
       <span aria-hidden="true" className="min-w-0 truncate tabular-nums">
         {fold.open && !short ? (
-          'Hide lands'
+          // A narrow pod keeps the room for its zones: the mountain and the chevron say it.
+          <span className="@max-md:hidden">Hide lands</span>
         ) : (
           <>
             Lands {tally.count}

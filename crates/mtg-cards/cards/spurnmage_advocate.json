@@ -12,7 +12,12 @@
             "cost": ["Tap"],
             "targets": [
               {
-                "what": { "Object": [{ "In": "Graveyard" }, { "OwnedBy": "Opponents" }] },
+                "what": {
+                  "Together": {
+                    "what": { "Object": [{ "In": "Graveyard" }, { "OwnedBy": "Opponents" }] },
+                    "rule": "SameController"
+                  }
+                },
                 "bounds": { "min": 2, "max": 2 }
               },
               { "what": { "Object": [{ "Type": "Creature" }, "Attacking"] } }

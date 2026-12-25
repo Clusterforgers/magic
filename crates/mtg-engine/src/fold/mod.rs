@@ -668,7 +668,6 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         }
         // `ManaBurned` is information in the log: the life it cost is its own `LifeLost`.
         Event::NothingToDo { .. }
-        | Event::ManaAbilityActivated { tapped: false, .. }
         | Event::AnnouncementRewound { .. }
         | Event::TookBack { .. }
         | Event::WentBack { .. }
@@ -713,9 +712,14 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         Event::ManaAbilityActivated {
             player,
             source,
-            tapped: true,
+            tapped,
             ..
-        } => crate::r6401_history::r6401_note_tapped_for_mana(state, *player, source.id),
+        } => {
+            state.cle2_record_mana_ability(*player, source.id);
+            if *tapped {
+                crate::r6401_history::r6401_note_tapped_for_mana(state, *player, source.id);
+            }
+        }
         Event::R6402DieChanged { source, .. } => {
             state.tally_object(*source, None, Tally::R6402Changed);
         }
@@ -851,7 +855,11 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             kept,
             becomes,
         } => pool_mut(state, *player)?.empty_keeping(*through, kept, *becomes),
-        Event::LifePaid { player, amount } => pay_life(state, *player, *amount)?,
+        Event::LifePaid {
+            player,
+            amount,
+            beyond,
+        } => pay_life(state, *player, *amount, *beyond)?,
         Event::LifeGained { player, amount } => gain_life(state, *player, *amount)?,
         Event::LifeLost { player, amount } => lose_life(state, *player, *amount)?,
         Event::DrewFromEmptyLibrary { player } => {
@@ -1009,13 +1017,20 @@ pub(crate) fn share_life(state: &mut GameState, id: PlayerId) {
     }
 }
 
-/// Takes `amount` off a life total as a cost; a player cannot pay more life than they have (CR 119.4).
-fn pay_life(state: &mut GameState, id: PlayerId, amount: u32) -> Result<(), EngineError> {
+/// Takes `amount` off a life total as a cost: a player pays only life they have (CR 119.4), and what a replacement
+/// effect has them lose beyond the price is part of the same loss.
+fn pay_life(
+    state: &mut GameState,
+    id: PlayerId,
+    amount: u32,
+    beyond: u32,
+) -> Result<(), EngineError> {
     let player = player_mut(state, id)?;
     match i32::try_from(amount) {
         Ok(paid) if paid > 0 && paid <= player.life => {
-            player.life -= paid;
-            state.tally_loss(id, amount);
+            player.life =
+                (player.life - paid).saturating_sub(i32::try_from(beyond).unwrap_or(i32::MAX));
+            state.tally_loss(id, amount.saturating_add(beyond));
             share_life(state, id);
             Ok(())
         }

@@ -281,7 +281,11 @@ fn life_gained_and_lost_trigger_for_the_players_the_pattern_names(
     let event = match what {
         "gained" => Event::LifeGained { player, amount: 3 },
         "lost" => Event::LifeLost { player, amount: 3 },
-        "paid" => Event::LifePaid { player, amount: 3 },
+        "paid" => Event::LifePaid {
+            player,
+            amount: 3,
+            beyond: 0,
+        },
         _ => damage(&pre, "Bear", DamageTarget::Player(player)),
     };
     assert_eq!(fired(&pre, &[event]), expected);

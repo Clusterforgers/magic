@@ -49,8 +49,28 @@ impl Script<'_> {
         })
     }
 
+    /// The places after the changes of a step for a time, without the words of the time.
+    pub(super) fn changes_for_a_time(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let tail: Vec<String> = match body["duration"].as_str() {
+            Some("UntilEndOfTurn") => "until end of turn",
+            Some("UntilYourNextTurn") => "until your next turn",
+            _ => return Vec::new(),
+        }
+        .split(' ')
+        .map(str::to_owned)
+        .collect();
+        self.changes(body, &tail, place, |changed| {
+            let steps = [json!({ "Continuous": changed })];
+            [Whole::Said, Whole::All]
+                .into_iter()
+                .filter_map(|whole| self.stood(&steps, place, whole))
+                .collect::<Vec<_>>()
+        })
+    }
+
     /// The places after a step that changes one subject in several ways for a time.
     pub(super) fn step_changes(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let mut found = self.clread12_becomes(body, place);
         let known = ["affected", "mods", "duration"];
         let (true, Some(time)) = (
             Self::fields(body, &known).is_some(),
@@ -60,22 +80,16 @@ impl Script<'_> {
                 _ => None,
             },
         ) else {
-            return Vec::new();
+            return found;
         };
-        let tail: Vec<String> = time.split(' ').map(str::to_owned).collect();
-        let stoods = |changed: Value| {
-            let steps = [json!({ "Continuous": changed })];
-            [Whole::Said, Whole::All]
-                .into_iter()
-                .filter_map(|whole| self.stood(&steps, place, whole))
-                .collect::<Vec<_>>()
-        };
-        let mut found = Vec::new();
-        for on in self.changes(body, &tail, place, stoods) {
+        for on in self.changes_for_a_time(body, place) {
             found.extend(self.lit(&on, time));
         }
+        if self.opened_by(time, place) {
+            found.extend(self.changes_for_a_time(body, place));
+        }
         if let Some(on) = self.lit(place, &format!("{time} ,")) {
-            found.extend(self.changes(body, &tail, &on, stoods));
+            found.extend(self.changes_for_a_time(body, &on));
         }
         found
     }

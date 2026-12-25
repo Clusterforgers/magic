@@ -24,7 +24,14 @@
                   "as": "card"
                 }
               },
-              { "ExileHidden": { "what": { "Bound": "card" } } }
+              {
+                "Continuous": {
+                  "affected": { "Bound": "card" },
+                  "mods": [{ "AddKeyword": { "Foretell": [{ "OwnManaCostLess": 2 }] } }],
+                  "duration": "Forever"
+                }
+              },
+              { "BecomeForetold": { "what": { "Bound": "card" } } }
             ]
           }
         }

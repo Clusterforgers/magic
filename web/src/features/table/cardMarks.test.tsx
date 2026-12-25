@@ -74,11 +74,10 @@ describe('the marks over a picture are small and sit at its corners', () => {
   })
 
   it.each<[NonNullable<ObjectView['counters']>[number], string, string]>([
-    // Its words are wider than the room beside the stat box, so it is a sign.
-    [['+1/+1', 2], '+2', 'up'],
+    [['+1/+1', 2], '+1/+1 ×2', 'up'],
     [['-1/-1', 1], '−1/−1', 'down'],
-    [['poison', 1], '☠', 'plain'],
-    [['charge', 3], '⚡ ×3', 'plain'],
+    [['poison', 1], 'poison', 'plain'],
+    [['charge', 3], 'charge ×3', 'plain'],
     [[{ Other: 'oil' }, 1], 'oil', 'plain'],
   ])('puts damage and the counters %j at the foot, each as one small chip', async (counter, text, tone) => {
     offline()
@@ -88,7 +87,7 @@ describe('the marks over a picture are small and sit at its corners', () => {
     expect(foot.querySelector('[data-slot="card-counter"]')?.getAttribute('data-tone')).toBe(tone)
   })
 
-  it('counts the kinds of counters that have no room beside the last one', async () => {
+  it('shows the kind that matters most and how many others there are, their names in the words of that mark', async () => {
     offline()
     const counters: ObjectView['counters'] = [
       ['+1/+1', 2],
@@ -98,7 +97,11 @@ describe('the marks over a picture are small and sit at its corners', () => {
       [{ Other: 'oil' }, 1],
     ]
     const { container } = await loaded(permanent({ damage: 1 }, { identity: IDENTITY, counters }))
-    expect([...must(footOf(container)).children].map(drawn)).toEqual(['1 dmg', '+2+4'])
+    expect([...must(footOf(container)).children].map(drawn)).toEqual(['1 dmg', '+1/+1 ×2', '4 more'])
+    const mark = must(footOf(container)).querySelector('[data-slot="card-counters-more"]')
+    expect(mark?.getAttribute('title')).toBe(
+      '1 -1/-1 counter, 1 poison counter, 3 charge counters, 1 oil counter',
+    )
   })
 
   it('puts the identity marks at the head and keeps them out of the foot', async () => {

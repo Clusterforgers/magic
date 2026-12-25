@@ -26,6 +26,8 @@ pub(crate) struct Weight {
     sacrifices: u32,
     /// Sources that do more than add mana.
     extras: u32,
+    /// Sources with another use, which are tapped last.
+    others: u32,
     /// Sources that are no land, which are tapped after the lands.
     nonlands: u32,
     /// Permanents tapped or sacrificed.
@@ -42,6 +44,7 @@ impl Weight {
         Weight {
             sacrifices: self.sacrifices + u32::from(option.gives_up()),
             extras: self.extras + u32::from(option.extra),
+            others: self.others + u32::from(option.other_use),
             nonlands: self.nonlands + u32::from(option.nonland),
             taps: self.taps + 1,
             unrestricted: self.unrestricted + u32::from(option.only.is_empty()),

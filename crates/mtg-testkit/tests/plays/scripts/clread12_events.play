@@ -1,0 +1,72 @@
+=== each creature dealt damage at once is its own event
+players 2
+at 5 0 Main1
+bf 0 Sonic the Hedgehog; Monastery Swiftspear; Hill Giant; Pestilence; Swamp
+do
+act Pestilence
+settle
+count 0 Treasure 2
+=== a creature dealt damage by two blockers is one event
+players 2
+at 5 0 Main1
+bf 0 Rite of Passage; Craw Wurm !p3
+bf 1 Hill Giant*2
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Hill Giant>Craw Wurm; Hill Giant>Craw Wurm
+until Dmg
+damage Hill Giant=5; Hill Giant=4
+settle
+on Craw Wurm +1/+1 4
+=== enrage from two blockers makes one Dragon
+players 2
+at 5 0 Main1
+bf 0 Vrondiss, Rage of Ancients
+bf 1 Grizzly Bears*2
+do
+until Att
+attack Vrondiss, Rage of Ancients>1
+until Blk
+block Grizzly Bears>Vrondiss, Rage of Ancients; Grizzly Bears>Vrondiss, Rage of Ancients
+until Dmg
+damage Grizzly Bears=3; Grizzly Bears=2
+settle
+y
+settle
+count 0 Dragon Spirit 1
+=== a creature dealt damage makes enrage trigger again
+players 2
+at 5 0 Main1
+bf 0 Wayta, Trainer Prodigy; Ripjaw Raptor; Mountain*3
+hand 0 Shock
+lib 0 Island*5
+do
+cast Shock > Ripjaw Raptor
+settle
+count 0 Island 0
+size hand 0 2
+=== another player's creature dealt damage does not
+players 2
+at 5 0 Main1
+bf 0 Wayta, Trainer Prodigy; Mountain*3
+bf 1 Ripjaw Raptor
+hand 0 Shock
+lib 1 Island*5
+do
+cast Shock > Ripjaw Raptor
+settle
+size hand 1 1
+=== combat damage to a player and to a planeswalker are two events of the Pharaoh, from two creatures one
+players 2
+at 5 0 Main1
+bf 0 Grizzly Bears*2
+gy 1 Vengeful Pharaoh
+lib 1 Island*3
+do
+until Att
+attack Grizzly Bears>1; Grizzly Bears>1
+until Dmg
+target Grizzly Bears
+stack 1

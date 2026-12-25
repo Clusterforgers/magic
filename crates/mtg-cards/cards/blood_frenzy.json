@@ -7,20 +7,7 @@
       "name": "Blood Frenzy",
       "oracle_fingerprint": "f75199fb429cd0f359712c2bc825bcc1",
       "abilities": [
-        {
-          "CastOnly": {
-            "condition": {
-              "Any": [
-                { "Step": "Upkeep" },
-                { "Step": "Draw" },
-                { "Step": "Main1" },
-                { "Step": "BeginCombat" },
-                { "Step": "DeclareAttackers" },
-                { "Step": "DeclareBlockers" }
-              ]
-            }
-          }
-        },
+        { "CastOnly": { "condition": "Cle2BeforeCombatDamage" } },
         {
           "Spell": {
             "targets": [

@@ -125,7 +125,7 @@ fn wf26_a_value_of_your_choice(#[case] json: &str, #[case] clause: &str, #[case]
 
 fn dealt(to: &str, effects: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"DealsDamage":{{"source":[],"to":{{"Each":{to}}}}}}},"effects":{effects}}}}}"#
+        r#"{{"Triggered":{{"when":{{"Batch":{{"DealsDamage":{{"source":[],"to":{{"Each":{to}}}}}}}}},"effects":{effects}}}}}"#
     )
 }
 

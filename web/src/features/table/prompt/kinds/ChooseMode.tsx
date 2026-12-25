@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   askerWords,
+  barWords,
   modeKeysWords,
   modeLabel,
   modeWeight,
@@ -36,6 +37,11 @@ const MODE_PICTURE_ROOM = '12rem'
 export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => {
   const { answer } = usePrompt()
   const { modes, min, max, repeat, can_cancel: canCancel } = options
+  // Every mode the card prints stands at its place; one that cannot be chosen now says why and takes no press.
+  const lines = [
+    ...modes.map((mode, place) => ({ mode, place, why: undefined })),
+    ...(options.barred ?? []).map(({ why, ...mode }) => ({ mode, place: undefined, why })),
+  ].sort((one, other) => one.mode.index - other.mode.index)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const single = min === 1 && max === 1
   // The indices of the chosen modes in the order they were chosen.
@@ -103,7 +109,21 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
             data-slot="mode-list"
             className="grid max-h-56 min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] content-start gap-1 overflow-y-auto p-0.5"
           >
-            {modes.map((mode, place) => {
+            {lines.map(({ mode, place, why }) => {
+              if (why !== undefined) {
+                return (
+                  <p
+                    key={mode.index}
+                    data-slot="mode-barred"
+                    className="flex min-h-9 flex-wrap items-center gap-x-2 rounded-lg border border-dashed border-border px-3 py-0.5 text-sm leading-snug text-muted-foreground pointer-coarse:min-h-11"
+                  >
+                    <span className="min-w-0">
+                      <SymbolText text={modeLabel(mode)} />
+                    </span>
+                    <span className="ml-auto text-xs font-medium">{barWords(why)}</span>
+                  </p>
+                )
+              }
               const key = numberKey(place)
               const label = modeLabel(mode)
               const count = times(mode.index)

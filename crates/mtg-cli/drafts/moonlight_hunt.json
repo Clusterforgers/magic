@@ -19,6 +19,7 @@
                 "RepeatEach": {
                   "over": {
                     "Each": [
+                      { "Type": "Creature" },
                       { "AnyOf": [{ "Subtype": "Wolf" }, { "Subtype": "Werewolf" }] },
                       { "ControlledBy": "You" }
                     ]

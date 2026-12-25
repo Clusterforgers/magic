@@ -75,6 +75,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         count,
         reveal,
         distinct,
+        differ,
         bind,
     } = effect
     else {
@@ -95,7 +96,6 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     } else {
         required
     };
-    let text = wording::search(*zone, filter, required, most);
     // Another player's zone: the one player `of` names; nobody left to name is nothing to search.
     let owner = match of {
         None => None,
@@ -111,6 +111,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }
         }
     };
+    let text = cle2_whose(owner, wording::search(*zone, filter, required, most));
     // Before anything is found, a searcher of their own library may cast the cards that allow it (Panglacial Wurm).
     if *zone == ZoneKind::Library {
         let own: Vec<PlayerId> = cx
@@ -159,6 +160,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         searches.push((player, place));
         let found = fewest.min(matches.len());
         totals.push(cx.scope.r6003_total(filter, &matches)?);
+        let cards: Vec<_> = matches
+            .iter()
+            .filter_map(|id| Some(state.object(*id)?.reference()))
+            .collect();
+        let groups = differ
+            .as_ref()
+            .map_or_default(|rule| super::choose::groups(cx, rule, &matches, &cards));
         selections.push(Selection {
             one_per_name: *distinct,
             player,
@@ -166,7 +174,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             min: found,
             max: most.max(fewest),
             text: text.clone(),
-            groups: Vec::new(),
+            groups,
         });
     }
     let taken = match pick_selections_within(cx, &selections, &totals)? {
@@ -212,6 +220,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots: Vec::new(),
         next: Next::Sibling,
     })
+}
+
+/// The question of a search, about "that player's library" when the zones are another player's.
+pub(super) fn cle2_whose(owner: Option<PlayerId>, text: String) -> String {
+    match owner {
+        Some(_) => text.replacen("Search your ", "Search that player's ", 1),
+        None => text,
+    }
 }
 
 /// The cards of `place` that `player` searches: a library only from its top when a rule limits the search (Aven

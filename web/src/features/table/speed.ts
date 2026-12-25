@@ -7,3 +7,12 @@ export const MAX_SPEED = 4
 export function speedWords(owner: string, speed: number): string {
   return `${owner}'s speed: ${speed}${speed >= MAX_SPEED ? ', max speed' : ''}`
 }
+
+/** What a speed does (CR 702.179c, e): how it grows, or that the best is reached. */
+export function speedLines(speed: number): readonly string[] {
+  return [
+    speed >= MAX_SPEED
+      ? '"Max speed" abilities of this player work.'
+      : `It goes up by 1 once on each of this player's turns, when an opponent loses life. At ${MAX_SPEED}, "Max speed" abilities work.`,
+  ]
+}

@@ -13,6 +13,11 @@ export type WhenSpent = {
  */
 spell: SpendFilter, 
 /**
+ * Paying for an activated ability sets it off too ("to cast a spell or activate an ability"); `Triggering` is then
+ * that ability.
+ */
+abilities?: boolean, 
+/**
  * What the ability does.
  */
 effects: unknown, 

@@ -34,8 +34,7 @@
               "SpellCast": {
                 "what": [
                   { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                  "SingleTarget",
-                  { "Targeting": [{ "Subtype": "Golem" }, { "In": "Battlefield" }] }
+                  { "R114TargetsOnlyOne": [{ "Subtype": "Golem" }, { "In": "Battlefield" }] }
                 ]
               }
             },

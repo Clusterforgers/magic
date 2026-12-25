@@ -20,7 +20,9 @@ use crate::effect::{
 };
 use crate::keyword::Keyword;
 use crate::modify::{CastPermission, Duration, GameRule, Modification, Prohibited};
-use crate::refs::{Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind};
+use crate::refs::{
+    AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind,
+};
 use crate::spend::{SpendOn, WhenSpent};
 use crate::support::{PrintedCard, PrintedFace, oracle_fingerprint};
 use crate::trigger::{EntersChoice, ReplaceBy, ReplaceWhen, ShieldShape, Step, TriggerPattern};
@@ -982,6 +984,7 @@ impl<'a> Walker<'a> {
             Pred::CastWith(_) => self.uses("Pred", "CastWith"),
             Pred::TopOfLibrary => self.uses("Pred", "TopOfLibrary"),
             Pred::HasAdventure => self.uses("Pred", "HasAdventure"),
+            Pred::Ability(AbilityKind::Cle2Loyalty) => self.uses("Pred", "Ability.Cle2Loyalty"),
             Pred::SingleTarget => self.uses("Pred", "SingleTarget"),
             Pred::BottomOfLibrary => self.uses("Pred", "BottomOfLibrary"),
             Pred::TopOfGraveyard => self.uses("Pred", "TopOfGraveyard"),
@@ -1242,6 +1245,7 @@ impl<'a> Walker<'a> {
             | Pred::CastWith(_)
             | Pred::TopOfLibrary
             | Pred::HasAdventure
+            | Pred::Ability(AbilityKind::Cle2Loyalty)
             | Pred::BottomOfLibrary
             | Pred::TopOfGraveyard
             | Pred::TopCreatureOfGraveyard
@@ -2143,6 +2147,7 @@ impl<'a> Walker<'a> {
             Condition::IsNight => self.uses("Condition", "IsNight"),
             Condition::Step(_) => self.uses("Condition", "Step"),
             Condition::BeforeAttackers => self.uses("Condition", "BeforeAttackers"),
+            Condition::Cle2BeforeCombatDamage => self.uses("Condition", "Cle2BeforeCombatDamage"),
             Condition::AfterBlockers => self.uses("Condition", "AfterBlockers"),
             Condition::InCombat => self.uses("Condition", "InCombat"),
             Condition::FirstCombat => self.uses("Condition", "FirstCombat"),
@@ -3359,7 +3364,9 @@ impl<'a> Walker<'a> {
         }
         match modification {
             Modification::AddSubtype(subtype) => self.known_subtype(subtype),
-            Modification::SetCreatureTypes(types) | Modification::SetLandTypes(types) => {
+            Modification::SetCreatureTypes(types)
+            | Modification::Cle2SetArtifactTypes(types)
+            | Modification::SetLandTypes(types) => {
                 for subtype in types {
                     self.known_subtype(subtype);
                 }
@@ -3466,6 +3473,7 @@ impl<'a> Walker<'a> {
             | Modification::AddSubtype(_)
             | Modification::R2051RemoveSubtype(_)
             | Modification::SetCreatureTypes(_)
+            | Modification::Cle2SetArtifactTypes(_)
             | Modification::SetLandTypes(_)
             | Modification::SetLandTypesChosen(_)
             | Modification::SetCreatureTypesChosen(_)
@@ -4852,12 +4860,15 @@ impl Walker<'_> {
         self.uses("Effect", "AddMana.WhenSpent");
         let saved = std::mem::replace(&mut self.scope.in_trigger, true);
         let outer = self.event.take();
+        // "That ability" of "to cast a spell or activate an ability" is the doer.
+        let dealer = std::mem::replace(&mut self.scope.dealer, rider.abilities);
         self.effect_list_with(
             "effects",
             &rider.effects,
             false,
             Some(("spell", Kind::Object)),
         );
+        self.scope.dealer = dealer;
         self.event = outer;
         self.scope.in_trigger = saved;
     }
@@ -5539,9 +5550,17 @@ impl Walker<'_> {
                 also,
                 filter,
                 count,
+                differ,
                 bind,
                 ..
             } => {
+                if let Some(rule) = differ {
+                    w.uses("Search", "Differ");
+                    let apart = matches!(rule, TargetSet::DifferentManaValues | TargetSet::DifferentPowers);
+                    if !apart || !also.is_empty() {
+                        w.problem("a search keeps apart the powers or mana values of the cards of one zone");
+                    }
+                }
                 if let Some(of) = of {
                     w.uses("Search", "Of");
                     if !also.is_empty() {
@@ -5794,7 +5813,7 @@ impl Walker<'_> {
                 against: Some(against),
             } => {
                 w.at("what", |w| w.reference(what, Kind::Object));
-                w.at("against", |w| w.reference(against, Kind::Player));
+                w.at("against", |w| w.reference(against, Kind::Either));
             }
             Effect::Proliferate { who, bind } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -6180,6 +6199,9 @@ impl Walker<'_> {
                 if *absent_only {
                     w.uses("Effect", "PutCountersOf.AbsentOnly");
                 }
+                if *per_kind == Some(crate::effect::PerKind::Cle2OnOneOfThem) {
+                    w.uses("Effect", "PutCountersOf.Cle2OnOneOfThem");
+                }
                 if per_kind.is_some() && each.is_none() {
                     w.problem("a choice for each kind puts `each` counters, one for \"another\"");
                 }
@@ -6305,6 +6327,9 @@ impl Walker<'_> {
                 each_target,
                 ..
             } => {
+                if *what == Ref::Triggering && w.event.iter().flatten().any(|event| event.ability) {
+                    w.problem("the ability that was activated or triggered is the `Dealer` of its event");
+                }
                 w.at("what", |w| w.reference(what, Kind::Object));
                 w.at("count", |w| w.amount(count));
                 if let Some(selector) = each_target {
@@ -11488,6 +11513,14 @@ mod tests {
     #[case::a_rider_on_the_mana(
         r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]},"when_spent":{"spell":{"types":["Instant"]},"effects":[{"CopySpell":{"what":"Triggering","new_targets":true}}]}}}]}}"#,
         true
+    )]
+    #[case::a_rider_copies_the_ability_the_mana_paid_for(
+        r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Blue"]},"when_spent":{"spell":{},"abilities":true,"effects":[{"CopyAbility":{"what":"Dealer","new_targets":true}}]}}}]}}"#,
+        true
+    )]
+    #[case::a_rider_for_spells_names_no_ability(
+        r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Blue"]},"when_spent":{"spell":{},"effects":[{"CopyAbility":{"what":"Dealer","new_targets":true}}]}}}]}}"#,
+        false
     )]
     #[case::a_rider_as_a_use_of_the_mana(
         r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Red"]},"only":[{"When":{"spell":{"types":["Instant"]},"effects":[{"CopySpell":{"what":"Triggering","new_targets":true}}]}}]}}]}}"#,

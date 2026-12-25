@@ -2,8 +2,10 @@
 //! that is not read back (draft, how many such clauses it has, state, printed clause, nearest wording or the construct
 //! without a writer, the ability as JSON), then a line for each draft the checker accepts.
 //!
-//! `draft_gaps [--out FILE] [--all] [--from FILE] [SLUG...]`: every draft or those named; `--from` names a file with one
-//! slug a line, `--all` adds the shortest wordings of each ability whose clause is not read back.
+//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [SLUG...]`: every draft or those named; `--from` names a file with one
+//! slug a line, `--all` adds the shortest wordings of each ability whose clause is not read back, `--reach` a line with
+//! where the writer toward a clause stops: the words after the last whole step up to the last one said, those that
+//! follow, and the step no words were found for.
 #![allow(
     clippy::print_stdout,
     clippy::print_stderr,
@@ -15,9 +17,10 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use mtg_cards::ability::Ability;
 use mtg_cards::builtin;
 use mtg_cards::card::Card;
-use mtg_cards::compile::written_variants;
+use mtg_cards::compile::{clx_walk, written_variants};
 use mtg_cards::proposal::{ClauseState, Report, Verdict, check, check_exact};
 use mtg_cards::validate::named_cards;
 use mtg_cli::drafts::{DraftMeta, par_map};
@@ -27,8 +30,40 @@ use mtg_testkit::corpus::printed_card;
 /// The most wordings `--all` prints of an ability, the shortest first.
 const MOST: usize = 512;
 
+/// What to print beside the clauses.
+#[derive(Clone, Copy, Default)]
+struct Extra {
+    /// The shortest wordings of an ability.
+    all: bool,
+    /// Where the writer toward the clause stops.
+    reach: bool,
+}
+
+/// Where the writer toward a clause stops, as a line.
+fn reach_line(ability: &Ability, clause: &str) -> String {
+    let bare = clause.split_once(" \u{2014} ").map(|(_, bare)| bare);
+    let walks = [Some(clause), bare]
+        .into_iter()
+        .flatten()
+        .map(|text| clx_walk(ability, text));
+    let (says, reach) = walks
+        .max_by_key(|(says, reach)| (*says, reach.whole, reach.far))
+        .unwrap_or_default();
+    let words = |from: usize, to: usize| {
+        let to = to.min(reach.words.len());
+        reach.words[from.min(to)..to].join(" ")
+    };
+    format!(
+        "\t@{says}\t{}\t{}\t{}\t{}\n",
+        words(0, reach.whole),
+        words(reach.whole, reach.far),
+        words(reach.far, reach.far + 12),
+        reach.next
+    )
+}
+
 /// The lines of a report: one for each clause that is not read back, or one for an accepted draft.
-fn lines(slug: &str, report: &Report, all: bool) -> String {
+fn lines(slug: &str, report: &Report, extra: Extra) -> String {
     let mut out = String::new();
     if report.verdict() == Verdict::Accepted {
         let status = report.rules.as_ref().map(|card| card.impl_status);
@@ -72,7 +107,19 @@ fn lines(slug: &str, report: &Report, all: bool) -> String {
             clause.text.replace('\n', "\\n"),
             found.replace('\n', "\\n").replace('\t', " "),
         );
-        if let (true, Some(ability)) = (all, ability) {
+        if let (true, Some(ability)) = (extra.reach, ability) {
+            let text = if matches!(ability, Ability::Spell { .. }) {
+                let of_face = open.iter().filter(|other| other.face == clause.face);
+                of_face
+                    .map(|other| other.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                clause.text.clone()
+            };
+            out.push_str(&reach_line(ability, &text));
+        }
+        if let (true, Some(ability)) = (extra.all, ability) {
             let mut texts = written_variants(ability);
             texts.sort_by_key(String::len);
             for text in texts.iter().take(MOST) {
@@ -85,11 +132,12 @@ fn lines(slug: &str, report: &Report, all: bool) -> String {
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let (mut out, mut all, mut slugs) = (None, false, Vec::new());
+    let (mut out, mut extra, mut slugs) = (None, Extra::default(), Vec::new());
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--out" => out = args.next(),
-            "--all" => all = true,
+            "--all" => extra.all = true,
+            "--reach" => extra.reach = true,
             "--from" => {
                 let text = std::fs::read_to_string(args.next().expect("a file")).unwrap();
                 slugs.extend(text.split_whitespace().map(str::to_owned));
@@ -137,7 +185,11 @@ fn main() {
         } else {
             check
         };
-        let found = lines(slug, &checker(&text, &printed, library, &names, &caps), all);
+        let found = lines(
+            slug,
+            &checker(&text, &printed, library, &names, &caps),
+            extra,
+        );
         let spent = started.elapsed();
         if spent.as_secs() >= 10 {
             eprintln!("{slug}: {} s", spent.as_secs());

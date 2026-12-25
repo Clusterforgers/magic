@@ -20,9 +20,17 @@
               },
               {
                 "Rule": {
-                  "rule": { "Cant": { "who": { "Target": 0 }, "action": { "Activate": [] } } },
+                  "rule": {
+                    "Cant": {
+                      "who": { "Target": 0 },
+                      "action": { "ActivateKind": { "kind": "Every" } }
+                    }
+                  },
                   "duration": "UntilEndOfTurn"
                 }
+              },
+              {
+                "Rule": { "rule": { "RevealHand": { "Target": 0 } }, "duration": "UntilEndOfTurn" }
               },
               {
                 "Rule": {

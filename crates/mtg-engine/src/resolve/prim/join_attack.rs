@@ -25,7 +25,7 @@ fn attackable(state: &GameState, target: AttackTarget) -> bool {
     }
 }
 
-/// What each of the creatures `joining` attacks: the player `against` names, or what the object picked for the cost was attacking as it left combat (ninjutsu), or, with no
+/// What each of the creatures `joining` attacks: what their controller chooses among the players and planeswalkers `against` names, or what the object picked for the cost was attacking as it left combat (ninjutsu), or, with no
 /// pick for the cost, what their controller chooses for each among the defenders of their own attack (CR 508.4, asked only
 /// when there is more than one). Nothing when no attack is under way or what the pick attacked is gone.
 fn aim(
@@ -36,19 +36,13 @@ fn aim(
     let state = cx.state();
     let all = |target| vec![target; joining.len()];
     let combat = state.combat();
-    if let Some(against) = against {
-        // The player the effect names, while an attack is under way and that player can still be attacked.
-        return Ok(all(cx
-            .scope
-            .players(against)?
-            .into_iter()
-            .map(AttackTarget::Player)
-            .find(|target| {
-                combat.attackers_declared() && attackable(state, *target)
-            })));
-    }
+    let named = match against {
+        // Only what the effect names, while an attack is under way and it can still be attacked.
+        Some(against) => Some(super::create_token::r407_defenders(cx, against)?),
+        None => None,
+    };
     let mut picks = cx.scope.choices.cost_picks().iter().flatten().peekable();
-    if picks.peek().is_some() {
+    if named.is_none() && picks.peek().is_some() {
         return Ok(all(picks
             .find_map(|picked| combat.left_attacking(*picked))
             .filter(|target| {
@@ -56,13 +50,16 @@ fn aim(
             })));
     }
     let player = cx.scope.controller;
-    let targets = super::create_token::attackable(state, player);
-    let named: Vec<String> = joining
+    let mut targets = super::create_token::attackable(state, player);
+    if let Some(among) = named {
+        targets.retain(|(target, _)| among.contains(target));
+    }
+    let labels: Vec<String> = joining
         .iter()
         .map(|object| object.card().name.clone())
         .collect();
     let mut questions = Questions::new(cx);
-    let aims = super::aims::chosen(&mut questions, player, &targets, "them", &named)?;
+    let aims = super::aims::chosen(&mut questions, player, &targets, "them", &labels)?;
     questions.end()?;
     Ok(aims)
 }

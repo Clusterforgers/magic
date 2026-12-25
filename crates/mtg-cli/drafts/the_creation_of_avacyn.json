@@ -22,6 +22,12 @@
             "when": { "Chapter": { "number": 2 } },
             "effects": [
               {
+                "R406TurnUpExiled": {
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "as": "turned"
+                }
+              },
+              {
                 "If": {
                   "condition": {
                     "Matches": {

@@ -14,11 +14,11 @@ use net::{Browser, PASSWORD, TestServer, bot_config, register, request};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-/// A Forge draft whose one differing clause differs only in an order one card has not ("the other on the bottom of your library" against
-/// "... in any order").
+/// A Forge draft whose one differing clause differs only in its short forms and pronouns ("It's a green Dinosaur" against
+/// "It also is a green Dinosaur").
 const WORDING: (&str, &str) = (
-    include_str!("../../../mtg-cli/drafts/stress_dream.json"),
-    include_str!("../../../mtg-cli/drafts/fixtures/stress_dream.json"),
+    include_str!("../../../mtg-cli/drafts/sauron_dino_devotee.json"),
+    include_str!("../../../mtg-cli/drafts/fixtures/sauron_dino_devotee.json"),
 );
 
 /// A Forge draft that leaves out a clause ("can block creatures with shadow"), so it is no candidate.
@@ -113,20 +113,20 @@ async fn the_list_holds_a_wording_only_draft_and_not_one_that_drops_a_clause(poo
     let cards = list["cards"].as_array().unwrap();
     assert_eq!(cards.len(), 1, "{list}");
     let card = &cards[0];
-    assert_eq!(card["name"], "Stress Dream");
+    assert_eq!(card["name"], "Sauron, Dino Devotee");
     assert_eq!(card["oracle_id"], wording.oracle_id.as_str());
     assert_eq!(card["read_hash"], wording.read_hash);
-    assert_eq!(card["rule"], "any_order");
+    assert_eq!(card["rule"], "contraction");
     let clause = &card["clauses"][0];
-    assert!(
-        !clause["printed"]
-            .as_str()
-            .unwrap()
-            .contains(" in any order")
+    let printed = clause["printed"].as_str().unwrap();
+    assert!(printed.contains("It's a green Dinosaur"), "{printed}");
+    let engine = clause["engine"].as_str().unwrap();
+    assert!(engine.contains("It also is a green Dinosaur"), "{engine}");
+    assert_eq!(
+        clause["rules"],
+        json!(["contraction", "back_reference", "punctuation"])
     );
-    assert!(clause["engine"].as_str().unwrap().contains(" in any order"));
-    assert_eq!(clause["rules"], json!(["any_order"]));
-    assert_eq!(list["rules"][0]["name"], "any_order");
+    assert_eq!(list["rules"][0]["name"], "contraction");
     assert_ne!(list["rules"][0]["summary"].as_str().unwrap(), "");
 }
 

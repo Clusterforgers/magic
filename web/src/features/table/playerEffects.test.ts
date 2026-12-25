@@ -1,8 +1,15 @@
-// Goal: a campaign seat says whether it is a Spirit, which boss phase by round it is in and the hero it eyes; every effect the server can name on a player has a short label, a sentence that names the player and a tone, each once per seat; the emblems of a seat's command zone come first and say their rules; and the effects' group name lists the labels.
+// Goal: a campaign seat says whether it is a Spirit, which boss phase by round it is in and the hero it eyes; every effect the server can name on a player has a short label, a sentence that names the player and a tone, each once per seat; the emblems of a seat's command zone come first and say their rules; what a card does to several players for a while is one sentence where they share it; and the effects' group name lists the labels.
 import { describe, expect, it } from 'vitest'
 import type { ObjectView, PlayerEffect, PlayerView } from '@/protocol/generated'
 import { card } from '@/test-utils/cards'
-import { campaignFacts, effectFacts, effectsName, emblemFacts, seatEffects } from './playerEffects'
+import {
+  campaignFacts,
+  effectFacts,
+  effectsName,
+  emblemFacts,
+  lastingDetails,
+  seatEffects,
+} from './playerEffects'
 
 const EVERY: PlayerEffect[] = [
   'CantLose',
@@ -133,5 +140,37 @@ describe('campaignFacts', () => {
   it('a Spirit says so, and an ordinary seat has no campaign facts', () => {
     expect(campaignFacts(player({ spirit: true }), 'Bo').map((f) => f.label)).toEqual(['Spirit'])
     expect(campaignFacts(player({}), 'Bo')).toEqual([])
+  })
+})
+
+describe('what a card does to the players for a while', () => {
+  const names = ['Ana', 'Bo', 'Cy']
+  const seat = (at: number, effects: readonly PlayerEffect[], duration?: string): PlayerView =>
+    ({
+      seat: at,
+      sources: effects.map((effect) => ({
+        effect,
+        source: 'Silence',
+        ...(duration === undefined ? {} : { duration }),
+      })),
+    }) as unknown as PlayerView
+  const END = 'until end of turn'
+
+  it.each<[string, PlayerView[], string[]]>([
+    ['one player', [seat(1, ['CantCastSpells'], END)], ["Bo can't cast spells."]],
+    [
+      'several players alike',
+      [0, 1, 2].map((at) => seat(at, ['CantCastSpells'], END)),
+      ["Ana, Bo and Cy can't cast spells."],
+    ],
+    [
+      'what differs, each on its own',
+      [seat(0, ['CantGainLife'], END), seat(1, ['CantGainLife', 'SkipsDrawStep'], END)],
+      ["Ana and Bo can't gain life.", 'Bo skips their draw step.'],
+    ],
+    ['an effect without an end, which a chip says', [seat(1, ['CantCastSpells'])], []],
+    ['nobody', [], []],
+  ])('is said of %s', (_, players, lines) => {
+    expect(lastingDetails('Silence', players, (at) => names[at] ?? '')).toEqual(lines)
   })
 })

@@ -11,7 +11,7 @@ import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { usePreviewStore } from './preview'
 import { useLegalCount } from './prompt/marks'
-import { TopFace } from './TopFace'
+import { thumbBox, TopFace } from './TopFace'
 import { useClosesOnPlay } from './useClosesOnPlay'
 
 /** The width of the top card's picture in the chip, in px. */
@@ -67,7 +67,7 @@ export function LibraryTopChip({ player, density = 'line', thumb = THUMB_PX }: L
         <span
           aria-hidden="true"
           className="pointer-events-none relative block shrink-0 overflow-hidden rounded-[3px]"
-          style={{ width: thumb, height: Math.round(thumb * 1.4) }}
+          style={thumbBox(thumb)}
         >
           <TopFace id={top} width={thumb} />
         </span>

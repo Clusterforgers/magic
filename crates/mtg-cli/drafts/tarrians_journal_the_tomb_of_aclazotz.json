@@ -54,6 +54,7 @@
                       "what": [{ "Type": "Creature" }],
                       "from": "Graveyard",
                       "once": true,
+                      "any_turn": true,
                       "riders": [
                         { "EntersWithCounter": { "Other": "finality" } },
                         { "AlsoSubtype": "Vampire" }

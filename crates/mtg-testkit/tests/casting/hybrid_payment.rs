@@ -114,7 +114,7 @@ fn a_spell_is_cast_with_the_mana_and_life_that_were_chosen(
             "one payment for all the symbols"
         );
         assert!(
-            matches!(events[0], Event::LifePaid { player, amount } if player == pid(0) && amount == life),
+            matches!(events[0], Event::LifePaid { player, amount, .. } if player == pid(0) && amount == life),
             "life comes first: {events:?}"
         );
         assert!(matches!(events[1], Event::SpellCast { .. }));

@@ -46,7 +46,7 @@ describe('ReadMark', () => {
 
   it.each([
     ['corner', 'border border-background'],
-    ['chip', 'px-2'],
+    ['chip', 'h-4'],
   ] as const)('sits as a %s mark', (spot, classes) => {
     expect(mark(true, false, spot)).toHaveAttribute('data-spot', spot)
     expect(mark(true, false, spot)?.className).toContain(classes)

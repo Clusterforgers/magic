@@ -27,6 +27,15 @@ pub(crate) fn cast_cost() -> ManaCost {
     ManaCost::from_symbols([ManaSymbol::Generic(3)])
 }
 
+/// The state with the card `id` lying as it does once it is cast face down, for what asks about the spell to be cast
+/// (CR 708.4).
+pub(crate) fn laid_down(state: &GameState, id: ObjectId) -> Option<GameState> {
+    let mut view = state.clone();
+    let card = view.objects.get_mut(&id)?;
+    card.face_down = Some(FaceDown::cast_as(&card.def));
+    Some(view)
+}
+
 /// A 2/2 creature with no name, mana cost, colour or subtype and no abilities (CR 708.2a); `ward` gives it ward {2}.
 fn creature(ward_wanted: bool) -> CardDefinition {
     let two = ManaCost::from_symbols([ManaSymbol::Generic(2)]);

@@ -47,6 +47,7 @@ impl KeywordRules for PartnerWith {
                             count: Bounds::default(),
                             reveal: false,
                             distinct: false,
+                            differ: None,
                             bind: "partner".into(),
                         },
                         Effect::Move {

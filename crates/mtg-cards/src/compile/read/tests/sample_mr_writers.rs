@@ -104,15 +104,15 @@ const MAYAELS_ARIA: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep
     MAYAELS_ARIA,
     "At the beginning of your upkeep, put a +1/+1 counter on each creature you control if you control a creature with power 5 or greater. Then you gain 10 life if you control a creature with power 10 or greater. Then you win the game if you control a creature with power 20 or greater."
 )]
-#[case::the_first_condition_first(
-    MAYAELS_ARIA,
-    "At the beginning of your upkeep, if you control a creature with power 5 or greater, put a +1/+1 counter on each creature you control. Then you gain 10 life if you control a creature with power 10 or greater. Then you win the game if you control a creature with power 20 or greater."
-)]
 fn a_condition_after_its_step_reads(#[case] json: &str, #[case] clause: &str) {
     assert!(written(json, clause), "{clause}");
 }
 
 #[rstest]
+#[case::the_first_condition_first(
+    MAYAELS_ARIA,
+    "At the beginning of your upkeep, if you control a creature with power 5 or greater, put a +1/+1 counter on each creature you control. Then you gain 10 life if you control a creature with power 10 or greater. Then you win the game if you control a creature with power 20 or greater."
+)]
 #[case::conditions_swapped(
     MAYAELS_ARIA,
     "At the beginning of your upkeep, put a +1/+1 counter on each creature you control if you control a creature with power 10 or greater. Then you gain 10 life if you control a creature with power 5 or greater. Then you win the game if you control a creature with power 20 or greater."

@@ -13,9 +13,8 @@
             "effects": [
               { "Sacrifice": { "filter": ["This"] } },
               {
-                "If": {
-                  "condition": "Performed",
-                  "then": [
+                "Reflexive": {
+                  "effects": [
                     {
                       "Search": {
                         "filter": [

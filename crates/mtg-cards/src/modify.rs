@@ -70,6 +70,8 @@ pub enum Modification {
     R2051RemoveSubtype(Subtype),
     /// Replaces the creature types with these (layer 4): "becomes a red Weird" (CR 205.1b).
     SetCreatureTypes(Vec<Subtype>),
+    /// Makes these the only artifact types (layer 4): "becomes a Treasure artifact" (CR 205.1a).
+    Cle2SetArtifactTypes(Vec<Subtype>),
     /// Gives each of the listed keywords that one of the objects the reference names has, with the variant it has
     /// ("hexproof from white" for hexproof) (layer 6): "If a creature card with flying was exiled with this creature's
     /// delve ability, this creature has flying. The same is true for ..." (Soulflayer).
@@ -316,6 +318,7 @@ impl Modification {
             | Modification::AddSubtype(_)
             | Modification::R2051RemoveSubtype(_)
             | Modification::SetCreatureTypes(_)
+            | Modification::Cle2SetArtifactTypes(_)
             | Modification::SetCreatureTypesOf(_)
             | Modification::SetLandTypesNthChosen(_)
             | Modification::SetLandTypes(_)
@@ -1960,6 +1963,16 @@ pub enum ManaChange {
     },
 }
 
+/// What changing a die's result costs (`GameRule::R6402ChangeRoll`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub enum R6402RollPay {
+    /// This much life (CR 119.4: only a player with that much life may pay it).
+    Life(u32),
+    /// One counter of this kind removed from the permanent with the rule.
+    RemoveCounter(CounterKind),
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: every modification belongs to the layer CR 613 gives it, and the JSON forms are stable.
@@ -2282,14 +2295,4 @@ mod tests {
             r#"{"ModifyPT":{"power":3,"toughness":3}}"#
         );
     }
-}
-
-/// What changing a die's result costs (`GameRule::R6402ChangeRoll`).
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub enum R6402RollPay {
-    /// This much life (CR 119.4: only a player with that much life may pay it).
-    Life(u32),
-    /// One counter of this kind removed from the permanent with the rule.
-    RemoveCounter(CounterKind),
 }

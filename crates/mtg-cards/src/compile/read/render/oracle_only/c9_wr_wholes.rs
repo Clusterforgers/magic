@@ -7,7 +7,7 @@ use crate::compile::read::ability_json::value_of;
 use std::sync::LazyLock;
 
 /// The abilities, as JSON, each with its wording.
-const C9_WR_WHOLES: [(&str, &str); 65] = [
+const C9_WR_WHOLES: [(&str, &str); 64] = [
     (
         r#"{"Spell":{"effects":[{"RepeatEach":{"over":"EachPlayer","as":"player","effects":[{"Sacrifice":{"who":{"Bound":"player"},"filter":[{"Not":"Colorless"}],"count":{"Count":[{"Not":"Colorless"},{"ControlledBy":{"Bound":"player"}}]}}}]}}]}}"#,
         "Each player sacrifices all permanents they control that are one or more colors.",
@@ -67,10 +67,6 @@ const C9_WR_WHOLES: [(&str, &str); 65] = [
     (
         r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"All":[{"Matches":{"subject":"This","selector":[{"CastFrom":"Hand"}]}},{"Compare":{"left":{"Count":[{"Type":"Creature"},"Other"]},"op":"Ge","right":5}}]},"effects":[{"Destroy":{"what":{"Each":[{"Type":"Creature"},"Other"]}}}]}}"#,
         "When this creature enters, if you cast it from your hand and there are five or more other creatures on the battlefield, destroy all other creatures.",
-    ),
-    (
-        r#"{"Spell":{"effects":[{"Discard":{"count":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"as":"discarded"}},{"Draw":{"count":{"Bound":"discarded~moved"}}}]}}"#,
-        "Discard all the cards in your hand, then draw that many cards.",
     ),
     (
         r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Battlefield":{}}}},{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Subtype":"Angel"}]}},"then":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":2}}]}}]}}"#,

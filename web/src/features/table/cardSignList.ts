@@ -24,7 +24,7 @@ export const SIGNS: readonly Sign[] = [
   status('Blocking', 'Blocking'),
   status('Blocked', 'Attacking and blocked'),
   { icon: HeartCrack, text: '2', means: 'Damage this turn; red when it is enough to destroy it' },
-  { text: '+2', tone: 'bg-support-verified', means: 'Two +1/+1 counters' },
+  { text: '+1 ×2', tone: 'bg-support-verified', means: 'Two +1/+1 counters' },
   { icon: LinkIcon, text: '1', means: 'Cards attached to it, such as an Aura' },
   { text: '×2', means: 'Two of the same card in one pile' },
   { icon: Hand, tone: 'bg-support-manual', means: 'By hand: the players carry out a part of its rules' },

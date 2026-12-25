@@ -28,9 +28,12 @@ fn bot_games_with_spectacle_afterlife_and_horsemanship_keep_every_invariant_and_
             for event in &outcome.events {
                 match event {
                     Event::StepBegan { step: Step::Untap } => lost.clear(),
-                    Event::LifeLost { player, amount } | Event::LifePaid { player, amount }
-                        if *amount > 0 =>
-                    {
+                    Event::LifeLost { player, amount }
+                    | Event::LifePaid {
+                        player,
+                        amount,
+                        beyond: 0,
+                    } if *amount > 0 => {
                         lost.push(player.index());
                     }
                     Event::DamageDealt {

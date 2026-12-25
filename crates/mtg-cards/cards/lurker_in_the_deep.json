@@ -20,12 +20,24 @@
             "affected": "This",
             "mods": [{ "RemoveType": "Creature" }],
             "condition": {
-              "Compare": {
-                "left": { "Counters": { "on": "This", "counter": { "Other": "time" } } },
-                "op": "Gt",
-                "right": 0
-              }
+              "All": [
+                { "CastWith": "Impending" },
+                {
+                  "Compare": {
+                    "left": { "Counters": { "on": "This", "counter": { "Other": "time" } } },
+                    "op": "Gt",
+                    "right": 0
+                  }
+                }
+              ]
             }
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
+            "if": { "CastWith": "Impending" },
+            "effects": [{ "RemoveCounters": { "from": "This", "counter": { "Other": "time" } } }]
           }
         },
         {

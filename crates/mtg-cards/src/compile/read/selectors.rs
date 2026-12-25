@@ -2188,6 +2188,15 @@ fn spec_text_as_ordered(spec: &TargetSpec) -> Option<String> {
     let Targetable::Object(selector) = &spec.what else {
         return None;
     };
+    // Cards of several opponents: "an opponent's graveyard" is one of them.
+    let up_to_one = Bounds::up_to(Some(Amount::Fixed(1)));
+    if !spec.bounds.is_one()
+        && spec.bounds != up_to_one
+        && selector.0.contains(&Pred::In(ZoneKind::Graveyard))
+        && selector.0.contains(&Pred::OwnedBy(Ref::Opponents))
+    {
+        return None;
+    }
     if spec.bounds == Bounds::exactly(&Amount::X) {
         return Some(format!(
             "X target {}",

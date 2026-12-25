@@ -31,13 +31,14 @@
                   "as": "chosen"
                 }
               },
+              { "Exile": { "what": { "Bound": "chosen" } } },
               {
                 "Exile": {
                   "what": {
                     "Each": [
-                      { "OwnedBy": { "Target": 0 } },
-                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Hand" }] },
-                      { "SharesName": { "Bound": "chosen" } }
+                      { "SharesName": { "Bound": "chosen" } },
+                      { "In": "Graveyard" },
+                      { "OwnedBy": { "Target": 0 } }
                     ]
                   }
                 }
@@ -45,17 +46,10 @@
               {
                 "Search": {
                   "of": { "Target": 0 },
+                  "zone": "Hand",
+                  "also": ["Library"],
                   "filter": [{ "SharesName": { "Bound": "chosen" } }],
-                  "count": {
-                    "min": 0,
-                    "max": {
-                      "Count": [
-                        { "OwnedBy": { "Target": 0 } },
-                        { "In": "Library" },
-                        { "SharesName": { "Bound": "chosen" } }
-                      ]
-                    }
-                  },
+                  "count": { "min": 0, "max": null },
                   "as": "found"
                 }
               },

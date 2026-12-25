@@ -41,7 +41,7 @@ const C6_SZ_WHOLES: [(&str, &str); 17] = [
         "~ enters with a +1/+1 counter on it for each other red creature you control and a +1/+1 counter on it for each other green creature you control.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Not":{"CastWith":"Escape"}},"effects":[{"Sacrifice":{"filter":["This"]}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"If":{"condition":{"Not":{"CastWith":"Escape"}},"then":[{"Sacrifice":{"filter":["This"]}}]}}]}}"#,
         "When ~ enters, sacrifice it unless it escaped.",
     ),
     (

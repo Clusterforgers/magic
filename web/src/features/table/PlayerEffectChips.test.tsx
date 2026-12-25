@@ -1,6 +1,7 @@
-// Goal: the effects on a player are chips at its seat in the panel and the one-line pod, each an icon and words with the sentence on hover or focus, and one figure on a tile whose spoken name lists them; a seat without effects draws none.
+// Goal: the effects on a player are chips at its seat in the panel and the one-line pod, each an icon and words with the sentence for a mouse, a press and a key, and one figure on a tile whose spoken name lists them; a seat without effects draws none.
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import type { UserEvent } from '@testing-library/user-event'
 import type { PlayState } from '@/play/store'
 import type { PlayerEffect } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
@@ -36,18 +37,24 @@ describe('PlayerEffectChips', () => {
   it.each(['panel', 'line'] as const)('draws a chip per effect in the %s pod, words and all', (place) => {
     show(place, EFFECTS)
     expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose", 'Hexproof', '+1 land'])
-    expect(screen.getByRole('img', { name: "Bo can't lose the game." })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "Bo can't lose the game." })).toBeInTheDocument()
     expect(chips().every((chip) => chip.dataset.tone !== undefined)).toBe(true)
   })
 
-  it('says what an effect does on focus', async () => {
-    show('panel', EFFECTS)
-    act(() => must(chips()[0]).focus())
-    expect(
-      await screen.findByText("Bo can't lose the game.", {
-        selector: '[data-slot=tooltip-content] *, [data-slot=tooltip-content]',
-      }),
-    ).toBeInTheDocument()
+  it.each([
+    ['a mouse', (user: UserEvent, chip: HTMLElement) => user.hover(chip)],
+    ['a press', (user: UserEvent, chip: HTMLElement) => user.click(chip)],
+    [
+      'the keyboard',
+      (user: UserEvent, chip: HTMLElement) => {
+        act(() => chip.focus())
+        return user.keyboard('{Enter}')
+      },
+    ],
+  ])('says what an effect does to %s', async (_, reach) => {
+    const { user } = show('panel', EFFECTS)
+    await reach(user, must(chips()[0]))
+    expect(await screen.findByText("Bo can't lose the game.")).toBeInTheDocument()
   })
 
   it('draws one figure on a tile and names the effects in the tile', () => {
@@ -81,7 +88,7 @@ describe('PlayerEffectChips', () => {
         )
       } else {
         expect(
-          screen.getByRole('img', { name: /Bo's costs change color: red is green, green is red/ }),
+          screen.getByRole('button', { name: /Bo's costs change color: red is green, green is red/ }),
         ).toBeInTheDocument()
       }
     },

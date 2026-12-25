@@ -13,11 +13,7 @@
             "effects": [
               { "Bind": { "what": { "ControllerOf": { "Target": 0 } }, "as": "player" } },
               {
-                "Sacrifice": {
-                  "who": { "Bound": "player" },
-                  "filter": [{ "Is": { "Target": 0 } }],
-                  "as": "sacrificed"
-                }
+                "Sacrifice": { "who": { "Bound": "player" }, "filter": [{ "Is": { "Target": 0 } }] }
               },
               {
                 "If": {
@@ -37,7 +33,7 @@
                               { "Type": "Battle" }
                             ]
                           },
-                          { "SharesType": { "Bound": "sacrificed" } }
+                          { "SharesType": { "Target": 0 } }
                         ],
                         "as": "found",
                         "revealed_as": "revealed"

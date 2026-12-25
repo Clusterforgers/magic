@@ -154,6 +154,7 @@ mod team_sickness;
 mod token_loyalty_view;
 mod token_offers_view;
 mod token_printed_view;
+mod token_rules_view;
 mod top_cast_view;
 mod transcript;
 mod transform_view;

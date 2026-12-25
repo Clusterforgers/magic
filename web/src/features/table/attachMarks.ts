@@ -361,12 +361,3 @@ export function attachedWords(attaches: readonly Attach[], seat: (id: PlayerId) 
       : `${name} attached giving ${listWords(attach.items.map((item) => item.words))}`
   })
 }
-
-/** The most of a face the foot stack may fill, and the height of a mark line with the gap under it, in px. */
-const FOOT_SHARE = 0.4
-const LINE_PX = 18
-
-/** How many mark lines the foot stack of a face `height` px high has left once other marks take `usedPx` of it. */
-export function roomFor(height: number, usedPx: number): number {
-  return Math.floor((height * FOOT_SHARE - usedPx + LINE_PX - 16) / LINE_PX)
-}

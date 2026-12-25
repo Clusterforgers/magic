@@ -13,25 +13,14 @@ use crate::decision::{Decision, DecisionKind};
 use crate::events::Event;
 use crate::resolve::{Cx, ResolveError, Run};
 
-/// The kinds `of` names hold, read before any counter moves: for each kind, its number added up over what `of` names.
-/// Each holder `on` names then gets `each` of every kind, or as many as were read. Nothing is put for a kind of none.
-/// With `per_kind` the controller chooses for each kind, in turn, what is done instead (`l292_put_or_remove`).
-pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::PutCountersOf {
-        on,
-        of,
-        each,
-        one_kind,
-        per_kind,
-        put,
-        absent_only,
-        by,
-    } = effect
-    else {
-        return Err(wrong_effect("PutCountersOf"));
-    };
+/// The kinds of counters the holders `of` names have together, with how many of each, or those the triggering event `put`.
+fn kinds_of(
+    cx: &Cx<'_>,
+    of: &mtg_cards::refs::Ref,
+    put: bool,
+) -> Result<Vec<(CounterKind, u32)>, ResolveError> {
     let mut kinds: Vec<(CounterKind, u32)> = Vec::new();
-    if *put {
+    if put {
         // "The same number and kind of counters": what the triggering event put, whatever the holder has now.
         kinds = cx
             .scope
@@ -39,7 +28,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             .map(|cause| cause.counters.clone())
             .ok_or_else(|| ResolveError::Invalid("there is no triggering event".into()))?;
     }
-    for named in cx.scope.refs(of)?.into_iter().filter(|_| !*put) {
+    for named in cx.scope.refs(of)?.into_iter().filter(|_| !put) {
         let held = match named {
             Target::Player(player) => cx
                 .state()
@@ -58,32 +47,60 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     kinds.retain(|(_, n)| *n > 0);
+    Ok(kinds)
+}
+
+/// The kinds `of` names hold, read before any counter moves: for each kind, its number added up over what `of` names.
+/// Each holder `on` names then gets `each` of every kind, or as many as were read. Nothing is put for a kind of none.
+/// With `per_kind` the controller chooses for each kind, in turn, what is done instead (`l292_put_or_remove`).
+pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
+    let Effect::PutCountersOf {
+        on,
+        of,
+        each,
+        one_kind,
+        per_kind,
+        put,
+        absent_only,
+        by,
+    } = effect
+    else {
+        return Err(wrong_effect("PutCountersOf"));
+    };
+    let kinds = kinds_of(cx, of, *put)?;
     let may_one = *one_kind && *per_kind == Some(mtg_cards::effect::PerKind::May);
-    let used;
-    match r6102_one_kind(cx, kinds, *one_kind, *per_kind)? {
-        Ok(picked) => (kinds, used) = picked,
+    let (kinds, used) = match r6102_one_kind(cx, kinds, *one_kind, *per_kind)? {
+        Ok(picked) => picked,
         Err(asked) => return Ok(asked),
-    }
+    };
     let each = match each {
         Some(amount) => Some(whole(cx.scope.amount(amount)?)),
         None => None,
     };
+    let holders = holders(cx, on)?;
+    let names: Vec<String> = holders
+        .iter()
+        .filter_map(|holder| Some(cx.state().object(holder.object()?.id)?.card().name.clone()))
+        .collect();
     let picks = match per_kind.as_ref().filter(|_| !may_one) {
-        Some(choice) => match super::l292_put_or_remove::l292_picks(cx, &kinds, *choice, used)? {
-            Ok(picks) => picks,
-            Err(asked) => return Ok(asked),
-        },
+        Some(choice) => {
+            match super::l292_put_or_remove::l292_picks(cx, &kinds, *choice, (&names, used))? {
+                Ok(picks) => picks,
+                Err(asked) => return Ok(asked),
+            }
+        }
         None => vec![Pick::Same; kinds.len()],
     };
     let mut events = Vec::new();
-    for holder in holders(cx, on)? {
+    for (at, holder) in holders.into_iter().enumerate() {
         for ((kind, n), pick) in kinds.iter().zip(&picks) {
             if *absent_only && r6102_holds(cx, holder, kind) {
                 continue;
             }
             let kind = match pick {
                 Pick::Same => kind,
-                Pick::Nothing => continue,
+                Pick::On(chosen) if *chosen == at => kind,
+                Pick::On(_) | Pick::Nothing => continue,
                 Pick::PlusOne => &CounterKind::PlusOnePlusOne,
                 Pick::Remove => {
                     events.push(Event::CountersChanged(CountersChanged {

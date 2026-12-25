@@ -81,7 +81,7 @@
          ]
         },
         {
-         "AddSubtype": "Treasure"
+         "Cle2SetArtifactTypes": ["Treasure"]
         },
         "LoseAbilities",
         {

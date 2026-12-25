@@ -512,6 +512,11 @@ pub struct ManaOption {
     #[serde(skip)]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub nonland: bool,
+    /// Its source has a use the payment takes away: a creature, or a permanent with an ability of its own that needs it
+    /// untapped (Mutavault, Kessig Wolf Run). An automatic payment takes it after the others; left out means it has none.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub other_use: bool,
 }
 
 /// Mana a triggered mana ability adds to a tap that may be spent only on some things.
@@ -594,7 +599,14 @@ impl ManaOption {
             repeat: false,
             priority_only: false,
             nonland: false,
+            other_use: false,
         }
+    }
+
+    /// Whether an automatic payment takes it after a land with nothing else to do, and how late: a source with another
+    /// use last, and lands before the rest among either.
+    fn late(&self) -> (bool, bool) {
+        (self.other_use, self.nonland)
     }
 
     /// Whether it adds one mana, keeps its source and does nothing else, so a permanent is one mana for one tap.
@@ -858,7 +870,7 @@ fn taps_cost_mana(payment: &Payment, sources: &[ManaOption]) -> bool {
 
 /// The sources grouped by permanent: a permanent is tapped once, for one of its abilities.
 ///
-/// Lands come first, so an artifact or a creature is tapped only for what the lands cannot pay; permanents with fewer
+/// Lands come first and sources with another use last, so either is tapped only for what the rest cannot pay; permanents with fewer
 /// abilities come next, so a flexible permanent is the last one tapped for a fixed need.
 fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
     let mut groups: BTreeMap<ObjectId, Vec<ManaOption>> = BTreeMap::new();
@@ -876,7 +888,7 @@ fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
     // a restriction. A snow source is worth keeping for an {S} ability, so those come last.
     groups.sort_by_key(|g| {
         (
-            g.iter().any(|o| o.nonland),
+            lateness(g),
             g.iter()
                 .all(|o| o.only.is_empty() || mana_snow::is_snow(&o.only)),
             g.iter().any(|o| mana_snow::is_snow(&o.only)),
@@ -885,6 +897,11 @@ fn by_permanent(sources: &[ManaOption]) -> Vec<Vec<ManaOption>> {
         )
     });
     groups
+}
+
+/// The latest [`ManaOption::late`] of a permanent's options.
+fn lateness(group: &[ManaOption]) -> (bool, bool) {
+    group.iter().map(ManaOption::late).max().unwrap_or_default()
 }
 
 fn can_make(group: &[ManaOption], mana: ManaType) -> bool {
@@ -940,14 +957,14 @@ fn served(needs: &[ManaType], groups: &[Vec<ManaOption>]) -> usize {
         .count()
 }
 
-/// [`match_needs`] with as few permanents that are no land as there can be: the groups, lands first, are kept while each
+/// [`match_needs`] with as few late permanents ([`ManaOption::late`]) as there can be: the groups, lands first, are kept while each
 /// serves one more need than those before it (the groups that can serve a set of needs are a matroid, so this is the
 /// fewest), and the needs are then given to the kept groups.
 fn match_needs_on_lands(
     needs: &[ManaType],
     groups: &[Vec<ManaOption>],
 ) -> Option<Vec<Option<ManaType>>> {
-    if !groups.iter().flatten().any(|o| o.nonland) {
+    if groups.iter().all(|g| lateness(g) == (false, false)) {
         return match_needs(needs, groups);
     }
     let mut kept: Vec<usize> = Vec::new();
@@ -1100,9 +1117,9 @@ fn plain_auto(cost: &ManaCost, pool: &Floating, sources: &[ManaOption]) -> Optio
         generic -= take_from_pool(mana, generic, &mut payment);
     }
     for _ in 0..generic {
-        // The lands that are left pay first, whatever the colors the rest could make; the rest pay when no land is left.
-        let lands_left = free.iter().any(|g| !groups[*g].iter().any(|o| o.nonland));
-        let pickable = |g: &usize| !lands_left || !groups[*g].iter().any(|o| o.nonland);
+        // The lands that are left pay first, whatever the colors the rest could make, and a source with another use last.
+        let first = free.iter().map(|g| lateness(&groups[*g])).min()?;
+        let pickable = |g: &usize| lateness(&groups[*g]) == first;
         let plentiful = ManaType::ALL.into_iter().rev().max_by_key(|t| {
             free.iter()
                 .filter(|g| pickable(g) && can_make(&groups[**g], *t))
@@ -1372,7 +1389,7 @@ fn can_afford_plain(
     })
 }
 
-/// How much a payment is wanted, lower first: less life, then fewer creatures tapped and cards exiled to help, then fewer sacrifices, then fewer sources that do more than add mana, then fewer sources that are no land, then fewer taps, then fewer snow sources, then more restricted mana spent, then taps of the kinds the sources make most of.
+/// How much a payment is wanted, lower first: less life, then fewer creatures tapped and cards exiled to help, then fewer sacrifices, then fewer sources that do more than add mana, then fewer sources with another use, then fewer sources that are no land, then fewer taps, then fewer snow sources, then more restricted mana spent, then taps of the kinds the sources make most of.
 ///
 /// Restricted mana is of less use than mana without a restriction, so spending it keeps the rest. The last part keeps a
 /// scarce color untapped when a hybrid symbol can be paid with either of two.
@@ -1382,6 +1399,7 @@ fn preference(
     sources: &[ManaOption],
 ) -> (
     u32,
+    usize,
     usize,
     usize,
     usize,
@@ -1400,7 +1418,8 @@ fn preference(
     let common = used.iter().map(|o| plenty(o.produces)).sum();
     let sacrificed = used.iter().filter(|o| o.gives_up()).count();
     let extras = used.iter().filter(|o| o.extra).count();
-    // Lands are tapped before artifacts and creatures, whatever the number of taps.
+    // A source with another use is tapped last and lands before artifacts, whatever the number of taps.
+    let others = used.iter().filter(|o| o.other_use).count();
     let nonlands = used.iter().filter(|o| o.nonland).count();
     // A snow source stays untapped for a later {S} unless the payment needs it.
     let snow = used.iter().filter(|o| mana_snow::is_snow(&o.only)).count();
@@ -1409,6 +1428,7 @@ fn preference(
         payment.convoke.len() + payment.improvise.len() + payment.delve.len(),
         sacrificed,
         extras,
+        others,
         nonlands,
         payment.taps.len(),
         snow,
@@ -1432,7 +1452,7 @@ fn keep_better(best: &mut Option<Payment>, payment: Payment, sources: &[ManaOpti
 ///
 /// Life is paid only when no way to pay the cost in mana exists, then as little as possible, and never down to
 /// 0 or less. Among payments that take the same life, the one with the fewest sacrifices wins, then the fewest
-/// sources that do more than add mana, then the fewest that are no land (lands before artifacts and creatures), then
+/// sources that do more than add mana, then the fewest with another use, then the fewest that are no land, then
 /// the one that taps fewest sources, then the one that spends the most restricted mana, then the one that taps the
 /// more common kinds of mana.
 pub fn auto_payment(

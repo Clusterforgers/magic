@@ -152,11 +152,11 @@ const C11G_WHOLES: [(&str, &str); 41] = [
         "Creatures you control with power or toughness 1 or less can't be blocked.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Sacrifice":{"filter":["This"]}},{"If":{"condition":"Performed","then":[{"Search":{"filter":[{"Supertype":"Basic"},{"AnyOf":[{"Subtype":"Plains"},{"Subtype":"Island"},{"Subtype":"Swamp"}]}],"count":{"min":0,"max":1},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}},{"GainLife":{"amount":1}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Sacrifice":{"filter":["This"]}},{"Reflexive":{"effects":[{"Search":{"filter":[{"Supertype":"Basic"},{"AnyOf":[{"Subtype":"Plains"},{"Subtype":"Island"},{"Subtype":"Swamp"}]}],"count":{"min":0,"max":1},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}},{"GainLife":{"amount":1}}]}}]}}"#,
         "When this land enters, sacrifice it. When you do, search your library for a basic Plains, Island, or Swamp card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Sacrifice":{"filter":["This"]}},{"If":{"condition":"Performed","then":[{"Search":{"filter":[{"Supertype":"Basic"},{"AnyOf":[{"Subtype":"Island"},{"Subtype":"Swamp"},{"Subtype":"Mountain"}]}],"count":{"min":0,"max":1},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}},{"GainLife":{"amount":1}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Sacrifice":{"filter":["This"]}},{"Reflexive":{"effects":[{"Search":{"filter":[{"Supertype":"Basic"},{"AnyOf":[{"Subtype":"Island"},{"Subtype":"Swamp"},{"Subtype":"Mountain"}]}],"count":{"min":0,"max":1},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}},{"GainLife":{"amount":1}}]}}]}}"#,
         "When this land enters, sacrifice it. When you do, search your library for a basic Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle and you gain 1 life.",
     ),
     (

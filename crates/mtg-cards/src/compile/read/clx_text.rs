@@ -4,6 +4,12 @@
 
 use serde_json::Value;
 
+/// The name of those taken together that moved as they were taken.
+pub(super) const MOVED: &str = "~moved";
+
+/// What stands for some being taken from several, among their nouns.
+pub(super) const LEFT: &str = "left";
+
 /// The kinds a card calls itself by after "this".
 const SELF: [&str; 22] = [
     "creature",
@@ -167,6 +173,8 @@ pub(super) struct Owed {
     pub(super) random: bool,
     /// The name of what is not chosen.
     pub(super) rest: Option<String>,
+    /// Whether it is no choice but each of the group in turn.
+    pub(super) every: bool,
 }
 
 /// How far a clause is written, with what it has said.
@@ -263,6 +271,54 @@ impl Place {
             self.owners.push((name.clone(), owner.clone()));
         }
         self
+    }
+
+    /// Notes that one of the cards under this name was taken: "the rest" are those left.
+    pub(super) fn leave(&mut self, name: &Value, taken: &str) {
+        if let Some(index) = self.find(name, false)
+            && self.said[index].many
+        {
+            self.said[index].nouns.push(LEFT.to_owned());
+            self.said[index].nouns.push(format!("{LEFT} {taken}"));
+        }
+    }
+
+    /// Whether some of the cards under this name were taken, and each of those moved: the name alone means the others.
+    pub(super) fn others(&self, name: &Value) -> bool {
+        let Some(index) = self.find(name, false) else {
+            return false;
+        };
+        let mut taken = self.said[index]
+            .nouns
+            .iter()
+            .filter_map(|noun| noun.strip_prefix(LEFT)?.strip_prefix(' '))
+            .peekable();
+        taken.peek().is_some()
+            && taken.all(|taken| {
+                let name = serde_json::json!({ "Bound": taken });
+                taken == MOVED
+                    || self.find(&name, false).is_none() && self.find(&name, true).is_some()
+            })
+    }
+
+    /// The cards a selector takes the ones chosen from out of: "the rest" after a choice that has not moved, or has.
+    pub(super) fn all_but<'v>(&self, name: &'v Value) -> Option<&'v Value> {
+        let sel = name.get("Each")?.as_array()?;
+        let is = sel.iter().find_map(|item| item.get("Is"))?;
+        let zone = sel.iter().find_map(|item| item.get("In"))?.as_str()?;
+        let not: Vec<&str> = sel
+            .iter()
+            .filter_map(|item| item.get("Not")?.get("Is")?.get("Bound")?.as_str())
+            .collect();
+        let taken: Vec<&str> = self.said[self.find(is, false)?]
+            .nouns
+            .iter()
+            .filter_map(|noun| noun.strip_prefix(LEFT)?.strip_prefix(' '))
+            .collect();
+        let same = !not.is_empty()
+            && not.iter().all(|one| taken.contains(one))
+            && taken.iter().all(|one| not.contains(one));
+        (same && sel.len() == 2 + not.len() && self.lies(sel, zone)).then_some(is)
     }
 
     /// The object a selector names when it only asks further that it still lies where it was.

@@ -30,6 +30,10 @@ fn draws(when: &str) -> String {
     r#"{"Batch":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"},{"Is":"Attached"}]}}}}"#,
     "Whenever equipped creature is dealt damage, draw a card."
 )]
+#[case::death_pits_of_rath(
+    r#"{"Batch":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"}]}}}}"#,
+    "Whenever a creature is dealt damage, draw a card."
+)]
 #[case::angel_of_deliverance(
     r#"{"Batch":{"DealsDamage":{"source":["This"]}}}"#,
     "Whenever ~ deals damage, draw a card."
@@ -192,10 +196,10 @@ fn the_event_is_written_as_the_card_words_it(#[case] when: &str, #[case] text: &
 }
 
 #[rstest]
-// A group dealt damage as one batch is not "a creature is dealt damage", which triggers for each creature.
+// The batch of a group is one event of each creature, so it is not "one or more creatures".
 #[case::group_dealt(
     r#"{"Batch":{"DealsDamage":{"source":[],"to":{"Each":[{"Type":"Creature"}]}}}}"#,
-    "Whenever a creature is dealt damage, draw a card."
+    "Whenever one or more creatures are dealt damage, draw a card."
 )]
 #[case::other_kind_of_damage(
     r#"{"Batch":{"DealsDamage":{"source":[],"to":"This","combat":true}}}"#,

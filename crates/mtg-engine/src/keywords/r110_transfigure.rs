@@ -59,6 +59,7 @@ impl KeywordRules for R110Transfigure {
                     count: Bounds::default(),
                     reveal: false,
                     distinct: false,
+                    differ: None,
                     bind: FOUND.into(),
                 },
                 Effect::Move {

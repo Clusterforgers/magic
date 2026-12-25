@@ -28,7 +28,7 @@
                 "Continuous": {
                   "affected": { "Target": 0 },
                   "mods": [
-                    { "AddSubtype": "Treasure" },
+                    { "Cle2SetArtifactTypes": ["Treasure"] },
                     { "SetTypes": ["Artifact"] },
                     "LoseAbilities",
                     {

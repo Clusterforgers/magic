@@ -1,11 +1,12 @@
 /** Goal: the replacement prompt lists each effect with its source card's name, picture and rules text, names effects of one card apart, answers the index of the effect chosen exactly once from a click, Enter or the keys 1 to 9 for 1, 2, 3, 5 and 9 effects, starts with focus on the first (the effect the clock takes), explains the choice in one sentence, and marks nothing on the table. */
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { CardDetail, ObjectId, ReplacementCandidate } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { fixtureOf, renderDecision } from '@/test-utils/combatTable'
 import { renderTable } from '@/test-utils/tableHarness'
 import { setOracleFetcher } from './oracleWords'
+import { preloadRarePrompts } from './rarePrompts'
 
 const fixture = fixtureOf(2)
 const permanents = fixture.view.objects
@@ -28,6 +29,8 @@ function mount(candidates: ReplacementCandidate[], text?: string) {
   return { ...table, rows }
 }
 
+// The table loads this prompt once it is idle; the tests draw it at once.
+beforeAll(preloadRarePrompts)
 afterEach(() => setOracleFetcher(() => Promise.reject(new Error('no server'))))
 
 describe('the list', () => {

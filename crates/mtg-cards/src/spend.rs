@@ -459,6 +459,11 @@ pub struct EntersBonus {
 pub struct WhenSpent {
     /// The spells whose casting the mana must pay for to set it off.
     pub spell: SpendFilter,
+    /// Paying for an activated ability sets it off too ("to cast a spell or activate an ability"); `Triggering` is then
+    /// that ability.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub abilities: bool,
     /// What the ability does.
     #[cfg_attr(feature = "ts", ts(type = "unknown"))]
     pub effects: Vec<Effect>,
@@ -474,6 +479,7 @@ impl WhenSpent {
     pub fn entry(&self, chosen: Option<&Subtype>, source: Option<ObjectId>) -> Option<SpendOn> {
         Some(SpendOn::When(Box::new(WhenSpent {
             spell: self.spell.resolved(chosen)?,
+            abilities: self.abilities,
             effects: self.effects.clone(),
             source,
         })))
@@ -746,6 +752,7 @@ mod tests {
     /// "When that mana is spent to cast <spell>, scry 1."
     fn scry_rider(spell: SpendFilter) -> WhenSpent {
         WhenSpent {
+            abilities: false,
             spell,
             effects: vec![Effect::Scry {
                 who: crate::refs::Ref::You,

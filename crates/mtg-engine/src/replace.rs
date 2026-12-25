@@ -25,7 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::table_words;
+use mtg_cards::compile::rules_words;
 use mtg_cards::definition::Layout;
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
@@ -1266,7 +1266,7 @@ impl Pass<'_> {
                 Unit::R115Untap { object: *object }
             }
             Event::StepBegan { step } => Unit::R115StepBegins { step: *step },
-            Event::LifePaid { player, amount } => Unit::R115LifePay {
+            Event::LifePaid { player, amount, .. } => Unit::R115LifePay {
                 player: *player,
                 amount: *amount,
             },
@@ -2596,6 +2596,7 @@ impl Pass<'_> {
                 crate::replace_results::counters_said(changed)
             }
             (Item::One(Event::LifeGained { amount, .. }), _) => format!("Gain {amount} life."),
+            (Item::One(Event::LifeLost { amount, .. }), _) => format!("Lose {amount} life."),
             (_, Unit::Draw { .. }) => "Draw a card.".to_owned(),
             (_, Unit::Move { object, to, .. }) => {
                 format!("{} would be put into {}.", name(object), zone_word(to))
@@ -2607,12 +2608,18 @@ impl Pass<'_> {
         }
     }
 
-    /// The words of one candidate's own effect, `~` read as its source's name; empty when no wording is known.
+    /// The words of one candidate's own effect, `~` read as its source's name: the writer's, else the printed line, else
+    /// that it is an effect of that source.
     fn words(&self, candidate: &Candidate) -> String {
         let written = |found: Option<&Source>| {
-            found
-                .and_then(|s| table_words(&s.ability))
-                .map_or_default(|text| self.named(&text, candidate.object.id))
+            let printed = |s: &Source| {
+                let card = self.state.object(candidate.object.id)?.card();
+                Some(card.printed_line(&s.ability)?.text.clone())
+            };
+            let text = found
+                .and_then(|s| rules_words(&s.ability).or_else(|| printed(s)))
+                .unwrap_or_else(|| "The replacement effect of ~.".to_owned());
+            self.named(&text, candidate.object.id)
         };
         let fixed = match candidate.origin {
             Origin::Ability(address) | Origin::Dredge(address) => {
@@ -2629,7 +2636,7 @@ impl Pass<'_> {
                         .find(|s| s.copied && s.address == address),
                 );
             }
-            Origin::Shield(_) => "Prevent the damage, or save the permanent, instead.",
+            Origin::Shield(id) => return self.cle2_shield_words(id, candidate),
             Origin::Protection => "Protection prevents the damage.",
             Origin::Flashback => "If cast for its flashback cost, exile ~ instead.",
             Origin::Buyback => "If its buyback cost was paid, put ~ into its owner's hand instead.",
@@ -2662,6 +2669,40 @@ impl Pass<'_> {
             }
         };
         self.named(fixed, candidate.object.id)
+    }
+
+    /// The words of the shield `id` a spell or ability made: the event it replaces and what happens instead, or how much
+    /// of the damage it still prevents.
+    fn cle2_shield_words(&self, id: EffectId, candidate: &Candidate) -> String {
+        let made = self.shields.iter().find(|effect| effect.id == id);
+        if let Some(Rule::Replaces { when, by, .. }) = made.map(|effect| &effect.rule)
+            && let Some(text) = rules_words(&Ability::Replacement {
+                when: when.clone(),
+                by: by.clone(),
+                condition: None,
+                from: ZoneKind::Battlefield,
+            })
+        {
+            return self.named(&text, candidate.object.id);
+        }
+        let text = match &candidate.action {
+            Action::Regenerate => "Regenerate the permanent instead (~).".to_owned(),
+            Action::Replace(ReplaceBy::Prevent) => "Prevent that damage (~).".to_owned(),
+            Action::Replace(ReplaceBy::PreventUpTo(left)) => {
+                format!("Prevent the next {left} of that damage (~).")
+            }
+            Action::Replace(ReplaceBy::PreventAnd(_) | ReplaceBy::PreventCountedAnd { .. }) => {
+                "Prevent that damage, then do what ~ says.".to_owned()
+            }
+            Action::Replace(ReplaceBy::RedirectUpTo { most, .. }) => {
+                format!("The next {most} of that damage is dealt elsewhere instead (~).")
+            }
+            Action::Replace(ReplaceBy::Multiply(times)) => {
+                format!("{times} times that much damage instead (~).")
+            }
+            Action::Replace(_) => "The replacement effect of ~.".to_owned(),
+        };
+        self.named(&text, candidate.object.id)
     }
 
     /// `text` with `~` read as the name of `object`.
@@ -3959,6 +4000,7 @@ impl Pass<'_> {
                                 item: Item::One(Event::LifePaid {
                                     player: controller,
                                     amount: *life,
+                                    beyond: 0,
                                 }),
                                 applied: Vec::new(),
                                 frozen: true,
@@ -5180,6 +5222,52 @@ mod tests {
         );
         let result = events(process(&game, vec![gain(amount)], &[]));
         assert_eq!(result, gained.into_iter().map(gain).collect::<Vec<_>>());
+    }
+
+    /// The event asked about and every effect are named, each by what it does.
+    #[rstest]
+    #[case::life(DOUBLE_LIFE, PLUS_ONE_LIFE, gain(3))]
+    #[case::lost_life(
+        r#"{"Replacement":{"when":{"LifeLoss":{}},"by":{"LossTimes":2}}}"#,
+        r#"{"Replacement":{"when":{"LifeLoss":{}},"by":{"LossTimes":3}}}"#,
+        Event::LifeLost { player: ME, amount: 3 }
+    )]
+    #[case::life_doubled_and_tripled(
+        DOUBLE_LIFE,
+        r#"{"Replacement":{"when":{"LifeGain":{}},"by":{"Multiply":3}}}"#,
+        gain(3)
+    )]
+    fn cle2_every_effect_and_the_event_are_named(
+        #[case] first: &str,
+        #[case] second: &str,
+        #[case] event: Event,
+    ) {
+        let field = vec![with("One", &[first]), with("Other", &[second])];
+        for seats in 2..=4 {
+            let mut fields = vec![Vec::new(); seats];
+            fields[0].clone_from(&field);
+            let game = state(vec![Vec::new(); seats], fields);
+            let Processed::Ask { decision, .. } = process(&game, vec![event.clone()], &[]).unwrap()
+            else {
+                panic!("two effects apply, so the player is asked");
+            };
+            let DecisionKind::ChooseReplacement(options) = decision.kind else {
+                panic!("a replacement order was expected");
+            };
+            assert!(options.text.contains('3'), "{}", options.text);
+            let [one, other] = &options.candidates[..] else {
+                panic!("two candidates were expected");
+            };
+            for candidate in [one, other] {
+                assert!(!candidate.text.is_empty() && !candidate.text.contains('~'));
+                assert!(
+                    !candidate.text.starts_with("The replacement effect"),
+                    "{}",
+                    candidate.text
+                );
+            }
+            assert_ne!(one.text, other.text);
+        }
     }
 
     #[test]

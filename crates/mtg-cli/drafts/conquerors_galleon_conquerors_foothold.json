@@ -20,7 +20,7 @@
                     {
                       "Move": {
                         "what": { "Bound": "exiled2" },
-                        "to": { "Battlefield": { "transformed": true } }
+                        "to": { "Battlefield": { "under": "You", "transformed": true } }
                       }
                     }
                   ]

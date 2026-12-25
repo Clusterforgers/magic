@@ -71,17 +71,25 @@ const W5B_GERUNDS: [(&str, &str); 14] = [
     ("blocks", "blocking"),
 ];
 
-/// The event of a trigger in the "-ing" form: "a creature you control dealing combat damage to a player".
+/// The event of a trigger in the "-ing" form: "a creature you control dealing combat damage to a player", "a creature you
+/// control being dealt damage".
 fn causes(cause: &Value) -> Vec<String> {
-    let trigger = json!({"Triggered": {"when": cause, "effects": [{"Draw": {}}]}});
-    let mut found: Vec<String> = heads(&trigger)
+    let head_of =
+        |when: &Value| heads(&json!({"Triggered": {"when": when, "effects": [{"Draw": {}}]}}));
+    let mut events = head_of(cause);
+    // The damage each creature of a group is dealt, whatever deals it, is worded as a trigger on the group's damage.
+    if cause.pointer("/DealsDamage/to/Each").is_some() {
+        events.extend(head_of(&json!({ "Batch": cause })));
+    }
+    let mut found: Vec<String> = events
         .iter()
         .filter_map(|head| {
             let event = head
                 .strip_prefix("Whenever ")
                 .or_else(|| head.strip_prefix("When "))?
                 .strip_suffix(", ")?;
-            let words: Vec<&str> = event
+            let active = event.replacen(" is dealt ", " being dealt ", 1);
+            let words: Vec<&str> = active
                 .split(' ')
                 .map(|word| {
                     W5B_GERUNDS

@@ -992,6 +992,7 @@ fn ordinal(post: &GameState, later: &[Event], player: PlayerId, kind: Tally) -> 
             | Event::LifePaid {
                 player: who,
                 amount,
+                ..
             },
         ) => *who == player && *amount > 0,
         (
@@ -1429,14 +1430,22 @@ fn about_players_and_permanents(
             amount: *amount,
             nth: ordinal(look.post, look.later, *player, Tally::Gained),
         }),
-        Event::LifeLost { player, amount } | Event::LifePaid { player, amount } => {
-            found.push(Happened::LifeLost {
-                player: *player,
-                amount: *amount,
-                nth: loss_ordinal(look, *player, *amount),
-                from_damage: false,
-            });
-        }
+        Event::LifePaid {
+            player,
+            amount,
+            beyond,
+        } => found.push(Happened::LifeLost {
+            player: *player,
+            amount: amount.saturating_add(*beyond),
+            nth: loss_ordinal(look, *player, *amount),
+            from_damage: false,
+        }),
+        Event::LifeLost { player, amount } => found.push(Happened::LifeLost {
+            player: *player,
+            amount: *amount,
+            nth: loss_ordinal(look, *player, *amount),
+            from_damage: false,
+        }),
         Event::FirstDrawRevealed {
             player,
             card,
@@ -1741,6 +1750,48 @@ fn seen_too(mut cause: Cause, state: &GameState, other: ObjectRef) -> Cause {
     cause
 }
 
+/// The cause of a trigger about a permanent described by what is attached to it ("whenever an enchanted creature dies"),
+/// with what was attached to it as it was in `state`: "each Aura you controlled that was attached to it" counts tokens
+/// and Auras of other owners too, which have left by the time the trigger resolves (CR 608.2h).
+fn cle2_with_attached(mut cause: Cause, state: &GameState, what: &Selector) -> Cause {
+    if what
+        .0
+        .iter()
+        .any(|pred| matches!(pred, Pred::HasAttached(_)))
+    {
+        let attached: Vec<ObjectId> = cause
+            .snapshots
+            .iter()
+            .filter(|shot| shot.zone == Zone::Battlefield)
+            .flat_map(|shot| shot.attachments.iter().copied())
+            .collect();
+        cause
+            .snapshots
+            .extend(attached.into_iter().filter_map(|id| snapshot(state, id)));
+    }
+    cause
+}
+
+/// The cause of a trigger on casting a spell with a single target ("a spell that targets only a single creature"): the
+/// spell goes against that target, as the object it is as the spell is cast, whatever becomes of either (CR 608.2h).
+fn cle2_against_its_target(
+    mut cause: Cause,
+    state: &GameState,
+    what: &Selector,
+    spell: ObjectRef,
+) -> Cause {
+    if !what.0.contains(&Pred::SingleTarget) {
+        return cause;
+    }
+    cause.against = state
+        .object(spell.id)
+        .and_then(|spell| spell.choices().targets.iter().flatten().next().copied());
+    if let Some(target) = cause.against.and_then(Target::object) {
+        cause.snapshots.extend(snapshot(state, target.id));
+    }
+    cause
+}
+
 /// What an attacker attacks, as what its event goes against.
 fn attacked(state: &GameState, at: AttackTarget) -> Option<Target> {
     match at {
@@ -1811,7 +1862,9 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             };
             let reference = object(*moved)?;
             (named(left, *from) && named(entered, *to) && scope.selects(what, reference).ok()?)
-                .then(|| cause(state, vec![Target::Object(reference)]))
+                .then(|| {
+                    cle2_with_attached(cause(state, vec![Target::Object(reference)]), state, what)
+                })
         }
         // A resolved spell moves with no cause; a countered one with `Countered`.
         (
@@ -1957,7 +2010,7 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                     cause.r113_spent_from = state
                         .object(reference.id)
                         .map_or_default(|spell| spell.mana_spent_from().to_vec());
-                    cause
+                    cle2_against_its_target(cause, state, what, reference)
                 },
             )
         }
@@ -3182,6 +3235,58 @@ const fn names_players(to: Option<&Ref>) -> bool {
     )
 }
 
+/// Whether the events of a batch are grouped by the object they happen to: counters put on "a creature", and damage
+/// dealt to "a creature" by whatever deals it.
+fn clread12_of_each_object(pattern: &TriggerPattern) -> bool {
+    match pattern {
+        TriggerPattern::CountersPut { each, .. } => *each,
+        TriggerPattern::DealsDamage { source, to, .. } => {
+            source.is_empty() && matches!(to, Some(Ref::Each(_)))
+        }
+        _ => false,
+    }
+}
+
+/// Whether what `pattern` describes is what triggered an ability with `cause`: the event itself, or for a batch a
+/// member that happened to something the trigger is about ("one or more creatures you control enter").
+fn clread12_caused(
+    pattern: &TriggerPattern,
+    happened: &Happened,
+    cause: &Cause,
+    scope: &Scope<'_>,
+) -> bool {
+    let Happened::Batch(members) = happened else {
+        return matching(pattern, happened, scope).is_some();
+    };
+    members.iter().any(|member| {
+        matching(pattern, member, scope).is_some_and(|found| {
+            found
+                .subjects
+                .iter()
+                .any(|subject| cause.subjects.contains(subject))
+        })
+    })
+}
+
+/// Whether a ban on triggering from `pattern` ("creatures entering don't cause abilities to trigger") covers an ability
+/// with `cause`: the event itself, or for a batch everything the trigger is about.
+fn clread12_banned(
+    pattern: &TriggerPattern,
+    happened: &Happened,
+    cause: &Cause,
+    scope: &Scope<'_>,
+) -> bool {
+    let Happened::Batch(members) = happened else {
+        return matching(pattern, happened, scope).is_some();
+    };
+    let banned: Vec<Target> = members
+        .iter()
+        .filter_map(|member| matching(pattern, member, scope))
+        .flat_map(|found| found.subjects)
+        .collect();
+    !cause.subjects.is_empty() && cause.subjects.iter().all(|about| banned.contains(about))
+}
+
 /// Whether the pattern is about spells and abilities that target, whatever they target.
 fn about_targets(pattern: &TriggerPattern) -> bool {
     match pattern {
@@ -3193,7 +3298,8 @@ fn about_targets(pattern: &TriggerPattern) -> bool {
 
 /// The causes of the `members` of a batch that `inner` finds: one for each spell or ability that targets, else one for each
 /// player they are about (or one in all when they are about none). Damage is grouped by player only when `inner` names players as its recipients: damage to a
-/// blocker and to a player at once is one batch for "Whenever ~ deals combat damage" (CR 603.2c).
+/// blocker and to a player at once is one batch for "Whenever ~ deals combat damage" (CR 603.2c). "Whenever a creature is
+/// dealt damage" names no source: it is one event of each creature, whatever the number of sources.
 fn batch_causes<'a>(
     inner: &TriggerPattern,
     members: impl Iterator<Item = &'a Happened>,
@@ -3227,13 +3333,13 @@ fn batch_causes<'a>(
         let Some(found) = matching(inner, member, scope) else {
             continue;
         };
-        let on_objects = matches!(inner, TriggerPattern::CountersPut { each: true, .. });
+        let on_objects = clread12_of_each_object(inner);
         let players: Vec<Target> = if targeting {
             // The targets of one spell or ability are one event, whoever controls another that targets with it.
             found.source.map(Target::Object).into_iter().collect()
         } else if on_objects {
-            // "One or more counters are put on a creature" is an event of each creature (CR 603.2c); "on one or more
-            // creatures" is one event.
+            // "One or more counters are put on a creature" and "a creature is dealt damage" are events of each creature
+            // (CR 603.2c); "on one or more creatures" is one event.
             found
                 .subjects
                 .iter()
@@ -3479,7 +3585,7 @@ fn object_triggers(
             // An ability that triggers only once each turn does so once, whatever else is said of it; one that works
             // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`).
             if limit.is_none() {
-                for _ in 0..repeats(state, happened, controller, source) {
+                for _ in 0..repeats(state, happened, &trigger.cause, controller, source) {
                     found.push(trigger.clone());
                 }
             }
@@ -3567,6 +3673,7 @@ fn elsewhere(state: &GameState, happened: &Happened, found: &mut Vec<Triggered>,
 fn repeats(
     state: &GameState,
     happened: &Happened,
+    triggered: &Cause,
     controller: PlayerId,
     watcher: ObjectRef,
 ) -> usize {
@@ -3586,7 +3693,7 @@ fn repeats(
             again
                 .cause
                 .as_ref()
-                .is_none_or(|cause| matching(cause, happened, &scope).is_some())
+                .is_none_or(|cause| clread12_caused(cause, happened, triggered, &scope))
         })
         .count()
 }
@@ -3623,7 +3730,7 @@ fn forbid_triggers(
             let scope =
                 Scope::announcing(state, ban.controller, ban.source.unwrap_or(ability.source));
             if crate::prohibit::covers(&ban.who, Some(ability.controller), Some(ability.source.id))
-                && matching(pattern, happened, &scope).is_some()
+                && clread12_banned(pattern, happened, &ability.cause, &scope)
             {
                 found.remove(index);
             } else {

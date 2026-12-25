@@ -1,0 +1,41 @@
+=== several targets that are all Zada are only Zada, and each copy keeps to one creature
+players 2
+at 5 0 Main1
+bf 0 Zada, Hedron Grinder; Hill Giant; Grizzly Bears; Forest*3; Plains*3
+hand 0 Seeds of Strength
+do
+cast Seeds of Strength > Zada, Hedron Grinder | Zada, Hedron Grinder | Zada, Hedron Grinder
+settle
+pt Zada, Hedron Grinder 6/6
+pt Hill Giant 6/6
+pt Grizzly Bears 5/5
+=== two different targets are not only Zada
+players 2
+at 5 0 Main1
+bf 0 Zada, Hedron Grinder; Hill Giant; Grizzly Bears; Forest*3; Plains*3
+hand 0 Seeds of Strength
+do
+cast Seeds of Strength > Zada, Hedron Grinder | Zada, Hedron Grinder | Hill Giant
+settle
+pt Zada, Hedron Grinder 5/5
+pt Grizzly Bears 2/2
+=== a single creature in each place gives the token its copy
+players 2
+at 5 0 Main1
+bf 0 Frontline Heroism; Grizzly Bears; Forest*3; Plains*3
+hand 0 Seeds of Strength
+do
+cast Seeds of Strength > Grizzly Bears | Grizzly Bears | Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+pt Soldier 4/4
+=== a creature of an opponent gives nothing
+players 2
+at 5 0 Main1
+bf 0 Frontline Heroism; Forest*3
+bf 1 Grizzly Bears
+hand 0 Giant Growth
+do
+cast Giant Growth > Grizzly Bears
+settle
+count 0 Soldier 0

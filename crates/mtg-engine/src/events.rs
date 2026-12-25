@@ -469,6 +469,10 @@ pub enum Event {
         player: PlayerId,
         /// The life paid, at least 1.
         amount: u32,
+        /// The life lost with the payment beyond its price, where a replacement effect made the loss a multiple.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
+        beyond: u32,
     },
     /// A card was drawn.
     CardDrawn {

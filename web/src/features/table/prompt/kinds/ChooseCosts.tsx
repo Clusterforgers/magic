@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { CostsOptions, OptionalCost } from '@/protocol/generated'
-import { costPips } from '../../cardModel'
+import { costPips, costText } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { ManaPips } from '../../ManaPips'
 import { askerWords, numberKey } from '../choiceText'
@@ -15,6 +15,9 @@ import {
   isSplice,
   labelPieces,
   refusal,
+  wholeCost,
+  withCostLine,
+  withoutCostLine,
 } from '../costsText'
 import { KeyHint } from '../KeyHint'
 import { usePrompt } from '../PromptContext'
@@ -88,8 +91,16 @@ function OneCost({ options, cost }: { options: CostsOptions; cost: OptionalCost 
           className="grid basis-full gap-1 p-0.5"
         >
           {[
-            { key: '1', label: 'No extra cost', costs: [] },
-            { key: '2', label: cost.label, costs: [cost.index] },
+            {
+              key: '1',
+              label: withoutCostLine(cost, wholeCost(options, [])),
+              costs: [],
+            },
+            {
+              key: '2',
+              label: withCostLine(cost, wholeCost(options, [cost.index])),
+              costs: [cost.index],
+            },
           ].map((line, place) => (
             <Button
               key={line.key}
@@ -146,6 +157,7 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
   )
 
   const extra = extraCost(optional.filter((cost) => chosen.includes(cost.index)).map((cost) => cost.label))
+  const whole = wholeCost(options, chosen)
   const none = extra.mana.length === 0 && extra.others.length === 0
 
   return (
@@ -209,7 +221,13 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
         <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
       ) : null}
       <p data-slot="costs-total" className="flex items-center gap-1.5 text-sm">
-        {none ? (
+        {whole !== undefined ? (
+          <>
+            In all
+            <ManaPips pips={costPips(whole)} sizeClass={SIZE.compact.pip} label={costText(whole)} />
+            {extra.others.length === 0 ? null : <span>{extra.others.join(', ')}</span>}
+          </>
+        ) : none ? (
           'No extra cost'
         ) : (
           <>

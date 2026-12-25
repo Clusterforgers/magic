@@ -9,12 +9,12 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "DealsDamage": { "source": [], "to": "You", "combat": true } },
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "You", "combat": true } } },
             "effects": [
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": [{ "SetController": { "ControllerOf": "Dealer" } }],
+                  "mods": [{ "SetController": "ActivePlayer" }],
                   "duration": "Forever"
                 }
               },

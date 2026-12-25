@@ -1,8 +1,9 @@
 //! The printed line of each rule of a face, for the abilities and modes the card writer has no words for.
 //!
 //! A rule is matched to its line once, as the card is assembled: by its kind, by the symbols of its cost and by its
-//! place among the rules and lines alike in both. A match stands only while as many lines as rules are alike and both
-//! name a target or neither does; any doubt leaves the rule without a line, since a wrong line is worse than none.
+//! place among the rules and lines alike in both, two rules in a row that do the same counting as one where the lines
+//! are fewer. A match stands only while as many lines as rules are alike and both name a target or neither does; any
+//! doubt leaves the rule without a line, since a wrong line is worse than none.
 
 use std::sync::Arc;
 
@@ -10,7 +11,8 @@ use crate::ability::{Ability, LoyaltyCost};
 use crate::compile::{ClauseKind, classify_clause, render_cost};
 use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
-use crate::trigger::TriggerPattern;
+use crate::refs::Pred;
+use crate::trigger::{ReplaceWhen, TriggerPattern};
 
 /// The printed words of one rule.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,6 +84,25 @@ enum Key {
     Triggered,
     /// The text of an instant or sorcery.
     Spell,
+    /// An additional cost of the spell.
+    ExtraCost,
+    /// A replacement effect on an object entering (CR 614.12): the card itself ("~ enters tapped.") or others
+    /// ("Creatures your opponents control enter tapped.").
+    Enters { itself: bool },
+    /// Any other replacement or prevention effect ("If you would draw a card, ...").
+    Replacement,
+}
+
+impl Key {
+    /// Whether a line of this key prints a rule of `rule`: the same, or for a chapter one of the line's numbers.
+    fn prints(&self, rule: &Key) -> bool {
+        match (self, rule) {
+            (Key::Chapter(line), Key::Chapter(numbers)) => {
+                numbers.iter().all(|number| line.contains(number))
+            }
+            _ => self == rule,
+        }
+    }
 }
 
 /// The printed line of each of `abilities`, the rules of a face printed with `oracle`; `spell` for an instant or sorcery.
@@ -110,26 +131,93 @@ pub fn printed_lines(oracle: &str, spell: bool, abilities: &[Ability]) -> Vec<Op
         ));
     }
     let keys: Vec<Option<Key>> = abilities.iter().map(rule_key).collect();
+    // A line with two events ("When ~ enters or dies, ...") is two rules in a row that do the same, or do it to the
+    // other creature ("Whenever ~ blocks or becomes blocked by a creature, ...").
+    let again = |at: usize| {
+        at > 0
+            && keys[at] == Some(Key::Triggered)
+            && keys[at - 1] == Some(Key::Triggered)
+            && (abilities[at].effects() == abilities[at - 1].effects()
+                && abilities[at].targets() == abilities[at - 1].targets()
+                || blocks(&abilities[at]) && blocks(&abilities[at - 1]))
+    };
+    let firsts = |to: usize, key: &Key, merged: bool| {
+        (0..to)
+            .filter(|&other| keys[other].as_ref() == Some(key) && !(merged && again(other)))
+            .count()
+    };
     abilities
         .iter()
         .enumerate()
         .map(|(at, ability)| {
             let key = keys.get(at)?.as_ref()?;
-            let alike = keys.iter().flatten().filter(|other| *other == key).count();
             let found: Vec<&Paragraph> = lines
                 .iter()
-                .filter(|(other, _)| other == key)
+                .filter(|(other, _)| other.prints(key))
                 .map(|(_, line)| line)
                 .collect();
-            let place = keys[..at]
-                .iter()
-                .flatten()
-                .filter(|other| *other == key)
-                .count();
-            let line = found.get(place).filter(|_| found.len() == alike)?;
-            fitting(ability, line)
+            if let Key::Chapter(_) = key {
+                // Each chapter stands on one line, which may be the line of others too: "I, II \u{2014} ...".
+                return match found.as_slice() {
+                    [line] => fitting(ability, line),
+                    _ => None,
+                };
+            }
+            let merged = firsts(keys.len(), key, false) != found.len();
+            if firsts(keys.len(), key, merged) != found.len() {
+                return None;
+            }
+            // The place of the first rule of its line.
+            let place = firsts(at + 1, key, merged).checked_sub(1)?;
+            fitting(ability, found.get(place)?)
         })
         .collect()
+}
+
+/// Whether `ability` waits for a block.
+fn blocks(ability: &Ability) -> bool {
+    matches!(
+        ability,
+        Ability::Triggered {
+            when: TriggerPattern::Blocks { .. } | TriggerPattern::BecomesBlocked { .. },
+            ..
+        }
+    )
+}
+
+/// Where the effect of the triggered ability `text` begins, after the event it waits for; `None` when no event can be
+/// told from the effect.
+pub fn effect_start(text: &str) -> Option<usize> {
+    // The event ends at the first comma that is no part of a list ("creatures, planeswalkers, or battles"): one
+    // before "or" or "and", or before an item of a word or two that such a comma follows.
+    let joins = |rest: &str| rest.starts_with("or ") || rest.starts_with("and ");
+    let mut from = 0;
+    loop {
+        let at = from + text[from..].find(", ")? + 2;
+        let rest = &text[at..];
+        let item = rest.find(", ").is_some_and(|next| {
+            joins(&rest[next + 2..]) && rest[..next].split_whitespace().count() <= 2
+        });
+        if joins(rest) || item {
+            from = at;
+            continue;
+        }
+        return (!rest.is_empty()).then_some(at);
+    }
+}
+
+/// The words of `whole` in which `ability` would name its targets: those of a triggered ability without its event
+/// ("becomes the target of a spell") and without what triggers as it resolves ("When you do, ...").
+fn aiming<'a>(ability: &Ability, whole: &'a str) -> &'a str {
+    if !matches!(ability, Ability::Triggered { .. }) {
+        return whole;
+    }
+    let effect = effect_start(whole).map_or(whole, |at| &whole[at..]);
+    effect
+        .split(". When you ")
+        .next()
+        .and_then(|first| first.split(", when you do, ").next())
+        .unwrap_or(effect)
 }
 
 /// The words of `line` for `ability` while they agree on what they can be compared by.
@@ -142,7 +230,7 @@ fn fitting(ability: &Ability, line: &Paragraph) -> Option<PrintedLine> {
         return None;
     }
     // A target the rule lacks belongs to an ability in quotes or to another line.
-    if !aims && names_target(&unquoted(&whole)) {
+    if !aims && names_target(&unquoted(aiming(ability, &whole))) {
         return None;
     }
     let words = modes
@@ -295,6 +383,9 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
     {
         return Some((Key::Activated(symbols(&text[..end])), whole()));
     }
+    if text.starts_with("As an additional cost") {
+        return Some((Key::ExtraCost, whole()));
+    }
     match classify_clause(text, spell) {
         ClauseKind::Activated => {
             let end = colon(text)?;
@@ -317,8 +408,45 @@ fn line_key(text: &str, spell: bool) -> Option<(Key, String)> {
         },
         ClauseKind::Spell => Some((Key::Spell, whole())),
         ClauseKind::Modal if spell => Some((Key::Spell, whole())),
+        ClauseKind::Static => replacement_key(text).map(|key| (key, whole())),
         _ => None,
     }
+}
+
+/// What a line that replaces an event is compared by, read outside quotes: "would" or "Prevent" for an event, "enters"
+/// for an object that enters.
+fn replacement_key(text: &str) -> Option<Key> {
+    let text = unquoted(text);
+    let says = |word: &str| {
+        text.split(|c: char| !c.is_ascii_alphanumeric())
+            .any(|one| one.eq_ignore_ascii_case(word))
+    };
+    if says("would") || says("prevent") {
+        Some(Key::Replacement)
+    } else if says("enters") || says("enter") {
+        Some(Key::Enters {
+            itself: enters_itself(&text),
+        })
+    } else {
+        None
+    }
+}
+
+/// Whether the line `text` says how its own card enters.
+fn enters_itself(text: &str) -> bool {
+    let first = text.split(". ").next().unwrap_or(text);
+    let own = [
+        "As ~ ",
+        "As this ",
+        "~ ",
+        "This ",
+        "You may have ",
+        "If ~ ",
+        "If this ",
+    ]
+    .iter()
+    .any(|lead| first.starts_with(lead));
+    own && (first.contains(" enters") || first.contains(" enter "))
 }
 
 /// What the rule `ability` is compared by; `None` for a rule of another kind.
@@ -343,13 +471,21 @@ fn rule_key(ability: &Ability) -> Option<Key> {
             _ => Key::Triggered,
         },
         Ability::Spell { .. } => Key::Spell,
+        Ability::AdditionalCost { .. } => Key::ExtraCost,
+        Ability::Replacement {
+            when: ReplaceWhen::Enters { what },
+            ..
+        } => Key::Enters {
+            itself: what.0.contains(&Pred::This),
+        },
+        Ability::Replacement { .. } => Key::Replacement,
         _ => return None,
     })
 }
 
 #[cfg(test)]
 mod tests {
-    //! Goal: each rule finds its own printed line by kind, cost and place, with reminder text, ability words, mode bullets and mode costs left out, and a rule whose line is in doubt (another number of lines, a target only one of them names, other modes) finds none.
+    //! Goal: each rule, also one a card asks by as it enters or is cast, finds its own printed line by kind, cost and place, with reminder text, ability words, mode bullets and mode costs left out, and a rule whose line is in doubt (another number of lines, a target only one of them names, other modes) finds none.
     use rstest::rstest;
 
     use super::*;
@@ -425,6 +561,114 @@ mod tests {
         assert_eq!(texts(&lines(oracle, false, abilities)), expected);
     }
 
+    fn triggered(when: &str, targets: &str, effects: &str) -> String {
+        format!(r#"{{"Triggered":{{"when":{when},"targets":[{targets}],"effects":[{effects}]}}}}"#)
+    }
+
+    const ENTERS: &str = r#"{"ZoneChange":{"what":["This"],"to":"Battlefield"}}"#;
+    const DIES: &str = r#"{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}}"#;
+    const GAIN: &str = r#"{"GainLife":{"amount":1}}"#;
+
+    #[rstest]
+    #[case::two_events_of_one_line(
+        "When ~ enters or dies, draw a card.\nWhen ~ dies, you gain 1 life.",
+        &[triggered(ENTERS, "", DRAW), triggered(DIES, "", DRAW), triggered(DIES, "", GAIN)],
+        &[
+            Some("When ~ enters or dies, draw a card."),
+            Some("When ~ enters or dies, draw a card."),
+            Some("When ~ dies, you gain 1 life."),
+        ]
+    )]
+    #[case::either_side_of_a_block(
+        "Whenever ~ blocks or becomes blocked by a creature, draw a card.",
+        &[
+            triggered(r#"{"BecomesBlocked":{"what":[{"Type":"Creature"}],"by":["This"]}}"#, "", DRAW),
+            triggered(r#"{"BecomesBlocked":{"what":["This"],"by":[{"Type":"Creature"}]}}"#, "", GAIN),
+        ],
+        &[Some("Whenever ~ blocks or becomes blocked by a creature, draw a card."); 2]
+    )]
+    #[case::two_lines_that_do_the_same(
+        "When ~ enters, draw a card.\nWhen ~ dies, draw a card.",
+        &[triggered(ENTERS, "", DRAW), triggered(DIES, "", DRAW)],
+        &[Some("When ~ enters, draw a card."), Some("When ~ dies, draw a card.")]
+    )]
+    #[case::a_line_too_many(
+        "When ~ enters, draw a card.\nWhen ~ dies, you gain 1 life.\nWhenever ~ attacks, you lose 1 life.",
+        &[triggered(ENTERS, "", DRAW), triggered(DIES, "", GAIN)],
+        &[None, None]
+    )]
+    #[case::chapters_of_one_line(
+        "I, II \u{2014} Draw a card.\nIII \u{2014} You gain 1 life.",
+        &[
+            triggered(r#"{"Chapter":{"number":1}}"#, "", DRAW),
+            triggered(r#"{"Chapter":{"number":2}}"#, "", DRAW),
+            triggered(r#"{"Chapter":{"number":3}}"#, "", GAIN),
+        ],
+        &[
+            Some("I, II \u{2014} Draw a card."),
+            Some("I, II \u{2014} Draw a card."),
+            Some("III \u{2014} You gain 1 life."),
+        ]
+    )]
+    #[case::a_target_in_the_event(
+        "Whenever ~ becomes the target of a spell, draw a card.",
+        &[triggered(ENTERS, "", DRAW)],
+        &[Some("Whenever ~ becomes the target of a spell, draw a card.")]
+    )]
+    #[case::a_target_of_what_it_triggers(
+        "When ~ enters, you may pay {1}. When you do, destroy target land.",
+        &[triggered(ENTERS, "", DRAW)],
+        &[Some("When ~ enters, you may pay {1}. When you do, destroy target land.")]
+    )]
+    #[case::a_target_of_its_own_that_the_rule_lacks(
+        "When ~ enters, destroy target land.",
+        &[triggered(ENTERS, "", DRAW)],
+        &[None]
+    )]
+    fn a_trigger_finds_the_line_it_shares(
+        #[case] oracle: &str,
+        #[case] abilities: &[String],
+        #[case] expected: &[Option<&str>],
+    ) {
+        assert_eq!(texts(&lines(oracle, false, abilities)), expected);
+    }
+
+    const NAMES_COLOR: &str =
+        r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"Choose":"Color"}}}"#;
+    const TAPPED: &str = r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":"Tapped"}}"#;
+    const DISCARDS: &str = r#"{"AdditionalCost":{"cost":[{"Discard":{"filter":[{"Type":"Land"}],"count":1}}],"required":true}}"#;
+
+    #[rstest]
+    #[case::as_it_enters(
+        "Flying\nAs ~ enters, choose a color. (Any.)",
+        false,
+        &[NAMES_COLOR],
+        &[Some("As ~ enters, choose a color.")]
+    )]
+    #[case::two_by_place(
+        "This land enters tapped.\nAs this land enters, choose a color.",
+        false,
+        &[TAPPED, NAMES_COLOR],
+        &[Some("This land enters tapped."), Some("As this land enters, choose a color.")]
+    )]
+    #[case::two_in_one_line("~ enters tapped. As it enters, choose a color.", false, &[TAPPED, NAMES_COLOR], &[None, None])]
+    #[case::another_card_enters("Creatures you control enter tapped.", false, &[TAPPED], &[None])]
+    #[case::an_extra_cost_is_no_part_of_the_spell(
+        "As an additional cost to cast this spell, discard a land card.\nDraw a card.",
+        true,
+        &[DISCARDS, r#"{"Spell":{"effects":[{"Draw":{}}]}}"#],
+        &[Some("As an additional cost to cast this spell, discard a land card."), Some("Draw a card.")]
+    )]
+    fn what_a_card_asks_by_itself_finds_its_line(
+        #[case] oracle: &str,
+        #[case] spell: bool,
+        #[case] abilities: &[&str],
+        #[case] expected: &[Option<&str>],
+    ) {
+        let abilities: Vec<String> = abilities.iter().map(|&json| json.to_owned()).collect();
+        assert_eq!(texts(&lines(oracle, spell, &abilities)), expected);
+    }
+
     fn charm(modes: usize) -> String {
         let mode = format!(r#"{{"effects":[{DRAW}]}}"#);
         format!(
@@ -450,6 +694,39 @@ mod tests {
         let found = lines(oracle, true, &[charm(modes)]);
         let words = found[0].as_ref().map_or(&[][..], |line| &line.modes[..]);
         assert_eq!(words, expected);
+    }
+
+    #[rstest]
+    #[case::an_event(
+        "Flying\nIf an opponent would lose life during your turn, they lose twice that much life instead.",
+        &[r#"{"Replacement":{"when":{"LifeLoss":{"who":"Opponents"}},"by":{"LossTimes":2}}}"#],
+        &[Some("If an opponent would lose life during your turn, they lose twice that much life instead.")]
+    )]
+    #[case::entering_and_an_event(
+        "Creatures you control enter tapped.\nPrevent all damage that would be dealt to you.",
+        &[
+            r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":0}}}"#,
+            r#"{"Replacement":{"when":{"Enters":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}},"by":"Tapped"}}"#,
+        ],
+        &[Some("Prevent all damage that would be dealt to you."), Some("Creatures you control enter tapped.")]
+    )]
+    #[case::two_lines_for_one_rule(
+        "If you would lose life, gain it instead.\nIf you would draw a card, skip it instead.",
+        &[r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":2}}}"#],
+        &[None]
+    )]
+    #[case::words_in_quotes_are_another_abilitys(
+        "Equipped creature has \"If you would lose life, lose twice that much instead.\"",
+        &[r#"{"Replacement":{"when":{"LifeLoss":{"who":"You"}},"by":{"LossTimes":2}}}"#],
+        &[None]
+    )]
+    fn a_replacement_effect_finds_its_line(
+        #[case] oracle: &str,
+        #[case] rules: &[&str],
+        #[case] expected: &[Option<&str>],
+    ) {
+        let rules: Vec<String> = rules.iter().map(|rule| (*rule).to_owned()).collect();
+        assert_eq!(texts(&lines(oracle, false, &rules)), expected);
     }
 
     #[test]

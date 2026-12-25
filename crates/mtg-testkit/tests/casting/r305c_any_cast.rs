@@ -126,9 +126,10 @@ fn the_five_color_cost_stands_beside_the_mana_cost(
     let setup = table(seats, 0, permission, true, true).setup().unwrap();
     let mut driver = Driver::from_scenario(table(seats, 0, permission, true, true))?;
     driver.begin_cast(DRAGON)?;
+    // The Ur-Dragon in the command zone takes {1} off a Dragon, and a way names the whole cost.
     assert_eq!(
         ways(&driver)?,
-        ["Cast for {4}{R}{R}", "Cast for {W}{U}{B}{R}{G}"]
+        ["Cast for {3}{R}{R}", "Cast for {W}{U}{B}{R}{G}"]
     );
     choose_way(&mut driver, "Cast for {W}")?;
     assert_eq!(driver.pay_options()?.cost.to_string(), "{W}{U}{B}{R}{G}");

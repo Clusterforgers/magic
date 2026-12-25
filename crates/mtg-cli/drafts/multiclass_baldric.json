@@ -21,6 +21,14 @@
           }
         },
         {
+          "Replacement": {
+            "when": { "Damage": { "to": "Attached" } },
+            "by": "Prevent",
+            "condition": { "Compare": { "left": { "Party": "You" }, "op": "Eq", "right": 4 } }
+          }
+        },
+        { "Keyword": { "Equip": "{2}" } },
+        {
           "Static": {
             "affected": "Attached",
             "mods": [{ "AddKeyword": "Deathtouch" }],
@@ -33,7 +41,6 @@
             }
           }
         },
-        { "Keyword": { "Equip": "{2}" } },
         {
           "Static": {
             "affected": "Attached",
@@ -58,13 +65,6 @@
                 "right": 1
               }
             }
-          }
-        },
-        {
-          "Replacement": {
-            "when": { "Damage": { "to": "Attached" } },
-            "by": "Prevent",
-            "condition": { "Compare": { "left": { "Party": "You" }, "op": "Eq", "right": 4 } }
           }
         }
       ]

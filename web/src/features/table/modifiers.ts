@@ -3,7 +3,7 @@
  * points at on the board while it is hovered, focused or tapped.
  */
 import { create } from 'zustand'
-import { durationWords, effectWords } from './doing'
+import { durationWords, effectWords, isTold } from './doing'
 import type { DoingContext } from './doing'
 import type { ModifierView, ObjectId, ObjectView } from '@/protocol/generated'
 
@@ -27,13 +27,15 @@ const NOBODY: Pick<DoingContext, 'name' | 'viewer'> = { name: (seat) => `Seat ${
 
 /**
  * The modifiers of `object` in words, in the server's order (pure), the players they name as `at` calls them; empty while
- * nothing changes it.
+ * nothing changes it. `untold` leaves out those that the preview's tiles and its lines of what the card is doing say.
  */
 export function modifierLines(
   object: ObjectView,
   at: Pick<DoingContext, 'name' | 'viewer'> = NOBODY,
+  untold = false,
 ): ModifierLine[] {
-  return (object.modifiers ?? []).map((modifier: ModifierView, index) => {
+  const shown = (object.modifiers ?? []).filter((modifier) => !untold || !isTold(object, modifier))
+  return shown.map((modifier: ModifierView, index) => {
     const source = modifier.count > 1 ? `${modifier.source} ×${modifier.count}` : modifier.source
     const duration =
       modifier.duration === undefined ? null : durationWords(modifier.duration, modifier.by, at)

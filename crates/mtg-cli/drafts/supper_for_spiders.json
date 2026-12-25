@@ -24,7 +24,7 @@
                     "R6502BattlefieldAs": {
                       "becomes": [
                         { "SetTypes": ["Artifact"] },
-                        { "AddSubtype": "Food" },
+                        { "Cle2SetArtifactTypes": ["Food"] },
                         {
                           "GrantAbility": {
                             "Activated": {

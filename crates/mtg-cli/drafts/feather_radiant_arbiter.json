@@ -13,11 +13,7 @@
           "Triggered": {
             "when": {
               "SpellCast": {
-                "what": [
-                  { "Not": { "Type": "Creature" } },
-                  "SingleTarget",
-                  { "Targeting": ["This"] }
-                ],
+                "what": [{ "Not": { "Type": "Creature" } }, { "R114TargetsOnlyOne": ["This"] }],
                 "by": "You"
               }
             },

@@ -180,7 +180,10 @@ pub fn triggered(r: &mut Reader<'_>) -> Option<Ability> {
     }
     let intervening_if = r.attempt(|r| {
         r.word("if").then_some(())?;
-        let condition = triggers::both_conditions(r)?;
+        // "When Jace enters, if Jace was kicked, ...": the card named again where others print "it".
+        let condition = r
+            .attempt(|r| triggers::cost_paid(r, true).filter(|_| r.at_punct(',')))
+            .or_else(|| triggers::both_conditions(r))?;
         r.punct(',').then(|| r117_it_after_if(r, condition))
     });
     let intervening_if = match (saddled, intervening_if) {

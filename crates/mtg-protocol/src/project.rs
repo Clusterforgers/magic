@@ -1,5 +1,6 @@
 //! Building a viewer's [`StateView`] from the full game state, and the visibility rule it rests on.
 
+use std::borrow::Cow;
 use std::cell::{Cell, OnceCell};
 use std::collections::BTreeMap;
 
@@ -7,6 +8,7 @@ use crate::forecast_cache::top_forecast;
 use mtg_cards::ability::Ability;
 use mtg_cards::compile::protection_quality_word;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::refs::ZoneKind;
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::{CardType, CardTypes, Subtype};
@@ -23,7 +25,9 @@ use mtg_engine::object::{FaceDown, GameObject, ObjectKind};
 use mtg_engine::player::{Player, PlayerStatus};
 use mtg_engine::resolve::targets_legal;
 use mtg_engine::sight::offered_to;
-use mtg_engine::standing::{chosen_for, chosen_object, chosen_secretly, linked_exile};
+use mtg_engine::standing::{
+    chosen_for, chosen_object, chosen_secretly, exiled_until, linked_exile,
+};
 use mtg_engine::state::{GameState, Stage};
 use mtg_engine::w11d_dungeon::room_of;
 use mtg_engine::zones::Zone;
@@ -351,7 +355,17 @@ fn copy_view(state: &GameState, sight: &Sight<'_>, object: &GameObject) -> Optio
                     seen.counter() == original.counter && !matches!(sight.look(seen), Look::Hidden)
                 })
             }),
+            printed: printed_under_copy(object).map(|own| own.name.clone()),
+            printed_identity: printed_under_copy(object).and_then(|own| own.identity.clone()),
         })
+}
+
+/// The card printed under a permanent that copies another one: Clone.
+fn printed_under_copy(object: &GameObject) -> Option<&CardDefinition> {
+    let copy = object.copy_effect()?;
+    let own = object.own_card();
+    let told = object.kind() == ObjectKind::Card && object.face_down().is_none();
+    (told && own.name != copy.shown().name).then_some(own)
 }
 
 /// The player who protects `object`, a battle on the battlefield with a protector.
@@ -393,6 +407,55 @@ fn merged_view(object: &GameObject) -> Vec<MergedCardView> {
             })
             .collect()
     })
+}
+
+/// The abilities of a token or an emblem without a printed card, a line each in the card writer's words; the keywords and
+/// the activated ones have fields of their own.
+fn token_rules(object: &GameObject, card: &CardDefinition) -> Vec<String> {
+    let itself = match object.kind() {
+        ObjectKind::Token => "this token",
+        ObjectKind::Emblem => "this emblem",
+        _ => return Vec::new(),
+    };
+    if card.identity.is_some() {
+        return Vec::new();
+    }
+    card.rules
+        .iter()
+        .filter(|rules| {
+            !matches!(
+                &***rules,
+                Ability::Keyword(_) | Ability::Activated { .. } | Ability::Loyalty { .. }
+            )
+        })
+        .filter_map(|rules| rules_words_of(&as_printed(rules)))
+        .map(|text| {
+            let mut line = text.replace('~', itself);
+            if let Some(first) = line.get_mut(..1) {
+                first.make_ascii_uppercase();
+            }
+            line
+        })
+        .collect()
+}
+
+/// The ability without the zone it works from: every ability of an emblem works from the command zone (CR 114.4), which
+/// its words do not say.
+fn as_printed(ability: &Ability) -> Cow<'_, Ability> {
+    let mut printed = Cow::Borrowed(ability);
+    if let Ability::Triggered { from, .. }
+    | Ability::Static { from, .. }
+    | Ability::Rule { from, .. }
+    | Ability::Replacement { from, .. } = ability
+        && *from == ZoneKind::Command
+        && let Ability::Triggered { from, .. }
+        | Ability::Static { from, .. }
+        | Ability::Rule { from, .. }
+        | Ability::Replacement { from, .. } = printed.to_mut()
+    {
+        *from = ZoneKind::Battlefield;
+    }
+    printed
 }
 
 /// Which printed card the object shows: the card of the face in use. A Room has no printed side of its own while both
@@ -786,6 +849,12 @@ impl ObjectView {
             } else {
                 Vec::new()
             },
+            exiled_until: exiled_until(state, id),
+            token_rules: if behind {
+                Vec::new()
+            } else {
+                token_rules(object, card)
+            },
             playable: playable_views(state, sight, object, look),
         })
     }
@@ -849,6 +918,8 @@ impl ObjectView {
             chosen_secretly: false,
             chosen_object: None,
             exiled_with: Vec::new(),
+            exiled_until: exiled_until(state, object.id()),
+            token_rules: Vec::new(),
             playable: playable_views(state, sight, object, Look::FaceDown),
         }
     }
