@@ -56,21 +56,7 @@
                         "count": { "min": 0, "max": 1 },
                         "as": "card4"
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "kept2_moved" },
-                      "selector": [{ "Subtype": "Equipment" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                    },
                     { "Attach": { "what": { "Bound": "kept2_moved" }, "to": { "Bound": "card4" } } }
                   ]
                 }

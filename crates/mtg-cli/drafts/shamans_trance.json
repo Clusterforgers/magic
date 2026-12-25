@@ -13,6 +13,28 @@
               {
                 "Rule": {
                   "rule": {
+                    "Cant": {
+                      "who": "OtherPlayers",
+                      "action": { "PlayLands": [{ "Type": "Land" }, { "In": "Graveyard" }] }
+                    }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
+                    "Cant": {
+                      "who": "OtherPlayers",
+                      "action": { "Cast": { "filter": [{ "In": "Graveyard" }] } }
+                    }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Rule": {
+                  "rule": {
                     "MayCast": {
                       "what": [{ "Not": { "OwnedBy": "You" } }],
                       "from": "Graveyard",

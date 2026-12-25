@@ -701,6 +701,18 @@ impl Script<'_> {
                 &format!("with an {word} ability"),
             ]);
         }
+        if let Some(kind) = item.get("Not").and_then(|not| not.get("HasCounter")) {
+            let kind = counter(kind);
+            return ["a", "an"]
+                .iter()
+                .flat_map(|a| {
+                    lits(&[
+                        &format!("without {a} {kind} counter on it"),
+                        &format!("that doesn't have {a} {kind} counter on it"),
+                    ])
+                })
+                .collect();
+        }
         if let Some(kind) = item.get("HasCounter") {
             let kind = counter(kind);
             let kind = kind.as_str();
@@ -721,6 +733,9 @@ impl Script<'_> {
         }
         if let Some(compare) = item.get("Compare") {
             return self.compared(compare, place);
+        }
+        if let Some(found) = self.like_the_held(item, many, place) {
+            return found;
         }
         if let Some(found) = self.more_clauses(item, many, place) {
             return found;

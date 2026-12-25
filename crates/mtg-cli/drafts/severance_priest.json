@@ -29,8 +29,7 @@
                   "as": "picked"
                 }
               },
-              { "Exile": { "what": { "Bound": "picked" }, "as": "exiled2" } },
-              { "Remember": { "what": { "Bound": "exiled2" }, "slot": "remembered" } }
+              { "Exile": { "what": { "Bound": "picked" } } }
             ]
           }
         },
@@ -42,7 +41,7 @@
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Remembered": { "on": "This", "slot": "remembered" } },
+                      "subject": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                       "selector": [{ "ExiledWith": "This" }],
                       "op": "Ge",
                       "right": 1
@@ -52,25 +51,13 @@
                     {
                       "CreateToken": {
                         "who": {
-                          "OwnerOf": { "Remembered": { "on": "This", "slot": "remembered" } }
+                          "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] }
                         },
                         "token": {
                           "Sized": {
                             "size": {
                               "Total": {
-                                "of": [
-                                  { "Is": { "Remembered": { "on": "This", "slot": "remembered" } } },
-                                  {
-                                    "AnyOf": [
-                                      { "In": "Battlefield" },
-                                      { "In": "Hand" },
-                                      { "In": "Library" },
-                                      { "In": "Graveyard" },
-                                      { "In": "Exile" },
-                                      { "In": "Stack" }
-                                    ]
-                                  }
-                                ],
+                                "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                                 "stat": "ManaValue"
                               }
                             },
@@ -86,8 +73,7 @@
                     }
                   ]
                 }
-              },
-              { "Forget": { "slot": "remembered" } }
+              }
             ]
           }
         }

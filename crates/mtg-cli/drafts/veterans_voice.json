@@ -24,7 +24,8 @@
                   "duration": "UntilEndOfTurn"
                 }
               }
-            ]
+            ],
+            "condition": { "Matches": { "subject": "Attached", "selector": ["Untapped"] } }
           }
         }
       ]

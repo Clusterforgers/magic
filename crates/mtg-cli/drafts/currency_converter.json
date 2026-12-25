@@ -10,7 +10,19 @@
         {
           "Triggered": {
             "when": { "Discarded": { "by": "You" } },
-            "effects": [{ "May": { "effects": [{ "Exile": { "what": "Triggering" } }] } }]
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Exile": {
+                        "what": { "Arrived": { "of": "Triggering", "zone": "Graveyard" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {

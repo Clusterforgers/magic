@@ -189,7 +189,15 @@ impl Swap {
     fn change(&mut self, value: &mut Value, key: &str, amounts: bool, group: bool) {
         let counts = matches!(
             key,
-            "amount" | "count" | "power" | "toughness" | "size" | "at_most" | "value" | "times"
+            "amount"
+                | "count"
+                | "power"
+                | "toughness"
+                | "size"
+                | "at_most"
+                | "value"
+                | "times"
+                | "AnyColor"
         );
         let bounds = value.get("min").is_some() || value.get("max").is_some();
         if amounts && counts && !bounds && (value.is_object() || *value == "Triggering") {
@@ -407,18 +415,27 @@ pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
     if super::written_memo::sharing(|| says(ability, clause, &reach)) {
         return (true, reach.into_inner());
     }
-    let unnamed = serde_json::to_value(ability)
-        .ok()
-        .and_then(|value| unnamed(&value))
-        .and_then(|value| serde_json::from_value::<Ability>(value).ok());
-    match unnamed {
-        Some(ability) => {
-            let reach = RefCell::new(Reach::default());
-            let says = super::written_memo::sharing(|| says(&ability, clause, &reach));
-            (says, reach.into_inner())
+    let Ok(value) = serde_json::to_value(ability) else {
+        return (false, reach.into_inner());
+    };
+    // The same rules once more without the names nothing uses, and in the plain form.
+    for again in [unnamed(&value), super::czb_plain::plain_form(&value)]
+        .into_iter()
+        .flatten()
+    {
+        let Ok(ability) = serde_json::from_value::<Ability>(again) else {
+            continue;
+        };
+        let other = RefCell::new(Reach::default());
+        let said = super::written_memo::sharing(|| says(&ability, clause, &other));
+        if said || other.borrow().far > reach.borrow().far {
+            reach.replace(other.into_inner());
         }
-        None => (false, reach.into_inner()),
+        if said {
+            return (true, reach.into_inner());
+        }
     }
+    (false, reach.into_inner())
 }
 
 /// [`clx_says`] with where the walk came to.
@@ -649,12 +666,26 @@ impl Script<'_> {
             return found;
         };
         let Some(on) = self.lit(place, "for each") else {
-            return found;
+            return self.for_every(amount, place);
         };
         let amount = match amount.get("Times") {
             Some(times) => &times["of"],
             None => amount,
         };
+        let scried = super::czb_small::SCRIED;
+        if amount == "Triggering"
+            && place
+                .lets
+                .iter()
+                .any(|(_, words)| words.as_str().is_some_and(|words| words.ends_with(scried)))
+        {
+            found.extend(self.lit(&on, &format!("card {scried}")));
+        }
+        found.extend(self.in_the_hand(amount, &on));
+        if amount == "X" {
+            found.extend(self.things_paid(false, &on));
+        }
+        found.extend(self.among_paid(amount, false, &on));
         found.extend(self.things(amount, false, &on));
         found.extend(self.deeds(amount, &on));
         found.extend(self.each_of_one(amount, &on));

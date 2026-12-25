@@ -21,10 +21,7 @@
                 }
               }
             ],
-            "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
-              { "Remember": { "what": { "Target": 0 }, "slot": "exiled" } }
-            ]
+            "effects": [{ "Exile": { "what": { "Target": 0 } } }]
           }
         },
         {
@@ -33,7 +30,7 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Remembered": { "on": "This", "slot": "exiled" } },
+                  "from": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                   "as": "card"
                 }
               },

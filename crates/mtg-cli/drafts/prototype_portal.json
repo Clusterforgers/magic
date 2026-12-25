@@ -22,8 +22,7 @@
                         "as": "card"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } },
-                    { "Remember": { "what": { "Bound": "exiled" }, "slot": "imprint" } }
+                    { "Exile": { "what": { "Bound": "card" } } }
                   ]
                 }
               }
@@ -37,8 +36,8 @@
               "Tap",
               {
                 "XIs": {
-                  "Stat": {
-                    "of": { "Remembered": { "on": "This", "slot": "imprint" } },
+                  "Total": {
+                    "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                     "stat": "ManaValue"
                   }
                 }
@@ -48,7 +47,7 @@
               {
                 "CreateToken": {
                   "token": {
-                    "CopyOf": { "of": { "Remembered": { "on": "This", "slot": "imprint" } } }
+                    "CopyOf": { "of": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
                   }
                 }
               }

@@ -348,6 +348,18 @@ impl Script<'_> {
                 if let Some(same) = Self::of_its_kind(body, place) {
                     found.extend(self.if_step(&same, place));
                 }
+                found.extend(self.if_you_cant(body, place));
+                found.extend(self.hurt_creature(body, place));
+                found.extend(self.exiles_discarded(&effects[0], place));
+                found
+            }
+            "Exile" => {
+                let mut found = self.exiles_discarded(&effects[0], place);
+                if Self::fields(body, &["what"]).is_some() {
+                    for on in self.doing(&you(), "exile", place) {
+                        found.extend(Self::places(self.graveyards_of_targets(&body["what"], &on)));
+                    }
+                }
                 found
             }
             "Either" => self.one_way(body, place),
@@ -358,7 +370,16 @@ impl Script<'_> {
                 found.extend(self.offered(body, place));
                 found
             }
-            "RepeatEach" => self.each_step(body, place),
+            "RepeatEach" => {
+                let mut found = self.each_step(body, place);
+                found.extend(self.with_the_held(body, place));
+                found.extend(self.casts_a_copy(body, place));
+                found.extend(self.each_target(body, place));
+                if let Some((body, on)) = self.starting_with_you(body, place) {
+                    found.extend(self.each_step(&body, &on));
+                }
+                found
+            }
             "DelayedTrigger" => {
                 let mut found = self.later_step(&effects[0], body, place);
                 found.extend(self.control_lost(body, place));
@@ -379,7 +400,15 @@ impl Script<'_> {
                 found.extend(self.sacrifices_theirs(body, place));
                 found
             }
-            "Move" => self.each_returns(body, place),
+            "Move" => {
+                let mut found = self.each_returns(body, place);
+                found.extend(self.each_takes_back(body, place));
+                found.extend(self.the_uncast(body, place));
+                found.extend(self.to_their_hands_all(body, place));
+                found.extend(self.top_creature_returns(body, place));
+                found
+            }
+            "ExileHidden" => self.hand_face_down(body, place),
             "RemoveAllCounters" => self.remove_all(body, place),
             "SetLife" => self.double_life(body, place),
             "Shuffle" => self.shuffle(body, place),
@@ -389,7 +418,13 @@ impl Script<'_> {
                 found.extend(self.reveal(body, place));
                 found
             }
-            "OneOf" => self.unless_either(body, place),
+            "OneOf" => {
+                let mut found = self.unless_either(body, place);
+                found.extend(self.counter_on_or_off(body, place));
+                found.extend(self.may_have_you(body, place));
+                found
+            }
+            "AddMana" => self.mana_of_the_land(body, place),
             "Attach" => self.attach(body, place),
             "ChooseValue" => self.choose_value(body, place),
             "Modal" => self.modal(body, place),
@@ -401,6 +436,7 @@ impl Script<'_> {
                 found.extend(self.protected_by_choice(body, place));
                 found.extend(self.changed_if(kind, body, place));
                 found.extend(self.takes_control(body, place));
+                found.extend(self.to_the_most_life(body, place));
                 found
             }
             "R6602CreateAttached" => self.role_step(body, place),
@@ -417,11 +453,21 @@ impl Script<'_> {
                 found.extend(self.more_counters(body, place));
                 found
             }
+            "ChangeTargets" => self.chooses_new_targets(body, place),
             "ChooseAtRandom" => self.choose_at_random(body, place),
             "RemoveCounters" => self.remove_every(body, place),
             "Unattach" => self.unattach_all(body, place),
             "Destroy" | "Tap" | "Untap" => self.changed_if(kind, body, place),
-            "CastFromZone" => self.cast_now(body, place),
+            "CastFromZone" | "P160CastWithin" => {
+                let mut found = Vec::new();
+                if kind == "CastFromZone" {
+                    found.extend(self.cast_now(body, place));
+                }
+                if found.is_empty() {
+                    found.extend(self.casts(kind, body, place));
+                }
+                found
+            }
             "CopyCard" => self.copy_card(body, place),
             "Shield" => {
                 let mut found = self.exiled_instead(body, place);
@@ -430,16 +476,23 @@ impl Script<'_> {
                 found
             }
             "FlipCoin" => self.flipped(body, place),
+            "RollDice" => self.rolls(body, place),
             "Seek" => self.seek(body, place),
             "CreateToken" => {
                 let mut found = self.tapped_token(body, place);
                 found.extend(self.a_number_of_tokens(body, place));
                 found.extend(self.copy_tokens(body, place));
                 found.extend(self.copies_of_each(body, place));
+                found.extend(self.copy_of_every(body, place));
                 found.extend(self.cle3_enters_with(body, place));
+                found.extend(self.token_then_has(body, place));
                 found
             }
-            "DealDamage" => self.divided(body, place),
+            "DealDamage" => {
+                let mut found = self.divided(body, place);
+                found.extend(self.hurts_its_like(body, place));
+                found
+            }
             "TurnFaceUp" => self.cle3_turned_up(body, place),
             "Draw" | "Mill" | "LoseLife" | "GainLife" => self.counted_step(kind, body, place),
             "BecomeCopy" => self.becomes_a_copy(body, place),
@@ -491,6 +544,10 @@ impl Script<'_> {
                 .into_iter()
                 .map(|on| (2, on)),
         );
+        if matches!(kind, "LookAtTop" | "ExileHidden" | "ExileTop") {
+            found.extend(self.exiled_face_down(effects, place));
+            found.extend(self.looks_and_plays(effects, place));
+        }
         if kind == "LookAtTop" {
             found.extend(self.look(effects, place));
         }
@@ -527,6 +584,18 @@ impl Script<'_> {
         found.extend(self.both_do(effects, place));
         found.extend(self.either_zone(effects, place));
         found.extend(self.exile_chosen(effects, place));
+        found.extend(self.more_kept_instead(effects, place));
+        found.extend(self.one_and_or_one(effects, place));
+        found.extend(self.next_spell_for_less(effects, place));
+        found.extend(self.discards_for_as_many(effects, place));
+        found.extend(self.color_of_its_controller(effects, place));
+        let for_good = self.destroyed_for_good(&effects[0], place);
+        found.extend(for_good.into_iter().map(|on| (1, on)));
+        found.extend(self.becomes_and_gets(effects, place).map(|on| (2, on)));
+        if let Some(ends) = self.a_number_of_cards(kind, body, place) {
+            let after = ends.into_iter();
+            found.extend(after.map(|on| (1, Self::told(&effects[..1], on))));
+        }
         found.extend(self.top_of_the_shuffled(effects, place));
         found.extend(self.keyword_by_x(effects, place));
         found.extend(self.exiled_with(effects, place));
@@ -2324,6 +2393,10 @@ impl Script<'_> {
                         found
                     }
                     (Some("Bottom"), "put") => zone(&["on the bottom of"], "library"),
+                    (None, "put") if !many && fields.get("order").is_none() => {
+                        let mine = known.as_ref() == Some(doer);
+                        self.below_the_top(place, &body["place"], &zone, mine)
+                    }
                     (Some("Shuffled"), "shuffle") => zone(&["into"], "library"),
                     _ => Vec::new(),
                 };

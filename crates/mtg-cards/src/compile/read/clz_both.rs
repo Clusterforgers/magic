@@ -91,6 +91,12 @@ impl Script<'_> {
         };
         let things: Vec<usize> = (0..place.said.len())
             .filter(|index| !place.said[*index].player)
+            // The card itself is none of them while no word names it.
+            .filter(|index| {
+                [one, two].contains(index)
+                    || !place.said[*index].is(&json!("This"), false)
+                    || self.words[..place.at].iter().any(|word| word == "~")
+            })
             .collect();
         let creatures = things.iter().all(|index| {
             let said = &place.said[*index];

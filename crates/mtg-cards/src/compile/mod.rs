@@ -49,7 +49,7 @@ pub use read::{
     forecast_lines, form_text, keyword_grant, keyword_text, mode_line, r304b_triple_texts,
     r4708_reveal_group_texts, reinforce_line, render_ability, render_cost, render_mode,
     render_variants, rules_words, same_text, same_written_text, static_pair_texts, subject_group,
-    table_words, target_phrases, without_header, written_variants,
+    table_words, target_phrases, without_header, written_variants, written_within,
 };
 pub use read::{ClxReach, clx_says, clx_walk};
 
@@ -553,11 +553,25 @@ fn read_clause(
                         .into_iter();
                     (pair.next(), pair.collect())
                 }
+                Some(ability) if kind == ClauseKind::Loyalty && stays_unsaid(text, &ability) => {
+                    (None, Vec::new())
+                }
                 single => (single, Vec::new()),
             }
         }
         _ => (None, Vec::new()),
     }
+}
+
+/// Whether a planeswalker that becomes a creature keeps its card type in the reading though the text does not say that
+/// it is still a planeswalker (CR 205.1a).
+fn stays_unsaid(text: &str, ability: &Ability) -> bool {
+    let becomes = text.contains("becomes a") && !text.contains("still a planeswalker");
+    becomes
+        && !text.contains("artifact creature")
+        && serde_json::to_string(ability).is_ok_and(|rules| {
+            rules.contains(r#""affected":"This""#) && rules.contains(r#"{"AddType":"Creature"}"#)
+        })
 }
 
 /// The chapter numbers a Saga line opens with ("II, III — ..." is 2 and 3), or none for another line.

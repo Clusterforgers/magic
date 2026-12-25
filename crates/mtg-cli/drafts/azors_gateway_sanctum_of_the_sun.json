@@ -33,41 +33,11 @@
                       "right": 5
                     }
                   },
-                  "then": [{ "GainLife": { "amount": 5 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Distinct": {
-                          "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
-                          "stat": "ManaValue"
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 5
-                    }
-                  },
-                  "then": [{ "Untap": { "what": "This" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Distinct": {
-                          "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
-                          "stat": "ManaValue"
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 5
-                    }
-                  },
-                  "then": [{ "Transform": { "what": "This" } }]
+                  "then": [
+                    { "GainLife": { "amount": 5 } },
+                    { "Untap": { "what": "This" } },
+                    { "Transform": { "what": "This" } }
+                  ]
                 }
               }
             ]

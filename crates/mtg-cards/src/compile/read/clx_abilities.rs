@@ -34,6 +34,16 @@ fn nouns_of(sel: &[Value]) -> Vec<String> {
     nouns
 }
 
+/// What the statement before its condition is about: the thing the source is attached to, else the source.
+fn said_first(rest: &Value) -> Said {
+    let mut said = this();
+    if rest["affected"] == "Attached" {
+        said.now = vec![json!("Attached")];
+        said.nouns = vec!["creature".to_owned(), "permanent".to_owned()];
+    }
+    said
+}
+
 /// The nouns that fit whichever of two events happened, when both name the same things.
 fn either_noun(one: Vec<Said>, other: &[Said]) -> Vec<Said> {
     let same = one.len() == other.len()
@@ -66,16 +76,24 @@ impl Script<'_> {
             "Replacement" => {
                 let mut found = self.as_enters(body, place);
                 found.extend(self.chooses_a_word(body, place));
+                found.extend(self.asks_a_number(body, place));
+                found.extend(self.devours(body, place));
                 found
             }
             "AltCast" => self.cast_otherwise(body, place),
+            "CastOnly" => self.casts_only(body, place),
+            "OpeningReveal" => self.shown_at_the_start(body, place),
             _ => Vec::new(),
         };
         if kind == "Activated" {
             found.extend(self.exhausts(body, place));
+            if found.is_empty() {
+                found.extend(self.activated(body, place));
+            }
         }
         if matches!(kind, "Static" | "Rule" | "Replacement" | "CostModifier") {
             found.extend(self.whole_leaf(ability, place));
+            found.extend(self.stated(kind, body, place));
             if kind == "Static" {
                 found.extend(self.sized(body, place));
                 found.extend(self.one_side(body, place));
@@ -84,14 +102,19 @@ impl Script<'_> {
                 if found.is_empty() {
                     found.extend(self.static_named(body, place));
                 }
+                if found.is_empty() {
+                    found.extend(self.while_each_is(body, place));
+                }
             }
             if kind == "Replacement" {
                 found.extend(self.enters_as_a_copy(body, place));
                 found.extend(self.damage_changed(body, place));
+                found.extend(self.exiles_each(body, place));
             }
             if kind == "Rule" {
                 found.extend(self.permits(body, false, place));
                 found.extend(self.rule_while(body, place));
+                found.extend(self.mana_made(body, place));
             }
             if kind == "CostModifier" {
                 found.extend(self.costs_less(body, place));
@@ -119,7 +142,9 @@ impl Script<'_> {
         };
         let same = size.get("power").is_some_and(Value::is_object)
             && size.get("power") == size.get("toughness")
-            && (*of != json!("This") || fields.get("defining") == Some(&json!(true)));
+            && (*of != json!("This")
+                || fields.get("defining") == Some(&json!(true))
+                || self.in_quotes(place));
         if !same {
             return Vec::new();
         }
@@ -134,6 +159,8 @@ impl Script<'_> {
 
     /// The targets and steps of an ability, every one said.
     pub(super) fn body(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let paired = super::czb_each::paired(body);
+        let body = paired.as_ref().unwrap_or(body);
         let targets = list(body, "targets");
         let script = self.with_targets(targets);
         let mut found = Vec::new();
@@ -207,6 +234,7 @@ impl Script<'_> {
     }
 
     /// The words around the steps from the other writers, then the steps.
+    #[expect(clippy::too_many_lines, reason = "one case after the other")]
     pub(super) fn framed(
         &self,
         kind: &str,
@@ -266,6 +294,15 @@ impl Script<'_> {
                 on.lets
                     .push((super::clx_amounts::HURT.to_owned(), json!("Triggering")));
             }
+            if body["when"]["Discarded"]["by"] == "You"
+                || body["when"]["Batch"]["Discarded"]["by"] == "You"
+            {
+                on.lets
+                    .push((super::czb_small::THREW.to_owned(), json!(true)));
+            }
+            if let Some(source) = super::czb_linked::a_source(&body["when"]) {
+                on = on.saying(source);
+            }
             for words in super::clz_amounts::event_amount(&body["when"]).unwrap_or_default() {
                 on.lets
                     .push((super::clz_amounts::ABOUT.to_owned(), json!(words)));
@@ -306,6 +343,7 @@ impl Script<'_> {
                 }
             };
             for on in starts {
+                let on = self.chooses_their_opponent(body, &on).unwrap_or(on);
                 for on in self.body(body, &on) {
                     for on in self.follow(&tail, &stood, &on, false) {
                         found.extend(limit.map_or(Some(on.clone()), |words| self.lit(&on, words)));
@@ -617,6 +655,7 @@ impl Script<'_> {
         }
         let changes = |place: &Place| -> Vec<Place> {
             let mut found = self.whole_leaf(&json!({ kind: rest }), place);
+            found.extend(self.stated(kind, &rest, place));
             match kind {
                 "Static" => {
                     found.extend(self.static_changes(&rest, place));
@@ -625,7 +664,10 @@ impl Script<'_> {
                         found.extend(self.static_named(&rest, place));
                     }
                 }
-                "Replacement" => found.extend(self.damage_changed(&rest, place)),
+                "Replacement" => {
+                    found.extend(self.damage_changed(&rest, place));
+                    found.extend(self.exiles_each(&rest, place));
+                }
                 "Rule" => found.extend(self.permits(&rest, false, place)),
                 "CostModifier" => {
                     found.extend(self.costs_less(&rest, place));
@@ -661,6 +703,9 @@ impl Script<'_> {
                 found.extend(changes(place).iter().filter_map(|on| self.lit(on, words)));
             }
         }
+        for on in self.in_your_turn(condition, &here) {
+            found.extend(changes(&on));
+        }
         if let Some(on) = self.lit(&here, "if") {
             for on in self.condition(condition, &on) {
                 if let Some(on) = self.lit(&on, ",") {
@@ -677,7 +722,7 @@ impl Script<'_> {
         }
         for mut on in changes(place) {
             if on.said.is_empty() {
-                on = on.saying(this());
+                on = on.saying(said_first(&rest));
             }
             for words in ["as long as", "if"] {
                 if let Some(on) = self.lit(&on, words) {

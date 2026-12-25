@@ -20,7 +20,9 @@
               },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Is": { "Target": 0 } }, { "PairedWith": "This" }] },
+                  "affected": {
+                    "Each": [{ "Type": "Creature" }, { "PairedWith": { "Target": 0 } }]
+                  },
                   "mods": [{ "ModifyPT": { "power": 2, "toughness": 2 } }],
                   "duration": "UntilEndOfTurn"
                 }

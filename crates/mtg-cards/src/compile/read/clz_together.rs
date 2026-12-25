@@ -222,6 +222,7 @@ impl Script<'_> {
                 "controlled by different players",
                 "with different controllers",
             ],
+            Some(super::czb_each::KIN) => &["that share a creature type"],
             Some("DifferentNames") => &["with different names"],
             Some("DifferentManaValues") => &["with different mana values"],
             _ => &[],

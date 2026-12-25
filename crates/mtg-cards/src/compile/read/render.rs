@@ -694,6 +694,16 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     texts
 }
 
+/// The work of asking every writer for one ability, in wordings: about the time twenty of them take.
+const ASKED: usize = 20;
+
+/// [`written_variants`] in at most `most` work (one for each wording and [`ASKED`] for each ability written anew), and the
+/// work it took; no wording when it takes more.
+pub fn written_within(ability: &Ability, most: usize) -> (Vec<String>, usize) {
+    let (texts, work) = super::written_memo::measured(most, ASKED, || written_variants(ability));
+    (texts.unwrap_or_default(), work)
+}
+
 /// [`written_variants`] before a limit on the spell cast is told apart from one on the card.
 fn written_of_cards(ability: &Ability) -> Vec<String> {
     if let Some(texts) = super::mp4_your_team::texts(ability, written_in_group) {

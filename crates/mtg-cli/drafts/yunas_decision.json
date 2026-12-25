@@ -27,20 +27,8 @@
                                 "right": 1
                               }
                             },
-                            "then": [{ "Draw": {} }]
-                          }
-                        },
-                        {
-                          "If": {
-                            "condition": {
-                              "CountOf": {
-                                "subject": { "Bound": "sacrificed" },
-                                "selector": [{ "Type": "Creature" }],
-                                "op": "Ge",
-                                "right": 1
-                              }
-                            },
                             "then": [
+                              { "Draw": {} },
                               {
                                 "Choose": {
                                   "from": {

@@ -44,20 +44,10 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Untap": { "what": "This" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "Triggering",
-                      "selector": [{ "Type": "Creature" }, "Attacking"],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "AddPhase": { "phases": ["Combat"] } }]
+                  "then": [
+                    { "Untap": { "what": "This" } },
+                    { "AddPhase": { "phases": ["Combat"] } }
+                  ]
                 }
               }
             ]

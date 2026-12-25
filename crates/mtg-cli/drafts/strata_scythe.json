@@ -12,9 +12,8 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               { "Search": { "filter": [{ "Type": "Land" }], "as": "found" } },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_exiled" } },
-              { "Shuffle": {} },
-              { "Remember": { "what": { "Bound": "found_exiled" }, "slot": "imprinted" } }
+              { "Exile": { "what": { "Bound": "found" } } },
+              { "Shuffle": {} }
             ]
           }
         },
@@ -27,13 +26,13 @@
                   "power": {
                     "Count": [
                       { "Type": "Land" },
-                      { "SharesName": { "Remembered": { "on": "This", "slot": "imprinted" } } }
+                      { "SharesName": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
                     ]
                   },
                   "toughness": {
                     "Count": [
                       { "Type": "Land" },
-                      { "SharesName": { "Remembered": { "on": "This", "slot": "imprinted" } } }
+                      { "SharesName": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
                     ]
                   }
                 }

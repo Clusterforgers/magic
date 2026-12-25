@@ -19,21 +19,7 @@
                       "If": {
                         "condition": {
                           "Compare": {
-                            "left": {
-                              "Count": [
-                                { "Is": { "Bound": "discarded" } },
-                                {
-                                  "AnyOf": [
-                                    { "In": "Battlefield" },
-                                    { "In": "Hand" },
-                                    { "In": "Library" },
-                                    { "In": "Graveyard" },
-                                    { "In": "Exile" },
-                                    { "In": "Stack" }
-                                  ]
-                                }
-                              ]
-                            },
+                            "left": { "Bound": "discarded~moved" },
                             "op": "Ge",
                             "right": 1
                           }

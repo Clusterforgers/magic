@@ -23,15 +23,7 @@
                   "condition": {
                     "Compare": { "left": { "Bound": "sacrificed~moved" }, "op": "Eq", "right": 0 }
                   },
-                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "Bound": "sacrificed~moved" }, "op": "Eq", "right": 0 }
-                  },
-                  "then": [{ "Draw": {} }]
+                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }, { "Draw": {} }]
                 }
               },
               {
@@ -46,15 +38,7 @@
                   "condition": {
                     "Compare": { "left": { "Bound": "sacrificed2~moved" }, "op": "Eq", "right": 0 }
                   },
-                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "Bound": "sacrificed2~moved" }, "op": "Eq", "right": 0 }
-                  },
-                  "then": [{ "Draw": {} }]
+                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }, { "Draw": {} }]
                 }
               },
               {
@@ -69,15 +53,7 @@
                   "condition": {
                     "Compare": { "left": { "Bound": "sacrificed3~moved" }, "op": "Eq", "right": 0 }
                   },
-                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": { "left": { "Bound": "sacrificed3~moved" }, "op": "Eq", "right": 0 }
-                  },
-                  "then": [{ "Draw": {} }]
+                  "then": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 2 } }, { "Draw": {} }]
                 }
               }
             ]

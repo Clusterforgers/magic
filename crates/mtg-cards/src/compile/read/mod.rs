@@ -189,6 +189,20 @@ mod cza_shapes;
 mod cza_spread;
 mod cza_steps;
 mod cza_taken;
+mod czb_bans;
+mod czb_cast;
+mod czb_costs;
+mod czb_dice;
+mod czb_each;
+mod czb_held;
+mod czb_hidden;
+mod czb_linked;
+mod czb_more;
+mod czb_plain;
+mod czb_replaced;
+mod czb_shared;
+mod czb_small;
+mod czb_ways;
 mod d14_wordings;
 mod damage;
 mod day_night;
@@ -714,6 +728,7 @@ pub use r4708_reveal::r4708_reveal_group_texts;
 pub use render::asked::{AskedPlace, asked_clause, mode_line, rules_words, table_words};
 pub use render::{
     ability as render_ability, mode as render_mode, variants as render_variants, written_variants,
+    written_within,
 };
 pub use selectors::keyword_text;
 pub use static_pairs::texts as static_pair_texts;

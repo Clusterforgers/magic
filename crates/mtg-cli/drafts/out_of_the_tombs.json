@@ -26,7 +26,7 @@
                 {
                   "If": {
                     "condition": {
-                      "CountOf": {
+                      "Matches": {
                         "subject": {
                           "Each": [
                             { "Type": "Creature" },
@@ -34,13 +34,10 @@
                             { "OwnedBy": "You" }
                           ]
                         },
-                        "selector": [],
-                        "op": "Eq",
-                        "right": 0
+                        "selector": []
                       }
                     },
-                    "then": [{ "LoseGame": {} }],
-                    "otherwise": [
+                    "then": [
                       {
                         "Choose": {
                           "from": {
@@ -54,7 +51,8 @@
                         }
                       },
                       { "Move": { "what": { "Bound": "picked" }, "to": { "Battlefield": {} } } }
-                    ]
+                    ],
+                    "otherwise": [{ "LoseGame": {} }]
                   }
                 }
               ]

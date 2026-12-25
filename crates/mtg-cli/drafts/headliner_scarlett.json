@@ -36,7 +36,6 @@
                   "as": "exiled"
                 }
               },
-              { "Remember": { "what": { "Bound": "exiled" }, "slot": "remembered" } },
               {
                 "Rule": {
                   "rule": {
@@ -52,8 +51,7 @@
                   },
                   "duration": "UntilEndOfTurn"
                 }
-              },
-              { "Forget": { "slot": "remembered" } }
+              }
             ]
           }
         }

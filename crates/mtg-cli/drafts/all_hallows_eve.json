@@ -46,20 +46,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Move": { "what": "This", "to": "Graveyard" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [{ "Not": { "HasCounter": { "Other": "scream" } } }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
                   "then": [
+                    { "Move": { "what": "This", "to": "Graveyard" } },
                     {
                       "Move": {
                         "what": { "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }] },

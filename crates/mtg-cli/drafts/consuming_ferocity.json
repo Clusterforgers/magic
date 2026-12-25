@@ -40,25 +40,9 @@
                         "to": { "ControllerOf": "Attached" },
                         "amount": { "Stat": { "of": "Attached", "stat": "Power" } }
                       }
-                    }
+                    },
+                    { "Destroy": { "what": "Attached", "regenerate": false } }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Counters": {
-                          "on": { "Each": [{ "Type": "Creature" }, { "Is": "Attached" }] },
-                          "counter": { "Other": "+1/+0" }
-                        }
-                      },
-                      "op": "Ge",
-                      "right": 3
-                    }
-                  },
-                  "then": [{ "Destroy": { "what": "Attached", "regenerate": false } }]
                 }
               }
             ]

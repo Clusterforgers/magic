@@ -16,14 +16,14 @@
                   "condition": {
                     "Compare": {
                       "left": { "Tallied": { "who": "You", "what": "Attackers" } },
-                      "op": "Eq",
-                      "right": 0
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 4 } }],
-                  "otherwise": [
+                  "then": [
                     { "DealDamage": { "to": { "Target": 0 }, "amount": 5, "unpreventable": true } }
-                  ]
+                  ],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 4 } }]
                 }
               }
             ]

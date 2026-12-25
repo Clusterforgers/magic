@@ -36,24 +36,7 @@
                     }
                   },
                   "then": [
-                    { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "-0/-1" } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "This",
-                      "selector": [
-                        { "Type": "Creature" },
-                        { "Compare": { "stat": "Power", "op": "Ge", "to": 1 } }
-                      ],
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                    { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "-0/-1" } } },
                     {
                       "Continuous": {
                         "affected": "This",

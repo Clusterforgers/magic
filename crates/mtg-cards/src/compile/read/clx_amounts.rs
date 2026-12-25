@@ -11,7 +11,7 @@ use super::clx_toward::Script;
 pub(super) const HURT: &str = "?damage";
 
 /// The words of the numbers up to twenty.
-const NUMBERS: [&str; 21] = [
+pub(super) const NUMBERS: [&str; 21] = [
     "zero",
     "one",
     "two",
@@ -40,6 +40,7 @@ impl Script<'_> {
     pub(super) fn number(&self, amount: &Value, place: &Place) -> Vec<Place> {
         if let Some(number) = amount.as_i64() {
             let word = usize::try_from(number).ok().and_then(|at| NUMBERS.get(at));
+            let word = word.or((number == 50).then_some(&"fifty"));
             return [Some(number.to_string()), word.map(|&word| word.to_owned())]
                 .into_iter()
                 .flatten()
@@ -60,7 +61,7 @@ impl Script<'_> {
         let Some(mut on) = self.lit(place, "x") else {
             return Vec::new();
         };
-        if amount == "X" {
+        if amount == "X" && Self::picked_x(place).is_none() {
             return if on.x.is_none() { vec![on] } else { Vec::new() };
         }
         if on.x.is_none() && Self::x_is(&on, amount) {
@@ -99,10 +100,16 @@ impl Script<'_> {
         if !self.work() {
             return Vec::new();
         }
+        if amount == "X" && Self::picked_x(place).is_some() {
+            return self.number_paid(place);
+        }
         if amount.is_number() || amount == "X" {
             return self.number(amount, place);
         }
         let mut found = Vec::new();
+        if let Some(on) = self.lit(place, "the number of") {
+            found.extend(self.among_paid(amount, true, &on));
+        }
         if amount == "Triggering" && place.lets.iter().any(|(name, _)| name == HURT) {
             found.extend(self.lit(place, "that damage"));
         }
@@ -203,6 +210,8 @@ impl Script<'_> {
                 }
             }
         }
+        found.extend(self.held_amount(amount, place));
+        found.extend(self.two_sides(amount, place));
         for (key, words) in [("Greatest", "the greatest"), ("Total", "the total")] {
             let joint = if key == "Total" { "of" } else { "among" };
             if let Some(fields) = amount
@@ -235,6 +244,9 @@ impl Script<'_> {
         {
             found.extend(self.amount(value, place));
         }
+        found.extend(self.total_of_those(amount, place));
+        found.extend(self.difference(amount, place));
+        found.extend(self.rolled(amount, place));
         found.extend(self.measured(amount, place));
         found.extend(self.cle3_put_into_graveyard(amount, place));
         found.extend(self.more_amounts(amount, place));
@@ -272,17 +284,33 @@ impl Script<'_> {
             })
             .collect();
         found.extend(plain_keyword(keyword));
+        found.extend(self.its_colors(keyword));
         found.sort();
         found.dedup();
         found
     }
 
     /// A condition after "if" or "as long as".
+    #[expect(clippy::too_many_lines, reason = "one case after the other")]
     pub(super) fn condition(&self, condition: &Value, place: &Place) -> Vec<Place> {
         if !self.work() {
             return Vec::new();
         }
-        let mut found = Vec::new();
+        let mut found = self.life_or_named(condition, place);
+        found.extend(self.shares_with_held(condition, place));
+        found.extend(self.has_the_chosen_name(condition, place));
+        found.extend(self.on_a_creature(condition, place));
+        // Of an enchanted or equipped creature it goes without saying that it is a creature.
+        let host = &condition["Matches"];
+        if host["subject"] == "Attached"
+            && let [kind, rest @ ..] = super::clx_steps::list(host, "selector")
+            && !rest.is_empty()
+            && *kind == json!({ "Type": "Creature" })
+            && self.words.iter().any(|word| word == "creature")
+        {
+            let plain = json!({ "Matches": { "subject": "Attached", "selector": rest } });
+            found.extend(self.condition(&plain, place));
+        }
         if let Some(matches) = condition.get("Matches")
             && let Some(fields) = Self::fields(matches, &["subject", "selector"])
             && let (Some(subject), Some(sel)) = (
@@ -556,7 +584,8 @@ impl Script<'_> {
                 _ => continue,
             };
             if let Some(on) = self.lit(&on, head) {
-                found.extend(self.amount(right, &on));
+                let after = self.amount(right, &on).into_iter();
+                found.extend(after.map(|on| Self::compared_so(left, op, right, on)));
             }
         }
         found
@@ -586,7 +615,7 @@ impl Script<'_> {
         if who == "Opponents" || who == "EachPlayer" {
             return found;
         }
-        let mut rest = sel.to_vec();
+        let mut rest = Self::besides(sel).unwrap_or_else(|| sel.to_vec());
         rest.remove(at);
         for (on, bare) in self.player(who, place) {
             let Some(control) = self.lit(&on, if bare { "control" } else { "controls" }) else {
@@ -649,6 +678,9 @@ pub(super) fn plain_keyword(keyword: &Value) -> Option<String> {
     {
         let kind = kind.as_str()?.to_lowercase();
         return Some(format!("equip {kind} {}", cost.to_lowercase()));
+    }
+    if let Some(from) = super::czb_small::from_colors(keyword) {
+        return Some(from);
     }
     let (name, number) = match (keyword.as_str(), super::clx_steps::entry(keyword)) {
         (Some(name), _) => (name, None),

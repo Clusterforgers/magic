@@ -327,6 +327,13 @@ impl Script<'_> {
                         })
                         .collect()
                 }
+                (Some("AddAllCreatureTypes"), _) => ["is", "are"]
+                    .iter()
+                    .flat_map(|is| {
+                        ["all creature types", "every creature type"]
+                            .map(|types| format!("{is} {types}"))
+                    })
+                    .collect(),
                 (Some("CantBlock"), _) => vec!["can't block".to_owned()],
                 (Some("CantAttack"), _) => vec!["can't attack".to_owned()],
                 (Some("CantBeBlocked"), _) => vec!["can't be blocked".to_owned()],

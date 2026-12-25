@@ -18,20 +18,15 @@
                     "what": {
                       "PlayerAmong": {
                         "PlayersWhere": {
-                          "who": "EachPlayer",
+                          "who": { "OpponentsOf": "TriggeringPlayer" },
                           "test": {
-                            "All": [
-                              { "Not": { "Among": "TriggeringPlayer" } },
-                              {
-                                "Compare": {
-                                  "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
-                                  "op": "Gt",
-                                  "right": {
-                                    "Count": [{ "In": "Hand" }, { "OwnedBy": "TriggeringPlayer" }]
-                                  }
-                                }
+                            "Compare": {
+                              "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                              "op": "Gt",
+                              "right": {
+                                "Count": [{ "In": "Hand" }, { "OwnedBy": "TriggeringPlayer" }]
                               }
-                            ]
+                            }
                           }
                         }
                       }

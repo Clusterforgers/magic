@@ -18,12 +18,6 @@
                   "effects": [
                     {
                       "If": {
-                        "condition": { "Compare": { "left": "Kicks", "op": "Eq", "right": 0 } },
-                        "then": [{ "Mill": { "who": { "Bound": "each" }, "count": 8 } }]
-                      }
-                    },
-                    {
-                      "If": {
                         "condition": "Kicked",
                         "then": [
                           {
@@ -42,7 +36,8 @@
                               }
                             }
                           }
-                        ]
+                        ],
+                        "otherwise": [{ "Mill": { "who": { "Bound": "each" }, "count": 8 } }]
                       }
                     }
                   ]

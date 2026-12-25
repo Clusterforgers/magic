@@ -23,26 +23,7 @@
                 "Continuous": {
                   "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
                   "mods": [
-                    {
-                      "ModifyPT": {
-                        "power": {
-                          "Count": [
-                            { "Is": { "Bound": "discarded2" } },
-                            {
-                              "AnyOf": [
-                                { "In": "Battlefield" },
-                                { "In": "Hand" },
-                                { "In": "Library" },
-                                { "In": "Graveyard" },
-                                { "In": "Exile" },
-                                { "In": "Stack" }
-                              ]
-                            }
-                          ]
-                        },
-                        "toughness": 0
-                      }
-                    }
+                    { "ModifyPT": { "power": { "Bound": "discarded2~moved" }, "toughness": 0 } }
                   ],
                   "duration": "UntilEndOfTurn"
                 }

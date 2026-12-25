@@ -14,29 +14,27 @@
               {
                 "If": {
                   "condition": {
-                    "Not": {
-                      "Any": [
-                        {
-                          "Compare": {
-                            "left": {
-                              "Tallied": { "who": "EachPlayer", "what": "NonlandPermanentsLeft" }
-                            },
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        },
-                        {
-                          "Compare": {
-                            "left": { "Tallied": { "who": "EachPlayer", "what": "SpellsWarped" } },
-                            "op": "Ge",
-                            "right": 1
-                          }
+                    "Any": [
+                      {
+                        "Compare": {
+                          "left": {
+                            "Tallied": { "who": "EachPlayer", "what": "NonlandPermanentsLeft" }
+                          },
+                          "op": "Ge",
+                          "right": 1
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "Tallied": { "who": "EachPlayer", "what": "SpellsWarped" } },
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      }
+                    ]
                   },
-                  "then": [{ "LoseLife": { "amount": 2 } }],
-                  "otherwise": [{ "LoseLife": { "who": "Opponents", "amount": 2 } }]
+                  "then": [{ "LoseLife": { "who": "Opponents", "amount": 2 } }],
+                  "otherwise": [{ "LoseLife": { "amount": 2 } }]
                 }
               }
             ]

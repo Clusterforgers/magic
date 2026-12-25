@@ -92,6 +92,8 @@ impl Script<'_> {
         found.extend(self.all_revealed(name, place));
         found.extend(self.whole_zone(name, place));
         found.extend(self.just_that(name, place));
+        found.extend(self.held_card(name, place));
+        found.extend(self.graveyards_of_targets(name, place));
         let name = plain(place.still(name).unwrap_or(name));
         if name == "This"
             && let Some(on) = self.lit(place, "~")
@@ -243,6 +245,15 @@ impl Script<'_> {
             .any(|other| other.player && !other.is(&you(), false));
         let mut found = Vec::new();
         if !last {
+            // "The first player ... the second player": a number tells them apart, whoever was named last.
+            let numbered = said
+                .nouns
+                .iter()
+                .filter(|noun| noun.starts_with("first ") || noun.starts_with("second "));
+            found.extend(numbered.filter_map(|noun| {
+                let on = self.lit(place, &format!("the {noun}"))?;
+                Some((on.again(index), false))
+            }));
             return found;
         }
         for noun in said.nouns.iter().map(String::as_str).chain(["player"]) {
@@ -426,6 +437,10 @@ impl Script<'_> {
         }
         let what = &spec["what"];
         let mut found = Vec::new();
+        if fields.len() == 1 {
+            let aimed = self.aimed_by_another(&name, what, place);
+            found.extend(aimed.into_iter().map(|on| (on, false)));
+        }
         let grave = ["an", "opponent", "'s", "graveyard"].map(str::to_owned);
         let bounds = spec.get("bounds").map(|bounds| boundless(what, bounds));
         for (on, many) in self.how_many(bounds.as_ref(), place) {

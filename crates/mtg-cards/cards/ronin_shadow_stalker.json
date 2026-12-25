@@ -1,7 +1,7 @@
 {
   "oracle_id": "8ceb1acf-5ff3-4f1a-af04-9f07ad454526",
   "name": "Ronin, Shadow Stalker",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Ronin, Shadow Stalker",
@@ -25,9 +25,22 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this activated ability by hand",
-            "span": { "start": 148, "end": 268 }
+          "Activated": {
+            "cost": [
+              "Tap",
+              { "Sacrifice": { "filter": [{ "Subtype": "Equipment" }, { "AttachedTo": "This" }] } }
+            ],
+            "timing": "Sorcery",
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "effects": [
+              {
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [{ "ModifyPT": { "power": -4, "toughness": -4 } }],
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
           }
         }
       ]

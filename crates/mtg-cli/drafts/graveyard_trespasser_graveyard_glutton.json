@@ -31,20 +31,10 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "LoseLife": { "who": "Opponents", "amount": 1 } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "GainLife": { "amount": 1 } }]
+                  "then": [
+                    { "LoseLife": { "who": "Opponents", "amount": 1 } },
+                    { "GainLife": { "amount": 1 } }
+                  ]
                 }
               }
             ]
@@ -102,21 +92,7 @@
                           ]
                         }
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "exiled" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                    },
                     {
                       "GainLife": {
                         "amount": {

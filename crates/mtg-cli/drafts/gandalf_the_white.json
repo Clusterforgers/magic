@@ -45,20 +45,6 @@
               }
             }
           }
-        },
-        {
-          "Rule": {
-            "rule": {
-              "TriggerAgain": {
-                "cause": {
-                  "ZoneChange": {
-                    "what": [{ "AnyOf": [{ "Supertype": "Legendary" }, { "Type": "Artifact" }] }],
-                    "from": "Battlefield"
-                  }
-                }
-              }
-            }
-          }
         }
       ]
     }

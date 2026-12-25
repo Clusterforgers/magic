@@ -28,16 +28,9 @@
               },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "card" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "X" } }],
-                  "otherwise": [{ "DealDamage": { "to": { "Bound": "card" }, "amount": "X" } }]
+                  "condition": { "Matches": { "subject": { "Bound": "card" }, "selector": [] } },
+                  "then": [{ "DealDamage": { "to": { "Bound": "card" }, "amount": "X" } }],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "X" } }]
                 }
               }
             ]

@@ -7,62 +7,84 @@
       "name": "Kav Landseeker",
       "oracle_fingerprint": "1ccc448fce71dfe7776e8ec43048bf35",
       "abilities": [
-        { "Keyword": "Menace" },
+        {
+          "Keyword": "Menace"
+        },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "effects": [
               {
                 "CreateToken": {
                   "token": {
-                    "Custom": {
-                      "name": "Lander",
-                      "types": ["Artifact"],
-                      "subtypes": ["Lander"],
-                      "abilities": [
-                        {
-                          "Activated": {
-                            "cost": [{ "Mana": "{2}" }, "Tap", "SacrificeSelf"],
-                            "effects": [
-                              {
-                                "Search": {
-                                  "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
-                                  "as": "land"
-                                }
-                              },
-                              {
-                                "Move": {
-                                  "what": { "Bound": "land" },
-                                  "to": { "Battlefield": { "tapped": true } }
-                                }
-                              },
-                              { "Shuffle": {} }
-                            ]
-                          }
-                        }
-                      ]
-                    }
+                    "Named": "lander"
                   },
                   "as": "token"
                 }
               },
-              { "Bind": { "what": "You", "as": "next" } },
-              { "Let": { "as": "turn", "amount": "TurnNumber" } },
+              {
+                "Bind": {
+                  "what": "You",
+                  "as": "next"
+                }
+              },
+              {
+                "Let": {
+                  "as": "turn",
+                  "amount": "TurnNumber"
+                }
+              },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "End", "whose": "You" } },
+                  "when": {
+                    "StepBegins": {
+                      "step": "End",
+                      "whose": "You"
+                    }
+                  },
                   "once": false,
-                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
+                  "until": {
+                    "R6700UntilEndOfTheirNextTurn": {
+                      "Bound": "next"
+                    }
+                  },
                   "effects": [
                     {
                       "Sacrifice": {
-                        "filter": [{ "Is": { "Bound": "token" } }],
-                        "count": { "Count": [{ "Is": { "Bound": "token" } }] }
+                        "filter": [
+                          {
+                            "Is": {
+                              "Bound": "token"
+                            }
+                          }
+                        ],
+                        "count": {
+                          "Count": [
+                            {
+                              "Is": {
+                                "Bound": "token"
+                              }
+                            }
+                          ]
+                        }
                       }
                     }
                   ],
                   "intervening_if": {
-                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                    "Compare": {
+                      "left": "TurnNumber",
+                      "op": "Gt",
+                      "right": {
+                        "Bound": "turn"
+                      }
+                    }
                   }
                 }
               }

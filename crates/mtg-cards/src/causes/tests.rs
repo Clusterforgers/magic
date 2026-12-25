@@ -163,6 +163,12 @@ fn steps(effects: Value) -> Value {
     steps(json!([{"Move": {"to": {"R6502BattlefieldAs": {"becomes": [], "r110_counters": []}}}}])),
     "enters with its counters"
 )]
+#[case::becomes_a_creature_only(
+    "If this permanent is an enchantment, it becomes a 4/4 Giant creature.",
+    steps(json!([{"Continuous": {"mods": [{"SetPT": {"power": 4, "toughness": 4}}, {"AddType": "Creature"}, {"AddSubtype": "Giant"}]}}])),
+    steps(json!([{"Continuous": {"mods": [{"SetPT": {"power": 4, "toughness": 4}}, {"SetTypes": ["Creature"]}, {"SetCreatureTypes": ["Giant"]}]}}])),
+    "CR 205.1a"
+)]
 #[case::exiled_until(
     "Exile cards from the top of your library until you exile a land card.",
     steps(json!([{"RevealUntil": {"as": "f", "revealed_as": "r"}}, {"Exile": {"what": {"Bound": "r"}}}])),
@@ -238,6 +244,18 @@ fn a_shape_is_found_in_wrong_rules_only(
     let found = shapes(text, &wrong);
     assert!(found.iter().any(|one| one.contains(finding)), "{found:?}");
     assert_eq!(shapes(text, &right), Vec::<String>::new());
+}
+
+#[rstest]
+#[case::still_what_it_was(
+    "Until end of turn, ~ becomes a 4/4 Soldier creature that's still a planeswalker."
+)]
+#[case::besides_its_types("It becomes a 4/4 Giant creature in addition to its other types.")]
+#[case::a_land("Target land becomes a 1/1 creature until end of turn.")]
+#[case::an_artifact_creature("~ becomes a 2/2 Golem artifact creature until end of turn.")]
+fn a_thing_that_keeps_its_types_may_only_gain_one(#[case] text: &str) {
+    let rules = steps(json!([{"Continuous": {"mods": [{"AddType": "Creature"}]}}]));
+    assert_eq!(shapes(text, &rules), Vec::<String>::new());
 }
 
 #[rstest]

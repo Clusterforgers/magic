@@ -16,8 +16,7 @@
                   "over": "EachPlayer",
                   "as": "player",
                   "effects": [
-                    { "ExileTop": { "who": { "Bound": "player" }, "as": "exiled", "sealed": true } },
-                    { "Remember": { "what": { "Bound": "exiled" }, "slot": "pyxis" } }
+                    { "ExileTop": { "who": { "Bound": "player" }, "as": "exiled", "sealed": true } }
                   ]
                 }
               }
@@ -30,12 +29,7 @@
             "effects": [
               {
                 "R406TurnUpExiled": {
-                  "what": {
-                    "Each": [
-                      { "Is": { "Remembered": { "on": "This", "slot": "pyxis" } } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                   "as": "turned"
                 }
               },
@@ -43,7 +37,7 @@
                 "Move": {
                   "what": {
                     "Each": [
-                      { "Is": { "Remembered": { "on": "This", "slot": "pyxis" } } },
+                      { "ExiledWith": "This" },
                       { "In": "Exile" },
                       {
                         "AnyOf": [

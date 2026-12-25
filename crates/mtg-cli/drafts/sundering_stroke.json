@@ -14,16 +14,10 @@
               {
                 "If": {
                   "condition": {
-                    "Not": {
-                      "Compare": {
-                        "left": { "ManaSpent": { "of": "Red" } },
-                        "op": "Ge",
-                        "right": 7
-                      }
-                    }
+                    "Compare": { "left": { "ManaSpent": { "of": "Red" } }, "op": "Ge", "right": 7 }
                   },
-                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } }],
-                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 7 } }]
+                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 7 } }],
+                  "otherwise": [{ "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } }]
                 }
               }
             ]

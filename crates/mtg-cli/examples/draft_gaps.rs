@@ -6,7 +6,8 @@
 //! slug a line, `--all` adds the shortest wordings of each ability whose clause is not read back, `--reach` a line with
 //! where the writer toward a clause stops: the words after the last whole step up to the last one said, those that
 //! follow, and the step no words were found for, `--dir` another folder laid out as `drafts/`, such as cards of the
-//! corpus with their fixtures.
+//! corpus with their fixtures. With `--out` each draft is written as it is done, and the error output names every draft
+//! that takes over ten seconds, those still under way once a minute.
 #![allow(
     clippy::print_stdout,
     clippy::print_stderr,
@@ -14,9 +15,13 @@
     clippy::expect_used
 )]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::io::Write as _;
 use std::path::Path;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Instant;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::builtin;
@@ -179,8 +184,12 @@ fn main() {
     let mut wanted = if slugs.is_empty() { every } else { slugs };
     wanted.sort();
     let caps = mtg_engine::caps();
-    let found = par_map(&wanted, |slug| {
-        let started = std::time::Instant::now();
+    let file = out.map(|file| Mutex::new(std::fs::File::create(file).unwrap()));
+    let open: Mutex<BTreeMap<String, Instant>> = Mutex::new(BTreeMap::new());
+    let done = AtomicBool::new(false);
+    let one = |slug: &String| {
+        let started = Instant::now();
+        open.lock().unwrap().insert(slug.clone(), started);
         let (text, printed, meta) = read(slug);
         let checker = if meta.source.as_deref() == Some("forge") {
             check_exact
@@ -196,11 +205,29 @@ fn main() {
         if spent.as_secs() >= 10 {
             eprintln!("{slug}: {} s", spent.as_secs());
         }
-        found
+        open.lock().unwrap().remove(slug.as_str());
+        match &file {
+            Some(file) => file.lock().unwrap().write_all(found.as_bytes()).unwrap(),
+            None => print!("{found}"),
+        }
+    };
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            for second in 1_u64.. {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                if done.load(Ordering::Relaxed) {
+                    break;
+                }
+                if second % 60 == 0 {
+                    for (slug, started) in open.lock().unwrap().iter() {
+                        if started.elapsed().as_secs() >= 10 {
+                            eprintln!("{slug}: under way for {} s", started.elapsed().as_secs());
+                        }
+                    }
+                }
+            }
+        });
+        par_map(&wanted, one);
+        done.store(true, Ordering::Relaxed);
     });
-    let text = found.concat();
-    match out {
-        Some(file) => std::fs::write(file, text).unwrap(),
-        None => print!("{text}"),
-    }
 }

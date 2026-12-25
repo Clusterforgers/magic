@@ -23,20 +23,7 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Transform": { "what": "This" } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "discarded" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Eq",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Untap": { "what": "This" } }]
+                  "then": [{ "Transform": { "what": "This" } }, { "Untap": { "what": "This" } }]
                 }
               }
             ]

@@ -49,20 +49,10 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "Sacrifice": { "filter": ["This"] } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "sacrificed" },
-                      "selector": [{ "Subtype": "Forest" }],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "DealDamage": { "to": "You", "amount": 7 } }]
+                  "then": [
+                    { "Sacrifice": { "filter": ["This"] } },
+                    { "DealDamage": { "to": "You", "amount": 7 } }
+                  ]
                 }
               }
             ]

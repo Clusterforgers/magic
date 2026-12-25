@@ -75,7 +75,7 @@
                   "mods": [
                     { "SetPT": { "power": 5, "toughness": 5 } },
                     { "SetCreatureTypes": ["Werewolf"] },
-                    { "AddType": "Creature" },
+                    { "SetTypes": ["Creature"] },
                     { "AddKeyword": "Trample" },
                     { "AddKeyword": "Indestructible" },
                     { "AddKeyword": "Haste" }

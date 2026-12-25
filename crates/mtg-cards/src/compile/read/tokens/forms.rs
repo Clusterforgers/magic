@@ -8,8 +8,9 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::thread::LocalKey;
 
-/// The most texts a table keeps before it is emptied.
-const KEPT: usize = 1 << 12;
+/// The most texts a table keeps before it is emptied: more than the wordings of any ability of the corpus, for the
+/// checker asks for all of them once for each clause, and a smaller table would normalize every one again each time.
+const KEPT: usize = 1 << 16;
 
 /// The normal forms of one way of comparing, by text.
 #[derive(Default)]

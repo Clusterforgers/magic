@@ -28,30 +28,7 @@
                   "as": "discarded"
                 }
               },
-              {
-                "Draw": {
-                  "count": {
-                    "Sum": [
-                      {
-                        "Count": [
-                          { "Is": { "Bound": "discarded" } },
-                          {
-                            "AnyOf": [
-                              { "In": "Battlefield" },
-                              { "In": "Hand" },
-                              { "In": "Library" },
-                              { "In": "Graveyard" },
-                              { "In": "Exile" },
-                              { "In": "Stack" }
-                            ]
-                          }
-                        ]
-                      },
-                      1
-                    ]
-                  }
-                }
-              }
+              { "Draw": { "count": { "Sum": [{ "Bound": "discarded~moved" }, 1] } } }
             ]
           }
         }

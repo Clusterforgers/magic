@@ -24,8 +24,7 @@
                     "as": "card"
                   }
                 },
-                { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } },
-                { "Remember": { "what": { "Bound": "exiled" }, "slot": "exiled" } }
+                { "Exile": { "what": { "Bound": "card" } } }
               ]
             }
           }
@@ -37,14 +36,14 @@
               {
                 "SetPT": {
                   "power": {
-                    "Stat": {
-                      "of": { "Remembered": { "on": "This", "slot": "exiled" } },
+                    "Total": {
+                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                       "stat": "ManaValue"
                     }
                   },
                   "toughness": {
-                    "Stat": {
-                      "of": { "Remembered": { "on": "This", "slot": "exiled" } },
+                    "Total": {
+                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                       "stat": "ManaValue"
                     }
                   }
@@ -60,7 +59,7 @@
             "effects": [
               {
                 "Bind": {
-                  "what": { "Remembered": { "on": "This", "slot": "exiled" } },
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                   "as": "lore"
                 }
               },

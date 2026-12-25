@@ -27,18 +27,16 @@
               {
                 "If": {
                   "condition": {
-                    "Not": {
-                      "Compare": {
-                        "left": { "ManaSpent": { "of": "Green" } },
-                        "op": "Ge",
-                        "right": 3
-                      }
+                    "Compare": {
+                      "left": { "ManaSpent": { "of": "Green" } },
+                      "op": "Ge",
+                      "right": 3
                     }
                   },
-                  "then": [
+                  "then": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }],
+                  "otherwise": [
                     { "Move": { "what": { "Target": 1 }, "to": { "Library": { "place": "Top" } } } }
-                  ],
-                  "otherwise": [{ "Move": { "what": { "Target": 1 }, "to": "Hand" } }]
+                  ]
                 }
               },
               { "Exile": { "what": "This" } }

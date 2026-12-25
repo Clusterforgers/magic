@@ -1,6 +1,6 @@
 //! Pairing: which ability of a proposal stands for which clause of the printed text, and whether the renderers write it back as that clause.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use super::blame;
 use super::blocks;
@@ -13,7 +13,7 @@ use crate::compile::{
     Clause, ClauseKind, block_plan, clx_says, creature_at, cza_calls_itself_that, cza_pair_says,
     die_row, die_row_texts, either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
     r4708_reveal_group_texts, read_keyword, read_keywords, same_written_text, static_pair_texts,
-    written_variants,
+    written_variants, written_within,
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
@@ -22,6 +22,10 @@ use crate::refs::{Pred, ZoneKind};
 use crate::support::{PrintedCard, PrintedFace};
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
+
+/// The most work the older writers get for one ability; past it their wordings only multiply, and the walk along the
+/// clause (`clx_says`) decides.
+pub(super) const MOST_WORK: usize = 400_000;
 
 /// Whether the side a defining ability leaves alone is the printed one: "~'s power is equal to ..." says no toughness.
 fn sized_as_printed(ability: &Ability, printed: &PrintedFace) -> bool {
@@ -480,6 +484,21 @@ struct Slot<'a> {
     state: Option<ClauseState>,
 }
 
+/// The condition an ability works under, as data.
+fn condition_of(ability: &Ability) -> Option<serde_json::Value> {
+    let data = serde_json::to_value(ability).ok()?;
+    let body = data.as_object()?.values().next()?;
+    body.get("condition").cloned()
+}
+
+/// The ability under another condition.
+fn with_condition(ability: &Ability, when: &serde_json::Value) -> Option<Ability> {
+    let mut data = serde_json::to_value(ability).ok()?;
+    let body = data.as_object_mut()?.values_mut().next()?;
+    *body.get_mut("condition")? = when.clone();
+    serde_json::from_value(data).ok()
+}
+
 /// Where a leftover ability goes.
 enum Choice {
     /// Onto these clauses (the spell lines together, one clause for any other).
@@ -562,6 +581,8 @@ impl<'a> Pairer<'a> {
         self.blocks();
         self.clx_toward();
         self.clread18_joined();
+        self.czb_own_way();
+        self.czb_together();
         self.leftovers();
         self.tables();
         self.r5g_escalate();
@@ -617,7 +638,7 @@ impl<'a> Pairer<'a> {
     fn written(&mut self, at: usize) -> Vec<String> {
         let abilities = self.abilities;
         self.written[at]
-            .get_or_insert_with(|| written_variants(&abilities[at]))
+            .get_or_insert_with(|| written_within(&abilities[at], MOST_WORK).0)
             .clone()
     }
 
@@ -1375,11 +1396,171 @@ impl<'a> Pairer<'a> {
                         self.settle(at, slot, ClauseState::Reads { ability: at });
                     }
                 }
+            } else if rolls_dice(ability) {
+                self.czb_table(at, ability, &open);
             } else if let Some(slot) = (open.into_iter())
                 .find(|&slot| self.clx_reads(ability, unflavored(&self.slots[slot])))
             {
                 self.settle(at, slot, ClauseState::Reads { ability: at });
             }
+        }
+    }
+
+    /// "You may cast this card from your graveyard using its blitz ability": the cost is the one the keyword of the card
+    /// has, so an ability with another cost is not the one the line says.
+    fn czb_own_way(&mut self) {
+        let abilities = self.abilities;
+        for (at, ability) in abilities.iter().enumerate() {
+            if self.taken[at] || !matches!(ability, Ability::AltCast { .. }) {
+                continue;
+            }
+            let Ok(cast) = serde_json::to_value(ability) else {
+                continue;
+            };
+            let cast = &cast["AltCast"];
+            let plain = cast.as_object().is_some_and(|fields| fields.len() == 3);
+            let Some(way) = cast["way"].as_str().filter(|_| plain) else {
+                continue;
+            };
+            let own = abilities.iter().any(|other| {
+                matches!(other, Ability::Keyword(_))
+                    && serde_json::to_value(other).is_ok_and(|keyword| {
+                        !cast["cost"].is_null() && keyword["Keyword"][way] == cast["cost"]
+                    })
+            });
+            if !own || cast["from"] != "Graveyard" {
+                continue;
+            }
+            let line = format!(
+                "You may cast this card from your graveyard using its {} ability.",
+                way.to_lowercase()
+            );
+            let slot = (0..self.slots.len()).find(|&slot| {
+                self.slots[slot].state.is_none() && self.same(&line, unflavored(&self.slots[slot]))
+            });
+            if let Some(slot) = slot {
+                self.settle(at, slot, ClauseState::Reads { ability: at });
+            }
+        }
+    }
+
+    /// A line that says what several abilities do is told apart into a full sentence for each of them, and each sentence
+    /// is the wording of one of the abilities left, every one of its own.
+    fn czb_together(&mut self) {
+        let abilities = self.abilities;
+        for slot in 0..self.slots.len() {
+            let kind = self.slots[slot].clause.kind;
+            let free: Vec<usize> = (0..abilities.len())
+                .filter(|&at| !self.taken[at] && kinds_of(&abilities[at]).contains(&kind))
+                .filter(|&at| {
+                    !matches!(abilities[at], Ability::Keyword(_) | Ability::Manual { .. })
+                        && chapter_of(&abilities[at]).is_none()
+                })
+                .collect();
+            if free.len() < 2 || self.slots[slot].state.is_some() || self.is_block_slot(slot) {
+                continue;
+            }
+            let text = unflavored(&self.slots[slot]).to_owned();
+            let mut known: HashMap<(usize, String), bool> = HashMap::new();
+            let ways = super::czb_apart::apart(&text).into_iter();
+            let found = ways
+                .filter(|way| way.len() <= free.len())
+                .find_map(|way| self.czb_each_reads(&way, &free, &mut known))
+                .or_else(|| self.czb_otherwise(&text, &free));
+            for (count, &at) in found.iter().flatten().enumerate() {
+                if count == 0 {
+                    self.settle(at, slot, ClauseState::Reads { ability: at });
+                } else {
+                    self.taken[at] = true;
+                    self.slot_of[at] = Some(slot);
+                    self.places[at] = Some(self.slots[slot].clause.span.start);
+                }
+            }
+        }
+    }
+
+    /// The abilities that read the sentences, one for each, or none when a sentence has no ability of its own.
+    fn czb_each_reads(
+        &mut self,
+        told: &[String],
+        free: &[usize],
+        known: &mut HashMap<(usize, String), bool>,
+    ) -> Option<Vec<usize>> {
+        let Some((first, rest)) = told.split_first() else {
+            return Some(Vec::new());
+        };
+        for (index, &at) in free.iter().enumerate() {
+            let key = (at, first.clone());
+            let reads = if let Some(&reads) = known.get(&key) {
+                reads
+            } else {
+                let reads = self.czb_alone_reads(at, first);
+                known.insert(key, reads);
+                reads
+            };
+            if !reads {
+                continue;
+            }
+            let mut left = free.to_vec();
+            left.remove(index);
+            if let Some(mut found) = self.czb_each_reads(rest, &left, known) {
+                found.insert(0, at);
+                return Some(found);
+            }
+        }
+        None
+    }
+
+    /// Whether an ability reads a sentence as a clause of its own.
+    fn czb_alone_reads(&mut self, at: usize, text: &str) -> bool {
+        let written = self.written(at);
+        written.iter().any(|variant| self.same(variant, text))
+            || self.clx_reads(&self.abilities[at], text)
+    }
+
+    /// Two abilities for "... . Otherwise, ...": the second works while the condition of the first does not hold.
+    fn czb_otherwise(&mut self, text: &str, free: &[usize]) -> Option<Vec<usize>> {
+        let [first, second] = super::czb_apart::otherwise(text)?;
+        for &at in free {
+            let Some(when) = condition_of(&self.abilities[at]) else {
+                continue;
+            };
+            if !self.czb_alone_reads(at, &first) {
+                continue;
+            }
+            let denied = serde_json::json!({ "Not": when });
+            let other = free.iter().copied().find(|&other| {
+                other != at
+                    && condition_of(&self.abilities[other]).as_ref() == Some(&denied)
+                    && with_condition(&self.abilities[other], &when)
+                        .is_some_and(|ability| self.clx_reads(&ability, &second))
+            });
+            if let Some(other) = other {
+                return Some(vec![at, other]);
+            }
+        }
+        None
+    }
+
+    /// An ability that rolls a die is written toward its line together with the rows of the table after it.
+    fn czb_table(&mut self, at: usize, ability: &Ability, open: &[usize]) {
+        let heads = open
+            .iter()
+            .filter(|&&slot| !is_die_row(&self.slots[slot].clause.text));
+        let found = heads.copied().find_map(|head| {
+            let rows = (head + 1..self.slots.len()).take_while(|&row| {
+                self.slots[row].state.is_none() && is_die_row(&self.slots[row].clause.text)
+            });
+            let rows: Vec<usize> = rows.collect();
+            let text = format!("{}\n{}", unflavored(&self.slots[head]), self.joined(&rows));
+            self.clx_reads(ability, text.trim_end())
+                .then_some((head, rows))
+        });
+        let Some((head, rows)) = found else {
+            return;
+        };
+        for slot in std::iter::once(head).chain(rows) {
+            self.settle(at, slot, ClauseState::Reads { ability: at });
         }
     }
 
@@ -1624,7 +1805,9 @@ impl<'a> Pairer<'a> {
 
 /// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
 pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
-    unmatched_by(ability, at, wanted, clause, || written_variants(ability))
+    unmatched_by(ability, at, wanted, clause, || {
+        written_within(ability, MOST_WORK).0
+    })
 }
 
 /// A clause whose ability only the stand-in writers word, and otherwise than printed, has no writer.

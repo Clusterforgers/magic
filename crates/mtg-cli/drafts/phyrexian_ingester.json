@@ -11,16 +11,7 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }, { "Not": "Token" }] } }],
-            "effects": [
-              {
-                "May": {
-                  "effects": [
-                    { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
-                    { "Remember": { "what": { "Bound": "exiled" }, "slot": "imprinted" } }
-                  ]
-                }
-              }
-            ]
+            "effects": [{ "May": { "effects": [{ "Exile": { "what": { "Target": 0 } } }] } }]
           }
         },
         {
@@ -31,37 +22,13 @@
                 "ModifyPT": {
                   "power": {
                     "Total": {
-                      "of": [
-                        { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                        {
-                          "AnyOf": [
-                            { "In": "Battlefield" },
-                            { "In": "Hand" },
-                            { "In": "Library" },
-                            { "In": "Graveyard" },
-                            { "In": "Exile" },
-                            { "In": "Stack" }
-                          ]
-                        }
-                      ],
+                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                       "stat": "Power"
                     }
                   },
                   "toughness": {
                     "Total": {
-                      "of": [
-                        { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                        {
-                          "AnyOf": [
-                            { "In": "Battlefield" },
-                            { "In": "Hand" },
-                            { "In": "Library" },
-                            { "In": "Graveyard" },
-                            { "In": "Exile" },
-                            { "In": "Stack" }
-                          ]
-                        }
-                      ],
+                      "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
                       "stat": "Toughness"
                     }
                   }

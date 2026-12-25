@@ -21,11 +21,23 @@
                           { "ControlledBy": "You" }
                         ]
                       },
-                      "op": "Eq",
-                      "right": 0
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [
+                    {
+                      "Search": {
+                        "filter": [{ "Type": "Land" }],
+                        "count": { "min": 0, "max": 3 },
+                        "reveal": true,
+                        "as": "found2"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
+                    { "Shuffle": {} }
+                  ],
+                  "otherwise": [
                     {
                       "Search": {
                         "filter": [
@@ -39,18 +51,6 @@
                       }
                     },
                     { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-                    { "Shuffle": {} }
-                  ],
-                  "otherwise": [
-                    {
-                      "Search": {
-                        "filter": [{ "Type": "Land" }],
-                        "count": { "min": 0, "max": 3 },
-                        "reveal": true,
-                        "as": "found2"
-                      }
-                    },
-                    { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
                     { "Shuffle": {} }
                   ]
                 }

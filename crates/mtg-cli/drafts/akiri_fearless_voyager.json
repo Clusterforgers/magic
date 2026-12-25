@@ -66,20 +66,8 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "Tap": { "what": { "Bound": "card" } } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "card2" },
-                      "selector": [{ "Subtype": "Equipment" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
                   "then": [
+                    { "Tap": { "what": { "Bound": "card" } } },
                     {
                       "Continuous": {
                         "affected": { "Bound": "card" },

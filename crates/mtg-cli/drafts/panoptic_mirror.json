@@ -25,8 +25,7 @@
                   "as": "picked"
                 }
               },
-              { "Exile": { "what": { "Bound": "picked" }, "as": "exiled2" } },
-              { "Remember": { "what": { "Bound": "exiled2" }, "slot": "imprinted" } }
+              { "Exile": { "what": { "Bound": "picked" } } }
             ]
           }
         },
@@ -39,13 +38,7 @@
                   "effects": [
                     {
                       "Choose": {
-                        "from": {
-                          "Each": [
-                            { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                            { "ExiledWith": "This" },
-                            { "In": "Exile" }
-                          ]
-                        },
+                        "from": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                         "count": { "min": 0, "max": 1 },
                         "as": "picked"
                       }

@@ -13,11 +13,8 @@
             "effects": [
               {
                 "If": {
-                  "condition": { "Not": { "CitysBlessing": "You" } },
+                  "condition": { "CitysBlessing": "You" },
                   "then": [
-                    { "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Creature" }] } }
-                  ],
-                  "otherwise": [
                     {
                       "RepeatEach": {
                         "over": "Opponents",
@@ -70,6 +67,9 @@
                         "count": { "Count": [{ "Is": { "Bound": "picks" } }] }
                       }
                     }
+                  ],
+                  "otherwise": [
+                    { "Sacrifice": { "who": "Opponents", "filter": [{ "Type": "Creature" }] } }
                   ]
                 }
               }

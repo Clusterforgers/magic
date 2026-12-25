@@ -405,6 +405,7 @@ fn alone(rules: &Value, found: &mut Vec<String>) {
 }
 
 /// The shapes a word of the text makes wrong.
+#[expect(clippy::too_many_lines, reason = "one case after the other")]
 fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
     let mut report = |wrong: bool, message: &str| {
         if wrong {
@@ -523,6 +524,16 @@ fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
     report(
         counts_on_the_source(text, rules),
         "counters on each creature affected are counted on the source: `Affected`, not `This`",
+    );
+    report(
+        text.says("becomes a/an _ * creature")
+            && !["still", "addition", "artifact", "land", "lands"]
+                .iter()
+                .any(|word| text.has(word))
+            && !text.says("enchantment creature")
+            && holds(rules, &serde_json::json!({ "AddType": "Creature" }))
+            && !has(rules, "SetTypes"),
+        "it becomes a creature and is no longer what it was: `SetTypes`, not `AddType` (CR 205.1a)",
     );
     report(
         text.says("exile/exiles cards from the top") && in_a_row(rules, reveals_then_exiles),

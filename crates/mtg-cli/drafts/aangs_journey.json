@@ -13,23 +13,7 @@
             "effects": [
               {
                 "If": {
-                  "condition": { "Compare": { "left": "Kicks", "op": "Eq", "right": 0 } },
-                  "then": [
-                    {
-                      "Search": {
-                        "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
-                        "reveal": true,
-                        "as": "found"
-                      }
-                    },
-                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-                    { "Shuffle": {} }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": { "Compare": { "left": "Kicks", "op": "Eq", "right": 1 } },
+                  "condition": "Kicked",
                   "then": [
                     {
                       "Search": {
@@ -50,6 +34,17 @@
                     },
                     { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
                     { "Move": { "what": { "Bound": "found3" }, "to": "Hand" } },
+                    { "Shuffle": {} }
+                  ],
+                  "otherwise": [
+                    {
+                      "Search": {
+                        "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
+                        "reveal": true,
+                        "as": "found"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
                     { "Shuffle": {} }
                   ]
                 }
