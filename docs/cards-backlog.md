@@ -33,7 +33,6 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (clread22c) A creature that must block one attacker and may block several is offered the others too, and the web client lets a blocker take several attackers (Palace Guard): it adds only the blocks a rule asks for
 - [ ] (clread22d) What follows a prevention ("you gain that much life", "~ deals that much damage") happens once with the whole damage of the event, not once for each player and permanent the damage was dealt to (Awe Strike, Shadowbane).
 - [ ] (clread24a) A tally of the creatures an object blocked this turn, each as it was then (`TallyTo` counts what was done to it): Sea Troll forgets a blue creature it blocked that has left
-- [ ] (clread24b) Share the Spoils reads back whole: its "when they do" trigger stands beside the permission as a rule of no clause, so the draft check fails with its `differs` mark and without it
 - [ ] (clread23a) A form chosen as a permanent "enters or is turned face up" (`BecomesChoice`, as `AsCopy.r115_turned_up` for a copy): Aquamorph Entity turned face up asks for no form and dies as a 0/0
 - [ ] (clread23b) `CastFromZone` with an additional cost ("by paying {R}{R} in addition to its other costs"), one payment with the costs of the spell: Ogre Battlecaster pays it apart, before the cast
 - [ ] (clread23c) Cards of other graveyards played "as though those cards were in your graveyard", so that their flashback and permissions about your graveyard let them be cast (rulings of Shaman's Trance): the draft offers none
