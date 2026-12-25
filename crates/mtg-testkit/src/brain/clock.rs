@@ -196,6 +196,8 @@ pub fn cap(started: Instant) -> Instant {
 pub struct Budget {
     /// The most iterations.
     pub iterations: u32,
+    /// When the search began.
+    pub begun: Instant,
     /// After this the search stops once its favourite is stable.
     pub soft: Option<Instant>,
     /// The search stops here whatever its state.
@@ -220,10 +222,12 @@ impl Budget {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let iterations = (f64::from(iterations) * scale).round() as u32;
         let cap = cap(started);
-        let soft = time.map(|time| (Instant::now() + time.mul_f64(scale)).min(cap));
-        let hard = time.map(|time| (Instant::now() + time.mul_f64(scale * 1.5)).min(cap));
+        let begun = Instant::now();
+        let soft = time.map(|time| (begun + time.mul_f64(scale)).min(cap));
+        let hard = time.map(|time| (begun + time.mul_f64(scale * 1.5)).min(cap));
         Budget {
             iterations,
+            begun,
             soft,
             hard,
             work: None,
@@ -251,6 +255,23 @@ impl Budget {
                 .work
                 .is_some_and(|(from, most)| crate::bot::applied() - from >= most)
             || stopped()
+    }
+
+    /// The share of this budget gone after `iterations`: of its count, its work or its time to the soft limit,
+    /// whichever is furthest.
+    pub fn spent(&self, iterations: u32) -> f64 {
+        let count = f64::from(iterations) / f64::from(self.iterations.max(1));
+        let work = self.work.map_or(0.0, |(from, most)| {
+            // Exact: a search applies far fewer than 2^53 answers.
+            #[allow(clippy::cast_precision_loss)]
+            let share = (crate::bot::applied() - from) as f64 / most.max(1) as f64;
+            share
+        });
+        let time = self.soft.map_or(0.0, |soft| {
+            let whole = soft.saturating_duration_since(self.begun).as_secs_f64();
+            self.begun.elapsed().as_secs_f64() / whole.max(1e-3)
+        });
+        count.max(work).max(time)
     }
 
     /// Whether the soft limit has passed.

@@ -16,13 +16,14 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
 use super::aim;
-use super::combat::{assign_lethal, quick_attack, quick_blocks, safe_attack};
+use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
 use super::eval::{Weights, evaluate_with};
+use super::glance::apply_rollout;
 use super::seen::Seen;
 use super::targets::{rank_targets, target_answer};
 use super::threat;
-use crate::bot::{RandomBot, apply_answer};
+use crate::bot::RandomBot;
 
 /// The most answers one simulation gives before it is scored where it stands.
 pub(crate) const SIM_STEPS: usize = 400;
@@ -352,7 +353,7 @@ impl Search {
         let start = Start {
             turn: sim.state().turn().number(),
         };
-        apply_answer(&mut sim, &decision, answer).ok()?;
+        apply_rollout(&mut sim, &decision, answer).ok()?;
         self.asked.clear();
         self.prime(&sim);
         self.settle(sim, start, horizon, 0)
@@ -433,9 +434,9 @@ impl Search {
                 return self.branch(&engine, &decision, start, horizon, depth);
             }
             let answer = self.quick(&engine, &decision);
-            if apply_answer(&mut engine, &decision, answer).is_err() {
+            if apply_rollout(&mut engine, &decision, answer).is_err() {
                 let fallback = minimal(&decision)?;
-                apply_answer(&mut engine, &decision, fallback).ok()?;
+                apply_rollout(&mut engine, &decision, fallback).ok()?;
             }
         }
         let outcome = self.stands(&engine);
@@ -475,7 +476,7 @@ impl Search {
             }
             self.sims_left -= 1;
             let mut sim = engine.clone();
-            if apply_answer(&mut sim, decision, target_answer(options, vec![target])).is_err() {
+            if apply_rollout(&mut sim, decision, target_answer(options, vec![target])).is_err() {
                 continue;
             }
             if let Some(played) = self.settle(sim, start, horizon, depth + 1)
@@ -582,7 +583,9 @@ impl Search {
             DecisionKind::DeclareBlockers(options) => {
                 Answer::DeclareBlockers(quick_blocks(engine, player, options, QUICK_FORECASTS))
             }
-            DecisionKind::AssignDamage(options) => Answer::AssignDamage(assign_lethal(options)),
+            DecisionKind::AssignDamage(options) => {
+                Answer::AssignDamage(assign_damage(&Seen::new(engine.state(), player), options))
+            }
             DecisionKind::ChooseTargets(options) => {
                 let seen = Seen::new(engine.state(), player);
                 let ranked = rank_targets(&seen, options);
@@ -655,7 +658,7 @@ impl Search {
             }
             let play = PriorityAction::CastSpell(id);
             let mut copy = engine.clone();
-            if apply_answer(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
+            if apply_rollout(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
                 continue;
             }
             let start = Start {
@@ -675,11 +678,11 @@ impl Search {
                     break;
                 }
                 let answer = self.quick(&copy, &next);
-                if apply_answer(&mut copy, &next, answer).is_err() {
+                if apply_rollout(&mut copy, &next, answer).is_err() {
                     let Some(fallback) = minimal(&next) else {
                         break;
                     };
-                    if apply_answer(&mut copy, &next, fallback).is_err() {
+                    if apply_rollout(&mut copy, &next, fallback).is_err() {
                         break;
                     }
                 }

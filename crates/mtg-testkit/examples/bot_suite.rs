@@ -1,11 +1,20 @@
 //! Scores the decision-quality suite (`brain::suite`) per level: `bot_suite [levels...] [--timed] [--seed N]
 //! [--only name]`, levels among easy, normal, hard, veryhard (all by default), or `old-<level>` for main's frozen
-//! brains (`legacy_brain`).
+//! brains (`legacy_brain`), or a level with changed settings (`config`).
 #![allow(clippy::print_stdout, clippy::unwrap_used)]
 
 #[allow(dead_code, clippy::all, clippy::pedantic)]
 #[path = "legacy_brain/mod.rs"]
 mod legacy;
+
+#[allow(
+    dead_code,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::panic
+)]
+#[path = "config/mod.rs"]
+mod config;
 
 use std::collections::BTreeMap;
 
@@ -15,9 +24,10 @@ use mtg_testkit::brain::suite::{Theme, cases, run};
 use mtg_testkit::brain::{Level, brain};
 
 /// A brain of this branch or of main's frozen copy.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Who {
     New(Level),
+    Config(Box<config::Config>),
     Old(legacy::Level),
 }
 
@@ -44,7 +54,7 @@ fn main() {
         "old-normal" => Some(Who::Old(legacy::Level::Normal)),
         "old-hard" => Some(Who::Old(legacy::Level::Hard)),
         "old-veryhard" => Some(Who::Old(legacy::Level::VeryHard)),
-        _ => None,
+        other => config::named(other).map(|config| Who::Config(Box::new(config))),
     };
     let mut levels: Vec<(String, Who)> = args
         .iter()
@@ -71,9 +81,10 @@ fn main() {
                 continue;
             }
             let seat = PlayerId::from_index(0);
-            let mut bot = match who {
-                Who::New(level) => brain(level, seed, seat, timed),
-                Who::Old(level) => legacy::brain(level, seed, seat, timed),
+            let mut bot = match &who {
+                Who::New(level) => brain(*level, seed, seat, timed),
+                Who::Config(config) => config::make(config, seed, seat),
+                Who::Old(level) => legacy::brain(*level, seed, seat, timed),
             };
             let mut knobs = Knobs::TUNED;
             if let Some(sense) = std::env::var("SENSE").ok().and_then(|s| s.parse().ok()) {

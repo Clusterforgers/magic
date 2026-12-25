@@ -386,10 +386,16 @@ fn cast_wrong(asked: &[Asked]) -> Vec<(Asked, String)> {
 }
 
 /// The cards a level may still cast at the other side, each with why.
-const EXCEPTIONS: [(&str, &str); 1] = [(
-    "Corrupted Conscience",
-    "it gives the seat's own creature infect, which the search finds worth the card",
-)];
+const EXCEPTIONS: [(&str, &str); 2] = [
+    (
+        "Corrupted Conscience",
+        "it gives the seat's own creature infect, which the search finds worth the card",
+    ),
+    (
+        "Unwilling Recruit",
+        "it gives the seat's own attacker +X/+0, which the search finds worth the card with nothing in the way",
+    ),
+];
 
 /// `faults` without the [`EXCEPTIONS`].
 fn unexplained(faults: Vec<(Asked, String)>) -> Vec<(Asked, String)> {

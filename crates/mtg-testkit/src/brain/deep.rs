@@ -1,11 +1,11 @@
-//! Information-set Monte Carlo tree search (single observer) over the seat's own decisions: each iteration deals one
-//! possible world ([`Engine::redeal`]: the hidden cards drawn from what the seat knows, never from what they are),
-//! walks the tree of the seat's casts, attacks, blocks and targets in that world by UCB1 over the answers available
-//! there, adds one node, plays on to the horizon with every seat answering by the quick heuristics Normal is built
-//! from, and scores where it stops. The root answer tried most often wins, the first candidate (the heuristic answer)
-//! on a tie. The search is anytime under a per-decision [`Budget`] (soft and hard limits), prunes root answers that are
-//! clearly worse than the best (late move reductions), merges root answers that do the same thing (transpositions) and
-//! orders untried answers by what earlier searches this game learnt ([`History`]).
+//! Information-set Monte Carlo tree search (single observer) over the seat's own decisions: the root answers race in
+//! the same redealt worlds ([`Engine::redeal`]: the hidden cards drawn from what the seat knows, never from what they
+//! are) and drop out once they are clearly behind ([`super::race`]). Each iteration plays one root answer in one world,
+//! walks the tree of the seat's later casts, attacks, blocks and targets there by UCB1 over the answers available, adds
+//! one node, plays on to the horizon with every seat answering by the quick heuristics Normal is built from, and scores
+//! where it stops. The race's leader replaces the first candidate (the heuristic answer) only by a margin beyond the
+//! noise. The search is anytime under a per-decision [`Budget`] (soft and hard limits), merges root answers that do the
+//! same thing (transpositions) and starts them in the order earlier searches this game taught ([`History`]).
 
 use std::time::Duration;
 
@@ -15,21 +15,22 @@ use mtg_engine::{Decision, Engine};
 
 use super::clock::Budget;
 use super::eval::{DECIDED, Weights, evaluate_with};
+use super::glance::{apply_rollout, apply_walk};
+use super::race::Race;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Settings, Start, minimal, reached};
 use super::{combat, priority, targets};
-use crate::bot::apply_answer;
 
 /// How a deep search spends its budget on one decision.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Deep {
-    /// Iterations (one world, one walk of the tree, one rollout each) per decision.
+    /// Iterations (one root answer in one world, one walk of the tree, one rollout) per decision, at most.
     pub iterations: u32,
     /// Turns each rollout plays past the current one, through that turn's combat.
     pub turns: u32,
     /// The evaluation gain that counts as most of a won game: rewards are a logistic of the gain over this.
     pub scale: f64,
-    /// The UCB1 exploration constant on rewards between 0 and 1.
+    /// The UCB1 exploration constant below the root, on rewards between 0 and 1.
     pub explore: f64,
     /// Combat forecasts for building block candidates inside the tree.
     pub forecasts: u32,
@@ -93,6 +94,33 @@ thread_local! {
     static TALLY: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) };
     /// Rollouts the tree searches on this thread played to the end ([`iterations`]).
     static ITERATIONS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    /// The last tree search's [`Report`].
+    static REPORT: std::cell::Cell<Option<Report>> = const { std::cell::Cell::new(None) };
+}
+
+/// What one tree search did, for measuring what its budget buys ([`last_report`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Report {
+    /// The answers it chose among.
+    pub answers: usize,
+    /// The rollouts it scored.
+    pub iterations: u32,
+    /// The answers its simulations applied ([`crate::bot::applied`]).
+    pub work: u64,
+    /// The seat's and opponents' choices the longest walk of the tree went through before its rollout.
+    pub depth: usize,
+    /// The root answer it would have played after a quarter of its budget, after half of it, and the one it played (0
+    /// is the heuristic answer).
+    pub picks: [usize; 3],
+    /// The evaluation of the position it started from.
+    pub base: f64,
+    /// The mean reward of the answer played, and the heuristic answer's.
+    pub means: [f64; 2],
+}
+
+/// The report of the last tree search on this thread since the last call.
+pub fn last_report() -> Option<Report> {
+    REPORT.with(std::cell::Cell::take)
 }
 
 /// The tree searches run on this thread since the last [`reset_tally`] and how many replaced the heuristic answer.
@@ -238,7 +266,7 @@ fn root_cost(path: &[(usize, usize)], costs: &[f64]) -> f64 {
 
 /// The reward of a rollout that scored `score` from a position scored `base`: 1 for a won game, 0 for a lost one, else
 /// a logistic of the gain over `scale`.
-fn reward(score: f64, base: f64, scale: f64) -> f64 {
+pub fn reward(score: f64, base: f64, scale: f64) -> f64 {
     if score >= DECIDED {
         return 1.0;
     }
@@ -249,7 +277,7 @@ fn reward(score: f64, base: f64, scale: f64) -> f64 {
 }
 
 /// The settings of one rollout: no searching inside it, every seat playing its lands and spells.
-pub(crate) fn rollout_settings(weights: Weights) -> Settings {
+pub fn rollout_settings(weights: Weights) -> Settings {
     Settings {
         sims: 1,
         forecasts: 0,
@@ -274,14 +302,10 @@ struct Child {
     answer: Answer,
     visits: u32,
     reward: f64,
-    /// The sum of the squared rewards, for the spread of the mean.
-    squares: f64,
     /// The iterations in which it was available.
     available: u32,
     /// The node of the seat's next decision after it, once expanded.
     next: Option<usize>,
-    /// Pruned at the root: clearly worse than the best ([`prune`]).
-    pruned: bool,
 }
 
 impl Child {
@@ -290,10 +314,8 @@ impl Child {
             answer,
             visits: 0,
             reward: 0.0,
-            squares: 0.0,
             available: 0,
             next: None,
-            pruned: false,
         }
     }
 
@@ -303,16 +325,6 @@ impl Child {
         } else {
             self.reward / f64::from(self.visits)
         }
-    }
-
-    /// The standard error of the mean reward.
-    fn spread(&self) -> f64 {
-        if self.visits < 2 {
-            return 1.0;
-        }
-        let n = f64::from(self.visits);
-        let mean = self.mean();
-        ((self.squares / n - mean * mean).max(0.0) / n).sqrt()
     }
 }
 
@@ -378,7 +390,7 @@ pub fn distinct(engine: &Engine, root: Vec<Answer>) -> Vec<Answer> {
     kept
 }
 
-/// The child of `children` to walk among `open` (indices of the available ones, pruned ones left out): the first
+/// The child of `children` to walk among `open` (indices of the available ones): the first
 /// untried one, else the best UCB1 bound over its availability, for the seat or, at an opponent's node (`minimize`),
 /// against it; the earlier on a tie.
 fn select(children: &[Child], open: &[usize], explore: f64, minimize: bool) -> Option<usize> {
@@ -397,79 +409,15 @@ fn select(children: &[Child], open: &[usize], explore: f64, minimize: bool) -> O
     };
     open.iter()
         .copied()
-        .filter(|at| !children[*at].pruned)
         .reduce(|best, at| if bound(at) > bound(best) { at } else { best })
 }
 
-/// Visits a root answer needs before it may be pruned or prune others.
-const PRUNE_VISITS: u32 = 12;
-
-/// The mean reward below the best, beyond two standard errors, at which a root answer is pruned.
-const PRUNE_MARGIN: f64 = 0.03;
-
-/// Late move reductions at the root: prunes each answer (the heuristic answer, first, aside) whose mean reward is
-/// clearly below the best's: below by [`PRUNE_MARGIN`] even at two standard errors above its mean.
-fn prune(root: &mut [Child]) {
-    let Some(best) = root
-        .iter()
-        .filter(|child| child.visits >= PRUNE_VISITS && !child.pruned)
-        .map(Child::mean)
-        .reduce(f64::max)
-    else {
-        return;
-    };
-    for child in root.iter_mut().skip(1) {
-        if child.visits >= PRUNE_VISITS && child.mean() + 2.0 * child.spread() < best - PRUNE_MARGIN
-        {
-            child.pruned = true;
-        }
-    }
-}
-
-/// The most visited root answer's index, the earlier on a tie.
-fn leader(root: &[Child]) -> Option<usize> {
-    let mut best: Option<usize> = None;
-    for (at, child) in root.iter().enumerate() {
-        if child.visits > 0 && best.is_none_or(|held| child.visits > root[held].visits) {
-            best = Some(at);
-        }
-    }
-    best
-}
-
-/// Whether the search can stop early: one root answer is left unpruned, or no other can catch the leader's visits
-/// in the iterations left.
-fn settled(root: &[Child], left: u32) -> bool {
-    let open = root.iter().filter(|child| !child.pruned).count();
-    if open <= 1 {
-        return true;
-    }
-    let Some(lead) = leader(root) else {
-        return false;
-    };
-    let second = root
-        .iter()
-        .enumerate()
-        .filter(|(at, child)| *at != lead && !child.pruned)
-        .map(|(_, child)| child.visits)
-        .max()
-        .unwrap_or(0);
-    root[lead].visits > second + left
-}
-
-/// The redealt worlds one search cycles through ([`ismcts`]).
-const WORLDS: u32 = 32;
-
-/// How often (in iterations) the root is pruned and its leader checked.
-const CHECK_EVERY: u32 = 16;
-
-/// The answer to the decision `seat` faces in `engine` among `root` (the heuristic answer first) that the most
-/// iterations of the tree search chose, the earlier on a tie; `costs` (by root answer) are taken off the scores of
-/// the rollouts through each, for what the evaluation does not see (mana kept for held interaction); `budget` bounds
-/// the iterations and the clock ([`Budget`]): past the soft limit the search stops once its leader is stable, at the
-/// hard limit whatever its state, a rollout cut short then left unscored. Root answers clearly worse than the best are
-/// pruned ([`prune`]), untried answers come in `history`'s order, and what the search learnt goes back into it. `None`
-/// when no iteration ran.
+/// The answer to the decision `seat` faces in `engine` among `root` (the heuristic answer first) that wins the race of
+/// the rollouts through each ([`Race`]); `costs` (by root answer) are taken off the scores of those rollouts, for what
+/// the evaluation does not see (mana kept for held interaction); `budget` bounds the iterations and the clock
+/// ([`Budget`]): past the soft limit the search stops once two rounds in a row name the same answer, at the hard limit
+/// whatever its state, a rollout cut short then left unscored. The first round goes in `history`'s order, and what the
+/// search learnt goes back into it. `None` when no iteration ran.
 // One search's inputs.
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 pub fn ismcts(
@@ -504,32 +452,26 @@ pub fn ismcts(
     let mut tree: Vec<Vec<Child>> = vec![root.iter().cloned().map(Child::new).collect()];
     // Whose decision each node is: the seat's, or an opponent's blocks (a minimizing node).
     let mut owners: Vec<Option<PlayerId>> = vec![Some(seat)];
-    let mut last_leader = None;
-    let mut stable_checks = 0u32;
+    let applied = crate::bot::applied();
+    let mut marks: [Option<usize>; 2] = [None; 2];
+    let (mut scored, mut depth) = (0, 0);
+    let mut race = Race::new(&order);
+    let mut last_pick = None;
     for iteration in 0..budget.iterations {
         if budget.out() {
             break;
         }
-        if iteration > 0 && iteration % CHECK_EVERY == 0 {
-            prune(&mut tree[0]);
-            if settled(&tree[0], budget.iterations - iteration) {
-                break;
-            }
-            let lead = leader(&tree[0]);
-            if lead == last_leader {
-                stable_checks += 1;
-            } else {
-                stable_checks = 0;
-                last_leader = lead;
-            }
-            if budget.past_soft() && stable_checks >= 2 {
-                break;
+        for (mark, share) in marks.iter_mut().zip([0.25, 0.5]) {
+            if mark.is_none() && budget.spent(iteration) >= share {
+                *mark = race.pick(deep.trust, deep.doubt);
             }
         }
-        // Common random numbers: the iterations cycle through a fixed set of worlds, so the answers are compared in
-        // the same deals and the same quick answers of the other seats.
-        let world_index = iteration % WORLDS + 1;
-        let key = seed ^ u64::from(world_index).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let Some((racer, round)) = race.next() else {
+            break;
+        };
+        // Common random numbers: the answers of a round are compared in the same deal and the same quick answers of the
+        // other seats.
+        let key = seed ^ u64::from(round + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15);
         let mut world = engine.clone();
         world.redeal(seat, key);
         let mut rollout = Search::new(seat, settings, key).judged(deep.judged);
@@ -615,7 +557,7 @@ pub fn ismcts(
                 let available: Vec<usize> = if !mine {
                     Vec::new()
                 } else if step == 0 {
-                    order.clone()
+                    vec![racer]
                 } else {
                     offered
                         .into_iter()
@@ -633,7 +575,12 @@ pub fn ismcts(
                     for index in &available {
                         tree[at][*index].available += 1;
                     }
-                    if let Some(pick) = select(&tree[at], &available, deep.explore, !own) {
+                    let pick = if step == 0 {
+                        Some(racer)
+                    } else {
+                        select(&tree[at], &available, deep.explore, !own)
+                    };
+                    if let Some(pick) = pick {
                         path.push((at, pick));
                         let child = &tree[at][pick];
                         answer = Some(child.answer.clone());
@@ -653,11 +600,16 @@ pub fn ismcts(
                 }
             }
             let answer = answer.unwrap_or_else(|| rollout.quick(&world, &decision));
-            if apply_answer(&mut world, &decision, answer).is_err() {
+            let apply = if node.is_some() {
+                apply_walk
+            } else {
+                apply_rollout
+            };
+            if apply(&mut world, &decision, answer).is_err() {
                 let Some(fallback) = minimal(&decision) else {
                     break;
                 };
-                if apply_answer(&mut world, &decision, fallback).is_err() {
+                if apply(&mut world, &decision, fallback).is_err() {
                     break;
                 }
             }
@@ -668,13 +620,21 @@ pub fn ismcts(
         let score =
             evaluate_with(&Seen::new(world.state(), seat), weights) - root_cost(&path, costs);
         let gained = reward(score, base, deep.scale);
+        scored += 1;
+        depth = depth.max(path.len());
         for (at, pick) in path {
             let child = &mut tree[at][pick];
             child.visits += 1;
             child.reward += gained;
-            child.squares += gained * gained;
         }
         ITERATIONS.with(|cell| cell.set(cell.get() + 1));
+        if race.score(gained, budget.spent(iteration + 1)) {
+            let pick = race.pick(deep.trust, deep.doubt);
+            if budget.past_soft() && pick == last_pick {
+                break;
+            }
+            last_pick = pick;
+        }
     }
     let tried: Vec<&Child> = tree[0].iter().filter(|child| child.visits > 0).collect();
     if !tried.is_empty() {
@@ -686,27 +646,19 @@ pub fn ismcts(
             }
         }
     }
-    choose(&tree[0], deep.trust, deep.doubt)
-}
-
-/// The root answer to play: the most visited child, the earlier on a tie, unless the first (the heuristic answer) was
-/// tried and the favourite's mean reward does not beat it by `trust` plus one standard error of the difference.
-fn choose(root: &[Child], trust: f64, doubt: f64) -> Option<Answer> {
-    let mut best: Option<&Child> = None;
-    for child in root {
-        if child.visits > 0 && best.is_none_or(|held| child.visits > held.visits) {
-            best = Some(child);
-        }
-    }
-    let prior = root.first().filter(|child| child.visits > 0);
-    match (best, prior) {
-        (Some(best), Some(prior))
-            if best.mean() < prior.mean() + trust + doubt * best.spread().hypot(prior.spread()) =>
-        {
-            Some(prior.answer.clone())
-        }
-        (best, _) => best.map(|child| child.answer.clone()),
-    }
+    let pick = race.pick(deep.trust, deep.doubt);
+    REPORT.with(|cell| {
+        cell.set(pick.map(|pick| Report {
+            answers: root.len(),
+            iterations: scored,
+            work: crate::bot::applied() - applied,
+            depth,
+            picks: [marks[0].unwrap_or(pick), marks[1].unwrap_or(pick), pick],
+            base,
+            means: [tree[0][pick].mean(), tree[0][0].mean()],
+        }));
+    });
+    pick.map(|pick| tree[0][pick].answer.clone())
 }
 
 #[cfg(test)]
@@ -736,40 +688,6 @@ mod tests {
         }
     }
 
-    #[rstest]
-    #[case::clearly_better(0.6, 0.5, 1)]
-    #[case::barely_better(0.53, 0.5, 0)]
-    #[case::worse(0.4, 0.5, 0)]
-    fn the_heuristic_answer_stands_unless_clearly_beaten(
-        #[case] other: f64,
-        #[case] prior: f64,
-        #[case] chosen: usize,
-    ) {
-        let mut root = vec![child(20, prior * 20.0, 30), child(40, other * 40.0, 30)];
-        root[1].answer = Answer::Priority(PriorityAction::BringCompanion);
-        let picked = choose(&root, 0.05, 1.0).unwrap();
-        assert_eq!(picked, root[chosen].answer);
-    }
-
-    #[rstest]
-    #[case::trusted_by_a_margin(0.05, 1.0, 0)]
-    #[case::one_standard_error(0.0, 1.0, 1)]
-    #[case::means_alone(0.0, 0.0, 1)]
-    fn the_search_overrides_by_its_calibrated_margin(
-        #[case] trust: f64,
-        #[case] doubt: f64,
-        #[case] chosen: usize,
-    ) {
-        // 0.56 against 0.5 with a standard error of the difference near 0.045.
-        let mut root = vec![child(40, 0.5 * 40.0, 80), child(60, 0.56 * 60.0, 80)];
-        for c in &mut root {
-            let mean = c.mean();
-            c.squares = f64::from(c.visits) * (mean * mean + 0.04);
-        }
-        root[1].answer = Answer::Priority(PriorityAction::BringCompanion);
-        assert_eq!(choose(&root, trust, doubt).unwrap(), root[chosen].answer);
-    }
-
     #[test]
     fn the_tally_counts_searches_and_overrides_per_thread() {
         reset_tally();
@@ -779,44 +697,6 @@ mod tests {
         assert_eq!(tally(), (3, 2));
         reset_tally();
         assert_eq!(tally(), (0, 0));
-    }
-
-    #[rstest]
-    #[case::clearly_worse(0.3, true)]
-    #[case::close(0.48, false)]
-    fn root_answers_clearly_below_the_best_are_pruned(#[case] mean: f64, #[case] pruned: bool) {
-        let mut root = vec![
-            child(40, 0.1 * 40.0, 60),
-            child(40, 0.5 * 40.0, 60),
-            child(40, mean * 40.0, 60),
-        ];
-        for c in &mut root {
-            let mean = c.mean();
-            c.squares = f64::from(c.visits) * (mean * mean + 0.04);
-        }
-        prune(&mut root);
-        assert!(!root[0].pruned, "the heuristic answer is never pruned");
-        assert!(!root[1].pruned);
-        assert_eq!(root[2].pruned, pruned);
-    }
-
-    #[rstest]
-    #[case::one_left(vec![(30, false), (10, true)], 100, true)]
-    #[case::uncatchable(vec![(90, false), (10, false)], 50, true)]
-    #[case::open(vec![(40, false), (30, false)], 50, false)]
-    fn a_search_settles_when_nothing_can_change(
-        #[case] tallies: Vec<(u32, bool)>,
-        #[case] left: u32,
-        #[case] expected: bool,
-    ) {
-        let root: Vec<Child> = tallies
-            .into_iter()
-            .map(|(visits, pruned)| Child {
-                pruned,
-                ..child(visits, 0.0, visits)
-            })
-            .collect();
-        assert_eq!(settled(&root, left), expected);
     }
 
     #[test]

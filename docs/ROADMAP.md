@@ -120,8 +120,9 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
-- [ ] (ai54a) Very Hard beats main's Very Hard by 62% and Hard main's Hard by 58% in 4-player and Commander pods with SPRT significance (`docs/bots.md`)
-- [ ] (ai55) Hard and Very Hard animate a manland before combat (`brain/deep.rs`, `brain/eval.rs`)
+- [ ] (ai54a) Very Hard beats main's Very Hard by 62% in 4-player and Commander pods and Hard main's Hard by 58% in 4-player pods, with SPRT significance (`docs/bots.md`)
+- [ ] (ai60) The evaluation names the winner of a duel in 65% or more of the positions from turn 12 on, 57% now (`examples/probe`, `brain/eval.rs`)
+- [ ] (ai61) The race wins four-seat pods of the duel decks on a live clock too, with the margin that takes (`Deep::doubt`: 46 ± 10% at 1, 56 ± 13% at 2) (`brain/race.rs`)
 - [ ] (ai56) Evaluation and rollouts see card selection and non-loyalty abilities (loots, scry, mana sinks, equip) (`brain/eval.rs`, `brain/sim.rs`)
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59) A bot picks the modes of a modal spell by the side each mode's target is on (`brain/aim`, `brain/choices.rs`)

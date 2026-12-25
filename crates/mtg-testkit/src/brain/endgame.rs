@@ -10,10 +10,10 @@ use mtg_engine::{Decision, Engine};
 use super::clock;
 use super::deep::{candidates, rollout_settings};
 use super::eval::Weights;
+use super::glance::apply_rollout;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Start, minimal, reached};
 use super::threat;
-use crate::bot::apply_answer;
 use mtg_engine::decision::{Answer, PriorityAction};
 
 /// Redealt worlds an answer must win in to count as a forced win.
@@ -85,7 +85,7 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
     let start = Start {
         turn: world.state().turn().number(),
     };
-    if apply_answer(&mut world, &decision, answer.clone()).is_err() {
+    if apply_rollout(&mut world, &decision, answer.clone()).is_err() {
         return false;
     }
     let mut rollout = Search::new(seat, rollout_settings(Weights::NORMAL), key);
@@ -102,11 +102,11 @@ fn wins(engine: &Engine, seat: PlayerId, answer: &Answer, key: u64) -> bool {
             return false;
         }
         let quick = rollout.quick(&world, &decision);
-        if apply_answer(&mut world, &decision, quick).is_err() {
+        if apply_rollout(&mut world, &decision, quick).is_err() {
             let Some(fallback) = minimal(&decision) else {
                 break;
             };
-            if apply_answer(&mut world, &decision, fallback).is_err() {
+            if apply_rollout(&mut world, &decision, fallback).is_err() {
                 break;
             }
         }

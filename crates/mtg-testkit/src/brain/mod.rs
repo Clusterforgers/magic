@@ -16,10 +16,12 @@ pub mod combat;
 pub mod deep;
 pub mod endgame;
 pub mod eval;
+mod glance;
 pub mod haunt;
 pub mod knobs;
 pub mod naming;
 pub mod priority;
+mod race;
 pub mod satchel;
 pub mod seen;
 pub mod sim;
@@ -346,9 +348,10 @@ impl HeuristicBot {
             DecisionKind::DeclareBlockers(options) if pending => {
                 Answer::DeclareBlockers(combat::plan_blocks(&mut search, engine, options))
             }
-            DecisionKind::AssignDamage(options) => {
-                Answer::AssignDamage(combat::assign_lethal(options))
-            }
+            DecisionKind::AssignDamage(options) => Answer::AssignDamage(combat::assign_damage(
+                &Seen::new(engine.state(), self.seat),
+                options,
+            )),
             DecisionKind::PayMana(options) if options.auto_available => {
                 Answer::PayMana(PayChoice::Auto)
             }
@@ -460,25 +463,10 @@ impl HeuristicBot {
         key: u64,
     ) -> Answer {
         let before = self.played.clone();
-        let held = self.held();
-        let prior = self.heuristic(decision, engine, key, true);
-        if before.len() >= TURN_PLAYS {
-            return prior;
-        }
-        let mut answers = deep::candidates(
-            engine,
-            self.seat,
-            decision,
-            &held,
-            self.settings.forecasts,
-            self.settings.targets,
-        );
+        let (prior, answers) = self.roots(decision, engine, key);
         if answers.is_empty() {
             return prior;
         }
-        answers.retain(|answer| *answer != prior);
-        answers.insert(0, prior.clone());
-        let answers = deep::distinct(engine, answers);
         let seen = Seen::new(engine.state(), self.seat);
         let importance = clock::importance(&seen, decision);
         // An untimed search keeps its whole count, so its answers replay as before; a paced one shares its work as the
@@ -495,23 +483,7 @@ impl HeuristicBot {
             return self.settled(before, prior);
         }
         let window = priority::window(&seen);
-        let mut ramp = Search::new(self.seat, self.settings, key);
-        // The ramp bonus is simulated in a world whose hidden cards are redealt, so it reads nothing the seat cannot see.
-        let mut world = engine.clone();
-        if window == priority::Window::Main {
-            world.redeal(self.seat, key);
-        }
-        let costs: Vec<f64> = answers
-            .iter()
-            .map(|answer| match answer {
-                Answer::Priority(play) => {
-                    priority::hold_cost(self.settings.careful, &seen, window, play)
-                        + aim::misaim_cost(&seen, play)
-                        - priority::ramp_bonus(&mut ramp, &world, window, play)
-                }
-                _ => 0.0,
-            })
-            .collect();
+        let costs = self.costs(engine, &answers, key);
         // Spending interaction the heuristics keep, and attacks at a table of more than two (whom to pressure) turn on
         // what rollouts see least: the search must win those by the guard too.
         let reactive = matches!(&prior, Answer::Priority(PriorityAction::Pass))
@@ -559,6 +531,61 @@ impl HeuristicBot {
             self.played.push(play.clone());
         }
         chosen
+    }
+
+    /// The heuristic answer to `decision` and what the tree search chooses among, that answer first; nothing to choose
+    /// among when it is the only one worth trying.
+    pub fn roots(
+        &mut self,
+        decision: &Decision,
+        engine: &Engine,
+        key: u64,
+    ) -> (Answer, Vec<Answer>) {
+        let held = self.held();
+        let full = self.played.len() >= TURN_PLAYS;
+        let prior = self.heuristic(decision, engine, key, true);
+        if full {
+            return (prior, Vec::new());
+        }
+        let mut answers = deep::candidates(
+            engine,
+            self.seat,
+            decision,
+            &held,
+            self.settings.forecasts,
+            self.settings.targets,
+        );
+        if answers.is_empty() {
+            return (prior, answers);
+        }
+        answers.retain(|answer| *answer != prior);
+        answers.insert(0, prior.clone());
+        let answers = deep::distinct(engine, answers);
+        (prior, answers)
+    }
+
+    /// What the policy charges each of `answers` for what the evaluation does not see: mana kept for held interaction,
+    /// a target on the wrong side, less the bonus of a ramp.
+    pub fn costs(&self, engine: &Engine, answers: &[Answer], key: u64) -> Vec<f64> {
+        let seen = Seen::new(engine.state(), self.seat);
+        let window = priority::window(&seen);
+        let mut ramp = Search::new(self.seat, self.settings, key);
+        // The ramp bonus is simulated in a world whose hidden cards are redealt, so it reads nothing the seat cannot see.
+        let mut world = engine.clone();
+        if window == priority::Window::Main {
+            world.redeal(self.seat, key);
+        }
+        answers
+            .iter()
+            .map(|answer| match answer {
+                Answer::Priority(play) => {
+                    priority::hold_cost(self.settings.careful, &seen, window, play)
+                        + aim::misaim_cost(&seen, play)
+                        - priority::ramp_bonus(&mut ramp, &world, window, play)
+                }
+                _ => 0.0,
+            })
+            .collect()
     }
 }
 

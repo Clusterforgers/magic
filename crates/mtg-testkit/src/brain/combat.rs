@@ -40,6 +40,88 @@ pub fn assign_lethal(options: &DamageOptions) -> Vec<(ObjectId, u32)> {
     shares
 }
 
+/// The most damage [`assign_damage`] weighs: every amount up to it is looked at.
+const WEIGHED_DAMAGE: u32 = 1_000;
+
+/// Combat damage divided to kill what is worth most: without the power for every blocker, the set of them it can kill
+/// that is worth most to their side, what is left on one it cannot kill. An attacker that may deal its damage as
+/// though it were not blocked does so when that kills the player or is worth more than the blockers. Every blocker
+/// gets lethal damage when the power lasts, as [`assign_lethal`] divides it.
+pub fn assign_damage(seen: &Seen<'_>, options: &DamageOptions) -> Vec<(ObjectId, u32)> {
+    let plain = assign_lethal(options);
+    let needed = options
+        .lethal
+        .iter()
+        .fold(0, |sum: u32, lethal| sum.saturating_add(*lethal));
+    let whole = !options.whole.is_empty() || options.lethal.len() != options.blockers.len();
+    let power = options.power.min(needed);
+    if whole || (needed <= options.power && !options.unblocked) || power > WEIGHED_DAMAGE {
+        return plain;
+    }
+    let values: Vec<f64> = options
+        .blockers
+        .iter()
+        .map(|id| {
+            seen.body(*id).map_or(0.0, |body| {
+                if body.keys.indestructible {
+                    0.0
+                } else {
+                    creature_value(&body)
+                }
+            })
+        })
+        .collect();
+    // The best worth and set of kills for each amount of damage, one blocker after another.
+    let power = power as usize;
+    let mut best: Vec<(f64, Vec<usize>)> = vec![(0.0, Vec::new()); power + 1];
+    for (at, lethal) in options.lethal.iter().enumerate() {
+        for spent in (*lethal as usize..=power).rev() {
+            let (worth, killed) = &best[spent - *lethal as usize];
+            if worth + values[at] > best[spent].0 {
+                let mut killed = killed.clone();
+                killed.push(at);
+                best[spent] = (worth + values[at], killed);
+            }
+        }
+    }
+    let Some((worth, killed)) = best.pop() else {
+        return plain;
+    };
+    if options.unblocked {
+        let past = seen
+            .opponents()
+            .into_iter()
+            .filter(|player| seen.is_alive(*player))
+            .map(|player| {
+                let life = seen.life(player);
+                let damage = i32::try_from(options.power).unwrap_or(i32::MAX);
+                if damage >= life {
+                    f64::INFINITY
+                } else {
+                    life_value(life) - life_value(life - damage)
+                }
+            })
+            .fold(f64::INFINITY, f64::min);
+        if past > worth {
+            return options.blockers.iter().map(|id| (*id, 0)).collect();
+        }
+        if needed <= options.power {
+            return plain;
+        }
+    }
+    let mut left = options.power;
+    let mut shares: Vec<(ObjectId, u32)> = options.blockers.iter().map(|id| (*id, 0)).collect();
+    for at in &killed {
+        shares[*at].1 = options.lethal[*at];
+        left -= options.lethal[*at];
+    }
+    let spare = (0..shares.len()).find(|at| !killed.contains(at));
+    if let Some(share) = spare.and_then(|at| shares.get_mut(at)) {
+        share.1 += left;
+    }
+    shares
+}
+
 /// Whether `attacker` kills `blocker` in a fight between the two.
 fn kills(attacker: &Body, blocker: &Body) -> bool {
     !blocker.keys.indestructible
@@ -898,7 +980,8 @@ pub fn plan_attack(search: &mut Search, engine: &Engine, options: &AttackOptions
 
 #[cfg(test)]
 mod tests {
-    //! Goal: combat damage is assigned lethal first, trample past the blockers and the rest to the first blocker.
+    //! Goal: combat damage is assigned lethal first, trample past the blockers and the rest to the first blocker, and
+    //! damage too small for every blocker kills the ones worth most.
     use rstest::rstest;
 
     use super::*;
@@ -929,5 +1012,62 @@ mod tests {
             .map(|(_, s)| s)
             .collect();
         assert_eq!(shares, expected);
+    }
+
+    #[rstest]
+    #[case::the_one_it_can_kill(4, &[(1, 5), (4, 4)], false, &[0, 4])]
+    #[case::the_better_of_two(3, &[(1, 1), (5, 3)], false, &[0, 3])]
+    #[case::two_for_one(4, &[(2, 4), (4, 2), (4, 2)], false, &[0, 2, 2])]
+    #[case::none_to_kill(2, &[(1, 5), (1, 4)], false, &[2, 0])]
+    #[case::what_is_left_goes_on_one_that_lives(5, &[(1, 4), (6, 4)], false, &[1, 4])]
+    #[case::all_of_them(6, &[(2, 2), (3, 3)], false, &[3, 3])]
+    #[case::past_them_for_the_win(20, &[(5, 5)], true, &[0])]
+    #[case::the_bomb_before_a_little_life(5, &[(7, 5)], true, &[5])]
+    #[case::giants_in_order(2_000_000_000, &[(1, 2_100_000_000), (1, 2_100_000_000)], false, &[2_000_000_000, 0])]
+    fn damage_kills_what_is_worth_most(
+        #[case] power: u32,
+        #[case] theirs: &[(i32, i32)],
+        #[case] unblocked: bool,
+        #[case] expected: &[u32],
+    ) {
+        use crate::scenario::{Scenario, ready};
+        let blockers = theirs.iter().enumerate().map(|(at, (power, toughness))| {
+            let name = format!("Blocker {at}");
+            let green = mtg_core::color::Color::Green;
+            ready(crate::cards::keyworded_creature(
+                &name,
+                2,
+                &[green],
+                *power,
+                *toughness,
+                &[],
+            ))
+        });
+        let scenario = Scenario::new(2).battlefield(1, blockers.collect::<Vec<_>>());
+        let driver = crate::driver::Driver::from_scenario(scenario).unwrap();
+        let state = driver.engine().state();
+        let blockers: Vec<ObjectId> = (0..theirs.len())
+            .map(|at| {
+                super::super::suite::named(driver.engine(), &format!("Blocker {at}")).unwrap()
+            })
+            .collect();
+        let options = DamageOptions {
+            attacker: ObjectId(1),
+            power,
+            blockers: blockers.clone(),
+            excess: None,
+            lethal: theirs
+                .iter()
+                .map(|(_, t)| u32::try_from(*t).unwrap())
+                .collect(),
+            unblocked,
+            whole: Vec::new(),
+        };
+        let shares = assign_damage(&Seen::new(state, PlayerId::from_index(0)), &options);
+        assert_eq!(
+            shares.iter().map(|(id, _)| *id).collect::<Vec<_>>(),
+            blockers
+        );
+        assert_eq!(shares.iter().map(|(_, s)| *s).collect::<Vec<_>>(), expected);
     }
 }
