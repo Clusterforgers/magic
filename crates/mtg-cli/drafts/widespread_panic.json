@@ -10,6 +10,22 @@
         {
           "Triggered": {
             "when": { "Caused": { "inner": { "Did": { "action": "Shuffled" } } } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": {
+                    "Players": {
+                      "PlayersWhere": {
+                        "who": "TriggeringPlayer",
+                        "test": { "Among": "R115Causer" }
+                      }
+                    }
+                  },
+                  "op": "Ge",
+                  "right": 1
+                }
+              }
+            },
             "effects": [
               {
                 "Choose": {

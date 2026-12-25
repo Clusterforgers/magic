@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM feedback_closed WHERE user_id = $1) AS \"closed!\",\n                      count(*) FILTER (WHERE f.user_id = $1 AND f.made_at > now() - interval '24 hours') AS \"today!\",\n                      count(*) FILTER (WHERE f.user_id = $1 AND NOT f.taken_back AND f.plan_id IS NULL AND f.reason IS NULL) AS \"mine!\",\n                      count(*) FILTER (WHERE NOT f.taken_back AND f.plan_id IS NULL AND f.reason IS NULL\n                          AND NOT EXISTS (SELECT 1 FROM feedback_closed c WHERE c.user_id = f.user_id)) AS \"all!\"\n               FROM feedback f",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "closed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "today!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "mine!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "all!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d5aaef1d0fd0a14619787f9bd82c8830e754ff63859ee07e498f83be8516a34d"
+}

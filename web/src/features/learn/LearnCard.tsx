@@ -2,16 +2,20 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, GraduationCapIcon } from 'lucide-react'
 import { useStore } from 'zustand'
 import { buttonVariants } from '@/components/ui/button'
+import { hasChoice } from '@/features/quickplay/quickPlay'
 import { COURSE } from './course'
 import { doneStore } from './tutorials'
 
-/** The Play page's way to the tutorials: what they are, how many are done here, and a link to `/learn`. */
+/**
+ * A newcomer's way to the tutorials on the Play page: what they are, how many are done here, and a link to `/learn`.
+ * It goes once the course is done or a quick game was made in this browser; the main navigation keeps Learn.
+ */
 export function LearnCard() {
   const done = useStore(
     doneStore,
     (state) => COURSE.filter((lesson) => state.done.includes(lesson.id)).length,
   )
-  const all = done === COURSE.length
+  if (done === COURSE.length || hasChoice()) return null
   return (
     <section
       data-slot="learn-card"
@@ -27,9 +31,7 @@ export function LearnCard() {
           <span className="max-sm:hidden">
             Seven short lessons at a practice table, then decks, lobbies and more.{' '}
           </span>
-          <span className="tabular-nums">
-            {all ? 'All done.' : `${done} of ${COURSE.length} lessons done.`}
-          </span>
+          <span className="tabular-nums">{`${done} of ${COURSE.length} lessons done.`}</span>
         </p>
       </div>
       <Link to="/learn" className={buttonVariants({ variant: 'outline', size: 'sm' })}>

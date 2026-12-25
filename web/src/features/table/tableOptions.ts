@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
-import type { ReactNode } from 'react'
-import type { PlayerId } from '@/protocol/generated'
+import type { ComponentType, ReactNode } from 'react'
+import type { ObjectId, PlayerId } from '@/protocol/generated'
 import type { TableMode, Viewport } from './layout'
 import type { SideTab } from './sideCounts'
 
@@ -35,6 +35,19 @@ export interface TableOptions {
   sideTab?: SideTab
   /** A replay: the strip says whose turn and step it is and no pod carries a waiting mark, since nobody is waited for. */
   replay?: boolean
+  /** The px of the window under the table that belong to the page around it (a replay's time line); none when left out. */
+  foot?: number
+  /** Entries the page adds to the help menu. */
+  help?: ReactNode
+  /** What the page adds to a card's preview: a button once it is pinned. */
+  CardAction?: ComponentType<CardActionProps>
+}
+
+/** What `TableOptions.CardAction` is told: the card looked at, whether its preview stays, and how to close it. */
+export interface CardActionProps {
+  id: ObjectId
+  pinned: boolean
+  done: () => void
 }
 
 /** Whether the pods carry attack badges when `TableOptions.attackBadges` is left out. */

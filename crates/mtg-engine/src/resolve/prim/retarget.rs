@@ -4,16 +4,18 @@
 use std::slice::Iter;
 
 use mtg_cards::ability::Ability;
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::abilities::Cause;
-use crate::characteristics::controller_of;
+use crate::characteristics::{characteristics, controller_of};
 use crate::choose::{
     Choice, Choices, Target, TargetOptions, YesNoOptions, announced_specs, legal_from, spec_bases,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::ObjectRef;
 use crate::resolve::{Cx, ResolveError};
+use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
 
@@ -91,10 +93,33 @@ pub(super) enum Way {
     Another,
     /// As `Another`, and the new target must be a player ("The new target must be a player.").
     AnotherPlayer,
+    /// As `Another`, and the new target must be a creature ("change that spell's target to another creature").
+    AnotherCreature,
     /// The only target becomes a legal target picked at random, the current one included (CR 115.7d).
     Random,
     /// As `Random`, among the legal targets other than the chooser and the permanents they control.
     R113RandomNotYours,
+}
+
+impl Way {
+    /// Whether the only target must become another one ("change the target").
+    const fn to_another(self) -> bool {
+        matches!(
+            self,
+            Way::Another | Way::AnotherPlayer | Way::AnotherCreature
+        )
+    }
+}
+
+/// Whether the target is a creature on the battlefield.
+fn is_creature(state: &GameState, target: &Target) -> bool {
+    let Target::Object(object) = target else {
+        return false;
+    };
+    state
+        .object(object.id)
+        .is_some_and(|now| now.zone() == Zone::Battlefield)
+        && characteristics(state, object.id).is_some_and(|c| c.types.contains(CardType::Creature))
 }
 
 /// The question whether to choose new targets: `Some` ends the change (the question, or the copy kept as it is), `None`
@@ -147,7 +172,7 @@ fn changeable_targets(
         let Some(kept) = original.choices.targets.get(at).filter(|t| !t.is_empty()) else {
             continue;
         };
-        let another = matches!(way, Way::Another | Way::AnotherPlayer);
+        let another = way.to_another();
         if way == Way::Keep || ((another || random) && !single) {
             break;
         }
@@ -178,7 +203,11 @@ fn changeable_targets(
             if another {
                 legal.retain(|target| {
                     !kept.contains(target)
-                        && (way == Way::Another || matches!(target, Target::Player(_)))
+                        && match way {
+                            Way::AnotherPlayer => matches!(target, Target::Player(_)),
+                            Way::AnotherCreature => is_creature(state, target),
+                            _ => true,
+                        }
                 });
             }
             if !legal.is_empty() {
@@ -220,7 +249,7 @@ pub(super) fn ask(
     }
     // Where every choice is of one target, that choice itself offers to keep the target: nobody is asked first whether
     // to choose.
-    let may = !matches!(way, Way::Another | Way::AnotherPlayer);
+    let may = !way.to_another();
     let keeps = may
         && changeable
             .iter()

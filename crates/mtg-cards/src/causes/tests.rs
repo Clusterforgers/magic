@@ -523,6 +523,7 @@ fn a_wrong_time_is_found(
 #[case::a_land_among_the_permanent_cards("Return target nonland permanent card from your graveyard to your hand.", json!([{"AnyOf": [{"Type": "Artifact"}, {"Type": "Battle"}]}]), json!([{"Not": {"Type": "Land"}}, {"AnyOf": [{"Type": "Artifact"}, {"Type": "Battle"}]}]), "nonland")]
 #[case::your_next_turn_is_before_the_upkeep("It's a creature until your next upkeep.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "until your next upkeep")]
 #[case::the_beginning_of_the_upkeep("Until the beginning of your next upkeep, you may play that card.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "next upkeep")]
+#[case::the_beginning_of_the_upkeep_is_said("Until the beginning of your next upkeep, you may play that card.", json!([{"duration": "UntilYourNextTurn"}]), json!([{"duration": "UntilYourNextUpkeep"}]), "beginning of * upkeep")]
 fn clread20_a_word_the_rules_leave_out_is_found(
     #[case] text: &str,
     #[case] wrong: Value,

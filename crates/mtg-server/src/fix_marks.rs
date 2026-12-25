@@ -7,14 +7,15 @@ use axum::Json;
 use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
 use axum::http::{HeaderMap, StatusCode};
-use mtg_db::{DraftKey, FixMark, FixMarkRepo, Marked, ReadRepo, Verdict};
+use mtg_db::{DraftKey, FixMark, FixMarkRepo, MarkLimits, Marked, ReadRepo, Verdict};
 use mtg_import::ids::OracleId;
 use mtg_protocol::rest::{
-    DeckErrorCode, FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_USER,
-    MAX_FIX_NOTE_CHARS,
+    DeckErrorCode, FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_DAY,
+    MAX_FIX_MARKS_PER_USER, MAX_FIX_NOTE_CHARS,
 };
 use sqlx::types::uuid::Uuid;
 
+use crate::accounts::User;
 use crate::api::{ApiError, read_json_limited};
 use crate::card_api::failed;
 use crate::cards::CardSource;
@@ -35,6 +36,7 @@ struct Session {
     user: Uuid,
     /// The account, as the throttle counts it.
     account: UserId,
+    limits: MarkLimits,
 }
 
 /// The 503 of a server without a database, then the 401 of a request without a session.
@@ -53,7 +55,25 @@ async fn session(app: &AppState, headers: &HeaderMap) -> Result<Session, ApiErro
         cards: cards.clone(),
         user: user.id.uuid(),
         account: user.id,
+        limits: limits_of(&user),
     })
+}
+
+/// How many cards `user` may report: an admin, who judges drafts by the hundred, has no limit for the day.
+pub(crate) fn limits_of(user: &User) -> MarkLimits {
+    MarkLimits {
+        held: MAX_FIX_MARKS_PER_USER,
+        per_day: (!user.is_admin).then_some(MAX_FIX_MARKS_PER_DAY),
+    }
+}
+
+/// The 429 of an account that reported its cards of the day.
+pub(crate) fn day_limit_reached() -> ApiError {
+    ApiError::new(
+        StatusCode::TOO_MANY_REQUESTS,
+        DeckErrorCode::FixMarkDayLimit.as_str(),
+        format!("an account reports at most {MAX_FIX_MARKS_PER_DAY} cards a day; go on tomorrow"),
+    )
 }
 
 impl Session {
@@ -180,13 +200,14 @@ pub(crate) async fn put(
     let note = note_of(body)?;
     let mark = match s
         .repo
-        .mark_within(s.user, &card, note.as_deref(), MAX_FIX_MARKS_PER_USER)
+        .mark_within(s.user, &card, note.as_deref(), s.limits)
         .await
         .map_err(|error| failed(&error))?
     {
         Marked::Mark(mark) => mark,
         Marked::NoCard => return Err(ApiError::not_found()),
         Marked::LimitReached => return Err(limit_reached()),
+        Marked::DayLimit => return Err(day_limit_reached()),
     };
     s.read_wrong(&card, note.as_deref()).await;
     Ok(Json(view_of(mark)))

@@ -17,7 +17,7 @@
                   "condition": {
                     "Compare": {
                       "left": { "Count": [{ "OwnedBy": "You" }, { "In": "Library" }] },
-                      "op": "Ge",
+                      "op": "Gt",
                       "right": { "Count": [{ "OwnedBy": { "Target": 0 } }, { "In": "Library" }] }
                     }
                   },

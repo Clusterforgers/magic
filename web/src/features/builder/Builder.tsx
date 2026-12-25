@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlertIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { CheckIcon, CircleAlertIcon, SaveIcon } from 'lucide-react'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -57,13 +58,16 @@ function ViewSwitch({
   shown,
   onChange,
   count,
+  save,
 }: {
   shown: Shown
   onChange: (next: Shown) => void
   count: number
+  /** Save, for the search: the deck's own save bar is on the other side. */
+  save: ReactNode
 }) {
   return (
-    <div role="group" aria-label="Show" className="grid grid-cols-2 gap-2 lg:hidden">
+    <div role="group" aria-label="Show" className="flex gap-2 *:min-w-0 *:flex-1 lg:hidden">
       <Button
         type="button"
         variant={shown === 'search' ? 'default' : 'outline'}
@@ -81,6 +85,7 @@ function ViewSwitch({
       >
         Deck <span className="tabular-nums">{count}</span>
       </Button>
+      {shown === 'search' ? save : null}
     </div>
   )
 }
@@ -286,11 +291,11 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
     },
     setFormat: (format) => setDraft((current) => ({ ...current, format })),
     save: () => void save(),
-    play: (from) => {
+    play: (from, choose) => {
       const { id } = stored.view
       const { name, format } = draft
       void save().then((saved) => {
-        if (saved) quick.play({ id, name, format }, from)
+        if (saved) (choose ? quick.play : quick.start)({ id, name, format }, from)
       })
     },
     increment: (zone, id) => setDraft((current) => increment(current, zone, id)),
@@ -347,7 +352,31 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
       className="flex flex-col gap-3 py-4 sm:h-[calc(100dvh-3.5rem-1px)] sm:min-h-160 sm:py-4"
     >
       <h1 className="sr-only">Edit {stored.view.name}</h1>
-      <ViewSwitch shown={shown} onChange={setShown} count={totalOf(draft)} />
+      <ViewSwitch
+        shown={shown}
+        onChange={setShown}
+        count={totalOf(draft)}
+        save={
+          <Button
+            type="button"
+            variant={dirty ? 'row' : 'outline'}
+            data-slot="search-save"
+            loading={saving}
+            aria-disabled={!dirty || undefined}
+            aria-label={dirty ? 'Save the deck' : undefined}
+            // A name or a refusal that stands in the way is said in the deck pane.
+            onClick={() =>
+              dirty &&
+              void save().then((saved) => {
+                if (!saved) setShown('deck')
+              })
+            }
+          >
+            {saving ? null : dirty ? <SaveIcon aria-hidden="true" /> : <CheckIcon aria-hidden="true" />}
+            {dirty ? 'Save' : 'Saved'}
+          </Button>
+        }
+      />
       {refusal === null ? null : (
         <Alert variant="destructive" data-slot="commander-refusal">
           <CircleAlertIcon aria-hidden="true" />
@@ -386,6 +415,8 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
           onFind={find}
           fixMarks={fixMarks}
           onShowHand={() => setShown('deck')}
+          playsAtOnce={quick.atOnce}
+          starting={quick.starting !== null}
           className={cn(shown === 'search' ? 'hidden' : 'flex', 'lg:flex')}
         />
       </div>

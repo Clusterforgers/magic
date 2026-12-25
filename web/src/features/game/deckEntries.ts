@@ -240,7 +240,7 @@ export type SortKey = 'default' | 'name' | 'hand' | 'favorites'
 
 /** The orders a list can take, in the order of the choice. */
 export const SORT_CHOICES: readonly { value: SortKey; label: string }[] = [
-  { value: 'default', label: 'Default order' },
+  { value: 'default', label: 'Usual order' },
   { value: 'name', label: 'Name' },
   { value: 'hand', label: `Fewest ${BY_HAND}` },
   { value: 'favorites', label: 'Favorites first' },

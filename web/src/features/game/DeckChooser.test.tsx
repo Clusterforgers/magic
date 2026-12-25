@@ -119,6 +119,9 @@ describe('the rows', () => {
     const row = await screen.findByRole('option', { name: /^Burn/ })
     expect(row).toHaveAttribute('data-chosen', 'true')
     await waitFor(() => expect(row).toHaveAttribute('aria-selected', 'true'))
+    // The preview knows it too, though no answer of this tab named the deck: it is not offered again.
+    expect(within(pane()).getByRole('button', { name: 'This is your deck' })).toBeDisabled()
+    expect(within(pane()).queryByRole('button', { name: 'Use this deck' })).toBeNull()
   })
 })
 

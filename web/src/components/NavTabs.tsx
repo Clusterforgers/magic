@@ -3,6 +3,7 @@ import {
   CastleIcon,
   ChartNoAxesColumnIcon,
   ChevronDownIcon,
+  GraduationCapIcon,
   HistoryIcon,
   LayersIcon,
   ListChecksIcon,
@@ -34,7 +35,16 @@ const BADGE =
 
 /** The addresses of the tabs. */
 type TabPath =
-  '/' | '/precons' | '/decks' | '/games' | '/stats' | '/tournaments' | '/delves' | '/review' | '/support'
+  | '/'
+  | '/precons'
+  | '/decks'
+  | '/games'
+  | '/stats'
+  | '/tournaments'
+  | '/delves'
+  | '/learn'
+  | '/review'
+  | '/support'
 
 /** A tab of the main navigation. */
 interface NavTab {
@@ -44,15 +54,18 @@ interface NavTab {
   icon: LucideIcon
   /** Current only at its own address, not under it. */
   exact?: boolean
+  /** Under More at every width: few evenings ask for it. */
+  rare?: boolean
 }
 
 const PLAY: NavTab = { to: '/', label: 'Play', icon: SwordsIcon, exact: true }
 const PRECONS: NavTab = { to: '/precons', label: 'Precons', icon: PackageIcon }
+const LEARN: NavTab = { to: '/learn', label: 'Learn', icon: GraduationCapIcon }
 
 /** The tabs of a guest. */
-const GUEST_TABS: readonly NavTab[] = [PLAY, PRECONS]
+const GUEST_TABS: readonly NavTab[] = [PLAY, PRECONS, LEARN]
 
-/** The tabs of an account, most used first: the row keeps the first that fit and the More menu takes the rest. */
+/** The tabs of an account, most used first: the row keeps the first that fit; More takes the rest and the rare ones. */
 const ACCOUNT_TABS: readonly NavTab[] = [
   PLAY,
   PRECONS,
@@ -61,8 +74,9 @@ const ACCOUNT_TABS: readonly NavTab[] = [
   { to: '/stats', label: 'Stats', icon: MedalIcon },
   { to: '/tournaments', label: 'Tournaments', icon: TrophyIcon },
   { to: '/delves', label: 'Delves', icon: CastleIcon },
-  { to: '/review', label: 'Review cards', icon: ListChecksIcon },
   { to: '/support', label: 'Card support', icon: ChartNoAxesColumnIcon },
+  { ...LEARN, rare: true },
+  { to: '/review', label: 'Review cards', icon: ListChecksIcon, rare: true },
 ]
 
 const badgeOf = (count: number): string => (count > 99 ? '99+' : String(count))
@@ -103,7 +117,7 @@ function TabLink({
 
 /**
  * The tabs of the main navigation in the room the brand and the buttons leave. Those that fit stand in the row; the
- * rest go into a More menu at its end, which is marked when the current page is in it and counts the cards to read
+ * rest go into a More menu at its end, after them the rare ones whatever the room, which is marked when the current page is in it and counts the cards to read
  * when Review cards is. A hidden copy of the row measures every tab, so the split follows the window, the fonts and
  * the badge without the row ever being cut off or scrolling.
  */
@@ -114,7 +128,8 @@ export function NavTabs({ account }: { account: string | null }) {
   const checking = pathname === '/decks/unvalidated'
   const row = useRef<HTMLDivElement>(null)
   const ruler = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState(tabs.length)
+  const common = tabs.filter((tab) => tab.rare !== true).length
+  const [shown, setShown] = useState(common)
 
   useLayoutEffect(() => {
     const box = row.current
@@ -126,7 +141,12 @@ export function NavTabs({ account }: { account: string | null }) {
         (part) => part.getBoundingClientRect().width,
       )
       const more = parts.querySelector('[data-measure="more"]')?.getBoundingClientRect().width ?? 0
-      setShown(tabsThatFit(widths, more, box.clientWidth))
+      // With rare tabs More always stands in the row, so its room is gone before the first tab is placed.
+      setShown(
+        common < tabs.length
+          ? tabsThatFit(widths.slice(0, common), 0, box.clientWidth - more)
+          : tabsThatFit(widths, more, box.clientWidth),
+      )
     }
     fit()
     if (typeof ResizeObserver !== 'function') return
@@ -134,7 +154,7 @@ export function NavTabs({ account }: { account: string | null }) {
     observer.observe(box)
     for (const part of Array.from(parts.children)) observer.observe(part)
     return () => observer.disconnect()
-  }, [tabs, toRead])
+  }, [tabs, common, toRead])
 
   const visible = tabs.slice(0, shown)
   const hidden = tabs.slice(shown)
@@ -187,7 +207,7 @@ export function NavTabs({ account }: { account: string | null }) {
                 <tab.icon aria-hidden="true" className="size-4 text-muted-foreground" />
                 <span className="flex-1">{tab.label}</span>
                 {tab.to === '/review' && toRead > 0 ? (
-                  <span aria-hidden="true" className={BADGE}>
+                  <span aria-hidden="true" data-slot="to-read-badge" className={BADGE}>
                     {badgeOf(toRead)}
                   </span>
                 ) : null}

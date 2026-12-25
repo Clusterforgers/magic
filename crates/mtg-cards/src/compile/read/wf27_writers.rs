@@ -10,7 +10,9 @@ use crate::compile::read::distinct::Distinct as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
+use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::refs::{Pred, Ref, Selector};
 use crate::value::Condition;
 
 /// The ability of a JSON value.
@@ -805,6 +807,9 @@ fn cast_condition_texts(condition: &Value) -> Option<Vec<String>> {
         compare.get("right")?,
     );
     let right = right.as_u64()?;
+    if let Some(fact) = clread22_opponent_fact(left, op, right) {
+        return Some(vec![fact]);
+    }
     if let Some(tally) = left.get("Tally") {
         (op == "Ge" && right == 1 && tally.get("who")? == "EachPlayer").then_some(())?;
         let filter = tally.get("filter")?.as_array()?;
@@ -850,6 +855,43 @@ fn cast_condition_texts(condition: &Value) -> Option<Vec<String>> {
         )]);
     }
     None
+}
+
+/// What one opponent did or had happen this turn: "an opponent gained life this turn", "an opponent had three or more
+/// cards put into their graveyard from anywhere this turn", "an opponent had two or more lands enter the battlefield under
+/// their control this turn". A count over all opponents together is another fact and has no words here.
+fn clread22_opponent_fact(left: &Value, op: &str, right: u64) -> Option<String> {
+    (op == "Ge").then_some(())?;
+    if let Some(tallied) = left.get("Tallied") {
+        (tallied.get("who")? == "Opponents").then_some(())?;
+        return match (tallied.get("what")?.as_str()?, right) {
+            ("LifeGainedTotal", 1) => Some("an opponent gained life this turn".to_owned()),
+            ("CardsGraved", 2..) => Some(format!(
+                "an opponent had {} or more cards put into their graveyard from anywhere this turn",
+                number(&json!(right))?
+            )),
+            _ => None,
+        };
+    }
+    let of = left.pointer("/Players/PlayersWhere")?;
+    (right == 1 && of.get("who")? == "Opponents").then_some(())?;
+    let test = of.pointer("/test/Compare")?;
+    let least = test.get("right")?.as_u64()?;
+    let tally = test.pointer("/left/Tally")?;
+    (test.get("op")? == "Ge"
+        && least >= 2
+        && tally.get("event")? == "Entered"
+        && tally.get("who")? == "EachPlayer")
+        .then_some(())?;
+    let filter: Selector = serde_json::from_value(tally.get("filter")?.clone()).ok()?;
+    let (Pred::ControlledBy(Ref::You), kind) = filter.0.split_last()? else {
+        return None;
+    };
+    let kind = phrase_text(&Selector(kind.to_vec()), Form::All)?;
+    Some(format!(
+        "an opponent had {} or more {kind} enter the battlefield under their control this turn",
+        number(&json!(least))?
+    ))
 }
 
 /// The moments a spell may be cast in that the w17c table leaves out, each with its wording after "only".

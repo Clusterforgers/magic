@@ -8,6 +8,7 @@ use mtg_core::card::CardType;
 
 use super::{ResolveError, Scope, Seen, zone_kind};
 use crate::announce::payments;
+use crate::choose::Target;
 use crate::combat::AttackTarget;
 use crate::keywords::suspend::time_counter;
 use crate::keywords::{OptionalKind, keywords_of};
@@ -68,6 +69,23 @@ impl Scope<'_> {
             .is_some_and(|keyword| named_keyword(&keyword, name))
     }
 
+    /// Whether the object attacks a player or a planeswalker among `who`.
+    fn attacks_one_of(
+        &self,
+        who: &Ref,
+        reference: ObjectRef,
+        seen: &Seen<'_>,
+    ) -> Result<bool, ResolveError> {
+        Ok(match self.mp6_attacked(reference, seen) {
+            Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
+            Some(AttackTarget::Planeswalker(attacked)) => self
+                .refs(who)?
+                .iter()
+                .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
+            None => false,
+        })
+    }
+
     /// Whether a predicate of this module holds for the object; false for any other predicate.
     pub(super) fn fe1a_pred(
         &self,
@@ -81,28 +99,27 @@ impl Scope<'_> {
             },
             Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
             Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
-            Pred::AttackingPlayer(who) => {
-                let attacked = self.players(who)?;
-                matches!(self.mp6_attacked(reference, seen),
-                    Some(AttackTarget::Player(player)) if attacked.contains(&player))
-            }
+            Pred::AttackingPlayer(who) => self.attacks_one_of(who, reference, seen)?,
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?
             }
-            Pred::AttackingAlone => {
-                let attackers = self.state.combat().attackers();
-                attackers.len() == 1 && attackers.iter().all(|a| a.object() == reference.id)
-            }
+            // What it was while it was in combat is what counts once it has left, whoever died with it (CR 608.2h).
+            Pred::AttackingAlone => seen.shot.map_or_else(
+                || self.state.combat().is_attacking_alone(reference.id),
+                |shot| shot.alone && shot.attacking.is_some(),
+            ),
+            Pred::Clread22BlockingAlone => seen.shot.map_or_else(
+                || self.state.combat().is_blocking_alone(reference.id),
+                |shot| shot.alone && shot.blocking,
+            ),
             Pred::AttackingPlayerOrPlaneswalker(who) => {
                 self.g13d_attacking_player_or_planeswalker(who, reference)?
             }
             Pred::AttackingBattle => self.rmt8_attacking_battle(reference)?,
-            Pred::Blocking => self
-                .state
-                .combat()
-                .attackers()
-                .iter()
-                .any(|a| a.blockers().contains(&reference.id)),
+            Pred::Blocking => seen.shot.map_or_else(
+                || self.state.combat().is_blocking(reference.id),
+                |shot| shot.blocking,
+            ),
             Pred::Unblocked => self.state.combat().is_unblocked(self.state, reference.id),
             Pred::Blocked => self.state.combat().is_blocked(reference.id),
             Pred::TopOfLibrary => self.fe1a_library_end(reference, seen, true),

@@ -5,13 +5,14 @@
 //! that player mills that many cards."
 
 use super::effects::IMPERATIVES;
+use super::selectors::{Form, phrase_text};
 use super::tokens::Reader;
 use super::triggers::{subject, subject_text};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::trigger::{ReplaceBy, ReplaceWhen};
-use crate::value::{Amount, CounterKind, StatKind};
+use crate::value::{Amount, Cmp, Condition, CounterKind, StatKind};
 
 /// A replacement of the battlefield with no condition.
 fn w5d_ability(when: ReplaceWhen, effects: Vec<Effect>) -> Ability {
@@ -276,13 +277,97 @@ pub(super) fn w5d_sentences(ability: &Ability) -> Vec<String> {
     let Ability::Replacement {
         when,
         by: ReplaceBy::Instead(effects),
-        condition: None,
+        condition,
         from: ZoneKind::Battlefield,
     } = ability
     else {
         return Vec::new();
     };
-    w5d_texts(when, effects).unwrap_or_default()
+    let texts = w5d_texts(when, effects).unwrap_or_default();
+    match condition {
+        None => texts,
+        Some(held) if *held == clread22_untapped() && clread22_redirects(effects) => texts
+            .iter()
+            .flat_map(|text| {
+                ["~", "this creature"].map(|this| format!("as long as {this} is untapped, {text}"))
+            })
+            .collect(),
+        Some(_) => Vec::new(),
+    }
+}
+
+/// "~ is untapped", as a condition on the source counts it.
+fn clread22_untapped() -> Condition {
+    Condition::Compare {
+        left: Amount::Count(Selector(vec![Pred::This, Pred::Untapped])),
+        op: Cmp::Ge,
+        right: Amount::Fixed(1),
+    }
+}
+
+/// Whether the steps deal the same damage to another object or player and do nothing else.
+fn clread22_redirects(effects: &[Effect]) -> bool {
+    matches!(
+        effects,
+        [Effect::DealDamage {
+            source: Some(Ref::Dealer),
+            amount: Amount::Triggering,
+            unpreventable: false,
+            excess: None,
+            ..
+        }]
+    )
+}
+
+/// "all combat damage that would be dealt to you by unblocked creatures is dealt to ~ instead": the damage that would
+/// be dealt to you, to you and your other permanents or to the creature the source is attached to, all of it or what
+/// a group of sources deals; `None` for any other target of either half.
+fn clread22_redirect_texts(
+    hit: &Ref,
+    source: &Selector,
+    combat: Option<bool>,
+    to: &Ref,
+) -> Option<Vec<String>> {
+    let hosts = ["enchanted creature", "equipped creature"];
+    let pairs: Vec<(&str, &str)> = match (hit, to) {
+        (Ref::Attached, Ref::ControllerOf(whose)) if **whose == Ref::Attached => {
+            hosts.map(|host| (host, "its controller")).to_vec()
+        }
+        (_, Ref::This | Ref::Attached) => {
+            let hit = match hit {
+                Ref::You => "you",
+                _ if *hit == w5d_you_and_yours() => "you and other permanents you control",
+                _ => return None,
+            };
+            let to = if *to == Ref::This {
+                ["~", "this creature"]
+            } else {
+                hosts
+            };
+            to.map(|to| (hit, to)).to_vec()
+        }
+        _ => return None,
+    };
+    let kind = match combat {
+        None => "",
+        Some(true) => "combat ",
+        Some(false) => "noncombat ",
+    };
+    let by = if source.is_empty() {
+        String::new()
+    } else {
+        format!(" by {}", phrase_text(source, Form::All)?)
+    };
+    Some(
+        pairs
+            .iter()
+            .map(|(hit, to)| {
+                format!(
+                    "all {kind}damage that would be dealt to {hit}{by} is dealt to {to} instead"
+                )
+            })
+            .collect(),
+    )
 }
 
 fn w5d_texts(when: &ReplaceWhen, effects: &[Effect]) -> Option<Vec<String>> {
@@ -311,29 +396,10 @@ fn w5d_texts(when: &ReplaceWhen, effects: &[Effect]) -> Option<Vec<String>> {
             ReplaceWhen::Damage {
                 to: Some(hit),
                 source,
-                combat: None,
+                combat,
             },
-            [Effect::DealDamage {
-                source: Some(Ref::Dealer),
-                to,
-                amount: Amount::Triggering,
-                unpreventable: false,
-             .. }],
-        ) if source.is_empty() && (*hit == Ref::You || *hit == w5d_you_and_yours()) => {
-            let hit = if *hit == Ref::You {
-                "you"
-            } else {
-                "you and other permanents you control"
-            };
-            let to: &[&str] = match to {
-                Ref::This => &["~", "this creature"],
-                Ref::Attached => &["enchanted creature", "equipped creature"],
-                _ => return None,
-            };
-            to.iter()
-                .map(|to| format!("all damage that would be dealt to {hit} is dealt to {to} instead"))
-                .collect()
-        }
+            [Effect::DealDamage { to, .. }],
+        ) if clread22_redirects(effects) => clread22_redirect_texts(hit, source, *combat, to)?,
         (
             ReplaceWhen::ZoneChange {
                 what,

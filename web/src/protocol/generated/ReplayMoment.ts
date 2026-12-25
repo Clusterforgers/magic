@@ -35,6 +35,10 @@ amount: number | null,
  */
 card: string | null, 
 /**
+ * The card it happened to, by name: the spell countered or the permanent taken.
+ */
+on: string | null, 
+/**
  * How much it is worth seeing, 0 to 100.
  */
 weight: number, };

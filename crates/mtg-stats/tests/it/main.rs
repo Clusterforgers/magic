@@ -7,5 +7,7 @@ mod axes;
 mod bot_games;
 mod common;
 mod contrasts;
+mod moments;
 mod small_logs;
+mod steps;
 mod sums;

@@ -36,6 +36,8 @@ export function replaySession(store: PlayStore): Session {
     dismissGoBackNotice: () => undefined,
     chat: no,
     consult: no,
+    watchFrom: no,
+    hideHand: no,
     resync: no,
     clearDueLines: () => undefined,
     dismissNotice: () => store.setState({ notice: null }),

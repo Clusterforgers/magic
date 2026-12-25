@@ -1,6 +1,6 @@
 import { anchor } from '@/features/learn/anchors'
 import { BookOpen, ChevronDown, Crosshair, EllipsisVertical, Hand, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { ReadDialog } from '@/features/reads/ReadDialog'
@@ -63,6 +63,7 @@ import { CustomPreviewBody } from './campaign/CustomPreview'
 import { emblemCard, emblemShown } from './campaign/customCards'
 import { KIND_WORDS, useTableContent } from './campaign/useBossAbilities'
 import { SymbolText } from './SymbolText'
+import { TableOptionsContext } from './tableOptions'
 
 // Whole class names, so Tailwind can see them.
 const DOCK: Record<Dock, string> = {
@@ -217,6 +218,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
     !(typeof object.zone === 'object' && 'Library' in object.zone) &&
     target.shown === undefined
   const signedIn = useAuth((state) => state.status === 'signed-in')
+  const { CardAction } = useContext(TableOptionsContext)
   const clear = useKeepClear()
   const fit = usePreviewFit(target, clear, ROOM)
   const { faces, own, flips } = usePreviewFaces(object)
@@ -431,6 +433,7 @@ function PreviewPanel({ target, held, object, sourceObject, onRead }: PanelProps
             </Button>
           ) : null}
         </div>
+        {CardAction === undefined ? null : <CardAction id={id} pinned={pinned} done={close} />}
         {under ? null : why}
         {under ? null : tileRow}
         {flips && pinned ? <FaceSwitch faces={faces} own={own} shown={shown} onShow={setTurned} /> : null}

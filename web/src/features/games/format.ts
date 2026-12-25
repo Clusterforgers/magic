@@ -48,6 +48,12 @@ export function resultText(game: MyGame): string | null {
   return `${other === undefined ? `Seat ${winner + 1}` : playerLabel(other)} won`
 }
 
+/** Whether the user's seat, or its team, won the game. */
+export function wonBy(game: MyGame): boolean {
+  if (game.status !== 'finished' || game.result === null || game.result === 'Draw') return false
+  return 'Team' in game.result ? game.team === game.result.Team : game.result.Winner === game.seat
+}
+
 /** ", playing Krenko" after a game's words, so two games against the same players are told apart; empty before a deck is chosen. */
 const withDeck = (game: MyGame): string => (game.deck === undefined ? '' : `, playing ${game.deck}`)
 

@@ -1,5 +1,7 @@
-//! Goal: the server loads the current drafts with their read state into the library of a game: a trusted Forge draft (source `forge`, Oracle text matched) is played automatically as `forge`, a draft a player approved as `read`, any other draft as `unverified` and any draft with a `wrong` verdict by hand; a game pins the drafts it plays in its recipe, so a verdict never changes a game that runs, its resume builds the same cards (only the Unverified label follows the verdicts), and a pinned draft that is gone fails the game; seats that chose under different draft states play one definition per card, so the game resumes; a draft load that failed is not kept as current; the next game after a `wrong` verdict is played by hand; an ability the game leaves to the table records the server's own `wrong`; and a fix mark on a card that runs on a read records the account's `wrong`.
+//! Goal: the server loads the current drafts with their read state into the library of a game: a trusted Forge draft (source `forge`, Oracle text matched) is played automatically as `forge`, a draft a player approved as `read`, any other draft as `unverified` and any draft with a `wrong` verdict by hand; a game pins the drafts it plays in its recipe, so a verdict never changes a game that runs, its resume builds the same cards (only the Unverified label follows the verdicts), and a pinned draft that is gone fails the game, but not the replay of one that ended; seats that chose under different draft states play one definition per card, so the game resumes; a draft load that failed is not kept as current; the next game after a `wrong` verdict is played by hand; an ability the game leaves to the table records the server's own `wrong`; and a fix mark on a card that runs on a read records the account's `wrong`.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::time::Duration;
 
 use crate::common;
 use crate::net;
@@ -13,6 +15,7 @@ use mtg_db::{Database, DraftKey, NewDraft, SOURCE_FORGE, SOURCE_SWEEP, Verdict};
 use mtg_import::ids::OracleId;
 use mtg_import::scryfall::cards;
 use mtg_protocol::ClientMessage;
+use mtg_protocol::rest::ReplaySource;
 use mtg_server::{
     CardSource, DeckRef, GameId, GameRecipe, GameRecords, RecordStatus, Registry, ServerConfig,
     migrate, printed_card,
@@ -375,6 +378,56 @@ async fn a_game_whose_pinned_draft_is_gone_fails_at_boot_like_a_lost_card(pool: 
     assert_eq!(report.failed, [game], "{report:?}");
     let record = GameRecords::new(pool).get(game).await.unwrap().unwrap();
     assert_eq!(record.status, RecordStatus::Failed);
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_game_that_ended_is_filmed_under_its_pinned_draft_and_without_it_under_todays_cards(
+    pool: PgPool,
+) {
+    let db = seeded(&pool).await;
+    let key = draft(&db, SOURCE_FORGE, true, false).await;
+    let config = config(67);
+    let first = registry(&pool, &config);
+    let (game, _bots) = started(&first, 67, 60).await;
+    drop(first);
+    // It ends where it stands: a replay needs no last turn.
+    sqlx::query("UPDATE games SET status = 'finished', result = '\"Draw\"'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    verdict(&db, &key, Verdict::Wrong, Some(4)).await;
+
+    let mut totals = Vec::new();
+    for (gone, made) in [
+        (false, ReplaySource::Recorded),
+        (true, ReplaySource::Rebuilt),
+    ] {
+        if gone {
+            for table in ["card_drafts", "game_films"] {
+                let clear = format!("DELETE FROM {table}");
+                sqlx::query(sqlx::AssertSqlSafe(clear))
+                    .execute(&pool)
+                    .await
+                    .unwrap();
+            }
+        }
+        let registry = registry(&pool, &config);
+        let head = registry.replay_head(game, None).await.unwrap();
+        assert_eq!(head.source, made);
+        totals.push(head.total);
+        // The film is stored behind the answer.
+        let stored = "SELECT count(*) FROM game_films WHERE steps > 0";
+        while sqlx::query_scalar::<_, i64>(stored)
+            .fetch_one(&pool)
+            .await
+            .unwrap()
+            == 0
+        {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }
+    assert!(totals[0] > 1);
+    assert_eq!(totals[0], totals[1], "its log reads as well either way");
 }
 
 #[sqlx::test(migrations = false)]

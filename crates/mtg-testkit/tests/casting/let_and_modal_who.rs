@@ -1,4 +1,4 @@
-//! Goal: `Modal.who` has the player the card names choose the modes (the first of them in turn order from the controller who is still in the game, the controller when none is), that player cannot back the cast out, the controller goes on with the payment, a seat that concedes while asked never holds the game up; `Let` fixes its amount when it resolves, so later changes to the game leave the name as it was, and the log replays to the state it was played to, at tables of two, three and four seats.
+//! Goal: `Modal.who` has the player the card names choose the modes (the one the controller picks among those still in the game, CR 700.2e, the controller when none is), that player cannot back the cast out, the controller goes on with the payment, a seat that concedes while asked never holds the game up; `Let` fixes its amount when it resolves, so later changes to the game leave the name as it was, and the log replays to the state it was played to, at tables of two, three and four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common::pid;
@@ -8,7 +8,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
 use mtg_core::mana::ManaCost;
-use mtg_engine::choose::ModeChoice;
+use mtg_engine::choose::{ChoiceOption, ModeChoice, OptionChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::replay;
 use mtg_engine::turn::Step;
@@ -55,6 +55,26 @@ fn asked_modes(driver: &Driver) -> (usize, bool) {
     }
 }
 
+/// Has the caster pick `chooser` among `could`, the players who could choose the modes; one alone is not asked about.
+fn pick_chooser(driver: &mut Driver, could: &[usize], chooser: usize) -> Result<(), ScriptError> {
+    if could.len() < 2 {
+        return Ok(());
+    }
+    let decision = driver.decision()?;
+    assert_eq!(decision.player, pid(0), "the caster picks the chooser");
+    let DecisionKind::ChooseOption(options) = &decision.kind else {
+        panic!("the chooser was to be picked, got {}", decision.kind.name());
+    };
+    let players: Vec<ChoiceOption> = could
+        .iter()
+        .map(|seat| ChoiceOption::Player(pid(*seat)))
+        .collect();
+    assert_eq!(options.options, players);
+    let at = could.iter().position(|seat| *seat == chooser).unwrap();
+    driver.answer(Answer::ChooseOption(OptionChoice(at)))?;
+    Ok(())
+}
+
 fn life(driver: &Driver) -> i32 {
     driver.state().player(pid(0)).unwrap().life()
 }
@@ -72,7 +92,10 @@ fn resolve(driver: &mut Driver) -> Result<(), ScriptError> {
 #[rstest]
 #[case::an_opponent_in_a_pair(2, r#""Opponents""#, &[], 1)]
 #[case::the_next_opponent_of_three(3, r#""Opponents""#, &[], 1)]
+#[case::the_last_opponent_of_three(3, r#""Opponents""#, &[], 2)]
 #[case::the_next_opponent_of_four(4, r#""Opponents""#, &[], 1)]
+#[case::the_second_opponent_of_four(4, r#""Opponents""#, &[], 2)]
+#[case::the_last_opponent_after_one_left(4, r#""Opponents""#, &[1], 3)]
 #[case::the_next_after_one_left(3, r#""Opponents""#, &[1], 2)]
 #[case::the_third_after_two_left(4, r#""Opponents""#, &[1, 2], 3)]
 #[case::the_controller_by_default(3, r#""You""#, &[], 0)]
@@ -89,6 +112,10 @@ fn the_modes_are_chosen_by_the_player_named_and_the_controller_goes_on(
         driver.concede(pid(*seat))?;
     }
     driver.begin_cast("Spell")?;
+    let could: Vec<usize> = (1..seats)
+        .filter(|seat| chooser > 0 && !left.contains(seat))
+        .collect();
+    pick_chooser(&mut driver, &could, chooser)?;
     let (asked, can_cancel) = asked_modes(&driver);
     assert_eq!(asked, chooser);
     assert_eq!(can_cancel, chooser == 0, "only the caster may back out");
@@ -114,7 +141,9 @@ fn a_seat_that_leaves_while_asked_does_not_hold_the_game_up(
     #[values(3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = table(seats, chosen_by(r#""Opponents""#))?;
+    let could: Vec<usize> = (1..seats).collect();
     driver.begin_cast("Spell")?;
+    pick_chooser(&mut driver, &could, 1)?;
     assert_eq!(asked_modes(&driver).0, 1);
     driver.concede(pid(1))?;
     // The cast is taken back and the table is asked something of a seat still in the game.
@@ -122,7 +151,12 @@ fn a_seat_that_leaves_while_asked_does_not_hold_the_game_up(
     assert!(driver.state().is_alive(decision.player));
     assert!(!matches!(decision.kind, DecisionKind::ChooseMode(_)));
     driver.begin_cast("Spell")?;
-    assert_eq!(asked_modes(&driver).0, 2, "the next opponent is asked");
+    pick_chooser(&mut driver, &could[1..], 2)?;
+    assert_eq!(
+        asked_modes(&driver).0,
+        2,
+        "an opponent still there is asked"
+    );
     Ok(())
 }
 

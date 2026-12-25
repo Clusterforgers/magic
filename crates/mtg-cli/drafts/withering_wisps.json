@@ -33,8 +33,12 @@
               }
             },
             "effects": [
-              { "DealDamage": { "to": { "Each": [{ "Type": "Creature" }] }, "amount": 1 } },
-              { "DealDamage": { "to": "EachPlayer", "amount": 1 } }
+              {
+                "DealDamage": {
+                  "to": { "Union": [{ "Each": [{ "Type": "Creature" }] }, "EachPlayer"] },
+                  "amount": 1
+                }
+              }
             ]
           }
         }

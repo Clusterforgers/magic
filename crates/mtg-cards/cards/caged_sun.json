@@ -1,7 +1,7 @@
 {
   "oracle_id": "09b895ff-e729-48d1-bfc1-ea5fd7adda6a",
   "name": "Caged Sun",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Caged Sun",
@@ -19,9 +19,11 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 94, "end": 217 }
+          "Triggered": {
+            "when": {
+              "TappedForMana": { "what": [{ "Type": "Land" }], "by": "You", "chosen_color": true }
+            },
+            "effects": [{ "AddMana": { "mana": { "ChosenColor": 1 } } }]
           }
         }
       ]

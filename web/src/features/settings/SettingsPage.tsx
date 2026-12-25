@@ -12,8 +12,10 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn } from '@/lib/utils'
 import { ChangePasswordForm } from './ChangePasswordForm'
 import { DeleteAccountSection } from './DeleteAccountSection'
+import { TalkSettings } from '@/features/chat/TalkSettings'
 import { SoundToggle } from '@/features/sound/SoundToggle'
 import { StatsSharing } from '@/features/stats/StatsSharing'
+import { ShowHandSetting } from './ShowHandSetting'
 
 /**
  * `/settings`: the sound cues, who sees the account's stats, change the password and delete the account. Without a session it sends the visitor to sign in and back
@@ -74,7 +76,9 @@ export function SettingsPage() {
         </p>
       </header>
       <SoundToggle />
+      <TalkSettings />
       <StatsSharing />
+      <ShowHandSetting />
       <ChangePasswordForm />
       <DeleteAccountSection onDeleting={setDeleting} />
       <p className="text-sm text-muted-foreground">

@@ -1,6 +1,7 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { cardsApi } from '@/net/cards'
+import { useDevTalk } from '@/features/chat/dev/talkScene'
 import { GameContext } from '@/features/game/gameContext'
 import { GameOver } from '@/features/game/GameOver'
 import { GameTable } from '@/features/table/GameTable'
@@ -110,6 +111,9 @@ export function DevTableRoute() {
     bare,
     phased,
     alone,
+    watch,
+    hides,
+    watched,
     takeback,
     goback,
     decks,
@@ -135,6 +139,7 @@ export function DevTableRoute() {
     permanents,
     script,
     side,
+    talk,
   } = useSearch({
     from: '/dev/table',
   })
@@ -176,6 +181,9 @@ export function DevTableRoute() {
       bare,
       phased,
       alone,
+      watch,
+      hides,
+      watched,
       previewMs: preview,
       stops: stops === undefined ? undefined : parseStopSpec(stops),
       fullControl: fc === 'next' ? 'NextWindow' : fc === 'held' ? 'Held' : undefined,
@@ -202,6 +210,9 @@ export function DevTableRoute() {
     bare,
     phased,
     alone,
+    watch,
+    hides,
+    watched,
     states,
     equip,
     reveal,
@@ -247,6 +258,7 @@ export function DevTableRoute() {
     [mode, focus, fx, newturn, moments, slow, side],
   )
   useDevHelp(tour, lexicon)
+  useDevTalk(game.session, talk)
   useEffect(() => {
     if (takeback !== true || view === null) return
     game.session.store.setState({

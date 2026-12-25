@@ -34,7 +34,7 @@
                             { "Not": { "Subtype": "Wall" } },
                             { "ControlledBy": { "Bound": "player" } },
                             { "Not": "AttackedThisTurn" },
-                            { "Not": "EnteredThisTurn" }
+                            { "Not": "Clread21NewToController" }
                           ]
                         }
                       }

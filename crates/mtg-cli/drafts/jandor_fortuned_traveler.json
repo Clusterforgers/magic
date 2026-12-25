@@ -11,6 +11,7 @@
           "Static": {
             "affected": {
               "Each": [
+                { "Type": "Creature" },
                 {
                   "AnyOf": [
                     { "Subtype": "Beast" },

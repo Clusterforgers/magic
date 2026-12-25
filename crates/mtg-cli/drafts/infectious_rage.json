@@ -25,7 +25,10 @@
             },
             "effects": [
               {
-                "ChooseAtRandom": { "from": { "Each": [{ "Type": "Creature" }] }, "as": "creature" }
+                "ChooseAtRandom": {
+                  "from": { "Each": [{ "Type": "Creature" }, { "EnchantableBy": "This" }] },
+                  "as": "creature"
+                }
               },
               {
                 "Move": {

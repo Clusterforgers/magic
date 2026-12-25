@@ -1,6 +1,7 @@
 /**
  * What the table does not show as it opens, in one chunk that loads right behind the table's own (`later.ts`): the
- * card preview, the lexicon and its glossary, the by-hand commands and menu, the combat lines, the tour, and every
+ * card preview, the lexicon and its glossary, the by-hand commands and menu, the combat lines, the talk over the table, the
+ * tour, the notice that somebody sees one's hand, and every
  * question but those a turn starts with.
  */
 export { CardPreview } from './CardPreview'
@@ -8,7 +9,9 @@ export { CombatOverlay } from './combat/CombatOverlay'
 export { KeywordText } from './Keyword'
 export { LexiconDialog } from './lexicon/LexiconDialog'
 export { CommandsPanel } from './manual/panel/CommandsPanel'
+export { TalkLayer } from '@/features/chat/air/TalkLayer'
 export { TableTour } from './tour/TableTour'
+export { WatchedNotice } from './watching/WatchedNotice'
 export { AssignDamagePrompt } from './prompt/kinds/AssignDamage'
 export { BottomCardsPrompt } from './prompt/kinds/BottomCards'
 export { ChooseCardsPrompt } from './prompt/kinds/ChooseCards'

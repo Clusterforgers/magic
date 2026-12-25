@@ -25,11 +25,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Card data: Scryfall and MTGJSON import, deck-list parsers and exporters, `mtg-cli`, the daily refresh (`docs/data-sources.md`).
 - Engine: zones, turns, priority, stack, combat, layers, replacement and prevention, planeswalkers, battles, copies, face-down, loops, control and text changes, counted amounts, take-backs (`docs/engine.md`).
 - Card language: the DSL, readers, renderer and goldens, writer composition, mode costs and widened choices of modes, the corpus ratchet, stored `card_rules`, the Forge translator, a gap ledger that names the unwritten part, counted trigger conditions, rule and entering writers of the gap ledger, crewing alone, cast permissions and limits, one-effect modes (`docs/cards-dsl.md`).
-- Protocol and server: generated bindings, game actors on a bounded pool that one slow game cannot hold up, sockets, persistence (game log commits that skip the disk wait), views that word each ability once and passes that build none, accounts, lobbies, open games, replays, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
+- Protocol and server: generated bindings, game actors on a bounded pool that one slow game cannot hold up, sockets, persistence (game log commits that skip the disk wait), views that word each ability once and passes that build none, accounts, lobbies, open games, replays kept as films, card images, tournaments (`docs/protocol.md`, `docs/server.md`).
 - Player statistics: facts per finished game and seat folded from its log, kept with a version, five style axes proven with bots, `/api/stats` for those who played together (`docs/player-stats.md`, Facts).
 - Choice times: anonymous sums of how long each kind of choice takes per release, printed by `mtg-cli choice-times` (`docs/server.md`).
 - Game flow: auto-pass, clocks, yields, stops, Full Control, going back a step, priority by team, team sight.
 - Formats: Commander with every partner kind and companion, Two-Headed Giant and N v N teams, Unfinity Attractions and stickers, Unstable Contraptions.
+- Feedback: players write briefly with one tip at a time and see what became of it, an admin reads and plans it, nothing written acts by itself, card marks have a daily limit and are taken back per account (`docs/feedback.md`).
+- Talk: one chat for players and spectators in the lobby, at the table and on the watch page, with emoji and calls by name, reactions to lines and to the table, bubbles, mutes and GIFs behind a key (`docs/chat.md`).
 - Manual play: the Commands panel, by-hand clauses, manual actions, fix marks.
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
@@ -54,18 +56,19 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ua12) The box of a question at a card stands still from the moment it opens: at a hand card tapped before it has risen it moves 25 to 32 px, so an early press meets the row below (`useBoxAt.ts`)
 - [ ] (ua13) A press on a marked card counts while the code of its question still loads (a page loaded anew in the middle of a question), shown first with a delayed load in a browser (`prompt/marks.ts`, `later.ts`)
 - [ ] (ua14) The spoken name of a card holds the words seen on it: axe names 5 to 15 cards a table (`label-content-name-mismatch`), so speech control finds a card by what it shows (`web/src/features/table`)
+- [ ] (ua15) The stops of the bar are one stop of the Tab key, with the arrows between them: keeping a hand takes 11 presses of the keyboard on a wide screen, 10 of them past the bar (`keep-hand-keys`)
 - [ ] (us9) A graveyard's goals cover cards that count an opponent's graveyard ("an opponent has eight or more cards in their graveyard", `pile_goals.rs`)
 - [ ] (us10) A reader who sees a tile for the first time knows the open mana as mana: the disc with its number is not read today (`UntappedSources.tsx`, `SeatTile.tsx`)
 - [ ] (us11) The focused seat's low pod shows poison near the end beside deadly commander damage and names its usable graveyard cards (four seats in focus at 1280x720, `docs/ui-seat.md`, Wrong now)
-- [ ] (rp1) A finished game keeps its film: every step as each seat saw it, stored as the game ends and served without cards or rules; older games are folded once into a film (`docs/replays.md`)
-- [ ] (rp2) A replay shows its turns, each player's life and its moments, plays the highlights and opens at a step by its address (`docs/replays.md`)
+- [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
+- [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
+- [ ] (rp2b) Bots finish the four-seat Commander game of the fixture decks with seed 99 (`Level::Easy`): the engine offers a prepared spell it then calls an illegal answer
+- [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
 - [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
-- [ ] (sp1) A spectator changes sides and sees that player's hand unless the player hides it; players see who watches and hide with one press (`docs/watching.md`)
-- [ ] (sp2) A player who is out of the game watches the rest from any side as a spectator does
-- [ ] (ch1) Players and spectators talk in one chat with emoji by `:name:`, `@name`, reactions to lines and to the table, and speech bubbles (`docs/chat.md`)
-- [ ] (ch2) A line can hold a GIF from KLIPY, off until the server has a key (`docs/chat.md`, GIFs)
+- [ ] (sp2) A player who is out of the game, and whose team is too, watches the rest from any side as a spectator does; a take-back that brings them in again is refused once they have seen a hand
+- [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
 - [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
-- [ ] (fb1) Players give brief feedback with help in wording it and see what became of it; an admin reads and plans it, and nothing written acts by itself (`docs/feedback.md`)
+- [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
 ## Cards
@@ -107,7 +110,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
 - [ ] (pc2b) `GET /api/precons` answers without waiting `FRESH_WAIT` for an index rebuild, and precon deck checks (`precon:<code>`) and seat decks use the judgements their precon page keeps (now they judge on every request)
 - [ ] (pf2a) Stricter clippy and TypeScript lints for the workspace, with what they find fixed
-- [ ] (pf2b) `POST /api/games`, `/api/tutorial` and replay builds have a limit per account, and requests for one replay at once share its build
+- [ ] (pf2b) `POST /api/games` and `/api/tutorial` have a limit per account
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold), so no late writer misses a fold and an ability's wordings stay bounded
 - [ ] (ts1e) The release images build during the batch run, both at once, and `scripts/release.sh` reuses them from the build cache (`docs/deploy.md`)
 - [ ] (ts1f) A diff of card files tests only those cards, the modules and fixture decks that name them and a fixed sample (`scripts/check.sh`)
@@ -124,7 +127,10 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Product
 
-- [ ] (us6) Play on a deck row starts the game against the remembered bots with one press; the choice of opponents stands beside it (flow `deck-play`)
+- [ ] (pg1) Play again after a game with friends opens the same table for the same players with one link, which the server must make; today Create game starts from nothing (`GameOver.tsx`)
+- [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
+- [ ] (pg3) The lobby on a phone fits two screens: one Copy invite link, the deck folded once it is chosen (`Lobby.tsx`)
+- [ ] (pg4) A player finds how to turn the sounds off from the menu bar: readers guess the account menu, unsure (`AppShell.tsx`)
 - [ ] (us8) The layout gate (`e2e/layout.spec.ts`) covers the delve invite page (`/delves/join/$code`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
@@ -160,5 +166,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pp1) A performance profile on real hardware with real card art
 - [ ] (p1b) A death re-derives the layers only when an effect reads it (`layers.rs` `leaves_alone`, `crowded_turn.rs`)
 - [ ] (lp1) Two rounds of a blink loop compare equal, so it is offered as a loop (CR 732.2a; two Felidar Guardians): `relative` in `loops/watch.rs` makes ids relative and leaves the counter of an `ObjectRef`
+- [ ] (lp2) A loop that adds a counter to a permanent each round is offered as a loop (CR 732.2a; two Enduring Scalelords): `counts` in `loops/shape.rs` puts the counters of a permanent into its key
 - [ ] (cf1a) A pass on a board of 80 permanents answers under 250 ms: a batch of 180 events works the layers out after each event, for the control check in combat among others (`bot_campaign 4 100056 --games 1`: 301 ms, `6 100038`: 339 ms)
 - [ ] (ts1q) The pass-read games of `mtg-server` (`running/pass_reads.rs`) take back a block a bot cannot pay for, as the `mtg-protocol` games do

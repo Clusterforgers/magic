@@ -1,14 +1,15 @@
 // Goal: the stack panel lists spells top first with their controller and a clear empty state, the log prints one sentence for every event and follows the newest line unless scrolled up, and the chat shows what was said and sends with session.chat.
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { MAX_CHAT_CHARS } from '@/play/session'
-import { appendChat, appendLog, LOG_LIMIT } from '@/play/store'
+import { MAX_CHAT_CHARS } from '@/play/talk'
+import { appendLog, LOG_LIMIT } from '@/play/store'
+import { appendChat } from '@/play/talk'
 import { indexById } from '@/play/view'
 import type { EventView } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { card } from '@/test-utils/cards'
 import { renderTable } from '@/test-utils/tableHarness'
-import { ChatPanel } from './ChatPanel'
+import { ChatBox } from '@/features/chat/ChatBox'
 import { LogPanel } from './LogPanel'
 import { StackPanel } from './StackPanel'
 
@@ -259,20 +260,20 @@ describe('chat panel', () => {
   const input = () => screen.getByRole('textbox', { name: 'Message to the table' })
 
   it('shows what was said, by name, and "You" for this seat', () => {
-    renderTable({ seats: 4, ui: <ChatPanel /> })
+    renderTable({ seats: 4, ui: <ChatBox /> })
     expect(chat()).toHaveTextContent('Bo: Attacking with the whole squad.')
     expect(chat()).toHaveTextContent('You: I have a response.')
     expect(chat()).toHaveTextContent('Cy: Counterspell on the bolt, if it comes to that.')
   })
 
   it('says so before anyone has spoken', () => {
-    renderTable({ seats: 2, ui: <ChatPanel />, state: (state) => ({ ...state, chat: [] }) })
+    renderTable({ seats: 2, ui: <ChatBox />, state: (state) => ({ ...state, chat: [] }) })
     expect(chat()).toHaveTextContent('No messages yet.')
   })
 
   it('sends a line with session.chat on Enter and clears the box', async () => {
     const send = vi.fn(() => true)
-    const { user } = renderTable({ seats: 2, ui: <ChatPanel />, session: { chat: send } })
+    const { user } = renderTable({ seats: 2, ui: <ChatBox />, session: { chat: send } })
     await user.type(input(), 'good game{Enter}')
     expect(send).toHaveBeenCalledExactlyOnceWith('good game')
     expect(input()).toHaveValue('')
@@ -280,7 +281,7 @@ describe('chat panel', () => {
 
   it('sends with the Send button too', async () => {
     const send = vi.fn(() => true)
-    const { user } = renderTable({ seats: 2, ui: <ChatPanel />, session: { chat: send } })
+    const { user } = renderTable({ seats: 2, ui: <ChatBox />, session: { chat: send } })
     await user.type(input(), 'hello')
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(send).toHaveBeenCalledWith('hello')
@@ -288,7 +289,7 @@ describe('chat panel', () => {
 
   it('keeps the text when the line could not be sent', async () => {
     const send = vi.fn(() => false)
-    const { user } = renderTable({ seats: 2, ui: <ChatPanel />, session: { chat: send } })
+    const { user } = renderTable({ seats: 2, ui: <ChatBox />, session: { chat: send } })
     await user.type(input(), 'hello{Enter}')
     expect(send).toHaveBeenCalledOnce()
     expect(input()).toHaveValue('hello')
@@ -296,25 +297,25 @@ describe('chat panel', () => {
 
   it('does not send a line with nothing in it', async () => {
     const send = vi.fn(() => true)
-    const { user } = renderTable({ seats: 2, ui: <ChatPanel />, session: { chat: send } })
+    const { user } = renderTable({ seats: 2, ui: <ChatBox />, session: { chat: send } })
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
     await user.type(input(), '   {Enter}')
     expect(send).not.toHaveBeenCalled()
   })
 
   it('stops the box at the longest line the server takes', () => {
-    renderTable({ seats: 2, ui: <ChatPanel /> })
+    renderTable({ seats: 2, ui: <ChatBox /> })
     expect(input()).toHaveAttribute('maxlength', String(MAX_CHAT_CHARS))
   })
 
   it('shows a line another seat says as it arrives', () => {
-    const { update } = renderTable({ seats: 2, ui: <ChatPanel /> })
+    const { update } = renderTable({ seats: 2, ui: <ChatBox /> })
     update((state) => ({ chat: appendChat(state.chat, { from: 1, text: 'nice block' }) }))
     expect(chat()).toHaveTextContent('Bo: nice block')
   })
 
   it('works through the fixture session: a sent line appears in the chat', async () => {
-    const { user } = renderTable({ seats: 2, ui: <ChatPanel /> })
+    const { user } = renderTable({ seats: 2, ui: <ChatBox /> })
     await user.type(input(), 'thanks all{Enter}')
     expect(chat()).toHaveTextContent('You: thanks all')
   })

@@ -22,6 +22,7 @@ use mtg_engine::zones::Zone;
 
 use crate::project::{Look, Sight, given_keyword_names, type_list};
 use crate::view::{LastingView, ModifierView, PlayableView, PlayerEffectSourceView};
+use crate::viewer::Viewer;
 use crate::wording::named;
 use crate::wording_memo::{rules_words_of, written_words};
 
@@ -304,7 +305,7 @@ pub(crate) fn cost_views(
 /// The effects on `player` an object brings, each with that object as the viewer may know it (`PlayerView.sources`).
 pub(crate) fn player_effect_views(
     state: &GameState,
-    viewer: PlayerId,
+    viewer: Viewer,
     player: PlayerId,
 ) -> Vec<PlayerEffectSourceView> {
     let found = player_effect_sources(state, player);
@@ -468,7 +469,7 @@ fn rule_effects(effects: &[Effect]) -> Vec<Effect> {
 }
 
 /// What waits or lasts without a permanent that shows it (`TableView.lasting`).
-pub(crate) fn lasting_views(state: &GameState, viewer: PlayerId) -> Vec<LastingView> {
+pub(crate) fn lasting_views(state: &GameState, viewer: Viewer) -> Vec<LastingView> {
     let found = lasting(state);
     if found.is_empty() {
         return Vec::new();

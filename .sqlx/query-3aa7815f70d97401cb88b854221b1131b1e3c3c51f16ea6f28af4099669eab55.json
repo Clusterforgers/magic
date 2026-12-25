@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(DISTINCT t.oracle_id) AS \"today!\" FROM (\n                       SELECT oracle_id FROM card_fix_marks\n                       WHERE user_id = $1 AND created_at > now() - interval '24 hours'\n                       UNION ALL\n                       SELECT oracle_id FROM card_reads\n                       WHERE user_id = $1 AND verdict = 'wrong' AND created_at > now() - interval '24 hours') t\n                   WHERE t.oracle_id <> $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "today!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3aa7815f70d97401cb88b854221b1131b1e3c3c51f16ea6f28af4099669eab55"
+}

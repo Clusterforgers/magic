@@ -26,7 +26,14 @@
                         },
                         "to": { "Battlefield": { "under": "You" } }
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": "Performed",
+                  "then": [
                     {
                       "Rule": {
                         "rule": { "Combat": { "who": "This", "quirk": "AssignsNoCombatDamage" } },

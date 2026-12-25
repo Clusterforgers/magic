@@ -1,11 +1,13 @@
 //! Levels with changed settings, by name: `<level>*<share>[:<setting>=<value>,...]` thinks what the level's clock buys
 //! at a live table (`Settings::paced`) times `share`, whatever the machine's load; `@` in place of `*` thinks on the
-//! clock times `share`. The settings are those of the tree search and the policy constants (`veryhard*0.5:doubt=0.5`).
+//! clock times `share`. The settings are those of the tree search and the policy constants (`veryhard*0.5:doubt=0.5`);
+//! `windows=all` seats it at a table that asks at every priority.
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine};
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Deep, HeuristicBot, SeatBrain, Settings};
 
 /// A level as changed.
@@ -13,6 +15,8 @@ use mtg_testkit::brain::{Deep, HeuristicBot, SeatBrain, Settings};
 pub struct Config {
     pub settings: Settings,
     pub knobs: Knobs,
+    /// Where the table asks it, when not at the windows of the program.
+    pub windows: Option<Windows>,
 }
 
 /// A brain that plays with its own policy constants.
@@ -53,8 +57,13 @@ pub fn named(name: &str) -> Option<Config> {
         settings = settings.paced();
     }
     let mut knobs = Knobs::TUNED;
+    let mut windows = None;
     for pair in changes.split(',').filter(|s| !s.is_empty()) {
         let (name, value) = pair.split_once('=').unwrap();
+        if name == "windows" {
+            windows = Windows::named(value);
+            continue;
+        }
         let value: f64 = value.parse().unwrap();
         match name {
             "sense" => knobs.sense = value,
@@ -73,7 +82,11 @@ pub fn named(name: &str) -> Option<Config> {
         deep.time = deep.time.map(|time| time.mul_f64(share));
         deep.iterations = (f64::from(deep.iterations) * share).round() as u32;
     }
-    Some(Config { settings, knobs })
+    Some(Config {
+        settings,
+        knobs,
+        windows,
+    })
 }
 
 /// Sets the tree search's setting `name`.

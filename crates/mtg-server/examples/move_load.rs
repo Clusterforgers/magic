@@ -4,11 +4,12 @@
 //! (`docs/performance.md`, Profile).
 //!
 //! `cargo run --profile profiling -p mtg-server --example move_load` with `GAMES` (default 4), `MOVES` (answers per
-//! game, default 300), `SEATS` (default 4), `WORKERS` (runtime threads, default 4), `KEEP_MS` (how long a
-//! thread of the pool lives idle, default tokio's 10,000; 0 moves as after a pause that long), `AHEAD` (0 words no card
-//! before a move needs it), `LOOK_MS` (how long a seat looks at its opening hand, default 0), `TIMED` (1 counts the choice
-//! times) and `DATABASE_URL` (default the local docker database; a scratch database `move_load_<pid>` is made beside it
-//! and dropped at the end).
+//! game, default 300), `SEATS` (default 4), `WORKERS` (runtime threads, default 4), `KEEP_MS` (how long a thread of
+//! the pool lives idle, default tokio's 10,000; 0 moves as after a pause that long), `AHEAD` (0 words no card before a
+//! move needs it), `LOOK_MS` (how long a seat looks at its opening hand, default 0), `TIMED` (1 counts the choice
+//! times), `WATCH` (spectators of each game, default 0), `SIDES` (how many sides they spread over, default all seats),
+//! `TURN` (after how many batches each moves to the next side, default 0: never) and `DATABASE_URL` (default the local
+//! docker database; a scratch database `move_load_<pid>` is made beside it and dropped at the end).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -24,10 +25,10 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use mtg_core::ids::PlayerId;
-use mtg_protocol::{ClientMessage, ServerMessage};
+use mtg_protocol::{ClientMessage, ServerMessage, WatchSide};
 use mtg_server::bots::safe_answer;
 use mtg_server::choice_times::ChoiceCounts;
-use mtg_server::{GameConfig, GameHandle, GameId, Pace, PgEventStore, spawn_game_with};
+use mtg_server::{GameConfig, GameHandle, GameId, Pace, PgEventStore, Watcher, spawn_game_with};
 use mtg_testkit::RandomBot;
 use sqlx::postgres::PgPoolOptions;
 use sqlx::{Connection, Executor, PgConnection};
@@ -131,10 +132,12 @@ async fn run() {
             ..Pace::MANUAL
         },
         words_ahead: env("AHEAD", 1) == 1,
+        gif_key: None,
     };
     let timed = env("TIMED", 0) == 1;
     let counts = ChoiceCounts::default();
     let wire = Arc::new(Wire::default());
+    let shown = Arc::new(Mutex::new(Vec::new()));
     let started = Instant::now();
     let mut tables = Vec::new();
     for seed in 0..games {
@@ -159,6 +162,15 @@ async fn run() {
             let client = play(table, seat, seed, moves);
             tables.push(tokio::spawn(client));
         }
+        let sides = usize::try_from(env("SIDES", seats as u64)).unwrap().max(1);
+        for n in 0..usize::try_from(env("WATCH", 0)).unwrap() {
+            tokio::spawn(look_on(
+                handle.clone(),
+                n % sides,
+                sides,
+                Arc::clone(&shown),
+            ));
+        }
     }
     for table in tables {
         table.await.unwrap();
@@ -172,6 +184,59 @@ async fn run() {
         .await
         .unwrap();
     report(&wire, secs);
+    let mut shown = std::mem::take(&mut *shown.lock().unwrap());
+    if !shown.is_empty() {
+        shown.sort_unstable();
+        let at = |part: usize| shown[(shown.len() * part / 100).min(shown.len() - 1)];
+        println!(
+            "{} views of a new side; p50 {:?}, p95 {:?}, slowest {:?}",
+            shown.len(),
+            at(50),
+            at(95),
+            at(100)
+        );
+    }
+}
+
+/// One spectator, from `side` of the first `sides` seats: it reads and serialises what it is sent and notes how long a
+/// new side takes from the wish to the snapshot.
+async fn look_on(
+    handle: GameHandle,
+    mut side: usize,
+    sides: usize,
+    shown: Arc<Mutex<Vec<Duration>>>,
+) {
+    let at = |side: usize| WatchSide::Player(PlayerId::from_index(side));
+    let (id, mut inbox) = loop {
+        match handle.watch_as(Watcher::default(), Some(at(side))).await {
+            Ok(watch) => break watch,
+            Err(_) => tokio::time::sleep(Duration::from_millis(5)).await,
+        }
+    };
+    let (turn, mut batches) = (env("TURN", 0), 0);
+    let mut asked = None;
+    while let Some(message) = inbox.recv().await {
+        let read = serde_json::to_string(&message).unwrap();
+        std::hint::black_box(read);
+        match message {
+            ServerMessage::Snapshot { .. } => {
+                if let Some(since) = asked.take() {
+                    let since: Instant = since;
+                    shown.lock().unwrap().push(since.elapsed());
+                }
+            }
+            ServerMessage::Events(_) => batches += 1,
+            _ => {}
+        }
+        if turn > 0 && batches >= turn && asked.is_none() {
+            batches = 0;
+            side = (side + 1) % sides;
+            asked = Some(Instant::now());
+            if handle.watch_from(id, at(side)).await.is_err() {
+                break;
+            }
+        }
+    }
 }
 
 /// What the seats of one table share: the game, the answers given, the stop once they reach the limit, and the wire.

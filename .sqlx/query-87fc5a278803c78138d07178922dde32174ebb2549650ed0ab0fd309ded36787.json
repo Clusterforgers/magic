@@ -1,0 +1,102 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.title, p.kind, p.page, p.release, p.done_in,\n                      (SELECT count(*) FROM feedback_said s WHERE s.plan_id = p.id) AS \"count!\",\n                      to_char(p.made_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"created_at!\"\n               FROM feedback_plans p ORDER BY p.done_in IS NOT NULL, p.made_at DESC, p.id LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "feedback_plans",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback_plans",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback_plans",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "page",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback_plans",
+            "name": "page"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "release",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback_plans",
+            "name": "release"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "done_in",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feedback_plans",
+            "name": "done_in"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "87fc5a278803c78138d07178922dde32174ebb2549650ed0ab0fd309ded36787"
+}

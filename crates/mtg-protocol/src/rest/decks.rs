@@ -349,13 +349,15 @@ pub enum DeckErrorCode {
     StaleRead,
     /// 409: the account holds as many fix marks as allowed; taking one back makes room.
     FixMarkLimit,
+    /// 429: the account reported as many cards as it may in 24 hours.
+    FixMarkDayLimit,
     /// 409: the account holds as many deck groups as allowed.
     GroupLimit,
 }
 
 impl DeckErrorCode {
     /// Every code, in declaration order.
-    pub const ALL: [DeckErrorCode; 18] = [
+    pub const ALL: [DeckErrorCode; 19] = [
         DeckErrorCode::InvalidRequest,
         DeckErrorCode::InvalidDeck,
         DeckErrorCode::UnknownCards,
@@ -373,6 +375,7 @@ impl DeckErrorCode {
         DeckErrorCode::RateLimited,
         DeckErrorCode::StaleRead,
         DeckErrorCode::FixMarkLimit,
+        DeckErrorCode::FixMarkDayLimit,
         DeckErrorCode::GroupLimit,
     ];
 
@@ -396,6 +399,7 @@ impl DeckErrorCode {
             DeckErrorCode::RateLimited => "rate_limited",
             DeckErrorCode::StaleRead => "stale_read",
             DeckErrorCode::FixMarkLimit => "fix_mark_limit",
+            DeckErrorCode::FixMarkDayLimit => "fix_mark_day_limit",
             DeckErrorCode::GroupLimit => "group_limit",
         }
     }

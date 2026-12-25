@@ -474,6 +474,7 @@ async fn nobody_can_join_an_open_seat_and_nothing_it_sends_counts() {
     handle.send(seat(1), ClientMessage::Ready).await.unwrap();
     let chat = ClientMessage::Chat {
         text: "hello".to_owned(),
+        calls: vec![],
     };
     handle.send(seat(1), chat).await.unwrap();
     handle.send(seat(0), ClientMessage::Ready).await.unwrap();

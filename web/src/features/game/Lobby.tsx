@@ -16,6 +16,7 @@ import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
 import type { DecksApi } from '@/net/decks'
 import { preconsApi as sharedPrecons } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
+import { LobbyChat } from '@/features/chat/LobbyChat'
 import { DeckChooser } from './DeckChooser'
 import { useGame, usePlay } from './gameContext'
 import { Invites } from './Invites'
@@ -37,6 +38,7 @@ import type { LobbyApi } from './useLobbyControls'
 import { useSeatAccounts } from './useSeatAccounts'
 import { useTeams } from './useTeams'
 import { useVisibility } from './useVisibility'
+import { ShowHandSwitch } from '@/features/table/watching/ShowHandSwitch'
 import { VisibilityToggle } from './VisibilityToggle'
 
 /** The seat that made the game: the only one that hands out the invite link and the code, lists the game, closes it and removes players. */
@@ -280,8 +282,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
               style={{ width: `${summary.seats === 0 ? 0 : (summary.ready / summary.seats) * 100}%` }}
             />
           </div>
-          <p data-slot="lobby-headline" className="text-base font-medium">
-            {summary.headline}
+          {/* Two lines are kept, so the seats stand still as the names in it come and go. */}
+          <p data-slot="lobby-summary" className="min-h-[2lh] text-base font-medium [overflow-wrap:anywhere]">
+            {summaryText(rows)}
           </p>
           {shownTeams === null ? (
             <ul aria-label="Seats" className={cn('divide-y rounded-lg border', seatListClasses(rows.length))}>
@@ -307,9 +310,6 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
               )}
             </>
           )}
-          <p data-slot="lobby-summary" className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-            {summaryText(rows)}
-          </p>
           <p
             data-slot="lobby-removed"
             aria-live="polite"
@@ -343,6 +343,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         {host ? <JoinInvite invites={invites} /> : null}
 
         <Invites game={game} invites={invites} mine={seat} />
+
+        {/* Set once, so it stands here and not in the bar, which takes its room from the decks. */}
+        {seat === null ? null : <ShowHandSwitch />}
       </div>
 
       {/* On a phone this wrapper takes no box of its own, so the Ready bar can stick to the bottom of the page. */}
@@ -373,6 +376,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
           needsDeck={needsDeck}
           previewing={previewing}
           onToggle={toggleReady}
+          above={seat === null ? null : <LobbyChat />}
         >
           {refused ? (
             <Alert variant="destructive">

@@ -403,6 +403,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::Paired
         | Pred::EnteredThisTurn
         | Pred::SummoningSick
+        | Pred::Clread21NewToController
         | Pred::R114Enlisted
         | Pred::MilledThisTurn
         | Pred::DiscardedThisTurn
@@ -417,6 +418,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::NthCastThisTurn(_)
         | Pred::Attacking
         | Pred::AttackingAlone
+        | Pred::Clread22BlockingAlone
         | Pred::AttackingBattle
         | Pred::Blocking
         | Pred::Unblocked

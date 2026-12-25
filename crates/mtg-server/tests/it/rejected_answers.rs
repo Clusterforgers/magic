@@ -243,6 +243,7 @@ async fn game_messages_before_the_start_are_refused_and_joining_twice_is_a_bad_m
             game: game_id(1).to_string(),
             name: "late".to_owned(),
             phone: None,
+            side: None,
         },
     ];
     for message in early {
@@ -264,6 +265,7 @@ async fn game_messages_before_the_start_are_refused_and_joining_twice_is_a_bad_m
         game: game_id(1).to_string(),
         name: "again".to_owned(),
         phone: None,
+        side: None,
     };
     let received = poke(&handle, &mut clients, 1, join).await;
     assert_eq!(only_error(&received[1]), ErrorCode::BadMessage);

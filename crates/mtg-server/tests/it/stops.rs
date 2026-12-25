@@ -126,8 +126,12 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::Error { .. } => "error",
             ServerMessage::Snapshot { .. } => "snapshot",
             ServerMessage::Welcome { .. } => "welcome",
-            ServerMessage::Chat { .. } => "chat",
+            ServerMessage::Chat(_) => "chat",
             ServerMessage::Consulted { .. } => "consulted",
+            ServerMessage::ChatRoom { .. }
+            | ServerMessage::ChatRefused { .. }
+            | ServerMessage::ChatReacted { .. }
+            | ServerMessage::TableReacted { .. } => "talk",
             ServerMessage::Forecast { .. } => "forecast",
             ServerMessage::Lobby { .. } => "lobby",
             ServerMessage::Bank { .. } => "bank",
@@ -135,6 +139,8 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::Working { .. } => "working",
             ServerMessage::Deciding { .. } => "deciding",
             ServerMessage::Spectators { .. } => "spectators",
+            ServerMessage::Watching { .. } => "watching",
+            ServerMessage::HandHidden { .. } => "hand hidden",
             ServerMessage::DecksRevealed { .. } => "decks revealed",
             ServerMessage::DeckPictures { .. } => "deck pictures",
             ServerMessage::TakeBackOffer { .. }

@@ -639,6 +639,15 @@ impl GameRecipe {
         !self.fingerprints.is_empty()
     }
 
+    /// The recipe without what it remembers of its cards, so it builds whatever became of them: for reading the log of a
+    /// game that is over, whose events are facts, never for playing on.
+    #[must_use]
+    pub(crate) fn unchecked(mut self) -> GameRecipe {
+        self.fingerprints = Vec::new();
+        self.conjured = BTreeMap::new();
+        self
+    }
+
     /// Rebuilds the setup; the same recipe always yields the same game.
     ///
     /// A fingerprinted recipe builds only while every deck still hashes to its fingerprint, since

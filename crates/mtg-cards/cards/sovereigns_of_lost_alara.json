@@ -1,7 +1,7 @@
 {
   "oracle_id": "86e13e19-45df-4d73-8600-51b7caa3e6ab",
   "name": "Sovereigns of Lost Alara",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Sovereigns of Lost Alara",
@@ -9,9 +9,32 @@
       "abilities": [
         { "Keyword": "Exalted" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 101, "end": 295 }
+          "Triggered": {
+            "when": {
+              "AttacksAlone": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+            },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Search": {
+                        "filter": [{ "Subtype": "Aura" }, { "CanEnchant": "Triggering" }],
+                        "count": { "min": 0, "max": 1 },
+                        "as": "aura"
+                      }
+                    },
+                    {
+                      "Move": {
+                        "what": { "Bound": "aura" },
+                        "to": { "BattlefieldAttached": { "to": "Triggering" } }
+                      }
+                    },
+                    { "Shuffle": {} }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

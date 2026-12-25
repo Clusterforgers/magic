@@ -3,7 +3,7 @@
  * exponential backoff. It knows nothing of the game; `play/session.ts` listens to its events.
  */
 import { PROTOCOL_VERSION } from '@/protocol/generated'
-import type { ClientMessage, ErrorCode, ServerMessage } from '@/protocol/generated'
+import type { ClientMessage, ErrorCode, ServerMessage, WatchSide } from '@/protocol/generated'
 import { Pacer } from './pacer'
 import { parseFrame } from './parse'
 import type { FrameError } from './parse'
@@ -59,6 +59,8 @@ export interface GameSocketOptions {
   token?: string
   /** `token` is a watch link's: the socket is a spectator's (`/ws/{game}/watch/{token}`), which holds no seat. */
   watch?: boolean
+  /** The side a spectator asks for as it joins, read at each connection. */
+  watchSide?: () => WatchSide | undefined
   /** The display name sent in `Join`. */
   name: string
   onEvent(event: SocketEvent): void
@@ -228,12 +230,14 @@ export class GameSocket {
   private onOpen(): void {
     if (this.opened) return
     this.opened = true
+    const side = this.options.watchSide?.()
     this.pacer.push({
       type: 'Join',
       protocol_version: PROTOCOL_VERSION,
       game: this.options.game,
       name: this.options.name,
       ...phoneFlag(),
+      ...(side === undefined ? {} : { side }),
     })
   }
 

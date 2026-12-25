@@ -3,6 +3,10 @@ import type { AskingView } from "./AskingView";
 import type { AutoChoices } from "./AutoChoices";
 import type { AutoSkip } from "./AutoSkip";
 import type { AutoYield } from "./AutoYield";
+import type { ChatLine } from "./ChatLine";
+import type { ChatPerson } from "./ChatPerson";
+import type { ChatReaction } from "./ChatReaction";
+import type { ChatRefusal } from "./ChatRefusal";
 import type { CombatForecast } from "./CombatForecast";
 import type { DecidingView } from "./DecidingView";
 import type { Decision } from "./Decision";
@@ -18,6 +22,7 @@ import type { GoBackRefusal } from "./GoBackRefusal";
 import type { LobbySeat } from "./LobbySeat";
 import type { LogHost } from "./LogHost";
 import type { LogName } from "./LogName";
+import type { ObjectId } from "./ObjectId";
 import type { OpeningAdvice } from "./OpeningAdvice";
 import type { PictureCard } from "./PictureCard";
 import type { PlayerId } from "./PlayerId";
@@ -30,6 +35,7 @@ import type { TakeBackOffer } from "./TakeBackOffer";
 import type { TakeBackOutcome } from "./TakeBackOutcome";
 import type { TakeBackRefusal } from "./TakeBackRefusal";
 import type { Teams } from "./Teams";
+import type { WatcherView } from "./WatcherView";
 import type { WorkStage } from "./WorkStage";
 import type { YieldUntil } from "./YieldUntil";
 
@@ -166,15 +172,43 @@ hosts?: Array<LogHost>,
  * mana tapped for it): the client drops what it holds from the first position of `log` on instead of
  * merging. Left out while false.
  */
-rewound?: boolean, } | { "type": "Chat", 
+rewound?: boolean, } | { "type": "Chat" } & ChatLine | { "type": "ChatRoom", 
 /**
- * The sender.
+ * The latest lines (at most [`crate::chat::KEPT_CHAT_LINES`]), oldest first.
  */
-from: PlayerId, 
+lines: Array<ChatLine>, 
 /**
- * The text.
+ * The number of the watcher this is sent to ([`crate::chat::ChatWho::Watcher`]); absent for a seat.
  */
-text: string, } | { "type": "Consulted", 
+you?: number, 
+/**
+ * The key the page asks KLIPY for GIFs with; absent when the server has none, and then there are no GIFs.
+ */
+gif_key?: string, } | { "type": "ChatReacted", 
+/**
+ * The line's number.
+ */
+line: number, 
+/**
+ * All its reactions now.
+ */
+reactions: Array<ChatReaction>, } | { "type": "TableReacted", 
+/**
+ * The emoji.
+ */
+emoji: string, 
+/**
+ * Who.
+ */
+by: ChatPerson, 
+/**
+ * The object on the stack it is about.
+ */
+about?: ObjectId, } | { "type": "ChatRefused", 
+/**
+ * Why.
+ */
+reason: ChatRefusal, } | { "type": "Consulted", 
 /**
  * The adviser.
  */
@@ -322,9 +356,26 @@ stage: WorkStage, } | { "type": "Deciding",
  */
 seats: Array<DecidingView>, } | { "type": "Spectators", 
 /**
- * The spectators connected now.
+ * How many there are.
  */
-count: number, } | { "type": "DecksRevealed", 
+count: number, 
+/**
+ * The spectators connected now, in the order they came.
+ */
+watchers: Array<WatcherView>, } | { "type": "Watching", 
+/**
+ * The player beside whom they sit; left out on the table's side.
+ */
+side?: PlayerId, 
+/**
+ * Whether they see the table's side only, since their account holds or held a seat of the game; left out
+ * otherwise.
+ */
+table_only?: boolean, } | { "type": "HandHidden", 
+/**
+ * Whether spectators see card backs.
+ */
+on: boolean, } | { "type": "DecksRevealed", 
 /**
  * Each seat that drew its deck, in seat order.
  */

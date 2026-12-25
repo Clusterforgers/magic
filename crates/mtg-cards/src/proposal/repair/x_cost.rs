@@ -79,6 +79,10 @@ pub(super) fn repair(ability: &mut Value, site: &Site<'_>, repairs: &mut Vec<Rep
     if face.mana_cost.contains("{X}") || has_word(&face.oracle_text, "X") || !has_x(ability) {
         return;
     }
+    // "Remove any number of +1/+1 counters": the X is that number, which the rules have no other word for.
+    if face.oracle_text.to_lowercase().contains("any number of") {
+        return;
+    }
     let Some((name, _)) = body_of(ability) else {
         return;
     };

@@ -325,7 +325,7 @@ impl Script<'_> {
 
     /// The place after a step that leaves the one card looked at on top of the library, where it lies: no words say it.
     pub(super) fn left_on_top(body: &Value, place: &Place) -> Option<Place> {
-        Self::fields(body, &["what", "to"])?;
+        Self::fields(body, &["what", "to", "as"])?;
         let what = body.get("what")?;
         let card = plain(place.still(what).unwrap_or(what));
         let shown = format!("{SHOWN}{}", card.get("Bound")?.as_str()?);
@@ -334,7 +334,15 @@ impl Script<'_> {
             .iter()
             .any(|(name, count)| *name == shown && *count == json!(1));
         let top = body.get("to")?.get("Library")?.get("place")? == "Top";
-        (one && top && !place.fresh).then(|| place.clone())
+        if !one || !top || place.fresh {
+            return None;
+        }
+        let mut on = place.clone();
+        if let Some(name) = body.get("as") {
+            let at = on.find(card, false)?;
+            on.said[at].now.push(json!({ "Bound": name }));
+        }
+        Some(on)
     }
 
     /// "Reveal a creature card from among them", "reveal it": the card shown is "the revealed card" after.

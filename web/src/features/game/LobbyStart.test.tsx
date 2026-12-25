@@ -1,4 +1,5 @@
-// Goal: the lobby of a game made to start at once presses Ready for its creator, once, only when the seat has a deck, and any other lobby waits for the player.
+// Goal: the lobby of a game made to start at once presses Ready for its creator, once, only when the seat has a deck, and any other lobby waits for the player; the switch that hides the hand from spectators stands beside Ready.
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { arrived, startOnArrival } from '@/lib/startOnArrival'
 import { jsonResponse } from '@/test-utils/fakeFetch'
@@ -50,5 +51,17 @@ describe('starting on arrival', () => {
     expect(h.socket().sentTypes.filter((type) => type === 'Ready')).toHaveLength(presses)
     expect(document.querySelector('[data-slot="lobby-status"]') !== null).toBe(shown)
     expect(document.querySelector('[data-slot="game-starting"]') !== null).toBe(!shown)
+  })
+})
+
+describe('a hand kept from spectators', () => {
+  it('is switched beside Ready, before the game starts', async () => {
+    const h = await lobby(SEAT_DECK)
+    const toggle = screen.getByRole('switch', { name: 'Spectators see my hand' })
+    expect(toggle).toBeChecked()
+    fireEvent.click(toggle)
+    expect(h.socket().sent.at(-1)).toEqual({ type: 'HideHand', on: true })
+    h.deliver({ type: 'HandHidden', on: true })
+    expect(toggle).not.toBeChecked()
   })
 })

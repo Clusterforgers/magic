@@ -53,18 +53,6 @@ pub(super) fn from_colors(keyword: &Value) -> Option<String> {
     (*of == mine).then(|| format!("{name} from each color among permanents you control"))
 }
 
-/// "Exile ~, then return it to the battlefield": whoever returns it controls it (CR 110.2a), so the print leaves "under
-/// your control" out as often as not.
-pub(super) fn back_under_you(texts: &mut Vec<String>) {
-    const RETURNED: &str = "xile ~, then return it to the battlefield";
-    let long = format!("{RETURNED} under your control");
-    let short: Vec<String> = (texts.iter())
-        .filter(|text| text.contains(&long))
-        .map(|text| text.replace(&long, RETURNED))
-        .collect();
-    texts.extend(short);
-}
-
 /// The places after a card put to a place, by the words for the cards and for the place.
 type Landing<'a> = &'a dyn Fn(&[&str], &str) -> Vec<(Place, bool)>;
 
@@ -290,34 +278,5 @@ impl Script<'_> {
             found.extend(self.lit(place, words).map(|on| (on, false)));
         }
         found
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    //! Goal: a return under your control is also worded without its player, and any other return keeps its words.
-    use rstest::rstest;
-
-    use super::back_under_you;
-
-    #[rstest]
-    #[case::yours(
-        "III \u{2014} Exile ~, then return it to the battlefield under your control.",
-        Some("III \u{2014} Exile ~, then return it to the battlefield.")
-    )]
-    #[case::its_owners(
-        "Exile ~, then return it to the battlefield under its owner's control.",
-        None
-    )]
-    #[case::transformed(
-        "Exile ~, then return it to the battlefield transformed under your control.",
-        None
-    )]
-    #[case::another_zone("Exile ~, then return it to your hand.", None)]
-    fn only_your_return_loses_its_player(#[case] text: &str, #[case] short: Option<&str>) {
-        let mut texts = vec![text.to_owned()];
-        back_under_you(&mut texts);
-        assert_eq!(texts[0], text);
-        assert_eq!(texts.get(1).map(String::as_str), short);
     }
 }

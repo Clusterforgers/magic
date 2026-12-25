@@ -38,18 +38,11 @@ ns_run() {
     warm-ns "$root" "$canon" "$sub" "$@"
 }
 
-# warm_build: the cargo calls of `scripts/check.sh`, run in the current directory. Cargo unifies dependency features per
-# package selection, so the Postgres crates (as check.sh splits them) and the other crates are two builds of their own.
+# warm_build: the cargo calls of `scripts/check.sh`, run in the current directory: clippy in its own target directory
+# and one build of every test.
 warm_build() {
-  local pg=(mtg-cli mtg-db mtg-server) pg_args=() other_args=() dir name
-  for dir in crates/*/; do
-    name=${dir#crates/}
-    name=${name%/}
-    if [[ " ${pg[*]} " == *" $name "* ]]; then pg_args+=(-p "$name"); else other_args+=(-p "$name"); fi
-  done
-  cargo clippy --workspace --all-targets --quiet
-  ((${#other_args[@]} == 0)) || cargo test "${other_args[@]}" --no-run --quiet
-  ((${#pg_args[@]} == 0)) || cargo test "${pg_args[@]}" --no-run --quiet
+  CARGO_TARGET_DIR=target/lint cargo clippy --workspace --all-targets --quiet
+  cargo build --workspace --tests --examples --quiet
 }
 
 # Files of a target that rustc writes once under a unique name and replaces by rename, never in place:

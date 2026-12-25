@@ -1,8 +1,10 @@
-//! Goal: a seat that is not the active player has a response clock on every priority decision (even with nothing to do), a defender has a longer one for blocking, the active player is never hurried and the opening decisions run on the think clock when it is on; at the deadline the server answers for the seat (a pass, or no blocks) through the normal path so a late answer is stale, a reconnect is told the time that is left, the clock runs while the seat is away, a failing store neither loses the move nor makes the server spin, and the table's Timers house rule sets the lengths (relaxed unless set, quick, or off with no deadline at all).
+//! Goal: a seat that is not the active player has a response clock on every priority decision (even with nothing to do), a defender has a longer one for blocking, the active player is never hurried and the opening decisions run on the think clock when it is on; at the deadline the server answers for the seat (a pass, or no blocks) through the normal path so a late answer is stale, a reconnect is told the time that is left, the clock runs while the seat is away, a table that was busy at the deadline takes the clock and the answers in the order they came, a failing store neither loses the move nor makes the server spin, and the table's Timers house rule sets the lengths (relaxed unless set, quick, or off with no deadline at all).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use common::{Client, FlakyStore, game_id, roomy, seat, silent, table_setup};
@@ -14,7 +16,8 @@ use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Decision, Event, GameSetup};
 use mtg_protocol::{ClientMessage, DecisionId, ErrorCode, FullControlMode, ServerMessage};
 use mtg_server::{
-    Dwell, EventStore, GameConfig, GameHandle, GameStatus, Pace, resume_game_with, spawn_game_with,
+    Dwell, EventStore, GameConfig, GameHandle, GamePool, GameStatus, Pace, Probe, WorkLimits,
+    resume_game_with, spawn_game_on, spawn_game_with,
 };
 use mtg_testkit::cards::{forest, free_creature, instant};
 use mtg_testkit::{Scenario, ready};
@@ -203,6 +206,63 @@ async fn at_the_deadline_the_server_passes_and_a_late_answer_is_stale() {
     pass(&handle, &clients[1], id).await;
     assert_eq!(handle.status().await.unwrap(), after);
     assert!(is_stale(&clients[1].drain()));
+}
+
+/// The table's thread works on something else from before the deadline until ten seconds after it.
+#[rstest]
+#[case::a_second_early(9, false)]
+#[case::at_the_deadline(10, true)]
+#[case::a_second_late(11, true)]
+#[tokio::test(start_paused = true)]
+async fn a_table_busy_at_the_deadline_takes_what_came_first(
+    #[case] answered_at: u64,
+    #[case] too_late: bool,
+) {
+    let (busy, caught) = (
+        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicBool::new(false)),
+    );
+    let probe = Probe::new({
+        let (busy, caught) = (Arc::clone(&busy), Arc::clone(&caught));
+        move |_| {
+            while busy.load(Ordering::SeqCst) {
+                caught.store(true, Ordering::SeqCst);
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        }
+    });
+    let pool = GamePool::new(WorkLimits {
+        probe: Some(probe),
+        ..WorkLimits::default()
+    });
+    let store = FlakyStore::new();
+    let setup = instant_table();
+    let handle = spawn_game_on(game_id(1), setup, store, config(DEFAULT), &pool).unwrap();
+    let mut clients = join_and_ready(&handle).await;
+    let (id, _, _) = clocked(&mut clients[1]).await;
+    clients[1].drain();
+
+    busy.store(true, Ordering::SeqCst);
+    let asked = tokio::spawn({
+        let handle = handle.clone();
+        async move { handle.status().await.unwrap() }
+    });
+    while !caught.load(Ordering::SeqCst) {
+        tokio::task::yield_now().await;
+    }
+    tokio::time::advance(Duration::from_secs(answered_at)).await;
+    pass(&handle, &clients[1], id).await;
+    tokio::time::advance(Duration::from_secs(20 - answered_at)).await;
+    busy.store(false, Ordering::SeqCst);
+    let before = asked.await.unwrap();
+
+    let after = handle.status().await.unwrap();
+    assert!(
+        after.events > before.events,
+        "the seat passed or was passed for"
+    );
+    let stale = |message: &ServerMessage| matches!(message, ServerMessage::Error { code, .. } if *code == ErrorCode::StaleDecision);
+    assert_eq!(clients[1].drain().iter().any(stale), too_late);
 }
 
 #[tokio::test(start_paused = true)]

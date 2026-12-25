@@ -1,0 +1,634 @@
+=== Blaze of Glory before attackers: the creature blocks each attacker it can
+players 2
+bf 0 Craw Wurm; Hill Giant; Grizzly Bears
+bf 1 Serra Angel; Hill Giant; Plains
+hand 1 Blaze of Glory
+do
+until Begin
+pass
+cast Blaze of Glory > Serra Angel
+settle
+until Att
+attack Craw Wurm>1; Hill Giant@0>1; Grizzly Bears>1
+until Blk
+refuse block -
+block Serra Angel>Craw Wurm; Serra Angel>Hill Giant@0; Serra Angel>Grizzly Bears
+=== Blaze of Glory after attackers: two of three are not enough
+players 2
+bf 0 Craw Wurm; Hill Giant; Grizzly Bears
+bf 1 Serra Angel; Plains
+hand 1 Blaze of Glory
+do
+until Att
+attack Craw Wurm>1; Hill Giant>1; Grizzly Bears>1
+pass
+cast Blaze of Glory > Serra Angel
+settle
+until Blk
+refuse block Serra Angel>Craw Wurm; Serra Angel>Hill Giant
+=== Blaze of Glory: another creature stays free to block or not
+players 2
+bf 0 Craw Wurm; Hill Giant
+bf 1 Serra Angel; Grizzly Bears; Plains
+hand 1 Blaze of Glory
+do
+until Att
+attack Craw Wurm>1; Hill Giant>1
+pass
+cast Blaze of Glory > Serra Angel
+settle
+until Blk
+block Serra Angel>Craw Wurm; Serra Angel>Hill Giant; Grizzly Bears>Hill Giant
+=== Thijarian Witness: the creature that attacked alone
+players 2
+bf 0 Thijarian Witness; Hill Giant
+bf 1 Craw Wurm
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Craw Wurm>Hill Giant
+until Main2
+zone exile Hill Giant
+count 0 Clue 1
+=== Thijarian Witness: the creature that blocked alone
+players 2
+bf 0 Thijarian Witness; Craw Wurm; Serra Angel
+bf 1 Hill Giant
+do
+until Att
+attack Craw Wurm>1; Serra Angel>1
+until Blk
+block Hill Giant>Craw Wurm
+until Main2
+zone exile Hill Giant
+count 0 Clue 1
+=== Thijarian Witness: two blockers that die together blocked with each other
+players 2
+bf 0 Thijarian Witness; Craw Wurm; Hill Giant
+bf 1 Grizzly Bears; Memnite
+do
+until Att
+attack Craw Wurm>1; Hill Giant>1
+until Blk
+block Grizzly Bears>Craw Wurm; Memnite>Hill Giant
+until Main2
+size exile 0
+count 0 Clue 0
+=== Thijarian Witness: two attackers that die together attacked with each other
+players 2
+bf 0 Thijarian Witness; Hill Giant; Grizzly Bears
+bf 1 Craw Wurm; Serra Angel
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+until Blk
+block Craw Wurm>Hill Giant; Serra Angel>Grizzly Bears
+until Main2
+size exile 0
+=== Samite Elder: protection from each color of the permanent
+players 2
+bf 0 Samite Elder; Grizzly Bears; White Knight
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+act Samite Elder > White Knight
+settle
+pass
+refuse cast Swords to Plowshares > Grizzly Bears
+=== Samite Elder: the colors stay once the permanent has left
+players 2
+bf 0 Samite Elder; Grizzly Bears; White Knight; Mountain
+hand 0 Shock
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+act Samite Elder > White Knight
+settle
+cast Shock > White Knight
+settle
+pass
+refuse cast Swords to Plowshares > Grizzly Bears
+=== Samite Elder: another color is no protection, and a colorless permanent gives none
+players 2
+bf 0 Samite Elder; Grizzly Bears; Memnite
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+act Samite Elder > Memnite
+settle
+pass
+cast Swords to Plowshares > Grizzly Bears
+=== Éowyn: protection from the colors of the exiled creature
+players 2
+bf 0 Plains*2; Mountain*2; Grizzly Bears
+hand 0 Éowyn, Fearless Knight
+bf 1 Serra Angel; Plains
+hand 1 Swords to Plowshares
+do
+cast Éowyn, Fearless Knight
+settle
+target Serra Angel
+settle
+pass
+refuse cast Swords to Plowshares > Éowyn, Fearless Knight
+=== Opal Titan: protection from the colors of the spell
+players 2
+bf 0 Opal Titan
+bf 1 Plains*2
+hand 1 Savannah Lions; Swords to Plowshares
+at 2 1 Main1
+do
+cast Savannah Lions
+settle
+refuse cast Swords to Plowshares > Opal Titan
+=== Quicksilver Dragon: the new target is another creature, not a player
+players 2
+bf 0 Quicksilver Dragon; Island; Grizzly Bears
+bf 1 Mountain; Hill Giant
+hand 1 Shock
+at 2 1 Main1
+do
+cast Shock > Quicksilver Dragon
+pass
+act Quicksilver Dragon > stack:Shock
+resolve
+refuse target p1
+refuse target Quicksilver Dragon
+target Hill Giant
+settle
+damaged Hill Giant 2
+=== Quicksilver Dragon: with no other creature the target stays
+players 2
+bf 0 Quicksilver Dragon; Island
+bf 1 Mountain
+hand 1 Shock
+at 2 1 Main1
+do
+cast Shock > Quicksilver Dragon
+pass
+act Quicksilver Dragon > stack:Shock
+settle
+life 0 20
+life 1 20
+=== Bone Dancer: with no creature card it deals its damage
+players 2
+bf 0 Bone Dancer
+gy 1 Shock
+do
+until Att
+attack Bone Dancer>1
+until Blk
+settle
+y
+settle
+until Main2
+life 1 18
+=== Bone Dancer: the creature is taken and no damage dealt
+players 2
+bf 0 Bone Dancer
+gy 1 Hill Giant; Shock
+do
+until Att
+attack Bone Dancer>1
+until Blk
+settle
+y
+settle
+count 0 Hill Giant 1
+until Main2
+life 1 20
+=== Widespread Panic: a player who shuffles for another's spell keeps the hand
+players 2
+bf 0 Widespread Panic; Hill Giant
+hand 0 Shock; Opt
+lib 0 Forest*3
+bf 1 Plains
+hand 1 Path to Exile
+at 2 1 Main1
+do
+cast Path to Exile > Hill Giant
+settle
+y
+cards Forest
+settle
+stack 0
+size hand 0 2
+=== Widespread Panic: a player's own spell costs a card
+players 2
+bf 0 Widespread Panic; Forest*2
+hand 0 Rampant Growth; Shock
+lib 0 Forest*3
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+size hand 0 0
+=== Worldpurge: unspent mana is lost
+players 2
+bf 0 Island*8; Mountain
+hand 0 Worldpurge; Shock
+do
+mana Mountain
+cast Worldpurge
+settle
+cards Shock
+settle
+size hand 0 1
+refuse cast Shock > p1
+=== Thought Prison: with nothing exiled no spell matches
+players 2
+bf 0 Thought Prison
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 0 20
+=== Thought Prison: a spell of the card's color or mana value
+players 2
+bf 0 Island*5; Mountain*2
+hand 0 Thought Prison; Shock; Memnite
+hand 1 Lightning Bolt
+do
+cast Thought Prison
+settle
+target p1
+settle
+y
+settle
+cast Memnite
+settle
+life 0 20
+cast Shock > p1
+settle
+life 0 18
+=== Words of War: the target is chosen as the ability is activated
+players 2
+bf 0 Words of War; Mountain*2; Island*3
+hand 0 Divination
+do
+act Words of War > p1
+settle
+cast Divination
+settle
+life 1 18
+size hand 0 1
+=== Sphinx's Decree: only the player's own next turn
+players 2
+bf 0 Plains*2
+hand 0 Sphinx's Decree
+bf 1 Mountain
+hand 1 Shock*2
+do
+cast Sphinx's Decree
+settle
+pass
+cast Shock > p0
+settle
+until 2.Main1
+refuse cast Shock > p0
+until 3.Main1
+pass
+cast Shock > p0
+=== Norritt: a creature that came this turn is no target
+players 2
+bf 0 Norritt
+bf 1 Mountain; Hill Giant
+hand 1 Goblin Guide
+at 2 1 Main1
+do
+cast Goblin Guide
+settle
+pass
+refuse act Norritt#1 > Goblin Guide
+=== Norritt: a creature that was there when the turn began is one
+players 2
+bf 0 Norritt
+bf 1 Hill Giant
+at 2 1 Main1
+do
+pass
+act Norritt#1 > Hill Giant
+settle
+until Att
+refuse attack -
+=== Nettling Imp: a creature that came this turn is no target
+players 2
+bf 0 Nettling Imp
+bf 1 Mountain; Hill Giant
+hand 1 Goblin Guide
+at 2 1 Main1
+do
+cast Goblin Guide
+settle
+pass
+refuse act Nettling Imp > Goblin Guide
+=== Nettling Imp: a creature that was there when the turn began is one
+players 2
+bf 0 Nettling Imp
+bf 1 Hill Giant
+at 2 1 Main1
+do
+pass
+act Nettling Imp > Hill Giant
+settle
+until Att
+refuse attack -
+=== Infectious Rage: it returns only to a creature it can enchant, seed 1
+players 2
+seed 1
+bf 0 Mountain*3
+bf 1 Burrenton Forge-Tender; Grizzly Bears; Craw Wurm
+hand 0 Infectious Rage; Shock
+do
+cast Infectious Rage > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+pt Craw Wurm 8/3
+=== Infectious Rage: it returns only to a creature it can enchant, seed 2
+players 2
+seed 2
+bf 0 Mountain*3
+bf 1 Burrenton Forge-Tender; Grizzly Bears; Craw Wurm
+hand 0 Infectious Rage; Shock
+do
+cast Infectious Rage > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+pt Craw Wurm 8/3
+=== Infectious Rage: it returns only to a creature it can enchant, seed 3
+players 2
+seed 3
+bf 0 Mountain*3
+bf 1 Burrenton Forge-Tender; Grizzly Bears; Craw Wurm
+hand 0 Infectious Rage; Shock
+do
+cast Infectious Rage > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+pt Craw Wurm 8/3
+=== Ravenous Trap: three cards of one opponent, whoever else had some
+players 3
+bf 1 Mountain*3; Forest
+hand 0 Ravenous Trap
+hand 1 Shock*3; Giant Growth
+bf 2 Grizzly Bears
+at 2 1 Main1
+do
+cast Shock > Grizzly Bears
+settle
+cast Shock > p2
+settle
+pass
+pass
+refuse cast Ravenous Trap > p1
+=== Ravenous Trap: the third card opens it
+players 3
+bf 1 Mountain*3
+hand 0 Ravenous Trap
+hand 1 Shock*3
+at 2 1 Main1
+do
+cast Shock > p2
+settle
+cast Shock > p2
+settle
+cast Shock > p2
+settle
+pass
+pass
+cast Ravenous Trap > p1
+settle
+size gy 1 0
+=== Whiplash Trap: two creatures of one opponent, not one of each
+players 3
+bf 0 Grizzly Bears
+bf 1 Plains
+hand 1 Savannah Lions
+hand 0 Whiplash Trap
+bf 0 Island
+bf 2 Hill Giant
+at 2 1 Main1
+do
+cast Savannah Lions
+settle
+pass
+pass
+refuse cast Whiplash Trap > Savannah Lions; Hill Giant
+=== Whiplash Trap: two creatures of one opponent
+players 2
+bf 0 Island
+bf 1 Plains*2; Hill Giant
+hand 1 Savannah Lions; Savannah Lions; Memnite
+hand 0 Whiplash Trap
+at 2 1 Main1
+do
+cast Savannah Lions
+settle
+cast Memnite
+settle
+pass
+cast Whiplash Trap > Memnite; Hill Giant
+=== Needlebite Trap: an opponent who gained life
+players 2
+bf 0 Swamp
+bf 1 Plains; Hill Giant
+hand 0 Needlebite Trap
+hand 1 Swords to Plowshares
+at 2 1 Main1
+do
+cast Swords to Plowshares > Hill Giant
+settle
+pass
+cast Needlebite Trap > p1
+settle
+life 1 18
+life 0 25
+=== Needlebite Trap: no opponent gained life
+players 2
+bf 0 Swamp
+bf 1 Plains; Hill Giant
+hand 0 Needlebite Trap
+at 2 1 Main1
+do
+pass
+refuse cast Needlebite Trap > p1
+=== Veteran Bodyguard: an unblocked creature's damage goes to it
+players 2
+bf 0 Hill Giant
+bf 1 Veteran Bodyguard
+do
+until Att
+attack Hill Giant>1
+until Main2
+life 1 20
+damaged Veteran Bodyguard 3
+=== Veteran Bodyguard: a spell's damage stays
+players 2
+bf 0 Mountain
+hand 0 Shock
+bf 1 Veteran Bodyguard
+do
+cast Shock > p1
+settle
+life 1 18
+=== Veteran Bodyguard: tapped it takes nothing
+players 2
+bf 0 Hill Giant
+bf 1 Veteran Bodyguard !t
+do
+until Att
+attack Hill Giant>1
+until Main2
+life 1 17
+=== Treacherous Link: the damage goes to the creature's controller
+players 2
+bf 0 Mountain; Treacherous Link !a1.0
+hand 0 Shock
+bf 1 Hill Giant
+do
+cast Shock > Hill Giant
+settle
+life 1 18
+damaged Hill Giant 0
+=== Lightning Surge: four damage below seven cards
+players 2
+hand 0 Lightning Surge
+bf 0 Mountain*5
+bf 1 Serra Angel
+do
+cast Lightning Surge > Serra Angel
+settle
+zone gy 1 Serra Angel
+=== Lightning Surge: six damage with seven cards
+players 2
+hand 0 Lightning Surge
+bf 0 Mountain*5
+gy 0 Forest*7
+do
+cast Lightning Surge > p1
+settle
+life 1 14
+=== Urza's Rage: three damage without its kicker
+players 2
+hand 0 Urza's Rage
+bf 0 Mountain*3
+do
+cast Urza's Rage > p1
+settle
+life 1 17
+=== Nightsnare: the card chosen is discarded and no other
+players 2
+hand 0 Nightsnare
+bf 0 Swamp*4
+hand 1 Shock; Forest; Grizzly Bears
+do
+cast Nightsnare > p1
+settle
+cards Shock
+settle
+zone gy 1 Shock
+zone hand 1 Forest; Grizzly Bears
+=== Nightsnare: with no card chosen the player discards two
+players 2
+hand 0 Nightsnare
+bf 0 Swamp*4
+hand 1 Shock; Forest; Grizzly Bears
+do
+cast Nightsnare > p1
+settle
+cards -
+cards Forest; Shock
+settle
+zone hand 1 Grizzly Bears
+=== Shadowbane: damage from a black source is prevented once and gained as life
+players 2
+hand 0 Shadowbane
+bf 0 Plains*3
+bf 1 Swamp*4; Pestilence
+do
+pass
+act Pestilence
+pass
+cast Shadowbane
+resolve
+cards Pestilence
+settle
+life 0 21
+life 1 19
+pass
+act Pestilence
+settle
+life 0 20
+life 1 18
+=== Honorable Passage: a red source burns its controller
+players 2
+hand 0 Honorable Passage
+hand 1 Lightning Bolt
+bf 0 Plains*3; Forest
+bf 1 Mountain
+do
+pass
+cast Lightning Bolt > p0
+pass
+cast Honorable Passage > p0
+resolve
+cards Lightning Bolt
+settle
+life 0 20
+life 1 17
+=== Samite Ministration: each time this turn, by the color of the source
+players 2
+hand 0 Samite Ministration
+bf 0 Plains*3
+bf 1 Swamp*4; Pestilence
+do
+pass
+act Pestilence
+pass
+cast Samite Ministration
+resolve
+cards Pestilence
+settle
+life 0 21
+pass
+act Pestilence
+settle
+life 0 22
+life 1 18
+=== Bone Mask: the cards exiled are as many as the damage
+players 2
+hand 1 Lightning Bolt
+bf 0 Plains*3; Bone Mask
+bf 1 Mountain
+lib 0 Shock; Forest; Shock; Grizzly Bears
+do
+pass
+cast Lightning Bolt > p0
+pass
+act Bone Mask
+resolve
+cards Lightning Bolt
+settle
+life 0 20
+zone exile Shock; Forest; Shock
+=== Kor Chant: every damage of the source to the creature goes to the other
+players 2
+hand 0 Kor Chant
+bf 0 Plains*3; Serra Angel
+bf 1 Swamp*4; Pestilence; Craw Wurm
+do
+pass
+act Pestilence
+pass
+cast Kor Chant > Serra Angel | Craw Wurm
+resolve
+cards Pestilence
+settle
+damaged Serra Angel 0
+damaged Craw Wurm 2
+life 0 19

@@ -3,6 +3,8 @@ import type { Answer } from "./Answer";
 import type { AutoChoices } from "./AutoChoices";
 import type { AutoSkip } from "./AutoSkip";
 import type { AutoYield } from "./AutoYield";
+import type { ChatGif } from "./ChatGif";
+import type { ChatWho } from "./ChatWho";
 import type { DecisionId } from "./DecisionId";
 import type { FullControlMode } from "./FullControlMode";
 import type { ManualAction } from "./ManualAction";
@@ -11,6 +13,7 @@ import type { OpeningAdvice } from "./OpeningAdvice";
 import type { PlayerId } from "./PlayerId";
 import type { Step } from "./Step";
 import type { StopSide } from "./StopSide";
+import type { WatchSide } from "./WatchSide";
 import type { YieldUntil } from "./YieldUntil";
 
 /**
@@ -33,7 +36,20 @@ name: string,
  * Whether the client is a phone, for the anonymous sums of how long choices take; left out by a client that
  * does not say.
  */
-phone?: boolean, } | { "type": "Ready" } | { "type": "NotReady" } | { "type": "Answer", 
+phone?: boolean, 
+/**
+ * The side a spectator watches from, so the first snapshot is already the right one; left out for the
+ * first player's who shows their hand. Means nothing for a seat.
+ */
+side?: WatchSide, } | { "type": "WatchFrom", 
+/**
+ * The side to watch from.
+ */
+side: WatchSide, } | { "type": "HideHand", 
+/**
+ * Whether spectators see card backs.
+ */
+on: boolean, } | { "type": "Ready" } | { "type": "NotReady" } | { "type": "Answer", 
 /**
  * The decision being answered.
  */
@@ -53,7 +69,36 @@ answer: Answer, } | { "type": "Chat",
 /**
  * The text.
  */
-text: string, } | { "type": "Consult", 
+text: string, 
+/**
+ * Whom the writer picked from the list of names, to tell two people of one name apart; the server reads the
+ * `@name`s in the text itself.
+ */
+calls?: Array<ChatWho>, } | { "type": "ChatGif", 
+/**
+ * The GIF.
+ */
+gif: ChatGif, } | { "type": "ChatReact", 
+/**
+ * The line's number.
+ */
+line: number, 
+/**
+ * One emoji.
+ */
+emoji: string, 
+/**
+ * Whether it is put there or taken away.
+ */
+on: boolean, } | { "type": "TableReact", 
+/**
+ * One emoji.
+ */
+emoji: string, 
+/**
+ * The spell or ability on the stack it is about; one that is not there any more is left out.
+ */
+about?: ObjectId, } | { "type": "Consult", 
 /**
  * The teammate advised.
  */

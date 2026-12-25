@@ -100,7 +100,12 @@ impl Script<'_> {
         if Self::fields(matches, &["subject", "selector"]).is_none() {
             return Vec::new();
         }
-        let mut starts = Self::places(self.object(&matches["subject"], place));
+        // "It" is what was played or cast; the card itself goes by its name.
+        let mut starts: Vec<Place> = if matches["subject"] == "This" {
+            self.lit(place, "~").into_iter().collect()
+        } else {
+            Self::places(self.object(&matches["subject"], place))
+        };
         if matches["subject"] == "Triggering" {
             starts.extend(self.lit(place, "it"));
         }

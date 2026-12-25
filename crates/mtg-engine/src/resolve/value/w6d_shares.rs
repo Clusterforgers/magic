@@ -5,6 +5,7 @@
 use crate::zones::Zone;
 use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_core::card::{CardType, Subtype};
+use mtg_core::color::Color;
 use mtg_core::ids::ObjectId;
 use mtg_core::mana::ManaSymbol;
 
@@ -145,6 +146,22 @@ impl Scope<'_> {
             .filter_map(|other| self.seen(other))
             .filter_map(|seen| w6d_name(&seen))
             .collect())
+    }
+
+    /// The colors of the objects the reference names, as they are or as they last existed, each once.
+    pub(crate) fn clread22_colors_of(&self, named: &Ref) -> Result<Vec<Color>, ResolveError> {
+        let mut colors = Vec::new();
+        for object in self.objects(named)? {
+            let Some(seen) = self.seen(object) else {
+                continue;
+            };
+            for color in seen.chars.colors.iter() {
+                if !colors.contains(&color) {
+                    colors.push(color);
+                }
+            }
+        }
+        Ok(colors)
     }
 
     /// Whether the object has the name of one of the objects the reference names.

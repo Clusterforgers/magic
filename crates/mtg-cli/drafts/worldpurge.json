@@ -33,7 +33,8 @@
                     }
                   ]
                 }
-              }
+              },
+              { "LoseUnspentMana": { "who": "EachPlayer" } }
             ]
           }
         }

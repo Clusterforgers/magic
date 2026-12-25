@@ -1,4 +1,5 @@
 // Goal: of everything that changes the play store, exactly the batches the session applies are taken for play and hand their game before and after and their events to the decoration layer, while a snapshot (first, resync, repeated or from the past), a gap, a decision, a chat line, a lost connection and a batch that changes no view are never animated.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import { LOG_LIMIT } from '@/play/store'
 import type { PlayState } from '@/play/store'
@@ -156,7 +157,7 @@ describe('what is not a batch', () => {
 
   it.each<[string, (h: ReturnType<typeof watch>['h']) => void]>([
     ['a decision arriving', (h) => h.deliver(priorityDecision(1))],
-    ['a chat line', (h) => h.deliver({ type: 'Chat', from: FOE, text: 'good game' })],
+    ['a chat line', (h) => h.deliver(chatLine(FOE, 'good game'))],
     ['a lost connection', (h) => h.net.last.fail()],
   ])('is not %s', (_name, act) => {
     const { h, seen, steps } = watch()
@@ -211,7 +212,7 @@ describe('watching the store', () => {
       state: { ...miniView(), players: miniView().players.map((p) => ({ ...p, life: 7 })) },
     })
     h.deliver(priorityDecision(1))
-    h.deliver({ type: 'Chat', from: FOE, text: 'hi' })
+    h.deliver(chatLine(FOE, 'hi'))
     const state = fx.store.getState()
     expect(state.objects.size + state.seats.size + state.ghosts.size).toBe(0)
   })

@@ -1,7 +1,7 @@
 {
   "oracle_id": "4fd061f2-7269-4eea-bc7c-95a123893efa",
   "name": "Curse of Surveillance",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Curse of Surveillance",
@@ -9,9 +9,29 @@
       "abilities": [
         { "Keyword": { "EnchantPlayer": {} } },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 15, "end": 184 }
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Upkeep", "whose": "AttachedPlayer" } },
+            "targets": [
+              {
+                "what": {
+                  "PlayerAmong": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": { "Not": { "Among": "AttachedPlayer" } }
+                    }
+                  }
+                },
+                "bounds": { "min": 0, "max": { "Players": "EachPlayer" } }
+              }
+            ],
+            "effects": [
+              {
+                "Draw": {
+                  "who": { "Target": 0 },
+                  "count": { "Count": [{ "Subtype": "Curse" }, { "AttachedTo": "AttachedPlayer" }] }
+                }
+              }
+            ]
           }
         }
       ]

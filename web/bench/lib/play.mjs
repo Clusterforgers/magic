@@ -123,6 +123,18 @@ export function rooms(browser) {
   }
 }
 
+/** The address of an invite: Bo made a game for two on the real server and waits in its lobby. */
+async function invitation(servers) {
+  const seats = [{ name: 'Bo', deck: 'mono-green' }, { name: 'Seat 2' }]
+  const made = await fetch(`${servers.server}/api/games`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ format: 'normal', visibility: 'invite', held: 1, seats }),
+  })
+  if (!made.ok) throw new Error(`no game to be invited to: ${await made.text()}`)
+  return `/join/${(await made.json()).code}`
+}
+
 /** Opens the flow's start on `servers` in `room` and returns the page, ready to be pressed. */
 export async function open(room, servers, flow, size) {
   const context = await room(servers, size)
@@ -130,6 +142,12 @@ export async function open(room, servers, flow, size) {
   const seen = { answers: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
   const world = flow.account === undefined ? null : account(flow.account)
   if (world !== null) await answerFrom(page, world)
+  if (flow.remembers !== undefined)
+    // What the browser kept from the last visit; both versions read the same keys.
+    await page.addInitScript((kept) => {
+      for (const [key, value] of Object.entries(kept))
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value))
+    }, flow.remembers)
   page.on('pageerror', (error) => seen.errors.push(error.message))
   const heard = (socket) => {
     socket.on('framesent', ({ payload }) => {
@@ -152,7 +170,7 @@ export async function open(room, servers, flow, size) {
     seen.across = game.across
     if (flow.watch === true) {
       // The watcher holds no seat; the bench server has no accounts, so the page watches through your seat (`bridge`).
-      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket))
+      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket, game.across))
       await page.goto(game.watch)
       await page.locator('[data-region="table"], [data-seat]').first().waitFor({ timeout: 15_000 })
     } else {
@@ -160,7 +178,8 @@ export async function open(room, servers, flow, size) {
       await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
     }
   } else {
-    await page.goto(`${flow.dev === true ? servers.dev : servers.web}${flow.path}`)
+    const path = flow.invited === true ? await invitation(servers) : flow.path
+    await page.goto(`${flow.dev === true ? servers.dev : servers.web}${path}`)
   }
   if (flow.before !== undefined) {
     // What the player did before the flow starts; none of it is measured.

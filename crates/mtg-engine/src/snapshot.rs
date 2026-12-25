@@ -125,6 +125,15 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub attacking: Option<crate::combat::AttackTarget>,
+    /// Whether it was blocking (CR 509.1g): "if it was blocking" reads it after it has left.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub blocking: bool,
+    /// Whether it was the only attacking or the only blocking creature (CR 506.5): "if it was attacking or blocking
+    /// alone" reads it after it has left.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub alone: bool,
     /// What it chose as it entered or since (a chosen type, player, color or name), which "the chosen ..." reads after
     /// it has left (CR 608.2h, 113.7a); absent when it chose nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -207,6 +216,8 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
             .iter()
             .find(|attacker| attacker.object() == id)
             .map(crate::combat::Attacker::target),
+        blocking: state.combat().is_blocking(id),
+        alone: state.combat().is_attacking_alone(id) || state.combat().is_blocking_alone(id),
         chosen: object
             .permanent()
             .and_then(crate::object::PermanentState::chosen)

@@ -8,9 +8,11 @@ use std::sync::Arc;
 
 use mtg_core::ids::PlayerId;
 use mtg_db::{DraftKey, MAX_NOTE_CHARS, ReadRepo, Verdict};
+use mtg_engine::GameSetup;
 use mtg_engine::state::GameResult;
 use mtg_import::ids::OracleId;
 
+use crate::films::Films;
 use crate::game_id::GameId;
 use crate::images::Warmer;
 use crate::recipe::CardArt;
@@ -36,6 +38,8 @@ pub(crate) struct Recorder {
     reads: Arc<BTreeMap<String, String>>,
     /// Told the game's id once its end is written.
     ended: Option<tokio::sync::broadcast::Sender<GameId>>,
+    /// Makes the film of the game once it has ended; none without a database.
+    films: Option<Arc<Films>>,
 }
 
 impl Recorder {
@@ -57,6 +61,7 @@ impl Recorder {
             verdicts: None,
             reads: Arc::default(),
             ended: None,
+            films: None,
         }
     }
 
@@ -64,6 +69,13 @@ impl Recorder {
     #[must_use]
     pub(crate) fn with_ended(mut self, ended: tokio::sync::broadcast::Sender<GameId>) -> Recorder {
         self.ended = Some(ended);
+        self
+    }
+
+    /// The same recorder that has the game filmed by `films` once it has ended.
+    #[must_use]
+    pub(crate) fn with_films(mut self, films: Option<Arc<Films>>) -> Recorder {
+        self.films = films;
         self
     }
 
@@ -144,6 +156,13 @@ impl Recorder {
         }
     }
 
+    /// Notes whether `seat` keeps its hand from spectators, which a restart must not forget.
+    pub(crate) async fn hides_hand(&self, seat: PlayerId, on: bool) {
+        if let Err(error) = self.records.set_hides_hand(self.game, seat, on).await {
+            tracing::warn!(game = %self.game, %error, "could not record whether a seat hides its hand");
+        }
+    }
+
     /// Forgets that `seat` ever joined, for a seat given up in the lobby that somebody else may take.
     pub(crate) fn forget(&mut self, seat: PlayerId) {
         if let Some(flag) = self.joined.get_mut(seat.index()) {
@@ -178,14 +197,17 @@ impl Recorder {
         }
     }
 
-    /// Notes how the game ended.
-    pub(crate) async fn finished(&self, result: GameResult) {
+    /// Notes how the game played under `setup` ended.
+    pub(crate) async fn finished(&self, result: GameResult, setup: &GameSetup) {
         if let Err(error) = self.records.mark_finished(self.game, result).await {
             tracing::warn!(game = %self.game, %error, "could not record the game ending");
         }
         if let Some(ended) = &self.ended {
             // Nobody listening is no error.
             let _ = ended.send(self.game);
+        }
+        if let Some(films) = &self.films {
+            films.ended(self.game, setup.clone());
         }
     }
 }

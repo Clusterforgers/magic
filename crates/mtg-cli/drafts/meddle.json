@@ -19,7 +19,11 @@
                       "selector": ["SingleTarget", { "Targeting": [{ "Type": "Creature" }] }]
                     }
                   },
-                  "then": [{ "ChangeTargets": { "what": { "Target": 0 }, "to": "Another" } }]
+                  "then": [
+                    {
+                      "ChangeTargets": { "what": { "Target": 0 }, "to": "Clread22AnotherCreature" }
+                    }
+                  ]
                 }
               }
             ]

@@ -10,6 +10,7 @@ import { PageShell } from '@/components/PageShell'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useGame, usePlay } from '@/features/game/gameContext'
+import { LobbyChat } from '@/features/chat/LobbyChat'
 import { cn } from '@/lib/utils'
 import { delvesApi } from '@/net/delves'
 import type { DelvesApi } from '@/net/delves'
@@ -71,6 +72,7 @@ export function FightLobby({ delve, client = delvesApi }: { delve: string; clien
     <PageShell width="wide" className="grid gap-4 sm:py-6">
       <BossIntro view={view} content={content}>
         <div data-slot="fight-ready" className="grid gap-2">
+          {people > 1 ? <LobbyChat /> : null}
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="lg"

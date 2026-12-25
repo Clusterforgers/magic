@@ -258,6 +258,38 @@ describe('Save', () => {
   })
 })
 
+describe('Save beside the search, for a screen that shows one pane', () => {
+  const save = () => document.querySelector<HTMLElement>('[data-slot="search-save"]') as HTMLElement
+  const toSearch = async () => {
+    const view = await renderBuilder()
+    await view.user.click(screen.getByRole('button', { name: 'Search' }))
+    return view
+  }
+
+  it('saves an added card without the way to the deck, and rests while nothing changed', async () => {
+    const { user, decks } = await toSearch()
+    expect(save()).toHaveTextContent('Saved')
+    await user.click(save())
+    expect(decks.updated).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
+    expect(save()).toHaveAccessibleName('Save the deck')
+    await user.click(save())
+    await waitFor(() => expect(save()).toHaveTextContent('Saved'))
+    expect(decks.updated).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows the deck and the reason when it cannot be saved, and stands only beside the search', async () => {
+    const { user, decks } = await toSearch()
+    await user.clear(pane().getByRole('textbox', { name: 'Deck name' }))
+    await user.click(save())
+    expect(screen.getByRole('button', { name: /^Deck/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(pane().getByText('Enter a name for the deck.')).toBeInTheDocument()
+    expect(decks.updated).toEqual([])
+    expect(save()).toBeNull()
+  })
+})
+
 describe('leaving the page', () => {
   const leave = (): Event => {
     const event = new Event('beforeunload', { cancelable: true })

@@ -2,8 +2,8 @@
 import { sharesTurn, winningSeats } from '@/lib/teams'
 import type { PlayState } from '@/play/store'
 
-/** A short sound: the viewer's turn began, a decision waits for the viewer, or the viewer won. */
-export type SoundCue = 'turn' | 'decision' | 'won'
+/** A short sound: the viewer's turn began, a decision waits for the viewer, the viewer won, or a chat line calls them. */
+export type SoundCue = 'turn' | 'decision' | 'won' | 'called'
 
 /**
  * The cue for the change from `prev` to `next`, or null. At most one plays per change, the strongest first: a win, then

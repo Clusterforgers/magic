@@ -1,4 +1,5 @@
 // Goal: every server error gets its documented reaction (a notice, a Resync or a stop), and frames the session cannot read never stop it or change the game.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import { MAX_FRAME_CHARS } from '@/net/parse'
 import type { ConnectionStatus } from '@/net/socket'
@@ -106,8 +107,8 @@ describe('frames the session cannot read', () => {
       expect(after.view).toBe(before.view)
       expect(h.sentTypes()).toEqual(['Join'])
       expect(h.timers.pending()).toEqual([])
-      h.deliver({ type: 'Chat', from: 1, text: 'still here' })
-      expect(h.state().chat).toEqual([{ from: 1, text: 'still here' }])
+      h.deliver(chatLine(1, 'still here'))
+      expect(h.state().chat).toMatchObject([{ from: 1, text: 'still here' }])
     },
   )
 

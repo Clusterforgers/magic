@@ -34,7 +34,8 @@
                           { "SetTypes": ["Artifact", "Creature"] },
                           { "SetCreatureTypes": ["Construct"] },
                           { "AddKeyword": "Flying" },
-                          { "AddKeyword": { "Ward": "{1}" } }
+                          { "AddKeyword": { "Ward": "{1}" } },
+                          { "R2051RemoveSubtype": "Equipment" }
                         ],
                         "duration": "Forever"
                       }

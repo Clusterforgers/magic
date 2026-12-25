@@ -65,6 +65,7 @@ End-to-end suites, in `crates/mtg-server/tests/it/` unless named otherwise.
 | Area | Suite |
 | --- | --- |
 | Free-for-all Commander at 2 to 6 seats: lobby to result, handicaps, dropped sockets, spectators, record and replay | `pg_ffa_games.rs` |
+| Replays: a film as every seat saw it, stored at the end, made later from an older log, served from every format | `films/shoot.rs`, `pg_films.rs`, `mtg-protocol` `film_types.rs` |
 | Two-Headed Giant and 2v2/3v3 Commander: teams, turn order, shared life and loss, the team result | `pg_team_games.rs` |
 | Bot tables at every level, free-for-all and teams | `bot_seats.rs`, `pg_bot_seats.rs` |
 | Tournaments: sign-up, pairings, results, corrections, byes, drops, tiebreakers, elimination, team matches | `pg_tournaments.rs`, `src/tournaments/pairing.rs` |

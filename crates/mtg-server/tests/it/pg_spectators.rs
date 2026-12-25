@@ -1,10 +1,18 @@
-//! Goal: any signed-in user watches any running game, public or invite, through `GET /ws/{game}/watch`: the socket holds no seat, is welcomed as the spectator viewer and gets the spectator's snapshot (no hand listed), batches and result, never changes the game (a message is refused, a resync reconnects); the seats are told how many watch as it changes and on joining; nobody signed out, no unknown game and no game not yet started is watched; and the game browser lists running games of either visibility as running after the public lobbies, to signed-in visitors only.
+//! Goal: any signed-in user watches any running game, public or invite, through `GET /ws/{game}/watch`: the socket holds no seat, is welcomed as the spectator viewer and gets the snapshot of a side (that player's hand listed and no other), batches and result, never changes the game (every message but talk is refused, a resync reconnects); the seats are told how many watch as it changes and on joining; nobody signed out, no unknown game and no game not yet started is watched; and the game browser lists running games of either visibility as running after the public lobbies, to signed-in visitors only.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
 
-use mtg_core::ids::PlayerId;
-use mtg_protocol::{ClientMessage, ErrorCode, ServerMessage};
+use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::Answer;
+use mtg_engine::decision::PriorityAction;
+use mtg_engine::manual::{ManualAction, ManualRoll};
+use mtg_engine::tm1d_consult::OpeningAdvice;
+use mtg_engine::turn::Step;
+use mtg_protocol::{
+    AutoChoices, AutoSkip, AutoYield, ClientMessage, DecisionId, ErrorCode, FullControlMode,
+    ServerMessage, StopSide, YieldUntil,
+};
 use mtg_server::{GameHandle, migrate};
 use net::{
     Browser, PASSWORD, TestServer, WsClient, bot_config, create_game, open, refused_at, register,
@@ -61,11 +69,20 @@ async fn spectator(server: &TestServer, game: &str, browser: &Browser) -> WsClie
         PlayerId(2),
         "the spectator viewer, no seat"
     );
+    assert!(matches!(
+        client.message().await,
+        ServerMessage::Watching { side: Some(side), .. } if side == PlayerId(0)
+    ));
     match client.message().await {
         ServerMessage::Snapshot { state, .. } => {
             assert!(state.table.spectator);
             for player in &state.table.players {
-                assert_eq!(player.hand.cards, None, "no hand is listed for a spectator");
+                let beside = player.seat == PlayerId(0);
+                assert_eq!(
+                    player.hand.cards.is_some(),
+                    beside,
+                    "the hand of its side only"
+                );
             }
         }
         other => panic!("expected a snapshot, got {other:?}"),
@@ -80,10 +97,78 @@ async fn seated(server: &TestServer, game: &str, token: &str) -> WsClient {
     client
 }
 
+/// One of every message a client can send once it joined, without the ones that talk and `Resync`.
+fn every_request_of_a_seat() -> Vec<ClientMessage> {
+    let yields = AutoYield {
+        name: "Soul Warden".into(),
+        text: "gain".into(),
+    };
+    let rule = AutoSkip::Answer {
+        ability: yields.clone(),
+        yes: true,
+    };
+    vec![
+        ClientMessage::Concede,
+        ClientMessage::Ready,
+        ClientMessage::NotReady,
+        ClientMessage::Answer {
+            decision: DecisionId(1),
+            answer: Answer::Priority(PriorityAction::Pass),
+        },
+        ClientMessage::Preview {
+            decision: DecisionId(1),
+            answer: Answer::Priority(PriorityAction::Pass),
+        },
+        ClientMessage::Consult {
+            to: PlayerId(0),
+            advice: OpeningAdvice::Bottom(Vec::new()),
+        },
+        ClientMessage::Manual {
+            action: ManualAction::Roll {
+                kind: ManualRoll::Coin {},
+            },
+        },
+        ClientMessage::AutoPass { enabled: false },
+        ClientMessage::Yield {
+            until: YieldUntil::EndOfTurn,
+        },
+        ClientMessage::CancelYield,
+        ClientMessage::TakeBack,
+        ClientMessage::TakeBackVote { approve: true },
+        ClientMessage::GoBack,
+        ClientMessage::GoBackVote { approve: true },
+        ClientMessage::CancelGoBack,
+        ClientMessage::SetStop {
+            side: StopSide::Own,
+            step: Step::Upkeep,
+            on: true,
+            keep: true,
+        },
+        ClientMessage::FullControl {
+            mode: FullControlMode::Held,
+        },
+        ClientMessage::EndTurnByHand { on: true },
+        ClientMessage::AutoChoices {
+            choices: AutoChoices::default(),
+        },
+        ClientMessage::AutoYield {
+            object: ObjectId(1),
+        },
+        ClientMessage::ClearAutoYield {
+            ability: yields.clone(),
+        },
+        ClientMessage::LoadAutoYields {
+            yields: vec![yields],
+        },
+        ClientMessage::AutoSkip { rule: rule.clone() },
+        ClientMessage::CancelAutoSkip { rule },
+    ]
+}
+
 /// Reads until the next spectator count.
 async fn count_of(client: &mut WsClient) -> u32 {
     loop {
-        if let ServerMessage::Spectators { count } = client.message().await {
+        if let ServerMessage::Spectators { count, .. } = client.message().await {
             return count;
         }
     }
@@ -112,6 +197,7 @@ async fn a_signed_in_stranger_watches_an_invite_game_to_its_end(pool: PgPool) {
         .await
         .unwrap();
     let mut batch = false;
+    let mut told = false;
     loop {
         match watching.message().await {
             ServerMessage::Events(events) => {
@@ -119,21 +205,25 @@ async fn a_signed_in_stranger_watches_an_invite_game_to_its_end(pool: PgPool) {
                 batch = true;
             }
             ServerMessage::GameOver { .. } => break,
-            ServerMessage::Spectators { .. } => panic!("a spectator is never told the count"),
+            ServerMessage::Spectators { count, watchers } => {
+                assert_eq!((count, watchers[0].name.as_str()), (1, "eve"));
+                told = true;
+            }
             _ => {}
         }
     }
     assert!(batch, "the concession reached the spectator as a batch");
+    assert!(told, "a spectator hears who watches, itself among them");
 }
 
 #[sqlx::test(migrations = false)]
-async fn a_spectator_changes_nothing_and_a_resync_reconnects(pool: PgPool) {
+async fn a_spectator_can_only_talk_and_a_resync_reconnects(pool: PgPool) {
     let server = start(&pool).await;
     let (game, _, handle) = game(&server, "public", true).await;
     let before = handle.status().await.unwrap();
     let eve = register(server.addr, "eve", PASSWORD).await;
     let mut watching = spectator(&server, &game, &eve).await;
-    for message in [ClientMessage::Concede, ClientMessage::Ready] {
+    for message in every_request_of_a_seat() {
         watching.send(&message).await;
         loop {
             match watching.message().await {
@@ -141,9 +231,50 @@ async fn a_spectator_changes_nothing_and_a_resync_reconnects(pool: PgPool) {
                     assert_eq!(code, ErrorCode::BadMessage);
                     break;
                 }
-                ServerMessage::Deciding { .. } => {}
+                ServerMessage::Deciding { .. }
+                | ServerMessage::ChatRoom { .. }
+                | ServerMessage::Spectators { .. } => {}
                 other => panic!("expected the refusal, got {other:?}"),
             }
+        }
+    }
+    watching
+        .send(&ClientMessage::Chat {
+            text: "gl".into(),
+            calls: vec![],
+        })
+        .await;
+    loop {
+        if let ServerMessage::Chat(line) = watching.message().await {
+            assert_eq!((line.text.as_str(), line.by.name.as_str()), ("gl", "eve"));
+            assert_eq!(line.from, PlayerId(2), "a spectator speaks for no seat");
+            break;
+        }
+    }
+    let wow = ClientMessage::TableReact {
+        emoji: "😮".into(),
+        about: None,
+    };
+    watching.send(&wow).await;
+    loop {
+        if let ServerMessage::TableReacted { by, .. } = watching.message().await {
+            assert_eq!(by.name, "eve");
+            break;
+        }
+    }
+    let gif = mtg_protocol::chat::ChatGif {
+        id: "cat".into(),
+        url: "https://static.klipy.com/cat.gif".into(),
+        width: 1,
+        height: 1,
+        title: String::new(),
+    };
+    watching.send(&ClientMessage::ChatGif { gif }).await;
+    loop {
+        if let ServerMessage::ChatRefused { reason } = watching.message().await {
+            let none = mtg_protocol::chat::ChatRefusal::NoSuchGif;
+            assert_eq!(reason, none, "this server has no key");
+            break;
         }
     }
     let after = handle.status().await.unwrap();

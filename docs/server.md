@@ -7,8 +7,8 @@ The `mtg-server` crate: one actor per game behind an axum REST and WebSocket tra
 - `spawn_game(id, setup, store)` starts a game in its lobby and `resume_game(store, id, setup)` rebuilds one from its log; both return a cheap-clone `GameHandle`. `status()` carries the state hash, for tests and admin views only.
 - One task per game owns the `Engine`, the `EventStore` and a bounded queue per seat; a full or closed queue drops that client, which reconnects for a snapshot, so the actor never waits. The transport maps a credential to one seat and the actor trusts it.
 - A step checks the seat, the `DecisionId` and legality, applies the answer, projects for the connected seats, appends to the store, then sends the events, the next `Decision` (to its seat only) and `GameOver`. A store or projection failure restores the engine from its `Checkpoint` and answers `Error{Internal}` without details.
-- Snapshots and batches are built per `PlayerId`. The spectator viewer (`Seats::spectator`, the number of seats) gets `StateView::for_spectator`; while one watches, each batch is projected once and queued to every spectator (`Seats::watch`). A spectator is no seat: never in `connected`, no clock.
-- The lobby has no engine until every seat has sent `Ready` (not stored; it outlives a connection). The last `Ready` creates the engine and broadcasts the opening events from seq 0; on failure a repeated `Ready` retries. Chat (at most 500 characters) goes to the connected seats and is not stored.
+- Snapshots and batches are built per `PlayerId`. Each side somebody watches from (`Seats::followed`) is one more `Viewer`: a batch is projected once for it and queued to everyone there (`Seats::send_followers`). A spectator is no seat: never in `connected`, no clock.
+- The lobby has no engine until every seat has sent `Ready` (not stored; it outlives a connection). The last `Ready` creates the engine and broadcasts the opening events from seq 0; on failure a repeated `Ready` retries. Chat (`talk.rs`) goes to every connected seat and spectator and is not stored.
 - The roster (`ServerMessage::Lobby`) lists every seat after each change; an open seat has an empty name, is not ready and blocks the start.
 - `Presence` (`presence.rs`) goes to the other connected seats after each change; never stored or hashed. `Deciding` (`Running::deciding_news`) is broadcast when the pending decisions (a held-back dwell as `Priority`) differ from what the table was last told; a joining client hears it after its snapshot.
 - A game from a recipe keeps one deck per seat in the lobby (`SeatDecks`, Choosing a deck): `Ready` from a seat without one is `Error{BadMessage}` to that seat. A bare setup (`Registry::register`, `spawn_game`) needs no decks.
@@ -26,7 +26,7 @@ Nothing whose time depends on a card, a deck or a game runs on the runtime's wor
 | Resume and the rebuild after a lost log or a given-up work | Game pool, with four times the limit (`RESUME_LIMITS`) |
 | Bot answers | Blocking threads under the thinking slots (`Thinkers`), each with a deadline |
 | Deck checks and lists, precon index and pages, card libraries, reads, the end of a Delves fight, counting an ended game | Blocking threads (`cards::off_runtime`) |
-| Replays | Threads of their own (`ReplayBuild`) |
+| Films of ended games | A thread of its own each, one at a time (`films/shoot.rs`) |
 | Recipes, fingerprints and format checks when a game is made or loaded, Delves folds | Runtime workers: one pass over the deck or the run, with no words and no search |
 
 - The loop of a game (`table::play`) stays on the runtime and does one task at a time: a command, a clock that ran out, a held-back manual action, clients that left. The actor goes to the pool whole, as a future; each poll takes one of the pool's slots (`MTG_GAME_THREADS`, handed out in the order games ask) and runs on a blocking thread. A wait for the database holds no slot.
@@ -75,6 +75,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 | Events (`append`, `rewind`) | does not wait | the last moves; the game resumes before them |
 | Lobby decks and teams, the start (`set_start`, `mark_running`), a seat's first join | does not wait | the change; boot repairs a status behind its log |
 | The server's own `wrong` verdict | does not wait | the verdict; the next failure writes it again |
+| The film of an ended game | does not wait | the film; the next start makes it again |
 | The result (`mark_finished`), an end by an admin, a failure | waits | nothing; every event before it is on the disk with it |
 | A new game, a seat taken or left, accounts, decks, a player's verdicts | waits | nothing |
 
@@ -134,7 +135,7 @@ Limits per socket: `Join` within 10 s; frames and messages of 64 KiB; a burst of
 
 - `seats.user_id` is unique per game. A signed-in create binds seat 0 to the creator and the first signed-in join through an unbound seat's link binds that seat. One guarded `UPDATE` decides (`Registry::bind_seat`), so a bound seat never changes hands; a failed binding is logged and never stops the join. Old links keep working, and another account using a bound seat's token plays like a guest.
 - `GET /ws/{game}` answers, after the origin check, 404 for a non-id, 503 `accounts_unavailable`, 401 `unauthenticated`, then one 404 for an unknown game and for a game the user holds no seat in.
-- `GET /api/me/games` lists the user's `lobby`, `running`, `finished` and `failed` games, newest first, at most 100, with each seat's `team` so a team's win reads as won for each member, and the name of the user's own `deck` (a deck drawn at random or a built-in one only once the game has started). A failed game shows its `failure_reason` to its seat holders only.
+- `GET /api/me/games` lists the user's `lobby`, `running`, `finished` and `failed` games, newest first, at most 100, with each seat's `team` so a team's win reads as won for each member, and the name of the user's own `deck` (a deck drawn at random or a built-in one only once the game has started). A failed game shows its `failure_reason` to its seat holders only. `replay` says that a finished one can be watched again.
 - `DELETE /api/me/games/{id}` hides a failed game from the user's list (204) by marking their seat `hidden`; anything else is 404.
 
 ## Open games
@@ -154,9 +155,11 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 
 ### Spectators
 
-- Any signed-in user watches any running game through `GET /ws/{game}/watch` (no permission or link); no session is 401, an unknown game 404 (`Registry::authenticate_spectator`); an unstarted game closes with 1001.
-- `Welcome.player` is the spectator viewer, then a snapshot of public information only. A message is `Error{BadMessage}`; `Resync` closes with 1013 so the client reconnects.
-- Seats hear `Spectators {count}` when the count changes (`Seats::spectator_news`) and on joining while some watch.
+- Any signed-in user watches any running game through `GET /ws/{game}/watch` (no permission or link); no session is 401, an unknown game 404 (`Registry::authenticate_spectator`); an unstarted game closes with 1001. An account that holds or held a seat (`seats.user_id`, `game_holders`) is `table_only`; one that sits down while it watches becomes so at once (`Registry::note_holder`).
+- `Welcome.player` is the spectator viewer, then `Watching` and the snapshot from that side. `WatchFrom` moves it; a message of the talk (`Chat`, `ChatGif`, `ChatReact`, `TableReact`) goes to the chat; any other is `Error{BadMessage}`; `Resync` closes with 1013 so the client reconnects.
+- Seats and spectators hear `Spectators {count, watchers}` when who watches or from where changes (`Seats::spectator_news`) and on joining while some watch.
+- `HideHand` marks the hand in the shared `Seats` before the actor gets the message; a batch or view made for a viewer that no longer holds is dropped, and `GameActor::show_watchers` sends a new snapshot to each spectator whose view changed. `seats.hides_hand` keeps it for a restart; `users.show_hand` (`GET`/`PUT /api/me/watching`) is what a seat the account takes starts with.
+- The talk (`Room`, `talk.rs`, [chat.md](chat.md)) keeps the last `KEPT_CHAT_LINES` (100) in the actor and sends them to whoever joins (`ChatRoom`). A spectator has one number per account and game, which their lines name (`ChatWho::Watcher`); two tabs of one account are one person. `Spectators` is the one list of who watches: it carries that number, and `sees_hands` once the account has sat on a player's side (`Seats::watcher_sees_hands`), which every line and reaction of theirs carries too. It stays when they move, leave or the player hides, and is set beside a player who hides as well, so it tells nobody who does. `ChatRefused` goes to the sender alone: `LINES_AT_ONCE` (5) in `LIMIT_WINDOW` (5 s).
 - `GET /api/lobbies` lists, to a signed-in visitor only, the running games of either visibility after the lobbies, each `running: true` (`Registry::running`); the answer varies by `Cookie`.
 
 ### Tutorial table
@@ -176,10 +179,13 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 
 ### Replays
 
-- `GET /api/games/{id}/replay?seat=N&page=P` (`Registry::replay`) answers a `finished` recorded game as one page of `Replay {seat, viewer, names, result, total, first, steps}`; it needs a session (401; 503 without accounts); a non-number is 400; an unknown or unfinished game, a missing seat or page, and a server without records are one 404. The game is rebuilt from recipe and log as a resume does.
+- `GET /api/games/{id}/replay?seat=N&page=P` (`Registry::replay`) answers a `finished` recorded game as one page of `Replay {seat, viewer, names, result, total, first, steps}`; it needs a session (401; 503 without accounts); a non-number is 400; an unknown or unfinished game, a missing seat or page, and a server without records are one 404. `seat=table` shows the table without any hand.
+- `GET /api/games/{id}/replay/head` (`Registry::replay_head`) answers a `ReplayHead`: where each turn begins, each seat's life where it changed, the moments, the source and why the replay stops early. It is refused as a page is.
+- Both read the game's film (`game_films`, `game_film_pages`; [replays.md](replays.md)): the steps as every seat saw them, stored as the game ends, so neither cards nor rules nor the log are asked. A game without a film is filmed when first asked for, else by a job after the start; one of which nothing folds is a 404 and `MyGame.replay` is left out.
 - A finished game hides nothing from its own seat's view: any signed-in account gets any seat's steps as that seat saw them (`viewer`), never another seat's hidden cards. Without `seat` the steps are the asker's own seat's, else the first seat's.
 - `replay::cut` ends a step where a player gets priority after an event that is not bookkeeping, so every step shows a change. `StepProjector` projects each step with `project_events`'s rules, folding into the viewer's final view exactly as the live batches did.
-- A seat's replay is built once in the background (`ReplayBuild`): pages of `PAGE_STEPS` (50), as JSON, by up to four threads; a page is answered as soon as it is built. `ReplayCache` keeps builds per game and seat, least recently asked dropped past 64 MiB.
+- A page holds `PAGE_STEPS` (50) steps and is stored compressed; one of an older format is brought up to today's as it is served (`film::page_of_today`).
+- The films are derived from the log: a deleted `game_films` row is made again after the next start or when asked for, as `Rebuilt` if a card of its decks changed since.
 
 ### Game browser endpoints
 
@@ -311,11 +317,23 @@ Public and read-only (`card_api.rs`). `GET /api/cards` searches deck cards (neve
 - Facts read once stay in memory (at most 5,000 games); who sat where, usernames and the sharing switch (`users.show_stats`) are read for every request, so a switch or a removed account counts at once.
 - 401 without a session, 404 for an account that is not to be seen and for one that does not exist, 429 past `AttemptLimits::stats_requests_per_user`, 503 without a database.
 
+### Feedback
+
+`feedback.rs` (routes), `feedback/text.rs` (cleaning), `feedback/marks.rs` ("Look closer") and `feedback/store.rs` (`FeedbackRepo`); the design is [feedback.md](feedback.md), the bodies are in `mtg_protocol::rest::feedback`.
+
+- A writer: `GET` and `POST /api/feedback`, `DELETE /api/feedback/{id}`, `GET /api/feedback/planned`, `PUT` and `DELETE /api/feedback/planned/{id}/me-too`. An admin: `GET /api/admin/feedback` (`state` or `plan`, `kind`, `page`, `before`; 50 a page), `GET /api/admin/feedback/plans`, `POST /api/admin/feedback/{id}/plan`, `/not-now` and `/reopen`, `POST /api/admin/feedback/plans/{id}/done`, `PUT` and `DELETE /api/admin/feedback/closed/{account}` and `/friends/{account}`.
+- Every text passes one pure function: one line of plain text in NFC, at most 3 combining marks on a letter, without control, zero-width, direction, tag and private-use characters; the length counts characters after it. A run of 32 or more hex digits, blanks aside, is refused as a key (`holds_key`).
+- 5 pieces a day and 20 unanswered per account, 500 unanswered in all, counted under one advisory lock; a piece taken back still counts for its day. Requests count per account (`AttemptLimits::feedback_requests_per_user`).
+- Views: `feedback_planned` (title, kind, page, version, count) holds no word of a writer; `feedback_new` holds the friends' new pieces while `feedback_review` says `friends`, which the server writes from `FEEDBACK_REVIEW` at start (`public` until then).
+- Deleting an account deletes its pieces, their words and its "Me too" (`ON DELETE CASCADE`).
+
 ### Fix marks
 
 `fix_marks.rs` and `FixMarkRepo` (`card_fix_marks`): a player marks a card the game does not run whole, or one that misbehaves, as important to fix. Signed-in only; bodies at most 4 KiB.
 
 - One row per account and card; a second `PUT` replaces the note and keeps the time. At most `MAX_FIX_MARKS_PER_USER` (500) per account (409 `fix_mark_limit`; a note on a marked card is always taken), under an advisory lock (`FixMarkRepo::mark_within`). Writes count per account (`AttemptLimits::fix_mark_writes_per_user`).
+- An account reports at most `MAX_FIX_MARKS_PER_DAY` (30) different cards in 24 hours, marks and "Reads wrong" together (429 `fix_mark_day_limit`); an admin has no such limit.
+- `GET /api/admin/card-marks` lists what each account's marks do, the most cards stopped first; `DELETE /api/admin/card-marks/{account}` takes back all its marks and `wrong` verdicts in one transaction (`FixMarkRepo::take_back_all`), so a card nobody else reports plays as it did before. Its `correct` verdicts stay.
 - A note is trimmed, at most `MAX_FIX_NOTE_CHARS` (280), no control character but a line break.
 - No endpoint shows another account's mark. `FixMarkRepo::ranked(limit)` counts accounts per card; `mtg-cli fix-marks` prints it and `check-rules --gaps --marks` weighs gaps by marks.
 - `PUT /api/fix-marks/{oracle_id}` on a card that plays on a draft (`read`, `forge`, `unverified` or proved `partial`) also appends the account's `wrong` verdict, so the card plays by hand from the next game.
@@ -427,6 +445,7 @@ At each priority decision the actor asks the seat, passes for it at once or pass
 - Timer bank (`bank.rs`): three own turns in a row without a reached deadline earn an extension, at most three (`BANK_TURNS`, `BANK_MAX`); a reached deadline restarts the count. At a deadline the seat spends one (`Running::extend`): the deadline moves by `MTG_EXTENSION_SECS`, the decision is resent with its id, every seat gets `Bank`; only an empty bank lets `fall_back` answer. In memory; public in `PlayerView.bank`.
 - Turn time (`turn_time.rs`): each seat's wall time on its own turns, chess-clock style; the opening is no turn and time with nobody connected does not count. Under shared team turns a seat's count runs only while the game waits on that seat. `Running::watch_times` charges after every engine change; the actor stamps `PlayerView.turn_time_ms` and `turn_time_running` at send time. In memory; a resume starts from zero.
 - The clock ignores the mode, runs while the seat is away, stops with any answer and restarts on resume.
+- What came first is done first (`table.rs`, `next_task`): a command carries when it was sent, and one sent once a clock had run out waits until that clock is dealt with, also when the table was busy at the deadline.
 - At the deadline `Running::fall_back` answers through `Running::answer`, all questions of a run asked as one together (`Answer::AsOne`), (a late answer is `StaleDecision`) and logs `clock ran out; the table answered for the seat` with game, seat and kind, never a card. A failed save retries a second later; a decision with no answer stops its clock and waits; a refused fallback concedes the seat.
 - The fallback decides least and shows nothing, from kind and options alone (`pace.rs` tables every kind): a pass; the first cards, option or mode; the lowest number; `Cancel` where a cast is free to take back; only the required attackers and blockers; lethal damage in order; no target; no optional cost; an even division; "No".
 
@@ -479,6 +498,7 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 | `MTG_REGISTRATION` | `open` | `closed` refuses self-registration. |
 | `MTG_ADMIN_USERNAMES` | unset | The admins' usernames, comma-separated (Admin). |
 | `MTG_ADMIN_USERNAME` | unset | One more admin username. |
+| `FEEDBACK_REVIEW` | `friends` | `public` keeps every new piece of feedback from the view `feedback_new` (Feedback). |
 | `MTG_COOKIE_SECURE` | 0 | `1` marks the session cookie `Secure`. |
 | `MTG_TRUSTED_PROXIES` | 0 | Reverse proxies in front, 0 to 16. |
 | `MTG_SEED` | random | A `u64` every game shuffles with; for tests and replays. |
@@ -487,6 +507,7 @@ Blank values count as unset; any other malformed value refuses to start (`Config
 | `DATABASE_URL` | unset | Postgres URL, never logged; unset keeps games in memory without accounts. `.cargo/config.toml` defaults it to the local database. |
 | `MTG_IMAGE_CACHE` | `$XDG_CACHE_HOME/mtg-server/images` | Picture cache directory (else `~/.cache/mtg-server/images`). |
 | `MTG_IMAGE_CACHE_MIB` | 2048 | Picture cache limit, 1 to 1 048 576. |
+| `KLIPY_KEY` | unset | The key pages ask KLIPY for GIFs with ([chat.md](chat.md), GIFs). It reaches every page at a table, as the service asks; unset, there is no GIF button and nothing is asked. |
 | `RUST_LOG` | `info` | Log filter. |
 
 ## Testing

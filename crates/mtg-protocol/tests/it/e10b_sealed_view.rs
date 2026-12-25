@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use crate::common::sides::project_events;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
@@ -10,7 +11,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::events::ZoneCause;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState, replay};
-use mtg_protocol::{EventBatch, EventView, HiddenEvent, StateView, project_events};
+use mtg_protocol::{EventBatch, EventView, HiddenEvent, StateView};
 use mtg_testkit::cards::free_creature;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;

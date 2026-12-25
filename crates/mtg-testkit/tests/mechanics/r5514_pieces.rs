@@ -1,5 +1,5 @@
-//! Goal: the r55-14 pieces play by the rules at tables of two to four: the opponent who chose Fatal Lore's mode is
-//! "that player" for its targets and its draws (`Ref::ModesChooser`); Time and Tide phases every phased-out creature
+//! Goal: the r55-14 pieces play by the rules at tables of two to four: the opponent the caster picks chooses Fatal
+//! Lore's mode (CR 700.2e) and is "that player" for its targets and its draws (`Ref::ModesChooser`); Time and Tide phases every phased-out creature
 //! in and every creature with phasing out at once, so none moves twice; Teferi's Reproach protects its target and holds
 //! their life total until that player's next turn, not the caster's, and phases out their nonland permanents only.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -10,7 +10,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_core::ids::PlayerId;
 use mtg_core::mana::ManaCost;
-use mtg_engine::choose::{ModeChoice, NumberChoice, TargetChoice};
+use mtg_engine::choose::{ChoiceOption, ModeChoice, NumberChoice, OptionChoice, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::state::GameState;
 use mtg_engine::turn::Step;
@@ -84,16 +84,35 @@ fn settle(driver: &mut Driver) {
     }
 }
 
-#[rstest]
-fn fatal_lore_draws_three_for_its_caster(#[values(2, 3, 4)] seats: usize) {
-    let mut driver = table(seats, "Fatal Lore");
+/// Begins Fatal Lore; with several opponents the caster picks the one in `chooser`, and that one is asked for the mode.
+fn begin_fatal_lore(driver: &mut Driver, seats: usize, chooser: usize) {
     driver.begin_cast("Fatal Lore").unwrap();
+    if seats > 2 {
+        let asked = driver.decision().unwrap().clone();
+        let DecisionKind::ChooseOption(options) = &asked.kind else {
+            panic!("the caster picks the opponent: {asked:?}");
+        };
+        assert_eq!(asked.player, seat(0));
+        let opponents: Vec<ChoiceOption> = (1..seats)
+            .map(|index| ChoiceOption::Player(seat(index)))
+            .collect();
+        assert_eq!(options.options, opponents);
+        driver
+            .answer(Answer::ChooseOption(OptionChoice(chooser - 1)))
+            .unwrap();
+    }
     let asked = driver.decision().unwrap().clone();
     assert!(
         matches!(asked.kind, DecisionKind::ChooseMode(_)),
         "{asked:?}"
     );
-    assert_eq!(asked.player, seat(1), "the next opponent chooses the mode");
+    assert_eq!(asked.player, seat(chooser), "the opponent picked chooses");
+}
+
+#[rstest]
+fn fatal_lore_draws_three_for_its_caster(#[values(2, 3, 4)] seats: usize) {
+    let mut driver = table(seats, "Fatal Lore");
+    begin_fatal_lore(&mut driver, seats, seats - 1);
     driver
         .answer(Answer::ChooseMode(ModeChoice::Modes(vec![0])))
         .unwrap();
@@ -115,7 +134,7 @@ fn fatal_lore_destroys_what_the_chooser_controls_and_they_draw_up_to_three(
     #[values(0, 2, 3)] drawn: u32,
 ) {
     let mut driver = table(seats, "Fatal Lore");
-    driver.begin_cast("Fatal Lore").unwrap();
+    begin_fatal_lore(&mut driver, seats, 1);
     driver
         .answer(Answer::ChooseMode(ModeChoice::Modes(vec![1])))
         .unwrap();

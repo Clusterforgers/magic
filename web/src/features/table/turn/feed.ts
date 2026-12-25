@@ -226,9 +226,16 @@ const worked = new WeakMap<PlayState, { prev: PlayState; replay: boolean; feed: 
 
 /**
  * The feed of the change from `prev` to `next`, or null when it was not a batch (a snapshot, a decision, a chat line)
- * or the batch means nothing to the cues. `replay` names every turn in the third person (`FeedOptions.replay`).
+ * or the batch means nothing to the cues. `replay` names every turn in the third person (`FeedOptions.replay`), as every
+ * spectator reads it.
  */
-export function feedBetween(prev: PlayState, next: PlayState, names: SeatNames, replay = false): Feed | null {
+export function feedBetween(
+  prev: PlayState,
+  next: PlayState,
+  names: SeatNames,
+  watched = false,
+): Feed | null {
+  const replay = watched || next.view?.spectator === true
   const hit = worked.get(next)
   if (hit !== undefined && hit.prev === prev && hit.replay === replay) return hit.feed
   const step = batchBetween(prev, next)

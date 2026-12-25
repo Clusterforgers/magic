@@ -124,6 +124,7 @@ export function DeckPane({
       <Button
         type="button"
         data-slot="use-deck"
+        variant="row"
         loading={pending}
         disabled={chosen || (waiting && !pending)}
         onClick={() => onUse(entry)}

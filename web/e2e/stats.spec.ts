@@ -121,5 +121,5 @@ for (const [width, height] of [
     release()
     await expect(page.getByRole('list', { name: 'Awards of this game' })).toBeVisible()
     expect(await boxes()).toEqual(before)
-    await expect(page.getByRole('link', { name: 'Stats' }).last()).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('link', { name: 'Back to Play' })).toBeInViewport({ ratio: 1 })
   })

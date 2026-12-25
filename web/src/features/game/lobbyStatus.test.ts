@@ -1,4 +1,4 @@
-// Goal: the lobby's headline names who it still waits for at any table from 2 to 12 seats, and the Ready button says in words why it is off (no deck with the selected deck's trouble, no connection, a request out) or what it does.
+// Goal: the lobby counts its ready seats at any table from 2 to 12 seats and is done when every one is, and the Ready button says in words why it is off (no deck with the selected deck's trouble, no connection, a request out) or what it does.
 import { describe, expect, it } from 'vitest'
 import { lobbyStatus, readyState } from './lobbyModel'
 import type { LobbyRow, ReadyFacts } from './lobbyModel'
@@ -17,29 +17,11 @@ const seat = (n: number, over: Partial<LobbyRow> = {}): LobbyRow => ({
 const table = (seats: number, here: number, ready: number): LobbyRow[] =>
   Array.from({ length: seats }, (_, n) => seat(n, { connected: n < here, ready: n < ready }))
 
-describe('the headline', () => {
-  it.each([2, 3, 4, 6, 8, 12])('waits for the players still to join at %i seats', (seats) => {
-    expect(lobbyStatus(table(seats, 1, 0)).headline).toBe(
-      `Waiting for ${seats - 1} more ${seats - 1 === 1 ? 'player' : 'players'}`,
-    )
-    expect(lobbyStatus(table(seats, seats - 1, 0)).headline).toBe('Waiting for 1 more player')
-  })
-
-  it.each([2, 3, 4, 6, 8, 12])('waits for everyone to get ready once all %i are here', (seats) => {
-    const status = lobbyStatus(table(seats, seats, 1))
-    expect(status.headline).toBe(
-      `Waiting for ${seats - 1} ${seats - 1 === 1 ? 'player' : 'players'} to get ready`,
-    )
-    expect(status).toMatchObject({ ready: 1, seats, done: false })
-  })
-
-  it.each([2, 5, 12])('says the game starts when all %i seats are ready', (seats) => {
-    expect(lobbyStatus(table(seats, seats, seats))).toEqual({
-      headline: 'Everyone is ready: starting the game',
-      ready: seats,
-      seats,
-      done: true,
-    })
+describe('how far the lobby is', () => {
+  it.each([2, 3, 4, 6, 8, 12])('counts the ready ones of %i seats', (seats) => {
+    expect(lobbyStatus(table(seats, 1, 0))).toEqual({ ready: 0, seats, done: false })
+    expect(lobbyStatus(table(seats, seats, 1))).toEqual({ ready: 1, seats, done: false })
+    expect(lobbyStatus(table(seats, seats, seats))).toEqual({ ready: seats, seats, done: true })
   })
 
   it('counts a ready seat whose client is away as ready, not as missing', () => {
@@ -47,8 +29,8 @@ describe('the headline', () => {
     expect(lobbyStatus(rows).done).toBe(true)
   })
 
-  it('has no headline for no seats', () => {
-    expect(lobbyStatus([]).headline).toBe('')
+  it('is not done without seats', () => {
+    expect(lobbyStatus([])).toEqual({ ready: 0, seats: 0, done: false })
   })
 })
 

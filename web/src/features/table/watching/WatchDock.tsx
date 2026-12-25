@@ -1,0 +1,129 @@
+import { EyeIcon, EyeOffIcon } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
+import { Button } from '@/components/ui/button'
+import { usePlay } from '@/features/game/gameContext'
+import { cn } from '@/lib/utils'
+import type { PlayerId } from '@/protocol/generated'
+import { useSeatNamer } from '../names'
+import { SeatDot } from '../PodParts'
+import { useCoarsePointer } from '../useCoarsePointer'
+import { hidesHand, useWatchFrom } from './useWatching'
+import type { Watching } from './useWatching'
+import { MOST_KEYS, useWatchKeys } from './useWatchKeys'
+
+const NO_SEATS: readonly PlayerId[] = []
+
+/** What a spectator sees from their side, in one line. */
+function sightWords({ side, tableOnly }: Watching, name: string, hidden: boolean): string {
+  if (tableOnly) return 'You have had a seat in this game, so every hand stays hidden.'
+  if (side === null) return 'Every hand stays hidden from here.'
+  return hidden ? `Only ${name} sees their cards.` : `You see ${name}'s hand.`
+}
+
+interface SideButtonProps {
+  label: string
+  /** Its spoken name. */
+  words: string
+  chosen: boolean
+  onPick: () => void
+  /** The key that does the same, where there is a keyboard. */
+  hint?: number
+  seat?: PlayerId
+  hidden?: boolean
+}
+
+function SideButton({ label, words, chosen, onPick, hint, seat, hidden = false }: SideButtonProps) {
+  return (
+    <Button
+      size="sm"
+      variant={chosen ? 'default' : 'outline'}
+      aria-pressed={chosen}
+      aria-label={words}
+      {...(hint === undefined ? {} : { 'aria-keyshortcuts': `${hint}` })}
+      title={hint === undefined ? words : `${words} (${hint})`}
+      onClick={onPick}
+      className="min-w-0 justify-start gap-1.5 px-2 pointer-fine:h-7 [@media(max-height:30rem)]:min-w-fit"
+    >
+      {seat === undefined ? null : <SeatDot seat={seat} className={cn(chosen && 'ring-1 ring-current')} />}
+      <span className="min-w-0 truncate">{label}</span>
+      {hidden ? (
+        <EyeOffIcon aria-hidden="true" data-slot="hand-hidden" className="ml-auto opacity-80" />
+      ) : null}
+      {/* The crossed eye takes the hint's place, so a name keeps its room; the button's title still names the key. */}
+      {hint === undefined || hidden ? null : (
+        // Drawn, not text: the button's name says the side, and the shortcut is told apart.
+        <span
+          aria-hidden="true"
+          data-hint={hint}
+          className="ml-auto text-xs opacity-75 before:content-[attr(data-hint)]"
+        />
+      )}
+    </Button>
+  )
+}
+
+/**
+ * What stands where a player has the pass controls, for a spectator of a running game: beside whom they sit, what they
+ * see from there, the table's own side beside it, and one button for each player's. The keys 1 to 9 and 0 do the
+ * same. An account that holds or held a seat of the game reads why it has no side to choose.
+ */
+export function WatchDock({ watching }: { watching: Watching }) {
+  const { side, tableOnly } = watching
+  const namer = useSeatNamer()
+  const go = useWatchFrom()
+  const coarse = useCoarsePointer()
+  const seats = usePlay(useShallow((state) => state.view?.players.map((player) => player.seat) ?? NO_SEATS))
+  const hiding = usePlay(useShallow((state) => seats.filter((seat) => hidesHand(state, seat))))
+  useWatchKeys(tableOnly ? NO_SEATS : seats, go)
+  const name = side === null ? '' : namer(side)
+  const hidden = side !== null && hiding.includes(side)
+  const Icon = side === null || hidden ? EyeOffIcon : EyeIcon
+  return (
+    <div
+      data-slot="watching"
+      {...(tableOnly ? {} : { role: 'group', 'aria-label': 'Watch from' })}
+      className="flex h-full min-h-0 flex-col justify-center gap-1.5 px-3 py-1 max-sm:justify-start max-sm:gap-2 max-sm:py-2"
+    >
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="min-w-0 flex-1" role="status">
+          <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            <span className="truncate">
+              {side === null ? 'Watching the table' : `Watching from ${name}'s side`}
+            </span>
+          </p>
+          <p className="text-xs text-pretty text-muted-foreground">{sightWords(watching, name, hidden)}</p>
+        </div>
+        {tableOnly ? null : (
+          <SideButton
+            label="Table"
+            words="Watch the table, no hand"
+            chosen={side === null}
+            onPick={() => go(null)}
+            {...(coarse ? {} : { hint: 0 })}
+          />
+        )}
+      </div>
+      {tableOnly ? null : (
+        <div className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-1 overflow-y-auto pointer-coarse:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] pointer-coarse:gap-1.5 [@media(max-height:30rem)]:flex [@media(max-height:30rem)]:overflow-x-auto">
+          {seats.map((seat, at) => (
+            <SideButton
+              key={seat}
+              seat={seat}
+              label={namer(seat)}
+              words={
+                hiding.includes(seat)
+                  ? `Watch from ${namer(seat)}'s side, hand hidden`
+                  : `Watch from ${namer(seat)}'s side`
+              }
+              chosen={side === seat}
+              hidden={hiding.includes(seat)}
+              onPick={() => go(seat)}
+              {...(coarse || at >= MOST_KEYS ? {} : { hint: at + 1 })}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

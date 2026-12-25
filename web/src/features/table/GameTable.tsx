@@ -18,7 +18,7 @@ import { HandDock } from './HandDock'
 import { MomentsContext } from './moment/store'
 import { TableMoments } from './moment/TableMoments'
 import { useTableMoments } from './moment/useTableMoments'
-import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, TOUR } from './later'
+import { CARD_PREVIEW, COMBAT_OVERLAY, LEXICON, loadLater, TALK_LAYER, TOUR } from './later'
 import { ManualMenuProvider } from './manual/ManualMenu'
 import {
   alliesBandPx,
@@ -64,6 +64,8 @@ import {
 } from './tableOptions'
 import { TopBar } from './TopBar'
 import { useViewport } from './useViewport'
+import { useWatching } from './watching/useWatching'
+import { WatchDock } from './watching/WatchDock'
 
 /**
  * The table: exactly the window, never scrolling, in the regions of `TableGrid`. A top bar with the turn badge and the
@@ -72,23 +74,17 @@ import { useViewport } from './useViewport'
  * mode if a board column is at least 280 px wide, otherwise in focus mode, and the menu switches either. It reads the
  * game with `usePlay` and acts through `useGame().session`.
  */
-/** In place of the pass controls for a spectator, who has nothing to answer: the page's own controls, else a note. */
-function Watching() {
+/** In place of the pass controls for a spectator, who has nothing to answer: the page's own controls, else the sides. */
+function SpectatorControls() {
   const controls = useContext(SpectatorControlsContext)
-  if (controls !== null) return controls
-  return (
-    <p
-      data-slot="watching"
-      className="flex h-full items-center justify-center px-3 text-center text-sm text-muted-foreground"
-    >
-      Watching: you hold no seat
-    </p>
-  )
+  const watching = useWatching()
+  return controls ?? (watching === null ? null : <WatchDock watching={watching} />)
 }
 
 const Table = memo(function Table() {
   const options = useContext(TableOptionsContext)
-  const viewport = useViewport(options.viewport)
+  const foot = options.foot ?? 0
+  const viewport = useViewport(options.viewport, foot)
   useFullBleed()
   const { session } = useGame()
   useSoundCues(session.store, options.sounds ?? SOUNDS_BY_DEFAULT)
@@ -197,7 +193,12 @@ const Table = memo(function Table() {
                         aria-label="Game table"
                         data-mode={plan.mode}
                         className="relative h-dvh w-full overflow-clip bg-table"
-                        style={fx.slow === 1 ? undefined : ({ '--fx-slow': fx.slow } as CSSProperties)}
+                        style={
+                          {
+                            ...(foot === 0 ? null : { height: `calc(100dvh - ${foot}px)` }),
+                            ...(fx.slow === 1 ? null : { '--fx-slow': fx.slow }),
+                          } as CSSProperties
+                        }
                       >
                         <h1 className="sr-only">Game table</h1>
                         {!ready || seat === null ? (
@@ -209,6 +210,7 @@ const Table = memo(function Table() {
                                 <ChoiceOverlayContext value={choice.value}>
                                   <TableGrid
                                     regions={regions}
+                                    foot={foot}
                                     bar={
                                       <TopBar
                                         mode={plan.mode}
@@ -283,7 +285,7 @@ const Table = memo(function Table() {
                                         peek={regions.phone}
                                       />
                                     }
-                                    controls={spectator ? <Watching /> : <ControlsDock />}
+                                    controls={spectator ? <SpectatorControls /> : <ControlsDock />}
                                     side={<SideTabs />}
                                     sidePanel={
                                       <SidePanelMount
@@ -312,6 +314,7 @@ const Table = memo(function Table() {
                               </BoardContexts>
                               <SideSheet />
                             </HomeSlotsProvider>
+                            <TALK_LAYER.Part />
                             <TOUR.Part />
                           </SideProvider>
                         )}

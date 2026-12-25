@@ -1,7 +1,7 @@
 {
   "oracle_id": "7ef5b2b6-86da-4e4a-9456-dcbb878936c4",
   "name": "Nelly Borca, Impulsive Accuser",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Nelly Borca, Impulsive Accuser",
@@ -19,9 +19,19 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 151, "end": 315 }
+          "Triggered": {
+            "when": {
+              "Batch": {
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                    "to": "Opponents",
+                    "combat": true
+                  }
+                }
+              }
+            },
+            "effects": [{ "Draw": {} }, { "Draw": { "who": { "ControllerOf": "Dealer" } } }]
           }
         }
       ]

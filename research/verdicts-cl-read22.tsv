@@ -1,0 +1,125 @@
+number	slug	verdict	fault	fixed
+4344	ceta_sanctuary	right		
+4346	phyrexian_splicer	right		
+4347	dimensional_breach	right		
+4349	non_human_cannonball	right		
+4350	writ_of_passage	right		
+4351	restore_the_peace	right		
+4352	might_makes_right	right		
+4357	jagged_poppet	right		
+4366	petals_of_insight	right		
+4367	equipoise	right		
+4371	eye_of_doom	right		
+4374	mindstorm_crown	right		
+4375	jade_seedstones_jadeheart_attendant	right		
+4377	breaking_wave	right		
+4378	reckoner_shakedown	right		
+4382	urborg_justice	right		
+4384	clash_of_elements	right		
+4386	clay_champion	right		
+4387	needlebite_trap	right		
+4388	defiant_vanguard	right		
+4389	bone_dancer	edge	it dealt no combat damage even when no card was put onto the battlefield	fixed
+4391	chandras_defeat	right		
+4393	stormfront_riders	right		
+4395	wood_sage	right		
+4398	chaos_moon	right		
+4399	rowdy_crew	right		
+4400	sphinxs_decree	edge	an extra turn made the ban end early or cover two turns	fixed
+4402	wish	right		
+4404	lavaball_trap	right		
+4405	vizkopa_confessor	right		
+4406	eliminate_the_impossible	right		
+4410	rocket_launcher	right		
+4414	sword_point_diplomacy	right		
+4415	teferis_realm	right		
+4416	brides_gown	right		
+4422	spiritualize	right		
+4424	swindlers_scheme	right		
+4427	falcon_winged_wonder	right		
+4432	thijarian_witness	wrong	the trigger ended without effect: what had attacked or blocked alone was read after it had left	fixed
+4433	gnostro_voice_of_the_crags	right		
+4436	natural_balance	right		
+4437	kyloxs_voltstrider	right		
+4438	worlds_within_worlds	right		
+4439	cry_of_the_carnarium	right		
+4440	shadows_verdict	right		
+4442	alpine_houndmaster	right		
+4445	kor_dirge	right		
+4449	clockwork_servant	right		
+4451	mogiss_warhound	right		
+4452	equal_treatment	right		
+4456	necromancers_magemark	right		
+4458	tidal_control	right		
+4460	grooms_finery	right		
+4461	aspect_of_wolf	right		
+4464	push_pull	right		
+4465	the_stone_brain	right		
+4467	norritt	edge	a creature whose control changed this turn could be chosen	fixed
+4468	specter_of_mortality	right		
+4472	selective_snare	edge	the creature type is chosen as the spell resolves	open (clread19d)
+4474	death_match	right		
+4475	burden_of_proof	right		
+4478	pledge_of_loyalty	right		
+4485	cerebral_eruption	right		
+4488	worldpurge	wrong	the loss of unspent mana was left out	fixed
+4490	coralhelm_chronicler	right		
+4491	giant_oyster	right		
+4492	arrow_storm	right		
+4494	vizier_of_deferment	right		
+4498	gideons_triumph	right		
+4499	sumala_sentry	right		
+4500	thought_prison	edge	with nothing exiled a spell of mana value 0 matched	fixed
+4504	temporal_aperture	edge	later top cards stay revealed after the card has left the top	open (clread22a)
+4506	blow_your_house_down	right		
+4507	imaginary_threats	right		
+4511	aether_rift	right		
+4513	bargaining_table	right		
+4516	qarsi_deceiver	edge	its mana also pays disguise costs	open (clread22b)
+4517	the_end	right		
+4519	quicksilver_dragon	wrong	the new target could be a player	fixed
+4523	bosium_strip	right		
+4524	dark_supplicant	right		
+4525	puppet_crafting	right		
+4528	tower_above	right		
+4531	brothers_yamazaki	right		
+4532	void	right		
+4533	goblin_lyre	right		
+4535	threefold_signal	right		
+4537	agency_outfitter	right		
+4538	novice_knight	right		
+4539	kor_chant	right		
+4540	dawnglow_infusion	right		
+4541	samite_elder	wrong	the creatures gained no protection: the colors were read after the ability had resolved	fixed
+4542	mage_hunters_onslaught	right		
+4543	descent_into_madness	right		
+4550	minion_of_leshrac	right		
+4553	natures_wrath	edge	a permanent another player put onto the battlefield is charged to its controller	open (clx5)
+4554	expel_the_unworthy	right		
+4555	living_lore	right		
+4556	magus_of_the_mind	right		
+4557	cinderslash_ravager	right		
+4560	oracle_en_vec	right		
+4562	check_for_traps	right		
+4563	blaze_of_glory	wrong	the creature could block one attacker only, attackers declared later were not counted, and the engine let it off after one block	fixed
+4564	stadium_vendors	right		
+4566	shuriken	right		
+4573	codespell_cleric	right		
+4574	moonring_mirror	right		
+4575	hellkite_hatchling	right		
+4576	widespread_panic	wrong	it triggered when another player's spell made a player shuffle	fixed
+4578	aetherflame_wall	right		
+4580	grave_consequences	right		
+4586	strongarm_tactics	right		
+4587	mistform_ultimus	right		
+4590	tetravus	right		
+4592	rootwater_shaman	right		
+4598	words_of_war	wrong	the target was chosen at the draw, not as the ability is activated	fixed
+4600	juxtapose	right		
+4601	severance_priest	right		
+4605	proft_sinister_mastermind	right		
+4607	infectious_rage	edge	the random creature could be one the Aura cannot enchant	fixed
+4610	planeswalkers_mischief	right		
+4616	academic_probation	right		
+4618	deserts_due	right		
+4620	weathered_bodyguards	right		

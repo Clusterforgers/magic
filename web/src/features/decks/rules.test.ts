@@ -1,9 +1,10 @@
-// Goal: the name and list checks accept what the server accepts (a name of 1 to 100 characters without control or invisible characters; a list of at most 100,000 characters and 1,000 lines) and say plainly what is wrong with the rest; their limits are the constants of the Rust protocol crate; a misspelled card is replaced on the lines that name it and nowhere else.
+// Goal: the name and list checks accept what the server accepts (a name of 1 to 100 characters without control or invisible characters; a list of at most 100,000 characters and 1,000 lines) and say plainly what is wrong with the rest; their limits are the constants of the Rust protocol crate; a misspelled card is replaced on the lines that name it and nowhere else; a list that no Commander deck may hold is not read as one.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   fileProblem,
+  guessFormat,
   listProblem,
   MAX_DECK_NAME_CHARS,
   MAX_IMPORT_CHARS,
@@ -167,5 +168,19 @@ describe('replaceCardName', () => {
 
   it('takes marks of a pattern in either name as letters', () => {
     expect(replaceCardName('1 Who? (A+B)', 'Who? (A+B)', '$& $1')).toBe('1 $& $1')
+  })
+})
+
+describe('guessFormat', () => {
+  it.each([
+    ['four of a card', '4 Lightning Bolt\n20 Mountain', 'freeform'],
+    ['two of a card, with an x and a set', '1 Shock\n2x Counterspell (MH2) 267', 'freeform'],
+    ['basic lands only in number', '1 Sol Ring\n4 Island\n3 Snow-Covered Plains', 'commander'],
+    ['many of a card a deck may hold any number of', '1 Sol Ring\n30 Relentless Rats', 'commander'],
+    ['a commander named above', 'Commander\n1 Krenko, Mob Boss\n\nDeck\n2 Goblin Guide', 'commander'],
+    ['a commander marked on its line', '1x Krenko, Mob Boss *CMDR*\n2 Goblin Guide', 'commander'],
+    ['nothing to go by', '', 'commander'],
+  ])('reads %s', (_, text, format) => {
+    expect(guessFormat(text)).toBe(format)
   })
 })

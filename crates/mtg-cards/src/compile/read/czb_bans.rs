@@ -65,6 +65,10 @@ impl Script<'_> {
 
     /// A statement of a rule or a static ability without its condition.
     pub(super) fn stated(&self, kind: &str, body: &Value, place: &Place) -> Vec<Place> {
+        let worded = self.worded("ability", &json!({ kind: body }), place);
+        if !worded.is_empty() {
+            return worded;
+        }
         match kind {
             "Rule" if Self::fields(body, &["rule"]).is_some() => {
                 self.stated_rule(&body["rule"], place)

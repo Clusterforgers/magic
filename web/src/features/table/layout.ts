@@ -337,7 +337,9 @@ export function regionSizes(viewport: Viewport, folded = false, handSlim = false
   }
 }
 
-const clampCss = (range: HeightClamp): string => `clamp(${range.min}px, ${range.vh}dvh, ${range.max}px)`
+/** `range` in CSS, of the window less the `foot` px under the table. */
+const clampCss = (range: HeightClamp, foot = 0): string =>
+  `clamp(${range.min}px, ${foot > 0 ? `${range.vh / 100} * (100dvh - ${foot}px)` : `${range.vh}dvh`}, ${range.max}px)`
 
 /** The px of a phone's top bar, strip and decision bar: the boards and the hand dock share the rest of the window. */
 const phoneFixedPx = (): number => TOP_BAR_PX + STRIP_PHONE_PX + DECISION_BAR_PX
@@ -372,19 +374,20 @@ export const phoneHandCss = (bars = 0): string =>
  * The `grid-template-rows` of the table's main area: top bar, opponents, shared strip, own board, hand dock. The two
  * board rows share what is left by the weights of `opponents` and `own` (a split, `boardSplit.ts`), else 1 to `OWN_SHARE`.
  * While a choice overlay is open (`choice`) the strip trades places with your board (`CHOICE_AREAS`): the overlay
- * covers both boards and the strip keeps the sentence and the buttons above the hand.
+ * covers both boards and the strip keeps the sentence and the buttons above the hand. `foot` is `TableOptions.foot`.
  */
 export function gridRows(
   regions: Pick<Regions, 'phone' | 'landscape'> &
     Partial<Pick<Regions, 'opponents' | 'own' | 'handSlim' | 'bars'>>,
   choice = false,
+  foot = 0,
 ): string {
   const bar = regions.landscape ? TOP_BAR_LANDSCAPE_PX : TOP_BAR_PX
   const hand = regions.phone
     ? phoneHandCss(regions.bars)
     : regions.handSlim === true
       ? `${HAND_SLIM_PX}px`
-      : `max(${clampCss(HAND_CLAMP)}, var(${HAND_GROW_VAR}, 0px))`
+      : `max(${clampCss(HAND_CLAMP, foot)}, var(${HAND_GROW_VAR}, 0px))`
   const weighted = (regions.opponents ?? 0) > 0 && (regions.own ?? 0) > 0
   const [theirs, own] = weighted ? [weight(regions.opponents), weight(regions.own)] : [1, OWN_SHARE]
   const strip = `${regions.phone ? STRIP_PHONE_PX : STRIP_PX}px`

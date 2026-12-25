@@ -4,9 +4,11 @@ import type { GameLookup } from '@/features/game/useGameInfo'
 import { previewKey } from '@/play/preview'
 import type { Session } from '@/play/session'
 import { canHoldStop } from '@/play/stops'
-import { appendChat, appendLog, createPlayStore, initialPlayState } from '@/play/store'
+import { appendLog, createPlayStore, initialPlayState } from '@/play/store'
+import { appendChat } from '@/play/talk'
 import type { PendingDecision, PlayState, PlayStore } from '@/play/store'
 import { indexById, withPresence } from '@/play/view'
+import { devWatchers, watchedFrom } from './watchScene'
 import type {
   FullControlMode,
   HouseRules,
@@ -36,6 +38,7 @@ import { withHolds } from './holdsScene'
 import { withEquip } from './equip'
 import { withRevealed } from './revealScene'
 import { withPlayerCounters } from './countersScene'
+import { devReactions } from '@/features/chat/dev/talkScene'
 import { withPod } from './podScene'
 import { withOneVoice } from './blockedScene'
 import { detailRewound } from './detailScene'
@@ -273,6 +276,7 @@ export function fixtureSession(store: PlayStore, options: FixtureSessionOptions 
       return true
     },
     dismissGoBackNotice: () => store.setState({ goBackNotice: null }),
+    ...devReactions(store),
     chat(text) {
       const line = text.trim()
       if (line === '') return false
@@ -291,6 +295,16 @@ export function fixtureSession(store: PlayStore, options: FixtureSessionOptions 
           },
         },
       }))
+      return true
+    },
+    watchFrom(side) {
+      const { view } = store.getState()
+      if (view === null) return false
+      store.setState(watchedFrom(store.getState(), side))
+      return true
+    },
+    hideHand(on) {
+      store.setState({ handHidden: on })
       return true
     },
     resync: () => false,
@@ -325,6 +339,12 @@ export interface FixtureGameOptions extends FixtureOptions {
   bare?: true
   /** Every opponent but the last out of the game, the last with an empty board. */
   alone?: true
+  /** The table as a spectator sees it (`watchScene.ts`): the seat they sit beside, the table's side, or that side only. */
+  watch?: number | 'table' | 'only'
+  /** With `watch`: a seat that keeps its hand from spectators. */
+  hides?: number
+  /** How many people watch the viewer's game. */
+  watched?: number
   /** A permanent for every state a card shows joins the table (`dev/states.ts`), on a table with fewer permanents. */
   states?: true
   /** The attachments scene joins the table (`dev/equip.ts`). */
@@ -632,6 +652,15 @@ export function fixtureGame(options: FixtureGameOptions): GameContextValue {
   }
   if (options.stops !== undefined) store.setState({ stops: options.stops })
   if (options.fullControl !== undefined) store.setState({ fullControl: options.fullControl })
+  const { hides, watch, watched } = options
+  if (hides !== undefined)
+    store.setState(({ view }) => ({ view: view === null ? null : { ...view, hiding: [hides] } }))
+  if (watch !== undefined)
+    store.setState((state) => watchedFrom(state, typeof watch === 'number' ? watch : null, watch === 'only'))
+  if (watched !== undefined)
+    store.setState((state) => ({
+      watchers: devWatchers(watched, state.seatCount ?? 2, state.view?.viewer ?? 0),
+    }))
   const away = options.away
   if (away !== undefined)
     store.setState((state) => ({

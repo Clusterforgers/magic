@@ -504,28 +504,6 @@
    "Triggered": {
     "effects": [
      {
-      "Draw": {
-       "count": "Triggering"
-      }
-     }
-    ],
-    "if": {
-     "AtTrigger": "YourTurn"
-    },
-    "when": {
-     "LifeLost": {
-      "who": "Opponents"
-     }
-    }
-   }
-  },
-  "Whenever an opponent loses life during your turn, you draw that many cards."
- ],
- [
-  {
-   "Triggered": {
-    "effects": [
-     {
       "If": {
        "condition": {
         "Compare": {

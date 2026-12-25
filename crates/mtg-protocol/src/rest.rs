@@ -3,7 +3,7 @@
 //! (`/api/decks`), of the fix-mark endpoints (`/api/fix-marks`), of the read endpoints
 //! (`/api/reads`), of the precon endpoints
 //! (`/api/precons`), of the game browser (`/api/lobbies`, joining) and of tournaments
-//! (`/api/tournaments`), of Delves (`/api/delves`) of the player statistics (`/api/stats`) and of the admin's games (`/api/admin/games`), with TypeScript bindings.
+//! (`/api/tournaments`), of Delves (`/api/delves`) of the player statistics (`/api/stats`) and of the admin's games (`/api/admin/games`) and of players' feedback (`/api/feedback`), with TypeScript bindings.
 //!
 //! These are the REST types the web takes from the generated bindings. The body of
 //! `POST /api/games` is still written by hand on both sides.
@@ -17,6 +17,7 @@ mod deck_groups;
 mod decks;
 mod delves;
 mod favourites;
+mod feedback;
 mod fix_marks;
 mod lobbies;
 mod precons;
@@ -68,8 +69,18 @@ pub use delves::{
     DelveLeaderboard, DelveList, DelveOptionView, DelveSummary, DelveView,
 };
 pub use favourites::FavouritePrecons;
+pub use feedback::{
+    AccountCardMarks, AccountCardMarksList, AdminFeedback, AdminFeedbackList, AdminPlan,
+    AdminPlanList, FEEDBACK_PAGE_ROWS, FeedbackBody, FeedbackContext, FeedbackCounts,
+    FeedbackErrorCode, FeedbackKind, FeedbackMark, FeedbackPage, FeedbackReview, FeedbackState,
+    MAX_FEEDBACK_CHARS, MAX_FEEDBACK_OPEN, MAX_FEEDBACK_OPEN_PER_USER, MAX_FEEDBACK_PER_DAY,
+    MAX_FEEDBACK_REASON_CHARS, MAX_FEEDBACK_TITLE_CHARS, MAX_FEEDBACK_VERSION_CHARS,
+    MIN_FEEDBACK_TITLE_CHARS, MyFeedback, MyFeedbackList, NotNowBody, PlanDoneBody,
+    PlanFeedbackBody, PlannedFeedback, PlannedFeedbackList,
+};
 pub use fix_marks::{
-    FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_USER, MAX_FIX_NOTE_CHARS,
+    FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_DAY, MAX_FIX_MARKS_PER_USER,
+    MAX_FIX_NOTE_CHARS,
 };
 pub use lobbies::{
     ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, HostInvite, HostInvites,
@@ -82,7 +93,7 @@ pub use precons::{
 };
 pub use prefs::{
     HAND_GROUPS, HandGroup, HandSort, HandSortBy, MAX_AUTO_YIELDS, MAX_DEFAULT_STOPS, UserPrefs,
-    default_stops,
+    WatchingSetting, default_stops,
 };
 pub use reads::{CardDraft, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict};
 pub use stats::{
@@ -381,6 +392,10 @@ pub struct MyGame {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub deck: Option<String>,
+    /// Whether the game ended and can be watched again; left out while not.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub replay: bool,
 }
 
 /// The answer of `GET /api/me/games`: the user's games, newest first, at most 100.
@@ -436,7 +451,7 @@ pub struct ReplayLife {
 /// Where the steps of a replay come from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub enum ReplaySource {
-    /// They were stored as the game ended.
+    /// They were stored as the game ended, or later under the very cards it was played with.
     Recorded,
     /// They were folded later, under the cards of that day.
     Rebuilt,
@@ -459,6 +474,8 @@ pub struct ReplayMoment {
     pub amount: Option<u32>,
     /// The card that did it, by name.
     pub card: Option<String>,
+    /// The card it happened to, by name: the spell countered or the permanent taken.
+    pub on: Option<String>,
     /// How much it is worth seeing, 0 to 100.
     pub weight: u32,
 }
@@ -480,7 +497,7 @@ pub enum MomentKind {
     CloseCall,
     /// A turn of many spells.
     SpellStorm,
-    /// Many creatures or tokens entered at once.
+    /// Many creatures entered at once.
     Swarm,
     /// Many cards were drawn at once.
     BigDraw,

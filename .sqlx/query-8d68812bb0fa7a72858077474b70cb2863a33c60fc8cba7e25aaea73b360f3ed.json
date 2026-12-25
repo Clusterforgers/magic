@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE seats s SET hides_hand = COALESCE(s.hides_hand, NOT u.show_hand)\n               FROM users u\n               WHERE s.game_id = $1 AND s.seat = $2 AND u.id = $3\n               RETURNING s.hides_hand AS \"hides!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hides!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "seats",
+            "name": "hides_hand"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "8d68812bb0fa7a72858077474b70cb2863a33c60fc8cba7e25aaea73b360f3ed"
+}

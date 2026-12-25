@@ -250,7 +250,7 @@ describe('the result', () => {
 })
 
 describe('the ways on', () => {
-  it('offers a new game, the replay and the Play page to a guest, and nothing about My games', async () => {
+  it('offers a new game, the replay and the Play page to a guest', async () => {
     await renderInRouter(shown(endedGame({ result: { Winner: 0 }, lost: { 1: 'ZeroLife' } })))
     const links = screen
       .getAllByRole('link')
@@ -263,7 +263,7 @@ describe('the ways on', () => {
     expect(document.querySelector('[data-slot="end-awards"]')).toBeNull()
   })
 
-  it('adds My games and Stats for an account, last, and keeps room for the awards, so the main way on stays first', async () => {
+  it('offers an account the same, leaves My games and Stats to the main navigation, and keeps room for the awards', async () => {
     const store = createAuthStore({
       api: startAccounts({ users: { Ada_L: 'correct horse battery' }, signedIn: 'Ada_L' }).api,
     })
@@ -272,14 +272,13 @@ describe('the ways on', () => {
         {shown(endedGame({ result: { Winner: 0 }, lost: { 1: 'ZeroLife' } }))}
       </AuthProvider>,
     )
-    expect(await screen.findByRole('link', { name: 'My games' })).toHaveAttribute('href', '/games')
     const page = screen.getByRole('region', { name: 'You won' })
+    await waitFor(() => expect(page.querySelector('[data-slot="end-awards"]')).not.toBeNull())
     expect(
       within(page)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Create another game', 'Watch the replay', 'Back to Play', 'My games', 'Stats'])
-    expect(page.querySelector('[data-slot="end-awards"]')).not.toBeNull()
+    ).toEqual(['Create another game', 'Watch the replay', 'Back to Play'])
   })
 
   it('makes a quick game the one primary button and the others outlined', async () => {
@@ -293,9 +292,9 @@ describe('the ways on', () => {
   })
 
   it.each([
-    ['the quick game of this tab', 'over', ['Play again', 'Quick game']],
-    ['any other game', 'another', ['Quick game']],
-  ])('offers %s first the way back into it', async (_, kept, names) => {
+    ['the quick game of this tab in one press beside its opponents', 'over', ['Play again', '1 bot'], 0],
+    ['any other game a quick game or a new one', 'another', ['Quick game'], 1],
+  ])('offers after %s', async (_, kept, names, created) => {
     saveSetup(kept, {
       choice: { against: 'bots', players: 2, level: 'normal' },
       deck: { id: 'd1', name: 'Burn', format: 'freeform' },
@@ -305,6 +304,9 @@ describe('the ways on', () => {
     await renderInRouter(shown(endedGame({ result: 'Draw' })))
     window.sessionStorage.clear()
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(names)
+    expect(screen.queryAllByRole('link', { name: 'Create another game' })).toHaveLength(created)
+    fireEvent.click(screen.getByRole('button', { name: /^(Quick game|1 bot)/ }))
+    expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
   })
 })
 

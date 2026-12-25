@@ -2344,7 +2344,14 @@ impl<'a> Scope<'a> {
     /// which are looked in beside those of [`Self::zones_of`]: the cards a player looks at are where they are.
     fn clread16_zones_of_named(&self, selector: &Selector) -> Result<Vec<Zone>, ResolveError> {
         let mut zones = Vec::new();
-        for pred in &selector.0 {
+        // "One of those cards" of two steps is an `AnyOf` of the two names.
+        let named = selector.0.iter().flat_map(|pred| match pred {
+            Pred::AnyOf(parts) if parts.iter().all(|part| matches!(part, Pred::Is(_))) => {
+                parts.as_slice()
+            }
+            one => std::slice::from_ref(one),
+        });
+        for pred in named {
             let Pred::Is(named @ Ref::Bound(name)) = pred else {
                 continue;
             };
@@ -2746,6 +2753,13 @@ impl<'a> Scope<'a> {
             Pred::Transformed => double_faced(seen, true),
             Pred::EnteredThisTurn => state.object_tallied(reference, None, Tally::Entered) > 0,
             Pred::SummoningSick => crate::keywords::summoning_sick(state, reference.id),
+            Pred::Clread21NewToController => state
+                .object(reference.id)
+                .and_then(GameObject::permanent)
+                .is_some_and(|permanent| {
+                    controller_of(state, reference.id)
+                        .is_some_and(|controller| permanent.sick_for(controller))
+                }),
             Pred::R114Enlisted => state
                 .combat
                 .r114_enlisted
@@ -2934,6 +2948,7 @@ impl<'a> Scope<'a> {
             | Pred::AttackingPlayer(_)
             | Pred::AttackingPlaneswalkerOf(_)
             | Pred::AttackingAlone
+            | Pred::Clread22BlockingAlone
             | Pred::AttackingBattle
             | Pred::AttackingPlayerOrPlaneswalker(_)
             | Pred::Blocking

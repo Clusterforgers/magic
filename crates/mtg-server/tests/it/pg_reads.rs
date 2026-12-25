@@ -18,11 +18,11 @@ use sqlx::PgPool;
 const CARD: &str = "Explore";
 const UNKNOWN: &str = "00000000-0000-4000-8000-000000000000";
 
-fn id_of(name: &str) -> String {
+pub(crate) fn id_of(name: &str) -> String {
     crate::common::oracle_id_of(name)
 }
 
-fn without_card() -> Library {
+pub(crate) fn without_card() -> Library {
     let skipped = format!("cards/{}.json", slug(CARD));
     let sources: Vec<Source> = builtin::sources()
         .into_iter()
@@ -32,7 +32,7 @@ fn without_card() -> Library {
 }
 
 /// Both schemas migrated, the corpus imported and a pending draft of [`CARD`] stored; returns its key.
-async fn seeded(pool: &PgPool) -> (Database, DraftKey) {
+pub(crate) async fn seeded(pool: &PgPool) -> (Database, DraftKey) {
     migrate(pool).await.unwrap();
     let db = Database::from_pool(pool.clone());
     db.migrate().await.unwrap();

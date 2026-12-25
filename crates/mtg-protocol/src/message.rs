@@ -17,6 +17,7 @@ use mtg_engine::{Announcement, Answer, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::chat::{ChatGif, ChatLine, ChatPerson, ChatReaction, ChatRefusal, ChatWho};
 use crate::events::{EventBatch, EventView, LogHost, LogName};
 use crate::view::StateView;
 
@@ -27,6 +28,49 @@ pub const PROTOCOL_VERSION: u32 = 1;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[serde(transparent)]
 pub struct DecisionId(pub u64);
+
+/// Where a spectator watches from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum WatchSide {
+    /// The table's side, which shows what everybody sees.
+    Table,
+    /// Beside this player: what they see, unless they hide it.
+    Player(PlayerId),
+}
+
+impl WatchSide {
+    /// The player beside whom it is; none for the table's side.
+    pub fn player(self) -> Option<PlayerId> {
+        match self {
+            WatchSide::Table => None,
+            WatchSide::Player(player) => Some(player),
+        }
+    }
+}
+
+/// A spectator as the table is told of it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct WatcherView {
+    /// The name of the account.
+    pub name: String,
+    /// The player beside whom they sit; left out on the table's side. Whether that player hides their hand is not said.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub side: Option<PlayerId>,
+    /// Whether they see the table's side only, since their account holds or held a seat of the game; left out otherwise.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub table_only: bool,
+    /// Its account's number in the chat ([`crate::chat::ChatWho::Watcher`]), the same for all its pages; left out for one
+    /// without an account, who has no voice.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub number: Option<u32>,
+    /// Whether the account sees or has seen the game from a player's side; left out otherwise.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub sees_hands: bool,
+}
 
 /// What went wrong, in terms a client can act on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -306,6 +350,23 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         phone: Option<bool>,
+        /// The side a spectator watches from, so the first snapshot is already the right one; left out for the
+        /// first player's who shows their hand. Means nothing for a seat.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        side: Option<WatchSide>,
+    },
+    /// A spectator watches from another side; answered with [`ServerMessage::Watching`] and a fresh snapshot. A seat may
+    /// not send it, and it is the one message a spectator may send besides `Resync`.
+    WatchFrom {
+        /// The side to watch from.
+        side: WatchSide,
+    },
+    /// Sets whether this seat keeps its hand from spectators in this game, in the lobby or while it runs;
+    /// [`ServerMessage::HandHidden`] says what the server holds, to this seat alone.
+    HideHand {
+        /// Whether spectators see card backs.
+        on: bool,
     },
     /// The player is ready for the game to start.
     Ready,
@@ -328,10 +389,41 @@ pub enum ClientMessage {
         /// The answer to try, built from the decision's options like a real one.
         answer: Answer,
     },
-    /// A chat line for the table.
+    /// A chat line for the table, from a seat or a spectator; one that is not taken is answered with
+    /// [`ServerMessage::ChatRefused`], an empty one with nothing.
     Chat {
         /// The text.
         text: String,
+        /// Whom the writer picked from the list of names, to tell two people of one name apart; the server reads the
+        /// `@name`s in the text itself.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<Vec<ChatWho>>", optional)]
+        calls: Vec<ChatWho>,
+    },
+    /// A GIF for the table as a line of its own, from a seat or a spectator; one that is not the service's is refused with
+    /// [`ServerMessage::ChatRefused`].
+    ChatGif {
+        /// The GIF.
+        gif: ChatGif,
+    },
+    /// Puts an emoji on a line of the chat or takes one's own away, from a seat or a spectator. What is not one emoji, or
+    /// a line the table has forgotten, is ignored; a refusal is [`ServerMessage::ChatRefused`].
+    ChatReact {
+        /// The line's number.
+        line: u64,
+        /// One emoji.
+        emoji: String,
+        /// Whether it is put there or taken away.
+        on: bool,
+    },
+    /// Shows an emoji to the whole table for a moment, from a seat or a spectator; nothing keeps it.
+    TableReact {
+        /// One emoji.
+        emoji: String,
+        /// The spell or ability on the stack it is about; one that is not there any more is left out.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        about: Option<ObjectId>,
     },
     /// Advises teammate `to` on their keep or mulligan, or on the cards they bottom (CR 805.3a); under shared team turns
     /// only. The server tells the team with [`ServerMessage::Consulted`], or refuses with `Error{IllegalAnswer}`.
@@ -604,12 +696,44 @@ pub enum ServerMessage {
         #[ts(as = "Option<bool>", optional)]
         rewound: bool,
     },
-    /// A chat line from a player.
-    Chat {
-        /// The sender.
-        from: PlayerId,
-        /// The text.
-        text: String,
+    /// A line of the table's chat, sent to every seat and spectator.
+    Chat(ChatLine),
+    /// The chat as it stands, sent to a client that joins: always to a spectator, to a seat when somebody said
+    /// something. It replaces what the client holds.
+    ChatRoom {
+        /// The latest lines (at most [`crate::chat::KEPT_CHAT_LINES`]), oldest first.
+        lines: Vec<ChatLine>,
+        /// The number of the watcher this is sent to ([`crate::chat::ChatWho::Watcher`]); absent for a seat.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        you: Option<u32>,
+        /// The key the page asks KLIPY for GIFs with; absent when the server has none, and then there are no GIFs.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        gif_key: Option<String>,
+    },
+    /// The reactions to a line of the chat changed.
+    ChatReacted {
+        /// The line's number.
+        line: u64,
+        /// All its reactions now.
+        reactions: Vec<ChatReaction>,
+    },
+    /// Somebody shows the table an emoji ([`ClientMessage::TableReact`]).
+    TableReacted {
+        /// The emoji.
+        emoji: String,
+        /// Who.
+        by: ChatPerson,
+        /// The object on the stack it is about.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        about: Option<ObjectId>,
+    },
+    /// What this client said last was not taken.
+    ChatRefused {
+        /// Why.
+        reason: ChatRefusal,
     },
     /// A player's advice on a teammate's opening decision, sent to their team only (CR 805.3a).
     Consulted {
@@ -800,13 +924,34 @@ pub enum ServerMessage {
         /// The seats asked now, in the order the server asks them, each with the kind of its decision.
         seats: Vec<DecidingView>,
     },
-    /// How many spectators watch the game now.
+    /// Who watches the game now, and from which side.
     ///
-    /// Sent to every connected seat whenever the number changes, and to a seat that joins while some watch. Never to
-    /// a spectator, never stored.
+    /// Sent to every connected seat and spectator whenever that changes, and to a seat that joins while some watch. The
+    /// chat takes from it whom one can call. Never stored.
     Spectators {
-        /// The spectators connected now.
+        /// How many there are.
         count: u32,
+        /// The spectators connected now, in the order they came.
+        watchers: Vec<WatcherView>,
+    },
+    /// Where this spectator watches from; the snapshot that follows is seen from there. Sent before each snapshot of a
+    /// spectator that is new, changed its side or is shown a hand hidden or shown.
+    Watching {
+        /// The player beside whom they sit; left out on the table's side.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        side: Option<PlayerId>,
+        /// Whether they see the table's side only, since their account holds or held a seat of the game; left out
+        /// otherwise.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[ts(as = "Option<bool>", optional)]
+        table_only: bool,
+    },
+    /// Whether this seat keeps its hand from spectators ([`ClientMessage::HideHand`]). Told to this seat alone: after its
+    /// `Welcome` and whenever it changes.
+    HandHidden {
+        /// Whether spectators see card backs.
+        on: bool,
     },
     /// The decks drawn at random (`RANDOM_PRECON_DECK`, `RANDOM_OWN_DECK`), by their real names.
     ///

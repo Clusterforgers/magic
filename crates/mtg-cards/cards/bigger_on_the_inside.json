@@ -1,7 +1,7 @@
 {
   "oracle_id": "8f351961-69e3-4637-b010-d13f19daca39",
   "name": "Bigger on the Inside",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Bigger on the Inside",
@@ -9,9 +9,32 @@
       "abilities": [
         { "Keyword": { "Enchant": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Land" }] }] } },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 25, "end": 386 }
+          "Static": {
+            "affected": "Attached",
+            "mods": [
+              {
+                "GrantAbility": {
+                  "Activated": {
+                    "cost": ["Tap"],
+                    "targets": [{ "what": "Player" }],
+                    "effects": [
+                      { "AddMana": { "who": { "Target": 0 }, "mana": { "AnyColor": 2 } } },
+                      {
+                        "Rule": {
+                          "rule": {
+                            "NextSpell": {
+                              "who": { "Target": 0 },
+                              "benefit": { "Keyword": "Cascade" }
+                            }
+                          },
+                          "duration": "UntilEndOfTurn"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]

@@ -23,6 +23,34 @@ pub enum Marked {
     NoCard,
     /// The account holds as many marks as allowed and this card is not one of them.
     LimitReached,
+    /// The account reported as many cards in the last 24 hours as allowed and this card is not one of them.
+    DayLimit,
+}
+
+/// How many cards an account may report.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MarkLimits {
+    /// Marks it may hold.
+    pub held: u32,
+    /// Cards it may report in 24 hours, by a mark or a `wrong` verdict; none for no limit.
+    pub per_day: Option<u32>,
+}
+
+/// What one account's reports of cards do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountMarks {
+    /// The account.
+    pub user_id: Uuid,
+    /// Cards it marked to fix.
+    pub marked: u32,
+    /// Cards whose current draft it reads as wrong, which play by hand for everybody.
+    pub stopped: u32,
+    /// Cards it reported in the last 24 hours.
+    pub today: u32,
+    /// The names of some of the cards, the last reported first.
+    pub cards: Vec<String>,
+    /// When it last reported one, as `YYYY-MM-DDTHH:MM:SSZ` (UTC).
+    pub last_at: String,
 }
 
 /// A mark an account made, with the name of its card.
@@ -124,15 +152,16 @@ impl FixMarkRepo {
         write(&mut conn, user, oracle, note).await
     }
 
-    /// [`Self::mark`] unless the account already holds `max` marks and `card` is not one of them; a new note on a
-    /// card it marked is always taken. The count and the write run under a lock of the account, so racing marks
-    /// cannot pass the cap.
+    /// [`Self::mark`] unless the account is at one of `limits` and `card` is not one of its marks; a new note on a
+    /// card it marked is always taken. A card it called `wrong` in the last 24 hours counts for the day, marked or
+    /// not, so taking a mark back makes no room. The counts and the write run under a lock of the account, so racing
+    /// marks cannot pass a limit.
     pub async fn mark_within(
         &self,
         user: Uuid,
         card: &OracleId,
         note: Option<&str>,
-        max: u32,
+        limits: MarkLimits,
     ) -> Result<Marked, DbError> {
         let Some(oracle) = uuid_of(card) else {
             return Ok(Marked::NoCard);
@@ -153,8 +182,28 @@ impl FixMarkRepo {
         )
         .fetch_one(&mut *tx)
         .await?;
-        if held.held >= i64::from(max) && !held.has {
+        if held.held >= i64::from(limits.held) && !held.has {
             return Ok(Marked::LimitReached);
+        }
+        if let Some(per_day) = limits.per_day
+            && !held.has
+        {
+            let today = sqlx::query_scalar!(
+                r#"SELECT count(DISTINCT t.oracle_id) AS "today!" FROM (
+                       SELECT oracle_id FROM card_fix_marks
+                       WHERE user_id = $1 AND created_at > now() - interval '24 hours'
+                       UNION ALL
+                       SELECT oracle_id FROM card_reads
+                       WHERE user_id = $1 AND verdict = 'wrong' AND created_at > now() - interval '24 hours') t
+                   WHERE t.oracle_id <> $2"#,
+                user,
+                oracle
+            )
+            .fetch_one(&mut *tx)
+            .await?;
+            if today >= i64::from(per_day) {
+                return Ok(Marked::DayLimit);
+            }
         }
         let mark = write(&mut tx, user, oracle, note).await?;
         tx.commit().await?;
@@ -221,6 +270,65 @@ impl FixMarkRepo {
                 newest_note: row.newest_note,
             })
             .collect())
+    }
+
+    /// What each account's reports do, those that stop the most cards first; `names` is how many cards each names.
+    pub async fn by_account(&self, names: u32) -> Result<Vec<AccountMarks>, DbError> {
+        let rows = sqlx::query!(
+            r#"WITH stopped AS (
+                   SELECT r.user_id, r.oracle_id, r.created_at FROM card_reads r
+                   JOIN card_drafts d ON d.oracle_id = r.oracle_id AND d.read_hash = r.read_hash AND NOT d.retired
+                   WHERE r.user_id IS NOT NULL AND r.verdict = 'wrong'
+                     AND r.id = (SELECT max(n.id) FROM card_reads n WHERE n.user_id = r.user_id
+                                   AND n.oracle_id = r.oracle_id AND n.read_hash = r.read_hash)
+               ), said AS (
+                   SELECT user_id, oracle_id, created_at, 'mark' AS how FROM card_fix_marks
+                   UNION ALL SELECT user_id, oracle_id, created_at, 'stop' FROM stopped
+                   UNION ALL SELECT user_id, oracle_id, created_at, 'wrong' FROM card_reads
+                             WHERE user_id IS NOT NULL AND verdict = 'wrong'
+               ), cards_said AS (
+                   SELECT s.user_id, c.name, max(s.created_at) AS at,
+                          row_number() OVER (PARTITION BY s.user_id ORDER BY max(s.created_at) DESC, c.name) AS place
+                   FROM said s JOIN cards c ON c.oracle_id = s.oracle_id GROUP BY s.user_id, c.oracle_id, c.name
+               )
+               SELECT s.user_id AS "user_id!",
+                      count(DISTINCT s.oracle_id) FILTER (WHERE s.how = 'mark') AS "marked!",
+                      count(DISTINCT s.oracle_id) FILTER (WHERE s.how = 'stop') AS "stopped!",
+                      count(DISTINCT s.oracle_id) FILTER (WHERE s.created_at > now() - interval '24 hours') AS "today!",
+                      ARRAY(SELECT n.name FROM cards_said n WHERE n.user_id = s.user_id AND n.place <= $1 ORDER BY n.place) AS "cards!",
+                      to_char(max(s.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS "last_at!"
+               FROM said s GROUP BY s.user_id
+               ORDER BY 3 DESC, 2 DESC, s.user_id"#,
+            i64::from(names)
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| AccountMarks {
+                user_id: row.user_id,
+                marked: count_of(row.marked),
+                stopped: count_of(row.stopped),
+                today: count_of(row.today),
+                cards: row.cards,
+                last_at: row.last_at,
+            })
+            .collect())
+    }
+
+    /// Takes back everything `user` said against cards, in one transaction: its marks and its `wrong` verdicts, so
+    /// each card stands as if the account had said nothing (its `correct` verdicts stay). Returns how many went.
+    pub async fn take_back_all(&self, user: Uuid) -> Result<u64, DbError> {
+        let mut tx = self.pool.begin().await?;
+        let marks = Self::delete_all_of(&mut tx, user).await?;
+        let verdicts = sqlx::query!(
+            "DELETE FROM card_reads WHERE user_id = $1 AND verdict = 'wrong'",
+            user
+        )
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(marks + verdicts.rows_affected())
     }
 
     /// Deletes every mark of `user`, inside the caller's transaction `tx`, and returns how many went.

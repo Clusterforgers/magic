@@ -20,7 +20,7 @@
                       { "Not": { "Subtype": "Wall" } },
                       { "ControlledBy": "ActivePlayer" },
                       { "Not": "AttackedThisTurn" },
-                      { "Not": "SummoningSick" }
+                      { "Not": "Clread21NewToController" }
                     ]
                   }
                 }

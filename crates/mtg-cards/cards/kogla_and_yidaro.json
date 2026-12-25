@@ -1,7 +1,7 @@
 {
   "oracle_id": "fe8c2b7e-f80d-4acb-a976-edcf436a78a9",
   "name": "Kogla and Yidaro",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Kogla and Yidaro",
@@ -42,9 +42,27 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 138, "end": 292 }
+          "Activated": {
+            "cost": [{ "Mana": "{2}{R}{G}" }, "DiscardSelf"],
+            "from": "Hand",
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              }
+            ],
+            "effects": [
+              { "Destroy": { "what": { "Target": 0 } } },
+              {
+                "Move": {
+                  "what": { "Arrived": { "of": "This", "zone": "Graveyard" } },
+                  "to": { "Library": { "place": "Shuffled" } }
+                }
+              },
+              { "Draw": {} }
+            ]
           }
         }
       ]

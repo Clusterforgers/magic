@@ -1,10 +1,12 @@
-//! Goal: prevention and regeneration shields act through the replacement step as the rules say: a shield takes up to its amount of the damage of the events in a batch, in the order the affected player picks when the events differ and share what is left (and with no question when it has enough for all of them or the events are one event), and is used up or remembers what is left; a shield covers the recipients, the sources and the kind of damage it was made for and nothing else; each shield applies to an event once, so several shields apply one after another in the order the affected player picks, and a question is asked only when the order can matter; damage that can't be prevented passes every shield and leaves it unused; lifelink follows the damage that is left; a regeneration shield replaces the destruction of its permanent (a destroy effect, lethal damage, deathtouch) and nothing else (not a burial, zero toughness or a sacrifice), before any other effect applies to the move, and is used by one destruction; at tables of two, three and four seats.
+//! Goal: prevention and regeneration shields act through the replacement step as the rules say: a shield takes up to its amount of the damage of the events in a batch, in the order the affected player picks when the events differ and share what is left (and with no question when it has enough for all of them or the events are one event), and is used up or remembers what is left; a shield covers the recipients, the sources and the kind of damage it was made for and nothing else; each shield applies to an event once, so several shields apply one after another in the order the affected player picks, and a question is asked only when the order can matter; damage that can't be prevented passes every shield and leaves it unused; lifelink follows the damage that is left; "the next time" is all the damage dealt at that time, from the source the shield names or from any; a regeneration shield replaces the destruction of its permanent (a destroy effect, lethal damage, deathtouch) and nothing else (not a burial, zero toughness or a sacrifice), before any other effect applies to the move, and is used by one destruction; at tables of two, three and four seats.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
+use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Duration;
+use mtg_cards::trigger::ReplaceBy;
 use mtg_core::card::CardType;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 use rstest::rstest;
@@ -248,6 +250,73 @@ fn a_shield_covers_the_recipients_the_sources_and_the_kind_of_damage_it_was_made
         .map(|(source, to, amount)| hit(&table, source, to, *amount))
         .collect();
     assert_eq!(amounts(&run(&table, &batch)), remaining);
+}
+
+/// How a shield over the next time treats the damage: prevented, prevented with steps, sent to the other player, doubled.
+fn clread21_next(way: &str, game: &GameState) -> (Option<ReplaceBy>, Vec<Effect>, Option<Target>) {
+    let read = |json: &str| serde_json::from_str(json).unwrap();
+    match way {
+        "then" => (
+            None,
+            vec![serde_json::from_str(r#"{"Draw":{}}"#).unwrap()],
+            None,
+        ),
+        "redirect" => (
+            Some(read(r#"{"Redirect":{"to":"You","next":true}}"#)),
+            Vec::new(),
+            Some(target(game, "player1")),
+        ),
+        "double" => (Some(read(r#"{"Multiply":2}"#)), Vec::new(), None),
+        _ => (None, Vec::new(), None),
+    }
+}
+
+#[rstest]
+#[case::two_recipients_of_one_source(r#"[{"Named":"Imp"}]"#, &[("Imp", "Bear0", 2), ("Imp", "player0", 3)], 2)]
+#[case::another_source_is_not_covered(r#"[{"Named":"Imp"}]"#, &[("Imp", "Bear0", 2), ("Elf", "player0", 3)], 1)]
+#[case::any_source_at_that_time("[]", &[("Imp", "Bear0", 2), ("Elf", "Bear0", 3)], 2)]
+#[case::the_creature_and_the_player_from_two_sources("[]", &[("Imp", "Bear0", 2), ("Elf", "player0", 3)], 2)]
+#[case::one_event("[]", &[("Imp", "player0", 3)], 1)]
+fn clread21_the_next_time_is_all_the_damage_dealt_at_that_time(
+    #[values("prevent", "then", "redirect", "double")] way: &str,
+    #[case] from: &str,
+    #[case] hits: &[(&str, &str, u32)],
+    #[case] covered: usize,
+) {
+    let mut table = game(2, Vec::new());
+    let Rule::PreventDamage(mut shield) =
+        shield_for(&table, &["Bear0", "player0"], from, None, None)
+    else {
+        panic!("a shield over damage");
+    };
+    shield.once = true;
+    (shield.instead, shield.then, shield.redirect) = clread21_next(way, &table);
+    let shield = begin(&mut table, "Imp", Rule::PreventDamage(shield));
+    let batch: Vec<Event> = hits
+        .iter()
+        .map(|(source, to, amount)| hit(&table, source, to, *amount))
+        .collect();
+    let result = run(&table, &batch);
+    assert_eq!(shield_events(&result, shield), After::Ended);
+    let changed = match way {
+        "redirect" => result
+            .iter()
+            .filter(|event| {
+                matches!(event, Event::DamageDealt { target, .. } if *target == damage_target(&table, "player1"))
+            })
+            .count(),
+        "double" => amounts(&result)
+            .iter()
+            .filter(|amount| **amount >= 4)
+            .count(),
+        _ => hits.len() - amounts(&result).len(),
+    };
+    assert_eq!(changed, covered, "{way}: {result:?}");
+    for event in &result {
+        apply_event(&mut table, event).unwrap();
+    }
+    let later = [hit(&table, "Imp", "player0", 1)];
+    assert_eq!(amounts(&run(&table, &later)), [1], "the time is over");
 }
 
 #[test]

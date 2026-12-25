@@ -90,3 +90,21 @@ fn clread17_near_bans_are_not_written_so(
     let found = crate::compile::read::static_pairs::texts(&first, &second);
     assert!(!found.iter().any(|written| written == text), "{found:?}");
 }
+
+/// Each kind of spell is said by its own word and by no other; a kind with more to it has no words.
+#[rstest]
+#[case::instant(r#"[{"Type":"Instant"}]"#, Some("instant"))]
+#[case::sorcery(r#"[{"Type":"Sorcery"}]"#, Some("sorcery"))]
+#[case::creature(r#"[{"Type":"Creature"}]"#, Some("creature"))]
+#[case::not_a_creature(r#"[{"Not":{"Type":"Creature"}}]"#, None)]
+#[case::a_red_instant(r#"[{"Type":"Instant"},{"Color":"Red"}]"#, None)]
+#[case::from_a_graveyard(r#"[{"In":"Graveyard"}]"#, None)]
+fn the_kind_of_spell_is_said(#[case] filter: &str, #[case] word: Option<&str>) {
+    let cast = format!(r#"{{"Cast":{{"filter":{filter}}}}}"#);
+    let found = crate::compile::read::static_pairs::texts(
+        &ban(&cast, "EachPlayer", "InCombat"),
+        &ban(OPEN_MANA, "EachPlayer", "InCombat"),
+    );
+    let text = word.map(|word| COMBAT.replace("cast spells", &format!("cast {word} spells")));
+    assert_eq!(found, text.into_iter().collect::<Vec<_>>());
+}

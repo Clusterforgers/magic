@@ -4,6 +4,8 @@
 
 pub mod table;
 
+pub mod sides;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 

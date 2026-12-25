@@ -1,58 +1,6 @@
 [
  [
   {
-   "Activated": {
-    "cost": [
-     {
-      "Mana": "{3}{B}"
-     },
-     "Tap"
-    ],
-    "targets": [
-     {
-      "what": "Opponent"
-     }
-    ],
-    "effects": [
-     {
-      "LoseLife": {
-       "who": {
-        "Target": 0
-       },
-       "amount": 2
-      }
-     },
-     {
-      "ChooseAtRandom": {
-       "from": {
-        "Each": [
-         {
-          "OwnedBy": {
-           "Target": 0
-          }
-         },
-         {
-          "In": "Hand"
-         }
-        ]
-       },
-       "as": "revealed"
-      }
-     },
-     {
-      "Reveal": {
-       "what": {
-        "Bound": "revealed"
-       }
-      }
-     }
-    ]
-   }
-  },
-  "{3}{B}, {T}: Target opponent loses 2 life, then reveals a card at random from their hand."
- ],
- [
-  {
    "Loyalty": {
     "cost": {
      "Minus": 2
@@ -397,48 +345,6 @@
  ],
  [
   {
-   "Activated": {
-    "cost": [
-     "Tap"
-    ],
-    "condition": {
-     "Step": "Upkeep"
-    },
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        {
-         "Type": "Creature"
-        }
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "Continuous": {
-       "affected": {
-        "Target": 0
-       },
-       "mods": [
-        {
-         "RemoveKeyword": "Banding"
-        },
-        {
-         "RemoveKeywordKind": "BandsWithOther"
-        }
-       ],
-       "duration": "UntilEndOfTurn"
-      }
-     }
-    ]
-   }
-  },
-  "{T}: Target creature loses banding and all \"bands with other\" abilities until end of turn. Activate only during any upkeep step."
- ],
- [
-  {
    "CostModifier": {
     "applies_to": [
      "This"
@@ -662,96 +568,6 @@
    }
   },
   "As long as you've discarded a card this turn, you may pay {B/R} to cast this spell."
- ],
- [
-  {
-   "Activated": {
-    "cost": [
-     {
-      "Sacrifice": {
-       "filter": [
-        {
-         "Subtype": "Food"
-        }
-       ],
-       "count": 2
-      }
-     }
-    ],
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        {
-         "Type": "Creature"
-        }
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "DealDamage": {
-       "source": {
-        "Target": 0
-       },
-       "to": {
-        "Target": 0
-       },
-       "amount": 6
-      }
-     }
-    ]
-   }
-  },
-  "Sacrifice two Foods: Target creature deals 6 damage to itself."
- ],
- [
-  {
-   "Triggered": {
-    "when": {
-     "AnyOf": [
-      {
-       "Did": {
-        "action": "PlayedLand",
-        "what": [
-         {
-          "Type": "Land"
-         },
-         {
-          "ControlledBy": "You"
-         },
-         {
-          "ArrivedFrom": "Exile"
-         }
-        ]
-       }
-      },
-      {
-       "SpellCast": {
-        "what": [
-         {
-          "WasCast": {
-           "from": "Exile"
-          }
-         }
-        ],
-        "by": "You"
-       }
-      }
-     ]
-    },
-    "effects": [
-     {
-      "PutCounters": {
-       "on": "This",
-       "counter": "+1/+1"
-      }
-     }
-    ]
-   }
-  },
-  "Whenever you play a land from exile or cast a spell from exile, put a +1/+1 counter on ~."
  ],
  [
   {

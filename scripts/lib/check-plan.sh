@@ -5,6 +5,10 @@
 
 # Only these crates connect to Postgres (`sqlx::test`); the others run without the database or the lock.
 pg_crates=" mtg-db mtg-server mtg-cli "
+# The crates whose slow tests decide what every card does: `release` runs them whole.
+card_crates=" mtg-cards mtg-cli "
+# Clippy and `cargo check` build here, so they run beside the test build instead of waiting for its lock.
+lint_target="${CARGO_TARGET_DIR:-target}/lint"
 # Inputs a crate reads outside its own folder and its workspace dependencies.
 declare -A extra_inputs=([mtg-protocol]="web/src/protocol")
 declare -A crate_dir=() crate_deps=()
@@ -79,6 +83,22 @@ close_over_dependents() {
     done
   done
 }
+
+# card_crates_hit: the crates of card_crates that a selected crate can change, one per line.
+card_crates_hit() {
+  local name dep
+  for name in $card_crates; do
+    for dep in $(closure "$name"); do
+      [[ ! -v hit[$dep] ]] || { echo "$name" && break; }
+    done
+  done
+}
+
+# runs_whole <crate>: a release runs every test of the crate, the slow list too.
+runs_whole() { [[ "${mode:-}" == release && "$card_crates" == *" $1 "* ]]; }
+
+# test_kind_of <crate>: the stamp a pass of its tests leaves: `test` for every test, `gate-test` for a part.
+test_kind_of() { if runs_whole "$1"; then echo test; else echo "$test_kind"; fi; }
 
 # closure <crate>: the crate and its workspace dependencies, transitively, one per line.
 closure() {
@@ -347,4 +367,34 @@ seed_threads() {
   ((t <= 8)) || t=8
   ((t <= $1)) || t=$1
   echo $((t < 2 ? 2 : t))
+}
+
+# lint_jobs <threads of the check> <mode>: the compile jobs of clippy: a third while a test build runs beside it (its
+# crates wait for each other, so more would idle), the whole share in `fast`, which builds nothing else.
+lint_jobs() {
+  local t=$(($1 / 3))
+  [[ "$2" != fast ]] || t=$1
+  echo $((t < 1 ? 1 : t))
+}
+
+# --- Memory budget -----------------------------------------------------------------------------------------------
+
+# A unit without a record counts this much memory, in MiB.
+unit_memory_unknown=1024
+
+# memory_share <MiB of the computer> <checks running>: the memory the units of one check may take together: four fifths
+# of the computer's, split among the checks.
+memory_share() {
+  echo $(($1 * 4 / 5 / ($2 > 0 ? $2 : 1)))
+}
+
+# total_memory: the memory of the computer in MiB (MTG_TEST_MEMORY replaces it).
+total_memory() {
+  local kb
+  if [[ -n "${MTG_TEST_MEMORY:-}" ]]; then
+    echo "$MTG_TEST_MEMORY"
+    return
+  fi
+  kb=$(sed -n 's/^MemTotal: *\([0-9]*\) kB$/\1/p' /proc/meminfo 2>/dev/null) || kb=""
+  echo $((${kb:-16777216} / 1024))
 }

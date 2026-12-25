@@ -42,12 +42,12 @@ function Page({ children }: { children: ReactNode }) {
   )
 }
 
-/** The title row: the page's name and the way to a new game, as on the Play page. */
+/** The title row: the page's name and the way to a new game, which Continue in the rows leads. */
 function Header() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold tracking-tight">My games</h1>
-      <Link to="/new" className={cn(buttonVariants({ size: 'lg' }))}>
+      <Link to="/new" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
         <PlusIcon aria-hidden="true" />
         Create game
       </Link>
@@ -149,7 +149,7 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
           <Input
             type="search"
             aria-label="Search your games"
-            placeholder="Player, state or result"
+            placeholder="Player, deck or result"
             value={typed}
             className="order-last basis-full sm:order-none sm:ml-auto sm:max-w-xs sm:basis-auto"
             onChange={(event) => setTyped(event.target.value)}
@@ -222,7 +222,7 @@ export function MyGamesPage({ clock = Date.now }: { clock?: () => number }) {
             </Button>
           }
         >
-          Search looks at the players, the state and the result.
+          Search looks at the players, your deck, the state and the result.
         </EmptyState>
       ) : null}
 

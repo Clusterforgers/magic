@@ -6,12 +6,16 @@
 //! (`all_if`, "if this spell was kicked, choose any number instead") also asks them first, so the condition reads them.
 //! An ability that picks its modes at random chooses among the modes that could be chosen with the next substream of
 //! the game's random source, and no player is asked; one that chooses a mode not yet chosen this turn, or ever, leaves
-//! out the modes its tally holds.
+//! out the modes its tally holds. When several opponents could choose the modes, the controller picks which of them does
+//! (CR 700.2e).
 
 use super::{Ctx, Next, What, Work, optional, price, total};
 use mtg_core::ids::PlayerId;
 
-use crate::choose::{Choices, Modal, ModeOptions, ModesTotal, announced_mode_options, modal_of};
+use crate::choose::{
+    ChoiceOption, Choices, Modal, ModeOptions, ModesTotal, OptionOptions, announced_mode_options,
+    modal_of,
+};
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectRef};
 use crate::resolve::Scope;
@@ -46,7 +50,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             ctx.source,
             ctx.player,
             &modal,
-            ctx.can_cancel() && decider(ctx, &modal) == ctx.player,
+            ctx.can_cancel() && decider(ctx, work, &modal) == ctx.player,
             ctx.cause(),
             Some(&*work.choices),
         ) else {
@@ -58,27 +62,26 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         if modal.at_random {
             return pick(ctx, work, &modal, &options);
         }
-        let decider = decider(ctx, &modal);
+        if options.max > 0
+            && let Some(ask) = clread21_pick_decider(ctx, work, &modal)
+        {
+            return Some(ask);
+        }
+        let decider = decider(ctx, work, &modal);
         work.choices.modes_by = (decider != ctx.player)
             .then(|| u8::try_from(decider.index()).ok())
             .flatten();
         options.totals = totals(ctx, work.choices, &options);
         // Nothing to choose between when no mode may be chosen.
         if options.max > 0 {
-            return Some(ask(ctx, &modal, options));
+            return Some(Next::Ask(Decision {
+                player: decider,
+                kind: DecisionKind::ChooseMode(options),
+            }));
         }
     }
     work.done.modes = true;
     None
-}
-
-/// The question for the modes, put to the player the modal names, and to the controller when that is no one in the game
-/// (the table never waits on a seat that has left).
-fn ask(ctx: &Ctx<'_>, modal: &Modal<'_>, options: ModeOptions) -> Next {
-    Next::Ask(Decision {
-        player: decider(ctx, modal),
-        kind: DecisionKind::ChooseMode(options),
-    })
 }
 
 /// The whole mana cost with each set of the modes offered, when choosing one costs something.
@@ -105,10 +108,19 @@ fn totals(ctx: &Ctx<'_>, choices: &Choices, options: &ModeOptions) -> Vec<ModesT
         .collect()
 }
 
-/// Who chooses the modes: the first player `who` names, in turn order from the controller, who is still in the game.
-fn decider(ctx: &Ctx<'_>, modal: &Modal<'_>) -> PlayerId {
+/// Who chooses the modes: the player the controller picked among those `who` names, else the first of them in turn order,
+/// and the controller when that is no one in the game (the table never waits on a seat that has left).
+fn decider(ctx: &Ctx<'_>, work: &Work<'_>, modal: &Modal<'_>) -> PlayerId {
+    clread21_deciders(ctx, modal)
+        .get(work.done.clread21_mode_decider.unwrap_or(0))
+        .copied()
+        .unwrap_or(ctx.player)
+}
+
+/// The players who could choose the modes, in turn order from the controller.
+fn clread21_deciders(ctx: &Ctx<'_>, modal: &Modal<'_>) -> Vec<PlayerId> {
     if modal.who.is_you() {
-        return ctx.player;
+        return vec![ctx.player];
     }
     let origin = ctx.state.object(ctx.source).map_or(
         ObjectRef {
@@ -120,11 +132,26 @@ fn decider(ctx: &Ctx<'_>, modal: &Modal<'_>) -> PlayerId {
     let named = Scope::announcing(ctx.state, ctx.player, origin)
         .players(modal.who)
         .unwrap_or_default();
-    ctx.state
-        .turn_order_from(ctx.player)
-        .into_iter()
-        .find(|seat| named.contains(seat))
-        .unwrap_or(ctx.player)
+    let mut seats = ctx.state.turn_order_from(ctx.player);
+    seats.retain(|seat| named.contains(seat));
+    seats
+}
+
+/// The question which of several players chooses the modes, put to the controller (CR 700.2e); none once it is answered
+/// or when only one could.
+fn clread21_pick_decider(ctx: &Ctx<'_>, work: &Work<'_>, modal: &Modal<'_>) -> Option<Next> {
+    if work.done.clread21_mode_decider.is_some() {
+        return None;
+    }
+    let seats = clread21_deciders(ctx, modal);
+    (seats.len() > 1).then(|| {
+        ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+            source: ctx.source,
+            options: seats.into_iter().map(ChoiceOption::Player).collect(),
+            text: "Choose the player who chooses the mode.".to_owned(),
+            can_cancel: ctx.can_cancel(),
+        }))
+    })
 }
 
 /// The modes this ability chose earlier in the turn, or in any turn for one that chooses a mode not yet chosen; none

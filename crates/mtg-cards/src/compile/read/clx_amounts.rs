@@ -40,7 +40,14 @@ impl Script<'_> {
     pub(super) fn number(&self, amount: &Value, place: &Place) -> Vec<Place> {
         if let Some(number) = amount.as_i64() {
             let word = usize::try_from(number).ok().and_then(|at| NUMBERS.get(at));
-            let word = word.or((number == 50).then_some(&"fifty"));
+            let word = word.or(match number {
+                30 => Some(&"thirty"),
+                40 => Some(&"forty"),
+                50 => Some(&"fifty"),
+                99 => Some(&"ninety-nine"),
+                100 => Some(&"one hundred"),
+                _ => None,
+            });
             return [Some(number.to_string()), word.map(|&word| word.to_owned())]
                 .into_iter()
                 .flatten()
@@ -245,6 +252,7 @@ impl Script<'_> {
             found.extend(self.amount(value, place));
         }
         found.extend(self.total_of_those(amount, place));
+        found.extend(self.worded("amount", amount, place));
         found.extend(self.difference(amount, place));
         found.extend(self.rolled(amount, place));
         found.extend(self.measured(amount, place));
@@ -297,6 +305,8 @@ impl Script<'_> {
             return Vec::new();
         }
         let mut found = self.life_or_named(condition, place);
+        found.extend(self.worded("cond", condition, place));
+        found.extend(self.done_this_way(condition, place));
         found.extend(self.shares_with_held(condition, place));
         found.extend(self.has_the_chosen_name(condition, place));
         found.extend(self.on_a_creature(condition, place));

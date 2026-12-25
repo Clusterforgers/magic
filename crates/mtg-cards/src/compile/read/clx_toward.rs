@@ -682,6 +682,7 @@ impl Script<'_> {
             found.extend(self.lit(&on, &format!("card {scried}")));
         }
         found.extend(self.in_the_hand(amount, &on));
+        found.extend(self.worded("each", amount, &on));
         if amount == "X" {
             found.extend(self.things_paid(false, &on));
         }

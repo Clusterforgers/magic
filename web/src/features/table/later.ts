@@ -32,6 +32,10 @@ export const KEYWORDS = laterPart('KeywordText')
 export const LEXICON = laterPart('LexiconDialog')
 /** The Commands tab. */
 export const COMMANDS = laterPart('CommandsPanel')
+/** The chat's bubbles and reactions over the table. */
+export const TALK_LAYER = laterPart('TalkLayer')
+/** The notice that spectators see your hand. */
+export const WATCHED_NOTICE = laterPart('WatchedNotice')
 /** The tour of a first table. */
 export const TOUR = laterPart('TableTour')
 

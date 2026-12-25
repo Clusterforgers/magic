@@ -3,6 +3,7 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
+use mtg_protocol::rest::FeedbackReview;
 use thiserror::Error;
 
 use crate::actor::GameConfig;
@@ -90,6 +91,9 @@ pub enum ConfigError {
         "MTG_DWELL_MS must be a range such as 250-700, or one whole number of milliseconds, 0 for no wait, at most 5000, got {0:?}"
     )]
     BadDwellMs(String),
+    /// `FEEDBACK_REVIEW` is neither `friends` nor `public`.
+    #[error("FEEDBACK_REVIEW must be friends or public, got {0:?}")]
+    BadFeedbackReview(String),
     /// `MTG_REGISTRATION` is neither `open` nor `closed`.
     #[error("MTG_REGISTRATION must be open or closed, got {0:?}")]
     BadRegistration(String),
@@ -175,6 +179,8 @@ pub struct AttemptLimits {
     pub stats_requests_per_user: u32,
     /// Marks and unmarks of cards to fix one account may make inside `window`; both count.
     pub fix_mark_writes_per_user: u32,
+    /// Requests to the feedback endpoints one account may make inside `lobby_window`; every request counts.
+    pub feedback_requests_per_user: u32,
     /// Crash reports of the web client one address may send inside `lobby_window`; the rest are dropped.
     pub client_errors_per_ip: u32,
 }
@@ -196,6 +202,7 @@ impl Default for AttemptLimits {
             read_requests_per_user: 120,
             stats_requests_per_user: 120,
             fix_mark_writes_per_user: 200,
+            feedback_requests_per_user: 60,
             client_errors_per_ip: 10,
         }
     }
@@ -370,6 +377,8 @@ pub struct ServerConfig {
     pub test_hooks: bool,
     /// The release the server runs as (`MTG_RELEASE`, `dev` by default), which the choice times are kept by.
     pub release: String,
+    /// Who gives feedback, so who may read it first (`FEEDBACK_REVIEW=friends|public`, `friends` by default).
+    pub feedback_review: FeedbackReview,
     /// How long the Learn course's bot waits before each answer (`MTG_TUTORIAL_BEAT_MS`, 700 by default).
     pub tutorial_beat: Duration,
 }
@@ -392,6 +401,7 @@ impl Default for ServerConfig {
             bot_thinkers: crate::bots::Thinkers::for_machine(),
             test_hooks: false,
             release: crate::choice_times::NO_RELEASE.to_owned(),
+            feedback_review: FeedbackReview::Friends,
             tutorial_beat: TUTORIAL_BEAT,
         }
     }
@@ -400,6 +410,22 @@ impl Default for ServerConfig {
 /// `text` as a whole number of at least 1.
 fn at_least_one(text: &str) -> Option<usize> {
     text.trim().parse::<usize>().ok().filter(|n| *n >= 1)
+}
+
+/// The practice bot's wait in milliseconds, at most `MAX_TUTORIAL_BEAT_MS`.
+fn beat(text: &str) -> Option<Duration> {
+    let ms = text.trim().parse::<u64>().ok();
+    ms.filter(|ms| *ms <= MAX_TUTORIAL_BEAT_MS)
+        .map(Duration::from_millis)
+}
+
+/// Who gives feedback, by name.
+fn review(text: &str) -> Option<FeedbackReview> {
+    match text.trim().to_ascii_lowercase().as_str() {
+        "friends" => Some(FeedbackReview::Friends),
+        "public" => Some(FeedbackReview::Public),
+        _ => None,
+    }
 }
 
 /// `text` as an on/off switch: `1` or `true`, `0` or `false`, in any case.
@@ -430,11 +456,16 @@ fn apply_work(
     Ok(())
 }
 
+/// A setting that lives as long as the process: read once at the start and shared by every game.
+fn for_the_process(text: &str) -> &'static str {
+    Box::leak(text.trim().to_owned().into_boxed_str())
+}
+
 impl ServerConfig {
     /// Reads `MTG_BIND`, `MTG_ALLOWED_ORIGINS`, `MTG_MAX_GAMES`, `MTG_BOT_THINKERS`, `MTG_GAME_THREADS`, `MTG_MOVE_LIMIT_SECS`, `MTG_IDLE_CLOSE_SECS`, `MTG_AUTO_PASS`, `MTG_RESPONSE_SECS`,
     /// `MTG_BLOCK_SECS`, `MTG_THINK_SECS`, `MTG_ACTIVE_SECS`, `MTG_EXTENSION_SECS`, `MTG_CLOCK_GRACE_SECS`,
     /// `MTG_DWELL_MS`, `MTG_REGISTRATION`, `MTG_ADMIN_USERNAME`, `MTG_COOKIE_SECURE`, `MTG_TRUSTED_PROXIES`, `MTG_SEED`,
-    /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE` and `MTG_IMAGE_CACHE_MIB` from the process environment.
+    /// `MTG_REGISTER_PER_IP`, `MTG_TEST_HOOKS`, `MTG_TUTORIAL_BEAT_MS`, `MTG_RELEASE`, `MTG_IMAGE_CACHE`, `MTG_IMAGE_CACHE_MIB` and `KLIPY_KEY` from the process environment.
     pub fn from_env() -> Result<ServerConfig, ConfigError> {
         let mut config = ServerConfig::from_lookup(|key| {
             std::env::var_os(key).map(|value| value.to_string_lossy().into_owned())
@@ -513,18 +544,16 @@ impl ServerConfig {
         if let Some(text) = get("MTG_TEST_HOOKS") {
             config.test_hooks = switch(&text).ok_or(ConfigError::BadTestHooks(text))?;
         }
+        config.game.gif_key = get("KLIPY_KEY").map(|key| for_the_process(&key));
         if let Some(text) = get("MTG_RELEASE") {
             // Only a label, so an odd one is trimmed instead of refusing the start.
             config.release = crate::choice_times::release_name(&text);
         }
+        if let Some(text) = get("FEEDBACK_REVIEW") {
+            config.feedback_review = review(&text).ok_or(ConfigError::BadFeedbackReview(text))?;
+        }
         if let Some(text) = get("MTG_TUTORIAL_BEAT_MS") {
-            config.tutorial_beat = text
-                .trim()
-                .parse::<u64>()
-                .ok()
-                .filter(|ms| *ms <= MAX_TUTORIAL_BEAT_MS)
-                .map(Duration::from_millis)
-                .ok_or(ConfigError::BadTutorialBeatMs(text))?;
+            config.tutorial_beat = beat(&text).ok_or(ConfigError::BadTutorialBeatMs(text))?;
         }
         if let Some(text) = get("MTG_TRUSTED_PROXIES") {
             config.auth.trusted_proxies = match text.trim().parse::<usize>() {
@@ -1338,6 +1367,19 @@ mod tests {
     }
 
     #[rstest]
+    #[case::unset("", Some(FeedbackReview::Friends))]
+    #[case::friends("friends", Some(FeedbackReview::Friends))]
+    #[case::public(" Public ", Some(FeedbackReview::Public))]
+    #[case::unknown("everyone", None)]
+    fn feedback_review_setting(#[case] text: &str, #[case] expected: Option<FeedbackReview>) {
+        let loaded = load(&[("FEEDBACK_REVIEW", text)]);
+        match expected {
+            Some(review) => assert_eq!(loaded.unwrap().feedback_review, review),
+            None => assert_eq!(loaded, Err(ConfigError::BadFeedbackReview(text.to_owned()))),
+        }
+    }
+
+    #[rstest]
     #[case::unset("", "dev")]
     #[case::a_tag(" v0.2.209 ", "v0.2.209")]
     #[case::odd_characters("v1 (Ana's)", "v1Anas")]
@@ -1348,5 +1390,13 @@ mod tests {
     )]
     fn release_setting(#[case] text: &str, #[case] expected: &str) {
         assert_eq!(load(&[("MTG_RELEASE", text)]).unwrap().release, expected);
+    }
+
+    #[rstest]
+    #[case::a_key(" abc ", Some("abc"))]
+    #[case::blank("  ", None)]
+    fn the_gif_key_is_optional(#[case] text: &str, #[case] expected: Option<&str>) {
+        assert_eq!(load(&[("KLIPY_KEY", text)]).unwrap().game.gif_key, expected);
+        assert_eq!(load(&[]).unwrap().game.gif_key, None);
     }
 }

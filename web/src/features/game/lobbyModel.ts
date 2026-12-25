@@ -100,12 +100,8 @@ export function summaryText(rows: readonly LobbyRow[]): string {
   return `${ready} of ${rows.length} ready, waiting for ${waiting.join(' and ')}`
 }
 
-const players = (count: number): string => `${count} ${count === 1 ? 'player' : 'players'}`
-
-/** The lobby's headline and how far it is. */
+/** How far the lobby is. */
 export interface LobbyStatus {
-  /** "Waiting for 1 more player", "Waiting for 2 players to get ready" or "Everyone is ready: starting the game". */
-  headline: string
   /** Seats that pressed Ready. */
   ready: number
   /** Seats at the table. */
@@ -114,18 +110,11 @@ export interface LobbyStatus {
   done: boolean
 }
 
-/** The headline over the seats: who is still to join, else who is still to get ready, else that the game starts. */
+/** How many seats are ready, of how many. */
 export function lobbyStatus(rows: readonly LobbyRow[]): LobbyStatus {
   const ready = rows.filter((row) => row.ready).length
   const seats = rows.length
-  if (seats === 0) return { headline: '', ready, seats, done: false }
-  if (ready === seats) return { headline: 'Everyone is ready: starting the game', ready, seats, done: true }
-  const toJoin = rows.filter((row) => !row.ready && !row.connected).length
-  const headline =
-    toJoin > 0
-      ? `Waiting for ${toJoin} more ${toJoin === 1 ? 'player' : 'players'}`
-      : `Waiting for ${players(seats - ready)} to get ready`
-  return { headline, ready, seats, done: false }
+  return { ready, seats, done: seats > 0 && ready === seats }
 }
 
 /** What the Ready button and the words beside it say, from what the page knows. */

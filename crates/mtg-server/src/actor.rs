@@ -10,6 +10,7 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::Decision;
 use mtg_engine::error::SetupError;
 use mtg_engine::{Engine, EngineError, GameSetup};
+use mtg_protocol::chat::ChatWho;
 use mtg_protocol::{
     AskingView, ClientMessage, ErrorCode, KeptViews, PROTOCOL_VERSION, ServerMessage, Stop,
 };
@@ -18,7 +19,7 @@ use tokio::sync::{mpsc, watch};
 
 use crate::game_id::GameId;
 use crate::game_pool::{GamePool, GameWork, Outcome, WorkLimits};
-use crate::handle::{Command, GameHandle, GameStatus, JoinError};
+use crate::handle::{Command, Commands, GameHandle, GameStatus, JoinError};
 use crate::move_times::MoveTimes;
 use crate::pace::Pace;
 use crate::presence::{self, Presence};
@@ -30,10 +31,8 @@ use crate::seats::Seats;
 use crate::stops::Stops;
 use crate::store::{EventStore, StoreError};
 use crate::table::{self, Reply, Task, Ticket};
+use crate::talk::{Room, Talk};
 use crate::yields::Yields;
-
-/// Longest chat line, in characters.
-pub const MAX_CHAT_CHARS: usize = 500;
 
 /// Tunables of one game actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +45,8 @@ pub struct GameConfig {
     pub pace: Pace,
     /// Whether the cards of a game are worded as it begins (`words_ahead`).
     pub words_ahead: bool,
+    /// The key pages ask KLIPY for GIFs with (`KLIPY_KEY`); without one there are no GIFs.
+    pub gif_key: Option<&'static str>,
 }
 
 impl Default for GameConfig {
@@ -55,6 +56,7 @@ impl Default for GameConfig {
             command_queue: 64,
             pace: Pace::default(),
             words_ahead: false,
+            gif_key: None,
         }
     }
 }
@@ -168,10 +170,10 @@ fn spawn_shared<S: EventStore>(
     let seats = setup.players.len();
     let phase = Phase::Lobby {
         ready: vec![false; seats],
-        names: seat_names(names, seats),
+        names: seat_names(names.clone(), seats),
     };
     Ok(launch(
-        id, setup, store, config, phase, recorder, decks, work,
+        id, setup, store, config, phase, recorder, names, decks, work,
     ))
 }
 
@@ -260,7 +262,7 @@ pub(crate) async fn resume_named<S: EventStore>(
         .with_public_lists(public);
     let phase = Phase::Running(Box::new(running));
     Ok(launch(
-        id, setup, store, config, phase, recorder, None, work,
+        id, setup, store, config, phase, recorder, names, None, work,
     ))
 }
 
@@ -301,14 +303,17 @@ fn launch<S: EventStore>(
     config: GameConfig,
     phase: Phase,
     recorder: Option<Recorder>,
+    names: Vec<String>,
     decks: Option<SeatDecks>,
     work: GameWork,
 ) -> GameHandle {
-    let (commands, inbox) = mpsc::channel(config.command_queue.max(1));
+    let (commands, inbox) = Commands::new(config.command_queue);
     let (glance, glanced) = watch::channel(None);
     let mut actor = Box::new(GameActor {
         id,
         store,
+        room: Arc::new(Room::new(seat_names(names, setup.players.len()))),
+        gif_key: config.gif_key,
         seats: Seats::new(setup.players.len(), config.seat_queue),
         previews: PreviewLimits::new(setup.players.len(), Instant::now()),
         presence: Presence::new(setup.players.len()),
@@ -335,8 +340,9 @@ fn launch<S: EventStore>(
     }
     let status = actor.status(false);
     glance.send_replace(Some(status));
+    let seats = actor.seats.clone();
     tokio::spawn(table::play(actor, inbox, glance, work));
-    GameHandle::new(id, commands, glanced)
+    GameHandle::new(id, commands, glanced, seats)
 }
 
 /// Where the game is in its life.
@@ -360,6 +366,10 @@ pub(crate) struct GameActor<S> {
     pub(crate) store: Arc<S>,
     pub(crate) setup: Arc<GameSetup>,
     pub(crate) seats: Seats,
+    /// What players and spectators said to each other.
+    pub(crate) room: Arc<Room>,
+    /// The key pages ask KLIPY for GIFs with ([`GameConfig::gif_key`]).
+    pub(crate) gif_key: Option<&'static str>,
     /// How fast each seat may ask for previews.
     pub(crate) previews: PreviewLimits,
     /// How fast the game moves (settings shared by every seat).
@@ -405,6 +415,8 @@ impl<S: EventStore> GameActor<S> {
             store: Arc::clone(&self.store),
             setup: Arc::clone(&self.setup),
             seats: self.seats.clone(),
+            room: Arc::clone(&self.room),
+            gif_key: self.gif_key,
             previews: self.previews.clone(),
             pace: self.pace,
             yields: self.yields.clone(),
@@ -446,6 +458,7 @@ impl<S: EventStore> GameActor<S> {
         if moved {
             self.times.log(self.id, begun.elapsed());
         }
+        self.show_watchers();
         self.announce_departures();
         self.pause_turn_time();
         Ok(())
@@ -454,7 +467,10 @@ impl<S: EventStore> GameActor<S> {
     async fn handle(&mut self, command: Command) -> Result<(), Fatal> {
         match command {
             Command::Join { seat, reply } => self.join(seat, reply).await,
-            Command::Watch { reply } => self.watch(&reply),
+            Command::Watch { who, side, reply } => self.watch(who, side, &reply),
+            Command::WatcherSays { account, talk } => self.watcher_says(account, talk),
+            // What it changed is shown once the task is done ([`GameActor::perform`]).
+            Command::Turned => {}
             Command::Message { seat, message } => return self.message(seat, message).await,
             Command::Bot { seat } => self.go_backs.mark_bot(seat),
             Command::TimeChoices { counts } => self.choice_times.count_into(counts),
@@ -550,6 +566,7 @@ impl<S: EventStore> GameActor<S> {
         self.sync(seat);
         self.tell_joiner(seat);
         self.tell_joiner_spectators(seat);
+        self.tell_joiner_chat(seat);
         if takeover {
             self.send_roster(seat);
         } else {
@@ -560,38 +577,6 @@ impl<S: EventStore> GameActor<S> {
         if let Some(recorder) = &mut self.recorder {
             recorder.joined(seat).await;
         }
-    }
-
-    /// Connects a spectator to a running game: its welcome and snapshot go to its own queue first.
-    fn watch(&mut self, reply: &Reply<Result<mpsc::Receiver<ServerMessage>, JoinError>>) {
-        let Phase::Running(running) = &self.phase else {
-            reply.send(Err(JoinError::NotStarted));
-            return;
-        };
-        let spectator = self.seats.spectator();
-        let connected = self.seats.connected();
-        let mut first = vec![ServerMessage::Welcome {
-            protocol_version: PROTOCOL_VERSION,
-            game: self.id.to_string(),
-            player: spectator,
-            seats: u32::try_from(self.seats.len()).unwrap_or(u32::MAX),
-            // The spectator viewer holds no seat, so every setting reads as its default.
-            auto_pass: self.stops.auto_pass(spectator),
-            yielding: self.yields.get(spectator),
-            stops: self.stops.stops(spectator),
-            full_control: self.stops.full_control(spectator),
-            end_turn_by_hand: self.stops.end_turn_by_hand(spectator),
-            auto_choices: self.stops.auto_choices(spectator),
-            auto_yields: self.stops.auto_yields(spectator),
-            auto_skips: self.stops.auto_skips(spectator),
-        }];
-        for mut message in running.sync_messages(spectator) {
-            if let ServerMessage::Snapshot { state, .. } = &mut message {
-                presence::stamp(&mut state.table, &connected);
-            }
-            first.push(message);
-        }
-        reply.send(Ok(self.seats.watch(first)));
     }
 
     /// Stops the running turn's count while no seat is connected; every change of connection passes the loop first.
@@ -629,7 +614,21 @@ impl<S: EventStore> GameActor<S> {
                 seat,
                 Rejection::new(ErrorCode::BadMessage, "join through the game handle"),
             ),
-            ClientMessage::Chat { text } => self.chat(seat, text),
+            ClientMessage::WatchFrom { .. } => self.refuse(
+                seat,
+                Rejection::new(ErrorCode::BadMessage, "a player sits at their own seat"),
+            ),
+            ClientMessage::HideHand { .. } => self.hand_hidden(seat).await,
+            ClientMessage::Chat { text, calls } => {
+                self.say(ChatWho::Seat(seat), Talk::Line { text, calls });
+            }
+            ClientMessage::ChatGif { gif } => self.say(ChatWho::Seat(seat), Talk::Gif(gif)),
+            ClientMessage::ChatReact { line, emoji, on } => {
+                self.say(ChatWho::Seat(seat), Talk::OnLine { line, emoji, on });
+            }
+            ClientMessage::TableReact { emoji, about } => {
+                self.say(ChatWho::Seat(seat), Talk::ToTable { emoji, about });
+            }
             ClientMessage::Consult { to, advice } => self.consult(seat, to, advice),
             ClientMessage::Ready => return self.ready(seat).await,
             ClientMessage::NotReady => self.not_ready(seat),
@@ -694,16 +693,6 @@ impl<S: EventStore> GameActor<S> {
             },
         }
         Ok(())
-    }
-
-    fn chat(&mut self, seat: PlayerId, text: String) {
-        if text.chars().count() > MAX_CHAT_CHARS {
-            let reason = format!("chat lines are at most {MAX_CHAT_CHARS} characters");
-            self.refuse(seat, Rejection::new(ErrorCode::BadMessage, reason));
-        } else {
-            self.seats
-                .broadcast(&ServerMessage::Chat { from: seat, text });
-        }
     }
 
     pub(crate) fn refuse(&mut self, seat: PlayerId, rejection: Rejection) {

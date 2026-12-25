@@ -1,7 +1,7 @@
 {
   "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a",
   "name": "Sage of Hours",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Sage of Hours",
@@ -14,9 +14,24 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 90, "end": 211 }
+          "Activated": {
+            "cost": [
+              {
+                "RemoveCounters": {
+                  "counter": "+1/+1",
+                  "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
+                }
+              }
+            ],
+            "effects": [
+              {
+                "ExtraTurn": {
+                  "count": {
+                    "Quotient": { "of": { "RemovedThisWay": "+1/+1" }, "by": 5, "up": false }
+                  }
+                }
+              }
+            ]
           }
         }
       ]

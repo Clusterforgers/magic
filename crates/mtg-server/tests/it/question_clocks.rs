@@ -431,6 +431,18 @@ impl Table {
         }
     }
 
+    /// `answered_for` once it counts something: the table answers on a thread of its own, so the answer may be written down a
+    /// moment after the clock ran out. The clock stands still meanwhile.
+    async fn answered_now(&self, seat: usize, kind: &str) -> usize {
+        for _ in 0..200 {
+            if self.answered_for(seat, kind) > 0 {
+                break;
+            }
+            self.quiet().await;
+        }
+        self.answered_for(seat, kind)
+    }
+
     /// How many times the table logged that its clock answered for `seat`'s `kind`.
     fn answered_for(&self, seat: usize, kind: &str) -> usize {
         let logs = capture_logs();
@@ -579,7 +591,7 @@ async fn the_clock_starts_when_the_question_is_sent_and_runs_the_length_of_its_k
     assert_eq!(table.handle.status().await.unwrap().events, events);
 
     table.wait(1).await;
-    assert_eq!(table.answered_for(asked.seat, case.name), 1, "now");
+    assert_eq!(table.answered_now(asked.seat, case.name).await, 1, "now");
 }
 
 #[rstest]

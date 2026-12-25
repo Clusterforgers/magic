@@ -9,6 +9,7 @@
 mod claims;
 mod invites;
 mod users;
+mod watching;
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -169,6 +170,8 @@ pub struct SeatRecord {
     pub joined: bool,
     /// The account the seat is bound to; guests' seats have none.
     pub user: Option<UserId>,
+    /// Whether it keeps its hand from spectators.
+    pub hides_hand: bool,
 }
 
 /// A stored game with its seats in seat order.
@@ -364,7 +367,7 @@ impl GameRecords {
         games: &[Uuid],
     ) -> Result<HashMap<Uuid, Vec<SeatRecord>>, RecordError> {
         let rows = sqlx::query!(
-            "SELECT game_id, seat, name, token_digest, state, joined, user_id
+            "SELECT game_id, seat, name, token_digest, state, joined, user_id, hides_hand
              FROM seats WHERE game_id = ANY($1) ORDER BY game_id, seat",
             games,
         )
@@ -388,6 +391,7 @@ impl GameRecords {
                 state,
                 joined: row.joined,
                 user: row.user_id.map(UserId),
+                hides_hand: row.hides_hand.unwrap_or(false),
             });
         }
         Ok(by_game)

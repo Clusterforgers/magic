@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Viewport } from './layout'
 
 function readWindow(): Viewport {
   return { width: window.innerWidth, height: window.innerHeight }
 }
 
-/** The window's size in CSS px, kept current while the window is resized or turned; a caller may fix a size instead. */
-export function useViewport(fixed?: Viewport): Viewport {
+/**
+ * The table's room in CSS px: the window less the `foot` px under it that belong to the page, kept current while the
+ * window is resized or turned; a caller may fix a window size instead.
+ */
+export function useViewport(fixed?: Viewport, foot = 0): Viewport {
   const [size, setSize] = useState(readWindow)
   useEffect(() => {
     if (fixed !== undefined) return
@@ -19,5 +22,6 @@ export function useViewport(fixed?: Viewport): Viewport {
     update()
     return () => window.removeEventListener('resize', update)
   }, [fixed])
-  return fixed ?? size
+  const { width, height } = fixed ?? size
+  return useMemo(() => ({ width, height: height - foot }), [width, height, foot])
 }

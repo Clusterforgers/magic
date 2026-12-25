@@ -1,7 +1,7 @@
 {
   "oracle_id": "07d0b06b-80cb-4518-92c9-84ea87a7e08a",
   "name": "Teferi, Temporal Archmage",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Teferi, Temporal Archmage",
@@ -12,13 +12,10 @@
             "cost": { "Plus": 1 },
             "effects": [
               { "LookAtTop": { "count": 2, "as": "top" } },
-              { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
-              { "Move": { "what": { "Bound": "kept2" }, "to": "Hand" } },
+              { "Choose": { "from": { "Bound": "top" }, "as": "kept", "rest_as": "rest" } },
+              { "Move": { "what": { "Bound": "kept" }, "to": "Hand" } },
               {
-                "Move": {
-                  "what": { "Bound": "rest3" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
+                "Move": { "what": { "Bound": "rest" }, "to": { "Library": { "place": "Bottom" } } }
               }
             ]
           }
@@ -31,9 +28,15 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 163, "end": 313 }
+          "Loyalty": {
+            "cost": { "Minus": 10 },
+            "effects": [
+              {
+                "CreateEmblem": {
+                  "abilities": [{ "Rule": { "rule": { "LoyaltyAnyTime": "You" } } }]
+                }
+              }
+            ]
           }
         },
         { "Rule": { "rule": "CanBeCommander" } }

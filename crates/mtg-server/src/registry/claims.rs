@@ -217,17 +217,22 @@ impl Registry {
             self.undo_claim(&table, game, seat).await;
             return Err(refusal);
         }
-        let mut games = self.games();
-        let slot = games
-            .get_mut(&game)
-            .and_then(|entry| entry.seats.get_mut(seat.index()))
-            .ok_or(ClaimError::NotFound)?;
-        *slot = SeatSlot {
-            state: SeatState::Claimed,
-            name,
-            digest: Some(digest),
-            user: claim.user,
-        };
+        {
+            let mut games = self.games();
+            let slot = games
+                .get_mut(&game)
+                .and_then(|entry| entry.seats.get_mut(seat.index()))
+                .ok_or(ClaimError::NotFound)?;
+            *slot = SeatSlot {
+                state: SeatState::Claimed,
+                name,
+                digest: Some(digest),
+                user: claim.user,
+            };
+        }
+        if let Some(user) = claim.user {
+            self.sits_down(game, seat, user).await;
+        }
         tracing::info!(%game, seat = seat.get(), bound = claim.user.is_some(), "seat claimed");
         Ok(Seated {
             game,

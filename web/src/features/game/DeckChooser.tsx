@@ -18,6 +18,7 @@ import type { PreconsApi } from '@/net/precons'
 import { LegalityWarning } from '@/features/decks/LegalityWarning'
 import { useFavourites } from '@/features/precons/useFavourites'
 import type { SeatDeck } from '@/protocol/generated'
+import { markedId } from './deckEntries'
 import type { DeckEntry } from './deckEntries'
 import { deckFormat, deckWords, issueWords, NO_ISSUES } from './deckWords'
 import { DeckPane } from './DeckPane'
@@ -137,13 +138,15 @@ export function DeckChooser({
     if (entry.id !== choice.pending?.id) choice.choose({ id: entry.id, name: entry.name })
     setSheet(false)
   }
+  // After a reload the seat's deck is known by name and format only, as in the list.
+  const taken = selected !== null && selected.id === (choice.chosenId ?? markedId([selected], current, null))
   const pane = (locked: boolean) => (
     <DeckPane
       entry={selected}
       detail={details.of(selected)}
       verdict={selected === null ? undefined : verdicts.of.get(selected.id)}
       format={format}
-      chosen={locked || (selected !== null && selected.id === choice.chosenId)}
+      chosen={locked || taken}
       pending={selected !== null && choice.pending?.id === selected.id}
       waiting={busy}
       onUse={take}

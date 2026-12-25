@@ -1,13 +1,14 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
-import type { ChatLine } from '@/play/store'
+import type { ChatLine } from '@/play/talk'
 import type { SideKind } from './layout'
 import { usePickStore } from './manual/panel/pick'
 import { hasDetail } from './prompt/detail/asking'
 import { ownDecision } from './prompt/ownDecision'
 import { SideContext } from './sideContext'
 import type { SideState } from './sideContext'
+import { useTalkPrefs } from '@/play/talkPrefs'
 import { unreadChat } from './sideCounts'
 import { TableOptionsContext } from './tableOptions'
 import type { SideTab } from './sideCounts'
@@ -98,7 +99,10 @@ export function SideProvider({
       }),
     [picks, kind],
   )
-  const chat = usePlay((state) => unreadChat(state.chat, seen.chat, state.seat))
+  const prefs = useTalkPrefs()
+  const chat = usePlay((state) =>
+    unreadChat(state.chat, seen.chat, { seat: state.seat, watcher: state.chatSelf }, prefs),
+  )
   const stack = usePlay((state) => state.view?.stack.count ?? 0)
 
   // What was on show when the reader looks away has been read: everything up to that moment.

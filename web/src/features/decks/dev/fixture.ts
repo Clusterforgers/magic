@@ -82,3 +82,19 @@ export const FIXTURE_GROUPS: readonly DeckGroupView[] = [
   groupView('group-hardcore', 'Hardcore', ['deck-partners', 'deck-atraxa', 'deck-changed'], true),
   groupView('group-dungeon', 'Dungeon', ['deck-read']),
 ]
+
+/** `count` decks, the fixture's first: names of up to 60 letters, a commander in two of three. */
+export const manyDecks = (count: number): DeckListItem[] => [
+  ...FIXTURE_DECK_LIST,
+  ...Array.from({ length: Math.max(0, count - FIXTURE_DECK_LIST.length) }, (_, index) =>
+    deckIn(index % 4 === 0 ? 'manual_play' : 'verified', {
+      id: `deck-more-${index + 1}`,
+      name:
+        index % 5 === 0
+          ? `Brew ${index + 1} with a name that goes on for sixty letters in all`.padEnd(60, '.')
+          : `Brew ${index + 1}`,
+      updated_at: new Date(Date.UTC(2026, 7, 30) - index * 86_400_000).toISOString(),
+      commanders: index % 3 === 0 ? [] : [commander(`Legend ${index + 1}`, ['U', 'R'])],
+    }),
+  ),
+]

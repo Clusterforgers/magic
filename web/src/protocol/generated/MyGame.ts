@@ -48,4 +48,8 @@ team?: number,
 /**
  * The name of the deck the user's own seat plays; left out before one is chosen.
  */
-deck?: string, };
+deck?: string, 
+/**
+ * Whether the game ended and can be watched again; left out while not.
+ */
+replay?: boolean, };

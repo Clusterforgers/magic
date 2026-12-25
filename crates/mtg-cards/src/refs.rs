@@ -430,6 +430,10 @@ pub enum Pred {
     EnteredThisTurn,
     /// Is a permanent that summoning sickness holds back from attacking and from {T} abilities (CR 302.6).
     SummoningSick,
+    /// Is a permanent its controller has not controlled continuously since their latest turn began, haste or not; for the
+    /// active player's that is this turn ("each creature the player didn't control continuously since the beginning of
+    /// the turn").
+    Clread21NewToController,
     /// Is a creature that enlisted a creature this combat (CR 702.154a): "if it enlisted a creature this combat".
     R114Enlisted,
     /// Is a creature that one of the creatures the reference names enlisted this combat (CR 702.154a): "add its power to
@@ -538,13 +542,16 @@ pub enum Pred {
     PairedWith(Ref),
     /// Is attacking.
     Attacking,
-    /// Is attacking the player, not a planeswalker of theirs ("attacking that player").
+    /// Is attacking the player, not a planeswalker of theirs ("attacking that player"), or the very planeswalker or battle
+    /// the reference names ("attacking the same player or planeswalker" with `Against`).
     AttackingPlayer(Ref),
     /// Is attacking a planeswalker one of the players controls ("attacking you or a planeswalker you control" is `AnyOf`
     /// of this and `AttackingPlayer`).
     AttackingPlaneswalkerOf(Ref),
     /// Is the only creature attacking ("attacking alone", CR 506.5).
     AttackingAlone,
+    /// Is the only creature blocking ("blocking alone", CR 506.5).
+    Clread22BlockingAlone,
     /// Is attacking a battle.
     AttackingBattle,
     /// Is attacking the player or a planeswalker they control ("whenever an opponent attacks you and/or a planeswalker you

@@ -1,3 +1,4 @@
+import { talkOf } from '@/features/chat/dev/talkOf'
 import type { TeamMode } from '@/protocol/generated'
 
 /** The address parameters of `/dev/lobby`, read leniently: whatever makes no sense is ignored. */
@@ -31,6 +32,8 @@ export interface DevLobbySearch {
   list?: 'empty' | 'loading' | 'failed'
   /** The cards of a deck: `slow` answers after 2.5 s, `failed` refuses. */
   detail?: 'slow' | 'failed'
+  /** What the chat holds, as on `/dev/table`. */
+  talk?: string
   /** A team game, `two_headed_giant` or `teams`, with that mode's default teams. */
   mode?: TeamMode
 }
@@ -78,6 +81,7 @@ export function parseDevLobbySearch(search: Record<string, unknown>): DevLobbySe
       search.list === 'empty' || search.list === 'loading' || search.list === 'failed'
         ? search.list
         : undefined,
+    talk: talkOf(search.talk),
     detail: search.detail === 'slow' || search.detail === 'failed' ? search.detail : undefined,
     mode: search.mode === 'two_headed_giant' || search.mode === 'teams' ? search.mode : undefined,
   }

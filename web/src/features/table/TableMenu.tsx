@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import { Switch } from '@/components/ui/switch'
 import { parseChoice, useTheme } from '@/hooks/useTheme'
 import type { ThemeChoice } from '@/hooks/useTheme'
+import { TableFeedback } from '@/features/feedback/TableFeedback'
 import { usePlay } from '@/features/game/gameContext'
 import { DeckListDialog, DeckListMenu } from './DeckListDialog'
 import { hasMore } from './deckLists'
@@ -17,6 +18,9 @@ import { HandOrderMenu } from './HandOrderMenu'
 import { LandsShownContext, setLandsShown } from './landPrefs'
 import type { TableMode } from './layout'
 import { canConcede } from './selectors'
+import { CARD_SIGNS } from './cardSignsPart'
+import { helpEntries } from './helpEntries'
+import { ShowHandSwitch } from './watching/ShowHandSwitch'
 
 const THEMES: ReadonlyArray<{ value: ThemeChoice; label: string }> = [
   { value: 'light', label: 'Light' },
@@ -56,6 +60,8 @@ interface TableMenuProps {
   onOpenChange: (open: boolean) => void
   /** The top bar is low (a phone on its side): a smaller button. */
   compact?: boolean
+  /** The help menu's entries stand here, where the bar has no room for its button. */
+  help?: boolean
   /** A fight against a boss: boss mode is offered beside grid and focus. */
   bossFight?: boolean
 }
@@ -65,7 +71,7 @@ const MODE_WORDS: Record<TableMode, string> = { boss: 'Boss', grid: 'Grid', focu
 /**
  * The table menu at the right of the top bar: the layout (grid or focus, and following the turn), the theme, the card
  * images, the "Show lands" switch (`landPrefs.ts`), the order of the hand (on a phone its only place), the deck lists
- * the viewer may look through (`DeckListDialog`) and
+ * the viewer may look through (`DeckListDialog`), Feedback and
  * Concede. A panel, not a list of commands, since it holds controls that keep their state.
  */
 export function TableMenu({
@@ -77,16 +83,20 @@ export function TableMenu({
   open,
   onOpenChange,
   compact = false,
+  help = false,
   bossFight = false,
 }: TableMenuProps) {
   const modes: TableMode[] = bossFight ? ['boss', 'grid', 'focus'] : ['grid', 'focus']
   const { choice, setChoice } = useTheme()
   const concede = usePlay(canConcede)
+  const plays = usePlay((state) => state.view?.spectator !== true)
   const images = useImageChoice()
   const landsShown = useContext(LandsShownContext)
   const hasLists = usePlay((state) => state.deckLists.some(hasMore))
   // The seat whose list the menu opened; the dialog outlives the menu, which closes as it opens.
   const [listed, setListed] = useState<PlayerId | null>(null)
+  // Null until the first opening, which loads the dialog.
+  const [signs, setSigns] = useState<boolean | null>(null)
   return (
     <>
       <Popover open={open} onOpenChange={onOpenChange}>
@@ -173,6 +183,11 @@ export function TableMenu({
               </span>
             </label>
           </Section>
+          {plays ? (
+            <Section title="Spectators">
+              <ShowHandSwitch />
+            </Section>
+          ) : null}
           <Section title="Hand order">
             <HandOrderMenu />
           </Section>
@@ -184,6 +199,27 @@ export function TableMenu({
                   setListed(seat)
                 }}
               />
+            </Section>
+          ) : null}
+          <TableFeedback onOpen={() => onOpenChange(false)} />
+          {help ? (
+            <Section title="Help">
+              <div className="flex flex-wrap gap-2">
+                {helpEntries(() => setSigns(true)).map(({ label, Icon, open: show }) => (
+                  <Button
+                    key={label}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      onOpenChange(false)
+                      show()
+                    }}
+                  >
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </Button>
+                ))}
+              </div>
             </Section>
           ) : null}
           {concede ? (
@@ -198,6 +234,7 @@ export function TableMenu({
           ) : null}
         </PopoverContent>
       </Popover>
+      {signs === null ? null : <CARD_SIGNS.Part open={signs} onOpenChange={setSigns} />}
       {listed === null ? null : (
         <DeckListDialog
           seat={listed}

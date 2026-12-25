@@ -30,7 +30,8 @@
                   "mods": [
                     { "SetPT": { "power": 4, "toughness": 4 } },
                     { "SetTypes": ["Artifact", "Creature"] },
-                    { "SetCreatureTypes": ["Spirit"] }
+                    { "SetCreatureTypes": ["Spirit"] },
+                    { "R2051RemoveSubtype": "Equipment" }
                   ],
                   "duration": "UntilEndOfTurn"
                 }

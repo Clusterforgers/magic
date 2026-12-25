@@ -11,6 +11,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { AccountNav, AuthNotice } from '@/features/auth/AccountNav'
 import { useAuth } from '@/features/auth/context'
 import { usePrefetchChooserLists } from '@/features/decks/usePrefetchChooserLists'
+import { FeedbackHost } from '@/features/feedback/FeedbackHost'
 import { PageTourHost } from '@/features/learn/PageTourHost'
 import { cn } from '@/lib/utils'
 import { usePrefsSync } from '@/play/usePrefsSync'
@@ -121,6 +122,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <PageTourHost />
+        <FeedbackHost />
       </div>
     </TooltipProvider>
   )

@@ -12,6 +12,7 @@ mtg-core = { workspace = true, features = ["ts"] }
 mtg-engine = { workspace = true, features = ["ts"] }
 mtg-campaign = { workspace = true, features = ["ts"] }
 serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 ts-rs.workspace = true
 
@@ -23,5 +24,4 @@ mtg-import.workspace = true
 mtg-testkit.workspace = true
 proptest.workspace = true
 rstest.workspace = true
-serde_json.workspace = true
 tempfile.workspace = true

@@ -14,33 +14,8 @@
               {
                 "Shield": {
                   "when": {
-                    "Damage": { "to": "You", "source": [{ "Not": { "ControlledBy": "You" } }] }
-                  },
-                  "by": {
-                    "PreventAnd": [
-                      {
-                        "May": {
-                          "effects": [
-                            {
-                              "DealDamage": {
-                                "source": "This",
-                                "to": { "Target": 0 },
-                                "amount": "Triggering"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "Shield": {
-                  "when": {
                     "Damage": {
-                      "to": { "Each": [{ "ControlledBy": "You" }] },
+                      "to": { "Union": ["You", { "Each": [{ "ControlledBy": "You" }] }] },
                       "source": [{ "Not": { "ControlledBy": "You" } }]
                     }
                   },

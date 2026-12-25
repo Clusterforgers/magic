@@ -4,6 +4,7 @@
 use std::time::Duration;
 
 use crate::common::bot::play_table;
+use crate::common::ended;
 use crate::net::{self, Browser, PASSWORD, TestServer, bot_config, register};
 use mtg_core::ids::PlayerId;
 use mtg_protocol::ClientMessage;
@@ -11,7 +12,6 @@ use mtg_protocol::rest::{
     GameStats, PlayerStats, StatKey, StatsBetween, StatsCircle, StatsSharing,
 };
 use mtg_server::{DeckRef, GameRecipe, ServerConfig, migrate};
-use mtg_testkit::play_game;
 use rstest::rstest;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -70,52 +70,16 @@ async fn store_with(
     change: impl FnOnce(&mut Vec<Value>),
 ) -> String {
     let (recipe, stored) = recipe(u64::from(day), holders);
-    let outcome = play_game(recipe.build().unwrap(), u64::from(day)).unwrap();
-    let mut events: Vec<Value> = outcome
-        .events
-        .iter()
-        .map(|event| serde_json::to_value(event).unwrap())
-        .collect();
+    let (mut events, result) = ended::played(&recipe, u64::from(day));
     change(&mut events);
-    let id = Uuid::new_v4();
-    sqlx::query(
-        "INSERT INTO games (id, status, recipe, result, finished_at)
-         VALUES ($1, 'finished', $2, $3, timestamptz '2026-12-01 20:00+00' + $4 * interval '1 day')",
-    )
-    .bind(id)
-    .bind(stored)
-    .bind(serde_json::to_value(outcome.result).unwrap())
-    .bind(i32::try_from(day).unwrap())
-    .execute(pool)
-    .await
-    .unwrap();
-    for (seat, holder) in holders.iter().enumerate() {
-        let user = match holder {
-            Account(browser) => Some(browser.id.parse::<Uuid>().unwrap()),
+    let users: Vec<Option<Uuid>> = holders
+        .iter()
+        .map(|holder| match holder {
+            Account(browser) => Some(browser.id.parse().unwrap()),
             Guest | Bot => None,
-        };
-        sqlx::query(
-            "INSERT INTO seats (game_id, seat, name, state, token_digest, user_id)
-             VALUES ($1, $2, $3, 'issued', sha256('a seat link'), $4)",
-        )
-        .bind(id)
-        .bind(i32::try_from(seat).unwrap())
-        .bind(format!("Seat {seat}"))
-        .bind(user)
-        .execute(pool)
-        .await
-        .unwrap();
-    }
-    sqlx::query(
-        "INSERT INTO game_events (game_id, seq, event)
-         SELECT $1, t.ord - 1, t.event FROM unnest($2::jsonb[]) WITH ORDINALITY AS t(event, ord)",
-    )
-    .bind(id)
-    .bind(events)
-    .execute(pool)
-    .await
-    .unwrap();
-    id.to_string()
+        })
+        .collect();
+    ended::insert(pool, day, stored, &users, (events, result)).await
 }
 
 async fn store(pool: &PgPool, day: u32, holders: &[Holder<'_>]) -> String {

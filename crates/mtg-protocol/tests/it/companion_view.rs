@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use crate::common::sides::project_events;
 use mtg_core::ids::PlayerId;
 use mtg_engine::companions::CompanionStage;
 use mtg_engine::decision::{DecisionKind, PriorityAction};
@@ -10,7 +11,7 @@ use mtg_engine::format::Normal;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameSetup, GameState, apply_event};
-use mtg_protocol::{EventView, TableView, project_events};
+use mtg_protocol::{EventView, TableView};
 use mtg_testkit::cards::forest;
 use mtg_testkit::companion_cards::{small_companion, small_deck};
 use mtg_testkit::{Driver, Scenario, ready};

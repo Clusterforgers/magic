@@ -19,14 +19,46 @@
             ],
             "effects": [
               {
-                "Rule": {
-                  "rule": {
-                    "MustBlockAttacker": {
-                      "who": { "Target": 0 },
-                      "attacker": { "Each": [{ "Type": "Creature" }, "Attacking"] }
-                    }
-                  },
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [{ "BlocksAdditional": 99 }],
                   "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Each": [{ "Type": "Creature" }, "Attacking"] },
+                  "as": "attacker",
+                  "effects": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "MustBlockAttacker": {
+                            "who": { "Target": 0 },
+                            "attacker": { "Bound": "attacker" }
+                          }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "Attacks": { "what": [{ "Type": "Creature" }] } },
+                  "once": false,
+                  "this_turn": true,
+                  "effects": [
+                    {
+                      "Rule": {
+                        "rule": {
+                          "MustBlockAttacker": { "who": { "Target": 0 }, "attacker": "Triggering" }
+                        },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
                 }
               }
             ]

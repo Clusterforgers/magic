@@ -1,0 +1,139 @@
+{
+  "object": "card",
+  "id": "7231c1b0-0352-4dfd-9f29-143ae6d49b76",
+  "oracle_id": "04238d49-941e-4298-8ef6-8e8e723f4034",
+  "multiverse_ids": [
+    681102
+  ],
+  "mtgo_id": 132712,
+  "arena_id": 93580,
+  "tcgplayer_id": 590379,
+  "cardmarket_id": 795488,
+  "name": "Gorex, the Tombshell",
+  "lang": "en",
+  "released_at": "2024-11-15",
+  "uri": "https://api.scryfall.com/cards/7231c1b0-0352-4dfd-9f29-143ae6d49b76",
+  "scryfall_uri": "https://scryfall.com/card/j25/67/gorex-the-tombshell?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T02:14:09Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.jpg?1783908849",
+    "normal": "https://cards.scryfall.io/normal/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.jpg?1783908849",
+    "large": "https://cards.scryfall.io/large/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.jpg?1783908849",
+    "png": "https://cards.scryfall.io/png/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.png?1783908849",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.jpg?1783908849",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.jpg?1783908849",
+    "thumb": "https://cards.scryfall.io/thumb/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.webp?1783908849",
+    "grid": "https://cards.scryfall.io/grid/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.webp?1783908849",
+    "display": "https://cards.scryfall.io/display/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.webp?1783908849",
+    "art": "https://cards.scryfall.io/art/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.webp?1783908849",
+    "crop": "https://cards.scryfall.io/crop/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.webp?1783908849",
+    "jpeg": "https://cards.scryfall.io/normal/front/7/2/7231c1b0-0352-4dfd-9f29-143ae6d49b76.jpg?1783908849"
+  },
+  "mana_cost": "{6}{B}{B}",
+  "cmc": 8.0,
+  "type_line": "Legendary Creature — Zombie Turtle",
+  "oracle_text": "As an additional cost to cast this spell, you may exile any number of creature cards from your graveyard. This spell costs {2} less to cast for each card exiled this way.\nDeathtouch\nWhenever Gorex attacks or dies, choose a card at random exiled with Gorex and put that card into its owner's hand.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [
+    "B"
+  ],
+  "color_identity": [
+    "B"
+  ],
+  "keywords": [
+    "Deathtouch"
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+  },
+  "games": [
+    "paper",
+    "arena",
+    "mtgo"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": true,
+  "variation": false,
+  "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+  "set": "j25",
+  "set_name": "Foundations Jumpstart",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/7231c1b0-0352-4dfd-9f29-143ae6d49b76/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A04238d49-941e-4298-8ef6-8e8e723f4034&unique=prints",
+  "collector_number": "67",
+  "digital": false,
+  "rarity": "rare",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist": "Yukihiro Maruo",
+  "artist_ids": [
+    "3b702975-e3c9-46ec-872d-1e4b3e63d834"
+  ],
+  "illustration_id": "ff11fc77-7432-4f55-b17e-93aa6f3905f9",
+  "border_color": "black",
+  "frame": "2015",
+  "frame_effects": [
+    "legendary"
+  ],
+  "security_stamp": "oval",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "edhrec_rank": 12176,
+  "prices": {
+    "usd": "0.29",
+    "usd_foil": null,
+    "usd_etched": null,
+    "eur": "0.17",
+    "eur_foil": null,
+    "tix": "0.19"
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=681102&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGorex%252C%2Bthe%2BTombshell",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGorex%252C%2Bthe%2BTombshell",
+    "edhrec": "https://edhrec.com/route/?cc=Gorex%2C+the+Tombshell"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590379%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=795488&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards/132712?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}

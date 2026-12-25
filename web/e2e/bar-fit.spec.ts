@@ -7,8 +7,8 @@ test.use({ hasTouch: true, isMobile: true })
 
 const SKIES = ['', 'day', 'night']
 const LASTING = [0, 1, 12]
-/** What the bar holds besides: the least, then a two-digit count on the panel button, long names, and house rules. */
-const CROWDS = ['', '&crowd=1&names=long', '&rules=1']
+/** What the bar holds besides: the least, then a two-digit count on the panel button, long names, house rules, and people who watch. */
+const CROWDS = ['', '&crowd=1&names=long', '&rules=1', '&watched=2']
 
 /** What is wrong with the bar as the page stands. */
 async function barFaults(page: Page, chip: boolean, count: boolean): Promise<string[]> {

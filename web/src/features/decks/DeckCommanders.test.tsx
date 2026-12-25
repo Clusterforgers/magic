@@ -24,8 +24,9 @@ describe('the commanders of a deck in the list', () => {
       .querySelectorAll('[data-commander] [data-slot="card-name"]')
     expect([...names].map((item) => item.textContent)).toEqual([TYMNA.name, THRASIOS.name])
     // The name stands beside the picture, so a picture that has not loaded does not name it again in its 40 px box.
-    const commanders = within(partners).getByRole('list', { name: 'Commanders' })
-    const pictures = [...commanders.querySelectorAll('[data-slot="card-image"]')]
+    const pictures = [
+      ...partners.querySelectorAll('[data-slot="commander-pictures"] [data-slot="card-image"]'),
+    ]
     expect(pictures.map((picture) => picture.textContent)).toEqual(['', ''])
     expect(within(burn).queryByRole('list', { name: 'Commanders' })).toBeNull()
   })

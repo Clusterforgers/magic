@@ -1,7 +1,7 @@
 //! Two bans one sentence prints (checker only): no spell is cast and no ability of a kind is activated by the same
 //! players for as long as the same condition holds, "During your turn, your opponents can't cast spells or activate
 //! abilities of artifacts, creatures, or enchantments." and "During combat, players can't cast spells or activate
-//! abilities that aren't mana abilities." The sources are listed in the order they are kept in.
+//! abilities that aren't mana abilities.", with the kind of spell where the ban has one ("instant spells"). The sources are listed in the order they are kept in.
 
 use serde_json::{Value, json};
 
@@ -53,12 +53,30 @@ fn abilities(action: &Value) -> Option<String> {
     Some(format!("abilities of {}, or {last}", first.join(", ")))
 }
 
+/// The spells of the ban: all of them, or those of one card type.
+fn spells(action: &Value) -> Option<&'static str> {
+    if *action == json!({ "Cast": {} }) {
+        return Some("spells");
+    }
+    [
+        ("Artifact", "artifact spells"),
+        ("Creature", "creature spells"),
+        ("Enchantment", "enchantment spells"),
+        ("Instant", "instant spells"),
+        ("Planeswalker", "planeswalker spells"),
+        ("Sorcery", "sorcery spells"),
+    ]
+    .into_iter()
+    .find(|(kind, _)| *action == json!({ "Cast": { "filter": [{ "Type": kind }] } }))
+    .map(|(_, words)| words)
+}
+
 /// The wording of a ban on spells and the ban on abilities after it; none for any other two abilities.
 pub(super) fn clread17_pair_texts(first: &Ability, second: &Ability) -> Vec<String> {
     let said = || {
         let (cast, who, condition) = ban(first)?;
         let (activate, same_who, same_condition) = ban(second)?;
-        if cast != json!({"Cast": {}}) || who != same_who || condition != same_condition {
+        if who != same_who || condition != same_condition {
             return None;
         }
         let who = match who.as_str()? {
@@ -71,9 +89,9 @@ pub(super) fn clread17_pair_texts(first: &Ability, second: &Ability) -> Vec<Stri
             "InCombat" => "combat",
             _ => return None,
         };
-        let abilities = abilities(&activate)?;
+        let (spells, abilities) = (spells(&cast)?, abilities(&activate)?);
         Some(format!(
-            "During {when}, {who} can't cast spells or activate {abilities}."
+            "During {when}, {who} can't cast {spells} or activate {abilities}."
         ))
     };
     said().into_iter().collect()

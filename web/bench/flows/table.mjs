@@ -42,6 +42,11 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
+/** The commit from which a spectator chooses whose side they watch from. */
+const SIDES = '74907b6fc'
+/** The commit from which a press in the top bar shows the table an emoji. */
+const ONE_PRESS_REACTS = '74907b6fc'
+
 /** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
 const SPARED = '76b466c07'
 
@@ -49,6 +54,9 @@ const SPARED = '76b466c07'
 const PILES_READ = 'fdfb4a003'
 /** The commit from which a press on a commander damage chip says whose damage it is. */
 const DAMAGE_SAID = 'fdfb4a003'
+
+/** The commit from which players give feedback. */
+const FEEDBACK = 'e3fa215da'
 
 const shown = async (page, selector, words) =>
   (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0
@@ -1216,7 +1224,78 @@ const FLOWS = [
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Grizzly Bears', 2)[0]?.power === 5,
   },
+  // The talk at the table
+  {
+    id: 'chat-say',
+    goal: 'Tell the table: good game.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: four({ hand: ['Forest'], battlefield: ['Forest*2'] }),
+    steps: ['tab Chat', 'field Message to the table = good game', 'button Send'],
+    touch: [
+      'button Commands, log, chat and stack*',
+      'tab Chat',
+      'field Message to the table = good game',
+      'button Send',
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) =>
+      (await page.getByRole('log', { name: 'Chat' }).getByText('good game').count()) > 0,
+  },
+  {
+    id: 'chat-react',
+    goal: 'Show the table that you are amazed.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: four({ hand: ['Forest'], battlefield: ['Forest*2'] }),
+    ways: [
+      {
+        name: 'a line of chat',
+        until: ONE_PRESS_REACTS,
+        steps: ['tab Chat', 'field Message to the table = Wow', 'button Send'],
+        touch: [
+          'button Commands, log, chat and stack*',
+          'tab Chat',
+          'field Message to the table = Wow',
+          'button Send',
+        ],
+      },
+      { name: 'the smiley in the top bar', since: ONE_PRESS_REACTS, steps: ['button React', 'button Wow'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText(/: ?Wow$/).count()) > 0,
+  },
   // A table watched without a seat
+  {
+    id: 'feedback-table',
+    goal: 'You looked for a button that takes a tapped land back and found none. Tell the people who make this, in a few words.',
+    asks: /cast|play|turn|spell|land/i,
+    weight: 1,
+    kinds: ['Priority'],
+    account: {},
+    table: duel({ hand: ['Forest', 'Grizzly Bears'], battlefield: ['Forest*2'] }, { hand: ['Forest'] }),
+    ways: [
+      {
+        name: 'the window',
+        since: FEEDBACK,
+        steps: [
+          'button Table menu',
+          'button Feedback',
+          'button Hard to use',
+          'field What did you want to do? = undo a tapped land',
+          'button Send',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    // The question at the table is still there, unanswered.
+    done: async ({ page, view }) =>
+      view.turn.step === 'Main1' &&
+      on(view, 'Forest', 0).length === 2 &&
+      (await page.getByText('Sent. Thank you.').isVisible()),
+  },
   {
     id: 'watch-graveyard',
     goal: "You are watching. Look through the cards in Bo's graveyard.",
@@ -1230,6 +1309,20 @@ const FLOWS = [
     steps: ['button Graveyard* @1'],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.getByRole('dialog').getByText('Doom Blade').count()) > 0,
+  },
+  {
+    id: 'watch-side',
+    goal: "You are watching. Look at the cards in Bo's hand.",
+    asks: /watch|spectat|game|turn|side/i,
+    weight: 2,
+    kinds: ['Priority'],
+    watch: true,
+    account: {},
+    table: WATCHED,
+    lead: { until: { kind: 'Priority' } },
+    ways: [{ name: 'the side in the bar', since: SIDES, steps: ["button Watch from Bo's side"] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText("You see Bo's hand.").count()) > 0,
   },
   {
     id: 'watch-log',

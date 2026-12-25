@@ -152,13 +152,15 @@ describe('choosing the opponent to focus', () => {
     expect(tile(container, 4)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('reaches the tiles with Tab, after home, the help menu and the table menu of the top bar', async () => {
+  it('reaches the tiles with Tab, after home, the reactions, the help menu and the table menu of the top bar', async () => {
     const { container, user } = renderTable({ fixture: buildFixture({ seats: 5, permanents: 2 }) })
     await user.tab()
     expect(screen.getByRole('link', { name: 'Home' })).toHaveFocus()
     // The step ladder, which sets the stops, is one Tab stop.
     await user.tab()
     expect(document.activeElement).toHaveAttribute('data-slot', 'stop')
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'React' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('button', { name: 'Help' })).toHaveFocus()
     await user.tab()

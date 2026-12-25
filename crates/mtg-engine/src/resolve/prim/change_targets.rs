@@ -128,6 +128,7 @@ const fn way_of(to: NewTargets) -> Way {
     match to {
         NewTargets::Another => Way::Another,
         NewTargets::AnotherPlayer => Way::AnotherPlayer,
+        NewTargets::Clread22AnotherCreature => Way::AnotherCreature,
         NewTargets::Choose | NewTargets::One => Way::Choose,
         NewTargets::Random => Way::Random,
         NewTargets::R113RandomNotYours => Way::R113RandomNotYours,

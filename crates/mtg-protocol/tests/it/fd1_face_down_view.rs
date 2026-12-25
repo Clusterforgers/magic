@@ -3,13 +3,14 @@
 //! down shows every seat the listed 3/3 with no name, and only its controller sees the card behind it.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use crate::common::sides::project_events;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::GameState;
 use mtg_engine::choose::{CardsChoice, NumberChoice, TargetChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::zones::Zone;
-use mtg_protocol::{EventBatch, ObjectView, project_events};
+use mtg_protocol::{EventBatch, ObjectView};
 use mtg_testkit::cards::{creature, instant, island, mountain, swamp};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ready};

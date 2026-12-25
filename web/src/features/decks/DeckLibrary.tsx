@@ -47,7 +47,7 @@ const NO_DECKS: DeckListItem[] = []
 // The shape of the list while it loads: rows like the ones that will come.
 function RowsSkeleton() {
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-2">
       {[0, 1, 2].map((row) => (
         <Skeleton key={row} className="h-20 rounded-xl" />
       ))}
@@ -92,8 +92,13 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
   )
   // Stable, so the memoised rows draw again only when their deck changes.
   const quick = useQuickPlay({ decks: api })
-  const { play } = quick
+  const { play, start } = quick
   const askPlay = useCallback(
+    (target: DeckListItem, opener: HTMLElement) =>
+      start({ id: target.id, name: target.name, format: target.format }, opener),
+    [start],
+  )
+  const askOpponents = useCallback(
     (target: DeckListItem, opener: HTMLElement) =>
       play({ id: target.id, name: target.name, format: target.format }, opener),
     [play],
@@ -178,11 +183,12 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
     <PageShell width="wide" className="sm:flex sm:h-[calc(100dvh-3.5rem-1px)] sm:min-h-128 sm:flex-col">
       <section
         aria-labelledby="decks-title"
-        className="flex min-h-0 flex-1 flex-col gap-6"
+        className="flex min-h-0 flex-1 flex-col gap-4"
         {...anchor('decks.page')}
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="grid gap-1 max-sm:flex max-sm:items-baseline max-sm:gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* The count comes with the list, on the title's own line, so nothing makes room for it. */}
+          <div className="flex items-baseline gap-3 max-sm:basis-full">
             <h1
               id="decks-title"
               ref={titleRef}
@@ -317,7 +323,7 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
         ) : null}
 
         {findable ? (
-          <div data-slot="find-decks" className="-mt-2 flex flex-wrap items-center gap-2">
+          <div data-slot="find-decks" className="flex flex-wrap items-center gap-2">
             <Input
               type="search"
               aria-label="Search your decks"
@@ -370,6 +376,9 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
                     now={now}
                     onDelete={askDelete}
                     onPlay={askPlay}
+                    onChoose={askOpponents}
+                    atOnce={quick.atOnce}
+                    starting={quick.starting === deck.id}
                     groups={groupList}
                     memberOf={memberships.get(deck.id)}
                     section={section}
@@ -383,7 +392,7 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
                 aria-label="Your decks"
                 {...anchor('decks.list')}
                 aria-busy={state.status === 'ready' && state.refreshing}
-                className="grid gap-3"
+                className="grid gap-2"
               >
                 {found.map((deck) => (
                   <DeckRow
@@ -393,6 +402,9 @@ export function DeckLibrary({ api, clock, groupsApi = sharedGroups }: DeckLibrar
                     now={now}
                     onDelete={askDelete}
                     onPlay={askPlay}
+                    onChoose={askOpponents}
+                    atOnce={quick.atOnce}
+                    starting={quick.starting === deck.id}
                     groups={groups.ready ? groupList : undefined}
                     onToggleGroup={toggleGroup}
                     onNewGroup={askNewGroup}

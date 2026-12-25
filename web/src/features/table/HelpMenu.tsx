@@ -1,6 +1,6 @@
 import { anchor } from '@/features/learn/anchors'
-import { BookOpenIcon, CircleHelpIcon, RouteIcon, TagsIcon } from 'lucide-react'
-import { useState } from 'react'
+import { CircleHelpIcon } from 'lucide-react'
+import { useContext, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -8,13 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { CardSigns } from './CardSigns'
-import { showLexicon } from './lexicon/lexiconStore'
-import { startTour } from './tour/tourStore'
+import { CARD_SIGNS } from './cardSignsPart'
+import { helpEntries } from './helpEntries'
+import { TableOptionsContext } from './tableOptions'
 
 /** The help button of the top bar: the signs on the cards, the rules lexicon and the table tour. */
 export function HelpMenu({ compact = false }: { compact?: boolean }) {
-  const [signs, setSigns] = useState(false)
+  // Null until the first opening, which loads the dialog.
+  const [signs, setSigns] = useState<boolean | null>(null)
+  const { help } = useContext(TableOptionsContext)
   return (
     <>
       <DropdownMenu>
@@ -33,21 +35,16 @@ export function HelpMenu({ compact = false }: { compact?: boolean }) {
           <CircleHelpIcon aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setSigns(true)}>
-            <TagsIcon aria-hidden="true" />
-            Signs on the cards
-          </DropdownMenuItem>
-          <DropdownMenuItem {...anchor('help.lexicon')} onClick={() => showLexicon()}>
-            <BookOpenIcon aria-hidden="true" />
-            Rules lexicon
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={startTour}>
-            <RouteIcon aria-hidden="true" />
-            Table tour
-          </DropdownMenuItem>
+          {help}
+          {helpEntries(() => setSigns(true)).map(({ label, Icon, open, mark }) => (
+            <DropdownMenuItem key={label} {...mark} onClick={open}>
+              <Icon aria-hidden="true" />
+              {label}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
-      <CardSigns open={signs} onOpenChange={setSigns} />
+      {signs === null ? null : <CARD_SIGNS.Part open={signs} onOpenChange={setSigns} />}
     </>
   )
 }

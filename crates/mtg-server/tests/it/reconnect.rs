@@ -144,13 +144,11 @@ async fn joining_a_taken_seat_replaces_the_old_connection() {
 
     let line = ClientMessage::Chat {
         text: "hello".to_owned(),
+        calls: vec![],
     };
     handle.send(seat(0), line).await.unwrap();
     handle.status().await.unwrap();
-    assert!(matches!(
-        new.drain().as_slice(),
-        [ServerMessage::Chat { .. }]
-    ));
+    assert!(matches!(new.drain().as_slice(), [ServerMessage::Chat(_)]));
     assert_eq!(handle.status().await.unwrap().connected, [seat(0)]);
 }
 
@@ -245,15 +243,19 @@ async fn a_client_that_stops_reading_is_dropped_and_the_game_never_waits_for_it(
     // The idle client never reads; the queue holds MIN_QUEUE messages, and its welcome and the rosters of two joins are three.
     let lines = MIN_QUEUE as u64 + 6;
     for n in 0..lines {
-        let text = format!("line {n}");
-        handle
-            .send(seat(1), ClientMessage::Chat { text })
-            .await
-            .unwrap();
-        // Keeping up with the chatter proves the actor is not stuck on the idle seat.
+        // Each change of mind tells the whole table the roster.
+        let ready = n % 2 == 0;
+        let mind = if ready {
+            ClientMessage::Ready
+        } else {
+            ClientMessage::NotReady
+        };
+        handle.send(seat(1), mind).await.unwrap();
+        // Keeping up with the news proves the actor is not stuck on the idle seat.
         loop {
-            if let ServerMessage::Chat { text: got, .. } = chatty.next().await {
-                assert_eq!(got, format!("line {n}"));
+            if let ServerMessage::Lobby { seats, .. } = chatty.next().await
+                && seats[1].ready == ready
+            {
                 break;
             }
         }
@@ -280,10 +282,11 @@ async fn a_client_that_stops_reading_is_dropped_and_the_game_never_waits_for_it(
             seat(1),
             ClientMessage::Chat {
                 text: "back".to_owned(),
+                calls: vec![],
             },
         )
         .await
         .unwrap();
-    assert!(matches!(again.next().await, ServerMessage::Chat { .. }));
+    assert!(matches!(again.next().await, ServerMessage::Chat(_)));
     silent(&idle.drain());
 }

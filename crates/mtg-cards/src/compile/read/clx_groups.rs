@@ -58,6 +58,10 @@ fn is_permanent(item: &Value) -> bool {
 
 /// The adjective of a quality.
 fn adjectives(item: &Value) -> Vec<String> {
+    let worded = super::czc_words::adjectives(item);
+    if !worded.is_empty() {
+        return worded;
+    }
     if let Some(word) = item.as_str() {
         return match word {
             "Other" => vec!["other".into()],
@@ -640,6 +644,10 @@ impl Script<'_> {
                 .collect()
         };
         let that = if many { "that are" } else { "that's" };
+        let worded = self.worded(if many { "clauses" } else { "clause" }, item, place);
+        if !worded.is_empty() {
+            return worded;
+        }
         if let Some(word) = item.as_str() {
             return match word {
                 "Other" => lits(&["other than ~"]),

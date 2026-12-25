@@ -1,3 +1,4 @@
+import { WATCHED_NOTICE } from './later'
 import { HoldTip } from './HoldTip'
 import { memo, createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -134,6 +135,7 @@ function Dock() {
       <div data-slot="yield-slot" className="max-w-full min-w-0 empty:hidden">
         <YieldIndicator />
       </div>
+      {lineTaken === null ? <WATCHED_NOTICE.Part /> : null}
       {phone && lineTaken === null ? <HoldTip /> : null}
       <div
         data-slot="stops-slot"

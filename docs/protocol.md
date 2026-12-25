@@ -13,7 +13,8 @@ Wire protocol of `mtg-protocol`: messages, per-seat views, hidden information an
 ## State projection
 
 - `StateView` is what one seat may know: a `TableView` (turn, priority, players, zones, combat, forecast, result) plus `objects`. `StateView::for_player` is the only way a whole state leaves the server and builds the table with the same `TableView::of` as batches. `GameState` and raw `Event` are never sent.
-- A spectator is a viewer past the last seat (`spectator_viewer(state)` = number of seats); its tables carry `spectator: true`. It sees every public zone and event and no hidden card (no hand unless hands are open, no teammate's hand, library counts only).
+- A spectator is a viewer past the last seat (`spectator_viewer(state)` = number of seats); its tables carry `spectator: true`. On the table's side it sees every public zone and event and no hidden card (no hand unless hands are open, no teammate's hand, library counts only).
+- A spectator on a player's side is a `Viewer` (`viewer.rs`): it sees with that seat's eyes, less every card owned or controlled by a player of `keeping` that the table's side does not show, and never a question, a forecast or a token of the hand panel. `TableView.viewer` is the side, `TableView.hiding` lists who hides, for spectators only. `Join.side` and `WatchFrom{side}` choose the side, `Watching{side, table_only}` precedes the snapshot from it, `HideHand{on}` and `HandHidden{on}` are a player's own switch, and `Spectators{count, watchers}` tells everybody who watches from where, each by the account's `number` in the chat and with `sees_hands` ([watching.md](watching.md)). `tests/it/watching_sides.rs` and the judge in `tests/it/common/sides.rs`, through which every hidden-information test projects, hold it.
 - `project_events(before, events, viewers, from_seq)` returns one `EventBatch` per viewer:
   - `events`: one `EventView::Public | Hidden` per log event, for the log and animations; a client never folds them. A state-based move to the graveyard carries its `StateRule` for the log line.
   - `table`: the whole `TableView` after the batch, replacing the client's copy.
@@ -81,6 +82,10 @@ Wire protocol of `mtg-protocol`: messages, per-seat views, hidden information an
 - `Ready`/`NotReady` toggle the seat's readiness, ignored once the game runs. A seat without a deck cannot be ready (`Error{BadMessage}`); decks are chosen over REST, never the socket.
 - `Lobby { seats, needed, teams? }` goes after `Welcome` and to everyone on every change; a no-op sends nothing, and the starting `Ready` is answered by the opening `Events`.
 - A seat's `deck` is `SeatDeck {name, format, manual_cards}`: never a card name ([deck-check.md](deck-check.md), Decisions).
+
+## Talk
+
+- A spectator may send `Chat{text, calls}`, `ChatGif{gif}`, `ChatReact{line, emoji, on}` and `TableReact{emoji, about}` and nothing else. `calls` names whom the writer picked from the list; the server finds the names in the text and sends them as `calls`. `ChatReacted{line, reactions}` is all of a line's reactions after a change; `TableReacted{emoji, by, about}` is a moment and kept nowhere. The answer to a line is `Chat(ChatLine)`: a rising `line` number, `by` (`ChatPerson`: a seat, a watcher's number or `Gone`, the name at that time, `sees_hands`) and the text; `from` repeats the seat for an older page. `ChatRoom` (the last lines, `you` for a spectator's own number) with `gif_key` where the server has one, follows a join, `Spectators` says who watches and can be called, `ChatRefused{reason}` goes to the sender alone. Nothing of it is an event of the game or changes `seq`.
 
 ## Decisions
 

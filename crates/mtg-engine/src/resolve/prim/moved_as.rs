@@ -1,6 +1,7 @@
 //! The `as` name of a `Mill`, `Draw`, `Sacrifice`, `Destroy` or `Move`: the objects the step moved, as the objects they become.
 
 use mtg_cards::effect::Effect;
+use mtg_core::ids::ObjectId;
 
 use crate::choose::Target;
 use crate::events::Event;
@@ -26,6 +27,20 @@ fn name(effect: &Effect) -> Option<&str> {
         | Effect::Move { bind, .. } => bind.as_deref(),
         _ => None,
     }
+}
+
+/// The cards the step put elsewhere in a library. One that was in that library already changes no zone, so it stays the
+/// object it was ("put the revealed cards on the bottom of your library").
+fn clread21_within_library(events: &[Event]) -> impl Iterator<Item = ObjectId> + '_ {
+    events
+        .iter()
+        .flat_map(|event| match event {
+            Event::LibraryBottomed { cards, .. } | Event::LibraryInserted { cards, .. } => {
+                cards.as_slice()
+            }
+            _ => &[],
+        })
+        .copied()
 }
 
 /// Adds the objects a finished step moved to its bound names under the effect's `as`; a step that asks or runs again, or
@@ -64,6 +79,16 @@ pub(super) fn bind(cx: &Cx<'_>, effect: &Effect, mut run: Run) -> Run {
                 moved.push(target);
             }
         }
+        if matches!(effect, Effect::Move { .. }) {
+            for card in clread21_within_library(events) {
+                if !count.contains(&card)
+                    && let Some(live) = cx.state().object(card)
+                {
+                    count.push(card);
+                    moved.push(Target::Object(live.reference()));
+                }
+            }
+        }
         bound.push((name.to_owned(), moved));
         // A token that left the battlefield is gone (CR 111.7), so the objects cannot count it: the number is kept apart.
         bound.push(count_entry(name, count.len()));
@@ -73,7 +98,7 @@ pub(super) fn bind(cx: &Cx<'_>, effect: &Effect, mut run: Run) -> Run {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a Mill, Draw, Sacrifice, Destroy or Move with an `as` name keeps how many objects it moved (tokens that ceased to exist included) and binds exactly the objects it moved, each as the object it becomes (its counter one on), and without a name binds nothing.
+    //! Goal: a Mill, Draw, Sacrifice, Destroy or Move with an `as` name keeps how many objects it moved (tokens that ceased to exist included) and binds exactly the objects it moved, each as the object it becomes (its counter one on, or the same card when it stays in its library), and without a name binds nothing.
     use mtg_core::ids::PlayerId;
     use rstest::rstest;
 
@@ -223,5 +248,33 @@ mod tests {
     fn an_unnamed_step_binds_no_moved_objects(#[case] json: &str) {
         let (_, _, bound) = bound_by(json);
         assert!(bound.iter().all(|(name, _)| name != "it"));
+    }
+
+    #[rstest]
+    #[case::the_bottom(r#""Bottom""#)]
+    #[case::beneath_the_top(r#"{"Below":2}"#)]
+    fn clread21_a_card_moved_within_its_library_keeps_its_name(#[case] place: &str) {
+        let game = game();
+        let top = *game.zone(Zone::Library(ME)).last().unwrap();
+        let effect: Effect = serde_json::from_str(&format!(
+            r#"{{"Move":{{"what":{{"Bound":"top"}},"to":{{"Library":{{"place":{place}}}}},"as":"put"}}}}"#
+        ))
+        .unwrap();
+        let source = game.objects().find(|o| o.card().name == "Source").unwrap();
+        let card = Target::Object(game.object(top).unwrap().reference());
+        let mut resolving = Resolving::begin(source.id());
+        resolving.bindings.insert("top".to_owned(), vec![card]);
+        let cx = Cx {
+            scope: Scope {
+                bindings: &resolving.bindings,
+                ..Scope::announcing(&game, ME, source.reference())
+            },
+            resolving: &resolving,
+        };
+        let Ok(Run::Done { bound, .. }) = prim::run(&cx, &effect) else {
+            panic!("the step needs no answer");
+        };
+        assert!(bound.contains(&("put".to_owned(), vec![card])), "{bound:?}");
+        assert!(bound.contains(&count_entry("put", 1)), "{bound:?}");
     }
 }

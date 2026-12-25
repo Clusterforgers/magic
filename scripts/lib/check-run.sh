@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034,SC2154 # the libraries share globals with check.sh
 # Run side of scripts/check.sh: the thread budget shared by the checks that run at once, and the scheduler that runs
-# test binaries (units) side by side, stops at the first failure and keeps the output short.
-# Sourced by check.sh after check-plan.sh. A caller may define `on_unit_ok <unit>`.
+# test binaries (units) side by side, goes on after a failure (stop_early ends the run at the first), names everything
+# that is red at the end and keeps the output short.
+# Sourced by check.sh after check-plan.sh. A caller may define `on_unit_ok <unit>` and `on_unit_end <unit>`.
 
 lease_dir="${MTG_CHECK_LEASES:-${XDG_RUNTIME_DIR:-/tmp}/mtg-check-leases}"
 pg_lock="${TMPDIR:-/tmp}/mtg-pg-tests.lock"
 test_timeout="${MTG_TEST_TIMEOUT:-40}"
 web_threads=4
+# stop_early: the first failure ends the run (`--stop`) instead of the last unit.
+stop_early=0
 
 # --- Thread budget -----------------------------------------------------------------------------------------------
 
@@ -91,19 +94,27 @@ pg_stop_all() {
 
 # --- Units -------------------------------------------------------------------------------------------------------
 
-# A unit is one process: a test binary or the web checks. Its words and environment are one entry per line.
+# A unit is one process: a test binary, the web checks or a phase of the check (clippy). Its words and environment are
+# one entry per line.
 declare -A u_kind=() u_dir=() u_cmd=() u_env=() u_need=() u_lock=() u_log=() u_start=() unit_secs=() running=()
 # unit_rerun <unit>: the cargo command that runs one of its tests; unit_sliced <unit>: it ran a seed slice;
 # u_expect <unit>: the seconds of its last passing run, when known.
 # u_alone <unit>: it starts once nothing else runs, takes the whole share and nothing starts beside it.
+# u_mem <binary>: the MiB its processes took at most in earlier runs; u_pid <unit>: its process group.
 # u_seeds <unit>: a shard of one seeded campaign, whose threads play its seeds (MTG_SEED_WORKERS).
-declare -A unit_rerun=() unit_sliced=() u_expect=() u_alone=() u_seeds=()
+declare -A unit_rerun=() unit_sliced=() u_expect=() u_alone=() u_seeds=() u_mem=() u_pid=()
 # A binary that runs as shards (units "<binary>#<k>"): shard_total <binary> its shards, shard_left those still to end,
 # shard_first when its first one started.
 declare -A shard_total=() shard_left=() shard_first=() shard_secs=()
+# What is red: red_phases the phases that failed outside the units, red_units the units, in the order they ended;
+# unit_red <unit>, shard_red <binary>: it failed, or one of its shards did.
+red_phases=() red_units=()
+declare -A unit_red=() shard_red=()
 queue=()
 # lock_held: the units running under the Postgres lock, all shards of lock_base: shards of one binary hold different
 # tests, so their databases never meet and they share one hold of the lock.
+# mem_used: the MiB the running units are expected to take.
+mem_used=0
 used=0 lock_held=0 lock_base="" tick_pid="" run_dir="" pg_fd_open=0
 
 init_units() {
@@ -113,7 +124,60 @@ init_units() {
     exec 9>"$pg_lock"
     pg_fd_open=1
   fi
+  load_unit_mem
+  watch_memory
 }
+
+# unit_mem_file: the most memory of each binary's processes, "<binary> <MiB>", by its last run.
+unit_mem_file="${stamp_file%/*}/unit-mem"
+
+load_unit_mem() {
+  local name mib
+  [[ -s "$unit_mem_file" ]] || return 0
+  while read -r name mib; do u_mem[$name]="$mib"; done <"$unit_mem_file"
+}
+
+# watch_memory: keep the highest resident memory of each process group in "$run_dir/mem" ("<group> <KiB>"), looked at
+# every two seconds until the run directory is gone. It is no child of this shell: `wait -n` would wait for it.
+watch_memory() {
+  command -v ps >/dev/null || return 0
+  ( (
+    while [[ -d "$run_dir" ]]; do
+      touch "$run_dir/mem" 2>/dev/null || exit 0
+      ps -e -o pgid=,rss= | awk -v old="$run_dir/mem" '
+        BEGIN { while ((getline line < old) > 0) { split(line, w, " "); most[w[1]] = w[2] } }
+        { now[$1] += $2 }
+        END { for (g in now) if (now[g] > most[g] + 0) most[g] = now[g]; for (g in most) print g, most[g] }' \
+        >"$run_dir/mem.new" 2>/dev/null && mv "$run_dir/mem.new" "$run_dir/mem" 2>/dev/null
+      sleep 2
+    done
+  ) </dev/null >/dev/null 2>&1 7>&- 9>&- &)
+}
+
+# drop_run_dir: remove the run directory, which ends watch_memory; again when that one wrote meanwhile.
+drop_run_dir() {
+  [[ -n "$run_dir" ]] || return 0
+  rm -rf "$run_dir" 2>/dev/null || { sleep 0.2 && rm -rf "$run_dir"; } || true
+}
+
+# record_unit_mem: remember the memory each unit took; a binary in shards keeps that of its largest shard.
+record_unit_mem() {
+  local name group kib base
+  local -A kibs=() most=()
+  [[ -s "$run_dir/mem" ]] || return 0
+  while read -r group kib; do kibs[$group]="$kib"; done <"$run_dir/mem"
+  for name in "${!u_pid[@]}"; do
+    base="${name%%#*}" kib="${kibs[${u_pid[$name]}]:-0}"
+    ((kib / 1024 <= ${most[$base]:-0})) || most[$base]=$((kib / 1024))
+  done
+  for name in "${!most[@]}"; do u_mem[$name]="${most[$name]}"; done
+  mkdir -p "${unit_mem_file%/*}"
+  for name in "${!u_mem[@]}"; do echo "$name ${u_mem[$name]}"; done | sort >"$unit_mem_file.$$" &&
+    mv "$unit_mem_file.$$" "$unit_mem_file"
+}
+
+# unit_memory <unit>: the MiB to expect of it (sets REPLY).
+unit_memory() { REPLY="${u_mem[${1%%#*}]:-$unit_memory_unknown}"; }
 
 # keep_logs: copy the logs of the units into MTG_CHECK_LOGS when it is set (the seconds of every test of a run).
 keep_logs() {
@@ -121,7 +185,7 @@ keep_logs() {
   mkdir -p "$MTG_CHECK_LOGS" && cp "$run_dir"/*.log "$MTG_CHECK_LOGS"/ 2>/dev/null || true
 }
 
-# add_unit <name> <kind: tests|pg|web> <dir> <threads> <env lines> <command words, one per line>
+# add_unit <name> <kind: tests|pg|web|phase> <dir> <threads> <env lines> <command words, one per line>
 add_unit() {
   local name="$1"
   u_kind[$name]="$2" u_dir[$name]="$3" u_need[$name]="$4" u_env[$name]="$5" u_cmd[$name]="$6"
@@ -165,16 +229,20 @@ launch_unit() {
   pid=$!
   set +m
   running[$pid]="$name"
+  u_pid[$name]=$pid
+  unit_memory "$name"
+  mem_used=$((mem_used + REPLY))
   u_start[$name]=$SECONDS
   [[ "$name" != *"#"* || -v shard_first[${name%%#*}] ]] || shard_first[${name%%#*}]=$SECONDS
   used=$((used + u_need[$name]))
 }
 
-# start_ready: start the queued units that fit the thread share (a unit that needs the Postgres lock waits for it; one
+# start_ready: start the queued units that fit the thread share and the memory (a unit that needs the Postgres lock waits for it; one
 # that runs alone waits until no other runs or can start, and holds back the rest).
 start_ready() {
-  local share free left=0 name need rest=() blocked=0 secs_left=0 expect lone=0 pid order=() alone=()
+  local share free left=0 name need rest=() blocked=0 secs_left=0 expect lone=0 pid order=() alone=() memory
   share=$(current_share)
+  memory=$(memory_share "$(total_memory)" "$(running_checks)")
   for pid in "${!running[@]}"; do ((!${u_alone[${running[$pid]}]:-0})) || lone=1; done
   for name in "${queue[@]}"; do
     if ((${u_alone[$name]:-0})); then
@@ -206,7 +274,8 @@ start_ready() {
     fi
     left=$((left - 1))
     secs_left=$((secs_left - expect))
-    if ((${#running[@]} > 0 && need > free)); then
+    unit_memory "$name"
+    if ((${#running[@]} > 0 && (need > free || mem_used + REPLY > memory))); then
       rest+=("$name")
       continue
     fi
@@ -230,24 +299,28 @@ start_ready() {
   fi
 }
 
-# shard_done <unit> <seconds>: fails for a unit that is no shard; for a shard prints the line of its binary once its last
-# shard ended ("<binary> ok (<seconds since its first shard started>s, <n> shards)") and nothing before.
+# shard_done <unit>: fails for a unit that is no shard; for a shard prints the line of its binary once its last shard
+# ended ("<binary> ok (<seconds since its first shard started>s, <n> shards)", or FAILED when one of them failed) and
+# nothing before.
 shard_done() {
-  local base="${1%%#*}"
+  local base="${1%%#*}" word=ok
   [[ "$1" == *"#"* ]] || return 1
   shard_left[$base]=$((${shard_left[$base]:-1} - 1))
   ((shard_left[$base] > 0)) && return 0
+  [[ ! -v shard_red[$base] ]] || word=FAILED
   shard_secs[$base]=$((SECONDS - ${shard_first[$base]:-$SECONDS}))
-  echo "[${u_kind[$1]}] $base ok (${shard_secs[$base]}s, ${shard_total[$base]:-1} shards)"
+  echo "[${u_kind[$1]}] $base $word (${shard_secs[$base]}s, ${shard_total[$base]:-1} shards)"
 }
 
-# finished_unit <pid> <exit code>: record a finished unit; a failure stops the run.
+# finished_unit <pid> <exit code>: record a finished unit; a failure is kept for the end, or stops the run (stop_early).
 finished_unit() {
-  local pid="$1" rc="$2" name secs
+  local pid="$1" rc="$2" name took
   name="${running[$pid]}"
   unset "running[$pid]"
-  secs=$((SECONDS - u_start[$name]))
+  took=$((SECONDS - u_start[$name]))
   used=$((used - u_need[$name]))
+  unit_memory "$name"
+  mem_used=$((mem_used - REPLY))
   if ((u_lock[$name])); then
     lock_held=$((lock_held - 1))
     if ((lock_held <= 0)); then
@@ -255,15 +328,26 @@ finished_unit() {
       lock_held=0 lock_base=""
     fi
   fi
-  unit_secs[$name]="$secs"
+  unit_secs[$name]="$took"
   if ((rc != 0)); then
-    unit_failed "$name" "$rc" "$secs"
+    unit_red[$name]=1
+    red_units+=("$name")
+    [[ "$name" != *"#"* ]] || shard_red[${name%%#*}]=1
+    unit_failed "$name" "$rc" "$took"
+    shard_done "$name" || true
+    if ((stop_early)); then
+      kill_units
+      report_red
+      exit 1
+    fi
+  else
+    shard_done "$name" || echo "[${u_kind[$name]}] $name ok (${took}s)"
+    if declare -F on_unit_ok >/dev/null; then on_unit_ok "$name"; fi
   fi
-  shard_done "$name" "$secs" || echo "[${u_kind[$name]}] $name ok (${secs}s)"
-  if declare -F on_unit_ok >/dev/null; then on_unit_ok "$name"; fi
+  if declare -F on_unit_end >/dev/null; then on_unit_end "$name"; fi
 }
 
-# reap_done: take in the units that finished while the caller ran something else (stops at the first failure).
+# reap_done: take in the units that finished while the caller ran something else.
 reap_done() {
   local pid log
   for pid in "${!running[@]}"; do
@@ -291,7 +375,26 @@ failed_tests() {
   sed -n 's/^test \(.*\) \.\.\. FAILED\( <[0-9.]*s>\)\{0,1\}$/\1/p' "$1"
 }
 
-# unit_failed <name> <exit code> <seconds>: report the failure, stop the others, end the check.
+# unverdicted_tests <unit>: the tests the unit was to run that have no verdict in its log, because its process ended
+# before them (a crash, the memory, the run cap); nothing for a process that came to its end.
+unverdicted_tests() {
+  local name="$1" log="${u_log[$1]}"
+  local -a words
+  [[ "${u_kind[$name]}" == tests || "${u_kind[$name]}" == pg ]] || return 0
+  ! grep -q '^test result: ' "$log" || return 0
+  mapfile -t words < <(printf '%s' "${u_cmd[$name]:-}" | sed '/^$/d')
+  [[ "${words[1]:-}" == -Z ]] || return 0
+  "${words[0]}" --list --format terse "${words[@]:4}" 2>/dev/null | sed -n 's/: test$//p' |
+    awk -v log_file="$log" '
+      BEGIN { while ((getline line < log_file) > 0)
+        if (match(line, /^test .* \.\.\. (ok|FAILED|ignored)/)) { split(line, w, " "); done[w[2]] = 1 } }
+      !($0 in done)'
+}
+
+# failed_specs <log>: the tests vitest names as failed.
+failed_specs() { sed -e 's/\x1b\[[0-9;]*m//g' "$1" | sed -n 's/^ *FAIL  *//p' | sort -u; }
+
+# unit_failed <name> <exit code> <seconds>: show what the failed unit printed.
 unit_failed() {
   local name="$1" rc="$2" secs="$3" log="${u_log[$1]}" limit_secs kind="${u_kind[$1]}"
   limit_secs=$(awk -v m="$test_timeout" 'BEGIN { printf "%d", m * 60 }')
@@ -299,25 +402,53 @@ unit_failed() {
   if ((rc == 124 || rc == 137)) && ((secs >= limit_secs - 2)); then
     echo "[$kind] $name exceeded $test_timeout minutes: a hung test; running for over 60 seconds when it was killed:"
     sed -n 's/.*test \([^ ]*\) has been running for over 60 seconds.*/  \1/p' "$log" | sort -u
+  elif [[ "$kind" == phase ]]; then
+    first 200 <"$log"
   elif grep -q '^failures:$' "$log"; then
     sed -n '/^failures:$/,$p' "$log" | first 80
   else
     tail -n 40 "$log"
   fi
-  kill_units
-  if [[ -n "$(failed_tests "$log")" ]]; then
-    echo "failed tests:"
-    failed_tests "$log" | first 50 | sed "s/^/  $name: /"
-    if [[ -n "${unit_rerun[$name]:-}" ]]; then
-      echo "rerun one (seeds are fixed, so it is the same run):"
-      failed_tests "$log" | first 5 | sed "s|^|  ${unit_rerun[$name]} --exact |"
-    fi
-  fi
-  if [[ -n "${unit_sliced[$name]:-}" ]]; then
-    echo "this run tested seed slice $seed_slice: MTG_SEED_SLICE=$seed_slice scripts/check.sh gate reruns the same tests"
-  fi
-  exit 1
 }
+
+# report_red: everything that failed: the phases, then each failed test of each unit by name, the tests that have no
+# verdict because their process ended first, and the commands that run some of them again.
+report_red() {
+  local name list again=""
+  ((${#red_phases[@]} + ${#red_units[@]} > 0)) || return 0
+  for name in "${red_phases[@]}"; do echo "failed: $name"; done
+  for name in "${red_units[@]}"; do
+    [[ "${u_kind[$name]}" != phase ]] || echo "failed: $name"
+  done
+  list=$(for name in "${red_units[@]}"; do
+    [[ "${u_kind[$name]}" != phase ]] || continue
+    list=$(
+      failed_tests "${u_log[$name]}"
+      [[ "${u_kind[$name]}" != web ]] || failed_specs "${u_log[$name]}"
+      unverdicted_tests "$name" | sed 's/$/ (no verdict: its process ended first)/'
+    )
+    sed "s/^/  ${name%%#*}: /" <<<"${list:-(see its output above)}"
+  done)
+  [[ -z "$list" ]] || printf 'failed tests:\n%s\n' "$list"
+  for name in "${red_units[@]}"; do
+    [[ -n "${unit_rerun[$name]:-}" ]] || continue
+    again+=$(failed_tests "${u_log[$name]}" | first 5 | sed "s|^|  ${unit_rerun[$name]} --exact |")$'\n'
+  done
+  again=$(sed '/^ *$/d' <<<"$again")
+  if [[ -n "$again" ]]; then
+    echo "rerun one (seeds are fixed, so it is the same run):"
+    first 20 <<<"$again"
+  fi
+  for name in "${red_units[@]}"; do
+    if [[ -n "${unit_sliced[$name]:-}" ]]; then
+      echo "this run tested seed slice $seed_slice: MTG_SEED_SLICE=$seed_slice scripts/check.sh gate reruns the same tests"
+      break
+    fi
+  done
+}
+
+# is_red: something failed.
+is_red() { ((${#red_phases[@]} + ${#red_units[@]} > 0)); }
 
 # reap_reported: take in the units (and the lock tick) whose processes are gone, with the exit code `wait` kept.
 reap_reported() {
@@ -358,6 +489,7 @@ run_units() {
   while ((${#queue[@]} + ${#running[@]} > 0)); do
     reap_done
     start_ready
+    if ((${#queue[@]} + ${#running[@]} == 0)); then break; fi
     if ((${#running[@]} == 0)); then
       # Only units that need the Postgres lock are left, and another check holds it.
       wait_start=$SECONDS
@@ -391,12 +523,15 @@ slow_warnings() {
 # listing then ends the check with 141 (SIGPIPE) after every phase passed.
 first() { awk -v n="$1" 'NR <= n'; }
 
+# is_test_unit <unit>: it runs tests of a crate (neither the web checks nor a phase).
+is_test_unit() { [[ "${u_kind[$1]:-}" != web && "${u_kind[$1]:-}" != phase ]]; }
+
 # report_units: the slowest units and the tests over the limit that the slow list does not name.
 report_units() {
   local name warn=""
   ((${#unit_secs[@]} > 0)) || return 0
   for name in "${!unit_secs[@]}"; do
-    [[ "${u_kind[$name]}" == web ]] && continue
+    is_test_unit "$name" || continue
     if [[ -n "${unit_sliced[$name]:-}" ]]; then
       warn+=$(slow_warnings "$name" "${u_log[$name]}" "$slice_limit")$'\n'
     else
@@ -421,7 +556,7 @@ report_units() {
 slowest_tests() {
   local name list=""
   for name in "${!unit_secs[@]}"; do
-    [[ "${u_kind[$name]}" == web ]] && continue
+    is_test_unit "$name" || continue
     list+=$(awk -v label="$name" '/^test .* \.\.\. ok <[0-9.]+s>$/ {
       t = $NF; gsub(/[<>s]/, "", t); printf "%s   %s: %s %.1fs\n", t, label, $2, t }' "${u_log[$name]}")$'\n'
   done

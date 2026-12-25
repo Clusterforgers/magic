@@ -11,15 +11,18 @@ use ts_rs::{Config, ExportError, TS};
 
 use crate::message::{ClientMessage, PROTOCOL_VERSION, ServerMessage};
 use crate::rest::{
-    AccountDeletion, AccountList, AccountOptions, AccountRow, AuthErrorCode, BulkApprovalBody,
-    BulkApprovalResult, BulkReads, CardDetail, CardSearchPage, CheckRequest, ChooseDeck,
-    ClientErrorReport, CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode,
-    DeckErrorCode, DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView,
-    FavouritePrecons, FixMarkBody, FixMarkList, GameInfo, HostInvites, ImportRequest, ImportResult,
-    JoinCodeRequest, JoinRequest, Joined, LinePrintingBody, LobbyErrorCode, LobbyList, MyGames,
-    NewDeckGroup, PasswordChange, PasswordReset, PreconErrorCode, PreconList, PreconView,
-    PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay,
-    ReplayHead, SeatTeamBody, TeamsBody, UserPrefs, UserView, VisibilityBody,
+    AccountCardMarksList, AccountDeletion, AccountList, AccountOptions, AccountRow,
+    AdminFeedbackList, AdminPlanList, AuthErrorCode, BulkApprovalBody, BulkApprovalResult,
+    BulkReads, CardDetail, CardSearchPage, CheckRequest, ChooseDeck, ClientErrorReport,
+    CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode, DeckErrorCode,
+    DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView, FavouritePrecons,
+    FeedbackBody, FeedbackErrorCode, FixMarkBody, FixMarkList, GameInfo, HostInvites,
+    ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined, LinePrintingBody,
+    LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NotNowBody, PasswordChange,
+    PasswordReset, PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList, PreconErrorCode,
+    PreconList, PreconView, PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody,
+    ReadCard, ReadQueue, Replay, ReplayHead, SeatTeamBody, TeamsBody, UserPrefs, UserView,
+    VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{CardSupport, MissingCards};
@@ -105,6 +108,8 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     DeckGroupChange::export_all(&config)?;
     DeckGroupOrder::export_all(&config)?;
     UserPrefs::export_all(&config)?;
+    export_feedback(&config)?;
+    WatchingSetting::export_all(&config)?;
     FixMarkBody::export_all(&config)?;
     FixMarkList::export_all(&config)?;
     CardSupport::export_all(&config)?;
@@ -141,6 +146,21 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     GameStats::export_all(&config)?;
     StatsSharing::export_all(&config)?;
     fs::write(dir.join("index.ts"), index(dir)?)?;
+    Ok(())
+}
+
+/// Writes the bodies of players' feedback and of the admin's list of card marks.
+fn export_feedback(config: &Config) -> Result<(), BindingsError> {
+    FeedbackBody::export_all(config)?;
+    MyFeedbackList::export_all(config)?;
+    PlannedFeedbackList::export_all(config)?;
+    AdminFeedbackList::export_all(config)?;
+    AdminPlanList::export_all(config)?;
+    PlanFeedbackBody::export_all(config)?;
+    NotNowBody::export_all(config)?;
+    PlanDoneBody::export_all(config)?;
+    AccountCardMarksList::export_all(config)?;
+    FeedbackErrorCode::export_all(config)?;
     Ok(())
 }
 

@@ -492,8 +492,8 @@ fn clause_spans_cut_out_the_sentences_they_name() {
         }
     }
     let expected = [(
-        "Chaos Lord",
-        "At the beginning of your upkeep, target opponent gains control of this creature if the number of permanents is even.",
+        "Aquamorph Entity",
+        "As this creature enters or is turned face up, it becomes your choice of 5/1 or 1/5.",
     )];
     for (name, clause) in expected {
         assert!(

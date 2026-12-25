@@ -492,6 +492,7 @@ async fn whoever_waits_for_a_hanging_game_is_answered(
         Asked::Chat => {
             let line = ClientMessage::Chat {
                 text: "hello".to_owned(),
+                calls: vec![],
             };
             two.clients[at].say(&two.slow, line).await;
             let refused = two.clients[at]

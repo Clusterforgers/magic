@@ -157,10 +157,10 @@ export function holdsPriority(state: PlayState, seat: PlayerId): boolean {
   return priority !== undefined && priority !== null && priorityHolders(priority).includes(seat)
 }
 
-/** Whether it is this seat's own turn in a running game; a boolean, so it needs no `useShallow`. */
+/** Whether it is this seat's own turn in a running game, never a spectator's; a boolean, so it needs no `useShallow`. */
 export function isYourTurn(state: PlayState): boolean {
   const { seat } = state
-  return seat !== null && isActiveSeat(state, seat)
+  return seat !== null && state.view?.spectator !== true && isActiveSeat(state, seat)
 }
 
 /** Whether this seat may still concede: it is in the game, which has not ended. */

@@ -3,7 +3,9 @@
 use mtg_core::ids::PlayerId;
 use mtg_engine::manual::ManualAction;
 use mtg_engine::{Answer, EngineError, Event, GameState};
-use mtg_protocol::{DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, project_move};
+use mtg_protocol::{
+    DecisionId, ErrorCode, EventBatch, ProtocolError, ServerMessage, Viewer, project_move,
+};
 use thiserror::Error;
 use tokio::time::Instant;
 
@@ -226,22 +228,20 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
-    /// Projects `events` for the connected seats (and the spectator viewer while someone watches) with who is
+    /// Projects `events` for the connected seats and once for each side somebody watches from, with who is
     /// connected, then saves them; nothing is sent yet.
     pub(crate) async fn persist(
         &mut self,
         before: &GameState,
         events: &[Event],
         from_seq: u64,
-    ) -> Result<Vec<(PlayerId, EventBatch)>, CommitError> {
+    ) -> Result<Vec<(Viewer, EventBatch)>, CommitError> {
         if events.is_empty() {
             return Ok(Vec::new()); // a cast in progress changes nothing worth saving or showing
         }
         let connected = self.seats.connected();
-        let mut viewers = connected.clone();
-        if self.seats.watched() {
-            viewers.push(self.seats.spectator());
-        }
+        let mut viewers: Vec<Viewer> = connected.iter().copied().map(Viewer::from).collect();
+        viewers.extend(self.seats.followed());
         let started = Instant::now();
         let mut batches = if viewers.is_empty() {
             Vec::new()
@@ -304,7 +304,7 @@ impl<S: EventStore> GameActor<S> {
         &mut self,
         events: &[Event],
         from_seq: u64,
-    ) -> Result<Vec<(PlayerId, EventBatch)>, CommitError> {
+    ) -> Result<Vec<(Viewer, EventBatch)>, CommitError> {
         let started = Instant::now();
         self.views.forget();
         if !self.ticket.save() {
@@ -327,15 +327,11 @@ impl<S: EventStore> GameActor<S> {
         };
         let _ = running.deciding_news();
         let connected = self.seats.connected();
-        let mut viewers = connected.clone();
-        if self.seats.watched() {
-            viewers.push(self.seats.spectator());
-        }
         let Phase::Running(running) = &self.phase else {
             return;
         };
         let mut queued = Vec::new();
-        for viewer in viewers {
+        for viewer in connected.iter().copied() {
             for mut message in running.sync_after(viewer, true) {
                 if let ServerMessage::Snapshot { state, .. } = &mut message {
                     presence::stamp(&mut state.table, &connected);
@@ -346,6 +342,8 @@ impl<S: EventStore> GameActor<S> {
         for (viewer, message) in queued {
             self.seats.send(viewer, message);
         }
+        self.seats.show_all_again();
+        self.show_watchers();
         for (seat, notice) in notices {
             self.seats.send(seat, notice);
         }
@@ -383,13 +381,11 @@ impl<S: EventStore> GameActor<S> {
 
     /// Records how the game ended, if it did, before anyone hears `GameOver`: a client that saw it can trust the record.
     pub(crate) async fn record_result(&mut self) {
-        let result = match &self.phase {
-            Phase::Running(running) => running.engine.result(),
-            Phase::Lobby { .. } => None,
-        };
         let started = Instant::now();
-        if let (Some(recorder), Some(result)) = (&self.recorder, result) {
-            recorder.finished(result).await;
+        if let (Some(recorder), Phase::Running(running)) = (&self.recorder, &self.phase)
+            && let Some(result) = running.engine.result()
+        {
+            recorder.finished(result, running.engine.setup()).await;
         }
         self.times.records += started.elapsed();
     }
@@ -413,12 +409,17 @@ impl<S: EventStore> GameActor<S> {
     /// "passing" notice; the stops are told in the same place.
     pub(crate) fn announce(
         &mut self,
-        batches: Vec<(PlayerId, EventBatch)>,
+        batches: Vec<(Viewer, EventBatch)>,
         notices: Vec<(PlayerId, ServerMessage)>,
         next: Vec<Issued>,
     ) {
-        for (seat, batch) in batches {
-            self.seats.send(seat, ServerMessage::Events(batch));
+        for (viewer, batch) in batches {
+            let batch = ServerMessage::Events(batch);
+            if viewer.on_a_side() || viewer.side() == self.seats.spectator() {
+                self.seats.send_followers(viewer, &batch);
+            } else {
+                self.seats.send(viewer.side(), batch);
+            }
         }
         for (seat, notice) in notices {
             self.seats.send(seat, notice);

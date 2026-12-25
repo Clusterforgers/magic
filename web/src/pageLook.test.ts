@@ -22,6 +22,9 @@ describe('the look of the pages', () => {
   })
 
   it("draws a precon row's Play as a line, not filled", () => {
-    expect(read('features/precons/PreconRows.tsx')).toMatch(/variant="row"\s+data-play=/)
+    // The button of every deck is filled only where a page asks for it.
+    expect(read('features/quickplay/PlayDeck.tsx')).toMatch(/variant = wide \? 'default' : 'row'/)
+    expect(read('features/precons/PreconRows.tsx')).toMatch(/<PlayDeck/)
+    expect(read('features/precons/PreconRows.tsx')).not.toMatch(/<PlayDeck[^>]*\swide\b/)
   })
 })

@@ -1,4 +1,5 @@
 // Goal: the answer in flight (`answered`) is held from the press until the server's next word on it (a batch, a decision, a snapshot, a refusal, the game's end) or the connection's loss, whichever comes first.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import { pass, priorityDecision, startSession } from '@/test-utils/harness'
 import { lateJoin, lobbyBatchAt, lobbyStart } from '@/test-utils/transcripts'
@@ -51,7 +52,7 @@ describe('the answer in flight', () => {
 
   it('is not changed by a chat line or a roster', () => {
     const h = answeredBeforeBatch(cast)
-    h.deliver({ type: 'Chat', from: 1, text: 'hi' }, { type: 'Spectators', count: 2 })
+    h.deliver(chatLine(1, 'hi'), { type: 'Spectators', count: 2 })
     expect(h.state().answered).toEqual(cast)
   })
 })

@@ -1,7 +1,7 @@
 // Goal: the admin's journey on a real server and database: the admin signs in and finds Accounts, makes an account with a generated password, the friend signs in with what the panel showed (and with nothing else), the friend does not see Accounts and is told so at its address, and a server that closed registration shows the closed sign-up page.
-import { execFileSync } from 'node:child_process'
 import { expect, test } from './test'
 import type { Browser, Page } from '@playwright/test'
+import { makeAdmin } from './makeAdmin'
 import { ACCOUNTS_DATABASE_URL, ACCOUNTS_WEB_URL } from './ports'
 
 // Needs Postgres like accounts.spec.ts: skipped without E2E_DATABASE_URL.
@@ -13,24 +13,6 @@ test.skip(
 const PASSWORD = 'correct horse battery'
 
 const unique = (prefix: string): string => `${prefix}_${Math.random().toString(36).slice(2, 8)}`
-
-/**
- * Marks an account as the admin in the scratch database. The server sets the flag only at start, from
- * `MTG_ADMIN_USERNAME`, and the account has to exist by then; a spec that registers its own admin sets the flag the
- * way the server does. Uses `psql`, or the one in the local `magic-db-1` container when the host has none.
- */
-function makeAdmin(username: string): void {
-  const url = new URL(ACCOUNTS_DATABASE_URL ?? '')
-  const sql = `update users set is_admin = true where username = '${username}'`
-  try {
-    execFileSync('psql', [url.href, '-c', sql], { stdio: 'pipe' })
-  } catch {
-    const database = url.pathname.slice(1)
-    execFileSync('docker', ['exec', 'magic-db-1', 'psql', '-U', url.username, '-d', database, '-c', sql], {
-      stdio: 'pipe',
-    })
-  }
-}
 
 async function visitor(browser: Browser): Promise<{ page: Page; errors: string[] }> {
   const context = await browser.newContext({ baseURL: ACCOUNTS_WEB_URL })

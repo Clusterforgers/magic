@@ -1350,6 +1350,7 @@ impl<'a> Walker<'a> {
             | Pred::Paired
             | Pred::EnteredThisTurn
             | Pred::SummoningSick
+            | Pred::Clread21NewToController
             | Pred::R114Enlisted
             | Pred::MilledThisTurn
             | Pred::DiscardedThisTurn
@@ -1363,6 +1364,7 @@ impl<'a> Walker<'a> {
             | Pred::NthCastThisTurn(_)
             | Pred::Attacking
             | Pred::AttackingAlone
+            | Pred::Clread22BlockingAlone
             | Pred::AttackingBattle
             | Pred::Blocking
             | Pred::Unblocked

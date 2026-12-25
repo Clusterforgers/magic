@@ -75,6 +75,8 @@ import { useSeatTeam } from './teamLife'
 import type { SeatTeam } from './teamLife'
 import { BossChip, BossTrack, SpiritMark } from './campaign/CampaignMarks'
 import { WaitingMark } from './WaitingMark'
+import { useWatchable } from './watching/useWatching'
+import { WatchFromButton } from './watching/WatchFromButton'
 import { SeatOut, isOut } from './SeatOut'
 
 interface SeatPanelProps {
@@ -220,6 +222,8 @@ export const SeatPanel = memo(function SeatPanel({
   const flags = usePlay(
     useShallow((state) => ({
       you: state.seat === seat,
+      // A spectator sits beside the seat and is not its player.
+      yours: state.seat === seat && state.view?.spectator !== true,
       active: isActiveSeat(state, seat),
       // The viewer's own turn: the pod joins the banner in the "your turn" glow.
       cue: state.seat === seat && isYourTurn(state),
@@ -234,6 +238,7 @@ export const SeatPanel = memo(function SeatPanel({
   const team = useSeatTeam(seat)
   const commanderGame = usePlay((state) => state.view?.format.toLowerCase() === 'commander')
   const room = usePodRoom()
+  const watchable = useWatchable(seat)
   const coarse = useCoarsePointer()
   const short = useShortPhone()
   // Over a boss's side the abilities bar carries the phase track, so the boss's pod leaves it out.
@@ -264,7 +269,7 @@ export const SeatPanel = memo(function SeatPanel({
   const marks = {
     ...coach,
     'aria-label': [
-      flags.you ? `${owner} (you)` : owner,
+      flags.yours ? `${owner} (you)` : owner,
       player.boss ? ', boss' : '',
       player.spirit ? ', Spirit' : '',
     ].join(''),
@@ -334,7 +339,11 @@ export const SeatPanel = memo(function SeatPanel({
         data-slot="name-plate"
         className={cn(NAME_PLATE, line && 'min-w-9', turn !== null && TURN_PLATE[turn])}
       >
-        <SeatDot seat={seat} className={turn === null ? undefined : 'ring-1 ring-current'} />
+        {watchable ? (
+          <WatchFromButton seat={seat} owner={owner} plated={turn !== null} />
+        ) : (
+          <SeatDot seat={seat} className={turn === null ? undefined : 'ring-1 ring-current'} />
+        )}
         <h3
           title={owner}
           className={cn(
@@ -366,7 +375,7 @@ export const SeatPanel = memo(function SeatPanel({
         <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       ) : null}
       {/* A column gives the mark's room to the name: the pod at your own board needs no word for it. */}
-      {flags.you ? (
+      {flags.yours ? (
         <span
           data-slot="you-mark"
           className={cn('shrink-0 text-xs text-muted-foreground', line ? '@max-sm:hidden' : 'sr-only')}
@@ -375,7 +384,7 @@ export const SeatPanel = memo(function SeatPanel({
         </span>
       ) : null}
       {showsPriorityDot(flags.active, flags.priority) ? (
-        <PriorityDot label={priorityName(owner, flags.you)} />
+        <PriorityDot label={priorityName(owner, flags.yours)} />
       ) : null}
       {/* Two lines keep the signs of the crowns in view beside the name; any other pod says them in words among its marks. */}
       {line && oneRow ? <CrownMarks seat={seat} owner={owner} word={false} /> : null}

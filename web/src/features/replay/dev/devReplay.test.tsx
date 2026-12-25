@@ -55,7 +55,7 @@ describe('parseDevReplaySearch', () => {
 
   it('knows every view and game the route draws', () => {
     expect(DEV_VIEWS).toEqual(['game', 'loading', 'missing', 'signed-out', 'offline', 'broken'])
-    expect(DEV_GAMES).toEqual(['duel', 'commander'])
+    expect(DEV_GAMES).toEqual(['duel', 'commander', 'long', 'short', 'rebuilt', 'cut', 'old'])
   })
 })
 

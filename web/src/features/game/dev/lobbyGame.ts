@@ -6,6 +6,8 @@ import type { DeckInfo } from '@/net/api'
 import { LobbyError } from '@/net/lobbyErrors'
 import { createSession } from '@/play/session'
 import type { Session } from '@/play/session'
+import { appendChat } from '@/play/talk'
+import { devReactions } from '@/features/chat/dev/talkScene'
 import { initialPlayState } from '@/play/store'
 import type { LobbyRoster } from '@/play/store'
 import type { GameFormat } from '@/lib/houseRules'
@@ -177,7 +179,19 @@ function lobbySession(me: number): Session {
     })
     return true
   }
-  return { ...inert, ready: () => setReady(true), notReady: () => setReady(false) }
+  const chat = (text: string): boolean => {
+    const line = text.trim()
+    if (line === '') return false
+    store.setState((state) => ({ chat: appendChat(state.chat, { from: me, text: line }) }))
+    return true
+  }
+  return {
+    ...inert,
+    ...devReactions(store),
+    chat,
+    ready: () => setReady(true),
+    notReady: () => setReady(false),
+  }
 }
 
 /** The house rules of the fixture game that differ from its format's own. */

@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT format, source, steps, head FROM game_films WHERE game_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "format",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "source",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "steps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "steps"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "head",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "head"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "3addfc26a7ce5599bea94340ba4a7583183170f85190eed3afb56fd69044d85c"
+}

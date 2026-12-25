@@ -7,6 +7,7 @@ import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { powerToughness } from '../../cardModel'
 import { blocksAnswer, useBlockPreview } from '../../combat/forecast'
+import { withOwedBlocks } from '../../combat/owedBlocks'
 import { usePublishPending } from '../../combat/pending'
 import { usePreviewRequest } from '../../combat/usePreviewRequest'
 import { useSeatNamer } from '../../names'
@@ -49,7 +50,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
   const legal = useMemo(() => [...offered.keys()], [offered])
   const attackers = useMemo(() => [...new Set([...offered.values()].flat())], [offered])
   const required = useMemo(
-    () => (options.required ?? []).filter((object) => offered.has(object)),
+    () => [...new Set(options.required ?? [])].filter((object) => offered.has(object)),
     [options.required, offered],
   )
   // Attackers that need several blockers (menace) are blocked by that many or by none.
@@ -281,7 +282,7 @@ export const DeclareBlockersPrompt: PromptComponent<'DeclareBlockers'> = ({ opti
     unserved.length === 0 &&
     broken.length === 0
   const confirm = (): void => {
-    if (ready) answer({ DeclareBlockers: [...pairs] })
+    if (ready) answer({ DeclareBlockers: withOwedBlocks(options, pairs) })
   }
   // With nothing focused, Enter confirms the blocks that are chosen; Space is left alone.
   usePrimaryKey({ space: () => undefined, enter: confirm }, ready)

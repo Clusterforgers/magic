@@ -15,6 +15,7 @@ import { ImportCheck } from './ImportCheck'
 import { ImportNotes } from './ImportNotes'
 import {
   fileProblem,
+  guessFormat,
   listProblem,
   nameFromCommanders,
   nameFromFile,
@@ -59,7 +60,7 @@ const UNNAMED = 'Imported deck'
 
 /**
  * "Import deck" in two steps. First the list: a paste into the empty field or a chosen file is read at once, a typed one
- * with the button; the server reads it (nothing is saved) and detects the kind of list. Then the review: what was read,
+ * with the button; the server reads it (nothing is saved) and detects the kind of list, in the format its copies speak for (`guessFormat`). Then the review: what was read,
  * how far the game runs it and what it breaks in the format, what was left out or not found (a misspelled line is
  * corrected in place), and the name and the format to save the deck under.
  */
@@ -74,6 +75,8 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
   const [listError, setListError] = useState<string | null>(null)
   const [nameError, setNameError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  // The player chose a format, which no list changes again.
+  const picked = useRef(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const reviewRef = useRef<HTMLFormElement>(null)
@@ -174,8 +177,10 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
       textRef.current?.focus()
       return
     }
+    const rules = picked.current ? format : guessFormat(list)
+    setFormat(rules)
     setPending(true)
-    await readList(list, title)
+    await readList(list, title, rules)
     setPending(false)
   }
 
@@ -183,6 +188,7 @@ export function ImportDialog({ api, onSaved, onClosed }: ImportDialogProps) {
   async function changeFormat(next: string): Promise<void> {
     if (pending) return
     const before = format
+    picked.current = true
     setFormat(next)
     setFormError(null)
     setPending(true)
