@@ -2346,14 +2346,23 @@ impl<'a> Scope<'a> {
 
     /// Every object the selector matches, in id order.
     pub fn matching(&self, selector: &Selector) -> Result<Vec<ObjectRef>, ResolveError> {
-        let mut found = Vec::new();
         let mut zones = self.zones_of(selector);
         for zone in self.clread16_zones_of_named(selector)? {
             if !zones.contains(&zone) {
                 zones.push(zone);
             }
         }
-        for zone in zones {
+        self.matching_in(selector, &zones)
+    }
+
+    /// Every object in these zones the selector matches, in id order.
+    fn matching_in(
+        &self,
+        selector: &Selector,
+        zones: &[Zone],
+    ) -> Result<Vec<ObjectRef>, ResolveError> {
+        let mut found = Vec::new();
+        for &zone in zones {
             for id in self.state.zone(zone) {
                 let Some(object) = self.state.object(*id) else {
                     continue;
@@ -3953,7 +3962,9 @@ impl<'a> Scope<'a> {
     /// sacrificed commander now in the command zone, a token that ceased to exist: CR 608.2h), any other as it is now
     /// (a discarded or exiled card).
     pub(super) fn measured(&self, of: &Selector) -> Result<Vec<ObjectRef>, ResolveError> {
-        let mut found = self.matching(of)?;
+        let scanned = self.zones_of(of);
+        // What the selector names is read below, each once: a sacrificed creature as it was, not as the card it became.
+        let mut found = self.matching_in(of, &scanned)?;
         // A selector that names its zones ("if it's still on the battlefield") measures only what is there now.
         let zoned = of.0.iter().any(|pred| match pred {
             Pred::In(_) => true,
@@ -3963,7 +3974,6 @@ impl<'a> Scope<'a> {
         if zoned {
             return Ok(found);
         }
-        let scanned = self.zones_of(of);
         for (at, pred) in of.0.iter().enumerate() {
             if let Pred::AttachedTo(host) = pred {
                 let mut rest = of.clone();
