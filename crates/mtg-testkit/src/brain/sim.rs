@@ -551,7 +551,13 @@ impl Search {
                 }
             }
         }
+        if let Some(no) = crate::loop_answer::declined(engine, decision) {
+            return no;
+        }
         match &decision.kind {
+            DecisionKind::Loop(options) => {
+                crate::loop_answer::simulated(engine.state(), player, options)
+            }
             DecisionKind::Priority(options)
                 if self.plays_left.get(player.index()).is_some_and(|n| *n > 0) =>
             {
