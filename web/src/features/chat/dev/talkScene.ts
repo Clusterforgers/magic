@@ -1,7 +1,7 @@
 /** Fills the chat of a development page, so it can be looked at without a server and other people. */
 import { useEffect } from 'react'
 import type { Session } from '@/play/session'
-import { MEDIA } from '../gif/klipy'
+import { MEDIA } from '../gif/media'
 import type { PlayStore } from '@/play/store'
 import { appendChat, callsSelf, sameWho, watchedPeople, withReactions } from '@/play/talk'
 import type { ChatLine, TableReaction } from '@/play/talk'

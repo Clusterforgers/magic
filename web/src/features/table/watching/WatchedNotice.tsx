@@ -21,7 +21,7 @@ export function WatchedNotice() {
       role="group"
       aria-label={`${who} can see your hand`}
       data-slot="watched-notice"
-      className="me-auto flex min-w-0 flex-[1_1_0] items-center gap-1.5 [@media(max-height:30rem)]:gap-0.5 [@media(max-height:30rem)]:text-[0.6875rem] text-xs leading-4 in-[[data-slot=dock-upper]:has(:is([data-slot=take-back-slot],[data-slot=go-back-slot],[data-slot=yield-slot]):not(:empty))]:hidden"
+      className="me-auto flex min-w-0 flex-[1_1_0] items-center gap-1.5 [@media(max-height:30rem)]:gap-0.5 [@media(max-height:30rem)]:tracking-tight text-xs leading-4 in-[[data-slot=dock-upper]:has(:is([data-slot=take-back-slot],[data-slot=go-back-slot],[data-slot=yield-slot]):not(:empty))]:hidden"
     >
       <p role="status" className="min-w-0 flex-1 font-medium">
         <span className="block truncate" title={who}>

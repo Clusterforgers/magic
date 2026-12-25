@@ -4,19 +4,16 @@
  * site and a number that is new with every page, and nothing about the person, the game or the page.
  */
 import type { ChatGif } from '@/protocol/generated'
+import { isMedia, MOST_TEXT } from './media'
 
 /** Where the service answers. */
 const API = 'https://api.klipy.com/api/v1'
 
-/** Where its pictures lie; the server takes no address off this list (`talk/gif.rs`). */
-export const MEDIA = ['https://static.klipy.com/'] as const
-
 /** How many pictures one page of results holds. */
 export const PER_PAGE = 24
 
-/** The longest side and the longest text a picture may have (`MAX_GIF_SIDE`, `MAX_GIF_TEXT`). */
+/** The longest side a picture may have (`MAX_GIF_SIDE`). */
 const MOST_PX = 4096
-const MOST_TEXT = 300
 
 /** The service asks for a stable number of the person; this one is new with every page and stands for nobody. */
 const nobody = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Math.random()).slice(2)
@@ -43,16 +40,6 @@ type Fields = Readonly<Record<string, unknown>>
 
 const fields = (value: unknown): Fields | null =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Fields) : null
-
-/** Whether `url` is a picture on a media host of the service and carries nothing else. */
-export function isMedia(url: string): boolean {
-  const host = MEDIA.find((media) => url.startsWith(media))
-  return (
-    host !== undefined &&
-    url.length <= MOST_TEXT &&
-    /^(?!\/|.*(?:\.\.|\/\/))[\w./-]+\.(?:gif|webp)$/.test(url.slice(host.length))
-  )
-}
 
 const isSide = (value: unknown): value is number =>
   Number.isInteger(value) && Number(value) >= 1 && Number(value) <= MOST_PX

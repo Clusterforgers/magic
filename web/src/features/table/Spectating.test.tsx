@@ -177,7 +177,7 @@ describe('a player who is watched', () => {
     expect(slot(container, 'spectator-count')).not.toBeNull()
   })
 
-  it('finds the help in the table menu of a phone, where the eye has its place in the bar', () => {
+  it('finds the help in the table menu of a phone, where the eye has its place in the bar', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(max-width: 639px)',
       addEventListener: () => undefined,
@@ -191,7 +191,7 @@ describe('a player who is watched', () => {
     for (const name of ['Rules lexicon', 'Table tour'])
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Signs on the cards' }))
-    expect(screen.getByRole('dialog', { name: /signs/i })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: /signs/i })).toBeInTheDocument()
     vi.unstubAllGlobals()
   })
 

@@ -86,7 +86,7 @@ describe('the picker', () => {
     const { user } = setup()
     await user.type(input(), 'ab{ArrowLeft}')
     await user.click(screen.getByRole('button', { name: 'Emoji' }))
-    const picker = screen.getByRole('group', { name: 'Emoji' })
+    const picker = await screen.findByRole('group', { name: 'Emoji' })
     await user.click(await within(picker).findByRole('button', { name: 'joy' }))
     await user.click(within(picker).getByRole('button', { name: 'tap' }))
     expect(input()).toHaveValue('a😂{T}b')

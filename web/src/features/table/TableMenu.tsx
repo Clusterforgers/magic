@@ -18,7 +18,7 @@ import { HandOrderMenu } from './HandOrderMenu'
 import { LandsShownContext, setLandsShown } from './landPrefs'
 import type { TableMode } from './layout'
 import { canConcede } from './selectors'
-import { CardSigns } from './CardSigns'
+import { CARD_SIGNS } from './cardSignsPart'
 import { helpEntries } from './helpEntries'
 import { ShowHandSwitch } from './watching/ShowHandSwitch'
 
@@ -95,7 +95,8 @@ export function TableMenu({
   const hasLists = usePlay((state) => state.deckLists.some(hasMore))
   // The seat whose list the menu opened; the dialog outlives the menu, which closes as it opens.
   const [listed, setListed] = useState<PlayerId | null>(null)
-  const [signs, setSigns] = useState(false)
+  // Null until the first opening, which loads the dialog.
+  const [signs, setSigns] = useState<boolean | null>(null)
   return (
     <>
       <Popover open={open} onOpenChange={onOpenChange}>
@@ -233,7 +234,7 @@ export function TableMenu({
           ) : null}
         </PopoverContent>
       </Popover>
-      <CardSigns open={signs} onOpenChange={setSigns} />
+      {signs === null ? null : <CARD_SIGNS.Part open={signs} onOpenChange={setSigns} />}
       {listed === null ? null : (
         <DeckListDialog
           seat={listed}

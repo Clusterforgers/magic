@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { sameWho, selfWho } from '@/play/talk'
 import { hearsPerson, setMuted, useTalkPrefs } from '@/play/talkPrefs'
 import type { ChatReaction, ChatWho } from '@/protocol/generated'
-import { EmojiPicker } from './EmojiPicker'
+import { EMOJI } from './emojiPart'
 import { ReactionRow } from './ReactionRow'
 
 /** How many names a reaction says before "and N more". */
@@ -94,7 +94,7 @@ export function AddReaction({ line, who, mutes }: { line: number; who: string; m
       </PopoverTrigger>
       <PopoverContent side="top" aria-label="Reactions" className="w-auto gap-1 p-1">
         {all ? (
-          <EmojiPicker symbols={false} onPick={pick} className="w-72 border-0 p-0" />
+          <EMOJI.Part symbols={false} onPick={pick} className="w-72 border-0 p-0" />
         ) : (
           <>
             <ReactionRow onPick={pick} />

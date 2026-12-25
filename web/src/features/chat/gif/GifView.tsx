@@ -3,7 +3,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useTalkPrefs } from '@/play/talkPrefs'
 import type { ChatGif } from '@/protocol/generated'
 import { gifWords } from '../chatWords'
-import { isMedia } from './klipy'
+import { isMedia } from './media'
 
 /** The tallest a GIF stands in the chat, in px. */
 const TALLEST_PX = 160

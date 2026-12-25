@@ -10,7 +10,8 @@ import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { ChatBox } from '../ChatBox'
 import { REST_MS } from './GifPicker'
-import { askGifs, isMedia, PER_PAGE, readPage } from './klipy'
+import { askGifs, PER_PAGE, readPage } from './klipy'
+import { isMedia } from './media'
 
 /** A size of an item in the shape the service's documentation shows. */
 const size = (name: string, width: number, height: number) => ({

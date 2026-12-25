@@ -13,7 +13,7 @@ import { completed, findPeople, typingAt } from './completion'
 import { CompletionList, completionId } from './CompletionList'
 import type { Completion } from './CompletionList'
 import { findEmoji, useEmoji, withEmoji } from './emoji'
-import { EmojiPicker } from './EmojiPicker'
+import { EMOJI } from './emojiPart'
 import { lazyPart } from '@/features/table/lazyPart'
 import { PersonMark, personHint } from './PersonMark'
 import { usePeople } from './usePeople'
@@ -178,7 +178,7 @@ export function Composer() {
           {gifs && gifKey !== null ? (
             <GIFS.Part onEmoji={() => setGifs(false)} onClose={() => setPicking(false)} />
           ) : (
-            <EmojiPicker
+            <EMOJI.Part
               symbols
               onPick={(put) => write(text.slice(0, caret) + put + text.slice(caret), caret + put.length)}
               className="max-h-none flex-1 border-0 p-0"
