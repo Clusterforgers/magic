@@ -9,6 +9,9 @@ import { anchorOf, usePreviewStore } from './preview'
 import { hotkeyOf } from './prompt/usePromptKeys'
 import { READ_KEY } from './readKey'
 
+/** The battlefield of any seat. */
+const BOARD = '[data-battlefield-seat]'
+
 /** The events that drive the preview of one card; spread them on its element. */
 export interface PreviewHandlers extends HoldHandlers {
   onClick(event: MouseEvent<HTMLElement>): void
@@ -22,7 +25,7 @@ export interface PreviewHandlers extends HoldHandlers {
  * Hover (mouse only, once it moves: `pointerRest.ts`) and keyboard focus show the card's preview, leaving hides it. A card held
  * (finger, pen or mouse, `lib/cardHold.ts`) and a right click pin it wherever the card stands, and so does the R key
  * (`useReading.ts`). A click pins it too unless the caller handles it (`onClick`: the card plays, taps or is chosen): that is
- * an act and not a request to look. `dockFrom` names the element
+ * an act and not a request to look, so on a battlefield it ends the look a hover or the focus began. `dockFrom` names the element
  * the preview docks away from when it is not the card itself (the grid a prompt's cards sit in, so the panel keeps its
  * side as the pointer crosses the cards). `shown` is a card the view may not hold (a revealed one): the preview draws it.
  */
@@ -47,7 +50,10 @@ export function usePreviewHandlers(
     ...hold,
     onClick(event) {
       if (onClick !== undefined) {
-        onClick(event.currentTarget)
+        const card = event.currentTarget
+        // What comes next is on the other boards, which the large picture of a permanent would lie over.
+        if (card.closest(BOARD) !== null) preview.hide(id)
+        onClick(card)
         return
       }
       preview.pin(id, anchor(event.currentTarget), shown)

@@ -112,7 +112,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us34) An opponent's spell does not stop a seat whose only answer is a card-draw ability of its board (a Clue, a Mind Stone), without showing the others that it had none (`windows.rs`)
 - [ ] (us35) A permanent that came, grew or changed hands since your last turn wears a quiet mark until your first play (`sinceTurn.ts`, `Card.tsx`)
-- [ ] (us36) The large picture of a card just pressed on your own board leaves the opponents' boards in sight (`previewClear.ts`)
 - [ ] (us37) The asking card of a trigger whose source has died keeps its name and picture (`prompt/detail/AskerChip.tsx`)
 - [ ] (us38) A dock that grows by one row while an attacker is chosen leaves the size of the cards beside it (`Battlefield.tsx`, `notchMoved`)
 - [ ] (us40) Two extra costs that can each be paid but not together say so while both are chosen; the cast is refused and rewound (`costsText.ts`, `refusal`)
