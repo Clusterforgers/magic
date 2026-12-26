@@ -1,5 +1,5 @@
 //! How often the combat rules change a move and what that is worth: `combat_gaps <pod|duel|cpod> [games] [first seed]
-//! [threads] [worlds]` plays games of Normal without them (`sense=52`), asks at each declaration of attackers and
+//! [threads] [worlds]` plays games of Normal without them (`sense=79`), asks at each declaration of attackers and
 //! blockers what Normal with them declares, and plays both on in the same redealt worlds, a round of the table far.
 //! Prints for each kind of difference how often it comes up per 100 games and its mean gain in points of the evaluation
 //! with the standard error. `ONLY=<n>` plays the second brain with that rule alone.
@@ -28,7 +28,7 @@ use mtg_testkit::sense::decks::{Mode, table};
 
 fn before() -> Knobs {
     let mut knobs = Knobs::TUNED;
-    knobs.sense = 52.0;
+    knobs.sense = 79.0;
     knobs
 }
 
