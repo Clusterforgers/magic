@@ -1,8 +1,8 @@
-// Goal: a pinned preview keeps the picture of the hovered one and only gains room for its text: a side panel grows by the text column where the window holds both, a tall narrow window's panel becomes a sheet from above the hand to under the top bar, a short narrow one stays as it is, and the placement still keeps the wider panel off the primary answer.
+// Goal: a pinned preview keeps the picture of the hovered one and only gains room for its text: a side panel grows by the text column where the window holds both, a tall narrow window's panel becomes a sheet from above the hand to under the top bar, a short narrow one stays as it is, and a hovered card of a question's window takes the least side panel, and the placement still keeps the wider panel off the primary answer.
 import { describe, expect, it } from 'vitest'
 import type { Anchor, Viewport } from './preview'
 import { fitClear, panelBox } from './previewClear'
-import { INFO_COLUMN_PX, INFO_SHARE, previewFit, roomyFit } from './previewFit'
+import { INFO_COLUMN_PX, INFO_SHARE, PANEL_MIN_PX, PICTURE_FLOOR, previewFit, roomyFit } from './previewFit'
 
 const CARD: Anchor = { left: 100, top: 300, width: 60, height: 84 }
 const ROOM = { info: INFO_COLUMN_PX, sheet: true }
@@ -51,6 +51,23 @@ describe('roomyFit', () => {
     const hover = previewFit(CARD, viewport)
     expect(roomyFit(hover, viewport, ROOM)).toEqual(hover)
   })
+
+  it.each<[number, number]>([
+    [1920, 1080],
+    [1400, 900],
+    [1280, 720],
+    [1024, 768],
+    [390, 844],
+  ])(
+    'a %ix%i window keeps the picture of a card of a question small where it stands at the side',
+    (width, height) => {
+      const viewport: Viewport = { width, height }
+      const hover = previewFit(CARD, viewport)
+      const slim = roomyFit(hover, viewport, { slim: true })
+      if (hover.width === null) expect(slim).toEqual(hover)
+      else expect(slim).toEqual({ ...hover, picture: PICTURE_FLOOR.side, width: PANEL_MIN_PX })
+    },
+  )
 
   it('asks nothing of a hovered preview', () => {
     const viewport: Viewport = { width: 1440, height: 900 }

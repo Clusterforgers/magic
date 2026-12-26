@@ -45,7 +45,7 @@ export function usePreviewFit(
     was.height === height &&
     marksCovered(was.fit, { width, height }, clear) <= was.covers
   const fit =
-    placed ?? (stays ? was.fit : fitClear(target.anchor, { width, height }, clear, boardCardBoxes()))
+    placed ?? (stays ? was.fit : fitClear(target.anchor, { width, height }, clear, boardCardBoxes(), room))
   useLayoutEffect(() => {
     last.current = target.pinned
       ? null
