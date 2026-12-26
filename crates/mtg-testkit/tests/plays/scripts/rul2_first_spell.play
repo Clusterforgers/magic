@@ -1,0 +1,62 @@
+=== Wavebreak Hippocamp 1: the card comes before the spell, and for a countered one
+players 2
+at 2 1 Main1
+bf 0 Wavebreak Hippocamp; Mountain*2
+bf 1 Island*2
+hand 0 Shock; Shock
+hand 1 Counterspell
+lib 0 Forest*5
+do
+pass
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+settle
+size hand 0 2
+life 1 20
+pass
+cast Shock > p1
+stack 1
+=== Molten-Core Maestro 1: the counter and the mana come before the spell, and for a countered one
+players 2
+bf 0 Molten-Core Maestro; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+pt Molten-Core Maestro 3/3
+pool 0 -
+=== Molten-Core Maestro 1: five mana give red mana with the spell still on the stack
+players 2
+bf 0 Molten-Core Maestro; Island*5
+hand 0 Mulldrifter; Tidings
+lib 0 Forest*9
+do
+cast Tidings
+resolve
+stack 1
+pool 0 RRR
+=== Alania, Divergent Storm 3: the copy is not cast, the next instant is not the first
+players 2
+bf 0 Alania, Divergent Storm; Monastery Swiftspear; Mountain*2
+hand 0 Shock; Shock
+lib 1 Forest*5
+do
+cast Shock > p1
+order 0,1
+target p1
+settle
+y
+target p1
+settle
+life 1 16
+size hand 1 1
+cast Shock > p1
+settle
+life 1 14
+size hand 1 1

@@ -1,0 +1,13 @@
+=== Ministrant of Obligation 1: the Spirits come after blocks
+players 2
+at 2 1 Main1
+bf 0 Ministrant of Obligation
+bf 1 Hill Giant; Grizzly Bears
+do
+until 2.Att
+attack Hill Giant>0; Grizzly Bears>0
+until 2.Blk
+block Ministrant of Obligation>Hill Giant
+until 2.Main2
+count 0 Spirit 2
+life 0 18

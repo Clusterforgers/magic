@@ -1,7 +1,7 @@
 //! The city's blessing (CR 702.131, 725): a designation a player keeps for the rest of the game once ascend gives it.
 //!
-//! A permanent with ascend gives its controller the blessing as soon as they control ten or more permanents, checked
-//! with the state-based actions; an instant or sorcery spell with ascend does the same as it begins to resolve, before
+//! A permanent with ascend gives its controller the blessing as soon as they control ten or more permanents: checked after
+//! each batch of events that brings a permanent in, before its triggers are judged, and with the state-based actions; an instant or sorcery spell with ascend does the same as it begins to resolve, before
 //! any of its effects. Nothing takes the blessing away.
 
 use mtg_cards::keyword::Keyword;
@@ -62,6 +62,25 @@ pub(crate) fn sync(state: &GameState) -> Vec<Event> {
         })
         .map(|player| Event::CitysBlessingGained { player })
         .collect()
+}
+
+/// What [`sync`] gives after `events`, when a permanent entered with them.
+pub(crate) fn arrivals(state: &GameState, events: &[Event]) -> Vec<Event> {
+    let entered = |event: &Event| {
+        matches!(
+            event,
+            Event::TokenCreated { .. }
+                | Event::ZoneChanged {
+                    to: Zone::Battlefield,
+                    ..
+                }
+        )
+    };
+    if state.possible.ascend && events.iter().any(entered) {
+        sync(state)
+    } else {
+        Vec::new()
+    }
 }
 
 /// The blessing an instant or sorcery spell with ascend gives its controller as it begins to resolve; none for another

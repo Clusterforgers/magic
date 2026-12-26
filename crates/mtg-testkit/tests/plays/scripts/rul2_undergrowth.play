@@ -1,0 +1,26 @@
+=== Izoni, Thousand-Eyed 1: a creature sacrificed in response counts
+players 2
+bf 0 Swamp*4; Forest*4; Grizzly Bears
+gy 0 Soul Warden
+hand 0 Izoni, Thousand-Eyed
+lib 0 Forest*3
+do
+cast Izoni, Thousand-Eyed
+resolve
+act Izoni, Thousand-Eyed
+settle
+count 0 Insect 2
+life 0 21
+=== Izoni, Thousand-Eyed 3: a token that died does not count
+players 2
+bf 0 Swamp*7; Forest*5; Zombie Infestation
+hand 0 Izoni, Thousand-Eyed; Shock; Shock; Murder
+do
+act Zombie Infestation
+cards Shock; Shock
+settle
+cast Murder > Zombie
+settle
+cast Izoni, Thousand-Eyed
+settle
+count 0 Insect 0

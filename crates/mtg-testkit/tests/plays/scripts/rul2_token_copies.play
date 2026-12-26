@@ -1,0 +1,87 @@
+=== Fated Infatuation 2: the token copies no counters, no tap and no pump
+players 2
+bf 0 Grizzly Bears !p2 !t; Island*3
+hand 0 Fated Infatuation
+lib 0 Forest*5
+do
+cast Fated Infatuation > Grizzly Bears
+settle
+scry Forest; Forest
+settle
+untapped Grizzly Bears~2
+pt Grizzly Bears~2 2/2
+=== Fated Infatuation 4: the copy of a creature with X has X 0
+players 2
+bf 0 Hangarback Walker !p3; Island*3
+hand 0 Fated Infatuation
+do
+cast Fated Infatuation > Hangarback Walker
+settle
+scry -
+settle
+count 0 Hangarback Walker 1
+=== Orthion, Hero of Lavabrink 4: the token has no counter and is untapped
+players 2
+bf 0 Orthion, Hero of Lavabrink; Hill Giant !p2 !t; Mountain*2
+do
+act Orthion, Hero of Lavabrink > Hill Giant
+settle
+pt Hill Giant~2 3/3
+untapped Hill Giant~2
+is Hill Giant~2 Haste
+=== Orthion, Hero of Lavabrink 5: a copy of a creature with X dies with X 0
+players 2
+bf 0 Orthion, Hero of Lavabrink; Hangarback Walker !p2; Mountain*2
+do
+act Orthion, Hero of Lavabrink > Hangarback Walker
+settle
+count 0 Hangarback Walker 1
+count 0 Thopter 0
+=== Fanatic of Rhonas 1: put into the graveyard in the own main phase it is eternalized at once
+players 2
+bf 0 Fanatic of Rhonas; Forest*4; Swamp*3
+bf 1 Relic of Progenitus; Forest
+hand 0 Murder
+do
+cast Murder > Fanatic of Rhonas
+settle
+act gy:Fanatic of Rhonas
+settle
+count 0 Fanatic of Rhonas 1
+zone exile Fanatic of Rhonas
+=== Fanatic of Rhonas 4: the token is a black Zombie of mana value 0, and so is its copy
+players 2
+bf 0 Forest*4; Island*7
+gy 0 Fanatic of Rhonas
+hand 0 Fated Infatuation
+do
+act gy:Fanatic of Rhonas
+settle
+pt Fanatic of Rhonas 4/4
+is Fanatic of Rhonas Black
+isnt Fanatic of Rhonas Green
+is Fanatic of Rhonas Zombie
+is Fanatic of Rhonas Snake
+mv Fanatic of Rhonas 0
+cast Fated Infatuation > Fanatic of Rhonas
+settle
+scry -
+settle
+pt Fanatic of Rhonas~2 4/4
+mv Fanatic of Rhonas~2 0
+is Fanatic of Rhonas~2 Zombie
+=== Calix, Guided by Fate 2: the enchantment is chosen as the ability resolves
+players 2
+bf 0 Calix, Guided by Fate; Rancor !a0.0; Soul Warden
+bf 1 Forest*2
+hand 1 Naturalize
+do
+until Att
+attack Calix, Guided by Fate>1
+until Dmg
+resolve
+y
+cards Soul Warden
+settle
+count 0 Rancor 2
+pt Soul Warden 3/1

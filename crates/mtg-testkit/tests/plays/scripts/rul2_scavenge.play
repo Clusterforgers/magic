@@ -1,0 +1,21 @@
+=== Young Deathclaws 2: scavenge costs the coloured mana of the card
+players 2
+bf 0 Young Deathclaws; Forest*2; Grizzly Bears
+gy 0 Grizzly Bears; Memnite; Hill Giant
+do
+refuse act gy:Hill Giant
+act gy:Grizzly Bears
+target Young Deathclaws
+settle
+pt Young Deathclaws 6/4
+zone exile Grizzly Bears
+act gy:Memnite
+target Young Deathclaws
+settle
+pt Young Deathclaws 7/5
+=== Young Deathclaws 2: Forests do not pay for a red card
+players 2
+bf 0 Young Deathclaws; Forest*4
+gy 0 Hill Giant
+do
+refuse act gy:Hill Giant

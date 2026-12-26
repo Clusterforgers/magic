@@ -38,6 +38,9 @@ fn flash(duration: &str, from: &str) -> String {
     )
 }
 
+/// Every commander you own in the command zone at once, which the sentence for one of them does not say.
+const COMMANDERS: &str = r#"{"Spell":{"effects":[{"Move":{"what":{"Each":["Commander",{"OwnedBy":"You"},{"In":"Command"}]},"to":"Hand"}}]}}"#;
+
 /// The card and a graveyard shuffled into a library.
 fn shuffled(graveyard: &str) -> String {
     format!(
@@ -115,6 +118,7 @@ fn the_steps_of_the_second_sample_read_back(#[case] json: &str, #[case] clause: 
     COMMANDER,
     "Put your commander into your graveyard from the command zone."
 )]
+#[case::every_commander(COMMANDERS, "Put your commander into your hand from the command zone.")]
 #[case::an_opponents_commander(
     COMMANDER,
     "Put each opponent's commander into your hand from the command zone."

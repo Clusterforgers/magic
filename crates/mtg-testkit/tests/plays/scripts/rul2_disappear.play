@@ -1,0 +1,20 @@
+=== Rat King, Verminister 1: with nothing gone it does not trigger
+players 2
+bf 0 Rat King, Verminister; Swamp
+hand 0 Shock
+do
+until End
+stack 0
+count 0 Rat 0
+=== Rat King, Verminister 1: with a permanent gone it does
+players 2
+bf 0 Rat King, Verminister; Grizzly Bears; Mountain
+hand 0 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Shock > Grizzly Bears
+settle
+until 2.Main1
+count 0 Rat 1
+pt Rat King, Verminister 2/2

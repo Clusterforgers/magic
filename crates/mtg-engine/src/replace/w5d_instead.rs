@@ -307,6 +307,13 @@ impl Pass<'_> {
         }
         let mut events = self.w9c_fresh_tokens(events);
         self.r7018_same_deed(at, unit, &mut events);
+        if let Item::Tokens(run) = &self.slots[at].item {
+            for event in &mut events {
+                if let Event::TokenCreated(token) = event {
+                    *token = entering_like(token.clone(), &run[0]);
+                }
+            }
+        }
         let slots: Vec<_> = slots_of(events)
             .into_iter()
             .map(|mut slot| {
@@ -369,12 +376,15 @@ impl Pass<'_> {
                 return None;
             }
         };
-        let controller = run[0].controller;
+        let first = run[0].clone();
+        let controller = first.controller;
         let mut made = run;
         let mut rest = Vec::new();
         for event in self.w9c_fresh_tokens(events) {
             match event {
-                Event::TokenCreated(token) if token.controller == controller => made.push(token),
+                Event::TokenCreated(token) if token.controller == controller => {
+                    made.push(entering_like(token, &first));
+                }
                 other => rest.push(other),
             }
         }
@@ -390,6 +400,23 @@ impl Pass<'_> {
         self.slots.splice(at..=at, slots);
         None
     }
+}
+
+/// `token`, made beside or in place of `first`, entering as the effect that makes `first` says: tapped, and a creature
+/// attacking what `first` attacks (CR 614.5).
+fn entering_like(
+    mut token: crate::tokens::TokenCreated,
+    first: &crate::tokens::TokenCreated,
+) -> crate::tokens::TokenCreated {
+    token.tapped |= first.tapped;
+    if token
+        .definition
+        .types
+        .contains(&mtg_core::card::CardType::Creature)
+    {
+        token.attacking = token.attacking.or(first.attacking);
+    }
+    token
 }
 
 #[cfg(test)]

@@ -1,0 +1,50 @@
+=== Deathcap Cultivator 2, 3: three cards of four types are enough, supertypes do not count
+players 2
+bf 0 Deathcap Cultivator
+gy 0 Memnite; Shock; Divination
+do
+is Deathcap Cultivator Deathtouch
+=== Deathcap Cultivator 2: legendary, basic and subtypes are no card types
+players 2
+bf 0 Deathcap Cultivator
+gy 0 Kediss, Emberclaw Familiar; Forest; Shock; Mountain
+do
+isnt Deathcap Cultivator Deathtouch
+=== Deathcap Cultivator 1: a creature dying with the damage comes too late for deathtouch
+players 2
+bf 0 Deathcap Cultivator; Llanowar Elves
+bf 1 Hill Giant; Serra Angel
+gy 0 Forest; Shock; Divination
+do
+until Att
+attack Deathcap Cultivator>1; Llanowar Elves>1
+until Blk
+block Hill Giant>Deathcap Cultivator; Serra Angel>Llanowar Elves
+until Main2
+damaged Hill Giant 2
+count 1 Hill Giant 1
+size gy 0 5
+=== Topplegeist 1: four types among two cards are enough
+players 2
+at 1 0 Main2
+bf 0 Topplegeist
+bf 1 Hill Giant
+gy 0 Memnite; Dryad Arbor; Shock
+lib 1 Forest*5
+do
+until 2.Upkeep
+target Hill Giant
+settle
+tapped Hill Giant
+=== Topplegeist 1: three types are not
+players 2
+at 1 0 Main2
+bf 0 Topplegeist
+bf 1 Hill Giant
+gy 0 Memnite; Shock
+lib 1 Forest*5
+do
+until 2.Upkeep
+stack 0
+until 2.Main1
+untapped Hill Giant

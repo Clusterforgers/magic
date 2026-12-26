@@ -1,0 +1,58 @@
+=== Part the Waterveil 2: without its land it goes to the graveyard and gives no turn
+players 2
+bf 0 Island*9
+hand 0 Part the Waterveil
+hand 1 Stone Rain
+bf 1 Vedalken Orrery; Mountain*3
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Part the Waterveil
+opt 1
+target Island~1
+pass
+cast Stone Rain > Island~1
+settle
+zone gy 0 Part the Waterveil; Island
+until 2.Main1
+turn 2 1
+=== Part the Waterveil 3: for its mana cost it only gives the turn
+players 2
+bf 0 Island*9
+hand 0 Part the Waterveil
+lib 0 Forest*5
+do
+cast Part the Waterveil
+opt 0
+settle
+zone exile Part the Waterveil
+isnt Island~1 Creature
+until 2.Main1
+turn 2 0
+=== Part the Waterveil 1, 7: the land is a colourless creature, still a Forest that makes green
+players 2
+bf 0 Island*9; Forest
+hand 0 Part the Waterveil
+do
+cast Part the Waterveil
+opt 1
+target Forest
+settle
+pt Forest 6/6
+is Forest Elemental
+is Forest Land
+isnt Forest Green
+isnt Forest Blue
+mana Forest for G
+=== Part the Waterveil 7: a Dryad Arbor woken keeps its type
+players 2
+bf 0 Island*9; Dryad Arbor
+hand 0 Part the Waterveil
+do
+cast Part the Waterveil
+opt 1
+target Dryad Arbor
+settle
+pt Dryad Arbor 6/6
+is Dryad Arbor Elemental
+is Dryad Arbor Forest

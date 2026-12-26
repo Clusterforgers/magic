@@ -1,0 +1,40 @@
+=== Mithril Coat 3: cast without a creature it stays unattached
+players 2
+bf 0 Island*3
+hand 0 Mithril Coat
+do
+cast Mithril Coat
+settle
+count 0 Mithril Coat 1
+=== Mithril Coat 3: a trigger attaches it, and in response the creature can be destroyed
+players 2
+bf 0 Island*3; Isamaru, Hound of Konda
+bf 1 Mountain
+hand 0 Mithril Coat
+hand 1 Shock
+do
+cast Mithril Coat
+resolve
+target Isamaru, Hound of Konda
+stack 1
+isnt Isamaru, Hound of Konda Indestructible
+pass
+cast Shock > Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 0
+count 0 Mithril Coat 1
+=== Maul of the Skyclaves 2: its target gone it stays unattached
+players 2
+bf 0 Plains*3; Grizzly Bears
+bf 1 Mountain
+hand 0 Maul of the Skyclaves
+hand 1 Shock
+do
+cast Maul of the Skyclaves
+resolve
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Maul of the Skyclaves 1
+count 0 Grizzly Bears 0

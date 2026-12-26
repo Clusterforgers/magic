@@ -1,0 +1,13 @@
+=== Price of Fame 6: an indestructible target stays and the surveil happens
+players 2
+bf 0 Swamp*4
+bf 1 Darksteel Myr
+hand 0 Price of Fame
+lib 0 Forest*3
+do
+cast Price of Fame > Darksteel Myr
+settle
+cards Forest; Forest
+settle
+count 1 Darksteel Myr 1
+zone gy 0 Forest*2; Price of Fame

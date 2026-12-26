@@ -1,0 +1,39 @@
+=== Underground Sea 1: it makes blue and black mana
+players 2
+bf 0 Underground Sea*2
+do
+mana Underground Sea for U
+mana Underground Sea for B
+pool 0 UB
+=== Underground Sea 2: Wasteland destroys it, it is no basic land
+players 2
+bf 0 Wasteland
+bf 1 Underground Sea; Island
+do
+act Wasteland
+refuse target Island
+target Underground Sea
+settle
+count 1 Underground Sea 0
+=== Underground Sea 2: a card that asks for a Swamp sees it
+players 2
+bf 0 Underground Sea; Urborg, Tomb of Yawgmoth; Plains
+bf 1 Mountain; Hill Giant
+hand 0 Consuming Corruption
+do
+is Underground Sea Swamp
+isnt Underground Sea Basic
+=== Hallowed Fountain 3: it is no basic land and has both types
+players 2
+bf 0 Forest*2; Plains; Hallowed Fountain
+hand 0 Nature's Lore
+lib 0 Hallowed Fountain; Breeding Pool; Forest
+do
+isnt Hallowed Fountain Basic
+is Hallowed Fountain Plains
+is Hallowed Fountain Island
+cast Nature's Lore
+settle
+refuse cards Hallowed Fountain
+cards Breeding Pool
+settle

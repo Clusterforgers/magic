@@ -186,7 +186,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         offer.min,
         offer.max,
     ));
-    offer.except.extend(all_barred(ctx, &offer));
+    offer.except.extend(all_barred(ctx, work.choices, &offer));
     offer.except.sort_unstable();
     offer.except.dedup();
     // A value at either end that leaves a pick nothing to take is no end.
@@ -301,14 +301,31 @@ pub(crate) enum XPaid {
     },
 }
 
-/// The offered values of X a rule in force forbids the spell to be cast with.
-fn all_barred(ctx: &Ctx<'_>, offer: &Offer) -> Vec<u32> {
-    match ctx.what {
-        What::Spell(spell) if crate::prohibit::limits_casts(ctx.state) => (offer.min..=offer.max)
-            .filter(|x| x_barred(ctx.state, ctx.player, *spell, *x))
-            .collect(),
-        _ => Vec::new(),
+/// The offered values of X a rule in force forbids the spell to be cast with, or that no permission to cast it from
+/// where it is covers ("cast a permanent spell with mana value 2 or less from your graveyard", CR 202.3e, 601.3e).
+fn all_barred(ctx: &Ctx<'_>, choices: &Choices, offer: &Offer) -> Vec<u32> {
+    let What::Spell(spell) = ctx.what else {
+        return Vec::new();
+    };
+    let limited = crate::prohibit::limits_casts(ctx.state);
+    let permitted = choices
+        .way
+        .is_none()
+        .then(|| crate::rules::limited_permissions(ctx.state, ctx.player, *spell))
+        .flatten();
+    if !limited && permitted.is_none() {
+        return Vec::new();
     }
+    (offer.min..=offer.max)
+        .filter(|x| {
+            limited && x_barred(ctx.state, ctx.player, *spell, *x)
+                || permitted.as_ref().is_some_and(|open| {
+                    !open
+                        .iter()
+                        .any(|cast| cast.picks_with_x(ctx.state, ctx.player, *spell, *x))
+                })
+        })
+        .collect()
 }
 
 /// Whether a rule in force forbids `player` to cast the card `id` with `x`.

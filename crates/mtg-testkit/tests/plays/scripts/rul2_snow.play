@@ -1,0 +1,58 @@
+=== Replicating Ring 1: the eighth counter put on elsewhere makes nothing until the next upkeep
+players 2
+at 2 1 Main1
+bf 0 Replicating Ring !knight=7; Karn's Bastion; Wastes*4
+lib 0 Forest*5
+lib 1 Forest*5
+do
+pass
+act Karn's Bastion
+settle
+cards Replicating Ring
+settle
+on Replicating Ring night 8
+count 0 Replicated Ring 0
+until 3.Upkeep
+settle
+count 0 Replicated Ring 8
+on Replicating Ring night 0
+is Replicated Ring Snow
+=== Replicating Ring 2, 4: mana of any color is no snow mana
+players 2
+bf 0 Chromatic Orrery; Forest*3
+hand 0 Icehide Golem
+do
+cannot Icehide Golem
+=== Replicating Ring 4: mana of a snow permanent is snow mana
+players 2
+bf 0 Snow-Covered Forest; Replicating Ring; Forest
+hand 0 Icehide Golem
+do
+can Icehide Golem
+=== Berg Strider 5: cast without snow mana it taps and nothing more
+players 2
+bf 0 Island*5
+bf 1 Hill Giant
+hand 0 Berg Strider
+lib 1 Forest*4
+do
+cast Berg Strider
+settle
+target Hill Giant
+settle
+tapped Hill Giant
+until 2.Main1
+untapped Hill Giant
+=== Berg Strider 5: with snow mana the target stays tapped
+players 2
+bf 0 Snow-Covered Island*5
+bf 1 Hill Giant
+hand 0 Berg Strider
+lib 1 Forest*4
+do
+cast Berg Strider
+settle
+target Hill Giant
+settle
+until 2.Main1
+tapped Hill Giant

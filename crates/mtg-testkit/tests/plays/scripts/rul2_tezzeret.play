@@ -1,0 +1,11 @@
+=== Tezzeret the Seeker 6: an artifact land stays a land, an artifact creature gets the size
+players 2
+bf 0 Tezzeret the Seeker !l5; Great Furnace; Memnite; Sol Ring
+do
+act Tezzeret the Seeker#2
+settle
+pt Great Furnace 5/5
+is Great Furnace Land
+mana Great Furnace for R
+pt Memnite 5/5
+is Memnite Construct

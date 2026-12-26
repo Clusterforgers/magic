@@ -1,0 +1,13 @@
+=== Season of Weaving 5: the token copied triggers as it enters
+players 2
+bf 0 Island*6; Mulldrifter
+hand 0 Season of Weaving
+lib 0 Forest*9
+do
+cast Season of Weaving
+mode 0,1,1
+settle
+cards Mulldrifter
+settle
+count 0 Mulldrifter 3
+size hand 0 5

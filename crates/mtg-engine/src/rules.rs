@@ -1452,6 +1452,25 @@ impl Cast {
                     .unwrap_or(false))
     }
 
+    /// Whether the permission picks the card `id` when it is cast with `x`.
+    pub(crate) fn picks_with_x(
+        &self,
+        state: &GameState,
+        player: PlayerId,
+        id: ObjectId,
+        x: u32,
+    ) -> bool {
+        self.what.is_empty()
+            || state.object(id).is_some_and(|card| {
+                Scope {
+                    cast_x: Some((id, x)),
+                    ..Scope::r114_permitted(state, (self.controller, self.source), player)
+                }
+                .selects(&self.what, card.reference())
+                .unwrap_or(false)
+            })
+    }
+
     /// Whether the condition of the permission holds for `player`, who would cast through it; a condition that cannot be read
     /// does not.
     fn when_holds(&self, state: &GameState, player: PlayerId) -> bool {
@@ -4743,6 +4762,24 @@ pub(crate) type LimitKey = (Option<EffectId>, ObjectRef, u64);
 /// The permissions to cast cards in force: the one place a cast reads them (`ways`).
 pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
     &state.rules().casts
+}
+
+/// The permissions that alone let `player` cast the card `id` for its mana cost from where it is; `None` when it needs
+/// none or the permission reads the card as in the player's own graveyard.
+pub(crate) fn limited_permissions(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+) -> Option<Vec<&Cast>> {
+    let card = state.object(id)?;
+    if cle3_starts_at_home(player, card.zone()) {
+        return None;
+    }
+    let open: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|cast| !cast.opens_no_zone && cast.ce6_covers(state, player, card))
+        .collect();
+    (!open.is_empty()).then_some(open)
 }
 
 /// Whether a card is cast from `from` by `player` without a permission: their own hand, or a command zone.

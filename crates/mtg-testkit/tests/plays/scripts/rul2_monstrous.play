@@ -1,0 +1,32 @@
+=== Giggling Skitterspike 2: monstrous it stays though it loses its abilities
+players 2
+bf 0 Giggling Skitterspike; Wastes*10; Island*2
+hand 0 Dress Down
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Giggling Skitterspike
+settle
+pt Giggling Skitterspike 6/6
+cast Dress Down
+settle
+until 3.Main1
+act Giggling Skitterspike
+settle
+pt Giggling Skitterspike 6/6
+=== Giggling Skitterspike 3: gone, its last power is dealt
+players 2
+bf 0 Giggling Skitterspike !p2
+bf 1 Plains*2
+hand 1 Swords to Plowshares; Path to Exile
+lib 0 Shock
+do
+pass
+cast Swords to Plowshares > Giggling Skitterspike
+stack 2
+cast Path to Exile > Giggling Skitterspike
+settle
+n
+settle
+life 1 14
+size exile 1

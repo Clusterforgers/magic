@@ -1,0 +1,18 @@
+=== Persistent Constrictor 3: returned it is new, the Equipment stays behind
+players 2
+bf 0 Persistent Constrictor; Bonesplitter !a0.0; Frog Tongue !a0.0; Swamp*3
+hand 0 Murder
+do
+cast Murder > Persistent Constrictor
+settle
+pt Persistent Constrictor 4/2
+count 0 Bonesplitter 1
+zone gy 0 Frog Tongue; Murder
+=== Persistent Constrictor 3: with a -1/-1 counter it does not return
+players 2
+bf 0 Persistent Constrictor !m1; Swamp*3
+hand 0 Murder
+do
+cast Murder > Persistent Constrictor
+settle
+count 0 Persistent Constrictor 0

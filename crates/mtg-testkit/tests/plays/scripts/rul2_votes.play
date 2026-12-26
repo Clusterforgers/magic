@@ -1,0 +1,45 @@
+=== Expropriate 1, 6, 7, 9: each vote adds, the votes are cast in turn order and nothing comes between
+players 4
+bf 0 Island*9
+bf 1 Grizzly Bears; Sol Ring
+bf 2 Hill Giant
+hand 0 Expropriate
+do
+cast Expropriate
+resolve
+ask choose-option 0
+opt time
+ask choose-option 1
+opt money
+ask choose-option 2
+opt money
+ask choose-option 3
+opt time
+cards Sol Ring
+settle
+count 0 Sol Ring 1
+count 0 Hill Giant 1
+count 1 Grizzly Bears 1
+until 3.Main1
+turn 3 0
+until 4.Main1
+turn 4 1
+=== Capital Punishment 1, 6: each vote adds
+players 4
+bf 0 Swamp*6
+bf 1 Grizzly Bears; Llanowar Elves; Hill Giant
+hand 1 Shock; Forest; Island
+hand 0 Capital Punishment
+do
+cast Capital Punishment
+resolve
+opt death
+opt death
+opt taxes
+opt taxes
+settle
+cards Grizzly Bears; Llanowar Elves
+cards Shock; Forest
+settle
+zone hand 1 Island
+count 1 Hill Giant 1

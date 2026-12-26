@@ -1,0 +1,8 @@
+=== Pathbreaker Ibex 1: a greatest power of minus one adds nothing
+players 2
+bf 0 Pathbreaker Ibex; Weakness !a0.0; Weakness !a0.0
+do
+until Att
+attack Pathbreaker Ibex>1
+settle
+pt Pathbreaker Ibex -1/1

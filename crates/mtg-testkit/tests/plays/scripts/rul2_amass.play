@@ -1,0 +1,140 @@
+=== Bitterblossom 3: kindred counts among the card types
+players 2
+bf 0 Tarmogoyf
+gy 1 Bitterblossom
+do
+pt Tarmogoyf 2/3
+=== Bitterblossom 4: with one life left the life is lost
+players 2
+at 2 1 Main1
+life 0 1
+bf 0 Bitterblossom
+lib 1 Forest*5
+do
+until 3.Upkeep
+settle
+left 0
+=== Bitterblossom 5: with 0 life the token still comes
+players 2
+at 2 1 Main1
+life 0 0
+bf 0 Bitterblossom; Phyrexian Unlife
+lib 0 Forest*5
+do
+until 3.Upkeep
+settle
+life 0 -1
+count 0 Faerie Rogue 1
+=== Dreadhorde Invasion 5: with 0 life the Army still comes
+players 2
+at 2 1 Main1
+life 0 0
+bf 0 Dreadhorde Invasion; Phyrexian Unlife
+lib 0 Forest*5
+do
+until 3.Upkeep
+settle
+life 0 -1
+count 0 Zombie Army 1
+=== Orcish Bowmasters 3, 8: the Zombie Army gets the counter and becomes an Orc too
+players 2
+at 2 1 Main1
+bf 0 Dreadhorde Invasion; Swamp*2
+hand 0 Orcish Bowmasters
+lib 0 Forest*5
+do
+until 3.Main1
+count 0 Zombie Army 1
+cast Orcish Bowmasters
+settle
+target p1
+settle
+count 0 Zombie Army 1
+is Zombie Army Orc
+is Zombie Army Zombie
+is Zombie Army Army
+pt Zombie Army 2/2
+=== Orcish Bowmasters 8: without an Army an Orc Army comes
+players 2
+bf 0 Swamp*2
+hand 0 Orcish Bowmasters
+do
+cast Orcish Bowmasters
+settle
+target p1
+settle
+count 0 Orc Army 1
+pt Orc Army 1/1
+isnt Orc Army Zombie
+=== Orcish Bowmasters 5: among two Armies one is chosen
+players 2
+bf 0 Swamp*4; Changeling Outcast
+hand 0 Orcish Bowmasters; Orcish Bowmasters
+do
+cast Orcish Bowmasters
+settle
+target p1
+settle
+count 0 Orc Army 0
+on Changeling Outcast +1/+1 1
+=== Treason of Isengard 5: the Army that is no Orc becomes one, the other is left alone
+players 2
+at 2 1 Main1
+bf 0 Dreadhorde Invasion; Island*3
+hand 0 Treason of Isengard; Changeling Outcast
+lib 0 Swamp*5
+do
+until 3.Main1
+land Swamp
+cast Changeling Outcast
+settle
+cast Treason of Isengard
+settle
+cards Zombie Army
+settle
+is Zombie Army Orc
+on Zombie Army +1/+1 3
+on Changeling Outcast +1/+1 0
+=== Orcish Bowmasters 2: without its target the spell amasses nothing
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Callous Dismissal
+hand 1 Murder
+do
+cast Callous Dismissal > Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+count 0 Zombie Army 0
+=== Orcish Bowmasters 1: the Army chosen is the amassed one though no counter comes
+players 2
+bf 0 Mountain*2; Swamp*2; Changeling Outcast; Solemnity; Glorious Anthem
+bf 1 Llanowar Elves; Serra Angel
+hand 0 Widespread Brutality
+do
+cast Widespread Brutality
+settle
+on Changeling Outcast +1/+1 0
+count 1 Llanowar Elves 0
+damaged Serra Angel 2
+=== Orcish Bowmasters 7: a card returned to the hand is not drawn, one drawn is
+players 2
+at 2 1 Main1
+bf 0 Orcish Bowmasters
+bf 1 Swamp; Island*3
+gy 1 Grizzly Bears
+hand 1 Raise Dead; Divination
+lib 1 Forest*5
+do
+cast Raise Dead > gy:Grizzly Bears
+settle
+life 1 20
+count 0 Orc Army 0
+cast Divination
+settle
+target p1
+target p1
+settle
+life 1 18
+on Orc Army +1/+1 2

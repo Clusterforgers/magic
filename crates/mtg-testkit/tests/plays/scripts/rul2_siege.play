@@ -1,0 +1,174 @@
+=== Invasion of Ikoria 5, 8: its controller chooses an opponent to protect it, five... six defense counters come
+players 4
+bf 0 Forest*4
+lib 0 Grizzly Bears; Forest*4
+hand 0 Invasion of Ikoria // Zilortha, Apex of Ikoria
+do
+cast Invasion of Ikoria
+num 2
+settle
+opt 1
+settle
+opt 1
+cards Grizzly Bears
+settle
+on Invasion of Ikoria defense 6
+count 0 Grizzly Bears 1
+=== Invasion of Zendikar 4, 10, 11: damage takes its counters and defeated it is cast transformed
+players 2
+bf 0 Forest*4; Mountain*4
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave; Lightning Bolt; Shock
+do
+cast Invasion of Zendikar
+settle
+cards Forest; Forest
+settle
+on Invasion of Zendikar defense 3
+cast Shock > Invasion of Zendikar
+settle
+on Invasion of Zendikar defense 1
+cast Lightning Bolt > Invasion of Zendikar
+settle
+y
+settle
+count 0 Awakened Skyclave 1
+=== Invasion of Zendikar 9, 12: its controller attacks it, the protector alone blocks
+players 4
+bf 0 Forest*4; Hill Giant
+bf 1 Grizzly Bears
+bf 2 Llanowar Elves
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+do
+cast Invasion of Zendikar
+settle
+opt 1
+settle
+cards -
+settle
+until Att
+attack Hill Giant>Invasion of Zendikar
+until Blk
+ask declare-blockers 2
+block Llanowar Elves>Hill Giant
+until Main2
+on Invasion of Zendikar defense 3
+=== Invasion of Zendikar 12: a third player attacks it, its protector does not
+players 4
+bf 0 Forest*4
+bf 1 Grizzly Bears
+bf 2 Llanowar Elves
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+do
+cast Invasion of Zendikar
+settle
+opt 1
+settle
+cards -
+settle
+until 2.Att
+attack Grizzly Bears>Invasion of Zendikar
+until 2.Main2
+on Invasion of Zendikar defense 1
+until 3.Att
+refuse attack Llanowar Elves>Invasion of Zendikar
+=== Invasion of Zendikar 13: its last counters taken off by Vampire Hexmage defeat it too
+players 2
+bf 0 Forest*4; Vampire Hexmage
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+do
+cast Invasion of Zendikar
+settle
+cards -
+settle
+act Vampire Hexmage > Invasion of Zendikar
+settle
+y
+settle
+count 0 Awakened Skyclave 1
+=== Invasion of Zendikar 8, 15: a copy enters with the counters, defeated it stays in exile
+players 2
+bf 0 Forest*4; Island*4; Vampire Hexmage
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave; Clever Impersonator
+do
+cast Invasion of Zendikar
+settle
+cards -
+settle
+cast Clever Impersonator
+settle
+cards Invasion of Zendikar
+settle
+cards -
+settle
+on Invasion of Zendikar~2 defense 3
+act Vampire Hexmage > Invasion of Zendikar~2
+settle
+zone exile Clever Impersonator
+count 0 Awakened Skyclave 0
+=== Invasion of Zendikar 6: its protector takes control and chooses another
+players 4
+bf 0 Forest*4; Llanowar Elves
+bf 1 Island*6
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+hand 1 Confiscate
+do
+cast Invasion of Zendikar
+settle
+opt 0
+settle
+cards -
+settle
+until 2.Main1
+cast Confiscate > Invasion of Zendikar
+settle
+opt 0
+until 5.Att
+attack Llanowar Elves>Invasion of Zendikar
+until 5.Main2
+on Invasion of Zendikar defense 2
+=== Invasion of Zendikar 17: its protector leaves and another is chosen
+players 4
+bf 0 Forest*4; Llanowar Elves
+lib 0 Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+do
+cast Invasion of Zendikar
+settle
+opt 0
+settle
+cards -
+settle
+concede 1
+opt 0
+until Att
+attack Llanowar Elves>Invasion of Zendikar
+until Main2
+on Invasion of Zendikar defense 2
+=== Zilortha, Apex of Ikoria 1, 3: one creature assigns as though unblocked, another does not, both take damage
+players 2
+bf 0 Invasion of Ikoria // Zilortha, Apex of Ikoria !kdefense=2; Mountain; Hill Giant; Grizzly Bears
+bf 1 Serra Angel; Memnite
+hand 0 Shock
+do
+cast Shock > Invasion of Ikoria
+settle
+y
+settle
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+until Blk
+block Serra Angel>Hill Giant; Memnite>Grizzly Bears
+until Dmg
+damage Serra Angel=0
+damage Memnite=2
+until Main2
+life 1 17
+damaged Serra Angel 0
+count 0 Hill Giant 0
+count 1 Memnite 0

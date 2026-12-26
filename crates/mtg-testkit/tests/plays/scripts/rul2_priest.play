@@ -1,0 +1,13 @@
+=== Priest of Gix 1, 2: the mana comes from the stack and is gone after the phase
+players 2
+bf 0 Swamp*3
+hand 0 Priest of Gix
+do
+cast Priest of Gix
+resolve
+stack 1
+pool 0 -
+resolve
+pool 0 BBB
+until Att
+pool 0 -

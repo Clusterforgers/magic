@@ -1,0 +1,108 @@
+=== Formless Genesis 1: a spell card with changeling is of every type in the graveyard
+players 2
+bf 0 Forest*4; Mountain
+gy 0 Formless Genesis; Shock
+do
+is gy:Formless Genesis Goblin
+is gy:Formless Genesis Kindred
+=== Formless Genesis 6, 7: cast again at once from the graveyard, as a sorcery alone
+players 2
+bf 0 Forest*6
+hand 0 Formless Genesis; Plains; Plains; Plains
+do
+cast Formless Genesis
+settle
+ask priority 0
+stack 0
+cast gy:Formless Genesis
+cards Plains
+settle
+pt Shapeshifter 1/1
+zone gy 0 Formless Genesis; Plains
+is Shapeshifter Elf
+until Begin
+cannot gy:Formless Genesis
+=== Cenn's Enlistment 6: not in the turn of another
+players 2
+at 2 1 Main1
+bf 0 Plains*4
+gy 0 Cenn's Enlistment
+hand 0 Forest
+do
+pass
+cannot gy:Cenn's Enlistment
+=== Pearl-Ear, Imperial Advisor 2: an Aura on an unmodified creature draws nothing, on a modified one it does
+players 2
+bf 0 Pearl-Ear, Imperial Advisor; Grizzly Bears; Hill Giant !p1; Plains*4
+lib 0 Forest*5
+hand 0 Hyena Umbra; Holy Strength
+do
+cast Hyena Umbra > Grizzly Bears
+settle
+size hand 0 1
+cast Holy Strength > Grizzly Bears
+settle
+size hand 0 1
+=== Skyclave Apparition 1: gone before its ability resolved there is no token
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Mountain
+hand 0 Skyclave Apparition
+hand 1 Shock
+do
+cast Skyclave Apparition
+settle
+target Grizzly Bears
+pass
+cast Shock > Skyclave Apparition
+settle
+count 1 Illusion 0
+=== Skyclave Apparition 1: with a card exiled its owner gets one
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Mountain
+hand 0 Skyclave Apparition
+hand 1 Shock
+do
+cast Skyclave Apparition
+settle
+target Grizzly Bears
+settle
+pass
+cast Shock > Skyclave Apparition
+settle
+pt Illusion 2/2
+count 1 Illusion 1
+zone exile Grizzly Bears
+=== Bloom Tender 1, 5: lands and artifacts have no color
+players 2
+bf 0 Bloom Tender; Watery Grave; Mountain; Sol Ring
+do
+mana Bloom Tender
+pool 0 G
+=== Bloom Tender 1: one mana for each color of the permanents
+players 2
+bf 0 Bloom Tender; Kediss, Emberclaw Familiar; Boggart Ram-Gang; Soul Warden; Sol Ring
+do
+mana Bloom Tender
+pool 0 WRG
+=== Flame Jab 3: countered or resolved it is back in the graveyard and cast again
+players 2
+bf 0 Mountain*2
+bf 1 Island*2
+gy 0 Flame Jab
+hand 0 Forest*2
+hand 1 Counterspell
+do
+cast gy:Flame Jab
+cards Forest
+target p1
+pass
+cast Counterspell > stack:Flame Jab
+settle
+zone gy 0 Flame Jab; Forest
+cast gy:Flame Jab
+target p1
+settle
+life 1 19
+zone gy 0 Flame Jab; Forest*2

@@ -1,0 +1,67 @@
+=== Manaweft Sliver 1: no Sliver any more it loses its own gift and gives it on
+players 2
+bf 0 Manaweft Sliver; Muscle Sliver; Amoeboid Changeling
+do
+act Amoeboid Changeling#2 > Manaweft Sliver
+settle
+isnt Manaweft Sliver Sliver
+pt Manaweft Sliver 1/1
+mana Muscle Sliver for G
+refuse mana Manaweft Sliver for G
+=== Muscle Sliver 1: no Sliver any more it is not raised, the others are
+players 2
+bf 0 Muscle Sliver; Crystalline Sliver; Forest*3
+hand 0 Lignify
+bf 1 Amoeboid Changeling
+do
+pt Crystalline Sliver 3/3
+pt Amoeboid Changeling 2/2
+=== Muscle Sliver 2: the bonuses add up
+players 2
+bf 0 Muscle Sliver; Muscle Sliver; Manaweft Sliver
+bf 1 Muscle Sliver
+do
+pt Manaweft Sliver 4/4
+pt Muscle Sliver@1 4/4
+=== Crystalline Sliver 3: in the graveyard it is a target
+players 2
+bf 0 Swamp; Crystalline Sliver; Mountain
+gy 0 Crystalline Sliver
+hand 0 Reanimate; Shock
+do
+cast Reanimate > gy:Crystalline Sliver
+settle
+count 0 Crystalline Sliver 2
+cast Shock
+refuse target Crystalline Sliver
+=== Crystalline Sliver 3: on the stack it is a target
+players 2
+bf 0 Island; Plains; Crystalline Sliver
+bf 1 Island*2
+hand 0 Crystalline Sliver
+hand 1 Counterspell
+do
+cast Crystalline Sliver
+pass
+cast Counterspell > stack:Crystalline Sliver
+settle
+zone gy 0 Crystalline Sliver
+=== Two-Headed Sliver 2: a Sliver whose power it changes loses menace when it leaves
+players 2
+bf 0 Two-Headed Sliver; Muscle Sliver; Mountain
+bf 1 Metallic Sliver
+hand 0 Shock
+do
+is Metallic Sliver Menace
+is Muscle Sliver Menace
+cast Shock > Two-Headed Sliver
+settle
+isnt Metallic Sliver Menace
+=== Sliver Hivelord 3: with it gone the marked damage kills
+players 2
+bf 0 Sliver Hivelord; Metallic Sliver !d1; Plains; Swamp
+hand 0 Vindicate
+do
+is Metallic Sliver Indestructible
+is Sliver Hivelord Indestructible
+stack 0

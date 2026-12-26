@@ -1,0 +1,156 @@
+=== The Ooze 2: the +1/+1 counters before the -1/-1 counters came are counted
+players 2
+bf 0 The Ooze; Grizzly Bears !p3; Swamp*8
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 6
+settle
+count 0 Grizzly Bears 0
+count 0 Mutagen 3
+=== The Ooze 1: a Mutagen token puts a counter on a creature, as a sorcery
+players 2
+bf 0 The Ooze; Grizzly Bears; Swamp
+gy 1 Shock
+do
+act The Ooze > gy:Shock
+settle
+is Mutagen Artifact
+act Mutagen > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 1
+count 0 Mutagen 0
+=== Delayed Blast Fireball 1, 3: foretold it is cast in the next player's turn for five
+players 2
+bf 0 Mountain*8
+bf 1 Serra Angel
+hand 0 Delayed Blast Fireball
+do
+foretell Delayed Blast Fireball
+cannot exile:Delayed Blast Fireball
+until 2.Upkeep
+pass
+cast exile:Delayed Blast Fireball
+settle
+life 1 15
+count 1 Serra Angel 0
+=== Delayed Blast Fireball 1: plotted by Aven Interrupter it deals five too
+players 2
+bf 0 Mountain*3; Plains*3
+bf 1 Serra Angel
+lib 0 Forest*5
+hand 0 Delayed Blast Fireball; Aven Interrupter
+do
+cast Delayed Blast Fireball
+cast Aven Interrupter
+settle
+target stack:Delayed Blast Fireball
+settle
+until 3.Main1
+cast exile:Delayed Blast Fireball
+settle
+life 1 15
+=== Augury Raven 3: a foretold creature waits for the own next turn
+players 2
+bf 0 Island*4
+lib 0 Forest*5
+hand 0 Augury Raven
+do
+foretell Augury Raven
+until 2.Upkeep
+pass
+cannot exile:Augury Raven
+until 3.Main1
+cast exile:Augury Raven
+taps 0 2
+settle
+count 0 Augury Raven 1
+=== Behold the Multiverse 4: the foretell cost takes an increase, no other way is open
+players 2
+bf 0 Island*3; Thorn of Amethyst
+bf 1 Llanowar Elves
+lib 0 Forest*5
+hand 0 Behold the Multiverse
+do
+foretell Behold the Multiverse
+until 3.Main1
+cast exile:Behold the Multiverse
+taps 0 3
+=== Joraga Treespeaker 1, 5: with counters from elsewhere it has the level and may level on
+players 2
+bf 0 Joraga Treespeaker; Forest*2; Karn's Bastion
+do
+act Joraga Treespeaker
+settle
+pt Joraga Treespeaker 1/2
+on Joraga Treespeaker level 1
+mana Joraga Treespeaker for G
+pool 0 GG
+=== Joraga Treespeaker 5: its counters gone it is of level 0
+players 2
+bf 0 Joraga Treespeaker !klevel=5; Vampire Hexmage; Llanowar Elves
+do
+pt Joraga Treespeaker 1/4
+act Vampire Hexmage > Joraga Treespeaker
+settle
+pt Joraga Treespeaker 1/1
+refuse mana Joraga Treespeaker for G
+=== Joraga Treespeaker 6: at level 5 each Elf makes two green, itself too
+players 2
+bf 0 Joraga Treespeaker !klevel=5; Llanowar Elves; Grizzly Bears; Forest*2
+do
+mana Joraga Treespeaker for G
+pool 0 GG
+mana Llanowar Elves#1
+pool 0 GGGG
+refuse mana Grizzly Bears for G
+=== Transcendent Master 2, 3: a later size wins, a bonus counts always
+players 2
+bf 0 Transcendent Master !klevel=6; Glorious Anthem; Forest; Island*2
+hand 0 Giant Growth; Turn to Frog
+do
+pt Transcendent Master 7/7
+cast Giant Growth > Transcendent Master
+settle
+pt Transcendent Master 10/10
+cast Turn to Frog > Transcendent Master
+settle
+pt Transcendent Master 5/5
+=== Kargan Dragonlord 5: proliferate raises its level
+players 2
+bf 0 Kargan Dragonlord !klevel=3; Karn's Bastion; Wastes*4
+do
+pt Kargan Dragonlord 2/2
+act Karn's Bastion
+settle
+cards Kargan Dragonlord
+settle
+pt Kargan Dragonlord 4/4
+is Kargan Dragonlord Flying
+=== Linvala, Shield of Sea Gate 1, 2, 4: with a full party the permanent is still, also after she is gone
+players 2
+bf 0 Linvala, Shield of Sea Gate; Soul Warden; Changeling Outcast; Goblin Raider
+bf 1 Llanowar Elves; Hill Giant
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until Begin
+target Llanowar Elves
+settle
+act Linvala, Shield of Sea Gate
+settle
+opt hexproof
+settle
+until 2.Main1
+refuse mana Llanowar Elves for G
+until 2.Att
+refuse attack Llanowar Elves>0
+until 4.Main1
+mana Llanowar Elves for G
+=== Linvala, Shield of Sea Gate 1: without a full party nothing triggers
+players 2
+bf 0 Linvala, Shield of Sea Gate; Soul Warden; Goblin Raider
+bf 1 Llanowar Elves
+do
+until Begin
+stack 0

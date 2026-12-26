@@ -1125,6 +1125,12 @@ impl Action {
             )
         )
     }
+
+    /// Whether this does nothing to damage that can't be prevented: a prevention, but for one that also removes a counter,
+    /// which it still removes (CR 615.12).
+    fn idle_on_unpreventable(&self) -> bool {
+        self.prevents() && !matches!(self, Action::Replace(ReplaceBy::PreventRemovingCounter(_)))
+    }
 }
 
 /// An effect that applies to an event, with who owns it.
@@ -1820,9 +1826,12 @@ impl Pass<'_> {
         if unit == Unit::Other || slot.frozen {
             return Ok(Vec::new());
         }
-        // A destruction is replaced by a regeneration shield before anything else applies to the permanent's move, but
+        // A destruction is replaced by a regeneration shield or a shield counter before anything else applies to the permanent's move, but
         // for umbra armor, which is the other way to save it (CR 616.1).
         let regeneration = self.regeneration_candidate(&slot.item);
+        let shield_counter = self.shield_counter_candidate(slot, &unit);
+        let saved = regeneration.is_some()
+            || (shield_counter.is_some() && !matches!(unit, Unit::Damage { .. }));
         let unpreventable = self.unpreventable(slot, &unit);
         if !unpreventable
             && let Unit::Damage { source, target, .. } = &unit
@@ -1856,14 +1865,13 @@ impl Pass<'_> {
                 || slot.applied.contains(&origin)
                 || found.iter().any(|c| c.origin == origin)
                 || !applies_to(by, &unit)
-                || (regeneration.is_some()
-                    && !matches!(by, ReplaceBy::UmbraArmor | ReplaceBy::Regenerate))
+                || (saved && !matches!(by, ReplaceBy::UmbraArmor | ReplaceBy::Regenerate))
                 || (matches!(by, ReplaceBy::Regenerate)
                     // A permanent that is buried can't be regenerated (CR 701.19c).
                     && destroyed(&slot.item).is_none_or(|object| {
                         crate::rules::cant_be_regenerated(step.state, object)
                     }))
-                || (unpreventable && Action::Replace(by.clone()).prevents())
+                || (unpreventable && Action::Replace(by.clone()).idle_on_unpreventable())
                 || matches!(by, ReplaceBy::Dredge(cards) if !step.can_dredge(at, source.object.id, *cards))
                 || !(step.c6_blk_matches(at, source, when, &unit)?
                     || step.ce6_takes_the_cards(at, source, &unit)?)
@@ -1942,15 +1950,15 @@ impl Pass<'_> {
                 }
             }
         }
-        found.extend(self.shield_counter_candidate(slot, &unit));
-        if let Some(regeneration) = regeneration {
-            found.push(regeneration);
+        found.extend(shield_counter);
+        if saved {
+            found.extend(regeneration);
             found.sort_by_key(|candidate| candidate.origin);
             return Ok(found);
         }
         // A shield that deals the damage elsewhere prevents nothing, so it works on damage that can't be prevented.
         let mut shields = self.shield_candidates(slot, &unit)?;
-        shields.retain(|shield| !unpreventable || !shield.action.prevents());
+        shields.retain(|shield| !unpreventable || !shield.action.idle_on_unpreventable());
         found.extend(shields);
         if self.stays(&unit) {
             found.retain(|candidate| !candidate.action.moves_damage());
@@ -2809,7 +2817,8 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::Multiply(times)) => {
                 format!("{times} times that much damage instead (~).")
             }
-            Action::Replace(_) | Action::ShieldCounter => "The replacement effect of ~.".to_owned(),
+            Action::ShieldCounter => "Remove a shield counter instead (~).".to_owned(),
+            Action::Replace(_) => "The replacement effect of ~.".to_owned(),
         };
         self.named(&text, candidate.object.id)
     }
@@ -4315,6 +4324,17 @@ impl Pass<'_> {
         Ok(Applied::Done)
     }
 
+    /// Whether the batch takes the permanent `id` off the battlefield already: what one card sacrifices as it enters,
+    /// another that enters with it cannot sacrifice too (CR 702.82a).
+    fn leaves_already(&self, id: ObjectId) -> bool {
+        self.slots.iter().any(|slot| {
+            matches!(
+                &slot.item,
+                Item::One(Event::ZoneChanged { object, from: Zone::Battlefield, .. }) if *object == id
+            )
+        })
+    }
+
     /// Devours as the card enters (CR 702.82): `controller` picks any number of the permanents they control that the
     /// keyword names, each is sacrificed before the card enters, and it enters with the counters for each. Nobody is
     /// asked when there is nothing to sacrifice.
@@ -4342,6 +4362,7 @@ impl Pass<'_> {
                         .object(*id)
                         .is_some_and(|permanent| permanent.zone() == Zone::Battlefield)
                     && crate::characteristics::controller_of(self.state, *id) == Some(controller)
+                    && !self.leaves_already(*id)
             })
             .collect();
         let chosen: Vec<ObjectId> = if options.is_empty() {

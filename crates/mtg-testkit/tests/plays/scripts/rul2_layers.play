@@ -1,0 +1,12 @@
+=== Kenrith's Transformation 7: counters and pumps apply on top of the 3/3
+players 2
+bf 0 Forest*2
+bf 1 Grizzly Bears !p2; Serra Angel
+hand 0 Kenrith's Transformation
+lib 0 Forest*3
+do
+cast Kenrith's Transformation > Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+is Grizzly Bears Elk
+isnt Grizzly Bears Bear

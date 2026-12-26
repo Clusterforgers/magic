@@ -1,0 +1,34 @@
+=== Tainted Indulgence 2: a split card is one value
+players 2
+bf 0 Island; Swamp
+gy 0 Memnite; Shock; Grizzly Bears; Fire // Ice
+hand 0 Tainted Indulgence
+lib 0 Forest*5
+do
+cast Tainted Indulgence
+settle
+cards Forest
+settle
+size hand 0 1
+=== Tainted Indulgence 2: with a fifth value nothing is discarded
+players 2
+bf 0 Island; Swamp
+gy 0 Memnite; Shock; Grizzly Bears; Hill Giant; Craw Wurm
+hand 0 Tainted Indulgence
+lib 0 Forest*5
+do
+cast Tainted Indulgence
+settle
+size hand 0 2
+=== Tainted Indulgence 4: a card with X in its cost counts X as 0
+players 2
+bf 0 Island; Swamp
+gy 0 Memnite; Shock; Grizzly Bears; Hill Giant; Blaze
+hand 0 Tainted Indulgence
+lib 0 Forest*5
+do
+cast Tainted Indulgence
+settle
+cards Forest
+settle
+size hand 0 1

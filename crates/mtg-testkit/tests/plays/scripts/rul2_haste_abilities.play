@@ -1,0 +1,11 @@
+=== Tyvar, Jubilant Brawler 2: a creature that came this turn uses its ability, but does not attack
+players 2
+bf 0 Tyvar, Jubilant Brawler !l3; Prodigal Sorcerer !s; Llanowar Elves !s; Memnite
+do
+act Prodigal Sorcerer > p1
+settle
+life 1 19
+mana Llanowar Elves for G
+pool 0 G
+until Att
+refuse attack Llanowar Elves>1

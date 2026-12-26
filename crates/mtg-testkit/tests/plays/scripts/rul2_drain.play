@@ -1,0 +1,47 @@
+=== Gray Merchant of Asphodel 1: the life gained is that lost by all opponents
+players 4
+bf 0 Swamp*5
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+life 1 18
+life 2 18
+life 3 18
+life 0 26
+=== Gray Merchant of Asphodel 1: an opponent who loses none gives none
+players 3
+bf 0 Swamp*5
+bf 1 Platinum Emperion
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+life 1 20
+life 2 18
+life 0 22
+=== Gray Merchant of Asphodel 2: devotion is counted as the ability resolves
+players 2
+bf 0 Swamp*7
+bf 1 Swamp*3
+hand 0 Gray Merchant of Asphodel
+hand 1 Murder
+do
+cast Gray Merchant of Asphodel
+resolve
+stack 1
+pass
+cast Murder > Gray Merchant of Asphodel
+settle
+life 1 20
+life 0 20
+=== Cliffhaven Vampire 3: the life of another player triggers nothing
+players 4
+bf 0 Cliffhaven Vampire
+bf 1 Soul Warden
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 1 21
+life 2 20

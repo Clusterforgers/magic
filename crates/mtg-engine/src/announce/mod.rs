@@ -34,6 +34,8 @@ pub(crate) fn r6018_reduced(
     modifiers::reduced(cost, less)
 }
 mod optional;
+mod paid_targets;
+pub(crate) use paid_targets::met_once_paid;
 mod paid_words;
 mod parts;
 mod payment;

@@ -104,9 +104,12 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (o2fc) Token copies that attack a player ("for each opponent, create a token copy that attacks that opponent") and storm riders (Skull Storm's "each opponent who can't loses half their life"); frees about 10 cards (Skull Storm, The Scarab God)
 - [ ] (o2fd) Populate X times and populate for each (Full Flowering)
 - [ ] (o1d) A copy-granted static reads its trigger from the copy that left in the same batch
+- [ ] (rul2a) The automatic payment of a spell that counts the colours spent on it (converge, sunburst) or asks for a colour ("if {W} was spent to cast it") spends the colours that count; 44 cards take fewer than they could (Painful Truths, Radiant Flames)
 
 ## Keywords and cast ways
 
+- [ ] (rul2b) The monarch's draw in the end step and the crown that combat damage passes on are triggered abilities on the stack (CR 724.2), as `w15a_initiative.rs` does for the initiative, with a view of their sourceless object and its web support; 55 cards
+- [ ] (rul2c) Myriad tokens that a replacement multiplies each choose the opponent or a planeswalker they control on their own (CR 702.116a); 23 cards beside Doubling Season
 - [ ] (c2g) Keywords given to spells beyond convoke, improvise and delve, and keywords with a cost given to cards in a hand or graveyard; frees about 20 cards (Ghost Ark, Past in Flames)
 - [ ] (c2d) The cards that print scavenge, transmute, awaken, gravestorm or sunburst and wait on another wording; frees about 15 cards (Brainspoil, Dodgy Jalopy)
 - [ ] (r2da-c-k) A delayed trigger reads the targets of the resolution that set it up by last known information: "at the beginning of your next main phase, you may add an amount of {C} equal to that spell's mana value" after a won clash (Scattering Stroke)
@@ -144,6 +147,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Compiler wordings
 
+- [ ] (rul2d) Clauses that put, remove or move shield counters are read: the engine plays them (`replace/shield_counter.rs`), `RULES_COUNTERS` in `compile/read/counters.rs` still leaves them to the table; 28 cards
 - [ ] (dl1) Two Delves boss deck cards on the content test's pending list play automatically: Leonin Relic-Warder (linked triggers) and Wayta, Trainer Prodigy (a reduction counting its own targets)
 - [ ] (dl2) The 146 boss deck cards that play from Forge or read drafts reach the test corpus, so the simulator plays them: a corpus that loads approved drafts, or drafts the checker accepts.
 - [ ] (t16c) The follow-up of a destroy read and written by the compiler ("If an artifact is destroyed this way, its controller draws a card" as an `If` of `Performed`; the checker writes it, the compiler does not read it); frees Acolyte Hybrid

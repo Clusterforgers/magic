@@ -1,0 +1,11 @@
+=== Abrupt Decay 1: ward not paid does not counter it
+players 2
+bf 0 Swamp; Forest
+bf 1 Tomakul Honor Guard
+hand 0 Abrupt Decay
+do
+cast Abrupt Decay > Tomakul Honor Guard
+settle
+n
+settle
+count 1 Tomakul Honor Guard 0

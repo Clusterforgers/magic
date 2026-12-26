@@ -1,0 +1,50 @@
+=== Restless Anchorage 1: a land that came this turn and is a creature neither attacks nor taps
+players 2
+bf 0 Restless Anchorage !s; Plains*2; Memnite; Island*2
+do
+act Restless Anchorage
+settle
+pt Restless Anchorage 2/3
+refuse mana Restless Anchorage for W
+until Att
+refuse attack Restless Anchorage>1
+=== Restless Anchorage 1: one that was there makes mana and attacks
+players 2
+bf 0 Restless Anchorage; Plains*2; Island*2
+do
+act Restless Anchorage
+settle
+until Att
+attack Restless Anchorage>1
+settle
+count 0 Map 1
+until Main2
+life 1 18
+=== Faerie Conclave 2: one that came this turn makes no mana as a creature
+players 2
+bf 0 Faerie Conclave !s; Island*2; Memnite
+do
+act Faerie Conclave
+settle
+refuse mana Faerie Conclave for U
+until Att
+refuse attack Faerie Conclave>1
+=== Faerie Conclave 2: one that was there attacks
+players 2
+bf 0 Faerie Conclave; Island*2
+do
+act Faerie Conclave
+settle
+until Att
+attack Faerie Conclave>1
+until Main2
+life 1 18
+=== Hoarding Ogre 1: one roll gives one result
+players 2
+seed 3
+bf 0 Hoarding Ogre
+do
+until Att
+attack Hoarding Ogre>1
+settle
+count 0 Treasure 2

@@ -1,0 +1,18 @@
+=== Phage the Untouchable 2: put onto the battlefield from the hand it loses the game
+players 2
+hand 0 Phage the Untouchable
+bf 0 Elvish Piper; Forest*3
+do
+act Elvish Piper
+settle
+y
+settle
+left 0
+=== Phage the Untouchable 2: cast from the hand it does not
+players 2
+bf 0 Swamp*7
+hand 0 Phage the Untouchable
+do
+cast Phage the Untouchable
+settle
+count 0 Phage the Untouchable 1

@@ -1,0 +1,52 @@
+=== Back for Seconds 3: without a sacrifice both cards go to the hand
+players 2
+bf 0 Swamp*3; Sol Ring
+gy 0 Grizzly Bears; Hill Giant
+hand 0 Back for Seconds
+do
+cast Back for Seconds
+costs -
+target gy:Grizzly Bears; gy:Hill Giant
+settle
+zone hand 0 Grizzly Bears; Hill Giant
+count 0 Sol Ring 1
+=== Back for Seconds 2, 3: with an artifact sacrificed one creature enters
+players 2
+bf 0 Swamp*3; Sol Ring
+gy 0 Grizzly Bears; Hill Giant
+hand 0 Back for Seconds
+do
+cast Back for Seconds
+costs 0
+target gy:Grizzly Bears; gy:Hill Giant
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+zone hand 0 Grizzly Bears
+zone gy 0 Sol Ring; Back for Seconds
+=== Back for Seconds 4: a creature that is no artifact, enchantment or token pays no bargain
+players 2
+bf 0 Swamp*3; Hill Giant
+gy 0 Grizzly Bears
+hand 0 Back for Seconds
+do
+cast Back for Seconds
+refuse costs 0
+=== Back for Seconds 5: the copy of a bargained spell is bargained
+players 2
+bf 0 Swamp*3; Sol Ring; Mountain*2
+gy 0 Grizzly Bears; Hill Giant; Soul Warden; Memnite
+hand 0 Back for Seconds; Reverberate
+do
+cast Back for Seconds
+costs 0
+target gy:Grizzly Bears; gy:Hill Giant
+cast Reverberate > stack:Back for Seconds
+resolve
+y
+target gy:Soul Warden; gy:Memnite
+resolve
+cards Soul Warden
+count 0 Soul Warden 1
+zone hand 0 Memnite

@@ -1,0 +1,141 @@
+=== Cityscape Leveler 7, 8: unearthed it triggers nothing, has haste and triggers as it attacks
+players 2
+bf 0 Wastes*8
+bf 1 Hill Giant; Island*2
+gy 0 Cityscape Leveler
+hand 1 Counterspell
+do
+act gy:Cityscape Leveler
+stack 1
+pass
+cannot Counterspell
+settle
+count 1 Hill Giant 1
+until Att
+attack Cityscape Leveler>1
+target Hill Giant
+settle
+count 1 Hill Giant 0
+count 1 Powerstone 1
+tapped Powerstone
+until End
+settle
+zone exile Cityscape Leveler
+=== Cityscape Leveler 2: with the exile countered it stays, and leaving it is exiled
+players 2
+bf 0 Wastes*8; Island; Swamp*3
+gy 0 Cityscape Leveler
+hand 0 Stifle; Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act gy:Cityscape Leveler
+settle
+until End
+stack 1
+cast Stifle > stack:ability of Cityscape Leveler
+settle
+count 0 Cityscape Leveler 1
+until 2.End
+stack 0
+until 3.Main1
+cast Murder > Cityscape Leveler
+settle
+zone exile Cityscape Leveler
+=== Cityscape Leveler 3: exiled and returned it is a new permanent that stays
+players 2
+bf 0 Wastes*9; Plains*2
+gy 0 Cityscape Leveler
+hand 0 Cloudshift
+lib 0 Forest*5
+do
+act gy:Cityscape Leveler
+settle
+cast Cloudshift > Cityscape Leveler
+settle
+until End
+settle
+count 0 Cityscape Leveler 1
+until 2.Main1
+count 0 Cityscape Leveler 1
+=== Cityscape Leveler 8: without abilities it is exiled all the same
+players 2
+bf 0 Wastes*8; Humility
+gy 0 Cityscape Leveler
+do
+act gy:Cityscape Leveler
+settle
+pt Cityscape Leveler 1/1
+until End
+settle
+zone exile Cityscape Leveler
+=== Cityscape Leveler 9: a copy of a Powerstone token enters untapped
+players 2
+bf 0 Cityscape Leveler; Swamp*2; Mountain
+bf 1 Hill Giant; Adagia, Windswept Bastion !c12; Plains*4
+do
+until Att
+attack Cityscape Leveler>1
+target Hill Giant
+settle
+until 2.Main1
+act Adagia, Windswept Bastion#2 > Powerstone
+settle
+count 1 Powerstone 2
+untapped Powerstone~2
+is Powerstone~2 Legendary
+=== Kederekt Leviathan 1: exiled in response its ability does nothing
+players 2
+bf 0 Island*7
+bf 1 Relic of Progenitus; Wastes
+gy 0 Kederekt Leviathan
+lib 1 Forest*3
+do
+act gy:Kederekt Leviathan
+pass
+act Relic of Progenitus#1
+settle
+count 0 Kederekt Leviathan 0
+zone exile Kederekt Leviathan; Relic of Progenitus
+=== Kederekt Leviathan 2: a spell that counters spells has no target
+players 2
+bf 0 Island*7
+bf 1 Island*2
+gy 0 Kederekt Leviathan
+hand 1 Counterspell
+do
+act gy:Kederekt Leviathan
+pass
+refuse cast Counterspell
+=== Kederekt Leviathan 3: the exile countered it stays, and is exiled when it would die
+players 2
+bf 0 Island*7; Swamp*3
+bf 1 Island*3
+gy 0 Kederekt Leviathan
+hand 0 Murder
+hand 1 Disallow
+lib 1 Forest*3
+do
+act gy:Kederekt Leviathan
+settle
+until End
+pass
+cast Disallow
+target ability of Kederekt Leviathan
+settle
+count 0 Kederekt Leviathan 1
+cast Murder > Kederekt Leviathan
+settle
+zone exile Kederekt Leviathan
+=== Kederekt Leviathan 4: without its abilities it is exiled all the same
+players 2
+bf 0 Island*7
+gy 0 Kederekt Leviathan
+bf 1 Memnite
+lib 1 Forest*3
+do
+act gy:Kederekt Leviathan
+settle
+is Kederekt Leviathan Haste
+until 2.Main1
+zone exile Kederekt Leviathan

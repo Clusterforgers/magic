@@ -1,0 +1,21 @@
+=== Questing Beast 2: protection from green prevents nothing in combat, an indestructible blocker lives
+players 2
+bf 0 Questing Beast; Craw Wurm
+bf 1 Mirran Crusader
+do
+until Att
+attack Craw Wurm>1
+until Blk
+block Mirran Crusader>Craw Wurm
+until Main2
+count 1 Mirran Crusader 0
+=== Questing Beast 2: damage dealt to another in its place is no prevention
+players 2
+bf 0 Questing Beast
+bf 1 Pariah !a1.1; Soul Warden
+do
+until Att
+attack Questing Beast>1
+until Main2
+life 1 20
+count 1 Soul Warden 0

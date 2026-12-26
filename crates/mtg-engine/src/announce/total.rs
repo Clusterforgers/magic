@@ -13,7 +13,7 @@ use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, opt
 use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
-use crate::mana_takes::r5506_leave_to_parts;
+use crate::mana_takes::{r5506_leave_to_parts, split_by_leaving};
 use crate::parts::Part;
 use crate::price::Price;
 use crate::priority::mana_options;
@@ -256,10 +256,10 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                     help::offered(ctx.state, ctx.player, *spell, &[], Some(choices)).objects();
                 let parts = price.r5506_claimed_parts(ctx.state, ctx.player, *spell, &helpers)?;
                 r5506_leave_to_parts(&mut sources, price.parts.iter(), &parts);
-                parts.into_iter().flatten().collect()
+                split_by_leaving(price.parts.iter(), &parts).1
             } else {
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
-                choices.cost_picks().iter().flatten().copied().collect()
+                split_by_leaving(picks_of(&price), choices.cost_picks()).1
             };
             reserve_energy(&mut sources, price.energy());
             Some(Printed {
@@ -282,8 +282,7 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 .at(x);
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
-                let picked: Vec<ObjectId> =
-                    choices.cost_picks().iter().flatten().copied().collect();
+                let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
                 let life = price.life();
                 let mana = crate::c11a_less::c11a_mana(
                     ctx.state,

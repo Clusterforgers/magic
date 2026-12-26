@@ -1,0 +1,8 @@
+=== Gladehart Cavalry 1: it dies with the others and sees them
+players 2
+bf 0 Gladehart Cavalry !p1; Grizzly Bears !p1; Hill Giant; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+life 0 24

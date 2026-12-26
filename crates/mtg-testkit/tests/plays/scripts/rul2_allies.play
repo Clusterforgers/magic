@@ -1,0 +1,22 @@
+=== Hero of Goma Fada 1: each rally ability triggers for one Ally
+players 2
+bf 0 Hero of Goma Fada; Kor Bladewhirl; Forest*2; Plains*2
+hand 0 Expedition Envoy
+do
+cast Expedition Envoy
+resolve
+order 0,1
+stack 2
+settle
+is Expedition Envoy Indestructible
+is Expedition Envoy FirstStrike
+=== Hero of Goma Fada 2: Allies that enter together trigger it for each and for itself
+players 2
+bf 0 Swamp*9
+gy 0 Hero of Goma Fada; Expedition Envoy; Kor Bladewhirl
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+resolve
+order 0,1,2,3,4,5
+stack 6

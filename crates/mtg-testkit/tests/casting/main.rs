@@ -321,6 +321,7 @@ mod required_costs;
 mod restricted_mana;
 mod rmt1_unspent;
 mod rmt2_target_rules;
+mod rul2_open_casts;
 mod satchel;
 mod satchel_reuse;
 mod snow_mana;

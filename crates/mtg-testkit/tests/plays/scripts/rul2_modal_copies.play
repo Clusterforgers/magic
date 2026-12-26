@@ -1,0 +1,13 @@
+=== Fury Storm 5: the copy of a modal spell has its modes
+players 2
+bf 0 Mountain*8
+bf 1 Sol Ring; Helm of Awakening
+hand 0 Fiery Confluence; Fury Storm
+do
+cast Fiery Confluence
+mode 1,1,1
+cast Fury Storm > stack:Fiery Confluence
+resolve
+settle
+life 1 8
+count 1 Sol Ring 1

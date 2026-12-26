@@ -1,0 +1,35 @@
+=== Toph, the Blind Bandit 6: a land returned to the hand does not come back
+players 2
+bf 0 Forest*3
+bf 1 Island
+hand 0 Toph, the Blind Bandit
+hand 1 Unsummon
+do
+cast Toph, the Blind Bandit
+settle
+target Forest~1
+settle
+pt Forest~1 2/2
+pt Toph, the Blind Bandit 2/3
+pass
+cast Unsummon > Forest~1
+settle
+size hand 0 1
+count 0 Forest 2
+=== Toph, the Blind Bandit 6: one destroyed comes back tapped
+players 2
+bf 0 Forest*3
+bf 1 Mountain
+hand 0 Toph, the Blind Bandit
+hand 1 Shock
+do
+cast Toph, the Blind Bandit
+settle
+target Forest~1
+settle
+pass
+cast Shock > Forest~1
+settle
+count 0 Forest 3
+size gy 0 0
+isnt Forest~1 Creature

@@ -1,0 +1,41 @@
+=== Pact of Negation 1: countered it asks for nothing at the next upkeep
+players 2
+bf 0 Forest*2
+bf 1 Island*4
+hand 0 Pact of Negation; Grizzly Bears
+hand 1 Counterspell; Counterspell
+gy 0 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+pass
+cast Pact of Negation > stack:Counterspell
+pass
+cast Counterspell > stack:Pact of Negation
+settle
+until 3.Main1
+alive 0
+=== Pact of Negation 1: resolved and not paid the game is lost
+players 2
+bf 0 Forest*2
+bf 1 Island*2
+hand 0 Pact of Negation; Grizzly Bears
+hand 1 Counterspell
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+pass
+cast Pact of Negation > stack:Counterspell
+settle
+count 0 Grizzly Bears 1
+until 3.Upkeep
+settle
+n
+settle
+left 0

@@ -1,0 +1,16 @@
+=== Kodama of the West Tree 1: an opponent's Aura does not modify, one's own does
+players 2
+bf 0 Kodama of the West Tree; Grizzly Bears; Hill Giant; Holy Strength !a0.2
+bf 1 Holy Strength !a0.1
+do
+isnt Grizzly Bears Trample
+is Hill Giant Trample
+=== Kodama of the West Tree 2, 3: any counter and any Equipment modify
+players 2
+bf 0 Kodama of the West Tree; Grizzly Bears !m1; Hill Giant; Serra Angel !kstun=1; Llanowar Elves
+bf 1 Bonesplitter !a0.2
+do
+is Grizzly Bears Trample
+is Hill Giant Trample
+is Serra Angel Trample
+isnt Llanowar Elves Trample

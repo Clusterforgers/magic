@@ -1,0 +1,19 @@
+=== Simic Growth Chamber 1: alone it returns itself
+players 2
+hand 0 Simic Growth Chamber
+do
+land Simic Growth Chamber
+settle
+zone hand 0 Simic Growth Chamber
+count 0 Simic Growth Chamber 0
+=== Simic Growth Chamber 1: with another land that one can go
+players 2
+bf 0 Forest
+hand 0 Simic Growth Chamber
+do
+land Simic Growth Chamber
+settle
+cards Forest
+settle
+zone hand 0 Forest
+count 0 Simic Growth Chamber 1

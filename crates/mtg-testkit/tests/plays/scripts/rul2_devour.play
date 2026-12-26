@@ -1,0 +1,25 @@
+=== Mycoloth 1: nothing need be devoured
+players 2
+bf 0 Forest*5; Grizzly Bears
+hand 0 Mycoloth
+do
+cast Mycoloth
+settle
+cards -
+settle
+pt Mycoloth 4/4
+count 0 Grizzly Bears 1
+=== Mycoloth 4: it devours neither itself nor what enters with it
+players 2
+bf 0 Swamp*9; Soul Warden
+gy 0 Mycoloth; Grizzly Bears
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+settle
+refuse cards Grizzly Bears
+refuse cards Mycoloth
+cards Soul Warden
+settle
+pt Mycoloth 6/6
+count 0 Grizzly Bears 1

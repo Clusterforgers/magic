@@ -1,0 +1,189 @@
+=== Inspiring Statuary 8: a creature that taps leaves its Equipment untapped, and the other way round
+players 2
+bf 0 Inspiring Statuary; Bonesplitter !a0.2; Grizzly Bears; Bonesplitter !a0.4; Memnite; Island*2
+hand 0 Divination
+lib 0 Forest*5
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+tapped Grizzly Bears
+untapped Bonesplitter
+life 1 16
+=== Purphoros, God of the Forge 9: symbols in a text box do not count
+players 2
+bf 0 Purphoros, God of the Forge; Shivan Dragon
+do
+isnt Purphoros, God of the Forge Creature
+=== Purphoros, God of the Forge 9: symbols in the costs do
+players 2
+bf 0 Purphoros, God of the Forge; Shivan Dragon; Shivan Dragon
+do
+is Purphoros, God of the Forge Creature
+=== Purphoros, God of the Forge 11: devotion is counted as the ability resolves
+players 2
+bf 0 Swamp*5; Phyrexian Arena
+bf 1 Forest*2
+hand 0 Gray Merchant of Asphodel
+hand 1 Naturalize
+do
+cast Gray Merchant of Asphodel
+resolve
+pass
+cast Naturalize > Phyrexian Arena
+settle
+life 1 18
+life 0 22
+=== Stormcatch Mentor 2: the kicker is added before the reduction
+players 2
+bf 0 Stormcatch Mentor; Mountain*5
+hand 0 Burst Lightning
+do
+cast Burst Lightning
+costs 0
+target p1
+settle
+life 1 16
+taps 0 4
+=== The Wind Crystal 3: an increase and the reduction are both counted
+players 2
+bf 0 The Wind Crystal; Thorn of Amethyst; Plains*3
+hand 0 Swords to Plowshares
+bf 1 Grizzly Bears
+do
+cast Swords to Plowshares > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+taps 0 1
+=== Winternight Stories 3: in the upkeep it is not cast
+players 2
+at 1 0 Upkeep
+bf 0 Island*5
+gy 0 Winternight Stories
+lib 0 Forest*5
+do
+refuse cast gy:Winternight Stories
+=== Winternight Stories 4: a tax is added to the harmonize cost
+players 2
+bf 0 Island*6; Thorn of Amethyst
+gy 0 Winternight Stories
+lib 0 Forest*5
+do
+cast gy:Winternight Stories
+settle
+taps 0 6
+=== Winternight Stories 4: with five lands the taxed cost is not paid
+players 2
+bf 0 Island*5; Thorn of Amethyst
+gy 0 Winternight Stories
+do
+refuse cast gy:Winternight Stories
+=== Federation Resupply 2: a tax is added to the beam me up cost
+players 2
+bf 0 Plains*5; Grizzly Bears; Zombie Infestation; Thorn of Amethyst
+hand 0 Federation Resupply; Shock
+do
+act Zombie Infestation
+settle
+cast gy:Federation Resupply
+cards Zombie
+settle
+taps 0 5
+=== Cityscape Leveler 5: unearthed it is not cast
+players 2
+bf 0 Wastes*8
+bf 1 Sol Ring
+gy 0 Cityscape Leveler
+do
+act gy:Cityscape Leveler
+stack 1
+settle
+count 0 Cityscape Leveler 1
+count 1 Sol Ring 1
+=== Lurrus of the Dream-Den 20: the companion comes to the hand without the stack
+players 2
+companion 0 Lurrus of the Dream-Den
+bf 0 Swamp*6
+do
+companion
+pay
+stack 0
+zone hand 0 Lurrus of the Dream-Den
+taps 0 3
+cast Lurrus of the Dream-Den
+settle
+count 0 Lurrus of the Dream-Den 1
+=== Virtue of Knowledge 24: the copy of an Adventure is not there to cast
+players 2
+bf 0 Mountain*4
+hand 0 Bonecrusher Giant // Stomp; Reverberate
+do
+cast Bonecrusher Giant
+opt 1
+target p1
+cast Reverberate > stack:Stomp
+resolve
+n
+settle
+life 1 16
+zone exile Bonecrusher Giant
+=== Sarevok's Tome 4: the initiative taken again moves on
+players 2
+bf 0 Plains*6
+lib 0 Forest; Plains; Island; Swamp
+hand 0 White Plume Adventurer; White Plume Adventurer
+do
+cast White Plume Adventurer
+settle
+cards Forest
+settle
+cast White Plume Adventurer
+settle
+opt Forge
+settle
+target White Plume Adventurer
+settle
+on White Plume Adventurer +1/+1 2
+=== Toothy, Imaginary Friend 10: each of two commanders has a tax of its own
+players 2
+commander
+cmd 0 Toothy, Imaginary Friend; Pir, Imaginative Rascal
+bf 0 Island*4; Forest*3
+do
+cast cmd:Toothy, Imaginary Friend
+settle
+target p0
+settle
+taps 0 4
+n
+cast cmd:Pir, Imaginative Rascal
+settle
+taps 0 7
+=== Mycoloth 2: two that enter together share out the creatures
+players 2
+bf 0 Swamp*9; Grizzly Bears; Memnite
+gy 0 Mycoloth; Mycoloth
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+resolve
+cards Grizzly Bears
+refuse cards Grizzly Bears
+cards Memnite
+settle
+count 0 Mycoloth 2
+pt Mycoloth 6/6
+zone gy 0 Grizzly Bears; Memnite; Rise of the Dark Realms
+=== Mycoloth 2: with one creature the second Mycoloth has nothing to devour
+players 2
+bf 0 Swamp*9; Grizzly Bears
+gy 0 Mycoloth; Mycoloth
+hand 0 Rise of the Dark Realms
+do
+cast Rise of the Dark Realms
+resolve
+cards Grizzly Bears
+settle
+stack 0
+count 0 Mycoloth 2
+zone gy 0 Grizzly Bears; Rise of the Dark Realms

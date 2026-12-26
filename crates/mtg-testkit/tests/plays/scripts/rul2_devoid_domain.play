@@ -1,0 +1,77 @@
+=== Sire of Stagnation 2: a library of one card, and the draw comes all the same
+players 2
+at 2 1 Main1
+bf 0 Sire of Stagnation
+lib 0 Forest*5
+lib 1 Shock
+hand 1 Mountain
+do
+land Mountain
+settle
+zone exile Shock
+size hand 0 2
+alive 1
+=== Sire of Stagnation 2: an empty library, and the draw comes all the same
+players 2
+at 2 1 Main1
+bf 0 Sire of Stagnation
+lib 0 Forest*5
+lib 1 -
+hand 1 Mountain
+do
+land Mountain
+settle
+size exile 0
+size hand 0 2
+alive 1
+=== Sire of Stagnation 6: in the hand it is no blue card
+players 2
+bf 0 Forest*2
+bf 1 Forest
+hand 0 Grizzly Bears
+hand 1 Force of Will; Sire of Stagnation
+do
+cast Grizzly Bears
+pass
+cannot Force of Will
+=== Sire of Stagnation 6: a card without devoid is a blue one
+players 2
+bf 0 Forest*2
+bf 1 Forest
+hand 0 Grizzly Bears
+hand 1 Force of Will; Mulldrifter
+do
+cast Grizzly Bears
+pass
+can Force of Will
+=== Sire of Stagnation 7, Sowing Mycospawn 7: without devoid they are colorless still
+players 2
+bf 0 Humility; Sire of Stagnation; Sowing Mycospawn; Llanowar Elves
+do
+isnt Sire of Stagnation Blue
+isnt Sire of Stagnation Black
+isnt Sowing Mycospawn Green
+is Llanowar Elves Green
+pt Sire of Stagnation 1/1
+=== Scion of Draco 1: five lands of one type count once
+players 2
+bf 0 Forest*12
+hand 0 Scion of Draco
+do
+cast Scion of Draco
+taps 0 10
+=== Scion of Draco 1, 2: two lands of four types; a Desert adds none
+players 2
+bf 0 Watery Grave; Forest; Desert*2; Forest*10
+hand 0 Scion of Draco
+do
+cast Scion of Draco
+taps 0 6
+=== Tribal Flames 1, 2: types are counted, not lands, and a Desert is none
+players 2
+bf 0 Watery Grave; Mountain*3; Desert*2
+hand 0 Tribal Flames
+do
+cast Tribal Flames > p1
+settle
+life 1 17

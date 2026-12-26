@@ -115,6 +115,10 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     if let Some(decision) = commanders::decision(state) {
         return Some(Progress::Decide(decision));
     }
+    // And the choice of another protector of a battle (CR 704.5w, 704.5x).
+    if let Some(progress) = crate::battle::reprotect(state) {
+        return Some(progress);
+    }
     // And the assignment of creatures in no sector to sectors of space sculptor (its release notes).
     if let Some(decision) = crate::p170a_sectors::p170a_question(state) {
         return Some(Progress::Decide(decision));

@@ -1,0 +1,185 @@
+=== Chimil, the Inner Sun 1: a split card within five by both halves is cast as one of them
+players 2
+bf 0 Chimil, the Inner Sun
+bf 1 Glorious Anthem
+lib 0 Forest; Fire // Ice; Plains; Plains
+do
+until End
+settle
+zone exile Forest; Fire // Ice
+y
+opt Fire
+target p1
+settle
+life 1 18
+count 1 Glorious Anthem 1
+size lib 0 3
+=== Chimil, the Inner Sun 1: the halves of a fuse card are not cast together
+players 2
+bf 0 Chimil, the Inner Sun
+bf 1 Glorious Anthem; Sol Ring
+lib 0 Wear // Tear; Plains; Plains
+do
+until End
+settle
+y
+refuse opt Wear // Tear
+opt Tear
+target Glorious Anthem
+settle
+count 1 Glorious Anthem 0
+count 1 Sol Ring 1
+=== Chimil, the Inner Sun 1, 2: a split card of six is passed by, and the card may go to the hand
+players 2
+bf 0 Chimil, the Inner Sun
+lib 0 Expansion // Explosion; Grizzly Bears; Plains
+do
+until End
+settle
+zone exile Expansion // Explosion; Grizzly Bears
+n
+settle
+zone hand 0 Grizzly Bears
+=== Chimil, the Inner Sun 3: the free spell may be kicked
+players 2
+bf 0 Chimil, the Inner Sun; Mountain*5
+lib 0 Burst Lightning; Plains
+do
+until End
+settle
+y
+costs 0
+target p1
+settle
+life 1 16
+taps 0 4
+=== Chimil, the Inner Sun 3: it is not overloaded
+players 2
+bf 0 Chimil, the Inner Sun; Mountain*5
+bf 1 Sol Ring; Helm of Awakening
+lib 0 Vandalblast; Plains
+do
+until End
+settle
+y
+target Sol Ring
+settle
+count 1 Sol Ring 0
+count 1 Helm of Awakening 1
+taps 0 0
+=== Chimil, the Inner Sun 3: a mandatory additional cost is paid
+players 2
+bf 0 Chimil, the Inner Sun
+hand 0 Shock; Shock; Forest
+lib 0 Cathartic Reunion; Plains*4
+do
+until End
+settle
+y
+cards Shock; Shock
+settle
+size hand 0 4
+size gy 0 3
+=== Chimil, the Inner Sun 4: delve does not lower the mana value
+players 2
+bf 0 Chimil, the Inner Sun
+gy 0 Forest*8
+lib 0 Treasure Cruise; Grizzly Bears; Plains
+do
+until End
+settle
+zone exile Treasure Cruise; Grizzly Bears
+n
+zone hand 0 Grizzly Bears
+=== Chimil, the Inner Sun 5: X is 0
+players 2
+bf 0 Chimil, the Inner Sun; Forest*6
+lib 0 Hangarback Walker; Plains
+do
+until End
+settle
+y
+settle
+zone gy 0 Hangarback Walker
+taps 0 0
+=== Geological Appraiser 5: X is 0 for the spell it finds
+players 2
+bf 0 Mountain*8
+lib 0 Blaze; Plains
+hand 0 Geological Appraiser
+do
+cast Geological Appraiser
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 0 Blaze
+taps 0 4
+=== Chimil, the Inner Sun 6: Remand draws although the spell stays
+players 2
+bf 0 Chimil, the Inner Sun; Forest*2
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Remand
+lib 1 Forest*3
+do
+cast Grizzly Bears
+pass
+cast Remand > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 1 1
+=== Chimil, the Inner Sun 7: without a target the card goes to the hand
+players 2
+bf 0 Chimil, the Inner Sun
+lib 0 Murder; Plains
+do
+until End
+settle
+zone hand 0 Murder
+=== Geological Appraiser 7: without a target the card goes to the hand
+players 2
+bf 0 Mountain*4
+lib 0 Wear // Tear; Plains
+hand 0 Geological Appraiser
+do
+cast Geological Appraiser
+settle
+zone hand 0 Wear // Tear
+=== Chimil, the Inner Sun 8: as a spell it is countered
+players 2
+bf 0 Forest*6
+bf 1 Island*2
+hand 0 Chimil, the Inner Sun
+hand 1 Counterspell
+do
+cast Chimil, the Inner Sun
+pass
+cast Counterspell > stack:Chimil, the Inner Sun
+settle
+zone gy 0 Chimil, the Inner Sun
+=== Daring Discovery 10: without its only target it does not discover
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears; Swamp*3
+lib 0 Llanowar Elves; Plains
+hand 0 Daring Discovery
+hand 1 Murder
+do
+cast Daring Discovery > Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+size lib 0 2
+size hand 0 0
+=== Daring Discovery 10: aimed at nothing it does
+players 2
+bf 0 Mountain*5
+lib 0 Llanowar Elves; Plains
+hand 0 Daring Discovery
+do
+cast Daring Discovery
+settle
+n
+zone hand 0 Llanowar Elves

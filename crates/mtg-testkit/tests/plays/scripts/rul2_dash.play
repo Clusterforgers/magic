@@ -1,0 +1,58 @@
+=== Kolaghan, the Storm's Fury 1: dashed it is a spell that can be countered
+players 2
+bf 0 Swamp*3; Mountain*2
+bf 1 Island*2
+hand 0 Kolaghan, the Storm's Fury
+hand 1 Counterspell
+do
+cast Kolaghan, the Storm's Fury
+opt 1
+pass
+cast Counterspell > stack:Kolaghan, the Storm's Fury
+settle
+zone gy 0 Kolaghan, the Storm's Fury
+=== Kolaghan, the Storm's Fury 2, 3: dashed it need not attack and comes back at the end step
+players 2
+bf 0 Swamp*3; Mountain*2
+hand 0 Kolaghan, the Storm's Fury
+lib 1 Forest*5
+do
+cast Kolaghan, the Storm's Fury
+opt 1
+settle
+is Kolaghan, the Storm's Fury Haste
+until Main2
+isnt Kolaghan, the Storm's Fury Attacking
+until 2.Main1
+zone hand 0 Kolaghan, the Storm's Fury
+=== Kolaghan, the Storm's Fury 2: dead it stays in the graveyard
+players 2
+bf 0 Swamp*9; Mountain*3
+hand 0 Kolaghan, the Storm's Fury; Murder
+lib 1 Forest*5
+do
+cast Kolaghan, the Storm's Fury
+opt 1
+settle
+cast Murder > Kolaghan, the Storm's Fury
+settle
+until 2.Main1
+zone gy 0 Kolaghan, the Storm's Fury; Murder
+=== Kolaghan, the Storm's Fury 4: a copy of a dashed creature has no haste and stays
+players 2
+bf 0 Mountain*3; Swamp*2; Island*4
+hand 0 Goblin Heelcutter; Clone
+lib 1 Forest*5
+do
+cast Goblin Heelcutter
+opt 1
+settle
+is Goblin Heelcutter Haste
+cast Clone
+settle
+cards Goblin Heelcutter
+settle
+isnt Goblin Heelcutter~2 Haste
+until 2.Main1
+zone hand 0 Goblin Heelcutter
+count 0 Goblin Heelcutter 1

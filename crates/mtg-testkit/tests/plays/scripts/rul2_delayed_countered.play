@@ -1,0 +1,21 @@
+=== Sublime Epiphany 12: a delayed trigger countered does not come again
+players 2
+bf 0 Phelia, Exuberant Shepherd
+bf 1 Island*6; Memnite
+hand 1 Sublime Epiphany
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until Att
+attack Phelia, Exuberant Shepherd>1
+target Memnite
+settle
+zone exile Memnite
+until End
+pass
+cast Sublime Epiphany
+mode 1
+target ability of Phelia, Exuberant Shepherd
+settle
+until 3.Main1
+zone exile Memnite

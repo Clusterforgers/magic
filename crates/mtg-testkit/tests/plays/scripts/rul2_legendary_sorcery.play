@@ -1,0 +1,18 @@
+=== Urza's Ruinous Blast 2: two are cast in a turn, and one needs a legendary creature
+players 2
+bf 0 Plains*10; Isamaru, Hound of Konda; Grizzly Bears
+hand 0 Urza's Ruinous Blast; Urza's Ruinous Blast
+do
+cast Urza's Ruinous Blast
+settle
+count 0 Isamaru, Hound of Konda 1
+count 0 Grizzly Bears 0
+cast Urza's Ruinous Blast
+settle
+size gy 0 2
+=== Urza's Ruinous Blast 2: without a legendary creature it is not cast
+players 2
+bf 0 Plains*10; Grizzly Bears
+hand 0 Urza's Ruinous Blast
+do
+refuse cast Urza's Ruinous Blast

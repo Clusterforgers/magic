@@ -1,0 +1,38 @@
+=== Rings of Brighthearth 4: the copy resolves first, and though the ability is countered
+players 2
+bf 0 Rings of Brighthearth; Prodigal Sorcerer; Mountain*2
+bf 1 Island*3
+hand 1 Disallow
+do
+act Prodigal Sorcerer > p1
+stack 2
+resolve
+y
+n
+stack 2
+pass
+cast Disallow
+target ability of Prodigal Sorcerer
+settle
+life 1 19
+zone gy 1 Disallow
+=== Rings of Brighthearth 6: sacrificed for the cost it copies nothing
+players 2
+bf 0 Rings of Brighthearth; Krark-Clan Ironworks; Atog; Mountain*4
+do
+act Atog
+cards Rings of Brighthearth
+settle
+pt Atog 3/4
+=== Illusionist's Bracers 7: the value of X is copied
+players 2
+bf 0 Crypt Rats; Illusionist's Bracers !a0.0; Swamp*2
+do
+act Crypt Rats
+num 2
+resolve
+stack 2
+resolve
+life 1 18
+settle
+life 1 16

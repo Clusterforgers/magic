@@ -750,7 +750,10 @@ fn check_bookkeeping(state: &GameState) -> Result<(), Violation> {
                 object.id()
             )));
         }
-        if object.zone() != Zone::Stack && !object.choices().is_empty() {
+        // A spell that moved itself off the stack reads its choices until its resolution ends.
+        let resolving_on = object.zone() != Zone::Battlefield
+            && state.resolving().is_some_and(|r| r.object() == object.id());
+        if object.zone() != Zone::Stack && !resolving_on && !object.choices().is_empty() {
             return Err(book(format!(
                 "{:?} keeps what was announced for it after leaving the stack",
                 object.id()

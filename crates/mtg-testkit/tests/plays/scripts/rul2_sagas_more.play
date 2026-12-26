@@ -1,0 +1,49 @@
+=== The Eldest Reborn 1: chosen in turn order, sacrificed together
+players 3
+bf 0 Swamp*5; Zulaport Cutthroat
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Soul Warden; Llanowar Elves
+hand 0 The Eldest Reborn
+do
+cast The Eldest Reborn
+resolve
+resolve
+count 1 Grizzly Bears 1
+cards Grizzly Bears
+count 1 Grizzly Bears 1
+cards Llanowar Elves
+settle
+count 1 Grizzly Bears 0
+count 2 Llanowar Elves 0
+=== The Eldest Reborn 2: the discards are chosen in turn order and happen together
+players 3
+bf 0 The Eldest Reborn !klore=1
+hand 1 Forest; Mountain
+hand 2 Island; Swamp
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+until 1.Main1
+size hand 1 2
+resolve
+cards Forest
+size gy 1 0
+cards Swamp
+settle
+zone gy 1 Forest
+zone gy 2 Swamp
+=== Showdown of the Skalds 3: an exiled sorcery waits for the main phase, and costs its mana
+players 2
+bf 0 Memnite; Mountain*2; Plains*2; Swamp*3
+hand 0 Showdown of the Skalds
+lib 1 Forest*5
+lib 0 Divination; Shock; Forest; Swamp; Forest*5
+do
+cast Showdown of the Skalds
+settle
+refuse cast exile:Divination
+land exile:Forest
+refuse land exile:Swamp
+until Att
+refuse cast exile:Divination

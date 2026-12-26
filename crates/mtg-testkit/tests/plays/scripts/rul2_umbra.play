@@ -1,0 +1,113 @@
+=== Bear Umbra 2, 3, 8: a spell that destroys takes the Aura
+players 2
+bf 0 Bear Umbra !a0.1; Grizzly Bears !d3
+bf 1 Swamp*3
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+damaged Grizzly Bears 0
+zone gy 0 Bear Umbra
+=== Bear Umbra 3, 7: lethal damage in combat takes the Aura, the creature stays in the combat untapped
+players 2
+bf 0 Bear Umbra !a0.1; Grizzly Bears
+bf 1 Hill Giant; Mountain
+hand 1 Shock
+do
+until 2.Att
+attack Hill Giant>0
+until 2.Blk
+block Grizzly Bears>Hill Giant
+cast Shock > Grizzly Bears
+settle
+until 2.Main2
+count 0 Bear Umbra 0
+count 0 Grizzly Bears 1
+untapped Grizzly Bears
+count 1 Hill Giant 0
+=== Bear Umbra 4: of two Auras one is destroyed, the controller chooses
+players 2
+bf 0 Bear Umbra !a0.2; Hyena Umbra !a0.2; Grizzly Bears
+bf 1 Swamp*3
+hand 1 Murder
+do
+pass
+cast Murder > Grizzly Bears
+pass
+pass
+ask choose-replacement 0
+replace 1
+settle
+count 0 Grizzly Bears 1
+size gy 0 1
+=== Bear Umbra 5: lethal damage with deathtouch takes one Aura
+players 2
+bf 0 Bear Umbra !a0.1; Grizzly Bears; Snake Umbra !a0.1
+bf 1 Deadly Recluse
+do
+until 2.Att
+attack Deadly Recluse>0
+until 2.Blk
+block Grizzly Bears>Deadly Recluse
+until 2.Dmg
+replace 0
+until 2.Main2
+count 0 Grizzly Bears 1
+size gy 0 1
+=== Bear Umbra 6: all destroyed at once, the creature stays
+players 2
+bf 0 Bear Umbra !a0.1; Grizzly Bears; Plains*6
+bf 1 Serra Angel
+hand 0 Akroma's Vengeance
+do
+cast Akroma's Vengeance
+settle
+count 0 Grizzly Bears 1
+count 0 Bear Umbra 0
+count 1 Serra Angel 0
+=== Bear Umbra 7: what cannot be regenerated is saved
+players 2
+bf 0 Bear Umbra !a0.1; Grizzly Bears; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Grizzly Bears 1
+untapped Grizzly Bears
+=== Bear Umbra 9: toughness 0 is no destruction
+players 2
+bf 0 Bear Umbra !a0.1; Grizzly Bears; Swamp*6
+hand 0 Black Sun's Zenith
+do
+cast Black Sun's Zenith
+num 4
+settle
+zone gy 0 Bear Umbra; Grizzly Bears
+=== Bear Umbra 9: a sacrifice is no destruction
+players 2
+bf 0 Bear Umbra !a0.1; Vampire Hexmage; Grizzly Bears
+do
+act Vampire Hexmage > Grizzly Bears
+settle
+zone gy 0 Bear Umbra; Vampire Hexmage
+=== Bear Umbra 10: on an indestructible creature the Aura stays
+players 2
+bf 0 Bear Umbra !a0.1; Darksteel Myr; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+attached Bear Umbra to Darksteel Myr
+=== Bear Umbra 11: the lands of the creature's controller untap
+players 2
+bf 0 Grizzly Bears; Forest !t; Plains !t
+bf 1 Bear Umbra !a0.0; Mountain !t
+do
+until Att
+attack Grizzly Bears>1
+settle
+untapped Forest
+untapped Plains
+tapped Mountain

@@ -1,0 +1,47 @@
+=== Lurrus of the Dream-Den 1, 4: the companion comes to the hand by a special action and is a card like any
+players 2
+companion 0 Lurrus of the Dream-Den
+bf 0 Swamp*6
+bf 1 Island*2
+hand 1 Counterspell
+do
+companion
+pay
+stack 0
+taps 0 3
+zone hand 0 Lurrus of the Dream-Den
+cast Lurrus of the Dream-Den
+pass
+cast Counterspell > stack:Lurrus of the Dream-Den
+settle
+zone gy 0 Lurrus of the Dream-Den
+=== Lurrus of the Dream-Den 7: X counts for the mana value
+players 2
+bf 0 Lurrus of the Dream-Den; Wastes*4
+gy 0 Hangarback Walker
+do
+cast gy:Hangarback Walker
+refuse num 2
+num 1
+settle
+pt Hangarback Walker 1/1
+=== Lurrus of the Dream-Den 8, 14: not in the combat, and no land
+players 2
+bf 0 Lurrus of the Dream-Den; Forest*2
+gy 0 Grizzly Bears; Plains
+do
+refuse land gy:Plains
+can gy:Grizzly Bears
+until Begin
+cannot gy:Grizzly Bears
+=== Lurrus of the Dream-Den 11: another permission leaves hers open
+players 2
+bf 0 Lurrus of the Dream-Den; Eternal Taskmaster; Swamp*3; Forest*2
+gy 0 Gravecrawler; Grizzly Bears; Llanowar Elves
+do
+cast gy:Gravecrawler
+settle
+cast gy:Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+count 0 Gravecrawler 1

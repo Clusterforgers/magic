@@ -173,7 +173,11 @@ pub(super) fn move_object(
     } else {
         Vec::new()
     };
-    if from == Zone::Stack {
+    // A spell that puts itself elsewhere as it resolves keeps its choices for the effects that follow ("Exile ~. If it was
+    // kicked ..."): `resolution::end` forgets them.
+    let resolving_on =
+        to != Zone::Battlefield && state.resolving.as_ref().is_some_and(|r| r.object == id);
+    if from == Zone::Stack && !resolving_on {
         object.choices = Choices::default();
     }
     let mut merged = Vec::new();

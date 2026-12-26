@@ -1,0 +1,14 @@
+=== Scion of Calamity 1: the token attacks a planeswalker or its player, as chosen when it is made
+players 3
+bf 0 Scion of Calamity
+bf 2 Dovin Baan !l3
+do
+until Att
+attack Scion of Calamity>1
+settle
+opt Dovin Baan
+settle
+count 0 Scion of Calamity 2
+until Main2
+count 2 Dovin Baan 0
+life 2 20

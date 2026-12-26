@@ -4160,6 +4160,20 @@ fn detect_caused(
         permanents(state, happened, found, used);
         elsewhere(state, happened, found, used);
         delayed(state, post, happened, found, used);
+        // What was activated is looked up as it was, for its cost may have taken it; what watches must be there once the
+        // cost is paid, when the ability counts as activated (CR 602.2b, 603.10).
+        if matches!(happened, Happened::Did { action, .. } if action.is_activation()) {
+            let there = |source: ObjectRef| {
+                post.object(source.id)
+                    .is_some_and(|object| object.reference() == source)
+            };
+            let judged = found.split_off(first);
+            found.extend(
+                judged
+                    .into_iter()
+                    .filter(|new| new.delayed.is_some() || there(new.source)),
+            );
+        }
         forbid_triggers(state, happened, found, first);
     }
     // The events of the batch together, after each of them: what looks back is judged against `pre`, the rest `post`.

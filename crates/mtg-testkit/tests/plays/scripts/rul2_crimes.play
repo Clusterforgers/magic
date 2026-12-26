@@ -1,0 +1,102 @@
+=== Patrolling Peacemaker 1: an opponent's player, permanent, spell and card in the graveyard
+players 2
+at 2 1 Main1
+bf 0 Patrolling Peacemaker !p2
+bf 1 Mountain*2; Swamp; Prodigal Sorcerer
+gy 0 Grizzly Bears
+hand 1 Shock; Reanimate; Raise Dead
+gy 1 Llanowar Elves
+do
+cast Shock > p0
+stack 2
+settle
+cards Patrolling Peacemaker
+settle
+on Patrolling Peacemaker +1/+1 3
+cast Raise Dead > gy:Llanowar Elves
+stack 1
+settle
+act Prodigal Sorcerer > p0
+stack 2
+settle
+cards -
+settle
+on Patrolling Peacemaker +1/+1 3
+=== Patrolling Peacemaker 1: a card in an opponent's graveyard
+players 2
+at 2 1 Main1
+bf 0 Patrolling Peacemaker !p2
+bf 1 Swamp
+gy 0 Grizzly Bears
+hand 1 Reanimate
+do
+cast Reanimate > gy:Grizzly Bears
+stack 2
+=== Magda, the Hoardmaster 1: a spell of an opponent on the stack
+players 2
+bf 0 Magda, the Hoardmaster; Island*2
+bf 1 Mountain
+hand 0 Counterspell
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+cast Counterspell > stack:Shock
+stack 3
+settle
+count 0 Treasure 1
+tapped Treasure
+=== Magda, the Hoardmaster 1: one's own creature is no crime
+players 2
+bf 0 Magda, the Hoardmaster; Forest
+hand 0 Giant Growth
+do
+cast Giant Growth > Magda, the Hoardmaster
+stack 1
+=== Patrolling Peacemaker 5, 6: any permanent or player with a counter, or none, no card in exile
+players 2
+at 2 1 Main1
+poison 1 1
+bf 0 Patrolling Peacemaker !p2; Grizzly Bears
+bf 1 Mountain; Chalice of the Void !c4
+hand 1 Shock
+do
+cast Shock > p0
+resolve
+cards Chalice of the Void
+y
+counters 1 poison 2
+on Chalice of the Void charge 5
+on Patrolling Peacemaker +1/+1 2
+=== Patrolling Peacemaker 8: one spell with three targets is one crime
+players 2
+at 2 1 Main1
+bf 0 Patrolling Peacemaker !p2; Grizzly Bears
+bf 1 Mountain*3
+hand 1 Arc Lightning
+do
+cast Arc Lightning
+target p0; Grizzly Bears; Patrolling Peacemaker
+divide p0=1; Grizzly Bears=1; Patrolling Peacemaker=1
+stack 2
+=== Zuko's Exile 1, 2: the Clue is made without investigating
+players 2
+bf 0 Wastes*7; Erdwal Illuminator; Grizzly Bears
+lib 0 Forest*3
+hand 0 Zuko's Exile
+do
+cast Zuko's Exile > Grizzly Bears
+settle
+count 0 Clue 1
+act Clue
+settle
+size hand 0 1
+=== Erdwal Illuminator 2: an investigation is one
+players 2
+bf 0 Forest; Erdwal Illuminator; Tireless Tracker
+hand 0 Forest
+do
+land Forest
+settle
+count 0 Clue 2

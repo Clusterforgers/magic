@@ -1,0 +1,91 @@
+=== Maskwood Nexus 1: Metallic Mimic of any type gives each creature that enters a counter
+players 2
+bf 0 Maskwood Nexus; Forest*2; Wastes*2
+hand 0 Metallic Mimic; Grizzly Bears
+do
+cast Metallic Mimic
+settle
+opt Goblin
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+=== Maskwood Nexus 1: without the Nexus the Bears get none
+players 2
+bf 0 Forest*2; Wastes*2
+hand 0 Metallic Mimic; Grizzly Bears
+do
+cast Metallic Mimic
+settle
+opt Goblin
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+=== Maskwood Nexus 3: changeling holds in the hand and on the stack
+players 2
+bf 0 Goblin Warchief; Island
+hand 0 Amoeboid Changeling
+do
+is hand:Amoeboid Changeling Goblin
+cast Amoeboid Changeling
+taps 0 1
+settle
+is Amoeboid Changeling Haste
+=== Maskwood Nexus 4, 6: every type, and still after the abilities are gone
+players 2
+bf 0 Changeling Outcast; Amoeboid Changeling; Island*2
+hand 0 Dress Down
+lib 0 Forest*3
+do
+is Changeling Outcast Elf
+is Changeling Outcast Coward
+is Changeling Outcast Shapeshifter
+cast Dress Down
+settle
+is Changeling Outcast Elf
+is Amoeboid Changeling Zombie
+isnt Changeling Outcast Changeling
+cannot Amoeboid Changeling
+=== Eidolon of Countless Battles 1: bestowed it is an Aura and no creature
+players 2
+bf 0 Eidolon of Countless Battles; Grizzly Bears; Plains*4
+hand 0 Eidolon of Countless Battles
+do
+pt Eidolon of Countless Battles 2/2
+cast Eidolon of Countless Battles
+opt 1
+target Grizzly Bears
+settle
+isnt Eidolon of Countless Battles~2 Creature
+pt Eidolon of Countless Battles 3/3
+pt Grizzly Bears 5/5
+=== Herald's Horn 2: a card left alone is drawn in the draw step
+players 2
+at 2 1 Main1
+bf 0 Mountain*3
+lib 0 Goblin Raider; Forest*3
+hand 0 Herald's Horn
+at 1 0 Main1
+do
+cast Herald's Horn
+settle
+opt Goblin
+settle
+until 3.Upkeep
+settle
+cards -
+settle
+size hand 0 0
+until 3.Main1
+zone hand 0 Goblin Raider
+=== Herald's Horn 3: a card type is no creature type
+players 2
+bf 0 Mountain*3
+hand 0 Herald's Horn
+do
+cast Herald's Horn
+settle
+refuse opt Artifact
+refuse opt Food
+opt Cat

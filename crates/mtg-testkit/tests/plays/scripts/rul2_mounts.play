@@ -1,0 +1,69 @@
+=== Ornery Tumblewagg 1: doubling puts counters, which Doubling Season doubles
+players 2
+bf 0 Ornery Tumblewagg; Grizzly Bears !p2; Hill Giant; Doubling Season
+do
+act Ornery Tumblewagg
+cards Hill Giant
+settle
+until Begin
+target Hill Giant
+settle
+on Hill Giant +1/+1 2
+until Att
+attack Ornery Tumblewagg>1
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 6
+=== Ornery Tumblewagg 2, 6: a new creature saddles, and it is saddled again, as a sorcery alone
+players 2
+bf 0 Ornery Tumblewagg; Grizzly Bears !s; Hill Giant
+do
+act Ornery Tumblewagg
+cards Grizzly Bears
+tapped Grizzly Bears
+cannot Ornery Tumblewagg
+settle
+act Ornery Tumblewagg
+settle
+tapped Hill Giant
+=== Ornery Tumblewagg 7: not saddled as it attacks it triggers nothing
+players 2
+bf 0 Ornery Tumblewagg; Grizzly Bears !p2
+do
+until Begin
+target Grizzly Bears
+settle
+until Att
+attack Ornery Tumblewagg>1
+stack 0
+on Grizzly Bears +1/+1 3
+=== Ornery Tumblewagg 5: a creature that becomes a copy of a saddled Mount is not saddled
+players 2
+bf 0 Ornery Tumblewagg; Grizzly Bears; Hill Giant !p1; Forest*2; Island
+hand 0 Cytoshape
+do
+act Ornery Tumblewagg
+cards Hill Giant
+settle
+cast Cytoshape > Grizzly Bears
+settle
+cards Ornery Tumblewagg
+settle
+until Begin
+order 0,1
+target Hill Giant
+target Hill Giant
+settle
+on Hill Giant +1/+1 3
+until Att
+attack Ornery Tumblewagg~2>1
+stack 0
+=== Concordant Crossroads 1: the creatures of every player have haste
+players 2
+bf 0 Concordant Crossroads; Grizzly Bears !s
+bf 1 Hill Giant !s
+do
+is Hill Giant Haste
+is Grizzly Bears Haste
+until Att
+attack Grizzly Bears>1

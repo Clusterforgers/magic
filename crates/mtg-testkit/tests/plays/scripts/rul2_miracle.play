@@ -1,0 +1,91 @@
+=== Metamorphosis Fanatic 1, 11: drawn first it is cast from the trigger in the draw step
+players 2
+bf 1 Swamp*2
+lib 1 Metamorphosis Fanatic; Forest*5
+gy 1 Grizzly Bears
+do
+until 2.Draw
+y
+stack 1
+resolve
+y
+settle
+target gy:Grizzly Bears
+settle
+count 1 Metamorphosis Fanatic 1
+is Grizzly Bears Lifelink
+turn 2 1
+=== Metamorphosis Fanatic 3: in the turn of another the first card drawn works too
+players 2
+at 2 1 Main1
+bf 0 Swamp*2; Archivist
+lib 0 Metamorphosis Fanatic; Forest*5
+do
+pass
+act Archivist
+settle
+y
+settle
+y
+settle
+count 0 Metamorphosis Fanatic 1
+=== Metamorphosis Fanatic 5: the second card drawn is no miracle
+players 2
+bf 0 Swamp*2; Archivist*2
+lib 0 Forest; Metamorphosis Fanatic; Forest*5
+do
+act Archivist~1
+settle
+act Archivist
+settle
+zone hand 0 Forest; Metamorphosis Fanatic
+stack 0
+=== Metamorphosis Fanatic 6, 7: not cast from its trigger it stays in the hand for its mana cost
+players 2
+bf 0 Swamp*2; Archivist
+lib 0 Metamorphosis Fanatic; Forest*5
+do
+act Archivist
+settle
+y
+settle
+n
+settle
+zone hand 0 Metamorphosis Fanatic
+refuse cast Metamorphosis Fanatic
+=== Metamorphosis Fanatic 8: with Omniscience the miracle still costs its mana
+players 2
+bf 0 Omniscience; Archivist
+lib 0 Metamorphosis Fanatic; Forest*5
+do
+act Archivist
+settle
+y
+settle
+zone hand 0 Metamorphosis Fanatic
+=== Metamorphosis Fanatic 10: discarded before the trigger resolves it is not cast
+players 2
+bf 0 Swamp*2; Archivist; Zombie Infestation
+lib 0 Metamorphosis Fanatic; Forest*5
+hand 0 Shock
+do
+act Archivist
+settle
+y
+act Zombie Infestation
+settle
+count 0 Metamorphosis Fanatic 0
+zone gy 0 Metamorphosis Fanatic; Shock
+=== Devastation Tide 6: not cast from its trigger it costs its mana cost
+players 2
+bf 0 Island*2; Archivist
+lib 0 Devastation Tide; Forest*3
+do
+act Archivist
+settle
+y
+settle
+n
+settle
+zone hand 0 Devastation Tide
+refuse cast Devastation Tide

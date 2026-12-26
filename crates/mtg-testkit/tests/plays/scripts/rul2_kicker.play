@@ -1,0 +1,97 @@
+=== Sowing Mycospawn 1, 2: kicked with a reduction, and the land is exiled
+players 2
+bf 0 Helm of Awakening; Forest; Wastes*4
+bf 1 Mountain; Island
+lib 0 Plains; Swamp
+hand 0 Sowing Mycospawn
+do
+cast Sowing Mycospawn
+costs 0
+taps 0 5
+mv stack:Sowing Mycospawn 4
+order 0,1
+target Island
+settle
+cards Plains
+settle
+zone exile Island
+count 0 Plains 1
+=== Sowing Mycospawn 2: not kicked it exiles nothing
+players 2
+bf 0 Forest; Wastes*6
+bf 1 Mountain
+lib 0 Plains; Swamp
+hand 0 Sowing Mycospawn
+do
+cast Sowing Mycospawn
+costs -
+stack 2
+settle
+cards Plains
+settle
+count 1 Mountain 1
+=== Sowing Mycospawn 3: the kicker is paid once at most
+players 2
+bf 0 Forest; Wastes*9
+bf 1 Mountain
+hand 0 Sowing Mycospawn
+do
+cast Sowing Mycospawn
+refuse costs 0,0
+costs 0
+taps 0 6
+=== Gatekeeper of Malakir 4: returned without a cast it is not kicked
+players 2
+bf 0 Swamp*8
+bf 1 Grizzly Bears
+gy 0 Gatekeeper of Malakir
+hand 0 Reanimate
+do
+cast Reanimate > gy:Gatekeeper of Malakir
+settle
+stack 0
+count 1 Grizzly Bears 1
+=== Sowing Mycospawn 4: reanimated it searches and exiles nothing
+players 2
+bf 0 Swamp*2; Forest; Wastes*6
+bf 1 Mountain
+gy 0 Sowing Mycospawn
+hand 0 Reanimate
+do
+cast Reanimate > gy:Sowing Mycospawn
+settle
+stack 0
+count 1 Mountain 1
+=== Gatekeeper of Malakir 6: a copy of the kicked permanent is not kicked
+players 2
+bf 0 Swamp*3; Island*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Gatekeeper of Malakir; Clone
+do
+cast Gatekeeper of Malakir
+costs 0
+settle
+target p1
+settle
+cards Grizzly Bears
+settle
+cast Clone
+settle
+cards Gatekeeper of Malakir
+settle
+stack 0
+count 1 Hill Giant 1
+count 0 Gatekeeper of Malakir 2
+=== Goblin Bushwhacker 6: a token copy is not kicked
+players 2
+bf 0 Mountain*2; Island*4; Grizzly Bears
+hand 0 Goblin Bushwhacker; Rite of Replication
+do
+cast Goblin Bushwhacker
+costs 0
+settle
+pt Grizzly Bears 3/2
+cast Rite of Replication > Goblin Bushwhacker
+settle
+count 0 Goblin Bushwhacker 2
+pt Grizzly Bears 3/2

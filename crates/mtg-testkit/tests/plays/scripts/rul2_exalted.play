@@ -1,0 +1,37 @@
+=== Rafiq of the Many 2: of two attackers one removed the other gets nothing
+players 2
+bf 0 Rafiq of the Many; Grizzly Bears; Hill Giant
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+pass
+cast Murder > Hill Giant
+settle
+pt Grizzly Bears 2/2
+isnt Grizzly Bears DoubleStrike
+=== Rafiq of the Many 3: a creature put in attacking beside one attacker stops nothing
+players 2
+bf 0 Rafiq of the Many; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+order 0,1,2,3
+stack 4
+settle
+count 0 Soldier 2
+pt Hero of Bladehold 4/5
+is Hero of Bladehold DoubleStrike
+=== Rafiq of the Many 4: the bonus is there before blocks
+players 2
+bf 0 Rafiq of the Many; Grizzly Bears
+bf 1 Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+order 0,1
+stack 2
+until Blk
+pt Grizzly Bears 3/3
+is Grizzly Bears DoubleStrike

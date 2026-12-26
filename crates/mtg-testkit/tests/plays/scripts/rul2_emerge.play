@@ -1,0 +1,82 @@
+=== Herigast, Erupting Nullkite 6, 9: the colour part of the emerge cost is not reduced
+players 2
+bf 0 Mountain*2; Emrakul, the World Anew
+hand 0 Herigast, Erupting Nullkite
+do
+cast Herigast, Erupting Nullkite
+settle
+n
+settle
+count 0 Herigast, Erupting Nullkite 1
+taps 0 2
+=== Herigast, Erupting Nullkite 6: a creature of four takes four generic mana off
+players 2
+bf 0 Mountain*6; Hill Giant
+hand 0 Herigast, Erupting Nullkite
+do
+cast Herigast, Erupting Nullkite
+taps 0 4
+=== Herigast, Erupting Nullkite 6: a creature of four takes four generic mana off
+players 2
+bf 0 Mountain*4; Hill Giant
+hand 0 Herigast, Erupting Nullkite
+do
+cast Herigast, Erupting Nullkite
+settle
+taps 0 4
+zone gy 0 Hill Giant
+=== Herigast, Erupting Nullkite 7, 8, 10: the X of the creature sacrificed is 0
+players 2
+bf 0 Mountain*8; Hangarback Walker !p3
+hand 0 Herigast, Erupting Nullkite
+do
+cast Herigast, Erupting Nullkite
+settle
+n
+settle
+taps 0 8
+count 0 Thopter 3
+=== Herigast, Erupting Nullkite 11: a large creature leaves the coloured part of a given emerge cost
+players 2
+bf 0 Herigast, Erupting Nullkite; Forest
+hand 0 Craw Wurm
+do
+refuse cast Craw Wurm
+=== Herigast, Erupting Nullkite 11, 14: Herigast pays for the emerge it gave
+players 2
+bf 0 Herigast, Erupting Nullkite; Forest*2
+hand 0 Craw Wurm
+do
+cast Craw Wurm
+taps 0 2
+settle
+count 0 Craw Wurm 1
+zone gy 0 Herigast, Erupting Nullkite
+=== Herigast, Erupting Nullkite 12, 15: with an empty hand three cards are drawn, before it and though it is countered
+players 2
+bf 0 Mountain*4; Hill Giant
+bf 1 Island*2
+hand 0 Herigast, Erupting Nullkite
+hand 1 Counterspell
+lib 0 Forest*5
+do
+cast Herigast, Erupting Nullkite
+stack 2
+pass
+cast Counterspell > stack:Herigast, Erupting Nullkite
+settle
+y
+settle
+size hand 0 3
+zone gy 0 Hill Giant; Herigast, Erupting Nullkite
+=== Herigast, Erupting Nullkite 13: of two emerge costs either is paid
+players 2
+bf 0 Herigast, Erupting Nullkite; Island*8; Grizzly Bears
+hand 0 Wretched Gryff
+do
+cast Wretched Gryff
+opt 1
+cards Herigast, Erupting Nullkite
+settle
+count 0 Wretched Gryff 1
+taps 0 1

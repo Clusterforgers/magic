@@ -205,7 +205,8 @@ pub(crate) fn borrowed(state: &GameState, id: ObjectId) -> Option<Cow<'_, Charac
     seen_as(state, id).map(|(chars, _)| chars)
 }
 
-/// Whether the object `id` has `supertype`: printed on its card or given by an effect (CR 205.4).
+/// Whether the object `id` has `supertype`: printed on its card or given by an effect (CR 205.4), the Ring among them
+/// (CR 701.54c).
 pub fn has_supertype(state: &GameState, id: ObjectId, supertype: Supertype) -> bool {
     // The Ring makes its bearer legendary (CR 701.54c).
     if supertype == Supertype::Legendary && crate::ring::is_legendary_bearer(state, id) {

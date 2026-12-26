@@ -1,0 +1,17 @@
+=== Kami of Whispered Hopes 2: a creature that enters with counters enters with one more
+players 2
+bf 0 Kami of Whispered Hopes; Forest*2
+hand 0 Hangarback Walker
+do
+cast Hangarback Walker
+num 1
+settle
+pt Hangarback Walker 2/2
+=== Kami of Whispered Hopes 2: one that enters with none enters with none
+players 2
+bf 0 Kami of Whispered Hopes; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2

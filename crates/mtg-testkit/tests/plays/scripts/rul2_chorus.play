@@ -1,0 +1,40 @@
+=== Malcolm, Alluring Scoundrel 5: gone before the ability resolves the card is still cast with four counters
+players 2
+bf 0 Malcolm, Alluring Scoundrel !kchorus=4; Island
+bf 1 Mountain
+hand 0 Tidings
+hand 1 Shock
+lib 0 Forest*9
+do
+until Att
+attack Malcolm, Alluring Scoundrel>1
+until Dmg
+pass
+cast Shock > Malcolm, Alluring Scoundrel
+resolve
+count 0 Malcolm, Alluring Scoundrel 0
+settle
+cards Tidings
+settle
+y
+settle
+size hand 0 5
+zone gy 0 Malcolm, Alluring Scoundrel; Tidings
+=== Malcolm, Alluring Scoundrel 5: with three counters it draws and discards only
+players 2
+bf 0 Malcolm, Alluring Scoundrel !kchorus=3; Island
+bf 1 Mountain
+hand 0 Tidings
+hand 1 Shock
+lib 0 Forest*9
+do
+until Att
+attack Malcolm, Alluring Scoundrel>1
+until Dmg
+pass
+cast Shock > Malcolm, Alluring Scoundrel
+settle
+cards Tidings
+settle
+zone gy 0 Malcolm, Alluring Scoundrel; Tidings
+stack 0

@@ -1,0 +1,28 @@
+=== Research the Deep 1: the clash won the card moves from the stack to the hand
+players 2
+bf 0 Island*2; Rest in Peace
+hand 0 Research the Deep
+lib 0 Forest; Craw Wurm; Forest*3
+lib 1 Forest*5
+do
+cast Research the Deep
+settle
+n
+n
+settle
+zone hand 0 Forest; Research the Deep
+=== Research the Deep 2: countered there is no clash and it is not returned
+players 2
+bf 0 Island*2
+bf 1 Island*2
+hand 0 Research the Deep
+hand 1 Counterspell
+lib 0 Forest; Craw Wurm; Forest*3
+lib 1 Forest*5
+do
+cast Research the Deep
+pass
+cast Counterspell > stack:Research the Deep
+settle
+zone gy 0 Research the Deep
+size hand 0 0

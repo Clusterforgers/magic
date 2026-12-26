@@ -1,0 +1,131 @@
+=== Dragonhawk, Fate's Tempest 1, 2: the count is taken once, an exiled land is played for the land drop
+players 2
+bf 0 Mountain*8; Serra Angel; Forest*2
+lib 0 Forest; Plains; Island; Swamp
+hand 0 Dragonhawk, Fate's Tempest; Giant Growth
+do
+cast Dragonhawk, Fate's Tempest
+settle
+zone exile Forest; Plains
+cast Giant Growth > Serra Angel
+settle
+size exile 2
+land exile:Forest
+refuse land exile:Plains
+until End
+settle
+life 1 18
+=== Grafted Exoskeleton 2: infect holds for damage outside combat
+players 2
+bf 0 Grafted Exoskeleton !a0.1; Prodigal Sorcerer
+do
+act Prodigal Sorcerer > p1
+settle
+life 1 20
+counters 1 poison 1
+=== Grafted Exoskeleton 4: infect damage feeds lifelink
+players 2
+bf 0 Grafted Exoskeleton !a0.2; Shadowspear !a0.2; Prodigal Sorcerer
+do
+act Prodigal Sorcerer > p1
+settle
+counters 1 poison 1
+life 0 21
+=== Grafted Exoskeleton 4: infect damage is prevented as any
+players 2
+bf 0 Grafted Exoskeleton !a0.1; Prodigal Sorcerer
+bf 1 Plains
+hand 1 Healing Salve
+do
+act Prodigal Sorcerer > p1
+pass
+cast Healing Salve
+mode 1
+target p1
+settle
+counters 1 poison 0
+=== Grafted Exoskeleton 8: moved, the creature it left is sacrificed
+players 2
+bf 0 Grafted Exoskeleton !a0.1; Grizzly Bears; Hill Giant; Wastes*2
+do
+act Grafted Exoskeleton > Hill Giant
+settle
+zone gy 0 Grizzly Bears
+=== Grafted Exoskeleton 8: under another player's control it is not sacrificed
+players 2
+bf 0 Grafted Exoskeleton !a0.1; Grizzly Bears; Hill Giant; Wastes*2
+bf 1 Mountain*5
+hand 1 Act of Aggression
+do
+act Grafted Exoskeleton > Hill Giant
+resolve
+stack 1
+pass
+cast Act of Aggression > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+=== Avatar's Wrath 1, 3: tokens are gone, a card is cast for two
+players 2
+bf 0 Plains*6; Wastes*2; Serra Angel; Hill Giant
+hand 0 Raise the Alarm; Avatar's Wrath
+do
+cast Raise the Alarm
+settle
+cast Avatar's Wrath > Hill Giant
+settle
+zone exile Serra Angel; Avatar's Wrath
+cast exile:Serra Angel
+taps 0 8
+settle
+count 0 Serra Angel 1
+=== Avatar's Wrath 2: a card cast for two may be kicked
+players 2
+bf 0 Plains*4; Swamp*3; Gatekeeper of Malakir; Hill Giant
+bf 1 Kediss, Emberclaw Familiar
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath > Kediss, Emberclaw Familiar
+settle
+cast exile:Gatekeeper of Malakir
+costs 0
+taps 0 7
+settle
+target p1
+settle
+count 1 Kediss, Emberclaw Familiar 0
+=== Avatar's Wrath 2: it is not evoked
+players 2
+bf 0 Plains*4; Island*3; Mulldrifter
+lib 0 Forest*4
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath
+target -
+settle
+cast exile:Mulldrifter
+taps 0 6
+settle
+count 0 Mulldrifter 1
+=== Avatar's Wrath 4: a land creature exiled is not played
+players 2
+bf 0 Plains*4; Wastes*3; Dryad Arbor
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath
+target -
+settle
+zone exile Dryad Arbor; Avatar's Wrath
+refuse land exile:Dryad Arbor
+cannot exile:Dryad Arbor
+=== Avatar's Wrath 5: X is 0
+players 2
+bf 0 Plains*4; Wastes*8; Hangarback Walker !p1
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath
+target -
+settle
+cast exile:Hangarback Walker
+taps 0 6
+settle
+zone gy 0 Hangarback Walker
