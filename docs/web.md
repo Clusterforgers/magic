@@ -403,20 +403,20 @@ The Priority prompt's controls (`prompt/PassControls.tsx`, in the controls dock)
 
 ### Keys
 
-| Key                             | Action                                                                                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Space                           | presses the primary button; on a card a question already chose it answers (`spaceAnswers`), where Enter lets the card go                               |
-| Enter                           | presses "End turn"; where none is drawn the primary button (`enterYields`), a payment's Confirm, a chosen attack or block and a complete discard       |
-| Shift+Enter or another modifier | nothing                                                                                                                                                |
-| Ctrl alone                      | Full Control `NextWindow`; again, Off                                                                                                                  |
-| Ctrl and Shift                  | Full Control `Held`; again, Off                                                                                                                        |
-| Arrows                          | land on the first lit card, the hand's at priority (`useTableArrows`)                                                                                  |
-| A                               | moves the focus to the answer: a Confirm, else the first choice, in the bar or in its window, never Cancel (`answerStops`)                             |
-| 1 to 9, 0                       | the modes, options, cards or players of a question, as their buttons show; in a discard the number over a card of the hand (`handKeys.ts`), then Enter |
-| K, M                            | Keep and Mulligan at an opening hand                                                                                                                   |
-| Backspace                       | "Back to <step>" while offered                                                                                                                         |
-| R                               | reads the card under the mouse or the focus; again, closes it                                                                                          |
-| M on a focused or read card     | its commands                                                                                                                                           |
+| Key                             | Action                                                                                                                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Space                           | presses the primary button, also after a click on a card (`pointedCard`); on a card a question already chose it answers (`spaceAnswers`), where Enter lets the card go |
+| Enter                           | presses "End turn"; where none is drawn the primary button (`enterYields`), a payment's Confirm, a chosen attack or block and a complete discard                       |
+| Shift+Enter or another modifier | nothing                                                                                                                                                                |
+| Ctrl alone                      | Full Control `NextWindow`; again, Off                                                                                                                                  |
+| Ctrl and Shift                  | Full Control `Held`; again, Off                                                                                                                                        |
+| Arrows                          | land on the first lit card, the hand's at priority (`useTableArrows`)                                                                                                  |
+| A                               | moves the focus to the answer: a Confirm, else the first choice, in the bar or in its window, never Cancel (`answerStops`)                                             |
+| 1 to 9, 0                       | the modes, options, cards or players of a question, as their buttons show; in a discard the number over a card of the hand (`handKeys.ts`), then Enter                 |
+| K, M                            | Keep and Mulligan at an opening hand                                                                                                                                   |
+| Backspace                       | "Back to <step>" while offered                                                                                                                                         |
+| R                               | reads the card under the mouse or the focus; again, closes it                                                                                                          |
+| M on a focused or read card     | its commands                                                                                                                                                           |
 
 Space, Enter and the arrows act only when nothing has the keyboard (`isFocusFree`); `useFullControlKeys` follows the same rule and `ModifierChords` fires on release, so Ctrl+Shift+I and Ctrl-click do not count. A card's question in its home follows [ui-design.md](ui-design.md) (Keys) through `prompt/homeKeys.ts` (`useHomeKeys`).
 

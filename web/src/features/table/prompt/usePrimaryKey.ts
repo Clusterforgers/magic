@@ -31,6 +31,16 @@ export function isFocusFree(target: EventTarget | null): boolean {
   return target.closest(TAKES_KEYS) === null
 }
 
+/**
+ * The card a press of the pointer left the focus on, null for any other target. Its player is not on the keyboard's way
+ * through the table: Space answers, as it does with nothing focused, and does not press the card again.
+ */
+export function pointedCard(target: EventTarget | null): HTMLElement | null {
+  if (!(target instanceof HTMLElement)) return null
+  const card = target.closest<HTMLElement>('button[data-object-id]:not([data-candidate])')
+  return card === null || card.matches(':focus-visible') ? null : card
+}
+
 /** The two keys of the primary controls. */
 export type PrimaryKey = 'space' | 'enter'
 
@@ -46,8 +56,8 @@ export function primaryKeyOf(event: KeyboardEvent): PrimaryKey | null {
 }
 
 /**
- * The keys of the primary controls while `enabled`: a plain Space or Enter that no control or field has focus for
- * calls its function in `keys`. The default action (scrolling for Space) is suppressed only when it does.
+ * The keys of the primary controls while `enabled`: a plain Space or Enter that no control or field has focus for, or
+ * a Space after a press of the pointer on a card (`pointedCard`), calls its function in `keys`. The default action (scrolling for Space) is suppressed only when it does.
  */
 export function usePrimaryKey(keys: PrimaryKeys, enabled: boolean): void {
   const latest = useRef(keys)
@@ -57,9 +67,12 @@ export function usePrimaryKey(keys: PrimaryKeys, enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented || !isFocusFree(event.target)) return
       const key = primaryKeyOf(event)
-      if (key === null) return
+      if (key === null || event.defaultPrevented) return
+      const card = key === 'space' ? pointedCard(event.target) : null
+      if (card === null && !isFocusFree(event.target)) return
+      // A button left with the focus would press itself when the key goes up.
+      card?.blur()
       event.preventDefault()
       latest.current[key]()
     }
