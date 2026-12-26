@@ -555,6 +555,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 
 - Windows: a seat is asked at the default windows (its own main phases, declare attackers and blockers, another seat's object on the stack) and at its stops; elsewhere it is passed for at once.
 - `can_act`: a land to drop, a spell to cast, a payable non-mana ability or a special action. A mana ability never is one.
+- A draw that waits (a Clue, a Mind Stone) is no reason to stop a seat at another's object: it is passed for as one that cannot act, after the same dwell. It is asked where the draw would be lost (its source, its mana or its game goes, or the outcome is open) and, with an empty hand, at the end step before its own turn.
 - Dwell: at a default window a seat that cannot act waits 250 to 700 ms (`MTG_DWELL_MS`, 0 = off) and passes as a batch of its own, so others see the same stream. Yields, Full Control and its own empty main phase are exempt. Only the wall clock changes.
 - Full Control: the seat is asked at every window and never passed for. A stop is asked whether or not the seat can act.
 - The client never paces steps.
@@ -576,8 +577,8 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - A mark has words where they fit and its sign where they do not (`faceMarks.ts`), never a cut word. A text face makes room for its marks: the type goes first, then the cost of a card in play, then the keywords, last the name's second line. Over a picture the marks stand on the stat box when there is no room beside it.
 - A counter is its kind in words and how many; what has no room is "3 more", since a plus and a number beside counters reads as a bonus.
 - What the card is doing (attacking, blocking) comes before who checked its rules.
-- During a choice on the board a card outside it is dark: a picture at half its light, a text face with its parts at 0.4 and no colour in its frame, its name at full strength.
 - What is new since your last turn ("New", "Grew", "Taken") is no state: a dark mark with a thin line, no ring and no colour, so it is never taken for chosen, attacking or a target. It goes with your first play.
+- During a choice on the board a card outside it is dark: a picture at half its light, a text face with its parts at 0.4 and no colour in its frame, its name at full strength.
 - An arrow starts and ends at the card as it is drawn, so at a tapped card and not at the place it stood in.
 - In a seat's corner the count of a pile takes the place of the top card's numbers, and a commander's tax stands above them.
 - What each sign says stands in the help menu under "Signs and keys" (`CardSigns`), under the presses and keys; a new sign or key is a line in `cardSignList.ts`. The key of the arrows is drawn at the strength of the arrows.

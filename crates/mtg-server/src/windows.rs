@@ -20,6 +20,11 @@
 //!    empty stack, where what a seat holds shows anyway (a land or a spell is played in plain sight) and it is passed
 //!    for at once.
 //!
+//!    A seat whose only answers to another seat's object are card-draw abilities of its own board that are still there
+//!    after it (a Clue, a Mind Stone; [`draw_answers::only_waiting_draws`]) is passed for as one that cannot act: the
+//!    same dwell, so nobody learns which of the two it was. Such a draw has its last useful moment at the end step before
+//!    the seat's own turn, so a seat with no card in hand is asked there; hand size, board and mana are public.
+//!
 //!    A Spirit (a fallen hero of Delves, `docs/delves.md`) has default windows of its own, the ones where its haunt
 //!    actions matter, each with an empty stack: its team's upkeep and main phases, and the opponents' beginning of
 //!    combat and declare attackers step when they attack its team; and any moment an object of an opponent is on the
@@ -33,8 +38,10 @@
 //!    yields: a yield is the seat's own choice to hurry.
 
 use mtg_core::ids::PlayerId;
+use mtg_engine::draw_answers;
 use mtg_engine::player::Player;
 use mtg_engine::turn::Step;
+use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, DecisionKind, GameState};
 use mtg_protocol::{FullControlMode, StopSide};
 
@@ -211,9 +218,28 @@ pub(crate) fn verdict(
     let yielding = mode == FullControlMode::Off && yields.passes(seat, state, stop);
     // Ending the turn by hand holds the seat as a stop does, but never ends a yield: one it asked for ends the turn.
     let hold = window.holds_turn_end(stops.end_turn_by_hand(seat));
-    let judged = judge(window, options.can_act, stop || hold, mode, yielding);
+    // Neither ends a yield, for the same reason.
+    let last_draw = window.step == Step::End
+        && !window.stack
+        && draws_before_its_turn(state, seat)
+        && draw_answers::can_draw(state, seat, options);
+    let useful = options.can_act
+        && !(window.others_object && draw_answers::only_waiting_draws(state, seat, options));
+    let judged = judge(window, useful, stop || hold || last_draw, mode, yielding);
     let smart = stops.auto_choices(seat).smart_stops && !yielding;
     smart::widen(judged, window, smart, state, seat, options)
+}
+
+/// Whether `seat` holds no card and the turn after this one is its own, or its team's where teams share turns.
+fn draws_before_its_turn(state: &GameState, seat: PlayerId) -> bool {
+    let empty = state.zone(Zone::Hand(seat)).is_empty();
+    let next = state.next_turn_seat(state.turn().active());
+    empty
+        && !state.is_active(seat)
+        && state.extra_turns().is_empty()
+        && next.is_some_and(|next| {
+            next == seat || (state.shares_turns() && state.are_teammates(next, seat))
+        })
 }
 
 /// Whether the server passes for the holder of `decision` instead of asking it, at once or after a dwell.
@@ -231,6 +257,9 @@ mod smart;
 
 #[cfg(test)]
 mod boards;
+
+#[cfg(test)]
+mod draws;
 
 #[cfg(test)]
 mod spirits;

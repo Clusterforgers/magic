@@ -398,12 +398,15 @@ At each priority decision the actor asks the seat, passes for it at once or pass
 | 1 | Full Control (`NextWindow`, `Held`) | Ask at every window |
 | 2 | A running yield (a stop ends it, except in the step it was asked at and under `MyTurnThrough`) | Pass at once |
 | 3 | A stop of the seat for this side and step, or a by-hand window | Ask |
-| 4 | A default window and the seat can act | Ask |
-| 5 | A default window and the seat cannot act | `Dwell`; pass at once in its own main phase with an empty stack |
+| 4 | A default window and the seat can act, by more than a draw that waits (below) | Ask |
+| 4a | The end step before its own turn, empty stack and hand, no extra turn pending, and a permanent of the seat can draw | Ask |
+| 5 | Any other default window | `Dwell`; pass at once in its own main phase with an empty stack |
 | 6 | Smart stops on, no yield, and a permanent of the seat has an ability its timing allows (`smart_stops::can_answer_now`) | Ask when it can be paid now, else `Dwell` |
 | 7 | Anything else | Pass at once |
 
 - Default windows: both main phases on the seat's own turn, declare attackers and blockers on any turn, and any step with another seat's object on the stack. A seat's own turn includes its team's shared turn (`GameState::is_active`), for windows, stop sides, the `MyTurn` yield and the active clock. Rule 6 (`windows::smart`, `AutoChoices.smart_stops`, off by default) reads the battlefield only, never the hand.
+- A draw that waits (`mtg_engine::draw_answers`): with another seat's object on the stack, a seat whose every answer is an activated ability of its own permanent that only draws it cards (for mana, `{T}`, its own sacrifice, or life beside `{T}`) is not stopped while each of them can still be used once the top object has resolved, played out on a copy of the state as the stack forecast is. It is asked when one is lost (its source, its mana, its activation, the seat's game) and when public state does not decide the outcome (a question, a hidden zone, chance). Rule 5 then hides it as it hides an empty hand; rule 4a reads the hand's size, the board and the mana, all public. In 24 seeded four-seat Commander games of Normal bots 68 of 623 stops at another's object (11%) are such draws, 16 more are asked for an open outcome.
+- What a seat loses that is not asked there: to dig for an answer to this very object with mana left to cast it, and to draw before it knows how the object resolves, in the cases where it has more mana now than at its next stop. A stop at the step, Full Control and "next window" ask it as ever.
 - Team consults (`tm1d_consult.rs`, CR 805.3a): `Consult { to, advice }` is checked by the engine and told as `Consulted` to the seats of that team only; a refusal is `Error{IllegalAnswer}` to the adviser. Never stored or logged.
 - Priority by team (`running/team.rs`, CR 805.5): while the priority holder is asked, each teammate who shares the team's priority and whom the windows ask is sent a priority decision beside it, with no clock (`Running::settle_team`). The teammate's answer keeps the holder's decision and clock; `Deciding` lists both.
 - A Spirit (Delves) has its own default windows by the same function (`Window::is_default`, facts in `Haunt`): its team's upkeep and main phases with an empty stack, the boss side's beginning of combat and its declare attackers step when it attacks the Spirit's team, and any moment a boss-side object is on the stack. Party spells never ask it; every other step is passed. Rules 1 to 3 and 5 stand.

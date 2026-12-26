@@ -1,4 +1,4 @@
-//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
+//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -21,7 +21,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Decision, DecisionKind, Event, GameSetup};
 use mtg_protocol::{ClientMessage, FullControlMode, ServerMessage};
 use mtg_server::{Dwell, EventStore, GameConfig, MemoryStore, Pace, spawn_game_with};
-use mtg_testkit::cards::{damage, free_creature, giant, instant};
+use mtg_testkit::cards::{damage, forest, free_creature, gain_life, giant, instant};
 use mtg_testkit::trigger_cards::{aimed_at, creature_with, trigger as ability, when};
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
@@ -538,6 +538,35 @@ async fn the_table_cannot_tell_a_seat_with_a_play_from_one_without_while_a_spell
         .iter()
         .any(|e| matches!(e, Event::AbilityPutOnStack(put) if put.cause.is_some()));
     assert!(cast && triggered == trigger, "the games used the stack");
+}
+
+/// Seat 1 can draw a card with its Mind Stone in both games and loses nothing by waiting, so with the card it cannot
+/// cast it is passed for at the spell of seat 0, after the wait it would take to answer with the one it can.
+#[tokio::test(start_paused = true)]
+async fn a_seat_that_is_not_stopped_for_its_waiting_draw_looks_like_one_that_thinks() {
+    let game = |card| {
+        let healing = CardDefinition::new("Balm")
+            .with_type(CardType::Instant)
+            .with_mana_cost(ManaCost::default())
+            .with_rules(Ability::Spell {
+                targets: Vec::new(),
+                effects: vec![gain_life(3)],
+            });
+        let stone = mtg_testkit::corpus::card("Mind Stone").unwrap();
+        quiet()
+            .at(2, 0, Step::Main1)
+            .hand(0, [Arc::new(healing)])
+            .hand(1, [trick(card)])
+            .battlefield(1, [ready(stone), ready(forest())])
+            .setup()
+            .unwrap()
+    };
+    let brains: [fn(&Decision) -> Answer; 2] = [casting, passive];
+    let run = |card| play_with(game(card), 1, Dwell::DEFAULT, brains, STACK_THINKING_MS);
+    let with_a_play = run(Card::Castable).await;
+    let without = run(Card::Unaffordable).await;
+    assert_eq!(differences(&with_a_play, &without), Vec::<String>::new());
+    assert_eq!(asked(&with_a_play).len(), asked(&without).len() + 1);
 }
 
 #[rstest]

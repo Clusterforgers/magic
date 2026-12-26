@@ -11,14 +11,19 @@
 //!   attackers and declare blockers steps, and any moment an object of another seat is on the stack. A Spirit is asked
 //!   where its haunts matter: in its own upkeep and main phases, before combat on an opponent's turn, as its team is
 //!   attacked, and with an opponent's object on the stack.
+//! - A seat that could answer another seat's object only by drawing cards with its own permanents, all of them still
+//!   able to after it, is passed for there as if it could not act.
+//! - A seat with no card in hand that can draw one with a permanent is asked at the end step before its own turn.
 //! - Anywhere else it is passed for.
 //!
 //! A stop that is not kept goes once the game has left its step, and `NextWindow` ends when its seat passes.
 
 use mtg_core::ids::PlayerId;
+use mtg_engine::draw_answers;
 use mtg_engine::object::GameObject;
 use mtg_engine::player::Player;
 use mtg_engine::turn::Step;
+use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, DecisionKind, Event, GameState};
 
 /// Whose turns a stop is for.
@@ -104,7 +109,7 @@ impl Windows {
 
     /// Whether the table passes for the holder of `decision` instead of asking it.
     pub fn passes(&self, state: &GameState, decision: &Decision) -> bool {
-        let DecisionKind::Priority(options) = &decision.kind else {
+        let DecisionKind::Priority(_) = &decision.kind else {
             return false;
         };
         let seat = decision.player;
@@ -121,7 +126,7 @@ impl Windows {
         {
             return false;
         }
-        !(options.can_act && is_default(state, seat))
+        !asks(state, decision)
     }
 
     /// Follows the game through `events`: a stop that is not kept goes when the step it is in is left.
@@ -168,9 +173,37 @@ impl Windows {
 /// Whether the table asks the holder of `decision`, a seat with no stop and no Full Control.
 pub fn asks(state: &GameState, decision: &Decision) -> bool {
     match &decision.kind {
-        DecisionKind::Priority(options) => options.can_act && is_default(state, decision.player),
+        DecisionKind::Priority(options) => {
+            let seat = decision.player;
+            let answering = others_object(state, seat);
+            let idle = answering && draw_answers::only_waiting_draws(state, seat, options);
+            (options.can_act && !idle && is_default(state, seat))
+                || (last_moment(state, seat) && draw_answers::can_draw(state, seat, options))
+        }
         _ => true,
     }
+}
+
+/// Whether the stack holds an object of a seat other than `seat`.
+fn others_object(state: &GameState, seat: PlayerId) -> bool {
+    let objects = state.stack().iter().filter_map(|id| state.object(*id));
+    objects
+        .map(GameObject::controller)
+        .any(|other| other != seat)
+}
+
+/// Whether this is the end step before a turn of `seat`, which has nothing in hand, with nothing on the stack and no
+/// other turn to come first.
+fn last_moment(state: &GameState, seat: PlayerId) -> bool {
+    if state.turn().step() != Step::End || state.is_active(seat) || !state.stack().is_empty() {
+        return false;
+    }
+    let waiting = !state.extra_turns().is_empty() || !state.zone(Zone::Hand(seat)).is_empty();
+    let next = state.next_turn_seat(state.turn().active());
+    !waiting
+        && next.is_some_and(|next| {
+            next == seat || (state.shares_turns() && state.are_teammates(next, seat))
+        })
 }
 
 /// Whether `state` is a default window of `seat`: one it is asked at when it can act.

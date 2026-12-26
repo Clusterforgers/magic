@@ -144,6 +144,11 @@ use Verdict::{Ask, Dwell, Pass};
 #[case::a_land_to_play(&["Forest"], &[], [Ask, Dwell, Pass, Dwell, Pass])]
 #[case::an_instant_it_can_pay(&["Lightning Bolt"], &["Mountain"], [Ask, Ask, Pass, Ask, Pass])]
 #[case::an_ability_at_instant_speed(&[], &["Perpetual Timepiece"], [Ask, Ask, Pass, Ask, Pass])]
+#[case::a_draw_with_an_empty_hand(&[], &["Mind Stone", "Forest"], [Ask, Ask, Pass, Dwell, Ask])]
+#[case::a_draw_with_a_card_in_hand(&["Lightning Bolt"], &["Mind Stone", "Forest"], [Ask, Ask, Pass, Dwell, Pass])]
+#[case::a_draw_it_cannot_pay(&[], &["Mind Stone"], [Pass, Dwell, Pass, Dwell, Pass])]
+#[case::a_draw_beside_an_instant(&["Lightning Bolt"], &["Mind Stone", "Mountain", "Forest"], [Ask, Ask, Pass, Ask, Pass])]
+#[case::a_draw_beside_another_ability(&[], &["Mind Stone", "Forest", "Perpetual Timepiece"], [Ask, Ask, Pass, Ask, Ask])]
 #[case::an_ability_at_sorcery_speed(&[], &["Bonesplitter", "Llanowar Elves", "Plains"], [Ask, Dwell, Pass, Dwell, Pass])]
 fn a_seat_is_asked_exactly_where_it_has_a_play(
     #[case] hand: &[&str],
