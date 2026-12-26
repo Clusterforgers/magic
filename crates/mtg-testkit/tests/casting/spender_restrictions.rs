@@ -17,7 +17,7 @@ use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
 
-use CardType::{Artifact, Creature, Instant};
+use CardType::{Artifact, Creature, Instant, Kindred};
 
 /// A spell of these types and subtypes with this cost, `x` of its symbols being {X}.
 fn spell(types: &[CardType], subtypes: &[&str], cost: &str, x: u8) -> Arc<CardDefinition> {
@@ -169,8 +169,8 @@ fn the_mana_for_artifacts_pays_for_the_abilities_of_artifacts(
 }
 
 #[rstest]
-#[case::an_elemental_source("Hearth", &[Artifact], &["Elemental"], true)]
-#[case::a_goblin_source("Camp", &[Artifact], &["Goblin"], false)]
+#[case::an_elemental_source("Hearth", &[Kindred, Artifact], &["Elemental"], true)]
+#[case::a_goblin_source("Camp", &[Kindred, Artifact], &["Goblin"], false)]
 fn the_mana_for_elementals_pays_for_the_abilities_of_elemental_sources(
     #[values(2, 3, 4)] seats: usize,
     #[case] name: &str,

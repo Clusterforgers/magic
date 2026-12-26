@@ -251,6 +251,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (czd1) The compiler keeps what a later ability of the card names ("that player", "the token") (Dance of Many, whose file binds the token it makes)
 - [ ] (cze3) Drafts read as right whose clause holds a sentence no other card prints (`research/verdicts-cl-writers9.tsv`, 552 with "right") read back through walks, not rows
 - [ ] (czg1) The rows of `czc_words.txt` whose words stand on one card, drafts counted (325 of cards a to l and 312 of cards m to z, each read against its print in `research/verdicts-cl-read25.tsv` and `research/verdicts-cl-read26.tsv`), share their words with other cards or go; the test of `czg_rows.rs` then refuses every row of one card, not whole sentences alone
+- [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
 - [ ] (czf3) 26 rows at the end of `czc_words.txt` are parts of a sentence whose words stand on one card, drafts counted: they share their words with other cards or go
 - [ ] (cze5) `cargo test -p mtg-cards --test it --lib --no-run` builds under 12 GB: the two test builds side by side pass it, one after the other they do not

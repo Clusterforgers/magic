@@ -1464,8 +1464,6 @@ step {"AddPhase":{"phases":["Combat"]}}
   there is an additional combat phase after this phase
 step {"Rule":{"duration":"UntilEndOfTurn","rule":{"SpellCost":{"applies_to":["Spell",{"ControlledBy":"$p"}],"change":"Increase","mana":"$m"}}}}
   spells they cast this turn cost <m mana> more to cast<p known>
-step [{"DealDamage":{"to":"$t:target","amount":"$a"}},{"DealDamage":{"to":{"ControllerOf":"$t"},"amount":"$a"}}]
-  ~ deals damage to that creature and that player equal to <a amt><t known>
 amount {"Total":{"of":[{"Is":"$x:bound"},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]}],"stat":"$s"}}
   the revealed card 's <s stat><x known>
 player {"ControllerOf":"Triggering"}
@@ -3885,8 +3883,6 @@ cond {"Compare":{"left":{"CountOf":{"of":"$x","filter":[{"ControlledBy":"$p"}]}}
   <p who> controlled it <x known>
 step {"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"$d"},"selector":["$f..",{"OwnedBy":{"Bound":"$p"}}],"op":"Eq","right":0}},"then":"$s"}}]}}
   each player who didn't discard <f+=Card one> this way <s by p><d known>
-step {"RepeatEach":{"over":"$o","as":"$p","effects":[{"If":{"condition":{"Compare":{"left":{"Count":["$f..",{"ControlledBy":{"Bound":"$p"}}]},"op":"Ge","right":1}},"then":[{"Sacrifice":{"who":{"Bound":"$p"},"filter":"$f"}}],"otherwise":"$s"}}]}}
-  <o who> sacrifices <f one> of their choice . each opponent who can't <s by p>
 cond {"Matches":{"subject":"$t","selector":[{"AnyOf":["AttackedThisTurn",{"DidThisTurn":{"event":"Blocked"}}]}]}}
   <t obj> attacked or blocked this turn
 step {"Move":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"to":{"Library":{"place":"Bottom"}}}}
@@ -3928,8 +3924,6 @@ step {"Sacrifice":{"who":"$p","filter":"$f","count":{"Half":{"of":{"Largest":{"w
   <p do sacrifice> half the <f many> they control of their choice , rounded down
 step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
   double the power of each <g single> <d time> . those creatures gain <k kw> <d time>
-step {"RepeatWhile":{"condition":{"Compare":{"left":0,"op":"Eq","right":0}},"effects":"$s","most":2}}
-  <s steps> . repeat this process once
 step {"AddPhase":{"phases":["Combat","Main"]}}
   there is an additional combat phase after this phase followed by an additional main phase
 event {"GroupAttacks":{"what":[{"Type":"Creature"},{"ControlledBy":"You"}]}}
