@@ -1,5 +1,6 @@
 /** The held-back flows: chosen like those of `table.mjs` and `screens.mjs`, and not shown to the people who build. */
 import { attackWith, castAt } from '../lib/table.mjs'
+import { madeAtOnce } from './paid.mjs'
 
 const on = (view, name, seat) =>
   view.objects.filter((one) => one.zone === 'Battlefield' && one.name === name && one.controller === seat)
@@ -333,4 +334,7 @@ function withPaymentLaidOut(flow) {
   }
 }
 
-export const HOLDOUT = FLOWS.map(withPaymentLaidOut)
+/** The flows whose lands pay in one way only: their first Confirm pays. */
+const ONE_WAY = ['kill-across-table', 'land-then-spell', 'shoot-attacker', 'take-from-hand', 'scry-two', 'aura-on-theirs']
+
+export const HOLDOUT = FLOWS.map(withPaymentLaidOut).map((flow) => (ONE_WAY.includes(flow.id) ? madeAtOnce(flow, [0]) : flow))
