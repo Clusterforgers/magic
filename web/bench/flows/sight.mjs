@@ -3,7 +3,7 @@
  * the flows of `table.mjs`.
  */
 import { castAt } from '../lib/table.mjs'
-import { bo, duel, last, on } from './told.mjs'
+import { bo, duel, last, life, on } from './told.mjs'
 
 /** The commit from which equal triggers of equal cards ask for no order. */
 const EQUAL_UNASKED = '24caf50a6'
@@ -56,6 +56,41 @@ export const SIGHT = [
     fewest: { clicks: 1, questions: 1 },
     // Two cards drawn, by the count the seats across see, and nothing left to answer.
     done: ({ view }) => view.players.find((one) => one.seat === 0)?.hand.count >= 3,
+  },
+  {
+    id: 'died-and-asks',
+    goal: 'Bo destroyed your Goblin Arsonist. Let its trigger deal 1 damage to Bo.',
+    asks: /arsonist|damage|target/i,
+    weight: 2,
+    kinds: ['ChooseTargets', 'YesNo'],
+    table: pod(
+      { hand: ['Serra Angel'], battlefield: ['Mountain*4', 'Goblin Arsonist'] },
+      { hand: ['Lightning Bolt'], battlefield: ['Mountain*4'] },
+      { at: [5, 1, 'Main1'] },
+    ),
+    across: { 1: castAt('Lightning Bolt', 'Goblin Arsonist') },
+    lead: { until: { kind: 'ChooseTargets' } },
+    steps: ['player 1', 'css [data-answer=yes]'],
+    touch: ['button Bo*', 'css [data-answer=yes]'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => life(view, 1) === 19,
+  },
+  {
+    id: 'waiting-draw',
+    goal: "Let Bo's turn go by, then play your Island.",
+    asks: /resolve|respond|draw|wait/i,
+    weight: 3,
+    kinds: ['Priority'],
+    table: duel(
+      { hand: ['Island', 'Serra Angel'], battlefield: ['Island*3', 'Mind Stone'] },
+      { hand: ['Grizzly Bears*3'], battlefield: ['Forest*6'] },
+      { at: [6, 1, 'Main1'] },
+    ),
+    across: { 1: Array(3).fill(castAt('Grizzly Bears')).flat() },
+    comes: 15_000,
+    steps: ['button Resolve', 'button Resolve', 'button Resolve', 'hand Island'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ view }) => on(view, 'Island', 0).length === 4,
   },
   {
     id: 'scry-two',

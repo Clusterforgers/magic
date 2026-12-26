@@ -208,6 +208,33 @@ export const LATE = [
     done: ({ view }) => view.players[2].graveyard.cards?.length === 3 && !gone(view, 'Krenko, Mob Boss', 0),
   },
   {
+    id: 'what-came',
+    goal: "One creature came onto Di's board since your last turn. Destroy it with Lightning Bolt.",
+    asks: /land|cast|play|main/i,
+    weight: 3,
+    kinds: ['Priority', 'ChooseTargets'],
+    table: commander(
+      [
+        { hand: ['Lightning Bolt', 'Mountain*2'], battlefield: ['Mountain*8', 'Goblin Chieftain'] },
+        { ...BEARS, hand: ['Grizzly Bears', 'Forest*2'] },
+        { ...SQUIRRELS, hand: ['Llanowar Elves', 'Forest*2'] },
+        {
+          ...VAMPIRES,
+          hand: ['Bloodghast', 'Swamp*2'],
+          battlefield: VAMPIRES.battlefield.filter((name) => name !== 'Bloodghast'),
+        },
+      ],
+      [44, 3, 'End'],
+    ),
+    // A whole turn of yours goes by first, so that there is one to look back to.
+    lead: { until: { kind: 'Priority', step: 'Main1', own: true, turn: 49 } },
+    across: { 1: castAt('Grizzly Bears'), 2: castAt('Llanowar Elves'), 3: castAt('Bloodghast') },
+    steps: ['hand Lightning Bolt', 'card Bloodghast'],
+    touch: ['hand Lightning Bolt', 'css button[data-candidate][aria-label*="Bloodghast"]'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => gone(view, 'Bloodghast', 3),
+  },
+  {
     id: 'late-attack',
     goal: 'Attack Bo with six Goblin tokens, Cy with five and Di with the other four. Keep everything else home.',
     asks: /attack/i,

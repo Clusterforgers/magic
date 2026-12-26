@@ -104,7 +104,7 @@ function quiet(kind, options) {
 
 /** One seat over its own socket: it readies, answers by the flow's `lines` and holds the newest view of the table. */
 export class Seat {
-  /** `until` (`{kind, step, own}`; `own` in the turn of your seat) names the question this seat leaves to the page. */
+  /** `until` (`{kind, step, own, turn}`; `own` in the turn of your seat, `turn` not before that one) names the question this seat leaves to the page. */
   constructor(url, name, lines = [], until = undefined) {
     this.name = name
     this.lines = [...lines]
@@ -161,7 +161,8 @@ export class Seat {
     const { until } = this
     const turn = this.view.turn
     const there = until?.step === undefined || until.step === turn.step
-    if (until?.kind === kind && there && (until.own !== true || turn.active === 0)) {
+    const late = until?.turn === undefined || turn.number >= until.turn
+    if (until?.kind === kind && there && late && (until.own !== true || turn.active === 0)) {
       this.leave()
       return
     }
