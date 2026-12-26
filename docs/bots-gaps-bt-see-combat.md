@@ -40,6 +40,47 @@ Positions are in `suite/clash.rs` (theme `Combat`); the failing levels are those
 
 Read and found played: the swap of a ninja for an unblocked attacker (`the_ninja_comes_in`), crewing, animated lands and equipment moved before combat (`crew_the_copter_and_attack`, `animate_the_manland_and_attack`, `equip_before_combat`).
 
+## How often, and what it is worth
+
+`examples/combat_gaps.rs` lets Normal without rules 80 to 89 play and asks at each declaration what Normal with them declares. Changed declarations per 100 games:
+
+| Change | 200 duels | 60 pods of `tables` |
+|---|---|---|
+| fewer attackers (gaps 2, 7) | 152 | 172 |
+| more attackers (gaps 1, 5, 9) | 23 | 137 |
+| more attackers that the evasion lets past (gaps 3, 4) | 84 | 60 |
+| an attack where there was none (gaps 1, 3, 7) | 38 | 258 |
+| other creatures | 4 | 45 |
+| the same creatures at other opponents (gaps 6, 8) | 0 | 333 |
+| blocks (gaps 10, 12, 13) | 2 | 22 |
+
+By frequency and cost: double blocks not foreseen (2), evasion and menace misread (3, 4), swarms and attackers held for nothing (1, 7), whom to attack (6), then the deaths by poison and commander damage (10, 11), which are rare and lose the game each time. Gaps 14 to 18 are rarer.
+
+## Mended
+
+| Rule | Gaps | Positions mended (Normal) |
+|---|---|---|
+| 80 `Clash` (`brain/clash.rs`) | 1 to 8, 11 | 11 |
+| 81 `OtherDeaths` | 10 | 2 |
+| 82 `Triples` | 12 | 1 |
+| 83 `Regrowth` | 13 | 1 |
+| 84 `Openers` | 14 | 1 |
+| 85 `Evasion` | 3 to 5 in simulations, 15 with 84 | 4, and `passage_for_the_win` with 84 |
+
+No rule breaks a position another passes (`tests/game/brain_clash.rs`). Suite of 123: Normal 101 to 118.
+
+| Games | Score |
+|---|---|
+| Normal, duels, `DECKS=all`, all six rules, without rule 70 on both sides | 54.5 ± 2.2% of 600 |
+| Normal, duels, rule 80 alone | 55.8 ± 2.6% of 400 |
+| Normal, duels, rule 85 beside the others | 49.8 ± 0.5% of 400 |
+| Normal, pods of `tables`, rules 80 to 84 | 51.9 ± 6.1% of 160 |
+| Hard at 0.3 of its budget, duels, all six | 51.0 ± 3.7% of 200 |
+
+Cost: rule 80 adds one attack to the search's list and to the tree's, and none for Normal, which weighs up to 600 declarations without a simulation; 160 rollouts of Very Hard apply 48,428 answers with the rules and 48,429 without, at the same speed.
+
+Tried and left out: rule 80 only where it sends more or other creatures (the whole scores 51.7 ± 2.6% against it, undecided), and only where it sends fewer (52.5 ± 1.5%, the whole is better), 400 duels each.
+
 ## Unproven
 
 - **The missing windows** (`priority::window` is idle at the beginning of combat and at the own declare attackers step): the bot loses the pump of a lone attacker before blocks, which is seldom right, and tapping a blocker at the beginning of combat, which the main phase does as well. The live table does not ask there either. No position shows a loss.
