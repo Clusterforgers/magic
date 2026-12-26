@@ -173,6 +173,8 @@ pub enum Rule {
     Sinks = 56,
     /// What grows as a land enters is cast before the land when the mana is there without it.
     Growing = 57,
+    /// A card worth less to the seat than an unseen one is cycled with mana left over.
+    Cycles = 59,
     /// The land on the back of a card is played too; one that is a spell on its front only while the lands out do not
     /// pay for what else the seat holds.
     LandFaces = 92,

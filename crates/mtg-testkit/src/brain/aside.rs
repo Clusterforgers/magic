@@ -7,12 +7,15 @@ use mtg_cards::ability::Ability;
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
 use mtg_core::ids::ObjectId;
+use mtg_engine::ability_reader;
 use mtg_engine::decision::{PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
+use mtg_engine::zones::Zone;
 
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
 use super::priority::{Window, window};
+use super::rules;
 use super::seen::Seen;
 use super::threat;
 
@@ -41,7 +44,31 @@ pub(super) fn left_over(seen: &Seen<'_>, options: &PriorityOptions) -> Option<Pr
     {
         return Some(play);
     }
-    None
+    if !follows(Rule::Cycles) {
+        return None;
+    }
+    let spares = Needs::of(seen).spares(seen, seen.own_hand());
+    spares.into_iter().find_map(|id| {
+        let mut offered = options
+            .abilities
+            .iter()
+            .filter(|ability| ability.object == id);
+        offered
+            .find(|ability| {
+                ability_reader::ability(seen.state(), **ability).is_some_and(|rule| {
+                    seen.zone(id) == Some(Zone::Hand(seen.seat()))
+                        && turns_over(&rule)
+                        && free(id, rules::mana(&rule))
+                })
+            })
+            .map(|ability| PriorityAction::Activate(*ability))
+    })
+}
+
+/// Whether `rule` discards its own card for another and asks for mana alone beside it.
+pub(super) fn turns_over(rule: &Ability) -> bool {
+    let cheap = |item: &CostItem| matches!(item, CostItem::Mana(_) | CostItem::DiscardSelf);
+    rules::any(rule.effects(), &rules::draws) && rules::costs(rule).iter().all(cheap)
 }
 
 /// The card of the hand to put aside: one out of reach this turn, the dearest first.

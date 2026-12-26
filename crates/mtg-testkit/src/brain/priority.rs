@@ -14,6 +14,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameState};
 
 use super::aim;
+use super::aside;
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
 use super::rules;
@@ -227,6 +228,12 @@ fn is_spell(card: &mtg_cards::CardDefinition) -> bool {
     !card.types.contains(&mtg_core::card::CardType::Land)
 }
 
+/// Whether the card `id` in hand can be cycled.
+fn turns_over(seen: &Seen<'_>, id: ObjectId) -> bool {
+    let of = mtg_engine::ability_reader::abilities_of(seen.state(), id);
+    of.iter().any(|(_, rule)| aside::turns_over(rule))
+}
+
 /// The lands the seat may play: `options.playable_lands`, and the land on another side of a card, one that is a spell on
 /// its front only while the lands out do not pay for what else the seat holds.
 pub(super) fn land_plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> {
@@ -302,8 +309,9 @@ fn best_land(
                 .is_none_or(|(_, after)| on_table(&after) > on_table(engine));
         let tapped = now.body(*land).is_some_and(|body| body.tapped);
         let fixes = card.is_some_and(|card| needs.fixes(card));
-        // One that is a spell in hand waits for a plain one.
-        let plain = !card.is_some_and(is_spell);
+        // One that is another card in hand waits for a plain one: a spell always, cycling past the first lands.
+        let plain = !card.is_some_and(is_spell)
+            && (needs.out < SETTLED || !follows(Rule::Cycles) || !turns_over(&seen, *land));
         let key = (stays, reach, fixes, plain, tapped);
         if best.as_ref().is_none_or(|(held, _)| key > *held) {
             best = Some((key, play.clone()));
