@@ -4,7 +4,7 @@
  */
 
 /** The commit from which a payment with one way asks nothing. */
-export const PAID_AT_ONCE = '2b3208290'
+export const PAID_AT_ONCE = 'd30efbd58'
 
 const PAYS = /^(button (Confirm payment|Confirm\*)|key Enter)$/
 

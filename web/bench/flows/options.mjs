@@ -5,7 +5,7 @@
 import { bo, duel, gone, on, tapped } from './told.mjs'
 
 /** The commit from which a card shows the options that cannot be chosen now. */
-export const ALL_SHOWN = '49ddfc89c'
+export const ALL_SHOWN = 'd30efbd58'
 
 const CAST = /land|cast|play|main/i
 const PAY = 'button Confirm*'

@@ -9,7 +9,7 @@ import { bo, duel, last, on } from './told.mjs'
 const EQUAL_UNASKED = '24caf50a6'
 
 /** The commit from which one answer stands for equal triggers that ask the same. */
-const ONE_ANSWER = '1c2937b1b'
+const ONE_ANSWER = '4b2224198'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i

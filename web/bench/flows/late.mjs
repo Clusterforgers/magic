@@ -124,10 +124,10 @@ const mine = (answers) => last(answers, 'DeclareAttackers') ?? []
 const at = (attackers, player) => attackers.filter(([, target]) => target.Player === player).length
 
 /** The commit that lets one answer stand for all equal triggers. */
-const ONE_ANSWER = '1c2937b1b'
+const ONE_ANSWER = '4b2224198'
 
 /** The commit that keeps equal creatures in one pile while attackers and blockers are declared. */
-const PILES = 'dcf470032'
+const PILES = '4b2224198'
 
 export const LATE = [
   {
