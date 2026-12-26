@@ -147,6 +147,9 @@ fn play_kind(seen: &Seen<'_>, play: &PriorityAction) -> Option<String> {
                     "an equip ability"
                 }
                 () if sacrifices => "an ability that sacrifices",
+                () if matches!(seen.zone(ability.object), Some(Zone::Hand(_))) => {
+                    "an ability of a card in hand"
+                }
                 () if rule.is_some_and(taps) => "a tap ability",
                 () => "another ability",
             }
@@ -199,7 +202,7 @@ fn priority(seen: &Seen<'_>, bot: &PriorityAction, other: &PriorityAction) -> St
         (Some(played), Some(better)) if played == better => {
             format!("makes another of its plays first: {better} {when}")
         }
-        (Some(played), Some(better)) => format!("makes {better} before {played} {when}"),
+        (Some(_), Some(better)) => format!("makes {better} ahead of another play {when}"),
         (None, None) => "passes".to_owned(),
     }
 }

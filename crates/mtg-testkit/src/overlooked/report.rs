@@ -52,6 +52,8 @@ pub struct Better {
     pub fresh: Gain,
     /// Its gain there in games won.
     pub wins: Gain,
+    /// Its gain in further worlds by Normal's games, once it was compared again.
+    pub sure: Option<Gain>,
     /// The evaluation's opinion of it: once the stack settled, and after the next turn's combat.
     pub opinion: [Option<f64>; 2],
 }
@@ -72,6 +74,7 @@ impl Record {
                 race,
                 fresh,
                 wins,
+                sure: None,
                 opinion: better.opinion,
             }
         });
@@ -101,7 +104,7 @@ impl Record {
             json!({
                 "kind": b.kind, "cause": b.letter.to_string(), "why": b.why, "chosen": b.chosen,
                 "answer": b.answer, "race": gain(&b.race), "fresh": gain(&b.fresh),
-                "wins": gain(&b.wins), "opinion": b.opinion,
+                "wins": gain(&b.wins), "sure": b.sure.as_ref().map(gain), "opinion": b.opinion,
             })
         });
         json!({
@@ -133,6 +136,7 @@ impl Record {
                 race: gain(b.get("race")?)?,
                 fresh: gain(b.get("fresh")?)?,
                 wins: gain(b.get("wins")?)?,
+                sure: b.get("sure").and_then(gain),
                 opinion: [0, 1].map(|at| b.get("opinion")?.get(at)?.as_f64()),
             }),
         };
@@ -163,10 +167,15 @@ pub struct Group {
     pub ahead: usize,
     /// Those in which it won in the fresh worlds beyond luck.
     pub proven: usize,
+    /// The proven ones compared again by Normal's games.
+    pub again: usize,
+    /// Those of them that won there beyond luck.
+    pub holds: usize,
     /// The proven ones a hundred games hold.
     pub often: f64,
-    /// What the proven ones gain in hundredths of a win over a hundred games, each counted at a standard error below
-    /// its mean: those that passed the proof were lucky on average.
+    /// What the proven ones gain in hundredths of a win over a hundred games: by Normal's games where they were compared
+    /// again, those that fall there counted too; else at a standard error below the mean, since those that passed the
+    /// proof were lucky on average.
     pub cost: f64,
     /// The standard error of `cost`, from one decision to the next.
     pub error: f64,
@@ -195,8 +204,13 @@ pub fn ranked(records: &[Record], games: usize) -> Vec<Group> {
         });
         group.ahead += 1;
         if record.proven() {
-            let sure = better.fresh.mean() - better.fresh.error();
-            let lost = record.weight * sure * 100.0 * per_hundred;
+            let gain = match &better.sure {
+                Some(sure) => sure.mean(),
+                None => better.fresh.mean() - better.fresh.error(),
+            };
+            group.again += usize::from(better.sure.is_some());
+            group.holds += usize::from(better.sure.as_ref().is_some_and(Gain::holds));
+            let lost = record.weight * gain * 100.0 * per_hundred;
             group.cost += lost;
             *squares += lost.powi(2);
             group.proven += 1;
@@ -229,7 +243,7 @@ pub fn ranked(records: &[Record], games: usize) -> Vec<Group> {
 /// The table of `groups` as Markdown.
 pub fn table(groups: &[Group]) -> String {
     let mut out = String::from(
-        "| Kind of move | Ahead | Proven | Per 100 games | Cost per 100 games | A / B / C | Cut or left out by |\n| --- | --- | --- | --- | --- | --- | --- |\n",
+        "| Kind of move | Ahead | Proven | Holds | Per 100 games | Cost per 100 games | A / B / C | Cut or left out by |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n",
     );
     for group in groups {
         let of = |letter| group.letters.get(&letter).copied().unwrap_or(0);
@@ -240,10 +254,12 @@ pub fn table(groups: &[Group]) -> String {
             .collect();
         let _ = writeln!(
             out,
-            "| {} | {} | {} | {:.0} | {:.0} ± {:.0} | {} / {} / {} | {} |",
+            "| {} | {} | {} | {} of {} | {:.0} | {:.0} ± {:.0} | {} / {} / {} | {} |",
             group.kind,
             group.ahead,
             group.proven,
+            group.holds,
+            group.again,
             group.often,
             group.cost,
             1.96 * group.error,
@@ -259,11 +275,19 @@ pub fn table(groups: &[Group]) -> String {
 /// The proven finding `record` in one line of Markdown, with the command that shows it again.
 pub fn finding(record: &Record) -> Option<String> {
     let better = record.better.as_ref()?;
+    let sure = better.sure.as_ref().map_or(String::new(), |sure| {
+        format!(
+            ", {:+.0} ± {:.0} by Normal's games over {}",
+            100.0 * sure.mean(),
+            196.0 * sure.error(),
+            sure.worlds
+        )
+    });
     let opinion = better
         .opinion
         .map(|gain| gain.map_or("-".to_owned(), |gain| format!("{gain:+.1}")));
     Some(format!(
-        "- **{}** ({}, {}), turn {}: {} instead of {}. +{:.0} ± {:.0} of 100 over {} worlds (won {:+.0}); evaluation {} now, {} next turn. `{} {} show {} {}`",
+        "- **{}** ({}, {}), turn {}: {} instead of {}. +{:.0} ± {:.0} of 100 over {} worlds{sure}; evaluation {} now, {} next turn. `{} {} show {} {}`",
         better.kind,
         better.letter,
         better.why,
@@ -273,7 +297,6 @@ pub fn finding(record: &Record) -> Option<String> {
         100.0 * better.fresh.mean(),
         196.0 * better.fresh.error(),
         better.fresh.worlds,
-        100.0 * better.wins.mean(),
         opinion[0],
         opinion[1],
         record.mode,
@@ -313,6 +336,7 @@ mod tests {
                 race: gain,
                 fresh: gain,
                 wins: gain,
+                sure: (weight > 2.0).then_some(gain),
                 opinion: [Some(1.5), None],
             }),
         }
@@ -338,6 +362,7 @@ mod tests {
         let groups = ranked(&records, 10);
         let kinds: Vec<&str> = groups.iter().map(|group| group.kind.as_str()).collect();
         assert_eq!(kinds, ["common and cheap", "rare and dear", "luck"]);
+        assert_eq!([groups[0].holds, groups[1].again], [1, 0]);
         assert!((groups[0].cost - 1000.0).abs() < 1e-6, "{}", groups[0].cost);
         assert!((groups[0].often - 100.0).abs() < 1e-6);
         assert_eq!(groups[2].proven, 0);

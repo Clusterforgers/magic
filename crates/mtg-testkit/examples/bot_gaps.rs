@@ -15,7 +15,8 @@
 //! `AGAINST=<text>` does so for the first answer that holds the text.
 //!
 //! `... rank <file>...` ranks the kinds of move in such files, `SHOW=n` with up to n findings of each kind, and `... confirm
-//! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`.
+//! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`,
+//! ranks them by what they gain there and writes every line to `OUT`.
 //!
 //! `... <mode> <level> cost <seed>` prints what a game played on takes by each policy.
 //!
@@ -314,57 +315,45 @@ fn again(spot: &Spot, text: &str, worlds: usize, key: u64) -> Option<(String, Fi
 
 /// Compares the findings in `files` again by Normal's games in new worlds, the dearest kinds first.
 fn confirm(files: &[String]) {
-    let (_, records) = read(files);
-    let mut proven: Vec<Record> = records.into_iter().filter(Record::proven).collect();
-    proven.sort_by(|a, b| {
-        let sure = |r: &Record| {
-            r.better
-                .as_ref()
-                .map_or(0.0, |b| b.fresh.mean() / b.fresh.error())
-        };
-        sure(b).total_cmp(&sure(a))
-    });
+    let (games, records) = read(files);
+    let open = |record: &Record| record.better.as_ref().is_some_and(|b| b.sure.is_none());
+    let (proven, rest): (Vec<Record>, Vec<Record>) = records
+        .into_iter()
+        .partition(|record| record.proven() && open(record));
     let (next, started) = (AtomicU64::new(0), Instant::now());
     let minutes: f64 = var("MINUTES", f64::INFINITY);
-    let counts = Mutex::new((0, 0, 0));
+    let all = Mutex::new(rest);
     std::thread::scope(|scope| {
         for _ in 0..var("THREADS", 4) {
             scope.spawn(|| {
-                while started.elapsed().as_secs_f64() < 60.0 * minutes {
+                loop {
                     let at = next.fetch_add(1, Ordering::SeqCst) as usize;
-                    let Some(record) = proven.get(at) else {
+                    let Some(mut record) = proven.get(at).cloned() else {
                         break;
                     };
-                    let (mode, seed) = (record.mode.as_str(), record.seed);
-                    let mut seated = brains(mode, &record.level, seed);
-                    let spot = find(dealt(mode, seed), &mut seated, limits(), record.nth);
-                    let better = record.better.as_ref().unwrap();
-                    let key = worlds_of(seed, record.nth);
-                    let sure =
-                        spot.and_then(|spot| again(&spot, &better.answer, var("WORLDS", 48), key));
-                    let mut counts = counts.lock().unwrap();
-                    let Some((_, sure)) = sure else {
-                        println!("? {}", finding(record).unwrap());
-                        continue;
-                    };
-                    let fresh = sure.fresh;
-                    let verdict = if fresh.mean() >= 2.0 * fresh.error() {
-                        counts.0 += 1;
-                        "holds"
-                    } else if fresh.mean() > 0.0 {
-                        counts.1 += 1;
-                        "ahead"
-                    } else {
-                        counts.2 += 1;
-                        "falls"
-                    };
-                    println!("{verdict} {} | {}", told(&sure), finding(record).unwrap());
+                    if started.elapsed().as_secs_f64() < 60.0 * minutes {
+                        let (mode, seed) = (record.mode.clone(), record.seed);
+                        let mut seated = brains(&mode, &record.level, seed);
+                        let spot = find(dealt(&mode, seed), &mut seated, limits(), record.nth);
+                        let better = record.better.as_mut().unwrap();
+                        let key = worlds_of(seed, record.nth);
+                        let sure = spot
+                            .and_then(|spot| again(&spot, &better.answer, var("WORLDS", 48), key));
+                        better.sure = sure.map(|(_, sure)| sure.fresh);
+                        println!("{}", finding(&record).unwrap());
+                    }
+                    all.lock().unwrap().push(record);
                 }
             });
         }
     });
-    let (holds, ahead, falls) = counts.into_inner().unwrap();
-    println!("{holds} hold beyond luck, {ahead} are ahead, {falls} fall");
+    let records = all.into_inner().unwrap();
+    if let Ok(path) = std::env::var("OUT") {
+        let mut lines: String = records.iter().map(|r| format!("{}\n", r.line())).collect();
+        lines += &"{\"game\":0}\n".repeat(games);
+        std::fs::write(path, lines).unwrap();
+    }
+    tell(&records, games);
 }
 
 /// Prints the seconds and answers a game played on takes from decisions of the game of `seed`, by each policy.

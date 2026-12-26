@@ -52,7 +52,7 @@ impl Care {
             field: 1,
             rounds: Vec::new(),
             proof: Policy::Bots(Settings::NORMAL.untimed()),
-            looks: vec![worlds.div_ceil(3), worlds],
+            looks: vec![worlds],
             seconds: f64::INFINITY,
             ..Care::usual()
         }

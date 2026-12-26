@@ -99,6 +99,11 @@ impl Gain {
         (((self.squares + PRIOR_SQUARE) / n - mean * mean).max(0.0) / n).sqrt()
     }
 
+    /// Whether a finding compared again won there beyond luck.
+    pub fn holds(&self) -> bool {
+        self.mean() >= 1.96 * self.error()
+    }
+
     /// Whether the gain is there beyond luck and worth a finding.
     pub fn proven(&self) -> bool {
         self.mean() >= LEAST_GAIN && self.mean() >= PROVEN * self.error()
