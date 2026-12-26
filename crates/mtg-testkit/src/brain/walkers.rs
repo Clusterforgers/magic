@@ -13,7 +13,7 @@ use mtg_engine::decision::AttackOptions;
 
 use super::combat::{Attack, sure_damage};
 use super::eval::{flat_life_value, life_loss};
-use super::knobs::{Rule, follows};
+use super::knobs::{Rule, aims_at_walkers, follows};
 use super::seen::{Body, Seen};
 use super::threat;
 
@@ -74,16 +74,14 @@ pub fn uses_worth(card: &CardDefinition, left: i32) -> f64 {
     best.min(MOST)
 }
 
-/// Whether several sides oppose the seat. Each of them gains as much as the seat when one loses a planeswalker, and the
-/// seat's creatures alone pay for it.
-fn several_oppose(seen: &Seen<'_>) -> bool {
-    let mut teams = seen
-        .opponents()
-        .into_iter()
-        .map(|player| seen.team_of(player));
-    teams
-        .next()
-        .is_some_and(|first| teams.any(|team| team != first))
+/// How many sides oppose the seat. With several, each of them gains as much as the seat when one loses a planeswalker,
+/// and the seat's creatures alone pay for it.
+fn opposing_sides(seen: &Seen<'_>) -> f64 {
+    let opponents = seen.opponents().into_iter();
+    let mut teams: Vec<u32> = opponents.map(|player| seen.team_of(player)).collect();
+    teams.sort_unstable();
+    teams.dedup();
+    f64::from(u32::try_from(teams.len()).unwrap_or(u32::MAX)).max(1.0)
 }
 
 /// What the attacked permanent `body` is worth to the side that wants it gone, with the damage that takes it out.
@@ -144,8 +142,9 @@ pub fn prize(seen: &Seen<'_>, field: &[Body], id: ObjectId) -> Option<Prize> {
     })
 }
 
-/// The permanents `options` lets the seat attack that are worth it, the most valuable first: battles, and planeswalkers
-/// while one side opposes the seat; for a boss's side those of `at` alone, the hero its attacks go at.
+/// The permanents `options` lets the seat attack that are worth it, the most valuable first: battles, and planeswalkers;
+/// with several opponents, and for a boss's side, only those of `at`, the player its attacks go at, with several
+/// opponents at a share of their worth ([`opposing_sides`]).
 pub fn prizes(
     seen: &Seen<'_>,
     options: &AttackOptions,
@@ -164,16 +163,24 @@ pub fn prizes(
         }
     }
     let boss = !ids.is_empty() && super::spotlight::boss_seat(seen);
-    let several = several_oppose(seen);
+    let sides = opposing_sides(seen);
     let battle = |id: ObjectId| {
         let mut bodies = field.iter();
         bodies.any(|body| body.id == id && body.chars.types.contains(CardType::Battle))
     };
     let mut found: Vec<Prize> = ids
         .into_iter()
-        .filter(|id| !several || battle(*id))
         .filter_map(|id| prize(seen, field, id))
         .filter(|prize| !boss || Some(prize.holder) == at)
+        .filter_map(|mut prize| {
+            if sides > 1.0 && !battle(prize.id) {
+                if !aims_at_walkers() || Some(prize.holder) != at {
+                    return None;
+                }
+                prize.worth /= sides;
+            }
+            Some(prize)
+        })
         .collect();
     found.sort_by(|a, b| b.worth.total_cmp(&a.worth).then(a.id.cmp(&b.id)));
     found.truncate(PRIZES);

@@ -131,26 +131,54 @@ fn every_level_attacks_a_planeswalker_nobody_guards(
 }
 
 #[rstest]
-#[case::duel(None, 2, 2)]
-#[case::pod(None, 4, 0)]
-#[case::two_teams(Some(Teams::even(TeamMode::Teams, 2, 2)), 4, 2)]
-fn planeswalkers_are_attacked_while_one_side_opposes_the_seat(
+#[case::duel(None, 2, true, 2)]
+#[case::pod(None, 4, false, 0)]
+#[case::pod_aimed(None, 4, true, 2)]
+#[case::two_teams(Some(Teams::even(TeamMode::Teams, 2, 2)), 4, true, 2)]
+fn at_a_table_of_several_a_planeswalker_is_attacked_beside_its_player(
     #[case] teams: Option<Teams>,
     #[case] seats: usize,
+    #[case] aimed: bool,
     #[case] wanted: usize,
-    #[values("Jace Beleren", "Sarkhan the Masterless")] name: &str,
+    #[values(0, 1, 2)] stronger: usize,
 ) {
+    let several = seats == 4 && teams.is_none();
     let house = HouseRules {
         teams,
         ..HouseRules::default()
     };
-    let engine = table(seats, 40, bears("Ours", 3, 3), vec![walker(name, 4)])
-        .house_rules(house)
-        .build()
-        .unwrap();
+    // The aim goes at the player with the most on the table, seat 1 or another.
+    let mut theirs = vec![walker("Sarkhan the Masterless", 4)];
+    theirs.extend((0..2).map(|_| tapped(creature("Tapped", 3, &[], 4, 4))));
+    let mut scenario = table(seats, 40, bears("Ours", 3, 3), theirs).house_rules(house);
+    if seats == 4 {
+        let others = (0..4 * stronger).map(|_| tapped(creature("Tapped", 3, &[], 4, 4)));
+        scenario = scenario.battlefield(3, others);
+    }
+    let engine = scenario.build().unwrap();
+    let knobs = if aimed {
+        Knobs::TUNED
+    } else {
+        without(Rule::Aimed)
+    };
     let seen = Seen::new(engine.state(), pid(0));
-    let attack = quick_attack(&seen, &options(&engine));
-    assert_eq!(split(&attack), (wanted, 3 - wanted));
+    let attack = with_knobs(knobs, || quick_attack(&seen, &options(&engine)));
+    let ahead = Knobs {
+        looks_ahead: true,
+        ..knobs
+    };
+    let searched = with_knobs(ahead, || quick_attack(&seen, &options(&engine)));
+    assert!(
+        !several || split(&searched).0 == 0,
+        "a level that looks ahead"
+    );
+    // With several opponents only the planeswalkers of the player attacked anyway.
+    let at_owner = attack
+        .iter()
+        .any(|(_, at)| *at == AttackTarget::Player(pid(1)));
+    let wanted = if at_owner || !several { wanted } else { 0 };
+    assert_eq!(split(&attack), (wanted, 3 - wanted), "{attack:?}");
+    assert!(at_owner || seats == 4 && stronger > 0);
 }
 
 #[rstest]

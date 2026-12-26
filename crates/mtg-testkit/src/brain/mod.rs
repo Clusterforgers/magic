@@ -806,7 +806,9 @@ impl SeatBrain for HeuristicBot {
 
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         self.started = self.next_asked.take().unwrap_or_else(Instant::now);
-        let answer = match table {
+        let mut own = knobs::knobs();
+        own.looks_ahead = self.settings.lookahead;
+        let answer = knobs::with_knobs(own, || match table {
             // A timed brain stops every loop of its search at the decision cap.
             Some(engine) if self.settings.time.is_some() => {
                 clock::stopping(clock::Stop::at(clock::cap(self.started)), || {
@@ -815,7 +817,7 @@ impl SeatBrain for HeuristicBot {
             }
             Some(engine) => self.answer(decision, engine),
             None => self.random.choose(decision),
-        };
+        });
         if let Some(engine) = table {
             self.again.note(engine, decision, &answer);
         }
