@@ -38,10 +38,8 @@ mount_velus_manticore	right
 nahiri_forged_in_fury	right		
 nightmare_incursion	right		
 norin_swift_survivalist	right		
-peer_into_the_abyss	right		
 phantasmal_mount	right		
 public_enemy	right		
-pulling_teeth	right		
 reclaim_the_wastes	right		
 saheeli_radiant_creator	right		
 saheelis_lattice_mastercraft_raptor	right		
@@ -66,3 +64,5 @@ unnatural_aggression	right
 vigorous_charge	right		
 warden_of_the_wall	right		
 will_kenrith	right		
+peer_into_the_abyss	right	"Round up each time." of two steps, on one card with these words	no
+pulling_teeth	right	"clash with an opponent" with "otherwise", on one card	no

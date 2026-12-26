@@ -32,13 +32,13 @@ use super::czb_toward::{Swaps, refused};
 #[case::a_size_in_the_next_sentence(
     r#"{"Activated":{"cost":"{1}{W}{B}","effects":[{"CreateToken":{"token":{"Custom":{"name":"Spirit","colors":["White","Black"],"types":["Enchantment","Creature"],"subtypes":["Spirit"],"power":0,"toughness":0,"abilities":[{"Static":{"affected":"This","mods":[{"SetPT":{"power":{"Counters":{"on":"You","counter":{"Other":"experience"}}},"toughness":{"Counters":{"on":"You","counter":{"Other":"experience"}}}}}],"defining":true}}]}}}}]}}"#,
     "{1}{W}{B}: Create a white and black Spirit enchantment creature token. It has \"This creature's power and toughness are each equal to the number of experience counters you have.\"",
-    &[("creature token.", "0/0 creature token."), ("a white and black", "a 0/0 white and black"), ("power and toughness are each", "power is"), ("experience counters", "energy counters"), ("you have", "your opponents have"), ("It has", "It gains")],
+    &[("creature token.", "1/1 creature token."), ("a white and black", "a 1/1 white and black"), ("power and toughness are each", "power is"), ("experience counters", "energy counters"), ("you have", "your opponents have"), ("It has", "It gains")],
     &[(r#""power":0,"toughness":0"#, r#""power":1,"toughness":1"#), (r#""defining":true"#, r#""defining":false"#), (r#""toughness":{"Counters":{"on":"You","counter":{"Other":"experience"}}}"#, r#""toughness":0"#), (r#""Enchantment","#, r#""#)],
 )]
 #[case::it_deals_once_sacrificed(
     r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Human","colors":["Red"],"types":["Creature"],"subtypes":["Human"],"power":1,"toughness":1}}}},{"If":{"condition":{"Compare":{"left":{"Count":[{"ControlledBy":"You"}]},"op":"Eq","right":13}},"then":[{"May":{"effects":[{"Sacrifice":{"filter":["This"],"as":"sacrificed"}}]}}]}},{"If":{"condition":{"CountOf":{"subject":{"Bound":"sacrificed"},"selector":[],"op":"Ge","right":1}},"then":[{"Reflexive":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":7}}]}}]}}]}}"#,
     "At the beginning of your end step, create a 1/1 red Human creature token. Then if you control exactly thirteen permanents, you may sacrifice this enchantment. When you do, it deals 7 damage to any target.",
-    &[("it deals 7", "that token deals 7"), ("it deals 7", "it deals 6"), ("exactly thirteen", "thirteen or more"), ("you may sacrifice this enchantment", "you may sacrifice it"), ("When you do", "If you do"), ("you may sacrifice", "sacrifice"), ("Then if", "If")],
+    &[("it deals 7", "that token deals 7"), ("it deals 7", "it deals 6"), ("exactly thirteen", "thirteen or more"), ("you may sacrifice this enchantment", "you may sacrifice it"), ("When you do", "If you do"), ("you may sacrifice", "sacrifice"), ("end step", "upkeep")],
     &[(r#""amount":7"#, r#""amount":8"#), (r#""filter":["This"]"#, r#""filter":[{"Type":"Creature"}]"#), (r#""op":"Eq","right":13"#, r#""op":"Ge","right":13"#), (r#"{"DealDamage":{"to""#, r#"{"DealDamage":{"source":"Triggering","to""#)],
 )]
 fn near_misses_are_refused(

@@ -94,6 +94,7 @@ chaos_lord	step	target opponent gains control of ~ if the number of permanents i
 chicken_egg	step	roll a six-sided die . if you roll a <n fig> , <e steps>
 chrome_replicator	cond	you control <n n> or more nonland , nontoken permanents with the same name as one another
 cleansing_meditation	step	return all cards in your graveyard destroyed this way<x known> to the battlefield
+cloudspire_coordinator	amount	the number of <a kinds> and/or <b kinds> that entered the battlefield under your control this turn
 cloudstone_curio	step	return another permanent you control that shares a permanent type with it to its owner 's hand
 coalborn_entity	object	target creature token , player , or planeswalker
 cocoon	step	sacrifice it , put a <c ctr> counter on enchanted creature , and that creature gains <k kw>
@@ -203,6 +204,7 @@ frontline_heroism	step	copy that spell . the copy targets that token<b known>
 galvanoth	step	you may look at the top card of your library . you may cast it without paying its mana cost if it's an <a kind> or <b kind> spell
 gandalf_party_guest	step	cast an instant or sorcery spell with mana value x or less from your hand without paying its mana cost , where x is <n amt>
 genju_of_the_fields	step	until end of turn , enchanted plains becomes a <a pt b> <c name> <k kind> creature with " whenever ~ deals damage , its controller gains that much lif
+geralf_the_fleshwright	each	other <q single> that entered the battlefield under your control this turn
 getaway_glamer	cond	<t known>no other <q kind> has greater <s stat>
 ghost_ark	step	each <g single> gains unearth <m mana> until end of turn
 ghost_of_ramirez_depietro	clause	that was discarded or put there from a library this turn
@@ -394,7 +396,6 @@ orzhov_advokist	step	each player may put <n n> <c ctr> counters on a <q kind> th
 outlaw_stitcher	each	spell you've cast this turn other than the first
 ozai_the_phoenix_king	cond	you have <n n> or more unspent mana
 pandemonium	step	that creature 's controller may have it deal damage equal to its <s stat> to any target of their choice
-peer_into_the_abyss	step	<p do draw> cards equal to half <a amt> and <you say halflife> . round up each time
 petra_sphinx	step	<x known>the player puts it into their graveyard
 phantom_carriage	clauses	with flashback or disturb
 phyrexian_furnace	object	the bottom card of target player 's graveyard
