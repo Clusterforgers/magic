@@ -85,9 +85,9 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Level | Wrong side, judged | Wrong side, clock run out | Cast with only the wrong side |
 | --- | --- | --- | --- |
 | Easy | 1392 → 0 | 1392 → 0 | not offered |
-| Normal | 491 → 0 | 1319 → 0 | 306 → 0 |
+| Normal | 491 → 0 | 1319 → 0 | 306 → 2 (Attempted Murder, Goblin Negotiation: all of twenty lands in X) |
 | Hard | 424 → 0 | 1319 → 0 | 47 → 0 |
-| Very Hard | 369 → 0 | 1319 → 0 | 101 → 2 (Corrupted Conscience, Unwilling Recruit) |
+| Very Hard | 369 → 0 | 1319 → 0 | 101 → 3 (Corrupted Conscience, Unwilling Recruit, Goblin Negotiation) |
 
 - With `DECKS=auras`, Normal against Normal without `brain/aim` scores 50.3% over 600 games (Elo +2, −26 to +30): the aim costs no strength.
 - The suite's longest Very Hard answer is 1.1 s. In timed Commander pods 4 to 18% of Hard's priority judgements run out of budget; the fallback still finds a play in 94% of them.
