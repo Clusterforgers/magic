@@ -110,6 +110,10 @@ export function useReading(
     // The menu beside it takes the focus for itself.
     if (menu !== true) panel.current?.focus({ preventScroll: true })
   }, [id, pinned, menu, panel])
+  // The panel is a later part of the page (`laterParts.ts`): commands that closed before it came take the card with them.
+  useLayoutEffect(() => {
+    if (menu === true && menus !== null && menus.get() === null) store.dismiss()
+  }, [menu, menus, store])
   const close = useCallback((): void => {
     // While the pin still holds: focus on a card shows its preview otherwise.
     if (from.current?.isConnected === true) from.current.focus({ preventScroll: true })

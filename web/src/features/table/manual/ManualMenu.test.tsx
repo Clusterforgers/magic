@@ -1,4 +1,5 @@
 // Goal: a card opens its manual menu by right click, keyboard and, for a finger, the preview a held press opens, lists the entries by group, sends the exact Manual message for each choice and each filled form at any time, closes with the focus back on the card, and says why a seat that lost can do nothing.
+import { useState } from 'react'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Answer, ManualAction, ObjectView } from '@/protocol/generated'
@@ -23,6 +24,12 @@ function PickProbe() {
   return <span data-testid="pick">{pick.phase === 'picked' ? `picked ${pick.card}` : pick.phase}</span>
 }
 
+/** The card preview as a page gets it: a later part, here once the button is pressed. */
+function LaterPreview() {
+  const [here, setHere] = useState(false)
+  return here ? <CardPreview /> : <button onClick={() => setHere(true)}>Load the later parts</button>
+}
+
 const ID = 900
 
 interface Shown {
@@ -34,8 +41,8 @@ interface Shown {
   /** Changes the play state before the first render. */
   state?: (state: PlayState) => PlayState
   spectator?: boolean
-  /** Draws the table's card preview too. */
-  preview?: boolean
+  /** Draws the table's card preview too: at once, or once `later` is loaded. */
+  preview?: boolean | 'later'
 }
 
 /** One card (object 900) among the few permanents of a small fixture, inside the manual menu's provider. */
@@ -56,7 +63,7 @@ function renderMenu({
         <ManualMenuProvider>
           <Card id={ID} />
           <PickProbe />
-          {preview ? <CardPreview /> : null}
+          {preview === 'later' ? <LaterPreview /> : preview ? <CardPreview /> : null}
         </ManualMenuProvider>
       </PreviewContext>
     ),
@@ -114,6 +121,19 @@ describe('opening the menu', () => {
     fireEvent.pointerDown(document.body, { pointerType: 'mouse', clientX: 300, clientY: 300 })
     expect(screen.queryByRole('menu')).toBeNull()
     expect(screen.queryByTestId('card-preview')).toBeNull()
+  })
+
+  it.each([
+    ['still open', false],
+    ['closed again', true],
+  ])('a preview loaded after the right click finds the menu %s', async (_name, closed) => {
+    const { user } = renderMenu({ preview: 'later' })
+    fireEvent.contextMenu(cardButton(), { button: 2, clientX: 40, clientY: 50 })
+    if (closed) await user.click(entry(/^In the panel/))
+    fireEvent.click(screen.getByRole('button', { name: 'Load the later parts' }))
+    expect(document.querySelectorAll('[data-testid="card-preview"][data-pinned]')).toHaveLength(
+      closed ? 0 : 1,
+    )
   })
 
   it('goes with the card on Escape, also after a press on a blank part of the menu', async () => {
