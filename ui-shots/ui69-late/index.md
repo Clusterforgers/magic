@@ -13,3 +13,5 @@ One line per pair: `<name>-before.png` is stage-v230, `<name>-after.png` this br
 - `search-preview-1400`: the large picture in a choice window takes the side, so the neighbours stay in sight.
 - `since-last-turn-1280` (after only): "Since your last turn" under the head of your turn in the log.
 - `report.md`: the measure over all flows; `report-late.md`: the late flows alone; `readers.md`: what fresh readers pressed.
+
+`report.md` measures commit 7931bfd0. Three small changes follow it: the gold edges and number of a pile a question takes, and the width of a hovered card's preview.
