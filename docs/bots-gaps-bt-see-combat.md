@@ -37,6 +37,7 @@ Positions are in `suite/clash.rs` (theme `Combat`); the failing levels are those
 | 16 | An attack that counts on a trick in hand | B | rollouts pass in every combat window | `attack_with_the_trick_up` / `no_attack_without_the_mana` | N H V |
 | 17 | Sacrificing a creature that dies in this combat anyway, for a small gain | C | the gain of a counter is under the margin of an answer in combat | `sacrifice_what_dies_anyway` | N H V |
 | 18 | Exert, enlist and bands | A | `HeuristicBot` never declares `Answer::DeclareExerting` | `exert_for_the_second_combat` | N H V |
+| 19 | The block that saves the seat in a wide combat | C | `plan_blocks`: 40 forecasts are used up before every attacker is met | `the_budget_alone_does_not_meet_a_wide_attack` (`tests/game/brain_clash.rs`) / – | N |
 
 Read and found played: the swap of a ninja for an unblocked attacker (`the_ninja_comes_in`), crewing, animated lands and equipment moved before combat (`crew_the_copter_and_attack`, `animate_the_manland_and_attack`, `equip_before_combat`).
 
@@ -66,17 +67,30 @@ By frequency and cost: double blocks not foreseen (2), evasion and menace misrea
 | 83 `Regrowth` | 13 | 1 |
 | 84 `Openers` | 14 | 1 |
 | 85 `Evasion` | 3 to 5 in simulations, 15 with 84 | 4, and `passage_for_the_win` with 84 |
+| 86 `LastStand` | 19 | a combat of seven attackers |
 
 No rule breaks a position another passes (`tests/game/brain_clash.rs`). Suite of 123, seed 7: Normal 101 to 118, Hard 108 to 113.
 
+Rule 70 is left out on both sides. The final build:
+
 | Games | Score |
 |---|---|
-| Normal, duels, `DECKS=all`, all six rules, without rule 70 on both sides | 54.5 ± 2.2% of 600 |
+| Normal, duels, `DECKS=all`, all seven rules | 55.2 ± 2.0% of 600 |
+| Normal, pods of `tables`, all seven | PODS |
+| Hard at 0.3 of its budget, duels, all seven | HARD |
+
+With rule 80 before its last changes (the modelled defender only gathered gangs, and a sure kill could be given up) and without 86:
+
+| Games | Score |
+|---|---|
+| Normal, duels, rules 80 to 85 | 54.5 ± 2.2% of 600 |
 | Normal, duels, rule 80 alone | 55.8 ± 2.6% of 400 |
 | Normal, duels, rule 85 beside the others | 49.8 ± 0.5% of 400 |
-| Normal, pods of `tables`, rules 80 to 84 | 51.9 ± 6.1% of 160 |
-| Normal, pods of `tables`, all six, without rule 70 on both sides, one deal unfinished | 82 of 159 |
-| Hard at 0.3 of its budget, duels, all six | 51.0 ± 3.7% of 200 |
+| Normal, pods, rules 80 to 84, rule 70 on both sides | 51.9 ± 6.1% of 160 |
+| Normal, pods, rules 80 to 85, one deal unfinished | 82 of 159 |
+| Hard at 0.3 of its budget, duels, rules 80 to 85, rule 70 on both sides | 51.0 ± 3.7% of 200 |
+
+Slips per 100 pods (`bot_sense pod normal 60 790000`), before and with the rules: 498 and 280 in all. In combat: `MissesWinningAttack` 10 and 0, `MissesKill` 5 and 0, `RisksEngine` 2 and 0, `ChumpAttack` 0 and 3 (two swarms), `DiesUnblocked` 0 and 2 (a seat that plays on below 0 life). Most of the rest is `ManaSpentEarly` (192 and 45), which comes from few games and is not the rules' doing.
 
 Cost: rule 80 adds one attack to the search's list and to the tree's, and none for Normal, which weighs up to 600 declarations without a simulation; 160 rollouts of Very Hard apply 48,428 answers with the rules and 48,429 without, at the same speed.
 
