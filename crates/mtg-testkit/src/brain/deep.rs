@@ -16,6 +16,7 @@ use mtg_engine::{Decision, Engine};
 
 use super::clock::Budget;
 use super::eval::{DECIDED, Weights, evaluate_with};
+use super::knobs::{Rule, follows};
 use super::race::Race;
 use super::seen::Seen;
 use super::sim::{Horizon, SIM_STEPS, Search, Settings, Start, minimal, reached};
@@ -530,6 +531,9 @@ pub fn ismcts(
                                 deep.forecasts,
                                 deep.targets,
                             );
+                            if offered.is_empty() && follows(Rule::Looks) {
+                                offered = super::choices::looked(&world, &decision);
+                            }
                             let view = Seen::new(world.state(), seat);
                             offered.retain(|answer| {
                         !matches!(answer, Answer::Priority(play) if super::aim::misaimed(&view, play))

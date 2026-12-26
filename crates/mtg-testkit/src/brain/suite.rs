@@ -7,6 +7,7 @@
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
 mod clash;
+mod picks;
 mod plays;
 mod sense;
 
@@ -82,6 +83,8 @@ pub enum Theme {
     Combat,
     /// Plays at priority a quick look passes over.
     Play,
+    /// The questions a play brings: shares, extra costs, modes, X, copies.
+    Pick,
 }
 
 /// When an outcome case stops playing.
@@ -1757,6 +1760,16 @@ use clash::{
     tap_the_blocker_first, the_forced_attacker_goes_where_it_lives, the_last_wall_stays_home,
     the_ninja_comes_in, three_blocks_kill_the_colossus,
 };
+use picks::{
+    add_before_doubling, add_before_doubling_whatever_came_first, all_of_the_arc_for_the_win,
+    burn_the_better_one_that_dies, burn_the_creature_beside_the_walkers, burn_the_one_that_dies,
+    burn_the_walker_that_dies, copy_our_own_best, copy_their_better_one,
+    keep_the_bolt_whole_for_the_flyer, keep_the_grown_legend, kick_the_burn_for_the_win,
+    leave_the_kicker_for_the_creature, no_gift_where_the_spell_is_enough,
+    promise_the_gift_to_save_the_board, pump_the_creature_that_fights, sacrifice_the_least_one,
+    sacrifice_the_one_that_pays, share_the_arc_by_toughness, share_the_arc_with_the_walker,
+    split_the_bolt_over_two, the_charm_that_saves_the_board, the_charm_that_wins, x_for_the_win,
+};
 use sense::{
     block_all_three_to_live, choose_the_type_we_play, kill_the_brute_not_the_spent_drawer,
     kill_the_player_within_reach, name_what_they_activate, put_the_quiet_permanent_down,
@@ -1764,20 +1777,22 @@ use sense::{
     walls_elsewhere_do_not_stop_an_attack,
 };
 
+/// A case of the theme `$theme` built by the function of its name.
+macro_rules! case {
+    ($theme:ident, $build:ident) => {
+        Case {
+            name: stringify!($build),
+            theme: Theme::$theme,
+            build: $build,
+        }
+    };
+}
+
 /// Every case of the suite.
 // One line per case.
 #[allow(clippy::too_many_lines)]
 pub fn cases() -> Vec<Case> {
-    macro_rules! case {
-        ($theme:ident, $build:ident) => {
-            Case {
-                name: stringify!($build),
-                theme: Theme::$theme,
-                build: $build,
-            }
-        };
-    }
-    let mut cases = vec![
+    let mut all = vec![
         case!(Counter, counter_the_bomb),
         case!(Counter, let_the_mana_dork_resolve),
         case!(Counter, let_the_bear_resolve),
@@ -1902,6 +1917,37 @@ pub fn cases() -> Vec<Case> {
         case!(Combat, no_attack_without_the_mana),
         case!(Combat, exert_for_the_second_combat),
     ];
-    cases.extend(plays::cases());
-    cases
+    all.extend(plays::cases());
+    all.extend(pick_cases());
+    all
+}
+
+/// The cases of [`Theme::Pick`].
+fn pick_cases() -> Vec<Case> {
+    vec![
+        case!(Pick, sacrifice_the_one_that_pays),
+        case!(Pick, sacrifice_the_least_one),
+        case!(Pick, burn_the_one_that_dies),
+        case!(Pick, burn_the_better_one_that_dies),
+        case!(Pick, burn_the_walker_that_dies),
+        case!(Pick, burn_the_creature_beside_the_walkers),
+        case!(Pick, share_the_arc_with_the_walker),
+        case!(Pick, split_the_bolt_over_two),
+        case!(Pick, keep_the_bolt_whole_for_the_flyer),
+        case!(Pick, share_the_arc_by_toughness),
+        case!(Pick, all_of_the_arc_for_the_win),
+        case!(Pick, kick_the_burn_for_the_win),
+        case!(Pick, leave_the_kicker_for_the_creature),
+        case!(Pick, promise_the_gift_to_save_the_board),
+        case!(Pick, no_gift_where_the_spell_is_enough),
+        case!(Pick, the_charm_that_wins),
+        case!(Pick, the_charm_that_saves_the_board),
+        case!(Pick, x_for_the_win),
+        case!(Pick, add_before_doubling),
+        case!(Pick, add_before_doubling_whatever_came_first),
+        case!(Pick, copy_our_own_best),
+        case!(Pick, copy_their_better_one),
+        case!(Pick, pump_the_creature_that_fights),
+        case!(Pick, keep_the_grown_legend),
+    ]
 }

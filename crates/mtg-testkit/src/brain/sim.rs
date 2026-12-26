@@ -218,6 +218,8 @@ pub struct Outcome {
 }
 
 /// The searcher of one decision: its seat, settings and what is left of its budget.
+// Independent facts about one simulation.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug)]
 pub struct Search {
     seat: PlayerId,
@@ -242,6 +244,8 @@ pub struct Search {
     judged: bool,
     /// Whether a judged play is being tried: its copy plays on with the plain rollout plays.
     judging: bool,
+    /// Whether this simulation looked at the modes or extra costs of a play already: one question of each is enough.
+    looked: bool,
 }
 
 /// Lands and permanent spells the seat plays by itself in one look-ahead simulation, its most expensive castable first.
@@ -279,6 +283,7 @@ impl Search {
             plays_turn: 0,
             judged: false,
             judging: false,
+            looked: false,
         }
     }
 
@@ -358,6 +363,7 @@ impl Search {
         sim.set_reading(Some(super::reading::rollout(self.seat)));
         apply_answer(&mut sim, &decision, answer).ok()?;
         self.asked.clear();
+        self.looked = false;
         self.prime(&sim);
         self.settle(sim, start, horizon, 0)
     }
@@ -437,6 +443,17 @@ impl Search {
             if self.branches(&engine, &decision, depth) {
                 return self.branch(&engine, &decision, start, horizon, depth);
             }
+            if decision.player == self.seat
+                && !self.looked
+                && depth < self.settings.depth
+                && self.can_simulate()
+            {
+                let answers = super::choices::looked(&engine, &decision);
+                if !answers.is_empty() {
+                    self.looked = true;
+                    return self.each(&engine, &decision, answers, start, horizon, depth);
+                }
+            }
             let answer = offers
                 .refused(&engine, &decision, SIMULATED_OFFERS)
                 .unwrap_or_else(|| self.quick(&engine, &decision));
@@ -475,8 +492,23 @@ impl Search {
             return None;
         };
         let seen = Seen::new(engine.state(), self.seat);
+        let answers = likely(&seen, options, self.settings.targets.max(2));
+        self.each(engine, decision, answers, start, horizon, depth + 1)
+    }
+
+    /// The best outcome over `answers` to `decision`, each played on to the horizon at `depth`; `None` when none could be
+    /// played.
+    fn each(
+        &mut self,
+        engine: &Engine,
+        decision: &Decision,
+        answers: Vec<Answer>,
+        start: Start,
+        horizon: Horizon,
+        depth: u8,
+    ) -> Option<(Outcome, Engine)> {
         let mut best: Option<(Outcome, Engine)> = None;
-        for answer in likely(&seen, options, self.settings.targets.max(2)) {
+        for answer in answers {
             if !self.can_simulate() {
                 break;
             }
@@ -485,7 +517,7 @@ impl Search {
             if apply_answer(&mut sim, decision, answer).is_err() {
                 continue;
             }
-            if let Some(played) = self.settle(sim, start, horizon, depth + 1)
+            if let Some(played) = self.settle(sim, start, horizon, depth)
                 && best
                     .as_ref()
                     .is_none_or(|held| played.0.score > held.0.score)
