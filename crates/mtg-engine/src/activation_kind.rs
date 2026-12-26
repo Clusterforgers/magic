@@ -124,8 +124,17 @@ pub(crate) fn modified(
         source,
         specific(state, address, rules),
         mana,
-        targeted,
+        targeted.map_or(Aimed::Open(rules), Aimed::At),
     )
+}
+
+/// What an activation targets as its cost is judged.
+#[derive(Clone, Copy)]
+enum Aimed<'a> {
+    /// These objects, as announced.
+    At(&'a [ObjectRef]),
+    /// Nothing yet: whatever this ability may target.
+    Open(&'a Ability),
 }
 
 /// The mana of a power-up ability of `source`, reduced by the source's mana cost while it entered the battlefield this
@@ -155,33 +164,44 @@ fn r5515_power_up_reduced(
     }
 }
 
-/// Whether an activation that targets `targeted` (`None` before its targets are announced) has a target `selector` selects.
-/// Before the announcement the activation is judged at its cheapest, so it is offered whenever some target makes it
-/// affordable: a reduction (`reduces`) applies while some permanent matches, an increase does not apply.
+/// Whether an activation of `source` aimed at `aimed` has a target `selector` selects. Before the announcement the
+/// activation is judged at its cheapest, so it is offered whenever some target makes it affordable: a reduction
+/// (`reduces`) applies while something the ability may target matches, an increase does not apply.
 fn targets_one(
     scope: &Scope<'_>,
     selector: &Selector,
-    targeted: Option<&[ObjectRef]>,
+    (source, aimed): (ObjectId, Aimed<'_>),
     reduces: bool,
 ) -> bool {
     let picks = |object: ObjectRef| scope.selects(selector, object).unwrap_or(false);
-    match targeted {
-        Some(targeted) => targeted.iter().copied().any(picks),
-        None if !reduces => false,
-        None => scope
-            .state
-            .zone(Zone::Battlefield)
-            .iter()
-            .filter_map(|id| scope.state.object(*id))
-            .map(crate::object::GameObject::reference)
-            .any(picks),
+    match aimed {
+        Aimed::At(targeted) => targeted.iter().copied().any(picks),
+        Aimed::Open(_) if !reduces => false,
+        Aimed::Open(rules) => {
+            let state = scope.state;
+            let Some(player) = crate::characteristics::controller_of(state, source) else {
+                return false;
+            };
+            rules.targets().iter().any(|spec| {
+                crate::choose::legal_targets(state, spec, source, player)
+                    .into_iter()
+                    .filter_map(crate::choose::Target::object)
+                    .any(picks)
+            })
+        }
     }
 }
 
 /// The mana of a mana ability of `source` with the cost modifiers of mana abilities and of every activated ability
 /// applied (CR 601.2f, 605.3a): "Enchanted creature's activated abilities cost {3} more to activate".
 pub(crate) fn mana_modified(state: &GameState, source: ObjectId, mana: ManaCost) -> ManaCost {
-    modified_as(state, source, Some(ActivationKind::Mana), mana, Some(&[]))
+    modified_as(
+        state,
+        source,
+        Some(ActivationKind::Mana),
+        mana,
+        Aimed::At(&[]),
+    )
 }
 
 /// The life the cost modifiers in play add to each activation of a mana ability of `source` ("Mana abilities of this land
@@ -246,13 +266,19 @@ pub(crate) fn r5514_mana_life(state: &GameState, source: ObjectId) -> u32 {
 /// The mana of unlocking a door of the Room `room` with the changes of unlock costs in play applied ("Unlock costs you
 /// pay cost {1} less").
 pub(crate) fn r402_unlock_modified(state: &GameState, room: ObjectId, mana: ManaCost) -> ManaCost {
-    modified_as(state, room, Some(ActivationKind::Unlock), mana, Some(&[]))
+    modified_as(
+        state,
+        room,
+        Some(ActivationKind::Unlock),
+        mana,
+        Aimed::At(&[]),
+    )
 }
 
 /// The mana of turning the face-down permanent `id` face up for its morph or megamorph cost with the changes of morph
 /// costs in play applied ("All morph costs cost {2} more").
 pub(crate) fn r402_morph_modified(state: &GameState, id: ObjectId, mana: ManaCost) -> ManaCost {
-    modified_as(state, id, Some(ActivationKind::Morph), mana, Some(&[]))
+    modified_as(state, id, Some(ActivationKind::Morph), mana, Aimed::At(&[]))
 }
 
 /// The mana of foretelling the card `id` with the changes of foretelling costs in play applied ("Foretelling cards from
@@ -263,7 +289,7 @@ pub(crate) fn r110_foretell_modified(state: &GameState, id: ObjectId, mana: Mana
         id,
         Some(ActivationKind::R110Foretell),
         mana,
-        Some(&[]),
+        Aimed::At(&[]),
     )
 }
 
@@ -274,7 +300,13 @@ pub(crate) fn r5506_buyback_modified(
     spell: ObjectId,
     mana: ManaCost,
 ) -> ManaCost {
-    modified_as(state, spell, Some(ActivationKind::Buyback), mana, Some(&[]))
+    modified_as(
+        state,
+        spell,
+        Some(ActivationKind::Buyback),
+        mana,
+        Aimed::At(&[]),
+    )
 }
 
 /// The mana of an activation of an ability of the specific kind `own` with the cost modifiers in play applied.
@@ -283,7 +315,7 @@ fn modified_as(
     source: ObjectId,
     own: Option<ActivationKind>,
     mana: ManaCost,
-    targeted: Option<&[ObjectRef]>,
+    aimed: Aimed<'_>,
 ) -> ManaCost {
     // No cost modifier exists in the game, so the walk over the battlefield would find none.
     if !state.possible.costs {
@@ -338,7 +370,12 @@ fn modified_as(
                     .as_ref()
                     .is_some_and(|held| !scope.holds(held).unwrap_or(false))
                 || targeting.as_ref().is_some_and(|wanted| {
-                    !targets_one(&scope, wanted, targeted, *change != CostChange::Increase)
+                    !targets_one(
+                        &scope,
+                        wanted,
+                        (source, aimed),
+                        *change != CostChange::Increase,
+                    )
                 })
             {
                 continue;

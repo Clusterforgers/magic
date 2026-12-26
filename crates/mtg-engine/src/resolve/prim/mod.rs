@@ -40,7 +40,6 @@ mod copy_ability;
 mod copy_card;
 mod copy_spell;
 mod crewed;
-pub(super) mod entering_together;
 mod join_attack;
 mod l31a_performed;
 mod let_amount;

@@ -738,10 +738,7 @@ fn run_step(
         scope: scope.noting(&noted),
         resolving,
     };
-    let ran = match prim::entering_together::keep_back(&cx, effects, chosen, effect)? {
-        Some(kept) => kept,
-        None => run(&cx, effect)?,
-    };
+    let ran = run(&cx, effect)?;
     if let Some(waits) = cle2_passes::park(&cx, effects, chosen, effect, &ran) {
         return Ok(waits);
     }

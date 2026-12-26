@@ -5,7 +5,6 @@ use mtg_cards::effect::{Effect, bound_names, gathered_names};
 use mtg_cards::refs::Ref;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::entering_together::enter;
 use super::may::performed_name;
 use super::wrong_effect;
 use crate::choose::{CardsOptions, Choice, Target};
@@ -225,7 +224,6 @@ fn r6082g_order(
 /// Begins a pass, at the effect itself: the first time it lists what to repeat for, and at the start of each next pass it
 /// takes the next of those it listed then. The pass binds the name to its item and clears what the body of the passes
 /// before bound, so the body may bind the same names again; with no item left the repeat is done and the resolution goes on.
-/// What the passes kept back to enter together moves as the repeat is done (`entering_together`).
 /// When the passes cast their cards, the caster picks the card of each pass among those left, or stops (`r6082g_order`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::RepeatEach {
@@ -253,7 +251,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         R6082gOrder::Listed => {
             let Some((first, rest)) = items.split_first() else {
-                return Ok(enter(cx, effect)?.unwrap_or_else(|| Run::events(Vec::new())));
+                return Ok(Run::events(Vec::new()));
             };
             (*first, rest.to_vec(), None)
         }

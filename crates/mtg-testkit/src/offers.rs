@@ -5,13 +5,18 @@
 use std::fmt;
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::choose::{Target, TargetChoice};
+use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::{Engine, Event};
 
 use crate::bot::{RandomBot, priority_actions};
 
 /// Answers an announcement may take before the probe gives it up as stuck.
 const MAX_STEPS: usize = 64;
+
+/// The tries a play gets on top once all of the asked ones failed: an unlucky answer (a creature too cheap for emerge, a
+/// target that is no commander) is no wrong offer.
+const MORE_TRIES: u64 = 29;
 
 /// A play the priority window offered that ended with nothing done whichever way it was answered.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,7 +56,8 @@ const fn is_play(action: &PriorityAction) -> bool {
 }
 
 /// The plays the priority decision of `engine` offers that cannot be taken: each is tried `tries` times with differently
-/// seeded answers, the first paying automatically, and counts as answered once a try commits an event.
+/// seeded answers and [`MORE_TRIES`] on top, the first paying automatically, and counts as answered once a try commits an
+/// event.
 pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswered> {
     let Some(decision) = engine.decision() else {
         return Vec::new();
@@ -64,7 +70,7 @@ pub fn unanswered_plays(engine: &Engine, seed: u64, tries: u64) -> Vec<Unanswere
         .filter(is_play)
         .filter_map(|action| {
             let mut why = String::new();
-            for attempt in 0..tries {
+            for attempt in 0..tries + MORE_TRIES {
                 why = taken(engine, decision.player, &action, seed, attempt).err()?;
             }
             (tries > 0).then(|| Unanswered {
@@ -104,8 +110,21 @@ fn did_something(events: &[Event]) -> bool {
         .any(|event| !matches!(event, Event::AnnouncementRewound { .. }))
 }
 
+/// The targets `picked`, halved up to three times over the tries but never fewer than asked for: each may cost more (strive), so a
+/// play is offered rightly when some number of them can be paid.
+fn fewer(decision: &Decision, mut picked: Vec<Target>, attempt: u64) -> Vec<Target> {
+    let least = match &decision.kind {
+        DecisionKind::ChooseTargets(options) => options.min as usize,
+        _ => picked.len(),
+    };
+    let halved = (0..attempt % 4).fold(picked.len(), |count, _| count.div_ceil(2));
+    picked.truncate(halved.max(least));
+    picked
+}
+
 /// Whether one try at `action` on a copy of `engine` gets past its announcement: the announcement is answered by
-/// `player`'s seeded bot, paying automatically on the first try and never cancelling; else how it ended.
+/// a seeded bot, paying automatically on the first try, with fewer targets on each further one and never cancelling;
+/// else how it ended.
 fn taken(
     engine: &Engine,
     player: PlayerId,
@@ -132,15 +151,23 @@ fn taken(
         let Some(decision) = copy.decision().cloned() else {
             return Ok(());
         };
-        if decision.player != player || matches!(decision.kind, DecisionKind::Priority(_)) {
+        // Another player may answer a part of it: "target creature an opponent chooses".
+        if matches!(decision.kind, DecisionKind::Priority(_)) {
             return Err(format!("left at {:?}", decision.kind.name()));
         }
         let answer = match &decision.kind {
+            // The last life is paid by hand alone (Phyrexian mana).
+            DecisionKind::PayMana(options) if !options.auto_available && options.life > 0 => {
+                return Ok(());
+            }
             DecisionKind::PayMana(options) if attempt == 0 || !options.can_cancel => {
                 Answer::PayMana(PayChoice::Auto)
             }
             _ => match bot.choose(&decision) {
                 Answer::PayMana(PayChoice::Cancel) => Answer::PayMana(PayChoice::Auto),
+                Answer::ChooseTargets(TargetChoice::Targets(picked)) => {
+                    Answer::ChooseTargets(TargetChoice::Targets(fewer(&decision, picked, attempt)))
+                }
                 answer => answer,
             },
         };

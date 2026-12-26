@@ -5066,14 +5066,40 @@ impl<'a> Scope<'a> {
     }
 
     /// A condition on the spell as it is announced: one judged as the announcement ends (`announce/r401_flash.rs`) holds
-    /// before then, so the cast may begin; "it targets" reads the targets announced.
+    /// before then, so the cast may begin, unless the spell can target nothing of what it must; "it targets" reads the
+    /// targets announced.
     fn r401_on_cast(&self, condition: &Condition) -> Result<bool, ResolveError> {
+        if let Condition::R401OnCast(inner) = condition
+            && let Condition::R401Targets(what) = &**inner
+        {
+            return self.may_target(what);
+        }
         let Condition::R401Targets(what) = condition else {
             return Ok(true);
         };
         for target in self.choices.targeted_objects() {
             if self.selects(what, target)? {
                 return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether the card this is about, not yet cast, may target something `what` selects; so may a spell the rule of a
+    /// permanent is about, which is not known here.
+    fn may_target(&self, what: &Selector) -> Result<bool, ResolveError> {
+        let card = self.source.id;
+        let object = self.state.object(card);
+        if object.is_none_or(|object| object.zone() == Zone::Battlefield) {
+            return Ok(true);
+        }
+        for spec in crate::announce::possible_specs(self.state, card) {
+            for target in crate::choose::legal_targets(self.state, &spec, card, self.controller) {
+                if let Some(object) = target.object()
+                    && self.selects(what, object)?
+                {
+                    return Ok(true);
+                }
             }
         }
         Ok(false)

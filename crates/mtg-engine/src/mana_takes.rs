@@ -210,11 +210,16 @@ pub(crate) fn r5506_leave_to_parts<'a>(
 ) {
     let (mut moved, mut lost) = (Vec::new(), Vec::new());
     for (part, objects) in parts.zip(taken) {
-        let leaves = matches!(
-            part,
-            Part::Pick(pick)
-                if matches!(pick.kind, Kind::Sacrifice | Kind::Return | Kind::ExilePermanent)
-        );
+        let leaves = match part {
+            Part::SacrificeAll(_) => true,
+            Part::Pick(pick) => {
+                matches!(
+                    pick.kind,
+                    Kind::Sacrifice | Kind::Return | Kind::ExilePermanent | Kind::Craft
+                )
+            }
+            _ => false,
+        };
         if leaves { &mut moved } else { &mut lost }.extend_from_slice(objects);
     }
     lost.extend(moved.iter().copied().filter(|id| {

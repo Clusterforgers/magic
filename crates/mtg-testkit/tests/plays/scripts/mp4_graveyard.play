@@ -219,6 +219,57 @@ cards Forest
 settle
 life 1 21
 count 3 Forest 1
+=== Show and Tell: an Aura put in finds its creature before all enter at once
+players 3
+bf 0 Island*3
+bf 2 Grizzly Bears; Hill Giant
+hand 0 Show and Tell; Blood Artist
+hand 1 Pacifism
+hand 2 Soul Warden
+do
+cast Show and Tell
+settle
+cards Blood Artist
+cards Pacifism
+cards Hill Giant
+cards Soul Warden
+settle
+attached Pacifism to Hill Giant
+count 0 Blood Artist 1
+count 2 Soul Warden 1
+=== Tempting Wurm: two Auras and a creature of one opponent beside a land of the other
+players 3
+bf 0 Forest*2
+bf 1 Grizzly Bears
+hand 0 Tempting Wurm
+hand 1 Pacifism; Rancor; Memnite
+hand 2 Plains
+do
+cast Tempting Wurm
+settle
+cards Pacifism; Rancor; Memnite
+cards Tempting Wurm
+cards Grizzly Bears
+cards Plains
+settle
+attached Pacifism to Tempting Wurm
+attached Rancor to Grizzly Bears
+count 1 Memnite 1
+count 2 Plains 1
+=== Show and Tell: an Aura with nothing to enchant stays in the hand
+players 2
+bf 0 Island*3
+hand 0 Show and Tell; Forest
+hand 1 Pacifism
+do
+cast Show and Tell
+settle
+cards Forest
+cards Pacifism
+settle
+count 0 Forest 1
+count 1 Pacifism 0
+size hand 1 1
 === Eureka: again and again until all decline in a row
 players 4
 bf 0 Forest*4
