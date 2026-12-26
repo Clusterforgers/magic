@@ -2739,3 +2739,7 @@ Zone|Stack
 + PlayerView.mana_now?: ManaNowView # optional: older pages leave it out
 + Why|Part # a new variant: no older page holds one
 + Why|Part.needs: string # a new variant: no older page holds one
++ ShortMana # a new type: no older page holds one
++ ShortMana.at_hand: number # a new type: no older page holds one
++ ShortMana.kind: ManaType # a new type: no older page holds one
++ Why|Mana.short?: Array<ShortMana> # optional: older pages leave it out
