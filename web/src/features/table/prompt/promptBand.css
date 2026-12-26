@@ -309,6 +309,22 @@
   &[data-home='panel'] > [data-slot='prompt-actions'] > button {
     min-height: 2.75rem;
   }
+  /* With a line more, for how many triggers the answer stands, the first line is lower; its press areas keep their height. */
+  &[data-home='bar']:has(> [data-slot='same-answer'])
+    > :is([data-slot='prompt-asker'], [data-slot='bar-stack'], [data-slot='home-stops']) {
+    min-height: 2rem;
+    &:is(button),
+    & button {
+      position: relative;
+      height: 2rem;
+      min-height: 0;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -0.375rem 0;
+      }
+    }
+  }
   /* A yes and a no share the row, or have one each. */
   &[data-home='panel'] > [data-slot='prompt-actions'] > button:is(:first-child, [data-answer]) {
     flex-grow: 1;
