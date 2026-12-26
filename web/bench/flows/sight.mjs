@@ -6,7 +6,7 @@ import { castAt } from '../lib/table.mjs'
 import { answered, bo, duel, last, on } from './told.mjs'
 
 /** The commit from which equal triggers of equal cards ask for no order. */
-const EQUAL_UNASKED = 'daa7d67a0'
+const EQUAL_UNASKED = '24caf50a6'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
