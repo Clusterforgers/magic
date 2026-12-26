@@ -219,12 +219,12 @@ const FLOWS = [
     ways: [
       {
         name: 'the window of pictures',
-        until: '14e5a718c',
+        until: '0622295d4',
         steps: ['hand Doom Blade', 'pick Serra Angel', 'button Confirm*', 'pass'],
       },
       {
         name: 'on the table',
-        since: '14e5a718c',
+        since: '0622295d4',
         steps: ['hand Doom Blade', 'card Serra Angel @1', 'button Confirm*', 'pass'],
         // On a phone the boards do not show all of the targets, so the window holds them.
         touch: ['hand Doom Blade', 'pick Serra Angel', 'button Confirm*', 'pass'],
@@ -769,12 +769,12 @@ const FLOWS = [
       {
         name: 'up step by step',
         since: '6418f6236',
-        until: '9409ae449',
+        until: '0622295d4',
         steps: ['hand Index', 'button Confirm*', ...UP, 'button Confirm*'],
       },
       {
         name: 'a press puts it first',
-        since: '9409ae449',
+        since: '0622295d4',
         steps: ['hand Index', 'button Confirm*', 'button Put Serra Angel first', 'button Confirm*'],
       },
     ],
@@ -1432,9 +1432,9 @@ const LETS_GO = '12acfa601'
 const FOE_FIRST = '12acfa601'
 
 /** The commit from which the cards of a discard have number keys. */
-const HAND_KEYS = 'f73e7e38a'
+const HAND_KEYS = '0622295d4'
 /** The commit from which Space on a card that is chosen gives the answer. */
-const SPACE_ANSWERS = '4b699e6c0'
+const SPACE_ANSWERS = '0622295d4'
 
 /** Shorter ways by keyboard, with the commit that opened them; without one the number keys were there before. */
 const SHORT = {
