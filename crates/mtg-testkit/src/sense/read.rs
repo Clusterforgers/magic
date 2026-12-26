@@ -38,6 +38,7 @@ const PLAIN: Weights = Weights {
     held: 0.0,
     lethal_against: 0.0,
     lethal_for: 0.0,
+    rivals: 0.0,
     ..Weights::NORMAL
 };
 

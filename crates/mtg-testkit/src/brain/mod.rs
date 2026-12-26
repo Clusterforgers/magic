@@ -11,6 +11,7 @@
 
 pub mod aim;
 mod aside;
+pub mod beside;
 pub mod choices;
 pub mod clash;
 pub mod clock;

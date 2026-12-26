@@ -225,6 +225,12 @@ pub enum Rule {
     Guards = 72,
     /// With several opponents, the planeswalkers of the player the attack goes at are attacked: [`aims_at_walkers`].
     Aimed = 73,
+    /// A commander's damage takes from what a life total counts for.
+    Danger = 74,
+    /// The monarch, the initiative and emblems count.
+    Crowns = 75,
+    /// Energy, experience and the cards used from the graveyard count.
+    Stores = 76,
     /// Modes that cost mana are compared as the others are: each one and every set the mana pays for.
     Priced = 77,
     /// An X asked for before the seat's own combat is judged by the attack it leads to, as a target is.
