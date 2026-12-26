@@ -554,6 +554,15 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
             Answer::ChooseNumber(NumberChoice::Number(*most))
         }
         DecisionKind::ChooseMode(options)
+            if follows(Rule::Priced) && !options.cheapest.is_empty() && options.min <= 1 =>
+        {
+            let fit = questions::fitting(&seen, options);
+            let mut cheap = options.cheapest.iter();
+            let mode = cheap.find(|mode| fit.contains(mode));
+            let mode = *mode.unwrap_or(&options.cheapest[0]);
+            Answer::ChooseMode(ModeChoice::Modes(vec![mode]))
+        }
+        DecisionKind::ChooseMode(options)
             if follows(Rule::Looks) && options.cheapest.is_empty() && !options.repeat =>
         {
             let fit = questions::fitting(&seen, options);
@@ -679,11 +688,13 @@ const MODES: usize = 6;
 const MODE_SETS: usize = 14;
 
 /// The sets of modes worth trying, larger ones first: none with a target only on the wrong side while others are
-/// enough, and with modes that cost mana the cheapest ones together.
+/// enough. With modes that cost mana the cheapest ones together come first: the mana pays for them, and the engine
+/// refuses a simulation the sets it does not pay for.
 fn mode_sets(engine: &Engine, decision: &Decision, options: &ModeOptions) -> Vec<Answer> {
     let (least, most) = (options.min.max(1) as usize, options.max.max(1) as usize);
     let modes = |set: Vec<usize>| Answer::ChooseMode(ModeChoice::Modes(set));
-    if !options.cheapest.is_empty() {
+    let costed = !options.cheapest.is_empty();
+    if costed && !follows(Rule::Priced) {
         let sizes = least..=most.min(options.cheapest.len());
         return sizes
             .rev()
@@ -712,6 +723,12 @@ fn mode_sets(engine: &Engine, decision: &Decision, options: &ModeOptions) -> Vec
         .filter(|set: &Vec<usize>| (least..=most).contains(&set.len()))
         .collect();
     sets.sort_by_key(|set| std::cmp::Reverse(set.len()));
+    if costed {
+        sets.insert(
+            0,
+            options.cheapest[..most.min(options.cheapest.len())].to_vec(),
+        );
+    }
     sets.into_iter().take(MODE_SETS).map(modes).collect()
 }
 
@@ -949,12 +966,17 @@ pub(super) fn moment(engine: &Engine) -> Horizon {
     }
     .and_then(|id| engine.state().object(id))
     .is_some_and(|object| object.card().types.contains(&CardType::Instant));
-    let ahead = matches!(turn.step(), Step::Main1 | Step::BeginCombat)
-        && matches!(kind, Some(DecisionKind::ChooseTargets(_)))
+    let before_combat = match kind {
+        Some(DecisionKind::ChooseTargets(_)) => follows(Rule::Ahead),
+        Some(DecisionKind::ChooseNumber(options)) => options.cost.is_some() && follows(Rule::Reach),
+        _ => false,
+    };
+    let ahead = before_combat
+        && matches!(turn.step(), Step::Main1 | Step::BeginCombat)
         && engine
             .decision()
             .is_some_and(|decision| engine.state().is_active(decision.player));
-    if ((fighting || instant) && follows(Rule::Moments)) || (ahead && follows(Rule::Ahead)) {
+    if ((fighting || instant) && follows(Rule::Moments)) || ahead {
         Horizon::EndOfTurn
     } else {
         Horizon::Settle

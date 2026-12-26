@@ -23,7 +23,7 @@ use crate::brain::seen::{Body, Seen};
 use crate::brain::table::same_table;
 use crate::brain::targets::{rank_targets, target_answer};
 use crate::brain::threat::{self, traits};
-use crate::brain::{Search, Settings};
+use crate::brain::{Horizon, Search, Settings};
 
 /// The most answers a play takes to settle.
 const SETTLE: usize = 300;
@@ -140,6 +140,33 @@ pub(super) fn after(engine: &Engine, decision: &Decision, answer: &Answer) -> Op
     let mut copy = engine.clone();
     apply_answer(&mut copy, decision, answer.clone()).ok()?;
     Some(settled(copy, decision.player))
+}
+
+/// Whether `other` still beats `answer` once the combat ahead is over: a target, a mode or a yes given before the damage
+/// is given for what that damage does, which no board shows yet. Always outside of the steps before it.
+pub(super) fn holds_after_combat(
+    engine: &Engine,
+    decision: &Decision,
+    answer: &Answer,
+    other: &Answer,
+) -> bool {
+    let step = engine.state().turn().step();
+    if !matches!(
+        step,
+        Step::Main1 | Step::BeginCombat | Step::DeclareAttackers | Step::DeclareBlockers
+    ) {
+        return true;
+    }
+    let by_the_end = |answer: &Answer| {
+        let settings = Settings::NORMAL.untimed();
+        let mut search = Search::new(decision.player, settings, 7);
+        let outcome = search.outcome(engine, answer.clone(), Horizon::EndOfTurn);
+        outcome.map(|outcome| outcome.score)
+    };
+    match (by_the_end(answer), by_the_end(other)) {
+        (Some(held), Some(worth)) => worth > held,
+        _ => true,
+    }
 }
 
 /// Whether `seat`'s team has lost in `engine`.
@@ -940,7 +967,9 @@ fn worse_choice(engine: &Engine, decision: &Decision, answer: &Answer) -> Vec<(S
         })
         .max_by(|a, b| a.0.total_cmp(&b.0));
     match best {
-        Some((worth, other)) if worth > held + 8.0 => {
+        Some((worth, other))
+            if worth > held + 8.0 && holds_after_combat(engine, decision, answer, &other) =>
+        {
             let note = format!(
                 "{}: {answer:?} {held:.0}, {other:?} {worth:.0}",
                 name(engine, source)

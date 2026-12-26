@@ -13,7 +13,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
 use super::Slip;
-use super::read::{after, is_land, name, names, standing};
+use super::read::{after, holds_after_combat, is_land, name, names, standing};
 use crate::bot::apply_answer;
 use crate::brain::aim;
 use crate::brain::choices::crew_asked;
@@ -130,7 +130,8 @@ fn better(
             after(engine, decision, &other).map(|then| (standing(&then, seat), other))
         })
         .max_by(|a, b| a.0.total_cmp(&b.0))?;
-    (worth > held + CLEARLY).then(|| {
+    let slip = worth > held + CLEARLY && holds_after_combat(engine, decision, answer, &other);
+    slip.then(|| {
         let note = format!(
             "{}: {} {held:.0}, {} {worth:.0}",
             name(engine, source),

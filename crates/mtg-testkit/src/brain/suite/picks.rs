@@ -20,7 +20,7 @@ use crate::driver::Driver;
 use crate::scenario::{Scenario, ready, with_counters};
 
 /// Seat 0's main phase with the cards `hand` over `mine`, against `theirs` at `life`.
-fn main_table(
+pub(super) fn main_table(
     hand: &[&str],
     mine: Vec<PresetPermanent>,
     theirs: Vec<PresetPermanent>,
@@ -36,7 +36,7 @@ fn main_table(
 }
 
 /// The power of the permanent named `name`, 0 when it is gone.
-fn power(engine: &Engine, name: &str) -> i32 {
+pub(super) fn power(engine: &Engine, name: &str) -> i32 {
     let body = named(engine, name)
         .and_then(|id| characteristics(engine.state(), id))
         .and_then(|chars| chars.power);

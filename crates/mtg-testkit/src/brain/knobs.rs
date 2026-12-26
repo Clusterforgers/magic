@@ -225,6 +225,12 @@ pub enum Rule {
     Guards = 72,
     /// With several opponents, the planeswalkers of the player the attack goes at are attacked: [`aims_at_walkers`].
     Aimed = 73,
+    /// Modes that cost mana are compared as the others are: each one and every set the mana pays for.
+    Priced = 77,
+    /// An X asked for before the seat's own combat is judged by the attack it leads to, as a target is.
+    Reach = 78,
+    /// Of a creature that cannot attack, or deals no damage, half the toughness counts.
+    Walls = 79,
     /// The attack is weighed as a whole ([`super::clash`]): numbers, real evasion, blocks by several, splits.
     Clash = 80,
     /// Twenty-one damage of one commander and ten poison counters are deaths a block is made against.
