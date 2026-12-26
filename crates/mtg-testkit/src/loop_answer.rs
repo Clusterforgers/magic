@@ -9,7 +9,9 @@ use std::hash::{Hash, Hasher};
 use mtg_core::card::Supertype;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::AbilityRef;
-use mtg_engine::choose::{CardsChoice, Target, TargetChoice, YesNoChoice};
+use mtg_engine::choose::{
+    CardsChoice, Target, TargetChoice, TriggersChoice, TriggersOptions, YesNoChoice,
+};
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use mtg_engine::hash::StableHasher;
 use mtg_engine::loops::{LoopAnswer, LoopOptions, LoopStep};
@@ -566,6 +568,23 @@ fn waiting(engine: &Engine, player: PlayerId, source: &str) -> usize {
         .filter_map(|object| object.ability())
         .filter(|ability| name(engine, ability.source().id) == Some(source))
         .count()
+}
+
+/// The order of `player`'s triggers that puts on top what [`AGAIN`] sources of its name wait for on the stack already:
+/// a loop that always brings itself back first never gets to what it is run for. `None` while nothing piles up.
+pub fn piled_on_top(
+    engine: &Engine,
+    player: PlayerId,
+    options: &TriggersOptions,
+) -> Option<Answer> {
+    let piled = |at: &usize| {
+        let source = name(engine, options.triggers[*at].source.id);
+        source.map_or(0, |source| waiting(engine, player, source))
+    };
+    let mut order: Vec<usize> = (0..options.triggers.len()).collect();
+    order.sort_by_cached_key(piled);
+    let most = order.last().map_or(0, piled);
+    (most >= AGAIN).then(|| Answer::OrderTriggers(TriggersChoice(order)))
 }
 
 /// Whether `player` wants more of the tokens `round` made for it ([`wanted`]); `None` when it made none.

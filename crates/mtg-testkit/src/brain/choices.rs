@@ -24,6 +24,7 @@ use super::rules;
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
 use crate::bot::RandomBot;
+use crate::loop_answer::piled_on_top;
 
 /// Whether `effect` chooses some cards and does something with the rest.
 fn splits(effect: &Effect) -> bool {
@@ -911,6 +912,9 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
             }
         }
         DecisionKind::OrderTriggers(options) if follows(Rule::Orders) => {
+            if let Some(piled) = piled_on_top(engine, decision.player, options) {
+                return vec![piled];
+            }
             answers.extend(questions::trigger_orders(options));
         }
         DecisionKind::ChooseReplacement(options) if follows(Rule::Orders) => {
@@ -1070,4 +1074,45 @@ pub fn searched_choice(
     search
         .best(engine, answers, moment(engine))
         .map_or(fallback, |(answer, _)| answer)
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: an X is judged by the combat ahead while the seat still has one, and once the stack has settled after it.
+    use mtg_core::ids::PlayerId;
+    use rstest::rstest;
+
+    use super::super::knobs::{Knobs, knobs, with_knobs};
+    use super::*;
+    use crate::cards::island;
+    use crate::corpus::card;
+    use crate::driver::Driver;
+    use crate::{Scenario, ready};
+
+    #[rstest]
+    #[case::before_the_attack(Step::Main1, 0, 0.0, Horizon::EndOfTurn)]
+    #[case::after_it(Step::Main2, 0, 0.0, Horizon::Settle)]
+    #[case::in_the_turn_of_another(Step::Main1, 1, 0.0, Horizon::Settle)]
+    #[case::without_the_rule(Step::Main1, 0, 78.0, Horizon::Settle)]
+    fn an_x_is_judged_by_the_combat_ahead(
+        #[case] step: Step,
+        #[case] active: usize,
+        #[case] without: f64,
+        #[case] expected: Horizon,
+    ) {
+        let lands = (0..4).map(|_| ready(island()));
+        let scenario = Scenario::new(2)
+            .at(5, active, step)
+            .hand(0, [card("Blue Sun's Zenith").unwrap()])
+            .battlefield(0, lands);
+        let mut driver = Driver::from_scenario(scenario).unwrap();
+        while driver.decision().unwrap().player != PlayerId::from_index(0) {
+            driver.pass().unwrap();
+        }
+        driver.begin_cast("Blue Sun's Zenith").unwrap();
+        let asked = driver.decision().unwrap();
+        assert!(matches!(asked.kind, DecisionKind::ChooseNumber(_)));
+        let judged = with_knobs(Knobs { without, ..knobs() }, || moment(driver.engine()));
+        assert_eq!(judged, expected);
+    }
 }
