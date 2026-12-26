@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use mtg_cards::ability::{Ability, LoyaltyCost};
 use mtg_cards::cost::CostItem;
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::abilities::{AbilityRef, AbilitySource};
+use mtg_engine::abilities::AbilityRef;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;

@@ -1,6 +1,6 @@
 //! How well a tree search picks for its budget: `cargo run --release -p mtg-testkit --example search_bench -- <mode>
 //! <positions> <first seed> <threads> <reference rollouts> <config>...`. Normal bots play seeded games (`1v1` the duel decks,
-//! `cpod` four random Commander decks) and leave positions with a choice; each root answer of each is played out in
+//! `cpod` four random Commander decks, `precon` four real precons) and leave positions with a choice; each root answer of each is played out in
 //! the same many redealt worlds, scored at the search's horizon (the evaluation's word) and, with `END=<worlds>`,
 //! at the end of the game (the truth under the rollout policy). Each config `<work>[:<setting>=<value>,...]` (or `<n>ms`) then
 //! searches each position (`RUNS` times) and is credited what its pick gains over the heuristic answer in those worlds.
@@ -23,6 +23,7 @@ use mtg_testkit::brain::clock::Budget;
 use mtg_testkit::brain::deep::{History, ismcts, last_report, reward, rollout_settings};
 use mtg_testkit::brain::eval::{Weights, evaluate_with};
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::windows::{Windows, asked};
 use mtg_testkit::brain::{
     Deep, HeuristicBot, Horizon, Level, Search, SeatBrain, Seen, Settings, brain,
 };
@@ -32,6 +33,9 @@ use mtg_testkit::harness::{PlayOptions, play_brains};
 #[allow(dead_code)]
 #[path = "config/mod.rs"]
 mod config;
+#[allow(dead_code)]
+#[path = "precons/mod.rs"]
+mod precons;
 
 /// A decision to search.
 struct Position {
@@ -55,6 +59,9 @@ impl SeatBrain for Sampler {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         let answer = self.inner.choose(decision, table);
         let Some(engine) = table else { return answer };
+        if !asked(engine.state(), decision, Windows::Live) {
+            return answer;
+        }
         let kind = match &decision.kind {
             DecisionKind::Priority(_) => "priority",
             DecisionKind::DeclareAttackers(_) => "attack",
@@ -180,6 +187,9 @@ fn main() {
                             4,
                             mtg_testkit::commander_cards::commander_fuzz_setup(4, seed).unwrap(),
                         )
+                    } else if mode == "precon" {
+                        let decks = precons::seats(seed, 4).into_iter().map(precons::precon);
+                        (4, precons::pod(seed, decks.collect()))
                     } else {
                         let decks = [
                             Duel::ALL[game as usize % 5],
