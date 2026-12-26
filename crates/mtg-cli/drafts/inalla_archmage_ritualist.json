@@ -49,6 +49,13 @@
           }
         },
         {
+          "Activated": {
+            "cost": [{ "TapPermanents": { "filter": [{ "Subtype": "Wizard" }], "count": 5 } }],
+            "targets": [{ "what": "Player" }],
+            "effects": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 7 } }]
+          }
+        },
+        {
           "Triggered": {
             "when": {
               "ZoneChange": {
@@ -87,13 +94,6 @@
                 }
               }
             ]
-          }
-        },
-        {
-          "Activated": {
-            "cost": [{ "TapPermanents": { "filter": [{ "Subtype": "Wizard" }], "count": 5 } }],
-            "targets": [{ "what": "Player" }],
-            "effects": [{ "LoseLife": { "who": { "Target": 0 }, "amount": 7 } }]
           }
         }
       ]

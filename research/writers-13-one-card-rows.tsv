@@ -5,7 +5,6 @@ academy_loremaster	step	spells they cast this turn cost <m mana> more to cast<p 
 adamaro_first_to_desire	amount	the number of cards in the hand of the opponent with the most cards in hand
 aegar_the_freezing_flame	cond	a <a kind> , <b kind> , or spell you controlled dealt damage to it this turn
 aether_burst	amount	the number of cards named <n named> in all graveyards
-aether_gust	object	target spell or permanent that's <a kind> or <b kind>
 aether_rift	step	<x known>return it from your graveyard to the battlefield unless any player pays <n fig> life
 aetherflux_car	step	put <c ctr> counters equal to four times <n amt> on <o obj>
 ajanis_aid	step	prevent all combat damage <g one> of your choice would deal this turn
@@ -31,8 +30,6 @@ april_oneil_hacktivist	each	card type among spells you've cast this turn
 arcade_gannon	ability	once during each of your turns , you may cast a <a kind> or <b kind> spell from your graveyard with mana value less than or equal to <n amt>
 arcane_lighthouse	step	until end of turn , <g many> lose <a kind> and <b kind> and can't have <a kind> or <b kind>
 archangel_of_wrath	cond	it was kicked twice
-archfiend_of_spite	step	that source 's controller loses that much life unless they sacrifice that many permanents of their choice
-archfiend_of_spite	step	that source 's controller loses that much life unless they sacrifice that many permanents of their choice
 archmages_newt	cond	~ is saddled
 armored_kincaller	step	you may reveal a <t kind> card from your hand . if you do or if you control another <t kind> , <e steps>
 arna_kennerud_skycaptain	step	double the number of each kind of counter on it . then for each nontoken permanent attached to it , create a token that's a copy of that permanent att
@@ -72,14 +69,12 @@ bounty_board	step	each of its controller 's opponents draws a card and gains <n 
 brainstealer_dragon	event	a <rest single> an opponent owns enters the battlefield under your control
 breakthrough	step	choose <n n> cards in your hand and discard the rest
 breeches_brazen_plunderer	step	exile the top card of each of those opponents ' libraries
-bronze_bombshell	event	a player other than ~ 's owner controls it
 bronze_cudgels	amount	the number of times this ability has resolved this turn
 bronze_cudgels	step	until end of turn , equipped creature gets +x/+0 , where x is <n amt>
 bruce_banner_the_incredible_hulk	step	untap him
 builders_bane	amount	the number of artifacts they controlled that were put into a graveyard this way<p known>
 builders_bane	amount	the number of <f many> <p who> controlled that were put into a graveyard this way
 burn_at_the_stake	amount	three times the number of creatures tapped this way
-cache_grab	cond	<x known>you control a <q kind> or returned a <q kind> card to your hand this way
 caged_sun	event	a land 's ability causes you to add one or more mana of the chosen color
 caged_sun	step	add an additional one mana of that color
 candlekeep_inspiration	amount	the number of cards you own in exile and in your graveyard that are <a kind> cards , are <b kind> cards , and/or have an adventure
@@ -99,7 +94,6 @@ chaos_lord	step	target opponent gains control of ~ if the number of permanents i
 chicken_egg	step	roll a six-sided die . if you roll a <n fig> , <e steps>
 chrome_replicator	cond	you control <n n> or more nonland , nontoken permanents with the same name as one another
 cleansing_meditation	step	return all cards in your graveyard destroyed this way<x known> to the battlefield
-cloudspire_coordinator	amount	the number of <a kinds> and/or <b kinds> that entered the battlefield under your control this turn
 cloudstone_curio	step	return another permanent you control that shares a permanent type with it to its owner 's hand
 coalborn_entity	object	target creature token , player , or planeswalker
 cocoon	step	sacrifice it , put a <c ctr> counter on enchanted creature , and that creature gains <k kw>
@@ -113,10 +107,8 @@ conjured_currency	object	target permanent you neither own nor control
 contested_game_ball	step	the attacking player gains control of <o obj> and untaps it
 corrosive_ooze	step	destroy all <q kind> attached to that creature at end of combat
 corruption_of_towashi	event	a permanent you control transforms or a permanent you control enters transformed
-court_of_vantress	step	<t known>you may have ~ become a copy of it , except it has this ability
 coveted_falcon	each	one <p who> gained control of this way<t known>
 coveted_jewel	event	one or more creatures an opponent controls attack you and aren't blocked
-creepy_puppeteer	step	you may have that creature 's base power and toughness become <a pt b> until end of turn
 cruel_calculations	amount	the number of cards that were put into target player 's graveyard from their library this turn
 curse_artifact	step	~ deals <n fig> damage to <p who> unless they sacrifice that <q kind>
 curse_of_echoes	step	each other player may copy that spell and may choose new targets for the copy they control
@@ -128,7 +120,6 @@ cut_short	clause	that was activated this turn
 cut_short	object	target planeswalker that was activated this turn or tapped creature
 cycle_of_life	object	target <q kind> you cast this turn
 dack_fayden	step	gain control of those permanents
-dance_of_many	event	the token leaves the battlefield
 daretti_ingenious_iconoclast	object	target <k kind> card in a graveyard or <k kind> on the battlefield
 dark_dabbling	step	<t known>also regenerate each other <rest single>
 dawn_evangel	event	a <q kind> dies , if an <a kind> you controlled was attached to it
@@ -137,7 +128,6 @@ deadbridge_chant	step	choose a card at random in your graveyard
 deadly_brew	step	you may return another permanent card from your graveyard to your hand<x known>
 deadly_complication	step	it become no longer suspected<t known>
 deathrender	step	you may put a <q kind> card from your hand onto the battlefield and attach ~ to it
-declaration_in_stone	step	exile <t obj> and all other <q kinds> its controller controls with the same name as that <q kind>
 defiant_vanguard	step	at end of combat , destroy it and all creatures it blocked this turn
 delifs_cube	step	this turn , when <t obj> attacks and isn't blocked , it assigns no combat damage this turn and you <rest steps>
 demonic_counsel	step	search your library for any card , put it into your hand , then shuffle
@@ -151,12 +141,8 @@ desynchronization	clause	that's not historic
 diaochan_artful_beauty	step	destroy <t obj> of your choice , then destroy target <g single> of an opponent 's choice
 discerning_financier	step	choose another player
 discerning_taste	amount	the greatest <s stat> among creature cards put into your graveyard this way<x known>
-discordant_spirit	event	the beginning of each end step , if it's an opponent 's turn
-discordant_spirit	each	1 damage dealt to you this turn
 dismantle	cond	<t known>that artifact had counters on it
 dismantle	step	<t known>put that many <a ctr> counters or <b ctr> counters on <g one>
-distant_memories	cond	no player does
-distant_memories	cond	no player does
 domri_chaos_bringer	step	add <a sym> or <b sym> . if that mana is spent on a <t kind> spell , it gains <k kw>
 donna_noble	event	~ or a creature it's paired with is dealt damage
 doomsday_excruciator	step	each player exiles all but the bottom <n less> cards of their library face down
@@ -166,7 +152,6 @@ dragonhawk_fates_tempest	step	<x known>~ deals <n n> damage to each opponent for
 dragonlord_kolaghan	event	an opponent casts a <a kind> or <b kind> spell with the same name as a card in their graveyard
 dragonspark_reactor	step	it deals damage equal to the number of <c ctr> counters on it to target player and that much damage to up to one target <q kind>
 dream_cache	step	put <n n> cards from your hand both on top of your library or both on the bottom of your library
-dream_halls	cost	discard a card that shares a color with that spell
 drown_in_the_loch	clause	with <s stat> less than or equal to the number of cards in its controller 's graveyard
 dunedain_rangers	cond	you don't control a ring-bearer
 dyadrine_synthesis_amalgam	step	you may remove a <c ctr> counter from each of two <q kinds> you control . if you do , <e steps>
@@ -176,18 +161,14 @@ ecstatic_beauty	object	each of those cards that has suspend<x known>
 elder_brain	step	exile all cards from that player 's hand , then they draw that many cards
 electric_seaweed	step	until end of turn , whenever another <q kind> dies , ~ deals <n n> damage to <w obj>
 elixir	amount	the number of cards shuffled into your library this way
-elkin_lair	step	that player exiles a card at random from their hand
 ellywick_tumblestrum	each	differently named dungeon you've completed
 elminster	step	the next <g+=Spell single> you cast this turn costs {x} less to cast , where x is the number of cards looked at while scrying this way
 elrond_master_of_healing	step	put a <c ctr> counter on each of up to x target creatures , where x is the number of cards looked at while scrying this way
 elvish_healer	step	prevent the next 1 damage that would be dealt to any target this turn . if it's a <c kind> creature , prevent the next 2 damage instead
 end_blaze_epiphany	step	choose a card exiled this way<x known>
 endemic_plague	clauses	that share a creature type with the sacrificed creature
-eowyn_fearless_knight	object	target <q kind> an opponent controls with greater power
-epic_experiment	step	<x known>put all cards exiled this way that weren't cast into your graveyard
 erg_raiders	cond	it came under your control this turn
 erosion	step	destroy that land unless that player pays <m mana> or <n fig> life
-espers_to_magicite	object	<x known>up to one target <q kind> card exiled this way
 etched_slith	step	you may remove a counter from another target permanent or opponent
 even_the_odds	cond	you control fewer <q kinds> than each opponent
 exotic_pets	step	<x known>for each kind of counter among <g obj> , put a counter of that kind on either of those tokens
@@ -211,7 +192,6 @@ fire_lord_ozai	step	<d ahead> you may play one of those cards<m said> without pa
 firemane_commando	step	they draw a card if none of those creatures attacked you
 firion_wild_rose_warrior	ability	~ 's equip abilities cost <m mana> less to activate
 flameblade_angel	step	you may have ~ deal <n n> damage to that source 's controller
-flesh_blood	amount	<t known>the <s stat> of the card you exiled
 flowering_lumberknot	cond	it's paired with a creature with <k kw>
 flowstone_sculpture	step	put a <k ctr> counter on ~ or ~ gains <a kw> , <b kw> , or <c kw>
 foraging_wickermaw	mod	becomes that color
@@ -220,13 +200,9 @@ fortune_loyal_steed	step	at end of combat , exile it and up to one creature that
 freelance_muscle	amount	the greatest power and/or toughness among <g many>
 frenzied_geistblaster	cond	there are <n n> or more <a kind> and/or <b kind> cards among cards in your graveyard , hand , and library
 frontline_heroism	step	copy that spell . the copy targets that token<b known>
-fruitcake_elemental	mod	is indestructible
 galvanoth	step	you may look at the top card of your library . you may cast it without paying its mana cost if it's an <a kind> or <b kind> spell
 gandalf_party_guest	step	cast an instant or sorcery spell with mana value x or less from your hand without paying its mana cost , where x is <n amt>
-gargantuan_gorilla	cond	you don't sacrifice a forest<x known>
-gargantuan_gorilla	step	<x known>if you don't sacrifice a <q kind> , <e steps>
 genju_of_the_fields	step	until end of turn , enchanted plains becomes a <a pt b> <c name> <k kind> creature with " whenever ~ deals damage , its controller gains that much lif
-geralf_the_fleshwright	each	other <q single> that entered the battlefield under your control this turn
 getaway_glamer	cond	<t known>no other <q kind> has greater <s stat>
 ghost_ark	step	each <g single> gains unearth <m mana> until end of turn
 ghost_of_ramirez_depietro	clause	that was discarded or put there from a library this turn
@@ -235,7 +211,6 @@ gilanra_caller_of_wirewood	step	add <a sym> . when you spend this mana to cast a
 gilt_leaf_winnower	clause	whose <a stat> and <b stat> aren't equal
 gixian_recycler	event	~ dies or is put into your graveyard from your hand or library
 glamdring_foe_hammer_gleam_of_death	step	put all instant and sorcery cards from among them into your hand
-glen_elendras_answer	each	<x known>spell and ability countered this way
 glissa_sunseeker	amount	the amount of unspent mana you have
 goblin_airbrusher	step	create a <t kind> token . if it's an art sticker , instead create <n n> <t kind> tokens
 goblin_plate_mail	step	amass <t kinds> <n fig> , then attach ~ to the amassed army
@@ -246,7 +221,6 @@ goddric_cloaked_reveler	ability	as long as <c cond> , ~ is a <t kind> with base 
 gorex_the_tombshell	step	choose a card at random exiled with ~ and put that card into its owner 's hand
 gray_harbor_merfolk	cond	you control a commander that's a <a kind> or <b kind>
 greatbow_doyen	step	that archer deals that much damage to that creature 's controller
-green_slime	step	counter target activated or triggered ability from an <q kind> source
 grenzo_dungeon_warden	step	put the bottom card of your library into your graveyard . if it's a <q kind> card with <s stat> less than or equal to ~ 's <s stat> , put it onto the 
 grim_reminder	player	each opponent who cast a spell this turn with the same name as that card<x known>
 grisly_sigil	cond	<t known>it was dealt noncombat damage this turn
@@ -258,8 +232,6 @@ haunted_one	step	it and other creatures you control that share a creature type w
 havengul_laboratory_havengul_mystery	event	the creature put onto the battlefield with ~ leaves the battlefield
 heaven_sent	step	exile ~ and you may cast it this turn
 hellkite_hatchling	cond	it devoured a creature
-herald_of_the_forgotten	clause	with cycling abilities
-heretics_punishment	amount	the greatest <s stat> among the milled cards<x known>
 hiveheart_shaman	clause	that doesn't share a land type with a land you control
 holistic_wisdom	step	return <t obj> to your hand if it shares a card type with the card exiled this way
 holy_avenger	step	you may put an <a kind> card from your hand onto the battlefield attached to it
@@ -274,7 +246,6 @@ impending_flux	amount	1 plus the number of spells you've cast from anywhere othe
 impulsive_maneuvers	step	the next time that creature would deal combat damage this turn , it deals double that damage instead
 indulge_excess	each	creature you controlled that dealt combat damage to a player this turn
 infectious_rage	step	choose a <q kind> at random ~ can enchant
-inferno_of_the_star_mounts	step	when its <s stat> becomes <n fig> this way , <r reflex>
 into_the_fire	object	each creature , planeswalker , and battle
 invasion_of_new_capenna_holy_frazzle_cannon	step	put a <c ctr> counter on that creature and each other creature you control that shares a creature type with it
 invasion_of_pyrulea_gargantuan_slabhorn	cond	it's a <k kind> or double-faced card<m known>
@@ -323,7 +294,6 @@ kylox_visionary_inventor	step	sacrifice any number of other <q kinds> , then exi
 laboratory_drudge	cond	you've cast a spell from a graveyard or activated an ability of a card in a graveyard this turn
 laccolith_rig	step	the first creature assigns no combat damage this turn
 lands_edge	step	if the discarded card was a <k kind> card , ~ deals <n n> damage to <o obj>
-lara_croft_tomb_raider	object	up to one target legendary <a kind> card or legendary <b kind> card from a graveyard
 lavinia_azorius_renegade	clauses	with <s stat> greater than the number of <t kinds> that player controls
 legate_lanius_caesars_ace	step	sacrifices a tenth of the creatures they control of their choice , rounded up<p known>
 liability	event	a <g single> is put into a player 's graveyard from the battlefield
@@ -343,11 +313,9 @@ lucy_maclean_positively_armed	step	have target player other than its controller 
 ludevic_necro_alchemist	cond	a player other than you lost life this turn
 luminate_primordial	step	that player gains life equal to its <s stat><t known>
 mad_dog	cond	~ didn't attack or come under your control this turn
-maddening_imp	cond	during an opponent 's turn and only before combat
 mageta_the_lion	step	destroy all <q kinds> except for ~ . those <q kinds> can't be regenerated
 magitek_scythe	step	attach it to <t obj> . if you do , <e steps>
 magitek_scythe	step	<t known>that creature gains <k kw> until end of turn and must be blocked this turn if able
-magus_of_the_mind	amount	one plus the number of spells cast this turn
 malcolm_keen_eyed_navigator	each	opponent dealt damage
 malignus	amount	the highest life total among your opponents
 malik_grim_manipulator	step	you and <p who> each secretly choose a <q kind> that player controls . then those choices are revealed , and that player sacrifices those <q kinds>
@@ -368,14 +336,11 @@ mindblade_render	event	your opponents are dealt combat damage , if any of that d
 mindstorm_crown	cond	you had no cards in hand at the beginning of this turn
 mindstorm_crown	cond	you had a card in hand
 minion_of_leshrac	cond	~ deals damage to you this way
-mirkwood_trapper	step	that player chooses an attacking <q kind>
 mirrorwing_dragon	step	that player copies that spell for each other <q kind> they control that the spell could target . each copy targets a different one of those <q kinds>
 mist_of_stagnation	step	that player chooses a permanent for each card in their graveyard , then untaps those permanents
 mizzixs_mastery	object	target card that's a <a kind> or <b kind> from your graveyard
-mockingbird	clause	with mana value less than or equal to the amount of mana spent to cast ~
 modify_memory	cond	<t known>you control neither creature
 molten_lavamancer	event	a source you control deals noncombat damage to one or more of your opponents
-molten_sentry	step	~ enters as a <p pt h> creature with <k kw>
 monoist_circuit_feeder	step	until end of turn , <t obj> gets +x/+0 and <u obj> gets -0/-x , where x is <n amt>
 monoxa_midway_manager	cond	the roll was <n fig> or higher
 monsoon	step	tap all untapped <q kinds> that player controls and ~ deals x damage to the player , where x is the number of <q kinds> tapped this way
@@ -385,11 +350,10 @@ moraug_fury_of_akoum	step	there's an additional combat phase after this phase . 
 mordenkainen	step	exchange your hand and library , then shuffle
 mossbridge_troll	cost	tap any number of untapped creatures you control other than ~ with total power <n fig> or greater
 mothrider_cavalry	cond	you have no other creature cards in hand or if the only other creature cards in your hand are named <n named>
+mount_velus_manticore	amount	the number of card types <x done discarded><you say thediscarded> has
 mourners_shield	step	prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card
 mr_foxglove	cond	you didn't draw cards this way<x known>
 multanis_presence	event	a spell you've cast is countered
-mutated_cultist	step	remove all counters from up to one target permanent or opponent
-mutated_cultist	object	up to one target permanent or opponent
 myr_servitor	step	each player returns all cards named <n named> from their graveyard to the battlefield
 mysterious_stranger	step	for each graveyard with an <a kind> or <b kind> card in it , exile target <a kind> or <b kind> card from that graveyard
 myth_unbound	each	time it's been cast from the command zone this game
@@ -398,7 +362,6 @@ nafs_asp	step	that player loses <n n> life at the beginning of their next draw s
 nahiri_the_unforgiving	step	until your next turn , <t obj> attacks a player each combat if able
 namor_atlantean_king	event	~ attacks a player who has more life than you
 namor_atlantean_king	groups	other <q kinds> you control attacking that player
-necrotic_plague	object	target <q kind> one of their opponents controls
 needlebite_trap	cond	an opponent gained life this turn
 nelly_borca_impulsive_accuser	step	you and the controller of those creatures each draw a card
 nemesis_phoenix	cond	you're attacking <n n> or more opponents
@@ -429,10 +392,9 @@ orvar_the_all_form	cond	it targets one or more other permanents you control
 orvar_the_all_form	step	create a token that's a copy of one of those permanents
 orzhov_advokist	step	each player may put <n n> <c ctr> counters on a <q kind> they control . if a player does , <q kinds> that player controls can't attack you or planeswa
 outlaw_stitcher	each	spell you've cast this turn other than the first
-oversimplify	amount	the total <s stat> of creatures they controlled that were exiled this way<x known><p known>
-owlbear_cub	event	~ attacks a player who controls <n n> or more <q kinds>
 ozai_the_phoenix_king	cond	you have <n n> or more unspent mana
 pandemonium	step	that creature 's controller may have it deal damage equal to its <s stat> to any target of their choice
+peer_into_the_abyss	step	<p do draw> cards equal to half <a amt> and <you say halflife> . round up each time
 petra_sphinx	step	<x known>the player puts it into their graveyard
 phantom_carriage	clauses	with flashback or disturb
 phyrexian_furnace	object	the bottom card of target player 's graveyard
@@ -456,7 +418,6 @@ progenitors_icon	step	the next spell <q clause> you cast this turn can be cast a
 prosperous_thief	event	one or more <a kind> or <b kind> creatures you control deal combat damage to a player
 psychic_possession	event	enchanted opponent draws a card
 psychic_transfer	cond	the difference between your life total and target player 's life total is <n fig> or less
-pucas_covenant	object	another target <q kind> card with mana value less than or equal to the number of counters on that creature from your graveyard
 pure_intentions	event	a spell or ability an opponent controls causes you to discard cards
 purgatory	step	return a card exiled with ~ to the battlefield
 pyre_of_heroes	clause	and has mana value equal to 1 plus that creature 's mana value
@@ -481,7 +442,6 @@ rejoin_the_fight	object	each card chosen this way
 relentless_rats	each	other creature on the battlefield named <n named>
 repulsive_mutation	step	counter <t obj> unless its controller pays mana equal to <n amt>
 reverse_polarity	amount	the damage dealt to you so far this turn by <g many>
-rhinos_rampage	step	<x known>when excess damage is dealt to the creature an opponent controls this way , <r reflex>
 rift_elemental	cost	remove a <c ctr> counter from a permanent you control or suspended card you own
 ringsight	clause	that shares a color with a <g single>
 rise_of_the_witch_king	step	you may return another permanent card from your graveyard to the battlefield<x known>
@@ -530,21 +490,16 @@ serene_master	step	exchange its power and the power of <t obj> until end of comb
 serpentine_curve	amount	one plus the total number of <a kind> and <b kind> cards you own in exile and in your graveyard
 sevinne_the_chronoclasm	event	you cast your first <a kind> or <b kind> spell from your graveyard each turn
 shadow_of_the_grave	clauses	that you cycled or discarded this turn
-shadow_of_the_second_sun	event	the beginning of each of enchanted player 's postcombat main phases
 shadow_the_hedgehog	ability	each spell you cast has <k kw> if mana from a <t kind> was spent to cast it
 shadow_urchin	event	a <q kind> you control with one or more counters on it dies
 shadowgrange_archfiend	amount	the greatest <s stat> among creatures sacrificed this way<x known>
 shauku_endbringer	cond	there's another creature on the battlefield
 shaun_rebecca_agents	step	search your graveyard , hand , and library for a card named <n name> and put it onto the battlefield , then shuffle
-shelob_child_of_ungoliant	ability	whenever another <q kind> dealt damage this turn by a <b kind> you controlled dies , <e steps>
 shelob_dread_weaver	cost	put a <q kind> card exiled with ~ into its owner 's graveyard
 shield_of_the_righteous	event	equipped creature blocks a creature
 shiko_and_narset_unified	step	copy that spell if it targets a permanent or player , and you may choose new targets for the copy . if you don't copy a spell this way , <e steps>
 shipwreck_sifters	event	you discard a <q kind> card or a card with <k name>
 shriekwood_devourer	step	untap up to x <g many> , where x is the greatest <s stat> among those creatures
-sidequest_play_blitzball_world_champion_celestial_weapon	step	transform ~ , then attach it to a <q kind> you control
-sidequest_play_blitzball_world_champion_celestial_weapon	cond	a player was dealt <n n> or more combat damage this turn
-sinister_concierge	step	exile it and put <n n> <c ctr> counters on it
 siren_stormtamer	clause	that targets you or <g one> you control
 sivriss_nightmare_speaker	step	for each opponent , you mill a card , then return that card from your graveyard to your hand unless that player pays <n fig> life
 skanos_dragonheart	amount	the greatest <s stat> among other <q kinds> you control and <q kind> cards in your graveyard
@@ -564,7 +519,7 @@ smugglers_share	step	create a <k named> token for each opponent who had <n n> or
 sonic_the_hedgehog	event	a <q kind> you control with <a kw> or <b kw> is dealt damage
 sophina_spearsage_deserter	step	investigate once for each nontoken attacking creature
 sovereigns_of_lost_alara	step	you may search your library for an <q kind> card that could enchant that creature , put it onto the battlefield attached to that creature , then shuff
-spectacular_showdown	step	<t known>goad each creature that had a <c ctr> counter put on it this way
+spectacular_showdown	step	goad each creature that had a <c ctr> counter put on it this way
 sphere_of_annihilation	step	exile ~ , all <a kinds> and <b kinds> with <s stat> less than or equal to the number of <c ctr> counters on it , and all <a kind> and <b kind> cards i
 spirit_of_resilience	step	have ~ become a copy of a <a kind> or <b kind> card from among those cards <d time>
 spirit_of_resistance	cond	you control a permanent of each color
@@ -583,8 +538,6 @@ sumala_sentry	step	put a <c ctr> counter on it and a <c ctr> counter on ~
 summon_leviathan	group	creature that isn't a <a kind> , <b kind> , <c kind> , <d kind> , or <e kind>
 sungold_sentinel	step	gains hexproof from that color <d time>
 superior_numbers	amount	the number of <rest many> you control in excess of the number of <rest many> <p who> controls
-suppressor_skyguard	cond	that player has another opponent who isn't being attacked
-suppressor_skyguard	step	prevent all combat damage that would be dealt to you this combat
 surge_of_brilliance	each	spell you've cast this turn from anywhere other than your hand
 surrak_elusive_hunter	event	a <q kind> you control or a <q kind> spell you control becomes the target of a spell or ability an opponent controls
 svella_ice_shaper	step	create a colorless snow <t kind> token named <n name> with <e quote>
@@ -630,11 +583,9 @@ tidal_influence	cond	no permanents named ~ are on the battlefield
 time_reaper	object	target face-up card they own in exile
 time_reaper	step	put <t obj> on the bottom of their library . if you do , <e steps>
 tinybones_trinket_thief	player	each opponent with no cards in hand
-tishanas_tidebinder	step	counter up to one target activated or triggered ability
 toil_to_renown	each	tapped <a kind> , <b kind> , and <c kind> you control
 tolsimir_midnights_light	cond	~ attacked this combat
 toluz_clever_conductor	step	exile them from your graveyard
-total_war	step	destroy all untapped non-<w kind> creatures that player controls that didn't attack , except for creatures the player hasn't controlled continuously s
 touch_of_moonglove	event	a creature dealt damage by that creature dies<t known>
 transforming_flourish	cond	that permanent is destroyed this way
 traveling_plague	step	that creature 's controller returns ~ from its owner 's graveyard to the battlefield
@@ -653,8 +604,6 @@ ugin_the_ineffable	step	exile the top card of your library face down and look at
 ugins_construct	step	sacrifice a permanent that's one or more colors
 ultra_magnus_tactician_ultra_magnus_armored_carrier	step	attacking creatures you control gain <k kw> until end of turn . if those creatures have total power <n fig> or greater , <e steps>
 undercellar_sweep	cond	you or a player you're attacking has the initiative
-unleash_the_inferno	step	<x known>when it deals excess damage this way , <r reflex>
-unleash_the_inferno	object	<x known>target <a kind> or <b kind> an opponent controls with mana value less than or equal to that amount of excess damage
 unlikely_alliance	object	target nonattacking , nonblocking creature
 unruly_krasis	step	you may have the base power and toughness of another target <q kind> you control become x/x until end of turn , where x is ~ 's <s stat>
 unwilling_vessel	step	create an x/x <c kind> <k kind> creature token with <w kw> , where x is the number of counters on ~
@@ -671,7 +620,6 @@ venerable_warsinger	step	you may return target <q kind> card with <s stat> x or 
 vengeful_strangler_strangling_grasp	step	return it to the battlefield transformed under your control attached to target <a kind> or <b kind> an opponent controls
 vesuvan_drifter	step	you may reveal the top card of your library . if you reveal a <q kind> card this way , ~ becomes a copy of that card until end of turn , except it has
 veterans_voice	object	target creature other than the creature tapped this way
-vile_redeemer	amount	the number of nontoken <q kinds> that died under your control this turn
 viridian_betrayers	cond	an opponent is poisoned
 vision_quest	step	put <x obj> onto the battlefield with <n n> additional <c ctr> counters on it
 vision_synthezoid_avenger	event	a player casts a spell , if it isn't that player 's turn
@@ -695,7 +643,6 @@ web_of_inertia	step	creatures they control can't attack you this turn<p known>
 weight_of_conscience	cost	tap <n n> untapped <q kinds> you control that share a creature type
 whispering_specter	each	poison counter they have<p known>
 whisperwood_elemental	step	until end of turn , face-up nontoken <q kinds> you control gain <e quote>
-widespread_panic	step	that player puts a card from their hand on top of their library
 wild_endeavor	step	search your library for a number of basic <q kind> cards equal to the other result , put them onto the battlefield tapped , then shuffle
 wild_pair	clause	with the same total power and toughness
 willie_lumpkin_postman	step	that player can't attack you or permanents you control during their next turn

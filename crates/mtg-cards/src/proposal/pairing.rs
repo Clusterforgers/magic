@@ -623,6 +623,7 @@ impl<'a> Pairer<'a> {
         self.either_way_pairs();
         self.haunt_pairs();
         self.shared_pairs();
+        self.czi_eminence();
         self.exact();
         self.blocks();
         self.clx_toward();
@@ -1082,12 +1083,10 @@ impl<'a> Pairer<'a> {
                 continue;
             }
             let written = self.shared_texts(at);
-            let found = if written.is_empty() {
-                self.eminent(&abilities[at - 1], &abilities[at])
-            } else {
-                self.find_text(kinds_of(&abilities[at - 1]), &written, None)
-            };
-            if let Some(slot) = found {
+            if written.is_empty() {
+                continue;
+            }
+            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
@@ -1096,15 +1095,32 @@ impl<'a> Pairer<'a> {
         }
     }
 
-    /// The open clause of an eminence trigger, which the two abilities are written toward as one.
-    fn eminent(&self, field: &Ability, command: &Ability) -> Option<usize> {
-        let whole = super::czi_eminence::from_both(field, command)?;
-        self.open_slots(&[ClauseKind::Triggered])
-            .into_iter()
-            .find(|&slot| {
-                super::czi_eminence::anywhere(unflavored(&self.slots[slot]))
-                    .is_some_and(|text| self.clx_reads(&whole, &text))
-            })
+    /// The two triggers of an eminence sentence, wherever they stand among the abilities, are written toward it as one.
+    fn czi_eminence(&mut self) {
+        let abilities = self.abilities;
+        for (command, there) in abilities.iter().enumerate() {
+            for (field, here) in abilities.iter().enumerate() {
+                if self.taken[field] || self.taken[command] {
+                    continue;
+                }
+                let Some(whole) = super::czi_eminence::from_both(here, there) else {
+                    continue;
+                };
+                let slot = self
+                    .open_slots(&[ClauseKind::Triggered])
+                    .into_iter()
+                    .find(|&slot| {
+                        super::czi_eminence::anywhere(unflavored(&self.slots[slot]))
+                            .is_some_and(|text| self.clx_reads(&whole, &text))
+                    });
+                if let Some(slot) = slot {
+                    self.settle(field, slot, ClauseState::Reads { ability: field });
+                    self.taken[command] = true;
+                    self.slot_of[command] = Some(slot);
+                    self.places[command] = self.places[field];
+                }
+            }
+        }
     }
 
     /// Cleave: the keyword stands for its line when its cleaved spell writes the face's spell text without the words in

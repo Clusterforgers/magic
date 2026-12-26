@@ -54,20 +54,25 @@ impl Script<'_> {
         if !self.words.windows(2).any(said) {
             return Vec::new();
         }
-        let Some((first, rest)) = effects.split_first() else {
-            return Vec::new();
-        };
-        let kinds = ["Search", "Choose"].into_iter();
-        let Some((kind, asked)) = kinds
-            .into_iter()
-            .find_map(|kind| Some((kind, asks(first, kind)?)))
+        let Some((at, kind, asked)) =
+            effects
+                .iter()
+                .take(MOST)
+                .enumerate()
+                .find_map(|(at, step)| {
+                    let kinds = ["Search", "Choose"];
+                    kinds
+                        .into_iter()
+                        .find_map(|kind| Some((at, kind, asks(step, kind)?)))
+                })
         else {
             return Vec::new();
         };
+        let (first, rest) = (&effects[at], &effects[at + 1..]);
         let mut found = Vec::new();
-        for count in 1..=MOST.min(effects.len()) {
-            let mut steps = vec![asked.plain.clone()];
-            steps.extend(rest[..count - 1].iter().cloned());
+        for count in at + 1..=(at + MOST).min(effects.len()) {
+            let mut steps = effects[..count].to_vec();
+            steps[at] = asked.plain.clone();
             for on in self.steps(&steps, place) {
                 let Some(on) = self.lit(&on, ".") else {
                     continue;
@@ -84,7 +89,9 @@ impl Script<'_> {
                     };
                     let ends = match kind {
                         "Search" => self.searched_more(&first[kind], &asked, &on),
-                        _ => self.put_more(&first[kind], rest.first(), &asked, &on),
+                        _ => {
+                            self.put_more(&first[kind], (&effects[..at], rest.first()), &asked, &on)
+                        }
                     };
                     found.extend(ends.into_iter().map(|on| (count, on)));
                 }
@@ -126,7 +133,7 @@ impl Script<'_> {
             return Vec::new();
         }
         let mut cards = list(body, "filter").to_vec();
-        cards.push(json!("Card"));
+        cards.push(json!({ "In": "Pile" }));
         let openings = ["search your library for up to", "search your library for"];
         self.number_for_number(&openings, &cards, &[String::new()], asked, place)
     }
@@ -135,20 +142,25 @@ impl Script<'_> {
     fn put_more(
         &self,
         body: &Value,
-        next: Option<&Value>,
+        (before, next): (&[Value], Option<&Value>),
         asked: &Asks<'_>,
         place: &Place,
     ) -> Vec<Place> {
         let from = list(&body["from"], "Each");
         let library = json!({ "In": "Library" });
-        let seen = from
-            .iter()
-            .find(|item| item["Is"].get("Bound").is_some())
-            .and_then(|item| place.find(&item["Is"], true));
+        // The cards a step before looked at, more than one.
+        let seen = from.iter().filter_map(|item| item["Is"].get("Bound"));
+        let seen = seen.filter(|pile| {
+            before.iter().any(|step| {
+                let look = &step["LookAtTop"];
+                look["as"] == **pile && look["count"].as_u64().is_some_and(|count| count > 1)
+            })
+        });
+        let one_pile = seen.count() == 1;
         let put = next.and_then(|next| Self::fields(next.get("Move")?, &["what", "to"]));
         let Some(put) = put.filter(|put| {
             Self::fields(body, &["from", "count", "as"]).is_some()
-                && seen.is_some_and(|at| place.said[at].many)
+                && one_pile
                 && from.contains(&library)
                 && put["what"] == json!({ "Bound": body["as"] })
         }) else {
@@ -166,7 +178,7 @@ impl Script<'_> {
             .filter(|item| **item != library && item["Is"].get("Bound").is_none())
             .cloned()
             .collect();
-        cards.push(json!("Card"));
+        cards.push(json!({ "In": "Pile" }));
         let mut ends = vec![to.to_owned()];
         if self.words[..place.at].iter().any(|word| word == "reveal") {
             ends.push(format!("from among the revealed cards {to}"));
