@@ -22,6 +22,7 @@ use crate::choose::Target;
 use crate::mana::ManaOption;
 use crate::mana_ability::split;
 use crate::mana_kinds::{COLORS, combinations, mana_of};
+use crate::mana_tally::Traced;
 use crate::object::{Chosen, GameObject, ObjectRef, PermanentState};
 use crate::resolve::Scope;
 use crate::state::GameState;
@@ -253,19 +254,19 @@ fn expand(
     state: &GameState,
     player: PlayerId,
     triggers: &[Trigger],
-    option: ManaOption,
-) -> Vec<ManaOption> {
+    traced: Traced,
+) -> Vec<Traced> {
     let land = state
-        .object(option.source.object)
+        .object(traced.option.source.object)
         .map(GameObject::reference);
     // Only a tap for mana triggers them: an ability that does not tap its source is no tap for mana.
-    let Some(land) = land.filter(|_| !option.tapless) else {
-        return vec![option];
+    let Some(land) = land.filter(|_| !traced.option.tapless) else {
+        return vec![traced];
     };
     // "Whenever you tap a permanent for {C}" reads the mana of the tap itself, before any trigger adds to it.
-    let made = option.made();
+    let made = traced.option.made();
     // Each option with its number among the variants the picks of the triggers make.
-    let mut found = vec![(option, 0)];
+    let mut found = vec![(traced, 0)];
     for trigger in triggers
         .iter()
         .filter(|t| fires(state, t, player, land, &made))
@@ -275,8 +276,8 @@ fn expand(
         };
         found = found
             .into_iter()
-            .flat_map(|(mut option, number)| {
-                option.extra |= !shape.then.is_empty();
+            .flat_map(|(mut traced, number)| {
+                traced.option.extra |= !shape.then.is_empty();
                 let mut all = ways(state, trigger, shape.mana, &made, land);
                 // A player who may add the mana may also add none of it.
                 if shape.optional {
@@ -286,12 +287,14 @@ fn expand(
                 all.into_iter()
                     .enumerate()
                     .map(|(pick, mana)| {
-                        let made = if shape.only.is_empty() {
-                            with(option.clone(), &mana)
+                        let mut next = traced.clone();
+                        if shape.only.is_empty() {
+                            next.option = with(next.option, &mana);
+                            next.adds(trigger.source.id, mana);
                         } else {
-                            restricted(option.clone(), mana, shape.only)
-                        };
-                        (made, number * width + pick)
+                            next.option = restricted(next.option, mana, shape.only);
+                        }
+                        (next, number * width + pick)
                     })
                     .collect::<Vec<_>>()
             })
@@ -299,9 +302,9 @@ fn expand(
     }
     found
         .into_iter()
-        .map(|(mut option, number)| {
-            option.source.ability += number * STRIDE;
-            option
+        .map(|(mut traced, number)| {
+            traced.option.source.ability += number * STRIDE;
+            traced
         })
         .collect()
 }
@@ -318,8 +321,35 @@ pub(crate) fn fold(
     }
     options
         .into_iter()
-        .flat_map(|option| expand(state, player, &triggers, option))
+        .flat_map(|option| expand(state, player, &triggers, Traced::new(option)))
+        .map(|one| one.option)
         .collect()
+}
+
+/// The triggered mana abilities in force, gathered once for several reads of one state.
+pub(crate) struct Bonuses(Vec<Trigger>);
+
+impl Bonuses {
+    /// Those in force in `state`.
+    pub(crate) fn of(state: &GameState) -> Self {
+        Bonuses(triggers(state))
+    }
+
+    /// [`fold`] with each trigger noted on the option it added mana to.
+    pub(crate) fn fold_traced(
+        &self,
+        state: &GameState,
+        player: PlayerId,
+        options: Vec<Traced>,
+    ) -> Vec<Traced> {
+        if self.0.is_empty() {
+            return options;
+        }
+        options
+            .into_iter()
+            .flat_map(|option| expand(state, player, &self.0, option))
+            .collect()
+    }
 }
 
 #[cfg(test)]

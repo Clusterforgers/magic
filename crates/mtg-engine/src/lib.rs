@@ -73,6 +73,7 @@ mod mana_sole;
 #[cfg(test)]
 mod mana_sources_tests;
 mod mana_takes;
+pub mod mana_tally;
 mod mp1_given_costs;
 mod mp1_ways_anywhere;
 mod mp3_entering_counters;

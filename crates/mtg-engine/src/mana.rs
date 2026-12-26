@@ -637,6 +637,19 @@ impl ManaOption {
         !self.cost.symbols().is_empty()
     }
 
+    /// How many mana one activation adds: the length of [`ManaOption::made`].
+    pub fn amount(&self) -> u32 {
+        let also = u32::try_from(self.also.len()).unwrap_or(u32::MAX);
+        self.count.saturating_add(also)
+    }
+
+    /// How many mana of `kind` one activation adds.
+    pub fn amount_of(&self, kind: ManaType) -> u32 {
+        let own = if self.produces == kind { self.count } else { 0 };
+        let also = self.also.iter().filter(|mana| **mana == kind).count();
+        own.saturating_add(u32::try_from(also).unwrap_or(u32::MAX))
+    }
+
     /// All the mana one activation adds, in order: `count` of `produces`, then `also`.
     pub fn made(&self) -> Vec<ManaType> {
         let mut made = vec![self.produces; self.count as usize];
@@ -706,7 +719,7 @@ pub struct Payment {
 
 /// The sources a payment for `spend` by a payer with `life` may tap: the ones whose mana it may spend, and the ones
 /// that pay life only while the payer keeps some after every such source is used, so no payment takes the payer to 0.
-fn usable(sources: &[ManaOption], spend: &Spend, life: i32) -> Vec<ManaOption> {
+pub(crate) fn usable(sources: &[ManaOption], spend: &Spend, life: i32) -> Vec<ManaOption> {
     let mut costs: BTreeMap<ObjectId, u32> = BTreeMap::new();
     for option in sources.iter().filter(|o| spend.allows(&o.only)) {
         let slot = costs.entry(option.source.object).or_default();

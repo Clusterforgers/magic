@@ -22,6 +22,7 @@ use mtg_engine::forecast::pending_combat_forecast;
 use mtg_engine::gives::gives;
 use mtg_engine::keywords::{keywords_of, summoning_sick};
 use mtg_engine::loyalty::loyalty_abilities;
+use mtg_engine::mana_tally::ManaFrom;
 use mtg_engine::object::{FaceDown, GameObject, ObjectKind};
 use mtg_engine::player::{Player, PlayerStatus};
 use mtg_engine::resolve::targets_legal;
@@ -35,13 +36,13 @@ use mtg_engine::zones::Zone;
 
 use crate::message::AutoYield;
 use crate::modifiers::{
-    cost_views, lasting_views, modifier_views, playable_views, player_effect_views,
+    cost_views, lasting_views, modifier_views, playable_views, player_effect_views, source_name,
 };
 use crate::view::{
     AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView, CopyView,
-    DungeonView, GivesView, Granter, LoyaltyAbilityView, MergedCardView, ObjectView, PermanentView,
-    PileGoalView, PlayerView, PriorityView, StateView, StickerSheetView, StickerView, TableView,
-    TokenOfferView, TriggerView, TurnView, ZoneView,
+    DungeonView, GivesView, Granter, LoyaltyAbilityView, ManaFromView, ManaNowView, ManaPartView,
+    MergedCardView, ObjectView, PermanentView, PileGoalView, PlayerView, PriorityView, StateView,
+    StickerSheetView, StickerView, TableView, TokenOfferView, TriggerView, TurnView, ZoneView,
 };
 use crate::viewer::Viewer;
 use crate::wording::activated_views;
@@ -768,7 +769,9 @@ impl ObjectView {
         let mut modifiers = modifier_views(state, sight, object, look, &name);
         modifiers.extend(cost_views(state, sight, object, look, &name));
         let activated = if printed && !behind && sight.reads_rules_of(object) {
-            activated_views(state, id, &chars.abilities, &card.name)
+            activated_views(state, id, &chars.abilities, &card.name, |source| {
+                source_name(state, sight, source)
+            })
         } else {
             Vec::new()
         };
@@ -962,6 +965,7 @@ impl PlayerView {
                 PlayerStatus::Lost(reason) => Some(reason.clone()),
             },
             mana: player.mana().clone(),
+            mana_now: mana_now_view(state, viewer, seat),
             counters: player
                 .counters()
                 .map(|(kind, count)| (kind.clone(), count))
@@ -1050,6 +1054,41 @@ impl PlayerView {
             connected: true,
         }
     }
+}
+
+/// The mana `seat` can make now and where it comes from, the same for every viewer; `None` while it can make none.
+fn mana_now_view(state: &GameState, viewer: Viewer, seat: PlayerId) -> Option<ManaNowView> {
+    let now = mtg_engine::mana_tally::mana_now(state, seat);
+    if now.parts.is_empty() {
+        return None;
+    }
+    let sight = Sight::new(state, viewer);
+    let parts = now.parts.into_iter().map(|part| {
+        let (from, source) = match part.from {
+            ManaFrom::Pool => (ManaFromView::Pool, None),
+            ManaFrom::Lands => (ManaFromView::Lands, None),
+            ManaFrom::Creatures => (ManaFromView::Creatures, None),
+            ManaFrom::Named(id) => (ManaFromView::Named, Some(id)),
+            ManaFrom::Bonus(id) => (ManaFromView::Bonus, Some(id)),
+        };
+        let (name, id) = source.map_or_default(|id| {
+            let (name, id) = source_name(state, &sight, id);
+            (Some(name), id)
+        });
+        ManaPartView {
+            from,
+            name,
+            id,
+            count: part.count,
+            mana: part.mana,
+            only: part.only,
+        }
+    });
+    Some(ManaNowView {
+        total: now.total,
+        kinds: now.kinds,
+        parts: parts.collect(),
+    })
 }
 
 /// The companion of `owner` as `viewer` sees it: that it exists to everyone, which card it is to its owner and, once

@@ -597,6 +597,17 @@ pub(crate) fn options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
 
 /// [`options`], worked out afresh.
 fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
+    let mut found = own_options(state, player);
+    found.extend(hand_options(state, player));
+    found.extend(r6051_emblem_options(state, player));
+    // The replacement comes first: the mana a triggered mana ability adds is not mana the permanent produced (CR 605.1b).
+    let found = crate::mana_replace::fold(state, player, found);
+    mana_bonus::fold(state, player, found)
+}
+
+/// The mana abilities of the permanents `player` can activate now, each with the mana it makes of its own: what other
+/// permanents add or replace comes after.
+pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     let mut found = Vec::new();
     for &id in state.zone(Zone::Battlefield) {
         let Some(object) = state.object(id) else {
@@ -685,11 +696,7 @@ fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
             }
         }
     }
-    found.extend(hand_options(state, player));
-    found.extend(r6051_emblem_options(state, player));
-    // The replacement comes first: the mana a triggered mana ability adds is not mana the permanent produced (CR 605.1b).
-    let found = crate::mana_replace::fold(state, player, found);
-    mana_bonus::fold(state, player, found)
+    found
 }
 
 /// Whether `object` has an activated ability beside its mana abilities that a tap for mana takes away: one with {T} in its
@@ -728,7 +735,7 @@ fn hand_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
 
 /// The mana abilities of the emblems in `player`'s command zone ("any time you could activate a mana ability, you may
 /// pay 1 life. If you do, add {C}."): sources of a payment and of priority, which no tap limits.
-fn r6051_emblem_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
+pub(crate) fn r6051_emblem_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     let mut found = Vec::new();
     for &id in state.zone(Zone::Command(player)) {
         let emblem = state

@@ -98,6 +98,10 @@ pub(crate) struct Views {
     spend: BTreeMap<(usize, (ObjectId, PlayerId, bool)), crate::spend::Spend>,
     /// What an object on the stack would count, by the address of the state read and the object.
     amounts: BTreeMap<(usize, ObjectId), Vec<crate::events::Counted>>,
+    /// How much mana a player can make, by the address of the state read and the player.
+    tally: BTreeMap<(usize, PlayerId), crate::mana_tally::ManaNow>,
+    /// The triggered mana abilities in force, by the address of the state read.
+    bonus: BTreeMap<(usize, ()), Rc<crate::mana_bonus::Bonuses>>,
 }
 
 impl Views {
@@ -146,6 +150,20 @@ pub(crate) fn amounts_table(
     views: &mut Views,
 ) -> &mut BTreeMap<(usize, ObjectId), Vec<crate::events::Counted>> {
     &mut views.amounts
+}
+
+/// The mana counts of the players kept by a scope.
+pub(crate) fn tally_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, PlayerId), crate::mana_tally::ManaNow> {
+    &mut views.tally
+}
+
+/// The triggered mana abilities kept by a scope.
+pub(crate) fn bonus_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, ()), Rc<crate::mana_bonus::Bonuses>> {
+    &mut views.bonus
 }
 
 /// `work`, a reading of `state` that depends on nothing else, worked out once per [`FaceViews`] scope: while one is open
@@ -210,6 +228,8 @@ impl<'a> FaceViews<'a> {
                 traits: BTreeMap::new(),
                 spend: BTreeMap::new(),
                 amounts: BTreeMap::new(),
+                tally: BTreeMap::new(),
+                bonus: BTreeMap::new(),
             });
             true
         });

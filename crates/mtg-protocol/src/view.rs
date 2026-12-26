@@ -4,6 +4,7 @@
 //! library order, and an object appears only when its viewer may see which card it is.
 
 use mtg_cards::ability::LoyaltyCost;
+use mtg_cards::spend::SpendOn;
 use mtg_cards::value::CounterKind;
 use mtg_cards::{AbilityDef, CardIdentity, ManualClause};
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -311,6 +312,80 @@ pub struct ManaWayView {
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub tapless: bool,
+    /// The permanents and emblems of others that change what the use adds, whose mana `mana` holds already; left out
+    /// while it is all the source's own.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ManaSourceView>>", optional)]
+    pub by: Vec<ManaSourceView>,
+}
+
+/// What one permanent or emblem adds to the mana of another (Wild Growth, Mirari's Wake, a Delves modifier).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ManaSourceView {
+    /// Its name as the viewer may know it.
+    pub name: String,
+    /// The object, when the viewer sees it; left out else.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub id: Option<ObjectId>,
+    /// How much more mana it makes of the use; less than 0 for a rule that takes some away.
+    pub more: i32,
+    /// The mana it adds; left out for a rule that multiplies or replaces the source's own.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ManaType>>", optional)]
+    pub mana: Vec<ManaType>,
+}
+
+/// The mana a player can make now with their pool and their untapped permanents, by the reckoning of the payments:
+/// public, the same for every viewer, and without what only a hand would add.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ManaNowView {
+    /// The most mana one payment could spend on anything.
+    pub total: u32,
+    /// The most of each kind, in the order of `ManaPool.counts`; a source of two kinds counts for both.
+    pub kinds: [u32; 6],
+    /// What the total is made of; a part with `only` is not in the total.
+    pub parts: Vec<ManaPartView>,
+}
+
+/// A part of the mana a player can make now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ManaPartView {
+    /// What makes it.
+    pub from: ManaFromView,
+    /// The name of a `Named` or `Bonus` part.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub name: Option<String>,
+    /// One object of that name, when the viewer sees it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub id: Option<ObjectId>,
+    /// How many sources it stands for; left out for the pool and a bonus.
+    #[serde(default, skip_serializing_if = "is_no_card")]
+    #[ts(as = "Option<u32>", optional)]
+    pub count: u32,
+    /// How much mana it is; less than 0 for a rule that takes mana away.
+    pub mana: i32,
+    /// What it may be spent on; left out for anything.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<SpendOn>>", optional)]
+    pub only: Vec<SpendOn>,
+}
+
+/// What makes a part of a player's mana.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum ManaFromView {
+    /// Mana floating in the pool.
+    Pool,
+    /// Lands that make one mana each.
+    Lands,
+    /// Creatures that make one mana each.
+    Creatures,
+    /// Permanents of one name.
+    Named,
+    /// What one permanent or emblem adds to the mana of others.
+    Bonus,
 }
 
 /// Whether a cost has no symbols, so serialization can leave it out.
@@ -854,6 +929,10 @@ pub struct PlayerView {
     pub lost: Option<LossReason>,
     /// Mana floating in the pool.
     pub mana: ManaPool,
+    /// The mana they can make now and where it comes from; left out while they can make none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub mana_now: Option<ManaNowView>,
     /// The counters on the player (poison, energy, experience and the like), by kind in a fixed order; public, and left
     /// out while there are none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

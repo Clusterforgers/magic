@@ -49,6 +49,10 @@ const SCALAR_KEYS: &[&str] = &[
     "count",
     // The seat whose library a move of its top cards names (`ManualAction::MoveTop`).
     "library",
+    // The mana a seat can make now, of each kind and by part (`ManaNowView`, `ManaPartView.mana`).
+    "total",
+    "kinds",
+    "mana",
     // A player's speed (CR 702.179).
     "speed",
     "number",

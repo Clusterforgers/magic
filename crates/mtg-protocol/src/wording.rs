@@ -8,14 +8,13 @@ use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Selector};
 use mtg_core::card::{CardType, Supertype};
 use mtg_core::ids::ObjectId;
-use mtg_core::mana::{ManaCost, ManaType};
+use mtg_core::mana::ManaType;
 use mtg_engine::abilities::AbilitySource;
 use mtg_engine::ability_reader::{abilities_of, keyword_adding};
-use mtg_engine::mana::ManaOption;
-use mtg_engine::mana_ways;
+use mtg_engine::mana_tally::{Traced, mana_made};
 use mtg_engine::state::GameState;
 
-use crate::view::{ActivatedView, ManaWayView};
+use crate::view::{ActivatedView, ManaSourceView, ManaWayView};
 use crate::wording_memo::written_words;
 
 /// The effect of an ability neither the card writer nor the printed card has words for.
@@ -62,19 +61,25 @@ const PHRASE_LEADS: [&str; 2] = ["up to", "any number of"];
 
 /// The activated abilities of `id` in oracle wording: the plain tap-for-mana abilities of `mana` first, then every
 /// activated and loyalty ability `abilities_of` lists, with the address `PriorityOptions.abilities` uses. `name` stands
-/// for the card's own name (`~`) in the words. A mana ability carries the ways its controller can use it now.
+/// for the card's own name (`~`) in the words. A mana ability carries the ways its controller can use it now, with what
+/// others add to them, whom `source` names as the viewer may know them.
 pub fn activated_views(
     state: &GameState,
     id: ObjectId,
     mana: &[AbilityDef],
     name: &str,
+    source: impl Fn(ObjectId) -> (String, Option<ObjectId>),
 ) -> Vec<ActivatedView> {
+    // What its mana abilities make now, worked out at the first one.
+    let mut made = (!mana.is_empty()).then(|| mana_made(state, id));
     let mut views: Vec<ActivatedView> = mana
         .iter()
-        .map(|AbilityDef::Mana(ability)| plain_mana(ability.produces))
+        .zip(made.iter().flatten())
+        .map(|(AbilityDef::Mana(ability), (_, ways))| {
+            let ways = ways.iter().map(|way| way_of(way, &source)).collect();
+            plain_mana(ability.produces, ways)
+        })
         .collect();
-    // What the mana abilities in its rules make now, worked out at the first one.
-    let mut made = None;
     for (address, rules) in abilities_of(state, id) {
         let loyalty = match &*rules {
             Ability::Loyalty { cost, .. } => Some(*cost),
@@ -126,27 +131,49 @@ pub fn activated_views(
         view.announced = mtg_engine::mana_announced(&rules);
         view.keyword = keyword;
         if view.mana {
-            let made = made.get_or_insert_with(|| mana_ways(state, id));
+            let made = made.get_or_insert_with(|| mana_made(state, id));
             view.ways = made
                 .iter()
-                .find(|(at, _)| *at == address)
-                .map_or_default(|(_, options)| options.iter().map(way_of).collect());
+                .find(|(at, _)| *at == Some(address))
+                .map_or_default(|(_, ways)| ways.iter().map(|way| way_of(way, &source)).collect());
         }
         views.push(view);
     }
     views
 }
 
-/// One way to use a mana ability as the payment offers it.
-fn way_of(option: &ManaOption) -> ManaWayView {
-    let count = usize::try_from(option.count).unwrap_or(0);
-    let mut mana = vec![option.produces; count];
-    mana.extend_from_slice(&option.also);
+/// One way to use a mana ability as the payment offers it, with who adds to it.
+fn way_of(way: &Traced, source: impl Fn(ObjectId) -> (String, Option<ObjectId>)) -> ManaWayView {
+    let changed = way
+        .changed
+        .iter()
+        .map(|(id, more)| (*id, *more, Vec::new()));
+    let added = way.added.iter().map(|(id, mana)| {
+        let more = i32::try_from(mana.len()).unwrap_or(i32::MAX);
+        (*id, more, mana.clone())
+    });
+    let mut by: Vec<ManaSourceView> = Vec::new();
+    for (id, more, mana) in changed.chain(added) {
+        let (name, id) = source(id);
+        match by.iter_mut().find(|kept| kept.name == name) {
+            Some(kept) => {
+                kept.more += more;
+                kept.mana.extend(mana);
+            }
+            None => by.push(ManaSourceView {
+                name,
+                id,
+                more,
+                mana,
+            }),
+        }
+    }
     ManaWayView {
-        mana,
-        cost: option.cost.clone(),
-        sacrifice: option.sacrifice,
-        tapless: option.tapless,
+        mana: way.option.made(),
+        cost: way.option.cost.clone(),
+        sacrifice: way.option.sacrifice,
+        tapless: way.option.tapless,
+        by,
     }
 }
 
@@ -227,7 +254,7 @@ fn keyword_line(keyword: &str, rules: &Ability) -> String {
 }
 
 /// `{T}: Add {G}.`, the ability a basic land type gives and any plain tap-for-mana ability.
-fn plain_mana(produces: ManaType) -> ActivatedView {
+fn plain_mana(produces: ManaType, ways: Vec<ManaWayView>) -> ActivatedView {
     let symbol = match produces {
         ManaType::White => "{W}",
         ManaType::Blue => "{U}",
@@ -246,12 +273,7 @@ fn plain_mana(produces: ManaType) -> ActivatedView {
         announced: false,
         keyword: None,
         unworded: false,
-        ways: vec![ManaWayView {
-            mana: vec![produces],
-            cost: ManaCost::default(),
-            sacrifice: false,
-            tapless: false,
-        }],
+        ways,
     }
 }
 
