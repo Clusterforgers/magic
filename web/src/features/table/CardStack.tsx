@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { ManaStrip } from './ManaStrip'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
@@ -111,10 +112,14 @@ export const CardStack = memo(function CardStack({
     >
       <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked={!picks} />
       {covered ? null : (
-        <StackCount
-          count={count}
-          className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
-        />
+        <>
+          <StackCount
+            count={count}
+            className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
+          />
+          {/* What one of them gives, beside how many there are. */}
+          <ManaStrip id={id} className={count > 9 ? 'left-9' : 'left-7'} />
+        </>
       )}
       {chosen ? <ChosenMark /> : null}
     </button>

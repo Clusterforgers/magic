@@ -107,7 +107,7 @@ pub(crate) fn mana(cost: ManaCost, pool: &ManaPool, sources: &[ManaOption], tax:
             ManaSymbol::Colorless => ManaType::Colorless,
             _ => continue,
         };
-        let made = pool.get(kind) > 0 || sources.iter().any(|option| option.produces == kind);
+        let made = pool.get(kind) > 0 || sources.iter().any(|option| option.amount_of(kind) > 0);
         if !made && !missing.contains(&kind) {
             missing.push(kind);
         }
@@ -120,15 +120,17 @@ pub(crate) fn mana(cost: ManaCost, pool: &ManaPool, sources: &[ManaOption], tax:
     }
 }
 
-/// The most mana `pool` and one use of each of `sources` make, of the kind `kind` alone when it is given.
+/// The most mana `pool` and one use of each of `sources` make, of the kind `kind` alone when it is given: all a tap adds,
+/// what others add to it too, less the mana the use costs.
 fn at_hand(pool: &ManaPool, sources: &[ManaOption], kind: Option<ManaType>) -> u32 {
     let mut best: BTreeMap<ObjectId, u32> = BTreeMap::new();
-    for option in sources
-        .iter()
-        .filter(|option| kind.is_none_or(|kind| option.produces == kind))
-    {
+    for option in sources {
+        let made = kind.map_or_else(
+            || option.amount().saturating_sub(option.cost.mana_value()),
+            |kind| option.amount_of(kind),
+        );
         let most = best.entry(option.source.object).or_default();
-        *most = (*most).max(option.count.max(1));
+        *most = (*most).max(made);
     }
     let floating = kind.map_or_else(|| pool.total(), |kind| pool.get(kind));
     floating.saturating_add(best.values().sum::<u32>())

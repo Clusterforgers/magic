@@ -7,10 +7,11 @@ import type {
   ManaSymbol,
   ManaType,
   ObjectId,
+  ObjectView,
 } from '@/protocol/generated'
 import { LIFE_PER_SYMBOL, manaWords, shapeOf, symbolText } from '../manaSymbols'
-import { madeOf, manaValue } from './payment'
-import type { Spend, Whole } from './payment'
+import { madeBy, madeOf, manaValue } from './payment'
+import type { LeftOver, Spend, Whole } from './payment'
 
 const NAME: Record<ManaType, string> = {
   White: 'white',
@@ -239,10 +240,36 @@ const LETTER: Record<ManaType, string> = {
   Colorless: 'C',
 }
 
-/** The badge of a source a proposed payment taps: "pays U", "pays GG" for two, "used up, pays G" for one given up. */
+/** The badge of a source a proposed payment taps: "pays U", "pays GG" for two, "pays WG" where another adds its own, "used up, pays G" for one given up. */
 export function paysWords(option: ManaOption): string {
   const lead = option.sacrifice === true || option.exile === true ? 'used up, ' : ''
-  return `${lead}pays ${LETTER[option.produces].repeat(Math.max(1, option.count ?? 1))}`
+  return `${lead}pays ${madeBy(option)
+    .map((mana) => LETTER[mana])
+    .join('')}`
+}
+
+/** What a payment leaves floating, in words: "1 {G} stays in your pool.", "2 mana stay in your pool."; empty for none. */
+export function leftOverWords(left: LeftOver | null): string {
+  if (left === null) return ''
+  const what = left.kind === null ? 'mana' : `{${LETTER[left.kind]}}`
+  return `${left.count} ${what} ${left.count === 1 ? 'stays' : 'stay'} in your pool.`
+}
+
+/** Why a spell asks another cost than it prints, one sentence for each reason: "Thalia, Guardian of Thraben: costs {1} more.", "Sphere of Resistance ×2: costs {1} more each." */
+export function costReasons(spell: ObjectView | undefined): string {
+  const reasons = new Map<string, { source: string; words: string; count: number }>()
+  for (const { effect, source, count } of spell?.modifiers ?? []) {
+    if (!effect.startsWith('Costs ')) continue
+    const key = `${source}: ${effect}`
+    const seen = reasons.get(key)
+    if (seen === undefined) reasons.set(key, { source, words: `c${effect.slice(1)}`, count })
+    else seen.count += count
+  }
+  return [...reasons.values()]
+    .map(({ source, words, count }) =>
+      count > 1 ? `${source} ×${count}: ${words} each.` : `${source}: ${words}.`,
+    )
+    .join(' ')
 }
 
 /** The names of `ids` joined in words: "Treasure", "Treasure and Gold". */

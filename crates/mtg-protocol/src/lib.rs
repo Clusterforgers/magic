@@ -55,9 +55,10 @@ pub use rest::{
 };
 pub use view::{
     ActivatedView, AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView,
-    CopyView, DungeonView, GivesView, Granter, LastingView, ManaWayView, MergedCardView,
-    ModifierView, ObjectView, PermanentView, PlayableView, PlayerEffectSourceView, PlayerView,
-    PriorityView, StateView, TableView, TokenOfferView, TriggerView, TurnView, ZoneView,
+    CopyView, DungeonView, GivesView, Granter, LastingView, ManaFromView, ManaNowView,
+    ManaPartView, ManaSourceView, ManaWayView, MergedCardView, ModifierView, ObjectView,
+    PermanentView, PlayableView, PlayerEffectSourceView, PlayerView, PriorityView, StateView,
+    TableView, TokenOfferView, TriggerView, TurnView, ZoneView,
 };
 pub use viewer::Viewer;
 pub use wording_memo::{with_fresh_wordings, word_card, wordings_worded};

@@ -6,6 +6,7 @@ import type { CompanionView } from "./CompanionView";
 import type { CounterKind } from "./CounterKind";
 import type { DungeonView } from "./DungeonView";
 import type { LossReason } from "./LossReason";
+import type { ManaNowView } from "./ManaNowView";
 import type { ManaPool } from "./ManaPool";
 import type { MulliganStatus } from "./MulliganStatus";
 import type { ObjectId } from "./ObjectId";
@@ -36,6 +37,10 @@ lost: LossReason | null,
  * Mana floating in the pool.
  */
 mana: ManaPool, 
+/**
+ * The mana they can make now and where it comes from; left out while they can make none.
+ */
+mana_now?: ManaNowView, 
 /**
  * The counters on the player (poison, energy, experience and the like), by kind in a fixed order; public, and left
  * out while there are none.

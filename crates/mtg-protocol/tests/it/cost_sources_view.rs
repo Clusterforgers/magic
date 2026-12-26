@@ -1,6 +1,6 @@
-//! Goal: the preview's modifiers of a card waiting in its owner's hand name each cost change by source (a tax of any
-//! seat's permanent, a reduction of one's own), at tables of two to four seats, and nothing for a permanent or while no
-//! cost changes; a player's effects that a permanent brings name it in `PlayerView.sources` for every viewer, and an
+//! Goal: the preview's modifiers of a card waiting in its owner's hand, and of the spell while it is paid for, name each
+//! cost change by source (a tax of any seat's permanent, a reduction of one's own), at tables of two to four seats, and
+//! nothing for a permanent or while no cost changes; a player's effects that a permanent brings name it in `PlayerView.sources` for every viewer, and an
 //! effect no object brings names none.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -73,6 +73,20 @@ fn a_card_in_hand_names_each_cost_change_by_source(#[values(2, 3, 4)] seats: usi
     // The permanents that change the costs change none of their own.
     let sphere = seen(&driver, 0, "Sphere").unwrap();
     assert_eq!(sphere.modifiers, Vec::<ModifierView>::new());
+}
+
+#[rstest]
+fn a_spell_being_paid_for_still_names_what_changes_its_cost(#[values(2, 3, 4)] seats: usize) {
+    let taxes = [sphere().unwrap(), sphere().unwrap()];
+    let mut driver = table(seats, &vec![land(Color::Green); 5], &taxes);
+    driver.begin_cast("Bear").unwrap();
+    let bear = seen(&driver, 0, "Bear").unwrap();
+    let cost = ("Costs {1} more".to_owned(), "Sphere".to_owned(), true);
+    assert_eq!(lines(&bear), vec![cost.clone(), cost]);
+    // The announcement is its own seat's until the cost is paid.
+    for viewer in 1..seats {
+        assert!(seen(&driver, viewer, "Bear").is_none(), "viewer {viewer}");
+    }
 }
 
 #[test]

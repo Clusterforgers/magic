@@ -37,13 +37,13 @@ export function bossAbilities(player: PlayerView): BossAbility[] {
   return view === undefined || view === null ? [] : reworkedAbilities(view)
 }
 
-/** The order of the table's row, which keeps what changes the fight now in view: the phase in force, the phases to come, then what is always on. */
+/** The order of the table's row, which keeps what changes the fight now in view: the phase in force, the phases to come, the modifier that changes every card, then what is always on. */
 const BAR_RANK: Record<BossAbilityKind, number> = {
   phase: 0,
   'next-phase': 1,
-  innate: 2,
-  personality: 3,
-  modifier: 4,
+  modifier: 2,
+  innate: 3,
+  personality: 4,
   relic: 5,
 }
 

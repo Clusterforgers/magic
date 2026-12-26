@@ -7,7 +7,9 @@ import type { ManaOption, ManaType, ObjectId, ObjectView } from '@/protocol/gene
 import { costPips } from '../cardModel'
 import { givesOfOptions, madeByOption, madeCost } from '../manaMade'
 import type { Gives } from '../manaMade'
+import { anyWords } from '../ManaMade'
 import { AnyPip, ManaPips, Pip } from '../ManaPips'
+import { SymbolText } from '../SymbolText'
 import { ArtDisc } from './detail/AskerChip'
 import { lightHandlers } from './detail/boardBadges'
 import { Kicker } from './detail/DecisionDetail'
@@ -161,7 +163,7 @@ export function madeNames(made: readonly ManaType[]): string {
 
 /** What a group makes, in words: "white", "white or blue, you choose", "white and blue, costs 1 generic". */
 export function groupWords(gives: Gives, marks: readonly SourceMark[]): string {
-  const made = gives.any ? 'one mana of any color' : gives.ways.map((way) => madeNames(way.made)).join(' or ')
+  const made = gives.any ? anyWords(gives) : gives.ways.map((way) => madeNames(way.made)).join(' or ')
   const parts = [
     `Makes ${made}`,
     ...(gives.any || gives.ways.length > 1 ? ['you choose'] : []),
@@ -190,7 +192,9 @@ function GroupLabel({ gives, marks }: { gives: Gives; marks: readonly SourceMark
       {gives.any ? (
         <>
           <AnyPip sizeClass={SMALL} />
-          <span aria-hidden="true">any color</span>
+          <span aria-hidden="true">
+            {gives.each === undefined ? 'any color' : anyWords(gives).replace(/^one mana of /, '')}
+          </span>
         </>
       ) : (
         gives.ways.map((way, at) => (
@@ -242,6 +246,10 @@ export interface PayColumnProps {
   covered: boolean
   /** What the last change did, in a sentence; empty before any. */
   note: string
+  /** What the payment leaves floating, in a sentence; empty for nothing. */
+  left?: string
+  /** Why the cost is another than the printed one, a sentence for each reason; empty when it is the printed one. */
+  why?: string
   nameOf(id: ObjectId): string
   /** The permanents that can be tapped for mana, each with its options. */
   sources: ReadonlyMap<ObjectId, readonly ManaOption[]>
@@ -279,6 +287,8 @@ export function PayColumn({
   spends,
   covered,
   note,
+  left = '',
+  why = '',
   nameOf,
   sources,
   fitting,
@@ -371,12 +381,23 @@ export function PayColumn({
           })}
         </div>
       ) : null}
+      {why === '' ? null : (
+        <p data-slot="pay-cost-why" className="text-[0.8125rem] leading-[1.125rem]">
+          <SymbolText text={why} />
+        </p>
+      )}
       <p data-slot="pay-note" className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
         {note !== ''
           ? note
           : covered
             ? 'Everything is paid. Confirm, or press a filled circle to take it back.'
             : 'Tap sources here or on your board.'}
+        {left === '' ? null : (
+          <span data-slot="pay-left" className="text-foreground">
+            {' '}
+            <SymbolText text={left} />
+          </span>
+        )}
         {spends.length === 0 || onClear === undefined ? null : (
           <button
             type="button"

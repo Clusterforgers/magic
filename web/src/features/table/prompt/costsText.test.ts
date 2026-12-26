@@ -14,6 +14,7 @@ import {
   parseSymbol,
   refusal,
   SEAT_BASE,
+  tooMuch,
   wholeCost,
   withCostLine,
   withoutCostLine,
@@ -91,6 +92,35 @@ describe('refusal', () => {
     ],
   ])('%s', (_what, toggled, chosen, reason) => {
     expect(refusal(toggled, chosen, all)).toBe(reason)
+  })
+})
+
+describe('tooMuch', () => {
+  const totals = (unpaid: boolean): CostsOptions => ({
+    source: 1,
+    optional: [0, 1, 2].map((index) => ({ index, label: `Kicker {${index}}` })),
+    totals: [
+      { costs: [], mana: cost('{2}{U}') },
+      { costs: [0], mana: cost('{2}{W}{U}') },
+      { costs: [0, 1], mana: cost('{4}{W}{U}{B}'), ...(unpaid ? { unpaid } : {}) },
+      { costs: [0, 1, 2], mana: cost('{6}{W}{U}{B}'), unpaid: true },
+    ],
+  })
+  it.each<[string, boolean, number[], string | undefined]>([
+    ['nothing chosen', true, [], undefined],
+    ['one that can be paid', true, [0], undefined],
+    ['two that can be paid together', false, [0, 1], undefined],
+    ['two that cannot', true, [0, 1], 'You cannot pay for both: {4}{W}{U}{B} in all. Take one back.'],
+    [
+      'the same two the other way round',
+      true,
+      [1, 0],
+      'You cannot pay for both: {4}{W}{U}{B} in all. Take one back.',
+    ],
+    ['three', true, [2, 0, 1], 'You cannot pay for all 3: {6}{W}{U}{B} in all. Take one back.'],
+    ['a set the server says nothing of', true, [1, 2], undefined],
+  ])('%s', (_what, unpaid, chosen, words) => {
+    expect(tooMuch(totals(unpaid), chosen)).toBe(words)
   })
 })
 

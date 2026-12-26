@@ -7,6 +7,8 @@ import { counterChips, statusChips } from './cardModel'
 import { ByHandMark } from './manual/ByHand'
 import { counterMarks } from './counterMarks'
 import { useDrawnWidth } from './ImageFace'
+import { tapMark } from './manaMade'
+import { YieldMark } from './ManaStrip'
 import { GlyphMark, statusGlyph } from './narrowMarks'
 
 interface HeadMarksProps {
@@ -23,14 +25,15 @@ const COUNTER_SHARE = 0.5
 const COUNTER_PX = 36
 
 /**
- * What a card says while another lies over all but its name line (`data-covered`): tapped, a counter, played by hand
- * and "×N", at the end of that line. The same marks lower on its face are under the next card. The card's spoken name
+ * What a card says while another lies over all but its name line (`data-covered`): tapped, a counter, played by hand,
+ * a tap that gives other than one mana and "×N", at the end of that line. The same marks lower on its face are under the next card. The card's spoken name
  * says them already, so these are for the eye alone.
  */
 export function HeadMarks({ id, count = 1, children }: HeadMarksProps) {
   const object = usePlay((state) => state.objectsById[id])
   const width = useDrawnWidth('compact', true)
   if (object === undefined) return null
+  const made = tapMark(object)
   const tapped = statusChips(object, null).find((chip) => chip.kind === 'tapped')
   // One place: the kind that matters most, and that it is not alone.
   const counters = counterMarks(counterChips(object), {
@@ -47,6 +50,14 @@ export function HeadMarks({ id, count = 1, children }: HeadMarksProps) {
     >
       {children}
       <ByHandMark object={object} spot="head" compact text="text-xs" />
+      {made === null ? null : (
+        <span
+          data-slot="head-mana"
+          className="flex h-4 shrink-0 items-center gap-0.5 rounded-full bg-background pr-1 pl-px text-xs font-semibold text-foreground tabular-nums"
+        >
+          <YieldMark mark={made} />
+        </span>
+      )}
       {counters.map((mark) => (
         <span
           key={mark.key}

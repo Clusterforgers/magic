@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import type { ManaType } from '@/protocol/generated'
 import type { ManaPip } from './cardModel'
 import { PIP, PIP_FROM, PIP_TO } from './cardSize'
 
@@ -68,5 +69,21 @@ export function ManaPips({ pips, sizeClass, label, className }: ManaPipsProps) {
         <Pip key={pip.key} pip={pip} sizeClass={sizeClass} />
       ))}
     </span>
+  )
+}
+
+/** One disc with an even slice for each kind of mana; decoration, so say the kinds beside it. */
+export function KindsDisc({ kinds, className }: { kinds: readonly ManaType[]; className?: string }) {
+  const slice = 100 / Math.max(1, kinds.length)
+  const stops = kinds.map(
+    (kind, at) => `var(--mana-${kind.toLowerCase()}) ${at * slice}% ${(at + 1) * slice}%`,
+  )
+  return (
+    <span
+      aria-hidden="true"
+      data-kinds={kinds.length}
+      style={kinds.length === 0 ? undefined : { background: `conic-gradient(${stops.join(', ')})` }}
+      className={cn('inline-block shrink-0 rounded-full ring-1 ring-foreground/25', className)}
+    />
   )
 }

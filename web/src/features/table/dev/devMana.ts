@@ -8,6 +8,7 @@ import type {
   StateView,
 } from '@/protocol/generated'
 import { MANA_TYPES } from '../prompt/payment'
+import { withManaNow } from './devManaNow'
 
 /**
  * The dev table's answer to tapping for mana at priority, and to pressing the source again, as the server gives them:
@@ -75,7 +76,7 @@ function moved(
     counts[at] = Math.max(0, (counts[at] ?? 0) + sign)
     return { ...player, mana: { ...player.mana, counts } }
   })
-  const next = { ...view, objects, players }
+  const next = { ...view, objects, players: withManaNow(players, objects) }
   const pending = state.pending
   return {
     view: next,

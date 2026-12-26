@@ -289,6 +289,7 @@ const PLAYER_FIELDS: Record<string, string> = {
   life: 'Life',
   lost: 'Lose the game',
   mana: 'Mana pool',
+  mana_now: 'Mana ability',
   counters: 'Counters',
   citys_blessing: "City's blessing",
   enduring_story: 'Storied',

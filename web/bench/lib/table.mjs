@@ -53,6 +53,7 @@ export function order(table) {
     graveyard: spread(seat.graveyard),
     library: spread(seat.library ?? ['Wastes*20']),
     commanders: spread(seat.commanders),
+    ...(seat.boss === undefined ? {} : { boss: seat.boss }),
   }))
   const names = new Set(
     seats.flatMap((seat) => [

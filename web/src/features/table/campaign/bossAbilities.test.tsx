@@ -1,4 +1,4 @@
-// Goal: a boss's abilities come from its public view (innate with its level, modifier, relics, phases by round, personality) in reading order with a one-line summary each, the table's bar shows them as chips named for the boss, and the log names an ability of a boss's command zone as the boss's.
+// Goal: a boss's abilities come from its public view (innate with its level, modifier, relics, phases by round, personality) in reading order with a one-line summary each, the table's bar shows them as chips named for the boss with the rule of the fight written out, and the log names an ability of a boss's command zone as the boss's.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ObjectView, PlayerView } from '@/protocol/generated'
@@ -41,6 +41,23 @@ describe('the boss abilities at the table', () => {
     const bar = within(screen.getByRole('list', { name: /abilities$/ }))
     for (const name of ['Brood III', 'Deep Pockets', 'Whetstone ×2'])
       expect(bar.getByText(name)).toBeInTheDocument()
+  })
+
+  it('writes out the rule of the fight first, and names every other chip aloud where a phone shows its icon alone', () => {
+    renderTable({ fixture: withBoss(buildFixture({ seats: 4 }), 0), ui: <GameTable /> })
+    const chips = within(screen.getByRole('list', { name: /abilities$/ })).getAllByRole('button', {
+      hidden: true,
+    })
+    expect(chips[0]).toHaveAttribute('data-kind', 'modifier')
+    expect(chips[0]?.querySelector('[data-slot="boss-arena-rule"]')).toHaveTextContent(
+      /^Deep Pockets At the beginning/,
+    )
+    expect(chips.length).toBeGreaterThan(2)
+    for (const chip of chips.slice(1)) {
+      expect(chip.querySelector('[data-slot="boss-arena-rule"]')).toBeNull()
+      expect(chip.querySelector('.truncate')).toHaveClass('max-sm:sr-only')
+      expect(chip).toHaveAccessibleName(/\S/)
+    }
   })
 })
 
