@@ -75,6 +75,7 @@ export const SIGHT = [
     across: { 1: castAt('Lightning Bolt', 'Goblin Arsonist') },
     lead: { until: { kind: 'ChooseTargets' } },
     steps: ['player 1', 'css [data-answer=yes]'],
+    also: ['button Bo *'],
     touch: ['button Bo*', 'css [data-answer=yes]'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => life(view, 1) === 19,
@@ -102,8 +103,8 @@ export const SIGHT = [
   },
   {
     id: 'waiting-draw',
-    goal: "Let Bo's turn go by, then play your Island.",
-    asks: /resolve|respond|draw|wait/i,
+    goal: 'Play your Island on your own turn.',
+    asks: /resolve|respond|draw|wait|land|play/i,
     weight: 3,
     kinds: ['Priority'],
     table: duel(
