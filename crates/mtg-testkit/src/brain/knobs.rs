@@ -60,6 +60,20 @@ pub struct Knobs {
     pub without: f64,
 }
 
+/// Defines the rules and [`names_rule`], which knows the number of each.
+macro_rules! numbered {
+    ($(#[$about:meta])* pub enum $rule:ident { $($(#[$doc:meta])* $name:ident = $number:literal,)* }) => {
+        $(#[$about])*
+        pub enum $rule { $($(#[$doc])* $name = $number,)* }
+
+        /// Whether `number` is that of a rule, so a tool can refuse one that leaves nothing out.
+        pub fn names_rule(number: f64) -> bool {
+            [$($number),*].into_iter().any(|rule: u8| (f64::from(rule) - number).abs() < 0.5)
+        }
+    };
+}
+
+numbered! {
 /// A rule against plays no person would make, each measured by the detectors of [`crate::sense`]; the knob `sense`
 /// keeps those up to its number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -169,6 +183,7 @@ pub enum Rule {
     /// Creatures attack a planeswalker they take out when it is worth more than their damage, and block for their own.
     Walkers = 70,
 }
+}
 
 /// Whether the current thread plays by `rule`.
 pub fn follows(rule: Rule) -> bool {
@@ -256,5 +271,17 @@ mod tests {
         assert_eq!(plays(52.0, 0.0), [true, true, false]);
         assert_eq!(plays(99.0, 52.0), [true, false, true]);
         assert_eq!(plays(52.0, 2.0), [false, true, false]);
+    }
+
+    #[test]
+    fn a_number_without_a_rule_is_known() {
+        let missing = [0.0, 3.0, 69.0, 71.5, 200.0, -1.0];
+        assert!(missing.into_iter().all(|number| !names_rule(number)));
+        let rules = [Rule::OwnBlockers, Rule::Rounds, Rule::Walkers];
+        assert!(
+            rules
+                .into_iter()
+                .all(|rule| names_rule(f64::from(rule as u8)))
+        );
     }
 }

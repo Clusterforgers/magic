@@ -323,7 +323,7 @@ fn main() {
                     knobs.sense =
                         std::env::var("SENSE").map_or(knobs.sense, |s| s.parse().unwrap());
                     knobs.without =
-                        std::env::var("WITHOUT").map_or(knobs.without, |s| s.parse().unwrap());
+                        std::env::var("WITHOUT").map_or(0.0, |s| config::left_out(s.parse().unwrap()));
                     let mut brains: Vec<Box<dyn SeatBrain>> = (0..seats)
                         .map(|at| {
                             let seat = PlayerId::from_index(at);
