@@ -396,12 +396,14 @@ fn renames_a_mode(value: &Value, clause: &str) -> bool {
 }
 
 /// Whether a clause says what something "is" outside quotes: said of a card an effect puts onto the battlefield, it is
-/// that from the moment it enters (CR 611.2e).
+/// that from the moment it enters (CR 611.2e). What it "still" is changes nothing.
 fn says_what_it_is(clause: &str) -> bool {
     clause.split('"').step_by(2).any(|part| {
-        words_of(part)
-            .iter()
-            .any(|word| matches!(word.as_str(), "it's" | "they're" | "that's" | "is" | "are"))
+        let words = words_of(part);
+        words.iter().enumerate().any(|(at, word)| {
+            matches!(word.as_str(), "it's" | "they're" | "that's" | "is" | "are")
+                && words.get(at + 1).is_none_or(|next| next != "still")
+        })
     })
 }
 

@@ -4194,3 +4194,34 @@ twocounters [["$a",1],["$b",1]]
   with [a|an] <a ctr> counter and [a|an] <b ctr> counter on it
 amount {"Total":{"of":[{"Is":"$t:target"}],"stat":"$s"}}
   the total <s stat> of those cards<t said>
+step {"Move":{"what":"$r","to":{"Library":{"place":"Bottom","order":"Chosen"}}}}
+  <r obj> on the bottom in any order
+step {"Move":{"what":"$r","to":{"Library":{"place":"Bottom","order":"Random"}}}}
+  <r obj> on the bottom in a random order
+step {"CastFromZone":{"what":{"Each":[{"ExiledWith":"This"},{"In":"Exile"}]},"free":true}}
+  you may cast the exiled card without paying its mana cost
+step [{"Shield":{"when":{"Damage":{"to":"You"}},"by":{"Redirect":{"to":"$x"}},"duration":"$d"}},{"Shield":{"when":{"Damage":{"to":{"Each":"$g"}}},"by":{"Redirect":{"to":"$x"}},"duration":"$d"}}]
+  <d ahead> all damage that would be dealt to you and <g many> is dealt to <x obj> instead
+  all damage that would be dealt <d time> to you and <g many> is dealt to <x obj> instead
+step {"PutCountersOf":{"of":"$x","on":"$o"}}
+  put <x its> counters on <o obj>
+cond {"CountOf":{"subject":"$x","selector":[{"SharesType":"$y"}],"op":"Ge","right":1}}
+  <x obj> shares a card type with <y obj>
+step {"CastFromZone":{"who":"$w","what":{"Arrived":{"of":"$e","zone":"Exile"}},"free":true}}
+  <w who> may cast the exiled card<e done exiled> without paying its mana cost
+step {"CastFromZone":{"what":{"Each":[{"Is":"$e:bound"},{"In":"Exile"}]},"free":true,"spell":["$q",{"Compare":{"stat":"ManaValue","op":"Le","to":"$n"}}],"otherwise":"$o"}}
+  you may cast the exiled card<e said> without paying its mana cost if it's [a|an] <q kind> spell with mana value <n n> or less . if you don't , <o steps>
+step {"CastFromZone":{"who":"Triggering","what":"$e","free":true}}
+  that [player|opponent] may cast <e obj> without paying its mana cost
+granted {"what":[{"Not":{"Type":"Land"}},"$z"]}
+  a spell from among cards in your graveyard <z say milled>
+milled "MilledThisTurn"
+  that were milled this turn
+ability {"Rule":{"rule":{"MayCast":{"from":"Graveyard","once":true,"play":true,"..":"$w"}}}}
+  once during each of your turns , you may play <w say playable>
+playable {"what":["$z",{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]}]}
+  a land or cast a permanent spell from among <z say arrived>
+origin {"ArrivedFrom":"Library"}
+  your library
+step [{"Search":{"filter":"$g","count":{"min":0,"max":{"Bound":"$d~moved"}},"reveal":true,"as":"$f"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Shuffle":{}}]
+  search your library for up to that many <g single> cards , reveal them , put them into your hand , then shuffle<d known>

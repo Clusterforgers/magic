@@ -49,8 +49,8 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
     ],
 )]
 #[case::a_mode_for_each_opponent(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Modal":{"choose":{"min":1,"max":{"Players":"Opponents"}},"different_players":true,"modes":[{"targets":[{"what":"Opponent"}],"effects":[{"Discard":{"who":{"Target":0},"count":2}}]},{"targets":[{"what":"Opponent"}],"effects":[{"LoseLife":{"who":{"Target":0},"amount":5}}]}]}}]}}"#,
-    "When ~ dies, choose one or more. Each mode must target a different player.\n• Target opponent discards two cards.\n• Target opponent loses 5 life.",
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield","to":"Graveyard"}},"effects":[{"Modal":{"choose":{"min":1,"max":{"Players":"Opponents"}},"different_players":true,"modes":[{"targets":[{"what":"Opponent"}],"effects":[{"Discard":{"who":{"Target":0},"count":2}}]},{"targets":[{"what":"Opponent"}],"effects":[{"LoseLife":{"who":{"Target":0},"amount":5}}]},{"targets":[{"what":"Opponent"}],"effects":[{"Mill":{"who":{"Target":0},"count":4}}]}]}}]}}"#,
+    "When ~ dies, choose one or more. Each mode must target a different player.\n• Target opponent discards two cards.\n• Target opponent loses 5 life.\n• Target opponent mills four cards.",
     &[
         (" Each mode must target a different player.", ""),
         ("one or more", "one"),
@@ -100,6 +100,25 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
         (r#"{"by":"You","from":"Graveyard"}"#, r#"{"by":"You","from":"Hand"}"#),
     ],
 )]
+#[case::a_found_land_becomes_a_creature(
+    r#"{"Spell":{"effects":[{"Search":{"filter":[{"Type":"Land"},{"Supertype":"Basic"}],"as":"found"}},{"Move":{"what":{"Bound":"found"},"to":{"Battlefield":{}},"as":"moved"}},{"Shuffle":{}},{"Continuous":{"affected":{"Bound":"moved"},"mods":[{"SetPT":{"power":4,"toughness":3}},{"AddSubtype":"Insect"},{"AddType":"Creature"},{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]}}"#,
+    "Search your library for a basic land card, put it onto the battlefield, then shuffle. Until end of turn, that land becomes a 4/3 Insect creature with haste. It's still a land.",
+    &[
+        (" It's still a land.", ""),
+        ("still a land", "a land"),
+        ("that land", "that creature"),
+        ("4/3", "3/4"),
+        ("Until end of turn, that", "That"),
+        ("becomes", "is"),
+        ("a basic land", "a land"),
+    ],
+    &[
+        (r#"{"AddType":"Creature"}"#, r#"{"SetTypes":["Creature"]}"#),
+        (r#""duration":"UntilEndOfTurn""#, r#""duration":"Forever""#),
+        (r#""Battlefield":{}"#, r#""Battlefield":{"tapped":true}"#),
+        (r#""power":4"#, r#""power":3"#),
+    ],
+)]
 #[case::a_cost_paid_instead(
     r#"{"Spell":{"effects":[{"If":{"condition":{"CastWith":"Alternative"},"then":[{"Discard":{}}]}},{"Draw":{"count":3}}]}}"#,
     "If the {1}{B} cost was paid, discard a card. Draw three cards.",
@@ -144,18 +163,6 @@ fn czh_shared_parts_and_near_misses(
         (r#""duration":"UntilEndOfTurn""#, r#""duration":"Forever""#),
     ],
 )]
-#[case::an_equip_cost_less_the_power_of_its_target(
-    r#"{"Activated":{"cost":[{"Mana":"{10}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"Attach":{"what":"This","to":{"Target":0}}}]}}"#,
-    "Equip {10}. This ability costs {X} less to activate, where X is the power of the creature it targets.",
-    &[
-        (r#""{10}""#, r#""{9}""#),
-        (r#""mana":"{1}""#, r#""mana":"{2}""#),
-        (r#""stat":"Power""#, r#""stat":"Toughness""#),
-        (r#""change":"Reduce""#, r#""change":"Increase""#),
-        (r#""of":{"Target":0}"#, r#""of":"This""#),
-        (r#""timing":"Sorcery","#, ""),
-    ],
-)]
 fn czh_written_whole_and_near_misses(#[case] json: &str, #[case] text: &str, #[case] data: Swaps) {
     let texts = |json: &str| {
         let ability: Ability = serde_json::from_str(json).unwrap();
@@ -173,5 +180,31 @@ fn czh_written_whole_and_near_misses(#[case] json: &str, #[case] text: &str, #[c
             !texts(&near).iter().any(|one| one == text),
             "written: {near}"
         );
+    }
+}
+
+#[rstest]
+#[case::an_equip_cost_less_the_power_of_its_target(
+    r#"{"Activated":{"cost":[{"Mana":"{10}"},{"Changed":{"change":"Reduce","mana":"{1}","per":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}],"timing":"Sorcery","targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}}],"effects":[{"Attach":{"what":"This","to":{"Target":0}}}]}}"#,
+    "Equip {10}. This ability costs {X} less to activate, where X is the power of the creature it targets.",
+    &[
+        (r#""{10}""#, r#""{9}""#),
+        (r#""mana":"{1}""#, r#""mana":"{2}""#),
+        (r#""stat":"Power""#, r#""stat":"Toughness""#),
+        (r#""change":"Reduce""#, r#""change":"Increase""#),
+        (r#""of":{"Target":0}"#, r#""of":"This""#),
+        (r#""timing":"Sorcery","#, ""),
+    ],
+)]
+fn czh_equip_line_and_near_misses(#[case] json: &str, #[case] text: &str, #[case] data: Swaps) {
+    let line = |json: &str| {
+        let ability: Ability = serde_json::from_str(json).unwrap();
+        crate::compile::equip_line(&[ability]).map(|(line, _)| line)
+    };
+    assert_eq!(line(json).as_deref(), Some(text));
+    for (from, to) in data {
+        let near = json.replacen(from, to, 1);
+        assert_ne!(near, json, "{from}");
+        assert_ne!(line(&near).as_deref(), Some(text), "written: {near}");
     }
 }

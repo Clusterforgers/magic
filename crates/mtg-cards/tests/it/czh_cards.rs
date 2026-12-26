@@ -174,6 +174,69 @@ fn verdict(name: &str, rules: &str) -> Verdict {
 #[case::at_least_none("Mind Grind", r#""XAtLeast":1"#, r#""XAtLeast":2"#)]
 #[case::your_turn_or_not("Prized Amalgam", r#""tapped":true"#, r#""tapped":false"#)]
 #[case::up_to_one_land("Secret Salvage", r#""max":null"#, r#""max":3"#)]
+#[case::creatures_only(
+    "Gideon's Sacrifice",
+    r#"{"Each":[{"ControlledBy":"You"}]}"#,
+    r#"{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#
+)]
+#[case::for_good(
+    "Gideon's Sacrifice",
+    r#""duration":"UntilEndOfTurn""#,
+    r#""duration":"UntilYourNextTurn""#
+)]
+#[case::not_to_you("Heroic Sacrifice", r#""to":"You""#, r#""to":"Opponents""#)]
+#[case::two_targets("Heroic Sacrifice", r#""max":1,"min":0"#, r#""max":2,"min":0"#)]
+#[case::its_own_counters("Heroic Sacrifice", r#""of":"Triggering""#, r#""of":"This""#)]
+#[case::in_a_random_order(
+    "Munda, Ambush Leader",
+    r#""order":"Chosen","place":"Bottom""#,
+    r#""order":"Random","place":"Bottom""#
+)]
+#[case::the_kept_ones(
+    "Munda, Ambush Leader",
+    r#"{"Not":{"Is":{"Bound":"kept2"}}}"#,
+    r#"{"Is":{"Bound":"kept2"}}"#
+)]
+#[case::in_any_order("Nael, Avizoa Aeronaut", r#""order":"Random""#, r#""order":"Chosen""#)]
+#[case::paid_for("Living Lore", r#""free":true,"#, r#""#)]
+#[case::another_type(
+    "Swindler's Scheme",
+    r#"{"SharesType":"Triggering"}"#,
+    r#"{"SharesColor":"Triggering"}"#
+)]
+#[case::you_cast_it("Swindler's Scheme", r#","who":"Triggering""#, r#""#)]
+#[case::you_cast_it_free("Allure of the Unknown", r#","who":{"Bound":"opp"}"#, r#""#)]
+#[case::mana_value_three(
+    "Discover the Impossible",
+    r#""op":"Le","stat":"ManaValue","to":2"#,
+    r#""op":"Le","stat":"ManaValue","to":3"#
+)]
+#[case::a_sorcery(
+    "Discover the Impossible",
+    r#"{"Type":"Instant"}"#,
+    r#"{"Type":"Sorcery"}"#
+)]
+#[case::to_the_graveyard("Discover the Impossible", r#""to":"Hand""#, r#""to":"Graveyard""#)]
+#[case::every_time("Raul, Trouble Shooter", r#""once":true,"#, r#""#)]
+#[case::ever_milled("Raul, Trouble Shooter", r#","MilledThisTurn""#, r#""#)]
+#[case::from_the_hand(
+    "Kagha, Shadow Archdruid",
+    r#"{"ArrivedFrom":"Library"}"#,
+    r#"{"ArrivedFrom":"Hand"}"#
+)]
+#[case::no_lands("Kagha, Shadow Archdruid", r#""play":true,"#, r#""#)]
+#[case::any_turn(
+    "Kagha, Shadow Archdruid",
+    r#""once":true"#,
+    r#""any_turn":true,"once":true"#
+)]
+#[case::not_shown("Rites of Spring", r#""reveal":true"#, r#""reveal":false"#)]
+#[case::one_more(
+    "Rites of Spring",
+    r#""max":{"Bound":"discarded~moved"}"#,
+    r#""max":{"Sum":[{"Bound":"discarded~moved"},1]}"#
+)]
+#[case::any_land("Rites of Spring", r#",{"Supertype":"Basic"}"#, r#""#)]
 fn a_near_miss_does_not_read_back(#[case] name: &str, #[case] from: &str, #[case] to: &str) {
     let rules = rules(name);
     assert_eq!(verdict(name, &rules), Verdict::Accepted, "{name}");
