@@ -171,6 +171,8 @@ pub enum Rule {
     Aside = 53,
     /// Two or three spells that use the mana better than the best single one are cast in its place.
     Pairs = 54,
+    /// A spell that makes mana is judged by the best permanent its mana casts.
+    Rituals = 55,
     /// An ability that costs mana is used as often as the mana allows, not three times a turn.
     Sinks = 56,
     /// What grows as a land enters is cast before the land when the mana is there without it.

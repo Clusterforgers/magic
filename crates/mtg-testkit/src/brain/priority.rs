@@ -763,6 +763,19 @@ fn judge_plays(
         if pays_short_life(engine, &after, search.seat()) {
             continue;
         }
+        // What a spell makes mana for is judged in its place: the mana itself shows in no table.
+        if window == Window::Main
+            && let Some(outcome) = paid_for(search, engine, play, &mut after)
+        {
+            let score = outcome.score + beside(search.settings().careful, seen, window, play);
+            if score > baseline.score + super::knobs::knobs().margin + RITUAL
+                && best.as_ref().is_none_or(|(held, _)| score > *held)
+            {
+                best = Some((score, play.clone()));
+                beyond = None;
+            }
+            continue;
+        }
         let exiled = from_exile(window, engine, &after, search.seat());
         let unchanged = outcome.lasting == baseline.lasting
             || (stands && follows(Rule::SameTable) && alike(engine, &after, search.seat()));
@@ -855,6 +868,57 @@ fn judge_plays(
     }
     let play = best.map_or(PriorityAction::Pass, |(_, play)| play);
     Judged::new(play, !complete)
+}
+
+/// What a spell that makes mana must gain beyond the margin with what its mana casts: two cards are spent, and one
+/// answer meets both.
+const RITUAL: f64 = 1.0;
+
+/// Permanents tried with the mana a spell made.
+const PAID_FOR: usize = 3;
+
+/// The best outcome of casting with the mana `play` made, in the game `after` it, a permanent out of reach before; `None`
+/// when `play` is no spell that made any.
+fn paid_for(
+    search: &mut Search,
+    engine: &Engine,
+    play: &PriorityAction,
+    after: &mut Engine,
+) -> Option<super::sim::Outcome> {
+    let seat = search.seat();
+    let pool = |engine: &Engine| {
+        let player = engine.state().player(seat);
+        player.map_or(0, |player| player.mana().total())
+    };
+    if !matches!(play, PriorityAction::CastSpell(_))
+        || !follows(Rule::Rituals)
+        || pool(after) <= pool(engine)
+    {
+        return None;
+    }
+    let offered = |engine: &Engine| match engine.decision() {
+        Some(asked) if asked.player == seat => match &asked.kind {
+            DecisionKind::Priority(options) => options.castable.clone(),
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    };
+    let before = offered(engine);
+    after.read_all();
+    let seen = Seen::new(after.state(), seat);
+    let mut casts: Vec<ObjectId> = offered(after)
+        .into_iter()
+        .filter(|id| !before.contains(id) && aside::stands_alone(&seen, *id))
+        .collect();
+    casts.sort_by_key(|id| (std::cmp::Reverse(seen.mana_value(*id)), *id));
+    casts
+        .into_iter()
+        .take(PAID_FOR)
+        .filter_map(|id| {
+            let cast = Answer::Priority(PriorityAction::CastSpell(id));
+            search.outcome(after, cast, Horizon::Settle)
+        })
+        .reduce(|best, next| if next.score > best.score { next } else { best })
 }
 
 /// The first spell of the set that uses the mana better than `best` and what fits beside it ([`aside::better_set`]), as far
