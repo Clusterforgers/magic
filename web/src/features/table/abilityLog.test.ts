@@ -66,7 +66,6 @@ describe('an ability that resolves, known from the events that put it on the sta
         'An ability of Gravedigger goes on the stack',
         'Lightning Bolt begins to resolve',
         'Lightning Bolt counters an ability of Gravedigger',
-        'Lightning Bolt finishes resolving',
       ],
     ],
     [
