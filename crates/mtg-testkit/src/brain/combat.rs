@@ -469,7 +469,7 @@ fn unpunished(seen: &Seen<'_>, field: &[Body], attacker: &Body, target: Option<P
 /// planeswalker worth more than their damage turned at it ([`walkers::turned`]) unless it kills a player.
 pub fn quick_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     let attack = open_attack(seen, options);
-    at_prizes(seen, options, attack, |_| true)
+    at_prizes(seen, options, attack)
 }
 
 /// The planeswalkers and battles worth attacking and every permanent, when there are such.
@@ -487,14 +487,8 @@ fn prizes(seen: &Seen<'_>, options: &AttackOptions) -> Option<(Vec<Body>, Vec<Pr
     (!found.is_empty()).then_some((field, found))
 }
 
-/// `attack` with creatures turned at the planeswalkers worth it, unless it kills a player; one it leaves at home joins
-/// while `kept` allows it.
-fn at_prizes(
-    seen: &Seen<'_>,
-    options: &AttackOptions,
-    attack: Attack,
-    kept: impl Fn(&Attack) -> bool,
-) -> Attack {
+/// `attack` with creatures turned at the planeswalkers worth it, unless it kills a player.
+fn at_prizes(seen: &Seen<'_>, options: &AttackOptions, attack: Attack) -> Attack {
     let Some((field, found)) = prizes(seen, options) else {
         return attack;
     };
@@ -502,7 +496,7 @@ fn at_prizes(
         return attack;
     }
     let may = |body: &Body, holder| unpunished(seen, &field, body, Some(holder));
-    walkers::turned(seen, options, &field, &found, attack, may, kept)
+    walkers::turned(seen, options, &field, &found, attack, may)
 }
 
 /// The attack at players read off the battlefield alone: every creature that no untapped defender can block, kill and
@@ -620,13 +614,10 @@ fn at_the_open(seen: &Seen<'_>, options: &AttackOptions, mut attack: Attack) -> 
 }
 
 /// The attack at players that keeps enough creatures home ([`guarded_attack`]), with creatures turned at the
-/// planeswalkers worth it as in [`quick_attack`]; one from home joins as long as the opposing teams' next attacks take
-/// less than half the seat's life.
+/// planeswalkers worth it as in [`quick_attack`].
 pub fn safe_attack(seen: &Seen<'_>, options: &AttackOptions) -> Attack {
     let attack = guarded_attack(seen, options);
-    at_prizes(seen, options, attack, |attack| {
-        2 * crack_back(seen, attack) < seen.life(seen.seat())
-    })
+    at_prizes(seen, options, attack)
 }
 
 /// [`open_attack`] that keeps enough creatures home to survive the opposing teams' next attacks

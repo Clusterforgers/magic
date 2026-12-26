@@ -184,8 +184,6 @@ pub enum Rule {
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
     Guards = 72,
-    /// A creature kept home joins an attack at a planeswalker.
-    Joins = 73,
 }
 }
 

@@ -259,8 +259,8 @@ fn spared(seen: &Seen<'_>, field: &[Body], attack: &Attack, group: &[ObjectId]) 
 }
 
 /// `attack` with the fewest creatures turned at each of `found` that take it out and are worth less at the players,
-/// surely when they can and else unless they are blocked. `may` says which creature may attack into whose blockers; a
-/// creature `attack` leaves at home joins only while `kept` allows it.
+/// surely when they can and else unless they are blocked. `may` says which creature may attack into whose blockers;
+/// those `attack` leaves at home stay there.
 pub fn turned(
     seen: &Seen<'_>,
     options: &AttackOptions,
@@ -268,7 +268,6 @@ pub fn turned(
     found: &[Prize],
     mut attack: Attack,
     may: impl Fn(&Body, PlayerId) -> bool,
-    kept: impl Fn(&Attack) -> bool,
 ) -> Attack {
     for prize in found {
         let busy = |id: ObjectId| {
@@ -280,10 +279,9 @@ pub fn turned(
         let better = [true, false].into_iter().find_map(|sure| {
             let group = group(seen, options, field, prize, sure, free)?;
             let next = sent_at(&attack, &group, prize);
-            let joins = next.len() > attack.len();
             (prize.worth > spared(seen, field, &attack, &group)
-                && options.accepts(&next)
-                && (!joins || (follows(Rule::Joins) && kept(&next))))
+                && next.len() == attack.len()
+                && options.accepts(&next))
             .then_some(next)
         });
         if let Some(next) = better {
