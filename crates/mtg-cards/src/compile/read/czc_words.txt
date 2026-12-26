@@ -1447,7 +1447,7 @@ step {"AddMana":{"mana":{"Fixed":["Colorless"]},"times":"$a"}}
 step [{"Search":{"who":"$p","filter":[],"as":"$x"}},{"Shuffle":{"who":"$p"}},{"Move":{"what":{"Bound":"$x"},"to":{"Library":{"place":"Top"}}}}]
   <p who> searches their library for a card , then shuffles and puts that card on top
 step {"Move":{"to":{"Library":{"place":"Bottom","order":"Random"}},"what":{"Each":[{"Is":"$x:bound"},{"In":"Library"}]}}}
-  that player puts the rest on the bottom of their library in a random order<x known>
+  that player puts the rest on the bottom of their library in a random order<x done revealed>
 clause {"Test":{"left":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"op":"Eq","right":{"Times":{"by":2,"of":{"Quotient":{"of":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"by":2,"up":false}}}}}}
   with an even mana value
 amount {"Difference":[{"Life":"$t"},{"Life":"$u"}]}
@@ -4225,3 +4225,17 @@ origin {"ArrivedFrom":"Library"}
   your library
 step [{"Search":{"filter":"$g","count":{"min":0,"max":{"Bound":"$d~moved"}},"reveal":true,"as":"$f"}},{"Move":{"what":{"Bound":"$f"},"to":"Hand"}},{"Shuffle":{}}]
   search your library for up to that many <g single> cards , reveal them , put them into your hand , then shuffle<d known>
+step [{"Choose":{"from":{"Each":["$g..",{"EnchantableBy":"$t:target"}]},"as":"$x"}},{"Move":{"what":"$t","to":{"BattlefieldAttached":{"to":{"Bound":"$x"},"under":"You"}}}}]
+  put <t obj> onto the battlefield under your control attached to a <g single>
+step [{"Choose":{"from":{"Each":[{"Type":"Planeswalker"},{"ControlledBy":"$p"}]},"count":{"min":0,"max":1},"as":"$w"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"$w"},"selector":[]}},"then":[{"DealDamage":{"to":{"Bound":"$w"},"amount":"$n"}}],"otherwise":[{"DealDamage":{"to":"$p","amount":"$n"}}]}}]
+  ~ deals <n n> damage to <p who> or a planeswalker that player controls
+each {"Tally":{"event":"Entered","who":"EachPlayer","filter":["$rest..",{"ControlledBy":"You"}]}}
+  <rest single> you had enter the battlefield under your control this turn
+step [{"Search":{"filter":["$q..",{"SharesName":"$x:bound"}],"count":{"min":0,"max":1},"as":"$f"}},{"Bind":{"what":{"Bound":"$f"},"as":"$c","adds":true}}]
+  you may search your library for a <q single> card with the same name as <x obj>
+step [{"Search":{"filter":[{"SharesName":"$x:bound"}],"count":{"min":0,"max":1},"as":"$f"}},{"Bind":{"what":{"Bound":"$f"},"as":"$c","adds":true}}]
+  you may search your library for a card with the same name as <x obj>
+step [{"Move":{"what":"$c:bound","to":{"Battlefield":{}}}},{"Shuffle":{}}]
+  put those cards onto the battlefield , then shuffle<c known>
+step [{"Move":{"what":"$c:bound","to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
+  put those cards onto the battlefield tapped , then shuffle<c known>

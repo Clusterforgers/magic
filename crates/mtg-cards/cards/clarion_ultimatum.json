@@ -24,21 +24,18 @@
                   "effects": [
                     {
                       "Search": {
-                        "filter": [
-                          { "SharesName": { "Bound": "perm" } },
-                          { "Not": { "Is": { "Remembered": { "on": "This", "slot": "found" } } } }
-                        ],
+                        "filter": [{ "SharesName": { "Bound": "perm" } }],
                         "count": { "min": 0, "max": 1 },
                         "as": "found_one"
                       }
                     },
-                    { "Remember": { "what": { "Bound": "found_one" }, "slot": "found" } }
+                    { "Bind": { "what": { "Bound": "found_one" }, "as": "cards", "adds": true } }
                   ]
                 }
               },
               {
                 "Move": {
-                  "what": { "Remembered": { "on": "This", "slot": "found" } },
+                  "what": { "Bound": "cards" },
                   "to": { "Battlefield": { "tapped": true } }
                 }
               },

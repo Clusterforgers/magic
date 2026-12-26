@@ -24,7 +24,14 @@
                       "GrantAbility": {
                         "Triggered": {
                           "when": { "Batch": { "DealsDamage": { "source": ["This"] } } },
-                          "effects": [{ "GainLife": { "amount": "Triggering" } }]
+                          "effects": [
+                            {
+                              "GainLife": {
+                                "who": { "ControllerOf": "This" },
+                                "amount": "Triggering"
+                              }
+                            }
+                          ]
                         }
                       }
                     }

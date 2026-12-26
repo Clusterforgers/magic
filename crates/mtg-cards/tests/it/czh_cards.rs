@@ -237,6 +237,72 @@ fn verdict(name: &str, rules: &str) -> Verdict {
     r#""max":{"Sum":[{"Bound":"discarded~moved"},1]}"#
 )]
 #[case::any_land("Rites of Spring", r#",{"Supertype":"Basic"}"#, r#""#)]
+#[case::under_its_owner("Nomad Mythmaker", r#","under":"You""#, r#""#)]
+#[case::any_host("Nomad Mythmaker", r#"{"ControlledBy":"You"},"#, r#""#)]
+#[case::only_the_first_card("Lonis, Cryptozoologist", r#""order":"Random""#, r#""order":"Chosen""#)]
+#[case::the_card_taken(
+    "Lonis, Cryptozoologist",
+    r#""what":{"Each":[{"Is":{"Bound":"top"}}"#,
+    r#""what":{"Each":[{"Is":{"Bound":"card2"}}"#
+)]
+#[case::the_wrong_players_walker(
+    "Curse of the Pierced Heart",
+    r#"{"ControlledBy":"Triggering"}"#,
+    r#"{"ControlledBy":"You"}"#
+)]
+#[case::two_to_the_walker(
+    "Curse of the Pierced Heart",
+    r#""DealDamage":{"amount":1,"to":{"Bound":"card"}}"#,
+    r#""DealDamage":{"amount":2,"to":{"Bound":"card"}}"#
+)]
+#[case::must_be_a_walker(
+    "Curse of the Pierced Heart",
+    r#""max":1,"min":0"#,
+    r#""max":1,"min":1"#
+)]
+#[case::creatures_that_entered(
+    "Emergent Sequence",
+    r#""filter":[{"Type":"Land"},{"ControlledBy":"You"}]"#,
+    r#""filter":[{"Type":"Creature"},{"ControlledBy":"You"}]"#
+)]
+#[case::anyones_lands(
+    "Emergent Sequence",
+    r#""filter":[{"Type":"Land"},{"ControlledBy":"You"}]"#,
+    r#""filter":[{"Type":"Land"}]"#
+)]
+#[case::untapped(
+    "Emergent Sequence",
+    r#"{"Battlefield":{"tapped":true}}"#,
+    r#"{"Battlefield":{}}"#
+)]
+#[case::two_of_each("Doubling Chant", r#""max":1,"min":0"#, r#""max":2,"min":0"#)]
+#[case::must_find("Doubling Chant", r#""max":1,"min":0"#, r#""max":1,"min":1"#)]
+#[case::only_the_last("Doubling Chant", r#"{"Bind":{"adds":true,"#, r#"{"Bind":{"#)]
+#[case::no_shuffle("Doubling Chant", r#",{"Shuffle":{}}"#, r#""#)]
+#[case::untapped_too(
+    "Clarion Ultimatum",
+    r#"{"Battlefield":{"tapped":true}}"#,
+    r#"{"Battlefield":{}}"#
+)]
+#[case::four_chosen("Clarion Ultimatum", r#""max":5,"min":5"#, r#""max":4,"min":4"#)]
+#[case::into_the_hand("Clarion Ultimatum", r#"{"Battlefield":{"tapped":true}}"#, r#""Hand""#)]
+#[case::you_gain("Genju of the Fields", r#","who":{"ControllerOf":"This"}"#, r#""#)]
+#[case::no_land_any_more(
+    "Rampaging Growth",
+    r#"{"AddType":"Creature"}"#,
+    r#"{"SetTypes":["Creature"]}"#
+)]
+#[case::for_good_growth(
+    "Rampaging Growth",
+    r#""duration":"UntilEndOfTurn""#,
+    r#""duration":"Forever""#
+)]
+#[case::until_the_end_of_turn(
+    "Nissa, Worldwaker",
+    r#""duration":"Forever""#,
+    r#""duration":"UntilEndOfTurn""#
+)]
+#[case::no_trample("Nissa, Worldwaker", r#",{"AddKeyword":"Trample"}"#, r#""#)]
 fn a_near_miss_does_not_read_back(#[case] name: &str, #[case] from: &str, #[case] to: &str) {
     let rules = rules(name);
     assert_eq!(verdict(name, &rules), Verdict::Accepted, "{name}");
