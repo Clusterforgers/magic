@@ -56,6 +56,10 @@ pub struct Knobs {
     /// The common-sense rules in play, counted from the first ([`Rule`]); 0 plays without them, as a yardstick
     /// (`main-<level>` of `examples/bot_tournament.rs`).
     pub sense: f64,
+    /// The number of one rule left out though `sense` keeps it, to see what it alone is worth; 0 leaves none out.
+    pub without: f64,
+    /// The number of one rule past those of the common sense (52) that plays alone beside them; 0 plays all.
+    pub only: f64,
 }
 
 /// A rule against plays no person would make, each measured by the detectors of [`crate::sense`]; the knob `sense`
@@ -164,11 +168,23 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// The attack is weighed as a whole ([`super::clash`]): numbers, real evasion, blocks by several, splits.
+    Clash = 80,
+    /// Twenty-one damage of one commander and ten poison counters are deaths a block is made against.
+    OtherDeaths = 81,
+    /// Three creatures block together when that kills and two do not.
+    Triples = 82,
+    /// A creature that regenerates itself for mana the seat has blocks as one that lives.
+    Regrowth = 83,
+    /// An ability or instant for this turn alone is judged by the attack it makes, as a sorcery is.
+    Openers = 84,
 }
 
 /// Whether the current thread plays by `rule`.
 pub fn follows(rule: Rule) -> bool {
-    knobs().sense >= f64::from(rule as u8)
+    let (knobs, number) = (knobs(), f64::from(rule as u8));
+    let alone = knobs.only < 0.5 || number < 53.0 || (knobs.only - number).abs() < 0.5;
+    knobs.sense >= number && (knobs.without - number).abs() > 0.5 && alone
 }
 
 impl Knobs {
@@ -198,6 +214,8 @@ impl Knobs {
         rival: 0.4,
         spread: 0.2,
         sense: 99.0,
+        without: 0.0,
+        only: 0.0,
     };
 
     /// The constants every brain plays with.

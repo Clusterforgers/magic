@@ -699,6 +699,7 @@ pub fn sure_kill(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
         }
     }
     let attack = surplus(seen, options, &field, attack, player);
+    let attack = super::clash::another_kill(seen, options, attack);
     (crack_back(seen, &attack) < seen.life(seen.seat())).then_some(attack)
 }
 
@@ -805,7 +806,11 @@ fn forecast_score(
     for player in &forecast.players {
         let change = life_value(player.life_after) - life_value(player.life);
         if seen.is_teammate(player.player) {
-            if player.lethal || player.life_after <= 0 {
+            if player.lethal
+                || player.life_after <= 0
+                || (follows(Rule::OtherDeaths)
+                    && super::clash::other_death(seen, forecast, player.player))
+            {
                 score -= super::knobs::knobs().lethal_hit;
                 // The less past lethal the better: one more block may be enough.
                 if follows(Rule::Survive) {
@@ -844,10 +849,14 @@ fn scored_blocks(
 ) -> (f64, Blocks) {
     let seen = Seen::new(engine.state(), player);
     let bodies = seen.bodies();
-    let values: BTreeMap<ObjectId, f64> = bodies
+    let mut values: BTreeMap<ObjectId, f64> = bodies
         .iter()
         .map(|body| (body.id, worth_in_fight(&seen, body, &bodies)))
         .collect();
+    // What the seat regenerates once it blocks is not lost.
+    for saved in super::clash::regrown(&seen, &bodies) {
+        values.insert(saved, 0.0);
+    }
     let mut score = |blocks: &Blocks| -> Option<f64> {
         if *budget == 0 || super::clock::stopped() || !options.accepts(blocks) {
             return None;
@@ -897,6 +906,16 @@ fn scored_blocks(
                     {
                         improved = Some((value, candidate));
                     }
+                }
+            }
+        }
+        if improved.is_none() && gangs && follows(Rule::Triples) {
+            for candidate in super::clash::threes(&seen, options, &blocks) {
+                if let Some(value) = score(&candidate)
+                    && value > best + 0.01
+                    && improved.as_ref().is_none_or(|(held, _)| value > *held)
+                {
+                    improved = Some((value, candidate));
                 }
             }
         }
@@ -1000,6 +1019,8 @@ pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack
         all.clone(),
         options.legal_attack(),
     ];
+    let held = candidates[0].clone();
+    candidates.insert(1, super::clash::better_attack(seen, options, held));
     for other in offered
         .iter()
         .copied()
@@ -1116,7 +1137,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     }
     if !search.settings().combat_search {
         let attack = if search.settings().careful {
-            safe_attack(&seen, options)
+            super::clash::better_attack(&seen, options, safe_attack(&seen, options))
         } else {
             quick_attack(&seen, options)
         };
@@ -1137,7 +1158,9 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
         quick_attack(&seen, options),
     ];
     if search.settings().careful {
-        candidates.insert(0, safe_attack(&seen, options));
+        let safe = safe_attack(&seen, options);
+        candidates.insert(0, safe.clone());
+        candidates.insert(0, super::clash::better_attack(&seen, options, safe));
     }
     if search.settings().lookahead {
         for other in offered

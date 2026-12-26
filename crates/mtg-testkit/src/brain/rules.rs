@@ -74,6 +74,22 @@ fn inside(effect: &Effect) -> Vec<&[Effect]> {
     }
 }
 
+/// Whether `effect` lets an attack past its blockers for the turn: it taps, or says who blocks or can't be blocked.
+pub fn clears_the_way(effect: &Effect) -> bool {
+    match effect {
+        Effect::Tap { .. } | Effect::TapOrUntap { .. } => true,
+        Effect::Continuous { mods, .. } => mods.iter().any(|change| {
+            matches!(
+                change,
+                Modification::CantBlock
+                    | Modification::CantBeBlocked
+                    | Modification::CantBeBlockedBy(_)
+            )
+        }),
+        _ => false,
+    }
+}
+
 /// Whether a rule of `card` does what `look` says.
 pub fn card_does(card: &CardDefinition, look: &dyn Fn(&Effect) -> bool) -> bool {
     card.rules.iter().any(|rule| any(rule.effects(), look))
