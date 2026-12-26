@@ -1,7 +1,7 @@
 //! Goal: a payment with a most ("up to three times") and the choice of up to that many modes after it are said by those
 //! rules alone, and so are "its owner's hand", a return under your control, loyalty
 //! abilities at instant speed and a count of two kinds; the forms that leave one of them out are refused.
-use super::czb_toward::{Swaps, refused};
+use super::czb_toward::Swaps;
 use super::*;
 
 #[rstest]
@@ -127,4 +127,32 @@ fn clread27_what_is_left_out_is_refused(
     #[case] rules: Swaps<'_>,
 ) {
     refused(data, clause, words, rules);
+}
+
+/// Whether the clause is one of the wordings of the data.
+fn written(json: &str, clause: &str) -> bool {
+    written_variants(&ability(json))
+        .iter()
+        .any(|wording| same_text(wording, clause))
+}
+
+/// Holds that the clause is written for the data and for no near miss of the two.
+fn refused(data: &str, clause: &str, words: Swaps<'_>, rules: Swaps<'_>) {
+    assert!(written(data, clause), "refused: {clause}");
+    let mut accepted = Vec::new();
+    for (from, to) in words {
+        assert!(clause.contains(from), "{from} is not in: {clause}");
+        let near = clause.replacen(from, to, 1);
+        if written(data, &near) {
+            accepted.push(near);
+        }
+    }
+    for (from, to) in rules {
+        assert!(data.contains(from), "{from} is not in: {data}");
+        let near = data.replacen(from, to, 1);
+        if serde_json::from_str::<Ability>(&near).is_ok() && written(&near, clause) {
+            accepted.push(near);
+        }
+    }
+    assert!(accepted.is_empty(), "accepted: {accepted:#?}");
 }
