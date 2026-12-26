@@ -9,13 +9,43 @@ import type { Asker } from './asking'
 export interface ShownAsker extends Asker {
   /**
    * The card to draw: the source while the view holds it, else the spell or ability on the stack, drawn as the card
-   * the source last was (`identity`) once the source has left its zone.
+   * the source last was (`identity`) once the source has left its zone, else that card alone (`lastSeen`).
    */
   object: ObjectView | undefined
+  /** `object` where the view holds no such object: the card a source last was. */
+  unheld: ObjectView | undefined
   /** The card to light on the board: the source's id. */
   board: ObjectId | undefined
   /** The name on the chip: the server's, else the card's; empty when neither is known. */
   shown: string
+}
+
+/** The id of a card the view does not hold. */
+const NO_OBJECT: ObjectId = -1
+
+/**
+ * The card a source last was, by its name and picture: what asks for a trigger that is not on the stack yet and whose
+ * source has left.
+ */
+function lastSeen(asker: Asker): ObjectView | undefined {
+  if (asker.name === '') return undefined
+  return {
+    id: NO_OBJECT,
+    owner: 0,
+    controller: 0,
+    zone: 'Exile',
+    name: asker.name,
+    mana_cost: null,
+    supertypes: [],
+    types: [],
+    subtypes: [],
+    colors: [],
+    power: null,
+    toughness: null,
+    abilities: [],
+    permanent: null,
+    ...(asker.identity === undefined ? {} : { identity: asker.identity }),
+  }
 }
 
 /** `asker` with the card to draw for it, from its source and its object on the stack as the view holds them. */
@@ -31,10 +61,13 @@ export function shownAsker(
     asker.identity !== undefined
       ? { ...stacked, identity: asker.identity }
       : stacked
-  const object = source ?? lastKnown
+  const held = source ?? lastKnown
+  const unheld = held === undefined ? lastSeen(asker) : undefined
+  const object = held ?? unheld
   return {
     ...asker,
     object,
+    unheld,
     board: source?.id,
     shown: asker.name !== '' ? asker.name : (object?.name ?? ''),
   }

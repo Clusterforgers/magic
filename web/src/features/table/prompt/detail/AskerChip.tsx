@@ -54,7 +54,14 @@ export function AskerChip({ doing }: { doing?: string | undefined } = {}) {
   const asker = useAsker()
   if (asker === null || asker.shown === '') return null
   return (
-    <Chip id={asker.object?.id} board={asker.board} object={asker.object} name={asker.shown} doing={doing} />
+    <Chip
+      id={asker.object?.id}
+      board={asker.board}
+      object={asker.object}
+      unheld={asker.unheld}
+      name={asker.shown}
+      doing={doing}
+    />
   )
 }
 
@@ -67,6 +74,7 @@ function Chip({
   id,
   board,
   object,
+  unheld,
   name,
   words,
   doing,
@@ -74,14 +82,16 @@ function Chip({
   id: number | undefined
   board: number | undefined
   object: ObjectView | undefined
+  /** `object` where the view does not hold it: the preview draws it as it is given. */
+  unheld?: ObjectView | undefined
   /** What is being done with the card, drawn over its name ("Casting", "Plainscycling"). */
   doing?: string | undefined
   name: string
   /** What the chip says in place of the name. */
   words?: string
 }) {
-  // An id the view does not hold previews nothing; -1 is no object.
-  const preview = usePreviewHandlers(id ?? -1)
+  // -1 is no object the view holds: it previews `unheld`, or nothing.
+  const preview = usePreviewHandlers(id ?? -1, undefined, undefined, unheld)
   const light = lightHandlers(board)
   const both =
     id === undefined

@@ -49,6 +49,7 @@ export const MARKS = {
   // What a card is doing.
   tapped: badge('tapped', `${CARD}[data-tapped] [data-slot="card-status"]:has(.sr-only)`),
   status: badge('a state in words or a sign', `${CARD} [data-slot="card-status"]`),
+  news: badge('what is new since your last turn', `${CARD} [data-slot="card-status"][data-tone="quiet"]`),
   sick: badge('summoning sick', `${CARD} [data-slot="card-sick"]`),
   counter: badge('counters', `${CARD} [data-slot="card-counter"]`),
   stat: badge('power and toughness', `${CARD} :is([data-slot="card-pt"], [data-slot="card-loyalty"])`),

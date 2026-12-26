@@ -27,6 +27,7 @@ mod commanders;
 pub mod cost_colors;
 mod costly_mana;
 mod damage;
+pub mod draw_answers;
 #[cfg(test)]
 mod e14a_spend_facts;
 mod encoded;

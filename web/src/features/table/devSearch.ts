@@ -107,6 +107,8 @@ export interface DevSearch {
   phased?: true
   /** `1` offers the viewer "Undo" for a spell, as the server does after a cast, to look at the fullest controls dock. */
   takeback?: true
+  /** Permanents that came, grew and changed hands since the viewer's last turn (`news=1`). */
+  news?: true
   /** A go-back request over the table's passes: `ask` has the viewer asked by the next seat, `wait` has the viewer wait on the others. */
   goback?: 'ask' | 'wait'
   /** The deck lists the server tells (`dev/deckListScene.ts`): every opponent's `public` whole, or `hidden` to its commander. */
@@ -258,6 +260,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
     hides: whole(search.hides),
     watched: whole(search.watched),
     alone: search.alone === true || search.alone === 1 || search.alone === '1' ? true : undefined,
+    news: search.news === true || search.news === 1 || search.news === '1' ? true : undefined,
     takeback: search.takeback === true || search.takeback === 1 || search.takeback === '1' ? true : undefined,
     goback: search.goback === 'ask' || search.goback === 'wait' ? search.goback : undefined,
     decks: search.decks === 'public' || search.decks === 'hidden' ? search.decks : undefined,

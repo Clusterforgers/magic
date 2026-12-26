@@ -1,0 +1,155 @@
+//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
+use std::sync::Arc;
+
+use mtg_cards::CardDefinition;
+use mtg_cards::ability::Ability;
+use mtg_cards::effect::Effect;
+use mtg_cards::refs::{Pred, Ref, Selector};
+use mtg_core::card::CardType;
+use mtg_core::ids::PlayerId;
+use mtg_engine::turn::Step;
+use mtg_protocol::{Stop, StopSide};
+use mtg_testkit::cards::{cost, damage, draw, forest, gain_life, instant};
+use mtg_testkit::windows::asks as reference;
+use mtg_testkit::{Driver, Scenario, ready};
+use rstest::rstest;
+
+use super::{Verdict, verdict};
+use crate::stops::Stops;
+use crate::yields::Yields;
+use Verdict::{Ask, Dwell, Pass};
+
+const ME: PlayerId = PlayerId(1);
+
+/// Every permanent of the card type `kind`.
+fn all(kind: CardType) -> Ref {
+    Ref::Each(Selector(vec![Pred::Type(kind)]))
+}
+
+fn destroy(kind: CardType) -> Effect {
+    Effect::Destroy {
+        what: all(kind),
+        regenerate: true,
+        bind: None,
+    }
+}
+
+fn tap(kind: CardType) -> Effect {
+    Effect::Tap {
+        what: all(kind),
+        bind: None,
+    }
+}
+
+fn exile(kind: CardType) -> Effect {
+    Effect::Exile {
+        what: all(kind),
+        bind: None,
+        duration: None,
+    }
+}
+
+/// A free instant with these effects.
+fn spell(effects: Vec<Effect>) -> Arc<CardDefinition> {
+    let card = CardDefinition::new("Foe Spell")
+        .with_type(CardType::Instant)
+        .with_mana_cost(cost(0, &[]));
+    Arc::new(card.with_rules(Ability::Spell {
+        targets: Vec::new(),
+        effects,
+    }))
+}
+
+/// What the table does with the pending decision of a seat with these stops, after the reference rule said the same of a
+/// seat without any.
+fn judged(driver: &Driver, stops: &Stops) -> Verdict {
+    let decision = driver.decision().unwrap();
+    let seats = driver.state().players().len();
+    let of = |stops: &Stops| verdict(decision, stops, &mut Yields::new(seats), driver.state());
+    let bare = of(&Stops::new(seats));
+    assert_eq!(bare == Ask, reference(driver.state(), decision));
+    of(stops)
+}
+
+/// Seat 1 has a Mind Stone and a Forest and no card, and seat 0 casts a spell with `effects`.
+fn answering(effects: Vec<Effect>) -> Driver {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .hand(0, [spell(effects)])
+            .library(0, [forest(), forest()])
+            .library(1, [forest(), forest()])
+            .battlefield(1, [ready(mind_stone()), ready(forest())]),
+    )
+    .unwrap();
+    driver.cast("Foe Spell").unwrap();
+    driver.pass().unwrap();
+    assert_eq!(driver.decision().unwrap().player, ME);
+    driver
+}
+
+fn mind_stone() -> Arc<CardDefinition> {
+    mtg_testkit::corpus::card("Mind Stone").unwrap()
+}
+
+#[rstest]
+#[case::nothing_to_do_with_it(vec![gain_life(3)], Dwell)]
+#[case::damage_it_survives(vec![damage(Ref::Opponents, 3)], Dwell)]
+#[case::damage_that_ends_its_game(vec![damage(Ref::Opponents, 40)], Ask)]
+#[case::other_permanents_destroyed(vec![destroy(CardType::Creature)], Dwell)]
+#[case::the_source_destroyed(vec![destroy(CardType::Artifact)], Ask)]
+#[case::the_source_exiled(vec![exile(CardType::Artifact)], Ask)]
+#[case::the_source_tapped(vec![tap(CardType::Artifact)], Ask)]
+#[case::the_mana_destroyed(vec![destroy(CardType::Land)], Ask)]
+#[case::the_mana_tapped(vec![tap(CardType::Land)], Ask)]
+#[case::an_outcome_that_is_open(vec![draw(1)], Ask)]
+fn a_draw_that_waits_is_no_reason_to_ask_and_one_that_is_lost_is(
+    #[case] effects: Vec<Effect>,
+    #[case] expected: Verdict,
+) {
+    let driver = answering(effects);
+    assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+#[test]
+fn a_stop_of_the_seat_asks_it_whatever_its_answers_are() {
+    let driver = answering(vec![gain_life(3)]);
+    let mut stops = Stops::new(2);
+    let stop = Stop {
+        side: StopSide::Opponent,
+        step: Step::Main1,
+        keep: true,
+    };
+    stops.set(ME, stop).unwrap();
+    assert_eq!(judged(&driver, &stops), Ask);
+}
+
+/// The end step of `active` among three seats, seat 1 with a Mind Stone it can pay for unless `tapped_out`.
+#[rstest]
+#[case::before_its_own_turn(0, 0, false, Ask)]
+#[case::before_the_turn_of_another(2, 0, false, Pass)]
+#[case::with_a_card_in_hand(0, 1, false, Pass)]
+#[case::with_no_mana_for_it(0, 0, true, Pass)]
+fn the_last_moment_to_draw_asks_a_seat_with_an_empty_hand(
+    #[case] active: usize,
+    #[case] hand: usize,
+    #[case] tapped_out: bool,
+    #[case] expected: Verdict,
+) {
+    let mut board = vec![ready(mind_stone())];
+    if !tapped_out {
+        board.push(ready(forest()));
+    }
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .at(3, active, Step::End)
+            .hand(1, vec![instant("Dear", 9, &[]); hand])
+            .battlefield(1, board),
+    )
+    .unwrap();
+    while driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
+    assert_eq!(driver.state().turn().step(), Step::End);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
+}
