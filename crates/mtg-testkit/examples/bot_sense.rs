@@ -2,7 +2,7 @@
 //! <pod|duel|giant|precon> <normal|hard|veryhard> [games] [first seed] [threads]` plays the tables and prints each slip's
 //! count per 100 games, by count times harm, with where to find it. `SHOW=n` lists up to n findings of each slip (3),
 //! `ONLY=<slip>` lists that slip alone, `TRACE=<seed>` prints the whole game of that seed (`EVENTS=1` with its events), `SENSE=n` plays the policy
-//! without the common-sense rules (`Knobs::sense`). `precon` deals the Commander precons of the local card data
+//! without the common-sense rules (`Knobs::sense`), `WITHOUT=70` without that rule alone. `precon` deals the Commander precons of the local card data
 //! (`MTG_CACHE_DIR`), each once a round (`DECK=<name>/<name>` seats those in turn), and adds a line per precon; `LOG=<dir>` writes each game there as a player
 //! would retell it. The seats are asked at the windows of a live table; `WINDOWS=all` asks them at
 //! every priority and tells what they play where a live table does not ask.
@@ -322,6 +322,8 @@ fn main() {
                     let mut knobs = Knobs::TUNED;
                     knobs.sense =
                         std::env::var("SENSE").map_or(knobs.sense, |s| s.parse().unwrap());
+                    knobs.without =
+                        std::env::var("WITHOUT").map_or(0.0, |s| config::left_out(s.parse().unwrap()));
                     let mut brains: Vec<Box<dyn SeatBrain>> = (0..seats)
                         .map(|at| {
                             let seat = PlayerId::from_index(at);
