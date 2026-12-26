@@ -884,13 +884,10 @@ fn forecast_score(
             .is_some_and(|p| seen.is_teammate(p));
         score += if ours { -value } else { value };
     }
-    if follows(Rule::Walkers) && !forecast.attacked.is_empty() {
+    if follows(Rule::Guards) && !forecast.attacked.is_empty() {
         let field = seen.bodies();
         for hit in forecast.attacked.iter().filter(|hit| hit.damage > 0) {
-            let cost = walkers::damage_cost(seen, &field, hit.object, hit.damage, hit.dies);
-            let holder = defending_player(seen.state(), AttackTarget::Planeswalker(hit.object));
-            let ours = holder.is_some_and(|holder| seen.is_teammate(holder));
-            score += if ours { -cost } else { cost };
+            score += walkers::damage_gain(seen, &field, hit.object, hit.damage, hit.dies);
         }
     }
     for player in &forecast.players {

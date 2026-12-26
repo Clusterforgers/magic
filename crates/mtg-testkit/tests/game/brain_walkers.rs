@@ -11,7 +11,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::{Engine, PresetPermanent};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::combat::{attack_candidates, quick_attack, safe_attack};
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, Rule, with_knobs};
 use mtg_testkit::brain::{Level, Seen, brain};
 use mtg_testkit::cards::{creature, forest};
 use mtg_testkit::corpus::card;
@@ -69,10 +69,10 @@ fn split(attack: &Attack) -> (usize, usize) {
     (permanents, attack.len() - permanents)
 }
 
-/// The policy without the rule for planeswalkers.
-fn before() -> Knobs {
+/// The policy without `rule`.
+fn without(rule: Rule) -> Knobs {
     let mut knobs = Knobs::TUNED;
-    knobs.without = 70.0;
+    knobs.without = f64::from(rule as u8);
     knobs
 }
 
@@ -94,7 +94,7 @@ fn the_fewest_creatures_take_a_planeswalker_out(
     #[values(1, 2, 3)] size: i32,
     #[values(1, 2, 4)] count: usize,
 ) {
-    let theirs = vec![walker("Jace Beleren", loyalty)];
+    let theirs = vec![walker("Sarkhan the Masterless", loyalty)];
     let engine = table(seats, 40, bears("Ours", count, size), theirs)
         .build()
         .unwrap();
@@ -119,15 +119,34 @@ fn the_fewest_creatures_take_a_planeswalker_out(
 fn every_level_attacks_a_planeswalker_nobody_guards(
     #[values(Level::Normal, Level::Hard)] level: Level,
     #[values(2, 4)] seats: usize,
-    #[values("Jace Beleren", "Garruk Wildspeaker")] name: &str,
+    #[values("Sarkhan the Masterless", "Vivien Reid")] name: &str,
 ) {
     let engine = table(seats, 40, bears("Ours", 3, 2), vec![walker(name, 3)])
         .build()
         .unwrap();
     let (at_walker, _) = split(&declared(&engine, level));
     assert!(at_walker >= 2, "{at_walker} creatures at {name}");
-    let old = with_knobs(before(), || declared(&engine, level));
+    let old = with_knobs(without(Rule::Walkers), || declared(&engine, level));
     assert_eq!(split(&old).0, 0, "the rule does nothing here");
+}
+
+#[rstest]
+// Alone against its controller the seat keeps all it gains.
+#[case::duel(2, "Jace Beleren", 2)]
+// With others at the table they gain as much, so a small one is not worth the damage and a big one still is.
+#[case::pod(4, "Jace Beleren", 0)]
+#[case::pod_big(4, "Sarkhan the Masterless", 2)]
+fn a_planeswalker_is_worth_a_share_at_a_table_of_several(
+    #[case] seats: usize,
+    #[case] name: &str,
+    #[case] wanted: usize,
+) {
+    let engine = table(seats, 40, bears("Ours", 3, 3), vec![walker(name, 4)])
+        .build()
+        .unwrap();
+    let seen = Seen::new(engine.state(), pid(0));
+    let attack = quick_attack(&seen, &options(&engine));
+    assert_eq!(split(&attack), (wanted, 3 - wanted));
 }
 
 #[rstest]
@@ -273,7 +292,7 @@ fn a_creature_blocks_for_its_planeswalker(
     #[values(true, false)] rule: bool,
 ) {
     let mut theirs = vec![ready(creature("Theirs", 2, &[], 1, toughness))];
-    theirs.push(walker("Jace Beleren", loyalty));
+    theirs.push(walker("Garruk Wildspeaker", loyalty));
     let engine = table(2, 40, bears("Ours", 1, 3), theirs).build().unwrap();
     let mut driver = Driver::new(engine).unwrap();
     let sent = options(driver.engine()).attackers[0].clone();
@@ -289,7 +308,11 @@ fn a_creature_blocks_for_its_planeswalker(
         driver.answer_passively().unwrap();
     }
     let decision = driver.decision().unwrap().clone();
-    let knobs = if rule { Knobs::TUNED } else { before() };
+    let knobs = if rule {
+        Knobs::TUNED
+    } else {
+        without(Rule::Guards)
+    };
     let answer = with_knobs(knobs, || {
         brain(level, 11, pid(1), false).choose(&decision, Some(driver.engine()))
     });

@@ -39,6 +39,8 @@ Positions are in `suite/clash.rs` (theme `Combat`); the failing levels are those
 | 18 | Exert, enlist and bands | A | `HeuristicBot` never declares `Answer::DeclareExerting` | `exert_for_the_second_combat` | N H V |
 | 19 | The block that saves the seat in a wide combat | C | `plan_blocks`: 40 forecasts are used up before every attacker is met | `the_budget_alone_does_not_meet_a_wide_attack` (`tests/game/brain_clash.rs`) / – | N |
 
+Gap 10 against the finder's "blocks an infect creature at nine poison" (`gap_positions` of `bt-miss`), which every level from Normal passes: there a 1/1 blocks a 1/1, an even trade the bots make at any poison. In `block_the_tenth_poison` the only blocker is a 5/1 flyer worth far more than the attacker, so the block is right only because the tenth counter kills. That the counter kills is what is overlooked.
+
 Read and found played: the swap of a ninja for an unblocked attacker (`the_ninja_comes_in`), crewing, animated lands and equipment moved before combat (`crew_the_copter_and_attack`, `animate_the_manland_and_attack`, `equip_before_combat`).
 
 ## How often, and what it is worth
