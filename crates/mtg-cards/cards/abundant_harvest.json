@@ -1,0 +1,57 @@
+{
+  "oracle_id": "34841228-31ac-48ac-b6d6-486b5e1e07dd",
+  "name": "Abundant Harvest",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Abundant Harvest",
+      "oracle_fingerprint": "50a24bdbb440e5872fad74acffcaadb2",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "ChooseValue": { "kind": { "Options": ["land", "nonland"] }, "as": "kind" } },
+              {
+                "If": {
+                  "condition": { "ChosenWord": { "name": "kind", "word": "land" } },
+                  "then": [
+                    {
+                      "RevealUntil": {
+                        "filter": [{ "Type": "Land" }],
+                        "as": "found",
+                        "revealed_as": "revealed"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+                    {
+                      "Move": {
+                        "what": { "Bound": "revealed" },
+                        "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                      }
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "RevealUntil": {
+                        "filter": [{ "Not": { "Type": "Land" } }],
+                        "as": "found",
+                        "revealed_as": "revealed"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+                    {
+                      "Move": {
+                        "what": { "Bound": "revealed" },
+                        "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

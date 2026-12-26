@@ -1,0 +1,52 @@
+{
+  "oracle_id": "b368121b-9984-4a01-8d35-d1e4a8a87539",
+  "name": "Planar Genesis",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Planar Genesis",
+      "oracle_fingerprint": "671b9d9e488d36eec07ddccc75730793",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              { "LookAtTop": { "count": 4, "as": "top" } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }, { "Type": "Land" }]
+                  },
+                  "count": { "min": 0, "max": 1 },
+                  "as": "land"
+                }
+              },
+              {
+                "Move": { "what": { "Bound": "land" }, "to": { "Battlefield": { "tapped": true } } }
+              },
+              {
+                "If": {
+                  "condition": { "Not": "Performed" },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
+                        "as": "kept"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "kept" }, "to": "Hand" } }
+                  ]
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Bound": "top" },
+                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

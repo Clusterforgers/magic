@@ -19,34 +19,33 @@
                     { "ControlledBy": "You" }
                   ]
                 },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Count": [
-                      { "Type": "Artifact" },
-                      { "Not": { "Type": "Creature" } },
-                      { "ControlledBy": "You" }
-                    ]
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
-                  "mods": [{ "SetPT": { "power": 3, "toughness": 3 } }, { "AddType": "Creature" }],
+                  "mods": [{ "AddType": "Creature" }, { "SetPT": { "power": 3, "toughness": 3 } }],
                   "duration": "Forever"
                 }
               },
               {
-                "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "End" } },
+                "RepeatEach": {
+                  "over": { "Target": 0 },
+                  "as": "pumped",
                   "effects": [
                     {
-                      "Sacrifice": {
-                        "filter": [{ "Is": { "Target": 0 } }],
-                        "count": { "Count": [{ "Is": { "Target": 0 } }] }
+                      "DelayedTrigger": {
+                        "when": { "StepBegins": { "step": "End" } },
+                        "effects": [
+                          {
+                            "Sacrifice": {
+                              "filter": [{ "Is": { "Bound": "pumped" } }],
+                              "count": { "Count": [{ "Is": { "Bound": "pumped" } }] }
+                            }
+                          }
+                        ]
                       }
                     }
                   ]

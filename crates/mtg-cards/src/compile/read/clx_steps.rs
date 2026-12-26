@@ -2,6 +2,8 @@
 //! ...", "you may ...", "for each ...", "at the beginning of the next end step ..."). What a condition or a choice covers
 //! has to show in the words: a later sentence is inside only when it names something that began there.
 
+use std::rc::Rc;
+
 use serde_json::{Value, json};
 
 use super::clx_groups::{counter, owner_in};
@@ -354,6 +356,7 @@ impl Script<'_> {
             for on in self.steps(&two, place) {
                 found.push((1, Self::told(&effects[..1], on)));
             }
+            found.extend(self.worded_steps(effects, place));
             return found;
         }
         found.extend(self.once_more(effects, place));
@@ -977,8 +980,13 @@ impl Script<'_> {
             "once_ever",
             "all_if",
             "different_players",
+            "mode_costs",
         ];
+        let priced = super::czh_modes::priced_marks(body);
         if Self::fields(body, &known).is_none()
+            || (body.get("mode_costs").is_some() && priced.is_none())
+            || (priced.is_some()
+                && Self::fields(body, &["modes", "choose", "mode_costs"]).is_none())
             || !self.targets.is_empty()
             || !place.owed.is_empty()
         {
@@ -987,22 +995,34 @@ impl Script<'_> {
         let plain = (0..modes.len())
             .map(|at| json!({ "effects": [{ "GainLife": { "amount": 31 + at } }] }));
         frame["modes"] = plain.collect();
-        let mut ends: Vec<Place> = self.more_modes(body, place);
+        let mut ends: Vec<Place> = match &priced {
+            Some((header, _)) => self.lit(place, header).into_iter().collect(),
+            None => self.more_modes(body, place),
+        };
         let apart = frame.get("different_players") == Some(&json!(true));
         if let Some(fields) = frame.as_object_mut() {
             fields.remove("different_players");
         }
         // Each mode has one player to aim at when they must be different ones.
-        let aimed = modes.iter().all(|mode| {
-            matches!(list(mode, "targets"), [one] if one["what"] == "Player" && one.get("bounds").is_none())
-        });
-        if apart && !aimed {
+        let aimed = |at: &str| {
+            modes.iter().all(|mode| {
+                matches!(list(mode, "targets"), [one] if one["what"] == at && one.get("bounds").is_none())
+            })
+        };
+        if apart && !aimed("Player") && !aimed("Opponent") {
             return Vec::new();
         }
-        for words in self
-            .leaf(&json!({ "Spell": { "effects": [{ "Modal": frame }] } }))
-            .iter()
+        // Different opponents to aim at are no more than there are, whatever the most may be.
+        if apart && aimed("Opponent") && body["choose"]["max"] == json!({ "Players": "Opponents" })
         {
+            frame["choose"]["max"] = json!(modes.len());
+        }
+        let headers = if priced.is_some() {
+            Rc::default()
+        } else {
+            self.leaf(&json!({ "Spell": { "effects": [{ "Modal": frame }] } }))
+        };
+        for words in headers.iter() {
             let head = words.iter().position(|word| word == "•").unwrap_or(0);
             let mut said = words[..head].join(" ");
             if apart {
@@ -1021,32 +1041,8 @@ impl Script<'_> {
             if Self::fields(mode, &["label", "targets", "effects"]).is_none() {
                 return Vec::new();
             }
-            let mut next: Vec<Place> = Vec::new();
-            for end in &ends {
-                let marks: &[&str] = if index == 0 {
-                    &["•"]
-                } else {
-                    &[". •", "•"]
-                };
-                for on in marks.iter().filter_map(|mark| self.lit(end, mark)) {
-                    let on = match mode.get("label").and_then(Value::as_str) {
-                        Some(label) => self.lit(&on, &format!("{} —", words_of(label).join(" "))),
-                        None => Some(on),
-                    };
-                    let Some(on) = on else { continue };
-                    let start = Place {
-                        said: place.said.clone(),
-                        x: place.x.clone(),
-                        ..Place::start(on.at)
-                    };
-                    for on in self.body(mode, &start) {
-                        if !next.iter().any(|known| known.at == on.at) {
-                            next.push(on);
-                        }
-                    }
-                }
-            }
-            ends = next;
+            let own = priced.as_ref().and_then(|(_, marks)| marks.get(index));
+            ends = self.one_mode(mode, (index, own), &ends, place);
         }
         ends.into_iter()
             .map(|on| Place {
@@ -1055,6 +1051,45 @@ impl Script<'_> {
                 ..place.clone()
             })
             .collect()
+    }
+
+    /// The line of one mode after each of `ends`: its mark (its `own` one with a cost), its name and what it does.
+    fn one_mode(
+        &self,
+        mode: &Value,
+        (index, own): (usize, Option<&String>),
+        ends: &[Place],
+        place: &Place,
+    ) -> Vec<Place> {
+        let mark = own.map_or("•", String::as_str);
+        let marks = if index == 0 {
+            vec![mark.to_owned()]
+        } else {
+            vec![format!(". {mark}"), mark.to_owned()]
+        };
+        let label = mode.get("label").filter(|_| own.is_none());
+        let mut next: Vec<Place> = Vec::new();
+        for on in ends
+            .iter()
+            .flat_map(|end| marks.iter().filter_map(|mark| self.lit(end, mark)))
+        {
+            let on = match label.and_then(Value::as_str) {
+                Some(label) => self.lit(&on, &format!("{} —", words_of(label).join(" "))),
+                None => Some(on),
+            };
+            let Some(on) = on else { continue };
+            let start = Place {
+                said: place.said.clone(),
+                x: place.x.clone(),
+                ..Place::start(on.at)
+            };
+            for on in self.body(mode, &start) {
+                if !next.iter().any(|known| known.at == on.at) {
+                    next.push(on);
+                }
+            }
+        }
+        next
     }
 
     /// "Choose one. If this spell was kicked, choose any number instead.": the header of modes with more in one case.

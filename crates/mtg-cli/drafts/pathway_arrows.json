@@ -21,21 +21,16 @@
                       {
                         "If": {
                           "condition": {
-                            "Compare": { "left": "DamageDealtThisWay", "op": "Ge", "right": 1 }
-                          },
-                          "then": [
-                            {
-                              "Tap": {
-                                "what": {
-                                  "Each": [
-                                    { "Type": "Creature" },
-                                    { "Is": { "Target": 0 } },
-                                    "Colorless"
-                                  ]
-                                }
+                            "All": [
+                              {
+                                "Matches": { "subject": { "Target": 0 }, "selector": ["Colorless"] }
+                              },
+                              {
+                                "Compare": { "left": "DamageDealtThisWay", "op": "Gt", "right": 0 }
                               }
-                            }
-                          ]
+                            ]
+                          },
+                          "then": [{ "Tap": { "what": { "Target": 0 } } }]
                         }
                       }
                     ]

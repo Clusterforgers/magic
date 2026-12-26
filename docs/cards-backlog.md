@@ -264,8 +264,13 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (czg2) Uphill Battle is held by a selector for creatures *played* by a player, which counts creatures cast and lands put down alike
 - [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
+- [ ] (czh1) Scheming Fence takes the activated abilities of the chosen permanent without its loyalty abilities: `GainAbilitiesOf` says which abilities it leaves out
+- [ ] (czh2) The token of Hofri Ghostforge has the ability that returns the exiled card itself, so that a copy of the token has it and a token without abilities does not
+- [ ] (czh4) A creature chosen to put an Aura or Equipment on (Reins of the Vinesteed, Storm Herald) is one it can be attached to (`EnchantableBy`); the validator asks for it
+- [ ] (czh5) A row of `czc_words.txt` asks who controls a target it does not name itself: "It doesn't untap during your next untap step." (Samite Alchemist) is said of a creature you control
+- [ ] (czh6) 373 drafts stop at words that other cards print too: rows of shared words can prove them, 1,003 others stand on words of their own (czh3)
+- [ ] (czh3) Drafts whose clause stops at words no other card prints (`research/writers-12-alone.tsv`: draft, clause, the words): a player reads them, a writer proves nothing
 - [ ] (czf3) 26 rows at the end of `czc_words.txt` are parts of a sentence whose words stand on one card, drafts counted: they share their words with other cards or go
-- [ ] (czf2) Mirror Golem has protection from each card type of the exiled card, not from creatures alone
 - [ ] (cze5) `cargo test -p mtg-cards --test it --lib --no-run` builds under 12 GB: the two test builds side by side pass it, one after the other they do not
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (clx3) Small wordings the walk has no words for: a count of what a step did "this way" (Declaration in Stone), "cast the exiled card" of the card a step exiled (Duelist's Flame), three kinds of target joined with "and" (Will Kenrith), an ability word with a dash in the name of its card (ED-E, Lonesome Eyebot)

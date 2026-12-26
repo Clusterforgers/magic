@@ -1,0 +1,64 @@
+{
+  "oracle_id": "0eff910a-712d-4652-8b3b-9eddf63eb891",
+  "name": "Founding the Third Path",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Founding the Third Path",
+      "oracle_fingerprint": "96c2b00bc43819d6459b799c11b08eae",
+      "abilities": [
+        { "Keyword": "ReadAhead" },
+        {
+          "Triggered": {
+            "when": { "Chapter": { "number": 1 } },
+            "effects": [
+              {
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                  "free": true,
+                  "spell": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    {
+                      "AnyOf": [
+                        { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 1 } },
+                        { "Compare": { "stat": "ManaValue", "op": "Eq", "to": 2 } }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Chapter": { "number": 2 } },
+            "targets": [{ "what": "Player" }],
+            "effects": [{ "Mill": { "who": { "Target": 0 }, "count": 4 } }]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Chapter": { "number": 3 } },
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    { "OwnedBy": "You" },
+                    { "In": "Graveyard" }
+                  ]
+                }
+              }
+            ],
+            "effects": [
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+              { "CopyCard": { "what": { "Bound": "exiled" }, "as": "copy2" } },
+              { "CastFromZone": { "what": { "Bound": "copy2" } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

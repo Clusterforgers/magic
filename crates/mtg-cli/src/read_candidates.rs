@@ -174,7 +174,7 @@ mod tests {
     use super::*;
 
     const SAURON: &str = include_str!("../drafts/sauron_dino_devotee.json");
-    const AETHER: &str = include_str!("../drafts/aether_web.json");
+    const DEVOURING: &str = include_str!("../drafts/bag_of_devouring.json");
     const MARKED: &str = r#"{"source": "forge", "oracle_matches": true, "differs": true}"#;
 
     fn printed(record: &str) -> PrintedCard {
@@ -187,15 +187,21 @@ mod tests {
     fn a_wording_only_draft_is_a_candidate_and_a_dropped_clause_a_miss() {
         let cards = [
             printed(include_str!("../drafts/fixtures/sauron_dino_devotee.json")),
-            printed(include_str!("../drafts/fixtures/aether_web.json")),
+            printed(include_str!("../drafts/fixtures/bag_of_devouring.json")),
         ];
-        let files = [("aether_web", AETHER), ("sauron_dino_devotee", SAURON)];
-        let meta = [("aether_web", MARKED), ("sauron_dino_devotee", MARKED)];
+        let files = [
+            ("bag_of_devouring", DEVOURING),
+            ("sauron_dino_devotee", SAURON),
+        ];
+        let meta = [
+            ("bag_of_devouring", MARKED),
+            ("sauron_dino_devotee", MARKED),
+        ];
         let judged = judge(&files, &meta, &mtg_engine::caps(), &cards).unwrap();
         assert_eq!(judged.len(), 2);
-        let (aether, sauron) = (&judged[0], &judged[1]);
-        assert_eq!(aether.candidate, None);
-        assert_eq!(aether.misses.len(), 1);
+        let (bag, sauron) = (&judged[0], &judged[1]);
+        assert_eq!(bag.candidate, None);
+        assert_eq!(bag.misses.len(), 1);
         let clauses = sauron.candidate.as_ref().unwrap();
         assert_eq!(
             clauses[0].rules,

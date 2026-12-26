@@ -35,18 +35,18 @@
               },
               {
                 "DelayedTrigger": {
+                  "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+                  "this_turn": true,
+                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Target": 0 } }] } }]
+                }
+              },
+              {
+                "DelayedTrigger": {
                   "when": {
                     "ZoneChange": { "what": [{ "Is": { "Target": 0 } }], "from": "Battlefield" }
                   },
                   "this_turn": true,
                   "effects": [{ "Sacrifice": { "filter": ["This"] } }]
-                }
-              },
-              {
-                "DelayedTrigger": {
-                  "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
-                  "this_turn": true,
-                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Target": 0 } }] } }]
                 }
               }
             ]

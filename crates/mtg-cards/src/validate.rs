@@ -472,6 +472,9 @@ struct Walker<'a> {
     path: Vec<String>,
     scope: Scope,
     has_kicker: bool,
+    /// The card may be cast for a cost of its own named `Alternative`: what `CastWith` that way asks for. A `FreeCast`
+    /// with a cost is another way.
+    czh_has_alternative: bool,
     /// The effects under the walk are those of a trigger on the source leaving the battlefield: nothing is attached by then.
     mp5_left: bool,
     /// The card has a Devour keyword: what `Amount::Devoured` reads.
@@ -567,6 +570,7 @@ impl<'a> Walker<'a> {
             path: Vec::new(),
             scope: Scope::default(),
             has_kicker: false,
+            czh_has_alternative: false,
             mp5_left: false,
             w7e_has_devour: false,
             kickers: Vec::new(),
@@ -2151,7 +2155,14 @@ impl<'a> Walker<'a> {
             Condition::Kicked | Condition::KickedWith(_) | Condition::AdditionalCostPaid => {
                 self.paid_condition(condition);
             }
-            Condition::CastWith(_) => self.uses("Condition", "CastWith"),
+            Condition::CastWith(way) => {
+                self.uses("Condition", "CastWith");
+                if *way == CastWay::Alternative && !self.czh_has_alternative {
+                    self.problem(
+                        "`CastWith` `Alternative` needs an `AltCast` of that way on the card",
+                    );
+                }
+            }
             Condition::R7018WouldDestroy { spell, what } => {
                 self.uses("Condition", "R7018WouldDestroy");
                 self.at("spell", |w| w.reference(spell, Kind::Object));
@@ -9693,6 +9704,15 @@ fn walk<'a>(card: &Card, tokens: &'a BTreeSet<String>) -> Walker<'a> {
     walker.has_kicker = card
         .abilities()
         .any(|(_, a)| matches!(a, Ability::Keyword(k) if k.is_kicker()));
+    walker.czh_has_alternative = card.abilities().any(|(_, a)| {
+        matches!(
+            a,
+            Ability::AltCast {
+                way: CastWay::Alternative,
+                ..
+            }
+        )
+    });
     walker.kickers = card
         .abilities()
         .filter_map(|(_, a)| match a {
@@ -11567,6 +11587,10 @@ mod tests {
     #[case::divided_without_division(
         r#"{"Spell":{"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":"Divided"}}]}}"#,
         "`Divided` needs a target specification with `divide`"
+    )]
+    #[case::czh_a_cost_paid_the_card_does_not_offer(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CastWith":"Alternative"},"then":[{"Draw":{}}]}}]}}"#,
+        "needs an `AltCast` of that way"
     )]
     #[case::kicked_without_kicker(
         r#"{"Spell":{"effects":[{"If":{"condition":"Kicked","then":[{"Draw":{}}]}}]}}"#,

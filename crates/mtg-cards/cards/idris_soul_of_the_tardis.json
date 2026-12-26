@@ -28,7 +28,11 @@
           "Static": {
             "affected": "This",
             "mods": [
-              { "GainAbilitiesOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
+              {
+                "R6702GainActivatedAndTriggeredOf": {
+                  "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }]
+                }
+              },
               {
                 "ModifyPT": {
                   "power": {

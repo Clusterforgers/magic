@@ -1,7 +1,7 @@
 {
   "oracle_id": "09ab1278-811f-4b97-bd34-7493d6e081e9",
   "name": "Karn, Living Legacy",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Karn, Living Legacy",
@@ -14,9 +14,28 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 132, "end": 318 }
+          "Loyalty": {
+            "cost": { "Minus": 1 },
+            "effects": [
+              { "ChooseValue": { "kind": { "Number": [0, 99] }, "as": "amount" } },
+              {
+                "Pay": {
+                  "cost": "{1}",
+                  "times": { "ChosenAs": "amount" },
+                  "paid": [
+                    { "LookAtTop": { "count": { "ChosenAs": "amount" }, "as": "top" } },
+                    { "Choose": { "from": { "Bound": "top" }, "as": "kept", "rest_as": "rest" } },
+                    { "Move": { "what": { "Bound": "kept" }, "to": "Hand" } },
+                    {
+                      "Move": {
+                        "what": { "Bound": "rest" },
+                        "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {

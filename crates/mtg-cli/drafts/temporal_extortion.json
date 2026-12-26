@@ -27,7 +27,7 @@
                             }
                           }
                         ],
-                        "paid": [{ "Counter": { "what": "This" } }]
+                        "paid": [{ "Counter": { "what": "Triggering" } }]
                       }
                     }
                   ]

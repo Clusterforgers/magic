@@ -13,41 +13,48 @@
             "by": {
               "Instead": [
                 {
-                  "OneOf": {
-                    "options": [
-                      [{ "Draw": {} }],
-                      [
-                        {
-                          "RevealUntil": {
-                            "filter": [{ "Type": "Land" }],
-                            "as": "found",
-                            "revealed_as": "revealed"
-                          }
-                        },
-                        { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-                        {
-                          "Move": {
-                            "what": { "Bound": "revealed" },
-                            "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                          }
+                  "May": {
+                    "effects": [
+                      {
+                        "ChooseValue": { "kind": { "Options": ["land", "nonland"] }, "as": "kind" }
+                      },
+                      {
+                        "If": {
+                          "condition": { "ChosenWord": { "name": "kind", "word": "land" } },
+                          "then": [
+                            {
+                              "RevealUntil": {
+                                "filter": [{ "Type": "Land" }],
+                                "as": "found",
+                                "revealed_as": "revealed"
+                              }
+                            },
+                            { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+                            {
+                              "Move": {
+                                "what": { "Bound": "revealed" },
+                                "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                              }
+                            }
+                          ],
+                          "otherwise": [
+                            {
+                              "RevealUntil": {
+                                "filter": [{ "Not": { "Type": "Land" } }],
+                                "as": "found",
+                                "revealed_as": "revealed"
+                              }
+                            },
+                            { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+                            {
+                              "Move": {
+                                "what": { "Bound": "revealed" },
+                                "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                              }
+                            }
+                          ]
                         }
-                      ],
-                      [
-                        {
-                          "RevealUntil": {
-                            "filter": [{ "Not": { "Type": "Land" } }],
-                            "as": "found",
-                            "revealed_as": "revealed"
-                          }
-                        },
-                        { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-                        {
-                          "Move": {
-                            "what": { "Bound": "revealed" },
-                            "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                          }
-                        }
-                      ]
+                      }
                     ]
                   }
                 }

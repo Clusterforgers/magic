@@ -15,9 +15,7 @@
                 "to": "Battlefield"
               }
             },
-            "targets": [
-              { "what": "Player", "bounds": { "min": 0, "max": { "Players": "EachPlayer" } } }
-            ],
+            "targets": [{ "what": "Player", "bounds": { "min": 0, "max": null } }],
             "effects": [
               {
                 "Mill": {

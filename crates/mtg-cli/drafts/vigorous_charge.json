@@ -20,22 +20,22 @@
                 }
               },
               {
-                "If": {
-                  "condition": "Kicked",
-                  "then": [
+                "DelayedTrigger": {
+                  "when": {
+                    "Batch": {
+                      "DealsDamage": {
+                        "source": [{ "Type": "Creature" }, { "Is": { "Target": 0 } }],
+                        "combat": true
+                      }
+                    }
+                  },
+                  "once": false,
+                  "this_turn": true,
+                  "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": {
-                          "Batch": {
-                            "DealsDamage": {
-                              "source": [{ "Type": "Creature" }, { "Is": { "Target": 0 } }],
-                              "combat": true
-                            }
-                          }
-                        },
-                        "once": false,
-                        "this_turn": true,
-                        "effects": [{ "GainLife": { "amount": "Triggering" } }]
+                      "If": {
+                        "condition": "Kicked",
+                        "then": [{ "GainLife": { "amount": "Triggering" } }]
                       }
                     }
                   ]

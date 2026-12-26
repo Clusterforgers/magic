@@ -22,6 +22,8 @@
                         "filter": [
                           {
                             "AnyOf": [
+                              { "Type": "Instant" },
+                              { "Type": "Sorcery" },
                               {
                                 "Not": {
                                   "AnyOf": [
@@ -29,9 +31,7 @@
                                     { "Not": { "HasKeyword": "Flying" } }
                                   ]
                                 }
-                              },
-                              { "Type": "Instant" },
-                              { "Type": "Sorcery" }
+                              }
                             ]
                           }
                         ]

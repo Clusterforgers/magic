@@ -1,7 +1,7 @@
 {
   "oracle_id": "f9701c1f-66c7-4ac7-8106-074d6f557ad6",
   "name": "Quicksilver Dragon",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Quicksilver Dragon",
@@ -9,9 +9,26 @@
       "abilities": [
         { "Keyword": "Flying" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 7, "end": 129 }
+          "Activated": {
+            "cost": "{U}",
+            "targets": [{ "what": { "Object": ["Spell"] } }],
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Matches": {
+                      "subject": { "Target": 0 },
+                      "selector": ["SingleTarget", { "Targeting": ["This"] }]
+                    }
+                  },
+                  "then": [
+                    {
+                      "ChangeTargets": { "what": { "Target": 0 }, "to": "Clread22AnotherCreature" }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         { "Keyword": { "Morph": "{4}{U}" } }

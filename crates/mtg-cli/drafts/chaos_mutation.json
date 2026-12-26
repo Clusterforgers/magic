@@ -17,7 +17,7 @@
                     "rule": "DifferentControllers"
                   }
                 },
-                "bounds": { "min": 0, "max": { "Players": "EachPlayer" } }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [

@@ -35,8 +35,8 @@
                         "to": {
                           "Each": [
                             { "Type": "Creature" },
-                            { "Not": { "Is": { "Target": 0 } } },
-                            { "ControlledBy": { "ControllerOf": { "Target": 0 } } }
+                            { "ControlledBy": { "ControllerOf": { "Target": 0 } } },
+                            { "Not": { "Is": { "Target": 0 } } }
                           ]
                         },
                         "amount": 2

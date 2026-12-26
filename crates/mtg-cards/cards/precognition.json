@@ -1,0 +1,40 @@
+{
+  "oracle_id": "6d1a9d06-028f-487a-b490-27100c128ea3",
+  "name": "Precognition",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Precognition",
+      "oracle_fingerprint": "fad0afb4b60a1fd82b3151db57a1208e",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "targets": [{ "what": "Opponent" }],
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    { "LookAtTop": { "who": { "Target": 0 }, "as": "top" } },
+                    {
+                      "May": {
+                        "effects": [
+                          {
+                            "Move": {
+                              "what": { "Bound": "top" },
+                              "to": { "Library": { "place": "Bottom" } }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

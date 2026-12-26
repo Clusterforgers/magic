@@ -1,0 +1,63 @@
+{
+  "oracle_id": "afc9436b-8cad-4916-929d-ff33a37b42d5",
+  "name": "Dawnsire, Sunstar Dreadnought",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Dawnsire, Sunstar Dreadnought",
+      "oracle_fingerprint": "a32f567f073dde75eb617e063fddcb3b",
+      "abilities": [
+        { "Keyword": "Station" },
+        {
+          "Triggered": {
+            "when": {
+              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+            },
+            "if": {
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": "charge" } },
+                "op": "Ge",
+                "right": 10
+              }
+            },
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              }
+            ],
+            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 100 } }]
+          }
+        },
+        {
+          "Static": {
+            "affected": "This",
+            "mods": [{ "AddType": "Creature" }],
+            "condition": {
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": "charge" } },
+                "op": "Ge",
+                "right": 20
+              }
+            }
+          }
+        },
+        {
+          "Static": {
+            "affected": "This",
+            "mods": [{ "AddKeyword": "Flying" }],
+            "condition": {
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": "charge" } },
+                "op": "Ge",
+                "right": 20
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

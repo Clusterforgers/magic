@@ -21,16 +21,11 @@
           "Triggered": {
             "when": { "Nth": { "event": { "Drew": { "who": "You" } }, "nth": 3 } },
             "effects": [
-              { "Exile": { "what": "This", "as": "tamiyo" } },
+              { "Exile": { "what": "This", "as": "exiled" } },
               {
                 "Move": {
-                  "what": { "Bound": "tamiyo" },
-                  "to": {
-                    "Battlefield": {
-                      "under": { "OwnerOf": { "Bound": "tamiyo" } },
-                      "transformed": true
-                    }
-                  }
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "transformed": true } }
                 }
               }
             ]

@@ -15,7 +15,6 @@
               { "ModifyPT": { "power": 1, "toughness": 1 } },
               { "AddKeyword": "Flying" },
               { "AddKeyword": "Haste" },
-              { "AddSubtype": "Dragon" },
               {
                 "GrantAbility": {
                   "Activated": {
@@ -31,7 +30,8 @@
                     ]
                   }
                 }
-              }
+              },
+              { "AddSubtype": "Dragon" }
             ]
           }
         },

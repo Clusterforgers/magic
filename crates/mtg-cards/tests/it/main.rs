@@ -20,6 +20,8 @@ mod cx8_cards;
 mod cx8a_cards;
 mod czg_cards;
 mod czg_rows;
+mod czh_cards;
+mod czh_paid;
 mod decisions;
 mod deck_companion;
 mod deck_read;

@@ -636,6 +636,11 @@ impl Script<'_> {
             return Vec::new();
         }
         let mut found = Vec::new();
+        if let Some((words, rest)) = super::czh_sizes::base_size(items)
+            && let Some(on) = self.lit(place, &words)
+        {
+            found.extend(self.clauses(&rest, many, &on));
+        }
         for (at, item) in items.iter().enumerate() {
             let mut rest = items.to_vec();
             rest.remove(at);

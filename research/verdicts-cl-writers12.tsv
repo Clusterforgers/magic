@@ -1,0 +1,166 @@
+slug	verdict	fault_or_missing_wording	fixed
+artifact_ward	wrong	artifact spells could not target the creature; only abilities from artifact sources are barred	yes
+dead_iron_sledge	wrong	the two creatures were destroyed one after the other, printed at once	yes
+devastating_mastery	wrong	the cost paid instead was never found: the draft asked for a free cast	yes
+dragons_approach	wrong	the rule of the deck ("any number of cards named") was missing	yes
+idris_soul_of_the_tardis	wrong	had only some of the abilities of the exiled card: triggered ones too	yes
+ingenious_mastery	wrong	shape-mate of Devastating Mastery: the cost paid instead was never found	yes
+nyla_shirshu_sleuth	wrong	Clues came without a card exiled ("if you do" stood over the loss of life alone)	yes
+one_last_job	wrong	could choose a creature the Equipment cannot be attached to	yes
+petals_of_insight	wrong	looked at the top three cards a second time and gave no order for the bottom	yes
+screaming_nemesis	wrong	"a player dealt damage this way" held with a permanent as the target too	yes
+sphinxs_approach	wrong	shape-mate of Dragon's Approach: the rule of the deck was missing	yes
+tetzimoc_primal_death	wrong	the card was not revealed as a cost	yes
+alpine_houndmaster	right	reads back whole; it names a card the corpus lacks (clx8)	no
+dark_supplicant	right	reads back whole; it names a card the corpus lacks (clx8)	no
+dragonstorm_forecaster	right	reads back whole; it names a card the corpus lacks (clx8)	no
+kyscu_drake	right	reads back whole; it names a card the corpus lacks (clx8)	no
+marauding_maulhorn	right	reads back whole; it names a card the corpus lacks (clx8)	no
+renowned_weaponsmith	right	reads back whole; it names a card the corpus lacks (clx8)	no
+skophos_maze_warden	right	reads back whole; it names a card the corpus lacks (clx8)	no
+reins_of_the_vinesteed	edge	a creature the Aura cannot enchant may be chosen, and the Aura then stays in the graveyard	no
+storm_herald	edge	a creature the Aura cannot enchant may be chosen, and the Aura then stays in the graveyard	no
+scheming_fence	wrong	takes the loyalty abilities of the chosen permanent too, printed "except for loyalty abilities"	no
+hofri_ghostforge	edge	the return of the exiled card is a delayed trigger, printed as an ability of the token itself	no
+bargaining_table	edge	the smallest hand among the opponents stands for the hand of an opponent of your choice	no
+manifold_insights	right	the words of one clause stand on no other card	no
+yedora_grave_gardener	right	the words of one clause stand on no other card	no
+mirror_golem	right	protection from each card type of the exiled card, a static ability for each type; "each of the exiled card's card types" has no words	no
+abundant_harvest	right		
+abyssal_persecutor	right		
+aether_web	right		
+aetherflame_wall	right		
+aleatory	right		
+all_suns_dawn	right		
+allure_of_the_unknown	right		
+aragorn_hornburg_hero	right		
+ascent_of_the_worthy	right		
+baleful_mastery	right		
+balor	right		
+belt_of_giant_strength	right		
+bess_soul_nourisher	right		
+bite_down_on_crime	right		
+bloodspore_thrinax	right		
+breathless_knight	right		
+brine_comber_brinebound_gift	right		
+call_of_the_death_dweller	right		
+cataclysmic_gearhulk	right		
+chong_and_lily_nomads	right		
+clarion_ultimatum	right		
+cloudkill	right		
+clouds_limit_break	right		
+command_the_dreadhorde	right		
+conspicuous_snoop	right		
+cry_of_the_carnarium	right		
+curse_of_hospitality	right		
+curse_of_the_pierced_heart	right		
+curse_of_the_werefox	right		
+dawnsire_sunstar_dreadnought	right		
+death_in_heaven	right		
+deserts_due	right		
+devouring_rage	right		
+doubling_chant	right		
+duskana_the_rage_mother	right		
+echoing_return	right		
+emergent_sequence	right		
+falco_spara_pactweaver	right		
+fervent_mastery	right		
+festival_of_embers	right		
+final_showdown	right		
+fire_lord_ozai	right		
+founding_the_third_path	right		
+fraying_omnipotence	right		
+genju_of_the_fields	right		
+getaway_glamer	right		
+gideons_sacrifice	right		
+gilt_leaf_ambush	right		
+great_intelligences_plan	right		
+great_train_heist	right		
+heroic_sacrifice	right		
+hulkling_burgeoning_bruiser	right		
+hunted_by_the_family	right		
+hymn_of_the_faller	right		
+iname_life_aspect	right		
+inquisition	right		
+into_the_night	right		
+intrude_on_the_mind	right		
+iron_fist_living_weapon	right		
+jace_vryns_prodigy_jace_telepath_unbound	right		
+jaheiras_respite	right		
+kagha_shadow_archdruid	right		
+karn_living_legacy	right		
+kavaron_memorial_world	right		
+kudzu	right		
+living_inferno	right		
+living_lore	right		
+lonis_cryptozoologist	right		
+lord_xander_the_collector	right		
+mind_grind	right		
+mind_spiral	right		
+minimus_containment	right		
+mogiss_warhound	right		
+munda_ambush_leader	right		
+nael_avizoa_aeronaut	right		
+necromantic_summons	right		
+nightmares_and_daydreams	right		
+nissa_worldwaker	right		
+nomad_mythmaker	right		
+painbringer	right		
+path_of_the_pyromancer	right		
+perennation	right		
+planar_genesis	right		
+plargg_dean_of_chaos_augusta_dean_of_order	right		
+pox_plague	right		
+precognition	right		
+prized_amalgam	right		
+putrid_cyclops	right		
+quicksilver_dragon	right		
+rampaging_growth	right		
+raul_trouble_shooter	right		
+ravenous_tyrannosaurus	right		
+reality_scramble	right		
+rediscover_the_way	right		
+rejoin_the_fight	right		
+remand	right		
+return_triumphant	right		
+risona_asari_commander	right		
+rites_of_spring	right		
+rofelloss_gift	right		
+rogues_gallery	right		
+rush_of_dread	right		
+savage_offensive	right		
+scriv_the_obligator	right		
+secret_salvage	right		
+seraph	right		
+shellshock	right		
+skill_borrower	right		
+slime_against_humanity	right		
+smugglers_surprise	right		
+sorcerers_wand	right		
+spark_rupture	right		
+specters_shriek	right		
+stangg	right		
+step_between_worlds	right		
+super_soldier_serum	right		
+swindlers_scheme	right		
+sylvan_primordial	right		
+tasigur_the_golden_fang	right		
+the_cyber_controller	right		
+the_horus_heresy	right		
+the_rani	right		
+thieving_sprite	right		
+time_to_feed	right		
+tomb_of_horrors_adventurer	right		
+torsten_founder_of_benalia	right		
+tower_above	right		
+turtles_in_time	right		
+unidentified_hovership	right		
+victor_valgavoths_seneschal	right		
+vigor_mortis	right		
+vindictive_lich	right		
+vraska_the_silencer	right		
+wake_to_slaughter	right		
+wild_magic_surge	right		
+winding_way	right		
+writ_of_passage	right		
+zaffai_thunder_conductor	right		

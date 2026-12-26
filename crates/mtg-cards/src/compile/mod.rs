@@ -11,6 +11,7 @@ pub(crate) mod classify;
 mod clauses;
 mod czd_named;
 mod czg_aura;
+mod czh_paid;
 mod keywords;
 mod linked;
 mod manual;
@@ -245,6 +246,7 @@ fn read_face(
     tables::attach(&mut pending, x_free, &own);
     give_backup(&mut pending);
     linked::exile_pair(&mut pending);
+    czh_paid::named_way(&mut pending);
     let mut abilities = if sheet {
         un34_sheets::free_stickers(&shown.name)
     } else {

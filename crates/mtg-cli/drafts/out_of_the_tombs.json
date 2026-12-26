@@ -58,9 +58,8 @@
               ]
             },
             "condition": {
-              "CountOf": {
-                "subject": { "Each": [{ "In": "Library" }, { "OwnedBy": "You" }] },
-                "selector": [],
+              "Compare": {
+                "left": { "Count": [{ "In": "Library" }, { "OwnedBy": "You" }] },
                 "op": "Eq",
                 "right": 0
               }

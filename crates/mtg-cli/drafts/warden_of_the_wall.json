@@ -19,9 +19,9 @@
             "affected": "This",
             "mods": [
               { "SetPT": { "power": 2, "toughness": 3 } },
-              { "AddKeyword": "Flying" },
               { "AddType": "Creature" },
-              { "AddSubtype": "Gargoyle" }
+              { "AddSubtype": "Gargoyle" },
+              { "AddKeyword": "Flying" }
             ],
             "condition": { "Not": "YourTurn" }
           }
