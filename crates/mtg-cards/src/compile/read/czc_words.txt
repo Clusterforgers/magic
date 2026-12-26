@@ -4,7 +4,7 @@
 # "[one|other]" for a choice and "<hole how>" for what stands in a hole (`czc_words.rs`). "= noun, noun" are the nouns of
 # what the row names, "many" after them when it is several. Every hole of the part has to be said.
 # A part is also `clauses` (`clause` of several), `adj`, `cost`, `kw`, `mod`, `group` or `groups`; "@hole {spec}" is the target a
-# row chooses and "@it {spec}" what "it" is. A row is a part of a sentence, or its words stand on two cards or more: a
+# row chooses, "?hole {spec}" a target chosen before ("$_" is what goes unsaid of it) and "@it {spec}" what "it" is. A row is a part of a sentence, or its words stand on two cards or more: a
 # whole sentence of one card is no row, with holes or without.
 ability {"Rule":{"rule":{"LookAtExiled":{"what":[{"ExiledWith":"This"},{"In":"Exile"}]}}}}
   you may look at cards exiled with ~
@@ -4220,3 +4220,262 @@ step [{"Move":{"what":"$c:bound","to":{"Battlefield":{}}}},{"Shuffle":{}}]
   put those cards onto the battlefield , then shuffle<c known>
 step [{"Move":{"what":"$c:bound","to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]
   put those cards onto the battlefield tapped , then shuffle<c known>
+step {"May":{"who":"$p","effects":[{"Search":{"who":"$p","filter":"$f","count":{"min":0,"max":{"Bound":"$n"}},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{"who":"$p"}}]}}
+  <p who> may search their library for <n say manyof> <f+=Card many as x> <you say laidtapped>
+manyof "$n"
+  that many<n known>
+laidtapped "You"
+  , put those cards onto the battlefield tapped , then shuffle
+step [{"Search":{"of":"$p","filter":"$f","count":{"min":0,"max":"$n"},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"}}}]
+  search <p who> 's library <you say forupto> <f+=Card many as x> <n say wherex> <you say andexile>
+forupto "You"
+  for up to x
+wherex "$n"
+  , where x is <n amt>
+andexile "You"
+  , and exile them
+step {"CopySpell":{"what":"$t:target","who":{"ControllerOf":"$t"},"new_targets":true}}
+  the controller of <t obj> <you say copiesit> . that player <you say newcopy>
+copiesit "You"
+  copies it
+newcopy "You"
+  may choose new targets for the copy
+step {"Rule":{"rule":{"MayCast":{"from":"Exile","free":true,"only":{"Bound":"$x"},"play":true}},"duration":"Forever"}}
+  you may play it<x known> <you say freely> <you say whileexiled>
+freely "You"
+  without paying its mana cost
+whileexiled "You"
+  for as long as it remains exiled
+ability {"Static":{"affected":"This","mods":[{"SetPT":{"power":"$p","toughness":"$h"}},{"AddType":"Creature"},{"AddSubtype":"$s"},{"AddKeyword":"$k"}],"condition":{"Not":"YourTurn"}}}
+  during turns other than yours , ~ <p+h say isa> <s say artifactwith> <k kw>
+isa ["$p","$h"]
+  is a <p pt h>
+artifactwith "$s"
+  <s kind> artifact creature with
+step {"AddMana":{"who":"$w","mana":{"Fixed":["$a","$b","$c"]},"lasts":"Turn"}}
+  <w do add> <a sym> <b sym> <c sym> . until end of turn , they <you say keepmana>
+keepmana "You"
+  don't lose this mana as steps and phases end
+step {"AddMana":{"who":"$p","mana":{"AnyColor":"$n:num"}}}
+  <p do add> <n n> mana of any one color <you say theychoose>
+theychoose "You"
+  they choose
+step {"Pay":{"who":"$p","cost":"$m","unpaid":[{"Move":{"what":"$o","to":"Hand"}}]}}
+  return <o obj> to <p who> 's hand <p+m say unlesspays>
+unlesspays ["$p","$m"]
+  unless that player<p known> pays <m mana>
+ability {"AdditionalCost":{"cost":[{"TapPermanents":{"filter":"$f","count":"X"}}],"required":true}}
+  as an additional cost to cast ~ , <f say tapany>
+tapany "$f"
+  tap any number of untapped <f many> you control
+step {"Continuous":{"affected":"$t:target","mods":[{"SetPT":{"power":"$p","toughness":"$h"}},{"AddType":"Artifact"},{"AddType":"Creature"}],"duration":"WhileSourceTapped"}}
+  <t obj> becomes a <p pt h> artifact creature <you say whiletapped>
+whiletapped "You"
+  for as long as ~ remains tapped
+step {"If":{"condition":{"Matches":{"subject":"$o","selector":"$q"}},"then":[{"Continuous":{"affected":"$o","mods":[{"AddSubtype":"$s"}],"duration":"Forever"}}]}}
+  if it's<o said> a <q single> , it becomes <s say anisland> <you say addtypes>
+addtypes "You"
+  in addition to its other types
+anisland "$s"
+  [a|an] <s kind>
+ability {"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"WithCounters":{"counter":"$c","count":{"When":{"condition":{"Compare":{"left":"X","op":"Lt","right":"$n:num"}},"then":"X","otherwise":{"Times":{"by":2,"of":"X"}}}}}}}}
+  <c say entersx> . <n say xormore> , <c say morex>
+morex "$c"
+  it enters with an additional <c say xon>
+xon "$c"
+  x <c ctr> counters on it
+entersx "$c"
+  ~ enters with x <c ctr> counters on it
+xormore "$n"
+  if x is <n fig> or more
+step [{"May":{"effects":[{"Exile":{"what":"$o","as":"$x"}},{"Rule":{"rule":{"MayCast":{"from":"Exile","only":{"Bound":"$x"},"play":true}},"duration":"UntilEndOfTurn"}}]}}]
+  you may exile <o obj> . <you say playthat> <you say fromexile>
+playthat "You"
+  you may play that card
+fromexile "You"
+  from exile this turn
+step [{"Let":{"as":"$n","amount":"$a"}},{"Draw":{"who":"$p","count":{"Bound":"$n"}}},{"Discard":{"who":"$p","count":{"Bound":"$n"}}}]
+  <p do draw> cards equal to <a amt p> , <you say thendiscard>
+thendiscard "You"
+  then discards <you say thatnum>
+thatnum "You"
+  that many cards
+step [{"RepeatEach":{"over":"$p:player","as":"$x","effects":[{"Sacrifice":{"who":{"Bound":"$x"},"filter":"$f"}},{"If":{"condition":{"Not":"Performed"},"then":"$s"}}]}}]
+  <p do sacrifice> a <f single> of their choice . <p say eachcant> <s by x>
+eachcant "$p"
+  <p who> who can't
+step [{"RepeatEach":{"over":"$p:player","as":"$x","effects":[{"If":{"condition":{"Compare":{"left":{"Count":["$q..",{"ControlledBy":{"Bound":"$x"}}]},"op":"Ge","right":1}},"then":[{"Sacrifice":{"who":{"Bound":"$x"},"filter":["$q.."]}}],"otherwise":"$s"}}]}}]
+  <p do sacrifice> a <q single> of their choice . <p say eachcant> <s by x>
+ability {"Rule":{"rule":{"MayCast":{"what":["$q"],"flash":true}},"condition":{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}},"op":"Eq","right":0}}}}
+  you may cast <q say firstspell> as though it had flash
+firstspell "$q"
+  the first <q kind> spell you cast each turn
+event {"ZoneChange":{"what":[{"Is":"$t:target"},{"ControlledBy":"You"}],"from":"Battlefield","to":"Graveyard"}}
+  it<t known> dies <you say underyou>
+underyou "You"
+  under your control
+step {"Rule":{"rule":{"MayCast":{"what":[{"ExiledWith":"This"},{"OwnedBy":"You"}],"from":"Exile","play":true}},"duration":"$d"}}
+  <d ahead> you may play <you say ownexiled>
+ownexiled "You"
+  cards you own exiled with ~
+step {"PutCounters":{"on":{"Each":["$q..",{"ControlledBy":"You"},{"Not":{"Is":"$t:target"}}]},"counter":"$c"}}
+  also put a <c ctr> counter on <you say eachother> <q say ofyours><t known>
+  also put a <c ctr> counter on <you say eachother> <q say ofyours><t said>
+eachother "You"
+  each other
+ofyours ["$a"]
+  <a kind> you control
+step {"Sacrifice":{"filter":["$q..","Other"],"count":{"Count":["$q..",{"ControlledBy":"You"},"Other"]}}}
+  sacrifice each other <q single> you control
+step {"ChangeTargets":{"what":"$t:target","to":"Choose","r115_who":{"ControllerOf":"$t"}}}
+  <t say thespell> 's controller <you say newtargets>
+thespell "$t"
+  ?t {"what":{"Object":["Spell","$_.."]}}
+  the spell
+newtargets "You"
+  may choose new targets for it
+event {"ZoneChange":{"what":[{"Is":"$t:target"}],"from":"Battlefield"}}
+  the creature<t said> <you say leavesplay>
+leavesplay "You"
+  leaves the battlefield
+step [{"Choose":{"from":{"Each":["$g",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":{"Bound":"$n"},"max":{"Bound":"$n"}},"as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":{"Battlefield":{}}}}]
+  return <n say manyof> <g+=Card many> <you say fromgrave>
+fromgrave "You"
+  from your graveyard to the battlefield
+step {"ExileHidden":{"what":"$o:bound","held":true}}
+  exile it<o known> face down
+step {"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep","whose":"$p:target"}},"effects":"$s"}}
+  <s steps> at the beginning of their next upkeep<p said>
+step {"BecomeCopy":{"what":"$g:each","of":"$o","duration":"$d"}}
+  <o known><g obj> become copies of <o say former> <d time>
+former "$o"
+  that creature<o said>
+step [{"Tap":{"what":{"Each":"$g"}}},{"Continuous":{"affected":{"Each":"$g"},"mods":["DoesntUntap"],"duration":"NextUntapStep"}}]
+  tap all <g many> . <you say sleepers>
+sleepers "You"
+  those creatures don't untap during their controller 's next untap step
+event {"Blocks":{"what":[]}}
+  = creature
+  @it ["Dealer"]
+  a creature blocks
+object "$x"
+  the <x noun> exiled this way<x done exiled>
+step [{"Exile":{"what":"$r","as":"$e"}},{"PutCounters":{"on":{"Bound":"$e"},"counter":"$c"}}]
+  exile <r obj> with a <c ctr> counter on it
+step {"EndGoad":{"what":"$g"}}
+  <g obj> [is|are] no longer <you say ungoaded>
+ungoaded "You"
+  goaded
+ability {"Rule":{"rule":{"Cant":{"who":"$p","action":{"Trigger":{"ZoneChange":{"what":"$w","to":"Battlefield"}}}}}}}
+  <w many> entering don't cause abilities <p say theirs3> <you say totrigger>
+totrigger "You"
+  to trigger
+theirs3 "$p"
+  of permanents <p who> control
+step {"Sacrifice":{"who":{"ControllerOf":"$t:target"},"filter":[{"Is":"$t"}]}}
+  ?t {"what":"$_","bounds":{"min":2,"max":2}}
+  that player<t known> sacrifices <you say oneofthem> <you say theirpick>
+oneofthem "You"
+  one of them
+theirpick "You"
+  of their choice
+step {"Discard":{"who":"$p","filter":"$f","by":"You","optional":true}}
+  you may choose <f+=Card one> from it<p hand> . that player discards that card
+step {"Rule":{"rule":{"SpellCost":{"applies_to":["Spell",{"AnyOf":["$a","$b","$c"]},{"ControlledBy":"$p"}],"change":"Reduce","mana":"$m"}},"duration":"$d"}}
+  <d ahead> <a kind> , <b kind> , and <c kind> spells <p say caster3> cost <m mana> less to cast
+caster3 "$p"
+  that player casts<p known>
+object "$t"
+  ?t {"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}
+  the creature an opponent controls
+step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Times":{"by":2,"of":{"Stat":{"of":"$t","stat":"Power"}}}},"toughness":{"Times":{"by":2,"of":{"Stat":{"of":"$t","stat":"Toughness"}}}}}}],"duration":"$d"}}
+  triple <t say bothstats> <d time>
+bothstats "$t"
+  <t obj> 's power and toughness
+step {"Move":{"what":{"Each":["$q",{"Is":{"Bound":"$d"}},{"In":"Graveyard"}]},"to":{"Battlefield":{"tapped":true}}}}
+  if you discard a <q kind> card this way<d done discarded> , <you say putthere>
+putthere "You"
+  put it <you say gravetapped>
+gravetapped "You"
+  from your graveyard onto the battlefield tapped
+step {"Rule":{"rule":{"MayCast":{"what":["$q"],"from":"Exile","free":true,"only":{"Bound":"$x"}}},"duration":"UntilEndOfTurn"}}
+  you may cast <q kind> <x say thisway> <you say freelys>
+thisway "$x"
+  spells this way<x said>
+freelys "You"
+  without paying their mana costs
+step {"CastFromZone":{"what":{"Each":[{"OwnedBy":"$p:target"},{"In":"Hand"}]},"free":true,"spell":"$s"}}
+  you may cast <s+=Spell one> from among those cards<p known> without paying its mana cost
+each "Triggering"
+  1 damage prevented this way
+step {"Shield":{"when":{"Damage":{"to":"You","combat":true}},"by":{"PreventAnd":"$s"},"duration":"UntilEndOfTurn"}}
+  prevent all combat damage that would be dealt to you this turn . <s steps>
+step {"Move":{"what":{"Each":[{"Is":{"Bound":"$x"}},{"In":"Exile"}]},"to":{"Library":{"place":"Bottom","order":"Random"}}}}
+  put the exiled cards not cast this way<x done exiled> on the bottom of your library in a random order
+step {"If":{"condition":{"CountOf":{"subject":{"Bound":"$m"},"selector":[],"op":"Eq","right":0}},"then":[{"Move":{"what":"$o","to":"Hand"}}]}}
+  if you don't put it<o known> onto the battlefield , put it into your hand
+object {"Each":["$q",{"ControlledBy":{"ControllerOf":"$t:target"}},{"Not":{"Is":"$t"}}]}
+  each other <q kind> that player controls<t said>
+amount {"Total":{"of":[{"Is":"R6702CraftedWith"},{"In":"Exile"}],"stat":"$s"}}
+  the total <s stat> of the exiled cards used to craft it
+step {"CopySpell":{"what":"$o","except":[{"AddKeyword":"$k"},{"GrantAbility":"$a"}]}}
+  <o say copyit> . <k+a say copygains>
+copyit "$o"
+  copy <o obj>
+copygains ["$k","$a"]
+  the copy gains <k kw> and <a quote>
+step {"OneOf":{"who":"$p","options":[[{"Pay":{"who":"$p","cost":[{"Sacrifice":{"filter":[{"Not":{"Is":"$t:target"}},{"Not":{"Type":"Land"}}]}}],"unpaid":[{"LoseLife":{"who":"$p","amount":"$n:num"}}]}}],[{"Pay":{"who":"$p","cost":[{"Discard":{}}],"unpaid":[{"LoseLife":{"who":"$p","amount":"$n"}}]}}]]}}
+  <p who> loses <n n> life unless they sacrifice <t say otherthan> nonland permanent <you say ordiscard>
+otherthan "$t"
+  another<t said>
+ordiscard "You"
+  of their choice or discard a card
+step {"Continuous":{"affected":"$t:target","mods":["DoesntUntap"],"duration":"NextUntapStep"}}
+  ?t {"what":{"Object":[{"ControlledBy":"You"},"$_.."]}}
+  it<t known> doesn't untap during your next untap step
+step {"If":{"condition":{"Not":{"Matches":{"subject":"This","selector":["RingBearer",{"ControlledBy":"You"}]}}},"then":"$s"}}
+  <s steps> unless <you say bearer>
+bearer "You"
+  ~ is your ring-bearer
+step {"GainLife":{"amount":"Triggering"}}
+  you gain life <you say thatdamage>
+thatdamage "You"
+  equal to that damage
+step {"Clash":{"win":"$w","lose":"$l"}}
+  clash with an opponent . if you win , <w steps> . otherwise , <l steps>
+step {"Continuous":{"affected":"$t:target","mods":["Goaded"],"duration":"Forever"}}
+  it's<t known> <you say goadedon>
+goadedon "You"
+  goaded for the rest of the game
+step [{"Bind":{"what":{"Each":"$g"},"as":"$x"}},{"Tap":{"what":{"Bound":"$x"}}},{"Continuous":{"affected":{"Bound":"$x"},"mods":["DoesntUntap"],"duration":"WhileSourceTapped"}}]
+  tap all <g many> . they <you say stayso> <you say whiletapped>
+stayso "You"
+  don't untap during their controllers ' untap steps
+group ["$q..",{"ControlledBy":{"PlayersWhere":{"who":"EachPlayer","test":{"Matches":{"subject":"This","selector":[{"DidThisTurn":{"event":"Damaged","to":"You","combat":true}}]}}}}}]
+  <q single> whose controller <you say wasdealt>
+wasdealt "You"
+  was dealt combat damage by ~ this turn
+ability {"Rule":{"rule":{"MustAttackPlayers":{"who":{"Each":"$f"},"players":"$p"}}}}
+  all <f many> attack <p who> <you say eachcombat>
+eachcombat "You"
+  each combat if able
+ability {"Static":{"affected":{"Each":["$q",{"ControlledBy":"You"},{"In":"Stack"}]},"mods":[{"AddKeyword":"$k"}],"condition":{"Compare":{"left":{"Tally":{"event":"SpellCast","who":"EachPlayer","filter":["$q",{"ControlledBy":"You"}]}},"op":"Eq","right":0}}}}
+  <q say firstspell> has <k kw>
+amount {"CardTypes":[{"Is":{"Bound":"$x"}},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]}]}
+  the number of card types <x done discarded><you say thediscarded> has
+thediscarded "You"
+  the discarded card
+step [{"Draw":{"who":"$p","count":{"Half":{"of":"$a","up":true}}}},{"LoseLife":{"who":"$p","amount":{"Half":{"of":{"Life":"$p"},"up":true}}}}]
+  <p do draw> cards equal to half <a amt> and <you say halflife> . round up each time
+halflife "You"
+  loses half their life
+step [{"PhaseOut":{"what":"$a"}},{"PhaseOut":{"what":"This"}}]
+  ~ and <a obj> <you say bothout>
+bothout "You"
+  phase out
+step [{"Bind":{"what":{"Each":["$q","Tapped"]},"as":"$a"}},{"Bind":{"what":{"Each":["$q","Untapped"]},"as":"$b"}},{"Together":{"effects":[{"Untap":{"what":{"Bound":"$a"}}},{"Tap":{"what":{"Bound":"$b"}}}]}}]
+  simultaneously <q say untapall> and <q say tapall>
+untapall "$q"
+  untap all tapped <q kinds>
+tapall "$q"
+  tap all untapped <q kinds>

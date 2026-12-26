@@ -541,10 +541,15 @@ impl Script<'_> {
                 found.extend(self.a_number_of_tokens(body, place));
                 let sized = self.a_sized_token(body, place).into_iter();
                 found.extend(sized.map(|on| Self::told(&effects[..1], on)));
-                found.extend(self.copy_tokens(body, place));
-                found.extend(self.copies_of_each(body, place));
-                found.extend(self.copy_of_every(body, place));
-                found.extend(self.cle3_enters_with(body, place));
+                // The copies are the last thing named, whatever their exceptions are.
+                let copies = [
+                    self.copy_tokens(body, place),
+                    self.copies_of_each(body, place),
+                    self.copy_of_every(body, place),
+                    self.cle3_enters_with(body, place),
+                ];
+                let copies = copies.into_iter().flatten();
+                found.extend(copies.map(|on| Self::told(&effects[..1], on)));
                 found.extend(self.token_then_has(body, place));
                 if found.is_empty() {
                     let made = self.token_by_parts(body, place).into_iter();
@@ -653,6 +658,7 @@ impl Script<'_> {
         found.extend(self.exile_chosen(effects, place));
         found.extend(self.chooses_and(effects, place));
         found.extend(self.more_kept_instead(effects, place));
+        found.extend(self.more_instead_of(effects, place));
         found.extend(self.one_and_or_one(effects, place));
         found.extend(self.next_spell_for_less(effects, place));
         found.extend(self.discards_for_as_many(effects, place));
@@ -1488,8 +1494,13 @@ impl Script<'_> {
                 }
                 _ => continue,
             };
+            let mut now = vec![name.clone()];
+            // "Sacrifice ~. When you do, it deals 7 damage": the thing sacrificed is the card itself.
+            if kind == "Sacrifice" && *list(body, "filter") == [json!("This")] {
+                now.push(json!("This"));
+            }
             place = place.owned(&name, owner.as_ref()).saying(Said {
-                now: vec![name.clone()],
+                now,
                 was: Vec::new(),
                 nouns,
                 many: several,

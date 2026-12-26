@@ -12,6 +12,7 @@ mod complete;
 mod czb_apart;
 mod czd_memory;
 mod czd_own_name;
+mod czi_eminence;
 mod e15c_beheld;
 mod lately;
 mod merge;

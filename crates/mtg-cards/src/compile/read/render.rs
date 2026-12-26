@@ -4702,7 +4702,8 @@ impl Writer<'_> {
         if *who == Ref::You {
             return Some(added);
         }
-        if matches!(mana, Produce::Instead { .. }) {
+        // "You don't lose this mana" is said of your own.
+        if matches!(mana, Produce::Instead { .. }) || !lasts.is_step() {
             return None;
         }
         let rest = added.strip_prefix("add ")?;

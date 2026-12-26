@@ -499,6 +499,9 @@ impl Script<'_> {
             }
             let joints: &[&str] = if begun {
                 &["and only", ", only", ", and only"]
+            } else if on.at > 0 && self.words.get(on.at - 1).is_some_and(|word| word == "\"") {
+                // The stop of the sentence stands inside the quote it ends with.
+                &["activate only"]
             } else {
                 &[". activate only"]
             };

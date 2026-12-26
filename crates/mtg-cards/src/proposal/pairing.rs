@@ -1082,16 +1082,29 @@ impl<'a> Pairer<'a> {
                 continue;
             }
             let written = self.shared_texts(at);
-            if written.is_empty() {
-                continue;
-            }
-            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, None) {
+            let found = if written.is_empty() {
+                self.eminent(&abilities[at - 1], &abilities[at])
+            } else {
+                self.find_text(kinds_of(&abilities[at - 1]), &written, None)
+            };
+            if let Some(slot) = found {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
                 self.places[at] = self.places[at - 1];
             }
         }
+    }
+
+    /// The open clause of an eminence trigger, which the two abilities are written toward as one.
+    fn eminent(&self, field: &Ability, command: &Ability) -> Option<usize> {
+        let whole = super::czi_eminence::from_both(field, command)?;
+        self.open_slots(&[ClauseKind::Triggered])
+            .into_iter()
+            .find(|&slot| {
+                super::czi_eminence::anywhere(unflavored(&self.slots[slot]))
+                    .is_some_and(|text| self.clx_reads(&whole, &text))
+            })
     }
 
     /// Cleave: the keyword stands for its line when its cleaved spell writes the face's spell text without the words in

@@ -217,6 +217,7 @@ mod cze_tokens;
 mod czf_frames;
 mod czh_modes;
 mod czh_sizes;
+mod czi_counts;
 mod d14_wordings;
 mod damage;
 mod day_night;
