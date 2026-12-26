@@ -169,7 +169,8 @@ async fn a_bot_with_nothing_to_play_there_shows_no_pause_and_nothing_of_its_hand
     for heard in [&could, &could_not] {
         let at = arrivals(heard);
         assert!(
-            at.windows(2).all(|pair| pair[1] - pair[0] < DELAY / 2),
+            at.windows(2)
+                .all(|pair| pair[1].saturating_sub(pair[0]) < DELAY / 2),
             "{at:?}"
         );
     }

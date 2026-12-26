@@ -386,6 +386,20 @@ struct Waiting {
 }
 
 impl Waiting {
+    /// `decision`, answered after `delay`; at once where the table stands at a `quiet` end step.
+    fn new(id: DecisionId, decision: Decision, quiet: bool, delay: Duration) -> Self {
+        let quiet = quiet && matches!(decision.kind, DecisionKind::Priority(_));
+        Self {
+            id,
+            decision,
+            due: Instant::now() + if quiet { Duration::ZERO } else { delay },
+            sent: Vec::new(),
+            conceded: false,
+            unfinished: 0,
+            quiet,
+        }
+    }
+
     /// Notes that the table could not finish an answer. Nothing says the answers are illegal, so once all were sent they
     /// may be given again, [`UNFINISHED_TRIES`] times at most.
     fn unfinished(&mut self) {
@@ -550,24 +564,7 @@ async fn play(
                     message = inbox.recv() => message,
                     () = sleep_until(held.due) => {
                         let Some(held) = waiting.take() else { continue };
-                        let table = if brain.reads_table() {
-                            handle.table().await.ok().flatten()
-                        } else {
-                            None
-                        };
-                        // At the end step of another seat than the one before it the bot keeps its mana.
-                        let idle = held.quiet
-                            && !table.as_ref().is_some_and(|table| {
-                                before_its_turn(table.state(), &held.decision)
-                            });
-                        let answer = if idle {
-                            Answer::Priority(PriorityAction::Pass)
-                        } else {
-                            brain.think(held.decision.clone(), table, &pace.thinkers).await
-                        };
-                        if held.quiet && answer != Answer::Priority(PriorityAction::Pass) {
-                            sleep(pace.delay).await;
-                        }
+                        let answer = answer_to(handle, brain, &held, pace).await;
                         if send_answer(handle, seat, held.id, answer.clone()).await.is_err() {
                             return Ended::Over;
                         }
@@ -587,17 +584,7 @@ async fn play(
                 if waiting.as_ref().is_some_and(|held| held.id == id) {
                     continue;
                 }
-                let quiet = quiet && matches!(decision.kind, DecisionKind::Priority(_));
-                let delay = if quiet { Duration::ZERO } else { pace.delay };
-                waiting = Some(Waiting {
-                    id,
-                    decision,
-                    due: Instant::now() + delay,
-                    sent: Vec::new(),
-                    conceded: false,
-                    unfinished: 0,
-                    quiet,
-                });
+                waiting = Some(Waiting::new(id, decision, quiet, pace.delay));
             }
             ServerMessage::Events(batch) => {
                 brain.turn_is(batch.table.turn.number);
@@ -662,6 +649,32 @@ async fn play(
             _ => {}
         }
     }
+}
+
+/// The brain's answer to `held`. At a quiet end step it passes unthought unless the seat's own turn is next, and a play
+/// there waits as long as one elsewhere.
+async fn answer_to(
+    handle: &GameHandle,
+    brain: &mut BotBrain,
+    held: &Waiting,
+    pace: &BotPace,
+) -> Answer {
+    let pass = Answer::Priority(PriorityAction::Pass);
+    let table = if brain.reads_table() {
+        handle.table().await.ok().flatten()
+    } else {
+        None
+    };
+    let next = |table: &Engine| before_its_turn(table.state(), &held.decision);
+    if held.quiet && !table.as_deref().is_some_and(next) {
+        return pass;
+    }
+    let thought = brain.think(held.decision.clone(), table, &pace.thinkers);
+    let answer = thought.await;
+    if held.quiet && answer != pass {
+        sleep(pace.delay).await;
+    }
+    answer
 }
 
 /// Whether `table` stands at the end step of another seat than `seat` with nothing on the stack.
