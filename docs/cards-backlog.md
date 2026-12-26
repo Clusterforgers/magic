@@ -268,6 +268,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (czh2) The token of Hofri Ghostforge has the ability that returns the exiled card itself, so that a copy of the token has it and a token without abilities does not
 - [ ] (czh4) A creature chosen to put an Aura or Equipment on (Reins of the Vinesteed, Storm Herald) is one it can be attached to (`EnchantableBy`); the validator asks for it
 - [ ] (czh5) A row of `czc_words.txt` asks who controls a target it does not name itself: "It doesn't untap during your next untap step." (Samite Alchemist) is said of a creature you control
+- [ ] (czh6) 373 drafts stop at words that other cards print too: rows of shared words can prove them, 1,003 others stand on words of their own (czh3)
 - [ ] (czh3) Drafts whose clause stops at words no other card prints (`research/writers-12-alone.tsv`: draft, clause, the words): a player reads them, a writer proves nothing
 - [ ] (czf3) 26 rows at the end of `czc_words.txt` are parts of a sentence whose words stand on one card, drafts counted: they share their words with other cards or go
 - [ ] (cze5) `cargo test -p mtg-cards --test it --lib --no-run` builds under 12 GB: the two test builds side by side pass it, one after the other they do not
