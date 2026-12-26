@@ -117,7 +117,9 @@ pub fn shared(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Answer> {
         let mut wide = evenly(side, most, u32::MAX);
         let width = u32::try_from(wide.len()).unwrap_or(u32::MAX);
         if width <= total {
-            wide.iter_mut().for_each(|(_, share)| *share = 1);
+            for (_, share) in &mut wide {
+                *share = 1;
+            }
             found.push(given_out(wide, total, 0, None));
         }
     } else {

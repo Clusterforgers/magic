@@ -407,3 +407,42 @@ pub(super) fn share_the_arc_with_the_walker() -> Result<Table, SuiteError> {
         }),
     )
 }
+
+/// Seat 0 with six small creatures and a big one, giving one up for `Ghoulcaller Gisa`'s Zombies.
+pub(super) fn sacrifice_the_one_that_pays() -> Result<Table, SuiteError> {
+    let mut mine = lands(swamp, 5);
+    mine.push(ready(real("Ghoulcaller Gisa")?));
+    mine.extend(
+        [
+            "Pup A", "Pup B", "Pup C", "Pup D", "Pup E", "Pup F", "Pup G", "Pup H",
+        ]
+        .map(|name| body(name, 1, 2, NONE)),
+    );
+    mine.push(body("Our Brute", 6, 1, NONE));
+    let mut driver = main_table(&[], mine, lands(mountain, 3), 20)?;
+    driver.begin_activation("Ghoulcaller Gisa")?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| !on_battlefield(e, "Our Brute")),
+    )
+}
+
+/// Where nothing is paid for the size, the least one is given up.
+pub(super) fn sacrifice_the_least_one() -> Result<Table, SuiteError> {
+    let mut mine = lands(swamp, 5);
+    mine.extend(["Knight A", "Knight B", "Knight C"].map(|name| body(name, 4, 4, NONE)));
+    mine.push(body("Pup", 1, 1, NONE));
+    let mut driver = main_table(&["Fleshbag Marauder"], mine, lands(mountain, 3), 20)?;
+    driver.cast("Fleshbag Marauder")?;
+    until(&mut driver, |kind| {
+        matches!(kind, DecisionKind::ChooseCards(_))
+    })?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| {
+            ["Knight A", "Knight B", "Knight C"]
+                .iter()
+                .all(|name| on_battlefield(e, name))
+        }),
+    )
+}

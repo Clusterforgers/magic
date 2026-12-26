@@ -6,8 +6,8 @@ use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, DivideChoice, ModeChoice, ModeOptions,
-    NumberChoice, NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
+    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, CostsOptions, DivideChoice, ModeChoice,
+    ModeOptions, NumberChoice, NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
 };
 use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PayChoice};
 use mtg_engine::object::GameObject;
@@ -786,42 +786,56 @@ fn numbers(options: &NumberOptions) -> Vec<Answer> {
     numbers.into_iter().map(answer).collect()
 }
 
+/// The sets of optional costs worth trying. Nothing paid comes first and wins a tie: an optional cost is paid for what
+/// it changes.
+fn costs_tried(engine: &Engine, decision: &Decision, options: &CostsOptions) -> Vec<Answer> {
+    if follows(Rule::Promises) {
+        return questions::cost_sets(&Seen::new(engine.state(), decision.player), options);
+    }
+    let count = options.optional.len().min(4);
+    let mut answers = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
+    answers.extend((0..count).map(|at| Answer::ChooseCosts(CostsChoice::Costs(vec![at]))));
+    if count > 1 {
+        answers.push(Answer::ChooseCosts(CostsChoice::Costs(
+            (0..count).collect(),
+        )));
+    }
+    answers
+}
+
+/// Puts the answers that take one side of the table ([`sides`]) to `answers`, before the quick one where that is a guess.
+fn by_side(
+    engine: &Engine,
+    decision: &Decision,
+    options: &CardsOptions,
+    answers: &mut Vec<Answer>,
+) {
+    let seen = Seen::new(engine.state(), decision.player);
+    // Cards kept apart by a name or a group have only a random quick answer: it comes last.
+    let guessed = options.one_per_name || !options.groups.is_empty();
+    let at = if guessed { 0 } else { answers.len() };
+    answers.splice(at..at, sides(&seen, options));
+}
+
 /// A few candidate answers to a choice that a search can tell apart: the quick answer, then each simple alternative.
 fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Vec<Answer> {
     // Where an Aura goes is known from what it does.
     if let Some(aim::Narrowed::Answer(answer)) = aim::placed(engine, decision) {
         return vec![answer];
     }
-    // Nothing paid comes first and wins a tie: an optional cost is paid for what it changes.
-    if let DecisionKind::ChooseCosts(options) = &decision.kind
-        && follows(Rule::CostsLast)
-        && follows(Rule::Promises)
-    {
-        let seen = Seen::new(engine.state(), decision.player);
-        return questions::cost_sets(&seen, options);
-    }
     if let DecisionKind::ChooseCosts(options) = &decision.kind
         && follows(Rule::CostsLast)
     {
-        let count = options.optional.len().min(4);
-        let mut answers = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
-        answers.extend((0..count).map(|at| Answer::ChooseCosts(CostsChoice::Costs(vec![at]))));
-        if count > 1 {
-            answers.push(Answer::ChooseCosts(CostsChoice::Costs(
-                (0..count).collect(),
-            )));
-        }
-        return answers;
+        return costs_tried(engine, decision, options);
     }
     let mut answers = vec![quick_choice(engine, decision, random)];
     match &decision.kind {
         DecisionKind::YesNo(options) if !options.only_no => {
             // What is paid for nothing is not paid.
             if follows(Rule::SpareMana) && options.text.starts_with("Pay ") {
-                answers = vec![
-                    Answer::YesNo(YesNoChoice(false)),
-                    Answer::YesNo(YesNoChoice(true)),
-                ];
+                answers = [false, true]
+                    .map(|yes| Answer::YesNo(YesNoChoice(yes)))
+                    .into();
             }
             answers.push(Answer::YesNo(YesNoChoice(false)));
         }
@@ -834,11 +848,7 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
                 && !options.can_cancel
                 && on_the_table(engine, options) =>
         {
-            let seen = Seen::new(engine.state(), decision.player);
-            // Cards kept apart by a name or a group have only a random quick answer: it comes last.
-            let guessed = options.one_per_name || !options.groups.is_empty();
-            let at = if guessed { 0 } else { answers.len() };
-            answers.splice(at..at, sides(&seen, options));
+            by_side(engine, decision, options, &mut answers);
         }
         DecisionKind::ChooseMode(options) if options.min <= 1 && options.cheapest.is_empty() => {
             for mode in options.modes.iter().take(6) {
@@ -854,10 +864,9 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
         }
         DecisionKind::ChooseOption(options) => {
             let seen = Seen::new(engine.state(), decision.player);
-            let kinds = super::naming::kinds(&seen, options);
-            for at in kinds.into_iter().chain(0..options.options.len().min(6)) {
-                answers.push(Answer::ChooseOption(OptionChoice(at)));
-            }
+            let kinds = super::naming::kinds(&seen, options).into_iter();
+            let tried = kinds.chain(0..options.options.len().min(6));
+            answers.extend(tried.map(|at| Answer::ChooseOption(OptionChoice(at))));
         }
         // Which cards leave the hand shows nowhere on the table: the least useful, never one at random.
         DecisionKind::ChooseCards(options)
@@ -875,10 +884,8 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
                 && !options.can_cancel
                 && !on_the_table(engine, options) =>
         {
-            answers.extend(singles(
-                &Seen::new(engine.state(), decision.player),
-                options,
-            ));
+            let seen = Seen::new(engine.state(), decision.player);
+            answers.extend(singles(&seen, options));
         }
         // A card of the seat's own hand, for an ability that checks the name against it.
         DecisionKind::ChooseName(_) if follows(Rule::Naming) => {
@@ -913,6 +920,11 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
         }
         _ => {}
     }
+    unique(answers)
+}
+
+/// `answers` with each one once, where it comes first.
+fn unique(answers: Vec<Answer>) -> Vec<Answer> {
     let mut unique: Vec<Answer> = Vec::new();
     for answer in answers {
         if !unique.contains(&answer) {
@@ -952,11 +964,8 @@ pub(super) fn moment(engine: &Engine) -> Horizon {
     }
 }
 
-/// The most cards tried in place of the last one of a set.
-const SWAPS: usize = 5;
-
-/// Sets of as many cards as `options` asks for: in the order of [`pick_cards`] the first ones, then each of a few next
-/// ones in place of the last.
+/// Sets of as many cards as `options` asks for: in the order of [`pick_cards`] the first ones, then in place of the last
+/// one the next, the one in the middle and the two at the end, for what is paid may be worth more the bigger it is.
 fn swaps(seen: &Seen<'_>, options: &CardsOptions) -> Vec<Answer> {
     let wanted = options.min as usize;
     let mut all = options.clone();
@@ -975,17 +984,29 @@ fn swaps(seen: &Seen<'_>, options: &CardsOptions) -> Vec<Answer> {
         (name, seen.body(id).map(|body| (body.power(), body.tapped)))
     };
     let mut met = Vec::new();
-    order[kept.len()..]
+    let others: Vec<ObjectId> = order[kept.len()..]
         .iter()
+        .copied()
         .filter(|id| {
-            let look = look(**id);
+            let look = look(*id);
             let new = !met.contains(&look);
             met.push(look);
             new
         })
-        .take(SWAPS)
+        .collect();
+    let last = others.len().saturating_sub(1);
+    let mut tried = Vec::new();
+    for at in [0, 1, last, last.saturating_sub(1), last / 2] {
+        if let Some(id) = others.get(at)
+            && !tried.contains(id)
+        {
+            tried.push(*id);
+        }
+    }
+    tried
+        .into_iter()
         .map(|id| {
-            let set = kept.iter().copied().chain([*id]).collect();
+            let set = kept.iter().copied().chain([id]).collect();
             Answer::ChooseCards(CardsChoice(options.within_total(set)))
         })
         .collect()

@@ -61,14 +61,37 @@ Proof names the position in `brain/suite/picks.rs`; the position beside it, wher
 | 5 | C | What a permanent enters as a copy of, and which legend stays, goes by who has it, not by what the seat gains (`choices::pick_cards`) | `copy_our_own_best`, `keep_the_grown_legend` against `copy_their_better_one` | rule 64 |
 | 6 | B | A trick in combat, and the modes and costs of a spell for the turn, are judged once the stack is empty, before the damage (`Horizon::Settle`) | `pump_the_creature_that_fights` holds without it too; `no_gift_where_the_spell_is_enough` | rule 65 |
 | 7 | B | A target for Equipment, an Aura or a pump before the seat's own combat is judged before the attack it is for | unproven, from the census (Relic Axe, Startle, Voltage Surge) | rule 66 |
-| 8 | A | No target where none need be taken ("up to one") is never compared (`HeuristicBot::searched_targets`) | unproven, from the census | rule 67 |
-| 9 | C | Cards given up in a fixed number: the ranked ones and three random sets | unproven, from the census (Henrika Domnathi, Syphon Flesh) | rule 68 |
+| 8 | A | No target where none need be taken ("up to one") is never compared (`HeuristicBot::searched_targets`) | unproven | open; tried and left out: it changed two answers in 30 pods |
+| 9 | C | Cards given up in a fixed number: the ranked ones and three random sets | `sacrifice_the_one_that_pays` against `sacrifice_the_least_one`; the first is found by luck, in some deals | rule 68 |
 | 10 | C | Burn is ranked by what its target is worth, not by whether it dies (`targets::worth`); past the first three the kill is not compared | `burn_the_one_that_dies`, `burn_the_better_one_that_dies`, `burn_the_walker_that_dies` against `burn_the_creature_beside_the_walkers` | rule 69 |
 | 11 | C | Cards that leave the hand go by `needs` alone, a random set is not even compared (`Rule::LeastLoss`): discard, scry, bottom | unproven | open |
 | 12 | C | A search of the library compares the eight dearest cards (`choices::singles`): a cheap last piece of a win or answer is past the cut | unproven | open |
 | 13 | A | An option past the first six is never compared (`candidates`): the seventh seat of a large table, a creature type `naming::kinds` does not name | unproven | open |
 | 14 | A | Mana is paid by the engine (`PayChoice::Auto`): which creature is tapped, which treasure or life goes is never compared | unproven | open |
+| 16 | B | Yes or no, cards and options before the seat's own combat are judged before the attack, as targets were (`choices::moment`) | unproven | open; tried and left out: 48 pods from 6200, yes or no 3.9 ± 5.1 on 17 answers, cards 5.4 ± 10.3 on 15, options −24 on 2 |
 | 15 | A | Two targets and more of one side: the best few of the ranking, never another pair | unproven | open |
+
+## What each rule gains
+
+`question_bench` with `VERSUS`: Normal with the rules plays Commander pods, the other bot is asked every decision too, and where the two differ both answers are played out in the same 12 redealt worlds. Points of a hundred for each answer that differs, with a 95% interval.
+
+| Left out | Pods | Answers that differ a pod | Gain an answer | Gain a pod |
+| --- | --- | --- | --- | --- |
+| all (`sense=59`), targets | 40 from 6000 | 3.15 | 3.39 ± 2.09 | 10.7 |
+| all, yes or no | 40 | 0.30 | 7.12 ± 3.59 | 2.1 |
+| all, cards | 40 | 0.47 | 0.33 ± 3.15 | 0.2 |
+| all, costs | 40 | 0.07 | 11.0 ± 7.1 | 0.8 |
+| all, options and modes | 40 | 0.43 | 2.8 ± 3.5 | 1.2 |
+| all, priority | 40 | 1.52 | −1.49 ± 2.43 | −2.3 |
+| 60, targets | 30 from 6100 | 0.30 | 3.02 ± 3.57 | 0.9 |
+| 61, costs | 30 | 0.13 | −7.6 ± 8.1 | −1.0 |
+| 63, triggers | 30 | 0.07 | −0.04 ± 0.05 | 0 |
+| 65, targets | 30 | 0.60 | 3.63 ± 2.72 | 2.2 |
+| 66, targets | 30 | 2.30 | 4.92 ± 3.69 | 11.3 |
+| 68, cards | 30 | 0.60 | 5.04 ± 5.89 | 3.0 |
+| 69, targets | 30 | 0.47 | 0.69 ± 3.69 | 0.3 |
+
+Rules 65 and 66 gain beyond chance; 60, 61, 62, 63, 64, 68 and 69 mend positions and are rare or even in games.
 
 ## What the evaluation does not see
 

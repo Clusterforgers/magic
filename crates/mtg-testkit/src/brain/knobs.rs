@@ -180,9 +180,7 @@ pub enum Rule {
     Moments = 65,
     /// A target chosen before the seat's own combat is judged by the attack it leads to.
     Ahead = 66,
-    /// A target that need not be taken and may be on either side is weighed against none.
-    Nobody = 67,
-    /// Cards given up or paid with are tried one after the other from the least valuable on, none by chance.
+    /// Of cards given up or paid with the least and the most valuable ones are tried, none by chance.
     Swaps = 68,
     /// Burn goes at what it kills before what it only scratches, and at a player before that when it kills nothing.
     Burnt = 69,

@@ -218,6 +218,8 @@ pub struct Outcome {
 }
 
 /// The searcher of one decision: its seat, settings and what is left of its budget.
+// Independent facts about one simulation.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug)]
 pub struct Search {
     seat: PlayerId,

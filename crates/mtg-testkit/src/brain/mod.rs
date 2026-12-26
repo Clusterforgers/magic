@@ -483,7 +483,7 @@ impl HeuristicBot {
             follows(Rule::Faces)
                 && matches!(target, Target::Player(player) if !seen.is_teammate(*player))
         };
-        let mut tries: Vec<Answer> = if wanted == 1 {
+        let tries: Vec<Answer> = if wanted == 1 {
             let (likely, others) = ranked.split_at(most.max(2).min(ranked.len()));
             likely
                 .iter()
@@ -496,13 +496,6 @@ impl HeuristicBot {
                 ranked.iter().copied().take(wanted).collect(),
             )]
         };
-        if options.min == 0
-            && !tries.is_empty()
-            && follows(Rule::Nobody)
-            && aim::of_options(&seen, options).wants_own().is_none()
-        {
-            tries.push(targets::target_answer(options, Vec::new()));
-        }
         let fallback = tries
             .first()
             .cloned()

@@ -42,7 +42,7 @@ fn after(spell: Arc<CardDefinition>) -> f64 {
         let decision = driver.decision().unwrap().clone();
         driver.answer(Driver::passive_answer(&decision)).unwrap();
     }
-    assert!(driver.state().stack().is_empty());
+    assert_eq!(driver.state().stack().len(), 0);
     worth(driver.engine())
 }
 
