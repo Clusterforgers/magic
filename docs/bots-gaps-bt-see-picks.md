@@ -4,6 +4,8 @@ What a bot compares when it answers a question that is no priority, attack, bloc
 
 ## Who compares what
 
+The table shows the bot without rules 60 to 69 (`normal*1:sense=59`).
+
 | Question | Easy | Normal, Hard, Very Hard | Inside simulations |
 | --- | --- | --- | --- |
 | Targets (`ChooseTargets`) | random on the right side (`aim::narrowed`) | Normal 3 and Hard 6 single targets, or a few sets (`HeuristicBot::searched_targets`, `targets::target_sets`); the tree races the same lists (`deep::candidates`, only while at most one is asked for) | searched to the depth of the level (`Search::branch`), else the first ranked |
@@ -23,3 +25,63 @@ What a bot compares when it answers a question that is no priority, attack, bloc
 | Loop | `loop_answer.rs` at every level | the same | capped |
 | Payment | by the engine (`PayChoice::Auto`) | by the engine | by the engine |
 
+## How often, and what it costs
+
+`examples/question_bench.rs` over 220 games of Normal without the rules (100 Commander pods from seed 5100, 120 duels from seed 7000; precon, themed and random decks): one question in 8 (duels: 5) is played out against ten random legal answers in the same eight redealt worlds. The gain is in points of a hundred, scored in worlds the better answer was not chosen in; the last column is gain times questions a game.
+
+| Question | A pod | Gain a question | Gain a pod | A duel | Gain a question | Gain a duel |
+| --- | --- | --- | --- | --- | --- | --- |
+| Targets | 24.1 | 1.77 ± 1.26 | 42.5 | 5.41 | 1.70 ± 1.21 | 9.2 |
+| Cards | 12.9 | 2.85 ± 2.17 | 36.7 | 1.77 | 2.30 ± 2.01 | 4.1 |
+| Yes or no | 19.5 | 0.95 ± 0.85 | 18.5 | 2.83 | 0.84 ± 1.01 | 2.4 |
+| Option | 4.8 | 1.35 ± 1.16 | 6.5 | 0.57 | 1.09 ± 1.25 | 0.6 |
+| Optional costs | 0.6 | 8.62 ± 15.4 | 5.3 | 0.13 | −0.34 ± 0.54 | 0 |
+| Modes | 1.3 | 1.77 ± 3.98 | 2.2 | 0.08 | 0 | 0 |
+| Discard to hand size | 1.3 | 1.12 ± 1.41 | 1.4 | 0.35 | 0.34 ± 0.58 | 0.1 |
+| Scry | 0.9 | 1.10 ± 1.76 | 1.0 | 0.20 | −0.13 ± 0.18 | 0 |
+| Bottom of the library | 0.2 | 0 | 0 | 0.46 | 2.06 ± 1.94 | 0.9 |
+| Number, X | 1.2 | 0.13 ± 0.61 | 0.2 | 0.21 | 0 | 0 |
+| Order of cards | 0.3 | 0 | 0 | 0.25 | 1.05 ± 1.24 | 0.3 |
+| Order of triggers | 4.4 | not judged | – | 0.38 | not judged | – |
+| Replacement effects | 0.05 | not judged | – | 0 | – | – |
+| Names | 0.1 | 0 | 0 | 0.03 | 0 | 0 |
+
+Only targets, cards, and yes or no stand clearly above chance. The choice of cards after Fact or Fiction in duels is overstated: who picks between the piles shows in no simulation.
+
+## The gaps
+
+Proof names the position in `brain/suite/picks.rs`; the position beside it, where the same answer is wrong, follows after "against".
+
+| | Kind | Gap | Proof | State |
+| --- | --- | --- | --- | --- |
+| 1 | A | An amount shared among targets: single targets and four random shares, never two kills or the rest at the face (`choices::candidates`, `bot.rs` `share_out`) | `split_the_bolt_over_two`, `share_the_arc_by_toughness`, `share_the_arc_with_the_walker` against `keep_the_bolt_whole_for_the_flyer`, `all_of_the_arc_for_the_win` | rule 60 |
+| 2 | A | A gift: `candidates` names an optional cost by its place in the list, the engine by `OptionalCost::index`, so a gift is refused and dropped | `promise_the_gift_to_save_the_board` against `no_gift_where_the_spell_is_enough` | rule 61 |
+| 3 | C | Modes, extra costs and X inside a simulation, a rollout and a tree node are drawn at random (`quick_choice`), so a charm is judged by a mode nobody would take | `the_charm_that_saves_the_board` against `the_charm_that_wins`; Hard: `promise_the_gift_to_save_the_board` | rule 62 |
+| 4 | A | Triggers and replacement effects go in the order they come; cards go back in a random order | `add_before_doubling_whatever_came_first` against `add_before_doubling`; triggers and cards unproven | rule 63 |
+| 5 | C | What a permanent enters as a copy of, and which legend stays, goes by who has it, not by what the seat gains (`choices::pick_cards`) | `copy_our_own_best`, `keep_the_grown_legend` against `copy_their_better_one` | rule 64 |
+| 6 | B | A trick in combat, and the modes and costs of a spell for the turn, are judged once the stack is empty, before the damage (`Horizon::Settle`) | `pump_the_creature_that_fights` holds without it too; `no_gift_where_the_spell_is_enough` | rule 65 |
+| 7 | B | A target for Equipment, an Aura or a pump before the seat's own combat is judged before the attack it is for | unproven, from the census (Relic Axe, Startle, Voltage Surge) | rule 66 |
+| 8 | A | No target where none need be taken ("up to one") is never compared (`HeuristicBot::searched_targets`) | unproven, from the census | rule 67 |
+| 9 | C | Cards given up in a fixed number: the ranked ones and three random sets | unproven, from the census (Henrika Domnathi, Syphon Flesh) | rule 68 |
+| 10 | C | Burn is ranked by what its target is worth, not by whether it dies (`targets::worth`); past the first three the kill is not compared | `burn_the_one_that_dies`, `burn_the_better_one_that_dies`, `burn_the_walker_that_dies` against `burn_the_creature_beside_the_walkers` | rule 69 |
+| 11 | C | Cards that leave the hand go by `needs` alone, a random set is not even compared (`Rule::LeastLoss`): discard, scry, bottom | unproven | open |
+| 12 | C | A search of the library compares the eight dearest cards (`choices::singles`): a cheap last piece of a win or answer is past the cut | unproven | open |
+| 13 | A | An option past the first six is never compared (`candidates`): the seventh seat of a large table, a creature type `naming::kinds` does not name | unproven | open |
+| 14 | A | Mana is paid by the engine (`PayChoice::Auto`): which creature is tapped, which treasure or life goes is never compared | unproven | open |
+| 15 | A | Two targets and more of one side: the best few of the ranking, never another pair | unproven | open |
+
+## What the evaluation does not see
+
+`examples/eval_blind.rs` gives one of two even seats a thing and prints what `eval::evaluate` changes; a card in hand is worth 2.2. `eval.rs` is not changed here.
+
+| Thing | Change | What a bot cannot judge by it |
+| --- | --- | --- |
+| Energy (8) | 0 | a "you may pay energy", a mode that gives it |
+| Experience counters (5) | 0 | whether to take one or a card |
+| An emblem that draws a card each upkeep | 0 | the last ability of a planeswalker, past the turns a search plays |
+| A graveyard of four cards with flashback | 0 | mill, discard with flashback, what to exile from whose graveyard |
+| The monarch | 0 | becoming it, and who may take it |
+| The initiative | 0 | the same |
+| Commander damage | in `threat::engine_value` only, as the danger of the commander that dealt it | how close a player is to losing by it; read, not shown in a position |
+
+A question whose answers differ only in these is answered by its order: the first on a tie. The searches of Hard and Very Hard see their effect as far as a rollout goes, one round of the table.

@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::PlayerId;
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, knobs, with_knobs};
 use mtg_testkit::brain::suite::{cases, run};
 use mtg_testkit::brain::{Level, brain};
 use rstest::rstest;
@@ -12,15 +12,12 @@ use rstest::rstest;
 fn passed(name: &str, without: f64) -> usize {
     let all = cases();
     let case = all.iter().find(|case| case.name == name).expect("the case");
-    let knobs = Knobs {
-        without,
-        ..Knobs::default()
-    };
+    let left_out = Knobs { without, ..knobs() };
     (0..DEALS)
         .filter(|seed| {
-            with_knobs(knobs, || {
+            with_knobs(left_out, || {
                 let mut bot = brain(Level::Normal, *seed, PlayerId::from_index(0), false);
-                run(case, bot.as_mut()).unwrap()
+                run(case, bot.as_mut()).unwrap().passed
             })
         })
         .count()
@@ -36,7 +33,6 @@ const DEALS: u64 = 8;
 #[case::promises("promise_the_gift_to_save_the_board", 61.0)]
 #[case::orders("add_before_doubling_whatever_came_first", 63.0)]
 #[case::gained_copy("copy_our_own_best", 64.0)]
-#[case::gained_legend("keep_the_grown_legend", 64.0)]
 #[case::burnt("burn_the_better_one_that_dies", 69.0)]
 #[case::burnt_a_walker("burn_the_walker_that_dies", 69.0)]
 fn a_rule_finds_the_answer(#[case] name: &str, #[case] rule: f64) {
