@@ -213,23 +213,64 @@ pub fn choose_land(engine: &Engine, lands: &[ObjectId]) -> Option<PriorityAction
     best.map(|(_, action)| action)
 }
 
+/// Lands out from which one more is worth no more than a card.
+const SETTLED: usize = 5;
+
+/// Whether the front of `card` is a spell.
+fn is_spell(card: &mtg_cards::CardDefinition) -> bool {
+    !card.types.contains(&mtg_core::card::CardType::Land)
+}
+
+/// The lands the seat may play: `options.playable_lands`, and the land on another side of a card, one that is a spell on
+/// its front only while the lands out do not pay for what else the seat holds.
+pub(super) fn land_plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> {
+    let lands = options.playable_lands.iter().copied();
+    let mut plays: Vec<PriorityAction> = lands.map(PriorityAction::PlayLand).collect();
+    if !follows(Rule::LandFaces) {
+        return plays;
+    }
+    let out = Needs::of(seen).out;
+    for face in options
+        .faces
+        .iter()
+        .filter(|face| face.land && face.face != 0)
+    {
+        let land = seen
+            .card(face.card)
+            .is_some_and(|card| card.types.contains(&mtg_core::card::CardType::Land));
+        if land || out < SETTLED.max(dearest_card(seen, Some(face.card))) {
+            plays.push(PriorityAction::PlayLandFace(face.card, face.face));
+        }
+    }
+    plays
+}
+
 /// The land to play as the seat thinks a turn ahead: one that stays on the table, then the one after which it can cast
 /// the most, then a colour its cards lack, then one that enters tapped while nothing is lost by it.
-fn best_land(search: &mut Search, engine: &Engine, lands: &[ObjectId]) -> Option<PriorityAction> {
+fn best_land(
+    search: &mut Search,
+    engine: &Engine,
+    lands: &[PriorityAction],
+) -> Option<PriorityAction> {
     let decision = engine.decision()?;
     let seen = Seen::new(engine.state(), search.seat());
     let needs = Needs::of(&seen);
-    let mut best: Option<((bool, u32, bool, bool), ObjectId)> = None;
-    let mut names: Vec<&str> = Vec::new();
-    for land in lands {
+    let mut best: Option<((bool, u32, bool, bool, bool), PriorityAction)> = None;
+    let mut names: Vec<(&str, u8)> = Vec::new();
+    for play in lands {
+        let (land, face) = match play {
+            PriorityAction::PlayLand(land) => (land, 0),
+            PriorityAction::PlayLandFace(land, face) => (land, *face),
+            _ => continue,
+        };
         // A land exiled face down is played unread.
         let card = seen.card(*land);
         let name = card.map_or("", |card| card.name.as_str());
-        if !name.is_empty() && names.contains(&name) {
+        if !name.is_empty() && names.contains(&(name, face)) {
             continue;
         }
-        names.push(name);
-        let action = Answer::Priority(PriorityAction::PlayLand(*land));
+        names.push((name, face));
+        let action = Answer::Priority(play.clone());
         let mut played = engine.clone();
         if apply_answer(&mut played, decision, action.clone()).is_err() {
             continue;
@@ -249,17 +290,20 @@ fn best_land(search: &mut Search, engine: &Engine, lands: &[ObjectId]) -> Option
             state.zone(Zone::Battlefield).iter().filter(lies).count()
         };
         let stays = card.is_none()
+            || face != 0
             || search
                 .played(engine, action, Horizon::Settle)
                 .is_none_or(|(_, after)| on_table(&after) > on_table(engine));
         let tapped = now.body(*land).is_some_and(|body| body.tapped);
         let fixes = card.is_some_and(|card| needs.fixes(card));
-        let key = (stays, reach, fixes, tapped);
+        // One that is a spell in hand waits for a plain one.
+        let plain = !card.is_some_and(is_spell);
+        let key = (stays, reach, fixes, plain, tapped);
         if best.as_ref().is_none_or(|(held, _)| key > *held) {
-            best = Some((key, *land));
+            best = Some((key, play.clone()));
         }
     }
-    best.map(|(_, land)| PriorityAction::PlayLand(land))
+    best.map(|(_, play)| play)
 }
 
 /// The seat's play at priority: a land in its main phase, else the play whose outcome beats passing by the knob `margin`
@@ -273,10 +317,14 @@ pub fn plan_priority(
 ) -> PriorityAction {
     let seen = Seen::new(engine.state(), search.seat());
     let window = window(&seen);
-    if window == Window::Main
-        && !options.playable_lands.is_empty()
+    let lands = if window == Window::Main {
+        land_plays(&seen, options)
+    } else {
+        Vec::new()
+    };
+    if !lands.is_empty()
         && let Some(land) = if follows(Rule::Lands) {
-            best_land(search, engine, &options.playable_lands)
+            best_land(search, engine, &lands)
         } else {
             choose_land(engine, &options.playable_lands)
         }
@@ -331,19 +379,9 @@ pub fn plan_priority(
     }
     // What grows as a land enters is cast before the land is searched for.
     if searches::now(&seen, window, &play) {
-        let growing = searches::growing(&seen, &plays);
-        let mut quick = Search::new(search.seat(), search.settings().quick(), 0x51_E77E);
-        let first = judge_plays(
-            &mut quick,
-            engine,
-            &seen,
-            window,
-            &growing,
-            Horizon::Settle,
-            false,
-        );
-        if first.play != PriorityAction::Pass {
-            play = first.play;
+        let first = judged_quickly(search, engine, &seen, &searches::growing(&seen, &plays));
+        if first != PriorityAction::Pass {
+            play = first;
         }
     }
     CUTS.with(|cell| {
@@ -355,6 +393,30 @@ pub fn plan_priority(
         ));
     });
     play
+}
+
+/// The play among `plays` that beats a pass as the stack settles, judged on a short clock of its own; else a pass.
+fn judged_quickly(
+    search: &Search,
+    engine: &Engine,
+    seen: &Seen<'_>,
+    plays: &[PriorityAction],
+) -> PriorityAction {
+    if plays.is_empty() {
+        return PriorityAction::Pass;
+    }
+    let mut quick = Search::new(search.seat(), search.settings().quick(), 0x51_E77E);
+    let horizon = Horizon::Settle;
+    judge_plays(
+        &mut quick,
+        engine,
+        seen,
+        Window::Main,
+        plays,
+        horizon,
+        false,
+    )
+    .play
 }
 
 thread_local! {
@@ -393,12 +455,13 @@ fn new_attacker(before: &Engine, after: &Engine, seat: mtg_core::ids::PlayerId) 
     ready(after).iter().any(|id| !had.contains(id))
 }
 
-/// The most mana a card in the seat's hand or its commander costs: what a further mana source is still good for.
-fn dearest_card(seen: &Seen<'_>) -> usize {
+/// The most mana a card in the seat's hand (`but` one) or its commander costs: what a further mana source is still good for.
+fn dearest_card(seen: &Seen<'_>, but: Option<ObjectId>) -> usize {
     let commanders = seen.state().zone(Zone::Command(seen.seat())).iter();
     seen.own_hand()
         .iter()
         .chain(commanders)
+        .filter(|id| but != Some(**id))
         .map(|id| seen.mana_value(*id) as usize)
         .max()
         .unwrap_or(0)
@@ -473,7 +536,7 @@ fn cashed_in(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
     let own = |other: &&super::seen::Body| {
         other.controller == seen.seat() && (other.is_land() || other.makes_mana)
     };
-    let plenty = bodies.iter().filter(own).count() > SOURCES.max(dearest_card(seen) + 1);
+    let plenty = bodies.iter().filter(own).count() > SOURCES.max(dearest_card(seen, None) + 1);
     let idle = card
         .rules
         .get(ability.ability)
@@ -742,7 +805,7 @@ fn ramp_worth(seen: &Seen<'_>, window: Window, sources: usize, gained: f64) -> f
         0.0
     } else if count(sources) < knobs.ramp_until {
         knobs.ramp * gained
-    } else if follows(Rule::SpareMana) && sources < dearest_card(seen) {
+    } else if follows(Rule::SpareMana) && sources < dearest_card(seen, None) {
         0.5 * knobs.ramp * gained
     } else {
         0.0

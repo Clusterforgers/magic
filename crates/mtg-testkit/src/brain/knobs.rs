@@ -166,6 +166,9 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// The land on the back of a card is played too; one that is a spell on its front only while the lands out do not
+    /// pay for what else the seat holds.
+    LandFaces = 92,
 }
 
 /// Whether the current thread plays by `rule`.

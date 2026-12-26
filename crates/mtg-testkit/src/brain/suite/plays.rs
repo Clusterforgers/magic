@@ -440,3 +440,34 @@ pub(super) fn the_creature_before_the_cards() -> Result<Table, SuiteError> {
         on_battlefield(e, "Stout Rhino")
     })
 }
+
+/// A card that is a spell or a land is the spell once the lands pay for everything in hand.
+pub(super) fn the_spell_not_the_land() -> Result<Table, SuiteError> {
+    let hand = vec![real("Hagra Mauling // Hagra Broodpit")?];
+    let theirs = with(lands(mountain, 6), vec![body("Their Giant", 7, 7, NONE)]);
+    own_turn(hand, lands(swamp, 7), theirs, |e| {
+        !on_battlefield(e, "Their Giant")
+    })
+}
+
+/// The same card is the land while the hand waits for one.
+pub(super) fn the_land_not_the_spell() -> Result<Table, SuiteError> {
+    let hand = vec![
+        real("Hagra Mauling // Hagra Broodpit")?,
+        beast("Stout Rhino", 4, Color::Black, 5, 5, NONE),
+    ];
+    own_turn(hand, lands(swamp, 3), lands(mountain, 4), |e| {
+        e.state().zone(Zone::Battlefield).len() == 8
+    })
+}
+
+/// A land with two sides is played on the side whose mana the hand asks for.
+pub(super) fn the_other_side_of_the_land() -> Result<Table, SuiteError> {
+    let hand = vec![
+        real("Hengegate Pathway // Mistgate Pathway")?,
+        beast("Blue Rhino", 3, Color::Blue, 5, 5, NONE),
+    ];
+    own_turn(hand, lands(mountain, 3), lands(mountain, 4), |e| {
+        on_battlefield(e, "Blue Rhino")
+    })
+}

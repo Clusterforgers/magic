@@ -130,6 +130,14 @@ impl Read {
                     }
                 }
             }
+            for face in options
+                .faces
+                .iter()
+                .filter(|face| face.land && face.face != 0)
+            {
+                self.open
+                    .insert(("land on the back of a card", face.name.clone()));
+            }
             for id in &options.castable {
                 let Some(card) = seen.card(*id) else { continue };
                 let read = threat::traits(card);
