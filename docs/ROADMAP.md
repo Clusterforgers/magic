@@ -87,6 +87,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pf1o) A change of a writer judges every card within two minutes on 24 cores: the abilities `slow-cards` in the folder of the kept verdicts names (over 5 s each) take under a second (`docs/performance.md`, Judging)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence
 - [ ] (pf4g) The live database gets `wal_buffers` of 64 MB and checkpoints by time (`docs/performance.md`, Game writes), and a week of `slow append` warnings says what is left
+- [ ] (pf6a) Tokens created together enter as one batch for the layers: a hundred of them cost one pass, not a hundred (Redoubled Stormsinger, Rionya)
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 kB of the 243 kB of code a visit to `/` loads; the menu library sits in `app` for them)
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own, and the boss fight it plays is a real one (`web/bench/lib/table.mjs`, `bridge`)
@@ -123,6 +124,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us49) An activated ability's "goes on the stack" repeats the line of its activation (`logFold.ts`)
 - [ ] (us50) A modal spell of which no mode has a legal target (Destroy Evil) is not offered as castable
 - [ ] (us51) The stack chip of an ability with no written text (Mosswort Bridge) says what it does
+- [ ] (us52) Tokens alike that enter attacking are asked about together, how many attack whom, instead of one question each (260 for one trigger of Redoubled Stormsinger)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
