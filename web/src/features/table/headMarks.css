@@ -4,10 +4,15 @@
  */
 :is([data-tucked], [data-covered]):has(> [data-slot='head-marks']) {
   & [data-name] {
-    padding-inline-end: calc(var(--head-hand, 0px) + var(--head-counter, 0px) + var(--head-count, 0px));
+    padding-inline-end: calc(
+      var(--head-hand, 0px) + var(--head-mana, 0px) + var(--head-counter, 0px) + var(--head-count, 0px)
+    );
   }
   &:has(> [data-slot='head-marks'] [data-spot='head']) {
     --head-hand: 1rem;
+  }
+  &:has(> [data-slot='head-marks'] [data-slot='head-mana']) {
+    --head-mana: 1.75rem;
   }
   &:has(> [data-slot='head-marks'] [data-slot='head-counter']) {
     --head-counter: 2rem;

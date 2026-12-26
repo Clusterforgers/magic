@@ -39,6 +39,33 @@ describe('HeadMarks', () => {
     expect([...words, ...(pile === undefined ? [] : [pile])].join(' ')).toBe(said)
   })
 
+  it.each<[string, Partial<ObjectView>, string | null]>([
+    ['one mana', {}, null],
+    [
+      'two mana',
+      { activated: [{ cost: '{T}', effect: '', mana: true, ways: [{ mana: ['Green', 'Green'] }] }] },
+      'G2',
+    ],
+    ['no mana now', { activated: [{ cost: '{T}', effect: '', mana: true, ways: [{ mana: [] }] }] }, '0'],
+    [
+      'two mana, tapped',
+      {
+        permanent: TAPPED,
+        activated: [{ cost: '{T}', effect: '', mana: true, ways: [{ mana: ['Green', 'Green'] }] }],
+      },
+      null,
+    ],
+  ])('marks a land whose tap gives %s only where that is not one', (_name, object, said) => {
+    const forest = { types: ['Land'], abilities: [{ Mana: { produces: 'Green' } }], ...object }
+    const land = card({
+      ...(forest as Partial<ObjectView>),
+      id: ID,
+      permanent: object.permanent ?? permanent({}).permanent,
+    })
+    const box = show(<HeadMarks id={ID} />, [land])
+    expect(box.querySelector('[data-slot="head-mana"]')?.textContent ?? null).toBe(said)
+  })
+
   it('stands on every covered card of a fanned pile and on no other', () => {
     const ids = [901, 902, 903, 904, 905]
     const box = show(
