@@ -218,3 +218,37 @@ fn a_rule_mends_its_positions_and_breaks_none(#[case] rule: f64, #[case] mended:
         assert!(after.contains(name), "{name} is lost");
     }
 }
+
+#[rstest]
+fn damage_past_every_count_is_still_blocked(
+    #[values(1, 2, 3)] raiders: usize,
+    #[values(100, 1_000_000, i32::MAX)] power: i32,
+) {
+    let side = |name: &str, n: usize, power: i32| -> Vec<PresetPermanent> {
+        (0..n)
+            .map(|_| ready(keyworded(name, power, 1, &[])))
+            .collect()
+    };
+    let scenario = Scenario::new(2)
+        .at(6, 1, Step::DeclareAttackers)
+        .battlefield(0, side("Guard", raiders, 1))
+        .battlefield(1, side("Raider", raiders, power));
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    let attack = offered(driver.engine())
+        .attackers
+        .iter()
+        .map(|option| (option.object, AttackTarget::Player(pid(0))))
+        .collect();
+    driver.answer(Answer::DeclareAttackers(attack)).unwrap();
+    for _ in 0..10 {
+        let decision = driver.decision().unwrap().clone();
+        if matches!(decision.kind, DecisionKind::DeclareBlockers(_)) {
+            let mut bot = brain(Level::Normal, 1, pid(0), false);
+            let answer = bot.choose(&decision, Some(driver.engine()));
+            assert!(matches!(&answer, Answer::DeclareBlockers(blocks) if blocks.len() == raiders));
+            return;
+        }
+        driver.answer(Driver::passive_answer(&decision)).unwrap();
+    }
+    panic!("no block was asked for");
+}

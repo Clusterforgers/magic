@@ -904,7 +904,7 @@ fn forecast_score(
                 score -= super::knobs::knobs().lethal_hit;
                 // The less past lethal the better: one more block may be enough.
                 if follows(Rule::Survive) {
-                    score -= 5.0 * f64::from(player.life_after.min(0).abs().min(60));
+                    score -= 5.0 * f64::from(player.life_after.clamp(-60, 0).abs());
                 }
             } else {
                 score += change;

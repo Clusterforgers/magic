@@ -254,7 +254,7 @@ pub(crate) fn r115_note_attack_power(state: &mut GameState, player: PlayerId, at
         .map_or(0, |power| u32::try_from(power).unwrap_or(0));
     let totals = &mut state.combat.r115_attack_power;
     match totals.iter_mut().find(|(who, _)| *who == player) {
-        Some((_, total)) => *total += power,
+        Some((_, total)) => *total = total.saturating_add(power),
         None => totals.push((player, power)),
     }
 }

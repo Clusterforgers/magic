@@ -38,6 +38,8 @@ const FOCUS: f64 = 1.5;
 const BETTER: f64 = 0.5;
 /// The most blockers put on one attacker together.
 const GANG: usize = 3;
+/// Power and toughness past which more changes nothing, small enough to add up.
+const HUGE: i32 = 1_000_000;
 /// What each poison counter is worth, as the evaluation counts it.
 const POISON: f64 = 4.0;
 
@@ -82,8 +84,8 @@ impl Fighter {
         });
         Fighter {
             id: body.id,
-            power: body.power(),
-            toughness: body.toughness(),
+            power: body.power().min(HUGE),
+            toughness: body.toughness().min(HUGE),
             worth: creature_value(body) + threat::engine_value(seen, body, field),
             first: body.keys.first_strike || body.keys.double_strike,
             double: body.keys.double_strike,

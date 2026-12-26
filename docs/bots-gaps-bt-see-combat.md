@@ -44,15 +44,15 @@ Read and found played: the swap of a ninja for an unblocked attacker (`the_ninja
 
 `examples/combat_gaps.rs` lets Normal without rules 80 to 89 play and asks at each declaration what Normal with them declares. Changed declarations per 100 games:
 
-| Change | 200 duels | 60 pods of `tables` |
-|---|---|---|
-| fewer attackers (gaps 2, 7) | 152 | 172 |
-| more attackers (gaps 1, 5, 9) | 23 | 137 |
-| more attackers that the evasion lets past (gaps 3, 4) | 84 | 60 |
-| an attack where there was none (gaps 1, 3, 7) | 38 | 258 |
-| other creatures | 4 | 45 |
-| the same creatures at other opponents (gaps 6, 8) | 0 | 333 |
-| blocks (gaps 10, 12, 13) | 2 | 22 |
+| Change | 200 duels | 60 pods of precon lists, themed and random decks | 60 Commander pods |
+|---|---|---|---|
+| fewer attackers (gaps 2, 7) | 152 | 172 | 287 |
+| more attackers (gaps 1, 5, 9) | 23 | 137 | 182 |
+| more attackers that the evasion lets past (gaps 3, 4) | 84 | 60 | 82 |
+| an attack where there was none (gaps 1, 3, 7) | 38 | 258 | 190 |
+| other creatures | 4 | 45 | 77 |
+| the same creatures at other opponents (gaps 6, 8) | 0 | 333 | 382 |
+| blocks (gaps 10, 12, 13) | 2 | 22 | 15 |
 
 By frequency and cost: double blocks not foreseen (2), evasion and menace misread (3, 4), swarms and attackers held for nothing (1, 7), whom to attack (6), then the deaths by poison and commander damage (10, 11), which are rare and lose the game each time. Gaps 14 to 18 are rarer.
 
@@ -67,7 +67,7 @@ By frequency and cost: double blocks not foreseen (2), evasion and menace misrea
 | 84 `Openers` | 14 | 1 |
 | 85 `Evasion` | 3 to 5 in simulations, 15 with 84 | 4, and `passage_for_the_win` with 84 |
 
-No rule breaks a position another passes (`tests/game/brain_clash.rs`). Suite of 123: Normal 101 to 118.
+No rule breaks a position another passes (`tests/game/brain_clash.rs`). Suite of 123, seed 7: Normal 101 to 118, Hard 108 to 113.
 
 | Games | Score |
 |---|---|
@@ -75,11 +75,17 @@ No rule breaks a position another passes (`tests/game/brain_clash.rs`). Suite of
 | Normal, duels, rule 80 alone | 55.8 ± 2.6% of 400 |
 | Normal, duels, rule 85 beside the others | 49.8 ± 0.5% of 400 |
 | Normal, pods of `tables`, rules 80 to 84 | 51.9 ± 6.1% of 160 |
+| Normal, pods of `tables`, all six, without rule 70 on both sides, one deal unfinished | 82 of 159 |
 | Hard at 0.3 of its budget, duels, all six | 51.0 ± 3.7% of 200 |
 
 Cost: rule 80 adds one attack to the search's list and to the tree's, and none for Normal, which weighs up to 600 declarations without a simulation; 160 rollouts of Very Hard apply 48,428 answers with the rules and 48,429 without, at the same speed.
 
 Tried and left out: rule 80 only where it sends more or other creatures (the whole scores 51.7 ± 2.6% against it, undecided), and only where it sends fewer (52.5 ± 1.5%, the whole is better), 400 duels each.
+
+## Found on the way
+
+- `forecast_score` read a life total past every count as a gain, so nothing was blocked: mended, with a test over sizes.
+- A debug build stops in `fold/mod.rs` ("changed what the layers kept over it make"), with the bots before these rules too: the layers kept over an event differ from those a new pass makes. `SENSE=79 bot_sense pod normal 1 731003 1` shows it; seen at pods 731003 and 731038 and at Commander pods 732024 and 732057 (`combat_gaps cpod 1 <seed> 1 0`).
 
 ## Unproven
 
