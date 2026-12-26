@@ -31,7 +31,9 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
-                  "effects": [{ "Move": { "what": "This", "to": { "Battlefield": {} } } }]
+                  "effects": [
+                    { "Move": { "what": "This", "to": { "Battlefield": { "under": "You" } } } }
+                  ]
                 }
               }
             ]

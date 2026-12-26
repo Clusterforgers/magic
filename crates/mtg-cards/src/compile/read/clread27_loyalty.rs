@@ -5,8 +5,8 @@ use mtg_core::card::CardType;
 
 use super::selectors::{Form, phrase_text};
 use crate::ability::{Ability, ActivationKind};
-use crate::effect::{Duration, Effect};
-use crate::modify::GameRule;
+use crate::effect::Effect;
+use crate::modify::{Duration, GameRule};
 use crate::refs::{Pred, Selector};
 
 /// The permission for the permanents `whose` names.

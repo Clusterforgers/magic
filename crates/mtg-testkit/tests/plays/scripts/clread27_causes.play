@@ -243,3 +243,36 @@ attack Bat>1
 until 3.Main2
 count 0 Vampire Nighthawk 1
 
+
+=== a stolen Ghoulish Impetus returns to the player who controlled it
+players 2
+bf 0 Island*6; Swamp*6
+bf 1 Grizzly Bears; Ghoulish Impetus !a1.0; Hill Giant
+hand 0 Confiscate; Murder
+do
+cast Confiscate > Ghoulish Impetus
+settle
+cast Murder > Grizzly Bears
+settle
+zone gy 1 Grizzly Bears; Ghoulish Impetus
+until 1.End
+settle
+count 0 Ghoulish Impetus 1
+
+=== a stolen Next of Kin returns to the player who controlled it, on the creature put down
+players 2
+bf 0 Island*6; Swamp*6
+bf 1 Hill Giant; Next of Kin !a1.0
+hand 0 Confiscate; Murder; Memnite
+do
+cast Confiscate > Next of Kin
+settle
+cast Murder > Hill Giant
+settle
+y
+settle
+count 0 Memnite 1
+until 1.End
+settle
+count 0 Next of Kin 1
+attached Next of Kin to Memnite

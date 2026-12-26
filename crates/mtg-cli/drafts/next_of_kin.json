@@ -55,7 +55,12 @@
                           {
                             "Move": {
                               "what": "This",
-                              "to": { "BattlefieldAttached": { "to": { "Bound": "creature" } } }
+                              "to": {
+                                "BattlefieldAttached": {
+                                  "under": "You",
+                                  "to": { "Bound": "creature" }
+                                }
+                              }
                             }
                           }
                         ]

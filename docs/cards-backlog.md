@@ -254,7 +254,6 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread27a) All players choose before anything is given up or drawn: one permanent of each kind, none twice (Largepox), "each other player may draw a card" (Explosion of Riches)
 - [ ] (clread27b) "You draw a card during each opponent's draw step" is a turn-based draw after that player's own, without a trigger (emblem of Teferi, Who Slows the Sunset)
 - [ ] (clread27c) "After this main phase, there is an additional combat phase" does nothing for a spell cast outside a main phase (Full Throttle, Seize the Day, Overpowering Attack)
-- [ ] (clread27d) An Aura of another player that you control returns under your control when its creature dies (Ghoulish Impetus, Next of Kin: "return this card to the battlefield", CR 110.2a)
 - [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
 - [ ] (czh1) Scheming Fence takes the activated abilities of the chosen permanent without its loyalty abilities: `GainAbilitiesOf` says which abilities it leaves out
