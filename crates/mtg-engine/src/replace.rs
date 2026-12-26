@@ -36,7 +36,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use crate::abilities::{AbilityRef, AbilitySource};
-use crate::ability_reader::{abilities_of, each_ability_of, provided_here, working_here};
+use crate::ability_reader::{each_ability_of, provided_here, working_here};
 use crate::announce::payments;
 use crate::characteristics::controller_of_object;
 use crate::choose::values;
@@ -1475,10 +1475,10 @@ impl Pass<'_> {
                     return Ok(false);
                 }
                 if !from.is_empty() {
-                    let Some(reference) = self.reference(*dealer) else {
+                    let mut scope = scope.clone();
+                    let Some(reference) = self.dealer(&mut scope, *dealer) else {
                         return Ok(false);
                     };
-                    let mut scope = scope.clone();
                     r6097_judged(self.state, &mut scope, reference);
                     if !scope.selects(from, reference)? {
                         return Ok(false);
@@ -2549,12 +2549,32 @@ impl Pass<'_> {
         if shield.source.is_empty() {
             return Ok(true);
         }
-        let (Some(maker), Some(reference)) = (effect.source, self.reference(dealer)) else {
+        let Some(maker) = effect.source else {
             return Ok(false);
         };
         let mut scope = Scope::announcing(self.state, effect.controller, maker);
+        let Some(reference) = self.dealer(&mut scope, dealer) else {
+            return Ok(false);
+        };
         r6097_judged(self.state, &mut scope, reference);
         Ok(scope.selects(&shield.source, reference)?)
+    }
+
+    /// The source `id` of damage as `scope` judges it: the object as it is or, when it is the source of the ability
+    /// resolving and has left since, as it last was (CR 113.7a, 608.2h), which the scope then knows.
+    fn dealer<'s>(&'s self, scope: &mut Scope<'s>, id: ObjectId) -> Option<ObjectRef> {
+        let here = self.reference(id);
+        let ability = self
+            .state
+            .resolving()
+            .and_then(|resolving| self.state.object(resolving.object))
+            .and_then(GameObject::ability)
+            .filter(|ability| ability.source().id == id && Some(ability.source()) != here);
+        let Some(ability) = ability else {
+            return here;
+        };
+        scope.snapshots.push(ability.snapshot());
+        Some(ability.snapshot().reference())
     }
 
     /// Whether the spell or ability resolving now, which causes the damage, has the recipient among its targets.
@@ -4341,7 +4361,7 @@ impl Pass<'_> {
                         .map(|(address, rules)| (address, rules, true))
                 })
                 .collect(),
-            None => abilities_of(self.state, object)
+            None => crate::ability_reader::arriving(self.state, object)
                 .into_iter()
                 .map(|(address, rules)| (address, rules, false))
                 .collect(),

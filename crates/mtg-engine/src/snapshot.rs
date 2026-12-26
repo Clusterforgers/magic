@@ -139,6 +139,15 @@ pub struct Snapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub chosen: Option<crate::object::Chosen>,
+    /// The printed side it showed (its name, cost, subtypes) when that was not its card as a whole: the values of a copy
+    /// effect, of a merged permanent or of the face in use, which it no longer shows once it has left (CR 608.2h).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub shown: Option<Arc<CardDefinition>>,
+    /// Its mana value, without the X of a spell on the stack (CR 202.3, 712.8e).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub mana_value: Option<u32>,
 }
 
 impl Snapshot {
@@ -222,6 +231,9 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
             .permanent()
             .and_then(crate::object::PermanentState::chosen)
             .cloned(),
+        shown: (!std::ptr::eq(object.card(), Arc::as_ptr(&object.def)))
+            .then(|| Arc::new(object.card().clone())),
+        mana_value: Some(object.mana_value()),
     })
 }
 
@@ -321,6 +333,73 @@ mod tests {
         assert_eq!(shot.characteristics.power, Some(5));
         // The printed card did not change; the snapshot is of the derived object.
         assert_eq!(game.object(id).unwrap().card().power, Some(2));
+    }
+
+    /// What a scope that knows the snapshot reads of the object once it has left: name, mana value, whether it is a Wall.
+    fn read_after(game: &mut GameState, id: ObjectId) -> (i64, Vec<bool>) {
+        let shot = snapshot(game, id).unwrap();
+        let from = game.object(id).unwrap().zone();
+        apply_event(game, &moved(id, from, Zone::Graveyard(PlayerId(0)))).unwrap();
+        let scope = Scope {
+            snapshots: vec![&shot],
+            ..Scope::announcing(game, PlayerId(0), shot.reference())
+        };
+        let named = |json: &str| {
+            let selector: Select = serde_json::from_str(json).unwrap();
+            scope.selects(&selector, shot.reference()).unwrap()
+        };
+        let value = |least: i64| {
+            named(&format!(
+                r#"[{{"Compare":{{"stat":"ManaValue","op":"Eq","to":{least}}}}}]"#
+            ))
+        };
+        (
+            (0..20).find(|n| value(*n)).unwrap(),
+            vec![
+                named(r#"[{"Named":"Golem"}]"#),
+                named(r#"[{"Subtype":"Golem"}]"#),
+                named(r#"[{"Named":"Bear"}]"#),
+            ],
+        )
+    }
+
+    #[rstest]
+    #[case::the_card_itself(false, (2, vec![false, false, true]))]
+    #[case::a_copy(true, (6, vec![true, true, false]))]
+    fn what_left_is_read_by_the_printed_side_it_showed(
+        #[case] copy: bool,
+        #[case] wanted: (i64, Vec<bool>),
+    ) {
+        let printed = |name: &str, cost: &str, subtype: &str| {
+            let mut card = CardDefinition::new(name)
+                .with_type(CardType::Creature)
+                .with_subtype(subtype)
+                .with_power_toughness(2, 2);
+            card.mana_cost = Some(mtg_core::mana::ManaCost::parse(cost).unwrap());
+            Arc::new(card)
+        };
+        let bear = printed("Bear", "{1}{G}", "Bear");
+        let golem = printed("Golem", "{6}", "Golem");
+        let mut game = state(vec![vec![], vec![]], vec![vec![bear, golem], vec![]]);
+        let ids = game.zone(Zone::Battlefield).to_vec();
+        if copy {
+            let of = game.object(ids[1]).unwrap().reference();
+            let definition = crate::copies::copiable_values(&game, of, None).unwrap();
+            let event = Event::BecameCopy(crate::copies::BecameCopy {
+                object: ids[0],
+                of,
+                definition: Arc::new(definition),
+                until_end_of_turn: false,
+                until_next_turn_of: None,
+                attached_by: None,
+                r6104_while_tapped: None,
+                r707_static: None,
+                r115_until_face_down: false,
+                r513_until_end_step: false,
+            });
+            apply_event(&mut game, &event).unwrap();
+        }
+        assert_eq!(read_after(&mut game, ids[0]), wanted);
     }
 
     #[test]

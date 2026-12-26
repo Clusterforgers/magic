@@ -10,6 +10,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::definition::Layout;
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
@@ -704,7 +705,9 @@ pub(crate) fn copiable_values(
         let prototyped = object.copy_effect().is_none()
             && object.merged().is_none()
             && object.prototype().is_some();
-        let printed = cle_whole_room(object).unwrap_or(printed);
+        let printed = cle_whole_room(object)
+            .or_else(|| whole_flip(object))
+            .unwrap_or(printed);
         return may_be_copied(object).then(|| {
             let values = printed.copiable();
             if prototyped {
@@ -729,7 +732,7 @@ pub(crate) fn copiable_values(
         .source_object(reference.id)
         .filter(|card| card.kind() != ObjectKind::Ability)?;
     let whole = card.whole_card();
-    let values = if whole.is_room() {
+    let values = if whole.is_room() || whole.layout == Layout::Flip {
         whole.copiable()
     } else {
         whole.face(shot.face.unwrap_or(0)).copiable()
@@ -747,6 +750,13 @@ pub(crate) fn cle_whole_room(object: &GameObject) -> Option<&CardDefinition> {
     let hidden = object.copy_effect().is_none()
         && (object.face_down().is_some() || object.merged().is_some());
     Some(object.whole_card()).filter(|whole| !hidden && whole.is_room())
+}
+
+/// The whole flip card the object is or copies, both halves: that it is flipped is no copiable value (CR 707.2, 710.1c).
+fn whole_flip(object: &GameObject) -> Option<&CardDefinition> {
+    let hidden = object.copy_effect().is_none()
+        && (object.face_down().is_some() || object.merged().is_some());
+    Some(object.whole_card()).filter(|whole| !hidden && whole.layout == Layout::Flip)
 }
 
 mod r707_static;
@@ -1193,7 +1203,7 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_of_a_flipped_permanent_has_the_values_of_the_bottom_half_and_cannot_flip() {
+    fn a_copy_of_a_flipped_permanent_is_not_flipped_and_can_flip() {
         let cost = mtg_core::mana::ManaCost::from_symbols([mtg_core::mana::ManaSymbol::Generic(2)]);
         let top = mtg_cards::CardDefinition::new("Rat")
             .with_type(CardType::Creature)
@@ -1220,9 +1230,8 @@ mod tests {
         let values = copiable_values(&game, rat, None).unwrap();
         assert_eq!(
             (values.name.as_str(), values.power, values.faces.len()),
-            ("Nightrat", Some(4), 0)
+            ("Rat", Some(2), 2)
         );
-        assert_eq!(values.mana_value(), 2, "the bottom half keeps the cost");
         let copy = game
             .objects()
             .find(|o| o.card().name == "Copy A")
@@ -1241,9 +1250,11 @@ mod tests {
             r513_until_end_step: false,
         });
         apply_event(&mut game, &event).unwrap();
-        assert_eq!(game.object(copy.id).unwrap().card().name, "Nightrat");
-        assert!(!may_be_copied_wrongly(&game, copy));
-        assert!(apply_event(&mut game, &Event::Flipped { object: copy.id }).is_err());
+        assert_eq!(game.object(copy.id).unwrap().card().name, "Rat");
+        apply_event(&mut game, &Event::Flipped { object: copy.id }).unwrap();
+        let flipped = game.object(copy.id).unwrap();
+        assert_eq!(flipped.card().name, "Nightrat");
+        assert_eq!(flipped.mana_value(), 2, "the bottom half keeps the cost");
     }
 
     /// Whether the copy is a transforming permanent: it never is.

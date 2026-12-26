@@ -645,6 +645,8 @@ fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEve
         | Event::KindChosenAtRandom { .. }
         // The card is revealed to every seat as it is drawn.
         | Event::FirstDrawRevealed { .. }
+        // That a player failed to draw is public.
+        | Event::FailedDrawsChecked { .. }
         | Event::Revealed(_) => None,
     }
 }

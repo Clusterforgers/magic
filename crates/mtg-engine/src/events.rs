@@ -496,6 +496,12 @@ pub enum Event {
         /// Who would have drawn.
         player: PlayerId,
     },
+    /// The state-based actions looked at the draws a player failed to make: only those made since count at the next
+    /// check (CR 704.5b), whatever became of the loss.
+    FailedDrawsChecked {
+        /// Whose draws.
+        player: PlayerId,
+    },
     /// A player's graveyard was shuffled into their library in place of losing to an empty library; the draws they
     /// could not make follow.
     LibraryRefilled {
@@ -2120,6 +2126,7 @@ impl Event {
             | Event::ManaBurned { .. }
             | Event::LifePaid { .. }
             | Event::DrewFromEmptyLibrary { .. }
+            | Event::FailedDrawsChecked { .. }
             | Event::R109DrawReplaced { .. }
             | Event::BlockersDeclared { .. }
             | Event::DamageAssigned { .. }

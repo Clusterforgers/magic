@@ -688,11 +688,12 @@ impl CardDefinition {
 
     /// The copiable values of this face (CR 707.2): what it prints, as a card of one face. A copy of a face of a card
     /// with several faces has the values of that face alone (CR 707.8); a Room keeps both doors, since which half each
-    /// characteristic is in is a copiable value of its own (CR 709.5a).
+    /// characteristic is in is a copiable value of its own (CR 709.5a), and a flip card both halves, since a copy of it can
+    /// be flipped and whether it is flipped is no copiable value (CR 707.2, 710.1c).
     #[must_use]
     pub fn copiable(&self) -> CardDefinition {
         let mut values = self.clone();
-        if values.is_room() {
+        if values.is_room() || values.layout == Layout::Flip {
             return values;
         }
         values.layout = Layout::Normal;
@@ -704,8 +705,8 @@ impl CardDefinition {
     /// keyword or an ability, colours set or added, a fixed power and toughness. False, with nothing changed, for any other
     /// modification.
     pub fn except(&mut self, modification: &Modification) -> bool {
-        // Each door of a copy of a Room is what the exception makes of it.
-        let doors = if self.is_room() {
+        // Each door of a copy of a Room, and each half of a flip card, is what the exception makes of it.
+        let doors = if self.is_room() || self.layout == Layout::Flip {
             self.faces.as_mut_slice()
         } else {
             &mut []

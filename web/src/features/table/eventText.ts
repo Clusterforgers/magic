@@ -1696,6 +1696,9 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   if ('DrewFromEmptyLibrary' in event) {
     return line(`${n.seat(event.DrewFromEmptyLibrary.player)} tries to draw from an empty library`)
   }
+  if ('FailedDrawsChecked' in event) {
+    return quiet(`The failed draws of ${n.seat(event.FailedDrawsChecked.player)} have been looked at`)
+  }
   if ('R109DrawReplaced' in event)
     return quiet(`A draw of ${n.seat(event.R109DrawReplaced.player)} is replaced`)
   if ('CardDiscarded' in event) {

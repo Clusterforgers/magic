@@ -93,6 +93,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 
 ## Faces and copies
 
+- [ ] (cr2a) Linked abilities find only what their own pair exiled (CR 607.3): a Dimir Doppelganger that is a copy of Sisters of Stone Death returns the card its own ability exiled (`memory.rs`, `Pred::ExiledWith`)
 - [ ] (bt-lp1) A loop whose only choices change nothing (the order of two equal triggers, which of two equal legends stays) is mandatory and draws the game (CR 732.4): it is offered as optional now, with no draw, and nothing a player or a bot may answer ends it. Smallest position: seat 0 resolves Venser, Fervent Forger and the only permanent of an opponent is another Venser, so each trigger has to copy it; `loops/watch.rs`
 - [ ] (bt-lp2) A trigger that must have a target gets one while a legal one exists (CR 601.2c, 603.3d): `TargetChoice::Remove` drops it, as with Flametongue Kavu entering beside one creature. The server refuses that answer from every seat, bots included, and gives it itself when a clock runs out (`pace::fallback`); the engine takes it from anyone
 - [ ] (n1d6) The day and night wordings left; frees about 10 corpus cards (Celestus Sanctifier, Angel of Eternal Dawn)

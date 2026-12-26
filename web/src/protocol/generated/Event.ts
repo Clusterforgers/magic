@@ -458,6 +458,10 @@ player: PlayerId, } } | { "R109DrawReplaced": {
 /**
  * Who would have drawn.
  */
+player: PlayerId, } } | { "FailedDrawsChecked": { 
+/**
+ * Whose draws.
+ */
 player: PlayerId, } } | { "LibraryRefilled": { 
 /**
  * Owner of the library.

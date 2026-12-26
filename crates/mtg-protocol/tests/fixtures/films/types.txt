@@ -2702,3 +2702,5 @@ Zone|Stack
 + Rule|PayToCallOff.cost: ManaCost # a new variant: no older page holds one
 + Rule|PayToCallOff.trigger: DelayedId # a new variant: no older page holds one
 + SpendOn|CostWithColorless # a new variant: no older page holds one
++ Event|FailedDrawsChecked # a new variant: no older page holds one
++ Event|FailedDrawsChecked.player: PlayerId # a new variant: no older page holds one

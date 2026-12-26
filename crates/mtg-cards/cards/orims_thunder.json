@@ -16,7 +16,13 @@
                   "Object": [{ "AnyOf": [{ "Type": "Artifact" }, { "Type": "Enchantment" }] }]
                 }
               },
-              { "what": { "Object": [{ "Type": "Creature" }] } }
+              {
+                "what": { "Object": [{ "Type": "Creature" }] },
+                "bounds": {
+                  "min": { "When": { "condition": "Kicked", "then": 1, "otherwise": 0 } },
+                  "max": { "When": { "condition": "Kicked", "then": 1, "otherwise": 0 } }
+                }
+              }
             ],
             "effects": [
               { "Destroy": { "what": { "Target": 0 } } },

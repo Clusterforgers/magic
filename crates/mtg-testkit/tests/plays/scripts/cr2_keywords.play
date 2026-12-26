@@ -1,0 +1,238 @@
+=== 701.8b toughness 0 is no destruction: a shield of regeneration and indestructible save nothing
+players 2
+bf 0 Drudge Skeletons; Swamp*4; Darksteel Myr
+bf 1 Swamp
+hand 0 Darkblast; Forest
+do
+act Drudge Skeletons
+settle
+cast Darkblast > Drudge Skeletons
+settle
+zone gy 0 Drudge Skeletons; Darkblast
+=== 701.10d Beacon of Immortality is a gain: doubled once more by Boon Reflection
+players 2
+life 0 15
+bf 0 Plains*6; Boon Reflection
+hand 0 Beacon of Immortality
+do
+cast Beacon of Immortality > p0
+settle
+life 0 45
+=== 701.10d Beacon of Immortality below zero life, kept alive: a doubled negative is a loss
+players 2
+life 0 1
+bf 0 Plains*6; Darksteel Angel; Mountain
+hand 0 Beacon of Immortality; Shock
+do
+cast Shock > p0
+settle
+life 0 -1
+cast Beacon of Immortality > p0
+settle
+life 0 -2
+=== 701.12b an exchange with one creature gone does not happen
+players 3
+bf 0 Djinn of Infinite Deceits; Grizzly Bears
+bf 1 Hill Giant; Mountain
+hand 1 Shock
+do
+act Djinn of Infinite Deceits > Grizzly Bears; Hill Giant
+pass
+cast Shock > Grizzly Bears
+settle
+count 1 Hill Giant 1
+=== 701.12d an exchange of two creatures of one player changes nothing
+players 3
+bf 0 Djinn of Infinite Deceits
+bf 1 Hill Giant; Grizzly Bears
+do
+act Djinn of Infinite Deceits > Grizzly Bears; Hill Giant
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 1
+=== 701.22 scry with an empty library asks nothing, the draw after it loses the game
+players 3
+bf 0 Island
+hand 0 Opt
+lib 0 -
+do
+cast Opt
+settle
+left 0
+=== 701.23c Splinter: the one in the graveyard is taken, those in hand and library need not be found
+players 2
+bf 0 Forest*4
+bf 1 Ornithopter
+gy 1 Ornithopter
+hand 1 Ornithopter; Shock
+lib 1 Forest; Ornithopter; Forest
+hand 0 Splinter
+do
+cast Splinter > Ornithopter
+settle
+size exile 2
+cards -
+cards -
+settle
+size hand 1 2
+size lib 1 3
+=== 701.24a Elixir of Immortality destroyed in response: the library is shuffled all the same
+players 2
+bf 0 Elixir of Immortality; Wastes*2; Mountain
+bf 1 Mountain*2
+hand 1 Smash to Smithereens
+do
+act Elixir of Immortality
+pass
+cast Smash to Smithereens > Elixir of Immortality
+settle
+size gy 0 0
+life 0 22
+event Shuffled
+=== 701.36a populate copies the token as it was made
+players 2
+bf 0 Plains*2; Forest*3
+hand 0 Raise the Alarm; Giant Growth; Druid's Deliverance
+do
+cast Raise the Alarm
+settle
+cast Giant Growth > Soldier~2
+settle
+cast Druid's Deliverance
+settle
+cards Soldier~2
+settle
+count 0 Soldier 3
+pt Soldier~3 1/1
+=== 702.16p Black Ward stays though it gives protection, a black Aura there falls off
+players 2
+bf 0 Grizzly Bears; White Ward !a0.0; Pacifism !a0.0
+do
+count 0 White Ward 1
+=== 702.19b a blocker of two attackers: the damage of the other attacker counts toward lethal
+players 2
+bf 0 Memnite; Colossal Dreadmaw
+bf 1 Palace Guard
+do
+until Att
+attack Memnite>1; Colossal Dreadmaw>1
+until Blk
+block Palace Guard>Memnite; Palace Guard>Colossal Dreadmaw
+until Dmg
+damage Palace Guard=3
+until Main2
+life 1 17
+zone gy 1 Palace Guard
+=== 702.19b trample against a blocker with protection: lethal damage is owed though it is prevented
+players 2
+bf 0 Colossal Dreadmaw
+bf 1 Skrelv, Defector Mite; Grizzly Bears; Plains; Forest*3; Green Ward !a1.1
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+refuse damage Grizzly Bears=1
+damage Grizzly Bears=2
+until Main2
+life 1 16
+count 1 Grizzly Bears 1
+=== 702.19b damage marked before lowers what is lethal
+players 2
+bf 0 Colossal Dreadmaw
+bf 1 Craw Wurm !d2
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Craw Wurm>Colossal Dreadmaw
+until Dmg
+damage Craw Wurm=2
+until Main2
+life 1 16
+=== 702.26e a stolen creature phased out: the effect "for as long as you control" the thief goes on for its return
+players 2
+bf 0 Island*4; Plains*3; Mox Pearl
+bf 1 Darksteel Myr
+hand 0 Sower of Temptation; Galadriel's Dismissal
+do
+cast Sower of Temptation
+settle
+target Darksteel Myr
+settle
+count 0 Darksteel Myr 1
+cast Galadriel's Dismissal
+costs -
+target Darksteel Myr
+settle
+count 0 Darksteel Myr 0
+until 7.Main1
+count 0 Darksteel Myr 1
+=== 702.60 a spell found by ripple ripples again
+players 2
+bf 0 Thrumming Stone; Mountain
+lib 0 Shock; Forest*3; Shock; Forest*8
+hand 0 Shock
+do
+cast Shock > p1
+settle
+y
+y
+target p1
+cards Forest~1; Forest~1; Forest~1
+settle
+y
+y
+target p1
+cards Forest~1; Forest~1; Forest~1
+settle
+n
+settle
+life 1 14
+=== 702.89 of two umbras one is destroyed, the controller of the creature chooses
+players 2
+bf 0 Grizzly Bears; Eel Umbra !a0.0; Felidar Umbra !a0.0
+bf 1 Swamp*2
+hand 1 Doom Blade
+do
+pass
+cast Doom Blade > Grizzly Bears
+resolve
+replace 1
+settle
+count 0 Grizzly Bears 1
+count 0 Felidar Umbra 0
+count 0 Eel Umbra 1
+=== 702.90 infect and a planeswalker: loyalty goes, no counters
+players 2
+bf 0 Blight Mamba !p1
+bf 1 Jace Beleren !l3
+do
+until Att
+attack Blight Mamba>Jace Beleren
+until Main2
+on Jace Beleren loyalty 1
+counters 1 poison 0
+=== 702.102 a fused spell has the mana value of both halves
+players 2
+bf 0 Island*3; Mountain*2
+bf 1 Grizzly Bears; Void Winnower
+hand 0 Turn // Burn
+do
+can Turn // Burn
+=== 702.110 a creature that exploits itself: its trigger happens
+players 2
+bf 0 Island*5
+bf 1 Hill Giant
+hand 0 Diver Skaab
+do
+cast Diver Skaab
+settle
+y
+settle
+target Hill Giant
+settle
+opt 0
+settle
+count 1 Hill Giant 0

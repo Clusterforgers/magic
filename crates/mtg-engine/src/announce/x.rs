@@ -186,6 +186,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         offer.min,
         offer.max,
     ));
+    offer.except.extend(all_barred(ctx, &offer));
     offer.except.sort_unstable();
     offer.except.dedup();
     // A value at either end that leaves a pick nothing to take is no end.
@@ -291,11 +292,35 @@ pub(crate) enum XPaid {
     Paid,
     /// Not even the least X is paid for.
     Short,
+    /// Every X that is paid for and leaves the targets a legal choice is one a rule in force forbids (CR 601.3a).
+    Forbidden,
     /// X from 0 to `most` is paid for, and none of them leaves a target that reads X a legal choice.
     NoTarget {
         /// The most X paid for.
         most: u32,
     },
+}
+
+/// The offered values of X a rule in force forbids the spell to be cast with.
+fn all_barred(ctx: &Ctx<'_>, offer: &Offer) -> Vec<u32> {
+    match ctx.what {
+        What::Spell(spell) if crate::prohibit::limits_casts(ctx.state) => (offer.min..=offer.max)
+            .filter(|x| x_barred(ctx.state, ctx.player, *spell, *x))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Whether a rule in force forbids `player` to cast the card `id` with `x`.
+fn x_barred(state: &GameState, player: PlayerId, id: ObjectId, x: u32) -> bool {
+    crate::prohibit::forbidden(
+        state,
+        crate::prohibit::Doing::Cast {
+            player,
+            card: id,
+            x: Some(x),
+        },
+    )
 }
 
 /// [`payable`], telling a total that is short apart from one whose every payable X leaves no target.
@@ -320,13 +345,6 @@ pub(crate) fn paid_for_x(
     let rules = spell_ability(state, id)
         .map(|(_, rules)| rules)
         .filter(|rules| targets_read_x(rules));
-    let Some(rules) = rules else {
-        return if pays(&cheapest(state, player, id, way, cost)) {
-            XPaid::Paid
-        } else {
-            XPaid::Short
-        };
-    };
     // An alternative cost has the `{X}` of its own and none of the mana cost (CR 107.3b).
     let own = way.filter(|_| fixed);
     let symbols = state.object(id).map_or(0, |card| {
@@ -334,21 +352,45 @@ pub(crate) fn paid_for_x(
             ways::alternative_x(state, player, id, way, 0)
         }) + required::r109_waterbend_x(card.card())
     });
+    // A rule may forbid the spell with some X and not with another ("spells with even mana values").
+    let limited = crate::prohibit::limits_casts(state)
+        && state
+            .object(id)
+            .is_some_and(|card| card.card().x_in_cost > 0)
+        && symbols > 0;
+    if rules.is_none() && !limited {
+        return if pays(&cheapest(state, player, id, way, cost)) {
+            XPaid::Paid
+        } else {
+            XPaid::Short
+        };
+    }
     let color = state
         .object(id)
         .and_then(|card| crate::price::spell_x_color(card.card()));
     let most = if symbols == 0 { 0 } else { MOST_X };
+    let mut barred = false;
     for x in 0..=most {
         let total = crate::price::with_x(cost.clone(), x.saturating_mul(symbols), color);
         if !pays(&cheapest(state, player, id, way, &total)) {
             return match x.checked_sub(1) {
+                Some(_) if barred => XPaid::Forbidden,
                 Some(most) => XPaid::NoTarget { most },
                 None => XPaid::Short,
             };
         }
-        if targets_met_at(state, id, player, &rules, x) {
-            return XPaid::Paid;
+        if rules
+            .as_ref()
+            .is_none_or(|rules| targets_met_at(state, id, player, rules, x))
+        {
+            if !(limited && x_barred(state, player, id, x)) {
+                return XPaid::Paid;
+            }
+            barred = true;
         }
+    }
+    if barred {
+        return XPaid::Forbidden;
     }
     XPaid::NoTarget { most }
 }

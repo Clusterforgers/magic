@@ -23,6 +23,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .filter(|object| {
             object.zone() == Zone::Battlefield
                 && object.whole_card().layout == Layout::Flip
+                && !object.turns_over()
                 && object.face().is_none()
         })
         .map(|object| Event::Flipped {

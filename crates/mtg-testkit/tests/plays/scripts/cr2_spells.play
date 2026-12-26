@@ -1,0 +1,476 @@
+=== 601.2c one "target" takes two creatures, two take one land creature
+players 2
+bf 0 Swamp*5; Mountain
+bf 1 Dryad Arbor; Forest
+hand 0 Plague Spores
+do
+cast Plague Spores > Dryad Arbor | Dryad Arbor
+settle
+zone gy 1 Dryad Arbor
+count 1 Forest 1
+=== 601.2h the price is locked before the sacrifice: the sacrificed cost reducer still counted
+players 3
+bf 0 Mountain; Goblin Electromancer; Swamp
+hand 0 Altar's Reap
+lib 0 Forest*5
+do
+cast Altar's Reap
+settle
+zone gy 0 Altar's Reap; Goblin Electromancer
+taps 0 1
+=== 601.3a Void Winnower: a spell with X may be cast at an odd total, not at an even one
+players 2
+bf 0 Mountain*5
+bf 1 Void Winnower
+hand 0 Rolling Thunder; Shock; Hill Giant
+do
+cannot Hill Giant
+can Shock
+can Rolling Thunder
+cast Rolling Thunder
+num 3
+target p1
+settle
+life 1 17
+=== 601.3a Void Winnower: an even total is refused
+players 2
+bf 0 Mountain*6
+bf 1 Void Winnower
+hand 0 Rolling Thunder; Grizzly Bears
+do
+cast Rolling Thunder
+refuse num 2
+refuse num 4
+num 1
+target p1
+settle
+life 1 19
+=== 601.3b Rootwater Shaman: a card with bestow has flash as an Aura alone
+players 2
+bf 0 Rootwater Shaman; Forest*10
+hand 0 Noble Quarry; Holy Strength; Grizzly Bears
+bf 1 Memnite
+do
+until 6.Main1
+pass
+cannot Grizzly Bears
+can Noble Quarry
+cast Noble Quarry > Rootwater Shaman
+settle
+pt Rootwater Shaman 3/3
+=== 601.3e Vizier of the Menagerie: a noncreature card with morph on top may be cast face down
+players 2
+bf 0 Vizier of the Menagerie; Forest*3
+lib 0 Zoetic Cavern; Forest*4
+do
+can lib:Zoetic Cavern
+cast lib:Zoetic Cavern
+settle
+count 0 ?Zoetic Cavern 1
+=== 601.3e Melek: of an adventurer card on top only the instant half may be cast
+players 2
+bf 0 Melek, Izzet Paragon; Mountain*6
+lib 0 Bonecrusher Giant // Stomp; Forest*4
+bf 1 Memnite
+do
+cast lib:Bonecrusher Giant > Memnite
+settle
+target p1
+settle
+count 1 Memnite 0
+life 1 18
+=== 602.5c a limit counts for each object: a creature that gains the ability uses it anew
+players 2
+bf 0 Quicksilver Elemental; Vampire Bats; Island*8; Swamp*2
+do
+act Vampire Bats
+settle
+act Vampire Bats
+settle
+refuse act Vampire Bats
+act Quicksilver Elemental > Vampire Bats
+settle
+act Quicksilver Elemental#0##1
+settle
+act Quicksilver Elemental#0##1
+settle
+pt Quicksilver Elemental 5/4
+refuse act Quicksilver Elemental#0##1
+=== 603.2c Dingus Egg: a sweep of lands triggers once for each
+players 3
+bf 0 Dingus Egg; Mountain*6
+bf 1 Forest*2
+bf 2 Island
+hand 0 Boom // Bust
+do
+cast Boom // Bust
+opt 1
+settle
+life 0 8
+life 1 16
+life 2 18
+=== 603.4 Felidar Sovereign: life lost in response, no win
+players 2
+life 0 41
+bf 0 Felidar Sovereign
+bf 1 Mountain
+hand 1 Shock
+do
+until 3.Upkeep
+stack 1
+pass
+cast Shock > p0
+settle
+alive 1
+life 0 39
+=== 603.4 Felidar Sovereign: below 40 there is no trigger, at 40 it wins
+players 2
+life 0 39
+bf 0 Felidar Sovereign
+do
+until 3.Upkeep
+stack 0
+until 3.Att
+attack Felidar Sovereign>1
+until 5.Upkeep
+stack 1
+resolve
+left 1
+=== 603.7a Sneak Attack's creature that left before the end step set nothing off
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Grizzly Bears; Plains*2
+hand 0 Cloudshift
+do
+act Kiki-Jiki, Mirror Breaker > Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+cast Cloudshift > Grizzly Bears~2
+settle
+count 0 Grizzly Bears 1
+until End
+settle
+count 0 Grizzly Bears 1
+=== 603.7c an animated token is found though it is no creature: Kiki-Jiki's token turned into an enchantment
+players 2
+bf 0 Kiki-Jiki, Mirror Breaker; Grizzly Bears; Soul Sculptor; Plains*3
+do
+act Kiki-Jiki, Mirror Breaker > Grizzly Bears
+settle
+act Soul Sculptor > Grizzly Bears~2
+settle
+isnt Grizzly Bears~2 Creature
+until End
+settle
+count 0 Grizzly Bears 1
+=== 603.8 Emperor Crocodile: one trigger for the state, and again when it was countered
+players 2
+bf 0 Emperor Crocodile; Grizzly Bears; Mountain; Island*2
+hand 0 Shock; Stifle; Stifle
+do
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Shock; Grizzly Bears; Emperor Crocodile
+=== 603.8 Emperor Crocodile: the trigger countered, the state triggers again
+players 2
+bf 0 Emperor Crocodile; Grizzly Bears; Mountain; Island
+hand 0 Shock; Stifle
+do
+cast Shock > Grizzly Bears
+resolve
+stack 1
+cast Stifle > ability of Emperor Crocodile
+resolve
+stack 1
+count 0 Emperor Crocodile 1
+settle
+count 0 Emperor Crocodile 0
+=== 603.10a Dingus Staff dies with two creatures and sees both
+players 2
+bf 0 Dingus Staff; Plains*6
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Akroma's Vengeance
+do
+cast Akroma's Vengeance
+settle
+life 1 16
+=== 603.12 Heart-Piercer Manticore: the target is chosen after the sacrifice
+players 2
+bf 0 Craw Wurm; Mountain*4
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Heart-Piercer Manticore
+do
+cast Heart-Piercer Manticore
+resolve
+resolve
+y
+count 0 Craw Wurm 0
+target Hill Giant
+settle
+zone gy 1 Hill Giant
+=== 607.2d a chosen color serves the ability linked to it alone: Voice of All and Paradise Plume (607.4 two abilities read one choice)
+players 2
+bf 0 Forest*5
+hand 0 Paradise Plume; Grizzly Bears
+do
+cast Paradise Plume
+resolve
+opt Green
+settle
+mana Paradise Plume
+pool 0 G
+cast Grizzly Bears
+resolve
+y
+settle
+life 0 21
+=== 607.5 Unstable Shapeshifter becomes Voice of All: no color was chosen for it
+players 2
+bf 0 Unstable Shapeshifter; Plains*4
+bf 1 Mountain*2
+hand 0 Voice of All
+hand 1 Shock; Shock
+do
+cast Voice of All
+resolve
+opt Red
+settle
+count 0 Voice of All 2
+pass
+cast Shock > Voice of All
+settle
+count 0 Voice of All 1
+=== 608.2b the only target gone, no life
+players 2
+bf 0 Mountain; Plains
+bf 1 Grizzly Bears; Forest
+hand 0 Lightning Helix
+hand 1 Vines of Vastwood
+do
+cast Lightning Helix > Grizzly Bears
+pass
+cast Vines of Vastwood > Grizzly Bears
+settle
+life 0 20
+count 1 Grizzly Bears 1
+=== 608.2b Plague Spores: the creature that turned black is not destroyed, the land is
+players 2
+bf 0 Swamp*5; Mountain
+bf 1 Grizzly Bears; Swamp; Forest
+hand 0 Plague Spores
+hand 1 Aphotic Wisps
+do
+cast Plague Spores > Grizzly Bears | Forest
+pass
+cast Aphotic Wisps > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 1 Forest 0
+=== 608.2b Plague Spores: one land creature chosen twice and turned black is still destroyed as the land
+players 2
+bf 0 Swamp*5; Mountain
+bf 1 Dryad Arbor; Swamp
+hand 0 Plague Spores
+hand 1 Aphotic Wisps
+do
+cast Plague Spores > Dryad Arbor | Dryad Arbor
+pass
+cast Aphotic Wisps > Dryad Arbor
+settle
+zone gy 1 Dryad Arbor; Aphotic Wisps
+=== 608.2c Terminate: the shield of regeneration does not help
+players 2
+bf 0 Swamp; Mountain
+bf 1 Drudge Skeletons; Swamp
+hand 0 Terminate
+do
+cast Terminate > Drudge Skeletons
+pass
+act Drudge Skeletons
+settle
+zone gy 1 Drudge Skeletons
+=== 608.2c Memory Lapse: the spell goes on top of the library, Rest in Peace or not
+players 3
+bf 0 Forest*2; Rest in Peace
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Memory Lapse
+lib 0 Forest*2
+do
+cast Grizzly Bears
+pass
+cast Memory Lapse > stack:Grizzly Bears
+settle
+size lib 0 3
+zone exile Memory Lapse
+=== 608.2d an impossible choice is not offered: no creature to sacrifice
+players 2
+bf 0 Swamp*3
+hand 0 Heart-Piercer Manticore
+bf 0 Mountain*4
+do
+cast Heart-Piercer Manticore
+settle
+count 0 Heart-Piercer Manticore 1
+=== 608.2h Swords to Plowshares: the power as the creature left
+players 2
+bf 0 Plains
+bf 1 Grizzly Bears; Forest
+hand 0 Swords to Plowshares
+hand 1 Giant Growth
+do
+cast Swords to Plowshares > Grizzly Bears
+pass
+cast Giant Growth > Grizzly Bears
+settle
+life 1 25
+=== 609.3 Mind Rot against one card
+players 2
+bf 0 Swamp*3
+hand 0 Mind Rot
+hand 1 Shock
+do
+cast Mind Rot > p1
+settle
+zone gy 1 Shock
+=== 609.4 the leave to attack answers defender alone
+players 2
+bf 0 Rolling Stones; Alabaster Wall; Aether Membrane; Pacifism !a0.1
+do
+until Att
+refuse attack Alabaster Wall>1
+attack Aether Membrane>1
+=== 609.4b mana spent as though it were of any color keeps its type
+players 2
+bf 0 Celestial Dawn; Plains*2; Wastes
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== 610.3a Banisher Priest gone before its trigger resolves: nothing is exiled
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Mountain
+hand 0 Banisher Priest
+hand 1 Shock
+do
+cast Banisher Priest
+resolve
+target Grizzly Bears
+pass
+cast Shock > Banisher Priest
+settle
+count 1 Grizzly Bears 1
+size exile 0
+=== 610.3b Banisher Priest and a token: it does not come back
+players 2
+bf 0 Plains*4; Mountain
+bf 1 Emeria Angel; Forest
+hand 0 Banisher Priest; Shock
+hand 1 Raise the Alarm
+bf 1 Plains*2
+do
+pass
+cast Raise the Alarm
+settle
+cast Banisher Priest
+resolve
+target Soldier~2
+settle
+count 1 Soldier 1
+cast Shock > Banisher Priest
+settle
+count 1 Soldier 1
+=== 610.3c a stolen creature exiled until comes back to its owner
+players 3
+at 9 2 Main1
+bf 0 Grizzly Bears; Mountain
+bf 1 Mind Control !a0.0
+bf 2 Plains*3
+hand 2 Banisher Priest
+hand 0 Shock
+do
+cast Banisher Priest
+resolve
+target Grizzly Bears@1
+settle
+count 1 Grizzly Bears 0
+pass
+cast Shock > Banisher Priest
+settle
+count 0 Grizzly Bears 1
+=== 601.3a Brisela: an {X} spell may be cast with an X that makes its value more than three
+players 2
+bf 0 Brisela, Voice of Nightmares
+bf 1 Mountain*5
+hand 1 Blaze; Shock
+know Bruna, the Fading Light
+do
+until 2.Main1
+can Blaze
+cannot Shock
+=== 601.3a Brisela: without the mana for such an X the spell cannot be cast
+players 2
+bf 0 Brisela, Voice of Nightmares
+bf 1 Mountain*3
+hand 1 Blaze
+know Bruna, the Fading Light
+do
+until 2.Main1
+cannot Blaze
+=== 601.3a Sanctum Prelate: only the X that makes the number is left out
+players 3
+bf 0 Plains*3; Mountain*4
+hand 0 Sanctum Prelate; Blaze
+do
+cast Sanctum Prelate
+resolve
+num 3
+settle
+cast Blaze
+refuse num 2
+num 3
+target p1
+settle
+life 1 17
+=== 601.3a Lavinia, Azorius Renegade: X up to the lands of the caster
+players 4
+bf 0 Lavinia, Azorius Renegade
+bf 1 Mountain*2; Sol Ring
+hand 1 Blaze
+do
+until 2.Main1
+cast Blaze
+settle
+life 0 20
+=== 601.3e Aether Storm: a creature card with bestow may be cast as an Aura and in no other way
+players 2
+bf 0 Forest*6; Grizzly Bears
+bf 1 Aether Storm
+hand 0 Noble Quarry; Memnite
+do
+can Noble Quarry
+cannot Memnite
+cast Noble Quarry
+target Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+=== 601.3e Aether Storm: a land card with morph is no creature card, face down it is a creature spell
+players 2
+bf 0 Wastes*3
+bf 1 Aether Storm
+hand 0 Zoetic Cavern
+do
+refuse cast Zoetic Cavern
+=== 601.3b Yeva: a creature card with bestow has flash as a creature, not as an Aura
+players 2
+bf 0 Yeva, Nature's Herald; Forest*8
+hand 0 Noble Quarry
+do
+until 2.Main1
+pass 1
+can Noble Quarry
+cast Noble Quarry
+settle
+count 0 Noble Quarry 1
+is Noble Quarry Creature

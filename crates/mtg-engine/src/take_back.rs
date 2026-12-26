@@ -289,6 +289,7 @@ pub(crate) fn class(event: &Event, player: PlayerId) -> Option<TakeBackRefusal> 
         Event::CardsFound(_) | Event::Sought { .. } => Some(R::LibrarySearched),
         Event::LibraryShuffled { .. }
         | Event::LibraryRefilled { .. }
+        | Event::FailedDrawsChecked { .. }
         | Event::P170bContraptionDeckShuffled { .. }
         | Event::AttractionDeckShuffled { .. } => Some(R::LibraryShuffled),
         Event::DieRolled { .. }

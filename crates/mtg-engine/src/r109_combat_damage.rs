@@ -7,7 +7,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::characteristics::{characteristics, controller_of, controller_of_object};
 use crate::combat::{AttackTarget, Attacker, DamageTarget, defending_player};
-use crate::damage::{Division, default_shares, defender_of, has_choice, lethal_damage};
+use crate::damage::{DamagePass, Division, default_shares, defender_of, has_choice, lethal_left};
 use crate::decision::DamageOptions;
 use crate::keywords::DamageRules;
 use crate::state::GameState;
@@ -43,6 +43,7 @@ pub(crate) fn r109_options(
     attacker: &Attacker,
     power: u32,
     rules: DamageRules,
+    pass: DamagePass,
 ) -> Option<DamageOptions> {
     let id = attacker.object();
     if power == 0 {
@@ -112,7 +113,7 @@ pub(crate) fn r109_options(
         };
         let mut lethal: Vec<u32> = recipients
             .iter()
-            .map(|blocker| lethal_damage(state, *blocker, rules.deathtouch))
+            .map(|blocker| lethal_left(state, attacker, *blocker, rules.deathtouch, pass))
             .collect();
         recipients.push(walker);
         lethal.push(crate::damage::lethal_for_excess(state, walker, rules.deathtouch).unwrap_or(0));

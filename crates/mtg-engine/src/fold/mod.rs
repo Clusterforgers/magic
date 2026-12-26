@@ -135,6 +135,7 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         Event::FirstPlayerChosen { .. }
         | Event::LibraryShuffled { .. }
         | Event::LibraryRefilled { .. }
+        | Event::FailedDrawsChecked { .. }
         | Event::MulliganPhaseBegan
         | Event::HandDealt { .. }
         | Event::R115HandExiled { .. }
@@ -1491,7 +1492,7 @@ fn flip(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
         .objects
         .get_mut(&id)
         .ok_or_else(|| invalid(format!("{id:?} does not exist")))?;
-    if object.def.layout != mtg_cards::definition::Layout::Flip {
+    if object.whole_card().layout != mtg_cards::definition::Layout::Flip || object.turns_over() {
         return Err(invalid(format!("{id:?} is not a flip card")));
     }
     let permanent = object

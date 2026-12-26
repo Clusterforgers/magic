@@ -800,9 +800,8 @@ impl GameObject {
     pub fn cast_way(&self) -> Option<CastWay> {
         match &self.permanent {
             Some(permanent) => permanent.way,
-            None if self.kind != ObjectKind::Ability && self.zone == Zone::Stack => {
-                self.choices.way
-            }
+            // A card in another zone holds a way only in a trial of a cast (`ways::as_cast`).
+            None if self.kind != ObjectKind::Ability => self.choices.way,
             None => None,
         }
     }
@@ -901,7 +900,7 @@ impl GameObject {
         }
         if let Some(copy) = self.copy_effect() {
             // A copy of a Room has doors of its own (CR 709.5a, 707.2).
-            let shown = copy.shown();
+            let shown = self.half_of(copy.shown());
             return self
                 .permanent
                 .as_ref()
@@ -921,6 +920,28 @@ impl GameObject {
         match self.face() {
             Some(face) => self.def.face(face),
             None => &self.def,
+        }
+    }
+
+    /// Whether the permanent is flipped, a status it keeps whatever it becomes a copy of (CR 110.5, 710.4).
+    fn flipped(&self) -> bool {
+        self.permanent
+            .as_ref()
+            .is_some_and(|permanent| permanent.face == Some(1))
+            && !self.turns_over()
+    }
+
+    /// Whether the object is a double-faced card, whose second face is its back and no bottom half.
+    pub(crate) fn turns_over(&self) -> bool {
+        matches!(self.def.layout, Layout::Transform | Layout::ModalDfc)
+    }
+
+    /// The half of the copied values `shown` in use: the bottom one of a flip card while the permanent is flipped.
+    fn half_of<'a>(&self, shown: &'a CardDefinition) -> &'a CardDefinition {
+        if shown.layout == Layout::Flip && self.flipped() {
+            shown.face(1)
+        } else {
+            shown
         }
     }
 
@@ -1097,7 +1118,7 @@ impl GameObject {
         let printed = if let Some(shown) = self.face_down_shown() {
             shown.type_set()
         } else if let Some(copy) = self.copy_effect() {
-            copy.shown().type_set()
+            self.half_of(copy.shown()).type_set()
         } else if let Some(merged) = self.merged() {
             merged.definition().type_set()
         } else {
@@ -1121,11 +1142,7 @@ impl GameObject {
             Some(permanent) => {
                 permanent.way == Some(CastWay::Bestow) && permanent.attached_to.is_some()
             }
-            None => {
-                self.kind != ObjectKind::Ability
-                    && self.zone == Zone::Stack
-                    && self.choices.way == Some(CastWay::Bestow)
-            }
+            None => self.kind != ObjectKind::Ability && self.choices.way == Some(CastWay::Bestow),
         }
     }
 

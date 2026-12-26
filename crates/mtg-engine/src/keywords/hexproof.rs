@@ -419,6 +419,7 @@ mod tests {
                 cause: None,
                 layered: None,
                 casting: None,
+                cast_x: None,
                 cast_targets: None,
                 affected: None,
                 candidate: std::cell::Cell::new(None),

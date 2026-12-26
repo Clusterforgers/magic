@@ -110,6 +110,17 @@ fn losses(state: &GameState) -> Vec<Event> {
     crate::schemes::leaders_fall(state, crate::spirits::settle(state, lost))
 }
 
+/// The failed draws this check looks at, which the next does not count again (CR 704.5b): a replacement of the loss, or a
+/// rule against losing, leaves the player in the game. A refill clears its own as it draws the cards again.
+fn failed_draws_checked(state: &GameState) -> Vec<Event> {
+    state
+        .players()
+        .iter()
+        .filter(|p| p.is_in_game() && p.failed_draws > 0 && !refills(state, p))
+        .map(|p| Event::FailedDrawsChecked { player: p.id() })
+        .collect()
+}
+
 /// The refills of this pass: the graveyard of each player who failed to draw and loses for nothing else is shuffled
 /// into their library and the cards they could not draw are drawn. A shortfall is failed again, so the player loses
 /// at the next check. The k-th refill of a pass uses the k-th substream after those already used.
@@ -143,7 +154,8 @@ fn refills_of(state: &GameState, lost: &[Event]) -> Vec<Event> {
 
 /// One simultaneous pass over players and creatures; empty once the state is stable.
 pub(crate) fn check(state: &GameState) -> Vec<Event> {
-    let mut events = losses(state);
+    let mut events = failed_draws_checked(state);
+    events.extend(losses(state));
     let spirits = events
         .iter()
         .filter(|e| matches!(e, Event::BecameSpirit { .. }))

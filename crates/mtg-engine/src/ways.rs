@@ -248,7 +248,8 @@ fn both_halves(card: &GameObject) -> bool {
 /// the required additional costs of the card (`announce/required.rs`).
 pub(crate) fn of(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     crate::faces::remembered(state, crate::faces::ways_table, (player, id), || {
-        with_required(state, player, id, listed(state, player, id))
+        let ways = allowed(state, player, id, listed(state, player, id));
+        with_required(state, player, id, ways)
     })
 }
 
@@ -812,6 +813,7 @@ fn keyword_way(
         Keyword::Awaken { cost, .. } => (CastWay::Awaken, "Awaken", cost, here),
         Keyword::Prototype { cost, .. } => (CastWay::Prototype, "Prototype", cost, here),
         Keyword::Morph(_) | Keyword::Megamorph(_) | Keyword::Disguise(_) if here => {
+            let instant = instant_in(state, player, id, CastWay::FaceDown, instant);
             return Some(face_down_way(instant));
         }
         Keyword::Plot(_) => return plot_way(state, player, id),
@@ -826,6 +828,7 @@ fn keyword_way(
     if !from_here {
         return None;
     }
+    let instant = instant_in(state, player, id, way, instant);
     // Beam me up adds the return of a creature to its cost.
     let beamed;
     let cost = if way == CastWay::R116BeamMeUp {
@@ -1067,8 +1070,85 @@ pub(crate) fn granted_ways(
         state,
         player,
         id,
-        granted_before_required(state, player, id, granted),
+        allowed(
+            state,
+            player,
+            id,
+            granted_before_required(state, player, id, granted),
+        ),
     )
+}
+
+/// The state with the card `id` as the spell it is when cast in `way`, for the rules that ask about the spell (CR 601.3e): an Aura when
+/// bestowed, a 2/2 creature when face down, with the prototype values when prototyped. `None` for a way that leaves the
+/// card as it is.
+fn as_cast(state: &GameState, id: ObjectId, way: Option<CastWay>) -> Option<GameState> {
+    match way? {
+        CastWay::FaceDown => face_down::laid_down(state, id),
+        way @ (CastWay::Bestow | CastWay::Prototype) => {
+            let mut view = state.clone();
+            view.objects.get_mut(&id)?.choices.way = Some(way);
+            Some(view)
+        }
+        _ => None,
+    }
+}
+
+/// Those of `ways` that no rule in force forbids: each is judged as the spell it makes of the card, with X open when the
+/// way announces one and 0 when it does not (CR 601.3a, 107.3b).
+fn allowed(state: &GameState, player: PlayerId, id: ObjectId, mut ways: Vec<Way>) -> Vec<Way> {
+    if ways.is_empty() || !crate::prohibit::limits_casts(state) {
+        return ways;
+    }
+    let printed_x = state
+        .object(id)
+        .map_or(0, |card| u32::from(card.card().x_in_cost));
+    ways.retain(|way| {
+        let symbols = way
+            .alternative
+            .filter(|way| way.replaces_cost())
+            .map_or(printed_x, |kind| {
+                alternative_x(state, player, id, kind, way.variant)
+            });
+        let view = as_cast(state, id, way.alternative);
+        !crate::prohibit::forbidden(
+            view.as_ref().unwrap_or(state),
+            crate::prohibit::Doing::Cast {
+                player,
+                card: id,
+                x: (symbols == 0).then_some(0),
+            },
+        )
+    });
+    ways
+}
+
+/// Whether the card may be cast in `way` as an instant, `plain` being the answer for the card as it is: a permission is asked
+/// about the spell the way makes of it (CR 601.3b).
+fn instant_in(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    way: CastWay,
+    plain: bool,
+) -> bool {
+    if !cast_permissions(state)
+        .iter()
+        .any(|permission| permission.flash)
+    {
+        return plain;
+    }
+    let Some(view) = as_cast(state, id, Some(way)) else {
+        return plain;
+    };
+    let Some(spell) = view.object(id) else {
+        return plain;
+    };
+    let permissions: Vec<_> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.covers(&view, player, spell))
+        .collect();
+    ep29_instant(&view, spell, &permissions)
 }
 
 /// The ways of [`granted`] before the required additional costs: a cost paid rather than the mana cost is the one way.
@@ -1423,9 +1503,6 @@ pub(crate) fn grantable_as_is(
     let Some(seat) = state.player(player) else {
         return false;
     };
-    if crate::prohibit::forbidden(state, crate::prohibit::Doing::Cast { player, card: id }) {
-        return false;
-    }
     let all = mana_options(state, player);
     let sources = for_card(state, &all, id);
     let spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
@@ -1543,6 +1620,18 @@ pub(crate) fn castable_as_is(
     hindrance_as_is(state, player, id, pool, sources, life).is_none()
 }
 
+/// The rule in force that keeps `player` from casting the card `id` as it is, whatever the X.
+fn cast_ban(state: &GameState, player: PlayerId, id: ObjectId) -> Option<&crate::prohibit::Banned> {
+    crate::prohibit::forbidding(
+        state,
+        crate::prohibit::Doing::Cast {
+            player,
+            card: id,
+            x: None,
+        },
+    )
+}
+
 /// Why `player` cannot cast `id` as it stands now, or `None` when one of its ways can be used: the reason of the way
 /// that comes closest (`Unplayable` order), and `Restricted` when a way could be used but a "Cast this spell only ..."
 /// does not hold. A card with no way at all has no cost to be cast by (`Cost`).
@@ -1582,10 +1671,10 @@ fn hindrance_noting(
     let Some(card) = state.object(id) else {
         return Some(Unplayable::Cost);
     };
-    if crate::prohibit::forbidden(state, crate::prohibit::Doing::Cast { player, card: id }) {
+    let ways = of(state, player, id);
+    if ways.is_empty() && cast_ban(state, player, id).is_some() {
         return Some(Unplayable::Restricted);
     }
-    let ways = of(state, player, id);
     // A card with no way, and none a mutate would give it, is judged by nothing below.
     let unhosted = if ways.is_empty() {
         hx29_unhosted_mutate(state, player, id, &ways)
@@ -1636,6 +1725,7 @@ fn hindrance_noting(
         };
         match cost.as_ref().map(paid) {
             Some(announce::XPaid::Short) => return Some(Unplayable::Mana),
+            Some(announce::XPaid::Forbidden) => return Some(Unplayable::Restricted),
             Some(announce::XPaid::NoTarget { most }) => {
                 if x_short.get().is_none() {
                     x_short.set(Some((way.alternative, most)));
@@ -1767,10 +1857,7 @@ fn why_as_is(
             Why::OtherCost
         }),
         Unplayable::Restricted => {
-            if let Some(ban) = crate::prohibit::forbidding(
-                state,
-                crate::prohibit::Doing::Cast { player, card: id },
-            ) {
+            if let Some(ban) = cast_ban(state, player, id) {
                 Some(crate::why::forbidden_by_ban(state, ban))
             } else if !w17c_cast_only_holds(state, player, card) {
                 Some(Why::OwnCondition)

@@ -437,6 +437,7 @@ fn scope_of<'a>(
         cause: ability.and_then(|a| a.cause()),
         layered: None,
         casting: None,
+        cast_x: None,
         cast_targets: None,
         affected: None,
         candidate: std::cell::Cell::new(None),

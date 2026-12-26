@@ -1,0 +1,56 @@
+=== 704.3 a creature and its controller die at once: the opponent's trigger, none of the dead player's
+players 3
+life 1 2
+bf 0 Mountain*3; Blood Artist
+bf 1 Grizzly Bears
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+count 1 Grizzly Bears 0
+=== 704.5 toughness 0 and lethal damage together: one death
+players 2
+bf 0 Blood Artist; Mountain*2; Swamp
+bf 1 Grizzly Bears !d1
+hand 0 Darkblast; Tribal Flames
+do
+cast Darkblast > Grizzly Bears
+settle
+target p1
+settle
+life 0 21
+life 1 19
+=== 704.7 Lich's Mirror: life 0 and a draw from an empty library, one Mirror saves from both
+players 2
+life 0 1
+bf 0 Lich's Mirror; Phyrexian Arena; Forest*8
+lib 0 -
+do
+until 3.Upkeep
+settle
+alive 0
+life 0 20
+size hand 0 7
+=== 704.8 the counters are gone together with the creature: undying sees the +1/+1 counter that was there
+players 2
+bf 0 Young Wolf !p1; Everlasting Torment; Mountain
+hand 0 Shock
+do
+cast Shock > Young Wolf
+settle
+count 0 Young Wolf 0
+zone gy 0 Young Wolf; Shock
+=== 704.5b a failed draw counts for one check: Platinum Angel gone later, its player goes on
+players 2
+bf 0 Platinum Angel; Swamp*2; Mountain*2
+lib 0 -
+hand 0 Night's Whisper; Smash to Smithereens
+do
+cast Night's Whisper
+settle
+alive 0
+cast Smash to Smithereens > Platinum Angel
+settle
+count 0 Platinum Angel 0
+alive 0
+life 0 15

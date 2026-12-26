@@ -346,6 +346,12 @@ pub(crate) fn bestow_target() -> TargetSpec {
     )])))
 }
 
+/// Whether `keyword` is the enchant creature a bestowed spell or permanent has (CR 702.103b).
+pub(crate) fn bestow_gives(object: &GameObject, keyword: &Keyword) -> bool {
+    matches!(keyword, Keyword::Enchant(what) if what.0 == [Pred::Type(CardType::Creature)])
+        && object.bestowed()
+}
+
 /// Whether `player` can announce a creature for the card `id` cast for its bestow cost (CR 601.2c).
 pub(crate) fn bestow_announceable(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
     options_for(
