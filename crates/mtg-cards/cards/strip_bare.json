@@ -10,7 +10,18 @@
         {
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-            "effects": [{ "Destroy": { "what": { "Each": [{ "AttachedTo": { "Target": 0 } }] } } }]
+            "effects": [
+              {
+                "Destroy": {
+                  "what": {
+                    "Each": [
+                      { "AnyOf": [{ "Subtype": "Aura" }, { "Subtype": "Equipment" }] },
+                      { "AttachedTo": { "Target": 0 } }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]

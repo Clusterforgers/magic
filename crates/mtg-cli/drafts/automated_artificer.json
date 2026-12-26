@@ -14,7 +14,7 @@
               {
                 "AddMana": {
                   "mana": { "Fixed": ["Colorless"] },
-                  "only": [{ "Spell": { "types": ["Artifact"] } }, { "Ability": {} }]
+                  "only": [{ "Ability": {} }, { "Spell": { "types": ["Artifact"] } }]
                 }
               }
             ]

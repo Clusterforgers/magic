@@ -33,7 +33,7 @@
         { "Keyword": { "Cycling": "{5}{R}{R}" } },
         {
           "Triggered": {
-            "when": { "Cycled": { "what": ["This"] } },
+            "when": { "Cycled": { "what": ["This"], "by": "You" } },
             "from": "Graveyard",
             "effects": [{ "Destroy": { "what": { "Each": [{ "Type": "Land" }] } } }]
           }

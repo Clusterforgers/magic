@@ -34,20 +34,16 @@
             "effects": [
               { "Draw": { "count": 2 } },
               {
-                "Discard": {
-                  "count": {
-                    "When": {
-                      "condition": {
-                        "Compare": {
-                          "left": { "Tallied": { "who": "You", "what": "Crimes" } },
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      "then": 1,
-                      "otherwise": 2
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Tallied": { "who": "You", "what": "Crimes" } },
+                      "op": "Ge",
+                      "right": 1
                     }
-                  }
+                  },
+                  "then": [{ "Discard": {} }],
+                  "otherwise": [{ "Discard": { "count": 2 } }]
                 }
               }
             ]
@@ -83,7 +79,7 @@
                   "token": {
                     "CopyOf": {
                       "of": {
-                        "Each": ["Other", { "ControlledBy": "You" }, { "Not": { "Type": "Land" } }]
+                        "Each": [{ "Not": { "Type": "Land" } }, "Other", { "ControlledBy": "You" }]
                       }
                     }
                   }

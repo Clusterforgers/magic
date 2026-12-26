@@ -33,6 +33,13 @@
                 }
               },
               {
+                "PutCounters": {
+                  "on": { "Bound": "copy" },
+                  "counter": "+1/+1",
+                  "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
+                }
+              },
+              {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End" } },
                   "effects": [
@@ -43,13 +50,6 @@
                       }
                     }
                   ]
-                }
-              },
-              {
-                "PutCounters": {
-                  "on": { "Bound": "copy" },
-                  "counter": "+1/+1",
-                  "count": { "Counters": { "on": "This", "counter": "+1/+1" } }
                 }
               }
             ]

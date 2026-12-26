@@ -18,7 +18,6 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "Untap": { "what": { "Target": 0 } } },
               {
                 "Continuous": {
                   "affected": { "Target": 0 },
@@ -26,6 +25,7 @@
                   "duration": "UntilEndOfTurn"
                 }
               },
+              { "Untap": { "what": { "Target": 0 } } },
               { "Goad": { "what": { "Target": 0 } } }
             ]
           }

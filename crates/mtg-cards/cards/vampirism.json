@@ -30,15 +30,15 @@
                   "power": {
                     "Count": [
                       { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      { "Not": { "Is": "Attached" } }
+                      { "Not": { "Is": "Attached" } },
+                      { "ControlledBy": "You" }
                     ]
                   },
                   "toughness": {
                     "Count": [
                       { "Type": "Creature" },
-                      { "ControlledBy": "You" },
-                      { "Not": { "Is": "Attached" } }
+                      { "Not": { "Is": "Attached" } },
+                      { "ControlledBy": "You" }
                     ]
                   }
                 }
@@ -51,8 +51,8 @@
             "affected": {
               "Each": [
                 { "Type": "Creature" },
-                { "ControlledBy": "You" },
-                { "Not": { "Is": "Attached" } }
+                { "Not": { "Is": "Attached" } },
+                { "ControlledBy": "You" }
               ]
             },
             "mods": [{ "ModifyPT": { "power": -1, "toughness": -1 } }]

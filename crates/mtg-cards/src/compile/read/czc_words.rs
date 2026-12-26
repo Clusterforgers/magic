@@ -360,7 +360,9 @@ fn fits(shape: &Value, value: &Value, key: &str, holes: &mut Holes) -> bool {
                 return false;
             };
             let mut seen = 0;
-            for (key, shape) in shapes {
+            // "..": the other fields, as one part of their own.
+            let mut others = shapes.contains_key("..").then(|| map.clone());
+            for (key, shape) in shapes.iter().filter(|(key, _)| *key != "..") {
                 let (key, or) = key
                     .split_once('=')
                     .map_or((key.as_str(), None), |(key, or)| (key, Some(or)));
@@ -375,8 +377,16 @@ fn fits(shape: &Value, value: &Value, key: &str, holes: &mut Holes) -> bool {
                 if !fine {
                     return false;
                 }
+                if let Some(others) = &mut others {
+                    others.remove(key);
+                }
             }
-            seen == map.len()
+            match others {
+                Some(others) => {
+                    !others.is_empty() && fits(&shapes[".."], &Value::Object(others), "", holes)
+                }
+                None => seen == map.len(),
+            }
         }
         _ => shape == value,
     }
@@ -424,6 +434,8 @@ fn time(value: &Value) -> &'static [&'static str] {
             "until the end of your next turn",
             "until end of your next turn",
         ],
+        Some("TheirNextTurn") => &["during their next turn"],
+        Some("UntilEndOfCombat") => &["this combat"],
         _ => &[],
     }
 }
@@ -597,6 +609,12 @@ fn fixed_words(value: &Value, how: &[&str], holes: &Holes) -> Option<Vec<String>
         ["stat"] => one(super::clx_groups::stat_word(value).map(str::to_owned)),
         // A figure: "between 0 and 13".
         ["fig"] => vec![value.to_string()],
+        ["nth"] => {
+            let names = ["first", "second", "third", "fourth", "fifth", "sixth"];
+            let at = value.as_u64().and_then(|at| usize::try_from(at).ok());
+            let name = at.and_then(|at| names.get(at.checked_sub(1)?));
+            name.map_or_else(Vec::new, |name| vec![(*name).to_owned()])
+        }
         ["die"] => match value.as_u64() {
             Some(6) => vec!["six-sided".to_owned()],
             Some(20) => vec!["twenty-sided".to_owned()],
@@ -1115,6 +1133,9 @@ mod tests {
     #[case::one_target_twice(json!(["$a:target", "$b:target"]), json!([{ "Target": 0 }, { "Target": 0 }]), false)]
     #[case::a_longer_list(json!(["$a"]), json!([1, 2]), false)]
     #[case::a_number(json!("$a:num"), json!("X"), false)]
+    #[case::the_other_fields(json!({ "a": 1, "..": "$r" }), json!({ "a": 1, "b": 2, "c": 3 }), true)]
+    #[case::no_other_field(json!({ "a": 1, "..": "$r" }), json!({ "a": 1 }), false)]
+    #[case::the_named_field_differs(json!({ "a": 1, "..": "$r" }), json!({ "a": 2, "b": 2 }), false)]
     #[case::in_any_order(json!({ "Each": ["Other", "$a"] }), json!({ "Each": ["Token", "Other"] }), true)]
     #[case::steps_in_order(json!({ "then": ["Other", "$a"] }), json!({ "then": ["Token", "Other"] }), false)]
     fn a_shape_takes_only_its_own(#[case] shape: Value, #[case] value: Value, #[case] yes: bool) {

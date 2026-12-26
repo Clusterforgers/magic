@@ -10,6 +10,7 @@ mod bl1_keywords;
 pub(crate) mod classify;
 mod clauses;
 mod czd_named;
+mod czg_aura;
 mod keywords;
 mod linked;
 mod manual;
@@ -561,6 +562,7 @@ fn read_clause(
                 Some(ability) if czd_named::mistaken(text, &ability) => {
                     (czd_named::said_of_the_giver(text, &ability), Vec::new())
                 }
+                Some(ability) if aura => (Some(czg_aura::beside_the_host(ability)), Vec::new()),
                 single => (single, Vec::new()),
             }
         }
