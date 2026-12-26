@@ -816,6 +816,18 @@ function coinChoiceWords(coin: CoinAnswer, option: number): string {
   return option === 0 ? 'keeps a won coin' : 'keeps a lost coin'
 }
 
+/**
+ * What asked for `choice`, after its words: "Di answers yes" alone tells nobody what Di agreed to. An answer given while
+ * nothing resolves (a commander on its way) stands alone, as does one that says itself what it is about.
+ */
+function askedWords(choice: Choice, resolving: ObjectId | undefined, n: EventNames): string {
+  if (resolving === undefined || !['Cards', 'Number', 'YesNo', 'Option'].some((kind) => kind in choice))
+    return ''
+  const granter = n.granter?.(resolving)
+  const name = granter === undefined ? n.card(n.ability?.(resolving) ?? resolving) : granterName(granter)
+  return `${'YesNo' in choice ? ' to' : ' for'} ${name}`
+}
+
 /** What a player's answer to a question of a spell or ability says, after their name. */
 function describeChoice(choice: Choice, n: EventNames): string {
   if ('Number' in choice) return `chooses ${choice.Number}`
@@ -960,11 +972,14 @@ function r111TriggeringWords(cause: Cause, n: EventNames): string {
   return cause.ability === undefined ? '' : ` on an ability of ${n.card(cause.ability.object)} triggering`
 }
 
-/** The damage a trigger came from, " on 4 damage to Bo": triggers of several sources that dealt damage read apart. */
+/**
+ * The damage a trigger came from, " on 4 damage to Bo": triggers of several sources that dealt damage read apart. A trigger
+ * with a source and no amount came from no damage (it became a target).
+ */
 function damageWords(cause: Cause, n: EventNames): string {
-  if (cause.source === undefined) return ''
+  if (cause.source === undefined || cause.amount === undefined) return ''
   const hurt = cause.subjects.flatMap((subject) => ('Player' in subject ? [n.seat(subject.Player)] : []))
-  return hurt.length === 0 ? '' : ` on ${cause.amount ?? 0} damage to ${joinWords(hurt)}`
+  return hurt.length === 0 ? '' : ` on ${cause.amount} damage to ${joinWords(hurt)}`
 }
 
 function describePipeline(event: PipelineEvent, n: EventNames, context?: EventContext): LogLine {
@@ -1027,7 +1042,7 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     const coin = context?.coin
     if (coin !== undefined && 'Option' in choice)
       return quiet(`${n.seat(player)} ${coinChoiceWords(coin, choice.Option)}`)
-    return quiet(`${n.seat(player)} ${describeChoice(choice, n)}`)
+    return quiet(`${n.seat(player)} ${describeChoice(choice, n)}${askedWords(choice, context?.resolving, n)}`)
   }
   if ('Remembered' in event)
     return quiet(
