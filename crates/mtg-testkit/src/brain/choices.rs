@@ -941,23 +941,20 @@ pub(super) fn moment(engine: &Engine) -> Horizon {
     let turn = engine.state().turn();
     let kind = engine.decision().map(|decision| &decision.kind);
     let fighting = matches!(turn.step(), Step::DeclareAttackers | Step::DeclareBlockers);
-    // What the modes and extra costs of an instant or sorcery give for the turn is worth only what it does in the turn.
-    let spell = match kind {
+    // What the modes and extra costs of an instant give for the turn is worth only what it does in the turn.
+    let instant = match kind {
         Some(DecisionKind::ChooseMode(options)) => Some(options.source),
         Some(DecisionKind::ChooseCosts(options)) => Some(options.source),
         _ => None,
     }
     .and_then(|id| engine.state().object(id))
-    .is_some_and(|object| {
-        let types = &object.card().types;
-        types.contains(&CardType::Instant) || types.contains(&CardType::Sorcery)
-    });
+    .is_some_and(|object| object.card().types.contains(&CardType::Instant));
     let ahead = matches!(turn.step(), Step::Main1 | Step::BeginCombat)
         && matches!(kind, Some(DecisionKind::ChooseTargets(_)))
         && engine
             .decision()
             .is_some_and(|decision| engine.state().is_active(decision.player));
-    if ((fighting || spell) && follows(Rule::Moments)) || (ahead && follows(Rule::Ahead)) {
+    if ((fighting || instant) && follows(Rule::Moments)) || (ahead && follows(Rule::Ahead)) {
         Horizon::EndOfTurn
     } else {
         Horizon::Settle

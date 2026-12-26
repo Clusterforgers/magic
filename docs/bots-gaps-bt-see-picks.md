@@ -59,7 +59,7 @@ Proof names the position in `brain/suite/picks.rs`; the position beside it, wher
 | 3 | C | Modes, extra costs and X inside a simulation, a rollout and a tree node are drawn at random (`quick_choice`), so a charm is judged by a mode nobody would take | `the_charm_that_saves_the_board` against `the_charm_that_wins`; Hard: `promise_the_gift_to_save_the_board` | rule 62 |
 | 4 | A | Triggers and replacement effects go in the order they come; cards go back in a random order | `add_before_doubling_whatever_came_first` against `add_before_doubling`; triggers and cards unproven | rule 63 |
 | 5 | C | What a permanent enters as a copy of, and which legend stays, goes by who has it, not by what the seat gains (`choices::pick_cards`) | `copy_our_own_best`, `keep_the_grown_legend` against `copy_their_better_one` | rule 64 |
-| 6 | B | A trick in combat, and the modes and costs of a spell for the turn, are judged once the stack is empty, before the damage (`Horizon::Settle`) | `pump_the_creature_that_fights` holds without it too; `no_gift_where_the_spell_is_enough` | rule 65 |
+| 6 | B | A trick in combat, and the modes and costs of an instant, are judged once the stack is empty, before the damage (`Horizon::Settle`) | `pump_the_creature_that_fights` holds without it too; `no_gift_where_the_spell_is_enough` | rule 65 |
 | 7 | B | A target for Equipment, an Aura or a pump before the seat's own combat is judged before the attack it is for | unproven, from the census (Relic Axe, Startle, Voltage Surge) | rule 66 |
 | 8 | A | No target where none need be taken ("up to one") is never compared (`HeuristicBot::searched_targets`) | unproven | open; tried and left out: it changed two answers in 30 pods |
 | 9 | C | Cards given up in a fixed number: the ranked ones and three random sets | `sacrifice_the_one_that_pays` against `sacrifice_the_least_one`; the first is found by luck, in some deals | rule 68 |
@@ -68,8 +68,8 @@ Proof names the position in `brain/suite/picks.rs`; the position beside it, wher
 | 12 | C | A search of the library compares the eight dearest cards (`choices::singles`): a cheap last piece of a win or answer is past the cut | unproven | open |
 | 13 | A | An option past the first six is never compared (`candidates`): the seventh seat of a large table, a creature type `naming::kinds` does not name | unproven | open |
 | 14 | A | Mana is paid by the engine (`PayChoice::Auto`): which creature is tapped, which treasure or life goes is never compared | unproven | open |
-| 16 | B | Yes or no, cards and options before the seat's own combat are judged before the attack, as targets were (`choices::moment`) | unproven | open; tried and left out: 48 pods from 6200, yes or no 3.9 ± 5.1 on 17 answers, cards 5.4 ± 10.3 on 15, options −24 on 2 |
 | 15 | A | Two targets and more of one side: the best few of the ranking, never another pair | unproven | open |
+| 16 | B | Yes or no, cards and options before the seat's own combat are judged before the attack, as targets were (`choices::moment`) | unproven | open; tried and left out: 48 pods from 6200, yes or no 3.9 ± 5.1 on 17 answers, cards 5.4 ± 10.3 on 15, options −24 on 2 |
 
 ## What each rule gains
 
