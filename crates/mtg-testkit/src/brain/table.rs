@@ -2,7 +2,9 @@
 
 use std::collections::BTreeSet;
 
+use mtg_cards::keyword::Keyword;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::PermanentState;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -78,6 +80,22 @@ pub fn same_table(idle: &Engine, done: &Engine, seat: PlayerId) -> bool {
             && was.cant_attack == is.cant_attack
             && was.cant_block == is.cant_block
     })
+}
+
+/// Whether the Vehicle `object` was a creature in `before` already and nothing but that differs in `after`.
+pub fn crewed_again(before: &Engine, after: &Engine, seat: PlayerId, object: ObjectId) -> bool {
+    let crews = |word: &&Keyword| matches!(word, Keyword::Crew(_) | Keyword::CrewOnce(_));
+    let (old, new) = (
+        Seen::new(before.state(), seat),
+        Seen::new(after.state(), seat),
+    );
+    let same = |id: &ObjectId| {
+        old.body(*id).map(|body| body.chars) == new.body(*id).map(|body| body.chars)
+    };
+    keywords_of(before.state(), object).iter().any(crews)
+        && old.body(object).is_some_and(|body| body.is_creature())
+        && alike(before, after, seat)
+        && old.battlefield().iter().all(same)
 }
 
 /// What each player has, as `seat` counts it.

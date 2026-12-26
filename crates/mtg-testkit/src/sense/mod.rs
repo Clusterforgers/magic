@@ -4,6 +4,7 @@
 //! [`decks`] and counts them.
 
 pub mod decks;
+mod fleeting;
 mod habits;
 pub mod log;
 mod picks;
@@ -73,6 +74,8 @@ pub enum Slip {
     PermanentNotCast,
     /// One Equipment moved twice in a step.
     EquipShuffle,
+    /// A creature made stronger for the turn by an ability that then neither attacks nor blocks.
+    PumpForNothing,
     /// A seven-card hand of at most one land or at least six kept.
     KeepsBadHand,
     /// An attack or removal at the player far behind, turn after turn.
@@ -181,7 +184,7 @@ impl Slip {
             | Slip::EquipmentIdle
             | Slip::AbilityForgotten
             | Slip::TreasureSpent => 2,
-            Slip::AbilityForNothing | Slip::EquipShuffle => 1,
+            Slip::AbilityForNothing | Slip::EquipShuffle | Slip::PumpForNothing => 1,
         }
     }
 }
@@ -243,6 +246,7 @@ pub struct Watch {
     /// By seat: the player far behind it last hit and in how many of its turns in a row.
     bullied: Vec<(PlayerId, PlayerId, u32, u32)>,
     habits: habits::Habits,
+    fleeting: fleeting::Fleeting,
 }
 
 impl Watch {
@@ -262,6 +266,9 @@ impl Watch {
 
     /// Reads `answer`, about to be given to `decision` in `engine`.
     pub fn answered(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
+        for (seat, note) in self.fleeting.unused(engine) {
+            self.note(engine, Slip::PumpForNothing, seat, note);
+        }
         self.resolve_announced(engine, decision);
         let seat = decision.player;
         self.read += 1;
@@ -310,6 +317,13 @@ impl Watch {
         });
         for (slip, note) in slips {
             self.note(engine, slip, played.seat, note);
+        }
+        let (before, seat) = (&played.before, played.seat);
+        let again = self
+            .fleeting
+            .made(before, engine, seat, &played.play, &played.name);
+        if let Some((slip, note)) = again {
+            self.note(engine, slip, seat, note);
         }
         if let PriorityAction::Activate(ability) = &played.play
             && read::is_equipment(engine, ability.object)

@@ -37,7 +37,7 @@ pub mod windows;
 
 use std::time::Instant;
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
@@ -638,10 +638,21 @@ impl HeuristicBot {
         }
         answers.retain(|answer| *answer != prior);
         if follows(Rule::Undone) && answers.iter().any(activates) {
-            // Judged in a world whose hidden cards are redealt, so it reads nothing the seat cannot see.
-            let mut world = engine.clone();
-            world.redeal(self.seat, key);
-            answers.retain(|answer| !activates(answer) || !self.undone(&world, answer, key));
+            // Judged in worlds whose hidden cards are redealt, so it reads nothing the seat cannot see.
+            let worlds = [0, 1, 2].map(|nth| {
+                let mut world = engine.clone();
+                world.redeal(self.seat, key.wrapping_add(nth));
+                world
+            });
+            answers.retain(|answer| {
+                let Answer::Priority(PriorityAction::Activate(ability)) = answer else {
+                    return true;
+                };
+                let object = ability.object;
+                !worlds
+                    .iter()
+                    .all(|world| self.undone(world, answer, object, key))
+            });
         }
         answers.insert(0, prior.clone());
         let answers = deep::distinct(engine, answers);
@@ -649,11 +660,14 @@ impl HeuristicBot {
     }
 
     /// Whether the ability `answer` activates on an empty stack leaves the table of `world` as it is once it has resolved.
-    fn undone(&self, world: &Engine, answer: &Answer, key: u64) -> bool {
+    fn undone(&self, world: &Engine, answer: &Answer, object: ObjectId, key: u64) -> bool {
         world.state().stack().is_empty()
             && Search::new(self.seat, self.settings, key)
                 .play_out(world.clone(), answer.clone(), Horizon::Settle)
-                .is_some_and(|(_, done)| table::same_table(world, &done, self.seat))
+                .is_some_and(|(_, done)| {
+                    table::same_table(world, &done, self.seat)
+                        || table::crewed_again(world, &done, self.seat, object)
+                })
     }
 
     /// What the policy charges each of `answers` for what the evaluation does not see: mana kept for held interaction,

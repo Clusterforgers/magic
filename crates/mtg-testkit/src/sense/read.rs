@@ -10,7 +10,6 @@ use mtg_engine::choose::{
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, AttackOptions, DecisionKind, PriorityAction, PriorityOptions};
-use mtg_engine::state::GameState;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, GameResult};
@@ -77,7 +76,7 @@ pub(super) fn is_equipment(engine: &Engine, object: ObjectId) -> bool {
 
 /// `engine` once everything on the stack has resolved with every player passing and each question answered quickly.
 /// Each target question of `seat` takes the target that leaves it best off among the likeliest few.
-fn settled(engine: Engine, seat: PlayerId) -> Engine {
+pub(super) fn settled(engine: Engine, seat: PlayerId) -> Engine {
     settled_within(engine, seat, 2)
 }
 
