@@ -54,8 +54,7 @@ fn told(why: &Why, short: Option<&ManaCost>) -> String {
     match (short, why) {
         (Some(short), _) => format!("needs {short}"),
         (None, Why::Part { needs }) => needs.clone(),
-        (None, Why::Target { needs, .. }) => format!("no {needs}"),
-        (None, Why::Host { needs, .. }) => format!("no {needs}"),
+        (None, Why::Target { needs, .. } | Why::Host { needs, .. }) => format!("no {needs}"),
         (None, other) => format!("{other:?}"),
     }
 }
@@ -185,7 +184,7 @@ fn a_barred_option_is_refused_and_changes_nothing(
         }
         // The place among those that can be chosen: one past the last names none of them.
         DecisionKind::ChooseOption(asked) => {
-            assert!(!asked.barred.is_empty());
+            assert_ne!(asked.barred, []);
             Answer::ChooseOption(OptionChoice(asked.options.len()))
         }
         other => panic!("not asked how: {}", other.name()),
@@ -209,7 +208,7 @@ fn a_card_with_nothing_to_choose_tells_why_for_each(
 ) {
     let driver = holding(players, Step::Main1, name, mine);
     let offer = options(&driver);
-    assert!(offer.castable.is_empty());
+    assert_eq!(offer.castable, []);
     let id = in_zone(&driver, Zone::Hand(PlayerId(0)), name);
     let entry = offer
         .unplayable

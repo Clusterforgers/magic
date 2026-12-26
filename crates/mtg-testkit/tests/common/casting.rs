@@ -73,7 +73,7 @@ pub fn decline_barred(driver: &mut Driver, label: &str) -> Result<(), ScriptErro
     let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
         panic!("the cost is shown: {}", driver.decision()?.kind.name());
     };
-    assert!(options.optional.is_empty());
+    assert_eq!(options.optional, []);
     let barred: Vec<_> = options.barred.iter().map(|cost| &*cost.label).collect();
     assert_eq!(barred, [label]);
     driver.answer(Answer::ChooseCosts(CostsChoice::Costs(Vec::new())))?;
