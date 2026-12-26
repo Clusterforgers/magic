@@ -1,4 +1,5 @@
 /** Decisions the dev table can show: `/dev/table?prompt=<name>`. Add a line to `DEV_PROMPTS` for each new prompt. */
+import { teammates } from '@/lib/teams'
 import type { PendingDecision } from '@/play/store'
 import type {
   AttackOptions,
@@ -185,19 +186,26 @@ const othersAfter = (view: StateView, seat: PlayerId): PlayerId[] =>
     .map((player) => player.seat)
     .sort((a, b) => ((a - seat + 99) % 99) - ((b - seat + 99) % 99))
 
+/** The seats of {@link othersAfter} that play against `seat`. */
+const opponentsAfter = (view: StateView, seat: PlayerId): PlayerId[] => {
+  const mates = teammates(view.house_rules?.teams, seat)
+  return othersAfter(view, seat).filter((other) => !mates.includes(other))
+}
+
 /**
- * The viewer declares attackers: every untapped creature that is not summoning sick may attack any other seat, or the
+ * The viewer declares attackers: every untapped creature that is not summoning sick may attack any opponent, or the
  * planeswalker `attackTable` put in play.
  */
 const attack: DevPrompt = ({ view }) => {
   const viewer = view.viewer
+  const friends = [viewer, ...teammates(view.house_rules?.teams, viewer)]
   const defenders: AttackTarget[] = [
-    ...othersAfter(view, viewer).map((seat): AttackTarget => ({ Player: seat })),
+    ...opponentsAfter(view, viewer).map((seat): AttackTarget => ({ Player: seat })),
     ...view.objects
       .filter(
         (object) =>
           (object.types.includes('Planeswalker') || object.types.includes('Battle')) &&
-          object.controller !== viewer,
+          !friends.includes(object.controller),
       )
       .map((object): AttackTarget => ({ Planeswalker: object.id })),
   ]

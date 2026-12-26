@@ -49,12 +49,14 @@ async function onBoard(page: Page): Promise<{ x: number; y: number }> {
 }
 
 /** Picks the card up with the mouse and carries it onto the board, in steps as a hand moves; the button stays down. */
-async function carryUp(page: Page, card: Locator): Promise<void> {
+async function carryUp(page: Page, card: Locator, slowly = false): Promise<void> {
   const from = await centre(card)
   const to = await onBoard(page)
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
   await page.mouse.move(from.x, from.y - 10, { steps: 3 })
+  // Longer than a press takes to count as held: a card that already moved is dragged, not read.
+  if (slowly) await page.waitForTimeout(800)
   await page.mouse.move(to.x, to.y, { steps: 12 })
 }
 
@@ -68,19 +70,20 @@ for (const { width, height } of SIZES) {
 
     for (const [kind, name, says] of [
       ['a land', /\bLand\b/, 'Release to play'],
+      ['a land picked up slowly', /\bLand\b/, 'Release to play'],
       ['a spell', /\b(Creature|Instant|Sorcery|Enchantment|Artifact)\b/, 'Release to cast'],
     ] as const) {
       test(`${kind} dragged onto the board is played on the drop`, async ({ page }) => {
         await open(page, SCENE)
         const card = legal(page, name)
         const id = await card.getAttribute('data-object-id')
-        await carryUp(page, card)
+        await carryUp(page, card, kind.endsWith('slowly'))
         await expect(page.locator(FACE)).toHaveAttribute('data-play', 'can')
         await expect(page.locator(FACE)).toContainText(says)
         await expect(page.locator(`${TARGET}[data-over]`)).toBeVisible()
         // Nothing is answered while the card is in the air.
         await expect(page.locator('[data-decision]')).not.toHaveCount(0)
-        await page.screenshot({ path: `test-results/drag-play-${kind.replace(' ', '-')}-${width}.png` })
+        await page.screenshot({ path: `test-results/drag-play-${kind.replaceAll(' ', '-')}-${width}.png` })
         await page.mouse.up()
         await expect(page.locator('[data-decision]')).toHaveCount(0)
         await expect(page.locator(FACE)).toHaveCount(0)

@@ -1,0 +1,42 @@
+{
+  "oracle_id": "cb14b713-55e9-40cb-b769-6abe8e359580",
+  "name": "Tide of War",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Tide of War",
+      "oracle_fingerprint": "70e15069973abf26208604afb23317f8",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "Batch": { "Blocks": { "what": [{ "Type": "Creature" }] } } },
+            "effects": [
+              {
+                "FlipCoin": {
+                  "win": [
+                    {
+                      "Sacrifice": {
+                        "who": "EachPlayer",
+                        "filter": [{ "Type": "Creature" }, "Blocking"],
+                        "count": { "Count": [{ "Type": "Creature" }, "Blocking"] }
+                      }
+                    }
+                  ],
+                  "lose": [
+                    {
+                      "Sacrifice": {
+                        "who": "EachPlayer",
+                        "filter": [{ "Type": "Creature" }, "Blocked"],
+                        "count": { "Count": [{ "Type": "Creature" }, "Blocked"] }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

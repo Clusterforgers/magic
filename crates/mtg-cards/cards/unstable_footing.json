@@ -11,7 +11,13 @@
         {
           "Spell": {
             "targets": [
-              { "what": { "Either": ["Player", { "Object": [{ "Type": "Planeswalker" }] }] } }
+              {
+                "what": { "Either": ["Player", { "Object": [{ "Type": "Planeswalker" }] }] },
+                "bounds": {
+                  "min": { "When": { "condition": "Kicked", "then": 1, "otherwise": 0 } },
+                  "max": { "When": { "condition": "Kicked", "then": 1, "otherwise": 0 } }
+                }
+              }
             ],
             "effects": [
               { "Rule": { "rule": { "DamageCantBePrevented": {} }, "duration": "UntilEndOfTurn" } },

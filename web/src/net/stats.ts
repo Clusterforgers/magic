@@ -5,6 +5,8 @@
  * the session cookie.
  */
 import type {
+  BestMoments,
+  CircleStats,
   GameStats,
   PlayerStats,
   StatsBetween,
@@ -13,6 +15,7 @@ import type {
   StatsSharing,
 } from '@/protocol/generated'
 import type { Fetch } from './api'
+import { isMoment } from './replays'
 import { isCount, isFlag, isInt, isListOf, isRecord, isText } from './check'
 
 /** A statistics call that did not work; `status` is 0 when no answer arrived, `code` is the server's word for it. */
@@ -40,12 +43,16 @@ export interface StatsOptions {
 export interface StatsApi {
   /** `GET /api/stats/players`: the asker first, then the accounts it finished a game with. */
   circle(): Promise<StatsCircle>
+  /** `GET /api/stats/circle`: the circle and everybody's numbers in games between people. */
+  everybody(): Promise<CircleStats>
   /** `GET /api/stats/players/{user}`: one account in games of one kind. */
   player(user: string, kind?: StatsGames): Promise<PlayerStats>
+  /** `GET /api/stats/players/{user}/moments`: the best moments of one account in games of one kind. */
+  moments(user: string, kind?: StatsGames): Promise<BestMoments>
   /** `GET /api/stats/between/{user}/{other}`: two accounts in the games they shared. */
   between(user: string, other: string): Promise<StatsBetween>
-  /** `GET /api/stats/games/{id}`: one finished game the asker sat in. */
-  game(id: string): Promise<GameStats>
+  /** `GET /api/stats/games/{id}`: one finished game the asker sat in; `token` is the seat of one without an account. */
+  game(id: string, token?: string): Promise<GameStats>
   /** `GET /api/stats/sharing`. */
   sharing(): Promise<StatsSharing>
   /** `PUT /api/stats/sharing`; resolves with the choice as stored. */
@@ -128,6 +135,16 @@ const isPlayer = (body: unknown): body is PlayerStats =>
   ) &&
   isListLike(body.recent, isGameRow)
 
+const isEverybody = (body: unknown): body is CircleStats =>
+  isRecord(body) && isCircle(body.circle) && isListLike(body.players, isPlayer)
+
+const isBest = (body: unknown): body is BestMoments =>
+  isRecord(body) &&
+  isListLike(
+    body.moments,
+    (row) => isText(row.game) && isText(row.date) && isListOf(row.names, isText) && isMoment(row.moment),
+  )
+
 const isBetween = (body: unknown): body is StatsBetween =>
   isRecord(body) &&
   isCount(body.games) &&
@@ -191,9 +208,16 @@ export function createStatsApi(options: StatsOptions = {}): StatsApi {
 
   return {
     circle: () => call('/players', isCircle),
+    everybody: () => call('/circle', isEverybody),
     player: (user, kind = 'people') => call(`/players/${enc(user)}?games=${kind}`, isPlayer),
+    moments: (user, kind = 'people') => call(`/players/${enc(user)}/moments?games=${kind}`, isBest),
     between: (user, other) => call(`/between/${enc(user)}/${enc(other)}`, isBetween),
-    game: (id) => call(`/games/${enc(id)}`, isGame),
+    game: (id, token) =>
+      call(
+        `/games/${enc(id)}`,
+        isGame,
+        token === undefined ? {} : { headers: { Authorization: `Bearer ${token}` } },
+      ),
     sharing: () => call('/sharing', isSharing),
     share: (show) =>
       call('/sharing', isSharing, {

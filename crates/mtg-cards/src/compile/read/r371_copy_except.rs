@@ -3,6 +3,7 @@
 
 use crate::compile::read::ability_json::text_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::{Subtype, Supertype};
 
 use super::copies::Subject;
@@ -116,7 +117,7 @@ pub(super) fn r371_not_legendary_too(texts: &mut Vec<String>) {
     let others: Vec<String> = texts
         .iter()
         .filter(|text| text.contains("except it isn't legendary"))
-        .map(|text| text.replace("except it isn't legendary", "except it's not legendary"))
+        .map(|text| text.swap_all("except it isn't legendary", "except it's not legendary"))
         .collect();
     texts.add_new(others);
 }

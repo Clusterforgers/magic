@@ -74,7 +74,12 @@
                   "then": [{ "Exile": { "what": "This", "as": "exiled" } }]
                 }
               },
-              { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "under": "You" } }
+                }
+              }
             ]
           }
         },
@@ -95,7 +100,12 @@
                   "then": [{ "Exile": { "what": "This", "as": "exiled" } }]
                 }
               },
-              { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "under": "You" } }
+                }
+              }
             ]
           }
         }

@@ -1,6 +1,8 @@
 //! Wordings of the same rule that the writers print one way and cards print another: "that player" for "them" after
 //! damage, and "another X permanent" for "an X permanent other than ~".
 
+use crate::seek::Seek as _;
+
 /// The words of a permanent that may stand between "another" and "permanent": one or two lowercase words.
 fn kind_words(text: &str) -> bool {
     let words: Vec<&str> = text.split(' ').collect();
@@ -12,9 +14,9 @@ fn kind_words(text: &str) -> bool {
 
 /// "another legendary permanent" as "a legendary permanent other than ~" (the first occurrence); none without one.
 fn other_than(text: &str) -> Option<String> {
-    let start = text.find("another ")?;
+    let start = text.place_of("another ")?;
     let after = &text[start + "another ".len()..];
-    let end = after.find(" permanent")?;
+    let end = after.place_of(" permanent")?;
     kind_words(&after[..end]).then_some(())?;
     let kind = &after[..end];
     let article = if kind.starts_with(['a', 'e', 'i', 'o', 'u']) {
@@ -37,19 +39,19 @@ pub(super) fn w20_wordings(text: &str) -> Vec<String> {
     let mut more = Vec::new();
     if text.contains("exile the top") && text.contains(" of that player's library") {
         more.push(
-            text.replace("exile the top", "that player exiles the top")
-                .replace(" of that player's library", " of their library"),
+            text.swap_all("exile the top", "that player exiles the top")
+                .swap_all(" of that player's library", " of their library"),
         );
     }
     if text.contains(" and untap each land you control") {
-        more.push(text.replace(
+        more.push(text.swap_all(
             " and untap each land you control",
             " and you untap all lands you control",
         ));
     }
-    if let Some(at) = text.find("destroy up to one target ")
+    if let Some(at) = text.place_of("destroy up to one target ")
         && let Some(rest) = text[at..].strip_prefix("destroy up to one target ")
-        && let Some(then) = rest.find(", then destroy up to one target ")
+        && let Some(then) = rest.place_of(", then destroy up to one target ")
         && !rest[..then].contains(['.', ','])
     {
         let first = &rest[..then];
@@ -60,16 +62,16 @@ pub(super) fn w20_wordings(text: &str) -> Vec<String> {
         ));
     }
     if text.contains("historic attacking creature") {
-        more.push(text.replace("historic attacking creature", "attacking historic creature"));
+        more.push(text.swap_all("historic attacking creature", "attacking historic creature"));
     }
     if text.contains("historic permanent card") {
-        more.push(text.replace("historic permanent card", "historic card"));
+        more.push(text.swap_all("historic permanent card", "historic card"));
     }
-    if let Some(at) = text.find("historic non-")
+    if let Some(at) = text.place_of("historic non-")
         && let Some(word) = text[at + "historic non-".len()..].split(' ').next()
         && text[at + "historic non-".len() + word.len()..].starts_with(" card")
     {
-        more.push(text.replace(
+        more.push(text.swap_all(
             &format!("historic non-{word} card"),
             &format!("non-{word} historic card"),
         ));
@@ -86,7 +88,7 @@ pub(super) fn t18_wordings(texts: &[String]) -> Vec<String> {
         }
         more.extend(w20_wordings(text));
         if text.contains(" damage to that player.") {
-            more.push(text.replace(" damage to that player.", " damage to them."));
+            more.push(text.swap_all(" damage to that player.", " damage to them."));
         }
     }
     more

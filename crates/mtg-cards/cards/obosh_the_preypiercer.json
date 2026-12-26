@@ -1,7 +1,7 @@
 {
   "oracle_id": "6985c8a9-9299-461b-8bef-bd2b2c739c11",
   "name": "Obosh, the Preypiercer",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Obosh, the Preypiercer",
@@ -15,9 +15,33 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this static ability by hand",
-            "span": { "start": 203, "end": 358 }
+          "Replacement": {
+            "when": {
+              "Damage": {
+                "source": [
+                  { "ControlledBy": "You" },
+                  {
+                    "Test": {
+                      "left": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                      "op": "Ne",
+                      "right": {
+                        "Times": {
+                          "by": 2,
+                          "of": {
+                            "Quotient": {
+                              "of": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                              "by": 2,
+                              "up": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "by": { "Multiply": 2 }
           }
         }
       ]

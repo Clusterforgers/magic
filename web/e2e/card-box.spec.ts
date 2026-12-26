@@ -1,4 +1,4 @@
-// Goal: the way, extra cost, X and modes of a hand card stand in a box at that card in every mode of the table and at 1400x900 and 1280x720: inside the window, off its card and the pass buttons, with no page scroll, and nothing of the table moves when it opens; on a phone they stand whole over the bar.
+// Goal: the way, extra cost, X and modes of a hand card stand in a box at that card in every mode of the table and at 1400x900 and 1280x720: inside the window, off its card and the pass buttons, with no page scroll, and nothing of the table moves when it opens; the box itself stands still from its first frame, however early the press; on a phone they stand whole over the bar.
 import { expect, test } from './test'
 import { TABLE_MODES } from './openingFit'
 import { DEV_WEB_URL } from './ports'
@@ -46,6 +46,35 @@ for (const { name, query } of TABLE_MODES)
           cut: 0,
         })
       }
+    }
+  })
+
+for (const { name, query } of TABLE_MODES)
+  test(`the box stands still from its first frame while the card rises in ${name}`, async ({ page }) => {
+    for (const size of WIDE) {
+      await page.setViewportSize(size)
+      await page.goto(`${DEV_WEB_URL}/dev/table?${query}&prompt=priority-cycling&bare=1`)
+      const card = page.locator('[data-area="hand"] button[aria-label^="Angel of the Ruins"]')
+      await expect(card).toBeVisible()
+      await page.evaluate(() => {
+        const seen: string[] = []
+        Object.assign(window, { seen })
+        const look = (): void => {
+          const box = document.querySelector('[data-slot="ability-chooser"]')
+          if (box !== null)
+            seen.push(
+              `${box.getBoundingClientRect().x} ${(box as HTMLElement).style.getPropertyValue('--my')}`,
+            )
+          requestAnimationFrame(look)
+        }
+        look()
+      })
+      // The pointer comes onto the card and presses at once, before the card has risen.
+      await card.click()
+      await expect(page.locator('[data-slot="ability-chooser"]')).toBeVisible()
+      await page.waitForTimeout(500)
+      const places = await page.evaluate(() => [...new Set((window as unknown as { seen: string[] }).seen)])
+      expect(places, `at ${size.width}`).toHaveLength(1)
     }
   })
 

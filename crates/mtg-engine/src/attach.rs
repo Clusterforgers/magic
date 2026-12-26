@@ -64,7 +64,10 @@ pub(crate) fn kind_of(state: &GameState, id: ObjectId) -> Option<Kind> {
     KINDS
         .iter()
         .find(|(name, _)| {
-            let removed = held.is_some_and(|chars| has(&chars.subtypes_removed, name));
+            let removed = held.is_some_and(|chars| {
+                has(&chars.subtypes_removed, name)
+                    || !chars.clread26_holds(&Subtype((*name).to_owned()))
+            });
             !removed
                 && (has(&object.card().subtypes, name)
                     || held.is_some_and(|chars| has(&chars.subtypes, name)))
@@ -93,7 +96,8 @@ pub(crate) fn enchant_restriction(state: &GameState, id: ObjectId) -> Option<Sel
 
 /// Whether `attachment` may become attached to `host` as they stand: the Aura enchants what its enchant ability allows and
 /// is not a creature (CR 303.4d, 303.4e), an Equipment equips another creature and is no creature, unless it has reconfigure
-/// (CR 301.5c) or a planeswalker by "equip planeswalker" (CR 702.6), a Fortification fortifies another land (CR 301.6). A permanent never attaches to itself.
+/// (CR 301.5c) or a planeswalker by "equip planeswalker" (CR 702.6), a Fortification that is no creature fortifies
+/// another land (CR 301.6). A permanent never attaches to itself.
 pub(crate) fn legal_host(state: &GameState, attachment: ObjectId, host: ObjectId) -> bool {
     judged_host(state, attachment, host, true)
 }
@@ -144,7 +148,9 @@ fn judged_host(state: &GameState, attachment: ObjectId, host: ObjectId, in_play:
                             .into_iter()
                             .any(keywords::equips_planeswalkers)))
         }
-        Some(Kind::Fortification) => host_chars.types.contains(CardType::Land),
+        Some(Kind::Fortification) => {
+            !chars.is_creature() && host_chars.types.contains(CardType::Land)
+        }
         None => false,
     };
     allowed
@@ -343,6 +349,12 @@ pub(crate) fn bestow_target() -> TargetSpec {
     )])))
 }
 
+/// Whether `keyword` is the enchant creature a bestowed spell or permanent has (CR 702.103b).
+pub(crate) fn bestow_gives(object: &GameObject, keyword: &Keyword) -> bool {
+    matches!(keyword, Keyword::Enchant(what) if what.0 == [Pred::Type(CardType::Creature)])
+        && object.bestowed()
+}
+
 /// Whether `player` can announce a creature for the card `id` cast for its bestow cost (CR 601.2c).
 pub(crate) fn bestow_announceable(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
     options_for(
@@ -444,8 +456,8 @@ pub(crate) fn entering(state: &GameState, id: ObjectId) -> Option<Event> {
     Some(spell_host(state, id)?.attach(id))
 }
 
-/// The permanents an Aura card that enters the battlefield without being cast under `controller` may enchant, in id
-/// order (CR 303.4g); `None` for a card that is not an Aura.
+/// The permanents, or the graveyard cards for an Aura that enchants one there, an Aura card that enters the battlefield
+/// without being cast under `controller` may enchant, in id order (CR 303.4g); `None` for a card that is not an Aura.
 pub(crate) fn hosts_when_entering(
     state: &GameState,
     aura: &GameObject,
@@ -459,12 +471,14 @@ pub(crate) fn hosts_when_entering(
     };
     let scope = Scope::announcing(state, controller, aura.reference());
     let found = scope.matching(&selector).unwrap_or_default();
+    let graveyard_host = dk27_enchants_graveyard(state, aura.id());
     Some(
         found
             .into_iter()
             .filter(|named| {
                 state.object(named.id).is_some_and(|host| {
-                    host.zone() == Zone::Battlefield
+                    (host.zone() == Zone::Battlefield
+                        || (graveyard_host && matches!(host.zone(), Zone::Graveyard(_))))
                         && host.kind() != ObjectKind::Ability
                         && !protects_host(state, aura.id(), named.id)
                 })
@@ -629,10 +643,9 @@ pub(crate) fn state_based(state: &GameState, leaving: &[ObjectId]) -> Vec<Event>
         return events;
     }
     for &id in state.zone(Zone::Battlefield) {
-        let Some(object) = state
-            .object(id)
-            .filter(|object| state.is_alive(object.controller()) && !leaving.contains(&id))
-        else {
+        let Some(object) = state.object(id).filter(|object| {
+            crate::characteristics::held_by_the_living(state, object) && !leaving.contains(&id)
+        }) else {
             continue;
         };
         let attached = object.permanent().is_some_and(|permanent| {
@@ -713,7 +726,7 @@ mod player_tests;
 
 #[cfg(test)]
 mod tests {
-    //! Goal: an attachment is legal exactly where its kind allows (an Aura where its enchant ability does and never on itself or when it is a creature, an Equipment on a creature when it is none, a Fortification on a land), becoming attached sets the host and gives the attachment the next timestamp while becoming unattached clears the host and refuses what is not attached, the state-based actions put an Aura attached to nothing or to what it may not enchant into its owner's graveyard and take an Equipment, a Fortification or any other permanent off what it may not be attached to, an Aura card targets through its enchant ability and no other card does, and an Aura entering without being cast may enchant the permanents its ability allows, and an attachment a rule bans from its host may not be attached there.
+    //! Goal: an attachment is legal exactly where its kind allows (an Aura where its enchant ability does and never on itself or when it is a creature, an Equipment on a creature when it is none, a Fortification on a land when it is no creature), becoming attached sets the host and gives the attachment the next timestamp while becoming unattached clears the host and refuses what is not attached, the state-based actions put an Aura attached to nothing or to what it may not enchant into its owner's graveyard and take an Equipment, a Fortification or any other permanent off what it may not be attached to, an Aura card targets through its enchant ability and no other card does, and an Aura entering without being cast may enchant the permanents its ability allows, and an attachment a rule bans from its host may not be attached there.
     use std::sync::Arc;
 
     use mtg_cards::ability::Ability;
@@ -763,7 +776,7 @@ mod tests {
 
     /// Seat 0, in this order: a Bear, a Forest, a Halo Aura on creatures, a Curse Aura on creatures of opponents, a Rune
     /// Aura on lands, a Blade Equipment, a Wall Fortification, a Golem Equipment that is a creature, a Wolf and a
-    /// Reconfigurer Equipment that is a creature. Seat 1: an Ogre. Each pair says which permanent of seat 0 starts attached
+    /// Reconfigurer Equipment that is a creature, a Rampart Fortification that is a creature. Seat 1: an Ogre. Each pair says which permanent of seat 0 starts attached
     /// to which.
     fn game(attached: &[(usize, (usize, usize))]) -> GameState {
         let mut game = setup(
@@ -789,6 +802,12 @@ mod tests {
                         &[CardType::Artifact, CardType::Creature],
                         "Equipment",
                         &[RECONFIGURE],
+                    ),
+                    card(
+                        "Rampart",
+                        &[CardType::Artifact, CardType::Creature],
+                        "Fortification",
+                        &[],
                     ),
                 ],
                 vec![creature("Ogre", 3, 4)],
@@ -825,6 +844,7 @@ mod tests {
     #[case::an_equipment_on_itself("Blade", "Blade", false)]
     #[case::a_fortification_on_a_land("Wall", "Forest", true)]
     #[case::a_fortification_on_a_creature("Wall", "Bear", false)]
+    #[case::a_fortification_that_is_a_creature("Rampart", "Forest", false)]
     #[case::a_creature_on_a_creature("Bear", "Wolf", false)]
     fn an_attachment_is_legal_where_its_kind_allows(
         #[case] attachment: &str,
@@ -1136,7 +1156,7 @@ mod tests {
         };
         assert_eq!(
             hosts("Halo").unwrap(),
-            ["Bear", "Golem", "Wolf", "Reconfigurer", "Ogre"]
+            ["Bear", "Golem", "Wolf", "Reconfigurer", "Rampart", "Ogre"]
         );
         assert_eq!(hosts("Curse").unwrap(), ["Ogre"]);
         assert_eq!(hosts("Rune").unwrap(), ["Forest"]);

@@ -6,6 +6,7 @@ import { describeMarkError } from './errors'
 describe('describeMarkError', () => {
   it.each([
     ['fix_mark_limit', 409, /take a mark back/i],
+    ['fix_mark_day_limit', 429, /tomorrow/i],
     ['rate_limited', 429, /wait a few minutes/i],
     ['not_found', 404, /does not know this card/i],
     ['unauthenticated', 401, /sign in again/i],

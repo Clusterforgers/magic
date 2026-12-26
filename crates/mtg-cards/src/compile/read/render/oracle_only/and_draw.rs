@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of counters and a draw joined by "and".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -16,7 +17,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(". Then draw "))
-        .map(|text| text.replacen(". Then draw ", " and draw ", 1))
+        .map(|text| text.swap_once(". Then draw ", " and draw "))
         .collect();
     texts.extend(said);
 }

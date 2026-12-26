@@ -1,0 +1,296 @@
+=== 101.2: a player told that lands cannot be played plays none, whatever allows more of them
+players 3
+at 4 1 Main1
+bf 1 Azusa, Lost but Seeking; Forest*2
+bf 0 Mountain*3
+hand 1 Explore; Forest*2
+hand 0 Turf Wound
+do
+can hand:Forest
+pass
+pass
+cast Turf Wound > p1
+settle
+cannot hand:Forest
+cast Explore
+settle
+cannot hand:Forest
+size hand 1 3
+=== 101.2: while lands cannot be played nobody plays one; without the prohibition every permission counts
+players 2
+bf 0 Worms of the Earth; Azusa, Lost but Seeking; Plains*2
+hand 0 Forest*3; Disenchant
+do
+cannot hand:Forest
+cast Disenchant > Worms of the Earth
+settle
+land Forest
+land Forest
+land Forest
+count 0 Forest 3
+=== 101.2: "can't have" and a granted ability: the creature has it not
+players 2
+bf 0 Grizzly Bears; Flight !a0.0; Archetype of Imagination
+bf 1 Wind Drake; Flight !a1.0
+do
+is Grizzly Bears Flying
+isnt Wind Drake Flying
+=== 101.4: the active player chooses first, the others in turn order, and all of it is sacrificed at once
+players 4
+at 6 2 Main1
+bf 0 Grizzly Bears; Runeclaw Bear
+bf 1 Grizzly Bears; Runeclaw Bear
+bf 2 Grizzly Bears; Runeclaw Bear; Swamp
+bf 3 Grizzly Bears; Runeclaw Bear
+hand 2 Innocent Blood
+do
+cast Innocent Blood
+settle
+ask choose-cards 2
+cards Grizzly Bears
+ask choose-cards 3
+count 2 Grizzly Bears 1
+cards Runeclaw Bear
+ask choose-cards 0
+count 3 Runeclaw Bear 1
+cards Grizzly Bears
+ask choose-cards 1
+cards Runeclaw Bear
+settle
+zone gy 0 Grizzly Bears
+zone gy 1 Runeclaw Bear
+zone gy 2 Grizzly Bears; Innocent Blood
+zone gy 3 Runeclaw Bear
+=== 106.7: Exotic Orchard makes nothing beside opponents without lands
+players 3
+bf 0 Exotic Orchard; Forest
+do
+refuse mana Exotic Orchard
+=== 106.7: two Exotic Orchards alone make nothing
+players 2
+bf 0 Exotic Orchard
+bf 1 Exotic Orchard
+do
+refuse mana Exotic Orchard
+=== 106.7: a Forest beside one of two Exotic Orchards lets both make green
+players 2
+at 4 1 Main1
+bf 0 Exotic Orchard; Forest
+bf 1 Exotic Orchard
+do
+mana Exotic Orchard
+pool 1 G
+pass
+mana Exotic Orchard
+pool 0 G
+=== 106.7: the chain goes on through a third player's Exotic Orchard
+players 3
+bf 0 Exotic Orchard
+bf 1 Exotic Orchard
+bf 2 Exotic Orchard; Island
+do
+mana Exotic Orchard
+pool 0 U
+=== 107.1b: a power below zero stays below zero for what raises it, and deals no damage
+players 2
+bf 0 Quicksilver Elemental; Forest; Mountain*2
+hand 0 Shrink; Brute Strength
+do
+cast Shrink > Quicksilver Elemental
+settle
+pt Quicksilver Elemental -2/4
+until Att
+attack Quicksilver Elemental>1
+until Dmg
+life 1 20
+until EndC
+cast Brute Strength > Quicksilver Elemental
+settle
+pt Quicksilver Elemental 1/5
+=== 107.1b: raised before the damage, a power of one deals one
+players 2
+bf 0 Quicksilver Elemental; Forest; Mountain*2
+hand 0 Shrink; Brute Strength
+do
+cast Shrink > Quicksilver Elemental
+settle
+until Att
+attack Quicksilver Elemental>1
+until Blk
+cast Brute Strength > Quicksilver Elemental
+settle
+until Main2
+life 1 19
+=== 107.1b: mana for a power below zero is no mana, and the power added later counts from below zero
+players 2
+bf 0 Viridian Joiner; Viridian Joiner; Weakness !a0.0
+bf 1 Grizzly Bears
+do
+pt Viridian Joiner~1 -1/1
+mana Viridian Joiner
+pool 0 G
+refuse mana Viridian Joiner
+=== 107.4e: both hybrid symbols by white, or one by each
+players 2
+bf 0 Plains*4; Forest*2
+hand 0 Kitchen Finks*2
+do
+cast Kitchen Finks
+settle
+cast Kitchen Finks
+settle
+count 0 Kitchen Finks 2
+taps 0 6
+=== 107.4e: a hybrid symbol of two mana is paid by one of its color or by two of any
+players 2
+bf 0 Plains*2; Island*2
+hand 0 Spectral Procession
+do
+cast Spectral Procession
+settle
+taps 0 4
+count 0 Spirit 3
+=== 107.4f: Phyrexian symbols by one mana and two life
+players 2
+bf 0 Swamp*2
+bf 1 Colossal Dreadmaw
+hand 0 Dismember
+do
+cast Dismember > Colossal Dreadmaw
+settle
+life 0 18
+=== 107.4f: Phyrexian symbols by four life
+players 2
+bf 0 Swamp
+bf 1 Colossal Dreadmaw
+hand 0 Dismember
+do
+cast Dismember > Colossal Dreadmaw
+settle
+life 0 16
+=== 107.4f, 118.3: a player with three life pays one symbol at most
+players 2
+life 0 3
+bf 0 Swamp
+bf 1 Colossal Dreadmaw
+hand 0 Dismember
+do
+cannot Dismember
+=== 111.3, 111.4: a token has the name of its subtypes and nothing else that is not given
+players 2
+bf 0 Jade Mage; Forest*3
+do
+act Jade Mage
+settle
+count 0 Saproling 1
+mv Saproling 0
+isnt Saproling Legendary
+is Saproling Green
+pt Saproling 1/1
+=== 111.4: two subtypes, and a given name
+players 2
+bf 0 Mountain*4; Minsc & Boo, Timeless Heroes
+at 5 0 Untap
+hand 0 Dwarven Reinforcements
+do
+until Upkeep
+settle
+y
+settle
+count 0 Boo 1
+is Boo Legendary
+until Main1
+cast Dwarven Reinforcements
+settle
+count 0 Dwarf Berserker 2
+=== 111.8: a token exiled does not come back
+players 2
+bf 0 Jade Mage; Forest*3; Plains*2
+hand 0 Cloudshift
+do
+act Jade Mage
+settle
+cast Cloudshift > Saproling
+settle
+count 0 Saproling 0
+size exile 0
+=== 113.12: only an effect that gives an ability takes the bonus of a creature without one
+players 2
+bf 0 Muraganda Petroglyphs; Runeclaw Bear; Runeclaw Bear; Runeclaw Bear; Runeclaw Bear; Flight !a0.1; Aether Tunnel !a0.2; Island
+hand 0 Cerulean Wisps
+do
+pt Runeclaw Bear~1 2/2
+pt Runeclaw Bear~2 5/4
+cast Cerulean Wisps > Runeclaw Bear~3
+settle
+is Runeclaw Bear~3 Blue
+pt Runeclaw Bear~3 4/4
+pt Runeclaw Bear~4 4/4
+=== 118.12: destroyed in answer to its own trigger, Standstill gives no cards
+players 3
+bf 0 Mountain
+bf 1 Standstill; Seal of Cleansing
+hand 0 Shock
+do
+cast Shock > p1
+pass
+act Seal of Cleansing > Standstill
+resolve
+resolve
+settle
+size hand 0 0
+size hand 1 0
+size hand 2 0
+=== 118.12: Dermoplasm returns though the creature put for it comes under another player's control
+players 4
+bf 0 Island*8
+bf 2 Island*6
+hand 0 Dermoplasm; Exalted Angel
+hand 2 Gather Specimens
+do
+cast Dermoplasm
+opt face down
+settle
+pass
+pass
+cast Gather Specimens
+settle
+until Main2
+faceup Dermoplasm
+settle
+cards Exalted Angel
+settle
+count 2 Exalted Angel 1
+zone hand 0 Dermoplasm
+=== 119.4: with exactly the life the cost is paid, and the player loses
+players 2
+life 0 2
+hand 0 Hallowed Fountain
+do
+land Hallowed Fountain
+y
+left 0
+=== 120.4: a prevention first, then what the damage does, then the doubled life
+players 2
+bf 0 Boon Reflection; Boggart Ram-Gang; Loxodon Warhammer !a0.1
+bf 1 Palace Guard; Plains
+hand 1 Healing Salve
+do
+until Att
+attack Boggart Ram-Gang>1
+until Blk
+block Palace Guard>Boggart Ram-Gang
+pass
+cast Healing Salve
+mode 1
+target Palace Guard
+settle
+until Dmg
+damage Palace Guard=6
+settle
+life 0 26
+life 1 20
+on Palace Guard -1/-1 3
+pt Palace Guard -2/1
+damaged Palace Guard 0
+damaged Boggart Ram-Gang 1

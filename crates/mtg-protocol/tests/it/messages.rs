@@ -44,11 +44,12 @@ use mtg_engine::triggers::{DelayedId, Triggered};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Answer, Decision, Engine, Event};
+use mtg_protocol::chat::{ChatGif, ChatLine, ChatPerson, ChatReaction, ChatRefusal, ChatWho};
 use mtg_protocol::{
     AutoChoices, AutoSkip, AutoYield, ClientMessage, DecidingView, DecisionId, DecisionName,
     ErrorCode, EventBatch, EventView, FullControlMode, HiddenEvent, LobbySeat, PROTOCOL_VERSION,
-    ServerMessage, StackStops, StateView, Stop, StopSide, TakeBackOutcome, TriggerKey, WorkStage,
-    YieldUntil, project_events,
+    ServerMessage, StackStops, StateView, Stop, StopSide, TakeBackOutcome, TriggerKey, WatchSide,
+    WatcherView, WorkStage, YieldUntil, project_events,
 };
 use mtg_testkit::fuzz_setup;
 use proptest::prelude::*;
@@ -57,8 +58,8 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
-const CLIENT_VARIANTS: usize = 27;
-const SERVER_VARIANTS: usize = 33;
+const CLIENT_VARIANTS: usize = 32;
+const SERVER_VARIANTS: usize = 39;
 
 const YIELDS: [YieldUntil; 3] = [
     YieldUntil::Resolve,
@@ -93,6 +94,50 @@ fn every_stop() -> Vec<Stop> {
         .collect()
 }
 
+/// The person at `seat`.
+fn seated(seat: u64, name: &str) -> ChatPerson {
+    ChatPerson {
+        who: ChatWho::Seat(PlayerId(seat)),
+        name: name.into(),
+        sees_hands: false,
+    }
+}
+
+/// The watcher `number`, who sees hands when it is odd.
+fn watching(number: u32, name: &str) -> ChatPerson {
+    ChatPerson {
+        who: ChatWho::Watcher(number),
+        name: name.into(),
+        sees_hands: number % 2 == 1,
+    }
+}
+
+/// A line `by` somebody at a table of four.
+fn gif() -> ChatGif {
+    ChatGif {
+        id: "happy-cat".into(),
+        url: "https://static.klipy.com/ii/ab/happy.gif".into(),
+        width: 300,
+        height: 200,
+        title: "Happy cat".into(),
+    }
+}
+
+fn chat_line(line: u64, by: ChatPerson) -> ChatLine {
+    ChatLine {
+        line,
+        from: match by.who {
+            ChatWho::Seat(seat) => seat,
+            _ => PlayerId(4),
+        },
+        by,
+        text: "hello, <b>\"table\"</b>".into(),
+        gif: None,
+        calls: vec![],
+        reactions: vec![],
+    }
+}
+
 /// Index of each client variant; adding a variant breaks this match until the table below grows.
 fn client_index(message: &ClientMessage) -> usize {
     match message {
@@ -123,6 +168,11 @@ fn client_index(message: &ClientMessage) -> usize {
         ClientMessage::GoBackVote { .. } => 24,
         ClientMessage::CancelGoBack => 25,
         ClientMessage::Consult { .. } => 26,
+        ClientMessage::ChatReact { .. } => 27,
+        ClientMessage::TableReact { .. } => 28,
+        ClientMessage::ChatGif { .. } => 29,
+        ClientMessage::WatchFrom { .. } => 30,
+        ClientMessage::HideHand { .. } => 31,
     }
 }
 
@@ -133,7 +183,7 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::Decision { .. } => 1,
         ServerMessage::Events(_) => 2,
         ServerMessage::Snapshot { .. } => 3,
-        ServerMessage::Chat { .. } => 4,
+        ServerMessage::Chat(_) => 4,
         ServerMessage::Error { .. } => 5,
         ServerMessage::GameOver { .. } => 6,
         ServerMessage::Forecast { .. } => 7,
@@ -162,6 +212,12 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::GoBackEnded { .. } => 30,
         ServerMessage::Consulted { .. } => 31,
         ServerMessage::Working { .. } => 32,
+        ServerMessage::ChatRoom { .. } => 33,
+        ServerMessage::Watching { .. } => 34,
+        ServerMessage::ChatRefused { .. } => 35,
+        ServerMessage::ChatReacted { .. } => 36,
+        ServerMessage::TableReacted { .. } => 37,
+        ServerMessage::HandHidden { .. } => 38,
     }
 }
 
@@ -355,6 +411,7 @@ fn decision_kinds() -> Vec<DecisionKind> {
                 object: a,
                 can_block: vec![b],
                 extra: 0,
+                named: Vec::new(),
             }],
             must_be_blocked: Vec::new(),
             must_be_blocked_by: None,
@@ -370,6 +427,7 @@ fn decision_kinds() -> Vec<DecisionKind> {
                 object: a,
                 can_block: vec![b],
                 extra: 0,
+                named: Vec::new(),
             }],
             must_be_blocked: Vec::new(),
             must_be_blocked_by: None,
@@ -477,6 +535,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             can_cancel: true,
             cheapest: Vec::new(),
             barred: Vec::new(),
+            totals: Vec::new(),
         }),
         DecisionKind::ChooseNumber(NumberOptions {
             source: b,
@@ -708,23 +767,48 @@ fn client_samples() -> Vec<ClientMessage> {
             game: "table-1".into(),
             name: "Ana".into(),
             phone: None,
+            side: None,
         },
         ClientMessage::Join {
             protocol_version: PROTOCOL_VERSION,
             game: "table-1".into(),
             name: "Ana".into(),
             phone: Some(true),
+            side: None,
         },
         ClientMessage::Ready,
         ClientMessage::NotReady,
         ClientMessage::Chat {
             text: "gg, \"quotes\" and ünïcode".into(),
+            calls: vec![ChatWho::Seat(PlayerId(1)), ChatWho::Watcher(0)],
+        },
+        ClientMessage::ChatGif { gif: gif() },
+        ClientMessage::ChatReact {
+            line: 1_790_000_000_000,
+            emoji: "👍".into(),
+            on: true,
+        },
+        ClientMessage::TableReact {
+            emoji: "😮".into(),
+            about: None,
+        },
+        ClientMessage::TableReact {
+            emoji: "😮".into(),
+            about: Some(ObjectId(7)),
         },
         ClientMessage::Concede,
         ClientMessage::Resync,
         ClientMessage::AutoPass { enabled: true },
         ClientMessage::AutoPass { enabled: false },
         ClientMessage::CancelYield,
+        ClientMessage::WatchFrom {
+            side: WatchSide::Table,
+        },
+        ClientMessage::WatchFrom {
+            side: WatchSide::Player(PlayerId(2)),
+        },
+        ClientMessage::HideHand { on: true },
+        ClientMessage::HideHand { on: false },
     ];
     out.extend(YIELDS.map(|until| ClientMessage::Yield { until }));
     // Every step is well formed on the wire, the two where nobody gets priority too: the server refuses those by rule.
@@ -740,7 +824,13 @@ fn client_samples() -> Vec<ClientMessage> {
             }
         }
     }
-    out.extend(MODES.map(|mode| ClientMessage::FullControl { mode }));
+    out.extend(chosen_samples());
+    out
+}
+
+/// Every message made of a setting, a rule, an action of the hand or an answer.
+fn chosen_samples() -> Vec<ClientMessage> {
+    let mut out = Vec::from(MODES.map(|mode| ClientMessage::FullControl { mode }));
     out.extend([true, false].map(|on| ClientMessage::EndTurnByHand { on }));
     out.extend(auto_choices().map(|choices| ClientMessage::AutoChoices { choices }));
     out.push(ClientMessage::AutoYield {
@@ -772,6 +862,23 @@ fn client_samples() -> Vec<ClientMessage> {
         answer,
     }));
     out
+}
+
+/// One spectator on a player's side, one who chose the table's and one who may have no other.
+fn watchers() -> Vec<WatcherView> {
+    [
+        ("Gina", Some(PlayerId(1)), false, Some(0), true),
+        ("Hal", None, false, Some(1), false),
+        ("Ana", None, true, None, false),
+    ]
+    .map(|(name, side, table_only, number, sees_hands)| WatcherView {
+        name: name.into(),
+        side,
+        table_only,
+        number,
+        sees_hands,
+    })
+    .into()
 }
 
 /// A welcome states the stops, the Full Control mode and end turn by hand the seat holds, as every change of them does.
@@ -879,10 +986,11 @@ fn server_samples() -> Vec<ServerMessage> {
             hosts: Vec::new(),
             rewound: false,
         },
-        ServerMessage::Chat {
-            from: PlayerId(2),
-            text: "hello".into(),
-        },
+        ServerMessage::Chat(chat_line(1, seated(2, "Cy"))),
+        ServerMessage::Chat(ChatLine {
+            calls: vec![seated(1, "Bo"), watching(0, "Mira")],
+            ..chat_line(2, seated(2, "Cy"))
+        }),
         ServerMessage::GameOver {
             result: GameResult::Winner(PlayerId(3)),
         },
@@ -963,8 +1071,62 @@ fn server_samples() -> Vec<ServerMessage> {
             .map(|stage| ServerMessage::Working { stage }),
     );
     out.push(ServerMessage::Deciding { seats: Vec::new() });
-    out.push(ServerMessage::Spectators { count: 0 });
-    out.push(ServerMessage::Spectators { count: 3 });
+    out.push(ServerMessage::Spectators {
+        count: 0,
+        watchers: Vec::new(),
+    });
+    out.push(ServerMessage::Spectators {
+        count: 3,
+        watchers: watchers(),
+    });
+    out.extend([true, false].map(|on| ServerMessage::HandHidden { on }));
+    for (side, table_only) in [(None, false), (None, true), (Some(PlayerId(1)), false)] {
+        out.push(ServerMessage::Watching { side, table_only });
+    }
+    out.push(ServerMessage::ChatRoom {
+        lines: vec![
+            chat_line(1, seated(0, "Ann")),
+            chat_line(2, watching(3, "Eve")),
+        ],
+        you: Some(3),
+        gif_key: Some("key".into()),
+    });
+    out.push(ServerMessage::ChatRoom {
+        lines: Vec::new(),
+        you: None,
+        gif_key: None,
+    });
+    out.push(ServerMessage::Chat(ChatLine {
+        text: String::new(),
+        gif: Some(gif()),
+        ..chat_line(4, seated(0, "Ann"))
+    }));
+    out.extend(
+        [
+            ChatRefusal::TooLong,
+            ChatRefusal::TooManyLines { wait_ms: 1200 },
+            ChatRefusal::TooManyReactions { wait_ms: 1 },
+            ChatRefusal::LineIsFull,
+            ChatRefusal::NoSuchGif,
+        ]
+        .map(|reason| ServerMessage::ChatRefused { reason }),
+    );
+    let reactions = vec![ChatReaction {
+        emoji: "👍".into(),
+        by: vec![seated(1, "Bo"), watching(0, "Eve")],
+    }];
+    out.push(ServerMessage::Chat(ChatLine {
+        reactions: reactions.clone(),
+        ..chat_line(3, seated(0, "Ann"))
+    }));
+    out.push(ServerMessage::ChatReacted { line: 3, reactions });
+    out.extend(
+        [None, Some(ObjectId(7))].map(|about| ServerMessage::TableReacted {
+            emoji: "😮".into(),
+            by: watching(0, "Eve"),
+            about,
+        }),
+    );
     out.push(ServerMessage::DecksRevealed {
         decks: vec![mtg_protocol::RevealedDeck {
             seat: PlayerId(1),
@@ -1285,7 +1447,7 @@ fn every_event_view_variant_round_trips() {
     json!({"type": "LoadAutoYields", "yields": [{"name": "Soul Warden", "text": "gain"}]})
 )]
 #[case(
-    ClientMessage::Join { protocol_version: 1, game: "g".into(), name: "n".into(), phone: None },
+    ClientMessage::Join { protocol_version: 1, game: "g".into(), name: "n".into(), phone: None, side: None },
     json!({"type": "Join", "protocol_version": 1, "game": "g", "name": "n"})
 )]
 #[case(
@@ -1293,7 +1455,7 @@ fn every_event_view_variant_round_trips() {
     json!({"type": "Answer", "decision": 7, "answer": {"Priority": "Pass"}})
 )]
 #[case(
-    ClientMessage::Chat { text: "hi".into() },
+    ClientMessage::Chat { text: "hi".into(), calls: vec![] },
     json!({"type": "Chat", "text": "hi"})
 )]
 #[case(
@@ -1308,6 +1470,15 @@ fn every_event_view_variant_round_trips() {
     ClientMessage::Preview { decision: DecisionId(7), answer: Answer::DeclareBlockers(vec![(ObjectId(3), ObjectId(4))]) },
     json!({"type": "Preview", "decision": 7, "answer": {"DeclareBlockers": [[3, 4]]}})
 )]
+#[case(
+    ClientMessage::WatchFrom { side: WatchSide::Table },
+    json!({"type": "WatchFrom", "side": "Table"})
+)]
+#[case(
+    ClientMessage::WatchFrom { side: WatchSide::Player(PlayerId(2)) },
+    json!({"type": "WatchFrom", "side": {"Player": 2}})
+)]
+#[case(ClientMessage::HideHand { on: true }, json!({"type": "HideHand", "on": true}))]
 fn client_wire_shape_is_flat_and_tagged(
     #[case] message: ClientMessage,
     #[case] expected: serde_json::Value,
@@ -1529,6 +1700,16 @@ fn client_wire_shape_is_flat_and_tagged(
         "depends_on_choice": true,
     }})
 )]
+#[case(
+    ServerMessage::Spectators { count: 3, watchers: watchers() },
+    json!({"type": "Spectators", "count": 3, "watchers": [
+        {"name": "Gina", "side": 1, "number": 0, "sees_hands": true}, {"name": "Hal", "number": 1},
+        {"name": "Ana", "table_only": true}
+    ]})
+)]
+#[case(ServerMessage::Watching { side: Some(PlayerId(1)), table_only: false }, json!({"type": "Watching", "side": 1}))]
+#[case(ServerMessage::Watching { side: None, table_only: true }, json!({"type": "Watching", "table_only": true}))]
+#[case(ServerMessage::HandHidden { on: true }, json!({"type": "HandHidden", "on": true}))]
 fn server_wire_shape_is_flat_and_tagged(
     #[case] message: ServerMessage,
     #[case] expected: serde_json::Value,
@@ -1725,7 +1906,7 @@ proptest! {
         id in any::<u32>(),
         cards in prop::collection::vec(any::<u32>(), 0..8),
     ) {
-        let join = ClientMessage::Join { protocol_version: id, game: text.clone(), name: text.clone(), phone: None };
+        let join = ClientMessage::Join { protocol_version: id, game: text.clone(), name: text.clone(), phone: None, side: None };
         let answer = ClientMessage::Answer {
             decision: DecisionId(u64::from(id)),
             answer: Answer::Discard(cards.iter().map(|c| ObjectId(u64::from(*c))).collect()),
@@ -2056,6 +2237,7 @@ fn primitive_events() -> Vec<Event> {
         Event::TokenCreated(TokenCreated {
             object: ObjectId(91),
             copy_of: None,
+            back_up: false,
             controller: player,
             name: "Treasure".into(),
             tapped: true,
@@ -2165,6 +2347,7 @@ fn the_question_of_a_yes_no_or_option_decision_is_left_out_while_empty_and_a_mod
             can_cancel: false,
             cheapest: Vec::new(),
             barred: Vec::new(),
+            totals: Vec::new(),
         })),
         json!({"ChooseMode": {
             "source": 4, "modes": [{"index": 1, "label": null}],

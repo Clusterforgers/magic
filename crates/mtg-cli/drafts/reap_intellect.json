@@ -34,57 +34,20 @@
                   "as": "each3",
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "SharesName": { "Bound": "each3" } },
-                            { "In": "Graveyard" },
-                            { "OwnedBy": { "Target": 0 } }
-                          ]
-                        },
-                        "count": {
-                          "min": 0,
-                          "max": {
-                            "Count": [{ "In": "Graveyard" }, { "OwnedBy": { "Target": 0 } }]
-                          }
-                        },
-                        "as": "picked4"
-                      }
-                    },
-                    { "Exile": { "what": { "Bound": "picked4" } } },
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "SharesName": { "Bound": "each3" } },
-                            { "In": "Hand" },
-                            { "OwnedBy": { "Target": 0 } }
-                          ]
-                        },
-                        "count": {
-                          "min": 0,
-                          "max": { "Count": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] }
-                        },
-                        "as": "picked5"
-                      }
-                    },
-                    { "Exile": { "what": { "Bound": "picked5" } } },
-                    {
                       "Search": {
                         "of": { "Target": 0 },
+                        "zone": "Graveyard",
+                        "also": ["Hand", "Library"],
                         "filter": [{ "SharesName": { "Bound": "each3" } }],
-                        "count": {
-                          "min": 0,
-                          "max": { "Count": [{ "In": "Library" }, { "OwnedBy": { "Target": 0 } }] }
-                        },
-                        "as": "found6"
+                        "count": { "min": 0, "max": null },
+                        "as": "found"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "found6" } } },
-                    { "Shuffle": { "who": { "Target": 0 } } }
+                    { "Exile": { "what": { "Bound": "found" } } }
                   ]
                 }
-              }
+              },
+              { "Shuffle": { "who": { "Target": 0 } } }
             ]
           }
         }

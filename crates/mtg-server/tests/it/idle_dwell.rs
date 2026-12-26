@@ -548,7 +548,7 @@ async fn a_concession_during_the_dwell_ends_the_game_and_the_dwell_with_it() {
 }
 
 #[rstest]
-#[case::chat_from_the_other_seat(1, ClientMessage::Chat { text: "hello".to_owned() })]
+#[case::chat_from_the_other_seat(1, ClientMessage::Chat { text: "hello".to_owned(), calls: vec![] })]
 #[case::a_stop_at_another_step(0, own(Step::Main2))]
 #[case::a_stop_of_another_seat(1, own(Step::DeclareAttackers))]
 #[case::a_repeated_resync(0, ClientMessage::Resync)]

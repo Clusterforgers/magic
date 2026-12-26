@@ -6,6 +6,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 use std::sync::LazyLock;
 
@@ -68,7 +69,7 @@ fn flash_if(value: &Value) -> Vec<String> {
         .flat_map(|text| {
             let text = text.strip_prefix("if ").unwrap_or(&text).to_owned();
             // A card that is an instant or a sorcery is "instant and/or sorcery" in the Oracle text.
-            let and_or = text.replace("instant or sorcery cards", "instant and/or sorcery cards");
+            let and_or = text.swap_all("instant or sorcery cards", "instant and/or sorcery cards");
             [text, and_or]
         })
         .map(|text| format!("If {text}, you may cast this spell as though it had flash."))
@@ -105,10 +106,9 @@ fn sacrifice_one_that_dealt_damage(value: &Value) -> Vec<String> {
         .into_iter()
         .filter(|text| text.matches("sacrifice a creature").count() == 1)
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 "sacrifice a creature",
                 "sacrifice a creature that dealt damage this turn",
-                1,
             )
         })
         .collect()
@@ -247,15 +247,13 @@ fn dealt_damage_target(value: &Value) -> Vec<String> {
         .into_iter()
         .filter(|text| text.matches("arget creature").count() == 1)
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 "Target creature",
                 "Target creature that dealt damage this turn",
-                1,
             )
-            .replacen(
+            .swap_once(
                 "target creature ",
                 "target creature that dealt damage this turn ",
-                1,
             )
         })
         .filter(|text| text.contains("that dealt damage this turn"))
@@ -311,7 +309,7 @@ fn two_steps_on_target(value: &Value) -> Vec<String> {
     let tails: Vec<String> = written_variants(&tail)
         .into_iter()
         .filter(|text| text.matches("target creature").count() == 1 && !text.contains("Target"))
-        .map(|text| text.replacen("target creature", "that creature", 1))
+        .map(|text| text.swap_once("target creature", "that creature"))
         .take(4)
         .collect();
     heads
@@ -425,7 +423,7 @@ fn fixed_wordings(value: &Value) -> Vec<String> {
         return Vec::new();
     };
     // The card's own name is "this creature" in newer Oracle text.
-    let named = text.replacen("~ is tapped", "this creature is tapped", 1);
+    let named = text.swap_once("~ is tapped", "this creature is tapped");
     if named == text {
         vec![text.to_owned()]
     } else {

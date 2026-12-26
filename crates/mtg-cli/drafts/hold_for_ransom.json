@@ -20,13 +20,14 @@
                     "cost": "{7}",
                     "timing": "Sorcery",
                     "effects": [
+                      { "Bind": { "what": { "ControllerOf": "Granter" }, "as": "holder" } },
                       {
                         "Sacrifice": {
-                          "who": { "ControllerOf": "Granter" },
+                          "who": { "Bound": "holder" },
                           "filter": [{ "Is": "Granter" }]
                         }
                       },
-                      { "Draw": { "who": { "ControllerOf": "Granter" } } }
+                      { "Draw": { "who": { "Bound": "holder" } } }
                     ]
                   }
                 }

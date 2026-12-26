@@ -87,7 +87,7 @@ const RMT1_WHOLES: [(&str, &str); 34] = [
         "Whenever a nontoken creature is put into your graveyard from the battlefield, if this card is in your graveyard, create a 2/2 black Zombie creature token.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"OwnedBy":"Opponents"}],"from":"Battlefield","to":"Graveyard"}},"from":"Graveyard","effects":[{"Exile":{"what":"This"}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"OwnedBy":"Opponents"}],"from":"Battlefield","to":"Graveyard"}},"if":{"Compare":{"left":{"Count":["This",{"In":"Graveyard"}]},"op":"Ge","right":1}},"from":"Graveyard","effects":[{"Exile":{"what":"This"}}]}}"#,
         "When a creature is put into an opponent's graveyard from the battlefield, if this card is in your graveyard, exile this card.",
     ),
     (

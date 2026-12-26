@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE feedback SET plan_id = p.id FROM feedback_plans p WHERE feedback.id = $1 AND p.id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "de09d2d828c090bd7832e851ca78949a53b1e9e82239ebfde23434078371cba5"
+}

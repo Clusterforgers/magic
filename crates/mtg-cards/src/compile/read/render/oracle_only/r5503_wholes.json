@@ -135,56 +135,6 @@
  ],
  [
   {
-   "Spell": {
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        {
-         "In": "Graveyard"
-        },
-        {
-         "Not": {
-          "Type": "Land"
-         }
-        },
-        "ArrivedThisTurn"
-       ]
-      }
-     }
-    ],
-    "effects": [
-     {
-      "Exile": {
-       "what": {
-        "Target": 0
-       },
-       "as": "card"
-      }
-     },
-     {
-      "CopyCard": {
-       "what": {
-        "Bound": "card"
-       },
-       "as": "copy"
-      }
-     },
-     {
-      "CastFromZone": {
-       "what": {
-        "Bound": "copy"
-       },
-       "free": true
-      }
-     }
-    ]
-   }
-  },
-  "Exile target nonland card in a graveyard that was put there from anywhere this turn. Copy it. You may cast the copy without paying its mana cost."
- ],
- [
-  {
    "Triggered": {
     "when": {
      "DealsDamage": {

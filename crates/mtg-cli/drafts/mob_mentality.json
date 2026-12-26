@@ -12,7 +12,13 @@
         {
           "Triggered": {
             "when": {
-              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "GroupAttacks": {
+                "what": [
+                  { "Type": "Creature" },
+                  { "Not": { "Subtype": "Wall" } },
+                  { "ControlledBy": "You" }
+                ]
+              }
             },
             "if": {
               "AtTrigger": {

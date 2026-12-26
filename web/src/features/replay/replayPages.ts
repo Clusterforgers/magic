@@ -35,6 +35,9 @@ export interface ReplayPages {
 /** The pages of the replay of `game`; `changed` is called whenever a seat gains steps or fails. */
 export function createReplayPages(game: string, fetch: Fetch | undefined, changed: () => void): ReplayPages {
   const seats = new Map<PlayerId, SeatSteps>()
+  // The number after the last seat is the table without hands.
+  let table: PlayerId | null = null
+  const nameOf = (seat: PlayerId) => (seat === table ? 'table' : seat)
   const opening = new Map<PlayerId, Promise<SeatSteps>>()
   let abort = new AbortController()
   let chosen: PlayerId | null = null
@@ -52,7 +55,7 @@ export function createReplayPages(game: string, fetch: Fetch | undefined, change
     try {
       while (known.steps.length < known.head.total && !signal.aborted) {
         const page = Math.ceil(known.steps.length / known.head.steps.length)
-        const next = await loadReplay(game, seat, fetch, signal, page)
+        const next = await loadReplay(game, nameOf(seat), fetch, signal, page)
         if (signal.aborted) return
         if (next.first !== known.steps.length) throw new Error('a page out of order')
         known.steps.push(...next.steps)
@@ -69,6 +72,7 @@ export function createReplayPages(game: string, fetch: Fetch | undefined, change
   }
 
   function start(first: Replay) {
+    table = first.names.length
     if (seats.has(first.viewer)) return
     seats.set(first.viewer, { head: first, steps: [...first.steps], failed: false })
     void rest(first.viewer)
@@ -82,7 +86,7 @@ export function createReplayPages(game: string, fetch: Fetch | undefined, change
       if (known !== undefined) return Promise.resolve(known)
       const pending = opening.get(seat)
       if (pending !== undefined) return pending
-      const loading = loadReplay(game, seat, fetch, abort.signal).then(
+      const loading = loadReplay(game, nameOf(seat), fetch, abort.signal).then(
         (first) => {
           opening.delete(seat)
           start(first)

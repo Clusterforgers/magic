@@ -374,7 +374,7 @@ pub enum TriggerPattern {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         chosen_color: bool,
     },
-    /// A creature matching the selector blocks.
+    /// A creature matching the selector blocks: once for each blocker, however many attackers it blocks (CR 509.3a).
     Blocks {
         /// The blocker.
         what: Selector,
@@ -424,6 +424,15 @@ pub enum TriggerPattern {
         /// planeswalker they control").
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         walkers: bool,
+    },
+    /// One or more creatures matching the selector are declared as attackers of one planeswalker together ("whenever an
+    /// opponent attacks a planeswalker you control with one or more creatures"): it triggers once for each planeswalker
+    /// attacked, with the attackers of that planeswalker.
+    Clread17GroupAttacksWalker {
+        /// The attackers.
+        what: Selector,
+        /// Who controls the planeswalker.
+        of: Ref,
     },
     /// Counters are put on a permanent.
     CountersPut {
@@ -1386,18 +1395,20 @@ pub struct MoreCounters {
     pub count: Amount,
 }
 
-/// Exceptions of a permanent entering as a copy (`ReplaceBy::AsCopy`) that apply only when the object it copies matches
-/// `of`.
+/// Exceptions of a permanent entering as a copy (`ReplaceBy::AsCopy`) that apply only when the copy it
+/// enters as matches `of` (CR 707.9f).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CopyExceptIf {
-    /// What the copied object must be, judged as it is copied.
+    /// What the copy must be, judged as the permanent it enters as without these exceptions; `ControlledBy` asks who
+    /// controls the permanent it copies.
     pub of: Selector,
     /// The exceptions, part of the copy effect when they apply (CR 707.9b).
     pub except: Vec<Modification>,
 }
 
-/// Counters a permanent entering as a copy enters with (`ReplaceBy::AsCopy`), when the object it copies matches `of`.
+/// Counters a permanent entering as a copy enters with (`ReplaceBy::AsCopy`), when the copy it enters as
+/// matches `of`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CopyCounters {
@@ -1406,7 +1417,7 @@ pub struct CopyCounters {
     /// How many.
     #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
     pub count: Amount,
-    /// What the copied object must be, judged as it is copied; any object when empty.
+    /// What the copy must be, judged as in [`CopyExceptIf`]; any copy when empty.
     #[serde(default, skip_serializing_if = "Selector::is_empty")]
     pub of: Selector,
 }
@@ -1496,6 +1507,10 @@ pub enum ReplaceBy {
         /// Only the next damage event.
         #[serde(default, skip_serializing_if = "is_false")]
         next: bool,
+        /// The shield's controller may decline it, asked at each damage event ("you may have that damage dealt to you
+        /// instead").
+        #[serde(default, skip_serializing_if = "is_false")]
+        optional: bool,
     },
     /// All of the damage is prevented (CR 615) and these effects happen, reading the event as `Instead` does ("prevent
     /// that damage and put that many +1/+1 counters on it").
@@ -1689,11 +1704,11 @@ pub enum ReplaceBy {
         /// enter as a copy of this creature").
         #[serde(default, skip_serializing_if = "is_false")]
         must: bool,
-        /// Counters it enters with when it is a copy, each only when the copied object matches its selector ("except it
+        /// Counters it enters with when it is a copy, each only when the copy matches its selector ("except it
         /// enters with an additional +1/+1 counter on it if it's a creature").
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         counters: Vec<CopyCounters>,
-        /// Exceptions the copy has only when the copied object matches their selector, judged as it is copied ("and, if
+        /// Exceptions the copy has only when the copy matches their selector (CR 707.9f: "and, if
         /// it's a creature, ... has changeling").
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         except_if: Vec<CopyExceptIf>,

@@ -4,6 +4,7 @@
 use super::super::super::subtypes::plural_subtype;
 use crate::ability::Ability;
 use crate::modify::Modification;
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// The basic land types.
@@ -67,7 +68,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|t| t.contains(&from))
-                    .map(|t| t.replace(&from, &into)),
+                    .map(|t| t.swap_all(&from, &into)),
             );
         }
     }

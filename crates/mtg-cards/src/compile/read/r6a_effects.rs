@@ -2,6 +2,7 @@
 //! of the event, "a source" for a damage source of any kind, "card ... from anywhere" for a nontoken object, and "until
 //! end of turn" after the change it lasts for, in either order of "gets" and "gains".
 
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Every one-step rewrite of a text that depends on the rule or on what the effect says.
@@ -12,7 +13,7 @@ pub(super) fn rewrites(text: &str, when: &TriggerPattern, json: &str) -> Vec<Str
     out.extend(any_source(text, when));
     if text.contains("graveyard from anywhere") && text.contains("nontoken permanent is put into ")
     {
-        out.push(text.replacen("nontoken permanent is put into ", "card is put into ", 1));
+        out.push(text.swap_once("nontoken permanent is put into ", "card is put into "));
     }
     out.extend(until_after(text));
     out.extend(gains_first(text));
@@ -27,7 +28,7 @@ fn its_controller(text: &str, json: &str) -> Option<String> {
     (json.matches(controller).count() == 1
         && !json.contains(r#""who":"Triggering""#)
         && text.matches("that player").count() == 1)
-        .then(|| text.replacen("that player", "its controller", 1))
+        .then(|| text.swap_once("that player", "its controller"))
 }
 
 /// "its controller" as "that creature's controller" when the rule names the controller of the object of the event.
@@ -49,7 +50,7 @@ fn kind_controller(text: &str, json: &str) -> Vec<String> {
     ["creature", "land", "permanent", "artifact"]
         .iter()
         .filter(|kind| head.contains(*kind))
-        .map(|kind| text.replacen(" its controller", &format!(" that {kind}'s controller"), 1))
+        .map(|kind| text.swap_once(" its controller", &format!(" that {kind}'s controller")))
         .collect()
 }
 
@@ -103,16 +104,20 @@ fn any_source(text: &str, when: &TriggerPattern) -> Vec<String> {
 
 /// Where the clause after a point ends: a new sentence or "where X is".
 fn clause_end(after: &str) -> usize {
-    [after.find(". "), after.find(", where "), after.rfind('.')]
-        .into_iter()
-        .flatten()
-        .min()
-        .unwrap_or(after.len())
+    [
+        after.place_of(". "),
+        after.place_of(", where "),
+        after.rfind('.'),
+    ]
+    .into_iter()
+    .flatten()
+    .min()
+    .unwrap_or(after.len())
 }
 
 /// ", until end of turn, ~ gets +1/+1." as ", ~ gets +1/+1 until end of turn.".
 fn until_after(text: &str) -> Option<String> {
-    let at = text.find(", until end of turn, ")?;
+    let at = text.place_of(", until end of turn, ")?;
     let after = &text[at + ", until end of turn, ".len()..];
     let end = clause_end(after);
     let clause = &after[..end];
@@ -148,7 +153,7 @@ fn gains_first(text: &str) -> Option<String> {
     }
     let rest = &after[middle + gains.len()..];
     let end = [
-        rest.find(" until end of turn"),
+        rest.place_of(" until end of turn"),
         Some(clause_end(rest)),
         rest.find(','),
     ]
@@ -160,7 +165,7 @@ fn gains_first(text: &str) -> Option<String> {
     Some(format!(
         "{}{}{keyword} and {}{change}{}",
         &text[..at],
-        gains.replacen(" and", "", 1),
+        gains.swap_once(" and", ""),
         gets.trim_start(),
         &rest[end..]
     ))
@@ -168,10 +173,10 @@ fn gains_first(text: &str) -> Option<String> {
 
 /// "each creature you control gets +1/+1 and gains trample" as "creatures you control get +1/+1 and gain trample".
 fn creatures_get(text: &str) -> Option<String> {
-    let at = text.find("each creature you control gets ")?;
+    let at = text.place_of("each creature you control gets ")?;
     let after = &text[at + "each creature you control gets ".len()..];
     let end = clause_end(after);
-    let clause = after[..end].replacen(" and gains ", " and gain ", 1);
+    let clause = after[..end].swap_once(" and gains ", " and gain ");
     Some(format!(
         "{}creatures you control get {clause}{}",
         &text[..at],

@@ -7,7 +7,18 @@
       "name": "Streetwise Negotiator",
       "oracle_fingerprint": "6a2b069bf53d33d39250a643696f3f39",
       "abilities": [
-        { "Keyword": { "Backup": { "count": 1 } } },
+        {
+          "Keyword": {
+            "Backup": {
+              "count": 1,
+              "abilities": [
+                {
+                  "Rule": { "rule": { "Combat": { "who": "This", "quirk": "AssignsByToughness" } } }
+                }
+              ]
+            }
+          }
+        },
         { "Rule": { "rule": { "Combat": { "who": "This", "quirk": "AssignsByToughness" } } } }
       ]
     }

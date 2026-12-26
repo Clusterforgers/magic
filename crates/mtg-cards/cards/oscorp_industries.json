@@ -1,7 +1,7 @@
 {
   "oracle_id": "f432eb6a-f1bf-4ce7-b915-1488dccb4bb9",
   "name": "Oscorp Industries",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Oscorp Industries",
@@ -20,12 +20,7 @@
             "effects": [{ "AddMana": { "mana": { "OneOf": ["Blue", "Black", "Red"] } } }]
           }
         },
-        {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 109, "end": 217 }
-          }
-        }
+        { "Keyword": { "Mayhem": [] } }
       ]
     }
   ]

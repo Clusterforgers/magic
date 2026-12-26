@@ -5,7 +5,7 @@ use super::{Engine, replay};
 use crate::announce::What;
 use crate::error::EngineError;
 use crate::events::Event;
-use crate::resolve::{given_up, trigger_given_up};
+use crate::resolve::{given_up, spell_given_up, trigger_given_up};
 use crate::triggers::PendingTrigger;
 
 /// How many spells and abilities one answer may leave to the table before its error is the game's.
@@ -30,7 +30,7 @@ impl Engine {
     }
 
     /// Goes back to where the log stood at `mark`, before the step that failed with `error`, and leaves to the table the
-    /// `trigger` it was putting on the stack or else what is resolving. The error stands when the engine is not fail-soft,
+    /// `trigger` it was putting on the stack or else what is resolving, a permanent spell among them. The error stands when the engine is not fail-soft,
     /// when the answer was refused, or when nothing can be left.
     pub(super) fn give_up(
         &mut self,
@@ -47,7 +47,7 @@ impl Engine {
         self.batch = None;
         let left: Option<Vec<Event>> = match trigger {
             Some(waiting) => Some(trigger_given_up(waiting)),
-            None => given_up(&self.state),
+            None => given_up(&self.state).or_else(|| spell_given_up(&self.state)),
         };
         let Some(events) = left else {
             return Err(error);

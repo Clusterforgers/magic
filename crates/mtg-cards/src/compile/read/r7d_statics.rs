@@ -3,6 +3,7 @@
 //! it is a creature, and the Oracle phrases of rules the writers word otherwise.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use crate::ability::Ability;
@@ -126,7 +127,7 @@ pub(super) fn wordings(texts: &mut Vec<String>) {
             }
         }
         if text.contains(super::render::WHILE_TAPPED) && text.contains(" gains ") {
-            more.push(text.replace(" gains ", " has "));
+            more.push(text.swap_all(" gains ", " has "));
         }
     }
     texts.add_new(more);

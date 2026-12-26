@@ -11,7 +11,7 @@ use mtg_core::attraction::Lights;
 use mtg_core::card::Subtype;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::characteristics::seen_as;
+use crate::characteristics::{controller_of_object, seen_as};
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
 use crate::fold::invalid;
@@ -86,7 +86,7 @@ fn visited(state: &GameState, player: PlayerId, result: u32) -> Vec<ObjectId> {
         .iter()
         .filter_map(|id| state.object(*id))
         .filter(|object| {
-            object.controller() == player
+            controller_of_object(state, object) == player
                 && is_attraction(state, object)
                 && state
                     .lights(object.id())
@@ -180,7 +180,9 @@ pub(crate) fn precombat(state: &GameState) -> Visit {
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .any(|object| object.controller() == active && is_attraction(state, object));
+        .any(|object| {
+            controller_of_object(state, object) == active && is_attraction(state, object)
+        });
     if !controls {
         return Visit::Rolled(Vec::new());
     }

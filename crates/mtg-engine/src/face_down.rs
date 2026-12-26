@@ -155,7 +155,14 @@ pub(crate) fn turn_ups(state: &GameState, id: ObjectId) -> Vec<TurnUp> {
     let card = object.whole_card();
     let mut ways: Vec<TurnUp> = keyword_cost(card)
         .filter(|_| crate::mp6_turn_up::keeps_its_keyword(state, id))
-        .map(|mut printed| {
+        .map(|(mut printed, price)| {
+            // "This cost is reduced by {1} for each instant and sorcery card in your graveyard."
+            let payer = (
+                crate::characteristics::controller_of_object(state, object),
+                id,
+                None,
+            );
+            printed.mana = crate::c11a_less::c11a_own(state, payer, &price, printed.mana, None);
             if printed.morph {
                 printed.mana = crate::activation_kind::r402_morph_modified(state, id, printed.mana);
             }
@@ -185,8 +192,8 @@ pub(crate) fn turn_ups(state: &GameState, id: ObjectId) -> Vec<TurnUp> {
 }
 
 /// The morph, megamorph or disguise cost of `card` when the engine pays it: mana, `{X}` and fixed parts, and nothing
-/// that taps, untaps, moves or unattaches the source.
-fn keyword_cost(card: &CardDefinition) -> Option<TurnUp> {
+/// that taps, untaps, moves or unattaches the source. The price beside it has the changes the cost prints of itself.
+fn keyword_cost(card: &CardDefinition) -> Option<(TurnUp, Price)> {
     printed_rules(card).find_map(|rules| {
         let (cost, megamorph, morph) = match &**rules {
             Ability::Keyword(Keyword::Morph(cost)) => (cost, false, true),
@@ -199,19 +206,19 @@ fn keyword_cost(card: &CardDefinition) -> Option<TurnUp> {
             || price.untap
             || price.moves_source()
             || price.has_waterbend()
-            || !price.changes.is_empty()
             || !price.parts.iter().all(turns_up)
         {
             return None;
         }
-        Some(TurnUp {
-            mana: price.mana.unwrap_or_default(),
-            parts: price.parts,
+        let way = TurnUp {
+            mana: price.mana.clone().unwrap_or_default(),
+            parts: price.parts.clone(),
             megamorph,
             morph,
             disguise: !morph,
             x: price.x,
-        })
+        };
+        Some((way, price))
     })
 }
 
@@ -266,6 +273,14 @@ mod tests {
         game.objects.get_mut(&id).unwrap().face_down = Some(kind);
         game.layers.reset();
         (game, id)
+    }
+
+    /// Disguise {5}{R} whose cost changes by {1} so many times.
+    fn changed(change: &str, times: u32) -> Keyword {
+        serde_json::from_str(&format!(
+            r#"{{"Disguise":[{{"Mana":"{{5}}{{R}}"}},{{"Changed":{{"change":"{change}","mana":"{{1}}","per":{times}}}}}]}}"#
+        ))
+        .unwrap()
     }
 
     #[rstest]
@@ -347,6 +362,10 @@ mod tests {
     #[case::morph(Keyword::Morph(mana("{2}{R}")), Some(("{2}{R}", false)))]
     #[case::megamorph(Keyword::Megamorph(mana("{1}{R}")), Some(("{1}{R}", true)))]
     #[case::disguise(Keyword::Disguise(mana("{R}")), Some(("{R}", false)))]
+    #[case::a_disguise_reduced_twice(changed("Reduce", 2), Some(("{3}{R}", false)))]
+    #[case::a_disguise_reduced_past_its_generic_mana(changed("Reduce", 9), Some(("{R}", false)))]
+    #[case::a_disguise_reduced_by_nothing(changed("Reduce", 0), Some(("{5}{R}", false)))]
+    #[case::a_disguise_that_costs_more(changed("Increase", 1), Some(("{6}{R}", false)))]
     #[case::a_morph_cost_with_an_x_is_its_mana_beside_x(Keyword::Morph(mana("{X}{R}")), Some(("{R}", false)))]
     #[case::no_such_keyword(Keyword::Flying, None)]
     fn turning_a_card_face_up_costs_its_keyword_cost_in_mana(

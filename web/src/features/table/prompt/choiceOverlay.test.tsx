@@ -13,6 +13,12 @@ import { OPENING_ROOM_LEAST_PX, OWN_POD_REACH_PX, openingPlace, wantsOverlay } f
 import { OPENING_CARD_LEAST_PX, OPENING_PANEL_PAD_PX } from './openingCard'
 import { FILTER_FROM } from './cardsText'
 
+// Nothing has a size here, so every board would seem to show all its cards: some of these targets lie below an edge.
+vi.mock('./drawnCards', async (original) => ({
+  ...(await original<typeof import('./drawnCards')>()),
+  useAllInSight: () => false,
+}))
+
 const PHONE: Viewport = { width: 390, height: 844 }
 const WIDE: Viewport = { width: 1400, height: 900 }
 

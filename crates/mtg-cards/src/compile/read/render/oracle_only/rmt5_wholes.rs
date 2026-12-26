@@ -225,7 +225,7 @@ If you had a land enter the battlefield under your control this turn, ~ deals 3 
     ),
     // joshua_phoenixs_dominant_phoenix_warden_of_fire
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"targets":[{"what":{"Together":{"what":{"Object":[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]},"rule":{"TotalManaValueAtMost":6}}},"bounds":{"min":0,"max":null}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Battlefield":{}}}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{}}}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"targets":[{"what":{"Together":{"what":{"Object":[{"Type":"Creature"},{"In":"Graveyard"},{"OwnedBy":"You"}]},"rule":{"TotalManaValueAtMost":6}}},"bounds":{"min":0,"max":null}}],"effects":[{"Move":{"what":{"Target":0},"to":{"Battlefield":{}}}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{"under":"You"}}}}]}}"#,
         r"III — Flames of Rebirth — Return any number of target creature cards with total mana value 6 or less from your graveyard to the battlefield. Exile ~, then return it to the battlefield.",
     ),
     // phyrexian_vindicator
@@ -250,7 +250,7 @@ If you had a land enter the battlefield under your control this turn, ~ deals 3 
     ),
     // sheoldred_the_true_scriptures
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"effects":[{"Move":{"what":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]},"to":{"Battlefield":{"under":"You"}}}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{}}}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":3}},"effects":[{"Move":{"what":{"Each":[{"Type":"Creature"},{"In":"Graveyard"}]},"to":{"Battlefield":{"under":"You"}}}},{"Exile":{"what":"This","as":"exiled"}},{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{"under":"You"}}}}]}}"#,
         r"III — Put all creature cards from all graveyards onto the battlefield under your control. Exile this Saga, then return it to the battlefield.",
     ),
     // sorin_of_house_markov_sorin_ravenous_neonate
@@ -442,7 +442,7 @@ Draw a card.",
     ),
     // oko_lorwyn_liege_oko_shadowmoor_scion
     (
-        r#"{"Loyalty":{"cost":{"Minus":1},"effects":[{"Mill":{"count":3,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"In":"Graveyard"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"},{"Type":"Battle"}]}]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}}]}}"#,
+        r#"{"Loyalty":{"cost":{"Minus":1},"effects":[{"Mill":{"count":3,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]},{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"},{"Type":"Battle"}]}]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}}]}}"#,
         r"−1: Mill three cards. You may put a permanent card from among them into your hand.",
     ),
     // soul_transfer

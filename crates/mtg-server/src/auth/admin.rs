@@ -119,6 +119,10 @@ pub(crate) async fn create_account(
             ),
             error @ AccountError::Unavailable(_) => unavailable(error),
         })?;
+    // Who an admin made is a friend whose feedback may be read for the admin; without the row it is read by an admin only.
+    if let Err(error) = accounts.feedback().set_friend(user.id, true).await {
+        tracing::warn!(%error, "could not note the new account as a friend");
+    }
     tracing::info!(admin = %admin.id, user = %user.id, "account created by the admin");
     Ok((
         StatusCode::CREATED,

@@ -1,0 +1,230 @@
+=== 508.1d: where one creature may attack, only the one that must attack does
+players 2
+bf 0 Juggernaut; Grizzly Bears; Silent Arbiter
+do
+until Att
+refuse attack Grizzly Bears>1
+refuse attack Grizzly Bears>1; Juggernaut>1
+refuse attack -
+attack Juggernaut>1
+attacking Juggernaut>1
+=== 508.1d: at four seats the one that must attack attacks anyone
+players 4
+bf 0 Juggernaut; Grizzly Bears
+bf 2 Dueling Grounds
+do
+until Att
+refuse attack Grizzly Bears>3
+refuse attack Juggernaut>1; Grizzly Bears>2
+refuse attack -
+attack Juggernaut>3
+=== 508.1c, 508.1d: of three that must attack two may go at the player with Crawlspace
+players 3
+bf 0 Grizzly Bears; Runeclaw Bear; Memnite
+bf 1 Crawlspace
+bf 2 Fumiko the Lowblood
+do
+until Att
+refuse attack Grizzly Bears>1; Runeclaw Bear>1; Memnite>1
+refuse attack Grizzly Bears>1; Runeclaw Bear>1
+attack Grizzly Bears>1; Runeclaw Bear>1; Memnite>2
+=== 508.1d: nobody has to pay for an attack that is required
+players 2
+bf 0 Juggernaut; Forest*4
+bf 1 Propaganda
+do
+until Att
+attack -
+=== 508.1d: with a player who asks no price the attack is still required
+players 3
+bf 0 Juggernaut; Forest*4
+bf 1 Propaganda
+do
+until Att
+refuse attack -
+attack Juggernaut>2
+=== 508.1d: with one opponent two attack and the third need not
+players 2
+bf 0 Grizzly Bears; Runeclaw Bear; Memnite
+bf 1 Crawlspace; Fumiko the Lowblood
+do
+until Att
+refuse attack Grizzly Bears>1
+refuse attack Grizzly Bears>1; Runeclaw Bear>1; Memnite>1
+attack Grizzly Bears>1; Runeclaw Bear>1
+=== 509.1b: an attacker with flying and shadow is blocked by a creature with both alone
+players 2
+bf 0 Dauthi Slayer; Flight !a0.0
+bf 1 Wind Drake; Dauthi Voidwalker; Dauthi Horror; Flight !a1.2
+do
+until Att
+attack Dauthi Slayer>1
+until Blk
+refuse block Wind Drake>Dauthi Slayer
+refuse block Dauthi Voidwalker>Dauthi Slayer
+block Dauthi Horror>Dauthi Slayer
+=== 509.1c: menace and one creature that must block: both block
+players 2
+bf 0 Boggart Brute
+bf 1 Watchdog; Runeclaw Bear
+do
+until Att
+attack Boggart Brute>1
+until Blk
+refuse block Watchdog>Boggart Brute
+refuse block Runeclaw Bear>Boggart Brute
+refuse block -
+block Watchdog>Boggart Brute; Runeclaw Bear>Boggart Brute
+=== 509.1c: alone it cannot block, and need not
+players 2
+bf 0 Boggart Brute
+bf 1 Watchdog; Runeclaw Bear !t
+do
+until Att
+attack Boggart Brute>1
+until Blk
+refuse block Watchdog>Boggart Brute
+until Main2
+life 1 18
+=== 509.1c: nobody has to pay for a block that is required
+players 2
+bf 0 Archangel of Tithes; Lure !a0.0
+bf 1 Wind Drake; Forest*4; Watchdog
+do
+until Att
+attack Archangel of Tithes>1
+until Blk
+block -
+=== 509.1c: Lure on one attacker, menace on another: the lured block is the one required
+players 2
+bf 0 Boggart Brute; Craw Wurm; Lure !a0.1
+bf 1 Grizzly Bears; Runeclaw Bear
+do
+until Att
+attack Boggart Brute>1; Craw Wurm>1
+until Blk
+refuse block Grizzly Bears>Boggart Brute; Runeclaw Bear>Boggart Brute
+refuse block Grizzly Bears>Craw Wurm
+block Grizzly Bears>Craw Wurm; Runeclaw Bear>Craw Wurm
+=== 509.1c: two creatures lured at once choose between two that lure
+players 2
+bf 0 Hill Giant; Craw Wurm; Lure !a0.1; Lure !a0.0
+bf 1 Grizzly Bears; Palace Guard
+do
+until Att
+attack Hill Giant>1; Craw Wurm>1
+until Blk
+refuse block Grizzly Bears>Hill Giant; Palace Guard>Craw Wurm
+block Grizzly Bears>Hill Giant; Palace Guard>Craw Wurm; Palace Guard>Hill Giant
+=== 509.3a: "whenever this creature blocks" happens once for a creature that blocks two
+players 2
+bf 0 Grizzly Bears; Runeclaw Bear
+bf 1 Pride Guardian; High Ground
+do
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>1
+until Blk
+block Pride Guardian>Grizzly Bears; Pride Guardian>Runeclaw Bear
+settle
+life 1 23
+=== 510.1c: the damage is divided freely, all of it
+players 2
+bf 0 Vastwood Gorger
+bf 1 Pride Guardian; Llanowar Elves
+do
+until Att
+attack Vastwood Gorger>1
+until Blk
+block Pride Guardian>Vastwood Gorger; Llanowar Elves>Vastwood Gorger
+settle
+until Dmg
+refuse damage Pride Guardian=3; Llanowar Elves=1
+refuse damage Pride Guardian=3; Llanowar Elves=3
+damage Pride Guardian=1; Llanowar Elves=4
+settle
+count 1 Pride Guardian 1
+damaged Pride Guardian 1
+count 1 Llanowar Elves 0
+life 1 23
+=== 510.1c: all of it to one of them
+players 2
+bf 0 Vastwood Gorger
+bf 1 Pride Guardian; Llanowar Elves
+do
+until Att
+attack Vastwood Gorger>1
+until Blk
+block Pride Guardian>Vastwood Gorger; Llanowar Elves>Vastwood Gorger
+settle
+until Dmg
+damage Pride Guardian=0; Llanowar Elves=5
+settle
+damaged Pride Guardian 0
+=== 510.1d: a blocker of two attackers divides its damage
+players 2
+bf 0 Grizzly Bears; Runeclaw Bear
+bf 1 Palace Guard !p1
+do
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>1
+until Blk
+block Palace Guard>Grizzly Bears; Palace Guard>Runeclaw Bear
+until Dmg
+refuse damage Grizzly Bears=1; Runeclaw Bear=0
+damage Grizzly Bears=1; Runeclaw Bear=1
+settle
+damaged Grizzly Bears 1
+damaged Runeclaw Bear 1
+damaged Palace Guard 4
+=== 510.1d: the controller of a blocker divides its damage, in the first-strike step and with deathtouch
+players 3
+bf 0 Grizzly Bears; Craw Wurm; Memnite
+bf 1 Vampire Nighthawk; High Ground
+do
+until Att
+attack Grizzly Bears>1; Craw Wurm>1; Memnite>1
+until Blk
+block Vampire Nighthawk>Grizzly Bears; Vampire Nighthawk>Craw Wurm
+until Dmg
+ask assign-damage 1
+damage Grizzly Bears=1; Craw Wurm=1
+settle
+zone gy 0 Grizzly Bears; Craw Wurm
+life 1 21
+=== 510.1c, 510.1d: the attacking player divides first, then each defending player
+players 4
+bf 0 Colossal Dreadmaw; Grizzly Bears; Runeclaw Bear; Hill Giant
+bf 1 Palace Guard; Memnite
+bf 2 Wall of Glare !p2
+do
+until Att
+attack Colossal Dreadmaw>1; Grizzly Bears>1; Runeclaw Bear>2; Hill Giant>2
+until Blk
+block Palace Guard>Colossal Dreadmaw; Palace Guard>Grizzly Bears; Memnite>Colossal Dreadmaw
+block Wall of Glare>Runeclaw Bear; Wall of Glare>Hill Giant
+until Dmg
+ask assign-damage 0
+damage Palace Guard=4; Memnite=2
+ask assign-damage 1
+refuse damage Colossal Dreadmaw=0; Grizzly Bears=0
+damage Colossal Dreadmaw=0; Grizzly Bears=1
+ask assign-damage 2
+damage Hill Giant=2; Runeclaw Bear=0
+settle
+damaged Hill Giant 2
+damaged Runeclaw Bear 0
+=== 514.3a: a trigger in the cleanup step gives priority and another cleanup step
+players 2
+bf 0 Mountain
+hand 0 Forest*7; Fiery Temper
+do
+until Clean
+cards Fiery Temper
+settle
+y
+target p1
+settle
+life 1 17
+size hand 0 7
+until 6.Upkeep
+turn 6 1

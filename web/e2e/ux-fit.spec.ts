@@ -56,7 +56,11 @@ test.describe('the invite of the host', () => {
           },
         }
       })
+      // On a phone the button beside the heading copies the link, and the row holds the code alone.
+      const phone = size.width < 640
+      if (phone) await expect(page.getByRole('button', { name: 'Copy invite link' })).toHaveCount(1)
       for (const [name, box] of Object.entries(seen.things)) {
+        if (phone && name.endsWith('link')) continue
         expect(box, `${label(size)}: ${name} is on the page`).not.toBeNull()
         if (box === null) continue
         expect(box.top, `${label(size)}: ${name} starts in the window`).toBeGreaterThanOrEqual(0)
@@ -238,7 +242,7 @@ test.describe('the opening hand', () => {
           .toEqual([])
         const seen = await page.evaluate(() => {
           const keep = [...document.querySelectorAll('[data-decision="Mulligan"] button')].find(
-            (each) => each.textContent?.trim() === 'Keep',
+            (each) => each.textContent?.trim().startsWith('Keep') === true,
           )
           const box = keep?.getBoundingClientRect()
           const hit =

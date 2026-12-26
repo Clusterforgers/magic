@@ -7,7 +7,7 @@ use mtg_core::teams::Teams;
 use mtg_engine::state::GameResult;
 use uuid::Uuid;
 
-use super::{GameRecords, RecordError, RecordStatus};
+use super::{GameRecords, RecordError, RecordStatus, unsigned};
 use crate::demo;
 use crate::game_id::GameId;
 use crate::user_id::UserId;
@@ -60,6 +60,10 @@ pub struct UserGame {
     pub teams: Option<Teams>,
     /// The name of the deck the user's seat plays; none before one is chosen.
     pub deck: Option<String>,
+    /// Whether it ended and can be watched again: false only once its log was found to show nothing.
+    pub replay: bool,
+    /// The game, step and turn of the replay it was played on from.
+    pub origin: Option<(GameId, u32, u32)>,
 }
 
 impl GameRecords {
@@ -146,9 +150,13 @@ impl GameRecords {
                                          g.recipe #>> ARRAY['decks', s.seat::text, 'note', 'name'])
                       END AS deck,
                       g.recipe -> 'decks' -> s.seat ->> 'id' AS built_in,
+                      g.status = 'finished' AND f.steps IS DISTINCT FROM 0 AS "replay!",
                       to_char(g.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
-                          AS "created_at!"
+                          AS "created_at!",
+                      o.from_game AS "from_game?", o.step AS "step?", o.turn AS "turn?"
                FROM seats s JOIN games g ON g.id = s.game_id
+               LEFT JOIN game_films f ON f.game_id = g.id
+               LEFT JOIN game_origins o ON o.game_id = g.id
                WHERE s.user_id = $1
                  AND (g.status IN ('lobby', 'running', 'finished')
                       OR (g.status = 'failed' AND NOT s.hidden))
@@ -194,9 +202,14 @@ impl GameRecords {
                     seat,
                     status: RecordStatus::parse(&game.status)?,
                     created_at: game.created_at,
+                    origin: game.from_game.map(|from| {
+                        let count = |stored: Option<i32>| unsigned(stored.unwrap_or_default());
+                        (GameId(from), count(game.step), count(game.turn))
+                    }),
                     // A result this server cannot read only matters for display.
                     result: game.result.and_then(|v| serde_json::from_value(v).ok()),
                     reason: game.failure_reason,
+                    replay: game.replay,
                     seats: seats.remove(&game.id).unwrap_or_default(),
                     // Teams this server cannot read only matter for display.
                     teams: game.teams.and_then(|v| serde_json::from_value(v).ok()),

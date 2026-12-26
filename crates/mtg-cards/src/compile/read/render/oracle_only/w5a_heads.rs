@@ -5,6 +5,7 @@
 //! to a player". The ability is written with a stand-in event the checker words (the same subject, a plainer event)
 //! and the event of each wording is swapped for the one derived from the trigger's data.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::counters::kind_text;
@@ -66,7 +67,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         // (`Ref::Triggering`) stays the permanent.
         found = found
             .iter()
-            .map(|text| text.replace("that spell or ability's", "that spell's"))
+            .map(|text| text.swap_all("that spell or ability's", "that spell's"))
             .collect();
     }
     texts.extend(that_object(when, to, &found));
@@ -124,7 +125,7 @@ fn that_object(when: &TriggerPattern, head: &str, texts: &[String]) -> Vec<Strin
     texts
         .iter()
         .filter(|text| text.contains(&it))
-        .map(|text| text.replacen(&it, &that, 1))
+        .map(|text| text.swap_once(&it, &that))
         .collect()
 }
 
@@ -330,10 +331,10 @@ fn damage_at_least(ability: &Ability) -> Option<(TriggerPattern, String)> {
     let asked = json!({"Compare": {"left": "Triggering", "op": "Ge", "right": least}});
     (condition == asked).then_some(())?;
     let said = pattern_text(when)?;
-    let (head, rest) = said.split_once(" deals damage")?;
+    let (head, rest) = said.cut_once(" deals damage")?;
     // A source of any kind is "a source", not "a permanent".
     let head = if source.0 == [Pred::ControlledBy(Ref::You)] {
-        head.replacen("a permanent you control", "a source you control", 1)
+        head.swap_once("a permanent you control", "a source you control")
     } else {
         head.to_owned()
     };

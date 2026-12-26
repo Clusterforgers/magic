@@ -3,6 +3,7 @@
 
 use super::super::count_word;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that say "at least" for "or more" in a condition on what you control.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -28,7 +29,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             texts
                 .iter()
                 .filter(|text| text.contains(&from))
-                .map(|text| text.replacen(&from, &into, 1)),
+                .map(|text| text.swap_once(&from, &into)),
         );
     }
     texts.extend(said);

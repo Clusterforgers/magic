@@ -36,7 +36,7 @@ fn itself(mana: &str, condition: &str) -> String {
 #[case::an_opponent_controls_no_basic_lands(
     "This spell costs {1} less to cast if an opponent controls no basic lands.",
     "{1}",
-    r#"{"Compare":{"left":{"Count":[{"Type":"Land"},{"Supertype":"Basic"},{"ControlledBy":"Opponents"}]},"op":"Eq","right":0}}"#
+    r#"{"Compare":{"left":{"Smallest":{"who":"Opponents","of":[{"Type":"Land"},{"Supertype":"Basic"},{"ControlledBy":"You"}]}},"op":"Eq","right":0}}"#
 )]
 #[case::life_gained_this_turn(
     "This spell costs {2} less to cast if you gained life this turn.",

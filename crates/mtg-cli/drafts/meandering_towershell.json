@@ -13,9 +13,13 @@
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               { "Exile": { "what": "This", "as": "towershell" } },
+              { "Bind": { "what": "You", "as": "next" } },
+              { "Let": { "as": "turn", "amount": "TurnNumber" } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "DeclareAttackers", "whose": "You" } },
+                  "once": false,
+                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
                   "effects": [
                     {
                       "Move": {
@@ -25,7 +29,10 @@
                       }
                     },
                     { "JoinAttack": { "what": { "Bound": "returned" } } }
-                  ]
+                  ],
+                  "intervening_if": {
+                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                  }
                 }
               }
             ]

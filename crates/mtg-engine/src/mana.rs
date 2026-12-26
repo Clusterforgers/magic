@@ -1336,6 +1336,12 @@ pub fn can_afford_with(
     life: i32,
     spend: &Spend,
 ) -> bool {
+    let spend = &*spend.paying(cost);
+    if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
+        return costs
+            .iter()
+            .any(|cost| can_afford_with(cost, pool, sources, help, life, &spend));
+    }
     if crate::r112_not_generic::r112_present(pool, sources, spend) {
         return crate::r112_not_generic::r112_choices(cost, pool, sources, spend)
             .iter()
@@ -1477,6 +1483,16 @@ pub fn auto_payment_with(
     life: i32,
     spend: &Spend,
 ) -> Option<Payment> {
+    let spend = &*spend.paying(cost);
+    if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
+        let mut best = None;
+        for cost in &costs {
+            if let Some(payment) = auto_payment_with(cost, pool, sources, help, life, &spend) {
+                keep_better(&mut best, payment, sources);
+            }
+        }
+        return best;
+    }
     if crate::r112_not_generic::r112_present(pool, sources, spend) {
         let mut best = None;
         for c in crate::r112_not_generic::r112_choices(cost, pool, sources, spend) {
@@ -1688,6 +1704,20 @@ pub fn check_payment_with(
     spend: &Spend,
     payment: &Payment,
 ) -> Result<Spent, PaymentError> {
+    let spend = &*spend.paying(cost);
+    if let Some((costs, spend)) = mana_snow::colors_by_snow(cost, spend) {
+        // The refusal told is the one of the cost as it is printed, the first.
+        let mut refused = None;
+        for cost in &costs {
+            match check_payment_with(cost, pool, sources, help, tapped, life, &spend, payment) {
+                Ok(plan) => return Ok(plan),
+                Err(error) => refused = refused.or(Some(error)),
+            }
+        }
+        if let Some(error) = refused {
+            return Err(error);
+        }
+    }
     if let Some(split) =
         crate::r112_not_generic::r112_split(cost, pool, sources, tapped, spend, payment)?
     {
@@ -1934,6 +1964,7 @@ pub fn complete_payment_with(
     spend: &Spend,
     partial: &Payment,
 ) -> Result<Payment, PaymentError> {
+    let spend = &*spend.paying(cost);
     if crate::r112_not_generic::r112_present(pool, sources, spend) {
         // Each way to set such mana aside that keeps what the partial payment names of it.
         let rest = crate::r112_not_generic::r112_strip(partial, sources);
@@ -3090,9 +3121,11 @@ mod tests {
                     .iter()
                     .copied()
                     .filter(|id| {
+                        // A permanent used several times is there to take only for its last use.
+                        let own = option.source.object == *id;
                         used.iter()
                             .enumerate()
-                            .all(|(other, o)| other == at || o.source.object != *id)
+                            .all(|(other, o)| o.source.object != *id || (own && other <= at))
                     })
                     .collect();
                 slots.extend(std::iter::repeat_n(from, take.count as usize));

@@ -9,6 +9,7 @@
 
 mod apply;
 mod boss_view;
+mod consequence;
 mod diff;
 mod forecast_cache;
 mod modifiers;
@@ -16,17 +17,20 @@ mod wording_memo;
 
 pub mod asking;
 pub mod bindings;
+pub mod chat;
 pub mod error;
 pub mod events;
+pub mod film;
 pub mod message;
 pub mod pictures;
 pub mod project;
 mod question;
 pub mod rest;
 pub mod view;
+mod viewer;
 pub mod wording;
 
-pub use asking::{AskingCause, AskingView, RunEntryView, RunView};
+pub use asking::{AskingCause, AskingView, PileView, RunEntryView, RunView};
 pub use error::ProtocolError;
 pub use events::{
     EventBatch, EventView, HiddenEvent, KeptViews, LogHost, LogName, LogWindow, SNAPSHOT_LOG,
@@ -37,7 +41,7 @@ pub use message::{
     AutoChoices, AutoSkip, AutoYield, ClientMessage, DecidingView, DecisionId, DecisionName,
     ErrorCode, FullControlMode, LobbySeat, MAX_AUTO_SKIPS, MAX_ORDER_TRIGGERS, PROTOCOL_VERSION,
     RevealedDeck, SeatDeck, ServerMessage, StackStops, Stop, StopSide, TakeBackOutcome, TriggerKey,
-    WorkStage, YieldUntil, manual_play,
+    WatchSide, WatcherView, WorkStage, YieldUntil, manual_play,
 };
 pub use pictures::{
     ListCard, ListGroup, PictureCard, SeatList, TokenPicture, deck_lists, deck_pictures,
@@ -46,7 +50,8 @@ pub use project::{object_views_built, spectator_viewer, zone_is_visible, zone_is
 pub use rest::{
     AccountDeletion, AccountList, AccountOptions, AccountRow, AuthErrorCode, CardDetail, CardHit,
     CardSearchPage, CreatedAccount, Credentials, DeckBody, DeckErrorCode, DeckList, DeckView,
-    MyGame, MyGameSeat, MyGameStatus, MyGames, PasswordChange, PasswordReset, Replay, UserView,
+    MomentKind, MyGame, MyGameSeat, MyGameStatus, MyGames, PasswordChange, PasswordReset, Replay,
+    ReplayHead, ReplayLife, ReplayMoment, ReplaySource, ReplayTurn, UserView,
 };
 pub use view::{
     ActivatedView, AttackerView, CombatView, CommanderDamageView, CommanderView, CompanionView,
@@ -54,4 +59,5 @@ pub use view::{
     ModifierView, ObjectView, PermanentView, PlayableView, PlayerEffectSourceView, PlayerView,
     PriorityView, StateView, TableView, TokenOfferView, TriggerView, TurnView, ZoneView,
 };
+pub use viewer::Viewer;
 pub use wording_memo::{with_fresh_wordings, word_card, wordings_worded};

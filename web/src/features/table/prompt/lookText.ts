@@ -1,6 +1,5 @@
 /** The rules and words of the prompts that look at the top of a library: a scry or surveil split and the order of the cards put back. */
 import type { ObjectId, Zone } from '@/protocol/generated'
-import { countOf } from './combatText'
 
 /** Where the cards a split sends away go: the bottom of the library (scry) or the graveyard (surveil). */
 export type Away = 'bottom' | 'graveyard'
@@ -41,39 +40,16 @@ export function splitLooked(
   return { top: looked.filter((id) => !away.has(id)), away: looked.filter((id) => away.has(id)) }
 }
 
-/** The heading of the pile that stays. */
-export const TOP_PILE = 'On top'
-
-/** The heading of the pile that goes, by where it goes. */
+/** Where the cards sent away lie. */
 export function awayPile(away: Away): string {
-  return away === 'bottom' ? 'On the bottom' : 'In the graveyard'
-}
-
-/** The sentence of the split when the card gave no words. */
-export function lookTitle(away: Away, total: number): string {
-  const place = away === 'bottom' ? 'on the bottom of your library' : 'into your graveyard'
-  return total === 1 ? `Put the card ${place}, or keep it on top.` : `Choose which of the cards go ${place}.`
-}
-
-/** What the sentence says once the player moved something: how many stay and how many go. */
-export function lookProgress(asker: string, top: number, away: number, kind: Away): string {
-  const place = kind === 'bottom' ? 'the bottom' : 'the graveyard'
-  const stay = top === 0 ? 'None stay on top' : `${countOf(top, 'card')} stay${top === 1 ? 's' : ''} on top`
-  const go = away === 0 ? 'none go' : `${away} go${away === 1 ? 'es' : ''}`
-  return `${asker}: ${stay}, ${go} to ${place}. Press Confirm when it is right.`
+  return away === 'bottom' ? 'on the bottom' : 'in the graveyard'
 }
 
 /** The keys of the split for a screen reader; `count` cards are numbered in the order looked at, the top card first. */
 export function lookKeys(count: number): string {
   if (count <= 1) return 'Press 1 to move the card, then Confirm.'
   const range = count <= 9 ? `1 to ${count}` : '1 to 9, or 0,'
-  return `Press ${range} to move that card between the top and the other pile, the top card being 1.`
-}
-
-/** The result of the split in one line, both piles in the order looked at: "On top: A, B. On the bottom: C." */
-export function lookPreview(top: readonly string[], away: readonly string[], kind: Away): string {
-  const list = (names: readonly string[]): string => (names.length === 0 ? 'none' : names.join(', '))
-  return `${TOP_PILE}: ${list(top)}. ${awayPile(kind)}: ${list(away)}.`
+  return `Press ${range} to send that card to the other pile, the top card being 1.`
 }
 
 /** Which end of the library the cards of an order go to, from the engine's words ("Put the cards on the bottom ..."). */
@@ -83,11 +59,5 @@ export function pileOf(text: string): 'top' | 'bottom' {
 
 /** The heading over the strip of cards being put in order. */
 export function pileHeading(pile: 'top' | 'bottom'): string {
-  return pile === 'top' ? 'Going on top of your library' : 'Going on the bottom of your library'
-}
-
-/** The result of the order in one line, from the top down: "Top of your library: A, then B, then C." */
-export function orderPreview(names: readonly string[], pile: 'top' | 'bottom'): string {
-  const head = pile === 'top' ? 'Top of your library' : 'Bottom of your library, top to bottom'
-  return `${head}: ${names.join(', then ')}.`
+  return pile === 'top' ? 'Top of your library' : 'Bottom of your library'
 }

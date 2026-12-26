@@ -150,6 +150,7 @@ impl WsClient {
             game: game.to_owned(),
             name: "test".to_owned(),
             phone: None,
+            side: None,
         })
         .await;
     }

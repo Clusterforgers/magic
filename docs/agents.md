@@ -19,7 +19,7 @@ Report (max 15 lines): files added, public API one line each, test counts, decis
 
 ## Orchestrator rules
 
-- Each agent works in its own git worktree. Merge after a green check of the merged result, once per batch: `scripts/check.sh all` when the batch touches `web/` or the protocol, `affected` otherwise; that run also stamps the crates for the release (`docs/testing.md`).
+- Each agent works in its own git worktree. Merge after a green check of the merged result, once per batch: `scripts/check.sh all` when the batch touches `web/` or the protocol, `affected` otherwise; that run also stamps the crates for the release (`docs/testing.md`). Before a tag `scripts/check.sh release` runs the gate and the slow card tests in one schedule and ends with one list of what is red.
 - Model tiers: cheap agents (Sonnet; Haiku for pattern work with goldens) write pieces; one Opus validator reviews each batch for rules correctness or against UI screenshots and fixes only what its report names. Opus writes design work: protocol and view shapes, engine rule changes, the payment model.
 - A piece is at most about 80 model turns: every turn re-reads the context, and an idle gap over five minutes re-writes the cache.
 - Run about eight agents at most (24 cores; more breaks clock-dependent web tests), and only agents that cannot affect each other: different modules, roadmap items, e2e ports and scratch databases. Structure items that reshape shared code run alone.

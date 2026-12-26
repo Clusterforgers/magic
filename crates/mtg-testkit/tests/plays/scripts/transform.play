@@ -36,6 +36,7 @@ do
 until 5.Main1
 cast Brutal Cathar
 settle
+ask priority 0
 is Moonrage Brute FirstStrike
 stack 0
 count 1 Grizzly Bears 1

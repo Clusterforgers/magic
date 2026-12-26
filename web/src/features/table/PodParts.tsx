@@ -1,18 +1,19 @@
-import { Backpack, Ban, Cog, Crown, FerrisWheel, Hand, Library, Play, Skull } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { Backpack, Cog, Crown, FerrisWheel, Hand, Library, Play } from 'lucide-react'
+import type { ComponentPropsWithoutRef, ComponentType, CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
-import { seatHue, zoneLabel } from './podFigures'
+import type { DamageLevel } from './commander'
+import { libraryLabel, libraryLevel, seatHue, ZONE_SHORT, zoneLabel } from './podFigures'
 import { AWAY_MARK } from './presenceText'
 import type { ZoneKey } from './podFigures'
+import { CardGone, Gravestone } from './zoneSigns'
 
 /** The icon of each zone chip. */
-export const ZONE_ICON: Record<ZoneKey, LucideIcon> = {
+export const ZONE_ICON: Record<ZoneKey, ComponentType<ComponentPropsWithoutRef<'svg'>>> = {
   hand: Hand,
   library: Library,
-  graveyard: Skull,
-  exile: Ban,
+  graveyard: Gravestone,
+  exile: CardGone,
   command: Crown,
   satchel: Backpack,
   attractions: FerrisWheel,
@@ -137,26 +138,79 @@ export const DENSITY: Record<ChipDensity, { chip: string; icon: string }> = {
   tile: { chip: 'inline-flex shrink-0 items-center gap-0.5 text-xs font-medium', icon: 'size-3.5' },
 }
 
+/** The look of a figure that can end the game by how near it is: muted, the warning tone from 15 of 21, red from 18 and filled red at lethal. */
+export const LEVEL_TONE: Record<DamageLevel, string> = {
+  plain: 'bg-muted text-muted-foreground',
+  warn: 'bg-warning/15 text-warning ring-1 ring-warning/40',
+  danger: 'bg-destructive/15 text-destructive ring-1 ring-destructive/50',
+  lethal: 'bg-destructive text-white',
+}
+
+/** The tone of a library's figure: quiet, or the warning look of a chip that can end the game once it is nearly empty. */
+export function libraryTone(count: number): string {
+  const level = libraryLevel(count)
+  return level === 'plain' ? 'text-muted-foreground' : cn('rounded px-0.5 font-semibold', LEVEL_TONE[level])
+}
+
+/** The zones a chip names by their word: their signs alone say nothing to a new player. */
+const WORDED: ReadonlySet<ZoneKey> = new Set(['graveyard', 'exile', 'command'])
+
+/** What stands before a zone's count: its short word, or its sign. `terse`: both, of which the row shows one (`podRow.css`). */
+export function ZoneMark({
+  zone,
+  terse = false,
+  className,
+}: {
+  zone: ZoneKey
+  terse?: boolean
+  className?: string
+}) {
+  const Icon = ZONE_ICON[zone]
+  const word = WORDED.has(zone)
+  return (
+    <>
+      {word ? (
+        <span aria-hidden="true" data-words="">
+          {ZONE_SHORT[zone]}
+        </span>
+      ) : null}
+      {word && !terse ? null : (
+        <Icon aria-hidden="true" data-sign={word ? '' : undefined} className={cn('shrink-0', className)} />
+      )}
+    </>
+  )
+}
+
 interface CountChipProps {
   zone: ZoneKey
   count: number
   density?: ChipDensity
+  /** The sign alone, in a row that has no room for words and does not measure itself. */
+  sign?: boolean
   className?: string
 }
 
-/** The number of cards in a zone nobody opens: an icon and the count, named in words ("Hand 7 cards"). */
-export function CountChip({ zone, count, density = 'panel', className }: CountChipProps) {
-  const Icon = ZONE_ICON[zone]
-  const label = zoneLabel(zone, count)
+/** The number of cards in a zone nobody opens: its mark and the count, named in words ("Hand 7 cards"). */
+export function CountChip({ zone, count, density = 'panel', sign = false, className }: CountChipProps) {
+  const terse = sign || density === 'tile'
+  const label = zone === 'library' ? libraryLabel(count) : zoneLabel(zone, count)
   return (
     <span
       role="img"
       aria-label={label}
       title={label}
       data-zone={zone}
-      className={cn(DENSITY[density].chip, 'text-muted-foreground', className)}
+      data-terse={terse && WORDED.has(zone) ? '' : undefined}
+      data-short={sign ? '' : undefined}
+      // An empty pile says the least of a row: it goes first and nothing counts it.
+      data-none={count === 0 && (zone === 'graveyard' || zone === 'exile') ? '' : undefined}
+      className={cn(
+        DENSITY[density].chip,
+        zone === 'library' ? libraryTone(count) : 'text-muted-foreground',
+        className,
+      )}
     >
-      <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
+      <ZoneMark zone={zone} terse={terse} className={DENSITY[density].icon} />
       <span aria-hidden="true" className="tabular-nums">
         {count}
       </span>

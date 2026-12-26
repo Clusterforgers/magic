@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings that call the cards looked at "those cards" in the pick.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -16,7 +17,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter(|text| text.contains("Put one of them "))
-        .map(|text| text.replacen("Put one of them ", "Put one of those cards ", 1))
+        .map(|text| text.swap_once("Put one of them ", "Put one of those cards "))
         .collect();
     texts.extend(found);
 }

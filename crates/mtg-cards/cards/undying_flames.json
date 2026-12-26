@@ -12,14 +12,12 @@
             "targets": [{ "what": "AnyTarget" }],
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [{ "Not": { "Type": "Land" } }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_exiled",
+                  "exiled_as": "revealed2"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_exiled" } },
-              { "Exile": { "what": { "Bound": "revealed2" } } },
               {
                 "DealDamage": {
                   "to": { "Target": 0 },

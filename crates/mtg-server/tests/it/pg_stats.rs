@@ -1,17 +1,17 @@
-//! Goal: `/api/stats` over real HTTP on Postgres: finished games of every kind are counted in the background, a game that ends is counted at once, and stored games are only read; an account sees itself and those it finished a game with, never a stranger, one that hides or one that is gone, each a 404 like a name nobody has; hiding works at once in every answer; a game is told to its seats only, with a code of its own until it is counted; one that cannot be counted, an unknown event and facts of another version are coped with; requests are limited per account, and a server without a database or a guest gets no numbers.
+//! Goal: `/api/stats` over real HTTP on Postgres: finished games of every kind are counted in the background, a game that ends is counted at once, and stored games are only read; an account sees itself and those it finished a game with, never a stranger, one that hides or one that is gone, each a 404 like a name nobody has; hiding works at once in every answer; a game is told to its seats only, with a code of its own until it is counted; one that cannot be counted, an unknown event and facts of another version are coped with; requests are limited per account, and a server without a database gives no numbers; a guest gets those of its own table by the token of its seat, of itself and of those who show theirs; one answer holds what the circle and each of its players would be told alone.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::time::Duration;
 
 use crate::common::bot::play_table;
+use crate::common::ended;
 use crate::net::{self, Browser, PASSWORD, TestServer, bot_config, register};
 use mtg_core::ids::PlayerId;
 use mtg_protocol::ClientMessage;
 use mtg_protocol::rest::{
-    GameStats, PlayerStats, StatKey, StatsBetween, StatsCircle, StatsSharing,
+    CircleStats, GameStats, PlayerStats, StatKey, StatsBetween, StatsCircle, StatsSharing,
 };
 use mtg_server::{DeckRef, GameRecipe, ServerConfig, migrate};
-use mtg_testkit::play_game;
 use rstest::rstest;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -70,52 +70,16 @@ async fn store_with(
     change: impl FnOnce(&mut Vec<Value>),
 ) -> String {
     let (recipe, stored) = recipe(u64::from(day), holders);
-    let outcome = play_game(recipe.build().unwrap(), u64::from(day)).unwrap();
-    let mut events: Vec<Value> = outcome
-        .events
-        .iter()
-        .map(|event| serde_json::to_value(event).unwrap())
-        .collect();
+    let (mut events, result) = ended::played(&recipe, u64::from(day));
     change(&mut events);
-    let id = Uuid::new_v4();
-    sqlx::query(
-        "INSERT INTO games (id, status, recipe, result, finished_at)
-         VALUES ($1, 'finished', $2, $3, timestamptz '2026-12-01 20:00+00' + $4 * interval '1 day')",
-    )
-    .bind(id)
-    .bind(stored)
-    .bind(serde_json::to_value(outcome.result).unwrap())
-    .bind(i32::try_from(day).unwrap())
-    .execute(pool)
-    .await
-    .unwrap();
-    for (seat, holder) in holders.iter().enumerate() {
-        let user = match holder {
-            Account(browser) => Some(browser.id.parse::<Uuid>().unwrap()),
+    let users: Vec<Option<Uuid>> = holders
+        .iter()
+        .map(|holder| match holder {
+            Account(browser) => Some(browser.id.parse().unwrap()),
             Guest | Bot => None,
-        };
-        sqlx::query(
-            "INSERT INTO seats (game_id, seat, name, state, token_digest, user_id)
-             VALUES ($1, $2, $3, 'issued', sha256('a seat link'), $4)",
-        )
-        .bind(id)
-        .bind(i32::try_from(seat).unwrap())
-        .bind(format!("Seat {seat}"))
-        .bind(user)
-        .execute(pool)
-        .await
-        .unwrap();
-    }
-    sqlx::query(
-        "INSERT INTO game_events (game_id, seq, event)
-         SELECT $1, t.ord - 1, t.event FROM unnest($2::jsonb[]) WITH ORDINALITY AS t(event, ord)",
-    )
-    .bind(id)
-    .bind(events)
-    .execute(pool)
-    .await
-    .unwrap();
-    id.to_string()
+        })
+        .collect();
+    ended::insert(pool, day, stored, &users, (events, result)).await
 }
 
 async fn store(pool: &PgPool, day: u32, holders: &[Holder<'_>]) -> String {
@@ -356,16 +320,14 @@ async fn the_kinds_of_games_are_kept_apart(pool: PgPool) {
     store(&pool, 3, &[Account(&ann), Bot]).await;
     store(&pool, 4, &[Account(&ann), Bot, Bot]).await;
     store(&pool, 5, &[Account(&ann), Account(&bo), Bot]).await;
-    // Nothing tells the server of games stored behind its back, so they wait and say of which kind they are.
+    // Nothing tells the server of games stored behind its back: they wait, but for one its first look after the start may
+    // still find. Counted or waiting, each says of which kind it is.
     let count = async |which: &str| {
         let path = format!("/api/stats/players/Ann?games={which}");
         let stats: PlayerStats = read(&server, &ann, &path).await;
-        (stats.games, stats.waiting)
+        stats.games + stats.waiting
     };
-    assert_eq!(
-        (count("people").await, count("bots").await),
-        ((0, 3), (0, 2))
-    );
+    assert_eq!((count("people").await, count("bots").await), (3, 2));
     let mut server = server;
     server.shutdown();
     server.finished().await.unwrap();
@@ -529,10 +491,97 @@ async fn without_a_database_there_are_no_statistics(#[case] path: &str) {
 }
 
 #[sqlx::test(migrations = false)]
-async fn a_guest_gets_no_numbers_and_a_wrong_switch_changes_nothing(pool: PgPool) {
+async fn a_guest_reads_its_own_table_by_the_token_of_its_seat(pool: PgPool) {
+    let server = start(&pool).await;
+    let ann = register(server.addr, "Ann", PASSWORD).await;
+    let body = json!({ "format": "normal", "seats": [
+        { "name": "Host", "deck": "mono-green" },
+        { "name": "Friend", "deck": "mono-red" },
+    ]});
+    let (game, tokens) = ann.create_game(server.addr, &body).await;
+    let (other, strangers) = ann.create_game(server.addr, &body).await;
+    let path = format!("/api/stats/games/{game}");
+    let asks = async |token: &str| {
+        let bearer = net::lobby::bearer(token);
+        let headers = [("Authorization", bearer.as_str())];
+        net::request(server.addr, "GET", &path, &headers, b"").await
+    };
+    assert_eq!(asks(&tokens[1]).await.status, 404, "nothing before its end");
+    let handle = server.registry.handle(game.parse().unwrap()).unwrap();
+    play_table(&handle, 2, 7).await;
+    all_counted_of(&pool, &game).await;
+
+    // The guest sees itself and the host, who shows its numbers, and is told no more once the host hides them.
+    for (show, open) in [(true, [true, true]), (false, [false, true])] {
+        share(&server, &ann, show).await;
+        let reply = asks(&tokens[1]).await;
+        assert_eq!(reply.status, 200, "{}", reply.text());
+        let told: GameStats = serde_json::from_slice(&reply.body).unwrap();
+        assert_eq!(told.game, game);
+        let seen: Vec<bool> = told
+            .seats
+            .iter()
+            .map(|seat| !seat.values.is_empty())
+            .collect();
+        assert_eq!(seen, open);
+        assert_eq!(told.seats[1].user, None);
+    }
+    for token in [strangers[1].as_str(), "nonsense", &"a".repeat(43)] {
+        let reply = asks(token).await;
+        assert_eq!(
+            (reply.status, reply.error_code().as_str()),
+            (404, "not_found")
+        );
+    }
+    drop(other);
+}
+
+/// Waits until `game` is counted.
+async fn all_counted_of(pool: &PgPool, game: &str) {
+    let counted = "SELECT count(*) FROM game_facts WHERE game_id = $1::uuid AND version > 0";
+    for _ in 0..1000 {
+        let found: i64 = sqlx::query_scalar(counted)
+            .bind(game)
+            .fetch_one(pool)
+            .await
+            .unwrap();
+        if found == 1 {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the game was never counted");
+}
+
+#[sqlx::test(migrations = false)]
+async fn one_answer_holds_what_the_circle_is_told_one_by_one(pool: PgPool) {
+    let f = friends(&pool).await;
+    for reader in [&f.ann, &f.bo, &f.cy, &f.dee] {
+        let all: CircleStats = read(&f.server, reader, "/api/stats/circle").await;
+        let circle: StatsCircle = read(&f.server, reader, "/api/stats/players").await;
+        assert_eq!(all.circle, circle);
+        assert_eq!(all.players.len(), circle.players.len());
+        for (player, told) in circle.players.iter().zip(&all.players) {
+            let path = format!("/api/stats/players/{}", player.user);
+            let alone: PlayerStats = read(&f.server, reader, &path).await;
+            assert_eq!(*told, alone);
+        }
+    }
+    share(&f.server, &f.bo, false).await;
+    let all: CircleStats = read(&f.server, &f.ann, "/api/stats/circle").await;
+    assert!(
+        all.players
+            .iter()
+            .all(|player| player.user != f.bo.username)
+    );
+}
+
+#[sqlx::test(migrations = false)]
+async fn nobody_signed_in_gets_no_numbers_and_a_wrong_switch_changes_nothing(pool: PgPool) {
     let server = start(&pool).await;
     for path in [
         "players",
+        "circle",
         "players/Ann",
         "between/Ann/Bo",
         "games/x",

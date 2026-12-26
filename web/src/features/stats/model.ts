@@ -12,7 +12,7 @@ import type {
   StatsRival,
 } from '@/protocol/generated'
 
-/** Players of the circle whose numbers are read; the ones the viewer plays with most come first. */
+/** Players of the circle who are shown with their numbers; the ones the viewer plays with most come first. */
 export const MAX_FRIENDS = 12
 
 /** One player with their numbers. */
@@ -41,15 +41,13 @@ const orNull = <T>(call: Promise<T>): Promise<T | null> =>
     throw error
   })
 
-/** Reads the circle: who is in it, then everybody's numbers and the last game at once. */
-export async function loadCircle(api: Pick<StatsApi, 'circle' | 'player' | 'game'>): Promise<Circle> {
-  const { players, records } = await api.circle()
-  const shown = players.slice(0, MAX_FRIENDS)
-  // A friend who hides their stats between the two calls is left out like one who hid them before.
-  const all = await Promise.all(shown.map((player) => orNull(api.player(player.user))))
-  const friends = all.flatMap((stats, index) =>
-    stats === null ? [] : [{ user: stats.user, you: index === 0, stats }],
-  )
+/** Reads the circle with everybody's numbers in one answer, then the last game. */
+export async function loadCircle(api: Pick<StatsApi, 'everybody' | 'game'>): Promise<Circle> {
+  const { circle, players: all } = await api.everybody()
+  const { players, records } = circle
+  const friends = all
+    .slice(0, MAX_FRIENDS)
+    .map((stats) => ({ user: stats.user, you: stats.user === players[0]?.user, stats }))
   const latest = friends[0]?.you === true ? friends[0].stats.recent[0] : undefined
   const last = latest === undefined ? null : await orNull(api.game(latest.game))
   return { friends, more: players.slice(MAX_FRIENDS), records, last }

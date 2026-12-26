@@ -224,10 +224,13 @@ async fn a_player_who_is_not_the_host_cannot_close_the_game() {
     other
         .send(&ClientMessage::Chat {
             text: "still here".into(),
+            calls: vec![],
         })
         .await;
     loop {
-        if let mtg_protocol::ServerMessage::Chat { text, .. } = host.message().await {
+        if let mtg_protocol::ServerMessage::Chat(mtg_protocol::chat::ChatLine { text, .. }) =
+            host.message().await
+        {
             assert_eq!(text, "still here");
             break;
         }

@@ -19,7 +19,7 @@
             "if": { "EnteredAs": "Brotherhood" },
             "effects": [
               { "Draw": { "who": "Opponents", "as": "d" } },
-              { "Draw": { "count": { "Count": [{ "Is": { "Bound": "d" } }] } } }
+              { "Draw": { "count": { "CountOf": { "of": { "Bound": "d" }, "filter": [] } } } }
             ]
           }
         },

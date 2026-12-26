@@ -1,0 +1,29 @@
+=== Shadow of the Grave: a card whose madness was not used comes back, a milled one stays
+players 2
+at 5 0 Main1
+bf 0 Mountain; Swamp*2
+hand 0 Faithless Looting; Shadow of the Grave; Fiery Temper; Forest
+lib 0 Island*2; Plains*5
+do
+cast Faithless Looting
+resolve
+cards Fiery Temper; Forest
+settle
+cast Shadow of the Grave
+settle
+zone hand 0 Fiery Temper; Forest; Island; Island
+=== Bag of Holding: a discarded card goes into the bag from the graveyard, one with madness is left to its madness
+players 2
+at 5 0 Main1
+bf 0 Bag of Holding; Mountain*6
+hand 0 Faithless Looting; Fiery Temper; Forest
+lib 0 Island*2; Plains*5
+do
+cast Faithless Looting
+resolve
+cards Fiery Temper; Forest
+settle
+n
+settle
+zone gy 0 Faithless Looting; Fiery Temper
+size exile 1

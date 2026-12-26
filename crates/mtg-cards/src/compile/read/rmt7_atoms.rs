@@ -6,6 +6,7 @@ use super::triggers::article;
 use crate::ability::{Ability, Activators};
 use crate::modify::Modification;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// A kind with one name said after its noun ("a token named Wood", "a creature named Mowu"): the phrase of the other
@@ -74,7 +75,7 @@ pub(super) fn rmt7_bracketed_loyalty(ability: &Ability, text: String) -> Option<
     if text.contains('~') {
         return None;
     }
-    let (cost, rest) = text.split_once(": ")?;
+    let (cost, rest) = text.cut_once(": ")?;
     Some(format!("[{cost}]: {rest}"))
 }
 
@@ -142,6 +143,7 @@ pub(super) fn rmt7_any_player_texts(
         limit,
         by: Activators::Anyone,
         from,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -155,16 +157,17 @@ pub(super) fn rmt7_any_player_texts(
         limit: *limit,
         by: Activators::Controller,
         from: *from,
+        uncopiable: false,
         targets: targets.clone(),
         effects: effects.clone(),
     };
     texts(&controller)
         .into_iter()
-        .map(|text| match text.split_once(" Activate only ") {
+        .map(|text| match text.cut_once(" Activate only ") {
             // "Any player may activate this ability but only as a sorcery.", "... but only during their draw step."
             Some((body, only)) => format!(
                 "{body} Any player may activate this ability but only {}",
-                only.replace("during your ", "during their ")
+                only.swap_all("during your ", "during their ")
             ),
             None => format!("{text} Any player may activate this ability."),
         })

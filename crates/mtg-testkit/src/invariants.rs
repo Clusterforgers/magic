@@ -684,6 +684,9 @@ fn check_bookkeeping(state: &GameState) -> Result<(), Violation> {
         )));
     }
     check_attackers(state)?;
+    if let Some(stale) = state.stale_ids().into_iter().next() {
+        return Err(book(stale));
+    }
     if state.stage() != Stage::Finished
         && let Some(out) = state.objects().find(|o| !state.is_alive(o.owner()))
     {
@@ -1269,7 +1272,7 @@ impl InvariantChecker {
                 Ok(())
             }
             // A permanent that regenerates loses its damage.
-            Event::Regenerated { object } | Event::DamageRemoved { object } => {
+            Event::Regenerated { object, .. } | Event::DamageRemoved { object } => {
                 self.expected_damage.remove(object);
                 Ok(())
             }
@@ -1801,6 +1804,18 @@ impl InvariantChecker {
             .last()
             .and_then(|id| self.shadow.object(*id))
             .filter(|o| o.kind() == ObjectKind::Card)?;
+        // A payment while the spell itself resolves ("unless its controller pays {2}") is a cost of neither a spell nor an
+        // ability.
+        let resolves = self
+            .shadow
+            .resolving()
+            .map(mtg_engine::resolve::Resolving::object);
+        if resolves == Some(spell.id()) {
+            return Some((
+                Spend::other(),
+                format!("an effect of {}", spell.card().name),
+            ));
+        }
         let spend = Spend::for_spell(
             &self.shadow,
             spell.id(),

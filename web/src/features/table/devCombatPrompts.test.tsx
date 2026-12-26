@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { isStateView, parseMessage } from '@/net/parse'
+import { teammates } from '@/lib/teams'
 import { GameContext } from '@/features/game/gameContext'
 import type { AttackTarget, ObjectId, StateView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -57,6 +58,29 @@ describe('prompt=attack', () => {
       expect(mine.length).toBeGreaterThan(options.attackers.length)
     },
   )
+
+  it.each([
+    ['a boss fight', { boss: 0 }],
+    ['a boss fight with minions', { boss: 1 }],
+    ['Two-Headed Giant', { teams: 'two_headed_giant' as const }],
+  ])('of %s offers no teammate and nothing of theirs', (_, options) => {
+    const { pending, view, objectsById } = fixtureGame({
+      seats: 4,
+      prompt: 'attack',
+      ...options,
+    }).session.store.getState()
+    const kind = must(pending).decision.kind
+    const attack = must(typeof kind === 'object' && 'DeclareAttackers' in kind ? kind.DeclareAttackers : null)
+    const friends = teammates(view?.house_rules?.teams, 0)
+    expect(friends.length).toBeGreaterThan(0)
+    const seats = attack.attackers.flatMap(({ defenders }) =>
+      defenders.map((target) =>
+        'Player' in target ? target.Player : objectsById[Object.values(target)[0] as ObjectId]?.controller,
+      ),
+    )
+    expect(seats.length).toBeGreaterThan(0)
+    expect(seats.filter((seat) => seat === 0 || friends.includes(seat ?? 0))).toEqual([])
+  })
 
   it('is a decision message the wire parser accepts', () => {
     const { pending } = decisionOf(4, 'attack')

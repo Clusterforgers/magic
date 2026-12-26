@@ -92,6 +92,7 @@ mod tests {
                     condition: None,
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
+                    uncopiable: false,
                     from: ZoneKind::Battlefield,
                     targets: Vec::new(),
                     effects: vec![gain_life(1)],

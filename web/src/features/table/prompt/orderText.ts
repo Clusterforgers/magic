@@ -16,8 +16,8 @@ export function answerOf(shown: readonly number[]): number[] {
   return [...shown].reverse()
 }
 
-/** The list with the trigger at `place` moved one place up (-1) or down (1); unchanged at either end. */
-export function moved(shown: readonly number[], place: number, by: -1 | 1): number[] {
+/** The list with the row at `place` moved one place up (-1) or down (1); unchanged at either end. */
+export function moved<Row>(shown: readonly Row[], place: number, by: -1 | 1): Row[] {
   const next = [...shown]
   const to = place + by
   const [one, other] = [next[place], next[to]]
@@ -25,6 +25,12 @@ export function moved(shown: readonly number[], place: number, by: -1 | 1): numb
   next[place] = other
   next[to] = one
   return next
+}
+
+/** The list with the row at `place` put first and the rows before it one place down. */
+export function putFirst<Row>(shown: readonly Row[], place: number): Row[] {
+  const row = shown.slice(place, place + 1)
+  return [...row, ...shown.filter((_, at) => at !== place)]
 }
 
 /** Whether `shown` is the default order of its triggers. */
@@ -60,6 +66,40 @@ export function triggerLabels(
   })
 }
 
+/** What tells two triggers apart: who triggered, on what event of which object, and what the trigger does. */
+function sameness(entry: TriggerEntry, name: string | undefined): string {
+  const { when, text, cause, origin, ability } = entry
+  return JSON.stringify([name, when, text, cause, origin, text === undefined ? ability : null])
+}
+
+/**
+ * The rows of a list: equal triggers that stand next to each other are one row, in the order of `shown`; `apart` gives
+ * each trigger its own.
+ */
+export function rowsOf(
+  shown: readonly number[],
+  entries: readonly TriggerEntry[],
+  names: readonly (string | undefined)[],
+  apart: boolean,
+): number[][] {
+  const rows: number[][] = []
+  let last: string | null = null
+  for (const at of shown) {
+    const entry = entries[at]
+    const same = entry === undefined || names[at] === undefined ? null : sameness(entry, names[at])
+    const row = rows.at(-1)
+    if (!apart && row !== undefined && same !== null && same === last) row.push(at)
+    else rows.push([at])
+    last = same
+  }
+  return rows
+}
+
+/** The label of a row: its trigger's, or what its `count` equal triggers share with how many they are. */
+export function rowLabel(label: string, count: number): string {
+  return count === 1 ? label : `${label.replace(/ \(\d+\)$/u, '')} (${count} times)`
+}
+
 /** "1st", "2nd", "3rd", "4th", "11th", "21st". */
 export function ordinal(n: number): string {
   const tens = n % 100
@@ -92,16 +132,16 @@ export function whichWord(place: number, count: number): string {
   return PLACE_WORDS[place] ?? ordinal(place + 1)
 }
 
+/** What an order of `count` triggers asks: the rows below carry the numbers. */
+const whichFirst = (count: number): string => `Which of your ${countOf(count, 'trigger')} happens first?`
+
 /** The sentence over a list pressed in order, `picked` of the triggers pressed so far. */
 export function pressSentence(count: number, picked: number): string {
-  const head = `Order your ${countOf(count, 'trigger')}: number 1 resolves first.`
-  return picked === 0
-    ? `${head} Confirm, or press them in the order you want.`
-    : `${head} Confirm when the order is right.`
+  const head = whichFirst(count)
+  return picked === 0 ? `${head} Press them in the order you want.` : head
 }
 
 /** The sentence above the list. */
 export function orderSentence(count: number, note: string | null): string {
-  const head = `Order your ${countOf(count, 'trigger')}: the top one resolves first.`
-  return note === null ? `${head} Confirm when the order is right.` : `${head} ${note}`
+  return note === null ? whichFirst(count) : `${whichFirst(count)} ${note}`
 }

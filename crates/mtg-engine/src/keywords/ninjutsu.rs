@@ -61,6 +61,7 @@ fn activation(cost: &Cost, from: ZoneKind) -> Ability {
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from,
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![
             Effect::Choose {

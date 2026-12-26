@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { SIGNS } from './cardSignList'
+import { KEYS, SIGNS } from './cardSignList'
 import { HelpMenu } from './HelpMenu'
 import { statusGlyph } from './narrowMarks'
 
@@ -31,8 +31,11 @@ describe('the key to the signs on the cards', () => {
     const user = userEvent.setup()
     render(<HelpMenu />)
     await user.click(screen.getByRole('button', { name: 'Help' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Signs on the cards' }))
-    expect(await screen.findByRole('dialog', { name: 'Signs on the cards' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('menuitem', { name: 'Signs and keys' }))
+    expect(await screen.findByRole('dialog', { name: 'Signs and keys' })).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(SIGNS.length)
+    // The keys of the table stand under the signs, first how a card is read.
+    expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(KEYS.map((key) => key.press))
+    expect(KEYS.map((key) => key.press)).toEqual(expect.arrayContaining(['Hold a card', 'Right-click', 'R']))
   })
 })

@@ -1,7 +1,7 @@
 {
   "oracle_id": "2b6cbd55-5adc-4a34-ac45-8531705a7ee1",
   "name": "Teferi, Mage of Zhalfir",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Teferi, Mage of Zhalfir",
@@ -9,9 +9,24 @@
       "abilities": [
         { "Keyword": "Flash" },
         {
-          "Manual": {
-            "reason": "you apply this static ability by hand",
-            "span": { "start": 6, "end": 71 }
+          "Static": {
+            "affected": {
+              "Each": [
+                { "Type": "Creature" },
+                { "OwnedBy": "You" },
+                {
+                  "AnyOf": [
+                    { "In": "Stack" },
+                    { "In": "Hand" },
+                    { "In": "Library" },
+                    { "In": "Graveyard" },
+                    { "In": "Exile" },
+                    { "In": "Command" }
+                  ]
+                }
+              ]
+            },
+            "mods": [{ "AddKeyword": "Flash" }]
           }
         },
         {

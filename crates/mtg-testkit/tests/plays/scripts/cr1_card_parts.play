@@ -1,0 +1,200 @@
+=== 201.5a: each Ooze counts the Gutter Grime that made it
+players 2
+bf 0 Gutter Grime; Gutter Grime !c0; Grizzly Bears; Runeclaw Bear; Mountain*2
+hand 0 Shock*2; 
+do
+cast Shock > Grizzly Bears
+settle
+count 0 Ooze 2
+pt Ooze~1 1/1
+pt Ooze~2 1/1
+cast Shock > Runeclaw Bear
+settle
+count 0 Ooze 4
+pt Ooze~1 2/2
+pt Ooze~4 2/2
+=== 201.5a: with its source gone the Ooze is gone, the other's stays
+players 2
+bf 0 Gutter Grime; Gutter Grime; Grizzly Bears; Mountain; Forest*2
+hand 0 Shock; Naturalize
+do
+cast Shock > Grizzly Bears
+settle
+cast Naturalize > Gutter Grime~1
+settle
+count 0 Gutter Grime 1
+count 0 Ooze 1
+=== 201.5b: a regeneration taken from a Troll regenerates the creature that took it
+players 2
+bf 0 Quicksilver Elemental; Cudgel Troll; Island*2
+bf 1 Swamp*3
+hand 1 Hero's Downfall
+do
+act Quicksilver Elemental > Cudgel Troll
+settle
+act Quicksilver Elemental##1
+settle
+pass
+cast Hero's Downfall > Quicksilver Elemental
+settle
+count 0 Quicksilver Elemental 1
+tapped Quicksilver Elemental
+untapped Cudgel Troll
+=== 201.5c: the damage of a spliced Glacial Ray comes from the spell it was spliced onto
+players 2
+bf 0 Forest*3; Mountain*2
+bf 1 Paladin en-Vec
+hand 0 Kodama's Reach; Glacial Ray
+do
+cast Kodama's Reach
+costs 0
+target Paladin en-Vec
+settle
+cards -
+settle
+zone gy 1 Paladin en-Vec
+=== 201.5c: Dimir Doppelganger copies again under its new name
+players 2
+bf 0 Dimir Doppelganger; Island*2; Swamp*4
+gy 1 Runeclaw Bear; Hill Giant
+do
+act Dimir Doppelganger > gy:Runeclaw Bear
+settle
+count 0 Runeclaw Bear 1
+pt Runeclaw Bear 2/2
+act Runeclaw Bear > gy:Hill Giant
+settle
+count 0 Runeclaw Bear 0
+count 0 Hill Giant 1
+pt Hill Giant 3/3
+size exile 2
+=== 202.2, 202.3: the symbols of the cost are the colors and the mana value
+players 2
+bf 0 Dimir Doppelganger; Memnite; Paladin en-Vec; Quicksilver Elemental; Kitchen Finks; Reaper King; Forest
+hand 0 Dismember; Spectral Procession
+do
+is Dimir Doppelganger Blue
+is Dimir Doppelganger Black
+isnt Memnite White
+is Paladin en-Vec White
+isnt Paladin en-Vec Red
+mv Quicksilver Elemental 5
+mv Kitchen Finks 3
+is Kitchen Finks Green
+is Kitchen Finks White
+mv Reaper King 10
+is Reaper King Red
+mv Memnite 0
+mv Forest 0
+mv hand:Dismember 3
+is hand:Dismember Black
+mv hand:Spectral Procession 6
+is hand:Spectral Procession White
+=== 202.3b: the back face has the mana value of the front, a copy of it has none
+players 2
+at 5 0 Untap
+bf 0 Huntmaster of the Fells // Ravager of the Fells; Island*4
+bf 1 Grizzly Bears
+hand 0 Clone
+do
+until Upkeep
+settle
+target p1
+target -
+settle
+count 0 Ravager of the Fells 1
+mv Ravager of the Fells 4
+until Main1
+cast Clone
+settle
+cards Ravager of the Fells
+settle
+count 0 Ravager of the Fells 2
+mv Ravager of the Fells~2 0
+is Ravager of the Fells~2 Red
+=== 202.3b, 712.8a: in every other zone the card is its front face
+players 2
+hand 0 Huntmaster of the Fells // Ravager of the Fells
+gy 0 Huntmaster of the Fells // Ravager of the Fells
+do
+mv hand:Huntmaster of the Fells 4
+mv gy:Huntmaster of the Fells 4
+=== 205.1a, 303.4c: a creature that becomes a land alone loses its Auras for creatures
+players 2
+bf 0 Island*3
+bf 1 Grizzly Bears; Flight !a1.0
+hand 0 Imprisoned in the Moon
+do
+cast Imprisoned in the Moon > Grizzly Bears
+settle
+is Grizzly Bears Land
+isnt Grizzly Bears Creature
+isnt Grizzly Bears Bear
+isnt Grizzly Bears Green
+zone gy 1 Flight
+attached Imprisoned in the Moon to Grizzly Bears
+=== 205.1b: lands that become creatures are lands still, an artifact land all three
+players 2
+bf 0 Living Plane; Forest; Darksteel Citadel; Dryad Arbor
+do
+is Forest Creature
+is Forest Land
+is Forest Forest
+isnt Forest Artifact
+pt Forest 1/1
+is Darksteel Citadel Artifact
+is Darksteel Citadel Creature
+is Darksteel Citadel Land
+is Dryad Arbor Dryad
+=== 205.1b: an artifact that is an enchantment too becomes a creature with all three
+players 2
+bf 0 March of the Machines; Enchanted Evening; Thran Dynamo; Forest
+do
+is Thran Dynamo Artifact
+is Thran Dynamo Enchantment
+is Thran Dynamo Creature
+pt Thran Dynamo 4/4
+isnt Forest Creature
+is Forest Enchantment
+=== 205.4b: a legendary land made a creature is legendary, and so are two of them for the legend rule
+players 2
+bf 0 Living Plane; Urborg, Tomb of Yawgmoth
+hand 0 Urborg, Tomb of Yawgmoth
+do
+is Urborg, Tomb of Yawgmoth Legendary
+is Urborg, Tomb of Yawgmoth Creature
+land Urborg, Tomb of Yawgmoth
+cards Urborg, Tomb of Yawgmoth
+count 0 Urborg, Tomb of Yawgmoth 1
+=== 208.2a: with no player chosen the star is zero
+players 3
+bf 0 Plains*4
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears
+hand 0 Lost Order of Jarkeld
+gy 1 Lost Order of Jarkeld
+do
+pt hand:Lost Order of Jarkeld 1/1
+pt gy:Lost Order of Jarkeld 1/1
+cast Lost Order of Jarkeld
+pt stack:Lost Order of Jarkeld 1/1
+settle
+opt 0
+settle
+pt Lost Order of Jarkeld 3/3
+=== 208.2a: the star of a creature whose player is not chosen is zero off the battlefield
+players 2
+bf 0 Swamp*4
+hand 0 Sewer Nemesis
+hand 1 Shapeshifter; Maro
+gy 1 Forest*2; Maro
+do
+pt hand:Sewer Nemesis 0/0
+pt hand:Shapeshifter 0/7
+pt hand:Maro 2/2
+pt gy:Maro 2/2
+cast Sewer Nemesis
+settle
+opt 1
+settle
+pt Sewer Nemesis 3/3

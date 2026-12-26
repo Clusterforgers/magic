@@ -16,6 +16,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
 use crate::ability_reader;
+use crate::choose::Choices;
 use crate::parts::Part;
 use crate::state::GameState;
 use crate::ways::{self, Way};
@@ -121,7 +122,7 @@ fn variants_at(
 /// `cost` with a waterbend part as the generic mana it is ("waterbend {5}" is {5}, which artifacts and creatures may help
 /// pay: `help::offered`) and "waterbend {X}" left out, its X being one `{X}` of the spell (`r109_waterbend_x`); `None` for
 /// a waterbend of another amount.
-fn r109_waterbend_as_mana(cost: &Cost) -> Option<Cost> {
+pub(super) fn r109_waterbend_as_mana(cost: &Cost) -> Option<Cost> {
     let mut items = Vec::with_capacity(cost.0.len());
     for item in &cost.0 {
         match item {
@@ -140,10 +141,9 @@ fn r109_waterbend_as_mana(cost: &Cost) -> Option<Cost> {
     Some(Cost(items))
 }
 
-/// The required waterbend parts of the card's spell (Avatar): how many are "waterbend {X}", and whether there is any.
-fn r109_waterbends(card: &CardDefinition) -> (u32, bool) {
+/// How many `{X}` a required "waterbend {X}" adds to the spell (X announced with the spell, CR 601.2b).
+pub(crate) fn r109_waterbend_x(card: &CardDefinition) -> u32 {
     let mut x = 0u32;
-    let mut any = false;
     for rule in ability_reader::printed_rules(card) {
         if let Ability::AdditionalCost {
             cost,
@@ -152,26 +152,40 @@ fn r109_waterbends(card: &CardDefinition) -> (u32, bool) {
         } = &**rule
         {
             for item in &cost.0 {
-                if let CostItem::Waterbend(amount) = item {
-                    any = true;
-                    if *amount == Amount::X {
-                        x = x.saturating_add(1);
-                    }
+                if *item == CostItem::Waterbend(Amount::X) {
+                    x = x.saturating_add(1);
                 }
             }
         }
     }
-    (x, any)
+    x
 }
 
-/// How many `{X}` a required "waterbend {X}" adds to the spell (X announced with the spell, CR 601.2b).
-pub(crate) fn r109_waterbend_x(card: &CardDefinition) -> u32 {
-    r109_waterbends(card).0
-}
-
-/// Whether the spell must pay a waterbend cost: its caster's artifacts and creatures may then help pay, each {1}.
-pub(crate) fn r109_waterbends_to_cast(card: &CardDefinition) -> bool {
-    r109_waterbends(card).1
+/// How much of the generic mana of the card's spell is a waterbend cost, which its caster's artifacts and creatures may help
+/// pay, each {1} (CR 701.67b): the required part and that of the optional costs `choices` pay. An X
+/// not announced yet is 0, as it is in the total. `None` for a spell with no such cost.
+pub(crate) fn waterbend_part(card: &CardDefinition, choices: Option<&Choices>) -> Option<u32> {
+    let required = ability_reader::printed_rules(card).filter_map(|rule| match &**rule {
+        Ability::AdditionalCost {
+            cost,
+            required: true,
+            ..
+        } => Some(cost),
+        _ => None,
+    });
+    let chosen = choices.map_or(&[][..], |choices| &choices.optional_costs);
+    let optional = super::optional::costs_paid(card, chosen);
+    let x = choices.and_then(|choices| choices.x).unwrap_or(0);
+    let mut parts = required
+        .flat_map(|cost| &cost.0)
+        .chain(optional.iter().flat_map(|cost| &cost.0))
+        .filter_map(|item| match item {
+            CostItem::Waterbend(Amount::Fixed(number)) => Some(u32::try_from(*number).unwrap_or(0)),
+            CostItem::Waterbend(_) => Some(x),
+            _ => None,
+        });
+    let first = parts.next()?;
+    Some(parts.fold(first, u32::saturating_add))
 }
 
 /// A cost in words, lower case: its mana, then its parts.

@@ -68,7 +68,7 @@ number	slug	verdict	fault	fixed
 367	consult_the_star_charts	right		
 368	lagomos_hand_of_hatred	right		
 369	athreos_god_of_passage	right		
-370	world_at_war	edge	a third main phase adds a combat phase too	no
+370	world_at_war	edge	a third main phase adds a combat phase too	fixed
 371	kenrith_the_returned_king	right		
 372	tezzeret_master_of_the_bridge	right		
 373	treasure_map_treasure_cove	right		
@@ -79,13 +79,13 @@ number	slug	verdict	fault	fixed
 378	darkstar_augur	right		
 379	ziatora_the_incinerator	right		
 380	elspeth_conquers_death	right		
-381	gogo_master_of_mimicry	edge	the ability can be copied (backlog ep31a)	no
+381	gogo_master_of_mimicry	edge	the ability can be copied (backlog ep31a)	fixed
 382	abyssal_harvester	right		
 383	roxanne_starfall_savant	right		
 384	parapet_thrasher	right		
 385	double_major	right		
 386	windgraces_judgment	right		
-387	rottenmouth_viper	edge	an opponent acts before the next one chooses	no
+387	rottenmouth_viper	edge	an opponent acts before the next one chooses	fixed
 388	tectonic_giant	right		
 389	ghost_vacuum	wrong	a Spirit only after it entered	yes
 390	tenuous_truce	right		
@@ -127,7 +127,7 @@ number	slug	verdict	fault	fixed
 426	lord_of_the_void	right		
 427	yedora_grave_gardener	wrong	enters as a creature, then becomes a Forest	yes
 428	blossoming_tortoise	right		
-429	berserk	edge	castable before the damage of a later combat phase	no
+429	berserk	edge	castable before the damage of a later combat phase	fixed
 430	out_of_the_tombs	right		
 431	smile_at_death	right		
 432	ultron_artificial_malevolence	right		

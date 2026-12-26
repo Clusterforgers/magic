@@ -18,7 +18,7 @@ mod replacement;
 mod scry;
 mod sole;
 mod targets;
-pub(crate) use targets::{object_key, together_key};
+pub(crate) use targets::{object_key, set_rules, together_key};
 mod triggers;
 pub(crate) mod values;
 mod yes_no;
@@ -40,8 +40,8 @@ pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
 pub use costs::{CostsChoice, CostsOptions, CostsTotal, OptionalCost};
 pub use divide::{DivideChoice, DivideOptions};
-pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions};
-pub use name::{MAX_NAME_LEN, NameChoice, NameOptions, is_name};
+pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
+pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
 pub use option::{ChoiceOption, CoinSide, OptionChoice, OptionOptions};
 pub use order::{OrderChoice, OrderOptions};
@@ -66,8 +66,8 @@ pub(crate) use mode::{
 };
 pub(crate) use option::{OptionChooser, Optioned, mp5_pick_options_after, pick_options};
 pub(crate) use targets::{
-    asks, controls, legal_for, legal_from, of_the_chooser, options_for, r118_kind_of, reads_x,
-    targets_met, without_earlier,
+    asks, clread23_rechecked, controls, legal_for, legal_from, of_the_chooser, options_for,
+    r118_kind_of, reads_x, targets_met, without_earlier,
 };
 pub(crate) use yes_no::{Said, pick_yes_no};
 

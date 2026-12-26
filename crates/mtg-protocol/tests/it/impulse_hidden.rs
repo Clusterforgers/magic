@@ -4,10 +4,11 @@
 
 use std::collections::BTreeMap;
 
+use crate::common::sides::project_events;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState};
-use mtg_protocol::{EventView, project_events};
+use mtg_protocol::EventView;
 use mtg_testkit::cards::mountain;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;

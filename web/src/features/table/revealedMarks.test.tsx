@@ -55,6 +55,8 @@ describe('the chip beside the hand and library chips', () => {
   it('is a figure named in words in a tile, and the tile says so too', () => {
     renderTable({ fixture: scene(6), options: { viewport: { width: 1280, height: 720 } } })
     const tile = must(document.querySelector<HTMLElement>('[data-tile-seat="1"]'))
+    // The tile of the seat shown below leaves its figures to the pod: look at another seat.
+    fireEvent.click(must(document.querySelector<HTMLElement>('[data-tile-seat="2"]')))
     expect(within(tile).getByRole('img', { name: 'Revealed 3 cards' })).toHaveTextContent('3')
     expect(tile).toHaveAccessibleName(/revealed 3 cards/)
     const other = must(document.querySelector<HTMLElement>('[data-tile-seat="2"]'))

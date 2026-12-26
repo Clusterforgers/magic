@@ -1,0 +1,151 @@
+// Worked examples of the rules, chapter 6, on replacement and prevention.
+=== 614.4: a shield made in response saves, afterwards there is nothing to save
+players 2
+bf 0 Mountain*2
+bf 1 Drudge Skeletons; Drudge Skeletons; Swamp*2
+hand 0 Shock*2
+do
+cast Shock > Drudge Skeletons~1
+pass
+act Drudge Skeletons~1
+settle
+count 1 Drudge Skeletons 2
+tapped Drudge Skeletons~1
+cast Shock > Drudge Skeletons~2
+settle
+count 1 Drudge Skeletons 1
+pass
+refuse act gy:Drudge Skeletons
+=== 614.13a: what enters from the graveyard together is not exiled for the other
+players 2
+bf 0 Swamp*3; Memnite
+gy 0 Sutured Ghoul; Runeclaw Bear; Craw Wurm
+hand 0 Victimize
+do
+cast Victimize > gy:Sutured Ghoul; gy:Runeclaw Bear
+settle
+refuse cards Runeclaw Bear
+refuse cards Sutured Ghoul
+cards Craw Wurm; Memnite
+settle
+pt Sutured Ghoul 7/5
+count 0 Runeclaw Bear 1
+=== 615.4: damage dealt is not prevented afterwards
+players 2
+bf 0 Mountain*2
+bf 1 Samite Healer
+hand 0 Shock*2
+do
+cast Shock > p1
+pass
+act Samite Healer > p1
+settle
+life 1 19
+=== 615.4: a shield after the damage is for the next
+players 2
+bf 0 Mountain*2
+bf 1 Samite Healer
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+pass
+act Samite Healer > p1
+settle
+life 1 18
+cast Shock > p1
+settle
+life 1 17
+=== 615.10: one of the damage to each Cleric of that player
+players 3
+bf 0 Mountain*2; Daunting Defender; Samite Healer; Runeclaw Bear
+bf 1 Doubtless One; Craw Wurm
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+damaged Daunting Defender 1
+count 0 Samite Healer 0
+count 0 Runeclaw Bear 0
+damaged Craw Wurm 2
+=== 615.10: damage of two sources at once is weighed for each
+players 2
+at 4 1 Main1
+bf 0 Daunting Defender
+bf 1 Grizzly Bears; Runeclaw Bear; Memnite
+do
+until Att
+attack Grizzly Bears>0; Memnite>0
+until Blk
+block Daunting Defender>Grizzly Bears
+until Main2
+damaged Daunting Defender 1
+life 0 19
+=== 615.11: who shares a color as the ability resolves has the shield, whatever its color later
+players 2
+bf 0 Wojek Apothecary; Mountain*2; Plains; Forest*3
+bf 1 Grizzly Bears; Runeclaw Bear; Goblin Raider
+hand 0 Niveous Wisps; Lifelace; Pyroclasm; Llanowar Elves
+do
+act Wojek Apothecary > Grizzly Bears
+settle
+cast Niveous Wisps > Runeclaw Bear
+settle
+cast Lifelace > Goblin Raider
+settle
+cast Pyroclasm
+settle
+count 1 Grizzly Bears 1
+count 1 Runeclaw Bear 1
+count 1 Goblin Raider 0
+damaged Grizzly Bears 1
+damaged Runeclaw Bear 1
+=== 615.11: a creature of the color that enters later has no shield
+players 2
+bf 0 Wojek Apothecary; Mountain*2; Forest*3
+bf 1 Grizzly Bears
+hand 0 Runeclaw Bear; Pyroclasm
+do
+act Wojek Apothecary > Grizzly Bears
+settle
+cast Runeclaw Bear
+settle
+cast Pyroclasm
+settle
+count 1 Grizzly Bears 1
+count 0 Runeclaw Bear 0
+=== 616.1g: the tokens are doubled first, then each chooses its color
+players 2
+bf 0 Doubling Season; Voice of All; Island*6
+hand 0 Spitting Image
+do
+cast Spitting Image > Voice of All
+settle
+opt Blue
+opt Red
+settle
+count 0 Voice of All 3
+event Blue
+event Red
+=== 616.1f: of two effects on one death its controller applies one, and the other has nothing to do: exiled
+players 2
+bf 0 Progenitus; Swamp*4
+bf 1 Rest in Peace
+hand 0 Damnation
+do
+cast Damnation
+resolve
+ask choose-replacement 0
+replace 0
+zone gy 0 -
+=== 614.13b: a land that enters from the library is not among the cards exiled to pay for it
+players 2
+bf 0 Courser of Kruphix; Ashiok, Wicked Manipulator
+lib 0 Steam Vents; Shock; Memnite; Craw Wurm
+do
+land lib:Steam Vents
+y
+settle
+untapped Steam Vents
+zone exile Shock; Memnite
+life 0 21

@@ -6,9 +6,11 @@ import { StatsError } from '@/net/stats'
 import type { StatsApi } from '@/net/stats'
 import fixture from '@/protocol/fixtures/stats.json'
 import type {
+  BestMoment,
   BetweenSide,
   GameStats,
   PlayerStats,
+  ReplayMoment,
   StatsBetween,
   StatsCircle,
   StatsGames,
@@ -78,6 +80,28 @@ function betweenOf(user: string, other: string): StatsBetween | undefined {
   }
 }
 
+/** Moments of games the fixture tells of: who, against whom, how much, by which card. */
+const TOLD: readonly Pick<ReplayMoment, 'kind' | 'against' | 'amount' | 'card' | 'on'>[] = [
+  { kind: 'BigHit', against: 1, amount: 31, card: 'Craterhoof Behemoth', on: null },
+  { kind: 'Comeback', against: null, amount: 3, card: null, on: null },
+  { kind: 'BoardWipe', against: null, amount: 14, card: 'Blasphemous Act', on: null },
+  { kind: 'End', against: null, amount: 22, card: 'Ghalta, Primal Hunger', on: null },
+  { kind: 'BigDraw', against: null, amount: 9, card: 'Shamanic Revelation', on: null },
+  { kind: 'Knockout', against: 2, amount: 12, card: 'Atraxa, Praetors’ Voice', on: null },
+]
+
+/** The best moments of `user`, who sat first in games they finished with others of the circle. */
+function momentsOf(user: string, stats: PlayerStats): BestMoment[] {
+  const others = WIRE.circle.players.map((one) => one.user).filter((one) => one !== user)
+  return stats.recent.slice(0, TOLD.length).flatMap((game, at) => {
+    const told = TOLD[at]
+    if (told === undefined) return []
+    const names = [user, ...others.slice(0, at === 2 ? 1 : 3)]
+    const moment: ReplayMoment = { ...told, seat: 0, from: 40 + at, to: 42 + at, weight: 90 - at }
+    return [{ game: game.game, date: game.date, names, moment }]
+  })
+}
+
 /** One player as they were after a few games: no style yet, and the numbers of a newcomer. */
 function young(user: string, stats: PlayerStats): PlayerStats {
   const falk = WIRE.players.falk ?? stats
@@ -129,9 +153,18 @@ export function fixtureApi(state: StatsState = 'full'): StatsApi {
               }
             : WIRE.circle,
       ),
+    everybody: async () => {
+      const circle = await calls.circle()
+      const players = circle.players.flatMap((one) => player(one.user, 'people') ?? [])
+      return { circle, players }
+    },
     player: (user, kind = 'people') => {
       const stats = player(user, kind)
       return stats === undefined ? gone() : Promise.resolve(stats)
+    },
+    moments: (user, kind = 'people') => {
+      const stats = player(user, kind)
+      return stats === undefined ? gone() : Promise.resolve({ moments: momentsOf(user, stats) })
     },
     between: (user, other) => {
       const both = betweenOf(user, other)
@@ -142,9 +175,9 @@ export function fixtureApi(state: StatsState = 'full'): StatsApi {
     share: (show) => Promise.resolve({ show }),
   }
   if (state !== 'error' && state !== 'loading') return calls
-  const circle = (): Promise<StatsCircle> =>
+  const circle = (): Promise<never> =>
     state === 'loading'
       ? new Promise(() => undefined)
       : Promise.reject(new StatsError('Could not reach the server.', 0))
-  return { ...calls, circle }
+  return { ...calls, circle, everybody: circle }
 }

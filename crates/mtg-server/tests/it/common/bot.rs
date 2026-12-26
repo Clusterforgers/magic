@@ -187,8 +187,12 @@ impl Bot {
             }
             ServerMessage::Error { code, message, .. } => self.errors.push((code, message)),
             // The roster of a lobby is for people; a bot only waits for its first decision.
-            ServerMessage::Chat { .. }
+            ServerMessage::Chat(_)
             | ServerMessage::Consulted { .. }
+            | ServerMessage::ChatRoom { .. }
+            | ServerMessage::ChatRefused { .. }
+            | ServerMessage::ChatReacted { .. }
+            | ServerMessage::TableReacted { .. }
             | ServerMessage::Lobby { .. }
             | ServerMessage::Stops { .. }
             | ServerMessage::FullControl { .. }
@@ -201,6 +205,8 @@ impl Bot {
             | ServerMessage::Working { .. }
             | ServerMessage::Deciding { .. }
             | ServerMessage::Spectators { .. }
+            | ServerMessage::Watching { .. }
+            | ServerMessage::HandHidden { .. }
             | ServerMessage::DecksRevealed { .. }
             | ServerMessage::DeckPictures { .. }
             | ServerMessage::TakeBackOffer { .. }

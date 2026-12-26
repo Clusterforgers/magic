@@ -14,13 +14,21 @@
               {
                 "ExileHidden": {
                   "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
+                  "sealed": true,
                   "as": "cards"
                 }
               },
+              { "Bind": { "what": { "Target": 0 }, "as": "next" } },
+              { "Let": { "as": "turn", "amount": "TurnNumber" } },
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "End", "whose": { "Target": 0 } } },
-                  "effects": [{ "Move": { "what": { "Bound": "cards" }, "to": "Hand" } }]
+                  "once": false,
+                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
+                  "effects": [{ "Move": { "what": { "Bound": "cards" }, "to": "Hand" } }],
+                  "intervening_if": {
+                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                  }
                 }
               }
             ]

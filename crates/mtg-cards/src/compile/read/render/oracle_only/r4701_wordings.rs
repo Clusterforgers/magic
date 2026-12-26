@@ -4,6 +4,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::sync::LazyLock;
 
 use serde_json::json;
@@ -97,10 +98,9 @@ fn r4701_rather_from_graveyard(ability: &Ability, texts: &mut Vec<String>) {
                 && text.ends_with("from your graveyard.")
         })
         .map(|text| {
-            let text = text.replacen(
+            let text = text.swap_once(
                 "from your graveyard.",
                 &format!("from your graveyard by paying {paid} rather than paying its mana cost."),
-                1,
             );
             format!("{text}{rider}")
         })
@@ -181,7 +181,7 @@ fn r4701_their_next_turn(ability: &Ability, texts: &mut Vec<String>) {
         crate::compile::written_variants(&twin)
             .into_iter()
             .filter(|text| text.matches("draw a card").count() == 1)
-            .map(|text| text.replacen("draw a card", &step, 1)),
+            .map(|text| text.swap_once("draw a card", &step)),
     );
     texts.extend(found);
 }

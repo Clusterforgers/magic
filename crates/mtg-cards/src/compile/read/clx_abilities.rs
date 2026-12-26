@@ -9,7 +9,7 @@ use super::clx_text::{Place, Said};
 use super::clx_toward::{Script, Stood};
 
 /// The card types an event's object may be called by.
-fn nouns_of(sel: &[Value]) -> Vec<String> {
+pub(super) fn nouns_of(sel: &[Value]) -> Vec<String> {
     let mut nouns = Vec::new();
     for item in sel {
         if let Some(kind) = item.get("Type").or_else(|| item.get("Subtype")) {
@@ -17,6 +17,12 @@ fn nouns_of(sel: &[Value]) -> Vec<String> {
         }
         if item == "Token" {
             nouns.push("token".to_owned());
+        }
+        // "~ or another Dinosaur you control": whichever it was, the print goes on as of the other.
+        if let [first, other] = list(item, "AnyOf")
+            && first == "This"
+        {
+            nouns.extend(nouns_of(&super::clz_together::parts(other)));
         }
     }
     // Of what only its kind is asked the print goes on as of a creature: "a Vampire ... that creature".
@@ -26,6 +32,16 @@ fn nouns_of(sel: &[Value]) -> Vec<String> {
         nouns.push("creature".to_owned());
     }
     nouns
+}
+
+/// What the statement before its condition is about: the thing the source is attached to, else the source.
+fn said_first(rest: &Value) -> Said {
+    let mut said = this();
+    if rest["affected"] == "Attached" {
+        said.now = vec![json!("Attached")];
+        said.nouns = vec!["creature".to_owned(), "permanent".to_owned()];
+    }
+    said
 }
 
 /// The nouns that fit whichever of two events happened, when both name the same things.
@@ -57,29 +73,55 @@ impl Script<'_> {
             }
             "Triggered" => self.triggered(body, place),
             "Activated" | "Loyalty" => self.framed(kind, body, &[], place, None),
-            "Replacement" => self.as_enters(body, place),
+            "Replacement" => {
+                let mut found = self.as_enters(body, place);
+                found.extend(self.chooses_a_word(body, place));
+                found.extend(self.asks_a_number(body, place));
+                found.extend(self.devours(body, place));
+                found
+            }
             "AltCast" => self.cast_otherwise(body, place),
+            "CastOnly" => self.casts_only(body, place),
+            "OpeningReveal" => self.shown_at_the_start(body, place),
             _ => Vec::new(),
         };
+        if !matches!(kind, "Static" | "Rule" | "Replacement" | "CostModifier") {
+            found.extend(self.worded("ability", ability, place));
+        }
+        if kind == "Activated" {
+            found.extend(self.exhausts(body, place));
+            if found.is_empty() {
+                found.extend(self.activated(body, place));
+            }
+        }
         if matches!(kind, "Static" | "Rule" | "Replacement" | "CostModifier") {
             found.extend(self.whole_leaf(ability, place));
+            found.extend(self.stated(kind, body, place));
             if kind == "Static" {
                 found.extend(self.sized(body, place));
+                found.extend(self.one_side(body, place));
                 found.extend(self.static_changes(body, place));
                 found.extend(self.becomes(body, place));
                 if found.is_empty() {
                     found.extend(self.static_named(body, place));
                 }
+                if found.is_empty() {
+                    found.extend(self.while_each_is(body, place));
+                }
             }
             if kind == "Replacement" {
                 found.extend(self.enters_as_a_copy(body, place));
                 found.extend(self.damage_changed(body, place));
+                found.extend(self.exiles_each(body, place));
             }
             if kind == "Rule" {
                 found.extend(self.permits(body, false, place));
+                found.extend(self.rule_while(body, place));
+                found.extend(self.mana_made(body, place));
             }
             if kind == "CostModifier" {
                 found.extend(self.costs_less(body, place));
+                found.extend(self.equips_for_less(body, place));
                 if found.is_empty() {
                     found.extend(self.more_costs(body, place));
                 }
@@ -103,7 +145,9 @@ impl Script<'_> {
         };
         let same = size.get("power").is_some_and(Value::is_object)
             && size.get("power") == size.get("toughness")
-            && (*of != json!("This") || fields.get("defining") == Some(&json!(true)));
+            && (*of != json!("This")
+                || fields.get("defining") == Some(&json!(true))
+                || self.in_quotes(place));
         if !same {
             return Vec::new();
         }
@@ -118,6 +162,8 @@ impl Script<'_> {
 
     /// The targets and steps of an ability, every one said.
     pub(super) fn body(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let paired = super::czb_each::paired(body);
+        let body = paired.as_ref().unwrap_or(body);
         let targets = list(body, "targets");
         let script = self.with_targets(targets);
         let mut found = Vec::new();
@@ -134,7 +180,12 @@ impl Script<'_> {
                         script.lit(on, "and")
                     };
                     let all = on.map_or_else(Vec::new, |on| script.target(at, &on));
-                    next.extend(all.into_iter().map(|(on, _)| on));
+                    next.extend(all.into_iter().map(|(mut on, _)| {
+                        if let Some(said) = on.said.last_mut() {
+                            super::cza_steps::called_chosen(said);
+                        }
+                        on
+                    }));
                 }
                 starts.extend(
                     next.iter()
@@ -147,8 +198,8 @@ impl Script<'_> {
             .iter()
             .flat_map(|start| script.steps(list(body, "effects"), start));
         for on in steps.collect::<Vec<_>>() {
-            let all =
-                (0..targets.len()).all(|at| on.find(&json!({ "Target": at }), true).is_some());
+            let aimed = on.aims();
+            let all = (0..targets.len()).all(|at| aimed.contains(&json!({ "Target": at })));
             if all && on.owed.is_empty() {
                 found.extend(script.settled(&on));
             }
@@ -164,6 +215,12 @@ impl Script<'_> {
                 head.pop();
             }
             let mut after = self.follow(&head, stood, place, false);
+            // "{T}, Unattach Shuriken": the Equipment that gives the ability, not the creature that has it.
+            if let Some(at) = head.windows(2).position(|pair| pair == ["unattach", "~"]) {
+                let mut head = head.clone();
+                "~~".clone_into(&mut head[at + 1]);
+                after.extend(self.follow(&head, stood, place, false));
+            }
             if let Some(head) = super::clx_events::either_when(&head) {
                 after.extend(self.follow(&head, stood, place, false));
             }
@@ -180,7 +237,8 @@ impl Script<'_> {
     }
 
     /// The words around the steps from the other writers, then the steps.
-    fn framed(
+    #[expect(clippy::too_many_lines, reason = "one case after the other")]
+    pub(super) fn framed(
         &self,
         kind: &str,
         body: &Value,
@@ -225,12 +283,28 @@ impl Script<'_> {
         for (mut on, tail, told) in heads {
             on.said.clear();
             on = on.saying(this());
+            let alone = |said: &Said| said.player || said.is(&json!("This"), false);
+            if named.iter().all(alone) && (told || body.get("if").is_some()) {
+                on = self.host_said(place.at, on);
+            }
+            if let Some(zone) = super::cza_names::event_zone(&body["when"]) {
+                on.zones.push((json!("Triggering"), zone.to_owned()));
+            }
             if ["DealsDamage", "IsDealtDamage"].iter().any(|kind| {
                 let when = &body["when"];
                 when.get(kind).is_some() || when["Batch"].get(kind).is_some()
             }) {
                 on.lets
                     .push((super::clx_amounts::HURT.to_owned(), json!("Triggering")));
+            }
+            if body["when"]["Discarded"]["by"] == "You"
+                || body["when"]["Batch"]["Discarded"]["by"] == "You"
+            {
+                on.lets
+                    .push((super::czb_small::THREW.to_owned(), json!(true)));
+            }
+            if let Some(source) = super::czb_linked::a_source(&body["when"]) {
+                on = on.saying(source);
             }
             for words in super::clz_amounts::event_amount(&body["when"]).unwrap_or_default() {
                 on.lets
@@ -251,11 +325,15 @@ impl Script<'_> {
             if let Some(owner) = moved {
                 on = on.owned(&json!("Triggering"), Some(owner));
             }
-            // A card in its owner's graveyard is yours.
+            on = super::cza_names::discarded(on, body);
+            // A card that triggers in its owner's graveyard is yours; one that died may be another player's (CR 603.3a).
             let when = &body["when"]["ZoneChange"];
             let died = when["what"] == json!(["This"]) && when["to"] == "Graveyard";
-            if body.get("from") == Some(&json!("Graveyard")) || died {
+            let lies = body.get("from") == Some(&json!("Graveyard"));
+            if lies {
                 on = on.owned(&json!("This"), Some(&json!("You")));
+            }
+            if lies || died {
                 on.zones.push((json!("This"), "Graveyard".to_owned()));
             }
             let starts = match condition.filter(|_| !told) {
@@ -271,6 +349,7 @@ impl Script<'_> {
                 }
             };
             for on in starts {
+                let on = self.chooses_their_opponent(body, &on).unwrap_or(on);
                 for on in self.body(body, &on) {
                     for on in self.follow(&tail, &stood, &on, false) {
                         found.extend(limit.map_or(Some(on.clone()), |words| self.lit(&on, words)));
@@ -283,7 +362,7 @@ impl Script<'_> {
 
     /// A triggered ability, its own "if" worded here or with the event by the other writers.
     fn triggered(&self, body: &Value, place: &Place) -> Vec<Place> {
-        let named = Self::event(&body["when"]);
+        let named = super::cza_events::named(&body["when"], Self::event(&body["when"]));
         let mut found = Vec::new();
         // The condition is asked again as the ability resolves, so its first step need not.
         let asked = match list(body, "effects") {
@@ -453,7 +532,7 @@ impl Script<'_> {
             now,
             was: Vec::new(),
             nouns,
-            many: matches!(kind, "GroupAttacks" | "Batch"),
+            many: matches!(kind, "GroupAttacks" | "GroupAttacksAt" | "Batch"),
             player: false,
         };
         let opponents = what.iter().any(|item| {
@@ -571,7 +650,7 @@ impl Script<'_> {
     }
 
     /// The condition of a rule, before or after the rest of it as the other writers word that.
-    fn as_long_as(&self, kind: &str, body: &Value, place: &Place) -> Vec<Place> {
+    pub(super) fn as_long_as(&self, kind: &str, body: &Value, place: &Place) -> Vec<Place> {
         let mut found = Vec::new();
         let Some(condition) = body.get("condition") else {
             return found;
@@ -582,6 +661,7 @@ impl Script<'_> {
         }
         let changes = |place: &Place| -> Vec<Place> {
             let mut found = self.whole_leaf(&json!({ kind: rest }), place);
+            found.extend(self.stated(kind, &rest, place));
             match kind {
                 "Static" => {
                     found.extend(self.static_changes(&rest, place));
@@ -590,7 +670,10 @@ impl Script<'_> {
                         found.extend(self.static_named(&rest, place));
                     }
                 }
-                "Replacement" => found.extend(self.damage_changed(&rest, place)),
+                "Replacement" => {
+                    found.extend(self.damage_changed(&rest, place));
+                    found.extend(self.exiles_each(&rest, place));
+                }
                 "Rule" => found.extend(self.permits(&rest, false, place)),
                 "CostModifier" => {
                     found.extend(self.costs_less(&rest, place));
@@ -626,6 +709,9 @@ impl Script<'_> {
                 found.extend(changes(place).iter().filter_map(|on| self.lit(on, words)));
             }
         }
+        for on in self.in_your_turn(condition, &here) {
+            found.extend(changes(&on));
+        }
         if let Some(on) = self.lit(&here, "if") {
             for on in self.condition(condition, &on) {
                 if let Some(on) = self.lit(&on, ",") {
@@ -642,7 +728,7 @@ impl Script<'_> {
         }
         for mut on in changes(place) {
             if on.said.is_empty() {
-                on = on.saying(this());
+                on = on.saying(said_first(&rest));
             }
             for words in ["as long as", "if"] {
                 if let Some(on) = self.lit(&on, words) {

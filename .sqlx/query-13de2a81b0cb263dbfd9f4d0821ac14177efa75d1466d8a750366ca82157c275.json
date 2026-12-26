@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM users WHERE id = $1) AS \"there!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "there!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "13de2a81b0cb263dbfd9f4d0821ac14177efa75d1466d8a750366ca82157c275"
+}

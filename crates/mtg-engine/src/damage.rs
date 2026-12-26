@@ -127,6 +127,22 @@ pub(crate) fn lethal_for_excess(state: &GameState, id: ObjectId, deathtouch: boo
     lethal
 }
 
+/// How much of `amount` damage from `source` to the object is beyond lethal (CR 120.10): none for an object that has no
+/// lethal damage, and none of the damage protection prevents, which is not dealt.
+pub(crate) fn beyond_lethal(
+    state: &GameState,
+    (source, deathtouch): (ObjectId, bool),
+    id: ObjectId,
+    (amount, unpreventable): (u32, bool),
+) -> u32 {
+    let prevented = !unpreventable
+        && crate::replace::protection_of(state, source, DamageTarget::Object(id)).is_some();
+    match lethal_for_excess(state, id, deathtouch) {
+        Some(lethal) if !prevented => amount.saturating_sub(lethal),
+        _ => 0,
+    }
+}
+
 /// What an attacker's damage amounts to in one step: dealt as it stands or waiting for its controller's division.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Division {
@@ -160,11 +176,68 @@ pub(crate) fn division(
     attacker: &Attacker,
     power: u32,
     rules: DamageRules,
+    pass: DamagePass,
 ) -> Division {
-    if let Some(options) = crate::r109_combat_damage::r109_options(state, attacker, power, rules) {
+    if let Some(options) =
+        crate::r109_combat_damage::r109_options(state, attacker, power, rules, pass)
+    {
         return crate::r109_combat_damage::r109_division(attacker, options);
     }
-    usual_division(state, attacker, power, rules)
+    usual_division(state, attacker, power, rules, pass)
+}
+
+/// What `attacker` must assign to `blocker` for lethal damage: what is lethal less the damage the other attackers it
+/// blocks assign to it in the same step (CR 702.19b). Of those not divided yet, an attacker it alone blocks counts; one
+/// with trample that is declared later does not, since this division comes before its own.
+pub(crate) fn lethal_left(
+    state: &GameState,
+    attacker: &Attacker,
+    blocker: ObjectId,
+    deathtouch: bool,
+    pass: DamagePass,
+) -> u32 {
+    let mut left = lethal_damage(state, blocker, deathtouch);
+    let mut earlier = true;
+    let mut waiting = Vec::new();
+    for other in state.combat().attackers() {
+        if other.object() == attacker.object() {
+            earlier = false;
+            continue;
+        }
+        if !other.blockers().contains(&blocker) {
+            continue;
+        }
+        let rules = keywords::damage_rules(state, other.object());
+        let share = match &other.assignment {
+            Some(recorded) => recorded
+                .iter()
+                .filter(|(given, _)| *given == blocker)
+                .fold(0u32, |sum, (_, n)| sum.saturating_add(*n)),
+            None if other.blockers().len() > 1 => 0,
+            None => strike_power(state, other.object(), pass).unwrap_or(0),
+        };
+        if other.assignment.is_none() && rules.trample {
+            if earlier {
+                waiting.push((share, rules.deathtouch));
+            }
+            continue;
+        }
+        left = less(left, share, rules.deathtouch);
+    }
+    // An earlier attacker with trample gives all its damage to its only blocker unless it has a choice, asked before.
+    for (share, deadly) in waiting {
+        left = less(left, share, deadly);
+    }
+    left
+}
+
+/// What is left of lethal damage `left` once `share` is assigned as well: nothing after any from deathtouch (CR 702.2c).
+const fn less(left: u32, share: u32, deathtouch: bool) -> u32 {
+    if deathtouch && share > 0 {
+        0
+    } else {
+        left.saturating_sub(share)
+    }
 }
 
 /// The division of `division` under the rules of combat damage alone, without a rule that widens the recipients.
@@ -173,6 +246,7 @@ pub(crate) fn usual_division(
     attacker: &Attacker,
     power: u32,
     rules: DamageRules,
+    pass: DamagePass,
 ) -> Division {
     let defender = defender_of(attacker);
     if !attacker.blocked() {
@@ -222,7 +296,7 @@ pub(crate) fn usual_division(
         excess: defender.filter(|_| rules.trample),
         lethal: blockers
             .iter()
-            .map(|blocker| lethal_damage(state, *blocker, rules.deathtouch))
+            .map(|blocker| lethal_left(state, attacker, *blocker, rules.deathtouch, pass))
             .collect(),
         // The defending player who divides the damage for a banding blocker (CR 702.22j) has no such choice to make.
         unblocked: unblocked
@@ -285,7 +359,7 @@ pub(crate) fn pending_assignment(
     let attacker_division = state.combat().attackers().iter().find_map(|attacker| {
         let power = strike_power(state, attacker.object(), pass)?;
         let rules = keywords::damage_rules(state, attacker.object());
-        match division(state, attacker, power, rules) {
+        match division(state, attacker, power, rules, pass) {
             Division::Choose(options) => {
                 // The defending player divides it for a banding blocker (CR 702.22j).
                 let divider = banding::divides_attacker(state, attacker)
@@ -296,15 +370,13 @@ pub(crate) fn pending_assignment(
             Division::Fixed(_) => None,
         }
     });
-    attacker_division.or_else(|| banded_blocker_division(state, pass))
+    attacker_division.or_else(|| blocker_division(state, pass))
 }
 
-/// The first blocker of several attackers whose damage the active player divides in `pass`, because one of the attackers
-/// bands (CR 702.22k), and the choice it gives: the attackers it blocks take the place of blockers.
-fn banded_blocker_division(
-    state: &GameState,
-    pass: DamagePass,
-) -> Option<(PlayerId, DamageOptions)> {
+/// The first blocker of several attackers whose damage is to be divided in `pass`, and the choice it gives: the attackers
+/// it blocks take the place of blockers. Its controller divides it as they like (CR 510.1d), the active player when one of
+/// the attackers bands (CR 702.22k).
+fn blocker_division(state: &GameState, pass: DamagePass) -> Option<(PlayerId, DamageOptions)> {
     let mut blocked: Vec<(ObjectId, Vec<ObjectId>)> = Vec::new();
     for attacker in state.combat().attackers() {
         for blocker in attacker.blockers() {
@@ -318,7 +390,9 @@ fn banded_blocker_division(
         if attackers.len() < 2 || state.combat().blocker_assignment(blocker).is_some() {
             return None;
         }
-        let divider = banding::divides_blocker(state, &attackers)?;
+        let divider = banding::divides_blocker(state, &attackers)
+            .or_else(|| controller_of(state, blocker))
+            .filter(|divider| state.is_alive(*divider))?;
         let power = strike_power(state, blocker, pass).filter(|power| *power > 0)?;
         let deathtouch = keywords::damage_rules(state, blocker).deathtouch;
         let lethal = attackers
@@ -538,7 +612,7 @@ pub(crate) fn damage_events(state: &GameState, pass: DamagePass) -> Vec<Event> {
     for attacker in state.combat().attackers() {
         if let Some(power) = strike_power(state, attacker.object(), pass) {
             let rules = keywords::damage_rules(state, attacker.object());
-            let shares = match division(state, attacker, power, rules) {
+            let shares = match division(state, attacker, power, rules, pass) {
                 Division::Fixed(shares) => shares,
                 Division::Choose(options) => default_shares(&options),
             };

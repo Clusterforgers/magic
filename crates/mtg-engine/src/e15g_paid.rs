@@ -1,5 +1,6 @@
 //! Paying to end an effect: "You may pay {W} to end this effect." Ending it is a special action of the effect's
-//! controller (CR 116.2c): any time they have priority, it does not use the stack, and the effect ends at once.
+//! controller (CR 116.2c): any time they have priority, it does not use the stack, and the effect ends at once. Calling a
+//! delayed trigger off by paying before its event (`Rule::PayToCallOff`) is offered and answered the same way.
 
 use mtg_cards::modify::Duration;
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
@@ -10,6 +11,7 @@ use crate::effects::{ContinuousEffect, Selector};
 use crate::events::Event;
 use crate::mana::{ManaOption, ManaPool, can_afford};
 use crate::mana_takes::for_card;
+use crate::rules::{Rule, RuleEffect};
 use crate::spend::Spend;
 use crate::state::GameState;
 
@@ -80,17 +82,49 @@ pub(crate) fn endable(
             });
         }
     }
+    found.extend(state.rule_effects.iter().filter_map(|rule| {
+        let (object, cost) = calls_off(rule).filter(|_| rule.controller == player)?;
+        let sources = for_card(state, sources, object);
+        let spend = Spend::other().r111_by(state, player);
+        can_afford(cost, pool, &sources, life, &spend).then(|| PaidEnd {
+            effect: rule.id,
+            object,
+            cost: cost.clone(),
+        })
+    }));
     found
+}
+
+/// The card whose trigger the rule lets its controller call off, and the price.
+fn calls_off(rule: &RuleEffect) -> Option<(ObjectId, &ManaCost)> {
+    match &rule.rule {
+        Rule::PayToCallOff { cost, .. } => Some((rule.source?.id, cost)),
+        _ => None,
+    }
 }
 
 /// The price and the object of the effect `id` names, while it lasts until paid.
 pub(crate) fn offer(state: &GameState, id: EffectId) -> Option<(ObjectId, ManaCost)> {
+    if let Some(rule) = state.rule_effects.iter().find(|rule| rule.id == id) {
+        return calls_off(rule).map(|(object, cost)| (object, cost.clone()));
+    }
     let effect = state.effects.iter().find(|effect| effect.id == id)?;
     Some((named(state, effect)?, price(effect)?.clone()))
 }
 
 /// The events of ending the effect `id` for `player`: every part of it expires. None when it is not theirs to end.
 pub(crate) fn events(state: &GameState, player: PlayerId, id: EffectId) -> Option<Vec<Event>> {
+    if let Some(rule) = state.rule_effects.iter().find(|rule| rule.id == id) {
+        let Rule::PayToCallOff { trigger, .. } = rule.rule else {
+            return None;
+        };
+        return (rule.controller == player).then(|| {
+            vec![
+                Event::DelayedTriggerExpired { id: trigger },
+                Event::RuleExpired { id },
+            ]
+        });
+    }
     let effect = state.effects.iter().find(|effect| effect.id == id)?;
     price(effect).filter(|_| effect.controller == player)?;
     Some(

@@ -17,7 +17,7 @@
                   "from": {
                     "Each": [
                       { "Is": { "Bound": "milled" } },
-                      { "In": "Graveyard" },
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
                       { "Type": "Enchantment" }
                     ]
                   },
@@ -256,7 +256,12 @@
                 }
               },
               { "Exile": { "what": "This", "as": "exiled" } },
-              { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "under": "You" } }
+                }
+              }
             ]
           }
         },

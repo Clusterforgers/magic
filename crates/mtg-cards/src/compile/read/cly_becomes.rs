@@ -67,6 +67,16 @@ fn named(change: &Value) -> Vec<&str> {
     list.iter().filter_map(Value::as_str).collect()
 }
 
+/// The ways a copy is given its own name.
+fn names_it(name: &Value) -> Vec<String> {
+    let name = name.as_str().map(|name| words_of(name).join(" "));
+    name.map_or_else(Vec::new, |name| {
+        ["its", "his", "her", "their"]
+            .map(|whose| format!("{whose} name is {name}"))
+            .to_vec()
+    })
+}
+
 impl Script<'_> {
     /// The places after the changes of a body when one of them is what the thing becomes. `time` is how long they last.
     pub(super) fn becomes(&self, body: &Value, place: &Place) -> Vec<Place> {
@@ -327,6 +337,15 @@ impl Script<'_> {
                         })
                         .collect()
                 }
+                (Some("AddAllCreatureTypes"), _) => ["is", "are"]
+                    .iter()
+                    .flat_map(|is| {
+                        ["all creature types", "every creature type"]
+                            .map(|types| format!("{is} {types}"))
+                    })
+                    .collect(),
+                // "Except its name is ~": of a copy alone, before the pronoun or without one.
+                (None, Some(("SetName", name))) => names_it(name),
                 (Some("CantBlock"), _) => vec!["can't block".to_owned()],
                 (Some("CantAttack"), _) => vec!["can't attack".to_owned()],
                 (Some("CantBeBlocked"), _) => vec!["can't be blocked".to_owned()],

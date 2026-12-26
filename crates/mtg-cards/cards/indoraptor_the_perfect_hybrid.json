@@ -1,7 +1,7 @@
 {
   "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5",
   "name": "Indoraptor, the Perfect Hybrid",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Indoraptor, the Perfect Hybrid",
@@ -17,9 +17,27 @@
         },
         { "Keyword": "Menace" },
         {
-          "Manual": {
-            "reason": "you apply this triggered ability by hand",
-            "span": { "start": 130, "end": 322 }
+          "Triggered": {
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "This" } } },
+            "effects": [
+              { "ChooseAtRandom": { "from": "Opponents", "as": "opp" } },
+              {
+                "Pay": {
+                  "who": { "Bound": "opp" },
+                  "cost": [
+                    { "Sacrifice": { "filter": [{ "Type": "Creature" }, { "Not": "Token" }] } }
+                  ],
+                  "unpaid": [
+                    {
+                      "DealDamage": {
+                        "to": { "Bound": "opp" },
+                        "amount": { "Stat": { "of": "This", "stat": "Power" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

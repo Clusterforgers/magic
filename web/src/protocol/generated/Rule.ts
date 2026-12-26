@@ -2,8 +2,10 @@
 import type { AttackTarget } from "./AttackTarget";
 import type { AttackTax } from "./AttackTax";
 import type { BlockTax } from "./BlockTax";
+import type { Color } from "./Color";
 import type { CounterKind } from "./CounterKind";
 import type { DamageShield } from "./DamageShield";
+import type { DelayedId } from "./DelayedId";
 import type { LaterArrivals } from "./LaterArrivals";
 import type { ManaCost } from "./ManaCost";
 import type { ManaType } from "./ManaType";
@@ -111,9 +113,13 @@ who: Array<PlayerId>, } } | { "CantBeCountered": Array<ObjectRef> } | { "EntersW
  */
 spell: ObjectRef, 
 /**
- * The additional +1/+1 counters it enters with.
+ * The additional counters it enters with.
  */
 counters: number, 
+/**
+ * The kind of those counters.
+ */
+counter?: CounterKind, 
 /**
  * The keyword the permanent gains.
  */
@@ -125,7 +131,7 @@ this_turn: boolean,
 /**
  * The keyword lasts until the next turn of the player who spent the mana.
  */
-until_your_next_turn?: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
+until_your_next_turn?: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "DamageStaysOn": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
 /**
  * The players.
  */
@@ -297,7 +303,11 @@ spells: unknown,
 /**
  * With `spells`, the permanents whose abilities it is also for.
  */
-abilities: unknown, } } | { "RevealTop": Array<PlayerId> } | { "RevealHand": Array<PlayerId> } | { "R119PlaysRevealed": Array<ObjectRef> } | { "ControlSearches": Array<PlayerId> } | { "ExileFound": Array<PlayerId> } | { "NoMaxHandSize": Array<PlayerId> } | { "LoyaltyTwice": Array<PlayerId> } | { "P158LoyaltyTwiceThis": ObjectRef } | { "R6600LoyaltyOnceMore": Array<PlayerId> } | { "R6600AdaptsFresh": Array<ObjectRef> } | { "R6603LoyaltyAgain": { 
+abilities: unknown, 
+/**
+ * Only for the abilities the permanents have of other objects.
+ */
+given?: boolean, } } | { "RevealTop": Array<PlayerId> } | { "RevealHand": Array<PlayerId> } | { "R119PlaysRevealed": Array<ObjectRef> } | { "ControlSearches": Array<PlayerId> } | { "ExileFound": Array<PlayerId> } | { "NoMaxHandSize": Array<PlayerId> } | { "LoyaltyTwice": Array<PlayerId> } | { "P158LoyaltyTwiceThis": ObjectRef } | { "R6600LoyaltyOnceMore": Array<PlayerId> } | { "R6600AdaptsFresh": Array<ObjectRef> } | { "R6603LoyaltyAgain": { 
 /**
  * The planeswalker.
  */
@@ -337,7 +347,15 @@ effects: unknown,
 /**
  * The object or player the spell that began the rule targeted, as it was then (CR 611.2c).
  */
-fixed: Array<Target>, } } | { "PayToIgnoreBy": { 
+fixed: Array<Target>, } } | { "PayToCallOff": { 
+/**
+ * What it costs.
+ */
+cost: ManaCost, 
+/**
+ * The trigger called off.
+ */
+trigger: DelayedId, } } | { "PayToIgnoreBy": { 
 /**
  * Who may pay.
  */
@@ -578,7 +596,19 @@ by: unknown,
  * The players a draw shield covers, fixed as it began ("if target player would draw a card"); empty when its
  * event names them.
  */
-players?: Array<PlayerId>, } } | "GraveyardCardsUntargetable" | "DamageAsWither" | "ManaBurn" | { "AttackAsThoughHasteAt": Array<PlayerId> } | { "CantLoseGame": { 
+players?: Array<PlayerId>, } } | "GraveyardCardsUntargetable" | "DamageAsWither" | "ManaBurn" | { "AttackAsThoughHasteAt": Array<PlayerId> } | { "Clread24SpendColorAs": { 
+/**
+ * The players.
+ */
+players: Array<PlayerId>, 
+/**
+ * The color of the mana.
+ */
+mana: Color, 
+/**
+ * The color it may be spent as; any color when absent.
+ */
+as_color: Color | null, } } | { "CantLoseGame": { 
 /**
  * The players who can't lose.
  */
@@ -606,15 +636,7 @@ who: Array<PlayerId>,
 /**
  * The ventures each turn.
  */
-per_turn: number, } } | { "DevotionIncreased": { 
-/**
- * Whose devotion.
- */
-who: Array<PlayerId>, 
-/**
- * By how much.
- */
-by: number, } } | { "Cant": { 
+per_turn: number, } } | { "Cant": { 
 /**
  * The players and objects it is about.
  */

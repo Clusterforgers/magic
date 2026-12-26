@@ -12,59 +12,25 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
-              {
-                "CreateToken": {
-                  "token": {
-                    "Custom": {
-                      "name": "Lander",
-                      "types": ["Artifact"],
-                      "subtypes": ["Lander"],
-                      "abilities": [
-                        {
-                          "Activated": {
-                            "cost": [{ "Mana": "{2}" }, "Tap", "SacrificeSelf"],
-                            "effects": [
-                              {
-                                "Search": {
-                                  "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
-                                  "as": "land"
-                                }
-                              },
-                              {
-                                "Move": {
-                                  "what": { "Bound": "land" },
-                                  "to": { "Battlefield": { "tapped": true } }
-                                }
-                              },
-                              { "Shuffle": {} }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  "as": "token"
-                }
-              },
+              { "CreateToken": { "token": { "Named": "lander" }, "as": "token" } },
+              { "Bind": { "what": "You", "as": "next" } },
+              { "Let": { "as": "turn", "amount": "TurnNumber" } },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+                  "when": { "StepBegins": { "step": "End", "whose": "You" } },
+                  "once": false,
+                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
                   "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                        "this_turn": true,
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "filter": [{ "Is": { "Bound": "token" } }],
-                              "count": { "Count": [{ "Is": { "Bound": "token" } }] }
-                            }
-                          }
-                        ]
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "token" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "token" } }] }
                       }
                     }
-                  ]
+                  ],
+                  "intervening_if": {
+                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                  }
                 }
               }
             ]

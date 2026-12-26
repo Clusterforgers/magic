@@ -70,29 +70,44 @@ fn the_turns_shield_over_entering_creatures_reads_back(
 }
 
 /// Arlinn's faces with the +1 ability made of `plus`.
-fn arlinn(plus: &str) -> String {
+fn arlinn(plus: &str, creature: &str) -> String {
     let wolves = r#"{"Loyalty":{"cost":{"Minus":3},"effects":[{"CreateToken":{"token":{"Custom":{"name":"Wolf","colors":["Green"],"types":["Creature"],"subtypes":["Wolf"],"power":2,"toughness":2}},"count":2}}]}}"#;
-    let back = r#"{"abilities":[{"Keyword":"Nightbound"},{"Loyalty":{"cost":{"Plus":2},"effects":[{"AddMana":{"mana":{"Fixed":["Red","Green"]}}}]}},{"Loyalty":{"cost":"Zero","effects":[{"Continuous":{"affected":"This","mods":[{"SetPT":{"power":5,"toughness":5}},{"SetCreatureTypes":["Werewolf"]},{"AddType":"Creature"},{"AddKeyword":"Trample"},{"AddKeyword":"Indestructible"},{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]}}]}"#;
+    let back = format!(
+        r#"{{"abilities":[{{"Keyword":"Nightbound"}},{{"Loyalty":{{"cost":{{"Plus":2}},"effects":[{{"AddMana":{{"mana":{{"Fixed":["Red","Green"]}}}}}}]}}}},{{"Loyalty":{{"cost":"Zero","effects":[{{"Continuous":{{"affected":"This","mods":[{{"SetPT":{{"power":5,"toughness":5}}}},{{"SetCreatureTypes":["Werewolf"]}},{creature},{{"AddKeyword":"Trample"}},{{"AddKeyword":"Indestructible"}},{{"AddKeyword":"Haste"}}],"duration":"UntilEndOfTurn"}}}}]}}}}]}}"#
+    );
     format!(
         r#"{{"faces":[{{"abilities":[{{"Keyword":"Daybound"}},{{"Loyalty":{{"cost":{{"Plus":1}},"effects":{plus}}}}},{wolves}]}},{back}]}}"#
     )
 }
 
 const FLASH: &str = r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Creature"}],"flash":true}},"duration":"UntilYourNextTurn"}}"#;
+/// Arlinn becomes a creature and is no planeswalker meanwhile (CR 205.1a).
+const CREATURE: &str = r#"{"SetTypes":["Creature"]}"#;
+
+/// Arlinn's first ability as printed.
+fn printed_plus() -> String {
+    format!(
+        "[{FLASH},{}]",
+        shield("You", "+1/+1", 1, "UntilYourNextTurn")[1..].trim_end_matches(']')
+    )
+}
+
 const SORCERY_FLASH: &str = r#"{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Sorcery"}],"flash":true}},"duration":"UntilYourNextTurn"}}"#;
 
 #[rstest]
-#[case::as_printed(format!("[{FLASH},{}]", &shield("You", "+1/+1", 1, "UntilYourNextTurn")[1..].trim_end_matches(']')), true)]
-#[case::shield_for_the_turn_only(format!("[{FLASH},{}]", &shield("You", "+1/+1", 1, "UntilEndOfTurn")[1..].trim_end_matches(']')), false)]
-#[case::sorcery_spells(format!("[{SORCERY_FLASH},{}]", &shield("You", "+1/+1", 1, "UntilYourNextTurn")[1..].trim_end_matches(']')), false)]
-#[case::no_shield(format!("[{FLASH}]"), false)]
+#[case::as_printed(printed_plus(), CREATURE, true)]
+#[case::shield_for_the_turn_only(format!("[{FLASH},{}]", &shield("You", "+1/+1", 1, "UntilEndOfTurn")[1..].trim_end_matches(']')), CREATURE, false)]
+#[case::sorcery_spells(format!("[{SORCERY_FLASH},{}]", &shield("You", "+1/+1", 1, "UntilYourNextTurn")[1..].trim_end_matches(']')), CREATURE, false)]
+#[case::no_shield(format!("[{FLASH}]"), CREATURE, false)]
+#[case::a_planeswalker_still(printed_plus(), r#"{"AddType":"Creature"}"#, false)]
 fn flash_and_entering_counters_until_your_next_turn_read_back_as_one_sentence(
     #[case] plus: String,
+    #[case] creature: &str,
     #[case] reads: bool,
 ) {
     let found = verdict(
         "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
-        &arlinn(&plus),
+        &arlinn(&plus, creature),
     );
     assert_eq!(found == Verdict::Accepted, reads, "{found:?}");
 }

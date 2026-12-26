@@ -451,6 +451,10 @@ impl BlockOptions {
             let fits = self.most.is_none_or(|most| blocking + needed <= most);
             return fits && free + 1 >= needed;
         }
+        // One that may block another attacker beside those it blocks gives nothing up.
+        if self.has_room(option, attacker, blocks) {
+            return true;
+        }
         // Moving a creature that blocks only because it must, the only blocker of an attacker that must be blocked, one
         // of the two an attacker that must be blocked by two or more needs, or the only blocker of the kind an attacker
         // must be blocked by trades one requirement for another.
@@ -553,8 +557,7 @@ impl BlockOptions {
                 continue;
             }
             let free = self.blockers.iter().find(|option| {
-                option.can_block.contains(attacker)
-                    && !blocks.iter().any(|(blocker, _)| *blocker == option.object)
+                option.can_block.contains(attacker) && self.has_room(option, *attacker, blocks)
             });
             if let Some(option) = free {
                 blocks.push((option.object, *attacker));

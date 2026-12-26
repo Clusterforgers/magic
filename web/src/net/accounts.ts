@@ -22,6 +22,7 @@ import type {
 import type { Fetch } from './api'
 import { isCount, isListOf, isRecord, isText } from './check'
 import { isGameResult } from './parse'
+import { isGameOrigin } from './parseLobbies'
 
 // A `Record` over every code, so a code added in Rust (and so to the generated union) stops this file compiling.
 const AUTH_CODES: Record<AuthErrorCode, true> = {
@@ -164,6 +165,7 @@ function readGame(item: unknown): MyGame | null {
   if (item.reason !== null && !isText(item.reason)) return null
   if (item.team !== undefined && !isCount(item.team)) return null
   if (item.deck !== undefined && !isText(item.deck)) return null
+  if (item.replay !== undefined && typeof item.replay !== 'boolean') return null
   const others: MyGameSeat[] = []
   for (const entry of item.others) {
     const seat = readSeat(entry)
@@ -181,6 +183,8 @@ function readGame(item: unknown): MyGame | null {
     reason: item.reason,
     ...(isCount(item.team) ? { team: item.team } : {}),
     ...(isText(item.deck) ? { deck: item.deck } : {}),
+    ...(item.replay === true ? { replay: true } : {}),
+    ...(isGameOrigin(item.from) ? { from: item.from } : {}),
   }
 }
 

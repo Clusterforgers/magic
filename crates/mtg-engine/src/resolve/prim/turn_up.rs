@@ -1,12 +1,14 @@
 //! `Effect::TurnFaceUp`: face-down permanents are turned face up by an effect (CR 702.37e, 708.8).
 
 use mtg_cards::effect::Effect;
+use mtg_cards::modify::Modification;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::wrong_effect;
 use crate::characteristics::controller_of_object;
-use crate::choose::{Picked, Selection, pick_selections};
+use crate::choose::{Choice, Picked, Selection, pick_selections};
+use crate::decision::Decision;
 use crate::events::Event;
 use crate::object::FaceDown;
 use crate::resolve::{Cx, ResolveError, Run};
@@ -75,7 +77,17 @@ fn r6702_attach(cx: &Cx<'_>, mut events: Vec<Event>) -> Result<Run, ResolveError
             _ => None,
         })
         .collect();
-    if auras.is_empty() && copiers.is_empty() {
+    let formed: Vec<Formed> = events
+        .iter()
+        .filter_map(|event| match event {
+            Event::TurnedFaceUp { object, player, .. } => {
+                crate::announce::turn_up::turned_up_forms(state, *object)
+                    .map(|forms| (*object, *player, forms))
+            }
+            _ => None,
+        })
+        .collect();
+    if auras.is_empty() && copiers.is_empty() && formed.is_empty() {
         return Ok(Run::events(events));
     }
     let mut after = state.clone();
@@ -108,6 +120,10 @@ fn r6702_attach(cx: &Cx<'_>, mut events: Vec<Event>) -> Result<Run, ResolveError
         Picked::Ask(decision) => return Ok(Run::Ask(decision)),
         Picked::Done(taken) => taken,
     };
+    let asked = selections.iter().filter(|s| !s.from.is_empty()).count();
+    if let Some(ask) = take_forms(cx, &formed, asked, &mut events)? {
+        return Ok(Run::Ask(ask));
+    }
     let (attached, copied) = taken.split_at(auras.len().min(taken.len()));
     for ((aura, _, _), (_, hosts)) in auras.iter().zip(attached) {
         if let Some(&host) = hosts.first() {
@@ -126,6 +142,40 @@ fn r6702_attach(cx: &Cx<'_>, mut events: Vec<Event>) -> Result<Run, ResolveError
         }
     }
     Ok(Run::events(events))
+}
+
+/// A permanent turned up, its controller and the forms it may take.
+type Formed = (ObjectId, PlayerId, Vec<Vec<Modification>>);
+
+/// Gives each of the `formed` permanents the form its controller chose, or asks for the next one; the answers follow the
+/// `asked` selections in the journal.
+fn take_forms(
+    cx: &Cx<'_>,
+    formed: &[Formed],
+    asked: usize,
+    events: &mut Vec<Event>,
+) -> Result<Option<Decision>, ResolveError> {
+    let state = cx.state();
+    let mut answers = cx.journal().iter().skip(asked);
+    for (card, player, forms) in formed {
+        let form = if forms.len() < 2 {
+            forms.first()
+        } else {
+            match answers.next() {
+                None => {
+                    let ask = crate::replace::form_question(*player, *card, forms, false);
+                    return Ok(Some(ask));
+                }
+                Some((who, Choice::Option(at))) if who == player => forms.get(*at),
+                Some(_) => None,
+            }
+        };
+        let become_form = form
+            .and_then(|form| crate::announce::turn_up::turned_up_form(state, *card, form))
+            .ok_or_else(|| ResolveError::Invalid("no answer to the choice of a form".into()))?;
+        events.push(become_form);
+    }
+    Ok(None)
 }
 
 #[cfg(test)]

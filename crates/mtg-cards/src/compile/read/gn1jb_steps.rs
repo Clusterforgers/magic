@@ -6,6 +6,7 @@
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// The most wordings of a conditional last step taken.
@@ -126,7 +127,7 @@ pub(super) fn gn1jb_instead(wordings: &[String]) -> Vec<String> {
         .iter()
         .flat_map(|text| {
             if let Some(rest) = text.strip_prefix("If ")
-                && let Some((condition, sentence)) = rest.split_once(", ")
+                && let Some((condition, sentence)) = rest.cut_once(", ")
                 && let Some(sentence) = sentence.strip_suffix('.')
             {
                 return vec![

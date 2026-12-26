@@ -14,6 +14,7 @@ use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::modify::{Duration, Modification};
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, StatKind};
 
@@ -287,14 +288,13 @@ fn those_targets(ability: &Ability, body: &str) -> Option<String> {
         return None;
     };
     (spec.bounds.max != Some(Amount::one())).then_some(())?;
-    let (_, after) = body.split_once(" target ")?;
+    let (_, after) = body.cut_once(" target ")?;
     let noun = after.split(['.', ' ']).next()?;
     body.contains(". They don't untap during their controller's next untap step")
         .then(|| {
-            body.replacen(
+            body.swap_once(
                 ". They don't untap during their controller's next untap step",
                 &format!(". Those {noun} don't untap during their controllers' next untap steps"),
-                1,
             )
         })
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # the cases hand code to `eval` in single quotes
 # Goal: the unit scheduler of `scripts/check.sh` runs binaries side by side within the thread budget, one Postgres unit
-# at a time on the shared server or side by side on servers of their own, stops at the first failure with the failing
-# names last, and kills a unit over the run cap.
+# at a time on the shared server or side by side on servers of their own, starts no more than the memory holds, goes on
+# after a failure and names everything red last (or stops at the first), and kills a unit over the run cap.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 # shellcheck source=probe.bash
@@ -29,6 +29,11 @@ sched() {
     init_units
     eval "$1"
     run_units
+    record_unit_mem
+    if is_red; then
+      report_red
+      exit 1
+    fi
   ) 2>&1 || rc=$?
   elapsed=$((SECONDS - start))
 }
@@ -134,17 +139,57 @@ MTG_TEST_THREADS=24 sched 'unset RUST_TEST_THREADS; unit p1 pg "echo \$RUST_TEST
 release_lock
 check "postgres lock: threads after the wait" "$(cat "$scratch/thr.p1")" 12
 
-# The first failure stops the rest, and the failing names come last.
+# A failure leaves the others to run: the run ends red with every failed test of every unit, a shard's under its binary.
+sched 'unit bad1 tests "echo \"test m::one ... FAILED\"; echo failures:; echo boom; echo test result: FAILED; exit 101"
+       unit late tests "sleep 0.5; echo ran >'"$scratch"'/late"
+       unit "c::x#1" tests "echo \"test m::two ... FAILED\"; echo test result: FAILED; exit 101"
+       unit "c::x#2" tests "sleep 0.3; echo \"test m::three ... FAILED\"; echo test result: FAILED; exit 101"
+       shard_left[c::x]=2 shard_total[c::x]=2'
+check "goes on: exit code" "$rc" 1
+check "goes on: the others run" "$(cat "$scratch/late") $(grep -c '^\[tests\] late ok' <<<"$out")" "ran 1"
+check "goes on: every failed test last" "$(sed -n '/^failed tests:/,$p' <<<"$out" | sort | tr '\n' '|')" \
+  "  bad1: m::one|  c::x: m::three|  c::x: m::two|failed tests:|"
+check "goes on: the binary of a failed shard" "$(grep -c '^\[tests\] c::x FAILED (.*, 2 shards)$' <<<"$out")" 1
+sched 'on_unit_ok() { echo "stamped $1"; }; on_unit_end() { echo "ended $1"; }
+       unit good tests true; unit bad tests false'
+check "goes on: only what passed is stamped" "$(grep '^stamped\|^ended' <<<"$out" | sort | tr '\n' '|')" "ended bad|ended good|stamped good|"
+
+# As `check.sh` does, `on_unit_end` keeps the seconds of a phase in the caller's own table, whatever the name of the unit.
+table='on_unit_end() { secs[$1]="${unit_secs[$1]}"; }; report() { echo "table: ${!secs[*]} ${secs["script tests"]}"; }'
+sched "$table"'; unit "script tests" phase true; run_units; report'
+check "table of the caller: a name with a space, ok" "$rc $(grep -c '^table: .*script tests.* [0-9]*$' <<<"$out")" "0 1"
+sched "$table"'; unit "script tests" phase false; unit late tests true; run_units || true; report'
+check "table of the caller: a name with a space, red" "$rc $(grep -c '^table: .*script tests.* [0-9]*$' <<<"$out")" "1 1"
+check "table of the caller: the run goes on" "$(grep -c '^\[tests\] late ok' <<<"$out")" 1
+
+# A unit starts only while the memory of the running ones leaves room for it; one that needs more than all runs alone.
+memory_case() { # <MiB of the computer> <MiB of each unit>
+  reset
+  MTG_TEST_MEMORY="$1" sched 'for i in 1 2 3 4; do unit u$i tests "$(work u$i '"$3"')"; u_mem[u$i]='"$2"'; done'
+  check "memory: $2 MiB each in $1: all run" "$rc $(grep -c ' e$' "$scratch/events")" "0 4"
+}
+memory_case 10000 2500 3
+check "memory: four fifths hold three" "$(peak)" 3
+memory_case 1000 5000 1
+check "memory: too much for the computer runs one at a time" "$(peak)" 1
+memory_case 100000 2500 4
+check "memory: plenty leaves the threads to decide" "$(peak)" 4
+check "memory: split among the checks" "$(memory_share 10000 1) $(memory_share 10000 2) $(memory_share 10000 0)" "8000 4000 8000"
+unit_mem_file="$scratch/unit-mem"
+sched 'unit "c::y#1" tests "sleep 5"; unit "c::y#2" tests true; shard_left[c::y]=2'
+check "memory: each binary is remembered once" "$(grep -c '^c::y [0-9]*$' "$unit_mem_file")" 1
+
+# With stop_early the first failure stops the rest, and the failing names come last.
 # A run that waited for the long unit would take its 120 s: the bound is far from any machine's slowness.
-sched 'unit long tests "echo \$\$ >'"$scratch"'/long.pid; exec sleep 120"
+sched 'stop_early=1; unit long tests "echo \$\$ >'"$scratch"'/long.pid; exec sleep 120"
        unit bad tests "sleep 0.4; echo \"test m::broken ... FAILED\"; echo failures:; echo boom; exit 101"'
 check "fail-fast: exit code" "$rc" 1
 check "fail-fast: quick" "$((elapsed < 60 ? 1 : 0))" 1
-check "fail-fast: the others are gone" "$(kill -0 "$(<"$scratch/long.pid")" 2>/dev/null && echo alive || echo gone)" gone
+check "fail-fast: the others are gone" "$(ps -o stat= -p "$(<"$scratch/long.pid")" | grep -qv '^Z' && echo alive || echo gone)" gone
 check "fail-fast: failing names last" "$(tail -n 2 <<<"$out" | tr '\n' '|')" "failed tests:|  bad: m::broken|"
 
-# A unit that failed while the caller compiled stops the run at the next look.
-sched 'unit bad tests "exit 3"; start_ready
+# With stop_early a unit that failed while the caller compiled stops the run at the next look.
+sched 'stop_early=1; unit bad tests "exit 3"; start_ready
        until [[ -s "${u_log[bad]}.rc" ]]; do sleep 0.05; done
        reap_done; unit never tests "touch '"$scratch"'/never"'
 check "early failure: exit code" "$rc $([[ -e "$scratch/never" ]] && echo ran || echo stopped)" "1 stopped"
@@ -205,5 +250,12 @@ check "shards: seed threads" "$(seed_threads 24 200) $(seed_threads 24 5000) $(s
 echo "test m::a ... ok <0.1s>" >"$scratch/fast.log"
 record_test_secs "$hist" "u::x=$scratch/fast.log"
 check "shards: a test that got fast leaves the history" "$(wc -l <"$hist")" 0
+# A walk that keeps its verdicts on cards weighs what judging them takes, whatever this run found kept.
+export MTG_VERDICTS_DIR="$scratch/verdicts"
+mkdir -p "$MTG_VERDICTS_DIR"
+printf 'm::part_1\t90\nm::part_1\t80\nm::part_2\t3\n' >"$MTG_VERDICTS_DIR/judging-secs"
+printf 'test m::part_%s ... ok <%ss>\n' 1 0.2 2 5 3 0.2 >"$scratch/kept.log"
+record_test_secs "$hist" "u::x=$scratch/kept.log"
+check "shards: kept verdicts leave a walk its judging seconds" "$(sort "$hist" | tr '\t\n' '  ')" "u::x m::part_1 80 u::x m::part_2 5 "
 
 finish check_sched

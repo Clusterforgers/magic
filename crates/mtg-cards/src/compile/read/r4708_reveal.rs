@@ -3,6 +3,7 @@
 //! (`GameRule::RevealFirstDraw`), and the head "Whenever you reveal a creature card this way"
 //! (`TriggerPattern::FirstDrawRevealed`), read and written back.
 
+use crate::seek::Seek as _;
 use mtg_core::card::{CardType, Supertype};
 
 use super::tokens::{Reader, same_text};
@@ -98,7 +99,7 @@ pub(super) fn r4708_revealed_text(pattern: &TriggerPattern) -> Option<String> {
 /// The sentences of a line that begins with the reveal and goes on with its triggers ("Whenever you reveal ..."): the
 /// reveal first, then each trigger with its period.
 fn sentences(text: &str) -> Option<(&str, Vec<&str>)> {
-    let cut = text.find(". Whenever ")?;
+    let cut = text.place_of(". Whenever ")?;
     let (head, rest) = text.split_at(cut + 1);
     let rest = rest.trim_start();
     let starts: Vec<usize> = rest.match_indices("Whenever ").map(|(at, _)| at).collect();

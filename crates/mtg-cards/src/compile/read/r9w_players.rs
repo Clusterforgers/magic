@@ -3,6 +3,7 @@
 //! more poison counters", "if an opponent was dealt damage this turn" and "a player ... if it's not their turn". No
 //! template reads them: only the proposal checker writes them.
 
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use super::amounts::count_word;
@@ -76,6 +77,71 @@ fn than_you(left: &Amount, op: Cmp, right: &Amount) -> Option<Fact> {
         one: format!("who controls {how} {noun} than you"),
         many: vec![format!("who control {how} {noun} than you")],
     })
+}
+
+/// What an amount counts of the player `who` names: the verb and the words before "than you do", such as "has" and
+/// "cards in hand".
+fn clread23_held(amount: &Amount, who: &Ref) -> Option<(&'static str, String)> {
+    let selector = match amount {
+        Amount::Life(of) if of == who => return Some(("has", "life".to_owned())),
+        Amount::Count(selector) => selector,
+        _ => return None,
+    };
+    if let Some(noun) = controlled(selector, who) {
+        return Some(("controls", noun.to_owned()));
+    }
+    let owner = Pred::OwnedBy(who.clone());
+    selector.0.contains(&owner).then_some(())?;
+    let rest: Vec<&Pred> = selector.0.iter().filter(|pred| **pred != owner).collect();
+    let words = match rest.as_slice() {
+        [Pred::In(ZoneKind::Hand)] => "cards in hand".to_owned(),
+        [Pred::In(ZoneKind::Graveyard)] => "cards in their graveyard".to_owned(),
+        [Pred::Type(kind), Pred::In(ZoneKind::Graveyard)]
+        | [Pred::In(ZoneKind::Graveyard), Pred::Type(kind)] => {
+            format!(
+                "{} cards in their graveyard",
+                format!("{kind:?}").to_lowercase()
+            )
+        }
+        _ => return None,
+    };
+    Some(("has", words))
+}
+
+/// "opponent who has at least two more cards in hand than you do as you activate this ability": the players a target
+/// is chosen from (`Targetable::Clread23AsChosen`), one amount of theirs compared with the same of the chooser.
+pub(super) fn clread23_as_chosen(among: &Ref) -> Option<String> {
+    let Ref::PlayersWhere { who, test } = among else {
+        return None;
+    };
+    let Condition::Compare { left, op, right } = &**test else {
+        return None;
+    };
+    // The amount and the number added to it, at least two ("at least two more").
+    let added = |amount: &Amount| match amount {
+        Amount::Sum(parts) => match parts.as_slice() {
+            [of, Amount::Fixed(more)] if *more >= 2 => {
+                Some((of.clone(), u32::try_from(*more).ok()))
+            }
+            _ => None,
+        },
+        of => Some((of.clone(), None)),
+    };
+    let ((theirs, fewer), (mine, more)) = (added(left)?, added(right)?);
+    let (verb, noun) = clread23_held(&theirs, &Ref::You)?;
+    (clread23_held(&mine, &Ref::Asker)?.1 == noun).then_some(())?;
+    let less = if noun == "life" { "less" } else { "fewer" };
+    let how = match (op, fewer, more) {
+        (Cmp::Gt, None, None) => "more".to_owned(),
+        (Cmp::Lt, None, None) => less.to_owned(),
+        (Cmp::Ge, None, Some(more)) => format!("at least {} more", count_word(more)?),
+        (Cmp::Le, Some(fewer), None) => format!("at least {} {less}", count_word(fewer)?),
+        _ => return None,
+    };
+    let player = self::noun(who)?.0;
+    Some(format!(
+        "{player} who {verb} {how} {noun} than you do as you activate this ability"
+    ))
 }
 
 /// The fact the test states about the player "you" names.
@@ -276,11 +342,11 @@ pub(super) fn r9w_damage_them(texts: &[String]) -> Vec<String> {
                     || text.starts_with("At the beginning of each player's "))
         })
         .filter_map(|text| {
-            let at = text.find(" damage to that player")?;
+            let at = text.place_of(" damage to that player")?;
             let (head, tail) = text.split_at(at);
             Some(format!(
                 "{head}{}",
-                tail.replacen(" damage to that player", " damage to them", 1)
+                tail.swap_once(" damage to that player", " damage to them")
             ))
         })
         .collect()

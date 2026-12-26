@@ -1486,6 +1486,7 @@ dependencies = [
  "mtg-cards",
  "mtg-core",
  "mtg-engine",
+ "mtg-features",
  "mtg-testkit",
  "proptest",
  "rstest",
@@ -1500,7 +1501,9 @@ name = "mtg-cards"
 version = "0.1.0"
 dependencies = [
  "flate2",
+ "mimalloc",
  "mtg-core",
+ "mtg-features",
  "mtg-import",
  "proptest",
  "rstest",
@@ -1525,6 +1528,7 @@ dependencies = [
  "mtg-core",
  "mtg-db",
  "mtg-engine",
+ "mtg-features",
  "mtg-import",
  "mtg-testkit",
  "proptest",
@@ -1543,6 +1547,7 @@ dependencies = [
 name = "mtg-core"
 version = "0.1.0"
 dependencies = [
+ "mtg-features",
  "proptest",
  "rstest",
  "serde",
@@ -1558,6 +1563,7 @@ dependencies = [
  "chrono",
  "flate2",
  "mtg-core",
+ "mtg-features",
  "mtg-import",
  "proptest",
  "rstest",
@@ -1575,6 +1581,7 @@ version = "0.1.0"
 dependencies = [
  "mtg-cards",
  "mtg-core",
+ "mtg-features",
  "proptest",
  "rand_chacha 0.10.0",
  "rand_core 0.10.1",
@@ -1586,11 +1593,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "mtg-features"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "digest 0.11.3",
+ "futures-core",
+ "futures-io",
+ "futures-sink",
+ "futures-util",
+ "memchr",
+ "once_cell",
+ "rand 0.10.3",
+ "regex-automata",
+ "serde",
+ "serde_core",
+ "serde_json",
+ "sha2 0.11.1",
+ "slab",
+ "smallvec",
+ "syn 3.0.9",
+ "thiserror",
+]
+
+[[package]]
 name = "mtg-import"
 version = "0.1.0"
 dependencies = [
  "flate2",
  "mtg-core",
+ "mtg-features",
  "proptest",
  "roxmltree",
  "rstest",
@@ -1608,6 +1640,7 @@ dependencies = [
  "mtg-cards",
  "mtg-core",
  "mtg-engine",
+ "mtg-features",
  "mtg-import",
  "mtg-testkit",
  "proptest",
@@ -1635,6 +1668,7 @@ dependencies = [
  "mtg-core",
  "mtg-db",
  "mtg-engine",
+ "mtg-features",
  "mtg-import",
  "mtg-protocol",
  "mtg-stats",
@@ -1653,6 +1687,7 @@ dependencies = [
  "tower-http 0.7.1",
  "tracing",
  "tracing-subscriber",
+ "unicode-normalization",
  "uuid",
 ]
 
@@ -1663,6 +1698,7 @@ dependencies = [
  "mtg-cards",
  "mtg-core",
  "mtg-engine",
+ "mtg-features",
  "mtg-protocol",
  "mtg-testkit",
  "proptest",
@@ -1681,6 +1717,7 @@ dependencies = [
  "mtg-cards",
  "mtg-core",
  "mtg-engine",
+ "mtg-features",
  "mtg-import",
  "proptest",
  "rstest",

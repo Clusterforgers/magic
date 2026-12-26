@@ -10,7 +10,20 @@
         { "Keyword": "Trample" },
         {
           "CostModifier": {
-            "applies_to": ["Spell", "HasAdventure", { "ControlledBy": "You" }],
+            "applies_to": [
+              "Spell",
+              {
+                "AnyOf": [
+                  { "Type": "Artifact" },
+                  { "Type": "Battle" },
+                  { "Type": "Creature" },
+                  { "Type": "Enchantment" },
+                  { "Type": "Planeswalker" }
+                ]
+              },
+              "HasAdventure",
+              { "ControlledBy": "You" }
+            ],
             "change": "Reduce",
             "mana": "{1}"
           }

@@ -1,4 +1,4 @@
-/** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; and equal cards stand once with their count, are taken one by one and put back one by one. */
+/** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes; and equal cards stand once with their count, are taken one by one and put back one by one. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ObjectId, Target, TargetOptions } from '@/protocol/generated'
@@ -21,15 +21,19 @@ describe('targets with their shares', () => {
     return { ...table, confirm: () => table.button('Confirm targets') }
   }
 
-  it('are given by pressing the target again and sent in one answer', async () => {
-    const { user, card, confirm, notes, answer } = mount()
+  it.each([
+    ['the last press of a cast', true],
+    ['Confirm for a trigger', false],
+  ])('are given by pressing the target again and sent in one answer by %s', async (_words, can_cancel) => {
+    const { user, card, confirm, notes, answer } = mount({ can_cancel })
     await user.click(card(foeA))
     expect(notes().get(foeA)).toBe('1')
     expect(confirm()).toBeDisabled()
     await user.click(card(foeA))
     expect(notes().get(foeA)).toBe('2 · dies')
     await user.click(card(foeB))
-    await user.click(confirm())
+    expect(answer).toHaveBeenCalledTimes(can_cancel ? 1 : 0)
+    if (!can_cancel) await user.click(confirm())
     expect(answer.mock.calls).toEqual([
       [
         {
@@ -154,6 +158,102 @@ describe('the same question about each of several cards', () => {
     expect(answer.mock.calls[0]?.[0]).toEqual({
       AsOne: [{ ChooseOption: 0 }, { ChooseOption: 0 }, { ChooseOption: 1 }],
     })
+  })
+})
+
+describe('a question asked with the one its answer leads to', () => {
+  const pay = () =>
+    renderDecision(
+      { YesNo: { source, text: 'Pay {X}?' } },
+      {
+        asking: {
+          name: 'Minds Aglow',
+          question: 'Pay {X}?',
+          yes: 'Pay {X}',
+          as_one: { times: 1, then: { Number: { source, min: 0, max: 3, text: 'Choose a value for X.' } } },
+        },
+      },
+    )
+
+  it('takes how much to pay with one answer, or none', async () => {
+    const { user, text, button, answer, unmount } = pay()
+    expect(text()).toContain('How much mana do you pay?')
+    await user.clear(screen.getByRole('spinbutton'))
+    await user.type(screen.getByRole('spinbutton'), '4')
+    expect(button('Choose')).toBeDisabled()
+    await user.clear(screen.getByRole('spinbutton'))
+    await user.type(screen.getByRole('spinbutton'), '2')
+    await user.click(button('Pay 2'))
+    expect(answer.mock.calls).toEqual([[{ AsOne: [{ YesNo: true }, { ChooseNumber: { Number: 2 } }] }]])
+    unmount()
+    const refused = pay()
+    await refused.user.click(refused.button("Don't"))
+    expect(refused.answer.mock.calls).toEqual([[{ YesNo: false }]])
+  })
+
+  it('makes X the number of the targets chosen, with the cost they come to', async () => {
+    const legal = [object(foeA), object(foeB)]
+    const { user, card, text, button, answer } = renderDecision(
+      {
+        ChooseNumber: {
+          source,
+          min: 0,
+          max: 2,
+          text: 'Choose a value for X.',
+          cost: ['Blue', 'Blue'].map((color) => ({ Colored: color }) as never),
+          per_x: 1,
+          can_cancel: true,
+        },
+      },
+      {
+        asking: {
+          as_one: {
+            times: 1,
+            then: {
+              Targets: {
+                source,
+                spec: 0,
+                legal,
+                min: 0,
+                max: 2,
+                can_cancel: true,
+                wording: 'X target creatures',
+              },
+            },
+          },
+        },
+      },
+    )
+    expect(text()).toContain('choose X target creatures, up to 2.')
+    await user.click(card(foeA))
+    expect(text()).toContain('X is 1.')
+    expect(screen.getByLabelText(/^Total cost/)).toBeVisible()
+    await user.click(button('Confirm X = 1'))
+    expect(answer.mock.calls).toEqual([[{ ChooseTargets: { Targets: [object(foeA)] } }]])
+  })
+
+  it('says where each card of a search goes, in the order they were chosen or swapped', async () => {
+    const found = creaturesOf(fixture, 0).slice(0, 3)
+    const { user, card, text, button, answer } = renderDecision(
+      { ChooseCards: { source, from: found, min: 0, max: 2, text: 'Search your library.' } },
+      {
+        asking: {
+          as_one: { times: 1, then: { Split: 1 } },
+          places: ['onto the battlefield tapped', 'into your hand'],
+        },
+      },
+    )
+    const [one, two] = found as [ObjectId, ObjectId]
+    expect(text()).toContain(
+      'Find up to 2. The first goes onto the battlefield tapped, the other into your hand.',
+    )
+    await user.click(card(one))
+    expect(text()).toContain('The next goes into your hand.')
+    expect(button('Swap')).toBeDisabled()
+    await user.click(card(two))
+    await user.click(button('Swap'))
+    await user.click(button('Confirm'))
+    expect(answer.mock.calls).toEqual([[{ AsOne: [{ ChooseCards: [two, one] }, { ChooseCards: [two] }] }]])
   })
 })
 

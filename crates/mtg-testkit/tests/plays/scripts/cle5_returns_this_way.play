@@ -1,0 +1,34 @@
+=== Lagrella: each exiled card has its own trigger, for its owner's side only
+players 2
+at 2 0 Main1
+bf 0 Grizzly Bears; Plains; Forest; Island; Swamp*3
+bf 1 Hill Giant
+hand 0 Lagrella, the Magpie; Murder
+do
+cast Lagrella, the Magpie
+resolve
+target Grizzly Bears; Hill Giant
+settle
+count 0 Grizzly Bears 0
+count 1 Hill Giant 0
+cast Murder > Lagrella, the Magpie
+settle
+on Grizzly Bears +1/+1 2
+on Hill Giant +1/+1 0
+=== Lagrella: three players, and the cards of the others come back without counters
+players 3
+at 3 0 Main1
+bf 0 Grizzly Bears; Plains; Forest; Island; Swamp*3
+bf 1 Hill Giant
+bf 2 Memnite
+hand 0 Lagrella, the Magpie; Murder
+do
+cast Lagrella, the Magpie
+resolve
+target Grizzly Bears; Hill Giant; Memnite
+settle
+cast Murder > Lagrella, the Magpie
+settle
+pt Grizzly Bears 4/4
+pt Hill Giant 3/3
+pt Memnite 1/1

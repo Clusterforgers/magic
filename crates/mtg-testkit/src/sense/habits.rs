@@ -3,9 +3,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use mtg_cards::ability::Ability;
+use mtg_cards::ability::{Ability, LoyaltyCost};
+use mtg_cards::cost::CostItem;
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::abilities::{AbilityRef, AbilitySource};
+use mtg_engine::abilities::AbilityRef;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -15,6 +16,7 @@ use super::Slip;
 use super::read::{is_equipment, name};
 use crate::brain::eval::creature_value;
 use crate::brain::needs;
+use crate::brain::rules;
 use crate::brain::seen::{Body, Seen};
 use crate::brain::threat::{fast_interaction, traits};
 
@@ -46,24 +48,6 @@ pub(super) struct Habits {
     /// The abilities each seat has used, and on how many of its turns each other one was open.
     used: BTreeSet<(PlayerId, String)>,
     open: BTreeMap<(PlayerId, String), u32>,
-}
-
-/// The rule of `ability` when it is printed on its card.
-fn rule<'a>(seen: &Seen<'a>, ability: AbilityRef) -> Option<&'a Ability> {
-    let card = seen.card(ability.object)?;
-    (ability.source == AbilitySource::Printed)
-        .then(|| card.rules.get(ability.ability))
-        .flatten()
-        .map(AsRef::as_ref)
-}
-
-/// What a rule costs, in the words of its items.
-fn cost_text(rule: &Ability) -> String {
-    match rule {
-        Ability::Activated { cost, .. } => format!("{cost:?}"),
-        Ability::Loyalty { cost, .. } => format!("{cost:?}"),
-        _ => String::new(),
-    }
 }
 
 /// The key of an ability: its card and place.
@@ -160,7 +144,7 @@ impl Habits {
         let mut slips = Vec::new();
         let mut keys = BTreeSet::new();
         for ability in &options.abilities {
-            let plain = rule(seen, *ability).is_some_and(|rule| {
+            let plain = rules::printed(seen, *ability).is_some_and(|rule| {
                 matches!(rule, Ability::Activated { .. })
                     && !rule.is_mana_ability()
                     && !fetches(rule)
@@ -186,8 +170,7 @@ impl Habits {
 
 /// Whether `rule` gives up its own permanent to search for a card.
 fn fetches(rule: &Ability) -> bool {
-    cost_text(rule).contains("SacrificeSelf")
-        && format!("{:?}", rule.effects()).contains("Search {")
+    rules::gives_itself_up(rule) && rules::any(rule.effects(), &rules::searches)
 }
 
 /// What stands open to the seat as it passes its second main phase.
@@ -220,16 +203,15 @@ fn chances(engine: &Engine, seen: &Seen<'_>, options: &PriorityOptions) -> Vec<(
             }
             continue;
         }
-        let Some(rule) = rule(seen, *ability) else {
+        let Some(rule) = rules::printed(seen, *ability) else {
             continue;
         };
         // Past the lands a hand needs the search is worth little.
         if on_table && fetches(rule) && own_lands(seen, &bodies) < 8 {
             open.push((Slip::FetchIdle, name(engine, ability.object)));
         }
-        if let Ability::Loyalty { .. } = rule
-            && !cost_text(rule).contains('-')
-            && !cost_text(rule).contains("Minus")
+        if let Ability::Loyalty { cost, .. } = rule
+            && matches!(cost, LoyaltyCost::Plus(_) | LoyaltyCost::Zero)
         {
             open.push((Slip::WalkerIdle, name(engine, ability.object)));
         }
@@ -286,8 +268,11 @@ fn spent_early(engine: &Engine, seen: &Seen<'_>) -> Option<(Slip, String)> {
 fn short_life(engine: &Engine, seen: &Seen<'_>, ability: AbilityRef) -> Option<(Slip, String)> {
     let life = seen.life(seen.seat());
     let behind = seen.opponents().into_iter().any(|p| seen.life(p) > life);
-    let rule = rule(seen, ability)?;
-    let pays = cost_text(rule).contains("PayLife") && !rule.is_mana_ability();
+    let rule = rules::printed(seen, ability)?;
+    let pays = rules::costs(rule)
+        .iter()
+        .any(|item| matches!(item, CostItem::PayLife(_)))
+        && !rule.is_mana_ability();
     (pays && behind && life <= SHORT_LIFE).then(|| {
         let note = format!("{} at {life} life", name(engine, ability.object));
         (Slip::SpendsShortLife, note)

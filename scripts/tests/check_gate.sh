@@ -41,7 +41,47 @@ gate_case "two crates" mtg-engine mtg-db "mtg-campaign mtg-cli mtg-protocol mtg-
   -- crates/mtg-engine/src/lib.rs crates/mtg-db/src/lib.rs
 gate_case "web" - - - changed -- web/src/lib/flash.ts
 gate_case "protocol fixture" mtg-protocol - - changed -- web/src/protocol/fixtures/probe.json
-gate_case "root lock" "mtg-campaign mtg-cards mtg-core mtg-engine mtg-import mtg-protocol mtg-stats mtg-testkit" "mtg-cli mtg-db mtg-server" - full -- Cargo.lock
+gate_case "root lock" "mtg-campaign mtg-cards mtg-core mtg-engine mtg-features mtg-import mtg-protocol mtg-stats mtg-testkit" "mtg-cli mtg-db mtg-server" - full -- Cargo.lock
+
+# release_case <name> <without Postgres> <with Postgres> -- <changed path...>: the gate's crates, and the card crates
+# whenever the diff can change what a card does.
+release_case() {
+  local name="$1" other="$2" pg="$3" listing
+  shift 4
+  listing=$(scripts/check.sh release --list "$head" "$(probe_commit "$@")")
+  check "release $name" "$(field "$listing" 'tests without Postgres')|$(field "$listing" 'tests with Postgres')" "$other|$pg"
+}
+release_case "docs" - - -- docs/ROADMAP.md
+release_case "cards" mtg-cards mtg-cli -- crates/mtg-cards/cards/a.json
+release_case "drafts" - mtg-cli -- crates/mtg-cli/drafts/a.json
+release_case "engine" mtg-engine mtg-cli -- crates/mtg-engine/src/lib.rs
+release_case "database" - "mtg-cli mtg-db" -- crates/mtg-db/src/lib.rs
+release_case "protocol" mtg-protocol - -- crates/mtg-protocol/src/lib.rs
+release_case "core" "mtg-cards mtg-core" mtg-cli -- crates/mtg-core/src/lib.rs
+check "release: which crates run whole" "$(mode=release; for c in mtg-cards mtg-cli mtg-engine; do test_kind=gate-test test_kind_of "$c"; done | tr '\n' ' ')" \
+  "test test gate-test "
+check "gate: none runs whole" "$(mode=gate; test_kind=gate-test test_kind_of mtg-cards)" gate-test
+check "lint jobs: a third beside a build, all of them in fast" "$(lint_jobs 24 gate) $(lint_jobs 24 fast) $(lint_jobs 2 all)" "8 24 1"
+
+# release_case <name> <without Postgres> <with Postgres> -- <changed path...>: the gate's crates, and the card crates
+# whenever the diff can change what a card does.
+release_case() {
+  local name="$1" other="$2" pg="$3" listing
+  shift 4
+  listing=$(scripts/check.sh release --list "$head" "$(probe_commit "$@")")
+  check "release $name" "$(field "$listing" 'tests without Postgres')|$(field "$listing" 'tests with Postgres')" "$other|$pg"
+}
+release_case "docs" - - -- docs/ROADMAP.md
+release_case "cards" mtg-cards mtg-cli -- crates/mtg-cards/cards/a.json
+release_case "drafts" - mtg-cli -- crates/mtg-cli/drafts/a.json
+release_case "engine" mtg-engine mtg-cli -- crates/mtg-engine/src/lib.rs
+release_case "database" - "mtg-cli mtg-db" -- crates/mtg-db/src/lib.rs
+release_case "protocol" mtg-protocol - -- crates/mtg-protocol/src/lib.rs
+release_case "core" "mtg-cards mtg-core" mtg-cli -- crates/mtg-core/src/lib.rs
+check "release: which crates run whole" "$(mode=release; for c in mtg-cards mtg-cli mtg-engine; do test_kind=gate-test test_kind_of "$c"; done | tr '\n' ' ')" \
+  "test test gate-test "
+check "gate: none runs whole" "$(mode=gate; test_kind=gate-test test_kind_of mtg-cards)" gate-test
+check "lint jobs: a third beside a build, all of them in fast" "$(lint_jobs 24 gate) $(lint_jobs 24 fast) $(lint_jobs 2 all)" "8 24 1"
 
 # --- Slow list -----------------------------------------------------------------------------------------------------
 
@@ -172,6 +212,12 @@ run_dir="$scratch"
 add_test_units "$scratch/build.json" --skip slow::one
 check "unit order" "${queue[*]}" "mtg-cli::it mtg-cli::lib mtg-core::lib"
 check "unit kinds" "${u_kind['mtg-cli::it']} ${u_kind['mtg-core::lib']}" "pg tests"
+mode=release queue=()
+add_test_units "$scratch/build.json" --skip slow::one
+mode=""
+check "release: a card crate keeps its slow tests" "$(grep -c 'slow::one' <<<"${u_cmd['mtg-cli::it']}") $(grep -c 'slow::one' <<<"${u_cmd['mtg-core::lib']}")" "0 1"
+queue=() crate_left=()
+add_test_units "$scratch/build.json" --skip slow::one
 check "unit directory" "${u_dir['mtg-core::lib']}" "$root/crates/mtg-core"
 check "unit command" "$(tr '\n' ' ' <<<"${u_cmd['mtg-core::lib']}")" "$scratch/small -Z unstable-options --report-time --skip slow::one "
 check "unit environment" "$(grep -c '^CARGO_MANIFEST_DIR=\|^CARGO_PKG_NAME=mtg-cli\|^CARGO_BIN_EXE_mtg-cli=' <<<"${u_env['mtg-cli::it']}")" 3
@@ -181,11 +227,16 @@ check "rerun command" "${unit_rerun['mtg-cli::it']}|${unit_rerun['mtg-core::lib'
 
 # The seconds of the last run order the units before their size; the newest run of a unit counts.
 unit_secs_file="$scratch/unit-secs"
-declare -A unit_secs=([mtg-core::lib]=900 [mtg-cli::lib]=30 [web]=999)
+declare -A unit_secs=([mtg-core::lib]=900 [mtg-cli::lib]=30 [web]=999 [clippy]=99)
+u_kind[web]=web u_kind[clippy]=phase
 record_unit_secs
 unit_secs=([mtg-core::lib]=400)
 record_unit_secs
-check "the web is not a recorded unit" "$(grep -c '^web ' "$unit_secs_file")" 0
+check "the web and clippy are no recorded units" "$(grep -c '^web \|^clippy ' "$unit_secs_file")" 0
+unit_red[mtg-core::lib]=1 unit_secs=([mtg-core::lib]=1)
+record_unit_secs
+unset 'unit_red[mtg-core::lib]'
+check "a failed unit leaves no seconds" "$(grep -c '^mtg-core::lib 1$' "$unit_secs_file")" 0
 unit_secs=()
 queue=()
 add_test_units "$scratch/build.json" >/dev/null

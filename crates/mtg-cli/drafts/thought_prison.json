@@ -32,8 +32,7 @@
                         "as": "card"
                       }
                     },
-                    { "Exile": { "what": { "Bound": "card" }, "as": "gone" } },
-                    { "Remember": { "what": { "Bound": "gone" }, "slot": "imprint" } }
+                    { "Exile": { "what": { "Bound": "card" } } }
                   ]
                 }
               }
@@ -47,22 +46,20 @@
                 "what": [
                   {
                     "AnyOf": [
-                      { "SharesColor": { "Remembered": { "on": "This", "slot": "imprint" } } },
+                      { "SharesColor": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
                       {
-                        "Test": {
-                          "left": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
-                          "op": "Eq",
-                          "right": {
-                            "Stat": {
-                              "of": { "Remembered": { "on": "This", "slot": "imprint" } },
-                              "stat": "ManaValue"
-                            }
-                          }
-                        }
+                        "SharesManaValue": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] }
                       }
                     ]
                   }
                 ]
+              }
+            },
+            "if": {
+              "Compare": {
+                "left": { "Count": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                "op": "Ge",
+                "right": 1
               }
             },
             "effects": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 2 } }]

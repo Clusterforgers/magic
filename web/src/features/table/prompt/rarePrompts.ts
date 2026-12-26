@@ -7,11 +7,12 @@ function rare<K extends DecisionName>(load: () => Promise<PromptComponent<K>>) {
   return lazyPart<PromptProps<K>>(load)
 }
 
-// Few games ask these (an infinite loop, dice, piles of blockers, Space Beleren's sectors, naming a card, the order of replacement effects): they load after the table.
+// Few games ask these (an infinite loop, dice, piles of blockers, Space Beleren's sectors, naming a card, an amount to divide after its targets, the order of replacement effects): they load after the table.
 const LOOP = rare(() => import('./kinds/Loop').then((module) => module.LoopPrompt))
 const DICE = rare(() => import('./kinds/R706ChooseDice').then((module) => module.R706ChooseDicePrompt))
 const PILES = rare(() => import('./kinds/R509BlockPiles').then((module) => module.R509BlockPilesPrompt))
 const NAME = rare(() => import('./kinds/ChooseName').then((module) => module.ChooseNamePrompt))
+const DIVIDE = rare(() => import('./kinds/DivideAmount').then((module) => module.DivideAmountPrompt))
 const REPLACEMENT = rare(() =>
   import('./kinds/ChooseReplacement').then((module) => module.ChooseReplacementPrompt),
 )
@@ -27,6 +28,8 @@ export const R706ChooseDicePrompt: PromptComponent<'R706ChooseDice'> = DICE.Part
 export const R509BlockPilesPrompt: PromptComponent<'R509BlockPiles'> = PILES.Part
 /** The prompt of naming a card. */
 export const ChooseNamePrompt: PromptComponent<'ChooseName'> = NAME.Part
+/** The prompt of an amount divided among targets already chosen. */
+export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = DIVIDE.Part
 /** The prompt of which replacement effect applies first (CR 616). */
 export const ChooseReplacementPrompt: PromptComponent<'ChooseReplacement'> = REPLACEMENT.Part
 /** The prompt of Space Beleren's sectors. */
@@ -34,5 +37,5 @@ export const P170aAssignSectorsPrompt: PromptComponent<'P170aAssignSectors'> = S
 
 /** Loads the code of every rare prompt; the table calls it once it is idle, so a rare decision draws without a gap. */
 export function preloadRarePrompts(): Promise<unknown> {
-  return Promise.all([LOOP, DICE, PILES, SECTORS, NAME, REPLACEMENT].map((prompt) => prompt.load()))
+  return Promise.all([LOOP, DICE, PILES, SECTORS, NAME, DIVIDE, REPLACEMENT].map((prompt) => prompt.load()))
 }

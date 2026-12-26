@@ -7,7 +7,64 @@
       "name": "Emergent Woodwurm",
       "oracle_fingerprint": "1139a5b0460823a7d19a41363aeb79a9",
       "abilities": [
-        { "Keyword": { "Backup": { "count": 3 } } },
+        {
+          "Keyword": {
+            "Backup": {
+              "count": 3,
+              "abilities": [
+                {
+                  "Triggered": {
+                    "when": { "Attacks": { "what": ["This"] } },
+                    "effects": [
+                      {
+                        "LookAtTop": {
+                          "count": { "Stat": { "of": "This", "stat": "Power" } },
+                          "as": "top"
+                        }
+                      },
+                      {
+                        "Choose": {
+                          "from": {
+                            "Each": [
+                              { "In": "Library" },
+                              { "Is": { "Bound": "top" } },
+                              {
+                                "Compare": {
+                                  "stat": "ManaValue",
+                                  "op": "Le",
+                                  "to": { "Stat": { "of": "This", "stat": "Power" } }
+                                }
+                              },
+                              {
+                                "AnyOf": [
+                                  { "Type": "Artifact" },
+                                  { "Type": "Battle" },
+                                  { "Type": "Creature" },
+                                  { "Type": "Enchantment" },
+                                  { "Type": "Land" },
+                                  { "Type": "Planeswalker" }
+                                ]
+                              }
+                            ]
+                          },
+                          "count": { "min": 0, "max": 1 },
+                          "as": "kept2"
+                        }
+                      },
+                      { "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} } } },
+                      {
+                        "Move": {
+                          "what": { "Bound": "top" },
+                          "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
         {
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },

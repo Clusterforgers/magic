@@ -25,15 +25,15 @@
                           { "Named": "Bogbrew Witch" }
                         ]
                       },
-                      "op": "Eq",
-                      "right": 0
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [
                     {
                       "Continuous": {
                         "affected": { "Target": 0 },
-                        "mods": [{ "ModifyPT": { "power": -1, "toughness": -1 } }],
+                        "mods": [{ "ModifyPT": { "power": -4, "toughness": -4 } }],
                         "duration": "UntilEndOfTurn"
                       }
                     }
@@ -42,7 +42,7 @@
                     {
                       "Continuous": {
                         "affected": { "Target": 0 },
-                        "mods": [{ "ModifyPT": { "power": -4, "toughness": -4 } }],
+                        "mods": [{ "ModifyPT": { "power": -1, "toughness": -1 } }],
                         "duration": "UntilEndOfTurn"
                       }
                     }

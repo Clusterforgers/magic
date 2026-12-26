@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import { useSeatNamer } from '../names'
+import { useSeatNamer, useViewerSeat } from '../names'
 import { distinctTargets, targetKey } from '../prompt/targetText'
 import type { StackEntry } from '../stackTargets'
 import { targetsLine } from '../stackText'
@@ -36,6 +36,8 @@ export function Spotlight({ spotlight, travel }: { spotlight: SpotlightPlan; tra
   const seat = useSeatNamer()
   const aims = useTargetsLine(spotlight)
   const { box, card, look, faceDown, still, own } = spotlight
+  // A spectator beside the caster cast nothing.
+  const you = useViewerSeat()
   useLayoutEffect(() => {
     const element = root.current
     if (element === null || typeof element.animate !== 'function') {
@@ -65,7 +67,7 @@ export function Spotlight({ spotlight, travel }: { spotlight: SpotlightPlan; tra
       />
       <div data-slot="fx-spotlight-caption" className="fx-spotlight-caption">
         <p className="truncate text-xs text-muted-foreground">
-          {own ? 'You cast' : `${seat(spotlight.caster)} casts`}
+          {own && you !== null ? 'You cast' : `${seat(spotlight.caster)} casts`}
         </p>
         <p className="truncate text-sm font-semibold">{name}</p>
         {aims === '' ? null : <p className="truncate text-xs">→ {aims}</p>}

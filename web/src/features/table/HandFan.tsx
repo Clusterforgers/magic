@@ -21,7 +21,7 @@ import type {
   DropAnimation,
 } from '@dnd-kit/core'
 import { Backpack, Crown, Library } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useGame, usePlay } from '@/features/game/gameContext'
@@ -35,10 +35,13 @@ import { dragOutcome, dragZone, dropCard, eventY, playableBy } from './handDrag'
 import type { DragZone } from './handDrag'
 import { HAND_HEAD_PX } from './handFit'
 import type { HandLayout } from './handFit'
-import { leavingCard } from './handLeaving'
+import { actingCard, leavingCard } from './handLeaving'
 import { ManaPips } from './ManaPips'
 import { CardWidthContext } from './ImageFace'
-import { HOLD_DRIFT_PX } from './fingerHold'
+import { forgetHold, HOLD_DRIFT_PX } from '@/lib/cardHold'
+import type { BesideZone } from './besideHand'
+import { ZONE_ICON } from './PodParts'
+import { ZONE_NAME } from './podFigures'
 import { holdPreview, previewHeld, usePreviewStore } from './preview'
 import { useMarksStore } from './prompt/marks'
 import { objectIdOf, rovingTarget, useRoving } from './useRoving'
@@ -76,6 +79,8 @@ export interface HandCommander {
   top?: boolean
   /** A card of your Satchel (Delves), not a commander. */
   satchel?: boolean
+  /** A card you can use from a graveyard or from exile, which stands beside the hand. */
+  from?: BesideZone
 }
 
 /** How far a mouse moves with the button down before a drag starts; a click moves less. */
@@ -170,6 +175,11 @@ export function HandFan({
   const refocus = useRef<ObjectId | null>(null)
   const marks = useMarksStore()
   const preview = usePreviewStore()
+  const acting = usePlay(actingCard)
+  // A card that acts was read: its preview would lie over the lands that pay for it.
+  useEffect(() => {
+    if (acting !== null) preview.hide(acting)
+  }, [acting, preview])
   const seat = usePlay((state) => state.seat)
   const objects = useGame().session.store
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -229,9 +239,13 @@ export function HandFan({
     const dock = list.current?.closest('[data-region="hand"]') ?? list.current
     const playable = plays && playableBy(marks, id)
     // The dragged card is in hand: its preview closes, and the cards it passes over open none.
-    preview.hide(id)
-    // A finger that only rests on the card reads it (`fingerHold.ts`): its previews stay open until it moves.
-    if (!isTouch(event.activatorEvent)) keepPreviewsShut()
+    if (isTouch(event.activatorEvent)) preview.hide(id)
+    else preview.dismiss()
+    // A finger that only rests on the card reads it (`lib/cardHold.ts`): its previews stay open until it moves.
+    if (!isTouch(event.activatorEvent)) {
+      forgetHold()
+      keepPreviewsShut()
+    }
     setSnaps(false)
     setDrag({
       id,
@@ -320,7 +334,12 @@ export function HandFan({
             back={rows > 1 && Math.floor(index / perRow) < rows - 1}
             lifts={rows === 1 || Math.floor(index / perRow) < rows - 1}
             fan={rows === 1 ? fanPlace(index, ids.length, layout?.box) : undefined}
-            commander={commander !== undefined && commander.top !== true && commander.satchel !== true}
+            commander={
+              commander !== undefined &&
+              commander.top !== true &&
+              commander.satchel !== true &&
+              commander.from === undefined
+            }
             top={commander?.top === true}
             satchel={commander?.satchel === true}
             leaving={leaving === id}
@@ -340,7 +359,9 @@ export function HandFan({
               tabbable={id === roving.current}
               words={commander?.words}
             />
-            {commander === undefined ? null : commander.top === true ? (
+            {commander === undefined ? null : commander.from !== undefined ? (
+              <ZonePill zone={commander.from} />
+            ) : commander.top === true ? (
               <TopPill />
             ) : commander.satchel === true ? (
               <SatchelPill />
@@ -521,6 +542,7 @@ function HandSlot({
       }}
       data-slot="hand-slot"
       data-back={back || undefined}
+      data-lifts={lifts || undefined}
       data-commander={commander || undefined}
       data-library-top={top || undefined}
       data-satchel={satchel || undefined}
@@ -685,7 +707,22 @@ function TaxPill({ tax }: { tax: number }) {
   )
 }
 
-/** The mark on the top card of your library at the head of the hand: the library's icon and "Top". */
+/** The mark on a card beside the hand: the icon and the name of the zone it is used from. */
+function ZonePill({ zone }: { zone: BesideZone }) {
+  const Icon = ZONE_ICON[zone]
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="hand-zone"
+      // On a card too narrow for both, the icon wraps out of sight and the word stays whole.
+      className="pointer-events-none absolute top-[68%] left-1/2 flex h-4.5 w-max max-w-full -translate-1/2 flex-row-reverse flex-wrap content-start items-center justify-center gap-0.5 overflow-hidden rounded-full bg-background/90 px-1 py-px text-xs leading-4 font-semibold whitespace-nowrap text-foreground shadow-sm ring-1 ring-foreground/20"
+    >
+      <span>{ZONE_NAME[zone]}</span>
+      <Icon className="size-3 shrink-0 text-primary" />
+    </span>
+  )
+}
+
 /** The mark on a card of your Satchel at the head of the hand: a backpack and the word. */
 function SatchelPill() {
   return (
@@ -700,6 +737,7 @@ function SatchelPill() {
   )
 }
 
+/** The mark on the top card of your library at the head of the hand: the library's icon and "Top". */
 function TopPill() {
   return (
     <span

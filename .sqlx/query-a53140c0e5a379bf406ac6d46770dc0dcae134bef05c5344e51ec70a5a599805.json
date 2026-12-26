@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"today!\",\n                      EXISTS (SELECT 1 FROM feedback_closed WHERE user_id = $1) AS \"closed!\"\n               FROM feedback WHERE user_id = $1 AND made_at > now() - interval '24 hours'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "today!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "closed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "a53140c0e5a379bf406ac6d46770dc0dcae134bef05c5344e51ec70a5a599805"
+}

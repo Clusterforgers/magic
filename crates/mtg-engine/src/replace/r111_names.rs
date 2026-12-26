@@ -4,17 +4,13 @@
 //! the controller chooses the opponent, then each names in turn; kept as `Chosen::R111Names`).
 
 use mtg_cards::trigger::EntersChoice;
-use mtg_core::card::Supertype;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Asked, Pass};
-use crate::choose::{Choice, ChoiceOption, NameOptions, OptionOptions};
+use crate::choose::{Choice, ChoiceOption, NameKinds, NameOptions, OptionOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
-use crate::object::{Chosen, GameObject};
-
-/// The words of the question for a name other than a basic land card name.
-const R111_NAME_TEXT: &str = "Choose a card name other than a basic land card name.";
+use crate::object::Chosen;
 
 impl Pass<'_> {
     /// What `controller` and the players they name choose for one of the two kinds; nothing for any other kind.
@@ -107,18 +103,18 @@ impl Pass<'_> {
         source: ObjectId,
         player: PlayerId,
     ) -> Result<Asked<Option<String>>, EngineError> {
+        let kinds = NameKinds {
+            nonbasic: true,
+            ..NameKinds::default()
+        };
         let name = match self.answer() {
             None => {
                 return Ok(Asked::Ask(Decision {
                     player,
                     kind: DecisionKind::ChooseName(NameOptions {
                         source,
-                        text: R111_NAME_TEXT.to_owned(),
-                        nonland: false,
-                        noncreature: false,
-                        nonbasic_land: false,
-                        r111_not_basic_land: true,
-                        r121_creature: false,
+                        text: kinds.question(),
+                        kinds,
                         looked: Vec::new(),
                     }),
                 }));
@@ -133,12 +129,7 @@ impl Pass<'_> {
         if name.is_empty() {
             return Ok(Asked::Got(None));
         }
-        let basic = self.state.objects().map(GameObject::card).any(|card| {
-            card.name == name
-                && card.types.contains(&mtg_core::card::CardType::Land)
-                && card.supertypes.contains(&Supertype::Basic)
-        });
-        if basic {
+        if kinds.exclude(self.state, &name) {
             return Err(Self::invalid(format!(
                 "{name} is a basic land card name, which {player:?} may not choose here"
             )));

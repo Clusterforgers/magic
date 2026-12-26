@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT events, emoji, said_by, about FROM game_reactions WHERE game_id = $1 ORDER BY place",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "events",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_reactions",
+            "name": "events"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "emoji",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game_reactions",
+            "name": "emoji"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "said_by",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "game_reactions",
+            "name": "said_by"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "about",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game_reactions",
+            "name": "about"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "0c416c910c2947784e02ea692364d495147d942dc546c7f6e1367ea0c270b0f5"
+}

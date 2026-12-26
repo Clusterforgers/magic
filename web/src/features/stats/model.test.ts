@@ -35,17 +35,14 @@ describe('reading the circle', () => {
     expect(circle.last?.game).toBe(WIRE.players.ada?.recent[0]?.game)
   })
 
-  it('reads twelve and names the rest', async () => {
-    const api = fixtureApi()
+  it('shows twelve and names the rest', async () => {
     const [first] = WIRE.circle.players
     const players = Array.from({ length: MAX_FRIENDS + 3 }, (_, index) => ({ ...first!, user: `p${index}` }))
-    const player = vi.fn((user: string) => Promise.resolve({ ...WIRE.players.ada!, user }))
-    const circle = await loadCircle({
-      ...api,
-      circle: () => Promise.resolve({ ...WIRE.circle, players }),
-      player,
-    })
-    expect(player).toHaveBeenCalledTimes(MAX_FRIENDS)
+    const all = players.map(({ user }) => ({ ...WIRE.players.ada!, user }))
+    const everybody = vi.fn(() => Promise.resolve({ circle: { ...WIRE.circle, players }, players: all }))
+    const circle = await loadCircle({ ...fixtureApi(), everybody })
+    expect(everybody).toHaveBeenCalledOnce()
+    expect(circle.friends).toHaveLength(MAX_FRIENDS)
     expect(circle.more.map((one) => one.user)).toEqual(['p12', 'p13', 'p14'])
   })
 
@@ -53,14 +50,10 @@ describe('reading the circle', () => {
     [404, true],
     [500, false],
     [0, false],
-  ])('a friend whose numbers answer %d', async (status, kept) => {
-    const api = fixtureApi()
-    const read = loadCircle({
-      ...api,
-      player: (user) => (user === 'cleo' ? Promise.reject(new StatsError('no', status)) : api.player(user)),
-    })
+  ])('a last game that answers %d', async (status, kept) => {
+    const read = loadCircle({ ...fixtureApi(), game: () => Promise.reject(new StatsError('no', status)) })
     if (!kept) return expect(read).rejects.toMatchObject({ status })
-    expect((await read).friends.map((friend) => friend.user)).not.toContain('cleo')
+    expect((await read).last).toBeNull()
   })
 })
 

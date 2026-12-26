@@ -4,6 +4,7 @@
 
 use crate::compile::read::distinct::Distinct as _;
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The words of one event from exile, after "whenever": a spell you cast from exile or a permanent you control entering
@@ -115,8 +116,8 @@ pub(super) fn r307c_wordings(ability: &crate::ability::Ability, texts: &mut Vec<
         if !text.contains("on that creature") {
             continue;
         }
-        let each = text.replace("on that creature", "on each of those creatures");
-        let joined = each.replacen(", then draw ", " and draw ", 1);
+        let each = text.swap_all("on that creature", "on each of those creatures");
+        let joined = each.swap_once(", then draw ", " and draw ");
         plural.add_new([each, joined]);
     }
     texts.retain(|text| !text.contains("that creature"));

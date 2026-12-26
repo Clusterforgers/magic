@@ -20,38 +20,50 @@
                 "Either": {
                   "first": [{ "PutCounters": { "on": "This", "counter": "charge" } }],
                   "second": [
-                    { "RemoveCounters": { "from": "This", "counter": "charge" } },
                     {
-                      "Reflexive": {
-                        "effects": [
+                      "If": {
+                        "condition": {
+                          "Matches": {
+                            "subject": "This",
+                            "selector": [{ "HasCounter": { "Other": "charge" } }]
+                          }
+                        },
+                        "then": [
+                          { "RemoveCounters": { "from": "This", "counter": "charge" } },
                           {
-                            "Modal": {
-                              "modes": [
+                            "Reflexive": {
+                              "effects": [
                                 {
-                                  "targets": [{ "what": "AnyTarget" }],
-                                  "effects": [
-                                    {
-                                      "DealDamage": {
-                                        "source": "This",
-                                        "to": { "Target": 0 },
-                                        "amount": 4
+                                  "Modal": {
+                                    "modes": [
+                                      {
+                                        "targets": [{ "what": "AnyTarget" }],
+                                        "effects": [
+                                          {
+                                            "DealDamage": {
+                                              "source": "This",
+                                              "to": { "Target": 0 },
+                                              "amount": 4
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "effects": [
+                                          {
+                                            "Continuous": {
+                                              "affected": "This",
+                                              "mods": [
+                                                { "AddKeyword": "Lifelink" },
+                                                { "AddKeyword": "Indestructible" }
+                                              ],
+                                              "duration": "UntilEndOfTurn"
+                                            }
+                                          }
+                                        ]
                                       }
-                                    }
-                                  ]
-                                },
-                                {
-                                  "effects": [
-                                    {
-                                      "Continuous": {
-                                        "affected": "This",
-                                        "mods": [
-                                          { "AddKeyword": "Lifelink" },
-                                          { "AddKeyword": "Indestructible" }
-                                        ],
-                                        "duration": "UntilEndOfTurn"
-                                      }
-                                    }
-                                  ]
+                                    ]
+                                  }
                                 }
                               ]
                             }

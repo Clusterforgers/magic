@@ -17,7 +17,7 @@ use crate::attach::{self, Host};
 use crate::caps::caps;
 use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::combat::{AttackTarget, defenders_for};
-use crate::copies::copiable_values;
+use crate::copies::token_values;
 use crate::counters::CountersChanged;
 use crate::events::Event;
 use crate::object::{GameObject, ObjectRef};
@@ -47,8 +47,51 @@ pub(super) fn w7c_predefined_definition(id: &str) -> Result<CardDefinition, Reso
     })
 }
 
-/// What a token is made from: its definition, and the object it copies when it is a copy.
-pub(super) type MadeFrom = (Arc<CardDefinition>, Option<ObjectRef>);
+/// What a token is made from.
+#[derive(Debug, Clone)]
+pub(super) struct MadeFrom {
+    /// Its characteristics and abilities.
+    pub definition: Arc<CardDefinition>,
+    /// The object it copies when it is a copy.
+    pub copy_of: Option<ObjectRef>,
+    /// Whether it enters with its back face up.
+    pub back_up: bool,
+}
+
+impl MadeFrom {
+    /// The token `object` made from this, which enters untapped under `controller`.
+    pub(super) fn token(&self, object: ObjectId, controller: PlayerId) -> TokenCreated {
+        let mut token = TokenCreated {
+            object,
+            copy_of: self.copy_of,
+            controller,
+            name: String::new(),
+            tapped: false,
+            attacking: None,
+            blocking: None,
+            back_up: self.back_up,
+            definition: Arc::clone(&self.definition),
+        };
+        token.name = token.shown().name.clone();
+        token
+    }
+}
+
+impl From<CardDefinition> for MadeFrom {
+    fn from(definition: CardDefinition) -> Self {
+        Arc::new(definition).into()
+    }
+}
+
+impl From<Arc<CardDefinition>> for MadeFrom {
+    fn from(definition: Arc<CardDefinition>) -> Self {
+        MadeFrom {
+            definition,
+            copy_of: None,
+            back_up: false,
+        }
+    }
+}
 
 /// What a token that is a copy of `named` is: its copiable values (CR 707.2) with the exceptions of the copy effect
 /// (CR 707.9b). An object that has left is read by last known information; one that cannot be copied (a transformed
@@ -59,7 +102,8 @@ pub(super) fn copy_of_object(
     except: &[Modification],
     no_mana_cost: bool,
 ) -> Result<Option<MadeFrom>, ResolveError> {
-    let Some(mut values) = copiable_values(cx.state(), named, cx.scope.snapshot_of(named)) else {
+    let Some((mut values, back_up)) = token_values(cx.state(), named, cx.scope.snapshot_of(named))
+    else {
         return Ok(None);
     };
     for modification in except {
@@ -86,8 +130,15 @@ pub(super) fn copy_of_object(
     }
     if no_mana_cost {
         values.mana_cost = None;
+        for face in values.faces_excepted() {
+            face.mana_cost = None;
+        }
     }
-    Ok(Some((Arc::new(values), Some(named))))
+    Ok(Some(MadeFrom {
+        definition: Arc::new(values),
+        copy_of: Some(named),
+        back_up,
+    }))
 }
 
 /// The tokens that are copies of each object `of` names (CR 111.10), each object once.
@@ -99,7 +150,7 @@ fn copies_of(
 ) -> Result<Vec<MadeFrom>, ResolveError> {
     let mut found: Vec<MadeFrom> = Vec::new();
     for named in cx.scope.objects(of)? {
-        if found.iter().any(|(_, seen)| *seen == Some(named)) {
+        if found.iter().any(|made| made.copy_of == Some(named)) {
             continue;
         }
         found.extend(copy_of_object(cx, named, except, no_mana_cost)?);
@@ -245,17 +296,17 @@ fn chosen_defenders(
 /// reference names.
 pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, ResolveError> {
     Ok(match token {
-        TokenRef::Named(id) => vec![(Arc::new(w7c_predefined_definition(id)?), None)],
+        TokenRef::Named(id) => vec![w7c_predefined_definition(id)?.into()],
         TokenRef::Card(name) => cx
             .state()
             .conjurable
             .get(name)
-            .map(|card| (Arc::clone(card), None))
+            .map(|card| Arc::clone(card).into())
             .into_iter()
             .collect(),
         TokenRef::Custom(spec) => {
             let spec = super::cle_maker::cle_made_by(cx, spec);
-            vec![(Arc::new(token_definition(&spec, &caps())), None)]
+            vec![token_definition(&spec, &caps()).into()]
         }
         TokenRef::Sized {
             size,
@@ -271,7 +322,7 @@ pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, 
                 toughness: Some(toughness.as_ref().map_or(Ok(power), stat)?),
                 ..super::cle_maker::cle_made_by(cx, token).into_owned()
             };
-            vec![(Arc::new(token_definition(&spec, &caps())), None)]
+            vec![token_definition(&spec, &caps()).into()]
         }
         TokenRef::CopyOf {
             of,
@@ -279,17 +330,14 @@ pub(super) fn made_from(cx: &Cx<'_>, token: &TokenRef) -> Result<Vec<MadeFrom>, 
             no_mana_cost,
         } => copies_of(cx, of, except, *no_mana_cost)?,
         TokenRef::EntersWith { token, .. } => made_from(cx, token)?,
-        TokenRef::P158WithTriggersOf { token, of } => vec![(
-            Arc::new(super::p158_triggers_of::p158_with_triggers_of(
-                cx, token, of,
-            )?),
-            None,
-        )],
+        TokenRef::P158WithTriggersOf { token, of } => {
+            vec![super::p158_triggers_of::p158_with_triggers_of(cx, token, of)?.into()]
+        }
         TokenRef::R4700OfChosen { size } => {
             let Some(spec) = r4700_of_chosen(cx, size)? else {
                 return Ok(Vec::new());
             };
-            vec![(Arc::new(token_definition(&spec, &caps())), None)]
+            vec![token_definition(&spec, &caps()).into()]
         }
     })
 }
@@ -399,24 +447,23 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut events = Vec::with_capacity(players.len() * number * made_from.len());
     for (controller, aims) in aims {
         let mut aims = aims.into_iter();
-        for (definition, copy_of) in &made_from {
+        for made_of in &made_from {
+            let copy_of = made_of.copy_of;
             let blocked = match blocking {
                 Some(blocking) if aims.as_slice().iter().all(Option::is_none) => {
-                    ep23_blocked(cx, blocking, controller, *copy_of)?
+                    ep23_blocked(cx, blocking, controller, copy_of)?
                 }
                 _ => None,
             };
             for aim in aims.by_ref().take(number) {
-                let created = Event::TokenCreated(TokenCreated {
-                    object: ObjectId(first + made),
-                    copy_of: *copy_of,
-                    controller,
-                    name: definition.name.clone(),
-                    tapped: *tapped,
-                    attacking: aim,
-                    blocking: blocked,
-                    definition: Arc::clone(definition),
-                });
+                let id = ObjectId(first + made);
+                let mut token = made_of.token(id, controller);
+                token.tapped = *tapped;
+                token.attacking = aim;
+                token.blocking = blocked;
+                let walker = crate::r371_token_loyalty::entering(id, token.shown());
+                let saga = crate::saga::r121_token_entering(id, token.shown());
+                let created = Event::TokenCreated(token);
                 // An Aura token enters attached to what its controller chooses, and one with nothing to enchant is
                 // not created (CR 303.4f).
                 let attached = match hosts.r6601_host(&created, controller) {
@@ -426,20 +473,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 };
                 events.push(created);
                 events.extend(attached);
-                events.extend(crate::r371_token_loyalty::entering(
-                    ObjectId(first + made),
-                    definition,
-                ));
-                events.extend(crate::saga::r121_token_entering(
-                    ObjectId(first + made),
-                    definition,
-                ));
+                events.extend(walker);
+                events.extend(saga);
                 events.extend(counters.iter().map(|(counter, delta)| {
                     Event::CountersChanged(CountersChanged {
-                        on: Target::Object(ObjectRef {
-                            id: ObjectId(first + made),
-                            counter: 0,
-                        }),
+                        on: Target::Object(ObjectRef { id, counter: 0 }),
                         counter: counter.clone(),
                         delta: *delta,
                     })

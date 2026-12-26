@@ -23,27 +23,12 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": "Triggering",
-                      "selector": [{ "ControlledBy": "You" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
+                    "Matches": { "subject": "Triggering", "selector": [{ "ControlledBy": "You" }] }
                   },
-                  "then": [{ "Draw": {} }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": "Triggering",
-                      "selector": [{ "Not": { "ControlledBy": "You" } }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 1 } }]
+                  "then": [{ "Draw": {} }],
+                  "otherwise": [
+                    { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 1 } }
+                  ]
                 }
               }
             ]

@@ -32,12 +32,7 @@
                               "Compare": {
                                 "stat": "ManaValue",
                                 "op": "Lt",
-                                "to": {
-                                  "Stat": {
-                                    "of": { "Departed": "Triggering" },
-                                    "stat": "ManaValue"
-                                  }
-                                }
+                                "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
                               }
                             }
                           ]

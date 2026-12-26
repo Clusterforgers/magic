@@ -393,6 +393,9 @@ pub struct GameState {
     /// The permanent a view of the replacement step puts onto the battlefield to judge it: its mana cost is not yet counted
     /// for devotion. Never set in a game.
     pub(crate) mp6_judged: Option<ObjectId>,
+    /// The latest event took a permanent off the battlefield (`last_seen`); it follows from the log, so the fingerprint
+    /// leaves it out.
+    pub(crate) leaving: crate::last_seen::Run,
     pub(crate) limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     /// The once-each-game abilities used, as `limits_spent`; a new turn keeps them.
     pub(crate) game_limits_spent: BTreeSet<(ObjectRef, AbilitySource, usize)>,
@@ -904,6 +907,22 @@ impl GameState {
         })
     }
 
+    /// Whether `source` dealt damage this turn to the permanent that became the card `victim` in a graveyard: "a creature
+    /// dealt damage by this creature this turn died" (CR 400.7, a card finds the object it was one move before).
+    pub(crate) fn clread24_damaged_before_it_died(
+        &self,
+        victim: ObjectRef,
+        source: ObjectRef,
+    ) -> bool {
+        let lies = (self.object(victim.id)).is_some_and(|card| {
+            card.counter() == victim.counter && matches!(card.zone(), Zone::Graveyard(_))
+        });
+        lies && victim
+            .counter
+            .checked_sub(1)
+            .is_some_and(|counter| self.damaged_by(ObjectRef { counter, ..victim }, source))
+    }
+
     /// Whether `source` dealt damage to `victim` this turn.
     pub(crate) fn damaged_by(&self, victim: ObjectRef, source: ObjectRef) -> bool {
         self.tallies.damaged_by.contains(&(victim, source))
@@ -923,7 +942,8 @@ impl GameState {
     /// mayhem (CR 702.190a). A card that left the graveyard and came back is a new object and was not discarded.
     pub(crate) fn discarded_this_turn(&self, player: PlayerId, id: ObjectId) -> bool {
         self.object(id).is_some_and(|card| {
-            self.object_tallied(card.reference(), Some(player), Tally::Discarded) > 0
+            matches!(card.zone(), Zone::Graveyard(_))
+                && self.object_tallied(card.reference(), Some(player), Tally::Discarded) > 0
         })
     }
 

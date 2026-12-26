@@ -13,30 +13,36 @@
           "Triggered": {
             "when": { "Tapped": { "what": ["This"] } },
             "effects": [
+              { "PayAnyTimes": { "cost": "{1}" } },
               {
-                "Modal": {
-                  "choose": { "min": 0, "max": 3 },
-                  "mode_costs": ["{1}", "{1}", "{1}"],
-                  "modes": [
+                "Reflexive": {
+                  "effects": [
                     {
-                      "label": "Net",
-                      "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-                      "effects": [
-                        {
-                          "Continuous": {
-                            "affected": { "Target": 0 },
-                            "mods": ["CantBlock"],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "label": "Explosive",
-                      "targets": [{ "what": "Player" }],
-                      "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
-                    },
-                    { "label": "Boomerang", "effects": [{ "Discard": {} }, { "Draw": {} }] }
+                      "Modal": {
+                        "choose": { "min": 0, "max": "Triggering" },
+                        "modes": [
+                          {
+                            "label": "Net",
+                            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+                            "effects": [
+                              {
+                                "Continuous": {
+                                  "affected": { "Target": 0 },
+                                  "mods": ["CantBlock"],
+                                  "duration": "UntilEndOfTurn"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "label": "Explosive",
+                            "targets": [{ "what": "Player" }],
+                            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
+                          },
+                          { "label": "Boomerang", "effects": [{ "Discard": {} }, { "Draw": {} }] }
+                        ]
+                      }
+                    }
                   ]
                 }
               }

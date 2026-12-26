@@ -17,33 +17,24 @@
                   },
                   "once": false,
                   "this_turn": true,
+                  "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
                   "effects": [
                     {
                       "May": {
                         "effects": [
                           {
-                            "Reflexive": {
-                              "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-                              "effects": [
-                                {
-                                  "DealDamage": {
-                                    "source": "Triggering",
-                                    "to": { "Target": 0 },
-                                    "amount": { "Stat": { "of": "Triggering", "stat": "Power" } }
-                                  }
-                                },
-                                {
-                                  "Rule": {
-                                    "rule": {
-                                      "Combat": {
-                                        "who": "Triggering",
-                                        "quirk": "AssignsNoCombatDamage"
-                                      }
-                                    },
-                                    "duration": "UntilEndOfTurn"
-                                  }
-                                }
-                              ]
+                            "DealDamage": {
+                              "source": "Triggering",
+                              "to": { "Target": 0 },
+                              "amount": { "Stat": { "of": "Triggering", "stat": "Power" } }
+                            }
+                          },
+                          {
+                            "Rule": {
+                              "rule": {
+                                "Combat": { "who": "Triggering", "quirk": "AssignsNoCombatDamage" }
+                              },
+                              "duration": "UntilEndOfTurn"
                             }
                           }
                         ]

@@ -4,6 +4,7 @@
 use super::tokens::Reader;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 
 /// The words of a clash with the defending player.
 pub(super) const W15C_DEFENDING: &str = "clash with defending player";
@@ -36,7 +37,7 @@ pub(super) fn w15c_hand_first(texts: &[String]) -> Vec<String> {
         .flat_map(|text| {
             let then = text
                 .contains(". You may cast a spell from your hand")
-                .then(|| text.replace(". You may cast", ". Then you may cast"));
+                .then(|| text.swap_all(". You may cast", ". Then you may cast"));
             std::iter::once(text).chain(then)
         })
         .collect()

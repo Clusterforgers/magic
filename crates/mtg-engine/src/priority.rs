@@ -27,6 +27,7 @@ use crate::keywords;
 use crate::loyalty;
 use crate::mana::{ManaOption, ManaPool, can_afford, can_afford_with};
 use crate::mana_ability;
+use crate::mana_takes::r5506_leave_to_parts;
 use crate::manual;
 use crate::object::GameObject;
 use crate::player::Player;
@@ -452,9 +453,10 @@ pub(crate) fn activation(
         return other_cost;
     }
     // Life, counters and the objects the other parts take must be there to pay (CR 118.3).
-    let Some(claimed) = price.claimed(state, player, object.id()) else {
+    let Some(claimed_by) = price.r5506_claimed_parts(state, player, object.id(), &[]) else {
         return other_cost;
     };
+    let claimed: Vec<ObjectId> = claimed_by.iter().flatten().copied().collect();
     if *timing == Timing::Sorcery && !free_activation::timing_open(state, player, (address, rules))
     {
         return Hindered(Unplayable::Timing, Some(Why::SorcerySpeed));
@@ -493,18 +495,18 @@ pub(crate) fn activation(
             );
         };
         // Mana spent as though of any color or type pays the total (`announce/total.rs`).
-        let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(object.id()));
+        let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
         let chosen_only = spend_as == SpendAs::Normal
             && cost.0.contains(&mtg_cards::cost::CostItem::ChosenColorOnly);
         let mana = match spend_as {
             SpendAs::AnyType => mana.paid_by_any_mana(),
             SpendAs::AnyColor => mana.paid_by_any_color(),
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor => mana,
+            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
         };
         let mana = &mana;
-        // What the other parts of the cost take is not there to make mana or to be taken by a mana ability's cost (a
+        // What the other parts of the cost tap is not there to make mana or to be taken by a mana ability's cost (a
         // Cadaverous Bloom), and the life they pay is not there to spend.
-        crate::mana_takes::leave(&mut sources, &claimed);
+        r5506_leave_to_parts(&mut sources, price.parts.iter(), &claimed_by);
         let life = crate::r4707_pay_costs::r4707_phyrexian_life(
             state,
             player,
@@ -534,7 +536,7 @@ pub(crate) fn activation(
         (x == 0 && !picks_by_x)
             || ((price.x > 0 || price.counted())
                 && price.at(x).claimed(state, player, object.id()).is_some()
-                && can_pay_x(state, player, object, &price, &claimed, x))
+                && can_pay_x(state, player, object, &price, &claimed_by, x))
     };
     // "X can't be 0": the least X must be paid for.
     let least = crate::announce::least_of(&cost);
@@ -569,7 +571,7 @@ fn least_x_short(
     least: u32,
 ) -> Activation {
     let at = price.at(least);
-    let claimed = at.claimed(state, player, object.id());
+    let claimed = at.r5506_claimed_parts(state, player, object.id(), &[]);
     let Some(claimed) = claimed else {
         return Activation::Hindered(Unplayable::Cost, Some(crate::why::least_x(least, None)));
     };
@@ -579,7 +581,7 @@ fn least_x_short(
     let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
     let mana = crate::price::with_x(mana, least.saturating_mul(price.x), price.x_color);
     let mut sources = at.sources(state, player, object.id());
-    sources.retain(|option| !claimed.contains(&option.source.object));
+    r5506_leave_to_parts(&mut sources, at.parts.iter(), &claimed);
     Activation::Hindered(
         Unplayable::Mana,
         Some(crate::why::least_x(
@@ -648,7 +650,13 @@ fn waterbend_help(
     if price.tap || price.moves_source() {
         barred.push(source);
     }
-    crate::help::waterbend(state, player, &barred, price.helpers)
+    crate::help::waterbend(
+        state,
+        player,
+        &barred,
+        price.helpers,
+        price.helped_most(None),
+    )
 }
 
 /// The mana that cost modifiers add to a loyalty ability (CR 606.4, 601.2f) against the mana at hand, when `player`
@@ -677,7 +685,7 @@ fn can_pay_x(
     player: PlayerId,
     object: &GameObject,
     price: &Price,
-    claimed: &[ObjectId],
+    claimed: &[Vec<ObjectId>],
     x: u32,
 ) -> bool {
     let Some(seat) = state.player(player) else {
@@ -686,7 +694,7 @@ fn can_pay_x(
     let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
     let mana = crate::price::with_x(mana, x.saturating_mul(price.x), price.x_color);
     let mut sources = price.at(x).sources(state, player, object.id());
-    sources.retain(|option| !claimed.contains(&option.source.object));
+    r5506_leave_to_parts(&mut sources, price.parts.iter(), claimed);
     let life = crate::r4707_pay_costs::r4707_phyrexian_life(
         state,
         player,
@@ -694,7 +702,7 @@ fn can_pay_x(
             .saturating_sub(i32::try_from(price.life()).unwrap_or(i32::MAX)),
     );
     let spend = Spend::for_ability(state, object.id(), price.x > 0);
-    let helpers = waterbend_help(state, player, object.id(), price, claimed);
+    let helpers = waterbend_help(state, player, object.id(), price, &claimed.concat());
     can_afford_with(&mana, seat.mana(), &sources, helpers.help(), life, &spend)
 }
 
@@ -863,6 +871,7 @@ fn face_options(
                 name,
                 cost: if land { None } else { cost },
                 land,
+                prepared: false,
             }
         };
         if may_play_land && hand.contains(&card) && land_card_open(state, player, card) {
@@ -1202,11 +1211,10 @@ pub(crate) fn answer(
         | PriorityAction::IgnoreEffect(_)
         | PriorityAction::R114PayToDo(_)) => e15g_special_answer(options, &special),
         PriorityAction::CastPrepared(object) => {
-            let offered = options.faces.iter().any(|option| {
-                option.card == object && option.face == prepared::SPELL_FACE && !option.land
-            }) && state
-                .object(object)
-                .is_some_and(|held| held.zone() == Zone::Battlefield);
+            let offered = options
+                .faces
+                .iter()
+                .any(|option| option.card == object && option.prepared);
             if !offered {
                 return Err(IllegalAnswer::NotOffered("prepared spell").into());
             }

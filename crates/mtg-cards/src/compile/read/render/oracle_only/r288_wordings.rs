@@ -15,6 +15,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::{Ref, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition, StatKind};
 
@@ -60,7 +61,7 @@ fn creature_or_player(ability: &Ability, texts: &mut Vec<String>) {
         if text.matches("any target").count() != 1 {
             continue;
         }
-        let said = text.replace("any target", "target creature or player");
+        let said = text.swap_all("any target", "target creature or player");
         if !texts.contains(&said) {
             texts.push(said);
         }
@@ -173,7 +174,7 @@ fn greater_than_this(ability: &Ability) -> Vec<String> {
     crate::compile::written_variants(&plain)
         .into_iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ")?;
+            let (head, rest) = text.cut_once(", ")?;
             Some([
                 format!("{head}, if that creature has greater power or toughness than this creature, {rest}"),
                 format!(
@@ -580,6 +581,7 @@ fn delayed_this_turn(effects: &[Effect]) -> Vec<String> {
             until: None,
             targets,
             effects,
+            unless_paid: None,
         },
     ] = effects
     else {
@@ -599,7 +601,7 @@ fn delayed_this_turn(effects: &[Effect]) -> Vec<String> {
     crate::compile::written_variants(&twin)
         .into_iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ")?;
+            let (head, rest) = text.cut_once(", ")?;
             head.starts_with("Whenever ")
                 .then(|| format!("{head} this turn, {rest}"))
         })

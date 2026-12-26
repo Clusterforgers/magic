@@ -12,6 +12,7 @@ use super::w4e_counters::{lower_first, w4e_counter_phrase, w4e_one_to};
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, Targetable, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The sentences of the steps, without their period, each opening in lower case.
@@ -51,7 +52,7 @@ fn returned_many(targets: &[TargetSpec], effects: &[Effect]) -> Option<String> {
     };
     let many = w4e_one_to(&spec.bounds)?;
     let cards =
-        phrase_text(selector, Form::Targets)?.replace("from a graveyard", "from graveyards");
+        phrase_text(selector, Form::Targets)?.swap_all("from a graveyard", "from graveyards");
     let placed = format!("put {many} target {cards} onto the battlefield under your control");
     if let [(counter, number)] = counters.as_slice() {
         let added = w4e_counter_phrase(&Amount::Fixed(i32::try_from(*number).ok()?), counter)?;
@@ -262,11 +263,11 @@ pub(super) fn search_discard(ability: &Ability) -> Vec<String> {
     effects.remove(2);
     let mut found = Vec::new();
     for text in variants(&plain) {
-        let Some((head, tail)) = text.split_once(", then shuffle") else {
+        let Some((head, tail)) = text.cut_once(", then shuffle") else {
             continue;
         };
         let said = format!("{head}, {discarded}, then shuffle{tail}");
-        found.push(said.replace("put it into your hand", "put that card into your hand"));
+        found.push(said.swap_all("put it into your hand", "put that card into your hand"));
         found.push(said);
     }
     found

@@ -6,6 +6,7 @@
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The most wordings the rows add to one ability: the rows chain, and a long text could otherwise multiply them.
@@ -231,10 +232,10 @@ pub(super) fn controller_last(text: &str) -> Vec<String> {
                 continue;
             };
             let end = [
-                after.find(", "),
-                after.find(". "),
+                after.place_of(", "),
+                after.place_of(". "),
                 after.rfind('.'),
-                after.find(" to "),
+                after.place_of(" to "),
             ]
             .into_iter()
             .flatten()
@@ -286,7 +287,7 @@ fn implied_you(text: &str) -> Vec<String> {
     for verb in IMPERATIVE {
         let said = format!(", you {verb} ");
         if text.contains(&said) {
-            out.push(text.replacen(&said, &format!(", {verb} "), 1));
+            out.push(text.swap_once(&said, &format!(", {verb} ")));
         }
         let joined = format!(" and you {verb} ");
         for (at, _) in text.match_indices(&joined) {
@@ -310,7 +311,7 @@ fn implied_you(text: &str) -> Vec<String> {
 /// "A, then B" as "A and B" when nothing before it in the sentence is optional or repeated; "~ gets +1/+0 until end of
 /// turn, then ~ can't be blocked" also says the card once.
 fn then_and(text: &str) -> Vec<String> {
-    let Some(at) = text.find(", then ") else {
+    let Some(at) = text.place_of(", then ") else {
         return Vec::new();
     };
     let (before, after) = (&text[..at], &text[at + ", then ".len()..]);
@@ -423,7 +424,7 @@ fn enters_and_whenever(text: &str) -> Vec<String> {
         }
     }
     if let Some(rest) = text.strip_prefix("Whenever you cast ")
-        && let Some(at) = rest.find(" spell or ")
+        && let Some(at) = rest.place_of(" spell or ")
         && rest[..at].split_whitespace().count() <= 2
     {
         out.push(format!(

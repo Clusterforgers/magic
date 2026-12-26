@@ -2,10 +2,12 @@
 //! that is not read back (draft, how many such clauses it has, state, printed clause, nearest wording or the construct
 //! without a writer, the ability as JSON), then a line for each draft the checker accepts.
 //!
-//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [SLUG...]`: every draft or those named; `--from` names a file with one
+//! `draft_gaps [--out FILE] [--all] [--reach] [--from FILE] [--dir DIR] [--words FILE] [SLUG...]`: every draft or those named; `--from` names a file with one
 //! slug a line, `--all` adds the shortest wordings of each ability whose clause is not read back, `--reach` a line with
 //! where the writer toward a clause stops: the words after the last whole step up to the last one said, those that
-//! follow, and the step no words were found for.
+//! follow, and the step no words were found for, `--dir` another folder laid out as `drafts/`, such as cards of the
+//! corpus with their fixtures, `--words` a table of small wordings in place of the built-in `czc_words.txt`. With `--out` each draft is written as it is done, and the error output names every draft
+//! that takes over ten seconds, those still under way once a minute.
 #![allow(
     clippy::print_stdout,
     clippy::print_stderr,
@@ -13,14 +15,18 @@
     clippy::expect_used
 )]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::io::Write as _;
 use std::path::Path;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Instant;
 
 use mtg_cards::ability::Ability;
 use mtg_cards::builtin;
 use mtg_cards::card::Card;
-use mtg_cards::compile::{clx_walk, written_variants};
+use mtg_cards::compile::{clx_walk, czc_try_words, written_variants};
 use mtg_cards::proposal::{ClauseState, Report, Verdict, check, check_exact};
 use mtg_cards::validate::named_cards;
 use mtg_cli::drafts::{DraftMeta, par_map};
@@ -132,12 +138,18 @@ fn lines(slug: &str, report: &Report, extra: Extra) -> String {
 
 fn main() {
     let mut args = std::env::args().skip(1);
+    let mut dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("drafts");
     let (mut out, mut extra, mut slugs) = (None, Extra::default(), Vec::new());
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--out" => out = args.next(),
             "--all" => extra.all = true,
             "--reach" => extra.reach = true,
+            "--dir" => dir = args.next().expect("a folder").into(),
+            "--words" => {
+                let file = args.next().expect("a file of small wordings");
+                czc_try_words(&std::fs::read_to_string(file).unwrap()).unwrap();
+            }
             "--from" => {
                 let text = std::fs::read_to_string(args.next().expect("a file")).unwrap();
                 slugs.extend(text.split_whitespace().map(str::to_owned));
@@ -145,7 +157,6 @@ fn main() {
             _ => slugs.push(arg),
         }
     }
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("drafts");
     let every: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(Result::ok)
@@ -177,8 +188,12 @@ fn main() {
     let mut wanted = if slugs.is_empty() { every } else { slugs };
     wanted.sort();
     let caps = mtg_engine::caps();
-    let found = par_map(&wanted, |slug| {
-        let started = std::time::Instant::now();
+    let file = out.map(|file| Mutex::new(std::fs::File::create(file).unwrap()));
+    let open: Mutex<BTreeMap<String, Instant>> = Mutex::new(BTreeMap::new());
+    let done = AtomicBool::new(false);
+    let one = |slug: &String| {
+        let started = Instant::now();
+        open.lock().unwrap().insert(slug.clone(), started);
         let (text, printed, meta) = read(slug);
         let checker = if meta.source.as_deref() == Some("forge") {
             check_exact
@@ -194,11 +209,29 @@ fn main() {
         if spent.as_secs() >= 10 {
             eprintln!("{slug}: {} s", spent.as_secs());
         }
-        found
+        open.lock().unwrap().remove(slug.as_str());
+        match &file {
+            Some(file) => file.lock().unwrap().write_all(found.as_bytes()).unwrap(),
+            None => print!("{found}"),
+        }
+    };
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            for second in 1_u64.. {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                if done.load(Ordering::Relaxed) {
+                    break;
+                }
+                if second % 60 == 0 {
+                    for (slug, started) in open.lock().unwrap().iter() {
+                        if started.elapsed().as_secs() >= 10 {
+                            eprintln!("{slug}: under way for {} s", started.elapsed().as_secs());
+                        }
+                    }
+                }
+            }
+        });
+        par_map(&wanted, one);
+        done.store(true, Ordering::Relaxed);
     });
-    let text = found.concat();
-    match out {
-        Some(file) => std::fs::write(file, text).unwrap(),
-        None => print!("{text}"),
-    }
 }

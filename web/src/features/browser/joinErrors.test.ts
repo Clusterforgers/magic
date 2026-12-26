@@ -66,6 +66,12 @@ describe('a join with a code', () => {
     },
   )
 
+  it('carries the game that started, for a code alone', () => {
+    const error = new LobbyError('started', 409, 'x', null, [], 'g7')
+    expect(codeFailure(error)).toEqual({ ...joinFailure(error), game: 'g7' })
+    expect(joinFailure(error).game).toBeUndefined()
+  })
+
   it.each(['network', 'bad_response', 'unknown'] as const)('(%s, raised here) can be sent again', (code) => {
     expect(codeFailure(new LobbyError(code, 0, 'x')).final).toBe(false)
   })

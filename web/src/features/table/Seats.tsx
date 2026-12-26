@@ -19,7 +19,7 @@ import type { PodPlace, SeatPlan } from './layout'
 import { useSeatNamer } from './names'
 import { SeatDot, TURN_FRAME } from './PodParts'
 import type { TurnOf } from './PodParts'
-import { isActiveSeat, playerOf } from './selectors'
+import { isActiveSeat, isYourTurn, playerOf } from './selectors'
 import { PodRoomContext, PodScaleContext } from './podRoom'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
@@ -125,7 +125,7 @@ export const SeatArea = memo(function SeatArea({
   )
   const owner = useSeatNamer()(seat)
   const turn = usePlay((state): TurnOf =>
-    isActiveSeat(state, seat) ? (state.seat === seat ? 'you' : 'them') : null,
+    isActiveSeat(state, seat) ? (isYourTurn(state) && state.seat === seat ? 'you' : 'them') : null,
   )
   return (
     <LandFoldContext value={fold}>
@@ -223,6 +223,10 @@ interface TileStripProps {
   onFocusSeat: (seat: PlayerId) => void
   /** The strip's name for a screen reader; "Opponents" when left out. */
   label?: string
+  /** The focused board has no pod: its zone chips stand at its head, so its tile leaves those piles to them. */
+  zonesBelow?: boolean
+  /** The focused board has its own pod, which tells all that its tile would. */
+  podBelow?: boolean
   /** Each tile is one line of name and life (`TILE_LINE_PX`, a short phone's party). */
   line?: boolean
 }
@@ -233,6 +237,8 @@ export function TileStrip({
   focused,
   onFocusSeat,
   label = 'Opponents',
+  zonesBelow = false,
+  podBelow = false,
   line = false,
 }: TileStripProps) {
   const strip = useRef<HTMLUListElement>(null)
@@ -251,7 +257,14 @@ export function TileStrip({
     >
       {tiles.map((seat) => (
         <li key={seat} className={cn('flex flex-1', line ? 'min-w-32' : 'min-w-44')}>
-          <SeatTile seat={seat} focused={seat === focused} onFocusSeat={onFocusSeat} line={line} />
+          <SeatTile
+            seat={seat}
+            focused={seat === focused}
+            onFocusSeat={onFocusSeat}
+            zonesBelow={zonesBelow && seat === focused}
+            podBelow={podBelow && seat === focused}
+            line={line}
+          />
         </li>
       ))}
     </ul>
@@ -292,7 +305,13 @@ export const Opponents = memo(function Opponents({
   if (plan.shape === 'focus') {
     return (
       <div data-layout="focus" className="flex min-h-0 min-w-0 flex-col gap-2">
-        <TileStrip tiles={plan.tiles} focused={plan.focused} onFocusSeat={onFocusSeat} />
+        <TileStrip
+          tiles={plan.tiles}
+          focused={plan.focused}
+          onFocusSeat={onFocusSeat}
+          zonesBelow={pod === 'none'}
+          podBelow={pod !== 'none'}
+        />
         {plan.focused === null ? null : (
           <FocusBoard seat={plan.focused} size={size} pod={pod} foldLands={foldLands} />
         )}

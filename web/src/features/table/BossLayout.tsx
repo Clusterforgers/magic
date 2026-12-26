@@ -139,6 +139,8 @@ function BossSideBody({
         focused={plan.focused}
         onFocusSeat={onFocusSeat}
         label="The boss's side"
+        zonesBelow={pod === 'none'}
+        podBelow={pod !== 'none'}
         line={fold}
       />
     )
@@ -227,7 +229,7 @@ function AllyFrame({
     >
       {/* The zone chips stand beside the tile, so the board under it keeps the whole rest of the frame. */}
       <div className="flex h-14 shrink-0 items-center gap-1">
-        <SeatTile seat={seat} focused={wide} onFocusSeat={onPress} />
+        <SeatTile seat={seat} focused={wide} onFocusSeat={onPress} zonesBelow zonesBeside />
         <BoardZones seat={seat} owner={owner} />
       </div>
       <SeatArea seat={seat} size={size} facing="near" pod="none" collapsed={empty} zones={false} />
@@ -295,6 +297,7 @@ function AllyStrip({ allies, size, line }: { allies: readonly PlayerId[]; size: 
         focused={shown}
         onFocusSeat={(seat) => setPeek((was) => (was === seat ? null : seat))}
         label="Your party"
+        zonesBelow={!line}
         line={line}
       />
       {shown === null ? null : (

@@ -1,0 +1,31 @@
+slug	verdict	fault_or_missing_wording	fixed
+gandalf_the_white	wrong	the extra trigger came twice for an artifact entering	yes
+opal_titan	wrong	it stayed an enchantment when it became a creature (CR 205.1a)	yes
+hidden_predators	wrong	it stayed an enchantment when it became a creature (CR 205.1a)	yes
+opal_acrolith	wrong	corpus card: it stayed an enchantment when it became a creature (CR 205.1a)	yes
+arlinn_the_packs_hope_arlinn_the_moons_fury	wrong	corpus card: she stayed a planeswalker as a Werewolf; the compiler wrote it so too	yes
+joint_assault	wrong	the second +2/+2 went to the target again, never to the creature paired with it	yes
+shamans_trance	wrong	other players could still play cards from their graveyards	yes
+jin_gitaxias_the_great_synthesis	edge	the Saga came back under its owner's control, not yours	yes
+sheoldred_the_true_scriptures	edge	the Saga came back under its owner's control, not yours	yes
+vorinclex_the_grand_evolution	edge	the Saga came back under its owner's control, not yours	fixed
+elesh_norn_the_argent_etchings	edge	the Saga came back under its owner's control, not yours	yes
+urabrask_the_great_work	edge	the Saga came back under its owner's control, not yours	yes
+clive_ifrits_dominant_ifrit_warden_of_inferno	edge	the Saga came back under its owner's control, not yours	yes
+dion_bahamuts_dominant_bahamut_warden_of_light	edge	the Saga came back under its owner's control, not yours	yes
+jill_shivas_dominant_shiva_warden_of_ice	edge	the Saga came back under its owner's control, not yours	yes
+joshua_phoenixs_dominant_phoenix_warden_of_fire	edge	the Saga came back under its owner's control, not yours	yes
+terra_magical_adept_esper_terra	edge	the Saga came back under its owner's control, not yours	yes
+currency_converter	edge	a card that was no longer in exile counted as exiled with it	yes
+disciple_of_caelus_nin	edge	players acted in no turn order	yes
+the_legend_of_yangchen	edge	players acted in no turn order	yes
+oath_of_druids	edge	"is their opponent" was any other player, a teammate too	yes
+oath_of_ghouls	edge	"is their opponent" was any other player, a teammate too	yes
+oath_of_mages	edge	"is their opponent" was any other player, a teammate too	yes
+oath_of_scholars	edge	"is their opponent" was any other player, a teammate too	yes
+pale_wayfarer	edge	you chose the color, not the controller of the target	yes
+wishmonger	edge	the player who activated it chose the color, not the controller of the target	yes
+cultivator_drone	edge	"or pay a cost that contains {C}": no word for it in `SpendOn`	fixed
+aquamorph_entity	edge	"or is turned face up": the engine only adds counters to a permanent turned face up	fixed
+red_herring	edge	the stored text is another card of that name (a playtest card); the rules are the printed card's	no
+hela_mistress_of_darkness_dark_tutor	wrong	the back face lacks "Vengeance" (clx9)	fixed

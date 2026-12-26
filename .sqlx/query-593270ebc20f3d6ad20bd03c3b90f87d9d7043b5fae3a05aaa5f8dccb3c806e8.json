@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game_film_pages (game_id, viewer, page, steps)\n             SELECT $1, p.viewer, p.page, p.steps\n             FROM unnest($2::int4[], $3::int4[], $4::bytea[]) AS p(viewer, page, steps)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4Array",
+        "Int4Array",
+        "ByteaArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "593270ebc20f3d6ad20bd03c3b90f87d9d7043b5fae3a05aaa5f8dccb3c806e8"
+}

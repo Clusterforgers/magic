@@ -7,6 +7,8 @@ export const KLM = {
   key: 280,
   home: 400,
   scroll: 500,
+  /** A press kept down until it counts as held. */
+  hold: 500,
   mouse: { base: 230, perBit: 166 },
   touch: { base: 150, perBit: 110 },
 }
@@ -37,7 +39,10 @@ export function expertTime(steps, window, device = 'mouse') {
     const rests = away <= step.size / 2
     const distance = rests ? 0 : away
     travel += distance
-    total += pointing(distance, step.size, device) + KLM.press
+    total += pointing(distance, step.size, device)
+    if (step.how === 'wheel' || step.how === 'swipe') total += KLM.scroll
+    else if (step.how !== 'rest') total += KLM.press
+    if (step.how === 'hold') total += KLM.hold
     // A paste is one chord with the hands on the keys.
     if (step.paste !== undefined) total += 2 * KLM.home + 2 * KLM.key
     if (step.text !== undefined) total += 2 * KLM.home + step.text.length * KLM.key

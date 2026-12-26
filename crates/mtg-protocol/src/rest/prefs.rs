@@ -123,3 +123,11 @@ impl Default for HandSort {
         }
     }
 }
+
+/// The body of `GET` and `PUT /api/me/watching`: "Spectators see my hand", which each new game of the account starts with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct WatchingSetting {
+    /// Whether spectators see the account's hand.
+    pub show_hand: bool,
+}

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { BotIcon, CircleAlertIcon, UsersIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -8,17 +8,13 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { useAuth, useAuthStore } from '@/features/auth/context'
+import { useAuth } from '@/features/auth/context'
 import { loadGuestName, saveGuestName } from '@/features/browser/guestName'
 import { BOT_LEVELS } from '@/features/create/botLevels'
 import { nameProblem } from '@/features/create/form'
-import { fragmentOf, seatLinkPath } from '@/lib/seatLink'
-import { api as sharedApi } from '@/net/api'
 import type { BotLevel } from '@/net/api'
 import { cachedDecks } from '@/net/listCache'
-import { decksApi } from '@/net/decks'
-import { preconsApi } from '@/net/precons'
-import { makeQuickGame, quickFailure } from './makeQuickGame'
+import { quickFailure, SHARED_APIS } from './makeQuickGame'
 import type { QuickPlayApis } from './makeQuickGame'
 import {
   ANY_PRECON,
@@ -31,8 +27,7 @@ import {
   TABLE_SIZES,
 } from './quickPlay'
 import type { Against, PlayDeck, QuickChoice } from './quickPlay'
-
-const SHARED: QuickPlayApis = { games: sharedApi, precons: preconsApi, decks: decksApi }
+import { useStartGame } from './useStartGame'
 
 /** What `QuickPlayDialog` takes. */
 export interface QuickPlayDialogProps {
@@ -44,6 +39,8 @@ export interface QuickPlayDialogProps {
   onClosed(): void
   /** The element that takes focus when the dialog closes; null leaves that to the dialog. */
   returnFocus?(): HTMLElement | null
+  /** Why the game the dialog stands in for could not be made. */
+  failed?: string | null
   /** Any of the shared clients replaced: a fixture's or a test's. */
   apis?: Partial<QuickPlayApis>
 }
@@ -67,11 +64,11 @@ export function QuickPlayDialog({
   onCancel,
   onClosed,
   returnFocus = () => null,
+  failed = null,
   apis,
 }: QuickPlayDialogProps) {
-  const { games, precons, decks } = { ...SHARED, ...apis }
-  const navigate = useNavigate()
-  const auth = useAuthStore()
+  const { games, precons, decks } = { ...SHARED_APIS, ...apis }
+  const begin = useStartGame({ games, precons })
   const account = useAuth((state) => (state.status === 'signed-in' ? (state.user?.username ?? null) : null))
   const [choice, setChoice] = useState<QuickChoice>(loadChoice)
   const [mine, setMine] = useState<PlayDeck[]>([])
@@ -83,7 +80,7 @@ export function QuickPlayDialog({
   const chosen = useRef(false)
   const [name, setName] = useState(loadGuestName)
   const [problem, setProblem] = useState<string | null>(null)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useState(failed)
   const [pending, setPending] = useState(false)
   const nameField = useRef<HTMLInputElement>(null)
   const start = useRef<HTMLButtonElement>(null)
@@ -113,17 +110,6 @@ export function QuickPlayDialog({
 
   const offered = [ANY_PRECON, ...(precon === null ? [] : [precon]), ...mine]
 
-  async function make(seatName: string): Promise<void> {
-    const seat = await makeQuickGame({ choice, deck: picked, name: seatName }, { games, precons })
-    if (account !== null) void auth.getState().loadGames()
-    // The dialog stays busy until the game page stands, so a second press makes no second game.
-    await navigate({
-      to: '/game/$gameId',
-      params: { gameId: seat.game },
-      hash: fragmentOf(seatLinkPath(seat.game, 0, seat.token)),
-    })
-  }
-
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
     if (pending) return
@@ -138,7 +124,8 @@ export function QuickPlayDialog({
     saveLastDeck(picked)
     setFailure(null)
     setPending(true)
-    make(account ?? name.trim())
+    // The dialog stays busy until the game page stands, so a second press makes no second game.
+    begin({ choice, deck: picked, name: account ?? name.trim() })
       .catch((error: unknown) => setFailure(quickFailure(error, picked)))
       .finally(() => setPending(false))
   }

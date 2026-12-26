@@ -15,6 +15,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, Modification};
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
 use mtg_core::card::CardType;
@@ -81,7 +82,7 @@ pub(super) fn cp3_effect_wordings(
         .filter(|text| text.contains("~ becomes") && text.contains(" its other types"))
         .flat_map(|text| {
             [" his other types", " her other types"]
-                .map(|own| text.replace(" its other types", own))
+                .map(|own| text.swap_all(" its other types", own))
         })
         .collect();
     texts.add_new(found.into_iter().chain(named));

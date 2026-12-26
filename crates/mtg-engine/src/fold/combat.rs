@@ -546,7 +546,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 target.blocked = true;
             }
         }
-        Event::Regenerated { object } => {
+        Event::Regenerated { object, .. } => {
             if let Some(controller) = crate::characteristics::controller_of(state, *object) {
                 state.log_event(
                     mtg_cards::value::TallyEvent::Regenerated,

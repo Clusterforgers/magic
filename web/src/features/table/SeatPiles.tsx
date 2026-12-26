@@ -14,8 +14,8 @@ import { holdersOf } from './exileGroups'
 import { useSeatNamer, useViewerSeat } from './names'
 import { fitPile, pileRows } from './pileRows'
 import type { PileRow, PileZone } from './pileRows'
-import { LEGAL_RING, LegalBadge, ZONE_ICON } from './PodParts'
-import { ZONE_NAME, zoneLabel, zoneOpenLabel, zoneTitle } from './podFigures'
+import { LEGAL_RING, LegalBadge, ZoneMark } from './PodParts'
+import { spokenLabel, ZONE_NAME, zoneLabel, zoneOpenLabel, zoneTitle } from './podFigures'
 import { usePreviewStore } from './preview'
 import { useLegalIds, useMarksStore } from './prompt/marks'
 import { useCoarsePointer } from './useCoarsePointer'
@@ -134,14 +134,16 @@ interface PileCountProps {
 function PileCount({ zone, ids, legal, word = false, figure, words, coach, open }: PileCountProps) {
   const top = ids.at(-1)
   const name = usePlay((state) => (top === undefined ? undefined : state.objectsById[top]?.name))
-  const Icon = ZONE_ICON[zone]
   const none = ids.length === 0
+  const label = none ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)
   return (
     <button
       type="button"
       disabled={none}
       aria-haspopup="dialog"
-      aria-label={none ? zoneLabel(zone, 0) : zoneOpenLabel(zone, ids.length, legal)}
+      aria-label={
+        figure !== undefined ? `${label}, Tax ${figure}` : word ? label : spokenLabel(zone, ids.length, label)
+      }
       title={[zoneTitle(zone, ids.length, legal, name), words].filter(Boolean).join('. ')}
       data-zone={zone}
       data-legal={legal > 0 ? legal : undefined}
@@ -166,7 +168,7 @@ function PileCount({ zone, ids, legal, word = false, figure, words, coach, open 
           zone === 'graveyard' && !none && 'in-data-defender:pointer-events-auto',
         )}
       >
-        {word ? ZONE_NAME[zone] : <Icon className="size-3.5 shrink-0" />}
+        {word ? ZONE_NAME[zone] : figure === undefined ? <ZoneMark zone={zone} /> : 'Tax'}
       </span>{' '}
       {figure ?? ids.length}
       {legal > 0 ? <LegalBadge /> : null}
@@ -196,8 +198,8 @@ function usePileRows(
   return { rows, legal }
 }
 
-/** One card a line pod names because it can be used where it lies. */
-function PileUse({ row }: { row: PileRow }) {
+/** One card a line pod names because it can be used where it lies; `first`: the last chip of its row to give way. */
+function PileUse({ row, first }: { row: PileRow; first: boolean }) {
   const marks = useMarksStore()
   const preview = usePreviewStore()
   const play = (from: HTMLElement): void => {
@@ -213,11 +215,12 @@ function PileUse({ row }: { row: PileRow }) {
       type="button"
       {...handlers}
       data-slot="pile-use"
+      data-give={first ? '-1' : undefined}
       data-legal={row.now || undefined}
       aria-label={row.now ? `${words}, can be played or used` : words}
       title={words}
       className={cn(
-        'relative hit-area flex h-6 pointer-coarse:h-8 max-w-40 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs outline-offset-[-2px] outline-primary focus-visible:outline-2',
+        'relative hit-area flex h-6 pointer-coarse:h-8 max-w-40 pointer-coarse:max-w-32 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs outline-offset-[-2px] outline-primary focus-visible:outline-2',
         row.now ? 'bg-primary/15 font-semibold text-foreground' : 'bg-muted text-foreground',
       )}
     >
@@ -229,7 +232,10 @@ function PileUse({ row }: { row: PileRow }) {
   )
 }
 
-/** The cards of a line pod's graveyard and exile that can be used from there, each by its name. */
+/**
+ * The cards of a line pod's graveyard and exile that can be used from there, each by its name. The first that can be used
+ * now stays in a crowded row: under a full hand it is the one press to that card.
+ */
 export function PileUses({
   graveyard,
   exile,
@@ -238,7 +244,10 @@ export function PileUses({
   exile: readonly ObjectId[]
 }) {
   const { rows } = usePileRows(graveyard, exile)
-  return rows.filter((row) => row.now || row.use).map((row) => <PileUse key={row.id} row={row} />)
+  const first = rows.find((row) => row.now)?.id
+  return rows
+    .filter((row) => row.now || row.use)
+    .map((row) => <PileUse key={row.id} row={row} first={row.id === first} />)
 }
 
 interface PileListProps {
@@ -302,10 +311,46 @@ interface SeatPilesProps {
   command?: { ids: readonly ObjectId[]; tax: readonly CommanderChip[] } | undefined
   /** The list under the counts is drawn: the pod has room for it (`planPod`). */
   list: boolean
+  /** Without the list, a line names the cards that can be used from the piles. */
+  names?: boolean
+}
+
+/** The cards that can be used from the piles by name, on one line of a pod too low for their list; the counts over it open them. */
+function PileNames({ rows }: { rows: readonly PileRow[] }) {
+  const used = rows.filter((row) => row.now || row.use).map((row) => row.name)
+  if (used.length === 0) return null
+  const names = used.join(', ')
+  return (
+    <p
+      data-slot="pile-names"
+      title={`Can be used from here: ${names}`}
+      className="flex h-4 min-w-0 items-center gap-1 px-1 text-xs leading-4"
+    >
+      <RotateCcw aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
+      <span className="sr-only">Can be used from here: </span>
+      <span className="sr-only">{names}</span>
+      <span aria-hidden="true" className="truncate">
+        {used[0]}
+      </span>
+      {used.length === 1 ? null : (
+        <span aria-hidden="true" className="shrink-0 font-semibold tabular-nums">
+          +{used.length - 1}
+        </span>
+      )}
+    </p>
+  )
 }
 
 /** The graveyard and the exile of a seat in its pod column. */
-export function SeatPiles({ owner, graveyard, exile, graveyardCoach, command, list }: SeatPilesProps) {
+export function SeatPiles({
+  owner,
+  graveyard,
+  exile,
+  graveyardCoach,
+  command,
+  list,
+  names = false,
+}: SeatPilesProps) {
   const [opened, setOpened] = useState<PileZone | 'command' | null>(null)
   const { rows, legal } = usePileRows(graveyard, exile)
   const openGraveyard = useCallback(() => setOpened('graveyard'), [])
@@ -318,7 +363,7 @@ export function SeatPiles({ owner, graveyard, exile, graveyardCoach, command, li
       role="group"
       aria-label={`${owner}'s graveyard and exile`}
       data-slot="seat-corner"
-      className={cn('flex min-h-0 shrink-0 flex-col gap-1', list && 'flex-1')}
+      className={cn('flex min-h-0 shrink-0 flex-col', names ? 'gap-0.5' : 'gap-1', list && 'flex-1')}
     >
       <div className="flex h-7 shrink-0 rounded-lg bg-muted/60 ring-1 ring-foreground/10 pointer-coarse:h-9">
         <PileCount
@@ -345,7 +390,11 @@ export function SeatPiles({ owner, graveyard, exile, graveyardCoach, command, li
           </>
         )}
       </div>
-      {list ? <PileList owner={owner} rows={rows} openOf={openOf} /> : null}
+      {list ? (
+        <PileList owner={owner} rows={rows} openOf={openOf} />
+      ) : names ? (
+        <PileNames rows={rows} />
+      ) : null}
       {(['graveyard', 'exile', ...(command === undefined ? [] : (['command'] as const))] as const).map(
         (zone) => (
           <ZoneDialog

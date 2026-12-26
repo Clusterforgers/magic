@@ -45,7 +45,12 @@
                 }
               ]
             },
-            "if": { "All": ["YourTurn", { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }] },
+            "if": {
+              "All": [
+                { "AtTrigger": "YourTurn" },
+                { "AtTrigger": { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] } }
+              ]
+            },
             "effects": [
               {
                 "Continuous": {

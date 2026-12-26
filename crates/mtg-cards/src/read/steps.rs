@@ -110,6 +110,7 @@ pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             limit,
             by: _,
             from,
+            uncopiable,
             targets: specs,
             effects: list,
         } => {
@@ -123,6 +124,9 @@ pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             }
             gate(&ctx, "only if", condition.as_ref(), depth, out);
             bounds(*limit, *from, depth, out);
+            if *uncopiable {
+                out.push(Step::new(depth, "can't be copied"));
+            }
             targets(&ctx, depth, out);
             effects::list(&ctx, list, depth, out);
         }

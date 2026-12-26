@@ -10,7 +10,6 @@ use super::wrong_effect;
 use crate::attach::Host;
 use crate::events::Event;
 use crate::resolve::{Cx, Next, ResolveError, Run};
-use crate::tokens::TokenCreated;
 use crate::zones::Zone;
 
 /// Runs the effect.
@@ -58,19 +57,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     };
     let mut events = Vec::new();
     let mut next = first;
-    for (definition, copy_of) in made_from(cx, token)? {
+    for made in made_from(cx, token)? {
         let object = ObjectId(next);
-        let is_aura = definition.subtypes.iter().any(|kind| kind.0 == "Aura");
-        let created = Event::TokenCreated(TokenCreated {
-            object,
-            copy_of,
-            controller,
-            name: definition.name.clone(),
-            tapped: false,
-            attacking: None,
-            blocking: None,
-            definition,
-        });
+        let token = made.token(object, controller);
+        let is_aura = token.shown().subtypes.iter().any(|kind| kind.0 == "Aura");
+        let created = Event::TokenCreated(token);
         // The token is judged as it would stand on the battlefield: its enchant ability and the host's protection.
         let mut judged = state.clone();
         let legal = crate::fold::apply_event(&mut judged, &created).is_ok()

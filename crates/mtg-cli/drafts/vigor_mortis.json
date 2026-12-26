@@ -19,12 +19,6 @@
             "effects": [
               {
                 "If": {
-                  "condition": { "Not": { "ManaSpent": "Green" } },
-                  "then": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
-                }
-              },
-              {
-                "If": {
                   "condition": { "ManaSpent": "Green" },
                   "then": [
                     {
@@ -33,6 +27,9 @@
                         "to": { "Battlefield": { "counters": [["+1/+1", 1]] } }
                       }
                     }
+                  ],
+                  "otherwise": [
+                    { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }
                   ]
                 }
               }

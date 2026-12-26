@@ -1,0 +1,149 @@
+number	slug	verdict	fault	fixed
+2981	anafenza_the_foremost	right		
+2982	gimli_mournful_avenger	right		
+2983	discerning_taste	right		
+2984	waking_the_trolls	right		
+2986	chandras_phoenix	right		
+2988	cosmogoyf	right		
+2992	sailors_bane	right		
+2993	old_fat_spider_cant_see_me	right		
+2994	hurkyl_master_wizard	right		
+2995	triarch_stalker	right		
+2997	cavernous_maw	right		
+2998	saw	right		
+2999	scientist_supreme_of_a_i_m	right		
+3000	extract_the_truth	right		
+3003	precognitive_perception	right		
+3005	kosei_penitent_warlord	right		
+3007	spider_man_to_the_rescue	right		
+3010	selfless_police_captain	right		
+3011	haunting_imitation	right		
+3012	blood_tyrant	right		
+3013	glorfindel_dauntless_rescuer	right		
+3016	endless_horizons	right		
+3021	corrosive_ooze	edge	at the end of combat it looks up who still fights it, so nothing goes once either left combat	fixed
+3024	sonic_shrieker	right		
+3025	domri_chaos_bringer	right		
+3027	abby_merciless_soldier	right		
+3028	vances_blasting_cannons_spitfire_bastion	right		
+3029	chancellor_of_the_tangle	right		
+3032	the_fugitive_doctor	right		
+3035	once_and_future	right		
+3036	sophina_spearsage_deserter	right		
+3037	auditore_ambush	right		
+3039	gray_harbor_merfolk	right		
+3041	afflicted_deserter_werewolf_ransacker	right		
+3042	psychic_vortex	right		
+3043	follow_the_lumarets	right		
+3044	terminal_velocity	right		
+3046	diabolic_servitude	wrong	the creature that died is looked up under its battlefield object, so it stays in the graveyard	fixed
+3047	spellbinder	right		
+3048	kratos_stoic_father	right		
+3049	first_family	right		
+3050	heliods_punishment	right		
+3053	jump_scare	right		
+3057	rags_riches	right		
+3058	memory_vessel	right		
+3059	kaya_ghost_assassin	right		
+3062	mitotic_manipulation	right		
+3063	wild_endeavor	right		
+3067	declaration_in_stone	right		
+3069	thanos_the_mad_titan	right		
+3071	filigree_racer	right		
+3075	trial_of_agony	right		
+3076	throne_of_the_grim_captain_the_grim_captain	right		
+3084	lara_croft_tomb_raider	right		
+3088	mindmoil	right		
+3090	summoners_egg	right		
+3091	fang_druid_summoner	right		
+3092	pathway_arrows	edge	taps the creature though the damage was prevented	fixed
+3093	wild_shape	right		
+3101	hearth_elemental_stoke_genius	right		
+3104	the_five_doctors	right		
+3107	saltskitter	right		
+3108	kamahls_summons	right		
+3111	frantic_scapegoat	edge	the goat stops being suspected though the other creature is gone	fixed
+3112	tzaangor_shaman	right		
+3113	spectral_grasp	right		
+3114	shagrat_loot_bearer	right		
+3115	sproutback_trudge	right		
+3116	beastie_beatdown	right		
+3118	urzas_sylex	right		
+3119	noble_quarry	right		
+3120	lady_loki_agent_of_chaos	right		
+3122	noetic_scales	right		
+3123	shivan_sand_mage	right		
+3127	ultra_magnus_tactician_ultra_magnus_armored_carrier	right		
+3129	hallowed_respite	edge	a permanent that comes back as no creature gets no counter	fixed
+3131	myr_incubator	right		
+3133	risen_executioner	right		
+3135	liliana_the_necromancer	wrong	the last ability takes only cards of your own graveyard	fixed (cl-writers5)
+3136	wheel_of_sun_and_moon	right		
+3137	marath_will_of_the_wild	right		
+3138	drain_life	edge	caps the life gained from a battle, which the print does not	fixed
+3139	sanctifier_en_vec	right		
+3140	earth_surge	right		
+3143	stilt_man_towering_terror	right		
+3144	give_take	right		
+3146	hapatras_mark	right		
+3154	shackle_slinger	right		
+3155	viviens_stampede	edge	the next main phase is only the second one	fixed
+3156	aetherling	right		
+3157	truce	edge	life for the cards chosen, not for the cards drawn	fixed
+3158	splinter_aging_champion	right		
+3159	seasoned_cryomancer	right		
+3160	soulgorger_orgg	right		
+3161	mossbridge_troll	right		
+3162	return_of_the_mole_man	right		
+3163	whiplash_trap	right		
+3166	spirit_of_resistance	right		
+3171	pyromancers_gauntlet	right		
+3172	sylvan_primordial	right		
+3175	foreboding_steamboat	wrong	the attack asks whether to put the exiled card into the graveyard; it is mandatory	fixed
+3178	timebender	right		
+3181	shaun_rebecca_agents	right		
+3182	sorcerers_wand	right		
+3183	silver_surfer_cosmic_voyager	right		
+3185	lethal_throwdown	right		
+3186	kitsune_dragons_daughter	right		
+3187	glimmer_seeker	right		
+3189	cryptic_pursuit	wrong	a face-down instant or sorcery that dies is judged as the 2/2 it was, so it is never exiled	fixed
+3190	moira_and_teshar	right		
+3193	jurin_leading_the_charge	right		
+3194	moonlight_bargain	right		
+3195	the_biblioplex	right		
+3196	assassins_ink	right		
+3197	stangg_echo_warrior	right		
+3198	great_hall_of_starnheim	right		
+3200	darigaaz_reincarnated	right		
+3201	collision_of_realms	edge	counts tokens and a commander that went to the command zone as shuffled	fixed
+3202	truth_or_tale	right		
+3204	taster_of_wares	right		
+3205	catti_brie_of_mithral_hall	wrong	the counters are removed on resolution, not as the cost	fixed
+3207	journey_to_the_lost_city	right		
+3208	unyielding_gatekeeper	right		
+3210	helmut_zemo_mastermind	right		
+3211	glissa_sunseeker	right		
+3214	terrapact_intimidator	right		
+3215	wild_research	edge	shuffles before the discard	fixed
+3217	ooze_flux	right		
+3218	namor_atlantean_king	right		
+3219	lucius_the_eternal	right		
+3220	lat_nams_legacy	edge	draws though no card was shuffled away	fixed
+3222	fight_or_flight	edge	a creature that comes after the piles are made can attack	fixed
+3223	shelldock_isle	right		
+3224	sensation_gorger	right		
+3228	ruhan_of_the_fomori	right		
+3230	the_filigree_sylex	right		
+3232	geistlight_snare	right		
+3233	magus_of_the_abyss	right		
+3235	squall_gunblade_duelist	right		
+3237	repurposed_enforcer	right		
+3242	scion_of_stygia	right		
+3246	zenith_flare	right		
+3247	cloudkill	right		
+3250	contested_game_ball	right		
+3254	ian_the_reckless	right		
+3255	auratouched_mage	edge	the Aura is judged against the Mage after it left	fixed (cl-engine3)
+3256	hama_the_bloodbender	wrong	the permission to cast the exiled card is missing	fixed (cl-checks)
+3258	concealing_curtains_revealing_eye	right		

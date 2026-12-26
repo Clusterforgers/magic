@@ -426,12 +426,17 @@ async fn a_recipe_stored_before_fingerprints_existed_resumes_unchecked_and_warns
         let lines = log_lines_of(game);
         let warning = lines
             .iter()
-            .find(|line| line.contains("WARN"))
+            .find(|line| line.contains("WARN") && !line.contains(": slow "))
             .unwrap_or_else(|| panic!("no warning in {lines:?}"));
         assert!(warning.contains("without a deck check"), "{warning}");
     }
     let lines = log_lines_of(checked);
-    assert!(lines.iter().all(|line| !line.contains("WARN")), "{lines:?}");
+    assert!(
+        lines
+            .iter()
+            .all(|line| !line.contains("WARN") || line.contains(": slow ")),
+        "{lines:?}"
+    );
 
     // As before: the old tokens seat the bots again and the game goes on to its end.
     let handle = registry.handle(legacy).unwrap();

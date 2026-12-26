@@ -3,7 +3,7 @@
 //!
 //! A source with such a cost lists, for each part, the permanents it may take (`ManaOption::takes`). A payment is
 //! valid when every part gets as many permanents as it takes, no permanent is taken twice and no permanent that another
-//! source of the payment uses for its mana is taken. That keeps the order of the activations out of the rules: a
+//! source of the payment uses for its mana is taken; of several uses of one permanent the last may take it. That keeps the order of the activations out of the rules: a
 //! permanent that makes mana first and is taken after is activated by hand before the payment. The engine picks the
 //! permanents (`assignment`); [`solving`] finds the payment that is wanted most among those whose sources can all take.
 
@@ -13,6 +13,7 @@ use mtg_core::ids::ObjectId;
 
 use crate::mana::{ManaOption, ManaSource, Payment};
 use crate::mana_repeat;
+use crate::parts::{Kind, Part};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -33,17 +34,29 @@ struct Slot {
 pub(crate) fn assignment(options: &[&ManaOption]) -> Option<Vec<Vec<Vec<ObjectId>>>> {
     let mut slots = Vec::new();
     for (owner, option) in options.iter().enumerate() {
+        let source = mana_repeat::real(option.source.object);
+        let again = options
+            .iter()
+            .enumerate()
+            .any(|(other, o)| other != owner && mana_repeat::real(o.source.object) == source);
         for (part, take) in option.takes.iter().enumerate() {
-            let from: Vec<ObjectId> = take
+            let mut from: Vec<ObjectId> = take
                 .from
                 .iter()
                 .copied()
                 .filter(|id| {
+                    // The last of several uses of one permanent may take the permanent itself.
+                    let own = source == *id;
                     !options.iter().enumerate().any(|(other, o)| {
-                        other != owner && mana_repeat::real(o.source.object) == *id
+                        mana_repeat::real(o.source.object) == *id
+                            && if own { other > owner } else { other != owner }
                     })
                 })
                 .collect();
+            if again {
+                // It takes another one first: the permanent is worth more uses later.
+                from.sort_by_key(|id| *id == source);
+            }
             for _ in 0..take.count {
                 slots.push(Slot {
                     owner,
@@ -185,6 +198,32 @@ pub(crate) fn leave(sources: &mut Vec<ManaOption>, objects: &[ObjectId]) {
             take.from.retain(|id| !objects.contains(id));
         }
     }
+}
+
+/// Takes out of `sources` what the `parts` of a cost take, `taken` holding what each of them takes in turn. A permanent
+/// the cost sacrifices, returns to a hand or exiles may still be tapped for mana first (CR 601.2g, 601.2h, 602.2b),
+/// unless its mana ability itself takes it away; the payment puts the move after the mana.
+pub(crate) fn r5506_leave_to_parts<'a>(
+    sources: &mut Vec<ManaOption>,
+    parts: impl Iterator<Item = &'a Part>,
+    taken: &[Vec<ObjectId>],
+) {
+    let (mut moved, mut lost) = (Vec::new(), Vec::new());
+    for (part, objects) in parts.zip(taken) {
+        let leaves = matches!(
+            part,
+            Part::Pick(pick)
+                if matches!(pick.kind, Kind::Sacrifice | Kind::Return | Kind::ExilePermanent)
+        );
+        if leaves { &mut moved } else { &mut lost }.extend_from_slice(objects);
+    }
+    lost.extend(moved.iter().copied().filter(|id| {
+        sources
+            .iter()
+            .any(|option| option.source.object == *id && (option.sacrifice || option.exile))
+    }));
+    leave(sources, &lost);
+    r5506_leave_to_other_costs(sources, &[], &moved);
 }
 
 /// Takes out of what the costs of `sources` may take the permanents another cost of the same cast uses: nothing
@@ -346,6 +385,8 @@ mod tests {
     #[case::a_count_of_two(&[(1, &[(2, &[7, 8][..])][..])], true)]
     #[case::a_count_of_two_with_one_permanent(&[(1, &[(2, &[7][..])][..])], false)]
     #[case::the_other_source_makes_its_mana(&[(1, &[(1, &[2][..])][..]), (2, &[][..])], false)]
+    #[case::the_last_use_may_take_its_source(&[(1, &[(1, &[1, 7][..])][..]), (1, &[(1, &[1, 7][..])][..])], true)]
+    #[case::an_earlier_use_may_not(&[(1, &[(1, &[1][..])][..]), (1, &[(1, &[7][..])][..])], false)]
     #[case::the_source_may_take_itself(&[(1, &[(1, &[1][..])][..]), (2, &[][..])], true)]
     fn permanents_are_taken_once_and_never_from_another_source(
         #[case] sources: &[(u64, Parts<'_>)],

@@ -5,6 +5,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
@@ -69,7 +70,7 @@ fn capped_counters(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
                     "Put up to X {kind} counters on {holder}. This ability can't cause the total number of {kind} \
                      counters on {holder} to be greater than {cap_word}."
                 );
-                texts.push(text.replacen(&plain, &capped, 1));
+                texts.push(text.swap_once(&plain, &capped));
             }
         }
     }
@@ -152,7 +153,7 @@ fn any_number_removed(ability: &Ability, written: fn(&Ability) -> Vec<String>) -
         .into_iter()
         .filter(|text| text.contains("emove up to three counters from "))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 "emove up to three counters from ",
                 "emove any number of counters from ",
             )
@@ -318,7 +319,7 @@ fn pump_and_choice(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
             return Vec::new();
         };
         let Some((head, word)) = written(&twin).iter().find_map(|text| {
-            let (head, rest) = text.split_once(" and gains ")?;
+            let (head, rest) = text.cut_once(" and gains ")?;
             let word = rest.strip_suffix(" until end of turn.")?;
             Some((head.to_owned(), word.to_owned()))
         }) else {
@@ -373,7 +374,7 @@ fn snow_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<Str
         .into_iter()
         .filter(|text| text.ends_with(": Draw a card."))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 ": Draw a card.",
                 ": Look at the top card of your library. If that card is snow, you may reveal it and put it into your \
                  hand.",
@@ -395,7 +396,7 @@ fn milled_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
     let kept = json!({"Move": {
         "what": {"Each": [
             {"Is": {"Bound": "milled"}},
-            {"In": "Graveyard"},
+            {"AnyOf": [{"In": "Graveyard"}, {"In": "Exile"}]},
             {"Type": "Creature"},
             {"HasAbility": "NonManaActivated"},
         ]},
@@ -452,7 +453,7 @@ fn life_rather(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
         .into_iter()
         .filter(|text| text.ends_with(": Draw a card."))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 ": Draw a card.",
                 ": Rather than pay the mana cost of the next spell you cast this turn, you may pay life equal to that \
                  spell's mana value.",
@@ -488,7 +489,7 @@ fn proliferate_per_type(ability: &Ability, written: fn(&Ability) -> Vec<String>)
         .into_iter()
         .filter(|text| text.ends_with(": Proliferate."))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 ": Proliferate.",
                 ": Proliferate X times, where X is the number of planeswalker types among planeswalkers you control.",
             )
@@ -548,7 +549,7 @@ fn exiled_at_random(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> 
     written(&twin)
         .into_iter()
         .filter(|text| text.ends_with(": Draw a card."))
-        .map(|text| text.replace(": Draw a card.", &words))
+        .map(|text| text.swap_all(": Draw a card.", &words))
         .collect()
 }
 
@@ -608,7 +609,7 @@ fn returned_from_graveyard(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     for head in &heads {
         for words in written(&spell) {
             let words = if artifact_creature {
-                words.replacen("target creature card", "target artifact creature card", 1)
+                words.swap_once("target creature card", "target artifact creature card")
             } else {
                 words
             };
@@ -647,11 +648,9 @@ fn mana_artifact_or_basic(ability: &Ability, written: fn(&Ability) -> Vec<String
         .into_iter()
         .filter(|text| text.contains("Search your library for an artifact card, "))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 "Search your library for an artifact card, ",
-                "Search your library for an artifact card with a mana ability or a basic land card, ",
-                1,
-            )
+                "Search your library for an artifact card with a mana ability or a basic land card, ")
         })
         .collect()
 }

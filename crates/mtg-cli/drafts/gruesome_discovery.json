@@ -14,23 +14,21 @@
               {
                 "If": {
                   "condition": {
-                    "Not": {
-                      "Compare": {
-                        "left": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } },
-                        "op": "Ge",
-                        "right": 1
-                      }
+                    "Compare": {
+                      "left": { "Tallied": { "who": "EachPlayer", "what": "CreaturesDied" } },
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
-                  "then": [{ "Discard": { "who": { "Target": 0 }, "count": 2 } }],
-                  "otherwise": [
+                  "then": [
                     {
                       "Reveal": {
                         "what": { "Each": [{ "OwnedBy": { "Target": 0 } }, { "In": "Hand" }] }
                       }
                     },
                     { "Discard": { "who": { "Target": 0 }, "count": 2, "by": "You" } }
-                  ]
+                  ],
+                  "otherwise": [{ "Discard": { "who": { "Target": 0 }, "count": 2 } }]
                 }
               }
             ]

@@ -5,6 +5,7 @@
 
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 use crate::value::Amount;
 
@@ -64,7 +65,7 @@ pub(super) fn r284_texts(first: &Ability, second: &Ability) -> Vec<String> {
         .filter_map(|text| {
             if chosen_player {
                 text.contains(" your opponents control")
-                    .then(|| text.replace(" your opponents control", " that player controls"))
+                    .then(|| text.swap_all(" your opponents control", " that player controls"))
             } else {
                 Some(text)
             }

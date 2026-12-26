@@ -35,14 +35,7 @@
                         "as": "untap"
                       }
                     },
-                    { "Untap": { "what": { "Bound": "untap" } } }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": { "Compare": { "left": "X", "op": "Ge", "right": 10 } },
-                  "then": [
+                    { "Untap": { "what": { "Bound": "untap" } } },
                     { "Rule": { "rule": { "NoMaxHandSize": "You" }, "duration": "Forever" } }
                   ]
                 }

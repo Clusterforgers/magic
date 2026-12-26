@@ -16,6 +16,7 @@ use crate::choose::Target;
 use crate::events::{Event, ZoneCause};
 use crate::object::GameObject;
 use crate::resolve::Scope;
+use crate::rules::PlayedAs;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -61,16 +62,16 @@ fn activated_on_stack(
     })
 }
 
-/// The use of a permission that works once each turn, by the cast or land play of the card `object` for `way`, judged where
+/// The use of a permission that works once each turn, by the cast or land play of the card `object`, judged where
 /// the card was before; its object is the permission's source.
 fn used_permission(
     pre: &GameState,
     player: PlayerId,
     object: ObjectId,
-    way: Option<mtg_cards::value::CastWay>,
+    kind: PlayedAs,
 ) -> Option<Happened> {
     let from = pre.object(object)?.zone();
-    let (source, _) = crate::rules::c11b_once_source(pre, player, object, from, way)?;
+    let (source, _) = crate::rules::c11b_once_source(pre, player, object, from, kind)?;
     Some(did(
         Action::R8002UsedPermission,
         Some(player),
@@ -217,18 +218,23 @@ pub(super) fn did_happened(
         }
         Event::LandPlayed { player, object, .. } => {
             found.push(did(Action::PlayedLand, Some(*player), Some(*object)));
-            found.extend(used_permission(pre, *player, *object, None));
+            found.extend(used_permission(pre, *player, *object, PlayedAs::Land));
         }
         Event::SpellCast {
             player,
             object,
             choices,
-        } => found.extend(used_permission(pre, *player, *object, choices.way)),
+        } => found.extend(used_permission(
+            pre,
+            *player,
+            *object,
+            PlayedAs::Spell(choices.way),
+        )),
         Event::Transformed { object, .. } => found.push(of(Action::Transformed, *object)),
         Event::Flipped { object } => found.push(of(Action::Flipped, *object)),
         Event::Unattached { object } => found.push(of(Action::Unattached, *object)),
         Event::Paired { object, .. } => found.push(of(Action::Paired, *object)),
-        Event::Regenerated { object } => found.push(of(Action::Regenerated, *object)),
+        Event::Regenerated { object, .. } => found.push(of(Action::Regenerated, *object)),
         Event::Scried(scried) => {
             found.push(Happened::Did {
                 r113_spent: Vec::new(),
@@ -370,10 +376,7 @@ pub(super) fn did_happened(
             object,
             sacrificed,
             player,
-        } if pre
-            .object(*sacrificed)
-            .is_some_and(|o| o.kind() != crate::object::ObjectKind::Token) =>
-        {
+        } if pre.object(*sacrificed).is_some_and(|o| !o.is_token()) => {
             found.push(did(Action::ExploitedNontoken, Some(*player), Some(*object)));
             found.extend(r5510_non_human(pre, *object, *sacrificed, *player));
         }
@@ -635,6 +638,14 @@ fn activated(
         } else {
             Vec::new()
         };
+        // "Whenever you activate an exhaust ability" counts one that is a mana ability too.
+        found.extend(
+            rules
+                .as_deref()
+                .map_or_default(Action::activation_kinds)
+                .into_iter()
+                .map(|kind| did(kind, Some(player), Some(source))),
+        );
         found.extend(untapped);
         return found;
     }
@@ -648,10 +659,13 @@ fn activated(
     let sacrificing = on_stack
         .and_then(|id| post.object(id))
         .is_some_and(crate::r6104_activation_facts::r6104_paid_by_sacrifice);
+    let adding = ability_reader::keyword_adding(pre, address);
     let eternalize = matches!(
-        ability_reader::keyword_adding(pre, address),
+        adding,
         Some(mtg_cards::keyword::Keyword::Eternalize(_) | mtg_cards::keyword::Keyword::Embalm(_))
     );
+    let outlast = matches!(adding, Some(mtg_cards::keyword::Keyword::Outlast(_)));
+    let exhaust = kinds.contains(&Action::ActivatedExhaust);
     // The mana the activation spent, which the ability on the stack keeps (CR 601.2h, 602.2b).
     let spent: Vec<mtg_cards::spend::SpentFrom> = on_stack
         .and_then(|id| post.object(id))
@@ -660,6 +674,8 @@ fn activated(
         .into_iter()
         .chain(kinds)
         .chain(eternalize.then_some(Action::ActivatedEternalizeOrEmbalm))
+        .chain(outlast.then_some(Action::ActivatedOutlast))
+        .chain(exhaust.then_some(Action::ActivatedExhaustNotMana))
         .chain(sacrificing.then_some(Action::R6104ActivatedSacrificing))
         .chain(loyalty.then_some(Action::ActivatedLoyalty))
         .map(|action| Happened::Did {

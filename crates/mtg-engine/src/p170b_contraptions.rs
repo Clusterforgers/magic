@@ -12,7 +12,7 @@ use mtg_core::card::Subtype;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::answers::Outcome;
-use crate::characteristics::seen_as;
+use crate::characteristics::{controller_of_object, seen_as};
 use crate::choose::{
     CardsChoice, CardsOptions, ChoiceOption, OptionChoice, OptionOptions, check_cards,
 };
@@ -94,7 +94,9 @@ fn controlled(state: &GameState, player: PlayerId) -> impl Iterator<Item = &Game
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .filter(move |object| object.controller() == player && is_contraption(state, object))
+        .filter(move |object| {
+            controller_of_object(state, object) == player && is_contraption(state, object)
+        })
 }
 
 /// The Contraptions the player controls on `sprocket`: the ones they may crank.

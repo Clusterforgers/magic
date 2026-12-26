@@ -11,6 +11,9 @@ pub const MAX_FIX_NOTE_CHARS: usize = 280;
 /// The most cards one account may hold marked to fix.
 pub const MAX_FIX_MARKS_PER_USER: u32 = 500;
 
+/// The most cards one account may report in 24 hours, by a mark or by "Reads wrong"; an admin has no such limit.
+pub const MAX_FIX_MARKS_PER_DAY: u32 = 30;
+
 /// The body of `PUT /api/fix-marks/{oracle_id}`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]

@@ -1,7 +1,7 @@
 {
   "oracle_id": "485dea0d-2123-4e5c-91a1-25ba73f4f3cf",
   "name": "Hordewing Skaab",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Hordewing Skaab",
@@ -15,9 +15,27 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 46, "end": 250 }
+          "Triggered": {
+            "when": {
+              "Batch": {
+                "AllPlayers": {
+                  "DealsDamage": {
+                    "source": [{ "Subtype": "Zombie" }, { "ControlledBy": "You" }],
+                    "to": "Opponents",
+                    "combat": true
+                  }
+                }
+              }
+            },
+            "effects": [
+              { "May": { "effects": [{ "Draw": { "count": { "Players": "Triggering" } } }] } },
+              {
+                "If": {
+                  "condition": "Performed",
+                  "then": [{ "Discard": { "count": { "Players": "Triggering" } } }]
+                }
+              }
+            ]
           }
         }
       ]

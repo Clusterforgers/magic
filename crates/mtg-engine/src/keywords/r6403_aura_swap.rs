@@ -24,6 +24,7 @@ impl KeywordRules for AuraSwap {
             limit: None,
             by: Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![Effect::AuraSwap],
         }]

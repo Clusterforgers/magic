@@ -48,7 +48,7 @@ describe('an order of cards from the server', () => {
     await user.click(
       must(document.querySelector<HTMLElement>(`button[data-card="${first}"][data-move="down"]`)),
     )
-    await user.dblClick(screen.getByRole('button', { name: 'Confirm order' }))
+    await user.dblClick(screen.getByRole('button', { name: /^Confirm order/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 51, answer: { OrderCards: [cards[1], cards[0], cards[2]] } },
     ])

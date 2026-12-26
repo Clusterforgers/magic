@@ -150,7 +150,7 @@ function Invite({ code, client }: { code: string; client: TournamentsApi }) {
   return (
     <section className="surface grid gap-4 p-4">
       <header className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{invite.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{invite.name}</h1>
         <p className="text-sm text-muted-foreground">
           {formatLabel(invite.format)} · {structureLabel(invite.structure)} · organised by{' '}
           {invite.organiser_name} · {invite.entrants.length}{' '}

@@ -6,6 +6,7 @@
 use super::c5_af_variants;
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, TurnTally};
 
 /// The life the controller gained this turn, read through a tally.
@@ -80,7 +81,7 @@ pub(super) fn c5_af_add(ability: &Ability, texts: &mut Vec<String>) {
         " If you gained {life} or more life this turn, return that card to the battlefield instead."
     );
     texts.extend(c5_af_variants(&plain).iter().filter_map(|text| {
-        let (head, rest) = text.split_once(", ")?;
+        let (head, rest) = text.cut_once(", ")?;
         Some(format!(
             "{head}, if you gained life this turn, {rest}{instead}"
         ))

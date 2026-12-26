@@ -1,10 +1,10 @@
-// Goal: the words of the stats pages: rates and shares as people say them, every record of the server with a title, a number and a line, every style with two poles that both read as a choice, a value and its sureness in words, places with their endings, and who goes for whom only past an even share.
+// Goal: the words of the stats pages: rates and shares as people say them, every record of the server with a title, a number and a line, every style with two poles that both read as a choice, a value and its sureness in words, places with their endings, who goes for whom only past an even share, and where the replay of a record opens.
 import { describe, expect, it } from 'vitest'
 import type { StatsBetween } from '@/protocol/generated'
 import { WIRE } from './dev/fixture'
 import { isKnownStyle, placeText as sideText, sideOf, STYLES, sureText } from './styles'
 import { aimText, placeText, winsText } from './VersusPage'
-import { isKnownRecord, lettersOf, ofGames, rateText, RECORDS, recordText } from './words'
+import { isKnownRecord, lettersOf, momentOf, ofGames, rateText, RECORDS, recordText } from './words'
 
 describe('numbers in words', () => {
   it.each([
@@ -50,6 +50,17 @@ describe('records', () => {
     }
     expect(words.text(1)).not.toMatch(/\b1 (turns|creatures|tokens|cards|wins)\b/)
   })
+
+  it.each([
+    ['biggest_hit', { moment: 'BigHit', by: 'Bo' }],
+    ['lowest_life_won', { moment: 'CloseCall', by: 'Bo' }],
+    ['most_knock_outs', { moment: 'Knockout', by: 'Bo' }],
+    ['fastest_win', { moment: 'End', by: 'Bo' }],
+    ['most_mana', {}],
+    ['longest_game', {}],
+  ] as const)('%s opens the replay at %j', (key, place) =>
+    expect(momentOf({ key, holder: 'Bo' })).toEqual(place),
+  )
 
   it('leaves out a record a newer server sends', () => {
     expect(isKnownRecord({ ...WIRE.circle.records[0]!, key: 'most_hats' as never })).toBe(false)

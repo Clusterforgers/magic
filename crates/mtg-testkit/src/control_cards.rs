@@ -25,6 +25,7 @@ pub fn mindslave(name: &str, extra_turn: bool) -> Arc<CardDefinition> {
                     who: Ref::Target(0),
                     by: Ref::You,
                     extra_turn,
+                    while_resolving: None,
                 }],
             }),
     )

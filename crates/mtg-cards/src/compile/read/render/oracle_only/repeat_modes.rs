@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::{inner_mut, twin};
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a choice with a repeated mode.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -22,7 +23,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let said: Vec<String> = variants(&plain)
         .iter()
-        .filter_map(|text| text.split_once(" \u{2014}"))
+        .filter_map(|text| text.cut_once(" \u{2014}"))
         .filter(|(head, _)| head.starts_with("Choose "))
         .map(|(head, rest)| format!("{head}. You may choose the same mode more than once.{rest}"))
         .collect();

@@ -13,6 +13,7 @@ use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, opt
 use crate::choose::{Choices, CostsOptions, CostsTotal, OptionalCost};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
+use crate::mana_takes::r5506_leave_to_parts;
 use crate::parts::Part;
 use crate::price::Price;
 use crate::priority::mana_options;
@@ -116,13 +117,13 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         _ => None,
     };
     let source = match ctx.what {
-        What::Ability(address) => Some(address.object),
+        What::Ability(address) => Some(*address),
         _ => None,
     };
     let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {
         SpendAs::AnyType => mana.map(|mana| mana.paid_by_any_mana()),
         SpendAs::AnyColor => mana.map(|mana| mana.paid_by_any_color()),
-        SpendAs::Normal | SpendAs::ColorlessAsAnyColor => mana,
+        SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => mana,
     };
     let mana = mana.map(|mana| crate::rules::ep24_life_for_mana(ctx.state, ctx.player, mana));
     // A way of casting already carries the symbol paid with life (`ways.rs`); the printed cost does not.
@@ -132,10 +133,16 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         mana.map(|mana| crate::rules::r284_life_for_one(ctx.state, ctx.player, spell, mana))
     };
     let help = match ctx.what {
-        What::Spell(spell) => help::offered(ctx.state, ctx.player, *spell, &printed.taken),
-        What::Ability(_) if printed.waterbend => {
-            help::waterbend(ctx.state, ctx.player, &printed.taken, printed.helpers)
+        What::Spell(spell) => {
+            help::offered(ctx.state, ctx.player, *spell, &printed.taken, Some(choices))
         }
+        What::Ability(_) if printed.waterbend => help::waterbend(
+            ctx.state,
+            ctx.player,
+            &printed.taken,
+            printed.helpers,
+            printed.helped_most,
+        ),
         _ => Offered::default(),
     };
     Some(Total {
@@ -180,6 +187,8 @@ struct Printed {
     taken: Vec<ObjectId>,
     /// The cost holds a waterbend part: artifacts and creatures may tap to pay for it.
     waterbend: bool,
+    /// How much of the mana they may pay.
+    helped_most: Option<u32>,
     /// Who may tap for it: creatures alone for `CostItem::CreaturesHelpPay`.
     helpers: crate::help::Helpers,
 }
@@ -192,6 +201,7 @@ impl Printed {
             life,
             taken: Vec::new(),
             waterbend: false,
+            helped_most: None,
             helpers: crate::help::Helpers::Waterbend,
         }
     }
@@ -241,35 +251,16 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
             if price.parts.is_empty() {
                 return Some(Printed::new(cost, sources, 0));
             }
-            let (taken, sacrificed) = if choices.cost_picks().is_empty() {
-                let helpers = help::offered(ctx.state, ctx.player, *spell, &[]).objects();
+            let taken: Vec<ObjectId> = if choices.cost_picks().is_empty() {
+                let helpers =
+                    help::offered(ctx.state, ctx.player, *spell, &[], Some(choices)).objects();
                 let parts = price.r5506_claimed_parts(ctx.state, ctx.player, *spell, &helpers)?;
-                let sacrificed = r5506_sacrificed(price.parts.iter(), &parts);
-                (parts.into_iter().flatten().collect(), sacrificed)
+                r5506_leave_to_parts(&mut sources, price.parts.iter(), &parts);
+                parts.into_iter().flatten().collect()
             } else {
-                let picks = price
-                    .parts
-                    .iter()
-                    .filter(|part| matches!(part, Part::Pick(_)));
-                let sacrificed = r5506_sacrificed(picks, choices.cost_picks());
-                let taken: Vec<ObjectId> = choices.cost_picks().iter().flatten().copied().collect();
-                (taken, sacrificed)
+                r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
+                choices.cost_picks().iter().flatten().copied().collect()
             };
-            // A permanent the cost sacrifices may still be tapped for mana first (CR 601.2g, 601.2h), unless its mana
-            // ability itself takes it away.
-            let lost: Vec<ObjectId> = taken
-                .iter()
-                .copied()
-                .filter(|id| {
-                    !sacrificed.contains(id)
-                        || sources.iter().any(|option| {
-                            option.source.object == *id && (option.sacrifice || option.exile)
-                        })
-                })
-                .collect();
-            crate::mana_takes::leave(&mut sources, &lost);
-            // A mana ability's cost may tap what the cost sacrifices, never sacrifice or exile it again.
-            crate::mana_takes::r5506_leave_to_other_costs(&mut sources, &[], &sacrificed);
             reserve_energy(&mut sources, price.energy());
             Some(Printed {
                 taken,
@@ -290,10 +281,9 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 .ok()?
                 .at(x);
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
-                // What the cost sacrifices, taps or returns is not there to tap for mana.
+                r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
                 let picked: Vec<ObjectId> =
                     choices.cost_picks().iter().flatten().copied().collect();
-                crate::mana_takes::leave(&mut sources, &picked);
                 let life = price.life();
                 let mana = crate::c11a_less::c11a_mana(
                     ctx.state,
@@ -305,6 +295,7 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 let mut printed = Printed::new(mana, sources, life);
                 if price.has_waterbend() {
                     printed.waterbend = true;
+                    printed.helped_most = price.helped_most(Some(x));
                     printed.helpers = price.helpers;
                     printed.taken = picked;
                     if price.tap || price.moves_source() {
@@ -429,16 +420,10 @@ pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
     })
 }
 
-/// The objects the sacrifice parts among `parts` take, `taken` holding what each of them takes in turn.
-fn r5506_sacrificed<'a>(
-    parts: impl Iterator<Item = &'a Part>,
-    taken: &[Vec<ObjectId>],
-) -> Vec<ObjectId> {
-    parts
-        .zip(taken)
-        .filter(|(part, _)| {
-            matches!(part, Part::Pick(pick) if pick.kind == crate::parts::Kind::Sacrifice)
-        })
-        .flat_map(|(_, objects)| objects.iter().copied())
-        .collect()
+/// The parts of `price` that pick objects, in the order the picks are kept.
+fn picks_of(price: &Price) -> impl Iterator<Item = &Part> {
+    price
+        .parts
+        .iter()
+        .filter(|part| matches!(part, Part::Pick(_)))
 }

@@ -20,8 +20,19 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Each": [{ "Type": "Creature" }, "Other"] },
-                  "count": { "min": 0, "max": { "Count": [{ "Type": "Creature" }, "Other"] } },
+                  "from": {
+                    "Each": [{ "Type": "Creature" }, "Other", { "R114CouldTarget": "Triggering" }]
+                  },
+                  "count": {
+                    "min": 0,
+                    "max": {
+                      "Count": [
+                        { "Type": "Creature" },
+                        "Other",
+                        { "R114CouldTarget": "Triggering" }
+                      ]
+                    }
+                  },
                   "as": "chosen"
                 }
               },

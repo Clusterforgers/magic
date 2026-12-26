@@ -117,7 +117,7 @@ fn quest() -> PreconDeck {
         "Starter Deck",
         "2023-03-01",
         &[],
-        &[("Forest", 56), ("Fang-Druid Summoner", 4)],
+        &[("Forest", 56), ("Bloodthirsty Adversary", 4)],
     );
     quest.main_board[0].scryfall_id = Some(PrintingId(printing("Forest")));
     quest
@@ -828,7 +828,7 @@ async fn one_request_makes_a_lobby_with_the_precon_as_the_hosts_deck_and_the_gam
         .collect();
     let mut expected = [
         vec![oracle("Forest"); 56],
-        vec![oracle("Fang-Druid Summoner"); 4],
+        vec![oracle("Bloodthirsty Adversary"); 4],
     ]
     .concat();
     let mut sorted = ids.clone();
@@ -950,7 +950,7 @@ async fn an_unchanged_precon_is_a_list_every_seat_may_look_through_and_a_built_i
     assert_eq!(stored["decks"][0]["note"]["public"], true, "{stored}");
 
     let handle = server.registry.handle(game.parse().unwrap()).unwrap();
-    // Bo looks through Ann's precon whole: every Forest and Fang-Druid Summoner, copies counted.
+    // Bo looks through Ann's precon whole: every Forest and Bloodthirsty Adversary, copies counted.
     let lists = seat_lists(&crate::common::Client::join(&handle, 1).await.drain_all());
     let anns = lists.iter().find(|list| list.seat.index() == 0).unwrap();
     assert!(anns.whole);
@@ -963,7 +963,7 @@ async fn an_unchanged_precon_is_a_list_every_seat_may_look_through_and_a_built_i
         lines,
         BTreeSet::from([
             ("Forest".to_owned(), 56),
-            ("Fang-Druid Summoner".to_owned(), 4)
+            ("Bloodthirsty Adversary".to_owned(), 4)
         ])
     );
     // Ann is told her own list and nothing of Bo's built-in deck.

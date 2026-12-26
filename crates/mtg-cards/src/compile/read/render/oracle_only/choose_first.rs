@@ -7,6 +7,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Adds the wordings of the choice of the one target and the counters put on it.
@@ -54,9 +55,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "..., put A on target N." as "..., choose target N. Put A on that N.", with "attacking N" as "N attacking you".
 fn chosen(text: &str, at_you: bool) -> Option<String> {
-    let text = text.replacen(" with one or more creatures", "", 1);
-    let (head, rest) = text.split_once(", put ")?;
-    let (counters, target) = rest.split_once(" on target ")?;
+    let text = text.swap_once(" with one or more creatures", "");
+    let (head, rest) = text.cut_once(", put ")?;
+    let (counters, target) = rest.cut_once(" on target ")?;
     let target = target.strip_suffix('.')?;
     let target = if at_you {
         format!("{} attacking you", target.strip_prefix("attacking ")?)

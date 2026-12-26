@@ -7,9 +7,11 @@ use std::sync::Arc;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use crate::combat::CombatState;
 use crate::events::{Event, ZoneCause};
-use crate::object::{GameObject, ObjectKind};
+use crate::object::{FaceDown, GameObject, ObjectKind};
 use crate::player::MulliganStatus;
+use crate::shared_objects::Shared;
 use crate::state::{GameState, Stage};
 use crate::turn::TurnState;
 use crate::zones::{Placement, Zone, Zones};
@@ -31,6 +33,9 @@ pub(crate) fn fold(state: &mut GameState, by: PlayerId, kept: &[ObjectId]) {
     let mut zones = Zones::new(state.players.len());
     let mut objects = BTreeMap::new();
     let mut merged = Vec::new();
+    // The Attraction and Contraption decks are filled again from the cards there are.
+    state.un33.decks.clear();
+    state.p170b.decks.clear();
     for (id, mut object) in std::mem::take(&mut state.objects) {
         if Some(id) == resolving && object.zone == Zone::Stack {
             zones.insert(Zone::Stack, id, Placement::Top);
@@ -48,7 +53,9 @@ pub(crate) fn fold(state: &mut GameState, by: PlayerId, kept: &[ObjectId]) {
             continue;
         }
         let owner = object.owner;
-        let zone = if state.commanders.contains(id) || state.satchels.contains(id) {
+        let pile = supplementary_pile(state, owner, id);
+        let zone = if pile.is_some() || state.commanders.contains(id) || state.satchels.contains(id)
+        {
             Zone::Command(owner)
         } else {
             Zone::Library(owner)
@@ -56,6 +63,7 @@ pub(crate) fn fold(state: &mut GameState, by: PlayerId, kept: &[ObjectId]) {
         let mut card = GameObject::new(id, owner, Arc::clone(&object.def), zone);
         // A new object (CR 400.7): no reference taken in the old game names it.
         card.counter = object.counter + 1;
+        card.face_down = pile;
         zones.insert(zone, id, Placement::Top);
         objects.insert(id, card);
     }
@@ -75,48 +83,203 @@ pub(crate) fn fold(state: &mut GameState, by: PlayerId, kept: &[ObjectId]) {
         player.life = life;
         player.mana = crate::mana::ManaPool::default();
         player.failed_draws = 0;
+        player.scheme = None;
         player.mulligans = 0;
         player.mulligan = MulliganStatus::NeedsHand;
         player.counters.clear();
     }
+    forget_the_old_game(state);
     state.stage = Stage::PreGame;
     state.turn = TurnState::pregame(by);
-    state.extra_turns.clear();
-    state.player_controls.clear();
-    state.priority = None;
-    state.combat = crate::combat::CombatState::default();
-    state.effects.clear();
-    state.rule_effects.clear();
-    state.pending_triggers.clear();
-    state.delayed.clear();
-    state.limits_spent.clear();
-    state.game_limits_spent.clear();
-    state.r5515_power_ups.clear();
-    state.loyalty_used.clear();
-    state.modes_ever.clear();
-    state.tallies = crate::shared_objects::Shared::default();
-    state.day_night = None;
-    state.seat_turns.clear();
-    *state.r111 = crate::r111_history::R111Game::default();
-    state.last_turn_of = None;
-    state.monarch = None;
-    state.citys_blessing.clear();
-    state.speeds = crate::speed::Speeds::default();
-    state.ring = crate::ring::Rings::new();
-    state.w11d = crate::w11d_dungeon::W11dDungeons::default();
-    state.w15a_initiative = None;
-    state.commanders = state.commanders.restarted();
-    state.looked_by_hand.clear();
-    state.looked_face_down.clear();
-    state.commander_colors.clear();
-    state.circled.clear();
-    state.revealed_by_hand.clear();
-    state.notes.clear();
-    state.memory = crate::memory::Memory::new();
     state.restart = Some(Restart {
         by,
         kept: kept.to_vec(),
     });
+}
+
+/// How the card `id` lies in the supplementary deck of `owner` it goes back to (CR 727.1, 717.2), put on top there: face
+/// down in the command zone; `None` for a card of any other deck. The opening shuffles those decks again.
+fn supplementary_pile(state: &mut GameState, owner: PlayerId, id: ObjectId) -> Option<FaceDown> {
+    let (deck, lies) = if state.un33.lights.contains_key(&id) {
+        (
+            state.un33.decks.entry(owner).or_default(),
+            FaceDown::Attraction,
+        )
+    } else if state.p170b.cards.contains(&id) {
+        (
+            state.p170b.decks.entry(owner).or_default(),
+            FaceDown::Contraption,
+        )
+    } else {
+        return None;
+    };
+    deck.push(id);
+    Some(lies)
+}
+
+/// Empties everything the state keeps beside its players, objects and zones: nothing of a game reaches the one that
+/// follows it (CR 727.1). Every field is named, so a new one is judged here too.
+#[allow(clippy::too_many_lines)]
+fn forget_the_old_game(state: &mut GameState) {
+    let GameState {
+        // The table, the seats and the cards, which `fold` puts back itself.
+        format: _,
+        house_rules: _,
+        conjurable: _,
+        players: _,
+        objects: _,
+        zones: _,
+        ceased: _,
+        stage: _,
+        turn: _,
+        first_player: _,
+        satchels: _,
+        opening_rules: _,
+        companions: _,
+        // The resolution that restarts the game, and the numbers no id or draw may take twice.
+        resolving: _,
+        restart: _,
+        seed: _,
+        rng_index: _,
+        next_effect: _,
+        next_timestamp: _,
+        next_object: _,
+        next_delayed: _,
+        trigger_round: _,
+        // What the cards of the game can do, and what is worked out from the rest.
+        triggers_possible: _,
+        statics_possible: _,
+        rules_possible: _,
+        possible: _,
+        layers: _,
+        rules_cache: _,
+        checked: _,
+        mp6_judged: _,
+        leaving: _,
+        // The end of a game, which one that restarts has not come to.
+        result: _,
+        loop_draw: _,
+        // Stickers stay with their cards, and the decks above were filled again.
+        un34: _,
+        un33,
+        p170b,
+        extra_turns,
+        player_controls,
+        priority,
+        combat,
+        effects,
+        rule_effects,
+        r288_resolved_chapter,
+        pending_triggers,
+        trigger_runs,
+        delayed,
+        r6703_ignored,
+        r112_untap_types,
+        r6703_countered_in,
+        limits_spent,
+        game_limits_spent,
+        r5515_power_ups,
+        loyalty_used,
+        modes_ever,
+        tallies,
+        r379_votes,
+        r379_cast_game,
+        r5512_creature_cast_at,
+        r6401_rolled_at,
+        r6700_flip_sets,
+        r379_since,
+        loop_offer,
+        day_night,
+        seat_turns,
+        last_turn_of,
+        cast_names,
+        p158_limit_uses,
+        r5522,
+        r111,
+        rmt8_turns,
+        rmt8_lives,
+        rmt8_upkeeps,
+        monarch,
+        citys_blessing,
+        enduring_story,
+        speeds,
+        ring,
+        w11d,
+        w15a_initiative,
+        commanders,
+        looked_by_hand,
+        looked_face_down,
+        commander_colors,
+        circled,
+        r6051_emblems,
+        revealed_by_hand,
+        notes,
+        memory,
+        spotlight,
+        rivalry,
+    } = state;
+    un33.r706_visit = None;
+    p170b.markers.clear();
+    p170b.cranking = None;
+    p170b.reassembled = None;
+    extra_turns.clear();
+    player_controls.clear();
+    *priority = None;
+    *combat = CombatState::default();
+    effects.clear();
+    rule_effects.clear();
+    *r288_resolved_chapter = None;
+    pending_triggers.clear();
+    trigger_runs.clear();
+    delayed.clear();
+    r6703_ignored.clear();
+    r112_untap_types.clear();
+    *r6703_countered_in = None;
+    limits_spent.clear();
+    game_limits_spent.clear();
+    r5515_power_ups.clear();
+    loyalty_used.clear();
+    modes_ever.clear();
+    *tallies = Shared::default();
+    r379_votes.clear();
+    r379_cast_game.clear();
+    *r5512_creature_cast_at = None;
+    r6401_rolled_at.clear();
+    r6700_flip_sets.clear();
+    *r379_since = crate::r379_since::Since::default();
+    *loop_offer = None;
+    *day_night = None;
+    seat_turns.clear();
+    *last_turn_of = None;
+    cast_names.clear();
+    p158_limit_uses.clear();
+    let r119_deck_sizes = std::mem::take(&mut r5522.r119_deck_sizes);
+    *r5522 = Shared::new(crate::r5522_history::R5522Game {
+        r119_deck_sizes,
+        ..Default::default()
+    });
+    *r111 = Shared::default();
+    rmt8_turns.clear();
+    rmt8_lives.clear();
+    rmt8_upkeeps.clear();
+    *monarch = None;
+    citys_blessing.clear();
+    enduring_story.clear();
+    *speeds = crate::speed::Speeds::default();
+    ring.clear();
+    *w11d = crate::w11d_dungeon::W11dDungeons::default();
+    *w15a_initiative = None;
+    *commanders = commanders.restarted();
+    looked_by_hand.clear();
+    looked_face_down.clear();
+    commander_colors.clear();
+    circled.clear();
+    r6051_emblems.clear();
+    revealed_by_hand.clear();
+    notes.clear();
+    memory.clear();
+    *spotlight = crate::spotlight::Spotlight::default();
+    *rivalry = crate::rivalry::Rivalry::default();
 }
 
 /// Folds `MulliganPhaseEnded`: the turns begin and a restart under way is over.

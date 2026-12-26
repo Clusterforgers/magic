@@ -75,7 +75,7 @@ pub(super) fn r109_token_view(
         .any(|source| r109_modifies_entering(&source.ability));
     let own = tokens.iter().any(|event| {
         matches!(event, Event::TokenCreated(token)
-            if crate::ability_reader::printed_rules(&token.definition).any(|rules| mp5_enters_changed(rules)))
+            if crate::ability_reader::printed_rules(token.shown()).any(|rules| mp5_enters_changed(rules)))
     });
     let barred = shields.iter().any(|effect| {
         matches!(&effect.rule, Rule::Replaces { when, .. } if super::clread7_barred::barred(when).is_some())

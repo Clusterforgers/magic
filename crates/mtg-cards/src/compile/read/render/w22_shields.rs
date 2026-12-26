@@ -4,6 +4,7 @@
 //! would deal to players this turn"), one shield per recipient joined in one sentence.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use super::Writer;
@@ -281,7 +282,7 @@ pub fn w22_wordings(texts: &mut Vec<String>) {
                 continue;
             }
             let rest = &text[at + " that would be dealt to ".len()..];
-            let Some(end) = rest.find(" this turn") else {
+            let Some(end) = rest.place_of(" this turn") else {
                 continue;
             };
             let (to, tail) = (&rest[..end], &rest[end + " this turn".len()..]);
@@ -344,7 +345,7 @@ fn colors_and_or(text: &str) -> Option<String> {
     COLORS.iter().find_map(|one| {
         COLORS.iter().find_map(|other| {
             let apart = format!("{one} sources and {other} sources");
-            let at = text.find(&apart)?;
+            let at = text.place_of(&apart)?;
             Some(format!(
                 "{}{one} and/or {other} sources{}",
                 &text[..at],

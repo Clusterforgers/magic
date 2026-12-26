@@ -86,6 +86,7 @@ impl Script<'_> {
                     format!("{noun} {done} this way ,")
                 }
                 Some(_) => continue,
+                None if !place.said[index].many => continue,
                 None => format!("of those {} ,", many(noun)),
             };
             found.extend(self.lit(place, &words));
@@ -163,7 +164,7 @@ impl Script<'_> {
     }
 
     /// The condition after the steps it is asked before ("return it if its mana value is 2 or less"): what the steps moved
-    /// is still what it was when the condition is asked.
+    /// is still what it was when the condition is asked, a target the steps are the first to name among it.
     pub(super) fn asked_after(
         &self,
         condition: &Value,
@@ -178,7 +179,10 @@ impl Script<'_> {
             let still: Vec<Value> = said
                 .was
                 .iter()
-                .filter(|name| before.find(name, false).is_some() && !said.now.contains(name))
+                .filter(|name| {
+                    before.find(name, false).is_some() || before.find(name, true).is_none()
+                })
+                .filter(|name| !said.now.contains(name))
                 .cloned()
                 .collect();
             said.now.extend(still);

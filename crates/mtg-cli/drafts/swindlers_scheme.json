@@ -28,20 +28,8 @@
                             "right": 1
                           }
                         },
-                        "then": [{ "Counter": { "what": "Triggering" } }]
-                      }
-                    },
-                    {
-                      "If": {
-                        "condition": {
-                          "CountOf": {
-                            "subject": { "Bound": "top" },
-                            "selector": [{ "SharesType": "Triggering" }],
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        },
                         "then": [
+                          { "Counter": { "what": "Triggering" } },
                           {
                             "CastFromZone": {
                               "who": "Triggering",

@@ -5,6 +5,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::refs::ZoneKind;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of an activation from the hand whose cost includes discarding the card.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -25,7 +26,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         *from = ZoneKind::Battlefield;
     }
     for text in variants(&rest) {
-        if let Some((paid, effect)) = text.split_once(": ") {
+        if let Some((paid, effect)) = text.cut_once(": ") {
             texts.push(format!("{paid}, Discard this card: {effect}"));
         }
     }

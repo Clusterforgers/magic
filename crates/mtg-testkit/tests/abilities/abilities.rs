@@ -274,6 +274,7 @@ fn thumper() -> Arc<CardDefinition> {
                 limit: None,
                 by: mtg_cards::ability::Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: vec![TargetSpec {
                     what: Targetable::AnyTarget,
                     bounds: Bounds::default(),

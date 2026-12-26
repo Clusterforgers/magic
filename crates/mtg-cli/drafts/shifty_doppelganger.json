@@ -32,8 +32,8 @@
                   "condition": {
                     "CountOf": {
                       "subject": { "Bound": "moved2" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Eq",
+                      "selector": [],
+                      "op": "Ge",
                       "right": 1
                     }
                   },
@@ -44,21 +44,7 @@
                         "mods": [{ "AddKeyword": "Haste" }],
                         "duration": "UntilEndOfTurn"
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "moved2" },
-                      "selector": [{ "Type": "Creature" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                    },
                     {
                       "DelayedTrigger": {
                         "when": { "StepBegins": { "step": "End" } },

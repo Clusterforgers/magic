@@ -368,6 +368,7 @@ fn suspend_x_asks_x_and_puts_that_many_time_counters(
         panic!("X is asked");
     };
     assert_eq!(options.min, 1, "X can't be 0");
+    assert_eq!(options.max, Some(3), "four lands pay for X = 3");
     driver.answer(Answer::ChooseNumber(
         mtg_engine::choose::NumberChoice::Number(x),
     ))?;

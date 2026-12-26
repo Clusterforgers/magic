@@ -7,6 +7,7 @@
 //! the objects a part names are put in as targets of rare kinds, and their words are changed for the name the clause
 //! uses there (`clx_names`).
 
+use crate::seek::Seek as _;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -25,12 +26,12 @@ const LEAVES: usize = 400;
 /// The most places kept between two steps.
 const PLACES: usize = 48;
 /// The most abilities one clause asks the other writers for.
-const ASKED: usize = 64;
+const ASKED: usize = 32;
 /// The most wordings one ability may have for the others to be asked for as well.
 const WORDED: usize = 40_000;
 /// The most work of the other writers for one part, and the work of each ability they write anew for it: what they word
 /// at all they word within it.
-const PART: (usize, usize) = (6_000, 60);
+const PART: (usize, usize) = (6_000, 30);
 /// The asks one part costs that they have no words for within that work: its longer runs would cost the same again.
 const DEAR: usize = 32;
 /// The most steps of a part that is asked for still when longer parts were too dear.
@@ -189,7 +190,15 @@ impl Swap {
     fn change(&mut self, value: &mut Value, key: &str, amounts: bool, group: bool) {
         let counts = matches!(
             key,
-            "amount" | "count" | "power" | "toughness" | "size" | "at_most" | "value" | "times"
+            "amount"
+                | "count"
+                | "power"
+                | "toughness"
+                | "size"
+                | "at_most"
+                | "value"
+                | "times"
+                | "AnyColor"
         );
         let bounds = value.get("min").is_some() || value.get("max").is_some();
         if amounts && counts && !bounds && (value.is_object() || *value == "Triggering") {
@@ -407,18 +416,27 @@ pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
     if super::written_memo::sharing(|| says(ability, clause, &reach)) {
         return (true, reach.into_inner());
     }
-    let unnamed = serde_json::to_value(ability)
-        .ok()
-        .and_then(|value| unnamed(&value))
-        .and_then(|value| serde_json::from_value::<Ability>(value).ok());
-    match unnamed {
-        Some(ability) => {
-            let reach = RefCell::new(Reach::default());
-            let says = super::written_memo::sharing(|| says(&ability, clause, &reach));
-            (says, reach.into_inner())
+    let Ok(value) = serde_json::to_value(ability) else {
+        return (false, reach.into_inner());
+    };
+    // The same rules once more without the names nothing uses, and in the plain form.
+    for again in [unnamed(&value), super::czb_plain::plain_form(&value)]
+        .into_iter()
+        .flatten()
+    {
+        let Ok(ability) = serde_json::from_value::<Ability>(again) else {
+            continue;
+        };
+        let other = RefCell::new(Reach::default());
+        let said = super::written_memo::sharing(|| says(&ability, clause, &other));
+        if said || other.borrow().far > reach.borrow().far {
+            reach.replace(other.into_inner());
         }
-        None => (false, reach.into_inner()),
+        if said {
+            return (true, reach.into_inner());
+        }
     }
+    (false, reach.into_inner())
 }
 
 /// [`clx_says`] with where the walk came to.
@@ -649,14 +667,30 @@ impl Script<'_> {
             return found;
         };
         let Some(on) = self.lit(place, "for each") else {
-            return found;
+            return self.for_every(amount, place);
         };
         let amount = match amount.get("Times") {
             Some(times) => &times["of"],
             None => amount,
         };
+        let scried = super::czb_small::SCRIED;
+        if amount == "Triggering"
+            && place
+                .lets
+                .iter()
+                .any(|(_, words)| words.as_str().is_some_and(|words| words.ends_with(scried)))
+        {
+            found.extend(self.lit(&on, &format!("card {scried}")));
+        }
+        found.extend(self.in_the_hand(amount, &on));
+        found.extend(self.worded("each", amount, &on));
+        if amount == "X" {
+            found.extend(self.things_paid(false, &on));
+        }
+        found.extend(self.among_paid(amount, false, &on));
         found.extend(self.things(amount, false, &on));
         found.extend(self.deeds(amount, &on));
+        found.extend(self.each_of_one(amount, &on));
         if let Some(sel) = amount.get("Count").and_then(Value::as_array) {
             found.extend(self.group(sel, false, &on).into_iter().map(|(on, _)| on));
             found.extend(self.those_again(sel, "of ", &on));
@@ -721,10 +755,13 @@ impl Script<'_> {
         let number = (AMOUNT + index).to_string();
         let mut found = Vec::new();
         // "X", said by "where X is" at the end.
-        if let Some(mut on) = self.lit(place, &word.replace(&number, "x"))
+        if let Some(mut on) = self.lit(place, &word.swap_all(&number, "x"))
             && on.x.as_ref().is_none_or(|known| known == amount)
         {
-            on.x = Some(amount.clone());
+            // "Pay {X}, where X is ...": what was said once is not said again.
+            if on.x.is_some() || !Self::x_is(&on, amount) {
+                on.x = Some(amount.clone());
+            }
             found.push((at + 1, on));
         }
         if *word != number {
@@ -1360,13 +1397,33 @@ impl Script<'_> {
 
     /// The places after a quoted ability, from its first word to before the closing quote.
     pub(super) fn quoted(&self, ability: &Value, place: &Place) -> Vec<Place> {
+        // A quoted loyalty cost stands in brackets: "[ -4 ] : ".
+        let bracket = |at: usize, sign: &str| self.words.get(at).is_some_and(|word| word == sign);
+        if ability.get("Loyalty").is_some() && bracket(place.at, "[") && bracket(place.at + 2, "]")
+        {
+            let words: Vec<String> = (self.words.iter().enumerate())
+                .filter(|(at, _)| *at != place.at && *at != place.at + 2)
+                .map(|(_, word)| word.clone())
+                .collect();
+            let mut found = self.with_words(&words).quoted(ability, place);
+            for on in &mut found {
+                on.at += 2;
+            }
+            return found;
+        }
         let start = Place::start(place.at);
         let inner = self.with_targets(&[]);
-        let mut found = inner.whole_leaf(ability, &start);
-        found.retain(|on| self.lit(on, "\"").is_some());
+        // A quote in the middle of a list has the comma of the list inside.
+        let close = |found: Vec<Place>| -> Vec<Place> {
+            let ends = found.into_iter().filter_map(|on| match self.lit(&on, ",") {
+                Some(on) if self.lit(&on, "\"").is_some() => Some(on),
+                _ => self.lit(&on, "\"").is_some().then_some(on),
+            });
+            ends.collect()
+        };
+        let mut found = close(inner.whole_leaf(ability, &start));
         if found.is_empty() {
-            found = inner.ability(ability, &start);
-            found.retain(|on| self.lit(on, "\"").is_some());
+            found = close(inner.ability(ability, &start));
         }
         found
             .into_iter()
@@ -1419,7 +1476,8 @@ impl Script<'_> {
         ways.push((0, place.clone(), None));
         let mut found = Vec::new();
         while let Some((at, on, verb)) = ways.pop() {
-            if !self.work() || found.len() >= PLACES {
+            // The words are said already: that costs nothing.
+            if found.len() >= PLACES || (at < words.len() && !self.work()) {
                 break;
             }
             if at == words.len() {
@@ -1791,6 +1849,19 @@ impl Walk<'_, '_> {
                     self.named(value);
                     return;
                 }
+                // "You may exile it" of a card that died: the writers of costs word it as it arrived.
+                let cost = map.get("ExileFromGraveyard").map(|cost| &cost["filter"]);
+                if one && cost.is_some_and(|filter| {
+                    *filter
+                        == json!([{ "Is": { "Arrived": { "of": "This", "zone": "Graveyard" } } }])
+                }) {
+                    return;
+                }
+                if let Some(name) = Script::arrived(&Value::Object(map.clone()), self.place) {
+                    *value = name.clone();
+                    self.named(value);
+                    return;
+                }
                 if let Some(name) = self.place.still(&Value::Object(map.clone())) {
                     *value = name.clone();
                     self.value(value, key);
@@ -1865,7 +1936,9 @@ impl Walk<'_, '_> {
                 *self.known = false;
                 return;
             }
-            if self.whole == Whole::Targets && spec["what"].get("Object").is_some() {
+            let object = spec["what"].get("Object").is_some()
+                || super::clread18_suspended::permanent_or(&spec["what"]).is_some();
+            if self.whole == Whole::Targets && object {
                 *value = self.stand(&name, false);
                 return;
             }

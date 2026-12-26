@@ -82,3 +82,7 @@ mod w3a_propose_schema;
 /// The allocator of the binary, which takes 7% off the drafts checker test (`docs/performance.md`, Cards to read).
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+/// The verdicts kept between runs, shared with the tests of `mtg-cards`.
+#[path = "../../../mtg-cards/tests/it/common/kept.rs"]
+mod kept;

@@ -1,5 +1,5 @@
 import { useSeatAnchor } from '@/features/learn/seatAnchors'
-import { Fragment, memo, useRef } from 'react'
+import { memo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -26,6 +26,7 @@ import {
 } from './PodParts'
 import {
   chipZones,
+  libraryLevel,
   lifeFigure,
   podCounts,
   podState,
@@ -33,9 +34,10 @@ import {
   showsPriorityDot,
   tileName,
 } from './podFigures'
+import type { ZoneKey } from './podFigures'
 import { useRowFit } from './PodRow'
 import { PlayerCounterChips } from './PlayerCounterChips'
-import { playerCounterChips } from './playerCounters'
+import { playerCounterChips, poisonFacts } from './playerCounters'
 import { RevealedFigure } from './RevealedChip'
 import { revealedLabel, revealedOf } from './revealed'
 import { exileOf, holdsPriority, isActiveSeat, playerOf } from './selectors'
@@ -54,12 +56,19 @@ import { TeamBadge } from '@/components/TeamBadge'
 import { memberNames, teamLabel } from '@/lib/teams'
 import { useSeatTeam } from './teamLife'
 import { BossChip, SpiritMark } from './campaign/CampaignMarks'
-import { GhostIcon } from 'lucide-react'
+import { ArrowDown, GhostIcon } from 'lucide-react'
 import { WaitingMark } from './WaitingMark'
 import { waitingMarkText } from './waitingMarkText'
 import { useIsReplay } from './tableOptions'
+import { useZoneChips } from './useZoneChips'
 import { describeLoss } from '@/features/game/outcome'
 import { SeatOut } from './SeatOut'
+
+/** The width of the "+N" at the end of a tile's figures in px (`min-w-7`): it is no button of its own. */
+const TILE_MORE_PX = 28
+
+/** The piles whose chips stand at the head of a board without a pod. */
+const LISTED_BELOW: readonly ZoneKey[] = ['graveyard', 'exile', 'command', 'satchel']
 
 interface SeatTileProps {
   seat: PlayerId
@@ -67,6 +76,12 @@ interface SeatTileProps {
   focused: boolean
   /** Called with the seat when the tile is clicked, or activated with Enter or Space. */
   onFocusSeat: (seat: PlayerId) => void
+  /** The board under the tile has the pod's zone chips of its own (`BoardZones`): the tile does not count those piles again. */
+  zonesBelow?: boolean
+  /** Those chips stand beside this very tile, so it leaves out the hand and the library too where they have a chip. */
+  zonesBeside?: boolean
+  /** The seat's own pod stands under the tiles and has all its figures: the tile says so instead of repeating them. */
+  podBelow?: boolean
   /** One line: the name row only, its figures left to the spoken name and the board a press opens. */
   line?: boolean
 }
@@ -75,18 +90,28 @@ interface SeatTileProps {
  * A compact stand-in for an opponent in focus mode, two lines high: the seat's dot, name and life, then the chips of its
  * zones and the mana floating. A press shows that seat's board large. The marks of the turn (`data-state`) are carried
  * like a pod's: the active seat has its name on a plate and a 3 px edge inside the tile, and a seat that holds priority without the turn has a
- * dot beside its name. The chips are not buttons, as a tile has no button of its own inside.
+ * dot beside its name. The chips are not buttons, as a tile has no button of its own inside; a press on a relic
+ * or an emblem still opens its card.
  */
-export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, line = false }: SeatTileProps) {
+export const SeatTile = memo(function SeatTile({
+  seat,
+  focused,
+  onFocusSeat,
+  zonesBelow = false,
+  zonesBeside = false,
+  podBelow = false,
+  line = false,
+}: SeatTileProps) {
   const coach = useSeatAnchor(seat, 'pod')
   const namer = useSeatNamer()
   const name = namer(seat)
   const button = useRef<HTMLButtonElement>(null)
   useKeepInView(button, focused)
   const figures = useRef<HTMLSpanElement>(null)
-  const more = useRowFit(figures)
+  const { count: more } = useRowFit(figures, 1, TILE_MORE_PX)
   const player = usePlay((state) => playerOf(state, seat))
   const exile = usePlay((state) => exileOf(state, seat).length)
+  const chipped = useZoneChips(seat)
   const flags = usePlay(
     useShallow((state) => ({
       active: isActiveSeat(state, seat),
@@ -101,6 +126,7 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
   const effects = usePlay(
     useStable((state) => (player === undefined ? [] : seatEffects(player, state.objectsById, name, namer))),
   )
+  const poison = usePlay(useStable((state) => poisonFacts(state.view, seat)))
   // The tile is one button, so its name carries the mark's words too.
   const replay = useIsReplay()
   const waiting = usePlay((state) => (replay ? null : waitingMarkText(state, seat, namer)))
@@ -111,6 +137,13 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
   // The commander damage that is close to killing the seat leads its figures.
   const threats = nearLethal(chips.damage)
   const shown = revealedOf(player).all
+  const zones = chipZones(counts).filter((zone) => !(zonesBelow && LISTED_BELOW.includes(zone)))
+  const zone = (one: ZoneKey) => <CountChip key={one} zone={one} count={counts[one]} density="tile" />
+  const low = libraryLevel(counts.library) !== 'plain'
+  // Two ways to lose are both worth more than the name of one commander, which the list of the pod says.
+  const manyDeaths = threats.length > 1 || low || poison?.level === 'warn' || poison?.level === 'danger'
+  const deaths = threats.length + (poison?.level === 'danger' ? 1 : 0)
+  const harmful = <PlayerCounterChips owner={name} player={player} density="tile" harmful />
   return (
     <button
       ref={button}
@@ -168,7 +201,7 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
       }}
       className={cn(
         line ? 'min-w-32' : 'min-w-44',
-        'relative grid h-full flex-1 grid-cols-[minmax(0,1fr)] content-center gap-0.5 overflow-hidden plaque rounded-lg px-2 py-0.5 text-left text-xs ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
+        '@container/tile relative grid h-full flex-1 grid-cols-[minmax(0,1fr)] content-center gap-0.5 overflow-hidden plaque rounded-lg px-2 py-0.5 text-left text-xs ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
         focused && 'ring-2 ring-primary',
         attacked && ATTACKED_EDGE,
         eliminated && 'border-l-4 border-destructive',
@@ -183,9 +216,12 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
           data-slot="tile-name-row"
           className="@container/name -ml-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden pl-1"
         >
-          <span data-slot="name-plate" className={cn(NAME_PLATE, flags.active && TURN_PLATE.them)}>
+          <span
+            data-slot="name-plate"
+            className={cn(NAME_PLATE, name.length > 3 && 'min-w-14', flags.active && TURN_PLATE.them)}
+          >
             <SeatDot seat={seat} className={flags.active ? 'ring-1 ring-current' : undefined} />
-            <span className="min-w-10 truncate text-sm font-semibold">{name}</span>
+            <span className="min-w-0 truncate text-sm font-semibold">{name}</span>
           </span>
           {team === null || !team.badge ? null : <TeamBadge team={team.team} size="mini" />}
           {player.boss ? <BossChip compact /> : null}
@@ -215,7 +251,9 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
                 player.life <= 5 && 'text-destructive',
               )}
             >
-              {team?.life === 'teammate' ? <span className="mr-1 text-xs font-medium">shared</span> : null}
+              {team?.life === 'teammate' ? (
+                <span className="mr-1 hidden text-xs font-medium @min-[13rem]/tile:inline">shared</span>
+              ) : null}
               {player.spirit ? (
                 <GhostIcon aria-hidden="true" className="mr-1 inline size-4 text-spirit" />
               ) : null}
@@ -231,28 +269,49 @@ export const SeatTile = memo(function SeatTile({ seat, focused, onFocusSeat, lin
           data-slot="tile-figures"
           className="flex h-5 items-center gap-x-1 overflow-hidden whitespace-nowrap text-muted-foreground *:h-5 *:shrink-0"
         >
-          {player.lost === null ? (
-            <DamageChips chips={threats} density="tile" />
+          {podBelow ? (
+            <span aria-hidden="true" data-slot="tile-below" className="flex items-center gap-1">
+              <ArrowDown className="size-3.5" />
+              Shown below
+            </span>
           ) : (
-            <span className="text-destructive">{describeLoss(player.lost)}</span>
+            <>
+              {player.lost === null ? (
+                <DamageChips chips={threats} density="tile" terse={manyDeaths} />
+              ) : (
+                <span className="text-destructive">{describeLoss(player.lost)}</span>
+              )}
+              {/* What may end its game, then what the seat holds back: its hand, its other poison, what binds it, what it could pay. */}
+              {poison?.level === 'danger' ? harmful : null}
+              {low ? zone('library') : null}
+              {zonesBeside && chipped.hand ? null : zone('hand')}
+              {poison?.level === 'danger' ? null : harmful}
+              <PlayerEffectChips
+                owner={name}
+                player={player}
+                density="tile"
+                pickable={defender.state !== undefined}
+              />
+              {low || (zonesBeside && chipped.library) ? null : zone('library')}
+              <RevealedFigure player={player} />
+              {zones.includes('graveyard') ? zone('graveyard') : null}
+              <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
+              <UntappedSources
+                seat={seat}
+                className="shrink-0 flex-nowrap"
+                total
+                bare={deaths > 1 || (deaths === 1 && 'narrow')}
+              />
+              {zones.filter((one) => !['hand', 'library', 'graveyard'].includes(one)).map(zone)}
+              <PlayerCounterChips owner={name} player={player} density="tile" harmful={false} />
+              {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}
+              <BankMark seat={seat} />
+              <TurnTimeMark seat={seat} />
+              <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="tile" />
+              <TaxChips chips={chips.tax} density="tile" />
+              <EnchantChips chips={enchants} density="tile" />
+            </>
           )}
-          <PlayerCounterChips owner={name} player={player} density="tile" harmful />
-          <PlayerEffectChips owner={name} player={player} density="tile" />
-          {chipZones(counts).map((zone) => (
-            <Fragment key={zone}>
-              <CountChip zone={zone} count={counts[zone]} density="tile" />
-              {zone === 'library' ? <RevealedFigure player={player} /> : null}
-            </Fragment>
-          ))}
-          <PlayerCounterChips owner={name} player={player} density="tile" harmful={false} />
-          {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}
-          <BankMark seat={seat} />
-          <TurnTimeMark seat={seat} />
-          <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="tile" />
-          <TaxChips chips={chips.tax} density="tile" />
-          <EnchantChips chips={enchants} density="tile" />
-          <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
-          <UntappedSources seat={seat} className="shrink-0 flex-nowrap" />
         </span>
         {more === 0 ? null : (
           <span

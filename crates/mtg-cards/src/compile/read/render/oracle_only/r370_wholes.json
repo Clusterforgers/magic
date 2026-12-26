@@ -670,71 +670,6 @@
  ],
  [
   {
-   "Spell": {
-    "effects": [
-     {
-      "Together": {
-       "effects": [
-        {
-         "Destroy": {
-          "what": {
-           "Target": 0
-          }
-         }
-        },
-        {
-         "Destroy": {
-          "what": {
-           "Target": 1
-          }
-         }
-        }
-       ]
-      }
-     }
-    ],
-    "targets": [
-     {
-      "what": {
-       "Object": [
-        {
-         "Type": "Creature"
-        }
-       ]
-      }
-     },
-     {
-      "bounds": {
-       "max": {
-        "Tallied": {
-         "what": "AttractionsVisited",
-         "who": "You"
-        }
-       },
-       "min": 0
-      },
-      "what": {
-       "Object": [
-        {
-         "Type": "Creature"
-        },
-        {
-         "Not": {
-          "Is": {
-           "Target": 0
-          }
-         }
-        }
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "Destroy target creature and up to X other target creatures, where X is the number of Attractions you've visited this turn."
- ],
- [
-  {
    "Triggered": {
     "effects": [
      {
@@ -795,34 +730,6 @@
    }
   },
   "When ~ enters, airbend up to one other target creature or spell."
- ],
- [
-  {
-   "Triggered": {
-    "effects": [
-     {
-      "Draw": {
-       "count": {
-        "Stat": {
-         "of": "This",
-         "stat": "BasePower"
-        }
-       }
-      }
-     }
-    ],
-    "when": {
-     "DealsDamage": {
-      "combat": true,
-      "source": [
-       "This"
-      ],
-      "to": "EachPlayer"
-     }
-    }
-   }
-  },
-  "Whenever ~ deals combat damage to a player, draw cards equal to its base power."
  ],
  [
   {

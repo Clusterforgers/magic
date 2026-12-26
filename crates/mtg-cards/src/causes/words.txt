@@ -1,0 +1,141 @@
+# Words that ask for something in the rules. One line each: the cause, the words, what the rules of the face then have.
+# Words: `a/b` either word, `!a/b` neither of them next, `_` any one word, `*` any words of the same sentence.
+# Rules (any one of them): `Key` a key or a word of the rules, `Key=Value` a value, `Parent>Key` a key right below another.
+# `a+b` is a word of the rules with a space in it.
+# `each` before the words: as many places in the rules as in the text.
+sorcery_speed | activate only as a sorcery | Sorcery
+no_regeneration | can't be regenerated | regenerate CantBeRegenerated
+clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented DamageStaysOn
+clause_missing | only once each turn | limit once GainAbilitiesOfOnceEachTurn CrewOnce
+clause_missing | without paying its/their mana cost/costs | free FreeCast Free
+as_it_enters | enters with | Enters EntersWithCounter EntersWith SpellEntersWith counters SpellCast Moved Move R6012fPayAnyAmount Alternative AltCast
+old_types_stay | loses/lose all abilities | LoseAbilities LoseAbilitiesExceptMana
+clause_missing | in a random order | Random
+duration | for as long as | duration Static held UntilLeaves forever Cant MayCast until ExileFound r406_held_by
+duration | until your next upkeep | UntilYourNextUpkeep
+duration | until the beginning of your next upkeep | UntilYourNextUpkeep
+duration | until your next turn | UntilYourNextTurn duration until_your_next_turn
+clause_missing | when you do | Reflexive r707_when_you_do Exert R8002UsedPermission Modes label AdditionalPaid
+comparison | x can't be 0 | XAtLeast
+clause_missing | surveil | Surveil Surveilled Scried Surveils
+clause_missing | scry | Scry Scried Scries
+clause_missing | goad/goads/goaded | Goad Goaded
+clause_missing | proliferate | Proliferate Proliferated
+clause_missing | investigate | clue
+clause_missing | the monarch | BecomeMonarch Monarch
+clause_missing | take/takes an extra turn | ExtraTurn extra_turn
+clause_missing | legendary | Legendary SetTypes
+type_word_lost | nontoken | Token NontokenCreaturesDied R111CastOrPutLastTurn ExploitedNontoken
+type_word_lost | nonland permanent card/cards | Not>Type
+type_word_lost | nonland | Land SpellsWarped NonlandPermanentsLeft ChosenName NonlandCardName
+type_word_lost | noncreature | Creature NoncreatureSpellsCast NoncreatureNonlandCardName
+type_word_lost | nonartifact | Artifact
+type_word_lost | nonbasic | Basic NonbasicLandCardName NonbasicLandType Cave
+type_word_lost | basic land | Basic BasicLandTypes Subtype AddSubtype Tower BasicLandType ChooseValue R116Rulebreaker R111OpponentAndName R111NamesWithOpponent R117SharesBasicLandType RemoveType
+type_word_lost | historic | Legendary
+type_word_lost | tapped/untapped creature/creatures/permanent/permanents/artifact/artifacts | Tapped Untapped Tap Untap TapPermanents TapPower Clread23TapAlike
+one_target_twice | another target | Other distinct Not Another Self same bounds
+another_player | another/other player/players | OtherPlayers PlayersWhere Not Other SetController OthersGainLife R112LifeLostByOthers TradeAfterDraft LookAtAnyPack Another TopOfLibrary
+clause_missing | you lose the game | LoseGame
+clause_missing | you win the game | WinGame
+as_it_enters | a finality counter | finality
+clause_missing | cast this way | In CastFromZone riders P170LeftExileWith
+clause_missing | same name | SharesName Named SameName Name
+comparison | different names | DifferentNames distinct Name
+comparison | different mana values | distinct ManaValue DifferentManaValues
+comparison | power/toughness/value/total less than | Lt Below Le
+comparison | power/toughness/value/total greater than !or | Gt Lt Number DieResult
+comparison | power/toughness/value/total greater than or equal | Ge Le Gt Lt Number DieResult
+comparison | value _ or less | Le AtMost max Below total within ChooseWithin
+comparison | power _ or less | Le AtMost max TotalPowerAtMost
+comparison | toughness _ or less | Le AtMost max
+comparison | value _ or greater | Ge min AtLeast Lt min_value total
+comparison | power _ or greater | Ge min AtLeast Lt TapPower
+comparison | exactly | Eq exactly min distinct count R603Exactly Gt
+comparison | greatest | stat Largest most R113GreatestNoted R112MostAlike R110MostDamageToOne R115RevealContest R123ExileContest
+comparison | the least | LeastAmong least
+comparison | half | Half Quotient Times PreventHalf HalfUp PreventHalfNext
+comparison | rounded up | up PreventHalf
+comparison | twice | Times Twice Product Multiply Double limit count=2 by=2 Sum Proliferate When LoyaltyTwice BoastTwice LossTimes Incubate R112RollStore Kicks P158LoyaltyTwiceThis Think+Twice Conjure Devour
+may_or_must | may cast | MayCast CastFromZone P160CastWithin FreeCast AlternativeCost Rule>rule AltCast FlashSacrifice
+may_or_must | may play | MayCast CastFromZone AdditionalLandPlays P160CastWithin ControlSearches
+may_or_must | you may | May may optional min=0 MayCast Pay P160CastWithin FreeCast AlternativeCost Rule>rule Reveal AdditionalCost CastFromZone MayStayTapped Either ChooseWithin R6500MayPay CopySpell choose CopyAbility Outside OpeningHand AltCast Exert OpeningReveal TapOrUntap ask Reflexive AsCopy MultiKicker FlashSacrifice Attach R109EntersAttached FreeActivation InstantActivation ChangeTargets all_if RevealOrTapped R6007RevealOrControl PayLifeOrTapped BeholdOrTapped R110MayPreventAmount MayPlusOneInstead R112RerollStored R612MayExchangeTextBoxes MayAddAmount OpeningHandWith R6702MayAttach Crewed CreaturesHelpPay TappedForCounters Reattack MayInstead R115MulliganExile R7071ExileTwoAsCopy AsEnters SacrificeUpTo R6051PlayerGains Instead Redirect Devour r406_held_by
+may_or_must | up to | min=0 max optional up_to ChooseValue most repeatable UpToInDeck BlocksAdditional AdditionalLandPlays R119CanBeBeamedUp SacrificeUpTo
+may_or_must | any number of | min=0 max X min free SacrificeUpTo optional BlocksAdditional AnyNumberInDeck within ask among Times up_to Devour Step Number per R109AssignsAmongDefenders R112RerollStored R6701RemoveAmong PayAnyTimes ExileCardTypes R6501RedistributeLife ChangeTargets ExileFromGraveyard TapPower
+may_or_must | if able | must Must MustAttack MustBlock Rule>rule ChangeTargets MustPlay
+may_or_must | unless | Unless unless Pay condition intervening_if Not AttackTax Activate BlockTax activating PerPlayer CantBlock R109LethalFromOneSource BlockWithOthers AttackWithOthers UntilPaid unless_paid
+clause_missing | instead | Replacement otherwise If instead Shield Rule>rule Modal When Sum excess R6008FaceDown Clash
+clause_missing | except | except Not Replacement except_draw_step LoseAbilitiesExceptMana first_in_draw_step MinBlockers R111GainNonManaAbilitiesOf ExilePermanents
+clause_missing | maximum hand size | MaxHandSize NoMaxHandSize Rule>rule
+clause_missing | noncombat damage | combat=false NoncombatDamageTaken combat=false R6100NoncombatDamaged DamageDealers
+clause_missing | combat damage | combat Combat CombatDamageTaken Cle2BeforeCombatDamage CombatDamagedSinceLastTurn DealtCombatDamageYet ToughnessAssignsDamage
+clause_missing | for the first time each turn | limit nth=1 Tallied
+clause_missing | second spell | nth=2 SpellsCast NthCastThisTurn
+hidden_cards | face down | face_down FaceDown ExileHidden TurnFaceUp sealed FaceDownPile ManifestedDread Manifest TurnFaceDown FaceUp r406_held_by BattlefieldFaceDown BecomeForetold ForetellFrom R6701TurnFaceDownHorror R6008FaceDown R6008FaceDownAs EnteredFaceDownUnder
+clause_missing | shuffle/shuffles | Shuffle Shuffled Search Random FaceDownPile Drafted BattlefieldFaceDown
+clause_missing | at random | random Random ChooseAtRandom AtRandom DiscardRandom at_random CleUnlockDoorOf R509BlockPiles R113RandomNotYours R120RandomAction PutRandomCounter
+clause_missing | attached to | AttachedTo Attach Attached BattlefieldAttached HasAttached R6602CreateAttached R3034CantBeEnchanted
+clause_missing | transform/transforms | Transform transformed Transformed R6603Transforms
+clause_missing | sacrifice/sacrifices | Sacrifice SacrificeSelf Sacrificed SacrificeUpTo sacrifice OpponentsCantMakeSacrifice FlashSacrifice Devour R6702SacrificeUpTo Balance OpponentsCantMakeDiscardOrSacrifice R6603ByOwnTriggers
+clause_missing | discard/discards | Discard DiscardSelf Discarded DiscardRandom R120RandomAction R120DiscardAnyTime Balance discard OpponentsCantMakeDiscardOrSacrifice
+clause_missing | draw/draws | Draw Drew CardsDrawn DrawGame SkipDrawStep Draws RevealFirstDraw DrawLimit R110ControllerDraws DrawFromBottom R115MulliganExile R111DrawBy
+clause_missing | exile/exiles | Exile ExileFromGraveyard ExileSelf ExileTop ExileUntil ExileHidden ExileFromHand Meld FaceDownPile ExiledInstead ExilePermanents Plot BecomeForetold ExiledToGraveyard R6012ChooseOrExiled R6702ExileTotalX OpeningHandWith ExileCardTypes R112ExileFromOneGraveyard ExileSpell ExileFound R115MulliganExile ExileTotalValue R6603ByOwnTriggers R7071ExileTwoAsCopy R123ExileContest
+clause_missing | destroy/destroys | Destroy Destroyed R7018WouldDestroy
+clause_missing | mill/mills | Mill Milled
+clause_missing | you gain _ life | GainLife LifeGain LifeGained
+clause_missing | loses _ life | LoseLife LifeLoss LifeLost
+not_the_action | fight/fights | Fight Fought
+clause_missing | phase/phases out | PhaseOut PhasedOut Rephase
+clause_missing | untap/untaps | Untap Untapped DoesntUntap NextUntapStep Tapped MayStayTapped TappedForMana TapOrUntap UntapLimit OtherPlayers UntapPermanents SetLandTypes skip_untap
+clause_missing | tap/taps | Tap Tapped TapPermanents TapFor Taps TappedForMana TapOrUntap ManaProduced TapPower PhaseOut R605TapOthersLands Clread23TapAlike
+clause_missing | skip/skips | Skip SkipStep Cant SkipDrawStep SkipNext Rule>rule Instead Prevent skip_untap
+clause_missing | prevent | Prevent Shield PreventDamage Damage Pay
+clause_missing | exchange/exchanges | Exchange ExchangeControl ExchangeLife ExchangeLifeWithToughness R612MayExchangeTextBoxes R612ExchangeTextBoxes TradeAfterDraft R113ExchangeRoll SetPower Library Hand
+clause_missing | gain/gains control | GainControl SetController R6401PassControl R1084ToDifferentOpponents ControlPlayer R1012ControlKept
+clause_missing | end step | End ExileTop at_end
+clause_missing | beginning of * upkeep | Upkeep CumulativeUpkeep UntilYourNextUpkeep
+clause_missing | draw step | Draw SkipDrawStep
+clause_missing | day/night | Day Night DayNightChanges DayIfNeither IsNight IsDay night Supertype Spirit+of+the+Night
+clause_missing | venture | Venture VentureLimit
+clause_missing | the ring tempts | RingTempts
+clause_missing | the initiative | TakeInitiative Initiative
+clause_missing | connive/connives | Connive Connived
+clause_missing | explore/explores | Explore Explored ExploredLand ExploredNonland
+not_the_action | manifest | Manifest ManifestedDread
+clause_missing | roll/rolls | RollDice DiceRolled Rule>rule Visit R112RollStore R120RandomAction R114RollDie RollPlanarDie RolledToVisit RollToVisit
+clause_missing | flip/flips | FlipCoin Flip CoinFlipped CoinsFlipped CoinFlipWon R120RandomAction R6700FirstFlipsHeads FlipTwoCoins
+clause_missing | vote/votes | Vote VotedAs FinishedVoting R6400ChoosesVotes VoteAgain ExtraVote
+clause_missing | modified | Modified
+clause_missing | enchanted creature | Attached HasAttached
+clause_missing | equipped creature | Attached HasAttached
+clause_missing | blocking | Clread22BlockingAlone Blocking BlockedBy Blocks BecomesBlocked blocking BlockTax CanBlock Step R109DefenderAssigns
+clause_missing | attacking | Attacking Attacks attacking AttackingPlayer AttackingPlayerOrPlaneswalker AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
+clause_missing | you own | OwnedBy owner In R6012ChooseOrExiled
+clause_missing | under your control | under You controller TokenCreation Performed BattlefieldUnderYours RestartGame
+clause_missing | can't be countered | CantBeCountered Uncounterable BeCountered
+clause_missing | cascade | Cascade R122CascadeLand
+clause_missing | can't attack | CantAttack Cant Rule>rule CantAttackYou CantAttackOwner
+clause_missing | can't block | CantBlock CanBlockOnly Cant Rule>rule BlockedOnlyBy CantBeBlockedBy
+clause_missing | attacks each combat | MustAttack
+the_other_keywords | haste | Haste AbilitiesAsThoughHaste AttackAsThoughHaste haste
+the_other_keywords | hexproof | Hexproof HexproofFrom hexproof IgnoreHexproof
+the_other_keywords | indestructible | Indestructible indestructible
+the_other_keywords | protection from | Protection AddProtectionFromChosenColor AddProtectionFromChosenCardType ProtectionSparing
+the_other_keywords | flying | Flying flying
+the_other_keywords | trample | Trample trample TrampleOverPlaneswalkers
+the_other_keywords | vigilance | Vigilance vigilance R6001Abilities
+the_other_keywords | lifelink | Lifelink lifelink R6001Abilities
+the_other_keywords | deathtouch | Deathtouch deathtouch
+the_other_keywords | menace | Menace menace
+the_other_keywords | reach | Reach reach BlockAsThoughReach reach
+the_other_keywords | defender | Defender defender AttackDespiteDefender
+the_other_keywords | flash | Flash flash FlashSacrifice
+the_other_keywords | shroud | Shroud shroud
+the_other_keywords | first strike | FirstStrike first_strike first strike first+strike R6001Abilities First+strike
+the_other_keywords | double strike | DoubleStrike double strike double+strike Double+strike
+as_it_enters | transformed | transformed Transformed Transform Craft ExileTransformed HasTransformed
+cost_when | ability/abilities cost/costs * less | Changed CostModifier Reduce
+old_types_stay | becomes/becoming * named | SetName Named name SetNames Custom Sized CopyOf SharesName
+duration | until the end of their next turn | R6700UntilEndOfTheirNextTurn
+clause_missing | as though it were mana of any | spend_as R112SpendAs SpendColorAs R111SpendColorAs SpendManaAs ExileFound
+clause_missing | has/have undaunted | Undaunted

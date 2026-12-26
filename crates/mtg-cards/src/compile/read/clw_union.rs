@@ -383,6 +383,16 @@ pub(super) fn clw_joined(texts: &[&str], join: &str) -> Vec<String> {
             if !own.iter().all(|group| phrase(group)) {
                 continue;
             }
+            // "basic land card or Planet card": the noun said again keeps the word before the first to that one.
+            let noun_again = own.iter().all(|group| {
+                group.len() > 1
+                    && group.last().is_some_and(|word| {
+                        matches!(word.as_str(), "card" | "cards" | "spell" | "spells")
+                    })
+            });
+            if noun_again && head.last().is_some_and(|word| narrows(word)) {
+                continue;
+            }
             let start = head
                 .last()
                 .is_none_or(|word| word == "." || word.ends_with('\u{2014}'));

@@ -4,6 +4,7 @@
 use super::counters;
 use super::tokens::Reader;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// "it had counters on it", "it had one or more counters on it", "it had one or more +1/+1 counters on it".
@@ -38,7 +39,7 @@ pub fn c11c_had_wordings(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter(|text| text.contains("it had counters on it"))
-        .map(|text| text.replace("it had counters on it", "it had one or more counters on it"))
+        .map(|text| text.swap_all("it had counters on it", "it had one or more counters on it"))
         .collect()
 }
 

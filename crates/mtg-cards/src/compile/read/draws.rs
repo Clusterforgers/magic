@@ -5,6 +5,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{Step, TriggerPattern};
 use crate::value::Amount;
 
@@ -127,7 +128,7 @@ pub(super) fn discarded_filtered_text(
             Amount::Fixed(number) => Some(format!(
                 "{} {}",
                 count_word(u32::try_from(*number).ok()?)?,
-                card.replacen(" card", " cards", 1)
+                card.swap_once(" card", " cards")
             )),
             _ => None,
         };
@@ -143,7 +144,7 @@ pub(super) fn discarded_filtered_text(
 }
 
 /// The words of the cards a filter allows in a hand, which the selector writer says of a permanent without the zone:
-/// "nonland card" for `[Not Land]`, "nonland permanent card" for the permanent types but land.
+/// "nonland card" for `[Not Land]`, "nonland permanent card" for the permanent types with `Not Land`.
 fn wf26_in_hand(filter: &Selector) -> Option<String> {
     let mut said = filter.clone();
     said.0
@@ -219,19 +220,19 @@ pub(super) fn wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
 
 /// The text of a draw-step trigger with its first draw worded "an additional card" ("two additional cards").
 fn additional_card(text: &str) -> Option<String> {
-    let (head, tail) = text.split_once(", ")?;
+    let (head, tail) = text.cut_once(", ")?;
     for verb in ["draw", "draws"] {
         let plain = format!("{verb} a card");
         if tail.contains(&plain) {
             let extra = format!("{verb} an additional card");
-            return Some(format!("{head}, {}", tail.replacen(&plain, &extra, 1)));
+            return Some(format!("{head}, {}", tail.swap_once(&plain, &extra)));
         }
         for number in 2..=10 {
             let word = count_word(number)?;
             let plain = format!("{verb} {word} cards");
             if tail.contains(&plain) {
                 let extra = format!("{verb} {word} additional cards");
-                return Some(format!("{head}, {}", tail.replacen(&plain, &extra, 1)));
+                return Some(format!("{head}, {}", tail.swap_once(&plain, &extra)));
             }
         }
     }

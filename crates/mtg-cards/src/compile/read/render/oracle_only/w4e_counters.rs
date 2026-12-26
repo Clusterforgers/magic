@@ -12,6 +12,7 @@ use super::super::{capitalize, variants};
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec};
+use crate::seek::Seek as _;
 use crate::value::{Amount, CounterKind};
 use mtg_core::card::Subtype;
 
@@ -223,7 +224,7 @@ pub(super) fn subtype_choice(ability: &Ability) -> Vec<String> {
     variants(&plain)
         .iter()
         .filter(|text| text.contains(&said))
-        .map(|text| text.replacen(&said, &into, 1))
+        .map(|text| text.swap_once(&said, &into))
         .collect()
 }
 

@@ -7,6 +7,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Targetable};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Adds the wordings of the tokens counted this way.
@@ -52,10 +53,9 @@ fn attackers(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(", where X is the number of attacking creatures"))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 ", where X is the number of attacking creatures",
                 ", where X is the number of creatures attacking you",
-                1,
             )
         })
         .collect();
@@ -68,7 +68,7 @@ fn opponents(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter_map(|text| {
             let body = text.strip_prefix("Create X ")?;
-            let (tokens, group) = body.split_once(", where X is the number of ")?;
+            let (tokens, group) = body.cut_once(", where X is the number of ")?;
             let group = group.strip_suffix(" target opponent controls.")?;
             Some(format!(
                 "Choose target opponent. You create X {tokens}, where X is the number of {group} that player controls."

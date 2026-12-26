@@ -5,12 +5,12 @@ use crate::common;
 
 use common::{Client, game_id, poke, roomy, roster, seat, silent, table_setup};
 use mtg_engine::{GameSetup, replay};
+use mtg_protocol::chat::{ChatRefusal, MAX_CHAT_CHARS};
 use mtg_protocol::{
     AutoChoices, ClientMessage, ErrorCode, FullControlMode, PROTOCOL_VERSION, ServerMessage,
 };
 use mtg_server::{
-    EventStore, GameHandle, JoinError, MAX_CHAT_CHARS, MemoryStore, StartError, spawn_game,
-    spawn_game_with,
+    EventStore, GameHandle, JoinError, MemoryStore, StartError, spawn_game, spawn_game_with,
 };
 use mtg_testkit::fuzz_setup;
 
@@ -151,16 +151,13 @@ async fn chat_reaches_everyone_connected_and_is_never_stored() {
     ];
     let say = |text: &str| ClientMessage::Chat {
         text: text.to_owned(),
+        calls: vec![],
     };
 
     let received = poke(&handle, &mut clients, 1, say("hello table")).await;
     for messages in &received {
-        assert_eq!(
-            messages.as_slice(),
-            [ServerMessage::Chat {
-                from: seat(1),
-                text: "hello table".to_owned()
-            }],
+        assert!(
+            matches!(messages.as_slice(), [ServerMessage::Chat(line)] if line.from == seat(1) && line.text == "hello table"),
             "the sender sees its own line too, in order"
         );
     }
@@ -174,7 +171,7 @@ async fn chat_reaches_everyone_connected_and_is_never_stored() {
     let received = poke(&handle, &mut clients, 0, say("good luck")).await;
     for messages in &received {
         assert!(
-            matches!(messages.as_slice(), [ServerMessage::Chat { text, .. }] if text == "good luck")
+            matches!(messages.as_slice(), [ServerMessage::Chat(line)] if line.text == "good luck")
         );
     }
     assert_eq!(store.load(game_id(7)).await.unwrap().len(), saved);
@@ -184,18 +181,14 @@ async fn chat_reaches_everyone_connected_and_is_never_stored() {
     let received = poke(&handle, &mut clients, 0, say(&long)).await;
     assert!(matches!(
         received[0].as_slice(),
-        [ServerMessage::Error {
-            code: ErrorCode::BadMessage,
-            ..
+        [ServerMessage::ChatRefused {
+            reason: ChatRefusal::TooLong
         }]
     ));
     silent(&received[1]);
     let fits = "y".repeat(MAX_CHAT_CHARS);
     let received = poke(&handle, &mut clients, 0, say(&fits)).await;
-    assert!(matches!(
-        received[1].as_slice(),
-        [ServerMessage::Chat { .. }]
-    ));
+    assert!(matches!(received[1].as_slice(), [ServerMessage::Chat(_)]));
 }
 
 #[tokio::test]

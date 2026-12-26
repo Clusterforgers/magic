@@ -34,6 +34,7 @@ impl KeywordRules for Crew {
             limit,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![
                 Effect::Continuous {

@@ -391,9 +391,17 @@ pub(crate) fn exiled_by(source: ObjectRef, events: &[Event], state: &GameState) 
     let live = state.object(source.id).is_some_and(|object| {
         object.counter() == source.counter && object.zone() == Zone::Battlefield
     });
-    if !live {
-        return None;
-    }
+    live.then(|| clread17_exiled_with(source, events, state))
+        .flatten()
+}
+
+/// What `events` exile, remembered by `source`: for a permanent still to enter, what its own ability exiled as it entered
+/// ("As ~ enters, exile a creature card from a graveyard", CR 607.2a, 614.12).
+pub(crate) fn clread17_exiled_with(
+    source: ObjectRef,
+    events: &[Event],
+    state: &GameState,
+) -> Option<Event> {
     let objects: Vec<ObjectRef> = events
         .iter()
         .filter_map(|event| match event {

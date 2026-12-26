@@ -1,7 +1,7 @@
 {
   "oracle_id": "180286e4-67fa-44d5-9e90-4a4e99c016a7",
   "name": "Grub, Storied Matriarch // Grub, Notorious Auntie",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Grub, Storied Matriarch",
@@ -41,9 +41,51 @@
       "abilities": [
         { "Keyword": "Menace" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 7, "end": 206 }
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "blighted"
+                      }
+                    },
+                    { "PutCounters": { "on": { "Bound": "blighted" }, "counter": "-1/-1" } }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": "Performed",
+                  "then": [
+                    {
+                      "CreateToken": {
+                        "token": {
+                          "CopyOf": {
+                            "of": { "Bound": "blighted" },
+                            "except": [
+                              {
+                                "GrantAbility": {
+                                  "Triggered": {
+                                    "when": { "StepBegins": { "step": "End" } },
+                                    "effects": [{ "Sacrifice": { "filter": ["This"] } }]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tapped": true,
+                        "attacking": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {

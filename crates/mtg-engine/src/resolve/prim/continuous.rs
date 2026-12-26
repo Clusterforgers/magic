@@ -215,7 +215,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 Some(address) => Modification::LoseAbility(address),
                 None => continue,
             },
-            other => lower(&cx.scope, other)?,
+            other => match lower(&cx.scope, other)? {
+                Modification::AddKeyword(keyword) => Modification::AddKeyword(
+                    super::mp5_chosen_keyword::clread22_begun(&cx.scope, keyword)?,
+                ),
+                made => made,
+            },
         };
         // Each part of the effect takes its own objects: a bonus those there, the restriction beside it later ones too.
         modifications.push((

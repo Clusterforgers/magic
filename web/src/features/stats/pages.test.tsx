@@ -126,6 +126,31 @@ describe('the circle', () => {
   })
 })
 
+describe('the best moments', () => {
+  it('each tell what happened, with whom and when, and open where the replay shows it', async () => {
+    const router = await open('/stats/ada')
+    await heading('Your best moments')
+    const links = await screen.findAllByRole('link', { name: /Watch the moment/ })
+    expect(links).toHaveLength(6)
+    expect(links[0]).toHaveTextContent(
+      /Craterhoof Behemoth hits \w+ for 31With bela, cleo and dario, on 14 Oct 2026/,
+    )
+    fireEvent.click(links[0] as HTMLElement)
+    await screen.findByText('The replay')
+    expect(router.state.location.search).toEqual({ step: 43, play: 'moment' })
+  })
+
+  it.each([
+    ['fail to load', () => Promise.reject(new Error('gone'))],
+    ['are none', () => Promise.resolve({ moments: [] })],
+  ])('leave the page as it is where they %s', async (_, moments) => {
+    await open('/stats/cleo', { ...fixtureApi(), moments })
+    await heading('How cleo plays')
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Best moments' })).toBeNull())
+    expect(screen.getByRole('heading', { name: 'In a usual game' })).toBeInTheDocument()
+  })
+})
+
 describe('the states', () => {
   it.each([
     ['none', 'No finished games yet', false],
@@ -153,12 +178,14 @@ describe('the states', () => {
 
   it('error: says so and reads again on request', async () => {
     const api = fixtureApi()
-    const circle = vi.fn(api.circle).mockRejectedValueOnce(new StatsError('Could not reach the server.', 0))
-    await open('/stats', { ...api, circle })
+    const everybody = vi
+      .fn(api.everybody)
+      .mockRejectedValueOnce(new StatsError('Could not reach the server.', 0))
+    await open('/stats', { ...api, everybody })
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server.')
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await heading('How everybody plays')
-    expect(circle).toHaveBeenCalledTimes(2)
+    expect(everybody).toHaveBeenCalledTimes(2)
   })
 
   it('loading: tells a screen reader', async () => {
@@ -176,18 +203,21 @@ describe('the states', () => {
   )
 
   it.each(['/stats', '/stats/bela', '/stats/ada/vs/bela'])('%s: signing in comes first', async (url) => {
-    const circle = vi.fn(fixtureApi().circle)
-    const router = await open(url, { ...fixtureApi(), circle }, false)
+    const everybody = vi.fn(fixtureApi().everybody)
+    const router = await open(url, { ...fixtureApi(), everybody }, false)
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
     expect(router.state.location.search).toEqual({ next: url })
-    expect(circle).not.toHaveBeenCalled()
+    expect(everybody).not.toHaveBeenCalled()
   })
 
   it('says how many games are still being counted', async () => {
     const api = fixtureApi()
     await open('/stats', {
       ...api,
-      player: async (user, kind) => ({ ...(await api.player(user, kind)), waiting: 2 }),
+      everybody: async () => {
+        const { circle, players } = await api.everybody()
+        return { circle, players: players.map((stats) => ({ ...stats, waiting: 2 })) }
+      },
     })
     expect(await screen.findByText('2 more games are still being counted.')).toBeVisible()
   })

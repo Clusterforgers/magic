@@ -15,7 +15,7 @@
                 "Together": {
                   "effects": [
                     { "Discard": { "as": "mine" } },
-                    { "Discard": { "who": "Opponents", "as": "theirs" } }
+                    { "Discard": { "who": "OtherPlayers", "as": "theirs" } }
                   ]
                 }
               },

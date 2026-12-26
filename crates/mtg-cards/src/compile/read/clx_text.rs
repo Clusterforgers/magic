@@ -216,6 +216,8 @@ pub(super) struct Place {
     pub(super) inner: Option<Vec<Value>>,
     /// The names the last step bound, for "if you do".
     pub(super) did: Vec<String>,
+    /// The targets said in a case another case no longer knows: each is chosen before any case is.
+    pub(super) aimed: Vec<Value>,
 }
 
 impl Place {
@@ -238,7 +240,26 @@ impl Place {
             closed: false,
             inner: None,
             did: Vec::new(),
+            aimed: Vec::new(),
         }
+    }
+
+    /// The targets said so far, those only an earlier case named included.
+    pub(super) fn aims(&self) -> Vec<Value> {
+        let names = self
+            .said
+            .iter()
+            .flat_map(|said| said.now.iter().chain(&said.was));
+        let mut aims = self.aimed.clone();
+        aims.extend(names.filter(|name| name.get("Target").is_some()).cloned());
+        aims
+    }
+
+    /// The place with only what was known before the case that ended here: its targets stay said.
+    pub(super) fn other_case(mut self, known: &[Said]) -> Place {
+        self.aimed = self.aims();
+        self.said = known.to_vec();
+        self
     }
 
     /// The same place `more` words on.

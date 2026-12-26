@@ -129,7 +129,7 @@ impl Characteristics {
         if let Some((first, second)) = subtype.two_word_land() {
             return self.has_subtype(printed, &first) && self.has_subtype(printed, &second);
         }
-        if self.subtypes_removed.contains(subtype) {
+        if self.subtypes_removed.contains(subtype) || !self.clread26_holds(subtype) {
             return false;
         }
         self.subtypes.contains(subtype)
@@ -138,6 +138,18 @@ impl Characteristics {
                 && !(self.creature_types_set && subtype.is_creature_type())
                 && !(self.land_types_set && is_land_type(subtype))
                 && !(self.artifact_types_set && subtype.is_artifact_type()))
+    }
+
+    /// Whether the object has a card type the subtype is a type of: a creature type goes with the last of creature and
+    /// kindred, an artifact type with artifact and a land type with land, and comes back with it (CR 205.1a, 205.3d).
+    pub fn clread26_holds(&self, subtype: &Subtype) -> bool {
+        if subtype.is_creature_type() {
+            self.types.contains(CardType::Creature) || self.types.contains(CardType::Kindred)
+        } else if subtype.is_artifact_type() {
+            self.types.contains(CardType::Artifact)
+        } else {
+            !is_land_type(subtype) || self.types.contains(CardType::Land)
+        }
     }
 
     /// What nothing has: no types, colors, power, toughness or abilities.
@@ -253,6 +265,12 @@ pub(crate) fn controller_of_object(state: &GameState, object: &GameObject) -> Pl
         .layers()
         .get(object.id())
         .map_or_else(|| object.controller(), |held| held.controller)
+}
+
+/// Whether the player who controls the permanent now is still in the game: the one it entered under may have left after
+/// another player took it (CR 800.4a).
+pub(crate) fn held_by_the_living(state: &GameState, object: &GameObject) -> bool {
+    state.is_alive(object.controller()) || state.is_alive(controller_of_object(state, object))
 }
 
 /// Whether an effect that applies to `id` says it can't attack: the one place the attack rules read this restriction.
@@ -587,6 +605,32 @@ mod tests {
                 vec![creature("Ogre", 3, 4)],
             ],
         )
+    }
+
+    #[rstest]
+    #[case::a_creature("God", &[CardType::Enchantment, CardType::Creature], true)]
+    #[case::no_creature_now("God", &[CardType::Enchantment], false)]
+    #[case::kindred_alone("Elf", &[CardType::Kindred, CardType::Instant], true)]
+    #[case::an_artifact("Equipment", &[CardType::Artifact], true)]
+    #[case::no_artifact_now("Equipment", &[CardType::Creature], false)]
+    #[case::a_land("Forest", &[CardType::Land, CardType::Creature], true)]
+    #[case::no_land_now("Forest", &[CardType::Creature], false)]
+    #[case::of_an_enchantment("Aura", &[CardType::Enchantment], true)]
+    #[case::of_a_spell("Arcane", &[CardType::Instant], true)]
+    fn clread26_a_subtype_goes_with_its_card_type(
+        #[case] subtype: &str,
+        #[case] types: &[CardType],
+        #[case] holds: bool,
+    ) {
+        let subtype = Subtype(subtype.into());
+        let chars = Characteristics {
+            types: types.iter().copied().collect(),
+            ..Characteristics::empty()
+        };
+        assert_eq!(
+            chars.has_subtype(std::slice::from_ref(&subtype), &subtype),
+            holds
+        );
     }
 
     fn named(game: &GameState, name: &str) -> ObjectRef {

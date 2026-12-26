@@ -1,3 +1,4 @@
+import { WATCHED_NOTICE } from './later'
 import { HoldTip } from './HoldTip'
 import { memo, createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -15,7 +16,7 @@ import { ownDecision } from './prompt/ownDecision'
 import { HomeSlotsContext, useDecisionHome } from './prompt/useDecisionHome'
 import { DockFormContext, useDockForm } from './dockLayout'
 import type { DockForm } from './dockLayout'
-import { ChoiceOverlayContext } from './prompt/choiceOverlay'
+import { OverlayPlaceContext } from './prompt/choiceOverlay'
 import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
@@ -87,7 +88,7 @@ function Dock() {
   const lineTaken = phone ? requested : null
   // A question other than priority answered here has the Stops button on its own first line (`PromptLayout`), so it
   // costs the dock no line.
-  const floats = useContext(ChoiceOverlayContext)?.opening === true
+  const floats = useContext(OverlayPlaceContext).floats
   const asking = usePlay((state) => {
     const own = ownDecision(state)
     // Where the opening hand answers in its centred panel the dock keeps its head.
@@ -134,6 +135,7 @@ function Dock() {
       <div data-slot="yield-slot" className="max-w-full min-w-0 empty:hidden">
         <YieldIndicator />
       </div>
+      {lineTaken === null ? <WATCHED_NOTICE.Part /> : null}
       {phone && lineTaken === null ? <HoldTip /> : null}
       <div
         data-slot="stops-slot"
@@ -208,23 +210,25 @@ function Dock() {
   )
 }
 
-/** While the Stack panel is the home, the dock says where to answer and takes the focus there (A). */
+/**
+ * While the Stack panel is the home, the dock points there and takes the focus there (A): a quiet line without a frame,
+ * so it is not read as one of the answers.
+ */
 function AnswerJump() {
   const asker = useAsker()
   const name = asker === null || asker.shown === '' ? 'the asking card' : asker.shown
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       data-slot="answer-jump"
       aria-keyshortcuts="A"
       onClick={() => void focusAnswers()}
-      className="h-auto min-h-11 w-full min-w-0 shrink-0 justify-end gap-1 py-1 font-normal whitespace-normal"
+      className="min-h-11 max-w-full min-w-0 shrink-0 gap-1.5 px-2 text-xs font-normal text-muted-foreground"
     >
-      <span className="min-w-0 text-right leading-4 line-clamp-2">
-        Answer under {name} in the Stack panel
-      </span>
+      <span className="sr-only">Answer under {name} </span>
+      <span className="first-letter:uppercase">in the Stack panel</span>
       <KeyHint>A</KeyHint>
-      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+      <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
     </Button>
   )
 }

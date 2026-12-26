@@ -39,7 +39,7 @@ export const TEXT_FLOOR = 12
 
 /**
  * What the table scrolls or clips on purpose: the art of a card is a picture of a card, and the strip of opponents, the
- * chips of the stack, a line of the payment, the hand and the opening hand scroll inside their own box where the width is short (docs/ui-design.md, Table
+ * chips of the stack, a line of the payment, the hand, the opening hand and the moments of a replay scroll inside their own box where the width is short (docs/ui-design.md, Table
  * layout).
  */
 export const TABLE_EXEMPT = [
@@ -48,6 +48,8 @@ export const TABLE_EXEMPT = [
   '[data-slot="stack-chips"] ol',
   '[data-slot="payment"] [data-line]',
   '[data-slot="hand-fan"]',
+  // The moments of a replay stand side by side and follow the one on show (`MomentStrip`).
+  '[data-slot="replay-moments"]',
   // The hand and library over the clocks beside a panel's life, cut where four figures of both do not fit.
   '[data-slot="pod-meta"]',
   // On a phone the opening hand is a row in the band that scrolls past seven cards of 3 rem (`OpeningHand`).

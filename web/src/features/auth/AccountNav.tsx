@@ -3,7 +3,9 @@ import {
   ChevronDownIcon,
   CircleAlertIcon,
   GamepadIcon,
+  InboxIcon,
   LogOutIcon,
+  MessageSquareTextIcon,
   SettingsIcon,
   UsersIcon,
 } from 'lucide-react'
@@ -21,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { openFeedback } from '@/features/feedback/store'
 import { cn } from '@/lib/utils'
 import { useAuth, useAuthStore } from './context'
 
@@ -32,12 +35,13 @@ const SIGNED_IN_ONLY: ReadonlySet<string> = new Set([
   '/settings',
   '/accounts',
   '/admin/games',
+  '/feedback',
 ])
 
 /**
  * The account part of the header. Nothing while the server is still being asked or when it has no accounts; "Sign
  * in" and "Register" for a guest (no "Register" where the admin makes the accounts); for an account a menu named after
- * the username, with "Accounts" and "Live games" for the admin, "Account settings" and "Sign out".
+ * the username, with "Accounts", "Live games" and "Read feedback" for the admin, "Feedback", "Account settings" and "Sign out".
  */
 export function AccountNav() {
   const { status, user, registration } = useAuth(
@@ -110,6 +114,16 @@ export function AccountNav() {
               Live games
             </DropdownMenuItem>
           ) : null}
+          {user.is_admin ? (
+            <DropdownMenuItem onClick={() => void navigate({ to: '/feedback' })}>
+              <InboxIcon aria-hidden="true" />
+              Read feedback
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onClick={() => openFeedback()}>
+            <MessageSquareTextIcon aria-hidden="true" />
+            Feedback
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => void navigate({ to: '/settings' })}>
             <SettingsIcon aria-hidden="true" />
             Account settings

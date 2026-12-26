@@ -2,6 +2,7 @@
 //! Ninjas you control", "enchanted creature"), the verb, and to whom or from where. Two events of one subject share it
 //! ("~ enters or attacks").
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clx_steps::{entry, list};
@@ -395,7 +396,7 @@ impl Script<'_> {
         if !self.work() {
             return Vec::new();
         }
-        let mut found = Vec::new();
+        let mut found = self.worded("event", when, place);
         if let Some(events) = when.get("AnyOf").and_then(Value::as_array) {
             if events.len() <= EVENTS {
                 let mut events = events.clone();
@@ -1182,7 +1183,7 @@ impl Script<'_> {
                         continue;
                     };
                     for on in self.a_group(&what, &on) {
-                        found.extend(self.lit(&on, &end.replace("HAND", hand)));
+                        found.extend(self.lit(&on, &end.swap_all("HAND", hand)));
                     }
                 }
             }

@@ -1,9 +1,10 @@
-// Goal: a signed-in user sees a link into each game of theirs that is running (Continue) or in its lobby however full (Back to your lobby), named after the other players and opening the bare game page (their session opens the seat); a guest, a user with only finished games and a failing listing see nothing, a guest causes no request, and a lobby that closed since the last listing (an ended Delves run) is never linked while the list reloads or after a failed reload.
+// Goal: a signed-in user sees a link into each game of theirs, the newest two and a way to the rest, that is running (Continue) or in its lobby however full (Back to your lobby), named after the other players and opening the bare game page (their session opens the seat); a guest, a user with only finished games and a failing listing see nothing, a guest causes no request, and a lobby that closed since the last listing (an ended Delves run) is never linked while the list reloads or after a failed reload. As many links as stood there last keep their place while the listing is asked for.
 import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '@/features/auth/context'
 import { createAuthStore, offlineAccounts } from '@/features/auth/store'
 import type { AuthStatus } from '@/features/auth/store'
+import { rememberedOpenGames, rememberOpenGames } from '@/features/games/openGames'
 import type { MyGame } from '@/protocol/generated'
 import { listed } from '@/test-utils/accountsServer'
 import { fakeLobbies } from '@/test-utils/lobbies'
@@ -41,12 +42,28 @@ describe('Continue', () => {
       }),
     ]
     await open('signed-in', () => Promise.resolve(games))
-    await waitFor(() => expect(links()).toHaveLength(3))
+    await waitFor(() => expect(links()).toHaveLength(2))
     expect(links().map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Continue your game with Bo', '/game/g1'],
       ['Back to your lobby with Bot', '/game/g2'],
-      ['Continue your game with Cy and diana', '/game/g4'],
     ])
+    expect(screen.getByRole('link', { name: '1 more of your games' })).toHaveAttribute('href', '/games')
+  })
+
+  it.each([
+    [0, 0],
+    [1, 1],
+    [5, 2],
+  ])('with %d games at the last answer keeps the place of %d until the next one', async (last, kept) => {
+    rememberOpenGames(last)
+    let answer: (games: MyGame[]) => void = () => {}
+    await open('signed-in', () => new Promise((resolve) => (answer = resolve)))
+    const places = () => document.querySelector('[data-slot="continue-places"]')
+    expect(places()?.children.length ?? 0).toBe(kept)
+    answer([listed({ game: 'g1', status: 'running' })])
+    await waitFor(() => expect(links()).toHaveLength(1))
+    expect(places()).toBeNull()
+    expect(rememberedOpenGames()).toBe(1)
   })
 
   it('shows nothing for a user whose games are over', async () => {

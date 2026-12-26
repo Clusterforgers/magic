@@ -103,6 +103,7 @@ fn a_card_returns_to_its_owners_hand_at_the_next_end_step(#[case] text: &str, #[
             this_turn: false,
             targets: _,
             effects,
+            unless_paid: None,
         },
     ] = read.as_slice()
     else {

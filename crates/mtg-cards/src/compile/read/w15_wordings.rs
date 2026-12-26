@@ -4,9 +4,11 @@
 //! of quoted abilities, support, blight and adamant. Both sides of a comparison are
 //! normalized, so a rule of another meaning still differs.
 
+use crate::seek::Seek as _;
+
 /// The text with each of the wordings below written one way.
 pub(super) fn normal(text: &str) -> String {
-    let mut text = text.replace(" also deals ", " deals ");
+    let mut text = text.swap_all(" also deals ", " deals ");
     for step in [
         pays_each,
         sacrifice_any_number,
@@ -79,7 +81,7 @@ fn singular(phrase: &str) -> String {
 fn sacrifice_any_number(text: &str) -> Option<String> {
     const COST: &str = "As an additional cost to cast ";
     let at = text.find(COST)?;
-    let comma = text[at..].find(", ")? + at + 2;
+    let comma = text[at..].place_of(", ")? + at + 2;
     let rest = &text[comma..];
     let rest = rest.strip_prefix("you may ").unwrap_or(rest);
     let rest = rest.strip_prefix("sacrifice any number of ")?;
@@ -122,7 +124,7 @@ fn reveal_one(text: &str) -> Option<String> {
         tail.to_owned()
     };
     // One card has no order.
-    let sorted = sorted.replace(
+    let sorted = sorted.swap_all(
         " and the rest on the bottom of your library in any order",
         " and the rest on the bottom of your library",
     );
@@ -136,10 +138,10 @@ fn reveal_sorted(rest: &str) -> Option<String> {
     let rest = rest
         .strip_prefix("a ")
         .or_else(|| rest.strip_prefix("an "))?;
-    let (kind, rest) = rest.split_once(" card, put it ")?;
+    let (kind, rest) = rest.cut_once(" card, put it ")?;
     let (kept, rest) = rest
-        .split_once(". Otherwise, put it ")
-        .or_else(|| rest.split_once(". Otherwise, put that card "))?;
+        .cut_once(". Otherwise, put it ")
+        .or_else(|| rest.cut_once(". Otherwise, put that card "))?;
     Some(format!(
         ". Then put all {kind} cards revealed this way {kept} and the rest {rest}"
     ))
@@ -168,8 +170,8 @@ fn attached_pair(text: &str) -> Option<String> {
     let end = text[at..].find(TAIL)? + at;
     let pair = &text[at..end];
     let (left, right) = pair
-        .split_once(" and/or ")
-        .or_else(|| pair.split_once(" and "))?;
+        .cut_once(" and/or ")
+        .or_else(|| pair.cut_once(" and "))?;
     if left.contains([' ', ',']) || right.contains([' ', ',']) {
         return None;
     }
@@ -212,9 +214,9 @@ fn same_words(text: &str) -> Option<String> {
 fn costs_in_order(text: &str) -> Option<String> {
     const COST: &str = "As an additional cost to cast ";
     let at = text.find(COST)?;
-    let comma = text[at..].find(", ")? + at + 2;
+    let comma = text[at..].place_of(", ")? + at + 2;
     let rest = text[comma..].strip_prefix("pay {")?;
-    let close = rest.find("} or sacrifice ")?;
+    let close = rest.place_of("} or sacrifice ")?;
     let mana = &rest[..close];
     let after = &rest[close + "} or sacrifice ".len()..];
     let end = after.find('.').unwrap_or(after.len());
@@ -285,7 +287,7 @@ fn adamant(text: &str) -> Option<String> {
     const IF: &str = "If at least three ";
     let at = text.find(IF)?;
     let after = at + IF.len();
-    let (color, rest) = text[after..].split_once(" mana was spent to cast ")?;
+    let (color, rest) = text[after..].cut_once(" mana was spent to cast ")?;
     let symbol = match color {
         "white" => 'W',
         "blue" => 'U',
@@ -294,8 +296,8 @@ fn adamant(text: &str) -> Option<String> {
         "green" => 'G',
         _ => return None,
     };
-    let (_, rest) = rest.split_once(", ")?;
-    let (_, rest) = rest.split_once(" enters with ")?;
+    let (_, rest) = rest.cut_once(", ")?;
+    let (_, rest) = rest.cut_once(" enters with ")?;
     let end = rest.find('.').unwrap_or(rest.len());
     Some(format!(
         "{}~ enters that has {} if {{{symbol}}}{{{symbol}}}{{{symbol}}} was spent to cast it{}",
@@ -309,9 +311,9 @@ fn adamant(text: &str) -> Option<String> {
 /// create" as "create", and "create a Food token or create a Treasure token" as "create a Food token or a Treasure token".
 fn small_words(text: &str) -> Option<String> {
     let changed = text
-        .replace(" and sacrifice it:", ", Sacrifice it:")
-        .replace(", you create ", ", create ")
-        .replace(" token or create a ", " token or a ");
+        .swap_all(" and sacrifice it:", ", Sacrifice it:")
+        .swap_all(", you create ", ", create ")
+        .swap_all(" token or create a ", " token or a ");
     (changed != text).then_some(changed)
 }
 
@@ -321,7 +323,7 @@ fn lesser_value(text: &str) -> Option<String> {
     const LESS: &str = " with mana value less than that creature's mana value";
     let changed = text
         .replace(THAN, LESS)
-        .replace(" with lesser mana value", LESS);
+        .swap_all(" with lesser mana value", LESS);
     (changed != text).then_some(changed)
 }
 
@@ -332,7 +334,7 @@ fn for_each_count(text: &str) -> Option<String> {
     const SHAPES: [(&str, &str); 3] = [("+X/+0", "+1/+0"), ("+0/+X", "+0/+1"), ("+X/+X", "+1/+1")];
     for (counted, each) in SHAPES {
         let head = format!("{counted}{WHERE}");
-        let Some(at) = text.find(&head) else {
+        let Some(at) = text.place_of(&head) else {
             continue;
         };
         let after = at + head.len();
@@ -409,7 +411,7 @@ fn either_kind(text: &str) -> Option<String> {
 /// "blocks a permanent" as "blocks a creature": only a creature can be blocked.
 fn blocks_a_permanent(text: &str) -> Option<String> {
     text.contains(" blocks a permanent")
-        .then(|| text.replace(" blocks a permanent", " blocks a creature"))
+        .then(|| text.swap_all(" blocks a permanent", " blocks a creature"))
 }
 
 /// A count of one or more as "there's a": "if there are 1 or more Lesson cards in your graveyard" as "if there's a
@@ -434,14 +436,14 @@ fn there_is_one(text: &str) -> Option<String> {
 /// "there's an Aura card" as "there's a Aura card": the article follows the vowel, not the rules.
 fn there_is_an(text: &str) -> Option<String> {
     text.contains("there's an ")
-        .then(|| text.replace("there's an ", "there's a "))
+        .then(|| text.swap_all("there's an ", "there's a "))
 }
 
 /// "look at the top four cards of your library and may reveal ..." as "... library. You may reveal ...", and the rest of
 /// those cards put back "on the bottom" as "on the bottom of your library".
 fn look_and_may_reveal(text: &str) -> Option<String> {
     let mut changed = text.to_owned();
-    if let Some(at) = changed.find(" cards of your library and may reveal ") {
+    if let Some(at) = changed.place_of(" cards of your library and may reveal ") {
         let at = at + " cards of your library".len();
         changed = format!(
             "{}. You may reveal {}",
@@ -450,11 +452,11 @@ fn look_and_may_reveal(text: &str) -> Option<String> {
         );
     }
     changed = changed
-        .replace(
+        .swap_all(
             ". Then put the rest of those cards on the bottom in a random order",
             ". Put the rest on the bottom of your library in a random order",
         )
-        .replace("noncreature, nonland card", "noncreature nonland card");
+        .swap_all("noncreature, nonland card", "noncreature nonland card");
     (changed != text).then_some(changed)
 }
 

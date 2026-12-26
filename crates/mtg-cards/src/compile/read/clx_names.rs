@@ -59,12 +59,14 @@ pub(super) fn names_player(name: &Value) -> bool {
                 | "AttachedPlayer"
                 | "Defending"
                 | "OtherPlayers"
+                | "YourTeam"
                 | "Chosen"
         )
     ) || name.get("ControllerOf").is_some()
         || name.get("OwnerOf").is_some()
         || name.get("PlayersWhere").is_some()
         || name.get("OrController").is_some()
+        || name.get("OpponentsOf").is_some()
 }
 
 impl Script<'_> {
@@ -83,6 +85,10 @@ impl Script<'_> {
                 "the other cards",
                 "the rest of them",
                 "the rest of the cards",
+                "the rest of those cards",
+                "the rest of the cards revealed this way",
+                "all the other cards revealed this way",
+                "all other cards revealed this way",
             ] {
                 if let Some(on) = self.lit(place, words) {
                     found.push((on.again(index), true));
@@ -90,6 +96,15 @@ impl Script<'_> {
             }
         }
         found.extend(self.all_revealed(name, place));
+        found.extend(self.whole_zone(name, place));
+        found.extend(self.just_that(name, place));
+        found.extend(self.held_card(name, place));
+        found.extend(self.graveyards_of_targets(name, place));
+        let worded = self.worded("object", name, place).into_iter();
+        found.extend(worded.map(|on| {
+            let many = on.said.last().is_some_and(|said| said.many);
+            (on, many)
+        }));
         let name = plain(place.still(name).unwrap_or(name));
         if name == "This"
             && let Some(on) = self.lit(place, "~")
@@ -130,6 +145,8 @@ impl Script<'_> {
                 found.push((on.again(index), false));
             }
             found.extend(self.again(index, place));
+            let more = self.out_of_its_zone(name, &found);
+            found.extend(more);
             return found;
         }
         // What moved is another object now: only its owner and its qualities are still asked by the old name.
@@ -149,20 +166,21 @@ impl Script<'_> {
             found.extend(self.everyone(sel, name, place));
             found.extend(self.with_its_like(name, place));
         }
-        if let Some(parts) = name.get("Union").and_then(Value::as_array)
-            && let [first, second] = parts.as_slice()
-        {
-            for (one, _) in self.object(first, place) {
-                if let Some(on) = self.lit(&one, "and") {
-                    found.extend(
-                        self.object(second, &on)
-                            .into_iter()
-                            .map(|(on, _)| (on, true)),
-                    );
-                }
-            }
-        }
+        found.extend(self.two_joined(name, place));
         found
+    }
+
+    /// Two things joined with "and".
+    fn two_joined(&self, name: &Value, place: &Place) -> Vec<(Place, bool)> {
+        let parts = name.get("Union").and_then(Value::as_array);
+        let Some([first, second]) = parts.map(Vec::as_slice) else {
+            return Vec::new();
+        };
+        let ones = self.object(first, place).into_iter();
+        ones.filter_map(|(one, _)| self.lit(&one, "and"))
+            .flat_map(|on| self.object(second, &on))
+            .map(|(on, _)| (on, true))
+            .collect()
     }
 
     /// A thing named before, by a pronoun or by "that" and a noun of it.
@@ -239,6 +257,15 @@ impl Script<'_> {
             .any(|other| other.player && !other.is(&you(), false));
         let mut found = Vec::new();
         if !last {
+            // "The first player ... the second player": a number tells them apart, whoever was named last.
+            let numbered = said
+                .nouns
+                .iter()
+                .filter(|noun| noun.starts_with("first ") || noun.starts_with("second "));
+            found.extend(numbered.filter_map(|noun| {
+                let on = self.lit(place, &format!("the {noun}"))?;
+                Some((on.again(index), false))
+            }));
             return found;
         }
         for noun in said.nouns.iter().map(String::as_str).chain(["player"]) {
@@ -303,6 +330,18 @@ impl Script<'_> {
             _ => {}
         }
         found.extend(self.attacking_player(name, place).map(|on| (on, false)));
+        let worded = self.worded("player", name, place).into_iter();
+        found.extend(worded.map(|on| {
+            let many = on.said.last().is_some_and(|said| said.many);
+            (on, many)
+        }));
+        found.extend(self.beside(name, place));
+        if let Some(holder) = self
+            .known_controller(name)
+            .filter(|holder| *holder != you())
+        {
+            found.extend(self.player(&holder, place));
+        }
         if name.get("PlayersWhere").is_some() && place.find(name, false).is_none() {
             found.extend(self.players_where(name, place));
         }
@@ -346,7 +385,8 @@ impl Script<'_> {
 
     /// The places after the possessive of the object or player: "its", "that creature's", "your".
     pub(super) fn owner(&self, name: &Value, place: &Place) -> Vec<Place> {
-        let name = plain(name);
+        // As it was before it left is what its words mean (CR 608.2h).
+        let name = plain(name.get("Departed").unwrap_or(name));
         if *name == you() {
             return self.lit(place, "your").into_iter().collect();
         }
@@ -414,6 +454,10 @@ impl Script<'_> {
         }
         let what = &spec["what"];
         let mut found = Vec::new();
+        if fields.len() == 1 {
+            let aimed = self.aimed_by_another(&name, what, place);
+            found.extend(aimed.into_iter().map(|on| (on, false)));
+        }
         let grave = ["an", "opponent", "'s", "graveyard"].map(str::to_owned);
         let bounds = spec.get("bounds").map(|bounds| boundless(what, bounds));
         for (on, many) in self.how_many(bounds.as_ref(), place) {
@@ -447,6 +491,25 @@ impl Script<'_> {
                         found.push((on, many && player));
                     }
                 }
+            }
+            // "Choose target opponent who has more life than you do as you activate this ability".
+            if !many
+                && let Some(among) = what.get("Clread23AsChosen")
+                && let Ok(among) = serde_json::from_value(among.clone())
+                && let Some(words) = super::r9w_players::clread23_as_chosen(&among)
+                && let Some(on) = self.lit(&on, &format!("target {words}"))
+            {
+                let noun = if words.starts_with("opponent") {
+                    "opponent"
+                } else {
+                    "player"
+                };
+                let said = Said {
+                    player: true,
+                    nouns: vec![noun.to_owned()],
+                    ..someone(&name, noun, false)
+                };
+                found.push((on.saying(said), false));
             }
             if !many
                 && let Some(but) = super::clz_both::any_but(what)
@@ -496,6 +559,24 @@ impl Script<'_> {
                         player: false,
                     };
                     found.push((on.saying(said), false));
+                }
+            }
+            // "Target permanent with a time counter on it or suspended card".
+            if !many
+                && let Some(sel) = super::clread18_suspended::permanent_or(what)
+                && let Some(on) = self.lit(&on, "target")
+            {
+                for (on, _) in self.group(sel, false, &on) {
+                    if let Some(on) = self.lit(&on, "or suspended card") {
+                        let said = Said {
+                            now: vec![name.clone()],
+                            was: Vec::new(),
+                            nouns: Vec::new(),
+                            many,
+                            player: false,
+                        };
+                        found.push((on.saying(said), false));
+                    }
                 }
             }
             // Several cards of one graveyard: "two target cards from an opponent's graveyard".
@@ -610,6 +691,10 @@ impl Script<'_> {
             Some(place.clone())
         };
         if let Some(start) = start {
+            // As many as the event was of.
+            if max == "Triggering" {
+                found.extend(self.lit(&start, "that many").map(|on| (on, true)));
+            }
             found.extend(
                 self.number(&max, &start)
                     .into_iter()
@@ -678,6 +763,7 @@ impl Script<'_> {
             .map(|(mut on, many)| {
                 on = on.owned(&name, owner.as_ref());
                 on.did.push(owed.name.clone());
+                on = Self::took(owed, on);
                 if let Some(zone) =
                     sel.and_then(|sel| sel.iter().find_map(|item| item.get("In")?.as_str()))
                 {

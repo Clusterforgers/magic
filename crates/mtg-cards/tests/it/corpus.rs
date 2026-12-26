@@ -492,8 +492,8 @@ fn clause_spans_cut_out_the_sentences_they_name() {
         }
     }
     let expected = [(
-        "Chaos Lord",
-        "At the beginning of your upkeep, target opponent gains control of this creature if the number of permanents is even.",
+        "Cover of Winter",
+        "If a creature would deal combat damage to you and/or one or more creatures you control, prevent X of that damage, where X is the number of age counters on this enchantment.",
     )];
     for (name, clause) in expected {
         assert!(

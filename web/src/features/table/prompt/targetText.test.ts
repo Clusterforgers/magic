@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import type { Target } from '@/protocol/generated'
 import { card } from '@/test-utils/cards'
 import {
+  opponentsFirst,
   boundsWords,
+  countedSentence,
   distinctTargets,
   fitsTotal,
   objectWords,
@@ -180,5 +182,32 @@ describe('a total mana value', () => {
     expect(totalWords(legal, rule, [object(1), object(2)])).toBe('Total mana value 3 of at most 3.')
     expect(totalWords(legal, undefined, [object(1)])).toBe('')
     expect(fitsTotal(legal, undefined, [object(3)], object(2))).toBe(true)
+  })
+})
+
+describe('targets that say what X is', () => {
+  it.each<[number, boolean, string]>([
+    [0, false, 'Curse: choose X target creatures, up to 3. X is how many you choose.'],
+    [0, true, 'Curse: choose X target creatures, up to 3.'],
+    [2, true, 'Curse: X is 2. Confirm, or choose up to 1 more.'],
+    [3, false, 'Curse: X is 3.'],
+  ])('with %i chosen (brief: %s) read %j', (chosen, brief, words) => {
+    expect(countedSentence('Curse', 'X target creatures', chosen, 3, brief)).toBe(words)
+  })
+})
+
+describe('opponentsFirst', () => {
+  it.each([
+    [[0, 1], 0, [], [1, 0]],
+    [[0, 1], 1, [], [0, 1]],
+    [[0, 1, 2, 3], 1, [], [2, 3, 0, 1]],
+    [[0, 3], 3, [], [0, 3]],
+    [[1, 2], 0, [], [1, 2]],
+    [[0, 1], null, [], [0, 1]],
+    [[0, 1, 2, 3], 0, [2], [1, 3, 2, 0]],
+    [[0, 1, 2, 3], 3, [1], [0, 2, 1, 3]],
+  ])('puts seats %j as seat %s with allies %j sees them at %j', (seats, self, allies, order) => {
+    const players = seats.map((Player) => ({ Player }))
+    expect(opponentsFirst(players, self, allies).map(({ Player }) => Player)).toEqual(order)
   })
 })

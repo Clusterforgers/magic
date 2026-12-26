@@ -1,4 +1,4 @@
-// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches, also under a finger, where its buttons and switch lines are 44 px high.
+// Goal: on the development table (a duel, a grid of six, two teams, Two-Headed Giant and the boss) every decision kind has one home, the strip between the boards stays one status line and no board, card, hand or column moves from one prompt to the next: a card's question stands under its card in the Stack panel with the column open, in the dock with it folded or on its Log tab, and in the bar on a phone, whose payment grows into a sheet of at most 330 px; the answers are in the window and uncovered (your cards size anew, in place, only where the dock grows over their corner), and the dock and the bar never scroll. The dock above the pass controls never scrolls for a request to the table or its switches, also under a finger, where its buttons and switch lines are 44 px high. The word a card on the board wears while it asks stands clear of its power and toughness at every width of the cards.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -208,7 +208,7 @@ test.describe('the decision homes', () => {
       /you may pay .*If you do, draw a card\./,
     )
     // The dock says where to answer; A takes the focus there.
-    await expect(page.locator('[data-slot="answer-jump"]')).toContainText('Answer under')
+    await expect(page.locator('[data-slot="answer-jump"]')).toContainText('in the Stack panel')
     await page.keyboard.press('n')
     await expect(page.getByRole('tab', { name: /^Log/ })).toHaveAttribute('aria-selected', 'true')
   })
@@ -310,8 +310,8 @@ test.describe('the decision homes', () => {
           )
           return {
             words: box('[data-slot="prompt-text"]')?.bottom ?? Infinity,
-            helpers: box('[data-slot="native-select-wrapper"]')?.top ?? -Infinity,
-            under: box('[data-slot="native-select-wrapper"]')?.bottom ?? Infinity,
+            helpers: box('[data-slot="attack-at"]')?.top ?? -Infinity,
+            under: box('[data-slot="attack-at"]')?.bottom ?? Infinity,
             answers: Math.min(...answers.map((one) => one.top)),
             foot: Math.max(...answers.map((one) => one.bottom)) - bar.getBoundingClientRect().bottom,
           }
@@ -433,3 +433,38 @@ test.describe('the dock above the pass controls under a finger', () => {
     }
   }
 })
+
+for (const [size, seats] of [
+  [{ width: 1400, height: 900 }, 2],
+  [{ width: 1280, height: 720 }, 4],
+  [{ width: 390, height: 844 }, 2],
+] as const) {
+  test(`the word of an asking card leaves its numbers free, ${size.width} px, ${seats} seats`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size)
+    await page.goto(`${DEV_WEB_URL}/dev/table?seats=${seats}&prompt=ask-may`)
+    await expect(page.locator('[data-slot="ask-marks"]')).toHaveCount(1)
+    const met = await page.evaluate(() => {
+      const overlaps: string[] = []
+      let words = 0
+      for (const card of document.querySelectorAll<HTMLElement>(
+        '[data-slot="table-grid"] [data-object-id]',
+      )) {
+        const mark = getComputedStyle(card, '::after')
+        const numbers = card.querySelector('[data-slot="card-pt"]')
+        if (!mark.content.startsWith('"') || mark.content === '""' || numbers === null) continue
+        words += 1
+        const box = card.getBoundingClientRect()
+        const corner = numbers.getBoundingClientRect()
+        const wide = mark.boxSizing === 'border-box' ? 0 : 16
+        const right = box.left + parseFloat(mark.left) + parseFloat(mark.width) + wide
+        const bottom = box.bottom - parseFloat(mark.bottom)
+        if (right > corner.left + 1 && bottom > corner.top + 1) overlaps.push(mark.content)
+      }
+      return { words, overlaps }
+    })
+    expect(met.words).toBeGreaterThan(0)
+    expect(met.overlaps).toEqual([])
+  })
+}

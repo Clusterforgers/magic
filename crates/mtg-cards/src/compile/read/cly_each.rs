@@ -35,13 +35,18 @@ impl Script<'_> {
         if effects.is_empty() || !effects.iter().all(|step| mentions(step, name)) {
             return Vec::new();
         }
-        if let Some(index) = place.find(plain(over), false) {
+        let here = Self::arrived(over, place);
+        if let Some(index) = place.find(here.unwrap_or_else(|| plain(over)), false) {
             let said = &place.said[index];
             if said.many || said.player {
                 return Vec::new();
             }
             let mut start = place.clone();
             start.said[index].now.push(name.clone());
+            if here.is_some() {
+                start.zones.push((name.clone(), "Graveyard".to_owned()));
+                start = start.owned(name, super::clx_steps::known_owner(place, over).as_ref());
+            }
             start.fresh = true;
             return self.steps(effects, &start);
         }

@@ -78,7 +78,8 @@ pub(crate) async fn upgrade_as_user(
     }
 }
 
-/// The spectator's upgrade handler: any signed-in user watches any game, holding no seat. A
+/// The spectator's upgrade handler: any signed-in user watches any game, holding no seat; one who holds or held a seat of
+/// it sees the table's side only. A
 /// malformed address is 404 whoever asks; then no session is 401; then an unknown game is 404. A
 /// game that has not started takes the socket and closes it, as a seat's socket to an ended game.
 pub(crate) async fn upgrade_watcher(
@@ -93,10 +94,14 @@ pub(crate) async fn upgrade_watcher(
     let Some(id) = path.ok().and_then(|Path(game)| game.parse::<GameId>().ok()) else {
         return ApiError::not_found().into_response();
     };
-    if let Err(error) = app.auth().require_user(&headers).await {
-        return error.into_response();
-    }
-    let Some(access) = app.registry().authenticate_spectator(id) else {
+    let user = match app.auth().require_user(&headers).await {
+        Ok(user) => user,
+        Err(error) => return error.into_response(),
+    };
+    let access = app
+        .registry()
+        .authenticate_spectator(id, user.id, &user.username);
+    let Some(access) = access else {
         return ApiError::not_found().into_response();
     };
     if app.stopping() {
@@ -116,11 +121,15 @@ async fn claim(app: &AppState, headers: &HeaderMap, access: &SeatAccess) {
     let Ok(Some(user)) = app.auth().session_user(headers).await else {
         return;
     };
-    match app
+    let outcome = app
         .registry()
         .bind_seat(access.game, access.seat, user.id)
-        .await
-    {
+        .await;
+    if !matches!(outcome, Ok(Binding::Bound | Binding::Already)) {
+        // The seat is not the account's, yet it sees that seat's hand, so it may not see the others' as a spectator.
+        app.registry().note_holder(access.game, user.id).await;
+    }
+    match outcome {
         Ok(Binding::Bound) => {
             tracing::info!(game = %access.game, seat = access.seat.get(), user = %user.id, "seat bound to an account");
         }
@@ -138,6 +147,7 @@ fn start(app: &AppState, access: SeatAccess, upgrade: WebSocketUpgrade) -> Respo
     let session = Session {
         access,
         limits,
+        watch: None,
         stop: app.stop(),
         _guard: app.session_guard(),
     };

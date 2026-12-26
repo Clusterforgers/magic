@@ -27,7 +27,7 @@ number	slug	verdict	fault	fixed
 1460	tax_collector	right		
 1461	dispelling_exhale	right		
 1462	strago_and_relm	right		
-1464	master_of_the_wild_hunt	wrong	the target creature deals no damage back to the Wolves	backlog clread12a
+1464	master_of_the_wild_hunt	wrong	the target creature deals no damage back to the Wolves	fixed
 1465	torment_of_scarabs	right		
 1466	phoenix_fleet_airship	right		
 1467	katsumasa_the_animator	right		
@@ -52,7 +52,7 @@ number	slug	verdict	fault	fixed
 1490	chaos_mutation	right		
 1491	stick_together	edge	the players sacrifice one after another	fixed
 1492	the_creation_of_avacyn	wrong	chapter II never turns the exiled card face up	fixed
-1493	adrestia	edge	an Assassin that crewed and has left or changed since is not counted	backlog clread12b
+1493	adrestia	edge	an Assassin that crewed and has left or changed since is not counted	fixed
 1494	the_sentry_golden_guardian	right		
 1495	progenitor_exarch	right		
 1497	errant_street_artist	right		
@@ -68,7 +68,7 @@ number	slug	verdict	fault	fixed
 1508	strata_scythe	right		
 1509	sorcerous_squall	right		
 1510	gorbag_of_minas_morgul	right		
-1512	printlifter_ooze	edge	the counters are put on after the token entered	known, clread9d
+1512	printlifter_ooze	edge	the counters are put on after the token entered	fixed
 1513	pox_plague	right		
 1514	enlightened_confidant	wrong	looks at the card and may put it away instead of surveilling	fixed
 1515	conquerors_galleon_conquerors_foothold	edge	returns under its owner's control	fixed
@@ -79,7 +79,7 @@ number	slug	verdict	fault	fixed
 1520	activated_sleeper	right		
 1521	omega_heartless_evolution	right		
 1522	kaya_intangible_slayer	edge	judges the card in exile, not the permanent as it was: a bestowed creature or a copy	fixed
-1523	shadow_of_the_grave	edge	a card discarded with madness and put into the graveyard from exile is not found	known, clread10c
+1523	shadow_of_the_grave	edge	a card discarded with madness and put into the graveyard from exile is not found	fixed
 1524	plagon_lord_of_the_beach	right		
 1525	god_pharaohs_gift	right		
 1526	gilanra_caller_of_wirewood	right		
@@ -140,7 +140,7 @@ number	slug	verdict	fault	fixed
 1593	red_hulk	right		
 1594	scourge_of_nel_toth	right		
 1595	the_scarlet_witch	right		
-1596	myth_unbound	edge	with two commanders the casts of both count for each	backlog clread12c
+1596	myth_unbound	edge	with two commanders the casts of both count for each	fixed
 1597	synth_eradicator	right		
 1598	nahiri_the_harbinger	right		
 1599	impending_flux	right		

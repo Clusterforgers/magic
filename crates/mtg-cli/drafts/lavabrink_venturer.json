@@ -48,7 +48,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "condition": { "Any": [{ "EnteredAs": "odd" }, { "EnteredAs": "even" }] }
           }
         }
       ]

@@ -1,6 +1,7 @@
 //! The words of the printed face that one ability of the proposal stands for, when the order of the abilities and the
 //! lines of the text leave one reading.
 
+use crate::seek::Seek as _;
 use crate::support::PrintedFace;
 
 /// What a line of the printed text is.
@@ -33,7 +34,7 @@ pub(super) fn without_reminders(text: &str) -> String {
 
 /// The line without the ability word before its dash ("Landfall \u{2014} Whenever ..."): a few plain words.
 fn without_ability_word(line: &str) -> &str {
-    match line.split_once(" \u{2014} ") {
+    match line.cut_once(" \u{2014} ") {
         Some((word, rest))
             if word.split_whitespace().count() <= 3
                 && !word.contains(['{', ':', ',', '.'])
@@ -86,7 +87,7 @@ fn classify(line: &str) -> Line {
 /// The part of a line the effects are worded in: after the cost, after the event.
 fn effects_of(line: &str, kind: Line) -> &str {
     match kind {
-        Line::Trigger => line.split_once(", ").map_or(line, |(_, rest)| rest),
+        Line::Trigger => line.cut_once(", ").map_or(line, |(_, rest)| rest),
         Line::Loyalty | Line::Activated => line.split_once(':').map_or(line, |(_, rest)| rest),
         Line::Other => line,
     }

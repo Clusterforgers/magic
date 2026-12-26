@@ -29,6 +29,7 @@ fn orrery(spend_as: SpendAs, spells: Option<Selector>) -> Arc<CardDefinition> {
                     spend_as,
                     spells,
                     abilities: None,
+                    given: false,
                 },
                 condition: None,
                 from: ZoneKind::Battlefield,

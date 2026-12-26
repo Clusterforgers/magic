@@ -29,10 +29,12 @@
               }
             },
             "if": {
-              "Compare": {
-                "left": { "Count": [{ "Type": "Creature" }, { "Blocks": "Triggering" }] },
-                "op": "Ge",
-                "right": 2
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Count": [{ "Type": "Creature" }, { "Blocks": "Triggering" }] },
+                  "op": "Ge",
+                  "right": 2
+                }
               }
             },
             "effects": [

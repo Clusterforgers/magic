@@ -45,7 +45,6 @@
                               "CountOf": {
                                 "subject": { "Target": 0 },
                                 "selector": [
-                                  { "Type": "Creature" },
                                   {
                                     "GreatestAmong": {
                                       "stat": "Power",

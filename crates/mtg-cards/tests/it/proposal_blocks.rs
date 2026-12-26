@@ -101,7 +101,7 @@ fn doubled(card: &str, at: usize) -> String {
 #[case::a_copy_count_that_differs(
     "Echo Mage",
     replaced("Echo Mage", r#""count":2"#, r#""count":3"#),
-    Verdict::Mismatch
+    Verdict::Invalid
 )]
 #[case::a_range_that_differs(
     "Echo Mage",
@@ -120,7 +120,7 @@ fn doubled(card: &str, at: usize) -> String {
 #[case::a_level_up_cost_that_differs(
     "Wizard Class",
     replaced("Wizard Class", r#""cost":"{2}{U}""#, r#""cost":"{3}{U}""#),
-    Verdict::Mismatch
+    Verdict::Invalid
 )]
 #[case::a_level_that_differs(
     "Wizard Class",
@@ -138,7 +138,7 @@ fn doubled(card: &str, at: usize) -> String {
 )]
 #[case::a_line_left_out("Echo Mage", without("Echo Mage", 2), Verdict::Mismatch)]
 #[case::a_size_left_out("Echo Mage", without("Echo Mage", 1), Verdict::Mismatch)]
-#[case::a_level_up_left_out("Wizard Class", without("Wizard Class", 1), Verdict::Mismatch)]
+#[case::a_level_up_left_out("Wizard Class", without("Wizard Class", 1), Verdict::Invalid)]
 #[case::a_line_the_text_lacks("Echo Mage", doubled("Echo Mage", 2), Verdict::Mismatch)]
 fn a_block_that_differs_from_the_text_does_not_read_back(
     #[case] card: &str,

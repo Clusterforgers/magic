@@ -3,4 +3,4 @@
 /**
  * A special action (CR 116.2) whose cost restricted mana may pay.
  */
-export type SpecialAction = "TurnFaceUp" | "Unlock" | "Foretell";
+export type SpecialAction = "TurnFaceUp" | "TurnUpMorphOrManifest" | "Unlock" | "Foretell";

@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition, StatKind};
 
@@ -64,7 +65,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = super::super::super::variants(&plain)
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(" dies, ")?;
+            let (head, rest) = text.cut_once(" dies, ")?;
             Some(format!("{head} dies, if its {stat} was {words}, {rest}"))
         })
         .collect();

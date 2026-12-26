@@ -289,7 +289,8 @@ fn a_regeneration_shield_and_umbra_armor_are_both_offered(
             result,
             [
                 Event::Regenerated {
-                    object: id(&table, "Bear0")
+                    object: id(&table, "Bear0"),
+                    shield: Some(shield),
                 },
                 Event::RuleExpired { id: shield }
             ]
@@ -327,7 +328,8 @@ fn a_regeneration_shield_on_the_aura_replaces_the_destruction_the_armor_causes(
                 object: id(&table, "Bear0")
             },
             Event::Regenerated {
-                object: id(&table, "Umbra")
+                object: id(&table, "Umbra"),
+                shield: Some(shield),
             },
             Event::RuleExpired { id: shield },
         ]

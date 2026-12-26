@@ -21,18 +21,11 @@
               },
               {
                 "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "card" },
-                      "selector": [],
-                      "op": "Eq",
-                      "right": 0
-                    }
-                  },
-                  "then": [{ "DealDamage": { "to": "Triggering", "amount": 1 } }]
+                  "condition": { "Matches": { "subject": { "Bound": "card" }, "selector": [] } },
+                  "then": [{ "DealDamage": { "to": { "Bound": "card" }, "amount": 1 } }],
+                  "otherwise": [{ "DealDamage": { "to": "Triggering", "amount": 1 } }]
                 }
-              },
-              { "DealDamage": { "to": { "Bound": "card" }, "amount": 1 } }
+              }
             ]
           }
         }

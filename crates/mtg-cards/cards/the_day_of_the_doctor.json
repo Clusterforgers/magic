@@ -12,14 +12,12 @@
             "when": { "Chapter": { "number": 1 } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [{ "Supertype": "Legendary" }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_moved3",
+                  "exiled_as": "rest_moved4"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_moved3" } },
-              { "Exile": { "what": { "Bound": "revealed2" }, "as": "rest_moved4" } },
               {
                 "Rule": {
                   "rule": {
@@ -52,14 +50,12 @@
             "when": { "Chapter": { "number": 2 } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [{ "Supertype": "Legendary" }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_moved3",
+                  "exiled_as": "rest_moved4"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_moved3" } },
-              { "Exile": { "what": { "Bound": "revealed2" }, "as": "rest_moved4" } },
               {
                 "Rule": {
                   "rule": {
@@ -92,14 +88,12 @@
             "when": { "Chapter": { "number": 3 } },
             "effects": [
               {
-                "RevealUntil": {
+                "ExileUntil": {
                   "filter": [{ "Supertype": "Legendary" }],
-                  "as": "found",
-                  "revealed_as": "revealed2"
+                  "as": "found_moved3",
+                  "exiled_as": "rest_moved4"
                 }
               },
-              { "Exile": { "what": { "Bound": "found" }, "as": "found_moved3" } },
-              { "Exile": { "what": { "Bound": "revealed2" }, "as": "rest_moved4" } },
               {
                 "Rule": {
                   "rule": {

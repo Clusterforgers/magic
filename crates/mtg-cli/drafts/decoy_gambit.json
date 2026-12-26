@@ -20,15 +20,46 @@
             "effects": [
               {
                 "RepeatEach": {
-                  "over": { "Target": 0 },
-                  "as": "creature",
+                  "over": "Opponents",
+                  "as": "p",
                   "effects": [
                     {
-                      "OneOf": {
-                        "who": { "ControllerOf": { "Bound": "creature" } },
-                        "options": [
-                          [{ "Draw": {} }],
-                          [{ "Move": { "what": { "Bound": "creature" }, "to": "Hand" } }]
+                      "If": {
+                        "condition": {
+                          "CountOf": {
+                            "subject": {
+                              "Each": [
+                                { "Is": { "Target": 0 } },
+                                { "ControlledBy": { "Bound": "p" } }
+                              ]
+                            },
+                            "selector": [],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
+                          {
+                            "OneOf": {
+                              "who": { "Bound": "p" },
+                              "options": [
+                                [{ "Draw": {} }],
+                                [
+                                  {
+                                    "Move": {
+                                      "what": {
+                                        "Each": [
+                                          { "Is": { "Target": 0 } },
+                                          { "ControlledBy": { "Bound": "p" } }
+                                        ]
+                                      },
+                                      "to": "Hand"
+                                    }
+                                  }
+                                ]
+                              ]
+                            }
+                          }
                         ]
                       }
                     }

@@ -1,15 +1,18 @@
 //! `Effect::Reveal`: objects are revealed to every player (CR 701.20).
 
 use mtg_cards::effect::Effect;
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::wrong_effect;
 use crate::events::Event;
 use crate::library::Revealed;
 use crate::object::ObjectKind;
 use crate::resolve::{Cx, ResolveError, Run};
+use crate::state::GameState;
+use crate::zones::Zone;
 
-/// The controller reveals the cards the reference names that are still the objects it named, all in one `Revealed`
-/// that every seat sees. Nothing to reveal is no event.
+/// The cards the reference names that are still the objects it named are revealed, all in one `Revealed` that every seat
+/// sees: by the player whose hand they are in, else by the controller. Nothing to reveal is no event.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Reveal { what } = effect else {
         return Err(wrong_effect("Reveal"));
@@ -28,22 +31,28 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Vec::new()
     } else {
         vec![Event::Revealed(Revealed {
-            player: cx.controller(),
+            player: hand_of(state, &cards).unwrap_or(cx.controller()),
             cards,
         })]
     }))
 }
 
+/// The player whose hand holds all of `cards`.
+fn hand_of(state: &GameState, cards: &[ObjectId]) -> Option<PlayerId> {
+    let mut hands = cards.iter().map(|card| match state.object(*card)?.zone() {
+        Zone::Hand(player) => Some(player),
+        _ => None,
+    });
+    let first = hands.next()??;
+    hands.all(|hand| hand == Some(first)).then_some(first)
+}
+
 #[cfg(test)]
 mod tests {
-    //! Goal: a reveal names the cards the reference stands for, once each, in one event by the controller that every seat may see, leaves out an object that has since become another one, and is no event when there is nothing to reveal.
-    use mtg_core::ids::PlayerId;
-
+    //! Goal: a reveal names the cards the reference stands for, once each, in one event that every seat may see, by the player whose hand holds them and else by the controller, leaves out an object that has since become another one, and is no event when there is nothing to reveal.
     use super::*;
     use crate::fixtures::{creature, state};
     use crate::resolve::{Next, Resolving, Scope};
-    use crate::state::GameState;
-    use crate::zones::Zone;
 
     const ME: PlayerId = PlayerId(0);
 
@@ -91,6 +100,31 @@ mod tests {
                 cards: hand
             })]
         );
+    }
+
+    #[test]
+    fn a_hand_is_revealed_by_its_player_and_cards_of_several_hands_by_the_controller() {
+        let foe = PlayerId(1);
+        let game = state(
+            vec![
+                vec![creature("A", 1, 1)],
+                vec![creature("B", 1, 1), creature("C", 1, 1)],
+            ],
+            vec![vec![creature("Source", 1, 1)], vec![]],
+        );
+        for (owner, by, count) in [("You", ME, 1), ("Opponents", foe, 2), ("Any", ME, 3)] {
+            let owned = if owner == "Any" {
+                String::new()
+            } else {
+                format!(r#",{{"OwnedBy":"{owner}"}}"#)
+            };
+            let json = format!(r#"{{"Reveal":{{"what":{{"Each":[{{"In":"Hand"}}{owned}]}}}}}}"#);
+            let events = revealed(&game, &json);
+            let [Event::Revealed(shown)] = events.as_slice() else {
+                panic!("one reveal: {events:?}");
+            };
+            assert_eq!((shown.player, shown.cards.len()), (by, count), "{owner}");
+        }
     }
 
     #[test]

@@ -80,7 +80,11 @@ fn r409_turn_up(
     let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
         panic!("turning up asks X first");
     };
-    assert_eq!((options.min, options.per_x), (0, per_x));
+    // The lands of each table pay for this X and no more.
+    assert_eq!(
+        (options.min, options.max, options.per_x),
+        (0, Some(x), per_x)
+    );
     driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
     assert_eq!(driver.pay_options()?.cost.mana_value(), rest + per_x * x);
     pay(driver)?;
@@ -134,14 +138,19 @@ fn r409_bane_of_the_living_shrinks_every_creature(
     Ok(())
 }
 
-/// X more than the lands pay for is refused at the payment.
+/// X more than the lands pay for is not offered.
 #[test]
 fn r409_x_the_lands_cannot_pay_is_refused() -> Result<(), ScriptError> {
     let lands = r409_lands(3 + 2, swamp);
     let mut driver = Driver::from_scenario(r409_table(2, "Bane of the Living", lands))?;
     let id = r409_face_down(&mut driver, "Bane of the Living")?;
     driver.answer(Answer::Priority(PriorityAction::TurnFaceUp(id)))?;
-    driver.answer(Answer::ChooseNumber(NumberChoice::Number(1)))?;
+    let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
+        panic!("turning up asks X first");
+    };
+    assert_eq!((options.min, options.max), (0, Some(0)));
+    let one = Answer::ChooseNumber(NumberChoice::Number(1));
+    assert!(driver.answer(one).is_err());
     assert!(driver.state().object(id).unwrap().face_down().is_some());
     Ok(())
 }

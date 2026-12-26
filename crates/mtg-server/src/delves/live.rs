@@ -95,7 +95,7 @@ struct Follower {
 }
 
 async fn run(mut socket: WebSocket, app: AppState, mut follower: Follower, first: DelveView) {
-    let goodbye = follow_run(&mut socket, &app, &mut follower, first).await;
+    let goodbye = Box::pin(follow_run(&mut socket, &app, &mut follower, first)).await;
     if let Some(Goodbye(code, reason)) = goodbye {
         let frame = CloseFrame {
             code,

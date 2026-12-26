@@ -27,7 +27,7 @@ const menu = () => screen.getByRole('dialog', { name: 'Table menu' })
 describe('the bar', () => {
   it('has home, the turn badge and the table menu, in that order', () => {
     renderTable({ seats: 2, options: { viewport: WIDE } })
-    const home = within(bar()).getByRole('link', { name: 'Home' })
+    const home = within(bar()).getByRole('link', { name: 'Magic, home' })
     expect(home).toHaveAttribute('href', '/')
     const order = [home, badge(), menuButton()]
     for (let index = 1; index < order.length; index += 1) {
@@ -145,7 +145,7 @@ describe('the bar', () => {
 
   it('names home by its words on a phone, where the word "Magic" is left out', () => {
     renderTable({ seats: 2, options: { viewport: PHONE } })
-    expect(within(bar()).getByRole('link', { name: 'Home' })).toBeInTheDocument()
+    expect(within(bar()).getByRole('link', { name: 'Magic, home' })).toBeInTheDocument()
   })
 })
 
@@ -221,7 +221,7 @@ describe('the stop ladder and Full Control', () => {
       [...menu().querySelectorAll('[role="group"][aria-label]')].map((group) =>
         group.getAttribute('aria-label'),
       ),
-    ).toEqual(['Layout', 'Theme', 'Card images', 'Lands', 'Hand order'])
+    ).toEqual(['Layout', 'Sounds', 'Theme', 'Card images', 'Lands', 'Spectators', 'Hand order'])
     expect(within(menu()).getByRole('button', { name: 'Concede' })).toBeInTheDocument()
     // They are in the dock instead, once.
     await user.keyboard('{Escape}')

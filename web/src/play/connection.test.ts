@@ -1,4 +1,5 @@
 // Goal: the session mirrors the socket's status, keeps the game across a reconnect, forgets what belongs to a dead connection, and stops retrying once the game is over.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import { PROTOCOL_VERSION } from '@/protocol/generated'
 import { asRecord, must } from '@/test-utils/batches'
@@ -68,7 +69,7 @@ describe('the connection as the session reports it', () => {
     const two = startSession()
     one.join()
     two.join(1, 3)
-    one.deliver(priorityDecision(5), { type: 'Chat', from: 1, text: 'only for one' })
+    one.deliver(priorityDecision(5), chatLine(1, 'only for one'))
     expect(one.state()).toMatchObject({ seat: 0, seatCount: 2, pending: { id: 5 } })
     expect(two.state()).toMatchObject({ seat: 1, seatCount: 3, pending: null, chat: [] })
   })

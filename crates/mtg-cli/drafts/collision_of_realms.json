@@ -11,15 +11,10 @@
           "Spell": {
             "effects": [
               {
-                "Bind": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "Not": "Token" }] },
-                  "as": "nontoken"
-                }
-              },
-              {
                 "Move": {
                   "what": { "Each": [{ "Type": "Creature" }] },
-                  "to": { "Library": { "place": "Shuffled" } }
+                  "to": { "Library": { "place": "Shuffled" } },
+                  "as": "shuffled"
                 }
               },
               {
@@ -31,10 +26,14 @@
                       "If": {
                         "condition": {
                           "CountOf": {
-                            "subject": { "Bound": "nontoken" },
-                            "selector": [{ "OwnedBy": { "Bound": "p" } }],
-                            "op": "Gt",
-                            "right": 0
+                            "subject": { "Bound": "shuffled" },
+                            "selector": [
+                              { "In": "Library" },
+                              { "Not": "Token" },
+                              { "OwnedBy": { "Bound": "p" } }
+                            ],
+                            "op": "Ge",
+                            "right": 1
                           }
                         },
                         "then": [

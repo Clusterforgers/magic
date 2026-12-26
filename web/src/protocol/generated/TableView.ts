@@ -20,7 +20,8 @@ import type { ZoneView } from "./ZoneView";
  */
 export type TableView = { 
 /**
- * The seat this view was built for. A spectator's view names the number of seats, which is no seat (see `spectator`).
+ * The seat this view was built for. A spectator's names the seat they sit beside, or the number of seats, which is no
+ * seat, for one on the table's side (see `spectator`).
  */
 viewer: PlayerId, 
 /**
@@ -28,6 +29,11 @@ viewer: PlayerId,
  * has open hands. Told in every table of that viewer, so a client never counts seats; left out for a seat.
  */
 spectator?: boolean, 
+/**
+ * The players who keep their hand from spectators, in seat order: told to spectators alone, so no seat learns who
+ * does. Left out while there are none.
+ */
+hiding?: Array<PlayerId>, 
 /**
  * Name of the format being played.
  */

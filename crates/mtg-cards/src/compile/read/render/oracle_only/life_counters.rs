@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// Adds the wordings of a trigger on gaining life that puts a +1/+1 or -1/-1 counter for each life.
@@ -23,11 +24,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// The text with "put that many +1/+1 counters on target creature." as "put a +1/+1 counter on target creature for each
 /// 1 life you gained."
 fn per_life(text: &str) -> Option<String> {
-    let at = text.find("put that many ")?;
+    let at = text.place_of("put that many ")?;
     let (head, rest) = text.split_at(at);
     let (kind, place) = rest
         .strip_prefix("put that many ")?
-        .split_once(" counters on ")?;
+        .cut_once(" counters on ")?;
     let place = place
         .strip_suffix('.')
         .filter(|place| !place.contains(". "))?;

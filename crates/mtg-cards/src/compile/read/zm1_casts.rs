@@ -8,6 +8,7 @@
 //! player to shuffle their library" and "Whenever a spell or ability an opponent controls causes you to discard a
 //! card".
 
+use crate::seek::Seek as _;
 use mtg_core::card::{CardType, Subtype};
 
 use crate::ability::{Ability, Limit};
@@ -228,7 +229,7 @@ fn zm1_with_adjective(event: &str, adjective: Option<&str>) -> Option<String> {
     for verb in [" cast ", " casts "] {
         for article in ["a ", "an "] {
             let head = format!("{verb}{article}");
-            if let Some(at) = event.find(&head) {
+            if let Some(at) = event.place_of(&head) {
                 let (before, after) = event.split_at(at + head.len());
                 let before = &before[..before.len() - article.len()];
                 let article = super::triggers::article(adjective);

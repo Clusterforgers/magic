@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH stopped AS (\n                   SELECT r.user_id, r.oracle_id, r.created_at FROM card_reads r\n                   JOIN card_drafts d ON d.oracle_id = r.oracle_id AND d.read_hash = r.read_hash AND NOT d.retired\n                   WHERE r.user_id IS NOT NULL AND r.verdict = 'wrong'\n                     AND r.id = (SELECT max(n.id) FROM card_reads n WHERE n.user_id = r.user_id\n                                   AND n.oracle_id = r.oracle_id AND n.read_hash = r.read_hash)\n               ), said AS (\n                   SELECT user_id, oracle_id, created_at, 'mark' AS how FROM card_fix_marks\n                   UNION ALL SELECT user_id, oracle_id, created_at, 'stop' FROM stopped\n                   UNION ALL SELECT user_id, oracle_id, created_at, 'wrong' FROM card_reads\n                             WHERE user_id IS NOT NULL AND verdict = 'wrong'\n               ), cards_said AS (\n                   SELECT s.user_id, c.name, max(s.created_at) AS at,\n                          row_number() OVER (PARTITION BY s.user_id ORDER BY max(s.created_at) DESC, c.name) AS place\n                   FROM said s JOIN cards c ON c.oracle_id = s.oracle_id GROUP BY s.user_id, c.oracle_id, c.name\n               )\n               SELECT s.user_id AS \"user_id!\",\n                      count(DISTINCT s.oracle_id) FILTER (WHERE s.how = 'mark') AS \"marked!\",\n                      count(DISTINCT s.oracle_id) FILTER (WHERE s.how = 'stop') AS \"stopped!\",\n                      count(DISTINCT s.oracle_id) FILTER (WHERE s.created_at > now() - interval '24 hours') AS \"today!\",\n                      ARRAY(SELECT n.name FROM cards_said n WHERE n.user_id = s.user_id AND n.place <= $1 ORDER BY n.place) AS \"cards!\",\n                      to_char(max(s.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"last_at!\"\n               FROM said s GROUP BY s.user_id\n               ORDER BY 3 DESC, 2 DESC, s.user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "marked!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "stopped!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "today!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "cards!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_at!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "dbfaa66b2d2b31af4646ab9056e1baad76df397803ef4e0219c13bbd847ace7e"
+}

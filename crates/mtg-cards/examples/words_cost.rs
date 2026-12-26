@@ -7,7 +7,8 @@
 //! mark in them (`asked_clause` for every effect of its first and second level).
 //!
 //! Each line of `OUT.tsv`: card, face and ability; milliseconds; wordings; distinct wordings; the hash of the sorted
-//! distinct wordings; the hash of the distinct wordings in the order written. An ability over the limit, or whose
+//! distinct wordings; the hash of the distinct wordings in the order written; the work it took (abilities written anew
+//! and their wordings). An ability over the limit, or whose
 //! process dies, has `over` or `died` for its wordings.
 #![allow(clippy::print_stdout)]
 
@@ -23,7 +24,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use mtg_cards::ability::Ability;
-use mtg_cards::compile::{AskedPlace, asked_clause, rules_words, written_variants};
+use mtg_cards::compile::{AskedPlace, asked_clause, rules_words, written_within};
 use mtg_cards::effect::branches;
 use sha2::{Digest, Sha256};
 
@@ -212,10 +213,10 @@ fn work(table: Option<&'static str>) {
             continue;
         };
         let start = Instant::now();
-        let texts = match table {
-            Some("--table") => rules_words(&ability).into_iter().collect(),
-            Some(_) => clauses(&ability),
-            None => written_variants(&ability),
+        let (texts, work) = match table {
+            Some("--table") => (rules_words(&ability).into_iter().collect(), 0),
+            Some(_) => (clauses(&ability), 0),
+            None => written_within(&ability, usize::MAX),
         };
         let ms = start.elapsed().as_secs_f64() * 1e3;
         let mut seen = HashSet::new();
@@ -225,7 +226,7 @@ fn work(table: Option<&'static str>) {
         distinct.sort_unstable();
         let sorted = hash(&distinct);
         println!(
-            "{ms:.2}\t{}\t{}\t{sorted}\t{ordered}",
+            "{ms:.2}\t{}\t{}\t{sorted}\t{ordered}\t{work}",
             texts.len(),
             distinct.len()
         );

@@ -3,10 +3,19 @@ import { Biohazard, Radiation, Sparkles, Ticket, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { PlayerView } from '@/protocol/generated'
-import { DENSITY } from './PodParts'
+import { DENSITY, LEVEL_TONE } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { WordsMark } from './WordsMark'
-import { counterLines, counterWord, playerCounterChips, playerCounterLabel } from './playerCounters'
+import {
+  counterLines,
+  counterWord,
+  playerCounterChips,
+  playerCounterLabel,
+  poisonFacts,
+  poisonLine,
+} from './playerCounters'
+import { usePlay } from '@/features/game/gameContext'
+import { useStable } from './useStable'
 import type { PlayerCounterIcon } from './playerCounters'
 
 const ICON: Record<PlayerCounterIcon, LucideIcon> = {
@@ -28,34 +37,41 @@ export function PlayerCounterChips({
   harmful,
 }: {
   owner: string
-  player: Pick<PlayerView, 'counters'>
+  player: Pick<PlayerView, 'counters' | 'seat'>
   density?: ChipDensity
   /** Only the counters that hurt the player, or only the others. */
   harmful: boolean
 }) {
   const chips = playerCounterChips(player).filter((chip) => HARMFUL.has(chip.icon) === harmful)
+  const poison = usePlay(useStable((state) => poisonFacts(state.view, player.seat)))
   if (chips.length === 0) return null
   return (
     <>
       {chips.map((chip) => {
         const label = playerCounterLabel(owner, chip)
         const Icon = chip.icon === null ? null : ICON[chip.icon]
+        // Poison ends the game at a number, as commander damage does: it says how far it is and warns in the same tones.
+        const deadly = chip.icon === 'poison' ? poison : null
+        const near = deadly !== null && deadly.level !== 'plain'
         return (
           <WordsMark
             key={chip.key}
-            words={counterLines(chip.key)}
+            words={deadly === null ? counterLines(chip.key) : [poisonLine(deadly)]}
             title={label}
             name={label}
             slot="player-counter"
             plain={density === 'tile'}
             data={{
               'data-kind': chip.key,
+              'data-level': deadly?.level,
+              'data-give': deadly?.level === 'danger' ? '-2' : undefined,
               'data-terse': Icon === null || density === 'tile' ? undefined : '',
             }}
             className={cn(
               DENSITY[density].chip,
               density !== 'tile' && 'px-1',
-              'shrink-0 text-muted-foreground',
+              'shrink-0',
+              near ? cn('rounded px-0.5 font-semibold', LEVEL_TONE[deadly.level]) : 'text-muted-foreground',
             )}
           >
             {Icon === null ? null : (
@@ -63,7 +79,7 @@ export function PlayerCounterChips({
             )}
             {Icon === null && density === 'tile' ? <span aria-hidden="true">{chip.short}</span> : null}
             <span aria-hidden="true" className="tabular-nums">
-              {chip.count}
+              {deadly === null ? chip.count : `${deadly.count}/${deadly.limit}`}
             </span>
             {density === 'tile' ? null : (
               <span aria-hidden="true" data-words={Icon === null ? undefined : ''}>

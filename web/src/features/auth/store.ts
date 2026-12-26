@@ -9,6 +9,7 @@ import { createStore } from 'zustand/vanilla'
 import type { StoreApi } from 'zustand/vanilla'
 import { AccountError, accountsApi } from '@/net/accounts'
 import type { AccountsApi } from '@/net/accounts'
+import { openGames, rememberOpenGames } from '@/features/games/openGames'
 import { forgetAccountLists } from '@/net/listCache'
 import type { AccountRow, CreatedAccount, Credentials, MyGame, UserView } from '@/protocol/generated'
 import { accountErrorText } from './errors'
@@ -142,6 +143,7 @@ export function createAuthStore({ api = accountsApi, initial }: AuthDeps = {}): 
       round += 1
       listRound += 1
       if (get().user?.id !== user?.id) forgetAccountLists()
+      if (user === null) rememberOpenGames(0)
       set({ status, user, games: NO_GAMES, accounts: NO_ACCOUNTS, notice: null })
     }
 
@@ -259,7 +261,9 @@ export function createAuthStore({ api = accountsApi, initial }: AuthDeps = {}): 
         set((state) => ({ games: { ...state.games, status: 'loading', error: null } }))
         try {
           const games = newestFirst(await api.myGames())
-          if (mine === round) set({ games: { status: 'ready', games, error: null } })
+          if (mine !== round) return
+          rememberOpenGames(openGames(games).length)
+          set({ games: { status: 'ready', games, error: null } })
         } catch (error) {
           if (mine !== round) return
           if (isCode(error, 'unauthenticated')) become('signed-out', null)

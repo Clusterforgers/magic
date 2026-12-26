@@ -34,8 +34,9 @@ use crate::registry::{Registry, ResumeReport};
 use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
-    api, bulk_reads, client_errors, deck_groups, decks, delves, favourites, fix_marks, lobbies,
-    my_games, precon_api, prefs, printings, reads, stats, tournaments, tutorial, ws,
+    again, api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites,
+    feedback, fix_marks, lobbies, my_games, play_on, precon_api, prefs, printings, reads,
+    show_hand, stats, tournaments, tutorial, ws,
 };
 
 struct Inner {
@@ -188,6 +189,10 @@ impl Server {
         auth.sync_admin()
             .await
             .map_err(|error| RecordError::Unavailable(error.to_string()))?;
+        feedback::FeedbackRepo::new(pool.clone())
+            .set_review(config.feedback_review)
+            .await
+            .map_err(|error| RecordError::Unavailable(error.to_string()))?;
         let tournaments = Tournaments::new(pool.clone());
         let delves = Delves::new(pool.clone());
         let stats = Stats::new(pool.clone());
@@ -293,6 +298,7 @@ impl Server {
         let settler = crate::delves::spawn_settler(state.clone());
         // Holds the state too.
         let counter = stats::spawn_writer(state.clone());
+        let filmer = state.registry().spawn_filmer(state.stop());
         // The first visitor should not wait for the card library; the build stays off the runtime's workers.
         let warming = state.cards().cloned().map(|cards| {
             tokio::spawn(async move {
@@ -344,6 +350,7 @@ impl Server {
         if let Some(counter) = counter {
             counter.abort();
         }
+        filmer.abort();
         // It stops by itself; a write it is in is let finish (`WRITE_LIMIT`).
         if let Some(writer) = choice_writer {
             let _ = writer.await;
@@ -374,8 +381,10 @@ fn deck_group_routes() -> Router<AppState> {
 /// The player statistics: the circle, one player, two of them, one game, and who may see them.
 fn stats_routes() -> Router<AppState> {
     Router::new()
+        .route("/api/stats/circle", get(stats::everybody))
         .route("/api/stats/players", get(stats::circle))
         .route("/api/stats/players/{user}", get(stats::player))
+        .route("/api/stats/players/{user}/moments", get(stats::moments))
         .route("/api/stats/between/{user}/{other}", get(stats::between))
         .route("/api/stats/games/{id}", get(stats::game))
         .route(
@@ -416,6 +425,37 @@ fn account_routes() -> Router<AppState> {
         .route("/api/admin/users/{id}/password", post(auth::reset_password))
         .route("/api/admin/games", get(crate::admin_games::list))
         .route("/api/admin/games/{id}/end", post(crate::admin_games::end))
+}
+
+/// The feedback routes: a writer's own pieces and the planned titles, and the admin's reading and planning.
+fn feedback_routes() -> Router<AppState> {
+    Router::new()
+        .route("/api/feedback", get(feedback::mine).post(feedback::send))
+        .route("/api/feedback/{id}", delete(feedback::take_back))
+        .route("/api/feedback/planned", get(feedback::planned))
+        .route(
+            "/api/feedback/planned/{id}/me-too",
+            put(feedback::me_too).delete(feedback::not_me),
+        )
+        .route("/api/admin/card-marks", get(card_marks::list))
+        .route(
+            "/api/admin/card-marks/{account}",
+            delete(card_marks::take_back),
+        )
+        .route("/api/admin/feedback", get(feedback::admin_list))
+        .route(
+            "/api/admin/feedback/friends/{account}",
+            put(feedback::vouch).delete(feedback::unvouch),
+        )
+        .route("/api/admin/feedback/{id}/plan", post(feedback::plan))
+        .route("/api/admin/feedback/{id}/not-now", post(feedback::not_now))
+        .route("/api/admin/feedback/{id}/reopen", post(feedback::reopen))
+        .route("/api/admin/feedback/plans", get(feedback::admin_plans))
+        .route("/api/admin/feedback/plans/{id}/done", post(feedback::done))
+        .route(
+            "/api/admin/feedback/closed/{account}",
+            put(feedback::close).delete(feedback::open),
+        )
 }
 
 /// The Delves routes: the content the web draws, the player's runs, creating, joining by code and acting.
@@ -486,6 +526,13 @@ fn game_routes() -> Router<AppState> {
         )
         .route("/api/games/{id}/join", post(lobbies::join_game))
         .route("/api/games/{id}/replay", get(api::replay))
+        .route("/api/games/{id}/replay/head", get(api::replay_head))
+        .route(
+            "/api/games/{id}/play-on",
+            get(play_on::offer).post(play_on::open),
+        )
+        .route("/api/games/{id}/next", get(again::next))
+        .route("/api/games/{id}/again", post(again::play_again))
         .route("/api/games/{id}/leave", post(lobbies::leave))
         .route(
             "/api/games/{id}/seats/{seat}/release",
@@ -573,10 +620,12 @@ pub(crate) fn router(state: AppState) -> Router {
         .route("/api/tutorial/end", post(tutorial::end))
         .merge(game_routes())
         .merge(account_routes())
+        .merge(feedback_routes())
         .merge(delve_routes())
         .merge(tournament_routes())
         .merge(stats_routes())
         .route("/api/me/prefs", get(prefs::get).put(prefs::put))
+        .route("/api/me/watching", get(show_hand::get).put(show_hand::put))
         .route("/api/me/games", get(my_games::list))
         .route("/api/me/games/{id}", delete(my_games::remove))
         .route("/ws/delves/{id}", get(delves::follow))

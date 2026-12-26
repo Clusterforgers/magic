@@ -1,4 +1,5 @@
-// Goal: the effects on a player are chips at its seat in the panel and the one-line pod, each an icon and words with the sentence for a mouse, a press and a key, and one figure on a tile whose spoken name lists them; a seat without effects draws none.
+// Goal: the effects on a player are chips at its seat in the panel and the one-line pod, each an icon and words with the sentence for a mouse, a press and a key, and one figure on a tile whose spoken name lists them; a press on a relic of a tile opens its card, the rest of the tile and a seat that can be picked keep the press; a seat without effects draws none.
+import { useLayoutEffect } from 'react'
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { UserEvent } from '@testing-library/user-event'
@@ -6,7 +7,11 @@ import type { PlayState } from '@/play/store'
 import type { PlayerEffect } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
+import { CardPreview } from './CardPreview'
 import { CombatProviders } from './combat/CombatProviders'
+import { useDefenderStore } from './combat/defender'
+import { withBoss } from './dev/devGame'
+import { DEV_HERO_RELIC } from './dev/reworkedBoss'
 import { buildFixture } from './dev/fixture'
 import { SeatPanel } from './SeatPanel'
 import { SeatTile } from './SeatTile'
@@ -33,11 +38,47 @@ function show(place: 'panel' | 'line' | 'tile', effects: PlayerEffect[]) {
 
 const chips = () => [...document.querySelectorAll<HTMLElement>('[data-slot="player-effect"]')]
 
+/** Presses the relic of an ally's tile; what opened and which boards were asked for. */
+async function pressRelic(pickable: boolean) {
+  const shown: number[] = []
+  const Tile = () => {
+    const store = useDefenderStore()
+    useLayoutEffect(() => {
+      if (pickable) store.publish({ seats: [1], chosen: null, onPick: () => undefined })
+    }, [store])
+    return <SeatTile seat={1} focused={false} onFocusSeat={(seat) => shown.push(seat)} />
+  }
+  const { user } = renderTable({
+    fixture: withBoss(buildFixture({ seats: 3 }), 0, 2),
+    ui: (
+      <CombatProviders>
+        <Tile />
+        <CardPreview />
+      </CombatProviders>
+    ),
+  })
+  const relic = must(chips().find((chip) => chip.textContent.includes(DEV_HERO_RELIC)))
+  await user.click(relic)
+  const opened = screen.queryByTestId('card-preview') !== null
+  // A card left open would take the first press of the next test.
+  await user.keyboard('{Escape}')
+  return { shown, opened }
+}
+
 describe('PlayerEffectChips', () => {
+  it.each([
+    [false, [], true],
+    [true, [1], false],
+  ])('a press on the relic of a tile that can be picked: %s', async (pickable, boards, opens) => {
+    const { shown, opened } = await pressRelic(pickable)
+    expect(shown).toEqual(boards)
+    expect(opened).toBe(opens)
+  })
+
   it.each(['panel', 'line'] as const)('draws a chip per effect in the %s pod, words and all', (place) => {
     show(place, EFFECTS)
     expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose", 'Hexproof', '+1 land'])
-    expect(screen.getByRole('button', { name: "Bo can't lose the game." })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Bo can't lose the game\.$/ })).toBeInTheDocument()
     expect(chips().every((chip) => chip.dataset.tone !== undefined)).toBe(true)
   })
 
@@ -57,10 +98,9 @@ describe('PlayerEffectChips', () => {
     expect(await screen.findByText("Bo can't lose the game.")).toBeInTheDocument()
   })
 
-  it('draws one figure on a tile and names the effects in the tile', () => {
+  it('names every effect on a tile in its few words and all of them in the spoken name', () => {
     show('tile', EFFECTS)
-    expect(chips()).toEqual([])
-    expect(document.querySelector('[data-slot="player-effects"]')).toHaveTextContent('3')
+    expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose", 'Hexproof', '+1 land'])
     expect(screen.getByRole('button', { name: /Show Bo's board/ })).toHaveAccessibleName(
       expect.stringContaining("Can't lose, Hexproof, +1 land"),
     )
@@ -82,7 +122,7 @@ describe('PlayerEffectChips', () => {
       const pips = [...drawn.querySelectorAll('[data-pip]')].map((pip) => pip.getAttribute('data-pip'))
       expect(pips).toEqual(['R', 'G', 'G', 'R'])
       if (place === 'tile') {
-        expect(document.querySelector('[data-slot="player-effects"]')).toHaveTextContent('1')
+        expect(chips().map((chip) => chip.textContent)).toEqual(["Can't lose"])
         expect(screen.getByRole('button', { name: /Show Bo's board/ })).toHaveAccessibleName(
           expect.stringContaining('Costs: red is green, green is red'),
         )
@@ -99,7 +139,6 @@ describe('PlayerEffectChips', () => {
     (place) => {
       show(place, [])
       expect(chips()).toEqual([])
-      expect(document.querySelector('[data-slot="player-effects"]')).toBeNull()
     },
   )
 })

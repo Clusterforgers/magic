@@ -1,0 +1,56 @@
+{
+  "oracle_id": "45c4e67c-e452-41c5-8baa-050819a1321f",
+  "name": "Ceta Sanctuary",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Ceta Sanctuary",
+      "oracle_fingerprint": "88667467b008b0add75cd9f16fdc5e26",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "if": {
+              "Compare": {
+                "left": {
+                  "Count": [
+                    { "ControlledBy": "You" },
+                    { "AnyOf": [{ "Color": "Red" }, { "Color": "Green" }] }
+                  ]
+                },
+                "op": "Ge",
+                "right": 1
+              }
+            },
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "All": [
+                      {
+                        "Compare": {
+                          "left": { "Count": [{ "Color": "Red" }, { "ControlledBy": "You" }] },
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "left": { "Count": [{ "Color": "Green" }, { "ControlledBy": "You" }] },
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      }
+                    ]
+                  },
+                  "then": [{ "Draw": { "count": 2 } }, { "Discard": {} }],
+                  "otherwise": [{ "Draw": {} }, { "Discard": {} }]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

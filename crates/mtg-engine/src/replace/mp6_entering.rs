@@ -11,7 +11,7 @@ use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::trigger::ReplaceWhen;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::{Item, Pass, Unit, entering, is_self};
+use super::{Item, Pass, Unit, entering, enters_face_down, is_self};
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{abilities_of, cle3_without_changes};
 use crate::characteristics::controller_of_object;
@@ -133,14 +133,24 @@ impl Pass<'_> {
     }
 
     /// The state with `object` on the battlefield under the player it enters under and as the copy the batch makes it;
-    /// `None` when it is judged as it lies now: no copy, that player controls it already and no card of the game changes
-    /// what permanents are.
+    /// `None` when it is judged as it lies now: no copy, face up, that player controls it already and no card of the game
+    /// changes what permanents are. One that enters face down is a 2/2 creature without a name (CR 708.2a).
     pub(super) fn mp6_as_entered(&self, object: ObjectId) -> Option<GameState> {
         let copy = self.entering_copy(object).cloned();
         let card = self.state.object(object)?;
         let under = self.entering_controller(object)?;
         let changes = self.state.possible.mp6_changes && card.permanent().is_none();
-        if copy.is_none() && !changes && controller_of_object(self.state, card) == under {
+        let face_down = card.permanent().is_none()
+            && self.slots.iter().any(|slot| {
+                enters_face_down(&slot.item)
+                    && matches!(&slot.item, Item::One(event)
+                        if entering(self.state, event).is_some_and(|(entered, _)| entered == object))
+            });
+        if copy.is_none()
+            && !changes
+            && !face_down
+            && controller_of_object(self.state, card) == under
+        {
             return None;
         }
         let mut after = self.state.clone();

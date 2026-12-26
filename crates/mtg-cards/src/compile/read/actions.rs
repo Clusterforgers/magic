@@ -122,7 +122,11 @@ pub fn fight(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     is_on_the_battlefield(r, &what).then_some(())?;
     r.need("fights")?;
     let with = fought(r)?;
-    is_on_the_battlefield(r, &with).then_some(vec![Effect::Fight { what, with }])
+    is_on_the_battlefield(r, &with).then_some(vec![Effect::Fight {
+        what,
+        with,
+        excess_as: None,
+    }])
 }
 
 /// "Target creature you control deals damage equal to its power to target creature an opponent controls.": one creature

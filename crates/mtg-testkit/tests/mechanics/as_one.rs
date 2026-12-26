@@ -1,4 +1,4 @@
-//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, the targets X counts after the X of CR 601.2b, the places of the cards a search finds); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -9,11 +9,12 @@ use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
-    DivideChoice, OptionChoice, Target, TargetChoice, TargetOptions, YesNoChoice,
+    CardsChoice, DivideChoice, NumberChoice, OptionChoice, Target, TargetChoice, TargetOptions,
+    YesNoChoice,
 };
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::error::IllegalAnswer;
-use mtg_engine::resolve::AsOne;
+use mtg_engine::resolve::{AsOne, Then};
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Engine, EngineError, Event, StepChoice};
 use mtg_testkit::bot::RandomBot;
@@ -110,7 +111,11 @@ fn table(name: &str, seed: u64) -> Engine {
         )
         .library(
             0,
-            (0..12).map(|at| free_creature(&format!("Card {at}"), 1, 1)),
+            (0..12).map(|at| match (name, at % 2) {
+                // A search for basic lands needs some to find.
+                ("Cultivate" | "Peregrination", 0) => forest(),
+                _ => free_creature(&format!("Card {at}"), 1, 1),
+            }),
         )
         .library(1, (0..12).map(|_| forest()))
         .build()
@@ -141,8 +146,54 @@ fn shares_of(targets: &[Target], total: u32, picks: &mut Picks<'_>) -> Vec<(Targ
     shares
 }
 
+/// `count` of `all`, each once.
+fn some_of<T: Clone>(all: &[T], count: usize, picks: &mut Picks<'_>) -> Vec<T> {
+    let mut left = all.to_vec();
+    (0..count)
+        .map(|_| left.remove(picks.below(left.len())))
+        .collect()
+}
+
+/// An answer to `kind` and, where it leads to `then`, the answer to that.
+fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<Answer> {
+    let number = |n: u32| Answer::ChooseNumber(NumberChoice::Number(n));
+    match (then, kind) {
+        (Then::Number(options), DecisionKind::YesNo(_)) => {
+            if picks.below(4) == 0 {
+                return vec![Answer::YesNo(YesNoChoice(false))];
+            }
+            let span = options.max.unwrap() - options.min + 1;
+            let paid = options.min + u32::try_from(picks.below(span as usize)).unwrap();
+            vec![Answer::YesNo(YesNoChoice(true)), number(paid)]
+        }
+        (Then::Targets(options), DecisionKind::ChooseNumber(_)) => {
+            let x = options.min as usize + picks.below((options.max - options.min + 1) as usize);
+            let targets = some_of(&options.legal, x, picks);
+            let mut answers = vec![number(u32::try_from(x).unwrap())];
+            if x > 0 {
+                answers.push(Answer::ChooseTargets(TargetChoice::Targets(targets)));
+            }
+            answers
+        }
+        (Then::Split(first), DecisionKind::ChooseCards(options)) => {
+            let count = picks.below(options.max as usize + 1);
+            let found = some_of(&options.from, count, picks);
+            let kept = some_of(&found, count.min(*first as usize), picks);
+            let mut answers = vec![Answer::ChooseCards(CardsChoice(found))];
+            if count > *first as usize {
+                answers.push(Answer::ChooseCards(CardsChoice(kept)));
+            }
+            answers
+        }
+        (then, kind) => panic!("{} does not lead to {then:?}", kind.name()),
+    }
+}
+
 /// The answers to the questions of `run`, no more yeses than can be paid for.
 fn answers_of(run: &AsOne, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<Answer> {
+    if let Some(then) = &run.then {
+        return leading_to(then, kind, picks);
+    }
     let mut yeses = run.most_yes.unwrap_or(u32::MAX);
     (0..run.times)
         .map(|_| match kind {
@@ -270,6 +321,10 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
 #[case::life_or_a_sacrifice("Pay or Sacrifice")]
 #[case::a_may_for_each("May Tap")]
 #[case::a_small_choice_for_each("Top or Bottom")]
+#[case::how_much_with_whether("Minds Aglow")]
+#[case::the_targets_x_counts("Curse of the Swine")]
+#[case::a_search_with_two_places("Cultivate")]
+#[case::another_search_with_two_places("Peregrination")]
 fn one_answer_is_the_single_answers(#[case] name: &str) {
     let merged: usize = (0..12u64)
         .map(|seed| {
@@ -284,13 +339,14 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(24))]
     #[test]
     fn any_answer_at_once_reaches_the_states_of_the_single_ones(
-        which in 0usize..10,
+        which in 0usize..13,
         seed in 0u64..1_000,
         bytes in proptest::collection::vec(any::<u8>(), 1..24),
     ) {
         let name = [
             "Forked Bolt", "Fury", "Verdurous Gearhulk", "Magma Opus", "Culling Ritual",
             "Any Combination", "Sylvan Library", "Pay or Sacrifice", "May Tap", "Top or Bottom",
+            "Minds Aglow", "Curse of the Swine", "Cultivate",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -436,6 +492,100 @@ fn shares_that_do_not_divide_the_amount_are_refused(
         engine.apply(Answer::ChooseTargets(TargetChoice::Shares(twice))),
         Err(EngineError::Illegal(IllegalAnswer::Duplicate("target")))
     );
+}
+
+/// Pairs of answers whose second does not answer what the first leads to.
+fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
+    let run = engine.as_one().unwrap();
+    let yes = |yes| Answer::YesNo(YesNoChoice(yes));
+    let number = |n| Answer::ChooseNumber(NumberChoice::Number(n));
+    let targets =
+        |targets: &[Target]| Answer::ChooseTargets(TargetChoice::Targets(targets.to_vec()));
+    let cards = |cards: &[_]| Answer::ChooseCards(CardsChoice(cards.to_vec()));
+    match (*run.then.unwrap(), &engine.decision().unwrap().kind) {
+        (Then::Number(options), _) => vec![
+            vec![yes(false), number(options.min)],
+            vec![yes(true), number(options.max.unwrap() + 1)],
+            vec![yes(true), yes(true)],
+            vec![yes(true), number(1), number(1)],
+        ],
+        (Then::Targets(options), _) => vec![
+            vec![number(2), targets(&options.legal[..1])],
+            vec![number(1), targets(&options.legal[..2])],
+            vec![number(2), targets(&[options.legal[0]; 2])],
+            vec![number(1), targets(&[Target::Player(pid(0))])],
+        ],
+        (Then::Split(_), DecisionKind::ChooseCards(options)) => vec![
+            vec![cards(&options.from[..1]), cards(&options.from[..1])],
+            vec![cards(&options.from[..2]), cards(&options.from[..2])],
+            vec![cards(&options.from[..2]), cards(&options.from[2..3])],
+            vec![cards(&options.from[..2]), cards(&[])],
+        ],
+        (then, _) => panic!("{name} leads to {then:?}"),
+    }
+}
+
+#[rstest]
+#[case("Minds Aglow")]
+#[case("Curse of the Swine")]
+#[case("Cultivate")]
+fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] name: &str) {
+    let mut engine = at_question(name, |engine| engine.as_one().is_some());
+    let (hash, log) = (engine.state_hash(), engine.events().len());
+    for answers in led_astray(name, &engine) {
+        let refused = engine.apply(Answer::AsOne(answers.clone()));
+        assert!(
+            matches!(refused, Err(EngineError::Illegal(_))),
+            "{answers:?}: {refused:?}"
+        );
+        assert_eq!((engine.state_hash(), engine.events().len()), (hash, log));
+    }
+}
+
+#[test]
+fn x_is_announced_before_the_targets_it_counts_and_each_can_be_asked_again() {
+    let mut engine = at_question("Curse of the Swine", |engine| engine.as_one().is_some());
+    let Some(Then::Targets(options)) = engine.as_one().and_then(|run| run.then.map(|then| *then))
+    else {
+        panic!("the targets come with X");
+    };
+    assert_eq!((options.min, options.max), (0, 5), "every creature");
+    let chosen = options.legal[..2].to_vec();
+    engine
+        .apply(Answer::AsOne(vec![
+            Answer::ChooseNumber(NumberChoice::Number(2)),
+            Answer::ChooseTargets(TargetChoice::Targets(chosen.clone())),
+        ]))
+        .unwrap();
+    let steps = engine.announced_steps(pid(0));
+    let chose: Vec<_> = steps.iter().map(|step| step.chose.clone()).collect();
+    assert_eq!(chose, [StepChoice::X(2), StepChoice::Targets(chosen)]);
+    engine.apply(Answer::Back(steps[0].back.unwrap())).unwrap();
+    assert!(
+        engine.as_one().is_some(),
+        "X and its targets are asked again"
+    );
+}
+
+#[rstest]
+#[case::nothing_to_pay_with(1, false)]
+#[case::one_mana(2, true)]
+fn how_much_is_asked_only_where_there_is_a_choice(#[case] islands: usize, #[case] asked: bool) {
+    let mut engine = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .hand(0, [card("Minds Aglow").unwrap()])
+        .battlefield(0, (0..islands).map(|_| ready(card("Island").unwrap())))
+        .library(0, (0..9).map(|_| forest()))
+        .library(1, (0..9).map(|_| forest()))
+        .build()
+        .unwrap();
+    let mut bot = RandomBot::new(3, 0).favouring("Minds Aglow");
+    while !asks_a_choice(&engine) {
+        let decision = engine.decision().unwrap().clone();
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    }
+    assert_eq!(engine.as_one().is_some(), asked);
 }
 
 /// A creature with this toughness, indestructible when `lasting`.

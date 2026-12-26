@@ -7,6 +7,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 
@@ -114,7 +115,7 @@ pub(super) fn named_draws(ability: &Ability, texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter(|text| attack && text.contains(", draw "))
-        .map(|text| text.replacen(", draw ", ", you draw ", 1))
+        .map(|text| text.swap_once(", draw ", ", you draw "))
         .collect()
 }
 

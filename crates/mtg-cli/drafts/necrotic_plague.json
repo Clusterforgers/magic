@@ -40,7 +40,7 @@
                     "what": {
                       "Object": [
                         { "Type": "Creature" },
-                        { "Not": { "ControlledBy": { "ControllerOf": "Triggering" } } }
+                        { "ControlledBy": { "OpponentsOf": { "ControllerOf": "Triggering" } } }
                       ]
                     }
                   }
@@ -51,7 +51,7 @@
               {
                 "Move": {
                   "what": "This",
-                  "to": { "BattlefieldAttached": { "to": { "Target": 0 } } }
+                  "to": { "BattlefieldAttached": { "to": { "Target": 0 }, "under": "You" } }
                 }
               }
             ]

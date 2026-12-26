@@ -8,7 +8,8 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { teamColour, teamLabel } from '@/lib/teams'
 import { tableWarning } from '@/features/decks/legality'
 import { cn } from '@/lib/utils'
-import { deckWords } from './deckWords'
+import type { GameFormat } from '@/lib/houseRules'
+import { seatDeckWords } from './deckWords'
 import { seatState } from './lobbyModel'
 import type { LobbyRow, SeatState } from './lobbyModel'
 
@@ -26,6 +27,8 @@ const STATES: Record<SeatState, Words> = {
 
 interface LobbySeatRowProps {
   row: LobbyRow
+  /** The table's format; a deck of the same one does not repeat it. */
+  format: GameFormat
   /** The username of the account sitting at the seat, when the signed-in user's list says so. */
   account: string | null
   /** This seat made the game. */
@@ -55,7 +58,7 @@ interface LobbySeatRowProps {
  * this page's own seat, and in words whether the seat is ready, not ready yet or not here. The words carry
  * everything the dot and the icon show. The host's rows of joined players also have a Remove button.
  */
-export function LobbySeatRow({ row, account, host = false, team, remove }: LobbySeatRowProps) {
+export function LobbySeatRow({ row, format, account, host = false, team, remove }: LobbySeatRowProps) {
   const state = seatState(row)
   const { label, Icon, tone } = STATES[state]
   return (
@@ -85,7 +88,7 @@ export function LobbySeatRow({ row, account, host = false, team, remove }: Lobby
         </span>
         <span className="grid min-w-0 gap-1">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="shrink-0 text-muted-foreground">Seat {row.seat + 1}</span>
+            {row.named ? <span className="shrink-0 text-muted-foreground">Seat {row.seat + 1}</span> : null}
             <span data-slot="seat-name" className="min-w-0 font-medium [overflow-wrap:anywhere]">
               {row.name}
             </span>
@@ -114,7 +117,7 @@ export function LobbySeatRow({ row, account, host = false, team, remove }: Lobby
               className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]"
             >
               <span className="sr-only">Deck: </span>
-              {row.deck === null ? 'no deck yet' : deckWords(row.deck)}
+              {row.deck === null ? 'no deck yet' : seatDeckWords(row.deck, format)}
             </span>
           )}
           {/* Everyone sees that a seat's deck breaks the table's rules, as a count; only its owner learns which. */}

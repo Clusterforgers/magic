@@ -301,7 +301,7 @@ const MILLED: &str = "Whenever this creature deals combat damage to a player, yo
 
 fn milled(kind: &str, tapped: bool) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"DealsDamage":{{"source":["This"],"to":"EachPlayer","combat":true}}}},"effects":[{{"May":{{"effects":[{{"Mill":{{"count":"Triggering","as":"milled"}}}},{{"Choose":{{"from":{{"Each":[{{"In":"Graveyard"}},{{"Is":{{"Bound":"milled"}}}},{{"Type":"{kind}"}}]}},"count":{{"min":0,"max":null}},"as":"lands"}}}},{{"Move":{{"what":{{"Bound":"lands"}},"to":{{"Battlefield":{{"tapped":{tapped}}}}}}}}}]}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"DealsDamage":{{"source":["This"],"to":"EachPlayer","combat":true}}}},"effects":[{{"May":{{"effects":[{{"Mill":{{"count":"Triggering","as":"milled"}}}},{{"Choose":{{"from":{{"Each":[{{"AnyOf":[{{"In":"Graveyard"}},{{"In":"Exile"}}]}},{{"Is":{{"Bound":"milled"}}}},{{"Type":"{kind}"}}]}},"count":{{"min":0,"max":null}},"as":"lands"}}}},{{"Move":{{"what":{{"Bound":"lands"}},"to":{{"Battlefield":{{"tapped":{tapped}}}}}}}}}]}}}}]}}}}"#
     )
 }
 

@@ -1,0 +1,347 @@
+=== Phyrexian Furnace: the bottom card of the graveyard
+players 2
+bf 0 Phyrexian Furnace
+gy 1 Shock; Grizzly Bears; Hill Giant
+do
+act Phyrexian Furnace > p1
+settle
+size gy 1 2
+=== Expose the Culprit: a cloaked creature has ward and turns up for its mana cost
+players 2
+bf 0 Mountain*2; Faerie Snoop; Island*3; Swamp*3
+hand 0 Expose the Culprit
+do
+cast Expose the Culprit
+mode 1
+settle
+cards Faerie Snoop
+settle
+pt ?Faerie Snoop 2/2
+faceup Faerie Snoop
+opt 1
+settle
+pt Faerie Snoop 1/4
+=== Blood of the Martyr: the damage may stay
+players 2
+bf 0 Plains*3; Serra Angel; Mountain
+hand 0 Blood of the Martyr; Shock
+do
+cast Blood of the Martyr
+settle
+cast Shock > Serra Angel
+settle
+n
+settle
+life 0 20
+damaged Serra Angel 2
+=== Nahiri's Wrath: the mana values add up
+players 2
+bf 0 Mountain*3
+bf 1 Serra Angel
+hand 0 Nahiri's Wrath; Grizzly Bears; Hill Giant
+do
+cast Nahiri's Wrath
+num 2
+target Serra Angel
+settle
+zone gy 1 Serra Angel
+=== Vengeful Strangler: the enchanted creature itself is sacrificed
+players 2
+at 4 1 Main1
+bf 0 Vengeful Strangler // Strangling Grasp; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+do
+pass
+cast Shock > Vengeful Strangler
+settle
+target Grizzly Bears
+settle
+until 5.Upkeep
+settle
+life 1 19
+zone gy 1 Grizzly Bears
+=== Clockwork Hydra: gone before the trigger resolves, no damage
+players 2
+bf 0 Clockwork Hydra !p4; Mountain*4
+hand 0 Shock; Lightning Bolt
+do
+until Att
+attack Clockwork Hydra>1
+target p1
+cast Shock > Clockwork Hydra
+resolve
+cast Lightning Bolt > Clockwork Hydra
+resolve
+settle
+zone gy 0 Clockwork Hydra; Lightning Bolt; Shock
+life 1 20
+=== Cathedral Membrane: the attacker it blocked is dealt 6
+players 2
+at 4 1 Main1
+bf 0 Cathedral Membrane
+bf 1 Craw Wurm
+do
+until Att
+attack Craw Wurm>0
+until Blk
+block Cathedral Membrane>Craw Wurm
+until Main2
+settle
+zone gy 0 Cathedral Membrane
+zone gy 1 Craw Wurm
+=== Emrakul's Evangel: counts itself and the others
+players 2
+bf 0 Emrakul's Evangel; Grizzly Bears; Hill Giant
+do
+act Emrakul's Evangel
+num 2
+settle
+count 0 Eldrazi Horror 3
+=== Nascent Metamorph: a copy of the card found
+players 2
+bf 0 Nascent Metamorph
+lib 1 Forest; Craw Wurm; Forest*2
+do
+until Att
+attack Nascent Metamorph>1
+target p1
+resolve
+pt Craw Wurm 6/4
+size lib 1 4
+=== Melira: one poison counter
+players 2
+bf 0 Melira, the Living Cure
+bf 1 Glistener Elf
+at 4 1 Main1
+do
+until Att
+attack Glistener Elf>0
+settle
+until 5.Main1
+counters 0 poison 1
+=== Veiled Ascension: a cloaked creature enters with a flying counter
+players 2
+bf 0 Veiled Ascension
+at 4 1 Main1
+lib 0 Grizzly Bears; Forest*4
+do
+until 5.Upkeep
+settle
+y
+settle
+on ?Grizzly Bears flying 1
+=== April O'Neil: the types of the spells cast
+players 2
+bf 0 April O'Neil, Hacktivist; Mountain; Forest*2; Island
+hand 0 Shock; Grizzly Bears
+lib 0 Forest*6
+do
+cast Shock > p1
+settle
+cast Grizzly Bears
+settle
+until 1.End
+settle
+size hand 0 2
+=== Parnesse: a permanent becomes the target
+players 2
+bf 0 Parnesse, the Subtle Brush
+bf 1 Mountain
+at 4 1 Main1
+hand 1 Shock
+do
+cast Shock > Parnesse, the Subtle Brush
+settle
+ask yes-no 1
+n
+settle
+zone gy 1 Shock
+damaged Parnesse, the Subtle Brush 0
+=== Parnesse: the opponent copies as well
+players 2
+bf 0 Parnesse, the Subtle Brush; Island*2; Mountain*3
+hand 0 Shock; Twincast
+do
+cast Shock > p1
+cast Twincast > stack:Shock
+=== Counterlash: a creature spell answered with a creature
+players 2
+at 4 1 Main1
+bf 0 Island*6
+bf 1 Forest*2
+hand 0 Counterlash; Craw Wurm; Shock
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+pass
+cast Counterlash > stack:Grizzly Bears
+settle
+y
+settle
+count 0 Craw Wurm 1
+=== Bloodbond March: the spell was countered before
+players 2
+bf 0 Bloodbond March; Forest*2
+bf 1 Island*2
+gy 0 Grizzly Bears
+gy 1 Grizzly Bears
+hand 0 Grizzly Bears
+hand 1 Counterspell
+do
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+count 1 Grizzly Bears 1
+=== Blinding Powder: the Equipment is unattached
+players 2
+at 4 1 Main1
+bf 0 Grizzly Bears; Blinding Powder !a0.0
+bf 1 Hill Giant
+do
+until Att
+attack Hill Giant>0
+until Blk
+block Grizzly Bears>Hill Giant
+pass
+act Grizzly Bears
+settle
+damaged Grizzly Bears 0
+=== Nemesis Phoenix: two opponents attacked
+players 3
+bf 0 Grizzly Bears; Hill Giant; Mountain*3
+gy 0 Nemesis Phoenix
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>2
+act gy:Nemesis Phoenix
+settle
+ask choose-option 0
+=== Nemesis Phoenix: one opponent attacked
+players 3
+bf 0 Grizzly Bears; Hill Giant; Mountain*3
+gy 0 Nemesis Phoenix
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+cannot gy:Nemesis Phoenix
+=== Undiscovered Paradise: back in hand as you untap
+players 2
+bf 0 Undiscovered Paradise; Grizzly Bears
+do
+mana Undiscovered Paradise
+until 7.Upkeep
+zone hand 0 Forest; Forest; Undiscovered Paradise
+=== Debt of Loyalty: the creature regenerates this way
+players 2
+bf 0 Plains*3; Swamp*3
+bf 1 Grizzly Bears
+hand 0 Debt of Loyalty; Murder
+do
+cast Debt of Loyalty > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Secret Invasion: the enchanted creature is a copy
+players 2
+bf 0 Island*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Secret Invasion
+do
+cast Secret Invasion > Grizzly Bears
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+=== Conundrum Sphinx: names first, then the cards
+players 2
+bf 0 Conundrum Sphinx
+lib 0 Forest; Island*3
+lib 1 Swamp; Island*3
+do
+until Att
+attack Conundrum Sphinx>1
+settle
+name Forest
+name Swamp
+settle
+zone hand 0 Forest
+zone hand 1 Swamp
+=== Ashling the Pilgrim: gone before the third ability resolves
+players 2
+bf 0 Ashling the Pilgrim; Mountain*7
+bf 1 Grizzly Bears
+hand 0 Lightning Bolt
+do
+act Ashling the Pilgrim
+settle
+act Ashling the Pilgrim
+settle
+act Ashling the Pilgrim
+cast Lightning Bolt > Ashling the Pilgrim
+settle
+zone gy 0 Ashling the Pilgrim; Lightning Bolt
+life 1 20
+count 1 Grizzly Bears 1
+=== Lightning Coils: gone before the trigger resolves
+players 2
+at 4 1 Main1
+bf 0 Lightning Coils !c5; Plains*2
+hand 0 Disenchant
+do
+until 5.Upkeep
+cast Disenchant > Lightning Coils
+settle
+count 0 Elemental 0
+=== Skyway Robber: one of the cards exiled for the escape is cast
+players 2
+bf 0 Island*4
+gy 0 Skyway Robber; Shock*2; Forest*3
+do
+cast gy:Skyway Robber
+settle
+until 7.Att
+attack Skyway Robber>1
+until Dmg
+resolve
+cards Shock~2
+target p1
+settle
+life 1 15
+=== Blood of the Martyr: a yes sends the damage to its controller
+players 2
+bf 0 Plains*3; Serra Angel; Mountain
+hand 0 Blood of the Martyr; Shock
+do
+cast Blood of the Martyr
+settle
+cast Shock > Serra Angel
+settle
+y
+settle
+life 0 18
+damaged Serra Angel 0
+=== Noosegraf Mob: gone before the first of its triggers resolves, one Zombie
+players 2
+bf 0 Noosegraf Mob !p5; Mountain*4; Swamp*3
+hand 0 Shock; Murder
+do
+cast Shock > p1
+cast Murder > Noosegraf Mob
+settle
+count 0 Zombie 1
+=== Dawn of a New Age: gone before the trigger resolves, no card and no life
+players 2
+bf 0 Grizzly Bears; Plains*4
+hand 0 Dawn of a New Age; Disenchant
+do
+cast Dawn of a New Age
+settle
+until End
+cast Disenchant > Dawn of a New Age
+settle
+size hand 0 0
+life 0 20

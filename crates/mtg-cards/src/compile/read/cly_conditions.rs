@@ -336,7 +336,7 @@ impl Script<'_> {
     }
 
     /// So many of a group: "two or more creatures", "a creature", "no creatures"; with whether they are several.
-    fn so_many_of(
+    pub(super) fn so_many_of(
         &self,
         op: &str,
         number: i64,

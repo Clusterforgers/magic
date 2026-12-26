@@ -124,6 +124,7 @@ impl World {
         Help {
             convoke: &self.creatures,
             improvise: &[],
+            improvise_most: None,
             delve: &self.graveyard,
         }
     }
@@ -332,6 +333,7 @@ fn a_creature_pays_only_for_a_colour_it_is(
     let help = Help {
         convoke: &creatures,
         improvise: &[],
+        improvise_most: None,
         delve: &[],
     };
     let pool = ManaPool::default();

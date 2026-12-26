@@ -1,6 +1,6 @@
 /** Pieces the stats pages share: the awards of a game, the records, a pair's bars and a style's scale. */
 import { Link } from '@tanstack/react-router'
-import { ChevronRightIcon, MedalIcon } from 'lucide-react'
+import { ChevronRightIcon, CirclePlayIcon, MedalIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { timeSince } from '@/lib/timeSince'
@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import type { StatsRecord, StyleValue } from '@/protocol/generated'
 import type { Award } from './awards'
 import { placeText, sideOf, STYLES, sureText } from './styles'
-import { isKnownRecord, RECORDS, recordText } from './words'
+import { isKnownRecord, momentOf, RECORDS, recordText } from './words'
 
 /** The awards of one game, each with who got it and what for. */
 export function AwardList({
@@ -38,7 +38,7 @@ export function AwardList({
 /** Records shown before the rest is asked for. */
 export const RECORDS_FIRST = 6
 
-/** The records of the circle, each a link to the replay of its game; past the first few they wait behind a button. */
+/** The records of the circle, each a link to the replay of its game, at the moment it was made where a moment tells of it; past the first few they wait behind a button. */
 export function RecordList({ records, now }: { records: readonly StatsRecord[]; now: number }) {
   const [all, setAll] = useState(false)
   const known = records.filter(isKnownRecord)
@@ -50,6 +50,7 @@ export function RecordList({ records, now }: { records: readonly StatsRecord[]; 
             <Link
               to="/replay/$gameId"
               params={{ gameId: record.game }}
+              search={momentOf(record)}
               className="flex h-full items-center gap-3 px-4 py-2 text-sm hover:bg-accent focus-visible:-outline-offset-2"
             >
               <span className="grid min-w-0 flex-1">
@@ -59,9 +60,15 @@ export function RecordList({ records, now }: { records: readonly StatsRecord[]; 
                   {RECORDS[record.key].table === true ? 'The whole table' : record.holder}
                   <span className="text-muted-foreground">, {timeSince(record.date, now)}</span>
                 </span>
-                <span className="sr-only">Watch the replay</span>
+                <span className="sr-only">
+                  {momentOf(record).moment === undefined ? 'Watch the replay' : 'Watch the moment'}
+                </span>
               </span>
-              <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+              {momentOf(record).moment === undefined ? (
+                <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+              ) : (
+                <CirclePlayIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+              )}
             </Link>
           </li>
         ))}

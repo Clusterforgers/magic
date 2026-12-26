@@ -23,7 +23,9 @@ min_blockers?: Array<[ObjectId, number]>,
 max_blockers?: Array<[ObjectId, number]>, 
 /**
  * The creatures among `blockers` that a rule requires to block (CR 509.1c); the declaration names each of them,
- * together with the creatures an attacker that needs several blockers must have. Left out while there are none.
+ * together with the creatures an attacker that needs several blockers must have. A creature listed several times must
+ * block that many attackers if able ("blocks each attacking creature this turn if able"). Left out while there are
+ * none.
  */
 required?: Array<ObjectId>, 
 /**

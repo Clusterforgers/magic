@@ -7,10 +7,10 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import { usePlay } from '@/features/game/gameContext'
 import { stackStopsOf } from '@/play/stackStops'
 import { canSetStops } from '../selectors'
+import { STOPS_BAR } from '../later'
 import { paceMarks, stopsButtonName } from './stopModel'
 import type { PaceMark } from './stopModel'
 import { PASS_TURN } from './PassTurnToggle'
-import { StopsBar } from './StopsBar'
 import { useFullControlKeys } from './useFullControlKeys'
 
 const MARK_ICON: Record<PaceMark, typeof Gamepad2> = {
@@ -89,7 +89,7 @@ export const StopsDock = memo(function StopsDock({ compact = false }: { compact?
         className="w-[21rem] max-w-[calc(100vw-1rem)] gap-0 p-0"
       >
         <PopoverTitle className="sr-only">Stops and Full Control</PopoverTitle>
-        <StopsBar />
+        <STOPS_BAR.Part />
       </PopoverContent>
     </Popover>
   )

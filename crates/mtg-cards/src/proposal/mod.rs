@@ -7,8 +7,13 @@
 
 mod blame;
 mod blocks;
+mod clread18_joined;
 mod complete;
+mod czb_apart;
+mod czd_memory;
+mod czd_own_name;
 mod e15c_beheld;
+mod lately;
 mod merge;
 pub(crate) mod pairing;
 pub mod partial;
@@ -17,6 +22,7 @@ mod render;
 mod repair;
 mod ri23_skipped;
 mod rmt0_cleave;
+mod slips;
 mod un34_sheet_pairs;
 
 pub use merge::{MergeRefusal, merge, refusal};
@@ -27,6 +33,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
+use crate::ability::Ability;
 use crate::card::{Card, Span};
 use crate::compile::{Clause, ClauseKind, compile};
 use crate::load::{Library, LoadError, slug};
@@ -171,6 +178,34 @@ pub fn differing(rules: &Card, printed: &PrintedCard) -> Vec<ClauseReport> {
         .collect()
 }
 
+/// The abilities that stand together for a clause that joins static abilities, each written as its own part of it.
+#[must_use]
+pub fn joined_abilities<'a>(rules: &'a Card, printed: &PrintedCard) -> Vec<&'a Ability> {
+    let clauses = compile(printed).clauses;
+    let paired = pairing::pair_card(rules, &clauses, printed);
+    let mut found = Vec::new();
+    for clause in &paired.clauses {
+        if !matches!(clause.state, ClauseState::Reads { .. })
+            || clread18_joined::joined_parts(&clause.text).is_empty()
+        {
+            continue;
+        }
+        let (Some(places), Some(face)) =
+            (paired.places.get(clause.face), rules.faces.get(clause.face))
+        else {
+            continue;
+        };
+        let of_clause: Vec<&Ability> = (places.iter().zip(&face.abilities))
+            .filter(|(place, _)| **place == Some(clause.span.start))
+            .map(|(_, ability)| ability)
+            .collect();
+        if of_clause.len() > 1 {
+            found.extend(of_clause);
+        }
+    }
+    found
+}
+
 /// Checks the JSON of a proposed rules file against an imported card.
 ///
 /// The file may leave out what the card gives: the oracle id, the names, the status and the
@@ -257,6 +292,7 @@ fn judge(
     let skipped = ri23_skipped::ri23_skipped(&proposed, &paired.clauses, caps, &file);
     let card = complete::finish(proposed, &paired, printed);
     report.problems = hand_written.check_generated(&card, printed, names);
+    report.problems.extend(czd_memory::unwritten(&card, &file));
     if report.problems.is_empty() {
         report.problems = skipped;
     }

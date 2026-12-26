@@ -7,9 +7,11 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
+use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaCost;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
@@ -18,7 +20,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, PresetPermanent};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::choices::{keep, least_useful};
-use mtg_testkit::brain::{Level, SeatBrain, Seen, brain};
+use mtg_testkit::brain::{Horizon, Level, Search, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::cards::{creature, forest, free_creature, keyworded, mountain};
 use mtg_testkit::corpus::card;
@@ -213,6 +215,47 @@ fn removal_goes_at_the_biggest_threat(#[values(Level::Normal, Level::Hard)] leve
     play_out(&mut engine, &mut brain, 0, 40);
     assert!(died(&engine, "Big"));
     assert!(!died(&engine, "Small"));
+}
+
+/// "Destroy up to three target creatures" is worth three creatures in a game played out in a bot's head, and a search
+/// does not trade the three for one.
+#[rstest]
+fn several_targets_are_taken_together(
+    #[values(Level::Normal, Level::Hard)] level: Level,
+    #[values(1, 2, 3, 4)] seed: u64,
+) {
+    let rules = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]},"bounds":{"min":0,"max":3}}],"effects":[{"Destroy":{"what":{"Target":0}}}]}}"#;
+    let purge = CardDefinition::new("Purge")
+        .with_type(CardType::Sorcery)
+        .with_mana_cost(ManaCost::parse("{0}").unwrap())
+        .with_rules(serde_json::from_str(rules).unwrap());
+    let table = Scenario::new(2)
+        .at(3, 0, Step::Main1)
+        .hand(0, [Arc::new(purge)])
+        .battlefield(
+            1,
+            bodies("Theirs", &[(1, 1, NONE), (3, 3, NONE), (2, 2, NONE)]),
+        )
+        .build()
+        .unwrap();
+    let DecisionKind::Priority(options) = &table.decision().unwrap().kind else {
+        panic!("{:?}", table.decision());
+    };
+    let cast = Answer::Priority(PriorityAction::CastSpell(options.castable[0]));
+    let settings = match level {
+        Level::Hard => Settings::HARD,
+        _ => Settings::NORMAL,
+    };
+    let (_, after) = Search::new(pid(0), settings.untimed(), seed)
+        .play_out(table.clone(), cast.clone(), Horizon::Settle)
+        .unwrap();
+    assert_eq!(creatures_of(&after, 1), []);
+    let mut asked = table;
+    let decision = asked.decision().cloned().unwrap();
+    apply_answer(&mut asked, &decision, cast).unwrap();
+    let mut brain = brain(level, seed, pid(0), false);
+    play_out(&mut asked, &mut brain, 0, 40);
+    assert_eq!(creatures_of(&asked, 1), []);
 }
 
 #[rstest]

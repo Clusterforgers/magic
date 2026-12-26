@@ -47,12 +47,9 @@ impl Scope<'_> {
             Pred::Foretold => {
                 seen.zone == Zone::Exile && matches!(face_down, Some(FaceDown::Foretold { .. }))
             }
-            Pred::HasName => {
-                face_down.is_none()
-                    && seen.card.is_some_and(|card| {
-                        !seen.chars.name_for(&card.card().name).trim().is_empty()
-                    })
-            }
+            Pred::HasName => seen
+                .face_up()
+                .is_some_and(|card| !seen.chars.name_for(&card.name).trim().is_empty()),
             _ => false,
         }
     }

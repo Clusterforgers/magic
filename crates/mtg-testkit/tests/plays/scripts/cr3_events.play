@@ -1,0 +1,293 @@
+// Worked examples of the rules, chapter 7, on events, devotion and the actions of players.
+=== 700.1: blocked by two creatures is one event for "becomes blocked"
+players 2
+bf 0 Chambered Nautilus
+bf 1 Grizzly Bears; Runeclaw Bear
+do
+until Att
+attack Chambered Nautilus>1
+until Blk
+block Grizzly Bears>Chambered Nautilus; Runeclaw Bear>Chambered Nautilus
+stack 1
+=== 700.1: and two events for "becomes blocked by a creature"
+players 2
+bf 0 Cave Tiger
+bf 1 Grizzly Bears; Runeclaw Bear
+do
+until Att
+attack Cave Tiger>1
+until Blk
+block Grizzly Bears>Cave Tiger; Runeclaw Bear>Cave Tiger
+settle
+pt Cave Tiger 4/4
+event AbilityTriggered
+=== 700.3c: cards parted into piles stay in the library until a pile is moved
+players 2
+bf 0 Island*4
+hand 0 Fact or Fiction
+lib 0 Forest; Shock; Memnite; Swamp; Grizzly Bears; Plains*3
+do
+cast Fact or Fiction
+settle
+size lib 0 8
+ask choose-cards 1
+cards Forest; Shock
+size lib 0 8
+size gy 0 0
+=== 700.5a: devotion with the one an effect adds makes the God a creature
+players 2
+bf 0 Purphoros, God of the Forge; Altar of the Pantheon; Boggart Ram-Gang
+do
+is Purphoros, God of the Forge Creature
+pt Purphoros, God of the Forge 6/5
+=== 700.5a: without it the God is none
+players 2
+bf 0 Purphoros, God of the Forge; Boggart Ram-Gang
+do
+isnt Purphoros, God of the Forge Creature
+=== 700.7: the creature is destroyed at the end step though it is none then
+players 2
+bf 0 Stone Giant; Grizzly Bears; Soul Sculptor; Plains*2
+do
+act Stone Giant > Grizzly Bears
+settle
+act Soul Sculptor > Grizzly Bears
+settle
+isnt Grizzly Bears Creature
+until End
+settle
+zone gy 0 Grizzly Bears
+=== 700.14: two mana, then three: the fourth is spent
+players 2
+bf 0 Forest*2; Island*3
+hand 0 Bark-Knuckle Boxer; Divination
+do
+cast Bark-Knuckle Boxer
+settle
+isnt Bark-Knuckle Boxer Indestructible
+cast Divination
+stack 2
+settle
+is Bark-Knuckle Boxer Indestructible
+=== 700.14: once past the fourth it does not trigger again
+players 2
+bf 0 Forest*2; Island*6; Bark-Knuckle Boxer
+hand 0 Divination*2; Titanic Growth
+do
+cast Divination
+stack 1
+settle
+cast Divination
+stack 2
+settle
+cast Titanic Growth > Bark-Knuckle Boxer
+stack 1
+=== 701.12a: an exchange with one of the two gone changes nothing
+players 2
+bf 0 Island*5; Grizzly Bears
+bf 1 Craw Wurm; Swamp*4
+hand 0 Switcheroo
+hand 1 Murder
+do
+cast Switcheroo > Grizzly Bears; Craw Wurm
+pass
+cast Murder > Grizzly Bears
+settle
+count 1 Craw Wurm 1
+zone gy 0 Grizzly Bears; Switcheroo
+=== 701.20c: a card already revealed is revealed for a cost
+players 2
+bf 0 Island*2
+bf 1 Telepathy
+hand 0 Silvergill Adept; Cosi's Trickster
+lib 0 Forest*5
+do
+cast Silvergill Adept
+settle
+size hand 0 2
+=== 701.23f: a search of four cards is a search, and the whole library is shuffled
+players 2
+bf 0 Aven Mindcensor; Psychogenic Probe; Mountain; Ob Nixilis, Unshackled
+bf 1 Veteran Explorer; Memnite; Grizzly Bears
+lib 1 Shock; Forest; Shock; Shock; Swamp; Shock*5
+lib 0 Shock*5
+hand 0 Shock
+do
+cast Shock > Veteran Explorer
+settle
+y
+y
+cards Forest
+settle
+life 1 18
+ask choose-cards 1
+cards Memnite
+settle
+life 1 8
+count 1 Memnite 0
+=== 701.24c: a card that is gone from the graveyard still has the library shuffled
+players 2
+bf 0 Guile; Psychogenic Probe; Swamp*3; Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > Guile
+resolve
+stack 1
+act Tormod's Crypt > p0
+settle
+zone exile Guile; Murder; Tormod's Crypt
+life 0 18
+=== 701.24c: a spell exiled by flashback has its owner's library shuffled
+players 2
+bf 0 Psychogenic Probe; Mountain*2; Swamp*3; Grizzly Bears
+gy 0 Black Sun's Zenith
+hand 0 Recoup
+do
+cast Recoup > gy:Black Sun's Zenith
+settle
+cast gy:Black Sun's Zenith
+num 1
+settle
+zone exile Black Sun's Zenith
+life 0 18
+pt Grizzly Bears 1/1
+=== 701.24d: no card chosen, and the library is shuffled
+players 2
+bf 0 Psychogenic Probe; Forest*3
+gy 1 Shock
+hand 0 Loaming Shaman
+do
+cast Loaming Shaman
+settle
+target p1 | -
+settle
+life 1 18
+zone gy 1 Shock
+=== 701.24g: one card shuffled in and one on top at once: the one on top is there
+players 2
+seed 3
+bf 0 Darksteel Colossus; Gravebane Zombie; Swamp*5; Psychogenic Probe
+hand 0 Living Death
+lib 0 Forest*30
+do
+cast Living Death
+settle
+size lib 0 32
+size gy 0 1
+life 0 18
+until 3.Draw
+size hand 0 1
+zone hand 0 Gravebane Zombie
+=== 701.27d: a Clone of a back face does not turn over
+players 2
+at 4 0 Untap
+bf 0 Instigator Gang // Wildblood Pack; Island*4; Plains*2
+hand 0 Clone; Waxing Moon
+do
+settle
+is Wildblood Pack Trample
+until Main1
+cast Clone
+settle
+cards Wildblood Pack
+settle
+count 0 Wildblood Pack 2
+=== 701.27d: a two-faced card that is a copy of a plain one turns over and stays the copy
+players 2
+bf 0 Kruin Outlaw // Terror of Kruin Pass; Elite Vanguard; Forest*3; Island*2
+hand 0 Cytoshape; Moonmist
+do
+cast Cytoshape > Kruin Outlaw
+settle
+cards Elite Vanguard
+settle
+count 0 Elite Vanguard 2
+cast Moonmist
+settle
+count 0 Elite Vanguard 2
+until 2.Upkeep
+count 0 Terror of Kruin Pass 1
+count 0 Elite Vanguard 1
+=== 701.67b: six help with the waterbend cost
+players 2
+bf 0 Island*3; Memnite*6
+gy 0 Shock*3
+hand 0 Spirit Water Revival
+lib 0 Forest*7
+do
+cast Spirit Water Revival
+costs 0
+tapped Memnite~6
+settle
+size hand 0 7
+size gy 0 0
+=== 701.67b: none helps with the mana cost of the spell
+players 2
+bf 0 Island*2; Memnite*8
+hand 0 Spirit Water Revival
+do
+refuse cast Spirit Water Revival
+=== 701.67b: a land and five creatures pay the waterbend cost
+players 2
+bf 0 Island*4; Memnite*5
+hand 0 Spirit Water Revival
+do
+cast Spirit Water Revival
+costs 0
+taps 0 4
+tapped Memnite~5
+=== 701.67b: without enough for the waterbend cost it is not asked
+players 2
+bf 0 Island*3; Memnite*5
+hand 0 Spirit Water Revival
+do
+cast Spirit Water Revival
+taps 0 3
+settle
+size hand 0 2
+=== 701.67b: a waterbend cost of X is no help with the mana cost
+players 2
+bf 0 Swamp*2; Memnite*4
+hand 0 Foggy Swamp Visions
+do
+refuse cast Foggy Swamp Visions
+cannot Foggy Swamp Visions
+=== 701.67b: the creatures and artifacts, itself too, pay the waterbend cost of an ability that costs more
+players 2
+bf 0 Geyser Leaper; Island*2; Memnite*6
+bf 1 Suppression Field
+do
+act Geyser Leaper
+taps 0 2
+tapped Memnite~3
+untapped Memnite~4
+=== 701.67b: nothing helps with what is added to the cost of an ability
+players 2
+bf 0 Geyser Leaper; Island; Memnite*6
+bf 1 Suppression Field
+do
+refuse act Geyser Leaper
+=== 701.27c: a bonus stays on a creature that transforms
+players 2
+bf 0 Delver of Secrets // Insectile Aberration; Forest
+hand 0 Giant Growth
+lib 0 Shock*4
+at 4 1 End
+do
+until 5.Upkeep
+cast Giant Growth > Delver of Secrets
+settle
+y
+settle
+pt Insectile Aberration 6/5
+=== 701.23c: Lobotomy finds nothing in an empty hand, and the library is shuffled
+players 2
+bf 0 Island*2; Swamp*2
+gy 1 Shock
+lib 1 Shock*2; Memnite*2
+hand 0 Lobotomy
+do
+cast Lobotomy > p1
+settle
+zone gy 1 Shock
+size lib 1 4

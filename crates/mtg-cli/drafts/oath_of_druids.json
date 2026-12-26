@@ -18,25 +18,20 @@
                     "what": {
                       "PlayerAmong": {
                         "PlayersWhere": {
-                          "who": "EachPlayer",
+                          "who": { "OpponentsOf": "TriggeringPlayer" },
                           "test": {
-                            "All": [
-                              { "Not": { "Among": "TriggeringPlayer" } },
-                              {
-                                "Compare": {
-                                  "left": {
-                                    "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                                  },
-                                  "op": "Gt",
-                                  "right": {
-                                    "Count": [
-                                      { "Type": "Creature" },
-                                      { "ControlledBy": "TriggeringPlayer" }
-                                    ]
-                                  }
-                                }
+                            "Compare": {
+                              "left": {
+                                "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                              },
+                              "op": "Gt",
+                              "right": {
+                                "Count": [
+                                  { "Type": "Creature" },
+                                  { "ControlledBy": "TriggeringPlayer" }
+                                ]
                               }
-                            ]
+                            }
                           }
                         }
                       }

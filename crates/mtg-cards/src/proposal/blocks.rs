@@ -5,7 +5,7 @@ use super::ClauseState;
 use super::pairing::unmatched;
 use crate::ability::Ability;
 use crate::compile::{
-    BlockPlan, keyword_grant, same_written_text, without_header, written_variants,
+    BlockPlan, clx_says, keyword_grant, same_written_text, without_header, written_variants,
 };
 use crate::modify::Modification;
 use crate::refs::Ref;
@@ -40,6 +40,7 @@ impl Owned<'_> {
                 .written
                 .iter()
                 .any(|text| same_written_text(text, line))
+            || clx_says(&self.bare, line)
     }
 }
 

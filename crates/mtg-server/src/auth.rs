@@ -10,6 +10,7 @@
 //! Accounts live in Postgres, so a server started without a database answers every endpoint here
 //! with 503 `accounts_unavailable` and its games stay guest-only.
 
+use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::{Duration, Instant};
 
@@ -18,16 +19,18 @@ use axum::extract::{ConnectInfo, Request, State};
 use axum::http::header::{RETRY_AFTER, SET_COOKIE};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use mtg_protocol::rest::{AuthErrorCode, Credentials, DeckErrorCode, UserView};
+use mtg_protocol::rest::{AuthErrorCode, Credentials, DeckErrorCode, FeedbackErrorCode, UserView};
 use sqlx::PgPool;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
+use uuid::Uuid;
 
 use crate::accounts::{AccountError, Accounts, User};
 use crate::api::{ApiError, read_credentials};
 use crate::config::{AuthConfig, Registration};
 use crate::cookie;
 use crate::credentials::{Username, check_password, password_rules};
+use crate::feedback::FeedbackRepo;
 use crate::passwords::Passwords;
 use crate::secret::{SessionToken, TokenDigest};
 use crate::server::AppState;
@@ -146,6 +149,36 @@ impl Auth {
                 )
                 .with_header(RETRY_AFTER, HeaderValue::from(seconds))
             })
+    }
+
+    /// Counts a request of `user` to the feedback endpoints against `AttemptLimits::feedback_requests_per_user`, or
+    /// says to wait with 429 `rate_limited` and `Retry-After`.
+    pub(crate) fn admit_feedback(&self, user: UserId) -> Result<(), ApiError> {
+        self.throttle
+            .begin_feedback(Instant::now(), user)
+            .map_err(|blocked| {
+                let seconds = blocked.seconds();
+                ApiError::new(
+                    StatusCode::TOO_MANY_REQUESTS,
+                    FeedbackErrorCode::RateLimited.as_str(),
+                    format!("too many requests; try again in {seconds} seconds"),
+                )
+                .with_header(RETRY_AFTER, HeaderValue::from(seconds))
+            })
+    }
+
+    /// The feedback of the server's database, or the 503 of a server without one.
+    pub(crate) fn feedback(&self) -> Result<FeedbackRepo, ApiError> {
+        Ok(self.accounts()?.feedback())
+    }
+
+    /// The username of every account, for an admin's list.
+    pub(crate) async fn usernames(&self) -> Result<HashMap<Uuid, String>, ApiError> {
+        let listed = self.accounts()?.list_users().await.map_err(unavailable)?;
+        Ok(listed
+            .into_iter()
+            .map(|account| (account.id.uuid(), account.username))
+            .collect())
     }
 
     fn accounts(&self) -> Result<&Accounts, ApiError> {

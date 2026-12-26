@@ -1,11 +1,14 @@
 /** Goal: every prompt of a cast or activation that may still be backed out of (the way to cast it, modes, optional costs, X, targets, a division, cards for a cost, the payment) shows one Cancel button named for a spell or an ability, with the Esc hint, and both the button and Escape send the answer that backs out once; Escape typed into a field outside the prompt, or taken by another control, leaves the cast alone, and a prompt that may not be backed out of has no Cancel. */
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import type { Answer, DecisionKind } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { fixtureOf, renderDecision } from '@/test-utils/combatTable'
 import { DEV_PROMPTS } from '../dev/prompts'
+import { preloadRarePrompts } from './rarePrompts'
+
+beforeAll(preloadRarePrompts)
 
 const fixture = fixtureOf(2)
 

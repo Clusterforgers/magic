@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use crate::common::sides::project_events;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
@@ -13,7 +14,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::events::Event;
 use mtg_engine::state::GameState;
 use mtg_engine::zones::Zone;
-use mtg_protocol::{EventView, StateView, project_events, spectator_viewer};
+use mtg_protocol::{EventView, StateView, spectator_viewer};
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
 

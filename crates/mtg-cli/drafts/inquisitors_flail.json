@@ -20,7 +20,7 @@
             "when": {
               "Damage": {
                 "to": "Attached",
-                "source": [{ "Type": "Creature" }, "Other"],
+                "source": [{ "Type": "Creature" }, { "Not": { "Is": "Attached" } }],
                 "combat": true
               }
             },

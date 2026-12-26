@@ -3,6 +3,7 @@
 //! limit on the spell ([`limited`]), and a limit on the spell is written as the card with those qualities is, in the
 //! wordings that say "spell" ([`texts`]).
 
+use crate::seek::Seek as _;
 use std::cell::Cell;
 
 use serde_json::{Value, json};
@@ -53,7 +54,7 @@ impl Said {
             let after = &text[at..];
             let sentence = after.split_once('.').map_or(after, |(first, _)| first);
             sentence
-                .find("spell")
+                .place_of("spell")
                 .is_some_and(|spell| !sentence[..spell].contains("card"))
         });
         let condition = text.split("if ").skip(1).any(|after| {
@@ -119,7 +120,7 @@ pub(super) fn texts(
             if *name != picked && !twin.contains(&picked) {
                 continue;
             }
-            let Ok(twin) = serde_json::from_str::<Ability>(&twin.replace(&picked, name)) else {
+            let Ok(twin) = serde_json::from_str::<Ability>(&twin.swap_all(&picked, name)) else {
                 continue;
             };
             let wordings = {

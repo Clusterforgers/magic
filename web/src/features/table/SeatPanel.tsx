@@ -4,7 +4,7 @@ import { memo, useContext, useState } from 'react'
 import { BossBarContext } from './campaign/useBossAbilities'
 import type { MouseEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { describeLoss } from '@/features/game/outcome'
+import { describeLoss, lossNote } from '@/features/game/outcome'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ManaPool, ObjectId, PlayerId } from '@/protocol/generated'
@@ -54,7 +54,7 @@ import {
   shownHandOf,
 } from './selectors'
 import { describeMulligan } from './turnText'
-import { useCoarsePointer } from './useCoarsePointer'
+import { useCoarsePointer, useShortPhone } from './useCoarsePointer'
 import { SeatCommander } from './SeatCommander'
 import { PileUses, SeatPiles } from './SeatPiles'
 import { LibraryTopChip } from './LibraryTopChip'
@@ -75,6 +75,8 @@ import { useSeatTeam } from './teamLife'
 import type { SeatTeam } from './teamLife'
 import { BossChip, BossTrack, SpiritMark } from './campaign/CampaignMarks'
 import { WaitingMark } from './WaitingMark'
+import { useWatchable } from './watching/useWatching'
+import { WatchFromButton } from './watching/WatchFromButton'
 import { SeatOut, isOut } from './SeatOut'
 
 interface SeatPanelProps {
@@ -111,9 +113,12 @@ const LONG_NAME = 11
 /** The height of a row of chips: 2 px around a chip for its ring, more under a finger (`POD_ROW.line`). */
 const POD_LINE_H = 'h-7 pointer-coarse:h-9'
 
-/** A phone's window lower than 640 px has a lower pod (`PHONE_SHORT_POD_PX`): rows of 28 px, pressed up to 12 px above. */
+/**
+ * A phone's window lower than 640 px has a lower pod (`PHONE_SHORT_POD_PX`): rows of 28 px. The cards of the hand stand
+ * close under it, so its chips are pressed from above, where the name row then holds no button (`useShortPhone`).
+ */
 const SHORT_PHONE =
-  'max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:gap-0 max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[--hit-shift:4px] max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[&>[data-slot=pod-head]]:h-7 max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[&>[data-slot=pod-head]]:[--hit-shift:-12px] max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[&>[data-slot=pod-figures]]:h-7'
+  'max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:gap-0 max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[--hit-shift:-8px] max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[&>[data-slot=pod-head]]:h-7 max-sm:[@media(max-height:639px)_and_(pointer:coarse)]:[&>[data-slot=pod-figures]]:h-7'
 
 /** The height of a line pod's row of zones, whose chips carry a 28 px picture of the top card. */
 const POD_ZONES_H = 'h-9'
@@ -162,7 +167,8 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
         {shared ? `Team life, shared with ${memberNames(team.mates)}: ` : 'Life '}
       </span>
       {small ? (
-        <span aria-hidden="true" className="text-xs font-medium">
+        // Where the name shares a narrow row with the life the word goes first; the smaller figure still says it.
+        <span aria-hidden="true" className="text-xs font-medium @min-[14rem]:@max-[22rem]:hidden">
           shared
         </span>
       ) : null}
@@ -216,6 +222,8 @@ export const SeatPanel = memo(function SeatPanel({
   const flags = usePlay(
     useShallow((state) => ({
       you: state.seat === seat,
+      // A spectator sits beside the seat and is not its player.
+      yours: state.seat === seat && state.view?.spectator !== true,
       active: isActiveSeat(state, seat),
       // The viewer's own turn: the pod joins the banner in the "your turn" glow.
       cue: state.seat === seat && isYourTurn(state),
@@ -230,7 +238,9 @@ export const SeatPanel = memo(function SeatPanel({
   const team = useSeatTeam(seat)
   const commanderGame = usePlay((state) => state.view?.format.toLowerCase() === 'commander')
   const room = usePodRoom()
+  const watchable = useWatchable(seat)
   const coarse = useCoarsePointer()
+  const short = useShortPhone()
   // Over a boss's side the abilities bar carries the phase track, so the boss's pod leaves it out.
   const barred = useContext(BossBarContext)
   if (player === undefined) return null
@@ -259,7 +269,7 @@ export const SeatPanel = memo(function SeatPanel({
   const marks = {
     ...coach,
     'aria-label': [
-      flags.you ? `${owner} (you)` : owner,
+      flags.yours ? `${owner} (you)` : owner,
       player.boss ? ', boss' : '',
       player.spirit ? ', Spirit' : '',
     ].join(''),
@@ -300,7 +310,8 @@ export const SeatPanel = memo(function SeatPanel({
       {player.boss && !barred ? <BossTrack boss={player.boss} /> : null}
       {player.lost === null ? null : (
         <p className="rounded-md bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
-          Eliminated: {describeLoss(player.lost)}
+          <span className="sr-only">Eliminated: {describeLoss(player.lost)}</span>
+          <span aria-hidden="true">{lossNote(player.lost)}</span>
         </p>
       )}
       {flags.mulligan ? (
@@ -329,7 +340,11 @@ export const SeatPanel = memo(function SeatPanel({
         data-slot="name-plate"
         className={cn(NAME_PLATE, line && 'min-w-9', turn !== null && TURN_PLATE[turn])}
       >
-        <SeatDot seat={seat} className={turn === null ? undefined : 'ring-1 ring-current'} />
+        {watchable ? (
+          <WatchFromButton seat={seat} owner={owner} plated={turn !== null} />
+        ) : (
+          <SeatDot seat={seat} className={turn === null ? undefined : 'ring-1 ring-current'} />
+        )}
         <h3
           title={owner}
           className={cn(
@@ -348,7 +363,12 @@ export const SeatPanel = memo(function SeatPanel({
       </span>
       {/* Where the name shares its row with the figures (a column, a pod of two lines) the badge is the dot and the number. */}
       {team === null || !team.badge ? null : (
-        <TeamBadge team={team.team} size={line && !oneRow ? 'chip' : 'mini'} />
+        <TeamBadge
+          team={team.team}
+          size={line && !oneRow ? 'chip' : 'mini'}
+          // On a narrow pod the badge's word gives its room to a name of more than a few letters.
+          className={owner.length > 5 ? '@max-md:[&_[data-word]]:sr-only' : undefined}
+        />
       )}
       {player.boss ? <BossChip compact={!line} /> : null}
       {player.spirit ? <SpiritMark compact={line} /> : null}
@@ -356,7 +376,7 @@ export const SeatPanel = memo(function SeatPanel({
         <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       ) : null}
       {/* A column gives the mark's room to the name: the pod at your own board needs no word for it. */}
-      {flags.you ? (
+      {flags.yours ? (
         <span
           data-slot="you-mark"
           className={cn('shrink-0 text-xs text-muted-foreground', line ? '@max-sm:hidden' : 'sr-only')}
@@ -365,7 +385,7 @@ export const SeatPanel = memo(function SeatPanel({
         </span>
       ) : null}
       {showsPriorityDot(flags.active, flags.priority) ? (
-        <PriorityDot label={priorityName(owner, flags.you)} />
+        <PriorityDot label={priorityName(owner, flags.yours)} />
       ) : null}
       {/* Two lines keep the signs of the crowns in view beside the name; any other pod says them in words among its marks. */}
       {line && oneRow ? <CrownMarks seat={seat} owner={owner} word={false} /> : null}
@@ -398,7 +418,8 @@ export const SeatPanel = memo(function SeatPanel({
     )
     const marksOfSeat = (
       <>
-        <DamageChips chips={threats} density="line" />
+        {/* In another's one full row the figure stays beside their mana and the commander's name gives way. */}
+        <DamageChips chips={threats} density="line" terse={oneRow && !flags.you} />
         <PlayerCounterChips owner={owner} player={player} density="line" harmful />
         <PlayerEffectChips owner={owner} player={player} density="line" terse={oneRow} />
         {oneRow ? null : <CrownMarks seat={seat} owner={owner} word />}
@@ -439,7 +460,7 @@ export const SeatPanel = memo(function SeatPanel({
           oneRow ? 'gap-1 py-0.5' : 'gap-0.5 py-1',
           // The chips of the first row are pressed from above it, those of the last from below, so no two areas meet.
           oneRow &&
-            'pointer-coarse:[--hit-shift:-3px] pointer-coarse:[&>[data-slot=pod-head]]:h-8 pointer-coarse:[&>[data-slot=pod-head]]:[--hit-shift:-6px]',
+            'pointer-coarse:[--hit-shift:-3px] pointer-coarse:[&>[data-slot=pod-head]]:h-8 pointer-coarse:[&>[data-slot=pod-head]]:[--hit-shift:-9px]',
           oneRow && SHORT_PHONE,
           ring,
           eliminated && 'border-l-4 border-destructive',
@@ -462,12 +483,18 @@ export const SeatPanel = memo(function SeatPanel({
                 with the library of a roomy one, whose zones have a row of their own. */}
             <div
               role="group"
-              aria-label={oneRow ? `${owner}'s hand and graveyard` : `${owner}'s hand and library`}
+              aria-label={
+                !oneRow
+                  ? `${owner}'s hand and library`
+                  : short
+                    ? `${owner}'s hand`
+                    : `${owner}'s hand and graveyard`
+              }
               data-slot="pod-key"
               className="flex items-center gap-1"
             >
               {hand}
-              {oneRow ? grave : library}
+              {!oneRow ? library : short ? null : grave}
               {/* A team's badge needs the room of the clock and the blessing: they go to the rows under the name. The
                   clock does too in a two-line pod, whose name would be cut to a letter. */}
               {badged || oneRow ? null : timers}
@@ -517,6 +544,7 @@ export const SeatPanel = memo(function SeatPanel({
             {timers}
             <div role="group" aria-label={`${owner}'s zones`} className="contents">
               {library}
+              {short ? grave : null}
               {zones}
             </div>
             <div data-slot="pod-status" className="contents">
@@ -565,6 +593,8 @@ export const SeatPanel = memo(function SeatPanel({
     cards: graveyard.length + exile.length,
   })
   const { tier, chipsRow } = plan
+  // A low pod has one line for its mana and its marks, and at most a line of names for its piles.
+  const low = tier !== 'slim' && plan.marks === 0
   // Beside the life the hand and library are quiet figures without a chip's background.
   const handChips = (
     <>
@@ -580,7 +610,8 @@ export const SeatPanel = memo(function SeatPanel({
   const extraChips = (
     <>
       {tier === 'slim' ? <LandSummary seat={seat} owner={owner} density="line" short /> : null}
-      <DamageChips chips={threats} density="line" />
+      {/* On the one line of a low pod a commander's name gives way, so every way to lose stands beside the other. */}
+      <DamageChips chips={threats} density="line" terse={low} />
       <PlayerCounterChips owner={owner} player={player} density="line" harmful />
       <PlayerEffectChips owner={owner} player={player} density="line" />
       <CrownMarks seat={seat} owner={owner} word />
@@ -613,7 +644,16 @@ export const SeatPanel = memo(function SeatPanel({
       ) : null}
     </>
   )
-  const sources = <UntappedSources seat={seat} dense className="flex-nowrap" />
+  // Where the mana shares its line with the marks, one figure for all of it stays when the colours have no room.
+  const sources = (
+    <UntappedSources
+      seat={seat}
+      dense
+      className="flex-nowrap"
+      total={tier === 'slim' || (plan.manaLines === 1 && plan.marks === 0)}
+      bare={threats.length > 0}
+    />
+  )
   const loss = (
     <>
       <SeatForecast seat={seat} />
@@ -663,9 +703,9 @@ export const SeatPanel = memo(function SeatPanel({
           data-slot="pod-name-row"
           className="flex h-6 min-w-0 shrink-0 items-center justify-between gap-1.5 [&_[data-slot=you-mark]]:sr-only"
         >
-          <div className="flex min-w-0 flex-1">{name}</div>
+          <div className={cn('flex min-w-0 flex-1', attacked && '[&_h3]:text-xs')}>{name}</div>
           <span className="flex shrink-0 items-center gap-1">
-            <AttackBadges seat={seat} />
+            <AttackBadges seat={seat} merged />
             <WalkerForecast seat={seat} short />
             {loss}
             <Life
@@ -703,6 +743,7 @@ export const SeatPanel = memo(function SeatPanel({
                 zone={zone}
                 ids={ids}
                 count={count}
+                sign
                 coach={zone === 'graveyard' ? graveyardCoach : undefined}
               />
             ),
@@ -730,7 +771,7 @@ export const SeatPanel = memo(function SeatPanel({
       data-tier={tier}
       // The pod is as high as its column, so its foot is the foot of the player's area.
       style={{ ...seatHueStyle(seat), ...(height === null ? {} : { height }) }}
-      className={cn(shell, 'gap-1 p-2')}
+      className={cn(shell, 'p-2', plan.names ? 'gap-0.5 pb-1' : 'gap-1')}
     >
       {/* Every part above the piles has one height and one place: a figure that changes never moves another. */}
       <div
@@ -811,6 +852,7 @@ export const SeatPanel = memo(function SeatPanel({
           !flags.you && commandSlot && !plan.commander ? { ids: commanders, tax: chips.tax } : undefined
         }
         list={plan.list}
+        names={plan.names}
       />
       {/* The marks grow up from the foot of the pod and take their room from the end of the list. */}
       {plan.marks > 0 ? (

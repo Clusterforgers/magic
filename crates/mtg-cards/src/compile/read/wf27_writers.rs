@@ -7,10 +7,13 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::amounts::count_word;
+use super::selectors::{Form, phrase_text};
 use crate::ability::Ability;
+use crate::refs::{Pred, Ref, Selector};
 use crate::value::Condition;
 
 /// The ability of a JSON value.
@@ -355,7 +358,7 @@ fn conditional_untap_texts(affected: &Value, condition: &Value) -> Vec<String> {
     {
         return [
             subject.to_owned(),
-            subject.replace("its controller's untap step", "your untap step"),
+            subject.swap_all("its controller's untap step", "your untap step"),
         ]
         .into_iter()
         .map(|subject| format!("{subject} if this Aura has {counted} on it"))
@@ -447,7 +450,7 @@ fn every_type_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<
         }
         for every in ["every creature type", "all creature types"] {
             // "gets +2/+2 and has reach" becomes "gets +2/+2, has reach, and is every creature type".
-            let said = match text.split_once(" and has ") {
+            let said = match text.cut_once(" and has ") {
                 Some((gets, has)) => format!("{gets}, has {has}, and is {every}"),
                 None => format!("{text} and is {every}"),
             };
@@ -493,7 +496,7 @@ fn defending_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<S
     written(&twin)
         .into_iter()
         .filter(|text| text.matches("you control").count() == 1)
-        .map(|text| text.replace("you control", "defending player controls"))
+        .map(|text| text.swap_all("you control", "defending player controls"))
         .collect()
 }
 
@@ -519,7 +522,7 @@ fn card_name_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<S
     written(&twin)
         .into_iter()
         .filter(|text| text.contains("choose a creature type"))
-        .map(|text| text.replace("choose a creature type", &format!("choose {named}")))
+        .map(|text| text.swap_all("choose a creature type", &format!("choose {named}")))
         .collect()
 }
 
@@ -609,7 +612,7 @@ fn colorless_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<S
     written(&twin)
         .into_iter()
         .filter(|text| text.matches(" becomes black").count() == 1)
-        .map(|text| text.replace(" becomes black", " becomes colorless"))
+        .map(|text| text.swap_all(" becomes black", " becomes colorless"))
         .collect()
 }
 
@@ -660,7 +663,7 @@ fn blocks_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -> Vec<Stri
     written(&twin)
         .into_iter()
         .filter(|text| text.matches("can't be blocked this turn").count() == 1)
-        .map(|text| text.replace("can't be blocked this turn", &said))
+        .map(|text| text.swap_all("can't be blocked this turn", &said))
         .collect()
 }
 
@@ -701,7 +704,7 @@ fn land_type_choice_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -
         .into_iter()
         .filter(|text| text.matches(" becomes an Island").count() == 1)
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 " becomes an Island",
                 " becomes the basic land type of your choice",
             )
@@ -805,6 +808,9 @@ fn cast_condition_texts(condition: &Value) -> Option<Vec<String>> {
         compare.get("right")?,
     );
     let right = right.as_u64()?;
+    if let Some(fact) = clread22_opponent_fact(left, op, right) {
+        return Some(vec![fact]);
+    }
     if let Some(tally) = left.get("Tally") {
         (op == "Ge" && right == 1 && tally.get("who")? == "EachPlayer").then_some(())?;
         let filter = tally.get("filter")?.as_array()?;
@@ -850,6 +856,43 @@ fn cast_condition_texts(condition: &Value) -> Option<Vec<String>> {
         )]);
     }
     None
+}
+
+/// What one opponent did or had happen this turn: "an opponent gained life this turn", "an opponent had three or more
+/// cards put into their graveyard from anywhere this turn", "an opponent had two or more lands enter the battlefield under
+/// their control this turn". A count over all opponents together is another fact and has no words here.
+fn clread22_opponent_fact(left: &Value, op: &str, right: u64) -> Option<String> {
+    (op == "Ge").then_some(())?;
+    if let Some(tallied) = left.get("Tallied") {
+        (tallied.get("who")? == "Opponents").then_some(())?;
+        return match (tallied.get("what")?.as_str()?, right) {
+            ("LifeGainedTotal", 1) => Some("an opponent gained life this turn".to_owned()),
+            ("CardsGraved", 2..) => Some(format!(
+                "an opponent had {} or more cards put into their graveyard from anywhere this turn",
+                number(&json!(right))?
+            )),
+            _ => None,
+        };
+    }
+    let of = left.pointer("/Players/PlayersWhere")?;
+    (right == 1 && of.get("who")? == "Opponents").then_some(())?;
+    let test = of.pointer("/test/Compare")?;
+    let least = test.get("right")?.as_u64()?;
+    let tally = test.pointer("/left/Tally")?;
+    (test.get("op")? == "Ge"
+        && least >= 2
+        && tally.get("event")? == "Entered"
+        && tally.get("who")? == "EachPlayer")
+        .then_some(())?;
+    let filter: Selector = serde_json::from_value(tally.get("filter")?.clone()).ok()?;
+    let (Pred::ControlledBy(Ref::You), kind) = filter.0.split_last()? else {
+        return None;
+    };
+    let kind = phrase_text(&Selector(kind.to_vec()), Form::All)?;
+    Some(format!(
+        "an opponent had {} or more {kind} enter the battlefield under their control this turn",
+        number(&json!(least))?
+    ))
 }
 
 /// The moments a spell may be cast in that the w17c table leaves out, each with its wording after "only".
@@ -1056,7 +1099,7 @@ fn kicked_again(text: &str, step: &Value) -> Vec<String> {
         && let Some(rest) = text.strip_prefix("~ ")
     {
         // "it deals 5 damage to that creature", or "it deals 5 damage" with the recipient left as the first sentence said.
-        return match rest.split_once(" to ") {
+        return match rest.cut_once(" to ") {
             Some((deals, to)) if to.starts_with("target ") || to == "any target" => {
                 let to = to.strip_prefix("target ").map_or_else(
                     || "that permanent or player".to_owned(),
@@ -1068,7 +1111,7 @@ fn kicked_again(text: &str, step: &Value) -> Vec<String> {
         };
     }
     if kind == "Shield"
-        && let Some((head, tail)) = text.split_once(" to any target")
+        && let Some((head, tail)) = text.cut_once(" to any target")
         && text.starts_with("Prevent the next ")
     {
         return vec![format!(
@@ -1080,7 +1123,7 @@ fn kicked_again(text: &str, step: &Value) -> Vec<String> {
         return vec![format!("that {rest}")];
     }
     if text.starts_with("Creatures ")
-        && let Some((_, rest)) = text.split_once(" get ")
+        && let Some((_, rest)) = text.cut_once(" get ")
     {
         return vec![format!("those creatures get {rest}")];
     }
@@ -1206,7 +1249,7 @@ fn sacrificed_value_texts(value: &Value, written: fn(&Ability) -> Vec<String>) -
         .into_iter()
         .filter(|text| text.matches(" deals 999 damage").count() == 1)
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 " deals 999 damage",
                 &format!(
                     " deals damage equal to {more} plus the sacrificed permanent's mana value"
@@ -1308,20 +1351,20 @@ fn leftover_wordings(value: &Value, texts: &[String]) -> Vec<String> {
     for text in texts {
         let mut said = text.clone();
         if cast {
-            said = said.replace(
+            said = said.swap_all(
                 "with mana value equal to that creature's mana value",
                 "with that spell's mana value",
             );
         }
         if lesser {
             said = said
-                .replace("with power less than ~'s power", "with lesser power")
-                .replace("with power less than ~'s", "with lesser power")
-                .replace(
+                .swap_all("with power less than ~'s power", "with lesser power")
+                .swap_all("with power less than ~'s", "with lesser power")
+                .swap_all(
                     "for as long as ~ you control",
                     "for as long as you control ~",
                 )
-                .replace(", then the Ring tempts you", ". Then the Ring tempts you");
+                .swap_all(", then the Ring tempts you", ". Then the Ring tempts you");
         }
         if &said != text {
             found.push(said);

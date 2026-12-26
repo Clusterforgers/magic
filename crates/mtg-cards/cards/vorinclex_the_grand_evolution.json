@@ -57,7 +57,7 @@
                   "from": {
                     "Each": [
                       { "Is": { "Bound": "milled" } },
-                      { "In": "Graveyard" },
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
                       { "Type": "Creature" }
                     ]
                   },
@@ -115,7 +115,12 @@
                 }
               },
               { "Exile": { "what": "This", "as": "exiled" } },
-              { "Move": { "what": { "Bound": "exiled" }, "to": { "Battlefield": {} } } }
+              {
+                "Move": {
+                  "what": { "Bound": "exiled" },
+                  "to": { "Battlefield": { "under": "You" } }
+                }
+              }
             ]
           }
         }

@@ -8,6 +8,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::collections::HashSet;
 
 use serde_json::{Value, json};
@@ -466,7 +467,7 @@ fn cp7_moved(text: &str, phrase: &str, unless: Option<&str>) -> Vec<String> {
     let opener = format!("If {phrase}, ");
     let inner = format!(", if {phrase}, ");
     let mut from = 0;
-    while let Some(found) = text[from..].find(&opener) {
+    while let Some(found) = text[from..].place_of(&opener) {
         let at = from + found;
         from = at + opener.len();
         if !sentence_start(text, at) {
@@ -492,7 +493,7 @@ fn cp7_moved(text: &str, phrase: &str, unless: Option<&str>) -> Vec<String> {
         }
     }
     let mut from = 0;
-    while let Some(found) = text[from..].find(&inner) {
+    while let Some(found) = text[from..].place_of(&inner) {
         let at = from + found;
         from = at + inner.len();
         let body_at = at + inner.len();
@@ -510,7 +511,7 @@ fn cp7_moved(text: &str, phrase: &str, unless: Option<&str>) -> Vec<String> {
 /// instead", "x if C instead if D").
 fn cp7_trailed(body: &str, word: &str, said: &str) -> Vec<String> {
     let mut out = vec![format!("{body} {word} {said}")];
-    if let Some(at) = body.find(" instead") {
+    if let Some(at) = body.place_of(" instead") {
         out.push(format!("{} {word} {said}{}", &body[..at], &body[at..]));
     }
     out
@@ -566,7 +567,7 @@ fn cp7_pair<'a>(
     second: &str,
 ) -> Option<(&'a str, &'a str, &'a str, &'a str)> {
     for opener in [format!("If {first}, "), format!("if {first}, ")] {
-        let Some(at) = text.find(&opener) else {
+        let Some(at) = text.place_of(&opener) else {
             continue;
         };
         let lead = opener.starts_with('I');
@@ -604,7 +605,7 @@ fn cp7_instead_swapped(text: &str, phrases: &[&str]) -> Vec<String> {
     let mut out = Vec::new();
     for phrase in phrases {
         let opener = format!("If {phrase}, ");
-        if let Some(at) = text.find(&opener)
+        if let Some(at) = text.place_of(&opener)
             && let Some(end) = sentence_end(text, at + opener.len())
         {
             let body = &text[at + opener.len()..end];
@@ -629,7 +630,7 @@ fn cp7_instead_swapped(text: &str, phrases: &[&str]) -> Vec<String> {
             ),
         ] {
             if text.contains(&from) {
-                out.push(text.replacen(&from, &to, 1));
+                out.push(text.swap_once(&from, &to));
             }
         }
     }
@@ -645,7 +646,7 @@ fn cp7_also(text: &str, phrases: &[&str], noun: Option<&str>) -> Vec<String> {
     let mut out = Vec::new();
     for phrase in phrases {
         for opener in [format!("If {phrase}, "), format!("if {phrase}, ")] {
-            let Some(at) = text.find(&opener) else {
+            let Some(at) = text.place_of(&opener) else {
                 continue;
             };
             let body_at = at + opener.len();
@@ -695,7 +696,7 @@ fn cp7_named_again(text: &str, noun: &str) -> Vec<String> {
 /// shape the other placements start from; `None` without it.
 fn cp7_unless_as_if(text: &str, stand: &Stand) -> Option<String> {
     let unless = format!(" unless {}", stand.held);
-    let at = text.find(&unless)?;
+    let at = text.place_of(&unless)?;
     let end = at + unless.len();
     if !(text[end..].is_empty() || text[end..].starts_with('.')) {
         return None;
@@ -710,7 +711,7 @@ fn cp7_unless_as_if(text: &str, stand: &Stand) -> Option<String> {
     let trigger = ["When", "Whenever", "At "]
         .iter()
         .any(|word| sentence.starts_with(word));
-    match sentence.find(", ").filter(|_| trigger) {
+    match sentence.place_of(", ").filter(|_| trigger) {
         Some(comma) => {
             let body_at = start + comma + 2;
             Some(format!(
@@ -749,14 +750,14 @@ fn cp7_then(text: &str, phrases: &[&str]) -> Vec<String> {
     let mut out = Vec::new();
     for phrase in phrases {
         for opener in [format!("If {phrase}, "), format!("if {phrase}, ")] {
-            let Some(at) = text.find(&opener) else {
+            let Some(at) = text.place_of(&opener) else {
                 continue;
             };
             let body_at = at + opener.len();
             let Some(end) = sentence_end(text, body_at) else {
                 continue;
             };
-            if let Some(and) = text[body_at..end].find(" and ") {
+            if let Some(and) = text[body_at..end].place_of(" and ") {
                 let and = body_at + and;
                 out.push(format!("{}, then {}", &text[..and], &text[and + 5..]));
             }

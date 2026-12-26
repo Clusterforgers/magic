@@ -205,11 +205,9 @@ describe('statusLabels and statusWords', () => {
 })
 
 describe('cardLabel', () => {
-  it('names the card, its cost, type, power and toughness and every state', () => {
+  it('names the card, its power and toughness, every state, its cost and type', () => {
     const label = cardLabel(permanent({ tapped: true, damage: 1 }, { name: 'Hill Giant' }), 'attacking')
-    expect(label).toBe(
-      'Hill Giant, cost 1 generic, green, Creature — Bear, power 2, toughness 2, tapped, 1 damage, attacking',
-    )
+    expect(label).toBe('Hill Giant, 2/2, tapped, 1 damage, attacking, cost 1 generic, green, Creature — Bear')
   })
 
   it('names a land by its ability and leaves out a cost it does not have', () => {
@@ -220,16 +218,14 @@ describe('cardLabel', () => {
     const drawn = card({ name: 'Grizzly Bears', cost_now: [{ Generic: 1 }, { Colored: 'Blue' }] })
     expect(costNow(drawn)).toEqual([{ Generic: 1 }, { Colored: 'Blue' }])
     expect(cardLabel(drawn, null)).toBe(
-      'Grizzly Bears, cost 1 generic, blue, printed cost 1 generic, green, Creature — Bear, power 2, toughness 2',
+      'Grizzly Bears, 2/2, cost 1 generic, blue, printed cost 1 generic, green, Creature — Bear',
     )
     expect(costNow(card({}))).toEqual(card({}).mana_cost)
   })
 
-  it('names the keywords after the power and toughness', () => {
+  it('names the keywords after the type', () => {
     const label = cardLabel(card({ name: 'Serra Angel', keywords: ['Flying', 'First strike'] }), null)
-    expect(label).toBe(
-      'Serra Angel, cost 1 generic, green, Creature — Bear, power 2, toughness 2, flying, first strike',
-    )
+    expect(label).toBe('Serra Angel, 2/2, cost 1 generic, green, Creature — Bear, flying, first strike')
   })
 })
 

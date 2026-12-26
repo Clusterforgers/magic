@@ -4,6 +4,7 @@
 
 use super::text::{json, singular};
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the "for each" wordings of an ability that creates a counted number of tokens.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -30,12 +31,11 @@ fn for_each(text: &str) -> Vec<String> {
     } else {
         return Vec::new();
     };
-    let Some((what, after)) = text[at + MARKER.len()..].split_once(" equal to the number of ")
-    else {
+    let Some((what, after)) = text[at + MARKER.len()..].cut_once(" equal to the number of ") else {
         return Vec::new();
     };
     let (per, tail) = after.split_at(after.find('.').unwrap_or(after.len()));
-    let token = what.replacen(" tokens", " token", 1);
+    let token = what.swap_once(" tokens", " token");
     ["a", "an"]
         .iter()
         .map(|article| {

@@ -1,0 +1,325 @@
+=== end step, Move to the hand: flickered in response, the new creature stays
+players 2
+bf 0 Viashino Sandstalker; Plains
+hand 0 Cloudshift
+do
+until End
+stack 1
+cast Cloudshift > Viashino Sandstalker
+settle
+count 0 Viashino Sandstalker 1
+=== end step: a Clone goes back as the card it is
+players 2
+bf 0 Viashino Sandstalker; Island*4
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Viashino Sandstalker
+settle
+until End
+settle
+zone hand 0 Viashino Sandstalker; Clone
+=== end step: a token returned to the hand is gone
+players 3
+bf 0 Viashino Sandstalker; Kiki-Jiki, Mirror Breaker
+do
+act Kiki-Jiki, Mirror Breaker > Viashino Sandstalker
+settle
+count 0 Viashino Sandstalker 2
+until End
+settle
+count 0 Viashino Sandstalker 0
+zone hand 0 Viashino Sandstalker
+=== end step: a stolen one goes to its owner's hand, with the thief's trigger
+players 3
+bf 0 Mountain*3
+bf 1 Viashino Sandstalker
+hand 0 Act of Treason
+do
+cast Act of Treason > Viashino Sandstalker
+settle
+until End
+settle
+size hand 1 1
+size hand 0 0
+=== end step: control changes while the trigger waits, the card goes to its owner all the same
+players 2
+bf 0 Archwing Dragon; Bazaar Trader
+do
+until End
+stack 1
+act Bazaar Trader > p1 | Archwing Dragon
+settle
+zone hand 0 Archwing Dragon
+=== end step, Move to the library: flickered in response, the new creature stays
+players 2
+bf 0 Blitz Hellion; Plains
+hand 0 Cloudshift
+do
+until End
+cast Cloudshift > Blitz Hellion
+settle
+count 0 Blitz Hellion 1
+=== end step, Move to the library: left alone it is shuffled in
+players 4
+bf 0 Blitz Hellion
+lib 0 Forest*3
+do
+until End
+settle
+size lib 0 4
+=== a last counter gone, transform: Thing in the Ice flickered in response keeps its four
+players 2
+bf 0 Thing in the Ice // Awoken Horror; Plains*2; Mountain
+hand 0 Cloudshift; Shock
+do
+cast Shock > p1
+stack 2
+cast Cloudshift > Thing in the Ice
+settle
+on Thing in the Ice ice 4
+=== life gained, counter: Ajani's Pridemate flickered in response has none
+players 2
+bf 0 Ajani's Pridemate; Plains*2
+hand 0 Cloudshift; Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+resolve
+stack 1
+cast Cloudshift > Ajani's Pridemate
+settle
+on Ajani's Pridemate +1/+1 0
+pt Ajani's Pridemate 2/2
+=== a spell cast, exile and return: Djinn of the Fountain flickered in response stays
+players 2
+bf 0 Djinn of the Fountain; Plains; Mountain
+hand 0 Cloudshift; Shock
+do
+cast Shock > p1
+mode 1
+stack 2
+cast Cloudshift > Djinn of the Fountain
+mode 0
+settle
+count 0 Djinn of the Fountain 1
+until End
+settle
+count 0 Djinn of the Fountain 1
+=== last chapter: a Saga flickered in response starts again, and does not come back twice
+players 2
+bf 0 Azusa's Many Journeys // Likeness of the Seeker; Plains*3
+hand 0 Flicker of Fate
+do
+until 3.Main1
+settle
+until 5.Main1
+stack 1
+cast Flicker of Fate > Azusa's Many Journeys
+settle
+count 0 Likeness of the Seeker 0
+count 0 Azusa's Many Journeys 1
+on Azusa's Many Journeys lore 1
+=== last chapter: a Saga whose controller changes in response comes back under the controller of the ability
+players 2
+bf 0 Azusa's Many Journeys // Likeness of the Seeker
+bf 1 Island*6; Leyline of Anticipation
+hand 1 Confiscate
+do
+settle
+until 5.Main1
+stack 1
+pass
+cast Confiscate > Azusa's Many Journeys
+on Azusa's Many Journeys lore 3
+count 1 Azusa's Many Journeys 0
+resolve
+count 1 Azusa's Many Journeys 1
+settle
+count 0 Likeness of the Seeker 1
+=== last chapter: a copied Saga returns as the card it is, not transformed
+players 2
+bf 0 Azusa's Many Journeys // Likeness of the Seeker; Island*4
+hand 0 Copy Enchantment
+do
+settle
+cast Copy Enchantment
+resolve
+cards Azusa's Many Journeys
+settle
+count 0 Azusa's Many Journeys 2
+until 3.Main1
+settle
+until 5.Main1
+settle
+zone exile Copy Enchantment
+count 0 Likeness of the Seeker 1
+=== end step, return from the graveyard: Silversmote Ghoul left it in response and is another card
+players 2
+bf 0 Swamp*4; Plains; Soul-Guide Lantern
+gy 0 Silversmote Ghoul
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+stack 1
+settle
+tapped Silversmote Ghoul
+=== becoming a copy: Cryptoplasm flickered in response is a Cryptoplasm
+players 2
+bf 0 Cryptoplasm; Plains; Craw Wurm
+hand 0 Cloudshift
+do
+until 3.Upkeep
+target Craw Wurm
+cast Cloudshift > Cryptoplasm
+settle
+count 0 Cryptoplasm 1
+=== a pump of its own trigger: Blistercoil Weird flickered in response is 1/1 from it alone
+players 2
+bf 0 Blistercoil Weird !t; Plains; Mountain
+hand 0 Cloudshift; Shock
+do
+cast Shock > p1
+stack 2
+cast Cloudshift > Blistercoil Weird
+settle
+pt Blistercoil Weird 1/1
+=== a spell cast, Move to the hand: Jackalope Herd flickered in response stays
+players 2
+bf 0 Jackalope Herd; Eldrazi Displacer; Wastes*3; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+stack 2
+act Eldrazi Displacer > Jackalope Herd
+settle
+count 0 Jackalope Herd 1
+life 1 18
+=== a creature dies, Exile: Haunted Angel out of the graveyard in response, the others get their Angels all the same
+players 3
+bf 0 Haunted Angel; Swamp*2
+bf 1 Tormod's Crypt
+hand 0 Doom Blade
+do
+cast Doom Blade > Haunted Angel
+resolve
+pass
+act Tormod's Crypt > p0
+settle
+count 1 Angel 1
+count 2 Angel 1
+count 0 Angel 0
+zone exile Doom Blade; Haunted Angel
+=== a creature dies, Exile: a Clone of Haunted Angel is exiled as the card it is
+players 2
+bf 0 Haunted Angel; Island*4; Swamp*2
+hand 0 Clone; Doom Blade
+do
+cast Clone
+resolve
+cards Haunted Angel
+settle
+cast Doom Blade > Haunted Angel~2
+settle
+zone exile Clone
+count 1 Angel 1
+=== a creature dies, Exile: a stolen Haunted Angel is exiled from its owner's graveyard, and the thief's opponents get the Angels
+players 3
+bf 0 Mountain*3; Swamp*2; Plains
+bf 1 Haunted Angel
+hand 0 Act of Treason; Doom Blade
+do
+cast Act of Treason > Haunted Angel
+settle
+cast Doom Blade > Haunted Angel
+settle
+zone exile Haunted Angel
+count 0 Angel 0
+count 1 Angel 1
+count 2 Angel 1
+=== a land enters, return from the graveyard: Bloodghast exiled in response stays there
+players 2
+gy 0 Bloodghast
+hand 0 Swamp
+bf 1 Tormod's Crypt
+do
+land Swamp
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Bloodghast 0
+zone exile Bloodghast
+=== a given "when this dies, return it": the card exiled in response does not come back
+players 2
+bf 0 Grizzly Bears; Swamp*3
+bf 1 Tormod's Crypt
+hand 0 Feign Death; Doom Blade
+do
+cast Feign Death > Grizzly Bears
+settle
+cast Doom Blade > Grizzly Bears
+resolve
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Grizzly Bears 0
+zone exile Doom Blade; Feign Death; Grizzly Bears
+=== a given "when this dies, return it": a stolen creature comes back under its owner's control
+players 2
+bf 0 Swamp*3; Mountain*4
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Feign Death; Doom Blade
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Feign Death > Grizzly Bears
+settle
+cast Doom Blade > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+on Grizzly Bears +1/+1 1
+=== a given "when this dies, return it": a token does not come back
+players 2
+bf 0 Swamp*3; Plains*3
+hand 0 Raise the Alarm; Feign Death; Doom Blade
+do
+cast Raise the Alarm
+settle
+cast Feign Death > Soldier~1
+settle
+cast Doom Blade > Soldier~1
+settle
+count 0 Soldier 1
+=== combat damage, Move to the hand: Cartographer's Hawk flickered in response stays, and nothing is searched
+players 2
+bf 0 Cartographer's Hawk; Plains
+bf 1 Forest*4
+hand 0 Cloudshift
+do
+until Att
+attack Cartographer's Hawk>1
+until Dmg
+stack 1
+cast Cloudshift > Cartographer's Hawk
+settle
+count 0 Cartographer's Hawk 1
+size hand 0 0
+=== damage dealt, Move to the hand: Chandra's Phoenix exiled in response stays there
+players 2
+bf 0 Mountain
+gy 0 Chandra's Phoenix
+bf 1 Tormod's Crypt
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+pass
+act Tormod's Crypt > p0
+settle
+size hand 0 0

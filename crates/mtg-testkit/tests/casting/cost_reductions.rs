@@ -221,23 +221,21 @@ fn ten_creature_cards_in_all_graveyards_cheapen_the_avatar(
 }
 
 #[rstest]
-#[case::no_basic_land(None, "{1}{B}{B}")]
-#[case::a_basic_land_of_one(Some(0), "{2}{B}{B}")]
-#[case::a_basic_land_of_the_last(Some(1), "{2}{B}{B}")]
-fn no_basic_land_an_opponent_controls_cheapens_the_removal(
-    #[case] holder: Option<usize>,
+#[case::no_basic_land(0, "{1}{B}{B}")]
+#[case::a_basic_land_of_all_but_the_last(1, "{1}{B}{B}")]
+#[case::a_basic_land_of_every_opponent(2, "{2}{B}{B}")]
+fn one_opponent_without_a_basic_land_cheapens_the_removal(
+    #[case] having: usize,
     #[case] expected: &str,
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
-    // `holder` counts from the first opponent (seat 1) to the last.
+    // With no basic land, with one for each opponent but the last seat, and with one for each opponent.
+    let last = [1, seats - 1, seats][having];
     let mut theirs = vec![(1, copies("Grizzly Bears", 1))];
-    if let Some(at) = holder {
-        let seat = 1 + at * (seats - 2);
-        match theirs.iter_mut().find(|(place, _)| *place == seat) {
-            Some((_, permanents)) => permanents.extend(lands(1, forest)),
-            None => theirs.push((seat, lands(1, forest))),
-        }
+    if last > 1 {
+        theirs[0].1.extend(lands(1, forest));
     }
+    theirs.extend((2..last).map(|seat| (seat, lands(1, forest))));
     let scenario = table(seats, &["Hagra Mauling // Hagra Broodpit"], vec![], theirs);
     let mut driver = Driver::from_scenario(scenario)?;
     let paid = cost_at(&mut driver, "Hagra Mauling", "Grizzly Bears")?;

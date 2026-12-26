@@ -10,7 +10,7 @@ fn written(json: &str, clause: &str) -> bool {
 
 fn pair(second: &str) -> String {
     format!(
-        r#"{{"Spell":{{"effects":[{{"Search":{{"filter":[{{"Type":"Creature"}}],"reveal":true,"as":"found"}}}},{{"Search":{{"filter":{second},"reveal":true,"as":"found2"}}}},{{"Move":{{"what":{{"Bound":"found"}},"to":"Hand"}}}},{{"Move":{{"what":{{"Bound":"found2"}},"to":"Hand"}}}},{{"Shuffle":{{}}}}]}}}}"#
+        r#"{{"Spell":{{"effects":[{{"Search":{{"filter":[{{"Type":"Creature"}}],"reveal":true,"as":"found"}}}},{{"Search":{{"filter":{second},"reveal":true,"as":"found2"}}}},{{"Move":{{"what":{{"Union":[{{"Bound":"found"}},{{"Bound":"found2"}}]}},"to":"Hand"}}}},{{"Shuffle":{{}}}}]}}}}"#
     )
 }
 

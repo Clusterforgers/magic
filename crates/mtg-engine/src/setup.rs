@@ -707,6 +707,7 @@ impl GameState {
             r112_untap_types: Vec::new(),
             r6703_countered_in: None,
             mp6_judged: None,
+            leaving: crate::last_seen::Run::Over,
             limits_spent: BTreeSet::new(),
             game_limits_spent: BTreeSet::new(),
             r5515_power_ups: BTreeMap::new(),

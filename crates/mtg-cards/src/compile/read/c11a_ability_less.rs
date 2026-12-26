@@ -12,6 +12,7 @@ use super::tokens::Reader;
 use crate::ability::{Ability, CostChange};
 use crate::cost::{Cost, CostItem};
 use crate::refs::{Pred, Selector};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// Whether the reader stands at the sentence of the reduction.
@@ -149,7 +150,7 @@ fn c11a_less_texts(item: &CostItem) -> Vec<String> {
     )
     .into_iter()
     .filter(|sentence| sentence.starts_with("This ability"))
-    .map(|sentence| format!("{}.", sentence.replacen(" to cast", " to activate", 1)))
+    .map(|sentence| format!("{}.", sentence.swap_once(" to cast", " to activate")))
     .flat_map(super::rmt7_atoms::rmt7_during_your_turn)
     .collect()
 }
@@ -176,7 +177,7 @@ pub(super) fn c11a_variants(ability: &Ability) -> Option<Vec<String>> {
     let texts = render::variants(&bare)
         .into_iter()
         .flat_map(|text| {
-            let at = text.find(" Activate only ").unwrap_or(text.len());
+            let at = text.place_of(" Activate only ").unwrap_or(text.len());
             let (body, tail) = text.split_at(at);
             sentences
                 .iter()

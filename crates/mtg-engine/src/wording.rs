@@ -193,6 +193,7 @@ fn card_phrase(selector: &Selector) -> (String, String) {
 }
 
 /// [`phrase`], of `cards` when the zone they lie in is said elsewhere.
+#[allow(clippy::too_many_lines)]
 fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
     let (mut adjectives, mut nouns, mut tail) = (Vec::new(), Vec::new(), Vec::new());
     let (mut zone, mut yours, mut theirs, mut this) = (None, false, false, false);
@@ -225,6 +226,10 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::Not(inner) if negated(inner).is_some() => adjectives.extend(negated(inner)),
             Pred::EnteredThisTurn => tail.push("that entered this turn".to_owned()),
             Pred::SummoningSick => tail.push("with summoning sickness".to_owned()),
+            Pred::Clread21NewToController => tail.push(
+                "its controller hasn't controlled continuously since the turn began".to_owned(),
+            ),
+            Pred::DiscardedThisTurn => tail.push("that was discarded this turn".to_owned()),
             Pred::MilledThisTurn => tail.push("that was milled this turn".to_owned()),
             Pred::DrawnThisTurn => tail.push("drawn this turn".to_owned()),
             Pred::LastDrawnThisTurn => tail.push("drawn last this turn".to_owned()),
@@ -241,6 +246,7 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             }
             Pred::AttackingPlayer(Ref::You) => tail.push("attacking you".to_owned()),
             Pred::AttackingAlone => tail.push("attacking alone".to_owned()),
+            Pred::Clread22BlockingAlone => tail.push("blocking alone".to_owned()),
             Pred::AttackingBattle => tail.push("attacking a battle".to_owned()),
             Pred::AttackingPlayerOrPlaneswalker(Ref::You) => {
                 tail.push("attacking you or a planeswalker you control".to_owned());
@@ -430,7 +436,9 @@ fn who(by: &Ref) -> (&'static str, &'static str) {
 fn kind_of(what: &Targetable) -> (String, String) {
     match what {
         Targetable::AnyTarget => ("target".to_owned(), String::new()),
-        Targetable::Player | Targetable::PlayerAmong(_) => ("player".to_owned(), String::new()),
+        Targetable::Player | Targetable::PlayerAmong(_) | Targetable::Clread23AsChosen(_) => {
+            ("player".to_owned(), String::new())
+        }
         Targetable::Opponent => ("opponent".to_owned(), String::new()),
         Targetable::Object(selector) => phrase(selector),
         Targetable::PerPlayer { players, what } => {
@@ -446,6 +454,7 @@ fn kind_of(what: &Targetable) -> (String, String) {
                 TargetSet::DifferentPowers => "with different powers".to_owned(),
                 TargetSet::DifferentColorSets => "with different colors".to_owned(),
                 TargetSet::SameToughness => "with equal toughness".to_owned(),
+                TargetSet::SharedCreatureType => "of the creature type of your choice".to_owned(),
                 TargetSet::TotalManaValueAtMost(Amount::Fixed(most)) => {
                     format!("with total mana value {most} or less")
                 }
@@ -501,9 +510,10 @@ pub(crate) fn target_zone(what: &Targetable) -> TargetZone {
     };
     match what {
         Targetable::AnyTarget => TargetZone::Battlefield,
-        Targetable::Player | Targetable::Opponent | Targetable::PlayerAmong(_) => {
-            TargetZone::Player
-        }
+        Targetable::Player
+        | Targetable::Opponent
+        | Targetable::PlayerAmong(_)
+        | Targetable::Clread23AsChosen(_) => TargetZone::Player,
         Targetable::Object(selector) | Targetable::PerPlayer { what: selector, .. } => {
             of_selector(selector)
         }
@@ -1360,6 +1370,17 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
                 false,
             )
         }
+        TriggerPattern::Clread17GroupAttacksWalker { what, of } => {
+            let (head, tail) = phrase(what);
+            let (whom, _) = who(of);
+            (
+                format!(
+                    "{} attack a planeswalker {whom} controls",
+                    join(&format!("one or more {}", plural(&head)), &tail)
+                ),
+                false,
+            )
+        }
         TriggerPattern::CountersPut { what, .. } => {
             let on = if what.is_empty() {
                 "a permanent".to_owned()
@@ -1890,7 +1911,13 @@ pub(crate) fn cast(name: &str, free: bool, alternative: Option<(CastWay, &str)>)
             CastWay::Miracle => "miracle",
             CastWay::R122SuspendCost => "suspend",
             CastWay::Alternative => {
-                return format!("Cast {name} by paying {cost} rather than its mana cost?");
+                // Written as a sentence of its own ("Pay 4 life", "Discard a card"), a price other than mana reads on.
+                let cost = cost.strip_prefix("Pay ").unwrap_or(cost);
+                return if cost.starts_with('{') || cost.ends_with(" life") {
+                    format!("Cast {name} by paying {cost} rather than its mana cost?")
+                } else {
+                    format!("Cast {name} for another cost than its mana cost: {cost}?")
+                };
             }
             _ => "madness",
         };
@@ -1956,6 +1983,12 @@ pub(crate) fn choose_objects(from: &Ref, min: usize, most: usize) -> String {
     format!("Choose {up_to}{most} {}.", join(&plural(&head), &tail))
 }
 
+/// Where a permanent goes that two events of one moment move: "Put Exquisite Archangel into exile? Otherwise it goes to a
+/// graveyard."
+pub(crate) fn which_move(name: &str, to: &str, instead: &str) -> String {
+    format!("Put {name} into {to}? Otherwise it goes to {instead}.")
+}
+
 /// What a permanent that enters as a copy asks: "Choose a creature for this to enter as a copy of."
 pub(crate) fn enters_as_copy(of: &Selector) -> String {
     format!("Choose {} for this to enter as a copy of.", subject(of))
@@ -1984,6 +2017,21 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
+
+    #[rstest]
+    #[case::mana("{2}{R}", "Cast Shock by paying {2}{R} rather than its mana cost?")]
+    #[case::energy("Pay {E}{E}", "Cast Shock by paying {E}{E} rather than its mana cost?")]
+    #[case::life("Pay 4 life", "Cast Shock by paying 4 life rather than its mana cost?")]
+    #[case::a_discard(
+        "Discard a card",
+        "Cast Shock for another cost than its mana cost: Discard a card?"
+    )]
+    fn a_cast_for_another_cost_names_the_price(#[case] cost: &str, #[case] expected: &str) {
+        assert_eq!(
+            cast("Shock", false, Some((CastWay::Alternative, cost))),
+            expected
+        );
+    }
 
     #[rstest]
     #[case::on_top(Place::Top, "Put the cards on top of your library in any order.")]
@@ -2274,6 +2322,10 @@ mod tests {
     )]
     #[case::a_nonland_permanent_card(
         r#"{"what":{"Object":[{"Not":{"Type":"Land"}},{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"},{"Type":"Battle"}]},{"In":"Graveyard"},{"OwnedBy":"You"}]}}"#,
+        "target nonland permanent card in your graveyard"
+    )]
+    #[case::a_nonland_permanent_card_as_the_compiler_writes_it(
+        r#"{"what":{"Object":[{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]},{"Not":{"Type":"Land"}},{"In":"Graveyard"},{"OwnedBy":"You"}]}}"#,
         "target nonland permanent card in your graveyard"
     )]
     #[case::a_permanent_card_without_its_nonland(

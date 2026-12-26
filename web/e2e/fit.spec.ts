@@ -60,7 +60,7 @@ const THINGS = {
   primary: '[data-region="controls"] [data-slot="primary-action"]',
   keep: '[data-decision="Mulligan"] button',
   result: '#over-title',
-  again: 'main a[href="/new"]',
+  again: '[data-slot="table-again"] button',
 } as const
 
 type Thing = keyof typeof THINGS
@@ -601,7 +601,8 @@ test.describe('the development table with 40 permanents a seat', () => {
       const label = `${size.width}x${size.height}`
       expect(seen.taxRow, `${label}: the tax has no row of its own`).toBe(false)
       if (seen.named) expect(seen.tax, `${label}: the tax stands beside the name`).toBe(true)
-      else if (seen.zone !== '') expect(seen.zone, `${label}: the tax stands in the count`).toMatch(/^\+\d/)
+      else if (seen.zone !== '')
+        expect(seen.zone, `${label}: the tax stands in the count`).toMatch(/^Tax \+\d/)
       // The column that holds the pod's blocks and one row of chips at the least height (150 px) and does not scroll.
       if (size.width === 1440 || size.width === 1366) {
         expect(seen.scrolls, `${label}: the opponent's pod column scrolls`).toBe(false)

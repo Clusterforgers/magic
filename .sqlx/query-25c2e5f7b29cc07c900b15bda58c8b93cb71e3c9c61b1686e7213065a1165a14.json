@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game_films SET listed = true WHERE game_id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "25c2e5f7b29cc07c900b15bda58c8b93cb71e3c9c61b1686e7213065a1165a14"
+}

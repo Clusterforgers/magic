@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { PencilIcon, PlayIcon, Trash2Icon } from 'lucide-react'
+import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { memo } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { CardPicture, HoverPicture } from '@/features/cards/CardPicture'
+import { PlayDeck } from '@/features/quickplay/PlayDeck'
 import { timeSince } from '@/lib/timeSince'
 import type { DecksApi } from '@/net/decks'
 import type { DeckListItem } from '@/protocol/generated'
@@ -24,6 +25,12 @@ interface DeckRowProps {
   onDelete: (deck: DeckListItem) => void
   /** Starts a game with the deck; the button that asked takes the focus back. */
   onPlay: (deck: DeckListItem, opener: HTMLElement) => void
+  /** Asks whom to play the deck against. */
+  onChoose: (deck: DeckListItem, opener: HTMLElement) => void
+  /** Whether Play starts without asking. */
+  atOnce: boolean
+  /** The deck's game is being made. */
+  starting: boolean
   /** The account's groups; absent while they are unknown, and then the row offers no Groups menu. */
   groups?: readonly GroupChoice[]
   /** The ids of the groups the deck sits in. */
@@ -39,8 +46,9 @@ interface DeckRowProps {
 const NO_GROUPS: readonly string[] = []
 
 /**
- * One deck of the list: its name (a link to the builder), the marker beside it (an icon and a word, or "Changed since
- * the last check"), format, card count and age, a line that says what the state means for this deck, and the actions
+ * One deck of the list: its commanders' pictures, its name (a link to the builder), the marker beside it (an icon and a
+ * word, or "Changed since the last check"), one line with the commanders, format, card count and age, one that says what
+ * the state means for this deck where there is something to say, and the actions
  * Play, Edit and Delete, the rest in a menu. Memoised: a dialog opening over the list draws no row again.
  */
 export const DeckRow = memo(function DeckRow({
@@ -49,6 +57,9 @@ export const DeckRow = memo(function DeckRow({
   now,
   onDelete,
   onPlay,
+  onChoose,
+  atOnce,
+  starting,
   groups,
   memberOf = NO_GROUPS,
   section = null,
@@ -59,6 +70,7 @@ export const DeckRow = memo(function DeckRow({
   const movable = groups !== undefined && groups.length > 0 && onToggleGroup !== undefined
   const note = checkNote(deck)
   const link = unvalidatedLink(deck.summary.counts)
+  const told = note !== null || deck.summary.to_read > 0 || hasUnvalidated(deck.summary.counts)
   return (
     <li
       data-deck={deck.id}
@@ -74,90 +86,102 @@ export const DeckRow = memo(function DeckRow({
           : undefined
       }
       // A row out of view is neither laid out nor painted until it scrolls near; it keeps the height it last had.
-      className="surface grid gap-2 p-3 [contain-intrinsic-size:auto_14rem] [content-visibility:auto] sm:grid-cols-[1fr_auto] sm:items-center sm:gap-3 sm:p-4"
+      className="surface grid gap-2 p-3 [contain-intrinsic-size:auto_9rem] [content-visibility:auto] sm:grid-cols-[1fr_auto] sm:items-center sm:gap-3 sm:px-4 sm:[contain-intrinsic-size:auto_5rem]"
     >
-      <div className="grid min-w-0 gap-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">
-            <Link
-              to="/decks/$deckId"
-              params={{ deckId: deck.id }}
-              className="underline-offset-4 hover:underline"
-            >
-              {deck.name}
-            </Link>
-          </p>
-          <DeckMarker state={deck.state} />
-          {deck.summary.legal ? null : (
-            <LegalityPill label={notLegalText(deck.format, deck.summary.issues)} />
-          )}
-        </div>
+      <div className="flex min-w-0 items-center gap-3">
         {deck.commanders.length === 0 ? null : (
-          <ul aria-label="Commanders" data-slot="commanders" className="flex flex-wrap gap-x-4 gap-y-2 py-1">
+          <div data-slot="commander-pictures" className="flex shrink-0 gap-1">
             {deck.commanders.map((card) => (
-              <li
+              <HoverPicture
                 key={card.oracle_id}
-                data-commander={card.oracle_id}
-                className="flex min-w-0 items-center gap-2"
+                pin
+                oracleId={card.oracle_id}
+                name={card.name}
+                info={{ typeLine: card.type_line }}
+                className="shrink-0"
               >
-                <HoverPicture
-                  pin
+                <CardPicture
                   oracleId={card.oracle_id}
                   name={card.name}
-                  info={{ typeLine: card.type_line }}
-                  className="shrink-0"
-                >
-                  <CardPicture
-                    oracleId={card.oracle_id}
-                    name={card.name}
-                    size="small"
-                    alt=""
-                    quiet
-                    className="w-10"
-                  />
-                </HoverPicture>
-                <span data-slot="card-name" className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
-                  {card.name}
-                </span>
-              </li>
+                  size="small"
+                  alt=""
+                  quiet
+                  className="w-10"
+                />
+              </HoverPicture>
             ))}
-          </ul>
+          </div>
         )}
-        <p className="text-sm text-muted-foreground">
-          {formatLabel(deck.format)} · {cardsText(deck.summary.counts.total)} · Saved{' '}
-          <time dateTime={deck.updated_at} title={deck.updated_at}>
-            {timeSince(deck.updated_at, now)}
-          </time>
-        </p>
-        {note === null ? null : <p className="text-sm">{note}</p>}
-        {deck.summary.to_read === 0 ? null : (
-          <p className="text-sm">
-            <ToRead count={deck.summary.to_read} target={{ deck: deck.id }} />
-          </p>
-        )}
-        {hasUnvalidated(deck.summary.counts) ? (
-          <Link
-            to="/review"
-            search={{ deck: deck.id }}
-            aria-label={`${link} in ${deck.name}`}
-            className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
-          >
-            {link}
-          </Link>
-        ) : null}
+        <div className="grid min-w-0 gap-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">
+              <Link
+                to="/decks/$deckId"
+                params={{ deckId: deck.id }}
+                // A finger gets 44 px of the row's own room around the one line of the name.
+                className="relative underline-offset-4 hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3"
+              >
+                {deck.name}
+              </Link>
+            </p>
+            <DeckMarker state={deck.state} />
+            {deck.summary.legal ? null : (
+              <LegalityPill label={notLegalText(deck.format, deck.summary.issues)} />
+            )}
+          </div>
+          <div className="flex flex-wrap gap-x-1 text-sm text-muted-foreground">
+            {deck.commanders.length === 0 ? null : (
+              <ul aria-label="Commanders" data-slot="commanders" className="flex flex-wrap gap-x-1">
+                {deck.commanders.map((card) => (
+                  <li key={card.oracle_id} data-commander={card.oracle_id} className="min-w-0">
+                    <span
+                      data-slot="card-name"
+                      className="font-medium text-foreground [overflow-wrap:anywhere]"
+                    >
+                      {card.name}
+                    </span>{' '}
+                    <span aria-hidden="true" className="max-sm:hidden">
+                      ·
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p>
+              {formatLabel(deck.format)} · {cardsText(deck.summary.counts.total)} · Saved{' '}
+              <time dateTime={deck.updated_at} title={deck.updated_at}>
+                {timeSince(deck.updated_at, now)}
+              </time>
+            </p>
+          </div>
+          {told ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              {note === null ? null : <p>{note}</p>}
+              {deck.summary.to_read === 0 ? null : (
+                <ToRead count={deck.summary.to_read} target={{ deck: deck.id }} />
+              )}
+              {hasUnvalidated(deck.summary.counts) ? (
+                <Link
+                  to="/review"
+                  search={{ deck: deck.id }}
+                  aria-label={`${link} in ${deck.name}`}
+                  className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  {link}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
       <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="row"
-          aria-haspopup="dialog"
-          aria-label={`Play ${deck.name}`}
-          onClick={(event) => onPlay(deck, event.currentTarget)}
-        >
-          <PlayIcon aria-hidden="true" />
-          Play
-        </Button>
+        <PlayDeck
+          name={deck.name}
+          atOnce={atOnce}
+          starting={starting}
+          onStart={(from) => onPlay(deck, from)}
+          onChoose={(from) => onChoose(deck, from)}
+        />
         <Link
           to="/decks/$deckId"
           params={{ deckId: deck.id }}

@@ -56,13 +56,6 @@
                   ],
                   "duration": "UntilEndOfTurn"
                 }
-              },
-              {
-                "Continuous": {
-                  "affected": { "Target": 2 },
-                  "mods": [{ "AddKeyword": "Vigilance" }],
-                  "duration": "UntilEndOfTurn"
-                }
               }
             ]
           }

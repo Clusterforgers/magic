@@ -9,6 +9,7 @@
 mod claims;
 mod invites;
 mod users;
+mod watching;
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -141,6 +142,35 @@ pub(crate) struct NewGame {
     pub(crate) code_digest: Option<[u8; 32]>,
     /// The code and the seat links in clear, for the host until the lobby is over.
     pub(crate) invites: Invites,
+    /// The games whose table it goes on from.
+    pub(crate) follows: Vec<GameId>,
+    /// The replay it was played on from.
+    pub(crate) origin: Option<Origin>,
+}
+
+/// Where a game played on from a replay comes from (`docs/replays.md`, Play on).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Origin {
+    /// The game whose replay it was.
+    pub game: GameId,
+    /// The step of that replay it goes on after.
+    pub step: u32,
+    /// The turn of the table there.
+    pub turn: u32,
+    /// How many events of the old log lead there.
+    pub events: u32,
+    /// The seat of the player who opened it, who hosts the table.
+    pub host: PlayerId,
+}
+
+/// A stored count, never negative by the table's own checks.
+fn unsigned(count: i32) -> u32 {
+    u32::try_from(count).unwrap_or(0)
+}
+
+/// A count as the database keeps it.
+fn signed(count: u32) -> i32 {
+    i32::try_from(count).unwrap_or(i32::MAX)
 }
 
 /// A seat to store with a new game.
@@ -169,6 +199,8 @@ pub struct SeatRecord {
     pub joined: bool,
     /// The account the seat is bound to; guests' seats have none.
     pub user: Option<UserId>,
+    /// Whether it keeps its hand from spectators.
+    pub hides_hand: bool,
 }
 
 /// A stored game with its seats in seat order.
@@ -198,6 +230,10 @@ pub struct GameRecord {
     pub age: Duration,
     /// The seats that could be read.
     pub seats: Vec<SeatRecord>,
+    /// The games whose table it goes on from (Play again).
+    pub follows: Vec<GameId>,
+    /// The replay it was played on from.
+    pub origin: Option<Origin>,
 }
 
 /// The `games` and `seats` tables; clones share the pool.
@@ -218,6 +254,12 @@ struct GameRow {
     failure: Option<String>,
     failure_reason: Option<String>,
     age_secs: f64,
+    follows: Vec<Uuid>,
+    from_game: Option<Uuid>,
+    step: Option<i32>,
+    turn: Option<i32>,
+    events: Option<i32>,
+    host: Option<i32>,
 }
 
 impl GameRow {
@@ -228,7 +270,17 @@ impl GameRow {
                 RecordError::Corrupt("a join code digest is not 32 bytes".to_owned())
             })?),
         };
+        let origin = self.from_game.map(|game| Origin {
+            game: GameId(game),
+            step: unsigned(self.step.unwrap_or_default()),
+            turn: unsigned(self.turn.unwrap_or_default()),
+            events: unsigned(self.events.unwrap_or_default()),
+            host: PlayerId::from_index(
+                usize::try_from(self.host.unwrap_or_default()).unwrap_or_default(),
+            ),
+        });
         Ok(GameRecord {
+            origin,
             id: GameId(self.id),
             status: RecordStatus::parse(&self.status)?,
             visibility: parse_visibility(&self.visibility)?,
@@ -241,6 +293,7 @@ impl GameRow {
             failure_reason: self.failure_reason,
             age: age(self.age_secs),
             seats,
+            follows: self.follows.into_iter().map(GameId).collect(),
         })
     }
 }
@@ -287,14 +340,17 @@ impl GameRecords {
             .collect();
         let code = game.code_digest.as_ref().map(<[u8; 32]>::as_slice);
 
+        let follows: Vec<Uuid> = game.follows.iter().map(|id| id.uuid()).collect();
+
         let mut tx = self.pool.begin().await?;
         sqlx::query!(
-            "INSERT INTO games (id, status, recipe, visibility, code_digest)
-             VALUES ($1, 'lobby', $2, $3, $4)",
+            "INSERT INTO games (id, status, recipe, visibility, code_digest, follows)
+             VALUES ($1, 'lobby', $2, $3, $4, $5)",
             id.uuid(),
             recipe,
             game.visibility.as_str(),
             code,
+            &follows[..],
         )
         .execute(&mut *tx)
         .await?;
@@ -315,6 +371,20 @@ impl GameRecords {
         .execute(&mut *tx)
         .await?;
         invites::insert(&mut tx, id, &game.invites).await?;
+        if let Some(origin) = &game.origin {
+            sqlx::query!(
+                "INSERT INTO game_origins (game_id, from_game, step, turn, events, host)
+                 VALUES ($1, $2, $3, $4, $5, $6)",
+                id.uuid(),
+                origin.game.uuid(),
+                signed(origin.step),
+                signed(origin.turn),
+                signed(origin.events),
+                i32::try_from(origin.host.index()).unwrap_or(i32::MAX),
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
         Ok(tx.commit().await?)
     }
 
@@ -323,8 +393,9 @@ impl GameRecords {
         let row = sqlx::query_as!(
             GameRow,
             r#"SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,
-                      failure_reason, extract(epoch FROM now() - created_at)::float8 AS "age_secs!"
-               FROM games WHERE id = $1"#,
+                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS "age_secs!",
+                      from_game AS "from_game?", step AS "step?", turn AS "turn?", events AS "events?", host AS "host?"
+               FROM games LEFT JOIN game_origins ON game_id = id WHERE id = $1"#,
             id.uuid(),
         )
         .fetch_optional(&self.pool)
@@ -342,8 +413,9 @@ impl GameRecords {
         let rows = sqlx::query_as!(
             GameRow,
             r#"SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,
-                      failure_reason, extract(epoch FROM now() - created_at)::float8 AS "age_secs!"
-               FROM games WHERE status IN ('lobby', 'running') ORDER BY created_at, id"#,
+                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS "age_secs!",
+                      from_game AS "from_game?", step AS "step?", turn AS "turn?", events AS "events?", host AS "host?"
+               FROM games LEFT JOIN game_origins ON game_id = id WHERE status IN ('lobby', 'running') ORDER BY created_at, id"#,
         )
         .fetch_all(&self.pool)
         .await?;
@@ -364,7 +436,7 @@ impl GameRecords {
         games: &[Uuid],
     ) -> Result<HashMap<Uuid, Vec<SeatRecord>>, RecordError> {
         let rows = sqlx::query!(
-            "SELECT game_id, seat, name, token_digest, state, joined, user_id
+            "SELECT game_id, seat, name, token_digest, state, joined, user_id, hides_hand
              FROM seats WHERE game_id = ANY($1) ORDER BY game_id, seat",
             games,
         )
@@ -388,6 +460,7 @@ impl GameRecords {
                 state,
                 joined: row.joined,
                 user: row.user_id.map(UserId),
+                hides_hand: row.hides_hand.unwrap_or(false),
             });
         }
         Ok(by_game)

@@ -12,11 +12,10 @@ use axum::extract::{Path, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode};
 use mtg_cards::ReadState;
 use mtg_cards::deck::DeckReport;
-use mtg_db::{Card, DeckId, DraftKey, Verdict};
+use mtg_db::{Card, DeckId, DraftKey, MarkLimits, Marked, Verdict};
 use mtg_import::ids::OracleId;
 use mtg_protocol::rest::{
-    CardDraft, DeckErrorCode, MAX_FIX_MARKS_PER_USER, MyRead, ReadBody, ReadCard, ReadQueue,
-    ReadQueueCard, ReadVerdict,
+    CardDraft, DeckErrorCode, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict,
 };
 use sqlx::types::uuid::Uuid;
 
@@ -25,7 +24,7 @@ use crate::card_api::failed;
 use crate::cards::{CardSource, Rules, off_runtime, printed_card};
 use crate::deck_cards::Loaded;
 use crate::decks::lines_of;
-use crate::fix_marks::{card_id, clean_note};
+use crate::fix_marks::{card_id, clean_note, day_limit_reached, limits_of};
 use crate::judging::WaitingCard;
 use crate::precon_api::judged_precon;
 use crate::server::AppState;
@@ -37,6 +36,8 @@ const READ_BODY_LIMIT: usize = 4 * 1024;
 pub(crate) struct Session<'a> {
     pub(crate) cards: &'a CardSource,
     pub(crate) user: Uuid,
+    /// How many cards the account may report.
+    limits: MarkLimits,
 }
 
 /// The 503 of a server without a database, the 401 of a request without a session, then the 429 of an account over
@@ -57,6 +58,7 @@ pub(crate) async fn session<'a>(
     Ok(Session {
         cards,
         user: user.id.uuid(),
+        limits: limits_of(&user),
     })
 }
 
@@ -396,6 +398,18 @@ pub(crate) async fn put(
         read_hash: current.read_hash,
     };
     let db = s.cards.database();
+    // The mark goes first: it is counted under a lock, so racing verdicts cannot pass the limit of the day. An account
+    // at its cap of marks keeps its verdict without a new mark.
+    if let Some(note) = note.as_deref()
+        && db
+            .fix_marks()
+            .mark_within(s.user, &id, Some(note), s.limits)
+            .await
+            .map_err(|error| failed(&error))?
+            == Marked::DayLimit
+    {
+        return Err(day_limit_reached());
+    }
     db.reads()
         .append(
             Some(s.user),
@@ -406,13 +420,6 @@ pub(crate) async fn put(
         .await
         .map_err(|error| failed(&error))?
         .ok_or_else(ApiError::not_found)?;
-    // An account at its cap of marks keeps its verdict without a new mark.
-    if let Some(note) = note.as_deref() {
-        db.fix_marks()
-            .mark_within(s.user, &id, Some(note), MAX_FIX_MARKS_PER_USER)
-            .await
-            .map_err(|error| failed(&error))?;
-    }
     Ok(Json(s.card(&id).await?))
 }
 

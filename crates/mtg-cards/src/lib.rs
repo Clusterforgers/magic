@@ -10,8 +10,10 @@ pub mod assemble;
 pub mod binds;
 pub mod builtin;
 pub mod card;
+pub mod causes;
 pub mod companion;
 pub mod compile;
+pub mod cores;
 pub mod cost;
 pub mod coverage;
 pub mod deck;
@@ -46,7 +48,11 @@ pub mod reference;
 pub mod refs;
 pub mod rmt7_kinds;
 pub mod same_words;
+mod seek;
 pub mod spend;
+#[cfg(test)]
+#[path = "../../mtg-testkit/src/stopwatch.rs"]
+mod stopwatch;
 pub mod support;
 pub mod trigger;
 pub mod validate;

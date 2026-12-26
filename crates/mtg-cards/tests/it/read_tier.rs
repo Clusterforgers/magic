@@ -25,6 +25,7 @@ use mtg_core::color::ColorSet;
 use rstest::rstest;
 use serde_json::json;
 
+use common::kept::{Kept, Known, lend_read_backs};
 use common::{Corpus, printed};
 
 const BOLT: &str = "Lightning Bolt";
@@ -1001,7 +1002,10 @@ fn names(cards: &[PrintedCard]) -> BTreeSet<String> {
 }
 
 fn records(library: &Library, cards: &[PrintedCard], caps: &Caps) -> Vec<SupportRecord> {
-    common::par_map(cards, |card| library.support(card, caps))
+    cards
+        .iter()
+        .map(|card| library.support(card, caps))
+        .collect()
 }
 
 fn verified_count(records: &[SupportRecord]) -> usize {
@@ -1037,9 +1041,11 @@ fn approved_copies(cards: &[PrintedCard], library: &Library) -> Vec<DraftRules> 
 fn approved_drafts_of_the_corpus_change_no_record_of_a_rules_file(
     #[case] caps: Caps,
     #[case] verified_at_least: usize,
+    #[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] part: usize,
 ) {
-    let cards = printed();
+    let cards: Vec<PrintedCard> = common::part(part).cloned().collect();
     let files = Corpus::repo().library();
+    let _lent = lend_read_backs(files.read_backs());
     let (with_drafts, left_out) = files.with_drafts(&approved_copies(&cards, &files));
     assert!(left_out.len() < cards.len(), "most corpus files are whole");
 
@@ -1055,26 +1061,39 @@ fn approved_drafts_of_the_corpus_change_no_record_of_a_rules_file(
     assert!(after.iter().all(|record| record.support != Support::Read));
 }
 
-#[test]
-fn approved_drafts_never_turn_a_verified_compiled_row_into_anything_else() {
-    let cards = printed();
+#[rstest]
+fn approved_drafts_never_turn_a_verified_compiled_row_into_anything_else(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] part: usize,
+) {
+    let cards: Vec<PrintedCard> = common::part(part).cloned().collect();
     let (all, tokens) = (
-        names(&cards),
+        names(Corpus::repo_printed()),
         Library::from_sources(&common::token_sources()).unwrap(),
     );
-    let rows: Vec<GeneratedRules> =
-        common::par_map(&cards, |shown| match generate(shown, &tokens, &all) {
-            Generation::Rules(rules) => Some(GeneratedRules {
+    let (known, kept) = (
+        Known::new(&all),
+        Kept::of("generated", include_str!("read_tier.rs")),
+    );
+    let rows: Vec<GeneratedRules> = cards
+        .iter()
+        .filter_map(|shown| {
+            let text = common::json_of(shown);
+            let inputs = [&known.found_in(&[&text]), &text];
+            let rules = kept.verdict(&shown.name, &inputs, || {
+                match generate(shown, &tokens, &all) {
+                    Generation::Rules(rules) => Some(serde_json::to_value(&*rules).unwrap()),
+                    _ => None,
+                }
+            })?;
+            Some(GeneratedRules {
                 oracle_id: shown.oracle_id.clone(),
-                rules: serde_json::to_value(&*rules).unwrap(),
-            }),
-            _ => None,
+                rules,
+            })
         })
-        .into_iter()
-        .flatten()
         .collect();
     let (compiled, left_out) = tokens.with_generated(&rows);
     assert!(left_out.is_empty(), "{left_out:?}");
+    let _lent = lend_read_backs(compiled.read_backs());
     let (drafted, _) = compiled.with_drafts(&approved_copies(&cards, &compiled));
     let caps = Caps::everything();
 

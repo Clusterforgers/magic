@@ -74,9 +74,6 @@
               {
                 "what": {
                   "Object": [
-                    { "Not": { "Type": "Creature" } },
-                    { "Not": { "Type": "Land" } },
-                    { "OwnedBy": "You" },
                     {
                       "AnyOf": [
                         { "Type": "Artifact" },
@@ -87,7 +84,10 @@
                         { "Type": "Planeswalker" }
                       ]
                     },
-                    { "In": "Graveyard" }
+                    { "Not": { "Type": "Creature" } },
+                    { "Not": { "Type": "Land" } },
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "You" }
                   ]
                 }
               }

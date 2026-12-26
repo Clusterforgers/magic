@@ -41,6 +41,7 @@ fn fount(amount: &Amount) -> Arc<CardDefinition> {
                 limit: None,
                 by: mtg_cards::ability::Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![Effect::GainLife {
                     who: Ref::You,
@@ -292,6 +293,7 @@ fn modal_fount() -> Arc<CardDefinition> {
                 limit: None,
                 by: mtg_cards::ability::Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![serde_json::from_value(modal).unwrap()],
             }),

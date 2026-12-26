@@ -10,6 +10,7 @@ use mtg_server::{
     EventStore, GameHandle, GameId, GameRecords, PgEventStore, Probe, RecordStatus, Registry,
     ServerConfig, WorkLimits, demo, migrate,
 };
+use mtg_testkit::stopwatch::Stopwatch;
 use sqlx::PgPool;
 
 use crate::common::{passive, roomy, start_table, timed};
@@ -80,9 +81,9 @@ async fn a_slow_game_joins_the_others_after_the_boot(pool: PgPool) {
 
     held.store(true, Ordering::SeqCst);
     let registry = Registry::with_database(&config(limit, Some(slow), &held), pool.clone());
-    let begun = Instant::now();
+    let begun = Stopwatch::start();
     let report = registry.resume().await.unwrap();
-    assert!(begun.elapsed() < BOUND, "{:?}", begun.elapsed());
+    assert!(begun.awake() < BOUND, "{:?}", begun.awake());
     assert_eq!((report.resumed, report.late), (1, vec![slow]));
     assert_eq!(report.failed, []);
     assert!(registry.handle(slow).is_none());

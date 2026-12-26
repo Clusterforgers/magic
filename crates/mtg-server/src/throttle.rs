@@ -44,12 +44,16 @@ enum Key {
     StatsRequest(UserId),
     /// Marks and unmarks of cards to fix one account made.
     FixMarkWrite(UserId),
+    /// Requests to the feedback endpoints one account made, answered or not.
+    FeedbackRequest(UserId),
     /// Join code lookups from one network that were started and did not (yet) find a game.
     CodeAddress(IpAddr),
     /// Requests for the lobby list from one network, answered or not.
     ListAddress(IpAddr),
     /// Requests for the precon list or one precon from one network, answered or not.
     PreconAddress(IpAddr),
+    /// Tables opened again from one network, made or found.
+    AgainAddress(IpAddr),
     /// Crash reports of the web client from one network.
     ClientErrorAddress(IpAddr),
 }
@@ -60,8 +64,10 @@ fn window_of(limits: &AttemptLimits, key: &Key) -> Duration {
         Key::CodeAddress(_) => limits.code_window,
         Key::ListAddress(_)
         | Key::PreconAddress(_)
+        | Key::AgainAddress(_)
         | Key::ReadRequest(_)
         | Key::StatsRequest(_)
+        | Key::FeedbackRequest(_)
         | Key::ClientErrorAddress(_) => limits.lobby_window,
         Key::LoginAddress(_)
         | Key::LoginName(_)
@@ -219,6 +225,15 @@ impl Throttle {
         self.admit(now, &wanted).map(|_| ())
     }
 
+    /// Counts a press of Play again from `address`, or says to wait. Every press counts, whatever the answer was.
+    pub(crate) fn begin_again(&self, now: Instant, address: IpAddr) -> Result<(), Blocked> {
+        let wanted = [(
+            Key::AgainAddress(network(address)),
+            self.limits.again_per_ip,
+        )];
+        self.admit(now, &wanted).map(|_| ())
+    }
+
     /// Counts a crash report of the web client from `address`, or says to drop it.
     pub(crate) fn begin_client_error(&self, now: Instant, address: IpAddr) -> Result<(), Blocked> {
         let wanted = [(
@@ -310,6 +325,15 @@ impl Throttle {
         self.admit(now, &wanted).map(|_| ())
     }
 
+    /// Counts a request of `user` to the feedback endpoints, or says to wait. Every request counts and nothing hands it back.
+    pub(crate) fn begin_feedback(&self, now: Instant, user: UserId) -> Result<(), Blocked> {
+        let wanted = [(
+            Key::FeedbackRequest(user),
+            self.limits.feedback_requests_per_user,
+        )];
+        self.admit(now, &wanted).map(|_| ())
+    }
+
     /// Counts one attempt on every key in `wanted` if none is at its limit; returns the keys
     /// counted and whether any of them has now reached its limit. Nothing is counted when any key
     /// is full.
@@ -398,11 +422,13 @@ mod tests {
             code_misses_per_ip: 4,
             lobby_window: LOBBY_WINDOW,
             lobby_requests_per_ip: 6,
+            again_per_ip: 2,
             precon_requests_per_ip: 3,
             favourite_writes_per_user: 3,
             read_requests_per_user: 3,
             stats_requests_per_user: 3,
             fix_mark_writes_per_user: 3,
+            feedback_requests_per_user: 3,
             client_errors_per_ip: 2,
         }
     }
@@ -680,6 +706,21 @@ mod tests {
         assert!(throttle.begin_fix_mark_write(t0, bob).is_ok());
         assert!(throttle.begin_favourite_write(t0, ann).is_ok());
         assert!(throttle.begin_fix_mark_write(t0 + secs(60), ann).is_ok());
+    }
+
+    #[test]
+    fn feedback_requests_are_counted_per_account_in_the_window_apart_from_fix_marks() {
+        let throttle = Throttle::new(limits());
+        let (ann, bob) = (UserId::random(), UserId::random());
+        let t0 = Instant::now();
+        for n in 0..3 {
+            assert!(throttle.begin_feedback(t0 + secs(n), ann).is_ok());
+        }
+        let blocked = throttle.begin_feedback(t0 + secs(4), ann);
+        assert_eq!(blocked.unwrap_err().retry_after, secs(6));
+        assert!(throttle.begin_feedback(t0, bob).is_ok());
+        assert!(throttle.begin_fix_mark_write(t0, ann).is_ok());
+        assert!(throttle.begin_feedback(t0 + secs(10), ann).is_ok());
     }
 
     #[test]

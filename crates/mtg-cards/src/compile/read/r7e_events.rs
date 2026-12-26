@@ -4,6 +4,7 @@
 //! trigger names by a table row ("When you cast ~", "Whenever you cast a historic spell").
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use std::sync::LazyLock;
 
 use super::selectors::{Form, phrase_text};
@@ -360,13 +361,12 @@ pub(super) fn wf24_activated_wordings(texts: &mut Vec<String>) {
         if !text.starts_with("Whenever ") || !text.contains(" that isn't a mana ability, ") {
             continue;
         }
-        let iffed = text.replacen(
+        let iffed = text.swap_once(
             " that isn't a mana ability, ",
             ", if it isn't a mana ability, ",
-            1,
         );
         if text.contains(" an ability of ") && !text.contains(" an ability of a permanent ") {
-            found.push(iffed.replacen(", if it", " on the battlefield, if it", 1));
+            found.push(iffed.swap_once(", if it", " on the battlefield, if it"));
         }
         found.push(iffed);
     }

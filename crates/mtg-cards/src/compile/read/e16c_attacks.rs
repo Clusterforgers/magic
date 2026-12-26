@@ -4,6 +4,7 @@
 //! proposal checker writes them.
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 use crate::ability::Ability;
@@ -66,7 +67,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let found: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (head, change) = text.split_once(", it ")?;
+            let (head, change) = text.cut_once(", it ")?;
             let change = change.strip_suffix(" until end of turn.")?;
             let (verb, rest) = change.split_once(' ')?;
             let plural = match verb {

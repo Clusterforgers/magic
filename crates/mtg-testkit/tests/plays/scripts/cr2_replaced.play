@@ -1,0 +1,175 @@
+=== 614.5 two Furnaces of Rath: 2 damage becomes 8, never more
+players 3
+bf 0 Furnace of Rath; Furnace of Rath; Mountain
+hand 0 Shock
+do
+cast Shock > p2
+settle
+life 2 12
+=== 614.12 Yixlid Jailer: a card without abilities in the graveyard enters tapped by its own words
+players 2
+bf 0 Yixlid Jailer; Swamp
+gy 0 Cult Conscript
+hand 0 Reanimate
+do
+cast Reanimate > gy:Cult Conscript
+settle
+tapped Cult Conscript
+=== 614.12 Orb of Dreams enters untapped, the next permanent tapped
+players 2
+bf 0 Wastes*3; Forest*2
+hand 0 Orb of Dreams; Grizzly Bears
+do
+cast Orb of Dreams
+settle
+untapped Orb of Dreams
+cast Grizzly Bears
+settle
+tapped Grizzly Bears
+=== 614.12 Clone of Voice of All asks for its own color
+players 2
+bf 0 Island*4; Plains*4
+bf 1 Mountain*2
+hand 0 Voice of All; Clone
+hand 1 Shock*2
+do
+cast Voice of All
+resolve
+opt Red
+settle
+cast Clone
+resolve
+cards Voice of All
+opt Blue
+settle
+count 0 Voice of All 2
+pass
+cast Shock > Voice of All
+settle
+count 0 Voice of All 1
+refuse cast Shock > Voice of All
+=== 614.13a Sutured Ghoul and the creatures that arrive with it: none can be exiled for it
+players 2
+bf 0 Swamp*6
+gy 0 Sutured Ghoul; Craw Wurm
+hand 0 Twilight's Call
+do
+cast Twilight's Call
+settle
+count 0 Craw Wurm 1
+zone gy 0 Sutured Ghoul; Twilight's Call
+=== 614.13a Sutured Ghoul alone takes what lies in the graveyard
+players 2
+bf 0 Swamp
+gy 0 Sutured Ghoul; Craw Wurm; Grizzly Bears
+hand 0 Reanimate
+do
+cast Reanimate > gy:Sutured Ghoul
+settle
+cards Craw Wurm; Grizzly Bears
+settle
+pt Sutured Ghoul 8/6
+=== 616.1d Essence of the Wild: a devour creature enters as the Essence, nothing is devoured
+players 2
+bf 0 Essence of the Wild; Mountain*3; Memnite
+hand 0 Thunder-Thrash Elder
+do
+cast Thunder-Thrash Elder
+settle
+count 0 Essence of the Wild 2
+count 0 Memnite 1
+=== 616.1d Essence of the Wild: a creature that enters tapped is the untapped Essence
+players 2
+bf 0 Essence of the Wild; Swamp
+hand 0 Cult Conscript
+do
+cast Cult Conscript
+settle
+untapped Essence of the Wild~2
+=== 616.1c Gather Specimens before Essence of the Wild: the thief gets the Bears as they are
+players 2
+bf 0 Essence of the Wild; Forest*2
+bf 1 Island*6
+hand 0 Grizzly Bears
+hand 1 Gather Specimens
+do
+cast Grizzly Bears
+pass
+cast Gather Specimens
+settle
+count 1 Grizzly Bears 1
+count 1 Essence of the Wild 0
+=== 616.1c Gather Specimens with the thief's own Essence of the Wild
+players 3
+bf 0 Forest*2
+bf 1 Island*6; Essence of the Wild
+hand 0 Grizzly Bears
+hand 1 Gather Specimens
+do
+cast Grizzly Bears
+pass
+cast Gather Specimens
+settle
+count 1 Essence of the Wild 2
+=== 616.2 Lich and Forbidden Crypt: life gained is cards drawn is cards returned
+players 2
+bf 0 Forbidden Crypt; Lich; Plains
+gy 0 Craw Wurm; Memnite; Forest; Shock
+hand 0 Healing Salve
+lib 0 Island*5
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cards gy:Craw Wurm
+cards gy:Memnite
+cards gy:Forest
+settle
+life 0 20
+size lib 0 5
+zone hand 0 Craw Wurm; Memnite; Forest
+zone gy 0 Shock
+=== 615.5 Phyrexian Vindicator: the damage prevented, then the damage of its own
+players 2
+bf 0 Phyrexian Vindicator; Mountain
+hand 0 Shock
+do
+cast Shock > Phyrexian Vindicator
+resolve
+target p1
+settle
+damaged Phyrexian Vindicator 0
+life 1 18
+=== 615.12 Phyrexian Vindicator: damage that can't be prevented is dealt, and nothing follows
+players 2
+bf 0 Phyrexian Vindicator; Mountain*2
+hand 0 Bonecrusher Giant // Stomp
+do
+cast Bonecrusher Giant > Phyrexian Vindicator
+settle
+damaged Phyrexian Vindicator 2
+life 1 20
+=== 614.15 Remand under Rest in Peace: the countered spell goes to its owner's hand
+players 3
+bf 0 Mountain
+bf 1 Island*2; Rest in Peace
+hand 0 Shock
+hand 1 Remand
+do
+cast Shock > p1
+pass
+cast Remand > Shock
+settle
+zone hand 0 Shock
+=== 609.7 Gratuitous Violence doubles the last damage of a creature under its thief's control
+players 3
+bf 0 Gratuitous Violence; Mountain*3; Wastes*2
+bf 1 Mogg Fanatic
+hand 0 Act of Treason
+do
+cast Act of Treason > Mogg Fanatic
+settle
+act Mogg Fanatic > p2
+settle
+life 2 18

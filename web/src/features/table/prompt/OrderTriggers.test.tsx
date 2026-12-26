@@ -1,4 +1,4 @@
-/** Goal: for 2 to 6 triggers the list starts in the order the engine would take (the last to trigger on top, resolving first), Up and Down move a trigger one place and say where it went, the ends of the list have no move past them, focus stays on the button pressed, Default order puts the list back, Confirm order sends every trigger once in the order they go on the stack (the top of the list last) and sends once, and each row names its source and what it waits for and tells equal triggers apart. */
+/** Goal: for 2 to 6 triggers the list starts in the order the engine would take (the last to trigger on top, resolving first), Up and Down move a trigger one place and say where it went, the ends of the list have no move past them, focus stays on the button pressed, Default order puts the list back, Confirm order sends every trigger once in the order they go on the stack (the top of the list last) and sends once, and each row names its source and what it waits for and tells equal triggers apart; equal triggers next to each other are one row with their count, which moves as one, until the player shows each. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { TriggerEntry } from '@/protocol/generated'
@@ -65,9 +65,9 @@ describe('the list at first', () => {
     },
   )
 
-  it('says in words that the top one resolves first, and marks the two ends', () => {
+  it('asks which one happens first, and marks the two ends', () => {
     const { text, rowOf } = mount(triggers(3))
-    expect(text()).toBe('Order your 3 triggers: the top one resolves first. Confirm when the order is right.')
+    expect(text()).toBe('Which of your 3 triggers happens first?')
     expect(rowOf(2)).toHaveTextContent('1.')
     expect(must(rowOf(2).querySelector('[data-slot="first-tag"]'))).toHaveTextContent('first')
     expect(rowOf(0)).toHaveTextContent('3.')
@@ -154,7 +154,7 @@ describe('moving a trigger', () => {
     const { text, move, user } = mount(entries)
     await user.click(move(0, 'up'))
     expect(text()).toBe(
-      `Order your 3 triggers: the top one resolves first. ${labelOf(must(entries[0]))} is now 2nd of 3.`,
+      `Which of your 3 triggers happens first? ${labelOf(must(entries[0]))} is now 2nd of 3.`,
     )
     await user.click(move(0, 'up'))
     expect(text()).toContain(`${labelOf(must(entries[0]))} is now 1st of 3, resolves first.`)
@@ -206,7 +206,7 @@ describe('Default order', () => {
     await user.click(reset())
     expect(shown()).toEqual([3, 2, 1, 0])
     expect(reset()).toBeDisabled()
-    expect(text()).toContain('Confirm when the order is right.')
+    expect(text()).toMatch(/happens first\?$/)
   })
 
   it('is what Confirm order sends after a move and a move back', async () => {
@@ -231,6 +231,7 @@ describe('the rows', () => {
       .slice(0, 3)
       .map((id) => ({ source: { id, counter: 0 }, ability: 0, when: 'When it dies' }))
     const { shown, rowOf, move, user } = mount(same)
+    await user.click(screen.getByRole('button', { name: 'Show each trigger' }))
     for (const [entry, n] of [
       [0, 1],
       [1, 2],
@@ -263,5 +264,59 @@ describe('the rows', () => {
     const { confirm, answer, user } = mount(triggers(2))
     await user.dblClick(confirm())
     expect(answer).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('equal triggers', () => {
+  const [name, ids] = must(
+    [
+      ...fixtureOf(2)
+        .view.objects.filter((object) => object.zone === 'Battlefield' && object.controller === 0)
+        .reduce(
+          (all, { name: of, id }) => all.set(of, [...(all.get(of) ?? []), id]),
+          new Map<string, number[]>(),
+        ),
+    ].find(([, list]) => list.length >= 3),
+  )
+  const other = must(sources.find((id) => !ids.includes(id)))
+  const one = (id: number, over: Partial<TriggerEntry> = {}): TriggerEntry => ({
+    source: { id, counter: 0 },
+    ability: 0,
+    when: 'When it dies',
+    text: 'Draw a card.',
+    ...over,
+  })
+  const [a, b, c] = ids.map((id) => one(id)) as [TriggerEntry, TriggerEntry, TriggerEntry]
+  const x = one(other)
+
+  it.each<[string, TriggerEntry[], string[]]>([
+    ['all next to each other', [a, b, c, x], ['', '×3']],
+    ['two and one', [a, x, b, c], ['×2', '', '']],
+    ['with another cause', [a, { ...b, cause: other }, x], ['', '', '']],
+    ['with another effect', [a, { ...b, text: 'You gain 1 life.' }, x], ['', '', '']],
+    ['none equal', [a, x], ['', '']],
+  ])('%s are rows of %j', (_words, entries, counts) => {
+    const { list } = mount(entries)
+    const rows = within(list()).getAllByRole('listitem')
+    expect(rows.map((row) => row.querySelector('[data-slot="times"]')?.textContent ?? '')).toEqual(counts)
+  })
+
+  it('move as one, join those they meet, and send every trigger once', async () => {
+    const { list, move, user, confirm, answer, text } = mount([a, x, b, c])
+    await user.click(move(1, 'down'))
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
+    expect(text()).toContain('now 2nd of 2, resolves last')
+    await user.click(confirm())
+    expect(answer).toHaveBeenCalledWith({ OrderTriggers: [1, 0, 2, 3] })
+  })
+
+  it('stand alone once the player shows each, and join again', async () => {
+    const { list, user } = mount([a, b, c, x])
+    const rows = () => within(list()).getAllByRole('listitem').length
+    await user.click(screen.getByRole('button', { name: 'Show each trigger' }))
+    expect(rows()).toBe(4)
+    expect(screen.getByRole('button', { name: `Move ${name}: When it dies (2) up` })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Join equal triggers' }))
+    expect(rows()).toBe(2)
   })
 })

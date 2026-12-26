@@ -259,12 +259,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
         state.tally_object(target, Some(put.controller), Tally::Targeted);
     }
     if put.cause.is_none() {
-        state.record(
-            mtg_cards::value::TallyEvent::Activated,
-            Some(put.controller),
-            (put.source.id, None),
-            1,
-        );
+        state.clread25_record_activated(put);
         // Each object an activated ability targets, as it is now, for "the first activated ability ... that targets".
         for target in put.choices.targeted_objects() {
             state.record(
@@ -286,9 +281,9 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
     let source = put.source;
     // A triggered ability leaves the queue as it goes on the stack and takes what waited with it: the rules of a
     // delayed trigger and the names it captured.
-    let (rules, bindings) = if put.cause.is_some() {
+    let (rules, bindings, attached) = if put.cause.is_some() {
         let waiting = crate::triggers::take(state, put)?;
-        (waiting.rules, waiting.bindings)
+        (waiting.rules, waiting.bindings, waiting.left)
     } else {
         if state.source_object(source.id).is_none() {
             return Err(invalid(format!(
@@ -313,7 +308,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
             );
         }
         crate::r110_cost_taps::r110_record_cost_taps(state, put, &rules);
-        (rules, Bindings::new())
+        (rules, Bindings::new(), Vec::new())
     };
     c11d_keep_modes(state, put, &rules);
     let card = state
@@ -327,6 +322,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
         AbilityObject {
             source,
             snapshot: put.snapshot.clone(),
+            attached,
             index: put.ability,
             origin: put.origin,
             rules,

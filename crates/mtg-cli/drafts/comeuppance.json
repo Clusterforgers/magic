@@ -13,36 +13,13 @@
               {
                 "Shield": {
                   "when": {
-                    "Damage": { "to": "You", "source": [{ "Not": { "ControlledBy": "You" } }] }
-                  },
-                  "by": {
-                    "PreventAnd": [
-                      {
-                        "If": {
-                          "condition": {
-                            "Matches": { "subject": "Dealer", "selector": [{ "Type": "Creature" }] }
-                          },
-                          "then": [{ "DealDamage": { "to": "Dealer", "amount": "Triggering" } }],
-                          "otherwise": [
-                            {
-                              "DealDamage": {
-                                "to": { "ControllerOf": "Dealer" },
-                                "amount": "Triggering"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "Shield": {
-                  "when": {
                     "Damage": {
-                      "to": { "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "You" }] },
+                      "to": {
+                        "Union": [
+                          "You",
+                          { "Each": [{ "Type": "Planeswalker" }, { "ControlledBy": "You" }] }
+                        ]
+                      },
                       "source": [{ "Not": { "ControlledBy": "You" } }]
                     }
                   },

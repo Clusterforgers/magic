@@ -59,7 +59,7 @@ fn case(value: &Value, holds: bool, condition: &mut Option<Value>) -> Option<Val
             for (key, child) in map {
                 out.insert(key.clone(), case(child, holds, condition)?);
             }
-            Value::Object(out)
+            super::czd_instead::times(Value::Object(out))
         }
         Value::Array(items) => Value::Array(
             items
@@ -171,6 +171,16 @@ impl Trade {
                     other: list(first, "then").to_vec(),
                     count: 1,
                 });
+                // "Each player draws a card. If you have the city's blessing, instead ...": the case said first is
+                // the one where it does not hold.
+                if let Some(holds) = first["condition"].get("Not") {
+                    found.push(Trade {
+                        condition: holds.clone(),
+                        base: list(first, "then").to_vec(),
+                        other: list(first, "otherwise").to_vec(),
+                        count: 1,
+                    });
+                }
             } else if let Some(second) = effects.get(1).and_then(|step| step.get("If"))
                 && list(second, "otherwise").is_empty()
                 && opposite(&first["condition"], &second["condition"])
@@ -206,7 +216,31 @@ impl Trade {
                 });
             }
         }
-        found
+        found.into_iter().filter_map(Trade::or_not).collect()
+    }
+
+    /// The trade as "you may ... instead" says it: who does not take the other steps does the first ones, so the data must
+    /// hold both ways. A plain "you may", which leaves both out, is another rule and no trade.
+    fn or_not(mut self) -> Option<Trade> {
+        let [only] = self.other.as_slice() else {
+            return Some(self);
+        };
+        if only.get("May").is_some() {
+            return None;
+        }
+        let ways = only.get("Either");
+        if let Some(ways) = ways.filter(|ways| ways.as_object().is_some_and(|all| all.len() == 2)) {
+            let (first, second) = (list(ways, "first"), list(ways, "second"));
+            let taken = if first == self.base {
+                second
+            } else if second == self.base {
+                first
+            } else {
+                return Some(self);
+            };
+            self.other = vec![json!({ "May": { "effects": taken } })];
+        }
+        Some(self)
     }
 }
 
@@ -253,6 +287,11 @@ impl Script<'_> {
         };
         let mut words = self.words.to_vec();
         words.remove(at);
+        // "Instead only you draw a card": whom the other case leaves out is said by whom it names.
+        let only = words.get(at).is_some_and(|word| word == "only");
+        if only {
+            words.remove(at);
+        }
         let script = self.with_words(&words);
         let mut ends = Vec::new();
         // "If it was kicked, return that card to the battlefield".
@@ -263,12 +302,18 @@ impl Script<'_> {
                 for on in script.condition(&trade.condition, &on) {
                     if let Some(mut on) = script.lit(&on, ",") {
                         on.doer = None;
+                        ends.extend(script.more_damage(&trade.base, &trade.other, &on));
+                        ends.extend(script.again_of_those(&trade.base, &trade.other, &on));
                         ends.extend(script.inside(&trade.other, &on));
                     }
                 }
             }
             // "Draw two cards instead if it was kicked".
-            for on in script.inside(&trade.other, start) {
+            // "It deals 5 damage instead if that target is white".
+            let mut told = script.inside(&trade.other, start);
+            told.extend(script.more_damage(&trade.base, &trade.other, start));
+            told.extend(script.again_of_those(&trade.base, &trade.other, start));
+            for on in told {
                 if let Some(on) = script.lit(&on, "if") {
                     ends.extend(script.condition(&trade.condition, &on));
                 }
@@ -276,7 +321,7 @@ impl Script<'_> {
         }
         for mut on in ends {
             if on.at >= at {
-                on.at += 1;
+                on.at += 1 + usize::from(only);
                 on.closed = true;
                 found.push(on);
             }

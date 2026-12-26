@@ -11,6 +11,7 @@ use serde::de::DeserializeOwned;
 use crate::ability::Ability;
 use crate::assemble::{Assembled, assemble_record};
 use crate::card::{Card, ImplStatus, TokenFile};
+use crate::cores::par_map;
 use crate::draft::{Draft, DraftRules, ReadState};
 use crate::pretty::pretty;
 use crate::proposal::ClauseReport;
@@ -465,8 +466,12 @@ impl Library {
         let mut library = self.clone();
         let mut left_out = Vec::new();
         let tokens: BTreeSet<String> = self.tokens.keys().cloned().collect();
-        for row in rows {
-            match self.admitted(&tokens, row) {
+        // Admission reads the row and the rules files alone, so the rows share the cores.
+        for (row, admitted) in rows
+            .iter()
+            .zip(par_map(rows, |row| self.admitted(&tokens, row)))
+        {
+            match admitted {
                 Ok(Some(draft)) => {
                     library.drafts.insert(row.oracle_id.clone(), draft);
                 }
@@ -477,12 +482,18 @@ impl Library {
         (library, left_out)
     }
 
-    /// The problems of the rows [`Library::with_drafts`] leaves out, without building that library: each row is
-    /// checked and dropped in turn, so a check of every draft holds one row at a time and no copy of the library.
-    pub fn drafts_left_out(&self, rows: impl IntoIterator<Item = DraftRules>) -> Vec<LoadError> {
+    /// The problems of the rows `row` makes of `items` that [`Library::with_drafts`] would leave out, without building
+    /// that library: each core makes a row, checks it and drops it, so a check of every draft holds one row a core and
+    /// no copy of the library.
+    pub fn drafts_left_out<T: Sync>(
+        &self,
+        items: &[T],
+        row: impl Fn(&T) -> DraftRules + Sync,
+    ) -> Vec<LoadError> {
         let tokens: BTreeSet<String> = self.tokens.keys().cloned().collect();
-        rows.into_iter()
-            .filter_map(|row| self.admitted(&tokens, &row).err())
+        par_map(items, |item| self.admitted(&tokens, &row(item)).err())
+            .into_iter()
+            .flatten()
             .flatten()
             .collect()
     }

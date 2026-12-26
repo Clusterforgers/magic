@@ -19,8 +19,9 @@ use super::aim;
 use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
 use super::eval::{Weights, evaluate_with};
+use super::knobs::{Rule, follows};
 use super::seen::Seen;
-use super::targets::{rank_targets, target_answer};
+use super::targets::{likely, rank_targets, target_answer, target_sets};
 use super::threat;
 use crate::bot::{RandomBot, apply_answer};
 use crate::loop_answer::{Offers, SIMULATED_OFFERS};
@@ -472,15 +473,15 @@ impl Search {
         let DecisionKind::ChooseTargets(options) = &decision.kind else {
             return None;
         };
-        let ranked = rank_targets(&Seen::new(engine.state(), self.seat), options);
+        let seen = Seen::new(engine.state(), self.seat);
         let mut best: Option<(Outcome, Engine)> = None;
-        for target in ranked.into_iter().take(self.settings.targets.max(2)) {
+        for answer in likely(&seen, options, self.settings.targets.max(2)) {
             if !self.can_simulate() {
                 break;
             }
             self.sims_left -= 1;
             let mut sim = engine.clone();
-            if apply_answer(&mut sim, decision, target_answer(options, vec![target])).is_err() {
+            if apply_answer(&mut sim, decision, answer).is_err() {
                 continue;
             }
             if let Some(played) = self.settle(sim, start, horizon, depth + 1)
@@ -510,7 +511,7 @@ impl Search {
             sources: seen
                 .bodies()
                 .iter()
-                .filter(|body| body.controller == self.seat && (body.is_land() || body.makes_mana))
+                .filter(|body| body.controller == self.seat && body.source)
                 .count(),
         }
     }
@@ -519,7 +520,7 @@ impl Search {
     /// simulation of this search, so two plays are compared by what they do and not by the dice each of them met.
     fn luck(&mut self, decision: &Decision) {
         self.lucky = true;
-        if !super::knobs::follows(super::knobs::Rule::SameLuck) {
+        if !follows(Rule::SameLuck) {
             return;
         }
         let kind = std::mem::discriminant(&decision.kind);
@@ -598,6 +599,12 @@ impl Search {
             }
             DecisionKind::ChooseTargets(options) => {
                 let seen = Seen::new(engine.state(), player);
+                if options.max > 1
+                    && follows(Rule::Sets)
+                    && let Some(set) = target_sets(&seen, options).into_iter().next()
+                {
+                    return set;
+                }
                 let ranked = rank_targets(&seen, options);
                 let wanted = options.min.max(1) as usize;
                 target_answer(options, ranked.into_iter().take(wanted).collect())
@@ -832,8 +839,7 @@ pub(crate) fn reached(
     let state = engine.state();
     let at_priority = matches!(decision.kind, DecisionKind::Priority(_)) && !engine.announcing();
     // The first question after the answer counts too: a pass on an empty stack leaves the table as it stands.
-    let begun = steps > 0
-        || (horizon == Horizon::Settle && super::knobs::follows(super::knobs::Rule::PassStands));
+    let begun = steps > 0 || (horizon == Horizon::Settle && follows(Rule::PassStands));
     if !begun || !at_priority {
         return false;
     }

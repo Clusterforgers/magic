@@ -22,6 +22,21 @@ export function distinctTargets(legal: readonly Target[]): Target[] {
   return [...seen.values()]
 }
 
+/**
+ * The players among targets as their buttons stand: the opponents in turn order from the seat after `self`, then the
+ * `allies`, then `self`, so the first button of a spell that hurts is never the caster's own.
+ */
+export function opponentsFirst<T extends { Player: PlayerId }>(
+  players: readonly T[],
+  self: PlayerId | null,
+  allies: readonly PlayerId[] = [],
+): T[] {
+  if (self === null) return [...players]
+  const side = (seat: PlayerId): number => (seat === self ? 2 : allies.includes(seat) ? 1 : 0)
+  const place = ({ Player: seat }: T): number => side(seat) * 1000 + (seat > self ? seat - 500 : seat)
+  return players.toSorted((a, b) => place(a) - place(b))
+}
+
 /** How many targets are asked for: "1 target", "2 targets", "up to 2 targets", "1 to 3 targets". */
 export function boundsWords(min: number, max: number): string {
   if (min === max) return countOf(max, 'target')
@@ -92,6 +107,22 @@ export function targetsSentence({ subject, wording, question, min, max, chosen }
   if (max === 1) return `${head} Confirm the target, or choose another.`
   if (chosen >= max) return `${head} Confirm the targets, or take one back.`
   return `${head} Confirm the targets, or choose up to ${max - chosen} more.`
+}
+
+/**
+ * The live sentence of targets that say what X is: whom to choose, then the X they make and what is left to do. `brief`
+ * leaves out what "Confirm X = 0" says as well, for a bar with one line.
+ */
+export function countedSentence(
+  subject: string,
+  wording: string,
+  chosen: number,
+  max: number,
+  brief = false,
+): string {
+  if (chosen === 0)
+    return `${subject}: choose ${wording === '' ? 'X targets' : wording}, up to ${max}.${brief ? '' : ' X is how many you choose.'}`
+  return `${subject}: X is ${chosen}.${chosen < max ? ` Confirm, or choose up to ${max - chosen} more.` : ''}`
 }
 
 /** "Mulldrifter's", and "Grizzly Bears'" for a name that ends in an s. */

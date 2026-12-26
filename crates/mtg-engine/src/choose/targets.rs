@@ -1,6 +1,8 @@
 //! `ChooseTargets`: who and what a target specification may name, the decision that picks them, and the
 //! recheck on resolution that uses the same rule (CR 115, 608.2b).
 
+use std::borrow::Cow;
+
 use mtg_cards::refs::{
     AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable,
 };
@@ -21,18 +23,10 @@ use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
 
-/// [`options_for`] before X is chosen: a comparison with X is left out of the specification, since some X may allow
-/// what the rest of it allows. The announcement asks the real question once X is known.
-pub(crate) fn options_before_x(
-    state: &GameState,
-    source: ObjectId,
-    controller: PlayerId,
-    index: usize,
-    spec: &TargetSpec,
-    cause: Option<&Cause>,
-    by: Option<AbilityKind>,
-) -> Option<TargetOptions> {
-    let relaxed = TargetSpec {
+/// `spec` before X is chosen, without what depends on it: a comparison with X is left out, since some X may allow what
+/// the rest of it allows. The announcement asks the real question once X is known.
+fn before_x(spec: &TargetSpec) -> TargetSpec {
+    TargetSpec {
         what: without_x(&spec.what),
         // An exact count of X is not known yet: some X has as many targets as it asks.
         bounds: if reads_x_count(spec) {
@@ -41,22 +35,90 @@ pub(crate) fn options_before_x(
             spec.bounds.clone()
         },
         ..spec.clone()
+    }
+}
+
+/// The most choices of earlier targets [`unmet_in_turn`] tries before it takes the specifications for met.
+const TRIED: usize = 64;
+
+/// The first of `specs` that no choice of the targets before it can meet, `x` being the X announced, if it is (CR 601.2c):
+/// one with too few legal targets, or one that asks for another target, or one that shares something with an earlier
+/// target, where none is left ("target creature onto another target creature" with one creature to target).
+pub(crate) fn unmet_in_turn(
+    state: &GameState,
+    source: ObjectId,
+    controller: PlayerId,
+    specs: &[TargetSpec],
+    cause: Option<&Cause>,
+    x: Option<u32>,
+    by: Option<AbilityKind>,
+) -> Option<usize> {
+    let relaxed: Vec<TargetSpec>;
+    let specs = if x.is_some() {
+        specs
+    } else {
+        relaxed = specs.iter().map(before_x).collect();
+        &relaxed
     };
-    options_for(
-        state,
-        source,
-        controller,
-        index,
-        &relaxed,
-        true,
-        cause,
-        None,
-        None,
-        &[],
-        None,
-        None,
-        by,
-    )
+    let options = |index: usize, earlier: Option<&[Vec<Target>]>| {
+        let spec = specs.get(index)?;
+        options_for(
+            state,
+            source,
+            controller,
+            index,
+            spec,
+            false,
+            cause,
+            x,
+            None,
+            &[],
+            None,
+            earlier,
+            by,
+        )
+    };
+    if let Some(alone) = (0..specs.len()).find(|index| options(*index, None).is_none()) {
+        return Some(alone);
+    }
+    let last = specs
+        .iter()
+        .rposition(|spec| without_earlier_reads(&spec.what) != spec.what)?;
+    // Each choice of the targets so far, the next specification asked with it.
+    let mut open: Vec<Vec<Vec<Target>>> = vec![Vec::new()];
+    let mut furthest = 0;
+    for _ in 0..TRIED {
+        let Some(taken) = open.pop() else {
+            return Some(furthest);
+        };
+        let at = taken.len();
+        if at > last {
+            return None;
+        }
+        furthest = furthest.max(at);
+        let Some(asked) = options(at, Some(&taken)) else {
+            continue;
+        };
+        let fewest = usize::try_from(asked.min).unwrap_or(usize::MAX);
+        let next = |chosen: Vec<Target>| {
+            let mut more = taken.clone();
+            more.push(chosen);
+            more
+        };
+        match fewest {
+            // The rest is asked with one target too, in case it is about that target.
+            0 | 1 => {
+                let one = asked.legal.iter().rev().map(|target| next(vec![*target]));
+                open.extend(one);
+                if fewest == 0 {
+                    open.push(next(Vec::new()));
+                }
+            }
+            // Which of many sets leaves enough is not looked for.
+            _ => return None,
+        }
+    }
+    None
 }
 
 /// The kind of ability that targets with `rules` (hexproof from activated and triggered abilities, CR 702.11d); `None`
@@ -90,24 +152,7 @@ pub(crate) fn targets_met(
     x: Option<u32>,
     by: Option<AbilityKind>,
 ) -> bool {
-    specs.iter().enumerate().all(|(index, spec)| {
-        options_for(
-            state,
-            source,
-            controller,
-            index,
-            spec,
-            false,
-            cause,
-            x,
-            None,
-            &[],
-            None,
-            None,
-            by,
-        )
-        .is_some()
-    })
+    unmet_in_turn(state, source, controller, specs, cause, x, by).is_none()
 }
 
 /// `what` without the comparisons against X among its predicates.
@@ -241,6 +286,11 @@ pub struct Together {
     pub alike: bool,
     /// The key of each legal target: its controller (owner, outside the battlefield), name or mana value.
     pub keys: Vec<u64>,
+    /// Whether a key is a set of bits, of which the chosen targets must have one in common (their creature types), so
+    /// that two alike with a third need not be alike with each other.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub bits: bool,
 }
 
 impl TargetOptions {
@@ -320,7 +370,7 @@ fn candidates(scope: &Scope<'_>, what: &Targetable) -> Result<Vec<Target>, Resol
             })
             .collect(),
         // The players the reference names now, in seat order: those still in the game.
-        Targetable::PlayerAmong(among) => {
+        Targetable::PlayerAmong(among) | Targetable::Clread23AsChosen(among) => {
             let named = scope.refs(among)?;
             players().filter(|t| named.contains(t)).collect()
         }
@@ -379,6 +429,18 @@ pub fn legal_targets(
     controller: PlayerId,
 ) -> Vec<Target> {
     legal_for(state, spec, source, controller, None, None, None, &[], None)
+}
+
+/// What a target of the specification is rechecked against on resolution (CR 608.2b): the specification itself, or any
+/// player where the choice alone asked for more (`Targetable::Clread23AsChosen`).
+pub(crate) fn clread23_rechecked(spec: &TargetSpec) -> Cow<'_, TargetSpec> {
+    match &spec.what {
+        Targetable::Clread23AsChosen(_) => Cow::Owned(TargetSpec {
+            what: Targetable::Player,
+            ..spec.clone()
+        }),
+        _ => Cow::Borrowed(spec),
+    }
 }
 
 /// [`legal_targets`] for an ability that triggered: what it triggered on is what "that player" in the specification
@@ -919,7 +981,7 @@ fn c10_dice_apart(state: &GameState, spec: &TargetSpec, legal: &[Target]) -> Vec
             Target::Player(player) => *player,
             Target::Object(object) => state.object(object.id).map_or(PlayerId(0), |o| {
                 if o.zone() == Zone::Battlefield {
-                    o.controller()
+                    crate::characteristics::controller_of_object(state, o)
                 } else {
                     o.owner()
                 }
@@ -980,7 +1042,7 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
     match rule {
         TargetSet::SameController | TargetSet::DifferentControllers => {
             let who = if object.zone() == Zone::Battlefield {
-                object.controller()
+                crate::characteristics::controller_of_object(state, object)
             } else {
                 object.owner()
             };
@@ -998,6 +1060,91 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
         TargetSet::DifferentPowers => r4709_power_key(state, object.id()),
         TargetSet::DifferentColorSets => r6008_colors_key(state, object.id()),
         TargetSet::SameToughness => r377_toughness_key(state, object.id()),
+        // Read for the whole list at once (`share_a_type`).
+        TargetSet::SharedCreatureType => 0,
+    }
+}
+
+/// The most creature types a key tells apart: a number every client reads whole.
+const KEYED_TYPES: usize = 52;
+
+/// The legal targets that have a creature type, those of the commonest type in front, each with the types it has as the
+/// bits of its key, and how many have that type (CR 601.2c: the type is chosen with the targets).
+fn share_a_type(state: &GameState, legal: &[Target]) -> (Vec<Target>, Option<Together>, u32) {
+    let typed: Vec<(Target, Vec<mtg_core::card::Subtype>, bool)> = legal
+        .iter()
+        .filter_map(|target| {
+            let Target::Object(object) = target else {
+                return None;
+            };
+            let (types, all) = crate::characteristics::creature_types(state, object.id);
+            (all || !types.is_empty()).then_some((*target, types, all))
+        })
+        .collect();
+    let mut sizes: Vec<(&mtg_core::card::Subtype, usize)> = Vec::new();
+    for subtype in typed.iter().flat_map(|(_, types, _)| types) {
+        match sizes.iter_mut().find(|(seen, _)| *seen == subtype) {
+            Some(entry) => entry.1 += 1,
+            None => sizes.push((subtype, 1)),
+        }
+    }
+    sizes.sort_by_key(|(_, size)| std::cmp::Reverse(*size));
+    sizes.truncate(KEYED_TYPES);
+    let every = (1u64 << sizes.len().max(1)) - 1;
+    let key = |types: &[mtg_core::card::Subtype], all: bool| {
+        if all {
+            return every;
+        }
+        sizes
+            .iter()
+            .enumerate()
+            .filter(|(_, (subtype, _))| types.contains(subtype))
+            .fold(0, |key, (at, _)| key | 1 << at)
+    };
+    let keyed = typed
+        .iter()
+        .map(|(target, types, all)| (*target, key(types, *all)));
+    let (front, back): (Vec<_>, Vec<_>) = keyed.partition(|(_, key)| key & 1 == 1);
+    let count = u32::try_from(front.len()).unwrap_or(u32::MAX);
+    let (legal, keys) = front.into_iter().chain(back).unzip();
+    let together = Together {
+        alike: true,
+        keys,
+        bits: true,
+    };
+    (legal, Some(together), count)
+}
+
+/// What the targets of one specification must have in common, asked again when new ones are chosen (CR 115.7e).
+pub(crate) struct SetRules {
+    /// The legal targets, the ones that may be chosen together in front.
+    pub(crate) legal: Vec<Target>,
+    /// `TargetOptions::apart`.
+    pub(crate) apart: Vec<PlayerId>,
+    /// `TargetOptions::together`.
+    pub(crate) together: Option<Together>,
+    /// How many can be chosen together.
+    pub(crate) available: usize,
+}
+
+/// The rules `spec` has for its targets as a set, over the legal targets given.
+pub(crate) fn set_rules(state: &GameState, spec: &TargetSpec, legal: &[Target]) -> SetRules {
+    let (legal, apart) = c10_dice_first_of_each(legal, c10_dice_apart(state, spec, legal));
+    let mut owners = apart.clone();
+    owners.sort_unstable();
+    owners.dedup();
+    let available = if apart.is_empty() {
+        legal.len()
+    } else {
+        owners.len()
+    };
+    let available = u32::try_from(available).unwrap_or(u32::MAX);
+    let (legal, together, available) = group_together(state, spec, legal, available);
+    SetRules {
+        legal,
+        apart,
+        together,
+        available: usize::try_from(available).unwrap_or(usize::MAX),
     }
 }
 
@@ -1018,6 +1165,9 @@ fn group_together(
         TargetSet::TotalManaValueAtMost(_) | TargetSet::TotalPowerAtMost(_)
     ) {
         return (legal, None, available);
+    }
+    if *rule == TargetSet::SharedCreatureType {
+        return share_a_type(state, &legal);
     }
     let alike = matches!(rule, TargetSet::SameController | TargetSet::SameToughness);
     let keyed: Vec<(Target, u64)> = legal
@@ -1063,7 +1213,11 @@ fn group_together(
     let (legal, keys) = front.into_iter().unzip();
     (
         legal,
-        Some(Together { alike, keys }),
+        Some(Together {
+            alike,
+            keys,
+            bits: false,
+        }),
         u32::try_from(count).unwrap_or(u32::MAX),
     )
 }
@@ -1074,6 +1228,7 @@ fn check_together(options: &TargetOptions, targets: &[Target]) -> Result<(), Eng
         return Ok(());
     };
     let mut seen: Vec<u64> = Vec::new();
+    let mut common = u64::MAX;
     for target in targets {
         let Some(key) = options
             .legal
@@ -1083,7 +1238,10 @@ fn check_together(options: &TargetOptions, targets: &[Target]) -> Result<(), Eng
         else {
             continue;
         };
-        let clash = if together.alike {
+        let clash = if together.bits {
+            common &= key;
+            common == 0 && targets.len() > 1
+        } else if together.alike {
             seen.first().is_some_and(|first| first != key)
         } else {
             seen.contains(key)

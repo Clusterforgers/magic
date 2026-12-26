@@ -246,7 +246,7 @@ impl Drop for FaceViews<'_> {
 }
 
 /// The state the replacement step reads a batch against: the cards that enter as one of their faces (a land played as
-/// its back face, a card put onto the battlefield transformed) are already that face (CR 614.12, 712.14a).
+/// its back face, a card put onto the battlefield transformed or flipped) are already that face (CR 614.12, 712.14a).
 pub(crate) fn entering_as<'a>(state: &'a GameState, proposed: &[Event]) -> Cow<'a, GameState> {
     let faces: Vec<(ObjectId, u8)> = proposed
         .iter()
@@ -266,6 +266,13 @@ pub(crate) fn entering_as<'a>(state: &'a GameState, proposed: &[Event]) -> Cow<'
                 .is_some_and(|card| card.permanent().is_none()) =>
             {
                 Some((*object, *face))
+            }
+            Event::Flipped { object }
+                if state
+                    .object(*object)
+                    .is_some_and(|card| card.permanent().is_none()) =>
+            {
+                Some((*object, 1))
             }
             _ => None,
         })

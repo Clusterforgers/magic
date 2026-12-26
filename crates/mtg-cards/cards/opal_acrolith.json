@@ -17,8 +17,8 @@
                   "affected": "This",
                   "mods": [
                     { "SetPT": { "power": 2, "toughness": 4 } },
-                    { "AddType": "Creature" },
-                    { "SetCreatureTypes": ["Soldier"] }
+                    { "SetCreatureTypes": ["Soldier"] },
+                    { "SetTypes": ["Creature"] }
                   ],
                   "duration": "Forever"
                 }

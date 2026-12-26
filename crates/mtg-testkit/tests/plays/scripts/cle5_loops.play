@@ -1,0 +1,313 @@
+// The kinds of loops players know, by what a round makes (CR 104.4b, 732): each is found and offered to its driver, who runs
+// the number of rounds asked for; it is a draw only where nobody chose anything.
+=== mana: Basalt Monolith under Power Artifact
+players 3
+at 5 0 Main1
+bf 0 Basalt Monolith; Power Artifact !a0.0
+do
+round
+mana Basalt Monolith
+act Basalt Monolith
+settle
+end
+loop offered 0
+rounds 20
+tapped Basalt Monolith
+=== mana: Devoted Druid with Vizier of Remedies
+players 2
+at 5 0 Main1
+bf 0 Devoted Druid; Vizier of Remedies
+do
+round
+mana Devoted Druid
+act Devoted Druid
+settle
+end
+loop offered 0
+rounds 20
+pt Devoted Druid 0/2
+=== mana: Pili-Pala with Grand Architect, mana abilities alone
+players 2
+at 5 0 Main1
+bf 0 Pili-Pala; Grand Architect; Island
+do
+mana Island
+act Grand Architect > Pili-Pala
+settle
+round
+act Grand Architect#2
+cards Pili-Pala
+act Pili-Pala#1
+opt Blue
+end
+loop offered 0
+rounds 20
+=== mana: Peregrine Drake paired with Deadeye Navigator is a new object each round
+players 3
+at 5 0 Main1
+bf 0 Island*5; Deadeye Navigator
+hand 0 Peregrine Drake
+do
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+cast Peregrine Drake
+settle
+cards Island*5
+settle
+y
+settle
+round
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+act Peregrine Drake
+settle
+cards Island*5
+settle
+y
+settle
+end
+loop offered 0
+rounds 20
+=== mana: Isochron Scepter casts copies of Dramatic Reversal
+players 3
+at 5 0 Main1
+bf 0 Sol Ring; Mind Stone; Island*2
+hand 0 Isochron Scepter; Dramatic Reversal
+do
+cast Isochron Scepter
+settle
+y
+cards Dramatic Reversal
+settle
+round
+mana Sol Ring
+mana Mind Stone
+act Isochron Scepter
+settle
+y
+settle
+end
+loop offered 0
+rounds 20
+=== tokens: Midnight Guard under Presence of Gond
+players 4
+at 5 0 Main1
+bf 0 Midnight Guard; Presence of Gond !a0.0
+do
+round
+act Midnight Guard
+settle
+end
+loop offered 0
+rounds 20
+count 0 Elf Warrior 23
+=== tokens: Dualcaster Mage copies Twinflame, the original stays on the stack
+players 3
+at 5 0 Main1
+bf 0 Mountain*5; Grizzly Bears
+hand 0 Twinflame; Dualcaster Mage
+do
+cast Twinflame > Grizzly Bears
+cast Dualcaster Mage
+resolve
+target Twinflame
+round
+resolve
+target Dualcaster Mage~1
+resolve
+target Twinflame
+end
+loop offered 0
+rounds 20
+=== entering: two Felidar Guardians blink each other beside Impact Tremors
+players 3
+at 5 0 Main1
+bf 0 Felidar Guardian; Impact Tremors; Plains*4
+hand 0 Felidar Guardian
+do
+cast Felidar Guardian
+settle
+round
+target Felidar Guardian~1
+settle
+y
+settle
+end
+loop offered 0
+rounds 25
+settle
+n
+settle
+life 0 20
+left 1
+=== milling: two Felidar Guardians blink each other beside Altar of the Brood
+players 3
+at 5 0 Main1
+bf 0 Felidar Guardian; Altar of the Brood; Plains*4
+hand 0 Felidar Guardian
+lib 1 Forest*30
+lib 2 Forest*20
+do
+cast Felidar Guardian
+settle
+round
+target Felidar Guardian~1
+settle
+y
+settle
+end
+loop offered 0
+rounds 25
+settle
+n
+settle
+size lib 1 0
+size lib 2 0
+=== milling: Basalt Monolith mills its own library with Mesmeric Orb
+players 2
+at 5 0 Main1
+bf 0 Basalt Monolith; Mesmeric Orb
+lib 0 Forest*30
+do
+round
+mana Basalt Monolith
+act Basalt Monolith
+settle
+end
+loop offered 0
+rounds 27
+size lib 0 0
+=== counters: two Enduring Scalelords answer each other
+players 3
+at 5 0 Main1
+bf 0 Enduring Scalelord*2; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+settle
+round
+y
+settle
+end
+loop offered 0
+rounds 20
+=== counters and life: Spike Feeder with Archangel of Thune
+players 3
+at 5 0 Main1
+bf 0 Spike Feeder !p2; Archangel of Thune
+do
+round
+act Spike Feeder#2
+settle
+end
+loop offered 0
+rounds 20
+=== tokens and counters: Scurry Oak with Rosie Cotton of South Lane
+players 3
+at 5 0 Main1
+bf 0 Scurry Oak !p1; Rosie Cotton of South Lane; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Scurry Oak
+settle
+round
+y
+settle
+target Scurry Oak
+settle
+end
+loop offered 0
+rounds 20
+=== damage: Walking Ballista with lifelink beside Heliod, Sun-Crowned
+players 3
+at 5 0 Main1
+bf 0 Walking Ballista !p2; Heliod, Sun-Crowned; Plains*2
+do
+act Heliod, Sun-Crowned > Walking Ballista
+settle
+round
+act Walking Ballista#2 > p1
+settle
+target Walking Ballista
+settle
+end
+loop offered 0
+loop bounded
+rounds 30
+left 1
+alive 2
+=== life: Sanguine Bond with Exquisite Blood at three seats
+players 3
+at 5 0 Main1
+bf 0 Sanguine Bond; Exquisite Blood; Plains*3
+hand 0 Renewed Faith
+life 1 40
+life 2 40
+do
+cast Renewed Faith
+settle
+round
+target p1
+settle
+end
+loop offered 0
+loop bounded
+=== dying: Gravecrawler feeds Phyrexian Altar beside Blood Artist
+players 3
+at 5 0 Main1
+bf 0 Gravecrawler; Phyrexian Altar; Blood Artist; Ashen Ghoul
+do
+round
+act Phyrexian Altar
+cards Gravecrawler
+opt Black
+target p1
+settle
+cast Gravecrawler
+settle
+end
+loop offered 0
+loop bounded
+=== dying: Kitchen Finks persists for ever with Melira and a seer who leaves the card on top
+players 3
+at 5 0 Main1
+bf 0 Kitchen Finks; Melira, Sylvok Outcast; Viscera Seer
+do
+round
+act Viscera Seer
+cards Kitchen Finks
+settle
+scry -
+settle
+end
+loop offered 0
+rounds 20
+=== combats: Savage Ventmaw pays for Aggravated Assault
+players 3
+at 5 0 Main1
+life 1 300
+life 2 300
+bf 0 Savage Ventmaw; Aggravated Assault
+do
+until Att
+attack Savage Ventmaw>1
+settle
+until Main2
+round
+act Aggravated Assault
+settle
+until Att
+attack Savage Ventmaw>1
+settle
+until Main2
+end
+loop offered 0
+loop bounded
+rounds 10
+life 1 248

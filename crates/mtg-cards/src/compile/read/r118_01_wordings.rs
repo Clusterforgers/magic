@@ -9,6 +9,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::{Duration, GameRule, Prohibited};
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::trigger::{Step, TriggerPattern};
 use crate::value::Condition;
 
@@ -277,8 +278,8 @@ fn counted_in_words(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (before, rest) = text.split_once("if ~ has ")?;
-            let (number, after) = rest.split_once(" or more ")?;
+            let (before, rest) = text.cut_once("if ~ has ")?;
+            let (number, after) = rest.cut_once(" or more ")?;
             let word = super::amounts::count_word(number.parse().ok()?)?;
             Some(format!("{before}if ~ has {word} or more {after}"))
         })
@@ -726,7 +727,7 @@ fn phased_together(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", it phases out. Up to one target ")?;
+            let (head, rest) = text.cut_once(", it phases out. Up to one target ")?;
             let what = rest.strip_suffix(" phase out.")?;
             Some(format!("{head}, it and up to one target {what} phase out."))
         })
@@ -749,8 +750,8 @@ fn no_extra_turn_yet(ability: &Ability, written: fn(&Ability) -> Vec<String>) ->
     written(&twin)
         .iter()
         .filter_map(|text| {
-            let (before, rest) = text.split_once("If you ")?;
-            let (held, after) = rest.split_once(", ")?;
+            let (before, rest) = text.cut_once("If you ")?;
+            let (held, after) = rest.cut_once(", ")?;
             Some(format!(
                 "{before}If you {held} and haven't begun an extra turn this game, {after}"
             ))
@@ -798,14 +799,14 @@ fn one_or_two(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<St
             continue;
         }
         let text = text
-            .replacen("up to two target ", "one or two target ", 1)
-            .replacen("Up to two target ", "One or two target ", 1);
+            .swap_once("up to two target ", "one or two target ")
+            .swap_once("Up to two target ", "One or two target ");
         // "each get" says that the two get it apart.
-        if let Some((before, after)) = text.split_once(" get ") {
+        if let Some((before, after)) = text.cut_once(" get ") {
             found.push(format!("{before} each get {after}"));
         }
         // "each with mana value 3 or less" says the same of each card.
-        if let Some((before, after)) = text.split_once(" cards with ") {
+        if let Some((before, after)) = text.cut_once(" cards with ") {
             found.push(format!("{before} cards each with {after}"));
         }
         found.push(text);
@@ -845,7 +846,7 @@ fn type_or_subtype(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
         return Vec::new();
     }
     let single = format!(r#"{{"Type":"{kind}"}}"#);
-    let Ok(twin) = serde_json::from_str::<Ability>(&json.replacen(&whole, &single, 1)) else {
+    let Ok(twin) = serde_json::from_str::<Ability>(&json.swap_once(&whole, &single)) else {
         return Vec::new();
     };
     let kind = kind.to_lowercase();
@@ -854,9 +855,9 @@ fn type_or_subtype(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> V
         let plural = format!("target {kind} cards");
         let single = format!("target {kind}");
         if text.contains(&plural) {
-            found.push(text.replacen(&plural, &format!("target {kind} and/or {subtype} cards"), 1));
+            found.push(text.swap_once(&plural, &format!("target {kind} and/or {subtype} cards")));
         } else if text.matches(&single).count() == 1 {
-            found.push(text.replacen(&single, &format!("target {kind} or {subtype}"), 1));
+            found.push(text.swap_once(&single, &format!("target {kind} or {subtype}")));
         }
     }
     found
@@ -1084,14 +1085,14 @@ fn entered_this_turn(ability: &Ability, written: fn(&Ability) -> Vec<String>) ->
     }
     let tally = format!(r#"{opening}{preds},{{"ControlledBy":"You"}}]}}}}"#);
     let count = format!(r#"{{"Count":[{preds},{{"ControlledBy":"You"}},"EnteredThisTurn"]}}"#);
-    let Ok(twin) = serde_json::from_str::<Ability>(&json.replacen(&tally, &count, 1)) else {
+    let Ok(twin) = serde_json::from_str::<Ability>(&json.swap_once(&tally, &count)) else {
         return Vec::new();
     };
     written(&twin)
         .iter()
         .filter_map(|text| {
-            let (before, rest) = text.split_once("if you control ")?;
-            let (what, after) = rest.split_once(" that entered this turn")?;
+            let (before, rest) = text.cut_once("if you control ")?;
+            let (what, after) = rest.cut_once(" that entered this turn")?;
             Some([
                 format!("{before}if {what} entered the battlefield under your control this turn{after}"),
                 format!("{before}if you had {what} enter the battlefield under your control this turn{after}"),
@@ -1120,10 +1121,9 @@ fn entering_with_counters(ability: &Ability, written: fn(&Ability) -> Vec<String
         .iter()
         .filter(|text| text.matches(" onto the battlefield tapped").count() == 1)
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " onto the battlefield tapped",
                 &format!(" onto the battlefield with {on} on it"),
-                1,
             )
         })
         .collect()
@@ -1276,7 +1276,7 @@ fn attacking_each_attacked(ability: &Ability, written: fn(&Ability) -> Vec<Strin
     written(&twin)
         .iter()
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", create a ")?;
+            let (head, rest) = text.cut_once(", create a ")?;
             let what = rest.strip_suffix(" that's tapped and attacking.")?;
             Some(format!(
                 "{head}, for each opponent you attacked this turn, create a tapped and attacking {what}."
@@ -1330,7 +1330,7 @@ fn revealed_until_several(ability: &Ability, written: fn(&Ability) -> Vec<String
     written(&twin)
         .iter()
         .filter(|text| text.matches(&one).count() == 1)
-        .map(|text| text.replacen(&one, &several, 1))
+        .map(|text| text.swap_once(&one, &several))
         .collect()
 }
 

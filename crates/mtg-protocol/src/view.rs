@@ -173,6 +173,19 @@ pub struct GivesView {
     pub rules: Vec<GivenRule>,
 }
 
+/// What a graveyard holds beside what cards ask it to hold: "3 of 4 card types".
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PileGoalView {
+    /// What is counted: "cards", "card types", "instant or sorcery cards".
+    pub what: String,
+    /// How many there are now.
+    pub have: u32,
+    /// How many the cards ask for.
+    pub need: u32,
+    /// The cards that ask, each one the viewer may identify.
+    pub cards: Vec<ObjectId>,
+}
+
 /// One effect on a player with an object that brings it, for the player's pod.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PlayerEffectSourceView {
@@ -926,6 +939,12 @@ pub struct PlayerView {
     pub revealed_hand: Vec<ObjectId>,
     /// Graveyard (public).
     pub graveyard: ZoneView,
+    /// How full the graveyard is for the cards that ask for it (threshold, delirium): asked by the seat's face-up
+    /// permanents and the cards in its graveyard, and for its owner by those in their hand and command zone. Left out
+    /// while no card asks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PileGoalView>>", optional)]
+    pub graveyard_goals: Vec<PileGoalView>,
     /// Command zone (public): the commanders, the junkyard (the Attractions put there, CR 717.6a) and the rest; the
     /// face-down cards of the Attraction deck and the Satchel are not in it.
     pub command: ZoneView,
@@ -1075,13 +1094,19 @@ pub struct CombatView {
 /// Every event batch carries a fresh one, so a client never derives any of it from events.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct TableView {
-    /// The seat this view was built for. A spectator's view names the number of seats, which is no seat (see `spectator`).
+    /// The seat this view was built for. A spectator's names the seat they sit beside, or the number of seats, which is no
+    /// seat, for one on the table's side (see `spectator`).
     pub viewer: PlayerId,
     /// Whether the viewer is a spectator, no seat of the table: every public zone is listed and no hand unless the table
     /// has open hands. Told in every table of that viewer, so a client never counts seats; left out for a seat.
     #[serde(default, skip_serializing_if = "is_false")]
     #[ts(as = "Option<bool>", optional)]
     pub spectator: bool,
+    /// The players who keep their hand from spectators, in seat order: told to spectators alone, so no seat learns who
+    /// does. Left out while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<PlayerId>>")]
+    pub hiding: Vec<PlayerId>,
     /// Name of the format being played.
     pub format: String,
     /// What the table's creator set in place of the format's values; left out when nothing is set.

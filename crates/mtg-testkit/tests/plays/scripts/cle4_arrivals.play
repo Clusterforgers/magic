@@ -1,0 +1,60 @@
+=== Lazav: a land that was a creature on the battlefield is no creature card
+players 2
+at 5 0 Main1
+bf 0 Lazav, Dimir Mastermind; Swamp*3; Llanowar Elves
+bf 1 Mutavault; Forest
+hand 0 Murder
+do
+pass
+act Mutavault
+resolve
+cast Murder > Mutavault
+resolve
+stack 0
+=== Lazav: a creature that was a land on the battlefield is a creature card
+players 2
+at 5 0 Main1
+bf 0 Lazav, Dimir Mastermind; Beast Within; Forest*3
+bf 1 Hill Giant; Song of the Dryads !a1.0
+hand 0 Beast Within
+do
+cast Beast Within > Hill Giant
+resolve
+stack 1
+resolve
+y
+settle
+pt Lazav, Dimir Mastermind 3/3
+=== Planar Void: another card that goes with it stays
+players 2
+at 5 0 Main1
+bf 0 Planar Void; Grizzly Bears; Oblivion Stone; Wastes*5
+bf 1 Hill Giant
+do
+act Oblivion Stone#1
+resolve
+settle
+zone gy 0 Grizzly Bears; Planar Void
+zone gy 1 Hill Giant
+=== Planar Void: a creature that dies is exiled from the graveyard, a token is no card
+players 2
+at 5 0 Main1
+bf 0 Planar Void; Swamp*6
+bf 1 Hill Giant
+hand 0 Murder
+do
+cast Murder > Hill Giant
+resolve
+stack 2
+settle
+zone exile Hill Giant; Murder
+=== Vesuvan Duplimancy: the token copies the target as it last was, though it left first
+players 2
+at 5 0 Main1
+bf 0 Vesuvan Duplimancy; Grizzly Bears; Forest*2; Swamp*3
+hand 0 Giant Growth; Murder
+do
+cast Giant Growth > Grizzly Bears
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 2

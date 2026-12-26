@@ -17,6 +17,9 @@ import {
   choose,
 } from '../lib/table.mjs'
 import { ABILITIES } from './abilities.mjs'
+import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
+import { READING } from './reading.mjs'
+import { SIGHT } from './sight.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
 /** Two-Headed Giant: you and Cy against Bo and Di. */
@@ -41,6 +44,11 @@ const attacking = (...names) => ({ 1: [attackWith(...names)] })
 const THEIR_ATTACK = [6, 1, 'BeginCombat']
 const OWN_COMBAT = [5, 0, 'BeginCombat']
 
+/** The commit from which a spectator chooses whose side they watch from. */
+const SIDES = '74907b6fc'
+/** The commit from which a press in the top bar shows the table an emoji. */
+const ONE_PRESS_REACTS = '74907b6fc'
+
 /** The commit from which a payment taps a land with an ability of its own last and a line names the whole cost. */
 const SPARED = '76b466c07'
 
@@ -49,8 +57,14 @@ const PILES_READ = 'fdfb4a003'
 /** The commit from which a press on a commander damage chip says whose damage it is. */
 const DAMAGE_SAID = 'fdfb4a003'
 
+/** The commit from which players give feedback. */
+const FEEDBACK = 'e3fa215da'
+
 const shown = async (page, selector, words) =>
   (await page.locator(selector).filter({ hasText: words, visible: true }).count()) > 0
+
+/** Three presses that carry the fourth card of an arrangement to the front. */
+const UP = Array.from({ length: 3 }, () => 'button Move Serra Angel up')
 
 const FLOWS = [
   // The opening
@@ -190,6 +204,35 @@ const FLOWS = [
     steps: ['hand Doom Blade', 'card Centaur Courser @1', 'button Pay for me', 'button Confirm*', 'pass'],
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => gone(view, 'Centaur Courser', 1),
+  },
+  {
+    id: 'removal-crowded',
+    goal: "Destroy Bo's Serra Angel with Doom Blade. Pay with your lands.",
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['Doom Blade', 'Forest'], battlefield: ['Swamp*3', 'Grizzly Bears*3', 'Llanowar Elves*3'] },
+      {
+        battlefield: ['Island*3', 'Serra Angel', 'Centaur Courser*2', 'Craw Wurm*3', 'Hill Giant*3'],
+      },
+    ),
+    ways: [
+      {
+        name: 'the window of pictures',
+        until: '0622295d4',
+        steps: ['hand Doom Blade', 'pick Serra Angel', 'button Confirm*', 'pass'],
+      },
+      {
+        name: 'on the table',
+        since: '0622295d4',
+        steps: ['hand Doom Blade', 'card Serra Angel @1', 'button Confirm*', 'pass'],
+        // On a phone the boards do not show all of the targets, so the window holds them.
+        touch: ['hand Doom Blade', 'pick Serra Angel', 'button Confirm*', 'pass'],
+      },
+    ],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => gone(view, 'Serra Angel', 1),
   },
   {
     id: 'burn-player',
@@ -367,12 +410,25 @@ const FLOWS = [
       {
         name: 'targets and shares in one',
         since: '0c50dcf18',
+        until: SHARES_ANSWER,
         steps: [
           'hand Arc Lightning',
           'card Grizzly Bears @1',
           'card Llanowar Elves @1',
           'card Grizzly Bears @1',
           'button Confirm*',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'the last share answers',
+        since: SHARES_ANSWER,
+        steps: [
+          'hand Arc Lightning',
+          'card Grizzly Bears @1',
+          'card Llanowar Elves @1',
+          'card Grizzly Bears @1',
           'button Confirm*',
           'pass',
         ],
@@ -559,8 +615,20 @@ const FLOWS = [
       {
         name: 'the pod names the card',
         since: PILES_READ,
+        until: BESIDE_HAND,
         steps: [
           'css [data-seat="0"] :is([data-pile-card], [data-slot="pile-use"])[aria-label^="Faithless Looting"]',
+          'button Confirm*',
+          'hand Mountain',
+          'hand Mountain #2',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'the card stands beside the hand',
+        since: BESIDE_HAND,
+        steps: [
+          'hand Faithless Looting',
           'button Confirm*',
           'hand Mountain',
           'hand Mountain #2',
@@ -693,14 +761,23 @@ const FLOWS = [
       battlefield: ['Island*2', 'Plains*3'],
       library: ['Island', 'Plains', 'Opt', 'Serra Angel', 'Island', 'Plains*10'],
     }),
-    steps: [
-      'hand Index',
-      'button Pay for me',
-      'button Confirm*',
-      'button Move Serra Angel up',
-      'button Move Serra Angel up',
-      'button Move Serra Angel up',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'the payment asked for, up step by step',
+        until: '6418f6236',
+        steps: ['hand Index', 'button Pay for me', 'button Confirm*', ...UP, 'button Confirm*'],
+      },
+      {
+        name: 'up step by step',
+        since: '6418f6236',
+        until: '0622295d4',
+        steps: ['hand Index', 'button Confirm*', ...UP, 'button Confirm*'],
+      },
+      {
+        name: 'a press puts it first',
+        since: '0622295d4',
+        steps: ['hand Index', 'button Confirm*', 'button Put Serra Angel first', 'button Confirm*'],
+      },
     ],
     fewest: { clicks: 3, questions: 2 },
     done: ({ answers }) => last(answers, 'OrderCards') !== undefined,
@@ -1190,7 +1267,78 @@ const FLOWS = [
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Grizzly Bears', 2)[0]?.power === 5,
   },
+  // The talk at the table
+  {
+    id: 'chat-say',
+    goal: 'Tell the table: good game.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: four({ hand: ['Forest'], battlefield: ['Forest*2'] }),
+    steps: ['tab Chat', 'field Message to the table = good game', 'button Send'],
+    touch: [
+      'button Commands, log, chat and stack*',
+      'tab Chat',
+      'field Message to the table = good game',
+      'button Send',
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) =>
+      (await page.getByRole('log', { name: 'Chat' }).getByText('good game').count()) > 0,
+  },
+  {
+    id: 'chat-react',
+    goal: 'Show the table that you are amazed.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority'],
+    table: four({ hand: ['Forest'], battlefield: ['Forest*2'] }),
+    ways: [
+      {
+        name: 'a line of chat',
+        until: ONE_PRESS_REACTS,
+        steps: ['tab Chat', 'field Message to the table = Wow', 'button Send'],
+        touch: [
+          'button Commands, log, chat and stack*',
+          'tab Chat',
+          'field Message to the table = Wow',
+          'button Send',
+        ],
+      },
+      { name: 'the smiley in the top bar', since: ONE_PRESS_REACTS, steps: ['button React', 'button Wow'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText(/: ?Wow$/).count()) > 0,
+  },
   // A table watched without a seat
+  {
+    id: 'feedback-table',
+    goal: 'You looked for a button that takes a tapped land back and found none. Tell the people who make this, in a few words.',
+    asks: /cast|play|turn|spell|land/i,
+    weight: 1,
+    kinds: ['Priority'],
+    account: {},
+    table: duel({ hand: ['Forest', 'Grizzly Bears'], battlefield: ['Forest*2'] }, { hand: ['Forest'] }),
+    ways: [
+      {
+        name: 'the window',
+        since: FEEDBACK,
+        steps: [
+          'button Table menu',
+          'button Feedback',
+          'button Hard to use',
+          'field What did you want to do? = undo a tapped land',
+          'button Send',
+        ],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    // The question at the table is still there, unanswered.
+    done: async ({ page, view }) =>
+      view.turn.step === 'Main1' &&
+      on(view, 'Forest', 0).length === 2 &&
+      (await page.getByText('Sent. Thank you.').isVisible()),
+  },
   {
     id: 'watch-graveyard',
     goal: "You are watching. Look through the cards in Bo's graveyard.",
@@ -1204,6 +1352,20 @@ const FLOWS = [
     steps: ['button Graveyard* @1'],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.getByRole('dialog').getByText('Doom Blade').count()) > 0,
+  },
+  {
+    id: 'watch-side',
+    goal: "You are watching. Look at the cards in Bo's hand.",
+    asks: /watch|spectat|game|turn|side/i,
+    weight: 2,
+    kinds: ['Priority'],
+    watch: true,
+    account: {},
+    table: WATCHED,
+    lead: { until: { kind: 'Priority' } },
+    ways: [{ name: 'the side in the bar', since: SIDES, steps: ["button Watch from Bo's side"] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText("You see Bo's hand.").count()) > 0,
   },
   {
     id: 'watch-log',
@@ -1262,6 +1424,50 @@ const BY_KEYS = {
   'discard-hand-size': ['key Enter', 'hand Forest', 'button Confirm*'],
 }
 
+/** The commit from which the opening hand has a key for each answer. */
+const OPENING_KEYS = '12acfa601'
+/** The commit from which a question lets go of the card that asked it: Enter answers and an arrow lands on a target. */
+const LETS_GO = '12acfa601'
+
+/** The commit from which the opponents stand before the player themself: Bo is the first of two players. */
+const FOE_FIRST = '12acfa601'
+
+/** The commit from which the cards of a discard have number keys. */
+const HAND_KEYS = '0622295d4'
+/** The commit from which Space on a card that is chosen gives the answer. */
+const SPACE_ANSWERS = '0622295d4'
+
+/** Shorter ways by keyboard, with the commit that opened them; without one the number keys were there before. */
+const SHORT = {
+  'attack-one': [
+    {
+      name: 'Space on the chosen card',
+      since: SPACE_ANSWERS,
+      steps: ['card Centaur Courser @0', 'key Space', 'css [data-slot="primary-action"]'],
+    },
+  ],
+  'block-one': [
+    {
+      name: 'Space on the chosen card',
+      since: SPACE_ANSWERS,
+      steps: ['card Centaur Courser @0', 'key Space'],
+    },
+  ],
+  'discard-hand-size': [{ since: HAND_KEYS, steps: ['key Enter', 'key 4', 'key Enter'] }],
+  'keep-hand': [{ since: OPENING_KEYS, steps: ['key k'] }],
+  'cast-creature': [{ since: LETS_GO, steps: ['hand Grizzly Bears', 'key Enter', 'pass'] }],
+  removal: [{ since: LETS_GO, steps: ['hand Doom Blade', 'card Centaur Courser @1', 'key Enter', 'pass'] }],
+  'burn-player': [
+    { since: LETS_GO, until: FOE_FIRST, steps: ['hand Lightning Bolt', 'key 2', 'key Enter', 'pass'] },
+    { since: FOE_FIRST, steps: ['hand Lightning Bolt', 'key 1', 'key Enter', 'pass'] },
+  ],
+  'modal-spell': [
+    { steps: ['hand Boros Charm', 'key 1', 'button Bo', 'button Confirm*', 'pass'] },
+    { since: LETS_GO, until: FOE_FIRST, steps: ['hand Boros Charm', 'key 1', 'key 2', 'key Enter', 'pass'] },
+    { since: FOE_FIRST, steps: ['hand Boros Charm', 'key 1', 'key 1', 'key Enter', 'pass'] },
+  ],
+}
+
 /** `flow` for a player whose hands never leave the keyboard. */
 function byKeys(flow) {
   const { steps, touch: _, ways, ...rest } = flow
@@ -1275,10 +1481,18 @@ function byKeys(flow) {
     ways: [
       { name: 'Tab from place to place', until: ARROWS, steps: path },
       { name: 'an arrow to the cards', since: ARROWS, arrows: true, steps: path },
+      ...(SHORT[flow.id] ?? []).map((way) => ({ name: 'the keys of the answers', arrows: true, ...way })),
     ],
   }
 }
 
 const PLAYED = FLOWS.map(withPaymentLaidOut)
 
-export const TABLE = [...PLAYED, ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys), ...ABILITIES]
+export const TABLE = [
+  ...PLAYED,
+  ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys),
+  ...ABILITIES,
+  ...ASKS,
+  ...READING,
+  ...SIGHT,
+]

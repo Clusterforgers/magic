@@ -23,24 +23,24 @@
             "rule": {
               "TriggerAgain": {
                 "cause": {
-                  "ZoneChange": {
-                    "what": [{ "AnyOf": [{ "Supertype": "Legendary" }, { "Type": "Artifact" }] }],
-                    "to": "Battlefield"
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "Rule": {
-            "rule": {
-              "TriggerAgain": {
-                "cause": {
-                  "ZoneChange": {
-                    "what": [{ "AnyOf": [{ "Supertype": "Legendary" }, { "Type": "Artifact" }] }],
-                    "from": "Battlefield"
-                  }
+                  "AnyOf": [
+                    {
+                      "ZoneChange": {
+                        "what": [
+                          { "AnyOf": [{ "Supertype": "Legendary" }, { "Type": "Artifact" }] }
+                        ],
+                        "to": "Battlefield"
+                      }
+                    },
+                    {
+                      "ZoneChange": {
+                        "what": [
+                          { "AnyOf": [{ "Supertype": "Legendary" }, { "Type": "Artifact" }] }
+                        ],
+                        "from": "Battlefield"
+                      }
+                    }
+                  ]
                 }
               }
             }

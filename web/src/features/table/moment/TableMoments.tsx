@@ -2,9 +2,11 @@ import { X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useStore } from 'zustand'
 import { Button } from '@/components/ui/button'
+import { swallowPress } from '@/lib/swallow'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { useVoicedNamer } from '../names'
 import { speak } from '../speech'
+import { useCoarsePointer } from '../useCoarsePointer'
 import { useViewport } from '../useViewport'
 import { CoinFace } from './CoinFace'
 import { DieFace } from './DieFace'
@@ -44,15 +46,21 @@ function Heading({ words, why, onDismiss }: { words: string; why: string | null;
 function Reveal({
   moment,
   crowded,
+  aside,
   onDismiss,
 }: {
   moment: RevealMoment
+  aside: number
   crowded: boolean
   onDismiss(): void
 }) {
   const seat = useVoicedNamer()
   const viewport = useViewport()
-  const width = revealWidth(moment.cards.length, viewport, crowded)
+  const width = revealWidth(
+    moment.cards.length,
+    { width: viewport.width - aside, height: viewport.height },
+    crowded,
+  )
   const who = seat(moment.player)
   return (
     <section
@@ -126,17 +134,21 @@ function Coin({ moment, still, onDismiss }: { moment: CoinMoment; still: boolean
   )
 }
 
+/** The boards, which the moments cover on a phone. */
+const BOARDS = ':is([data-area="opponents"], [data-area="own"])'
+
 /**
  * What every seat is shown for a moment: the cards a player revealed, large, a die a player rolled, landing on its
  * result, and a coin a player flipped, landing on its side. They stand at the top of the table for `momentMs`, never
  * take the pointer outside their own panel (the table stays playable under them), and go with a click on Dismiss or
- * Escape. Under reduced motion nothing moves. The log
- * says the same in words, so this is a way to see it, not the only one.
+ * Escape, on a touch screen also with a press beside them. `aside` is the width of the side area, which they leave free: a question may stand there. Under reduced motion
+ * nothing moves. The log says the same in words, so this is a way to see it, not the only one.
  */
-export function TableMoments() {
+export function TableMoments({ aside = 0 }: { aside?: number }) {
   const moments = useMoments()
   const items = useStore(moments.store, (state) => state.items)
   const reduced = useReducedMotion()
+  const coarse = useCoarsePointer()
   const open = items.length > 0
   useEffect(() => {
     if (!open) return undefined
@@ -146,11 +158,25 @@ export function TableMoments() {
     document.addEventListener('keydown', close)
     return () => document.removeEventListener('keydown', close)
   }, [open, moments])
+  // On a phone they lie over the boards: a press beside them ends them, and one on a board does nothing else, since the
+  // card under it was not what the finger aimed at.
+  useEffect(() => {
+    if (!open || !coarse) return undefined
+    const beside = (event: PointerEvent): void => {
+      const at = event.target
+      if (!(at instanceof Element) || at.closest('[data-slot="moment"]') !== null) return
+      if (at.closest(BOARDS) !== null) swallowPress(event)
+      moments.clear()
+    }
+    document.addEventListener('pointerdown', beside, true)
+    return () => document.removeEventListener('pointerdown', beside, true)
+  }, [open, coarse, moments])
   if (!open) return null
   return (
     <div
       data-slot="moments"
       className="pointer-events-none fixed inset-x-2 top-14 z-[55] flex flex-wrap items-start justify-center gap-3"
+      style={aside > 0 ? { right: aside + 8 } : undefined}
     >
       {items.map((moment) =>
         moment.kind === 'reveal' ? (
@@ -158,6 +184,7 @@ export function TableMoments() {
             key={moment.key}
             moment={moment}
             crowded={items.length > 1}
+            aside={aside}
             onDismiss={() => moments.dismiss(moment.key)}
           />
         ) : moment.kind === 'coin' ? (

@@ -157,6 +157,7 @@ describe('failures', () => {
     rate_limited: 429,
     stale_read: 409,
     fix_mark_limit: 409,
+    fix_mark_day_limit: 429,
     group_limit: 409,
   }
 

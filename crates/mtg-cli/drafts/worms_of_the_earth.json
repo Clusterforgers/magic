@@ -25,27 +25,58 @@
                   "as": "player",
                   "effects": [
                     {
-                      "May": {
-                        "who": { "Bound": "player" },
-                        "effects": [
+                      "If": {
+                        "condition": {
+                          "Compare": {
+                            "left": {
+                              "Count": [
+                                { "Type": "Land" },
+                                { "ControlledBy": { "Bound": "player" } }
+                              ]
+                            },
+                            "op": "Ge",
+                            "right": 2
+                          }
+                        },
+                        "then": [
                           {
-                            "OneOf": {
+                            "May": {
                               "who": { "Bound": "player" },
-                              "options": [
-                                [
-                                  {
-                                    "Sacrifice": {
-                                      "who": { "Bound": "player" },
-                                      "filter": [{ "Type": "Land" }],
-                                      "count": 2
-                                    }
-                                  },
-                                  { "Destroy": { "what": "This" } }
-                                ],
-                                [
-                                  { "DealDamage": { "to": { "Bound": "player" }, "amount": 5 } },
-                                  { "Destroy": { "what": "This" } }
-                                ]
+                              "effects": [
+                                {
+                                  "OneOf": {
+                                    "who": { "Bound": "player" },
+                                    "options": [
+                                      [
+                                        {
+                                          "Sacrifice": {
+                                            "who": { "Bound": "player" },
+                                            "filter": [{ "Type": "Land" }],
+                                            "count": 2
+                                          }
+                                        },
+                                        { "Destroy": { "what": "This" } }
+                                      ],
+                                      [
+                                        {
+                                          "DealDamage": { "to": { "Bound": "player" }, "amount": 5 }
+                                        },
+                                        { "Destroy": { "what": "This" } }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "otherwise": [
+                          {
+                            "May": {
+                              "who": { "Bound": "player" },
+                              "effects": [
+                                { "DealDamage": { "to": { "Bound": "player" }, "amount": 5 } },
+                                { "Destroy": { "what": "This" } }
                               ]
                             }
                           }

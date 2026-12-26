@@ -5,6 +5,7 @@
 
 use super::text::{json, plural, singular};
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// The sizes a pump with a count can have, as the renderers write them and as the card writes them.
 const SIZES: [(&str, &str); 3] = [("+1/+1", "+X/+X"), ("+1/+0", "+X/+0"), ("-1/-1", "-X/-X")];
@@ -24,7 +25,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 
 /// "... get +1/+1 until end of turn for each card in your hand." as the pump by X.
 fn pump(text: &str) -> Option<String> {
-    let (before, after) = text.split_once(" until end of turn for each ")?;
+    let (before, after) = text.cut_once(" until end of turn for each ")?;
     let (per, tail) = after.split_at(after.find('.').unwrap_or(after.len()));
     let (front, size) = SIZES
         .iter()
@@ -38,9 +39,9 @@ fn pump(text: &str) -> Option<String> {
 /// "Destroy all nonland permanents with mana value X, where X is the number of charge counters on ~." as the destruction
 /// of each permanent with a mana value equal to the count.
 fn destroy(text: &str) -> Option<String> {
-    let at = text.find("Destroy all ")?;
+    let at = text.place_of("Destroy all ")?;
     let rest = &text[at + "Destroy all ".len()..];
-    let (kind, count) = rest.split_once(" with mana value X, where X is the number of ")?;
+    let (kind, count) = rest.cut_once(" with mana value X, where X is the number of ")?;
     Some(format!(
         "{}Destroy each {} with mana value equal to the number of {count}",
         &text[..at],

@@ -4,6 +4,7 @@
 use crate::ability::Ability;
 use crate::modify::Modification;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 const OPENING: &str = " gets +X/+X, where X is the number of ";
@@ -12,7 +13,7 @@ const OPENING: &str = " gets +X/+X, where X is the number of ";
 /// a graveyard".
 fn singular(group: &str) -> Option<String> {
     if group.contains(" cards in ") {
-        return Some(group.replacen(" cards in ", " card in ", 1));
+        return Some(group.swap_once(" cards in ", " card in "));
     }
     let (noun, rest) = group.split_once(' ')?;
     Some(format!("{} {rest}", noun.strip_suffix('s')?))

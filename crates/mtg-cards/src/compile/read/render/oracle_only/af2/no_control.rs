@@ -4,6 +4,7 @@
 use super::super::super::{Form, article, phrase_text};
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// The kind counted by a condition of none, with the plural and the singular words of it.
@@ -44,7 +45,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let said: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(&from))
-        .map(|text| text.replacen(&from, &into, 1))
+        .map(|text| text.swap_once(&from, &into))
         .collect();
     texts.extend(said);
 }

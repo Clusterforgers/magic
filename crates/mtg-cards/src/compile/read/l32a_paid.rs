@@ -7,6 +7,7 @@ use crate::ability::Ability;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::Step;
 use crate::value::{Amount, Condition};
 use mtg_core::card::CardType;
@@ -402,7 +403,7 @@ pub(super) fn l32a_exchange_read(
     text: &str,
     read: impl Fn(&str) -> Option<Ability>,
 ) -> Option<Ability> {
-    let (head, rest) = text.split_once("exchange control of ")?;
+    let (head, rest) = text.cut_once("exchange control of ")?;
     let (spec, _) = ["~", "this creature"].iter().find_map(|name| {
         let spec = rest.strip_prefix(*name)?.strip_prefix(" and ")?;
         let spec = spec.strip_suffix(&format!("{UNEXCHANGED}{name}."))?;

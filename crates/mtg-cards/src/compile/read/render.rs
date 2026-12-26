@@ -29,7 +29,7 @@ mod exiled_cast;
 mod exiled_until;
 mod flicker_targets;
 mod free_casts;
-mod from_graveyard;
+pub(super) mod from_graveyard;
 mod g10d_colors;
 mod g11b_redirect;
 mod g11b_unpreventable;
@@ -50,6 +50,7 @@ mod multi;
 mod opponent_picks;
 mod optional_return;
 pub(super) mod oracle_only;
+use crate::seek::Seek as _;
 pub(super) use oracle_only::clread10_until_add;
 pub(super) use oracle_only::r5522_read_whole;
 pub(super) use oracle_only::r5523_read_whole;
@@ -172,10 +173,9 @@ fn where_x_draws(texts: &[String]) -> Vec<String> {
         .iter()
         .filter(|text| text.contains(" a card for each card in "))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " a card for each card in ",
                 " X cards, where X is the number of cards in ",
-                1,
             )
         })
         .collect()
@@ -198,10 +198,9 @@ fn regeneration_wordings(texts: &[String]) -> Vec<String> {
         .iter()
         .filter(|text| text.contains(". It can't be regenerated"))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 ". It can't be regenerated",
                 ". That creature can't be regenerated",
-                1,
             )
         })
         .collect()
@@ -218,7 +217,7 @@ fn w7c_then_incubate(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter(|text| text.contains(". Incubate "))
-        .map(|text| text.replacen(". Incubate ", ", then incubate ", 1))
+        .map(|text| text.swap_once(". Incubate ", ", then incubate "))
         .collect()
 }
 
@@ -231,6 +230,13 @@ pub fn variants(ability: &Ability) -> Vec<String> {
 
 /// [`variants`] without the table of abilities written already.
 fn variants_anew(ability: &Ability) -> Vec<String> {
+    if let Some(plain) = from_graveyard::without_is_there(ability) {
+        let mut texts = variants(&plain);
+        texts.retain(|text| text.contains("is in your graveyard, "));
+        if !texts.is_empty() {
+            return texts;
+        }
+    }
     // A permission with riders is worded only as the permission without them and its riders.
     if let Some(texts) = super::r401_riders::r401_rider_texts(ability, variants) {
         return texts;
@@ -390,7 +396,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         .iter()
         .filter(|text| text.contains("you've cast your commander from"))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 "you've cast your commander from",
                 "you've cast a commander from",
             )
@@ -402,7 +408,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         .iter()
         .filter(|text| text.contains(" that entered this turn"))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 " that entered this turn",
                 " that entered the battlefield this turn",
             )
@@ -414,7 +420,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         .iter()
         .filter(|text| text.contains("except it isn't legendary"))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 "except it isn't legendary",
                 "except the token isn't legendary",
             )
@@ -426,7 +432,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter(|text| text.ends_with(" counter on ~.") || text.ends_with(" counters on ~."))
-            .map(|text| text.replacen(" on ~.", " on it.", 1))
+            .map(|text| text.swap_once(" on ~.", " on it."))
             .collect();
         texts.extend(pronouns);
     }
@@ -437,9 +443,9 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter_map(|text| {
-                let at = text.find(", if ~ ")? + 2;
-                let after = text[at..].find(", ")? + at;
-                let tail = text[after..].replacen(" on ~", " on it", 1);
+                let at = text.place_of(", if ~ ")? + 2;
+                let after = text[at..].place_of(", ")? + at;
+                let tail = text[after..].swap_once(" on ~", " on it");
                 (tail != text[after..]).then(|| format!("{}{tail}", &text[..after]))
             })
             .collect();
@@ -456,7 +462,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter(|text| text.contains("that permanent's controller"))
-            .map(|text| text.replace("that permanent's controller", "its controller"))
+            .map(|text| text.swap_all("that permanent's controller", "its controller"))
             .collect();
         texts.extend(pronouns);
     }
@@ -476,7 +482,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter(|text| text.contains("the monarch controls"))
-            .map(|text| text.replace("the monarch controls", "that player controls"))
+            .map(|text| text.swap_all("the monarch controls", "that player controls"))
             .collect();
         texts.extend(pronouns);
     }
@@ -492,8 +498,8 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
             .iter()
             .filter(|text| text.contains(", it gets ") || text.contains(", it gains "))
             .map(|text| {
-                text.replace(", it gets ", ", that creature gets ")
-                    .replace(", it gains ", ", that creature gains ")
+                text.swap_all(", it gets ", ", that creature gets ")
+                    .swap_all(", it gains ", ", that creature gains ")
             })
             .collect();
         texts.extend(named);
@@ -519,11 +525,11 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
     let pronouns: Vec<String> = texts
         .iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_at(text.find("for each ")?);
+            let (head, tail) = text.split_at(text.place_of("for each ")?);
             tail.contains(" counter on ~").then(|| {
                 format!(
                     "{head}{}",
-                    tail.replacen(" counter on ~", " counter on it", 1)
+                    tail.swap_once(" counter on ~", " counter on it")
                 )
             })
         })
@@ -534,7 +540,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(": ~ deals "))
-            .map(|text| text.replacen(": ~ deals ", ": It deals ", 1))
+            .map(|text| text.swap_once(": ~ deals ", ": It deals "))
             .collect();
         texts.extend(pronouns);
     }
@@ -547,7 +553,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
             .flat_map(|text| {
                 // A person on the card is "she" or "he" (Saavik, Stoic Student).
                 [", it deals ", ", she deals ", ", he deals "]
-                    .map(|pronoun| text.replacen(", ~ deals ", pronoun, 1))
+                    .map(|pronoun| text.swap_once(", ~ deals ", pronoun))
             })
             .collect();
         texts.extend(pronouns);
@@ -559,7 +565,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
             let pronouns: Vec<String> = texts
                 .iter()
                 .filter(|text| text.contains(&named))
-                .map(|text| text.replacen(&named, &pronoun, 1))
+                .map(|text| text.swap_once(&named, &pronoun))
                 .collect();
             texts.extend(pronouns);
         }
@@ -567,7 +573,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let people: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(", ~ connives"))
-            .map(|text| text.replacen(", ~ connives", ", he connives", 1))
+            .map(|text| text.swap_once(", ~ connives", ", he connives"))
             .collect();
         texts.extend(people);
     }
@@ -585,7 +591,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(", equipped creature deals "))
-            .map(|text| text.replacen(", equipped creature deals ", ", it deals ", 1))
+            .map(|text| text.swap_once(", equipped creature deals ", ", it deals "))
             .collect();
         texts.extend(pronouns);
     }
@@ -600,7 +606,7 @@ fn unchecked_variants(ability: &Ability) -> Vec<String> {
         let pronouns: Vec<String> = texts
             .iter()
             .filter(|text| text.contains(", ~ deals "))
-            .map(|text| text.replacen(", ~ deals ", ", it deals ", 1))
+            .map(|text| text.swap_once(", ~ deals ", ", it deals "))
             .collect();
         texts.extend(pronouns);
     }
@@ -656,7 +662,7 @@ fn produced_wordings(texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("of any type that land produced"))
         .map(|text| {
-            text.replace(
+            text.swap_all(
                 "of any type that land produced",
                 "of any type that permanent produced",
             )
@@ -685,6 +691,16 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
     });
     super::table_work::shown(&mut texts);
     texts
+}
+
+/// The work of asking every writer for one ability, in wordings: about the time twenty of them take.
+const ASKED: usize = 20;
+
+/// [`written_variants`] in at most `most` work (one for each wording and [`ASKED`] for each ability written anew), and the
+/// work it took; no wording when it takes more.
+pub fn written_within(ability: &Ability, most: usize) -> (Vec<String>, usize) {
+    let (texts, work) = super::written_memo::measured(most, ASKED, || written_variants(ability));
+    (texts.unwrap_or_default(), work)
 }
 
 /// [`written_variants`] before a limit on the spell cast is told apart from one on the card.
@@ -719,6 +735,8 @@ fn written_variants_checked(ability: &Ability) -> Vec<String> {
     super::fm4_discards::fm4_say_graveyard(ability, &mut texts);
     said_again(&mut texts);
     super::clread5_enters_as::clread5_keep(ability, &mut texts);
+    oracle_only::clread21_keep_process(ability, &mut texts);
+    super::czd_joints::keep_apart(ability, &mut texts);
     texts
 }
 
@@ -785,6 +803,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
         super::table_work::anew(ability, ep23_written_anew)
     });
     let mut texts = super::written_memo::or_last_resort(ability, texts, written_variants);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     super::wf27_writers::wf27_last_wordings(ability, &mut texts);
     super::r285_writers::r285_wordings(ability, &mut texts);
     super::gf1_dealt::gf1_wordings(ability, written_variants, &mut texts);
@@ -849,6 +870,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::gn1ct_bite::gn1ct_bite_wordings(ability, written_variants, &mut texts);
     super::gn1ct_grants::gn1ct_equipment_wordings(ability, &mut texts);
     super::gn1ct_grants::gn1ct_commander_wordings(&mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     super::r5510_wholes::r5510_add_wholes(ability, &mut texts);
     super::r6018_wholes::r6018_add_wholes(ability, &mut texts);
     super::r6100_wholes::r6100_add_wholes(ability, &mut texts);
@@ -936,6 +960,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::r113_03_wholes::r113_03_wordings(ability, &mut texts);
     super::r6007_wholes::r6007_wordings(ability, &mut texts);
     super::r5523_drafted::r5523_wordings(ability, written_variants, &mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     // Only a triggered animation is printed on an enchantment; an activated one, on a land, keeps its room.
     if matches!(ability, Ability::Triggered { .. }) {
         let more = becomes::still_an_enchantment(&texts);
@@ -952,6 +979,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     }
     // Steps no writer words together are worded as the steps before the last and the last naming its target again.
     super::gn1j_compose::gn1j_wordings(ability, written_variants, &mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     // A source and its one target named together.
     super::gn1jg_pairs::gn1jg_wordings(ability, written_variants, &mut texts);
     // Two last steps under opposite conditions, also beside the wordings of other writers.
@@ -966,6 +996,9 @@ fn written_variants_all(ability: &Ability) -> Vec<String> {
     super::zm1_events::zm1_event_wordings(ability, written_variants, &mut texts);
     // The other wordings of a move and of the card a flicker returns.
     super::zm1_moves::zm1_move_wordings(ability, &mut texts);
+    if super::written_memo::outgrown(texts.len()) {
+        return Vec::new();
+    }
     // Token counts the writers above word one way only (dt1).
     super::dt1_tokens::dt1_token_wordings(ability, written_variants, &mut texts);
     super::dt1_instead::dt1_instead_wordings(ability, written_variants, &mut texts);
@@ -1096,8 +1129,8 @@ fn written_anew(ability: &Ability) -> Vec<String> {
     if let Some(card) = super::t18_dead::t18_dead_card(ability) {
         for text in written_variants(&card) {
             let card_text = text
-                .replace(", return it to", ", return that card to")
-                .replace(", return that creature to", ", return that card to");
+                .swap_all(", return it to", ", return that card to")
+                .swap_all(", return that creature to", ", return that card to");
             texts.add_new([text, card_text]);
         }
     }
@@ -1264,7 +1297,7 @@ fn graveyard_wordings(ability: &Ability, texts: &mut Vec<String>) {
             ..
         } => {
             for text in texts.iter_mut() {
-                *text = text.replace(
+                *text = text.swap_all(
                     ": Return ~ to its owner's hand",
                     ": Return ~ from your graveyard to your hand",
                 );
@@ -1304,10 +1337,9 @@ fn graveyard_wordings(ability: &Ability, texts: &mut Vec<String>) {
                 .iter()
                 .filter(|text| text.contains(" ~ dies, "))
                 .map(|text| {
-                    text.replacen(
+                    text.swap_once(
                         " ~ dies, ",
                         " ~ is put into a graveyard from the battlefield, ",
-                        1,
                     )
                 })
                 .collect();
@@ -1378,7 +1410,7 @@ fn head_wordings(head: Vec<String>, condition: Option<&Condition>) -> Vec<Vec<St
     if head[0].contains("equipped creature") {
         heads.push(
             head.iter()
-                .map(|part| part.replace("equipped creature", "enchanted creature"))
+                .map(|part| part.swap_all("equipped creature", "enchanted creature"))
                 .collect(),
         );
     }
@@ -1388,7 +1420,7 @@ fn head_wordings(head: Vec<String>, condition: Option<&Condition>) -> Vec<Vec<St
         .filter(|found| found[0].starts_with("Whenever enchanted creature dies"))
         .map(|found| {
             let mut when = found.clone();
-            when[0] = when[0].replacen("Whenever", "When", 1);
+            when[0] = when[0].swap_once("Whenever", "When");
             when
         })
         .collect();
@@ -1407,7 +1439,7 @@ fn head_wordings(head: Vec<String>, condition: Option<&Condition>) -> Vec<Vec<St
         && !head[0].contains(" each turn")
     {
         let mut when = head;
-        when[0] = when[0].replacen("Whenever", "When", 1);
+        when[0] = when[0].swap_once("Whenever", "When");
         heads.insert(0, when);
     }
     heads
@@ -1469,8 +1501,8 @@ fn e15g_that_spell(when: &TriggerPattern, texts: impl Iterator<Item = String>) -
     let mut out = Vec::new();
     for text in texts {
         let named = text
-            .replacen(", it gains ", ", that spell gains ", 1)
-            .replacen("\n• It gains ", "\n• That spell gains ", 1);
+            .swap_once(", it gains ", ", that spell gains ")
+            .swap_once("\n• It gains ", "\n• That spell gains ");
         let more = (cast && named != text).then_some(named);
         out.push(text);
         out.extend(more);
@@ -1542,7 +1574,7 @@ fn ability_texts(ability: &Ability) -> Vec<String> {
                 .flat_map(|text| {
                     // An Equipment copies "equipped creature", an Aura "enchanted creature".
                     let equipped =
-                        text.replace("copy of enchanted creature", "copy of equipped creature");
+                        text.swap_all("copy of enchanted creature", "copy of equipped creature");
                     let others = (equipped != text).then_some(equipped);
                     e15g_that_spell(when, std::iter::once(text).chain(others))
                 })
@@ -1555,6 +1587,7 @@ fn ability_texts(ability: &Ability) -> Vec<String> {
             limit,
             by: Activators::Controller,
             from,
+            uncopiable: false,
             targets,
             effects,
         } if super::r2e_costs::r2e_from(cost, condition.as_ref()).map_or(
@@ -1982,6 +2015,8 @@ fn written(
                     sentences.push(wf26_unregenerated(writer.single(what), what));
                 }
             }
+            // "If C, A and B" and "you may A and B" hold B too.
+            group if super::czd_joints::spreads(group) => return None,
             group => sentences.push(
                 writer
                     .r11w_damage_pair(group)
@@ -2373,7 +2408,10 @@ fn is_imperative(effect: &Effect) -> bool {
                 | Effect::TurnFaceDown { .. }
                 | Effect::CopySpell { .. }
                 | Effect::ChangeTargets {
-                    to: NewTargets::Another | NewTargets::One | NewTargets::AnotherPlayer,
+                    to: NewTargets::Another
+                        | NewTargets::One
+                        | NewTargets::AnotherPlayer
+                        | NewTargets::Clread22AnotherCreature,
                     ..
                 }
         )
@@ -3370,16 +3408,24 @@ impl Writer<'_> {
             Effect::TapOrUntap { what } => format!("tap or untap {}", self.object(what)?),
             Effect::Goad { what } if self.named && self.single(what) => "goad it".to_owned(),
             Effect::Goad { what } => format!("goad {}", self.object(what)?),
+            Effect::EndGoad { what } => format!("{} is no longer goaded", self.object(what)?),
             Effect::Suspect { what } if self.named && self.single(what) => "suspect it".to_owned(),
             Effect::Suspect { what } => format!("suspect {}", self.object(what)?),
             Effect::Fight {
                 what: Ref::Triggering,
                 with,
+                excess_as: None,
             } => format!("that creature fights {}", self.object(with)?),
-            Effect::Fight { what, with } => {
+            Effect::Fight {
+                what,
+                with,
+                excess_as: None,
+            } => {
                 format!("{} fights {}", self.object(what)?, self.object(with)?)
             }
-            Effect::Regenerate { what } => format!("regenerate {}", self.object(what)?),
+            Effect::Regenerate { what, then } if then.is_empty() => {
+                format!("regenerate {}", self.object(what)?)
+            }
             Effect::R116Assimilate { what } => format!("assimilate {}", self.object(what)?),
             Effect::Counter { what, bind: None } => format!("counter {}", self.object(what)?),
             _ => return None,
@@ -4650,7 +4696,7 @@ impl Writer<'_> {
             }
             self.named = true;
             if self.target_is(|what| matches!(what, Targetable::Player)) {
-                added = added.replace("target opponent's hand", "target player's hand");
+                added = added.swap_all("target opponent's hand", "target player's hand");
             }
         }
         if *who == Ref::You {

@@ -1,0 +1,60 @@
+{
+  "oracle_id": "d90af00a-d322-4265-9954-7b1e80702e18",
+  "name": "Skyclave Apparition",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Skyclave Apparition",
+      "oracle_fingerprint": "546b302c5676c6aa461e770c290ec6c1",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    { "Not": { "Type": "Land" } },
+                    { "Not": "Token" },
+                    { "Not": { "ControlledBy": "You" } },
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }
+                  ]
+                },
+                "bounds": { "min": 0, "max": 1 }
+              }
+            ],
+            "effects": [{ "Exile": { "what": { "Target": 0 } } }]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+            "effects": [
+              {
+                "CreateToken": {
+                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
+                  "token": {
+                    "Sized": {
+                      "size": {
+                        "Total": {
+                          "of": [{ "ExiledWith": "This" }, { "In": "Exile" }],
+                          "stat": "ManaValue"
+                        }
+                      },
+                      "token": {
+                        "name": "Illusion",
+                        "colors": ["Blue"],
+                        "types": ["Creature"],
+                        "subtypes": ["Illusion"]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

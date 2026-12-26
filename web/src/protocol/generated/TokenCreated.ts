@@ -33,6 +33,10 @@ attacking?: AttackTarget,
  */
 blocking?: ObjectId, 
 /**
+ * It enters with its back face up: a copy of a double-faced permanent that shows it (CR 707.8a).
+ */
+back_up?: boolean, 
+/**
  * The object it is a copy of, when the definition is the copiable values of that object (CR 111.10, 707.2).
  */
 copy_of?: ObjectRef, };

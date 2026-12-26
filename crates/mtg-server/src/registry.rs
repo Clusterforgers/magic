@@ -13,18 +13,20 @@
 //! held from the start (its token is in the create response) or open ([`SeatState`]).
 
 mod admin;
+mod again;
 mod cause;
 mod claims;
 mod departure;
 mod invites;
 mod listing;
+mod play_on;
 mod practice;
 mod replays;
 mod resume;
 mod stats;
 mod watching;
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -44,6 +46,7 @@ use crate::cards::{CardSource, CatalogError};
 use crate::choice_times::ChoiceCounts;
 use crate::config::{Retention, ServerConfig};
 use crate::demo::DemoDeck;
+use crate::films::Films;
 use crate::game_id::GameId;
 use crate::game_pool::{GamePool, PoolHealth};
 use crate::handle::{GameHandle, GameStatus};
@@ -53,10 +56,11 @@ use crate::pace::Pace;
 use crate::recipe::{Catalog, FormatKind, GameRecipe, RecipeError, merged_reads};
 use crate::recorder::Recorder;
 use crate::records::{
-    Binding, GameRecords, NewGame, NewSeat, RecordError, RecordStatus, SeatState, UserGame,
+    Binding, GameRecords, NewGame, NewSeat, Origin, RecordError, RecordStatus, SeatState, UserGame,
     Visibility,
 };
 use crate::seat_deck::SeatDecks;
+use crate::seats::Watcher;
 use crate::secret::{RandomError, SeatToken, TokenDigest, looks_like_token, random_seed};
 use crate::store::MemoryStore;
 use crate::throttle::{Blocked, Throttle};
@@ -66,12 +70,17 @@ use crate::user_id::UserId;
 pub const MAX_LISTED_GAMES: usize = 100;
 
 pub use admin::AdminEnd;
+use again::Carried;
+pub use again::{AgainError, Holder, NextTable};
+
 pub use claims::{ClaimError, Entrance, HOST, SeatClaim, Seated, TableError};
 pub use departure::Departure;
 pub use invites::{InviteLink, Invites};
 pub use listing::{ListedGame, MAX_LISTED_LOBBIES};
+use play_on::Opening;
+pub use play_on::{PlayOn, PlayOnError, PlayOnOffer, PlayOnSeat};
 use practice::Practice;
-pub use replays::{ReplayBody, ReplayRefusal};
+pub use replays::{ReplayBody, ReplayRefusal, ReplayView};
 pub use resume::ResumeReport;
 
 pub(crate) use cause::Cause;
@@ -183,6 +192,8 @@ pub struct PublicGame {
     pub house_rules: HouseRules,
     /// The Delves run the game is a boss fight of.
     pub delve: Option<String>,
+    /// The replay it was played on from.
+    pub origin: Option<Origin>,
 }
 
 /// Why a game left the registry, as the sockets of its seats learn it.
@@ -207,8 +218,8 @@ pub struct SeatAccess {
     pub seat: PlayerId,
     /// Reports an error, or a change, once the registry drops the game; the value says why.
     pub removed: watch::Receiver<Removal>,
-    /// Whether the socket is a spectator's: the seat is then the spectator viewer, which holds no seat.
-    pub spectator: bool,
+    /// Who watches, for a spectator's socket: the seat is then the spectator viewer, which holds no seat.
+    pub watcher: Option<Watcher>,
 }
 
 /// What the registry knows about one seat.
@@ -242,6 +253,32 @@ impl SeatSlot {
             digest: None,
             user: None,
         }
+    }
+}
+
+impl Seating {
+    /// A table of guests called `names`.
+    fn guests(names: Vec<String>) -> Seating {
+        Seating {
+            names,
+            host: None,
+            carried: None,
+            opening: None,
+        }
+    }
+}
+
+/// The invites of a new game: its code and the link of each seat with a token, but the host's and the bots' ones.
+fn invites_of(code: &JoinCode, tokens: &[SeatToken], bots: &[crate::bots::BotSeat]) -> Invites {
+    let handed_out = |seat: PlayerId| seat != HOST && !bots.iter().any(|bot| bot.seat == seat);
+    Invites {
+        code: code.clone(),
+        links: tokens
+            .iter()
+            .enumerate()
+            .map(|(seat, token)| (PlayerId::from_index(seat), token.clone()))
+            .filter(|(seat, _)| handed_out(*seat))
+            .collect(),
     }
 }
 
@@ -289,6 +326,24 @@ struct Parts {
     bots: Vec<PlayerId>,
     /// The Delves run the game is a boss fight of.
     delve: Option<String>,
+    /// The games whose table it goes on from (`again.rs`).
+    follows: Vec<GameId>,
+    /// The replay it was played on from (`play_on.rs`).
+    origin: Option<Origin>,
+    /// The account that sat at each seat in that game, whose seat is kept for it while others are free.
+    sat: Vec<Option<UserId>>,
+}
+
+/// Who sits at a new table.
+struct Seating {
+    /// The names of the seats; a missing one becomes "Seat N".
+    names: Vec<String>,
+    /// The account that owns seat 0.
+    host: Option<UserId>,
+    /// The seats of the table it goes on from, in place of new ones: no token is made for them.
+    carried: Option<Carried>,
+    /// What it goes on from in place of a new deal.
+    opening: Option<Opening>,
 }
 
 struct Entry {
@@ -326,6 +381,17 @@ struct Entry {
     practice: Option<Practice>,
     /// The Delves run the game is a boss fight of.
     delve: Option<String>,
+    /// The games whose table it goes on from (`again.rs`).
+    follows: Vec<GameId>,
+    /// The replay it was played on from (`play_on.rs`).
+    origin: Option<Origin>,
+    /// The account that sat at each seat in that game.
+    sat: Vec<Option<UserId>>,
+    /// The accounts that took a seat of the game or opened the link of one, whether or not they still hold it; none while
+    /// the records could not say.
+    holders: Option<BTreeSet<UserId>>,
+    /// The accounts that watched the game, or one whose table it goes on from: they may hear of the next one.
+    watched: BTreeSet<UserId>,
 }
 
 impl Entry {
@@ -338,6 +404,11 @@ impl Entry {
             format: parts.format,
             house_rules: parts.house_rules,
             delve: parts.delve,
+            follows: parts.follows,
+            origin: parts.origin,
+            sat: parts.sat,
+            holders: Some(BTreeSet::new()),
+            watched: BTreeSet::new(),
             code: parts.code,
             invites: parts.invites,
             recorded: parts.recorded,
@@ -352,6 +423,11 @@ impl Entry {
             alive,
             practice: None,
         }
+    }
+
+    /// The seat whose holder runs the table: who opened the game.
+    fn host(&self) -> PlayerId {
+        self.origin.map_or(HOST, |origin| origin.host)
     }
 
     /// Whether a seat of `connected` is held by a person: bots join their seats too and never leave.
@@ -400,6 +476,8 @@ struct Shared {
     games: Mutex<HashMap<GameId, Entry>>,
     /// Held while a game is created, so the cap holds even when recording takes a while.
     creating: tokio::sync::Mutex<()>,
+    /// Held while a table is opened again, so two players who press at once meet at one table.
+    again: tokio::sync::Mutex<()>,
     max_games: usize,
     fixed_seed: Option<u64>,
     game: GameConfig,
@@ -416,8 +494,10 @@ struct Shared {
     bots: crate::bots::BotPace,
     /// The id of each recorded game once its end is written, for whoever settles what hangs on it.
     ended: tokio::sync::broadcast::Sender<GameId>,
-    /// The replays built lately, by game and seat.
-    replays: crate::replay::ReplayCache,
+    /// The films of the ended games; present with a database.
+    films: Option<Arc<Films>>,
+    /// How far today's code plays the finished games somebody asked to play on.
+    checks: play_on::Checks,
     /// How long people take over their choices in the recorded games.
     choices: ChoiceCounts,
     /// The release the choices are counted for.
@@ -426,9 +506,6 @@ struct Shared {
 
 /// Ended games a listener may fall behind by before it misses some.
 const ENDED: usize = 64;
-
-/// How many bytes of replay steps the registry keeps built (`ReplayCache`).
-const REPLAY_BYTES: usize = 64 << 20;
 
 /// The games of one server, by id. Cheap to clone.
 #[derive(Clone)]
@@ -439,7 +516,7 @@ pub struct Registry {
 impl Registry {
     /// An empty registry following `config`; games live in memory and end with the process.
     pub fn new(config: &ServerConfig) -> Registry {
-        Registry::build(config, None, None)
+        Registry::build(config, None, None, None)
     }
 
     /// An empty registry that records its games in `pool` (already migrated). Call
@@ -453,18 +530,26 @@ impl Registry {
     /// Like [`Registry::with_database`], with the cards of decks of oracle ids coming from `cards`
     /// (other rules or capabilities than the ones of this build, for tests).
     pub fn with_card_source(config: &ServerConfig, pool: PgPool, cards: CardSource) -> Registry {
-        Registry::build(config, Some(GameRecords::new(pool)), Some(cards))
+        let films = Films::new(pool.clone());
+        Registry::build(
+            config,
+            Some(GameRecords::new(pool)),
+            Some(cards),
+            Some(Arc::new(films)),
+        )
     }
 
     fn build(
         config: &ServerConfig,
         records: Option<GameRecords>,
         cards: Option<CardSource>,
+        films: Option<Arc<Films>>,
     ) -> Registry {
         Registry {
             shared: Arc::new(Shared {
                 games: Mutex::new(HashMap::new()),
                 creating: tokio::sync::Mutex::new(()),
+                again: tokio::sync::Mutex::new(()),
                 max_games: config.max_games,
                 fixed_seed: config.fixed_seed,
                 game: config.game,
@@ -478,7 +563,8 @@ impl Registry {
                     thinkers: crate::bots::Thinkers::new(config.bot_thinkers),
                 },
                 ended: tokio::sync::broadcast::channel(ENDED).0,
-                replays: crate::replay::ReplayCache::new(REPLAY_BYTES),
+                films,
+                checks: play_on::Checks::default(),
                 choices: ChoiceCounts::default(),
                 release: config.release.clone(),
             }),
@@ -567,6 +653,22 @@ impl Registry {
         options: GameOptions,
         host: Option<UserId>,
     ) -> Result<Created, CreateError> {
+        let seating = Seating {
+            names,
+            host,
+            carried: None,
+            opening: None,
+        };
+        self.create_seated(seating, decks, options).await
+    }
+
+    /// [`Registry::create_decked`] for whoever `seating` puts at the table.
+    async fn create_seated(
+        &self,
+        seating: Seating,
+        decks: Vec<Option<ChosenDeck>>,
+        options: GameOptions,
+    ) -> Result<Created, CreateError> {
         let seed = match self.shared.fixed_seed {
             Some(seed) => seed,
             None => random_seed()?,
@@ -640,7 +742,7 @@ impl Registry {
         setup.validate().map_err(RecipeError::from)?;
         let (bots, seed) = (options.bots.clone(), recipe.seed);
         let (created, handle) = self
-            .admit(setup, names, Some(recipe), host, options, Some(decks))
+            .admit(setup, seating, Some(recipe), options, Some(decks))
             .await?;
         self.spawn_bots(created.id, &handle, &bots, seed);
         Ok(created)
@@ -680,7 +782,13 @@ impl Registry {
         let mut recipe = recipe.with_fingerprints_from(&catalog)?;
         recipe.reads = reads;
         let setup = recipe.build_with(&catalog)?;
-        self.admit(setup, names, Some(recipe), host, options, None)
+        let seating = Seating {
+            names,
+            host,
+            carried: None,
+            opening: None,
+        };
+        self.admit(setup, seating, Some(recipe), options, None)
             .await
             .map(|(created, _)| created)
     }
@@ -694,25 +802,42 @@ impl Registry {
         setup: GameSetup,
         names: Vec<String>,
     ) -> Result<Created, CreateError> {
-        self.admit(setup, names, None, None, GameOptions::default(), None)
-            .await
-            .map(|(created, _)| created)
+        self.admit(
+            setup,
+            Seating::guests(names),
+            None,
+            GameOptions::default(),
+            None,
+        )
+        .await
+        .map(|(created, _)| created)
     }
 
     /// Gives a validated setup its tokens, records it when it has a recipe and starts its actor.
-    /// `host` owns seat 0 when the game is recorded. `decks`, one entry per seat, makes the game
+    /// The host of `seating` owns seat 0 when the game is recorded. `decks`, one entry per seat, makes the game
     /// one whose seats choose their decks in the lobby.
     async fn admit(
         &self,
         setup: GameSetup,
-        names: Vec<String>,
+        seating: Seating,
         recipe: Option<GameRecipe>,
-        host: Option<UserId>,
         options: GameOptions,
         decks: Option<Vec<Option<ChosenDeck>>>,
     ) -> Result<(Created, GameHandle), CreateError> {
+        let Seating {
+            names,
+            host,
+            carried,
+            opening,
+        } = seating;
+        let origin = opening.as_ref().map(|opening| opening.origin);
+        let (sat, opening) = opening.map(|new| (new.sat, new.events)).unzip();
         let seats = setup.players.len();
-        let held = options.held.map_or(seats, |held| held.max(1).min(seats));
+        let held = match &carried {
+            // They come with their own credentials.
+            Some(_) => 0,
+            None => options.held.map_or(seats, |held| held.max(1).min(seats)),
+        };
         let config = GameConfig {
             pace: options.pace.unwrap_or(self.shared.game.pace),
             ..self.shared.game
@@ -727,31 +852,27 @@ impl Registry {
         let (id, code) = self.unused_id_and_code()?;
         // Bound only where it is recorded: a game without a database has no accounts to bind.
         let persistent = self.shared.records.is_some() && recipe.is_some();
-        let users: Vec<Option<UserId>> = if options.accounts.is_empty() {
-            vec![host]
-        } else {
-            options.accounts.clone()
+        let users: Vec<Option<UserId>> = match &carried {
+            Some(carried) => carried.seats.iter().map(|slot| slot.user).collect(),
+            None if options.accounts.is_empty() => vec![host],
+            None => options.accounts.clone(),
         };
         let users: Vec<Option<UserId>> = users
             .into_iter()
             .map(|user| user.filter(|_| persistent))
             .collect();
-        let slots = seat_slots(names, &tokens, seats, &users);
-        let handed_out =
-            |seat: PlayerId| seat != HOST && !options.bots.iter().any(|bot| bot.seat == seat);
-        let invites = Invites {
-            code: code.clone(),
-            links: tokens
-                .iter()
-                .enumerate()
-                .map(|(seat, token)| (PlayerId::from_index(seat), token.clone()))
-                .filter(|(seat, _)| handed_out(*seat))
-                .collect(),
+        let played = carried.is_some();
+        let (slots, follows) = match carried {
+            Some(carried) => (carried.seats, carried.follows),
+            None => (seat_slots(names, &tokens, seats, &users), Vec::new()),
         };
+        let invites = invites_of(&code, &tokens, &options.bots);
         let meta = NewGame {
             visibility: options.visibility,
             code_digest: Some(*code.digest().as_bytes()),
             invites: invites.clone(),
+            follows: follows.clone(),
+            origin,
         };
         let house_rules = setup.house_rules.clone();
         // The seed is the whole game: with it and the recipe's decks a failing run replays exactly.
@@ -761,9 +882,11 @@ impl Registry {
             .map_or(options.format, |recipe| recipe.format);
         let decks = decks.map(|defaults| {
             SeatDecks::new(format, setup.seed, defaults)
+                .of_players(played)
                 .with_house_rules(house_rules.clone())
                 .with_bots(options.bots.clone())
                 .with_campaign(recipe.as_ref().and_then(|recipe| recipe.campaign.clone()))
+                .with_opening(opening)
         });
         let handle = self
             .start(
@@ -788,15 +911,36 @@ impl Registry {
                 .as_ref()
                 .and_then(|recipe| recipe.campaign.as_ref())
                 .and_then(|plan| plan.run.clone()),
+            follows,
+            origin,
+            sat: sat.unwrap_or_default(),
         };
-        self.games()
-            .insert(id, Entry::new(handle.clone(), parts, Instant::now()));
+        self.enter(id, handle.clone(), parts);
+        for (seat, user) in users.iter().enumerate() {
+            if let Some(user) = user {
+                self.sits_down(id, PlayerId::from_index(seat), *user).await;
+            }
+        }
         let seats = tokens
             .into_iter()
             .enumerate()
             .map(|(seat, token)| (PlayerId::from_index(seat), token))
             .collect();
         Ok((Created { id, seats, code }, handle))
+    }
+
+    /// Lists a game that runs, with those who watched the one it follows.
+    fn enter(&self, id: GameId, handle: GameHandle, parts: Parts) {
+        let mut games = self.games();
+        let watched = parts
+            .follows
+            .iter()
+            .filter_map(|before| games.get(before))
+            .flat_map(|before| before.watched.iter().copied())
+            .collect();
+        let mut entry = Entry::new(handle, parts, Instant::now());
+        entry.watched = watched;
+        games.insert(id, entry);
     }
 
     /// An id and a join code no live game has, if the cap leaves room for one more game.
@@ -888,7 +1032,8 @@ impl Registry {
         let recorder = Recorder::new(records.clone(), id, vec![false; slots.len()], false)
             .with_warmer(self.warmer(), recipe.card_art())
             .with_reads(self.read_repo(), recipe.reads.clone())
-            .with_ended(self.shared.ended.clone());
+            .with_ended(self.shared.ended.clone())
+            .with_films(self.shared.films.clone());
         let spawned = spawn_named(
             id,
             setup,
@@ -901,7 +1046,10 @@ impl Registry {
         );
         match spawned {
             Ok(handle) => {
-                handle.time_choices(self.shared.choices.clone()).await;
+                // What people choose in a game played on from a replay says nothing of a real one.
+                if meta.origin.is_none() {
+                    handle.time_choices(self.shared.choices.clone()).await;
+                }
                 Ok(handle)
             }
             Err(error) => {
@@ -996,7 +1144,7 @@ impl Registry {
             handle: entry.handle.clone(),
             seat: PlayerId::from_index(found?),
             removed: entry.alive.subscribe(),
-            spectator: false,
+            watcher: None,
         })
     }
 
@@ -1014,7 +1162,7 @@ impl Registry {
             handle: entry.handle.clone(),
             seat: PlayerId::from_index(seat),
             removed: entry.alive.subscribe(),
-            spectator: false,
+            watcher: None,
         })
     }
 
@@ -1060,11 +1208,13 @@ impl Registry {
             }
         }
         let outcome = records.bind_user(game, seat, user).await?;
-        if outcome == Binding::Bound
-            && let Some(entry) = self.games().get_mut(&game)
-            && let Some(slot) = entry.seats.get_mut(seat.index())
-        {
-            slot.user = Some(user);
+        if outcome == Binding::Bound {
+            if let Some(entry) = self.games().get_mut(&game)
+                && let Some(slot) = entry.seats.get_mut(seat.index())
+            {
+                slot.user = Some(user);
+            }
+            self.sits_down(game, seat, user).await;
         }
         Ok(outcome)
     }
@@ -1121,6 +1271,11 @@ impl Registry {
             .collect()
     }
 
+    /// The seat whose holder runs the table of `id`; none for an unknown game.
+    pub fn host_of(&self, id: GameId) -> Option<PlayerId> {
+        self.games().get(&id).map(Entry::host)
+    }
+
     /// The Delves run `id` is a boss fight of; none for any other game or an unknown one.
     pub fn delve_of(&self, id: GameId) -> Option<String> {
         self.games().get(&id).and_then(|entry| entry.delve.clone())
@@ -1128,7 +1283,7 @@ impl Registry {
 
     /// The public facts of a game; `None` if there is no such game or its actor is gone.
     pub async fn describe(&self, id: GameId) -> Option<PublicGame> {
-        let (handle, format, visibility, house_rules, seats, delve) = {
+        let (handle, format, visibility, house_rules, seats, delve, origin) = {
             let games = self.games();
             let entry = games.get(&id)?;
             let seats: Vec<SeatSummary> = entry
@@ -1148,6 +1303,7 @@ impl Registry {
                 entry.house_rules.clone(),
                 seats,
                 entry.delve.clone(),
+                entry.origin,
             )
         };
         let status = handle.status_within(listing::STATUS_WAIT).await.ok()?;
@@ -1162,6 +1318,7 @@ impl Registry {
             manual_play: status.manual_play,
             house_rules,
             delve,
+            origin,
         })
     }
 

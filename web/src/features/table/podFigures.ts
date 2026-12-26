@@ -1,5 +1,6 @@
 /** Pure words and figures of a seat pod: what each zone chip is called, what a tile says, the state tokens and a seat's colour. */
 import type { PlayerId, PlayerView } from '@/protocol/generated'
+import type { DamageLevel } from './commander'
 
 /** The zones a pod counts. */
 export type ZoneKey =
@@ -23,7 +24,7 @@ export const ZONE_SHORT: Record<ZoneKey, string> = {
   library: 'Lib',
   graveyard: 'Grave',
   exile: 'Exile',
-  command: 'Cmd',
+  command: 'Cmdr',
   satchel: 'Sat',
   attractions: 'Attr',
   contraptions: 'Contr',
@@ -47,6 +48,17 @@ export function zoneLabel(zone: ZoneKey, count: number): string {
   return `${ZONE_NAME[zone]} ${cardCount(count)}`
 }
 
+/** How near an empty library is, in the levels of commander damage: a warning from six cards, red from two. */
+export function libraryLevel(count: number): DamageLevel {
+  return count <= 2 ? 'danger' : count <= 6 ? 'warn' : 'plain'
+}
+
+/** What a library's figure is called, a nearly empty one with what that means: "Library 2 cards, a draw from an empty library loses". */
+export function libraryLabel(count: number): string {
+  const label = zoneLabel('library', count)
+  return libraryLevel(count) === 'plain' ? label : `${label}, a draw from an empty library loses`
+}
+
 /** What a chip adds to its name when `legal` cards of the zone can be played or used now: "2 can be played or used"; empty for none. */
 export function legalWords(legal: number): string {
   return legal === 0 ? '' : `${legal} can be played or used`
@@ -63,6 +75,12 @@ export function zoneTitle(zone: ZoneKey, count: number, legal: number, top?: str
 export function zoneOpenLabel(zone: ZoneKey, count: number, legal: number): string {
   const label = zoneLabel(zone, count)
   return legal === 0 ? `${label}, opens the list` : `${label}, ${legalWords(legal)}, opens the list`
+}
+
+/** `label` with what a chip shows beside its count when that is a short word, so a player who speaks to the page is understood: "…, Grave 5". */
+export function spokenLabel(zone: ZoneKey, count: number, label: string): string {
+  const shown = `${ZONE_SHORT[zone]} ${count}`
+  return label.startsWith(shown) ? label : `${label}, ${shown}`
 }
 
 /** The cards in each zone of a pod. */
@@ -158,7 +176,9 @@ export function tileName(facts: TileFacts): string {
       : `Life ${facts.life}, shared with ${team.sharedWith}`,
     ...(facts.counters ?? []),
     `${cardCount(counts.hand)} in hand`,
-    `${counts.library} in library`,
+    libraryLevel(counts.library) !== 'plain'
+      ? `only ${counts.library} in library`
+      : `${counts.library} in library`,
     `${counts.graveyard} in graveyard`,
     `${counts.exile} in exile`,
     counts.command > 0 ? `${counts.command} in the command zone` : null,

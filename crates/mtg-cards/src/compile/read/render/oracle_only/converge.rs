@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::json;
 
 /// Adds the wordings of a spell that deals damage by the number of colors spent to cast it.
@@ -28,7 +29,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .map(|text| {
             format!(
                 "{}, where X is the number of colors of mana spent to cast this spell.",
-                text.replacen(" deals 1 damage ", " deals X damage ", 1)
+                text.swap_once(" deals 1 damage ", " deals X damage ")
             )
         })
         .collect();

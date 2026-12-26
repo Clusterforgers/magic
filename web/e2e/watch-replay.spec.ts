@@ -1,4 +1,4 @@
-// Goal: on a real server and database a signed-in stranger watches a running game of two accounts with no seat and no hand of its own, the game ends when a seat concedes and the watcher is told, and the finished game replays to a seat, the stranger sees each seat's hand face up from that seat's side at 1400 and 390 px, and a visitor who is not signed in is asked to sign in.
+// Goal: on a real server and database a signed-in stranger watches a running game of two accounts from the side they choose and sees that hand alone, a player hides it in one press and shows it again, an account of the game watches the table only, the game ends when a seat concedes and the watcher is told, and the finished game replays to a seat, the stranger sees each seat's hand face up from that seat's side at 1400 and 390 px, and a visitor who is not signed in is asked to sign in.
 import { expect, test } from './test'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { ACCOUNTS_DATABASE_URL, ACCOUNTS_WEB_URL } from './ports'
@@ -77,11 +77,41 @@ test('a stranger watches a running game to its end, and the finished game replay
     // A signed-in stranger watches with no seat; nobody signed out does.
     await register(eve.page, unique('eve'))
     await eve.page.goto(`/watch/${game}`)
-    await expect(eve.page.getByText('Watching: you hold no seat')).toBeVisible()
+    await expect(eve.page.getByText(/^Watching from .+'s side$/)).toBeVisible()
     await expect(eve.page.getByRole('region', { name: 'Game table' })).toBeVisible()
     await expect(eve.page.getByRole('button', { name: 'Keep', exact: true })).toHaveCount(0)
     await guest.page.goto(`/watch/${game}`)
     await expect(guest.page.getByRole('heading', { name: 'Sign in to watch this game' })).toBeVisible()
+
+    // The stranger changes sides, by the bar and by a key, and sees that hand and no other.
+    const hand = eve.page.locator('[data-region="hand"] [data-slot="hand-slot"]:not([data-back])')
+    const sides = eve.page.getByRole('group', { name: 'Watch from' })
+    await expect(hand).toHaveCount(7)
+    // "Table" stands first, then the seats.
+    await sides.getByRole('button').nth(2).click()
+    await expect(sides.getByRole('button').nth(2)).toHaveAttribute('aria-pressed', 'true')
+    await expect(hand).toHaveCount(7)
+    await eve.page.keyboard.press('0')
+    await expect(eve.page.getByText('Watching the table')).toBeVisible()
+    await expect(hand).toHaveCount(0)
+    await eve.page.keyboard.press('2')
+    await expect(hand).toHaveCount(7)
+
+    // Bo is told, hides the hand in one press, and shows it again at the eye.
+    await bo.page.getByRole('button', { name: 'Hide my hand from spectators' }).click()
+    await expect(eve.page.getByText(/keeps their hand hidden$/)).toBeVisible()
+    await expect(hand).toHaveCount(0)
+    await bo.page.getByRole('button', { name: /^1 person is watching/ }).click()
+    await bo.page.getByRole('switch', { name: 'Spectators see my hand' }).click()
+    await bo.page.keyboard.press('Escape')
+    await expect(hand).toHaveCount(7)
+
+    // An account of the game watches the table only.
+    const own = await ada.context.newPage()
+    await own.goto(`/watch/${game}`)
+    await expect(own.getByText(/^You have had a seat in this game/)).toBeVisible()
+    await expect(own.getByRole('group', { name: 'Watch from' })).toHaveCount(0)
+    await own.close()
 
     // Bo concedes; both seats and the watcher see the end.
     await bo.page.getByRole('button', { name: 'Table menu' }).click()
@@ -103,7 +133,9 @@ test('a stranger watches a running game to its end, and the finished game replay
       await eve.page.goto(`/replay/${game}`)
       await expect(eve.page.getByLabel('Replay', { exact: true })).toBeVisible()
       await expect(eve.page.getByLabel('Seen from')).toHaveValue('0')
-      await eve.page.getByRole('button', { name: 'Last step' }).click()
+      // A phone has no button for it: the end of the line of time is a key or a press away.
+      if (width > 640) await eve.page.getByRole('button', { name: 'Last step' }).click()
+      else await eve.page.keyboard.press('End')
       await expect(faceUp).not.toHaveCount(0)
       await eve.page.getByLabel('Seen from').selectOption('1')
       await expect(eve.page.getByText(/’s view…$/)).toHaveCount(0)

@@ -9,6 +9,7 @@ use super::tokens::Reader;
 use crate::cost::CostItem;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use mtg_core::card::Subtype;
 
 /// Whether the effects ahead name the card in its graveyard: "return this card from your graveyard" or "exile this card
@@ -334,14 +335,14 @@ pub(super) fn t20e_article_wordings(texts: &mut Vec<String>) {
     let mut said = Vec::new();
     for text in texts.iter() {
         if text.contains("acrifice another ") && text.contains(" or a token") {
-            said.push(text.replacen(" or a token", " or token", 1));
+            said.push(text.swap_once(" or a token", " or token"));
         }
         for first in T20E_TYPES {
             for second in T20E_TYPES.iter().filter(|second| **second != first) {
                 let plain = format!("acrifice another {first} or {second}");
                 if text.contains(&plain) {
                     let article = super::triggers::article(second);
-                    said.push(text.replace(
+                    said.push(text.swap_all(
                         &plain,
                         &format!("acrifice another {first} or {article} {second}"),
                     ));
@@ -429,7 +430,7 @@ pub(super) fn t20e_may_have(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
 pub(super) fn t20e_may_have_wordings(texts: &mut Vec<String>) {
     let mut said = Vec::new();
     for text in texts.iter() {
-        let Some(at) = text.find("you may ") else {
+        let Some(at) = text.place_of("you may ") else {
             continue;
         };
         let rest = &text[at + "you may ".len()..];
@@ -463,7 +464,7 @@ pub(super) fn t20e_enters_with_wordings(texts: &mut Vec<String>) {
         if !text.starts_with("As ~ enters, you may ") {
             continue;
         }
-        let Some(at) = text.find(". If you do, put ") else {
+        let Some(at) = text.place_of(". If you do, put ") else {
             continue;
         };
         let Some(counters) = text[at + ". If you do, put ".len()..].strip_suffix(" on ~.") else {
@@ -489,7 +490,7 @@ pub(super) fn t20e_while_in_graveyard_wordings(texts: &mut Vec<String>) {
         if !(text.starts_with("When") && text.contains(" ~ from your graveyard")) {
             continue;
         }
-        let Some(at) = text.find(", you may ") else {
+        let Some(at) = text.place_of(", you may ") else {
             continue;
         };
         if text[..at].contains('~') || text[..at].contains(" if ") {

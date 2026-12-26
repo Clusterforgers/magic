@@ -61,7 +61,9 @@ export function priorityText(
     (options.r114_payable?.length ?? 0) > 0 ? 'pay for an effect' : null,
     options.companion === true ? 'bring your companion to hand' : null,
   ].filter((what) => what !== null)
-  const can = acts.length === 0 && options.mana_abilities.length > 0 ? ['tap for mana'] : acts
+  // Mana alone is nothing to play: the lands stay lit, the sentence says that passing is the way on.
+  const can =
+    acts.length === 0 && options.mana_abilities.length > 0 && !options.can_pass ? ['tap for mana'] : acts
   // The primary button beside the sentence names what passing does ("Resolve Lightning Bolt").
   const pass = top === null ? 'pass' : 'let it resolve'
   if (can.length === 0) {

@@ -102,14 +102,15 @@ impl BlockOptions {
             .into_iter()
             .map(|option| {
                 option
-                    .can_block
+                    .owed()
                     .iter()
                     .map(|attacker| (option.object, *attacker))
                     .collect()
             })
             .collect();
-        let accepted = |blocks: &[(ObjectId, ObjectId)]| self.accepts(blocks);
+        let whole = |blocks: &[(ObjectId, ObjectId)]| self.clread22_all_blocks(blocks.to_vec());
+        let accepted = |blocks: &[(ObjectId, ObjectId)]| self.accepts(&whole(blocks));
         let mut budget = SEARCH_LIMIT;
-        search(&slots, &accepted, &mut budget).unwrap_or(plain)
+        search(&slots, &accepted, &mut budget).map_or(plain, |found| whole(&found))
     }
 }

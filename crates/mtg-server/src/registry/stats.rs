@@ -21,6 +21,9 @@ impl Registry {
             })?
             .filter(|record| record.status == RecordStatus::Finished)
             .ok_or_else(gone)?;
+        if record.origin.is_some() {
+            return Err(NotCounted::PlayedOn);
+        }
         let recipe = decode(&record).map_err(|error| NotCounted::Failed(error.detail))?;
         let catalog = match &self.shared.cards {
             _ if recipe.oracle_ids().is_empty() => crate::recipe::Catalog::default(),

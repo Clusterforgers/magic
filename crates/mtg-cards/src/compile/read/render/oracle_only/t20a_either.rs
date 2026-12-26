@@ -7,6 +7,7 @@ use super::super::variants;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition, StatKind};
 
 /// Adds the wordings of a trigger whose only step is a choice on a characteristic of the object of its event.
@@ -48,7 +49,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         variants(&twin)
             .into_iter()
             .filter(|text| text.contains(&known))
-            .map(|text| text.replace(&known, &said)),
+            .map(|text| text.swap_all(&known, &said)),
     );
 }
 

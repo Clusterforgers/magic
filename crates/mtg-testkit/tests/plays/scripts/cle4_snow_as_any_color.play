@@ -1,0 +1,52 @@
+=== Draugr Necromancer: a snow source pays a color it does not make
+players 2
+at 5 0 Main1
+bf 0 Draugr Necromancer; Mountain; Snow-Covered Island
+bf 1 Llanowar Elves
+hand 0 Shock
+do
+cast Shock > Llanowar Elves
+settle
+size exile 1
+cast exile:Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+=== Draugr Necromancer: a land that is no snow source pays what it makes
+players 2
+at 5 0 Main1
+bf 0 Draugr Necromancer; Swamp*2; Island*3
+bf 1 Llanowar Elves
+hand 0 Doom Blade
+do
+cast Doom Blade > Llanowar Elves
+settle
+cannot exile:Llanowar Elves
+=== Draugr Necromancer: one snow source pays one of two colored symbols
+players 2
+at 5 0 Main1
+bf 0 Draugr Necromancer; Swamp*2; Island*3; Snow-Covered Island
+bf 1 Serra Angel
+hand 0 Doom Blade
+do
+cast Doom Blade > Serra Angel
+settle
+cannot exile:Serra Angel
+=== Draugr Necromancer: two snow sources pay both
+players 2
+at 5 0 Main1
+bf 0 Draugr Necromancer; Swamp*2; Island*3; Snow-Covered Island*2
+bf 1 Serra Angel
+hand 0 Doom Blade
+do
+cast Doom Blade > Serra Angel
+settle
+cast exile:Serra Angel
+settle
+count 0 Serra Angel 1
+=== Draugr Necromancer: snow mana pays only its own type for a card in hand
+players 2
+at 5 0 Main1
+bf 0 Draugr Necromancer; Snow-Covered Island*2
+hand 0 Llanowar Elves
+do
+cannot hand:Llanowar Elves

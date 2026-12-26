@@ -302,6 +302,34 @@ export function designationFacts(player: PlayerView, owner: string): EffectFacts
 // What keeps a player from acting comes first: a row that is cut short still shows it.
 const FIRST: readonly EffectTone[] = ['hinder', 'help', 'neutral']
 
+/** The keys of the effects a tile has room to name, what stops the seat most first, then what stops the others. */
+const NAMED: readonly string[] = [
+  'CantCastSpells',
+  'CantDraw',
+  'CantGainLife',
+  'SkipsDrawStep',
+  'CantSearch',
+  'CantWin',
+  'HandRevealed',
+  'SkipsExtraTurns',
+  'TopSeenByAnother',
+  'CantLose',
+  'LifeSpared',
+  'CantLoseLife',
+  'LifeCantChange',
+  'LifeFloor',
+  'NoLifeLossFromDamage',
+]
+
+/** The effects in the order a tile names them: what hinders the seat most, what others run into (it can't lose, hexproof), then the rest as they stand. */
+export function tileEffects(effects: readonly EffectFacts[]): EffectFacts[] {
+  const rank = ({ key }: EffectFacts): number => {
+    const at = NAMED.indexOf(key)
+    return at >= 0 ? at : key.startsWith('Keyword:') ? NAMED.length : NAMED.length + 1
+  }
+  return [...effects].sort((a, b) => rank(a) - rank(b))
+}
+
 /** Every effect on the seat: the campaign states, the rules in force, those that hinder first, the designations, then the emblems. */
 export function seatEffects(
   player: PlayerView,
@@ -389,11 +417,6 @@ function sourcedFacts(
  */
 export function withoutBossBar(effects: readonly EffectFacts[]): EffectFacts[] {
   return effects.filter((effect) => effect.key !== 'Boss' && !effect.key.startsWith('Emblem:'))
-}
-
-/** The name of the chip group: "Effects on Bo: Can't lose, Hexproof". */
-export function effectsName(owner: string, effects: readonly EffectFacts[]): string {
-  return `Effects on ${owner}: ${effects.map((effect) => effect.label).join(', ')}`
 }
 
 /** The colors of the seat's costs this round under the Unmaker in words ("Costs: red is green"); the chip draws pips. */

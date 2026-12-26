@@ -11,6 +11,7 @@ mod sacrifice_count;
 mod shuffle_graveyard;
 
 use super::{Effect, Writer, spec_text};
+use crate::seek::Seek as _;
 
 impl Writer<'_> {
     /// The steps with a wording of their own, and the number of effects they cover.
@@ -40,7 +41,7 @@ impl Writer<'_> {
         let (named, made) = (self.named, self.made);
         let text = self.effect(effect).map(|text| {
             if spec == "target opponent" {
-                text.replace("target player controls", "target opponent controls")
+                text.swap_all("target player controls", "target opponent controls")
             } else {
                 text
             }

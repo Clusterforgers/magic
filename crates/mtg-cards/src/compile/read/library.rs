@@ -2,6 +2,7 @@
 //! the wordings of the cards and written back the same way. A search, the move of what it finds and
 //! the shuffle are one sentence on a card and three effects in the data.
 
+use crate::seek::Seek as _;
 use std::fmt::Write;
 
 use mtg_core::card::{CardType, Subtype, Supertype};
@@ -428,7 +429,7 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         r.punct(',').then_some(())?;
     }
     let split = (who == Ref::You && plural && searches.len() == 1)
-        .then(|| r.attempt(|r| split_put(r, &found[0])))
+        .then(|| r.attempt(|r| split_put(r, &found)))
         .flatten();
     let effects = if let Some(mut steps) = split {
         searches.append(&mut steps);
@@ -445,7 +446,7 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         searches.extend([
             shuffle,
             Effect::Move {
-                what: found[0].clone(),
+                what: found,
                 to,
                 bind: None,
             },
@@ -457,12 +458,14 @@ fn searched_by(r: &mut Reader<'_>, who: Ref, optional: bool) -> Option<Vec<Effec
         let to = found_destination(r)?;
         r.punct(',').then_some(())?;
         r.need("then shuffle")?;
-        searches.extend(found.into_iter().map(|what| Effect::Move {
-            what,
-            to: to.clone(),
-            bind: None,
-        }));
-        searches.push(shuffle);
+        searches.extend([
+            Effect::Move {
+                what: found,
+                to,
+                bind: None,
+            },
+            shuffle,
+        ]);
         searches
     };
     Some(if optional {
@@ -840,6 +843,7 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
         }
         [Effect::RevealUntil { .. }, ..] => super::e17b_exile_until::sequence(effects)
             .or_else(|| super::reveal_until::sequence(effects)),
+        [Effect::ExileUntil { .. }, ..] => super::e17b_exile_until::sequence(effects),
         [Effect::LookAtTop { .. }, ..] => look_sequence(effects)
             .or_else(|| super::among::sequence(effects))
             .or_else(|| super::w20a_look_pick::w20a_sequence(effects)),
@@ -852,18 +856,16 @@ pub fn sequence(effects: &[Effect]) -> Option<(String, usize)> {
 pub fn other_wordings(texts: &[String]) -> Vec<String> {
     let mut found = Vec::new();
     for text in texts.iter().filter(|text| text.contains(" library for ")) {
-        let that = text.replacen(
+        let that = text.swap_once(
             ", put it onto the battlefield",
             ", put that card onto the battlefield",
-            1,
         );
         if that != *text {
             found.push(that.clone());
         }
-        let buried = text.replacen(
+        let buried = text.swap_once(
             ", put it into your graveyard",
             ", put that card into your graveyard",
-            1,
         );
         if buried != *text {
             found.push(buried);
@@ -871,12 +873,11 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
         // "put one ... and the rest ...", also with "and put" after "reveal those cards" and the shuffle in a sentence of
         // its own.
         if text.contains(", put one ") && text.contains(" and the other ") {
-            let rest = text.replacen(" and the other ", " and the rest ", 1);
-            found.push(rest.replacen(", put one ", ", and put one ", 1).replacen(
-                ", then shuffle",
-                ". Then shuffle",
-                1,
-            ));
+            let rest = text.swap_once(" and the other ", " and the rest ");
+            found.push(
+                rest.swap_once(", put one ", ", and put one ")
+                    .swap_once(", then shuffle", ". Then shuffle"),
+            );
             found.push(rest);
         }
         // "and/or" for "or" between the kinds of a list of cards.
@@ -884,20 +885,20 @@ pub fn other_wordings(texts: &[String]) -> Vec<String> {
             let kinds = listed.split(" cards").next().unwrap_or_default();
             if listed.contains(" cards") && kinds.contains(" or ") && !kinds.contains(" and/or ") {
                 let mixed = kinds
-                    .replace(", or ", ", and/or ")
-                    .replace(" or ", " and/or ");
+                    .swap_all(", or ", ", and/or ")
+                    .swap_all(" or ", " and/or ");
                 found.push(text.replacen(kinds, &mixed, 1));
             }
         }
         // "put those cards", or the put in a sentence of its own, after a count that a where clause names.
         if text.contains(", where X is ") {
-            found.push(text.replacen(", put them ", ", put those cards ", 1));
-            found.push(text.replacen(", put them ", ". Put those cards ", 1));
+            found.push(text.swap_once(", put them ", ", put those cards "));
+            found.push(text.swap_once(", put them ", ". Put those cards "));
         }
         for owner in ["That creature's controller", "That land's controller"] {
             if text.contains("Its controller may search") {
-                found.push(text.replacen("Its controller", owner, 1));
-                found.push(that.replacen("Its controller", owner, 1));
+                found.push(text.swap_once("Its controller", owner));
+                found.push(that.swap_once("Its controller", owner));
             }
         }
     }
@@ -936,7 +937,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
     if searcher != who || !also.is_empty() {
         return None;
     }
-    // A pair: a second search that leaves out the first card, and a move for each.
+    // A pair: a second search that leaves out the first card, moved at once.
     let (looks_for, count_of) = match rest {
         [
             Effect::Search {
@@ -965,13 +966,17 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
         text += ", reveal ";
         text += if plural { "them" } else { "it" };
     }
-    let found = Ref::Bound(bind.clone());
+    let found = if count_of == 2 {
+        pairs::both(bind)
+    } else {
+        Ref::Bound(bind.clone())
+    };
     let rest = &effects[count_of..];
     if count_of == 1
         && plural
         && let Some(put) = split_put_text(rest, bind, who)
     {
-        let text = text.replace(", reveal them", ", reveal those cards");
+        let text = text.swap_all(", reveal them", ", reveal those cards");
         return Some((format!("{text}, {put}"), 5));
     }
     match rest {
@@ -979,31 +984,14 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
             Effect::Move { what, to, .. },
             Effect::Shuffle { who: shuffler },
             ..,
-        ] if count_of == 1 && *what == found && shuffler == who => {
+        ] if *what == found && shuffler == who => {
             let pron = if plural { "them" } else { "it" };
             let mut put = destination_text(to)?;
             // Another searcher's card goes to their own hand (70,000 Light-Years from Home).
             if *who != Ref::You {
-                put = put.replace(" your ", " their ");
+                put = put.swap_all(" your ", " their ");
             }
             let _ = write!(text, ", put {pron} {put}, then shuffle");
-        }
-        [
-            Effect::Move { what, to, .. },
-            Effect::Move {
-                what: other,
-                to: other_to,
-                ..
-            },
-            Effect::Shuffle { who: shuffler },
-            ..,
-        ] if count_of == 2
-            && *what == found
-            && *other == Ref::Bound(pairs::second_bind(bind))
-            && to == other_to
-            && shuffler == who =>
-        {
-            let _ = write!(text, ", put them {}, then shuffle", destination_text(to)?);
         }
         [
             Effect::Shuffle { who: shuffler },
@@ -1022,7 +1010,7 @@ fn search_sequence(effects: &[Effect], who: &Ref) -> Option<(String, usize)> {
         }
         _ => return None,
     }
-    Some((text, count_of * 2 + 1))
+    Some((text, count_of + 2))
 }
 
 /// "put one onto the battlefield tapped and the other into your hand, then shuffle": the choice of one of the cards

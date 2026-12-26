@@ -97,7 +97,8 @@ pub enum Modification {
     /// Adds these colors to the ones it has (layer 5): "is a black Zombie in addition to its other colors".
     AddColors(Vec<Color>),
     /// Makes the color the resolution chose under this name the only color (layer 5): "becomes the color of your choice".
-    /// Only an effect of a spell or ability has it, never a static ability.
+    /// Only an effect of a spell or ability has it, never a static ability. After the mana of a mana ability the name
+    /// `mana` stands for the color of that mana ("Add one mana of any color. This creature becomes that color").
     SetColorsChosen(String),
     /// Makes the land type the resolution chose under this name the only land type (layer 4): "becomes the basic land type
     /// of your choice". Only an effect of a spell or ability has it.
@@ -439,10 +440,10 @@ pub enum Duration {
     /// controller's next untap step", CR 502.3), or of a player an untap limit names ("creatures don't untap during
     /// target player's next untap step"): only those rules last this long.
     NextUntapStep,
-    /// For as long as every object the effect names is still on the battlefield with a counter of the kind ('Each of those
-    /// creatures can't attack you for as long as it has a vow counter on it'): it ends when one of them loses its last counter
-    /// of the kind or leaves, and a counter put on another permanent later changes nothing. Only a continuous effect that
-    /// names its objects (a reference, not a group) lasts this way.
+    /// For as long as an object the effect names is still on the battlefield with a counter of the kind ('Each of those
+    /// creatures can't attack you for as long as it has a vow counter on it'), each object alone: it ends for the one that
+    /// loses its last counter of the kind or leaves, and a counter put on another permanent later changes nothing. Only a
+    /// continuous effect that names its objects (a reference, not a group) lasts this way.
     WhileHasCounter(Box<CounterKind>),
     /// For as long as every object the effect names is still on the battlefield with an Aura attached ("gain control of
     /// target creature for as long as that creature is enchanted", CR 611.2b): it ends when one of them is no longer
@@ -460,6 +461,10 @@ pub enum Duration {
     /// becomes a Swamp until its controller's next untap step"): it ends as that player's next turn begins. Only a
     /// continuous effect lasts this way.
     UntilItsControllersNextUntapStep,
+    /// Until the ability's source exiles another card and lets it be played the same way ("until you exile another card
+    /// with ~"): a rule with this duration ends as the same source begins the next one, whether or not the source is
+    /// still where it was. Only the permission to cast or play lasts this way.
+    Clread17UntilExilesAnother,
     /// Until the turn it makes a player skip has been skipped ("skip your next turn", CR 614.10): only the rule that a
     /// player skips a turn lasts this long.
     UntilTurnSkipped,
@@ -492,6 +497,9 @@ pub enum Duration {
     /// spell", "They may play those cards until the end of their next turn"): it ends with the first turn of theirs that
     /// ends after the turn it began in. Only a delayed trigger and a rule last this way.
     R6700UntilEndOfTheirNextTurn(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Ref),
+    /// Until the end of the turn after the one it begins in, whoever's turn that is ("This turn and next turn, creatures
+    /// can't attack").
+    Clread23UntilEndOfNextTurn,
     /// For as long as the player the reference names, a name the resolution bound to that player, has a counter of the
     /// kind ("For as long as they have a contract counter, when they lose the game, ..."): it ends the first time they have
     /// none and does not come back. Only a delayed trigger lasts this way.
@@ -572,7 +580,7 @@ pub struct CastPermission {
     /// What a spell cast through it gets: "If you cast a spell this way, that artifact enters tapped."
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub riders: Vec<CastRider>,
-    /// At most this many of the objects `only` names may be cast or played through it, all told, while it lasts ("Until
+    /// At most this many cards (of the objects `only` names, when it names some) may be cast or played through it, all told, while it lasts ("Until
     /// end of turn, you may play one of those cards", "You may play up to two of those cards until the end of your next
     /// turn"); any number when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -647,6 +655,9 @@ pub enum SpendAs {
     /// Colorless mana pays a colored symbol as well, every other mana pays what its type says (CR 609.4b); on a permission to
     /// cast only ("you may spend colorless mana as though it were mana of any color to cast that spell").
     ColorlessAsAnyColor,
+    /// Mana from a snow source pays a colored symbol as well, every other mana pays what its type says (CR 609.4b); on a
+    /// permission to cast only ("you may spend mana from snow sources as though it were mana of any color").
+    SnowAsAnyColor,
 }
 
 impl SpendAs {
@@ -1187,6 +1198,9 @@ pub enum GameRule {
     CantBeCountered(Ref),
     /// The permanents can't be regenerated (CR 701.19c): a regeneration shield does nothing to their destruction.
     CantBeRegenerated(Ref),
+    /// Damage that would be dealt to the permanents can't be prevented or dealt instead to another permanent or player
+    /// (CR 614.9, 614.17).
+    DamageStaysOn(Ref),
     /// The players can't gain life.
     CantGainLife(Ref),
     /// The players can't lose life (CR 119.8): damage is dealt to them without a loss of life, they pay no life, and an
@@ -1843,6 +1857,10 @@ pub enum GameRule {
         /// you control").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         abilities: Option<Selector>,
+        /// Only for the abilities the permanents have of other objects ("~ has all activated abilities of ... You may spend
+        /// mana ... to activate those abilities"), not for others the same permanent has.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        given: bool,
     },
     /// Unspent mana the players would lose as a step or phase ends becomes mana of `into` instead and stays: "If you would
     /// lose unspent mana, that mana becomes colorless instead."
@@ -2003,6 +2021,7 @@ mod tests {
             limit: None,
             by: crate::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: Vec::new(),
         })

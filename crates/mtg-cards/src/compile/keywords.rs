@@ -1,5 +1,6 @@
 //! Stage 4: keyword lines. Which words are keywords, and the keywords the DSL declares read with their parameters.
 
+use crate::seek::Seek as _;
 use std::ops::Range;
 use std::str::FromStr;
 
@@ -345,7 +346,12 @@ fn plausible(params: Params, rest: &str) -> bool {
 
 /// Whether the text is one keyword with a parameter of its shape.
 fn is_item(item: &str) -> bool {
-    find(item).is_some_and(|found| plausible(found.params, found.rest))
+    find(item).is_some_and(|found| plausible(found.params, found.rest) || modular_sunburst(&found))
+}
+
+/// Whether the keyword is "Modular—Sunburst", modular whose number sunburst counts.
+fn modular_sunburst(found: &Found<'_>) -> bool {
+    found.name == "modular" && found.rest.eq_ignore_ascii_case("\u{2014}sunburst")
 }
 
 /// The pieces of a line between commas and semicolons, as character ranges without the spaces around them.
@@ -408,7 +414,7 @@ pub fn read_all(item: &str) -> Option<Vec<Keyword>> {
         return Some(vec![Keyword::CrewOnce(power)]);
     }
     if found.name == "kicker"
-        && let Some((first, second)) = found.rest.split_once(" and/or ")
+        && let Some((first, second)) = found.rest.cut_once(" and/or ")
     {
         let kicker = |rest: &str| spell_cost(rest.trim()).map(Keyword::Kicker);
         return Some(vec![kicker(first)?, kicker(second)?]);
@@ -436,8 +442,8 @@ fn hexproof_qualities(rest: &str) -> Option<Vec<Selector>> {
         ])])]);
     }
     lower
-        .replace(", and ", ", ")
-        .replace(" and ", ", ")
+        .swap_all(", and ", ", ")
+        .swap_all(" and ", ", ")
         .split(", ")
         .map(hexproof_quality)
         .collect()
@@ -463,6 +469,13 @@ pub fn hexproof_quality(word: &str) -> Option<Selector> {
 pub fn read(item: &str) -> Option<Keyword> {
     let found = find(item)?;
     let rest = found.rest;
+    // Sunburst only sets the number of the other ability (CR 702.44c).
+    if modular_sunburst(&found) {
+        return Some(Keyword::MacroX {
+            name: found.name.to_owned(),
+            x: crate::value::Amount::ColorsSpent,
+        });
+    }
     if !plausible(found.params, rest) {
         return None;
     }
@@ -798,8 +811,8 @@ fn creature_types(text: &str) -> Option<DeckCondition> {
         .strip_prefix("Each creature card in your starting deck is a ")?
         .strip_suffix(" card")?;
     let kinds: Vec<Pred> = list
-        .replace(", or ", ", ")
-        .replace(" or ", ", ")
+        .swap_all(", or ", ", ")
+        .swap_all(" or ", ", ")
         .split(", ")
         .map(|kind| Pred::Subtype(Subtype(kind.trim().to_owned())))
         .collect();
@@ -1116,8 +1129,8 @@ fn protections(rest: &str) -> Option<Vec<Selector>> {
     let words = rest.strip_prefix("from ")?.trim_end_matches('.');
     // "from blue, from black, and from red" (bl1) lists as "from blue and from black".
     let words = words
-        .replace(", and from ", " and from ")
-        .replace(", from ", " and from ");
+        .swap_all(", and from ", " and from ")
+        .swap_all(", from ", " and from ");
     let qualities: Vec<Selector> = words
         .split(" and from ")
         .map(|part| protection(&format!("from {part}")))
@@ -1535,6 +1548,10 @@ mod tests {
         "Kicker {W} and/or {2}{B}",
         &[Keyword::Kicker(mana("{W}")), Keyword::Kicker(mana("{2}{B}"))]
     )]
+    #[case::modular_counted_by_sunburst(
+        "Modular\u{2014}Sunburst",
+        &[Keyword::MacroX { name: "modular".to_owned(), x: crate::value::Amount::ColorsSpent }]
+    )]
     fn an_item_reads_into_a_keyword_for_each_quality(
         #[case] item: &str,
         #[case] expected: &[Keyword],
@@ -1610,6 +1627,8 @@ mod tests {
     #[case::one_mana_value("Protection from odd mana value")]
     #[case::three_creature_types("Protection from creatures with three or more creature types")]
     #[case::noncreature_spells("Protection from noncreature permanent")]
+    #[case::modular_by_another_word("Modular\u{2014}Converge")]
+    #[case::another_keyword_by_sunburst("Bushido\u{2014}Sunburst")]
     fn an_item_with_a_quality_it_does_not_model_reads_as_no_keyword(#[case] item: &str) {
         assert_eq!(read_all(item), None);
     }

@@ -46,6 +46,7 @@ fn activation(cost: &Cost) -> Ability {
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::Graveyard,
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![
             Effect::Choose {
@@ -94,6 +95,7 @@ fn activation(cost: &Cost) -> Ability {
                             bind: None,
                             duration: None,
                         }],
+                        unless_paid: None,
                     },
                 ],
                 otherwise: Vec::new(),

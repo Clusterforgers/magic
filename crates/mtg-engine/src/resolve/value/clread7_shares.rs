@@ -10,17 +10,17 @@ use crate::resolve::ResolveError;
 
 /// Whether the object seen has the subtype, printed or given by an effect.
 fn has_subtype(seen: &Seen<'_>, subtype: &Subtype) -> bool {
-    let printed = seen.card.map(|card| card.card().subtypes.as_slice());
-    seen.chars.has_subtype(printed.unwrap_or_default(), subtype)
+    let printed = seen.printed_subtypes();
+    seen.chars.has_subtype(printed, subtype)
 }
 
 /// The subtypes of the kind the object seen has, each it lists by name (a changeling lists none for being one).
 fn subtypes_of(seen: &Seen<'_>, kind: fn(&Subtype) -> bool) -> Vec<Subtype> {
-    let printed = seen.card.map(|card| card.card().subtypes.as_slice());
+    let printed = seen.printed_subtypes();
     seen.chars
         .subtypes
         .iter()
-        .chain(printed.unwrap_or_default())
+        .chain(printed)
         .filter(|subtype| kind(subtype) && has_subtype(seen, subtype))
         .cloned()
         .collect()

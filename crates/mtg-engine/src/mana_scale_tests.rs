@@ -1,6 +1,6 @@
 //! Goal: whether a cost can be paid, the game's payment and the plain payment stay quick and agree on crowded boards of every kind of mana source (lands, duals, Treasures, Sol Ring, Signets, filter lands, Cabal Coffers, creature-only and snow mana), for costs the lands pay, costs that need the rocks and costs too large to pay.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use rstest::rstest;
 
@@ -12,6 +12,7 @@ use mtg_core::mana::{ManaCost, ManaType};
 use crate::help::Help;
 use crate::mana::{ManaOption, ManaPool, ManaSource, can_afford, plain_payment, propose};
 use crate::spend::{Spend, SpendKind};
+use crate::stopwatch::Stopwatch;
 
 const COLORS: [ManaType; 5] = [
     ManaType::White,
@@ -143,15 +144,15 @@ fn affording_and_proposing_stay_quick_on_a_crowded_board(#[case] n: usize, #[cas
     let pool = ManaPool::default();
     for text in costs(n) {
         let cost = ManaCost::parse(&text).unwrap();
-        let start = Instant::now();
+        let start = Stopwatch::start();
         let afford = can_afford(&cost, &pool, &sources, 20, &spend);
-        let afforded = start.elapsed();
-        let start = Instant::now();
+        let afforded = start.worked();
+        let start = Stopwatch::start();
         let proposal = propose(&cost, &pool, &sources, Help::NONE, 20, &spend);
-        let proposed = start.elapsed();
-        let start = Instant::now();
+        let proposed = start.worked();
+        let start = Stopwatch::start();
         let plain = plain_payment(&cost, &pool, &sources, &spend);
-        let plained = start.elapsed();
+        let plained = start.worked();
         eprintln!(
             "n={n} {text}: afford {afford} {afforded:?} propose {proposed:?} plain {plained:?}"
         );

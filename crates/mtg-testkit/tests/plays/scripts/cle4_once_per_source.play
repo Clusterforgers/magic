@@ -1,0 +1,53 @@
+=== Blaze Commando: a sweeper deals its damage once
+players 3
+at 5 0 Main1
+bf 0 Blaze Commando; Mountain*2
+bf 1 Llanowar Elves*2
+bf 2 Hill Giant
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+count 0 Soldier 2
+=== Blaze Commando: two spells are two times
+players 2
+at 5 0 Main1
+bf 0 Blaze Commando; Mountain*2
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+settle
+cast Lightning Bolt > p1
+settle
+count 0 Soldier 4
+=== Tamanoa: a sweeper gains the damage in all, once
+players 3
+at 5 0 Main1
+bf 0 Tamanoa; Mountain*2
+bf 1 Llanowar Elves*2
+bf 2 Hill Giant
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+resolve
+stack 1
+settle
+life 0 28
+=== Tamanoa: a creature is no such source
+players 2
+at 5 0 Main1
+bf 0 Tamanoa
+do
+until Att
+attack Tamanoa>1
+until End
+life 0 20
+=== The Red Terror: each red creature that deals damage in a step counts, whatever it hits
+players 3
+at 5 0 Main1
+bf 0 The Red Terror; Hill Giant; Goblin Piker
+do
+until Att
+attack Hill Giant>1; Goblin Piker>2
+until End
+on The Red Terror +1/+1 2

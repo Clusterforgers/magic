@@ -1,0 +1,61 @@
+=== Hungering Yeti: flash in the hand with a creature of power 4 or greater
+players 2
+bf 0 Mountain*5; Craw Wurm
+hand 0 Hungering Yeti
+do
+until 2.Main1
+pass
+cast Hungering Yeti
+settle
+count 0 Hungering Yeti 1
+=== Hungering Yeti: no such creature, no flash
+players 3
+bf 0 Mountain*5; Memnite
+hand 0 Hungering Yeti
+do
+until 2.Main1
+pass
+refuse cast Hungering Yeti
+=== Hagra Mauling: one of three opponents without a basic land is enough
+players 4
+bf 0 Swamp*4
+bf 1 Forest; Hill Giant
+bf 2 Command Tower
+bf 3 Plains
+hand 0 Hagra Mauling // Hagra Broodpit
+do
+cast Hagra Mauling > Hill Giant
+settle
+taps 0 3
+=== Hagra Mauling: every opponent has a basic land
+players 3
+bf 0 Swamp*4
+bf 1 Forest; Hill Giant
+bf 2 Plains; Command Tower
+hand 0 Hagra Mauling // Hagra Broodpit
+do
+cast Hagra Mauling > Hill Giant
+settle
+taps 0 4
+=== Stinging Study: the player picks which of two commanders
+players 2
+commander
+cmd 0 Jirina Kudro; Craw Wurm
+bf 0 Swamp*5
+lib 0 Forest*20
+hand 0 Stinging Study
+do
+cast Stinging Study
+settle
+cards Jirina Kudro
+settle
+size hand 0 4
+life 0 36
+=== Quilled Greatwurm: cast from the graveyard for six counters
+players 2
+bf 0 Forest*6; Memnite !p6
+gy 0 Quilled Greatwurm
+do
+cast gy:Quilled Greatwurm
+settle
+count 0 Quilled Greatwurm 1

@@ -7,13 +7,16 @@ use mtg_cards::compile::compile;
 use mtg_cards::effect::Effect;
 use mtg_cards::support::{Caps, PrintedCard, PrintedFace};
 use mtg_cards::{CardDefinition, assemble};
+use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
-use mtg_engine::choose::OptionChoice;
+use mtg_engine::choose::{CardsChoice, OptionChoice};
 use mtg_engine::{Answer, DecisionKind};
 use mtg_protocol::{AskingView, ObjectView};
-use mtg_testkit::cards::{bear, forest, free_creature, mountain, swamp};
+use mtg_testkit::cards::{bear, forest, free_creature, island, mountain, swamp};
+use mtg_testkit::trigger_cards::{trigger, when};
 use mtg_testkit::{Driver, Scenario, corpus, ready};
 use rstest::rstest;
+use serde_json::{Value, json};
 
 /// A free card with the rules the compiler reads from `text`, as the server loads it.
 fn card(name: &str, type_line: &str, text: &str) -> Arc<CardDefinition> {
@@ -345,4 +348,78 @@ fn the_words_of_a_question_name_no_hidden_card(#[values(2, 3, 4)] seats: usize) 
             }
         }
     }
+}
+
+#[rstest]
+#[case::a_card(json!([{"May": {"effects": [{"Draw": {}}]}}]), "Let them draw")]
+#[case::cards(json!([{"Draw": {"count": 2}}]), "Let them draw")]
+#[case::a_life_loss(json!([{"LoseLife": {"who": "Triggering", "amount": 3}}]), "Lose 3 life")]
+fn a_refused_payment_says_what_then_happens(
+    #[case] unpaid: Value,
+    #[case] refusal: &str,
+    #[values(2, 4)] seats: usize,
+) {
+    let toll = json!([{"Pay": {"who": "Triggering", "cost": "{1}", "unpaid": unpaid}}]);
+    let toll = trigger(
+        when::opponent_casts(),
+        serde_json::from_value(toll).unwrap(),
+    );
+    let toll = CardDefinition::new("Toll")
+        .with_type(CardType::Enchantment)
+        .with_rules(toll);
+    let mut driver = Driver::from_scenario(
+        Scenario::new(seats)
+            .battlefield(1, [ready(Arc::new(toll))])
+            .battlefield(0, vec![ready(mountain()); 3])
+            .hand(0, [free_creature("Cub", 1, 1)]),
+    )
+    .unwrap();
+    driver.cast("Cub").unwrap();
+    pass_to_question(&mut driver);
+    let asked = asking(&driver);
+    assert_eq!(asked.no.as_deref(), Some(refusal));
+    assert!(asked.yes.is_some_and(|yes| yes.starts_with("Pay")));
+    assert_eq!(asked.piles, [] as [mtg_protocol::PileView; 0]);
+}
+
+#[test]
+fn a_choice_between_two_piles_names_the_opponents_part_and_shows_the_cards_of_each() {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(4)
+            .library(0, vec![forest(); 8])
+            .battlefield(0, vec![ready(island()); 4])
+            .hand(0, [corpus::card("Fact or Fiction").unwrap()]),
+    )
+    .unwrap();
+    driver.cast("Fact or Fiction").unwrap();
+    pass_to_question(&mut driver);
+    assert_eq!(
+        asking(&driver).question.as_deref(),
+        Some("Choose an opponent to split the cards into two piles.")
+    );
+    driver
+        .answer(Answer::ChooseOption(OptionChoice(0)))
+        .unwrap();
+    let split = match &driver.decision().unwrap().kind {
+        DecisionKind::ChooseCards(options) => options.from[..2].to_vec(),
+        other => panic!("{other:?}"),
+    };
+    driver
+        .answer(Answer::ChooseCards(CardsChoice(split.clone())))
+        .unwrap();
+    let asked = asking(&driver);
+    let sizes: Vec<_> = asked
+        .piles
+        .iter()
+        .map(|pile| (pile.cards.len(), pile.hidden))
+        .collect();
+    assert_eq!(sizes.iter().map(|(seen, _)| seen).sum::<usize>(), 5);
+    assert!(sizes.iter().all(|(_, hidden)| *hidden == 0));
+    let [first, second] = asked.piles.as_slice() else {
+        panic!("{:?}", asked.piles)
+    };
+    assert!(
+        split.iter().all(|card| first.cards.contains(card))
+            || split.iter().all(|card| second.cards.contains(card))
+    );
 }

@@ -1,4 +1,4 @@
-// Goal: over any question of an announcement the steps taken stand as chips in order, a press on one answers `Back` with its place, Backspace goes back one step (never from a field or with a modifier), one with no way back is no button, and a question without steps draws none and leaves Backspace alone.
+// Goal: over any question of an announcement the steps taken stand as chips in order, a press on one answers `Back` with its place, Backspace goes back one step (never from a field or with a modifier), one with no way back is no button, a mode the question repeats is only the way back, and a question without steps draws none and leaves Backspace alone.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, AnnouncedStep } from '@/protocol/generated'
@@ -70,5 +70,63 @@ describe('the chips of an announcement', () => {
     await user.click(list.getByText('X = 3'))
     await user.keyboard('{Backspace}')
     expect(answer).not.toHaveBeenCalled()
+  })
+})
+
+describe('a mode the question under the chips says again', () => {
+  const CHOSEN = 'Destroy target creature.'
+  const over = (step: AnnouncedStep, options: string) => {
+    const answer = vi.fn((_answer: Answer) => true)
+    return {
+      answer,
+      ...renderTable({
+        session: { answer },
+        state: (state) => ({
+          ...state,
+          pending: {
+            id: 4,
+            decision: {
+              player: 0,
+              kind: {
+                ChooseTargets: {
+                  source: 1,
+                  spec: 0,
+                  legal: [{ Player: 1 }],
+                  min: 1,
+                  max: 1,
+                  can_cancel: true,
+                  wording: options,
+                },
+              },
+            },
+            asking: { source: 1, name: 'Charm', steps: [step] },
+          },
+        }),
+      }),
+    }
+  }
+  const mode = (back?: number): AnnouncedStep => ({
+    ...(back === undefined ? {} : { back }),
+    chose: { Modes: [CHOSEN] },
+  })
+
+  it('is the way back to the modes, not the words once more', async () => {
+    const { answer, user } = over(mode(0), CHOSEN)
+    const chip = must(screen.getAllByRole('button', { name: /Destroy target creature. Choose again/ })[0])
+    expect(chip).toHaveTextContent(/^Choose another mode$/)
+    await user.click(chip)
+    expect(answer.mock.calls).toEqual([[{ Back: 0 }]])
+  })
+
+  it('is no chip where there is no way back', () => {
+    over(mode(), CHOSEN)
+    expect(document.querySelector('[data-slot="prompt-step"]')).toBeNull()
+  })
+
+  it('keeps its words under a question that says something else', () => {
+    over(mode(0), 'Return target card to your hand.')
+    expect(must(document.querySelector('[data-slot="prompt-step"]'))).toHaveTextContent(
+      'Destroy target creature',
+    )
   })
 })

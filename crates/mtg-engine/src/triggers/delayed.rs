@@ -9,7 +9,7 @@ use mtg_cards::modify::Duration;
 use mtg_cards::refs::{TargetSpec, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::Condition;
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{EffectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
 use crate::abilities::AbilitySource;
@@ -65,6 +65,10 @@ pub struct DelayedCreated {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(type = "unknown", optional))]
     pub intervening_if: Option<Condition>,
+    /// The regeneration shield it waits for: it triggers only on that shield being used up ("regenerates this way").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub shield: Option<EffectId>,
     /// The names the resolution had bound when it set the trigger up, which the delayed ability reads as they were.
     pub bindings: Vec<(String, Vec<Target>)>,
     /// The spell that set it up, as it resolved, when the ability copies it after it has left the stack (epic).
@@ -88,6 +92,9 @@ pub struct Delayed {
     pub(crate) ability: usize,
     pub(crate) rules: Arc<Ability>,
     pub(crate) bindings: Bindings,
+    /// The permanents its names stand for as they last existed, with what was attached to them (`last_seen`).
+    pub(crate) left: Vec<Snapshot>,
+    pub(crate) shield: Option<EffectId>,
     pub(crate) once: bool,
     pub(crate) duration: Duration,
     pub(crate) turn: u32,
@@ -95,7 +102,8 @@ pub struct Delayed {
     pub(crate) origin: AbilitySource,
 }
 
-// The rules follow from the log (the creating event), so they are hashed with the other fields once, here.
+// The rules follow from the log (the creating event), so they are hashed with the other fields once, here; what left the
+// battlefield since follows from it too and is left out.
 impl Hash for Delayed {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.id.hash(state);
@@ -114,6 +122,9 @@ impl Hash for Delayed {
         }
         if !self.origin.is_printed() {
             self.origin.hash(state);
+        }
+        if let Some(shield) = self.shield {
+            shield.hash(state);
         }
     }
 }
@@ -274,6 +285,7 @@ impl Delayed {
             | Duration::NextUntapStep
             | Duration::UntilPaid(_)
             | Duration::UntilTurnSkipped
+            | Duration::Clread17UntilExilesAnother
             | Duration::UntilSkipped
             | Duration::UntilSkippedThisTurn
             | Duration::TheirNextTurn
@@ -281,6 +293,7 @@ impl Delayed {
             | Duration::R113UntilTheirNextEndStep
             | Duration::UntilCastFromExile
             | Duration::UntilCreatureSpellCast
+            | Duration::Clread23UntilEndOfNextTurn
             | Duration::UntilEndOfTurnOrRolled(_) => true,
         }
     }
@@ -314,6 +327,8 @@ pub(crate) fn fold_created(
             effects: created.effects.clone(),
         }),
         bindings,
+        left: Vec::new(),
+        shield: created.shield,
         once: created.once,
         duration: if let Some(until) = &created.until {
             until.clone()
@@ -384,6 +399,7 @@ mod tests {
             }],
             targets: Vec::new(),
             bindings,
+            shield: None,
             intervening_if: None,
             kept: None,
             origin: crate::abilities::AbilitySource::default(),

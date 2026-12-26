@@ -47,6 +47,7 @@ pub(super) fn zombie_copy(cost: &Cost, more: Vec<Modification>, color: Color) ->
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::Graveyard,
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![Effect::CreateToken {
             who: Ref::You,

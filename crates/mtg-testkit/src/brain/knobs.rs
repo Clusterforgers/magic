@@ -154,6 +154,16 @@ pub enum Rule {
     Late = 46,
     /// A sorcery that lasts for the turn alone is judged by the attack it makes.
     Strikes = 47,
+    /// A land that makes no mana is no mana source until it has found one.
+    Sources = 48,
+    /// A land is searched for in the seat's own turn as soon as nothing is lost by it, first for a colour it lacks.
+    Searches = 49,
+    /// No search for an ability that changes nothing, or that moves an Equipment a second time in a step.
+    Undone = 50,
+    /// Several targets are taken as whole sets in a search and in the games it plays out too, not one alone.
+    Sets = 51,
+    /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
+    Rounds = 52,
 }
 
 /// Whether the current thread plays by `rule`.

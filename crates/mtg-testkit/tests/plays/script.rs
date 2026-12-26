@@ -3,15 +3,18 @@
 //! `=== title` opens a play. Before `do`: `players N`, `commander`, `teams MODE` (two even teams), `companion SEAT card`,
 //! `seed N`, `at TURN SEAT Step`, `life SEAT N`, `poison SEAT N`, `know CARD` (a melded card) and `bf|hand|lib|gy|cmd SEAT card; card*3; ...` (the
 //! first card of `lib` is on top; `lib SEAT -` is empty). A permanent takes `!t` tapped, `!s` summoning sick, `!dN`
-//! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty and `!aSEAT.PLACE` attached to that seat's permanent.
+//! damage, `!pN` and `!mN` +1/+1 and -1/-1 counters, `!lN` loyalty, `!cN` charge counters, `!kKIND=N` counters of any
+//! kind and `!aSEAT.PLACE` attached to that seat's permanent.
 //!
 //! After `do`, a name is a card's (in any case) with `@SEAT` for its controller, `~N` for the Nth of them and `zone:` for
 //! another zone than the battlefield (`gy:`, `stack:`, `exile:`, `hand:`, `lib:`, `cmd:`); `pN` is the player in seat N.
 //! `attack A>1; B>1 band A; B` declares a band and `attack A>1 enlist A with B` taps B, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
-//! effect and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
+//! effect, `calloff NAME` to call off the delayed trigger that card set up `mv NAME N` is the mana value of an object and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
 //! `foretell`, `plot` and `suspend CARD` are the special actions of those names. Targets follow ` > `, those of several specifications with
 //! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
-//! `resolve` passes until the top of the stack is gone.
+//! `resolve` passes until the top of the stack is gone. The lines between `round` and `end` are played again until a loop is
+//! offered or the game ends, at most twelve times; `loop offered SEAT`, `loop draw` and `loop none` say what came of it,
+//! `loop bounded` that the loop offered ends by itself, and `rounds N` runs an offered loop N more times.
 //!
 //! A card is any of the corpus, of `cards.jsonl` or of the drafts of `mtg-cli` (`drafts/`, with `drafts/fixtures/`); a
 //! card without a proved reading plays with its draft, as a player's read would run it.
@@ -29,6 +32,7 @@ use mtg_cards::support::{PrintedCard, Support};
 use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, builtin};
 use mtg_core::card::{CardType, Subtype, Supertype};
+use mtg_core::color::Color;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
@@ -42,6 +46,7 @@ use mtg_engine::combat::{AttackTarget, DamageTarget};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::keywords::has_keyword;
+use mtg_engine::loops::LoopAnswer;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameState, PresetPermanent, replay};
@@ -50,6 +55,9 @@ use mtg_testkit::corpus::{fixture_dir, printed_card};
 use mtg_testkit::{Driver, Scenario, ready};
 
 type Outcome<T> = Result<T, String>;
+
+/// How often the lines of a `round` are played at most.
+const ROUNDS: u32 = 12;
 
 /// The record of a card outside the corpus: one of `cards.jsonl`, or of the file `PLAY_CARDS` names for a play that is
 /// not kept.
@@ -210,6 +218,11 @@ fn permanent(name: &str, marks: &[String]) -> Outcome<PresetPermanent> {
                 .counters
                 .push((CounterKind::MinusOneMinusOne, number(rest)?)),
             "l" => made.counters.push((CounterKind::Loyalty, number(rest)?)),
+            "c" => made.counters.push((CounterKind::Charge, number(rest)?)),
+            "k" => {
+                let (kind, count) = rest.split_once('=').ok_or("!kKIND=N")?;
+                made.counters.push((counter(kind), number(count)?));
+            }
             "a" => {
                 let (seat, place) = rest.split_once('.').ok_or("!aSEAT.PLACE")?;
                 made.attached_to = Some((number(seat)?, number(place)?));
@@ -714,6 +727,8 @@ impl Table {
                 DecisionKind::Discard(options) => {
                     Answer::Discard(options.hand.iter().copied().take(options.count).collect())
                 }
+                // A loop may be offered on the way.
+                DecisionKind::Loop(_) => return Ok(()),
                 _ => return Err(format!("on the way to {words}: {}", self.pending())),
             };
             self.give(answer)?;
@@ -846,8 +861,17 @@ impl Table {
                 self.priority(PriorityAction::PlayLand(id))?;
             }
             "cast" => {
-                let id = self.pick(&holding()?.castable, name)?;
-                self.priority(PriorityAction::CastSpell(id))?;
+                // The spell of a prepared permanent goes by its own name.
+                let options = holding()?;
+                let prepared = options
+                    .faces
+                    .iter()
+                    .find(|face| face.prepared && face.name.eq_ignore_ascii_case(name));
+                let action = match prepared {
+                    Some(face) => PriorityAction::CastPrepared(face.card),
+                    None => PriorityAction::CastSpell(self.pick(&options.castable, name)?),
+                };
+                self.priority(action)?;
                 self.announce(targets)?;
             }
             "act" => {
@@ -900,6 +924,16 @@ impl Table {
                     .nth(nth)
                     .ok_or("no source")?;
                 self.priority(PriorityAction::ActivateMana(source))?;
+            }
+            // `calloff NAME`: the player pays to call off the delayed trigger that card set up, or to end its effect.
+            "calloff" => {
+                let offered = &holding()?.endable;
+                let ids: Vec<ObjectId> = offered.iter().map(|offer| offer.object).collect();
+                let id = self.one(&ids, name)?;
+                let effect = offered.iter().find(|offer| offer.object == id);
+                let effect = effect.ok_or("nothing to pay for")?.effect;
+                self.priority(PriorityAction::EndEffect(effect))?;
+                self.announce(None)?;
             }
             // `ignore NAME`: the player pays to ignore that permanent's effect.
             "ignore" => {
@@ -1073,6 +1107,7 @@ impl Table {
                 };
                 self.give(Answer::OrderTriggers(TriggersChoice(order)))?;
             }
+            "rounds" => self.give(Answer::Loop(LoopAnswer::Repeat(number(rest)?)))?,
             "replace" => {
                 self.give(Answer::ChooseReplacement(ReplacementChoice(number(rest)?)))?;
             }
@@ -1184,6 +1219,13 @@ impl Table {
                     rest,
                 )
             }
+            // `mv NAME n`: the mana value of an object.
+            "mv" => {
+                let (name, wanted) = split()?;
+                let id = self.find(name)?;
+                let got = state.object(id).ok_or("no such object")?.mana_value();
+                Table::holds(&got.to_string(), wanted, rest)
+            }
             // `on NAME kind n`: counters on a permanent.
             "on" => {
                 let (name, count) = split()?;
@@ -1218,10 +1260,12 @@ impl Table {
                 let (name, wanted) = split()?;
                 let id = self.find(name)?;
                 let c = self.traits(id).ok_or("no characteristics")?;
-                // A card type, a supertype, a keyword without a number or cost, else a subtype.
+                // A card type, a color, a supertype, a keyword without a number or cost, else a subtype.
                 let named = serde_json::Value::String(wanted.to_owned());
                 let has = if let Ok(ty) = serde_json::from_value::<CardType>(named.clone()) {
                     c.types.contains(ty)
+                } else if let Ok(color) = serde_json::from_value::<Color>(named.clone()) {
+                    c.colors.contains(color)
                 } else if let Ok(supertype) = serde_json::from_value::<Supertype>(named.clone()) {
                     has_supertype(state, id, supertype)
                 } else if let Ok(keyword) = serde_json::from_value::<Keyword>(named) {
@@ -1256,6 +1300,19 @@ impl Table {
                         AttackTarget::Planeswalker(id) => self.name_of(id),
                     });
                 Table::holds(&got, wanted.trim(), rest)
+            }
+            "loop" => {
+                let offered = self.driver.decision().ok().and_then(|d| match &d.kind {
+                    DecisionKind::Loop(options) => Some((d.player.index(), options.bounded)),
+                    _ => None,
+                });
+                let got = match (offered, state.loop_draw()) {
+                    (Some((_, true)), _) if rest == "bounded" => "bounded".to_owned(),
+                    (Some((seat, _)), _) => format!("offered {seat}"),
+                    (None, Some(_)) => "draw".to_owned(),
+                    (None, None) => "none".to_owned(),
+                };
+                Table::holds(&got, rest, "what came of the rounds")
             }
             "ask" => {
                 let d = self.driver.decision().map_err(|error| error.to_string())?;
@@ -1377,13 +1434,34 @@ fn play(lines: &[&str], told: bool) -> Outcome<()> {
         told,
         before: 0,
     };
-    for line in &lines[at + 1..] {
-        if let Err(error) = table.line(line) {
-            return Err(format!(
-                "at {line:?}: {error}\n   pending: {}\n{}",
-                table.pending(),
-                table.show()
-            ));
+    let mut at = at + 1;
+    // Where the lines of a `round` begin and how often they are played yet.
+    let mut round = (at, 1);
+    while let Some(line) = lines.get(at) {
+        at += 1;
+        match *line {
+            "round" => round = (at, 1),
+            "end" if round.1 < ROUNDS => {
+                round.1 += 1;
+                at = round.0;
+            }
+            "end" => {}
+            line => {
+                if let Err(error) = table.line(line) {
+                    return Err(format!(
+                        "at {line:?}: {error}\n   pending: {}\n{}",
+                        table.pending(),
+                        table.show()
+                    ));
+                }
+                let looped = matches!(table.kind(), Ok(DecisionKind::Loop(_)));
+                if (looped || table.state().result().is_some())
+                    && let Some(end) = lines[at..].iter().position(|line| *line == "end")
+                    && !lines[at..at + end].contains(&"round")
+                {
+                    at += end + 1;
+                }
+            }
         }
     }
     let engine = table.driver.engine();

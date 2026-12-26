@@ -1,0 +1,52 @@
+=== Torment of Hailfire: nobody acts before every opponent has chosen, each time
+players 3
+at 5 0 Main1
+bf 0 Swamp*4
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Torment of Hailfire
+hand 2 Forest
+do
+cast Torment of Hailfire
+num 2
+resolve
+ask choose-option 1
+opt 0
+y
+ask choose-option 2
+count 1 Grizzly Bears 1
+opt 0
+n
+ask choose-option 1
+count 1 Grizzly Bears 0
+life 2 17
+opt 1
+n
+ask choose-option 2
+life 1 20
+opt 1
+y
+settle
+life 1 17
+life 2 17
+count 2 Hill Giant 1
+=== Rottenmouth Viper: nobody loses life before every opponent has chosen
+players 3
+at 5 0 Main1
+bf 0 Rottenmouth Viper
+bf 1 Forest
+bf 2 Hill Giant
+do
+until Att
+attack Rottenmouth Viper>1
+resolve
+ask choose-option 1
+opt 0
+n
+ask choose-option 2
+life 1 20
+opt 0
+y
+settle
+life 1 16
+count 2 Hill Giant 0

@@ -5,7 +5,7 @@
 use mtg_core::ids::PlayerId;
 
 use super::Registry;
-use super::claims::{HOST, TableError};
+use super::claims::TableError;
 use crate::game_id::GameId;
 use crate::join_code::JoinCode;
 use crate::records::SeatState;
@@ -32,7 +32,7 @@ pub struct InviteLink {
 }
 
 impl Registry {
-    /// The join code and the seat links of a game in its lobby. Only the host ([`HOST`], as `by`) may read them. A seat
+    /// The join code and the seat links of a game in its lobby. Only the host (as `by`) may read them. A seat
     /// an account has taken is left out: its player comes back by signing in. The code is `None` where every seat has a
     /// link, so nobody can join by it, and for a game stored before invites were kept.
     pub async fn invites(
@@ -40,11 +40,15 @@ impl Registry {
         game: GameId,
         by: PlayerId,
     ) -> Result<(Option<JoinCode>, Vec<InviteLink>), TableError> {
-        if by != HOST {
-            return Err(TableError::NotAllowed);
-        }
-        let handle = self.games().get(&game).map(|entry| entry.handle.clone());
-        let status = handle.ok_or(TableError::NotFound)?.status().await;
+        let handle = {
+            let games = self.games();
+            let entry = games.get(&game).ok_or(TableError::NotFound)?;
+            if by != entry.host() {
+                return Err(TableError::NotAllowed);
+            }
+            entry.handle.clone()
+        };
+        let status = handle.status().await;
         if status.map_err(|_| TableError::NotFound)?.started {
             return Err(TableError::Started);
         }

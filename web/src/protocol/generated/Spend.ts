@@ -20,6 +20,10 @@ traits: SpendTraits,
  */
 has_x?: boolean, 
 /**
+ * The cost paid has {C} in it; read off the cost as it is paid ([`Spend::paying`]).
+ */
+has_colorless?: boolean, 
+/**
  * Which mana pays each colored symbol and `{C}` when a rule lets mana be spent as though it were another type
  * (`r111_spend_as`); each pays its own type when absent.
  */
@@ -31,4 +35,8 @@ r112_way?: CastWay,
 /**
  * How much of the generic mana is an X paid one mana of each of that many colors (`r112_x_colors`).
  */
-r112_x_one_each?: number, };
+r112_x_one_each?: number, 
+/**
+ * Whether mana from a snow source pays each colored symbol (`SpendAs::SnowAsAnyColor`, CR 609.4b).
+ */
+snow_any_color?: boolean, };

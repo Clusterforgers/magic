@@ -43,3 +43,13 @@ test.each([8, 27, 44, 200])(
 test('a walk by keyboard costs every key and no travel', () => {
   expect(expertTime([{ keys: 5, asks: true }], window)).toEqual({ ms: KLM.mental + 5 * KLM.key, travel: 0 })
 })
+
+test.each([
+  ['rest', 0],
+  ['right', KLM.press],
+  ['hold', KLM.press + KLM.hold],
+  ['wheel', KLM.scroll],
+  ['swipe', KLM.scroll],
+])('%s costs what the hand does and no more', (how, ms) => {
+  expect(expertTime([{ ...step(500, 400, 40), how }], window).ms).toBe(ms)
+})

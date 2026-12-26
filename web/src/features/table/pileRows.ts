@@ -1,5 +1,5 @@
 /** What the pod says of a graveyard and an exile (pure): the cards somebody can use from there first, each with why, then the newest; and how many of them stand whole in the room there is. */
-import type { ObjectId, ObjectView, PlayableView } from '@/protocol/generated'
+import type { ObjectId, ObjectView, PileGoalView, PlayableView } from '@/protocol/generated'
 import { exileGroups } from './exileGroups'
 import type { ExileContext, ExileGroup } from './exileGroups'
 
@@ -61,6 +61,19 @@ export function graveyardGroups(cards: readonly Lying[]): ExileGroup[] {
 /** The card types among `cards`, which delirium and the like count, by the alphabet. */
 export function cardTypesOf(cards: readonly Lying[]): string[] {
   return [...new Set(cards.flatMap((card) => card.types ?? []))].sort()
+}
+
+/**
+ * How far a graveyard is for the cards that ask for it, as the server counts it: "3 of 4 card types for Patchwork
+ * Beastie", and that the number is reached once it is.
+ */
+export function goalLine(goal: PileGoalView, nameOf: (id: ObjectId) => string): string {
+  const names = [...new Set(goal.cards.map(nameOf))]
+  const asking =
+    names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ')
+  return goal.have < goal.need
+    ? `${goal.have} of ${goal.need} ${goal.what} for ${asking}`
+    : `${goal.need} ${goal.what} reached for ${asking}`
 }
 
 /** The time counters of a suspended card in words; empty for a card without. */

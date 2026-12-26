@@ -3,6 +3,7 @@
 
 use crate::compile::read::ability_json::value_of;
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::costs;
@@ -15,13 +16,19 @@ use crate::refs::{Pred, Ref};
 use crate::trigger::TriggerPattern;
 use crate::value::Amount;
 
-/// "Whenever you activate an exhaust ability", "Whenever you activate a boast ability".
+/// "Whenever you activate an exhaust ability", "Whenever you activate a boast ability", "Whenever you activate ~'s outlast
+/// ability".
 pub(super) fn l290_did_text(pattern: &TriggerPattern) -> Option<String> {
     let TriggerPattern::Did { action, who, what } = pattern else {
         return None;
     };
     let kind = match action {
+        Action::ActivatedOutlast if what.0.as_slice() == [Pred::This] => {
+            let verb = player_verb(who, "activate")?;
+            return Some(format!("Whenever {verb} ~'s outlast ability"));
+        }
         Action::ActivatedExhaust => "an exhaust ability",
+        Action::ActivatedExhaustNotMana => "an exhaust ability that isn't a mana ability",
         Action::ActivatedBoast => "a boast ability",
         _ => return None,
     };
@@ -159,7 +166,7 @@ pub(super) fn l290_wordings(
             let rest = text.strip_prefix("When ~ enters and whenever ")?;
             Some(format!(
                 "Whenever ~ or {}",
-                rest.replacen(", you create ", ", create ", 1)
+                rest.swap_once(", you create ", ", create ")
             ))
         }));
     }

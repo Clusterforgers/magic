@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT format FROM game_films WHERE game_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "format",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_films",
+            "name": "format"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "52715b5a3a4d49d61ff3c3eed2e9d84b63d9c9d3a71a6d42d3f8e8a057d6d390"
+}

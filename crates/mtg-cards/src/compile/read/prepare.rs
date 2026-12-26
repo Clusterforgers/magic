@@ -7,6 +7,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 
 /// "~ becomes prepared.", "Target creature becomes unprepared.", "It becomes unprepared.": one object becomes prepared
@@ -51,7 +52,7 @@ pub fn r405_it_becomes(texts: &[String]) -> Vec<String> {
     texts
         .iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_once(" and enchanted creature becomes ")?;
+            let (head, tail) = text.cut_once(" and enchanted creature becomes ")?;
             // The step before names the same enchanted object, which the second step calls a creature.
             let head = head
                 .strip_suffix(" enchanted permanent")

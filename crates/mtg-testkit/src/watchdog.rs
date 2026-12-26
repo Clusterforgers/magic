@@ -2,12 +2,14 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::Answer;
 use mtg_engine::zones::Zone;
 use mtg_engine::{GameSetup, GameState};
+
+use crate::stopwatch::Stopwatch;
 
 /// Most answers one game may take: 20 times the longest game of the suites (about 39,000).
 pub const MAX_GAME_ANSWERS: usize = 800_000;
@@ -39,7 +41,7 @@ pub struct Watchdog {
     recent: VecDeque<String>,
     decks: Vec<String>,
     table_cap: bool,
-    time_limit: Option<(Instant, Duration)>,
+    time_limit: Option<(Stopwatch, Duration)>,
 }
 
 impl Watchdog {
@@ -67,17 +69,18 @@ impl Watchdog {
         }
     }
 
-    /// This watchdog also stops the game once it has run for `limit` of wall-clock time, counted from now; none never.
+    /// This watchdog also stops the game once its thread has worked for `limit` of processor time, counted from now, so a
+    /// busy computer stops no game; none never.
     #[must_use]
     pub fn with_time_limit(mut self, limit: Option<Duration>) -> Self {
-        self.time_limit = limit.map(|limit| (Instant::now(), limit));
+        self.time_limit = limit.map(|limit| (Stopwatch::start(), limit));
         self
     }
 
     /// What the game ran over when it has used up its time.
     fn late(&self) -> Option<String> {
         let (start, limit) = self.time_limit?;
-        let spent = start.elapsed();
+        let spent = start.worked();
         (spent > limit).then(|| {
             format!(
                 "{:.1} s of play, {:.1} s allowed",

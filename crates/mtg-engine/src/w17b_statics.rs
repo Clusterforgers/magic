@@ -27,8 +27,6 @@ pub(crate) struct W17bRules {
     toughness: BTreeSet<PlayerId>,
     /// The players whose creatures' lethal damage is determined by their power.
     lethal_power: BTreeSet<PlayerId>,
-    /// How much greater each player's devotion is.
-    devotion: BTreeMap<PlayerId, u32>,
     /// The players dealt damage as though its source had infect.
     infect: BTreeSet<PlayerId>,
     /// The fewest ventures each limited player may make each turn.
@@ -44,7 +42,6 @@ pub(crate) const W17B_NONE: W17bRules = W17bRules {
     cant_cast: Vec::new(),
     toughness: BTreeSet::new(),
     lethal_power: BTreeSet::new(),
-    devotion: BTreeMap::new(),
     infect: BTreeSet::new(),
     ventures: BTreeMap::new(),
 };
@@ -92,14 +89,22 @@ impl W17bRules {
                     *most = (*most).min(*per_turn);
                 }
             }
-            Rule::DevotionIncreased { who, by } => {
-                for player in who {
-                    *self.devotion.entry(*player).or_default() += by;
-                }
-            }
             _ => {}
         }
     }
+}
+
+/// `players` with the teammates who win and lose with them (CR 810.8a).
+fn as_teams(state: &GameState, players: Vec<PlayerId>) -> Vec<PlayerId> {
+    let mut all = players.clone();
+    for player in players {
+        for mate in state.life_sharers(player) {
+            if !all.contains(&mate) {
+                all.push(mate);
+            }
+        }
+    }
+    all
 }
 
 /// One of these rules as the engine plays it. Counters that remain are read from the card's definition as it moves
@@ -112,7 +117,7 @@ pub(crate) fn w17b_lower(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             opponents_cant_win,
             life_only,
         } => {
-            let who = scope.players(who)?;
+            let who = as_teams(scope.state, scope.players(who)?);
             let winless = if *opponents_cant_win {
                 scope
                     .players(&Ref::EachPlayer)?
@@ -122,6 +127,7 @@ pub(crate) fn w17b_lower(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             } else {
                 Vec::new()
             };
+            let winless = as_teams(scope.state, winless);
             Rule::CantLoseGame {
                 who,
                 winless,
@@ -139,10 +145,6 @@ pub(crate) fn w17b_lower(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             who: scope.players(who)?,
             per_turn: *per_turn,
         },
-        GameRule::DevotionIncreased { who, by } => Rule::DevotionIncreased {
-            who: scope.players(who)?,
-            by: *by,
-        },
         _ => return Err(ResolveError::Unsupported("Rule.CountersRemain")),
     })
 }
@@ -154,7 +156,6 @@ pub(crate) fn w17b_names_nothing(rule: &Rule) -> bool {
         Rule::CantCastSpells { who, .. }
         | Rule::ToughnessAssignsDamage(who)
         | Rule::LethalByPower(who)
-        | Rule::DevotionIncreased { who, .. }
         | Rule::DamageAsInfect(who)
         | Rule::VentureLimit { who, .. } => who.is_empty(),
         _ => false,
@@ -220,17 +221,6 @@ pub(crate) fn r377_ventured_enough(state: &GameState, player: PlayerId) -> bool 
         .ventures
         .get(&player)
         .is_some_and(|most| state.tallied(player, crate::state::Tally::R377Ventured) >= *most)
-}
-
-/// How much greater `player`'s devotion to each color and combination of colors is (CR 700.5).
-pub(crate) fn r377_devotion_bonus(state: &GameState, player: PlayerId) -> u32 {
-    state
-        .rules()
-        .w17b
-        .devotion
-        .get(&player)
-        .copied()
-        .unwrap_or(0)
 }
 
 /// Whether lethal damage to the creature `id` is determined by its power rather than its toughness (CR 704.5g).

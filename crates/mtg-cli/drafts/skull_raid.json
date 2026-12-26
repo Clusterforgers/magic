@@ -15,29 +15,7 @@
               {
                 "Draw": {
                   "count": {
-                    "Sum": [
-                      2,
-                      {
-                        "Times": {
-                          "by": -1,
-                          "of": {
-                            "Count": [
-                              { "Is": { "Bound": "discarded" } },
-                              {
-                                "AnyOf": [
-                                  { "In": "Battlefield" },
-                                  { "In": "Hand" },
-                                  { "In": "Library" },
-                                  { "In": "Graveyard" },
-                                  { "In": "Exile" },
-                                  { "In": "Stack" }
-                                ]
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    ]
+                    "Sum": [2, { "Times": { "by": -1, "of": { "Bound": "discarded~moved" } } }]
                   }
                 }
               }

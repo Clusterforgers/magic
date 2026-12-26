@@ -9,11 +9,14 @@
 mod bl1_keywords;
 pub(crate) mod classify;
 mod clauses;
+mod czd_named;
+mod czg_aura;
 mod keywords;
 mod linked;
 mod manual;
 mod normalize;
 mod read;
+use crate::seek::Seek as _;
 pub(crate) use read::r116_is_reminder_token;
 pub use un34_sheets::sticker_keywords;
 pub(crate) use un34_sheets::sticker_line;
@@ -41,17 +44,17 @@ pub(crate) use read::clread14_alone;
 pub use read::counts_targets;
 /// The limits a text sets on the spell cast, set on the spell.
 pub use read::mp1_spells::limited as mp1_limited;
-pub use read::subtypes::creature_types;
+pub use read::subtypes::{creature_types, plural_subtype, singular_subtype};
 pub use read::{
     AskedPlace, BlockPlan, all_groups, asked_clause, block_plan, by_hand_event, champion_line,
-    condition_text, counting_text, die_row, die_row_texts, either_way_pair_texts, ep23_three_texts,
-    equip_line, escalate_cost, escalate_reads, forecast_lines, form_text, keyword_grant,
-    keyword_text, mode_line, r304b_triple_texts, r4708_reveal_group_texts, reinforce_line,
-    render_ability, render_cost, render_mode, render_variants, rules_words, same_text,
-    same_written_text, static_pair_texts, subject_group, table_words, target_phrases,
-    without_header, written_variants,
+    condition_text, counting_text, cza_calls_itself_that, cza_pair_says, die_row, die_row_texts,
+    either_way_pair_texts, ep23_three_texts, equip_line, escalate_cost, escalate_reads,
+    forecast_lines, form_text, keyword_grant, keyword_text, mode_line, r304b_triple_texts,
+    r4708_reveal_group_texts, reinforce_line, render_ability, render_cost, render_mode,
+    render_variants, rules_words, same_text, same_written_text, static_pair_texts, subject_group,
+    table_words, target_phrases, without_header, written_variants, written_within,
 };
-pub use read::{ClxReach, clx_says, clx_walk};
+pub use read::{ClxReach, clx_says, clx_walk, czc_try_words};
 
 /// Reads a dungeon room's text as a clause of this kind, with no face of its own.
 pub fn w11d_room_clause(text: &str, kind: ClauseKind) -> Option<Ability> {
@@ -553,11 +556,29 @@ fn read_clause(
                         .into_iter();
                     (pair.next(), pair.collect())
                 }
+                Some(ability) if kind == ClauseKind::Loyalty && stays_unsaid(text, &ability) => {
+                    (None, Vec::new())
+                }
+                Some(ability) if czd_named::mistaken(text, &ability) => {
+                    (czd_named::said_of_the_giver(text, &ability), Vec::new())
+                }
+                Some(ability) if aura => (Some(czg_aura::beside_the_host(ability)), Vec::new()),
                 single => (single, Vec::new()),
             }
         }
         _ => (None, Vec::new()),
     }
+}
+
+/// Whether a planeswalker that becomes a creature keeps its card type in the reading though the text does not say that
+/// it is still a planeswalker (CR 205.1a).
+fn stays_unsaid(text: &str, ability: &Ability) -> bool {
+    let becomes = text.contains("becomes a") && !text.contains("still a planeswalker");
+    becomes
+        && !text.contains("artifact creature")
+        && serde_json::to_string(ability).is_ok_and(|rules| {
+            rules.contains(r#""affected":"This""#) && rules.contains(r#"{"AddType":"Creature"}"#)
+        })
 }
 
 /// The chapter numbers a Saga line opens with ("II, III — ..." is 2 and 3), or none for another line.
@@ -745,7 +766,7 @@ fn r116_first_and_last(face: &PrintedFace) -> Option<String> {
         _ => return None,
     };
     let short = format!("{first} {last}");
-    let text = face.oracle_text.replace(&face.name, "");
+    let text = face.oracle_text.swap_all(&face.name, "");
     text.match_indices(&short)
         .any(|(at, _)| {
             let before = text[..at].chars().next_back();
@@ -788,7 +809,7 @@ fn first_name(face: &PrintedFace) -> Option<String> {
         && first.chars().next().is_some_and(char::is_uppercase)
         && first.chars().count() > 2
         && !["The", "Der", "Die", "Los", "Las", "Les"].contains(&first);
-    let text = face.oracle_text.replace(&face.name, "");
+    let text = face.oracle_text.swap_all(&face.name, "");
     let alone = text.match_indices(first).any(|(at, _)| {
         let before = text[..at].chars().next_back();
         let after = &text[at + first.len()..];
@@ -861,7 +882,7 @@ pub fn creature_at(face: &PrintedFace) -> Option<i32> {
         .oracle_text
         .split("It's an artifact creature at ")
         .nth(1)
-        .and_then(|rest| rest.split_once("+.)"))
+        .and_then(|rest| rest.cut_once("+.)"))
         .and_then(|(number, _)| number.parse::<i32>().ok());
     if reminded.is_some() {
         return reminded;

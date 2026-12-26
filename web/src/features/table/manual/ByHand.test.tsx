@@ -12,8 +12,8 @@ import { Card } from '../Card'
 import { buildFixture } from '../dev/fixture'
 import { setDetailFetcher } from '../printed'
 import { ByHandMark } from './ByHand'
-import { ManualMenuProvider } from './ManualMenu'
-import { HOLD_MS } from '../fingerHold'
+import { ManualMenuProvider } from './ManualMenuProvider'
+import { HOLD_MS } from '@/lib/cardHold'
 
 const ID = 900
 const STASIS: ManualClause[] = [

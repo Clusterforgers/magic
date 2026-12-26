@@ -11,6 +11,13 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "if": {
+              "Compare": {
+                "left": { "Count": ["This", { "In": "Graveyard" }] },
+                "op": "Ge",
+                "right": 1
+              }
+            },
             "from": "Graveyard",
             "effects": [
               {

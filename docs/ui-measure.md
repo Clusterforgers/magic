@@ -35,16 +35,18 @@ Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-
 A flow is one thing a player wants: a start, a goal in plain words, the steps, the fewest presses and a check that the goal was reached in the game itself (the view of the seat across or the answers the page sent). The pages beside the table are checked by their address, the state of a control or the words that say it is done.
 
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
-- `flows/screens.mjs`: the pages beside the table.
+- `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
+- `flows/screens.mjs`: the pages beside the table. `invited` starts on the invite link of a friend's table, `begun` on one whose game has started, `finished` on the end screen of a game with a friend, `out` in a game that goes on without you, all on the real server.
 - A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types, `css X << a|b` pastes the lines a and b (one chord).
 - `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
 - `comes` gives a flow whose next question waits for another seat more time (ms) for its targets to come.
 - Two presses are at least 320 ms apart, as a hand needs, and the aim is taken after the wait: the table takes no press on the pass button for 300 ms after a payment.
+- A step is a press on its target; a word before it says another act: `rest` brings the mouse over it, `hold` keeps the press down until it counts as held, `right` is the other mouse button, `wheel` and a finger's `swipe` scroll. `done` gets in `read` the cards whose large picture showed its last line.
 - `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would
 - A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. When a branch is merged as one commit, these name that commit; the runner refuses a commit that neither version nor HEAD holds. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
 - `account` answers the pages' requests from `lib/account.mjs`: a player with decks, precons and past games (`signedIn: false` for a guest). `before` are steps that lead up to the start and are not measured; `otherTab` opens the same address in a new tab after them.
 - `keyboard: true` plays a flow without a pointer (`-keys` flows): every target is walked to by Tab and the arrows and pressed with Enter, A leads to the answers, the main button has Space, and `key Enter` presses one key. Each key counts as a press and as 280 ms; `arrows` on a way marks a version where an arrow lands on the cards.
-- `watch: true` opens the table as a spectator. The bench server has no accounts, so the page watches through your seat's socket, less the hand and the questions (`bridge` in `lib/table.mjs`), while that seat waits at the question its `lead` names.
+- `watch: true` opens the table as a spectator. The bench server has no accounts, so the page watches through the sockets of the seats, less their questions and, from the table's side, their hands (`bridge` in `lib/table.mjs`), while that seat waits at the question its `lead` names.
 - The boss table is the development page over a made-up fight (`boss-*`), since a real one needs an account and its run. Two-Headed Giant is a real game (`team-*`).
 - `lead` in the flow's file plays up to the question a flow is about over the seat's socket, so what comes before is the same on both versions and is not measured.
 
@@ -99,6 +101,10 @@ Readers are a stand-in for people: language models that see one picture and one 
 - On the live version readers press right first in 96 % of 480 readings and understand the question in nearly all. That is close to the ceiling, so they can show that a version got worse or that a weak screen improved (`watch-game` 0 %, `loop` 63 %), and hardly an improvement over all flows.
 - All readers of a comparison are the same model. A small one is enough and nearer to a hurried newcomer; it sometimes mixes up two pictures of its packet, which costs both versions alike.
 - At least 8 readers see each flow of each version. Shares carry Wilson 95 % intervals in one version; between versions the difference is over the flows.
+
+### Moments
+
+`web/bench/flows/moments.mjs` holds the 40 questions and moments that come up most in a four-seat Commander game, each with its table, the goal in one plain sentence, what it means and the presses that are right. `node web/bench/moments.mjs --ref <commit> --out <dir>` takes a picture of each at its size (half at 390 px) and writes where the right presses stand (`moments.json`); `--sizes` and `--only` take others. One fresh reader sees one picture and the goal and says what is asked, what they press first, what happens then and how sure they are; a press inside a right box is right. A new version is read by new readers, its pictures and the old ones mixed.
 
 ### Crowded tables
 

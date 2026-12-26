@@ -38,12 +38,13 @@ use crate::fold::invalid;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
 
 /// A spend permission in force: the player, how the mana may be spent, the spells and the abilities' sources it is for,
-/// and the rule's source, which `This` in those selectors names.
+/// whether only abilities had of other objects are meant, and the rule's source, which `This` in those selectors names.
 type SpendManaAsHeld = (
     PlayerId,
     mtg_cards::modify::SpendAs,
     Option<Selector>,
     Option<Selector>,
+    bool,
     Option<ObjectRef>,
 );
 use crate::resolve::{ResolveError, Scope};
@@ -146,12 +147,20 @@ pub enum Rule {
     },
     /// The spells can't be countered.
     CantBeCountered(Vec<ObjectRef>),
-    /// The spell enters with additional +1/+1 counters and gains a keyword: mana with such a rider was spent to cast it.
+    /// The spell enters with additional counters and gains a keyword: mana with such a rider was spent to cast it, or an
+    /// effect says so.
     EntersWith {
         /// The spell, on the stack.
         spell: ObjectRef,
-        /// The additional +1/+1 counters it enters with.
+        /// The additional counters it enters with.
         counters: u32,
+        /// The kind of those counters.
+        #[serde(
+            default = "CounterKind::plus_one",
+            skip_serializing_if = "CounterKind::is_plus_one"
+        )]
+        #[cfg_attr(feature = "ts", ts(as = "Option<CounterKind>", optional))]
+        counter: CounterKind,
         /// The keyword the permanent gains.
         #[cfg_attr(feature = "ts", ts(type = "unknown"))]
         keyword: Option<Keyword>,
@@ -164,6 +173,8 @@ pub enum Rule {
     },
     /// The permanents can't be regenerated.
     CantBeRegenerated(Vec<ObjectRef>),
+    /// Damage that would be dealt to these permanents can't be prevented or dealt to another recipient instead.
+    DamageStaysOn(Vec<ObjectRef>),
     /// The players can't gain life.
     CantGainLife(Vec<PlayerId>),
     /// The players can't lose life (CR 119.8).
@@ -396,6 +407,9 @@ pub enum Rule {
         /// With `spells`, the permanents whose abilities it is also for.
         #[cfg_attr(feature = "ts", ts(type = "unknown"))]
         abilities: Option<Selector>,
+        /// Only for the abilities the permanents have of other objects.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        given: bool,
     },
     /// The players play with the top card of their library revealed.
     RevealTop(Vec<PlayerId>),
@@ -475,6 +489,14 @@ pub enum Rule {
         effects: Vec<mtg_cards::effect::Effect>,
         /// The object or player the spell that began the rule targeted, as it was then (CR 611.2c).
         fixed: Vec<crate::choose::Target>,
+    },
+    /// The rule's controller may pay the mana once, any time they have priority, to call off a delayed trigger that waits: a
+    /// special action (CR 116.2) offered as ending an effect is (`e15g_paid`).
+    PayToCallOff {
+        /// What it costs.
+        cost: ManaCost,
+        /// The trigger called off.
+        trigger: crate::triggers::DelayedId,
     },
     /// The players may pay the cost to ignore the other effects of the rule's source until end of turn (CR 116.2).
     PayToIgnoreBy {
@@ -756,6 +778,16 @@ pub enum Rule {
     ManaBurn,
     /// Creatures can attack the players and their planeswalkers as though they had haste (CR 302.6).
     AttackAsThoughHasteAt(Vec<PlayerId>),
+    /// The players may spend mana of the color as though it were mana of the other color, or of any color when none is
+    /// named, for as long as an effect of a spell or ability lasts (CR 609.4b).
+    Clread24SpendColorAs {
+        /// The players.
+        players: Vec<PlayerId>,
+        /// The color of the mana.
+        mana: mtg_core::color::Color,
+        /// The color it may be spent as; any color when absent.
+        as_color: Option<mtg_core::color::Color>,
+    },
     /// The players can't lose the game, and the other players can't win it (CR 104.3).
     CantLoseGame {
         /// The players who can't lose.
@@ -785,13 +817,6 @@ pub enum Rule {
         who: Vec<PlayerId>,
         /// The ventures each turn.
         per_turn: u32,
-    },
-    /// The players' devotion is greater by `by`: `GameRule::DevotionIncreased`.
-    DevotionIncreased {
-        /// Whose devotion.
-        who: Vec<PlayerId>,
-        /// By how much.
-        by: u32,
     },
     /// The players and objects can't do the action (CR 101.2): `GameRule::Cant`.
     Cant {
@@ -947,7 +972,17 @@ impl RuleEffect {
             self.controller,
             self.source,
         ) && !self.spent(state)
-            && (self.duration != Duration::WhileTapped || self.r5509_stays_tapped(state)))
+            && (self.duration != Duration::WhileTapped || self.r5509_stays_tapped(state))
+            && !self.clread17_followed(state))
+    }
+
+    /// Whether the source has made a later rule that lasts until it exiles another card
+    /// (`Duration::Clread17UntilExilesAnother`), which ends this one.
+    fn clread17_followed(&self, state: &GameState) -> bool {
+        self.duration == Duration::Clread17UntilExilesAnother
+            && state.rule_effects().iter().any(|later| {
+                later.duration == self.duration && later.source == self.source && later.id > self.id
+            })
     }
 
     /// Whether every object a prohibition names is still tapped on the battlefield (`Duration::WhileTapped`); a rule
@@ -975,6 +1010,7 @@ impl RuleEffect {
             | Rule::MustBlock(named)
             | Rule::CantBeCountered(named)
             | Rule::CantBeRegenerated(named)
+            | Rule::DamageStaysOn(named)
             | Rule::R119PlaysRevealed(named)
             | Rule::R6500CounterCap { named, .. }
             | Rule::MayCast {
@@ -1007,6 +1043,10 @@ impl RuleEffect {
                 Target::Object(named) => gone(named),
                 Target::Player(_) => false,
             }),
+            Rule::PayToCallOff { trigger, .. } => !state
+                .delayed()
+                .iter()
+                .any(|waiting| waiting.id() == *trigger),
             Rule::PreventDamage(shield) => shield.spent(state),
             _ => false,
         }
@@ -1066,6 +1106,8 @@ pub(crate) struct RulesInForce {
     must_block: BTreeSet<ObjectId>,
     uncounterable: BTreeSet<ObjectId>,
     unregenerable: BTreeSet<ObjectId>,
+    /// The permanents whose damage can't be prevented or dealt to another recipient.
+    damage_stays: BTreeSet<ObjectId>,
     no_life_gain: BTreeSet<PlayerId>,
     no_life_loss: BTreeSet<PlayerId>,
     no_damage_loss: BTreeSet<PlayerId>,
@@ -1236,6 +1278,12 @@ pub(crate) struct RulesInForce {
     pub(crate) mana_burn: bool,
     /// The players creatures can attack as though they had haste.
     pub(crate) haste_at: BTreeSet<PlayerId>,
+    /// The players who may spend mana of a color as another color, or as any color when none is named, by an effect.
+    pub(crate) clread24_spend_color_as: Vec<(
+        PlayerId,
+        mtg_core::color::Color,
+        Option<mtg_core::color::Color>,
+    )>,
 }
 
 /// A tax on attacking in force, with whose it is.
@@ -1305,8 +1353,10 @@ pub(crate) struct Cast {
     pub(crate) opens_no_zone: bool,
     /// What a spell cast through it gets.
     pub(crate) riders: Vec<CastRider>,
-    /// At most this many of the `only` objects may be cast or played through it within the turn.
+    /// At most this many of the `only` objects may be cast or played through it while it lasts.
     pub(crate) limit: Option<u32>,
+    /// The effect that gives it; none for one an ability of the source holds.
+    pub(crate) effect: Option<EffectId>,
 }
 
 impl Cast {
@@ -1389,13 +1439,14 @@ impl Cast {
                     == 0)
     }
 
-    /// What tells the permissions of one source apart: the cards it covers, 0 for every card ("you may play a land and
-    /// cast a permanent spell of each permanent type from your graveyard").
+    /// What tells the permissions of one source apart: the effect that gives it (each resolution gives one of its own), or
+    /// for a static one the cards it covers, 0 for every card ("you may play a land and cast a permanent spell of each
+    /// permanent type from your graveyard").
     fn mp4_covered(&self) -> u64 {
-        if self.what.is_empty() {
-            0
-        } else {
-            crate::hash::stable_hash(&self.what)
+        match self.effect {
+            Some(effect) => crate::hash::stable_hash(&(effect, &self.what)),
+            None if self.what.is_empty() => 0,
+            None => crate::hash::stable_hash(&self.what),
         }
     }
 
@@ -1404,24 +1455,23 @@ impl Cast {
         (self.source, self.mp4_covered())
     }
 
-    /// Whether a permission with a limit has room for another card while it lasts (its uses counted by its source and
-    /// the first object it names, over every turn it spans). Any other permission always has.
+    /// Whether a permission with a limit has room for another card while it lasts, over every turn it spans. Any other
+    /// permission always has.
     pub(crate) fn r5503_open(&self, state: &GameState) -> bool {
         self.limit.is_none_or(|limit| {
-            let key = self.r5503_key();
-            state.p158_limit_uses.get(&key).copied().unwrap_or(0) < limit
+            let used = state.p158_limit_uses.get(&self.limit_key());
+            used.copied().unwrap_or(0) < limit
         })
     }
 
-    /// What keys the uses of a limited permission: its source, the first object it names, else its source, and the cards
-    /// it covers, so the permissions of "for each nonland card type, you may cast a spell of that type" count apart.
-    fn r5503_key(&self) -> LimitKey {
-        let first = self.only.as_ref().and_then(|only| only.first().copied());
-        (
-            self.source,
-            first.unwrap_or(self.source),
-            self.mp4_covered(),
-        )
+    /// What keys the uses of a limited permission.
+    fn limit_key(&self) -> LimitKey {
+        (self.effect, self.source, self.mp4_covered())
+    }
+
+    /// Whether its uses are counted: it works once each turn or for a number of cards.
+    const fn counted(&self) -> bool {
+        self.once || self.limit.is_some()
     }
 
     /// Whether the permission lets `player` play the land `card` from the zone it is in.
@@ -1464,6 +1514,11 @@ struct Unpreventable {
 }
 
 impl RulesInForce {
+    /// The players with a total damage can't take their life below.
+    pub(crate) fn floored_players(&self) -> impl Iterator<Item = PlayerId> + '_ {
+        self.life_floors.keys().copied()
+    }
+
     /// Keeps the least limit on the attacks at each of the defenders.
     fn w14a_limit_attacks_at(&mut self, most: u32, at: &[AttackTarget]) {
         for target in at {
@@ -1612,6 +1667,7 @@ impl RulesInForce {
                         opens_no_zone: false,
                         riders: Vec::new(),
                         limit: None,
+                        effect: None,
                     });
                 }
                 return;
@@ -1645,6 +1701,7 @@ impl RulesInForce {
                 opens_no_zone: false,
                 riders: Vec::new(),
                 limit: None,
+                effect: None,
             });
         }
     }
@@ -1702,6 +1759,7 @@ impl RulesInForce {
             Rule::BlockLimitEach { most, who } => self.w14a_limit_blocks(*most, who),
             Rule::CantBeCountered(named) => self.uncounterable.extend(ids(named)),
             Rule::CantBeRegenerated(named) => self.unregenerable.extend(ids(named)),
+            Rule::DamageStaysOn(named) => self.damage_stays.extend(ids(named)),
             Rule::CantGainLife(players) => self.no_life_gain.extend(players),
             Rule::CantLoseLife(players) => self.no_life_loss.extend(players),
             Rule::NoLifeLossFromDamage(players) => self.no_damage_loss.extend(players),
@@ -1878,12 +1936,12 @@ impl RulesInForce {
                 spend_as,
                 spells,
                 abilities,
+                given,
             } => {
-                self.spend_mana_as.extend(
-                    players
-                        .iter()
-                        .map(|p| (*p, *spend_as, spells.clone(), abilities.clone(), source)),
-                );
+                self.spend_mana_as.extend(players.iter().map(|p| {
+                    let (spells, abilities) = (spells.clone(), abilities.clone());
+                    (*p, *spend_as, spells, abilities, *given, source)
+                }));
             }
             Rule::DrawLimit(players, most) => {
                 self.draw_limit.extend(players.iter().map(|p| (*p, *most)));
@@ -1971,6 +2029,7 @@ impl RulesInForce {
             | Rule::NoLegendRuleFor(_)
             | Rule::PayToIgnore(_)
             | Rule::PayToIgnoreBy { .. }
+            | Rule::PayToCallOff { .. }
             | Rule::AbilitiesAsThoughHaste(_)
             | Rule::Clread13LoyaltyAnyTimeOf(_)
             | Rule::UntapDuring { .. } => {
@@ -2083,6 +2142,7 @@ impl RulesInForce {
                 if let Some(source) = source {
                     self.casts.push(Cast {
                         limit: *limit,
+                        effect: None,
                         riders: riders.clone(),
                         opens_no_zone: *any_cast,
                         controller,
@@ -2127,6 +2187,7 @@ impl RulesInForce {
                             opens_no_zone: false,
                             riders: Vec::new(),
                             limit: None,
+                            effect: None,
                         });
                     }
                 }
@@ -2156,6 +2217,14 @@ impl RulesInForce {
             | Rule::Replaces { .. } => {}
             Rule::DamageAsWither => self.damage_as_wither = true,
             Rule::ManaBurn => self.mana_burn = true,
+            Rule::Clread24SpendColorAs {
+                players,
+                mana,
+                as_color,
+            } => {
+                self.clread24_spend_color_as
+                    .extend(players.iter().map(|player| (*player, *mana, *as_color)));
+            }
             Rule::AttackAsThoughHasteAt(players) => {
                 self.haste_at
                     .extend(crate::r303b_haste_at::r303b_named(players));
@@ -2165,7 +2234,6 @@ impl RulesInForce {
             | Rule::CantCastSpells { .. }
             | Rule::ToughnessAssignsDamage(_)
             | Rule::LethalByPower(_)
-            | Rule::DevotionIncreased { .. }
             | Rule::DamageAsInfect(_)
             | Rule::VentureLimit { .. } => self.w17b.w17b_put(rule, source),
         }
@@ -2440,6 +2508,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::BlockLimit(most) => Rule::BlockLimit(*most),
         GameRule::BlockLimitEach { most, who } => w14a_block_limit_each(scope, *most, who)?,
         GameRule::CantBeCountered(who) => Rule::CantBeCountered(objects(who, Zone::Stack)?),
+        GameRule::DamageStaysOn(who) => Rule::DamageStaysOn(objects(who, Zone::Battlefield)?),
         GameRule::CantBeRegenerated(who) => {
             Rule::CantBeRegenerated(objects(who, Zone::Battlefield)?)
         }
@@ -2562,11 +2631,13 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             spend_as,
             spells,
             abilities,
+            given,
         } => Rule::SpendManaAs {
             players: scope.players(who)?,
             spend_as: *spend_as,
             spells: spells.clone(),
             abilities: abilities.clone(),
+            given: *given,
         },
         GameRule::DrawLimit { who, most } => Rule::DrawLimit(scope.players(who)?, *most),
         GameRule::PayLifeForMana { who, color } => {
@@ -2756,7 +2827,19 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::R110SacrificeTax { .. } => {
             return Err(ResolveError::Unsupported("Rule.R110SacrificeTax"));
         }
-        // Read off the battlefield as a payment is made (`r111_spend_as`), never lowered.
+        // An effect of a spell or ability holds it for a while ("Until end of turn, you may spend white mana as though it
+        // were mana of any color."); that of a permanent is read off the battlefield as a payment is made.
+        GameRule::R111SpendColorAs {
+            who,
+            mana,
+            as_color,
+            others_colorless: false,
+            r112_own_abilities: false,
+        } => Rule::Clread24SpendColorAs {
+            players: scope.players(who)?,
+            mana: *mana,
+            as_color: *as_color,
+        },
         GameRule::R111SpendColorAs { .. } => {
             return Err(ResolveError::Unsupported("Rule.R111SpendColorAs"));
         }
@@ -2769,6 +2852,10 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         // A search reads it from the cards of the library (`r7011_cast_while_searching`); it is no rule of the game.
         GameRule::R7011CastWhileSearching => {
             return Err(ResolveError::Unsupported("Rule.R7011CastWhileSearching"));
+        }
+        // Read where devotion is counted, within the layers (`Scope::devotion`).
+        GameRule::DevotionIncreased { .. } => {
+            return Err(ResolveError::Unsupported("Rule.DevotionIncreased"));
         }
         GameRule::CantSpendMana => return Err(ResolveError::Unsupported("Rule.CantSpendMana")),
         // The cost of the cast reads it from the card (`r5500_tax_life`); it is no rule of the game.
@@ -2792,7 +2879,6 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         | GameRule::CantCastSpells { .. }
         | GameRule::ToughnessAssignsDamage(_)
         | GameRule::LethalByPower(_)
-        | GameRule::DevotionIncreased { .. }
         | GameRule::DamageAsInfect(_)
         | GameRule::VentureLimit { .. }
         | GameRule::CountersRemain => crate::w17b_statics::w17b_lower(scope, wanted)?,
@@ -2870,6 +2956,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::R6600AdaptsFresh(named)
         | Rule::MustBlock(named)
         | Rule::CantBeCountered(named)
+        | Rule::DamageStaysOn(named)
         | Rule::CantBeRegenerated(named)
         | Rule::R119PlaysRevealed(named)
         | Rule::R6500CounterCap { named, .. }
@@ -2926,6 +3013,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::OpponentsCantMakeSacrifice(players)
         | Rule::OpponentsCantMakeDiscardOrSacrifice(players)
         | Rule::SpendManaAs { players, .. }
+        | Rule::Clread24SpendColorAs { players, .. }
         | Rule::RevealTop(players)
         | Rule::RevealHand(players)
         | Rule::ControlSearches(players)
@@ -2977,6 +3065,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::BlockLimit(_)
         | Rule::NoLegendRuleFor(_)
         | Rule::PayToIgnore(_)
+        | Rule::PayToCallOff { .. }
         | Rule::R114PayToDo { .. }
         | Rule::AbilitiesAsThoughHaste(_)
         | Rule::Clread13LoyaltyAnyTimeOf(_)
@@ -3006,7 +3095,6 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::CantCastSpells { .. }
         | Rule::ToughnessAssignsDamage(_)
         | Rule::LethalByPower(_)
-        | Rule::DevotionIncreased { .. }
         | Rule::DamageAsInfect(_)
         | Rule::VentureLimit { .. } => crate::w17b_statics::w17b_names_nothing(rule),
     }
@@ -3041,9 +3129,13 @@ impl Drop for Gathering {
 /// Gathers the rules in force in `state`.
 fn gather(state: &GameState) -> RulesInForce {
     let mut found = RulesInForce::default();
-    each_rule(state, |rule, controller, source, held| {
+    each_rule(state, |rule, controller, source, effect| {
+        let before = found.casts.len();
         found.put(rule, controller, source);
-        if let (true, Some(source), Rule::SpellCost { .. }) = (held, source, rule) {
+        for cast in &mut found.casts[before..] {
+            cast.effect = effect;
+        }
+        if let (None, Some(source), Rule::SpellCost { .. }) = (effect, source, rule) {
             found
                 .static_spell_costs
                 .push((rule.clone(), controller, source));
@@ -3062,9 +3154,12 @@ pub(crate) fn rules_by_source(state: &GameState) -> Vec<(Rule, PlayerId, Option<
     found
 }
 
-/// Calls `found` with each rule in force in `state`, its controller, its source and whether an ability of the source
-/// holds it (a static rule, not an effect's).
-fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<ObjectRef>, bool)) {
+/// Calls `found` with each rule in force in `state`, its controller, its source and the effect that made it: none for a
+/// static rule, which an ability of the source holds.
+fn each_rule(
+    state: &GameState,
+    mut found: impl FnMut(&Rule, PlayerId, Option<ObjectRef>, Option<EffectId>),
+) {
     for effect in state
         .rule_effects()
         .iter()
@@ -3079,9 +3174,14 @@ fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<Ob
         {
             let players: Vec<PlayerId> = attacked.iter().chain(or_attacked).copied().collect();
             let now = crate::later_arrivals::rule_now(state, rule, group, &players);
-            found(&now, effect.controller, effect.source, false);
+            found(&now, effect.controller, effect.source, Some(effect.id));
         } else {
-            found(&effect.rule, effect.controller, effect.source, false);
+            found(
+                &effect.rule,
+                effect.controller,
+                effect.source,
+                Some(effect.id),
+            );
         }
     }
     if !state.rules_possible {
@@ -3136,7 +3236,7 @@ fn each_rule(state: &GameState, mut found: impl FnMut(&Rule, PlayerId, Option<Ob
                     continue;
                 }
                 if let Ok(lowered) = lower_rule(&scope, rule) {
-                    found(&lowered, controller, Some(object.reference()), true);
+                    found(&lowered, controller, Some(object.reference()), None);
                 }
             }
         }
@@ -3154,6 +3254,7 @@ static NONE: RulesInForce = RulesInForce {
     must_block: BTreeSet::new(),
     uncounterable: BTreeSet::new(),
     unregenerable: BTreeSet::new(),
+    damage_stays: BTreeSet::new(),
     no_life_gain: BTreeSet::new(),
     no_damage_loss: BTreeSet::new(),
     life_floors: BTreeMap::new(),
@@ -3256,6 +3357,7 @@ static NONE: RulesInForce = RulesInForce {
     damage_as_wither: false,
     mana_burn: false,
     haste_at: BTreeSet::new(),
+    clread24_spend_color_as: Vec::new(),
 };
 
 /// The rules of a state, built when first asked for and dropped when the state changes.
@@ -3589,6 +3691,9 @@ pub(crate) fn fold_expired(state: &mut GameState, id: EffectId) -> Result<(), En
     if state.rule_effects.len() == before {
         return Err(invalid(format!("unknown rule {id:?}")));
     }
+    state
+        .p158_limit_uses
+        .retain(|(effect, ..), _| *effect != Some(id));
     Ok(())
 }
 
@@ -4076,17 +4181,22 @@ pub(crate) fn r4702_spared_discard(state: &GameState, player: PlayerId, by: Play
     state.is_opponent(by, player) && state.rules().spared_discard.contains(&player)
 }
 
-/// How `player` may spend mana on the spell `spell`, or on an ability of `source` when `spell` is `None`, under the rules
+/// How `player` may spend mana on the spell `spell`, or on the ability `ability` when `spell` is `None`, under the rules
 /// in force: any type over any color over the normal rule.
 pub(crate) fn ep24_spend_as(
     state: &GameState,
     player: PlayerId,
     spell: Option<ObjectId>,
-    source: Option<ObjectId>,
+    ability: Option<crate::abilities::AbilityRef>,
 ) -> SpendAs {
+    let source = ability.map(|address| address.object);
     let mut found = SpendAs::Normal;
-    for (who, spend_as, spells, abilities, rule_source) in &state.rules().spend_mana_as {
+    for (who, spend_as, spells, abilities, given, rule_source) in &state.rules().spend_mana_as {
         if *who != player {
+            continue;
+        }
+        // "To activate those abilities": the ones it has of other objects.
+        if *given && !ability.is_some_and(|address| address.source.is_lent()) {
             continue;
         }
         // "This" in the selector is the rule's source ("to activate ~'s abilities"), else the object judged.
@@ -4117,7 +4227,7 @@ pub(crate) fn ep24_spend_as(
             match spend_as {
                 SpendAs::AnyType => return SpendAs::AnyType,
                 SpendAs::AnyColor => found = SpendAs::AnyColor,
-                SpendAs::Normal | SpendAs::ColorlessAsAnyColor => {}
+                SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => {}
             }
         }
     }
@@ -4461,6 +4571,11 @@ pub fn own_spells_cant_search(state: &GameState, player: PlayerId) -> bool {
     state.rules().no_own_search.contains(&player)
 }
 
+/// Whether damage to the permanent `id` can't be prevented or dealt instead to another recipient (Whippoorwill).
+pub(crate) fn damage_stays_on(state: &GameState, id: ObjectId) -> bool {
+    state.rules().damage_stays.contains(&id)
+}
+
 /// Whether the damage `dealer` would deal can't be prevented: the one place a prevention effect reads this rule. A source
 /// that is gone is read as it is in the state (the damage of a creature that dies in the same step is dealt first).
 pub(crate) fn damage_cant_be_prevented(state: &GameState, dealer: ObjectId, combat: bool) -> bool {
@@ -4524,8 +4639,8 @@ fn r305c_cast_anyway(state: &GameState, player: PlayerId, card: &GameObject) -> 
 /// What the uses of a permission that works once each turn are counted by: its source and the cards it covers.
 pub(crate) type OnceKey = (ObjectRef, u64);
 
-/// What the uses of a limited permission are counted by: its source, the first object it names and the cards it covers.
-pub(crate) type LimitKey = (ObjectRef, ObjectRef, u64);
+/// What the uses of a limited permission are counted by: the effect that gives it, its source and the cards it covers.
+pub(crate) type LimitKey = (Option<EffectId>, ObjectRef, u64);
 
 /// The permissions to cast cards in force: the one place a cast reads them (`ways`).
 pub(crate) fn cast_permissions(state: &GameState) -> &[Cast] {
@@ -4547,85 +4662,112 @@ pub(crate) fn may_use_once_permission(state: &GameState, events: &[crate::events
         && cast_permissions(state).iter().any(|cast| cast.once)
 }
 
-/// The source and key of the limited permission a cast or land play of `card` by `player` from `from` uses up: the first
-/// permission with a limit that covers it, when no permission without one for that zone does. None for a card from a
-/// hand or the command zone.
+/// How a card leaves its zone to be played: what tells the permission it goes through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PlayedAs {
+    /// Played as a land.
+    Land,
+    /// Cast, in the way chosen; none for its mana cost.
+    Spell(Option<mtg_cards::value::CastWay>),
+}
+
+/// Whether a cast for `way` works in any zone the card can be cast from for its mana cost, so it goes through the
+/// permission that opens the zone: the mana cost itself, an alternative cost of the card and the keywords that name no zone.
+fn opened_with_its_zone(way: Option<mtg_cards::value::CastWay>) -> bool {
+    way.is_none_or(|way| {
+        way == mtg_cards::value::CastWay::Alternative
+            || crate::mp1_ways_anywhere::open_anywhere(way)
+    })
+}
+
+/// The permission whose use the play of `card` by `player` from `from` counts: the first that covers it as it is played,
+/// when each one that does counts its uses. A land goes through a permission to play cards, a cast for the mana cost or a
+/// cost of the card that works in every zone (`mp1_ways_anywhere`: dash, evoke, face down) through one that opens the zone
+/// (neither from the player's own hand or a command zone), a free cast through a free one, and a cast for the cost a
+/// permission puts in place of the mana cost through the first with such a cost, which is the way that cast takes
+/// (`ways::rather_way`). None for a way that names its zone itself (flashback).
+fn counted_permission(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    from: Zone,
+    kind: PlayedAs,
+) -> Option<&Cast> {
+    use mtg_cards::value::CastWay;
+    let casts = cast_permissions(state);
+    let zone = crate::resolve::zone_kind(from);
+    let away = !cle3_starts_at_home(player, from);
+    let laid = match kind {
+        PlayedAs::Spell(Some(CastWay::FaceDown)) => crate::face_down::laid_down(state, card),
+        _ => None,
+    };
+    let judged = laid.as_ref().unwrap_or(state);
+    let card = judged.object(card)?;
+    let covering = casts
+        .iter()
+        .filter(|cast| cast.covers(judged, player, card));
+    let through = match kind {
+        PlayedAs::Land if away => {
+            first_uncounted(covering.filter(|cast| cast.play && cast.from == Some(zone)))
+        }
+        PlayedAs::Spell(Some(CastWay::Free)) => first_uncounted(covering.filter(|cast| cast.free)),
+        PlayedAs::Spell(way) => {
+            let covering: Vec<&Cast> = covering.collect();
+            let rather = covering
+                .iter()
+                .copied()
+                .find(|cast| way == Some(CastWay::Alternative) && cast.instead.is_some());
+            if rather.is_some() {
+                rather
+            } else if away && opened_with_its_zone(way) {
+                first_uncounted(
+                    covering
+                        .into_iter()
+                        .filter(|cast| cast.adds_to_printed(zone)),
+                )
+            } else {
+                None
+            }
+        }
+        PlayedAs::Land => None,
+    }?;
+    through.counted().then_some(through)
+}
+
+/// The first of `covering` that counts no uses, else the first of them.
+fn first_uncounted<'a>(covering: impl Iterator<Item = &'a Cast>) -> Option<&'a Cast> {
+    covering.min_by_key(|cast| cast.counted())
+}
+
+/// The key of the limited permission the play of `card` by `player` from `from` uses up (`counted_permission`).
 pub(crate) fn r5503_limit_use(
     state: &GameState,
     player: PlayerId,
     card: ObjectId,
     from: Zone,
+    kind: PlayedAs,
 ) -> Option<LimitKey> {
-    if cle3_starts_at_home(player, from) {
-        return None;
-    }
-    let card = state.object(card)?;
-    let zone = crate::resolve::zone_kind(from);
-    let covering: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|cast| cast.from == Some(zone) && cast.covers(state, player, card))
-        .collect();
-    if covering.iter().any(|cast| cast.limit.is_none()) {
-        return None;
-    }
-    covering.first().map(|cast| cast.r5503_key())
+    counted_permission(state, player, card, from, kind)
+        .filter(|cast| cast.limit.is_some())
+        .map(Cast::limit_key)
 }
 
-/// The key of the permission that works once each turn which a cast of `card` by `player` from `from` for `way` uses
-/// up: a cast for the mana cost or face down from a zone other than a hand or the command zone that no other permission for that zone
-/// covers, through the first such permission that covers it; a free cast as `r5503_free_once_source` finds it. None for any
-/// other cast.
+/// The key of the permission that works once each turn which the play of `card` by `player` from `from` uses up
+/// (`counted_permission`).
 pub(crate) fn c11b_once_source(
     state: &GameState,
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    way: Option<mtg_cards::value::CastWay>,
+    kind: PlayedAs,
 ) -> Option<OnceKey> {
-    if way == Some(mtg_cards::value::CastWay::Alternative) {
-        return r400_rather_once_source(state, player, card);
-    }
-    if way == Some(mtg_cards::value::CastWay::Free) {
-        return r5503_free_once_source(state, player, card);
-    }
-    let down = way == Some(mtg_cards::value::CastWay::FaceDown);
-    if way.is_some() && !down || cle3_starts_at_home(player, from) {
-        return None;
-    }
-    let view = down
-        .then(|| crate::face_down::laid_down(state, card))
-        .flatten();
-    let judged = view.as_ref().unwrap_or(state);
-    let card = judged.object(card)?;
-    let zone = crate::resolve::zone_kind(from);
-    let covering: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|cast| cast.adds_to_printed(zone) && cast.covers(judged, player, card))
-        .collect();
-    if covering.iter().any(|cast| !cast.once) {
-        return None;
-    }
-    covering.first().map(|cast| cast.mp4_once_key())
+    counted_permission(state, player, card, from, kind)
+        .filter(|cast| cast.once)
+        .map(Cast::mp4_once_key)
 }
 
-/// The key of the permission that works once each turn which a free cast of `card` by `player` uses up: the first free
-/// permission that covers the card, when every free one that does works once each turn; none otherwise.
-fn r5503_free_once_source(state: &GameState, player: PlayerId, card: ObjectId) -> Option<OnceKey> {
-    let card = state.object(card)?;
-    let covering: Vec<&Cast> = cast_permissions(state)
-        .iter()
-        .filter(|cast| cast.free && cast.covers(state, player, card))
-        .collect();
-    if covering.iter().any(|cast| !cast.once) {
-        return None;
-    }
-    covering.first().map(|cast| cast.mp4_once_key())
-}
-
-/// The riders a cast of `card` by `player` from `from` for `way` takes from the permission it goes through: a cast for the
-/// mana cost or face down from a zone other than a hand or the command zone, a free cast, or a cast for the cost a permission puts in
-/// place of the mana cost goes through the first permission that covers it, one that works once each turn after the others (as [`c11b_once_source`] counts it). None for any other
-/// cast.
+/// The riders a cast of `card` by `player` from `from` for `way` takes from the permission it goes through, found as
+/// `counted_permission` does: one whose uses are counted comes after the others.
 pub(crate) fn r401_cast_riders(
     state: &GameState,
     player: PlayerId,
@@ -4637,7 +4779,7 @@ pub(crate) fn r401_cast_riders(
     // A cast for the cost a permission puts in place of the mana cost (Glimpse the Cosmos) takes that permission's riders.
     let rather = way == Some(mtg_cards::value::CastWay::Alternative);
     let down = way == Some(mtg_cards::value::CastWay::FaceDown);
-    if (way.is_some() && !free && !rather && !down) || cle3_starts_at_home(player, from) {
+    if (!free && !opened_with_its_zone(way)) || cle3_starts_at_home(player, from) {
         return Vec::new();
     }
     let view = down
@@ -4648,37 +4790,42 @@ pub(crate) fn r401_cast_riders(
         return Vec::new();
     };
     let zone = crate::resolve::zone_kind(from);
-    let mut covering: Vec<&Cast> = cast_permissions(state)
+    let opening: Vec<&Cast> = cast_permissions(state)
         .iter()
         .filter(|cast| {
-            !cast.opens_no_zone
-                && cast.from == Some(zone)
-                && (if free {
-                    cast.free
-                } else if rather {
-                    cast.rather.is_some() || cast.instead.is_some()
-                } else {
-                    cast.adds_to_printed(zone)
-                })
-                && cast.covers(judged, player, card)
+            !cast.opens_no_zone && cast.from == Some(zone) && cast.covers(judged, player, card)
         })
         .collect();
-    covering.sort_by_key(|cast| cast.once);
+    let with_cost = |cast: &Cast| cast.rather.is_some() || cast.instead.is_some();
+    // A card's own alternative cost goes through the permission that opens the zone.
+    let rather = rather && opening.iter().any(|cast| with_cost(cast));
+    let mut covering: Vec<&Cast> = opening
+        .into_iter()
+        .filter(|cast| {
+            if free {
+                cast.free
+            } else if rather {
+                with_cost(cast)
+            } else {
+                cast.adds_to_printed(zone)
+            }
+        })
+        .collect();
+    covering.sort_by_key(|cast| cast.counted());
     covering.first().map_or_default(|cast| cast.riders.clone())
 }
 
-/// Whether `player` may spend colorless mana as though it were mana of any color to cast `spell` from the zone it is in: a
-/// permission that covers it says so (CR 609.4b).
-pub(crate) fn en1_colorless_as_any(
+/// Whether a permission that lets `player` cast `spell` from the zone it is in says that some of the mana is spent as
+/// `spend_as` says (`ColorlessAsAnyColor`, `SnowAsAnyColor`; CR 609.4b).
+pub(crate) fn permission_spends_as(
     state: &GameState,
     player: PlayerId,
     spell: &GameObject,
+    spend_as: SpendAs,
 ) -> bool {
     let zone = crate::resolve::zone_kind(spell.zone());
     cast_permissions(state).iter().any(|cast| {
-        cast.spend_as == SpendAs::ColorlessAsAnyColor
-            && cast.from == Some(zone)
-            && cast.covers(state, player, spell)
+        cast.spend_as == spend_as && cast.from == Some(zone) && cast.covers(state, player, spell)
     })
 }
 
@@ -4700,19 +4847,8 @@ pub(crate) fn en1_land_riders(
         .iter()
         .filter(|cast| cast.play && cast.from == Some(zone) && cast.covers(state, player, card))
         .collect();
-    covering.sort_by_key(|cast| (cast.once, !cast.riders.is_empty()));
+    covering.sort_by_key(|cast| (cast.counted(), !cast.riders.is_empty()));
     covering.first().map_or_default(|cast| cast.riders.clone())
-}
-
-/// The key of the permission that works once each turn whose cost a cast of `card` by `player` for an alternative cost
-/// pays: the first permission that covers the card with a cost in place of the mana cost, which is the way that cast
-/// takes (`ways::rather_way`); none when that permission works every time.
-fn r400_rather_once_source(state: &GameState, player: PlayerId, card: ObjectId) -> Option<OnceKey> {
-    let card = state.object(card)?;
-    let rather = cast_permissions(state)
-        .iter()
-        .find(|cast| cast.instead.is_some() && cast.covers(state, player, card))?;
-    rather.once.then(|| rather.mp4_once_key())
 }
 
 /// The taxes on blocking in force: the one place the block declaration reads this rule (`block_tax`).

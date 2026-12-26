@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::card::TokenSpec;
 use crate::cost::Cost;
+use crate::did::Action;
+use crate::mana::ManaCostX;
 use crate::modify::{CastPermission, Duration, GameRule, Modification, SpendAs};
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSpec, ZoneKind};
 use crate::spend::{ManaLasts, SpendOn, WhenSpent};
@@ -85,6 +87,8 @@ pub enum NewTargets {
     One,
     /// "Change the target ... The new target must be a player.": as `Another`, among the players only.
     AnotherPlayer,
+    /// "Change that spell's target to another creature.": as `Another`, among the creatures only.
+    Clread22AnotherCreature,
     /// "Reselect its target at random": the only target becomes a target chosen at random from among all its legal
     /// targets, the current one included (CR 115.7d).
     Random,
@@ -163,8 +167,8 @@ pub enum Destination {
         /// Enters under this player's control; its owner's when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         under: Option<Ref>,
-        /// Enters with its back face up (CR 712.14a); a card that is not a transforming double-faced card stays where it
-        /// is.
+        /// Enters with its back face up (CR 712.14a), a flip card flipped (CR 710.2); a card of any other layout stays
+        /// where it is.
         #[serde(default, skip_serializing_if = "is_false")]
         transformed: bool,
         /// Counters it enters with, each kind with its number (undying: one +1/+1 counter).
@@ -591,6 +595,31 @@ pub enum ValueKind {
     },
 }
 
+/// The event of a permanent `what` names regenerating, which `Effect::Regenerate` waits for by its own shield.
+pub fn regenerates(what: &Ref) -> TriggerPattern {
+    let named = if *what == Ref::This {
+        Pred::This
+    } else {
+        Pred::Is(what.clone())
+    };
+    TriggerPattern::Did {
+        action: Action::Regenerated,
+        who: Ref::each_player(),
+        what: Selector(vec![named]),
+    }
+}
+
+/// Who may pay what to call a delayed trigger off: once, any time they have priority before its event, a special action
+/// that does not use the stack (CR 116.2).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnlessPaid {
+    /// Who may pay, read as the trigger is set up.
+    pub who: Ref,
+    /// The mana.
+    pub cost: ManaCostX,
+}
+
 /// One instruction of a spell or ability. Optional fields have defaults: `who` is the
 /// controller, an `Amount` is one, `source` is the ability's source.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -851,6 +880,10 @@ pub enum Effect {
     Regenerate {
         /// The permanents given a regeneration shield.
         what: Ref,
+        /// What happens when one regenerates this way, by this shield and no other ("when it regenerates this way, put a
+        /// +1/+1 counter on it"): a delayed trigger, `Triggering` the permanent.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        then: Vec<Effect>,
     },
     /// Removes creatures from combat (CR 506.4): an attacker stops attacking, a blocker stops blocking; nothing else
     /// about them changes.
@@ -1238,7 +1271,8 @@ pub enum Effect {
         #[serde(rename = "as")]
         bind: String,
     },
-    /// The permanent spells `spell` names enter the battlefield with `count` additional +1/+1 counters on them as they
+    /// The permanent spells `spell` names enter the battlefield with `count` additional counters on them, +1/+1 ones unless
+    /// `counter` names another kind, as they
     /// resolve (CR 614.1c): "that creature enters with an additional +1/+1 counter on it" after a creature spell is cast.
     SpellEntersWith {
         /// The spells on the stack.
@@ -1246,6 +1280,12 @@ pub enum Effect {
         /// How many counters, worked out now.
         #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
         count: Amount,
+        /// The kind of counter ("enters with an additional loyalty counter on it").
+        #[serde(
+            default = "CounterKind::plus_one",
+            skip_serializing_if = "CounterKind::is_plus_one"
+        )]
+        counter: CounterKind,
     },
     /// Moves counters from one object onto another (CR 122.5); the first object gives up what it has, up to the count.
     /// When `from` names several objects ("from other permanents you control"), each gives up to the count in turn.
@@ -1567,12 +1607,22 @@ pub enum Effect {
         /// The creatures goaded.
         what: Ref,
     },
+    /// Ends the goading of creatures ("each creature you control is no longer goaded"): every effect that goaded them
+    /// stops for them, whoever goaded them; a permanent that says a creature is goaded goes on saying so.
+    EndGoad {
+        /// The creatures no longer goaded.
+        what: Ref,
+    },
     /// A creature fights another (CR 701.14): each deals damage equal to its power to the other.
     Fight {
         /// The creature that fights.
         what: Ref,
         /// The creature it fights.
         with: Ref,
+        /// The name the excess damage dealt to the creatures `with` names is kept under, for `Amount::Bound` in the steps
+        /// after it ("When excess damage is dealt to the creature an opponent controls this way").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        excess_as: Option<String>,
     },
     /// "Venture into the dungeon" (CR 701.49): the player enters the first room of a dungeon they choose, or moves one
     /// room down along an arrow; "venture into Undercity" (`undercity`) enters only Undercity.
@@ -1692,6 +1742,10 @@ pub enum Effect {
         /// Whether that player takes an extra turn after that turn (Emrakul, the Promised End).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         extra_turn: bool,
+        /// The spell or ability while whose resolution the control lasts, in place of the player's next turn ("You
+        /// control that player until ~ finishes resolving"); nothing happens when it names none.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        while_resolving: Option<Ref>,
     },
     /// The controller of the effect controls the players during each one's next combat phase (CR 722, 506.1): "You
     /// control target opponent during their next combat phase."
@@ -2451,6 +2505,22 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         about: Option<Ref>,
     },
+    /// Each player `who` names chooses one of the objects face down, in turn order from the active player, and the choices
+    /// are revealed together once all are made ("you and target opponent each secretly choose a creature that player
+    /// controls. Then those choices are revealed", CR 101.4). A player with nothing to choose from chooses nothing.
+    ChooseObjectsSecretly {
+        /// Who chooses.
+        #[serde(
+            default = "Ref::each_player",
+            skip_serializing_if = "Ref::is_each_player"
+        )]
+        who: Ref,
+        /// The objects chosen from; `Ref::Chooser` in it is the player who chooses.
+        from: Ref,
+        /// The name the chosen objects are bound to, each once.
+        #[serde(rename = "as")]
+        bind: String,
+    },
     /// Each player `who` names chooses a whole number from `min` up, the controller first and the others in turn order;
     /// secret numbers are chosen face down and revealed together ("each player secretly chooses a number 0 or greater").
     /// The highest number is remembered under `bind` (`Amount::ChosenAs`), the players who chose it are bound to
@@ -2836,7 +2906,7 @@ pub enum Effect {
     /// The source notes the type and amount of the mana spent to pay this activation cost, in place of what it noted
     /// before ("Note the type of mana spent to pay this activation cost"); `Produce::R112Noted` reads it.
     R112NoteManaSpent,
-    /// The source notes the word the resolution chose under this name ("Note a creature type that hasn't been noted for
+    /// The source notes the word or card name the resolution chose under this name ("Note a creature type that hasn't been noted for
     /// this Saga"): the notes stay with the permanent until it leaves (`ValueKind::R112CreatureTypeNotNoted` reads them).
     R112NoteChosen(String),
     /// Changes a rule of the game for a while.
@@ -2881,6 +2951,9 @@ pub enum Effect {
         /// control, ..."; CR 603.4): checked as it would trigger and as it resolves.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         intervening_if: Option<Condition>,
+        /// A price that calls it off, paid at any time before its event ("unless they pay {2} before that step").
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        unless_paid: Option<UnlessPaid>,
     },
     /// A reflexive triggered ability ("when you do", CR 603.12): when the step before it was carried out, a trigger with
     /// its own `targets` goes on the stack the next time a player would receive priority and runs `effects`; with no

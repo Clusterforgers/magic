@@ -1,0 +1,184 @@
+# Worked examples of the Comprehensive Rules, chapters 6 to 9, and what our engine makes of them.
+# The page of the rules could not be opened from this session: the rows are listed from knowledge of the rules, not counted in the text; a number may be off by a subrule and an example may be missing.
+rule	about	kind	expected	where	outcome
+601.2c	one card for two targets	play	one instance of "target" takes two different creatures; two instances may take one land creature	cr2_spells.play	as expected
+601.2h	cost locked before the sacrifice	play	the sacrificed cost reducer still lowered the price	cr2_spells.play	as expected
+601.3a	cast begun under Void Winnower	play	a spell with X may begin; an even total mana value on the stack is refused	cr2_spells.play	otherwise at first, mended: X is judged with the prohibition
+601.3b	flash that a choice decides	play	a bestow card may be cast at instant speed as an Aura, not as a creature	cr2_beside.play, cr2_spells.play	otherwise at first, mended: flash is asked about the spell each way makes
+601.3e	morph from the library's top	play	a noncreature card with morph may be cast face down as a creature spell	cr2_spells.play	as expected
+601.3e	adventure from the library's top	play	only the half that the permission fits may be cast	cr2_spells.play	as expected
+602.1a	cost before the colon	no game case			
+602.5c	limit copied with the ability	play	a once-a-turn limit counts for each object and ability apart	cr2_spells.play	as expected
+603.2c	one trigger for each land	play	a sweep of lands triggers once for each of them	cr2_spells.play	as expected
+603.4	intervening if, both times	play	life below 40 at the upkeep: no trigger; below 40 at resolution: no win	cr2_spells.play	as expected
+603.7a	delayed trigger set too late	play	the creature left before the effect resolved: the delayed trigger never happens	cr2_spells.play	as expected
+603.7a	untapped before the effect resolved	play	the delayed trigger waits for the next untapping	cr2_spells.play	as expected
+603.7c	end step finds changed object	play	the token is exiled though it is no creature then	cr2_spells.play	as expected
+603.7c	end step after a flicker	play	the permanent that left and came back is another one and stays	cr2_spells.play	as expected
+603.8	state trigger with empty hand	play	one trigger until it leaves the stack, then again	cr2_spells.play	as expected
+603.10a	dies together with its watcher	play	an artifact that dies with two creatures sees both	cr2_spells.play	as expected
+603.12	reflexive trigger after a sacrifice	play	the target is chosen after the sacrifice, its trigger is a second one	cr2_spells.play	as expected
+605.5a	mana trigger with a target	unit	an ability with a target is no mana ability and uses the stack		not played
+607.2d	linked choice is its own	play	a chosen color serves the linked ability only	cr2_spells.play	as expected
+607.3	linked ability gained from another	play	cards exiled by the first copy's ability only are found		otherwise; backlog line cr2a
+607.4	one choice, two linked abilities	play	both abilities of the permanent read the one chosen color	cr2_spells.play	as expected
+607.5	copy of a permanent with a choice	play	a copy that did not enter has no choice made	cr2_spells.play	as expected
+608.2b	only target gone: no life	play	the spell with one illegal target does nothing, no life is gained	cr2_spells.play	as expected
+608.2b	one of two targets changed	play	the legal target is destroyed, the one that turned black is not	cr2_spells.play	as expected
+608.2b	one land creature, two targets	play	legal for one instance is enough to be destroyed	cr2_spells.play	as expected
+608.2c	later text changes earlier text	play	a creature that can't be regenerated is destroyed through a shield	cr2_spells.play	as expected
+608.2c	countered spell elsewhere put	play	the countered spell is on top of the library, never in the graveyard	cr2_spells.play	otherwise at first, mended: a spell's own replacement comes first (614.15)
+608.2d	impossible choice not offered	play	without a creature only the loss of life is left	cr2_spells.play	as expected
+608.2h	amount read when it is applied	play	power is read once, at resolution, by last known information when gone	cr2_beside.play, cr2_spells.play	as expected
+609.3	discard two with one card	play	as much as possible: the one card is discarded	cr2_spells.play	as expected
+609.4	as though it had no defender	play	the leave to attack answers defender alone, not another restriction	cr2_spells.play	as expected
+609.4b	mana spent as any color	play	the type of the mana stays what it was	cr2_spells.play	as expected
+610.3a	exile until, source gone first	play	the source left before its trigger resolved: nothing is exiled	cr2_spells.play	as expected
+610.3b	token exiled until	play	the token does not come back	cr2_spells.play	as expected
+610.3c	returned under its owner's control	play	a stolen permanent comes back to its owner	cr2_spells.play	as expected
+611.2b	duration over before it starts	play	the source is gone or taken before resolution: control never changes	cr2_layers.play	as expected
+611.2c	set of white creatures locked	play	a creature that changes color later keeps the bonus, one that enters later has none	cr2_layers.play	as expected
+611.2c	damage prevented for all	play	a prevention effect of the turn counts for creatures that enter later	cr2_layers.play	otherwise at first, mended: a source that left is judged as last known
+611.3a	static ability never locked in	play	a creature that turns white or enters later is counted at once	cr2_layers.play	as expected
+611.3c	token enters already bigger	play	a counter-less 1/1 token under an anthem enters as 2/2	cr2_layers.play	as expected
+612.5	text boxes exchanged	play	each has the other's abilities, its own size and name	cr2_layers.play	as expected
+613.2	copy effect before others	play	a copy made of a changed creature takes the printed values	cr2_layers.play	as expected
+613.3	defining ability before other effects	play	a set value wins over a defining ability with a later timestamp	cr2_layers.play	as expected
+613.4	set, then modified	play	a base value set later leaves the counters and pumps	layers.play	shown by an older test
+613.4d	switched after a toughness bonus	play	1/3 with +0/+1 switched is 4/1, and +5/+0 later makes 4/6	cr2_layers.play	as expected
+613.4d	bonus ends before the switch	play	1/3 with +0/+1 switched is 3/1 again when the bonus ends	cr2_layers.play	as expected
+613.4d	switched twice	play	1/3 switched twice is 1/3	cr2_layers.play	as expected
+613.5	effects read anew at once	play	a black 2/2 that turns white is 3/3 under the anthem for white	cr2_layers.play (611.3a)	as expected
+613.6	one effect in two layers	play	size and color of one ability apply each in its layer	cr2_layers.play	as expected
+613.6	control taken, then haste	play	untap, control and haste of one spell go together	cr2_layers.play	as expected
+613.6	artifacts that became creatures stay	play	the set is kept for the size though the type effect began it	cr2_layers.play	as expected
+613.6	land that defines its size	play	the ability the animation gives defines the size in layer 7	cr2_layers.play	as expected
+613.6	ability lost in layer six	play	an effect begun in layer 4 goes on though its ability is gone	cr2_layers.play	as expected
+613.7	two flying effects by age	play	the newer of "gains" and "loses" flying wins	cr2_layers.play	as expected
+613.8a	dependency beats the timestamp	play	a land-type effect that takes another's ability applies first	cr2_layers.play	as expected
+613.8a	color given, then the anthem	play	a color change counts for an effect of a later layer	cr2_layers.play	as expected
+613.8b	dependency loop by timestamp	unit	a loop falls back to timestamps	cr2_layers.play	as expected
+614.5	two doublers, once each	play	two permanents that double damage make 2 into 8	cr2_replaced.play	as expected
+614.7	replacement of nothing	play	damage of 0 is no event to replace	cr2_rest.play	as expected
+614.12	abilities lost only in graveyard	play	a land of the graveyard without abilities there enters tapped by its own text	cr2_beside.play, cr2_replaced.play	otherwise at first, mended: an entering card has its printed abilities
+614.12	effect of the entering permanent	play	the permanent that makes others enter tapped enters untapped	cr2_beside.play, cr2_replaced.play	as expected
+614.12	chosen color of a copy	play	a copy of an "as enters" creature makes its own choice	cr2_beside.play, cr2_replaced.play	as expected
+614.12a	choice before it enters	play	the choice of an entering permanent is made before it is there	cr2_replaced.play (614.12)	as expected
+614.13a	sacrifice not of arrivals	play	two that enter together: neither may take the other for its cost of entering	cr2_replaced.play	as expected
+614.13b	one creature for two devours	play	a creature sacrificed for one devour is not there for the second	cr2_rest.play	as expected
+614.13c	copy that would devour	play	an entering copy asks by the abilities it will have	mp5_devour_champion.play	shown by an older test
+614.15	self-replacement goes first	play	the spell's own "instead" comes before other effects	cr2_beside.play, cr2_replaced.play	as expected
+615.5	prevented, then what follows	play	the additional effect happens after the damage prevented	cr2_replaced.play	otherwise at first, mended: the amount of the cause reaches the reflexive trigger
+615.7	shield divided by its player	play	the player chooses from which source the shield takes	cr2_rest.play	as expected
+615.12	damage can't be prevented	play	the damage is dealt, the shield's other part happens	cr2_replaced.play	as expected
+616.1	two exiles or shuffles	play	the owner or controller of the card chooses which applies	mp3_replaced.play	shown by an older test
+616.1	copy effect goes before others	play	a creature under Essence of the Wild enters as that copy, without its own words	mp3_replaced.play	shown by an older test
+616.1f	control, copy, then the rest	play	the later replacement is found on the event already changed	cr2_replaced.play (616.1c, 616.1d)	as expected
+616.2	life to cards to graveyard	play	the draw made by one replacement is replaced by the next	cr2_replaced.play	as expected
+701.8b	zero toughness is no destruction	play	regeneration and indestructible save nothing at toughness 0	cr2_keywords.play	as expected
+701.10d	life doubled is a gain	play	doubling a life total gains what is missing	cr2_keywords.play	as expected
+701.12b	exchange not possible	play	one of the two gone: no exchange at all	cr2_keywords.play	as expected
+701.12c	life totals exchanged	play	gain and loss happen, each may be replaced	mp3_replaced.play	shown by an older test
+701.12d	own permanents exchanged	play	two of one controller: nothing changes	cr2_keywords.play	as expected
+701.15b	goaded by several players	play	the creature attacks someone who did not goad it, if it can	cr2_rest.play	as expected
+701.19b	shield used once	play	the shield saves once, taps and takes the creature out of combat	indestructible_regeneration.play	shown by an older test
+701.20b	revealed card stays	no game case			
+701.21a	sacrifice of another's permanent	play	a player can't sacrifice what another controls	mp3_delayed.play	shown by an older test
+701.22d	scry with an empty library	play	scry 1 of a library of one asks, of an empty one nothing happens	cr2_rest.play	as expected
+701.23b	failing to find is allowed	play	a card with a quality need not be found; "a card" must be found	cr2_rest.play	as expected
+701.23c	name searched in three zones	play	all with the name may be taken, the hidden ones need not	cr2_keywords.play	as expected
+701.24a	shuffle of an empty set	play	the library is shuffled though no card is put into it	cr2_keywords.play	as expected
+701.27c	transform of a one-faced card	play	nothing happens	cr2_rest.play	as expected
+701.34a	proliferate every kind	play	each kind there gets one more, on permanents and players	counters.play	shown by an older test
+701.36a	populate copies the token	play	the new token is as the first was made, not as it is changed now	cr2_keywords.play	as expected
+701.38d	several votes of one player	play	the votes are made at one time	game/w17c_vote_again.rs	shown by an older test
+701.40g	manifested sorcery stays down	play	an effect that turns it up reveals it only	mp6_facedown.play	shown by an older test
+701.42c	meld with a copy	play	a token copy does not meld	mp6_rarer_keywords.play	shown by an older test
+702.2c	deathtouch and trample	play	one damage is lethal, the rest goes on	cr2_rest.play	as expected
+702.9b	flying and reach	unit	only flying or reach blocks flying	combat/evasion.rs	shown by an older test
+702.11d	hexproof from a color	play	a spell of the color does not target, another does	keywords/hexproof.rs	shown by an older test
+702.16e	protection takes four things	play	damage, Auras, blocks and targets of the quality	keywords/protection.rs	shown by an older test
+702.16p	Aura that gives protection	play	the Aura that says so stays attached	cr2_keywords.play	as expected
+702.19b	trample over two blockers	play	a blocker of two attackers: damage of the other attacker counts	cr2_beside.play, cr2_keywords.play	otherwise at first, mended: damage other attackers assign counts
+702.19b	trample against protection	play	lethal damage is assigned though it will be prevented	cr2_beside.play, cr2_keywords.play	as expected
+702.19b	trample against damage marked	play	damage marked before lowers what is lethal	cr2_beside.play, cr2_keywords.play	as expected
+702.19e	trample over planeswalkers	play	what is above the loyalty goes to the controller	keywords/trample_over_planeswalkers.rs	shown by an older test
+702.22	band that shares damage	play	the attacker's side divides damage of the blocker	mp5_evergreen.play	shown by an older test
+702.26e	phased out, triggers and durations	play	an effect "until" of a phased permanent goes on; no leaving trigger	cr2_keywords.play	otherwise at first, mended: targets of a kicker are asked only when kicked
+702.26h	indirectly phased Aura	play	the Aura phases in with its creature	objects/w10b_phasing.rs	shown by an older test
+702.29	cycling from a changed hand	no game case			
+702.33c	multikicker counted	play	each payment counts one	mp3_divided.play	shown by an older test
+702.34a	flashback exiles from everywhere	play	a countered spell with flashback is exiled	cr2_rest.play	as expected
+702.35c	madness card cast or not	play	cast from exile, else into the graveyard	mp4_choices.play	shown by an older test
+702.37c	morph as a 2/2 spell	play	a face-down spell is a 2/2 creature without a name	mp4_names.play	shown by an older test
+702.40a	storm counts earlier spells	play	copies for each spell before, copies count not	cr2_rest.play	as expected
+702.47	splice onto its own	play	text is added, cost is added, the card stays in the hand	mp5_additional_costs.play	shown by an older test
+702.51a	convoke after the total	play	tapped creatures pay color or generic of the locked total	mp5_evoke_costs.play	shown by an older test
+702.60	ripple of ripple	play	a found spell ripples again	cr2_keywords.play	as expected
+702.75	hideaway and two permanents	play	each finds only its own card	mp5_hand_top.play	shown by an older test
+702.79	persist against a counter	play	a creature that died with -1/-1 does not come back	cr2_rest.play	as expected
+702.82c	devour counts what it ate	play	"creatures it devoured" is read later	mp5_devour_champion.play	shown by an older test
+702.85	cascade into a split card	play	the mana value of both halves decides	cr2_rest.play	as expected
+702.89	umbra armor of two Auras	play	its controller chooses one Aura to destroy	cr2_keywords.play	as expected
+702.90	infect and a planeswalker	play	loyalty goes, no counters come	cr2_keywords.play	as expected
+702.96	overload hits hexproof	play	no target, each opponent's creature	cr2_rest.play	as expected
+702.102	fused spell is both halves	play	one spell, its mana value is the sum	cr2_keywords.play	as expected
+702.103	bestowed, target gone	play	the Aura spell becomes a creature and enters	cr2_rest.play	as expected
+702.110	exploit that eats itself	play	the exploit trigger still happens	cr2_keywords.play	as expected
+702.140	mutate with target gone	play	it enters as a creature on its own	cr2_rest.play	as expected
+702.140	mutated permanent leaves	play	all cards go to the same zone, one death	cr2_rest.play	as expected
+704.3	actions together, then triggers	play	creature and player are checked as one event	cr2_state.play	as expected
+704.5f	toughness zero and lethal damage	play	both apply, it is put into the graveyard once	cr2_state.play (704.5)	as expected
+704.7	one replacement for two losses	play	life 0 and an empty draw: one Mirror saves from both	cr2_state.play	otherwise at first, mended: failed draws count for one check
+704.8	counters go and undying looks back	play	undying sees the +1/+1 counter that was there as it died	cr2_state.play	as expected
+706.2	modified die result	play	the result is the natural roll with its modifiers	mp4_chance.play	shown by an older test
+707.2	copy of an animated artifact	play	the copy is the artifact, not the creature	cr2_copies.play	as expected
+707.2	copy of a face-down creature	play	a 2/2 without name; face up it stays that copy	cr2_copies.play	as expected
+707.2c	static copy values locked	play	a later change of the original does not reach the copy		not played
+707.3	copy of a changed copy	play	the exceptions of the first copy go on to the second	cr2_copies.play	as expected
+707.4	becoming a copy keeps effects	play	a pump until end of turn stays on the new shape	cr2_copies.play	as expected
+707.5	copy enters by copied words	play	"enters tapped" and "as enters" of the original count	cr2_copies.play	as expected
+707.6	choices are not copied	play	a copy asks for its own color	cr2_replaced.play (614.12)	as expected
+707.8	copy of a two-faced card	play	the copy of a token of one face can't transform when the card can't	copies.rs	shown by an older test
+707.9b	exception is copiable	play	size exceptions reach a copy of the copy	cr2_rest.play	as expected
+707.9d	exception drops defining ability	play	a set size leaves out the ability that defines size	cr2_copies.play	as expected
+707.10	copy keeps X and kicker	play	decisions of the spell are copied, costs are not paid again	cr2_copies.play	as expected
+707.10	copy of a sacrifice spell	play	the copy reads the same sacrificed creature	cr2_copies.play	as expected
+707.10c	new targets, or the old	play	an illegal old target may stay	cr2_copies.play	as expected
+707.12	cast copy triggers casts	play	a cast copy counts as cast, a made one not	cr2_copies.play	as expected
+708.2	face-down values	play	no name, colors, cost; an effect that sets size still applies	cr2_copies.play (707.2)	as expected
+708.8	turned up is no entering	play	no enters trigger happens	cr2_rest.play	as expected
+708.9	face-down leaves and is shown	play	the card is revealed	cr2_more.play, cr2_rest.play	as expected
+709.4	split card in the hand	play	both names and colors, one mana value of both	cr2_rest.play	as expected
+710.1c	flipped permanent copied	play	the copy has the unflipped values and may flip by itself	cr2_beside.play, cr2_copies.play	otherwise at first, mended: the copy is the whole flip card
+711.4	level up in ranges	play	size and abilities by counters	mp5_cipher_soulbond.play	shown by an older test
+712.8	back face mana value	play	the mana value of the front counts	abilities/saga_transform.rs	shown by an older test
+715.3	adventurer elsewhere	play	only normal characteristics in every zone but the stack	clread13_causes.play	shown by an older test
+723.5	controlled player pays with own	play	the player controlled spends their own mana and cards	cr2_more.play, cr2_rest.play	as expected
+732.2	shortcut of a loop	no game case			
+732.4	mandatory loop is a draw	play	no player can stop: a draw	fuzz_mz/smoke.rs	shown by an older test
+733.1	illegal cast taken back	no game case			
+800.4a	Aura of a leaver	play	the Aura leaves, the creature goes home	cr2_leavers.play	as expected
+800.4a	spell's control of a leaver	play	the effect that gave control ends	cr2_leavers.play	as expected
+800.4a	Bribery's creature	play	the creature's only other controller is gone: exiled	cr2_leavers.play	as expected
+800.4a	a thief's thief leaves	play	the control before it is back	cr2_leavers.play	as expected
+800.4c	trigger for a gone controller	play	the trigger is not put on the stack	cr2_leavers.play	as expected
+801.2	range of influence	other format			
+801.5	range and targets	other format			
+801.10	range and replacement	other format			
+802.2a	defending player of several	play	"defending player" is the one that creature attacks	cr2_leavers.play	as expected
+802.4	blocks for each defender	play	each defender blocks what attacks them	cr2_rest.play	as expected
+805.4	team's triggers together	play	a teammate's upkeep triggers go on the stack in the shared step		not played
+807	grand melee	other format			
+809	emperor	other format			
+810.8a	one loses, both lose	play	a player who can't lose holds the team	game/tm1_teams.rs	shown by an older test
+810.9a	team damage and life	play	damage to one changes the shared total	game/tm1_teams.rs	shown by an older test
+810.9c	life total set or exchanged	play	the change is worked out on the team's total	game/tm1_teams.rs	shown by an older test
+810.10a	team poison	play	fifteen counters together lose	game/tm1_teams.rs	shown by an older test
+901	planechase	other format			
+903.4	identity of a rules text	unit	colors of mana symbols in the text count	format/commander.rs	shown by an older test
+903.4	identity of reminder text	unit	reminder text does not count	format/commander.rs	shown by an older test
+903.8	tax for each cast	play	two more for each cast from the command zone	commander.play	shown by an older test
+903.9a	commander found in a graveyard	play	its owner may put it into the command zone	commander.play	shown by an older test
+903.10a	damage of a copied commander	play	21 of one commander; a copy of it does not count	game/commander_objects.rs	shown by an older test
+904	archenemy	other format			

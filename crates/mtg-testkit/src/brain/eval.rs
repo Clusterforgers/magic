@@ -391,7 +391,7 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     let mut sources = 0;
     for body in bodies.iter().filter(|body| body.controller == player) {
         terms.board += permanent_value(body) + engine_value(seen, body, bodies);
-        if body.is_land() || body.makes_mana {
+        if body.source {
             sources += 1;
         }
         if body.is_creature() && !body.keys.defender && !body.cant_attack {
@@ -529,6 +529,7 @@ mod tests {
             mana_value: 2,
             rules: 0,
             makes_mana: false,
+            source: false,
             aura: false,
             loyalty: 0,
             keys,

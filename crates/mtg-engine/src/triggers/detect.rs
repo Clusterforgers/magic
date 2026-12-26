@@ -13,7 +13,7 @@ use mtg_cards::mana_trigger::mp3_mana_trigger as mana_trigger;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::{CounterKind, DayNight, TallyEvent};
-use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 mod by_hand;
 mod did;
@@ -33,7 +33,7 @@ use crate::combat::{AttackTarget, DamageForm, DamageTarget};
 use crate::counters::CountersChanged;
 use crate::events::{Event, ResolutionOutcome, ZoneCause};
 use crate::library::Surveilled;
-use crate::object::{GameObject, ObjectKind, ObjectRef};
+use crate::object::{GameObject, ObjectKind, ObjectRef, PermanentState};
 use crate::r60310_granter::r60310_kept;
 use crate::replace::in_combat_damage;
 use crate::resolve::{Scope, zone_kind};
@@ -65,6 +65,8 @@ pub(super) enum Happened {
     },
     /// A player lost the game (CR 104.3).
     R1043Lost { player: PlayerId },
+    /// The card of a permanent that left the battlefield arrived in the zone it went to.
+    Arrived { object: ObjectId, to: Zone },
     /// An object moved between zones.
     Moved {
         object: ObjectId,
@@ -74,6 +76,9 @@ pub(super) enum Happened {
     },
     /// A token was created, the `nth` of its controller's turn: it enters the battlefield from no zone.
     Created { object: ObjectId, nth: u32 },
+    /// A creature an effect has just put onto the battlefield joined the attack in the step after its move: it entered
+    /// attacking (CR 508.4).
+    Clread25EnteredAttacking { object: ObjectId },
     /// A creature was declared as an attacker, the `nth` time this turn for it.
     Attacked {
         attacker: ObjectId,
@@ -242,6 +247,11 @@ pub(super) enum Happened {
     R5502AttackedAtOrWalkers {
         attackers: Vec<ObjectId>,
         at: PlayerId,
+    },
+    /// Attackers were declared together at one planeswalker, once for each planeswalker.
+    Clread17AttackedWalker {
+        attackers: Vec<ObjectId>,
+        controller: PlayerId,
     },
     /// An Aura, Equipment or Fortification became attached to a permanent.
     Attached { attachment: ObjectId, to: ObjectId },
@@ -648,6 +658,49 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
     })
 }
 
+/// The card of a permanent that moved, as it arrives in the zone it went to: each card of a merged or melded one (CR
+/// 713.8, 730.3).
+fn arrived(pre: &GameState, post: &GameState, moved: &Happened) -> Vec<Happened> {
+    let Happened::Moved {
+        object,
+        from: Zone::Battlefield,
+        to,
+        ..
+    } = *moved
+    else {
+        return Vec::new();
+    };
+    if to == Zone::Battlefield {
+        return Vec::new();
+    }
+    let others = pre
+        .object(object)
+        .map_or_else(Vec::new, crate::merged::cards_apart)
+        .into_iter()
+        .filter(|card| post.object(*card).is_some_and(|card| card.zone() == to));
+    std::iter::once(object)
+        .chain(others)
+        .map(|object| Happened::Arrived { object, to })
+        .collect()
+}
+
+/// Whether the pattern is of cards put into a zone from anywhere ("whenever a land card is put into your graveyard from
+/// anywhere"): that is no ability of what leaves the battlefield (CR 603.6c), so the card is judged as it lies in that
+/// zone, by the abilities there are once it does. A pattern that names an object ("~", "that creature") follows it from
+/// where it was.
+fn of_arrivals(pattern: &TriggerPattern) -> bool {
+    let TriggerPattern::ZoneChange {
+        what,
+        from: None,
+        to: Some(to),
+    } = pattern
+    else {
+        return false;
+    };
+    *to != ZoneKind::Battlefield
+        && !(what.0.iter()).any(|pred| matches!(pred, Pred::This | Pred::Is(_)))
+}
+
 /// What happened in `events`, in order. `pre` is the state before them and `post` the state after.
 /// Each attacker with the player it attacks, or the controller of the planeswalker it attacks (CR 508.3a).
 fn c10_pa_attacked_players(
@@ -682,7 +735,11 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
     for (at, event) in events.iter().enumerate() {
         let start = found.len();
         let look = Look::at(pre, post, events, at);
-        found.extend(moved(pre, event, post));
+        let moved = moved(pre, event, post);
+        if let Some(moved) = &moved {
+            found.extend(arrived(pre, post, moved));
+        }
+        found.extend(moved);
         found.extend(dk1c5_happened(pre, post, look.earlier, event));
         found.extend(dk26_unattached(pre, event));
         found.extend(r288_final_chapter::r288_happened(pre, event, post));
@@ -701,6 +758,15 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 object: token.object,
                 nth: ordinal(post, look.later, token.controller, Tally::Tokens),
             }),
+            // One that entered in this very batch is seen in the attack by its move or its creation.
+            Event::JoinedAttack { object, .. }
+                if post.object(*object).is_some_and(|joined| {
+                    post.object_tallied(joined.reference(), None, Tally::Entered) > 0
+                        && !super::clread25_enters_attacking::entered(events, *object)
+                }) =>
+            {
+                found.push(Happened::Clread25EnteredAttacking { object: *object });
+            }
             Event::AttackersDeclared { attackers, .. } => {
                 found.extend(attackers.iter().map(|(attacker, at)| Happened::Attacked {
                     attacker: *attacker,
@@ -761,6 +827,7 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                     });
                 }
                 found.extend(r5502_at_or_walkers(post, attackers));
+                found.extend(clread17_at_walkers(post, attackers));
             }
             Event::SpellCast {
                 player,
@@ -1735,6 +1802,8 @@ fn about_players_and_permanents(
 struct Used<'a> {
     limits: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     delayed: BTreeSet<DelayedId>,
+    /// The regeneration shields the batch used up.
+    shields: BTreeSet<EffectId>,
     /// The spell or ability that caused the batch, for `TriggerPattern::Caused`.
     caused: Option<super::CausedBy>,
     /// The state after the batch, in which the "if" of a trigger on an activation is judged.
@@ -1749,6 +1818,34 @@ fn cause(state: &GameState, subjects: Vec<Target>) -> Cause {
 /// `cause` with `other`, an object the event is not about, as it is in `state`: its controller is known once it is gone.
 fn seen_too(mut cause: Cause, state: &GameState, other: ObjectRef) -> Cause {
     cause.snapshots.extend(snapshot(state, other.id));
+    cause
+}
+
+/// The cause of a trigger on `entered` entering the battlefield from the zone `from`: that of an Aura or an Equipment goes
+/// against what it entered attached to, whatever it is moved to later. It names the player who put it there when that is
+/// not its controller.
+fn entered_by(
+    mut cause: Cause,
+    scope: &Scope<'_>,
+    what: &Selector,
+    entered: ObjectRef,
+    from: Zone,
+) -> Cause {
+    let state = scope.state;
+    let Some(object) = state.object(entered.id) else {
+        return cause;
+    };
+    let host = (object.permanent().and_then(PermanentState::attached_to))
+        .filter(|_| mtg_cards::binds::enters_attached(what));
+    let host = host.and_then(|host| state.object(host.id));
+    if let Some(host) = host {
+        cause.against = Some(Target::Object(host.reference()));
+        cause.snapshots.extend(snapshot(state, host.id()));
+    }
+    let controller = controller_of_object(state, object);
+    let causer = scope.caused.map(|caused| caused.player);
+    let putter = crate::replace::putter(causer, from, controller);
+    cause.r115_causer = Some(putter).filter(|putter| *putter != controller);
     cause
 }
 
@@ -1863,11 +1960,34 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             let named = |kind: &Option<ZoneKind>, zone: Zone| {
                 kind.is_none_or(|kind| zone_kind(zone) == kind)
             };
+            // `Happened::Arrived` tells the ability of the cards a permanent becomes.
+            if *from == Zone::Battlefield && of_arrivals(pattern) {
+                return None;
+            }
             let reference = object(*moved)?;
             (named(left, *from) && named(entered, *to) && scope.selects(what, reference).ok()?)
                 .then(|| {
-                    cle2_with_attached(cause(state, vec![Target::Object(reference)]), state, what)
+                    let cause = cause(state, vec![Target::Object(reference)]);
+                    let cause = cle2_with_attached(cause, state, what);
+                    if *to == Zone::Battlefield {
+                        entered_by(cause, scope, what, reference, *from)
+                    } else {
+                        cause
+                    }
                 })
+        }
+        (
+            TriggerPattern::ZoneChange { what, to, .. },
+            Happened::Arrived {
+                object: card,
+                to: zone,
+            },
+        ) => {
+            let reference = object(*card)?;
+            (of_arrivals(pattern)
+                && *to == Some(zone_kind(*zone))
+                && scope.selects(what, reference).ok()?)
+            .then(|| cause(state, vec![Target::Object(reference)]))
         }
         // A resolved spell moves with no cause; a countered one with `Countered`.
         (
@@ -1928,6 +2048,18 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             (entered.is_none_or(|kind| kind == ZoneKind::Battlefield)
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))
+        }
+        (
+            TriggerPattern::ZoneChange {
+                what,
+                from: None,
+                to: Some(ZoneKind::Battlefield),
+            },
+            Happened::Clread25EnteredAttacking { object: joined },
+        ) if super::clread25_enters_attacking::asks(what) => {
+            let reference = object(*joined)?;
+            (scope.selects(what, reference).ok()?)
+                .then(|| cause(state, vec![Target::Object(reference)]))
         }
         (TriggerPattern::Attacks { what }, Happened::Attacked { attacker, at, .. }) => {
             let reference = object(*attacker)?;
@@ -2836,19 +2968,8 @@ fn matching_permanents(
                 && picks(&Selector::this(), on)?)
             .then(|| counted(state, vec![Target::Object(on)], happened.amount()))
         }
-        (TriggerPattern::Blocks { what, blocking }, Happened::Blocked { blocker, attacker })
-            if blocking.is_empty() =>
-        {
-            let (blocker, attacker) = (object(*blocker)?, object(*attacker)?);
-            picks(what, blocker)?.then(|| Cause {
-                source: Some(blocker),
-                against: Some(Target::Object(attacker)),
-                ..seen_too(cause(state, vec![Target::Object(blocker)]), state, attacker)
-            })
-        }
-        (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers })
-            if !blocking.is_empty() =>
-        {
+        // Once for each blocker, however many attackers it blocks (CR 509.3a).
+        (TriggerPattern::Blocks { what, blocking }, Happened::Blocking { blocker, attackers }) => {
             let blocker = object(*blocker)?;
             if !picks(what, blocker)? {
                 return None;
@@ -2925,6 +3046,30 @@ fn matching_permanents(
             (picked.len() >= usize::try_from(*at_least).unwrap_or(usize::MAX)).then(|| {
                 let count = u32::try_from(picked.len()).unwrap_or(u32::MAX);
                 counted(state, picked, count)
+            })
+        }
+        (
+            TriggerPattern::Clread17GroupAttacksWalker { what, of },
+            Happened::Clread17AttackedWalker {
+                attackers,
+                controller,
+            },
+        ) => {
+            if !scope.players(of).ok()?.contains(controller) {
+                return None;
+            }
+            let mut picked = Vec::new();
+            for attacker in attackers {
+                if let Some(attacker) = object(*attacker)
+                    && picks(what, attacker)?
+                {
+                    picked.push(Target::Object(attacker));
+                }
+            }
+            let count = u32::try_from(picked.len()).unwrap_or(u32::MAX);
+            (!picked.is_empty()).then(|| Cause {
+                against: Some(Target::Player(*controller)),
+                ..counted(state, picked, count)
             })
         }
         (
@@ -3116,9 +3261,9 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
     match (pattern, happened) {
         // A batch among the patterns waits for the events together, the others for each event alone.
         (TriggerPattern::AnyOf(inner), _)
-            if inner
-                .iter()
-                .any(|member| matches!(member, TriggerPattern::Batch(_))) =>
+            if inner.iter().any(|member| {
+                matches!(member, TriggerPattern::Batch(_)) || of_each_source(member)
+            }) =>
         {
             inner
                 .iter()
@@ -3138,6 +3283,10 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
         (TriggerPattern::Batch(inner), Happened::Batch(members)) => {
             batch_causes(inner, members.iter(), scope)
         }
+        (one, Happened::Batch(members)) if of_each_source(one) => {
+            source_causes(one, members, scope)
+        }
+        (one, Happened::Damaged { .. }) if of_each_source(one) => Vec::new(),
         // The first damage of a turn to an object is the batch that holds the first event to it.
         (TriggerPattern::Nth { event, nth: 1 }, Happened::Batch(members))
             if matches!(&**event, TriggerPattern::Batch(inner)
@@ -3297,6 +3446,36 @@ fn about_targets(pattern: &TriggerPattern) -> bool {
         TriggerPattern::AnyOf(patterns) => patterns.iter().all(about_targets),
         _ => false,
     }
+}
+
+/// Whether the pattern is of a source that deals damage, whatever it deals it to: the damage one source deals at once is
+/// one event, however many players and permanents it is dealt to (CR 603.2c; the Blaze Commando and Tamanoa rulings). A
+/// pattern that names what is dealt the damage is an event of each of those.
+const fn of_each_source(pattern: &TriggerPattern) -> bool {
+    matches!(pattern, TriggerPattern::DealsDamage { to: None, .. })
+}
+
+/// The causes of a pattern `of_each_source` in the events of a batch: one for each source, its amount the damage in all.
+fn source_causes(pattern: &TriggerPattern, members: &[Happened], scope: &Scope<'_>) -> Vec<Cause> {
+    let mut sources: Vec<ObjectId> = Vec::new();
+    for member in members {
+        if let Happened::Damaged { source, .. } = member
+            && !sources.contains(source)
+        {
+            sources.push(*source);
+        }
+    }
+    let of = |one: ObjectId| {
+        let dealt = members.iter().filter(
+            move |member| matches!(member, Happened::Damaged { source, .. } if *source == one),
+        );
+        batch_causes(pattern, dealt, scope)
+    };
+    let mut found: Vec<Cause> = sources.into_iter().flat_map(of).collect();
+    for cause in &mut found {
+        cause.source = cause.dealers.first().copied();
+    }
+    found
 }
 
 /// The causes of the `members` of a batch that `inner` finds: one for each spell or ability that targets, else one for each
@@ -3771,6 +3950,9 @@ fn delayed(
     for waiting in post.delayed() {
         if used.delayed.contains(&waiting.id())
             || waiting.lapsed(post)
+            || waiting
+                .shield
+                .is_some_and(|shield| !used.shields.contains(&shield))
             || crate::mana_bonus::mp3_delayed_mana(waiting)
         {
             continue;
@@ -3866,6 +4048,13 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
     let mut used = Used {
         caused: super::cause_of(pre, events, post),
         after: Some(post),
+        shields: events
+            .iter()
+            .filter_map(|event| match event {
+                Event::Regenerated { shield, .. } => *shield,
+                _ => None,
+            })
+            .collect(),
         ..Used::default()
     };
     match super::counter_putters::by_putter(used.caused, events) {
@@ -3945,6 +4134,35 @@ fn r5502_at_or_walkers(post: &GameState, attackers: &[(ObjectId, AttackTarget)])
         .map(|(at, attackers)| Happened::R5502AttackedAtOrWalkers { attackers, at })
         .collect()
 }
+
+/// The attackers of each planeswalker, in the order the planeswalkers are first attacked (CR 508.1b); a battle is none.
+fn clread17_at_walkers(post: &GameState, attackers: &[(ObjectId, AttackTarget)]) -> Vec<Happened> {
+    let mut groups: Vec<(ObjectId, Vec<ObjectId>)> = Vec::new();
+    for (attacker, to) in attackers {
+        let AttackTarget::Planeswalker(walker) = to else {
+            continue;
+        };
+        if crate::battle::is_battle(post, *walker) {
+            continue;
+        }
+        match groups.iter_mut().find(|(held, _)| held == walker) {
+            Some((_, group)) => group.push(*attacker),
+            None => groups.push((*walker, vec![*attacker])),
+        }
+    }
+    groups
+        .into_iter()
+        .filter_map(|(walker, attackers)| {
+            let controller =
+                crate::combat::defending_player(post, AttackTarget::Planeswalker(walker))?;
+            Some(Happened::Clread17AttackedWalker {
+                attackers,
+                controller,
+            })
+        })
+        .collect()
+}
+
 /// "Whenever you face a dilemma": the dilemma of a player the pattern names.
 fn r116_dilemma_matching(
     pattern: &TriggerPattern,
@@ -4750,6 +4968,7 @@ mod tests {
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
                     from: ZoneKind::Battlefield,
+                    uncopiable: false,
                     targets: vec![TargetSpec {
                         what: Targetable::AnyTarget,
                         bounds: Bounds::default(),
@@ -4916,6 +5135,7 @@ mod tests {
             intervening_if: None,
             kept: None,
             origin: AbilitySource::default(),
+            shield: None,
         }))
     }
 

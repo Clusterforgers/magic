@@ -3,6 +3,7 @@
 //! you control of that type." The steps after the choice are written with a color in the type's place, an adjective of the
 //! same nouns, and every noun of that color is said "of the chosen type" or "of that type" instead.
 
+use crate::seek::Seek as _;
 use mtg_core::color::Color;
 use serde_json::{Value, json};
 
@@ -88,7 +89,7 @@ fn phrases(noun: &str, owner: &str, not: bool) -> Vec<String> {
 /// The text with every noun of the color said of the type instead; nothing when the color stands anywhere else.
 fn of_the_type(text: &str, color: &str) -> Vec<String> {
     let lower = text.to_lowercase();
-    let Some(at) = lower.find(&format!("{color} ")) else {
+    let Some(at) = lower.place_of(&format!("{color} ")) else {
         return if lower.contains(color) {
             Vec::new()
         } else {
@@ -171,7 +172,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             for text in written_variants(&any) {
                 if text.matches("hoose a creature type.").count() == 1 {
                     let words = format!("hoose a creature type other than {but}.");
-                    found.push(text.replacen("hoose a creature type.", &words, 1));
+                    found.push(text.swap_once("hoose a creature type.", &words));
                 }
             }
         }
@@ -251,7 +252,7 @@ fn of_steps(ability: &Ability, rest: &[Effect], name: &str) -> Vec<String> {
     // "Destroy all creatures of the creature type of your choice.": a type named once needs no sentence of its own.
     if named == 1 {
         for body in &bodies {
-            let whole = body.replacen(" the chosen type", " the creature type of your choice", 1);
+            let whole = body.swap_once(" the chosen type", " the creature type of your choice");
             if whole != *body {
                 found.extend(with_effects(ability, lowered(&whole).trim_end_matches('.')));
             }

@@ -12,13 +12,14 @@ use crate::resolve::{Cx, ResolveError, Run};
 /// the effect or by the player `by` names; `player_control` starts it with that player's next turn. Nothing happens
 /// when `by` names no player still in the game.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let (who, by, extra_turn, combat) = match effect {
+    let (who, by, extra_turn, combat, spell) = match effect {
         Effect::ControlPlayer {
             who,
             by,
             extra_turn,
-        } => (who, by, extra_turn, false),
-        Effect::R6701ControlCombat { who } => (who, &Ref::You, &false, true),
+            while_resolving,
+        } => (who, by, extra_turn, false, while_resolving.as_ref()),
+        Effect::R6701ControlCombat { who } => (who, &Ref::You, &false, true, None),
         _ => return Err(wrong_effect("ControlPlayer")),
     };
     let state = cx.state();
@@ -35,6 +36,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             None => return Ok(Run::events(Vec::new())),
         }
     };
+    // "If the chosen card is cast as a spell": nothing is controlled when it was not.
+    let while_resolving = match spell {
+        None => None,
+        Some(spell) => match cx.scope.objects(spell)?.first() {
+            Some(object) => Some(object.id),
+            None => return Ok(Run::events(Vec::new())),
+        },
+    };
     Ok(Run::events(
         cx.scope
             .players(who)?
@@ -45,6 +54,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 by,
                 extra_turn: *extra_turn,
                 combat,
+                while_resolving,
             })
             .collect(),
     ))
@@ -96,6 +106,7 @@ mod tests {
                     by,
                     extra_turn,
                     combat: false,
+                    while_resolving: None,
                 } => {
                     assert_eq!(*by, ME);
                     (player.0, *extra_turn)

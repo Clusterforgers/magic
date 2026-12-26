@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 use mtg_core::ids::EffectId;
 
 use crate::events::Event;
+use crate::rules::Rule;
 use crate::state::GameState;
 use crate::triggers::DelayedId;
 
@@ -31,11 +32,21 @@ impl FreshIds {
     /// The event with its ids renamed, when it names one to rename; `None` when it stays as it is.
     pub(crate) fn renamed(&mut self, state: &GameState, event: &Event) -> Option<Event> {
         match event {
-            Event::DelayedTriggerCreated(created) if created.id.0 < state.next_delayed => {
-                let fresh = DelayedId(state.next_delayed);
-                self.delayed.insert(created.id, fresh);
+            Event::DelayedTriggerCreated(created)
+                if created.id.0 < state.next_delayed
+                    || created
+                        .shield
+                        .is_some_and(|id| self.effects.contains_key(&id)) =>
+            {
                 let mut created = created.clone();
-                created.id = fresh;
+                if created.id.0 < state.next_delayed {
+                    let fresh = DelayedId(state.next_delayed);
+                    self.delayed.insert(created.id, fresh);
+                    created.id = fresh;
+                }
+                created.shield = created
+                    .shield
+                    .map(|id| self.effects.get(&id).copied().unwrap_or(id));
                 Some(Event::DelayedTriggerCreated(created))
             }
             Event::AbilityTriggered(triggered) => {
@@ -61,9 +72,16 @@ impl FreshIds {
                 effect.timestamp = effect.timestamp.max(state.next_timestamp);
                 Some(Event::EffectCreated { effect })
             }
-            Event::RuleCreated { effect } if taken(state, effect.id) => {
+            Event::RuleCreated { effect }
+                if taken(state, effect.id) || self.calls_off_renamed(&effect.rule) =>
+            {
                 let mut effect = effect.clone();
-                effect.id = self.fresh_effect(state, effect.id);
+                if taken(state, effect.id) {
+                    effect.id = self.fresh_effect(state, effect.id);
+                }
+                if let Rule::PayToCallOff { trigger, .. } = &mut effect.rule {
+                    *trigger = self.delayed_of(Some(*trigger)).unwrap_or(*trigger);
+                }
                 Some(Event::RuleCreated { effect })
             }
             Event::EffectExpired { id } => Some(Event::EffectExpired {
@@ -78,6 +96,11 @@ impl FreshIds {
             }),
             _ => None,
         }
+    }
+
+    /// Whether `rule` calls off a delayed trigger that was renamed.
+    fn calls_off_renamed(&self, rule: &Rule) -> bool {
+        matches!(rule, Rule::PayToCallOff { trigger, .. } if self.delayed.contains_key(trigger))
     }
 
     /// The new id of a renamed delayed trigger.

@@ -13,7 +13,7 @@ use mtg_engine::state::Stage;
 use mtg_engine::{Answer, Checkpoint, Decision, Engine, EngineError, Event, GameState, replay};
 use mtg_protocol::{
     DecidingView, DecisionId, ErrorCode, FullControlMode, LogWindow, ProtocolError, SNAPSHOT_LOG,
-    ServerMessage, StateView, TableView, project_window,
+    ServerMessage, StateView, TableView, Viewer, project_window, spectator_viewer,
 };
 use tokio::time::Instant;
 
@@ -576,7 +576,7 @@ impl Running {
     /// The latest events of the game (at most `SNAPSHOT_LOG`) as `seat` saw them, with the names of the objects they
     /// mention that the state no longer shows, rebuilt from the setup and the log; a failure leaves both empty, since the
     /// log is only a courtesy of the snapshot.
-    fn recent_log(&self, seat: PlayerId) -> LogWindow {
+    fn recent_log(&self, seat: Viewer) -> LogWindow {
         let events = self.engine.events();
         let (ahead, window) = events.split_at(events.len().saturating_sub(SNAPSHOT_LOG));
         let rebuilt = replay(self.engine.setup(), ahead)
@@ -626,15 +626,26 @@ impl Running {
     ///
     /// The decision carries the time its clock has left, not the time it started with. One that is held back for its
     /// dwell is not sent: the seat is passed for, and a snapshot taken meanwhile must not tell it so.
-    pub(crate) fn sync_messages(&self, seat: PlayerId) -> Vec<ServerMessage> {
-        self.sync_after(seat, false)
+    pub(crate) fn sync_messages(&self, viewer: impl Into<Viewer>) -> Vec<ServerMessage> {
+        self.sync_after(viewer, false)
     }
 
     /// [`sync_messages`](Running::sync_messages), with the snapshot marked `rewound` when the log was cut back.
-    pub(crate) fn sync_after(&self, seat: PlayerId, rewound: bool) -> Vec<ServerMessage> {
-        let mut view = StateView::for_player(self.engine.state(), seat);
+    pub(crate) fn sync_after(
+        &self,
+        viewer: impl Into<Viewer>,
+        rewound: bool,
+    ) -> Vec<ServerMessage> {
+        let viewer = viewer.into();
+        // A spectator beside a player is asked nothing and may not look through that player's deck.
+        let seat = if viewer.is_spectator(self.engine.state()) {
+            spectator_viewer(self.engine.state())
+        } else {
+            viewer.side()
+        };
+        let mut view = StateView::for_player(self.engine.state(), viewer);
         self.stamp(&mut view.table);
-        let LogWindow { log, names, hosts } = self.recent_log(seat);
+        let LogWindow { log, names, hosts } = self.recent_log(viewer);
         let mut messages = vec![
             ServerMessage::Snapshot {
                 seq: count(self.engine.events().len()),
@@ -820,7 +831,9 @@ impl Running {
         };
         // The questions asked as one share the one clock, so each gets the same answer now.
         let answer = match self.engine.as_one() {
-            Some(asked) if self.engine.decision().is_some_and(|d| d.player == seat) => {
+            Some(asked)
+                if asked.times > 1 && self.engine.decision().is_some_and(|d| d.player == seat) =>
+            {
                 let answers = usize::try_from(asked.times).unwrap_or(1);
                 Answer::AsOne(vec![answer; answers])
             }

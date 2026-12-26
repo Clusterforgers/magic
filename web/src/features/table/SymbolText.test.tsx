@@ -2,13 +2,17 @@
 import { act, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { PriorityOptions } from '@/protocol/generated'
+import { GameContext } from '@/features/game/gameContext'
 import { ServerNotice } from '@/features/game/ServerNotice'
 import { must } from '@/test-utils/batches'
-import { renderTable } from '@/test-utils/tableHarness'
+import { renderTable, TEST_VIEWPORT } from '@/test-utils/tableHarness'
 import { TaxChips } from './CommanderChips'
+import { fixtureGame } from './dev/devGame'
 import { buildFixture } from './dev/fixture'
+import { GameTable } from './GameTable'
 import { symbolPieces } from './rulesText'
 import { SYMBOL_INLINE, SymbolText } from './SymbolText'
+import { TableOptionsContext } from './tableOptions'
 import { whyLine } from './whyWords'
 
 const symbolsOf = (root: Element): string[] =>
@@ -114,6 +118,20 @@ describe('the lines of the table that hold a cost', () => {
     const reason = must(screen.getByTestId('card-preview').querySelector('[data-slot="preview-reason"]'))
     expect(symbolsOf(reason).slice(0, 2)).toEqual(['5', 'U'])
     expect(reason.textContent).toContain('{5}{U}')
+  })
+
+  it('draws the cost a question asks for, beside the chip of the card that asks', async () => {
+    render(
+      <GameContext value={fixtureGame({ seats: 2, prompt: 'ask-may' })}>
+        <TableOptionsContext value={{ viewport: TEST_VIEWPORT }}>
+          <GameTable />
+        </TableOptionsContext>
+      </GameContext>,
+    )
+    await act(async () => {})
+    const question = must(document.querySelector('[data-decision="YesNo"] [data-slot="prompt-text"]'))
+    expect(symbolsOf(question)).toEqual(['1'])
+    expect(question.textContent).toContain('Pay {1}?')
   })
 
   it('draws the tax of a commander chip and the cost in a refusal', () => {

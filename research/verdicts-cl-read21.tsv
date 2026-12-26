@@ -1,0 +1,154 @@
+number	slug	verdict	fault	fixed
+4061	reversal_of_fortune	right		
+4063	brine_comber_brinebound_gift	right		
+4064	all_hallows_eve	right		
+4065	mikey_mona_mutant_sitters	right		
+4066	due_respect	right		
+4069	shauku_endbringer	right		
+4070	tyrannical_pitlord	right		
+4074	ballista_watcher_ballista_wielder	right	Verified before the reading	
+4075	aegis_of_honor	right	Verified before the reading	
+4078	cautery_sliver	right		
+4081	talaras_battalion	right		
+4084	corpse_appraiser	right		
+4085	nael_avizoa_aeronaut	right		
+4086	lava_burst	edge	leaves out that the damage cannot be dealt instead to another	clchecks3
+4089	herald_of_anafenza	edge	any activated ability of it makes the token, not outlast alone	fixed
+4090	aethermages_touch	right		
+4094	jandor_fortuned_traveler	edge	a noncreature kindred card of the kinds becomes a Mount	fixed
+4097	goblin_tinkerer	right		
+4100	channel_harm	edge	two shields, one for you and one for your permanents	fixed
+4103	cover_of_winter	edge	prevents X of each event, not of what each creature deals	clread21a
+4106	alluring_suitor_deadly_dancer	right		
+4112	grinning_totem	right		
+4113	helldozer	right	Verified before the reading	
+4114	aether_web	right		
+4116	extirpate	right	Verified before the reading	
+4117	hide_seek	right		
+4120	hellcat_undying_vigilante	right		
+4121	inspire_awe	right		
+4122	beamsplitter_mage	right		
+4125	dancing_sword	wrong	stays an Equipment as it becomes a creature	fixed
+4126	solkanar_the_tainted	right		
+4127	oath_of_lim_dul	right		
+4129	bubble_smuggler	right		joins the corpus as Verified
+4130	mazes_mantle	right	Verified before the reading	
+4131	gruesome_menagerie	right		
+4133	elkin_lair	right		
+4135	mageta_the_lion	right		
+4136	disciple_of_caelus_nin	wrong	what phased out phases in again, though nothing can	fixed
+4137	tectonic_hellion	right		
+4138	meddle	wrong	the new target may be a player	fixed
+4139	bat_colony	right		
+4143	detention_vortex	right	Verified before the reading	
+4145	clear_the_land	right	Verified before the reading	
+4147	shrouded_lore	right		
+4151	sarpadian_empires_vol_vii	right		
+4152	furnace_punisher	right	Verified before the reading	
+4155	viviens_invocation	right		
+4157	the_abyss	right		
+4159	polymorphous_rush	right	Verified before the reading	
+4161	thieving_sprite	right		
+4162	meletis_charlatan	right		
+4164	violent_echoes	right		
+4165	withering_wisps	edge	creatures and players are dealt damage in two events	fixed
+4166	kitesail_skirmisher	edge	finds no creature that attacks the same planeswalker	fixed
+4167	boros_battleshaper	right		
+4168	encrust	right	Verified before the reading	
+4169	failure_comply	right	Verified before the reading	
+4177	kitsune_mystic_autumn_tail_kitsune_sage	right		
+4178	capricious_efreet	right		
+4179	hold_for_questioning	right	Verified before the reading	
+4181	jesters_scepter	right		
+4183	time_to_feed	right		
+4184	library_of_lat_nam	edge	with several opponents the first in turn order chooses, not the one the caster picks	fixed
+4186	bill_ferny_bree_swindler	right		
+4190	undergrowth	right		
+4191	haunted_plate_mail	wrong	stays an Equipment while it is a creature	fixed
+4192	bottled_cloister	right	Verified before the reading	
+4193	festering_newt	right		
+4194	induce_paranoia	right		
+4197	turf_war	right		
+4200	break_out	right		
+4201	time_reaper	wrong	takes a card any player owns in exile, not one of the player dealt damage	fixed
+4202	evolved_spinoderm	right	Verified before the reading	
+4203	mistmoon_griffin	right	Verified before the reading	
+4204	touch_of_moonglove	right		
+4207	unruly_krasis	right		
+4208	rayami_first_of_the_fallen	right	Verified before the reading	
+4210	loxodon_peacekeeper	right		
+4211	laquatuss_creativity	edge	discards as many as were drawn, not as many as were in hand	fixed
+4216	fickle_efreet	right		
+4217	wrench_mind	right	Verified before the reading	
+4218	memory_vampire	right		
+4221	steel_exemplar	right		
+4224	crackling_emergence	right		
+4225	price_of_betrayal	right		
+4226	vampire_lacerator	right	Verified before the reading	
+4230	sirens_call	edge	destroys a hasty creature the player got this turn	fixed
+4231	vengeful_rebirth	right		
+4232	vulshok_battlemaster	right	Verified before the reading	
+4234	viridian_betrayers	right		
+4235	speedball_new_warrior	right	Verified before the reading	
+4237	shriveling_rot	right		
+4238	eye_for_an_eye	right	Verified before the reading	
+4240	arm_the_cathars	edge	gives vigilance twice	fixed
+4242	white_tiger_ava_ayala	right		
+4243	laccolith_rig	right		
+4245	blazing_torch	right		
+4247	soul_separator	right		
+4248	watchers_of_the_dead	right	Verified before the reading	
+4249	global_ruin	right		
+4253	tezzeret_cruel_machinist	right		
+4254	flameskull	wrong	neither of the two exiled cards may be played	fixed
+4255	nightmare_incursion	right		
+4256	case_of_the_gorgons_kiss	right		
+4257	freestrider_commando	right		
+4258	sacred_excavation	right		
+4262	neurok_transmuter	right		
+4263	cursed_rack	right		
+4267	spark_rupture	right		
+4269	plated_pegasus	right		
+4270	loathsome_troll	right		
+4272	mindbender_spores	right		
+4274	nettlevine_blight	right		
+4276	charmed_pendant	edge	a hybrid symbol adds both colors; reads the top of the graveyard	clread21c
+4277	darigaaz_the_igniter	right		
+4278	dismantle	right		
+4279	maelstrom_muse	right	Verified before the reading	
+4280	vortex_elemental	edge	once it has left, the creatures that blocked it stay	fixed
+4281	dawn_evangel	right		
+4283	soldevi_sentry	edge	another regeneration's shield counts as its own	fixed
+4285	rix_maadi_reveler	right		
+4290	shell_of_the_last_kappa	right		
+4291	crowd_control_warden	right		joins the corpus as Verified
+4292	sundering_stroke	right		
+4293	definitely_not_a_turtle	right		
+4295	goblin_psychopath	right		
+4296	void_maw	right	Verified before the reading	
+4297	molten_sentry	edge	the form of the coin flip is not copied	fixed
+4301	silvergill_douser	right		
+4303	banish_into_fable	right		
+4305	spoils_of_the_vault	right		
+4306	mob_mentality	edge	a Wall that attacks alone sets it off	fixed
+4312	turn_into_a_pumpkin	right		
+4313	remorseless_punishment	right		
+4315	holistic_wisdom	right		
+4317	soldevi_digger	right		
+4318	warriors_blades	right		
+4319	aladdins_lamp	wrong	X is 0 as the draw is replaced, so the lamp does nothing	fixed
+4320	book_burning	edge	each player who accepts is dealt damage before the next is asked	fixed; joins the corpus as Verified
+4322	swift_warkite	right		
+4323	brilliance_unleashed	right		
+4324	nissas_judgment	edge	the damage of several creatures is several events	fixed
+4325	skull_raid	right		
+4327	shape_anew	right		
+4328	armament_of_nyx	right	Verified before the reading	
+4330	rampaging_geoderm	right		
+4332	twist_allegiance	right		
+4333	overgrown_pest	right		
+4335	rimescale_dragon	right		
+4336	hedron_field_purists	right		
+4337	archangel_of_wrath	right		
+4338	maddening_imp	right		
+4339	sins_of_the_past	right		

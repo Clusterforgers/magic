@@ -69,7 +69,7 @@ impl GameRecords {
     }
 
     /// Takes a claimed seat of a game in its lobby back: it is open again, with no name, token or
-    /// account. False if the seat was not claimed or the lobby is over.
+    /// account, and hides nothing. False if the seat was not claimed or the lobby is over.
     pub(crate) async fn release_seat(
         &self,
         game: GameId,
@@ -78,7 +78,7 @@ impl GameRecords {
         let number = i32::try_from(seat.index()).unwrap_or(i32::MAX);
         let updated = sqlx::query!(
             "UPDATE seats SET state = 'open', name = '', token_digest = NULL, user_id = NULL,
-                              joined = false
+                              joined = false, hides_hand = NULL
              WHERE game_id = $1 AND seat = $2 AND state = 'claimed'
                AND EXISTS (SELECT 1 FROM games g WHERE g.id = $1 AND g.status = 'lobby')",
             game.uuid(),

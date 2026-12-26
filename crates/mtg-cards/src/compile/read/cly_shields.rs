@@ -1,6 +1,7 @@
 //! cly: damage that is prevented or changed ("prevent all combat damage that would be dealt to you this turn", "if a source
 //! would deal damage to ~, it deals double that damage to ~ instead") and the draw a shield replaces.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clx_names::you;
@@ -9,20 +10,20 @@ use super::clx_text::Place;
 use super::clx_toward::Script;
 
 /// The damage a shield or a replacement waits for.
-struct Hurt {
+pub(super) struct Hurt {
     /// To whom, when it says so.
-    to: Option<Value>,
+    pub(super) to: Option<Value>,
     /// The qualities of what deals it.
-    source: Vec<Value>,
+    pub(super) source: Vec<Value>,
     /// "Combat ", "noncombat " or nothing.
     kind: &'static str,
     /// How long it holds: "this turn", "this combat" or nothing.
-    span: &'static str,
+    pub(super) span: &'static str,
 }
 
 impl Hurt {
     /// The damage of the event, when nothing else is asked of it.
-    fn of(body: &Value) -> Option<Hurt> {
+    pub(super) fn of(body: &Value) -> Option<Hurt> {
         let damage = body.get("when")?.get("Damage")?;
         Script::fields(&body["when"], &["Damage"])?;
         Script::fields(damage, &["to", "source", "combat"])?;
@@ -53,7 +54,7 @@ impl Hurt {
 }
 
 /// Whether the choice is of any source there is.
-fn any_source(from: &Value) -> bool {
+pub(super) fn any_source(from: &Value) -> bool {
     let sources = json!({ "Each": [{ "AnyOf": [
         { "In": "Battlefield" }, { "In": "Stack" }, { "In": "Command" }
     ] }] });
@@ -83,7 +84,7 @@ fn kinds(item: &Value) -> Option<(String, bool)> {
 
 impl Script<'_> {
     /// A source as the one that "would deal damage": "a source", "a red source you control", "target creature".
-    fn dealer(&self, source: &[Value], place: &Place) -> Vec<Place> {
+    pub(super) fn dealer(&self, source: &[Value], place: &Place) -> Vec<Place> {
         if source.is_empty() {
             return ["a source", "any source"]
                 .iter()
@@ -199,7 +200,7 @@ impl Script<'_> {
     }
 
     /// Whom it would be dealt to.
-    fn dealt_to(&self, to: &Value, place: &Place) -> Vec<Place> {
+    pub(super) fn dealt_to(&self, to: &Value, place: &Place) -> Vec<Place> {
         let fixed: &[&str] = match to.as_str() {
             Some("You") => &["you"],
             Some("Opponents") => &["an opponent"],
@@ -279,7 +280,7 @@ impl Script<'_> {
     }
 
     /// "Would deal combat damage to you this turn": after the source, with whether whom it is dealt to was said.
-    fn would_deal(&self, hurt: &Hurt, place: &Place) -> Vec<Place> {
+    pub(super) fn would_deal(&self, hurt: &Hurt, place: &Place) -> Vec<Place> {
         let Some(on) = self.lit(place, &format!("would deal {}damage", hurt.kind)) else {
             return Vec::new();
         };
@@ -508,7 +509,7 @@ impl Script<'_> {
                     };
                     for mut on in words[at].iter().filter_map(|words| self.lit(&on, words)) {
                         on.doer = None;
-                        on.said.clone_from(&place.said);
+                        on = on.other_case(&place.said);
                         for on in self.inside(sides[at], &on) {
                             next.extend(self.settled(&on));
                         }
@@ -554,7 +555,7 @@ impl Script<'_> {
                 && one.get("AnyOf").is_some()
                 && let Some((words, _)) = kinds(one)
             {
-                let words = words.replace(" or ", " and ");
+                let words = words.swap_all(" or ", " and ");
                 starts.extend(self.lit(place, &format!("{words} spells you cast cost")));
             }
         } else if let [this, one] = sel
@@ -566,11 +567,7 @@ impl Script<'_> {
                 &format!("~ costs {mana} {change} to cast if it targets"),
             )
         {
-            return self
-                .one_of(targets, false, &on)
-                .into_iter()
-                .map(|(on, _)| on)
-                .collect();
+            return self.aimed_at(targets, &on);
         }
         for on in &starts {
             let Some(per) = body.get("per") else {

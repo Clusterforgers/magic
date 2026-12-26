@@ -4,6 +4,7 @@
 //! controls as "that player", three steps in one sentence and the steps after a search for a number the sentence works out.
 
 use super::distinct::Distinct as _;
+use crate::seek::Seek as _;
 
 /// The phrase that closes damage to each permanent of the opponents and to each opponent, joined.
 const OPPONENTS_LAST: &str = " your opponents control and each opponent";
@@ -67,7 +68,7 @@ fn players_first(text: &str) -> Option<String> {
     if group.is_empty() || group.contains([',', '.']) {
         return None;
     }
-    let group = group.replacen(" or ", " and ", 1);
+    let group = group.swap_once(" or ", " and ");
     Some(format!(
         "{}opponent and each {group} they control{}",
         &text[..start],
@@ -89,9 +90,9 @@ fn that_player(text: &str) -> Option<String> {
 
 /// "You gain 7 life, draw seven cards, then put ..." for "You gain 7 life, then draw seven cards. Then put ...".
 fn three_steps(text: &str) -> Option<String> {
-    let first = text.find(", then ")?;
+    let first = text.place_of(", then ")?;
     let (head, rest) = (&text[..first], &text[first + ", then ".len()..]);
-    let (second, third) = rest.split_once(". Then ")?;
+    let (second, third) = rest.cut_once(". Then ")?;
     let opening = head.rsplit(". ").next()?;
     if opening.contains(',') || opening.contains(" may ") || second.contains([',', '.']) {
         return None;

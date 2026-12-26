@@ -3,16 +3,19 @@ import { cn } from '@/lib/utils'
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { ObjectId, ObjectView, PlayerId, PlayerView } from '@/protocol/generated'
+import { BESIDE_LABEL, besideNow, besideRoom, besideZone, NONE_BESIDE } from './besideHand'
 import { castCostLine } from './commander'
 import { HandBacks } from './Hand'
 import { dockLayouts, HAND_GAP_PX, handDockNeed, settleKey, settleNeed } from './handFit'
 import type { SettledNeed } from './handFit'
-import type { HandLayout } from './handFit'
+import type { DockLayouts, HandLayout } from './handFit'
 import { HAND_GROW_VAR, handSink } from './layout'
 import { headLabel, seenTop, TOP_WORDS } from './libraryTop'
 import { HandFan } from './HandFan'
 import type { HandCommander } from './HandFan'
 import { useSeatNamer } from './names'
+import { HiddenHand } from './watching/HiddenHand'
+import { hidesHand, useWatching } from './watching/useWatching'
 import { playerOf } from './selectors'
 import { useCoarsePointer } from './useCoarsePointer'
 import { useHandOrder } from './useHandOrder'
@@ -83,6 +86,70 @@ function satchelInHand(
     })
 }
 
+/** The cards you can use from a graveyard or from exile this turn, each with where it is. */
+function useBeside(): ReadonlyMap<ObjectId, HandCommander> {
+  const turn = usePlay((state) => state.view?.turn.number ?? -1)
+  const objects = usePlay((state) => state.objectsById)
+  const options = usePlay((state) => {
+    const kind = state.pending?.decision.kind
+    return typeof kind === 'object' && 'Priority' in kind ? kind.Priority : undefined
+  })
+  const [held, setHeld] = useState(NONE_BESIDE)
+  const now = besideNow(held, turn, options, objects)
+  if (now !== held) setHeld(now)
+  return useMemo(
+    () =>
+      new Map(
+        now.ids.flatMap((id): [ObjectId, HandCommander][] => {
+          const from = besideZone(objects[id])
+          if (from === undefined) return []
+          return [[id, { tax: 0, words: from === 'exile' ? 'in exile' : 'in the graveyard', from }]]
+        }),
+      ),
+    [now, objects],
+  )
+}
+
+/** A fan whose dock hides `sink` px of each card: a lifted card rises by that too, so it shows whole. */
+const sunkBy = (fan: HandLayout, sink: number): HandLayout =>
+  sink === 0 ? fan : { ...fan, lift: fan.lift + sink }
+
+/**
+ * The cards you can use from a graveyard or from exile, out of the hand's line, in its free edge: the hand neither moves
+ * nor shrinks for them. They follow every question on their own, so a question does not draw the hand again.
+ */
+const CardsBeside = memo(function CardsBeside({
+  layouts,
+  width,
+  hand,
+  commanders,
+  sink,
+}: {
+  layouts: DockLayouts
+  width: number
+  hand: number
+  commanders: number
+  sink: number
+}) {
+  const beside = useBeside()
+  if (beside.size === 0) return null
+  const { shown, layout } = besideRoom(layouts, { width, hand, commanders, count: beside.size })
+  if (shown === 0) return null
+  return (
+    <div data-slot="hand-beside" className="absolute bottom-0 left-0 flex h-full items-end">
+      <HandFan
+        ids={[...beside.keys()].slice(0, shown)}
+        label={BESIDE_LABEL}
+        size={layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'}
+        cost
+        layout={sunkBy(layout, sink)}
+        commanders={beside}
+        plays
+      />
+    </div>
+  )
+})
+
 /** Where a Satchel card at the head of the dock is, in the words of its spoken name. */
 const SATCHEL_WORDS = 'in your Satchel'
 
@@ -108,6 +175,9 @@ export const HandDock = memo(function HandDock({
   peek?: boolean
 }) {
   const owner = useSeatNamer()(seat)
+  const yours = usePlay((state) => state.view?.spectator !== true)
+  const watching = useWatching()
+  const hidden = usePlay((state) => hidesHand(state, seat))
   const player = usePlay((state) => playerOf(state, seat))
   const objects = usePlay((state) => state.objectsById)
   const cards = player?.hand.cards ?? null
@@ -178,12 +248,12 @@ export const HandDock = memo(function HandDock({
   const sink = room === null ? 0 : handSink(room.height, peek)
   // A card of a peek row rises by its lift and by what the dock's edge hides of it, so a lifted card shows whole.
   const sunk = (fan: HandLayout | undefined): HandLayout | undefined =>
-    fan === undefined || sink === 0 ? fan : { ...fan, lift: fan.lift + sink }
+    fan === undefined ? undefined : sunkBy(fan, sink)
   const layout = sunk(layouts?.hand)
   const size = layout !== undefined && layout.box.width < NORMAL_FACE_PX ? 'compact' : 'normal'
   return (
     <section
-      aria-label="Your hand"
+      aria-label={yours ? 'Your hand' : `${owner}'s hand`}
       data-region="hand"
       {...anchor('hand')}
       {...coachZone('hand')}
@@ -205,10 +275,19 @@ export const HandDock = memo(function HandDock({
         aria-hidden={floating || undefined}
         style={sink > 0 ? { position: 'relative', top: sink } : undefined}
         className={cn(
-          'flex size-full min-h-0 min-w-0 items-end justify-center gap-1',
+          'relative flex size-full min-h-0 min-w-0 items-end justify-center gap-1',
           floating && 'invisible',
         )}
       >
+        {layouts === undefined || cards === null ? null : (
+          <CardsBeside
+            layouts={layouts}
+            width={lineWidth}
+            hand={cards.length}
+            commanders={waiting.size}
+            sink={sink}
+          />
+        )}
         {cards === null || waiting.size === 0 ? null : (
           // As high as the dock and no higher: the fan inside stands taller (the room for a lifted card) and the
           // divider is this box's edge, so it must not follow the fan up into the battlefield.
@@ -237,9 +316,18 @@ export const HandDock = memo(function HandDock({
           </div>
         )}
         {cards === null ? (
-          <HandBacks count={count} />
+          watching === null ? (
+            <HandBacks count={count} />
+          ) : (
+            <HiddenHand
+              count={count}
+              words={hidden ? `${owner} keeps their hand hidden` : `${owner}'s hand`}
+            />
+          )
         ) : cards.length === 0 ? (
-          <p className="self-center text-sm text-muted-foreground">Your hand is empty.</p>
+          <p className="self-center text-sm text-muted-foreground">
+            {yours ? 'Your' : `${owner}'s`} hand is empty.
+          </p>
         ) : (
           <HandFan
             ids={ordered}

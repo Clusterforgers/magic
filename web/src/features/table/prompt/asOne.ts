@@ -1,9 +1,58 @@
 /**
  * Questions the engine lets be answered as one (`AskingView.as_one`): the colours of several mana made at once, and the
- * same yes or no or small choice about each of several cards. The answer holds one answer for each, in their order.
+ * same yes or no or small choice about each of several cards. The answer holds one answer for each, in their order. A
+ * search whose cards go to two places is parted with it (`Parting`).
  */
-import type { Answer, AsOne, ChoiceOption, ObjectId } from '@/protocol/generated'
+import type { Answer, AsOne, AskingView, ChoiceOption, ObjectId } from '@/protocol/generated'
+import type { Bounds } from './cardsText'
 import { countOf } from './combatText'
+
+/** A search whose first cards go to one place and the others to another. */
+export interface Parting {
+  /** How many go to the first place. */
+  first: number
+  /** The places after "goes": "onto the battlefield tapped", "into your hand". */
+  places: readonly [string, string]
+}
+
+/** How the cards of the search asked for are parted; `null` for any other choice of cards. */
+export function partingOf(asking: AskingView | undefined): Parting | null {
+  const then = asking?.as_one?.then
+  const [one, other] = asking?.places ?? []
+  if (then === undefined || !('Split' in then) || one === undefined || other === undefined) return null
+  return { first: then.Split, places: [one, other] }
+}
+
+/** The cards found, in the order they were chosen: the first ones go to the first place, asked for once there are more. */
+export function partedAnswer(parting: Parting | null, ids: readonly ObjectId[]): Answer {
+  const found: Answer = { ChooseCards: [...ids] }
+  if (parting === null || ids.length <= parting.first) return found
+  return { AsOne: [found, { ChooseCards: ids.slice(0, parting.first) }] }
+}
+
+/** Before a card is chosen: "Find up to 2. The first goes onto the battlefield tapped, the other into your hand." */
+export function partingRule({ first, places }: Parting, { lo, hi }: Bounds): string {
+  const find = lo === hi ? `Find ${hi}` : lo === 0 ? `Find up to ${hi}` : `Find ${lo} to ${hi}`
+  const head = first === 1 ? 'The first goes' : `The first ${first} go`
+  return `${find}. ${head} ${places[0]}, the ${hi === first + 1 ? 'other' : 'rest'} ${places[1]}.`
+}
+
+/** Where the cards chosen so far go: "Forest goes onto the battlefield tapped, Swamp into your hand." */
+export function partedSentence(
+  asker: string,
+  names: readonly string[],
+  parting: Parting,
+  most: number,
+): string {
+  const { first, places } = parting
+  const list = (cards: readonly string[]): string => cards.join(' and ')
+  const one = names.slice(0, first)
+  const rest = names.slice(first)
+  const head = `${asker}: ${list(one)} ${one.length === 1 ? 'goes' : 'go'} ${places[0]}`
+  if (rest.length > 0) return `${head}, ${list(rest)} ${places[1]}.`
+  if (names.length >= most) return `${head}.`
+  return `${head}. ${names.length < first ? 'Choose more, or confirm.' : `The next goes ${places[1]}.`}`
+}
 
 /** How many of the mana each option gives, by option index. */
 export type Mix = readonly number[]

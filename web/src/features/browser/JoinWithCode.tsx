@@ -58,43 +58,41 @@ export function JoinWithCode({
       noValidate
       aria-busy={pending || undefined}
       onSubmit={submit}
-      className="surface flex flex-wrap items-end gap-x-4 gap-y-3 p-3 sm:p-4"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:w-full sm:ml-auto"
     >
-      <div className="grid gap-1 sm:gap-2">
-        <Label id="join-code-label" htmlFor="join-code">
-          Join with a code
-        </Label>
-        <div className="flex gap-2">
-          <Input
-            ref={inputRef}
-            id="join-code"
-            name="code"
-            value={typed}
-            maxLength={24}
-            readOnly={pending}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            aria-invalid={problem === null ? undefined : true}
-            aria-describedby={shown === null ? undefined : PROBLEM_ID}
-            onChange={(event) => {
-              setTyped(event.target.value)
-              setProblem(null)
-              onEdit?.()
-            }}
-            className="w-48 font-mono tracking-wider uppercase"
-          />
-          <Button
-            ref={button}
-            type="submit"
-            variant="secondary"
-            disabled={busy}
-            loading={pending}
-            focusableWhenDisabled
-          >
-            Join
-          </Button>
-        </div>
+      <Label id="join-code-label" htmlFor="join-code">
+        Join with a code
+      </Label>
+      <div className="flex min-w-0 gap-2 max-sm:flex-1">
+        <Input
+          ref={inputRef}
+          id="join-code"
+          name="code"
+          value={typed}
+          maxLength={24}
+          readOnly={pending}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-invalid={problem === null ? undefined : true}
+          aria-describedby={shown === null ? undefined : PROBLEM_ID}
+          onChange={(event) => {
+            setTyped(event.target.value)
+            setProblem(null)
+            onEdit?.()
+          }}
+          className="w-40 min-w-0 max-sm:flex-1 font-mono tracking-wider uppercase"
+        />
+        <Button
+          ref={button}
+          type="submit"
+          variant="secondary"
+          disabled={busy}
+          loading={pending}
+          focusableWhenDisabled
+        >
+          Join
+        </Button>
       </div>
       {shown === null ? null : (
         <p id={PROBLEM_ID} role="alert" className="basis-full text-sm text-destructive">

@@ -103,6 +103,7 @@ pub(crate) fn cle_entering(state: &GameState, id: ObjectId) -> Option<Event> {
         bindings: vec![(name.to_owned(), vec![Target::Object(becomes)])],
         kept: None,
         origin: AbilitySource::R111WayRider,
+        shield: None,
     })))
 }
 

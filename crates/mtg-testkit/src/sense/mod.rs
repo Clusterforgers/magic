@@ -4,6 +4,7 @@
 //! [`decks`] and counts them.
 
 pub mod decks;
+mod fleeting;
 mod habits;
 pub mod log;
 mod picks;
@@ -22,6 +23,8 @@ use crate::harness::CROWDED_TABLE;
 
 /// Permanents on the table above which answers are no longer read: one reading would take minutes.
 const READABLE_TABLE: usize = 120;
+/// Spells and abilities on the stack above which they are not read either.
+const READABLE_STACK: usize = 12;
 
 /// Redealt worlds an answer is read in; a slip is noted when it shows in each.
 const WORLDS: u64 = 3;
@@ -73,6 +76,8 @@ pub enum Slip {
     PermanentNotCast,
     /// One Equipment moved twice in a step.
     EquipShuffle,
+    /// A creature made stronger for the turn by an ability that then neither attacks nor blocks.
+    PumpForNothing,
     /// A seven-card hand of at most one land or at least six kept.
     KeepsBadHand,
     /// An attack or removal at the player far behind, turn after turn.
@@ -181,7 +186,7 @@ impl Slip {
             | Slip::EquipmentIdle
             | Slip::AbilityForgotten
             | Slip::TreasureSpent => 2,
-            Slip::AbilityForNothing | Slip::EquipShuffle => 1,
+            Slip::AbilityForNothing | Slip::EquipShuffle | Slip::PumpForNothing => 1,
         }
     }
 }
@@ -243,6 +248,7 @@ pub struct Watch {
     /// By seat: the player far behind it last hit and in how many of its turns in a row.
     bullied: Vec<(PlayerId, PlayerId, u32, u32)>,
     habits: habits::Habits,
+    fleeting: fleeting::Fleeting,
 }
 
 impl Watch {
@@ -262,6 +268,9 @@ impl Watch {
 
     /// Reads `answer`, about to be given to `decision` in `engine`.
     pub fn answered(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
+        for (seat, note) in self.fleeting.unused(engine) {
+            self.note(engine, Slip::PumpForNothing, seat, note);
+        }
         self.resolve_announced(engine, decision);
         let seat = decision.player;
         self.read += 1;
@@ -311,6 +320,13 @@ impl Watch {
         for (slip, note) in slips {
             self.note(engine, slip, played.seat, note);
         }
+        let (before, seat) = (&played.before, played.seat);
+        let again = self
+            .fleeting
+            .made(before, engine, seat, &played.play, &played.name);
+        if let Some((slip, note)) = again {
+            self.note(engine, slip, seat, note);
+        }
         if let PriorityAction::Activate(ability) = &played.play
             && read::is_equipment(engine, ability.object)
         {
@@ -352,6 +368,8 @@ pub struct Watched {
     pub findings: Vec<Finding>,
     /// Answers given.
     pub answers: usize,
+    /// The most answers given in one turn.
+    pub longest: usize,
     /// The turn it ended on.
     pub turns: u32,
     /// The game where it stopped, if it began.
@@ -369,6 +387,7 @@ pub fn watch_game(
     let mut watch = Watch::default();
     let mut answers = 0;
     let mut turns = 0;
+    let (mut longest, mut begun) = (0, 0);
     let mut end = None;
     let result = (|| {
         let mut engine = Engine::new(setup).map_err(|fault| fault.to_string())?;
@@ -388,14 +407,18 @@ pub fn watch_game(
                     .ok_or("a decision for no seat")?
                     .choose(&decision, Some(&engine))
             };
-            if permanents <= READABLE_TABLE {
+            let stacked = engine.state().stack().len();
+            if permanents <= READABLE_TABLE && stacked <= READABLE_STACK {
                 // The detectors read alike whatever the seats play by.
                 with_knobs(Knobs::TUNED, || watch.answered(&engine, &decision, &answer));
             }
             shown(&engine, &decision, &answer);
             apply_answer(&mut engine, &decision, answer).map_err(|fault| fault.to_string())?;
             answers += 1;
-            turns = engine.state().turn().number();
+            longest = longest.max(answers - begun);
+            if engine.state().turn().number() != turns {
+                (turns, begun) = (engine.state().turn().number(), answers);
+            }
         }
         let result = engine.result();
         end = Some(Box::new(engine));
@@ -405,6 +428,7 @@ pub fn watch_game(
         result,
         findings: watch.findings,
         answers,
+        longest,
         turns,
         end,
     }

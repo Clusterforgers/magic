@@ -1,5 +1,6 @@
 //! Goal: the question about each of several cards tells the player asked how many belong together, which card each
-//! is about and how many yeses can be paid for; a question that stands alone says nothing of it.
+//! is about and how many yeses can be paid for; a question asked with the one its answer leads to says which, and a
+//! search the two places in the words of the card; a question that stands alone says nothing of it.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -8,9 +9,12 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
 use mtg_engine::DecisionKind;
-use mtg_engine::resolve::AsOne;
+use mtg_engine::resolve::{AsOne, Then};
+use mtg_engine::turn::Step;
 use mtg_protocol::AskingView;
+use mtg_testkit::bot::RandomBot;
 use mtg_testkit::cards::{cost, forest, free_creature};
+use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
 
@@ -66,4 +70,46 @@ fn a_question_says_how_many_belong_together(
     let sent = serde_json::to_value(&view).unwrap();
     assert_eq!(sent.get("as_one").is_some(), expected.is_some());
     assert_eq!(serde_json::from_value::<AskingView>(sent).unwrap(), view);
+}
+
+#[rstest]
+#[case::how_much("Minds Aglow", 'n', &[])]
+#[case::the_targets_of_x("Curse of the Swine", 't', &[])]
+#[case::two_places("Cultivate", 's', &["onto the battlefield tapped", "into your hand"])]
+#[case::two_places_again("Peregrination", 's', &["onto the battlefield tapped", "into your hand"])]
+fn a_question_says_what_its_answer_leads_to(
+    #[case] name: &str,
+    #[case] then: char,
+    #[case] places: &[&str],
+) {
+    let lands = ["Forest", "Island"].map(|land| (0..4).map(move |_| ready(card(land).unwrap())));
+    let mut engine = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .hand(0, [card(name).unwrap()])
+        .battlefield(0, lands.into_iter().flatten())
+        .battlefield(1, (0..2).map(|_| ready(free_creature("Bear", 2, 2))))
+        .library(0, (0..9).map(|_| forest()))
+        .library(1, (0..9).map(|_| forest()))
+        .build()
+        .unwrap();
+    let mut bot = RandomBot::new(3, 0).favouring(name);
+    while engine.as_one().is_none() {
+        let decision = engine.decision().unwrap().clone();
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    }
+    let decision = engine.decision().unwrap().clone();
+    let view = AskingView::in_game(&engine, decision.player, &decision).unwrap();
+    let led = match view.as_one.as_ref().unwrap().then.as_deref().unwrap() {
+        Then::Number(_) => 'n',
+        Then::Targets(_) => 't',
+        Then::Split(_) => 's',
+    };
+    assert_eq!(
+        (led, view.places.as_slice()),
+        (
+            then,
+            &*places.iter().map(|p| (*p).to_owned()).collect::<Vec<_>>()
+        )
+    );
 }

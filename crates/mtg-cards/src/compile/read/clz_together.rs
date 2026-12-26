@@ -14,7 +14,7 @@ use super::clx_toward::Script;
 const SET: &str = "TargetsAs";
 
 /// The parts of a quality that asks for all of them, written "not (not A or not B)"; one quality is its own part.
-fn parts(item: &Value) -> Vec<Value> {
+pub(super) fn parts(item: &Value) -> Vec<Value> {
     let all = list(&item["Not"], "AnyOf");
     let inner: Option<Vec<Value>> = all.iter().map(|part| part.get("Not").cloned()).collect();
     match inner {
@@ -222,6 +222,7 @@ impl Script<'_> {
                 "controlled by different players",
                 "with different controllers",
             ],
+            Some(super::czb_each::KIN) => &["that share a creature type"],
             Some("DifferentNames") => &["with different names"],
             Some("DifferentManaValues") => &["with different mana values"],
             _ => &[],

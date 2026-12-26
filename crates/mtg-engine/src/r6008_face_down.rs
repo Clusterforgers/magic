@@ -109,7 +109,7 @@ fn masked(state: &GameState, id: ObjectId) -> bool {
 /// The masked permanents an event would tap, damage or have deal damage.
 fn masked_in(state: &GameState, event: &Event) -> Vec<ObjectId> {
     let ids: Vec<ObjectId> = match event {
-        Event::PermanentTapped { object } | Event::Regenerated { object } => vec![*object],
+        Event::PermanentTapped { object } | Event::Regenerated { object, .. } => vec![*object],
         Event::DamageDealt { source, target, .. } => {
             let mut ids = vec![*source];
             if let DamageTarget::Object(target) = target {

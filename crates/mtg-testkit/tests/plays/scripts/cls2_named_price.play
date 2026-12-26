@@ -1,0 +1,60 @@
+=== Amped Raptor: the energy its price names is paid
+players 2
+bf 0 Mountain*2
+hand 0 Amped Raptor
+lib 0 Forest; Goblin Piker; Forest
+do
+cast Amped Raptor
+settle
+y
+settle
+counters 0 energy 0
+count 0 Goblin Piker 1
+=== Amped Raptor: declined, the energy stays and the card stays in exile
+players 3
+bf 0 Mountain*2
+hand 0 Amped Raptor
+lib 0 Forest; Goblin Piker; Forest
+do
+cast Amped Raptor
+settle
+n
+settle
+counters 0 energy 2
+count 0 Goblin Piker 0
+=== Amped Raptor: a price above the energy offers no cast
+players 4
+bf 0 Mountain*2
+hand 0 Amped Raptor
+lib 0 Forest; Hill Giant; Forest
+do
+cast Amped Raptor
+settle
+counters 0 energy 2
+count 0 Hill Giant 0
+=== Bismuth Mindrender: life equal to the mana value of the card exiled
+players 3
+bf 0 Bismuth Mindrender
+lib 1 Forest; Hill Giant; Forest
+do
+until Att
+attack Bismuth Mindrender>1
+until Dmg
+settle
+y
+settle
+count 0 Hill Giant 1
+life 0 16
+=== Bismuth Mindrender: too little life offers no cast
+players 2
+life 0 3
+bf 0 Bismuth Mindrender
+lib 1 Forest; Hill Giant; Forest
+do
+until Att
+attack Bismuth Mindrender>1
+until Dmg
+settle
+until 1.Main2
+count 0 Hill Giant 0
+life 0 3

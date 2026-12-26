@@ -29,15 +29,11 @@
                 "what": ["This"],
                 "from": "Graveyard",
                 "additional": [
-                  {
-                    "RemoveCountersAmong": {
-                      "count": 6,
-                      "from": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                    }
-                  }
+                  { "RemoveCountersAmong": { "count": 6, "from": [{ "Type": "Creature" }] } }
                 ]
               }
-            }
+            },
+            "from": "Graveyard"
           }
         }
       ]

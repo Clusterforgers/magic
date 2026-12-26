@@ -72,8 +72,13 @@ export function PreconsPage({
   useFitWindow()
   const list = usePrecons(api)
   const quick = useQuickPlay({ games, precons: api })
+  const deckOf = (precon: PreconListItem) => ({
+    id: `precon:${precon.code}`,
+    name: precon.name,
+    format: precon.format,
+  })
   const play = (precon: PreconListItem, opener: HTMLElement | null): void =>
-    quick.play({ id: `precon:${precon.code}`, name: precon.name, format: precon.format }, opener)
+    quick.start(deckOf(precon), opener)
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const favourites = useFavourites(favouritesSource, signedIn)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
@@ -138,6 +143,9 @@ export function PreconsPage({
           label={PRECON_SORT_CAPTION[sort]}
           onDetails={openDetails}
           onPlay={play}
+          onChoose={(precon, opener) => quick.play(deckOf(precon), opener)}
+          atOnce={quick.atOnce}
+          starting={quick.starting?.replace(/^precon:/, '') ?? null}
           favourites={signedIn ? favourites : undefined}
         />
       </div>

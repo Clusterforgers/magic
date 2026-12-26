@@ -1,24 +1,60 @@
 //! Pairing: which ability of a proposal stands for which clause of the printed text, and whether the renderers write it back as that clause.
 
-use std::collections::HashSet;
+use crate::seek::Seek as _;
+use std::borrow::Cow;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use super::blame;
 use super::blocks;
+use super::clread18_joined::{joined_parts, said_alike};
+use super::lately;
 use super::{ClauseReport, ClauseState, Stray};
 use crate::ability::Ability;
+
 use crate::card::{Card, Span};
 use crate::compile::{
-    Clause, ClauseKind, block_plan, clx_says, creature_at, die_row, die_row_texts,
-    either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
+    Clause, ClauseKind, block_plan, clx_says, creature_at, cza_calls_itself_that, cza_pair_says,
+    die_row, die_row_texts, either_way_pair_texts, ep23_three_texts, own_names, r304b_triple_texts,
     r4708_reveal_group_texts, read_keyword, read_keywords, same_written_text, static_pair_texts,
     written_variants,
 };
 use crate::effect::Effect;
 use crate::keyword::Keyword;
-use crate::modify::GameRule;
-use crate::refs::{Pred, ZoneKind};
-use crate::support::PrintedCard;
+use crate::modify::{GameRule, Modification};
+use crate::refs::{Pred, Ref, ZoneKind};
+use crate::support::{PrintedCard, PrintedFace};
 use crate::trigger::TriggerPattern;
+use crate::value::Amount;
+
+/// The most work the older writers get for one ability; past it their wordings only multiply, and the walk along the
+/// clause (`clx_says`) decides.
+pub(super) const MOST_WORK: usize = 400_000;
+
+/// Whether the side a defining ability leaves alone is the printed one: "~'s power is equal to ..." says no toughness.
+fn sized_as_printed(ability: &Ability, printed: &PrintedFace) -> bool {
+    let Ability::Static {
+        mods,
+        defining: true,
+        ..
+    } = ability
+    else {
+        return true;
+    };
+    mods.iter().all(|one| {
+        let Modification::SetPT { power, toughness } = one else {
+            return true;
+        };
+        [(power, &printed.power), (toughness, &printed.toughness)]
+            .iter()
+            .all(|(side, text)| match (side, text) {
+                (Amount::Fixed(side), Some(text)) => {
+                    text.parse::<i32>().is_ok_and(|text| text == *side)
+                }
+                _ => true,
+            })
+    })
+}
 
 /// The pairing of a whole card.
 #[derive(Debug, Default)]
@@ -32,11 +68,23 @@ pub(crate) struct Paired {
 }
 
 impl Paired {
-    /// The clause the ability reads; an ability that shares one stands under the last ability before it.
+    /// The clause the ability reads: its own, the one it shares with another ability by its place, else, without a place,
+    /// that of the last ability before it.
     fn read_by(&mut self, face: usize, ability: usize) -> Option<&mut ClauseReport> {
+        let places = self.places.get(face);
+        let place = places.and_then(|places| places.get(ability).copied().flatten());
+        let own = |clause: &ClauseReport| clause.state == ClauseState::Reads { ability };
+        let has_own = (self.clauses.iter()).any(|clause| clause.face == face && own(clause));
         let of_face = self.clauses.iter_mut().filter(|clause| clause.face == face);
         let read = of_face.filter_map(|clause| match clause.state {
-            ClauseState::Reads { ability: of } if of <= ability => Some((of, clause)),
+            ClauseState::Reads { ability: of } => {
+                let its = match place {
+                    _ if has_own => of == ability,
+                    Some(start) => clause.span.start == start,
+                    None => of <= ability,
+                };
+                its.then_some((of, clause))
+            }
             _ => None,
         });
         read.max_by_key(|(of, _)| *of).map(|(_, clause)| clause)
@@ -49,12 +97,30 @@ impl Paired {
         }
     }
 
+    /// Whether the clause of the ability says "that creature" where the ability means the card itself.
+    fn calls_itself_that(&mut self, face: usize, at: usize, ability: &Ability) -> bool {
+        self.read_by(face, at)
+            .is_some_and(|clause| cza_calls_itself_that(ability, &clause.text))
+    }
+
+    /// What the ability gets wrong of its clause, whichever writer read it.
+    fn slip(
+        &mut self,
+        face: usize,
+        at: usize,
+        ability: &Ability,
+        host: Option<&str>,
+    ) -> Option<&'static str> {
+        let clause = self.read_by(face, at)?;
+        super::slips::slip(ability, &clause.text, host)
+    }
+
     /// Whether the clause of the ability speaks of a player after its event.
     fn says_player(&mut self, face: usize, ability: usize) -> bool {
         let Some(clause) = self.read_by(face, ability) else {
             return true;
         };
-        let steps = clause.text.split_once(", ").map_or("", |(_, steps)| steps);
+        let steps = clause.text.cut_once(", ").map_or("", |(_, steps)| steps);
         steps
             .split(|c: char| !c.is_alphabetic())
             .any(|word| matches!(word, "player" | "opponent" | "they" | "them" | "their"))
@@ -63,7 +129,7 @@ impl Paired {
     /// Whether the clause of the ability is about cards put into a graveyard from anywhere, which tokens are not (CR 108.2b).
     fn says_card(&mut self, face: usize, ability: usize) -> bool {
         self.read_by(face, ability).is_some_and(|clause| {
-            (clause.text.split_once(" put into "))
+            (clause.text.cut_once(" put into "))
                 .filter(|(_, to)| to.contains("graveyard from anywhere"))
                 .is_some_and(|(what, _)| what.ends_with("card is") || what.ends_with("cards are"))
         })
@@ -141,6 +207,7 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
         paired.places.extend(found.places);
     }
     for (face, rules) in card.faces.iter().enumerate() {
+        let host = printed.faces.get(face).and_then(host_noun);
         for (ability, read) in rules.abilities.iter().enumerate() {
             let faults = crate::validate::misbound(read);
             let construct = if !faults.is_empty() {
@@ -149,6 +216,16 @@ pub(crate) fn pair_card(card: &Card, clauses: &[Clause], printed: &PrintedCard) 
                 "Triggering: the event is about a player".to_owned()
             } else if counts_tokens(read) && paired.says_card(face, ability) {
                 "ZoneChange: a token is no card".to_owned()
+            } else if paired.calls_itself_that(face, ability, read) {
+                "Triggering: the event is about the card itself".to_owned()
+            } else if let Some(printed) = printed.faces.get(face)
+                && !sized_as_printed(read, printed)
+            {
+                "SetPT: the other side is not the printed one".to_owned()
+            } else if super::slips::gives_others(&rules.abilities, ability) {
+                "Backup: it gives other abilities than those after it".to_owned()
+            } else if let Some(slip) = paired.slip(face, ability, read, host.as_deref()) {
+                slip.to_owned()
             } else {
                 continue;
             };
@@ -166,6 +243,15 @@ fn attachment_word(type_line: &str) -> &'static str {
         "enchanted"
     } else {
         ""
+    }
+}
+
+/// The noun of what a card that is attached is attached to; nothing for any other card.
+fn host_noun(face: &PrintedFace) -> Option<String> {
+    match attachment_word(&face.type_line) {
+        "equipped" => Some("creature".to_owned()),
+        "enchanted" => Some(enchanted_noun(&face.oracle_text)),
+        _ => None,
     }
 }
 
@@ -249,7 +335,7 @@ fn kinds_of(ability: &Ability) -> &'static [ClauseKind] {
 /// The clause without its ability word ("Landfall — "), which is flavor, and without the numerals of a Saga chapter;
 /// the name of a mode on a later line ("Choose one —\n• Disarm — ...") is no ability word.
 fn stripped(text: &str) -> &str {
-    let Some((word, rest)) = text.split_once(" \u{2014} ") else {
+    let Some((word, rest)) = text.cut_once(" \u{2014} ") else {
         return text;
     };
     // "Max speed" is no flavor: it is the condition of the ability (CR 702.179).
@@ -267,7 +353,7 @@ fn stripped(text: &str) -> &str {
     // The name of a chapter after its numerals is flavor too ("I, II — Heavenly Strike — ..."); a quoted ability is no
     // name ("II — This Saga gains "Landfall — ...").
     if numerals {
-        return match rest.split_once(" \u{2014} ") {
+        return match rest.cut_once(" \u{2014} ") {
             Some((name, _)) if name.contains('"') => rest,
             _ => stripped(rest),
         };
@@ -294,7 +380,7 @@ fn r7c_unworded(text: &str) -> Option<String> {
     let mut rest = text;
     let mut found = false;
     // A sentence ends at ". ", or at ".\n" between the clauses of one ability.
-    while let Some(at) = [rest.find(". "), rest.find(".\n")]
+    while let Some(at) = [rest.place_of(". "), rest.place_of(".\n")]
         .into_iter()
         .flatten()
         .min()
@@ -302,7 +388,7 @@ fn r7c_unworded(text: &str) -> Option<String> {
         let (head, after) = rest.split_at(at + 2);
         out.push_str(head);
         rest = after;
-        let Some((word, tail)) = rest.split_once(" \u{2014} ") else {
+        let Some((word, tail)) = rest.cut_once(" \u{2014} ") else {
             continue;
         };
         let capital = word.chars().next().is_some_and(char::is_uppercase);
@@ -322,7 +408,7 @@ fn r7c_unworded(text: &str) -> Option<String> {
 /// leveler (`LEVEL 2-6`), of a Class (`{3}{U}: Level 2`) or of a Station (`8+ | Flying`).
 fn is_block(text: &str) -> bool {
     let head = text.lines().next().unwrap_or("");
-    let station = head.split_once("+ | ").is_some_and(|(threshold, _)| {
+    let station = head.cut_once("+ | ").is_some_and(|(threshold, _)| {
         !threshold.is_empty() && threshold.chars().all(|c| c.is_ascii_digit())
     });
     head.starts_with("LEVEL ")
@@ -342,14 +428,17 @@ fn says_both(held: &Ability, other: &Ability, clause: &str) -> bool {
             *from == ZoneKind::Stack && clause.contains(". When you do, ")
         }
         (Ability::Rule { .. }, Ability::Triggered { when, .. }) => {
-            let used = matches!(
-                when,
-                TriggerPattern::Did {
-                    action: crate::did::Action::R8002UsedPermission,
-                    ..
-                }
-            );
-            used && clause.contains(". When you do, ")
+            // "When they do" where anyone may use it, each player for themself.
+            let TriggerPattern::Did {
+                action: crate::did::Action::R8002UsedPermission,
+                who,
+                ..
+            } = when
+            else {
+                return false;
+            };
+            (*who == Ref::You && clause.contains(". When you do, "))
+                || (Ref::is_each_player(who) && clause.contains(". When they do, "))
         }
         (Ability::Replacement { .. }, Ability::AltCast { .. }) => {
             clause.starts_with("You may cast ") && clause.contains(". If you do, it enters with ")
@@ -402,11 +491,12 @@ fn gendered(text: &str) -> bool {
 }
 
 /// The variant sharing the longest prefix with the clause; a gendered wording is a last resort unless the clause is gendered.
-fn closest(variants: Vec<String>, wanted: &str) -> Option<String> {
+fn closest(variants: &[String], wanted: &str) -> Option<String> {
     let person = gendered(wanted);
     variants
-        .into_iter()
+        .iter()
         .max_by_key(|variant| (person || !gendered(variant), common_prefix(variant, wanted)))
+        .cloned()
 }
 
 /// The number of leading characters two texts share.
@@ -440,6 +530,21 @@ struct Slot<'a> {
     state: Option<ClauseState>,
 }
 
+/// The condition an ability works under, as data.
+fn condition_of(ability: &Ability) -> Option<serde_json::Value> {
+    let data = serde_json::to_value(ability).ok()?;
+    let body = data.as_object()?.values().next()?;
+    body.get("condition").cloned()
+}
+
+/// The ability under another condition.
+fn with_condition(ability: &Ability, when: &serde_json::Value) -> Option<Ability> {
+    let mut data = serde_json::to_value(ability).ok()?;
+    let body = data.as_object_mut()?.values_mut().next()?;
+    *body.get_mut("condition")? = when.clone();
+    serde_json::from_value(data).ok()
+}
+
 /// Where a leftover ability goes.
 enum Choice {
     /// Onto these clauses (the spell lines together, one clause for any other).
@@ -470,7 +575,7 @@ struct Pairer<'a> {
     places: Vec<Option<u32>>,
     strays: Vec<Stray>,
     /// The wordings of each ability once written: the exact match and the report of a leftover ask for the same.
-    written: Vec<Option<Vec<String>>>,
+    written: Vec<Option<Rc<[String]>>>,
 }
 
 impl<'a> Pairer<'a> {
@@ -521,6 +626,9 @@ impl<'a> Pairer<'a> {
         self.exact();
         self.blocks();
         self.clx_toward();
+        self.clread18_joined();
+        self.czb_own_way();
+        self.czb_together();
         self.leftovers();
         self.tables();
         self.r5g_escalate();
@@ -573,11 +681,9 @@ impl<'a> Pairer<'a> {
     }
 
     /// The wordings of the ability at `at`, written the first time they are asked for.
-    fn written(&mut self, at: usize) -> Vec<String> {
+    fn written(&mut self, at: usize) -> Rc<[String]> {
         let abilities = self.abilities;
-        self.written[at]
-            .get_or_insert_with(|| written_variants(&abilities[at]))
-            .clone()
+        Rc::clone(self.written[at].get_or_insert_with(|| lately::written(&abilities[at])))
     }
 
     /// Marks an ability as standing for the clause at `slot`.
@@ -613,14 +719,17 @@ impl<'a> Pairer<'a> {
 
     /// The wording with the attached object named by the face's own attachment: the data keeps "what the source is
     /// attached to" and the face says whether that is equipped or enchanted, and what an Aura enchants.
-    fn attached(&self, variant: &str) -> String {
+    fn attached<'v>(&self, variant: &'v str) -> Cow<'v, str> {
         let (word, noun) = &self.attachment;
         let enchanted = format!("nchanted {noun}");
         let (from, to) = match *word {
             "equipped" => ("nchanted creature", "quipped creature"),
             "enchanted" => ("quipped creature", enchanted.as_str()),
-            _ => return variant.to_owned(),
+            _ => return Cow::Borrowed(variant),
         };
+        if !variant.contains(from) && !variant.contains("nchanted creature") {
+            return Cow::Borrowed(variant);
+        }
         // A quoted ability belongs to the object that gains it, which names its own attachment ("enchanted permanent
         // ... has "Equipped creature has lifelink."").
         let outside_quotes = |text: &str, from: &str, to: &str| {
@@ -638,15 +747,15 @@ impl<'a> Pairer<'a> {
         };
         let variant = outside_quotes(variant, from, to);
         if *word == "enchanted" && noun != "creature" {
-            return outside_quotes(&variant, "nchanted creature", &enchanted);
+            return Cow::Owned(outside_quotes(&variant, "nchanted creature", &enchanted));
         }
-        variant
+        Cow::Owned(variant)
     }
 
     /// Whether a written wording is the clause text; the face's own names count as `~` in it, as in the clause.
     fn same(&self, variant: &str, text: &str) -> bool {
         let worded = self.attached(variant);
-        let variant = worded.as_str();
+        let variant = worded.as_ref();
         if same_written_text(variant, text) {
             return true;
         }
@@ -764,10 +873,10 @@ impl<'a> Pairer<'a> {
             let heads = self.written(at);
             let found = self.slots.iter().position(|slot| {
                 let split = if keyword {
-                    slot.text.split_once(". ")
+                    slot.text.cut_once(". ")
                 } else {
                     slot.text
-                        .find(". This ability costs ")
+                        .place_of(". This ability costs ")
                         .map(|end| (&slot.text[..=end], &slot.text[end + 2..]))
                 };
                 let Some((line, rule)) = split else {
@@ -1026,16 +1135,28 @@ impl<'a> Pairer<'a> {
                 continue;
             }
             let written = either_way_pair_texts(&abilities[at - 1], &abilities[at]);
-            if written.is_empty() {
-                continue;
-            }
-            if let Some(slot) = self.find_text(kinds_of(&abilities[at - 1]), &written, None) {
+            let kinds = kinds_of(&abilities[at - 1]);
+            let slot = self
+                .find_text(kinds, &written, None)
+                .filter(|_| !written.is_empty())
+                .or_else(|| self.pair_slot(at));
+            if let Some(slot) = slot {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
                 self.places[at] = self.places[at - 1];
             }
         }
+    }
+
+    /// The open sentence that names the events of two adjacent triggers, each of which reads as it with its own.
+    fn pair_slot(&self, at: usize) -> Option<usize> {
+        let (first, second) = (&self.abilities[at - 1], &self.abilities[at]);
+        let triggers = [first, second]
+            .iter()
+            .all(|ability| matches!(ability, Ability::Triggered { .. }));
+        let mut open = self.open_slots(kinds_of(first)).into_iter();
+        open.find(|&slot| triggers && cza_pair_says(first, second, unflavored(&self.slots[slot])))
     }
 
     /// Two statics under one condition are one sentence of the card.
@@ -1051,7 +1172,12 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
+            // Two activated abilities that differ in the counter their cost removes are one activated ability.
+            let kind = match abilities[at] {
+                Ability::Activated { .. } => ClauseKind::Activated,
+                _ => ClauseKind::Static,
+            };
+            if let Some(slot) = self.find_text(&[kind], &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
@@ -1290,22 +1416,40 @@ impl<'a> Pairer<'a> {
                     .iter()
                     .any(|written| same_written_text(written, text))
                 {
-                    let written = closest(wanted.to_vec(), text).unwrap_or_default();
+                    let written = closest(wanted, text).unwrap_or_default();
                     state = Some(ClauseState::Differs {
                         ability: *ability,
                         written,
                     });
                 }
             }
+            if !matches!(state, Some(ClauseState::Reads { .. }))
+                && let Some(ability) = self.czd_whole_roll(head)
+            {
+                state = Some(ClauseState::Reads { ability });
+            }
             self.slots[at].state = state;
         }
+    }
+
+    /// The ability of a clause that rolls a die, when it is written toward that clause and all rows of its table together.
+    fn czd_whole_roll(&self, head: usize) -> Option<usize> {
+        let ClauseState::Reads { ability } = self.slots[head].state.as_ref()? else {
+            return None;
+        };
+        let rows: Vec<usize> = (head + 1..self.slots.len())
+            .take_while(|&row| is_die_row(&self.slots[row].clause.text))
+            .collect();
+        let text = format!("{}\n{}", unflavored(&self.slots[head]), self.joined(&rows));
+        self.clx_reads(self.abilities.get(*ability)?, &text)
+            .then_some(*ability)
     }
 
     /// An ability no wording equals is written toward each open clause of its kind, a spell toward its lines together.
     fn clx_toward(&mut self) {
         let abilities = self.abilities;
         for (at, ability) in abilities.iter().enumerate() {
-            if self.taken[at] || matches!(ability, Ability::Keyword(_) | Ability::Manual { .. }) {
+            if self.taken[at] || matches!(ability, Ability::Manual { .. }) {
                 continue;
             }
             if let Some(number) = chapter_of(ability) {
@@ -1314,19 +1458,186 @@ impl<'a> Pairer<'a> {
                 }
                 continue;
             }
-            let mut open = self.open_slots(kinds_of(ability));
+            let mut kinds = kinds_of(ability).to_vec();
+            // A line of a keyword the reader does not know may count as a statement.
+            if matches!(ability, Ability::Keyword(_)) && !kinds.contains(&ClauseKind::Static) {
+                kinds.push(ClauseKind::Static);
+            }
+            let mut open = self.open_slots(&kinds);
             open.retain(|&slot| !self.is_block_slot(slot));
             if matches!(ability, Ability::Spell { .. }) {
                 if !open.is_empty() && self.clx_reads(ability, &self.joined(&open)) {
                     for slot in open {
                         self.settle(at, slot, ClauseState::Reads { ability: at });
                     }
+                } else if rolls_dice(ability) {
+                    self.czb_table(at, ability, &open);
                 }
+            } else if rolls_dice(ability) {
+                self.czb_table(at, ability, &open);
             } else if let Some(slot) = (open.into_iter())
                 .find(|&slot| self.clx_reads(ability, unflavored(&self.slots[slot])))
             {
                 self.settle(at, slot, ClauseState::Reads { ability: at });
             }
+        }
+    }
+
+    /// "You may cast this card from your graveyard using its blitz ability": the cost is the one the keyword of the card
+    /// has, so an ability with another cost is not the one the line says.
+    fn czb_own_way(&mut self) {
+        let abilities = self.abilities;
+        for (at, ability) in abilities.iter().enumerate() {
+            if self.taken[at] || !matches!(ability, Ability::AltCast { .. }) {
+                continue;
+            }
+            let Ok(cast) = serde_json::to_value(ability) else {
+                continue;
+            };
+            let cast = &cast["AltCast"];
+            let plain = cast.as_object().is_some_and(|fields| fields.len() == 3);
+            let Some(way) = cast["way"].as_str().filter(|_| plain) else {
+                continue;
+            };
+            let own = abilities.iter().any(|other| {
+                matches!(other, Ability::Keyword(_))
+                    && serde_json::to_value(other).is_ok_and(|keyword| {
+                        !cast["cost"].is_null() && keyword["Keyword"][way] == cast["cost"]
+                    })
+            });
+            if !own || cast["from"] != "Graveyard" {
+                continue;
+            }
+            let line = format!(
+                "You may cast this card from your graveyard using its {} ability.",
+                way.to_lowercase()
+            );
+            let slot = (0..self.slots.len()).find(|&slot| {
+                self.slots[slot].state.is_none() && self.same(&line, unflavored(&self.slots[slot]))
+            });
+            if let Some(slot) = slot {
+                self.settle(at, slot, ClauseState::Reads { ability: at });
+            }
+        }
+    }
+
+    /// A line that says what several abilities do is told apart into a full sentence for each of them, and each sentence
+    /// is the wording of one of the abilities left, every one of its own.
+    fn czb_together(&mut self) {
+        let abilities = self.abilities;
+        for slot in 0..self.slots.len() {
+            let kind = self.slots[slot].clause.kind;
+            let free: Vec<usize> = (0..abilities.len())
+                .filter(|&at| !self.taken[at] && kinds_of(&abilities[at]).contains(&kind))
+                .filter(|&at| {
+                    !matches!(abilities[at], Ability::Keyword(_) | Ability::Manual { .. })
+                        && chapter_of(&abilities[at]).is_none()
+                })
+                .collect();
+            if free.len() < 2 || self.slots[slot].state.is_some() || self.is_block_slot(slot) {
+                continue;
+            }
+            let text = unflavored(&self.slots[slot]).to_owned();
+            let mut known: HashMap<(usize, String), bool> = HashMap::new();
+            let ways = super::czb_apart::apart(&text).into_iter();
+            let found = ways
+                .filter(|way| way.len() <= free.len())
+                .find_map(|way| self.czb_each_reads(&way, &free, &mut known))
+                .or_else(|| self.czb_otherwise(&text, &free));
+            for (count, &at) in found.iter().flatten().enumerate() {
+                if count == 0 {
+                    self.settle(at, slot, ClauseState::Reads { ability: at });
+                } else {
+                    self.taken[at] = true;
+                    self.slot_of[at] = Some(slot);
+                    self.places[at] = Some(self.slots[slot].clause.span.start);
+                }
+            }
+        }
+    }
+
+    /// The abilities that read the sentences, one for each, or none when a sentence has no ability of its own.
+    fn czb_each_reads(
+        &mut self,
+        told: &[String],
+        free: &[usize],
+        known: &mut HashMap<(usize, String), bool>,
+    ) -> Option<Vec<usize>> {
+        let Some((first, rest)) = told.split_first() else {
+            return Some(Vec::new());
+        };
+        for (index, &at) in free.iter().enumerate() {
+            let key = (at, first.clone());
+            let reads = if let Some(&reads) = known.get(&key) {
+                reads
+            } else {
+                let reads = self.czb_alone_reads(at, first);
+                known.insert(key, reads);
+                reads
+            };
+            if !reads {
+                continue;
+            }
+            let mut left = free.to_vec();
+            left.remove(index);
+            if let Some(mut found) = self.czb_each_reads(rest, &left, known) {
+                found.insert(0, at);
+                return Some(found);
+            }
+        }
+        None
+    }
+
+    /// Whether an ability reads a sentence as a clause of its own.
+    fn czb_alone_reads(&mut self, at: usize, text: &str) -> bool {
+        let written = self.written(at);
+        written.iter().any(|variant| self.same(variant, text))
+            || self.clx_reads(&self.abilities[at], text)
+    }
+
+    /// Two abilities for "... . Otherwise, ...": the second works while the condition of the first does not hold.
+    fn czb_otherwise(&mut self, text: &str, free: &[usize]) -> Option<Vec<usize>> {
+        let [first, second] = super::czb_apart::otherwise(text)?;
+        for &at in free {
+            let Some(when) = condition_of(&self.abilities[at]) else {
+                continue;
+            };
+            if !self.czb_alone_reads(at, &first) {
+                continue;
+            }
+            let denied = serde_json::json!({ "Not": when });
+            let other = free.iter().copied().find(|&other| {
+                other != at
+                    && condition_of(&self.abilities[other]).as_ref() == Some(&denied)
+                    && with_condition(&self.abilities[other], &when)
+                        .is_some_and(|ability| self.clx_reads(&ability, &second))
+            });
+            if let Some(other) = other {
+                return Some(vec![at, other]);
+            }
+        }
+        None
+    }
+
+    /// An ability that rolls a die is written toward its line together with the rows of the table after it.
+    fn czb_table(&mut self, at: usize, ability: &Ability, open: &[usize]) {
+        let heads = open
+            .iter()
+            .filter(|&&slot| !is_die_row(&self.slots[slot].clause.text));
+        let found = heads.copied().find_map(|head| {
+            let rows = (head + 1..self.slots.len()).take_while(|&row| {
+                self.slots[row].state.is_none() && is_die_row(&self.slots[row].clause.text)
+            });
+            let rows: Vec<usize> = rows.collect();
+            let text = format!("{}\n{}", unflavored(&self.slots[head]), self.joined(&rows));
+            self.clx_reads(ability, text.trim_end())
+                .then_some((head, rows))
+        });
+        let Some((head, rows)) = found else {
+            return;
+        };
+        for slot in std::iter::once(head).chain(rows) {
+            self.settle(at, slot, ClauseState::Reads { ability: at });
         }
     }
 
@@ -1351,7 +1662,71 @@ impl<'a> Pairer<'a> {
         let named = kinds.iter().any(|kind| other(kind));
         let attached =
             || serde_json::to_string(ability).is_ok_and(|data| data.contains("\"Attached\""));
-        !(named && attached()) && clx_says(ability, text)
+        if named && attached() {
+            return false;
+        }
+        let itself = self
+            .names
+            .first()
+            .and_then(|name| super::czd_own_name::as_itself(ability, name));
+        clx_says(itself.as_ref().unwrap_or(ability), text)
+    }
+
+    /// A clause that joins static abilities stands for them together: each sentence it comes apart into is one of them.
+    fn clread18_joined(&mut self) {
+        let abilities = self.abilities;
+        let free: Vec<usize> = (0..abilities.len())
+            .filter(|&at| {
+                !self.taken[at]
+                    && matches!(
+                        abilities[at],
+                        Ability::Static { .. }
+                            | Ability::Rule { .. }
+                            | Ability::CostModifier { .. }
+                            | Ability::Replacement { .. }
+                    )
+            })
+            .collect();
+        if free.len() < 2 {
+            return;
+        }
+        for slot in self.open_slots(&[ClauseKind::Static]) {
+            if self.is_block_slot(slot) {
+                continue;
+            }
+            let text = unflavored(&self.slots[slot]).to_owned();
+            for parts in joined_parts(&text) {
+                let mut held: Vec<usize> = Vec::new();
+                for part in &parts {
+                    let ways = said_alike(part);
+                    let one = free.iter().copied().find(|at| {
+                        !self.taken[*at] && !held.contains(at) && {
+                            let written = self.written(*at);
+                            ways.iter().any(|way| {
+                                written.iter().any(|variant| self.same(variant, way))
+                                    || self.clx_reads(&abilities[*at], way)
+                            })
+                        }
+                    });
+                    let Some(at) = one else {
+                        break;
+                    };
+                    held.push(at);
+                }
+                if held.len() < parts.len() {
+                    continue;
+                }
+                held.sort_unstable();
+                let first = held[0];
+                self.settle(first, slot, ClauseState::Reads { ability: first });
+                for &at in &held[1..] {
+                    self.taken[at] = true;
+                    self.slot_of[at] = Some(slot);
+                    self.places[at] = self.places[first];
+                }
+                break;
+            }
+        }
     }
 
     /// The line that names the chapter of an ability and says what the ability does; another of its chapters may read it
@@ -1514,7 +1889,7 @@ impl<'a> Pairer<'a> {
 
 /// Why an ability does not read back as its clause: the renderers write other text, or cannot write it.
 pub(super) fn unmatched(ability: &Ability, at: usize, wanted: &str, clause: &str) -> ClauseState {
-    unmatched_by(ability, at, wanted, clause, || written_variants(ability))
+    unmatched_by(ability, at, wanted, clause, || lately::written(ability))
 }
 
 /// A clause whose ability only the stand-in writers word, and otherwise than printed, has no writer.
@@ -1536,7 +1911,7 @@ fn unmatched_by(
     at: usize,
     wanted: &str,
     clause: &str,
-    written: impl FnOnce() -> Vec<String>,
+    written: impl FnOnce() -> Rc<[String]>,
 ) -> ClauseState {
     if let Ability::Keyword(_) = ability {
         return match read_keyword(clause) {
@@ -1553,7 +1928,7 @@ fn unmatched_by(
             },
         };
     }
-    match closest(written(), wanted) {
+    match closest(&written(), wanted) {
         Some(written) => ClauseState::Differs {
             ability: at,
             written,
@@ -1607,7 +1982,7 @@ pub(crate) fn haunt_pair_texts(enters: &Ability, haunted: &Ability) -> Vec<Strin
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after its clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone; an ability whose sentence stands in the clause of the one beside it is part of that clause, and stray where the clause does not say it.
+    //! Goal: a row of the table of a die roll is told from other clauses by its range of totals and its bar, whatever the range looks like, and only an ability that rolls a die owns the rows after it; an ability is held to the words of the clause it stands for, also one it sharess clause; a keyword whose whole wording is a static sentence stands for that sentence; a spell ability reads a line the compiler takes for a static only when its wording names every line; what a source is attached to is named by the face (equipped for an Equipment, enchanted for an Aura), and the other word reads as another rule; a word that limits an ability (exhaust, power-up) is read with its limit alone; an ability whose sentence stands in the clause of the one beside it is part of that clause, and stray where the clause does not say it.
     use rstest::rstest;
 
     use super::*;
@@ -1639,6 +2014,34 @@ mod tests {
             .collect()
     }
 
+    #[rstest]
+    #[case::its_own(1, 1)]
+    #[case::one_it_shares(2, 0)]
+    #[case::none_so_the_last_before_it(3, 1)]
+    fn an_ability_is_read_by_its_own_clause_or_the_one_it_shares(
+        #[case] ability: usize,
+        #[case] clause: usize,
+    ) {
+        let mut card = paired(
+            "Creature",
+            "Flying\nHaste",
+            r#"{"faces":[{"abilities":[{"Keyword":"Flying"},{"Keyword":"Haste"}]}]}"#,
+        );
+        let starts: Vec<u32> = card
+            .clauses
+            .iter()
+            .map(|clause| clause.span.start)
+            .collect();
+        card.places = vec![vec![
+            Some(starts[0]),
+            Some(starts[1]),
+            Some(starts[0]),
+            None,
+        ]];
+        let read = card.read_by(0, ability).map(|clause| clause.span.start);
+        assert_eq!(read, Some(starts[clause]));
+    }
+
     /// A permission no writer words, then the trigger of its use.
     const PERMISSION: &str = r#"{"faces":[{"abilities":[{"Rule":{"rule":{"MayCast":{"what":[{"Type":"Artifact"}],"from":"Library","play":true,"once":true,"any_turn":true}}}},{"Triggered":{"when":{"Did":{"action":"R8002UsedPermission","who":"You","what":["This"]}},"effects":[{"Draw":{}}]}}]}]}"#;
 
@@ -1653,6 +2056,21 @@ mod tests {
         PERMISSION,
         "Once each turn, you may cast an artifact spell from the top of your library. When you do, draw a card.",
         0
+    )]
+    #[case::the_use_of_a_permission_by_another(
+        PERMISSION,
+        "Once each turn, you may cast an artifact spell from the top of your library. When they do, draw a card.",
+        1
+    )]
+    #[case::the_use_of_the_permission_of_each_player(
+        &PERMISSION.replace(r#""who":"You","#, "").replace(r#"{"what":[{"Type""#, r#"{"who":"ActivePlayer","what":[{"Type""#),
+        "During each player's turn, that player may cast an artifact spell from the top of their library. When they do, draw a card.",
+        0
+    )]
+    #[case::the_use_of_the_permission_of_each_player_said_of_you(
+        &PERMISSION.replace(r#""who":"You","#, ""),
+        "Once each turn, you may cast an artifact spell from the top of your library. When you do, draw a card.",
+        1
     )]
     #[case::a_permission_alone(
         PERMISSION,
@@ -1978,8 +2396,9 @@ impl Pairer<'_> {
         let theirs = self.written(at);
         let theirs: HashSet<&str> = theirs.iter().map(String::as_str).collect();
         self.written(at - 1)
-            .into_iter()
+            .iter()
             .filter(|text| theirs.contains(text.as_str()))
+            .cloned()
             .collect()
     }
 }
@@ -2115,18 +2534,18 @@ mod w19r_tests {
             "When ~ enters, it deals 1 damage.",
         ]);
         assert_eq!(
-            closest(variants.clone(), "When ~ enters, it deals 2 damage."),
+            closest(&variants, "When ~ enters, it deals 2 damage."),
             Some("When ~ enters, it deals 1 damage.".to_owned())
         );
         assert_eq!(
-            closest(variants, "When ~ enters, she deals 2 damage."),
+            closest(&variants, "When ~ enters, she deals 2 damage."),
             Some("When ~ enters, she deals 1 damage.".to_owned())
         );
     }
 
     #[test]
     fn nothing_is_shown_without_a_wording() {
-        assert_eq!(closest(Vec::new(), "Draw a card."), None);
+        assert_eq!(closest(&[], "Draw a card."), None);
     }
 }
 
@@ -2154,8 +2573,77 @@ mod written_tests {
         for (at, ability) in abilities.iter().enumerate() {
             let kept = pairer.written[at].clone().unwrap_or_default();
             assert!(!kept.is_empty(), "{ability:?}");
-            assert_eq!(kept, written_variants(ability));
+            assert_eq!(*kept, *written_variants(ability));
             assert_eq!(pairer.written(at), kept);
         }
+    }
+}
+
+#[cfg(test)]
+mod cza_tests {
+    //! Goal: what a sentence leaves to the printed card is checked against it: the size a defining ability does not
+    //! say, and "that creature" for the card itself.
+
+    use rstest::rstest;
+
+    use super::{Ability, PrintedFace, cza_calls_itself_that, sized_as_printed};
+
+    fn read(json: &str) -> Ability {
+        serde_json::from_str(json).expect("an ability")
+    }
+
+    #[rstest]
+    #[case::the_printed_side(r#"{"Count":["Tapped"]}"#, "3", true)]
+    #[case::another_side(r#"{"Count":["Tapped"]}"#, "2", false)]
+    #[case::power_said_only(r#"{"Count":["Tapped"]}"#, "0", false)]
+    #[case::a_star_is_no_number(r#"{"Count":["Tapped"]}"#, "*", false)]
+    fn the_side_left_alone_is_the_printed_one(
+        #[case] power: &str,
+        #[case] toughness: &str,
+        #[case] fits: bool,
+    ) {
+        let ability = read(&format!(
+            r#"{{"Static":{{"affected":"This","defining":true,"mods":[{{"SetPT":{{"power":{power},"toughness":3}}}}]}}}}"#
+        ));
+        let printed = PrintedFace {
+            power: Some("*".to_owned()),
+            toughness: Some(toughness.to_owned()),
+            ..PrintedFace::default()
+        };
+        assert_eq!(sized_as_printed(&ability, &printed), fits);
+    }
+
+    #[test]
+    fn an_ability_that_defines_nothing_is_not_measured() {
+        let ability =
+            read(r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":1,"toughness":1}}]}}"#);
+        let printed = PrintedFace {
+            toughness: Some("4".to_owned()),
+            ..PrintedFace::default()
+        };
+        assert!(sized_as_printed(&ability, &printed));
+    }
+
+    const ITSELF: &str = r#"["This"]"#;
+    const ANOTHER: &str = r#"[{"Type":"Creature"}]"#;
+
+    #[rstest]
+    #[case::itself(ITSELF, "Whenever ~ attacks, destroy that creature.", true)]
+    #[case::it(ITSELF, "Whenever ~ attacks, destroy it.", false)]
+    #[case::another(ANOTHER, "Whenever a creature attacks, destroy that creature.", false)]
+    #[case::a_target(
+        ITSELF,
+        "Whenever ~ attacks, target player sacrifices that creature.",
+        false
+    )]
+    fn that_creature_is_not_the_card_itself(
+        #[case] what: &str,
+        #[case] clause: &str,
+        #[case] wrong: bool,
+    ) {
+        let ability = read(&format!(
+            r#"{{"Triggered":{{"when":{{"Attacks":{{"what":{what}}}}},"effects":[{{"Destroy":{{"what":"Triggering"}}}}]}}}}"#
+        ));
+        assert_eq!(cza_calls_itself_that(&ability, clause), wrong);
     }
 }

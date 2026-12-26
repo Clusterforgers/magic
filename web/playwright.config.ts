@@ -101,7 +101,8 @@ export default defineConfig({
       timeout: 600_000,
     },
     {
-      command: `pnpm build && pnpm exec vite preview --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
+      // E2E_BUILT=1: `dist` is built already, as runs side by side share it (docs/testing.md).
+      command: `${process.env['E2E_BUILT'] === '1' ? '' : 'pnpm build && '}pnpm exec vite preview --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
       // The preview server keeps the browser's Host header when it proxies /api and /ws to this server.
       env: { MTG_SERVER_URL: SERVER_URL },
       url: WEB_URL,

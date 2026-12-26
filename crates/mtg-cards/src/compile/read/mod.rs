@@ -70,6 +70,7 @@ mod choices;
 mod class;
 mod cle2_keep_if;
 mod cle3_toward;
+mod cle6_pairs;
 mod cle_died;
 mod cle_wholes;
 mod clread11_fights;
@@ -79,6 +80,11 @@ mod clread13_same_is_true;
 mod clread13_until;
 mod clread14_stands_for;
 mod clread16_named;
+mod clread17_bans;
+mod clread18_suspended;
+mod clread20_aimed;
+mod clread24_compared;
+mod clread24_search;
 mod clread5_enters_as;
 mod clw_choose;
 mod clw_clauses;
@@ -173,6 +179,42 @@ mod create;
 mod created_other;
 mod cx8_wholes;
 mod cx8a_wholes;
+mod cza_abilities;
+mod cza_ahead;
+mod cza_counts;
+mod cza_events;
+mod cza_joined;
+mod cza_names;
+mod cza_next_time;
+mod cza_pairs;
+mod cza_search;
+mod cza_shapes;
+mod cza_spread;
+mod cza_steps;
+mod cza_taken;
+mod czb_bans;
+mod czb_cast;
+mod czb_costs;
+mod czb_dice;
+mod czb_each;
+mod czb_held;
+mod czb_hidden;
+mod czb_linked;
+mod czb_more;
+mod czb_plain;
+mod czb_replaced;
+mod czb_shared;
+mod czb_small;
+mod czb_ways;
+mod czc_done;
+mod czc_words;
+mod czd_dice;
+mod czd_instead;
+mod czd_joints;
+mod czd_sized;
+mod cze_picks;
+mod cze_tokens;
+mod czf_frames;
 mod d14_wordings;
 mod damage;
 mod day_night;
@@ -376,6 +418,7 @@ mod r123_01_wholes;
 mod r123_02_wholes;
 mod table_work;
 mod un34s_wholes;
+use crate::seek::Seek as _;
 pub(crate) use r116_reminder_tokens::r116_is_reminder_token;
 mod dt1_damage;
 mod dt1_instead;
@@ -681,6 +724,8 @@ pub use class::block as class_block;
 pub(crate) use clread14_stands_for::clread14_alone;
 pub use clx_toward::{Reach as ClxReach, clx_says, clx_walk};
 pub use costs::text as render_cost;
+pub use cza_pairs::{cza_calls_itself_that, cza_pair_says};
+pub use czc_words::czc_try_words;
 pub use e15f_words::block as word_block;
 pub use either_way_pairs::texts as either_way_pair_texts;
 pub use ep23_three::ep23_texts as ep23_three_texts;
@@ -697,6 +742,7 @@ pub use r4708_reveal::r4708_reveal_group_texts;
 pub use render::asked::{AskedPlace, asked_clause, mode_line, rules_words, table_words};
 pub use render::{
     ability as render_ability, mode as render_mode, variants as render_variants, written_variants,
+    written_within,
 };
 pub use selectors::keyword_text;
 pub use static_pairs::texts as static_pair_texts;
@@ -788,7 +834,10 @@ pub fn enchant_filter(text: &str) -> Option<Selector> {
         return Some(selector);
     }
     // An article in front keeps a subtype at the start from being read as the capital of a sentence.
-    let spelled = format!("a {}", text.replace(", or ", " or ").replace(", ", " or "));
+    let spelled = format!(
+        "a {}",
+        text.swap_all(", or ", " or ").swap_all(", ", " or ")
+    );
     let tokens = tokenize(&spelled);
     let mut reader = Reader::new(&tokens, false);
     reader.word("a").then_some(())?;
@@ -801,7 +850,7 @@ pub fn enchant_filter(text: &str) -> Option<Selector> {
 
 /// "Enchant creature or Vehicle": two kinds the phrase reader does not join, each read alone (a type and a subtype).
 fn wf26_enchant_either(text: &str) -> Option<Selector> {
-    let (first, second) = text.split_once(" or ")?;
+    let (first, second) = text.cut_once(" or ")?;
     let mut either = Vec::new();
     for part in [first, second] {
         if part.contains([',', ' ']) {
@@ -920,6 +969,8 @@ fn read_static_pair(text: &str, x_free: bool, own: &Own) -> Option<Vec<Ability>>
     } else if let Some(found) = r406_actions::r406_pair_read(text) {
         found
     } else if let Some(found) = dk27_pairs::dk27_any_number_less(text) {
+        found
+    } else if let Some(found) = cle6_pairs::read(text) {
         found
     } else if let Some(found) = ce29_arrest::ce29_arrest(text, x_free, own) {
         found

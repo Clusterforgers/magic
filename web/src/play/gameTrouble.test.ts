@@ -1,4 +1,4 @@
-// Goal: whatever goes wrong between the page and its game, the player ends with the game as the server holds it: a question whose answer was not used is asked again, a refused resync is asked again, undone lines leave the log also when they were undone while the page was away, lines marked done stay done, and an account loaded late brings its own stops.
+// Goal: whatever goes wrong between the page and its game, the player ends with the game as the server holds it: a question whose answer was not used is asked again, a refused resync is asked again, undone lines leave the log also when they were undone while the page was away, lines marked done stay done, an account loaded late brings its own stops, and a seat that is out hears nothing of the settings its page sent by itself.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EventView, Stop } from '@/protocol/generated'
 import { batchOf, must } from '@/test-utils/batches'
@@ -178,4 +178,25 @@ describe('a lesson', () => {
       expect(flowPrefs().autoYields).toHaveLength(savedPrefs ? 1 : 0)
     },
   )
+})
+
+describe('the settings a page sends by itself', () => {
+  it.each([
+    ['in the game', null, false],
+    ['out of it', 'Conceded', true],
+  ] as const)('and the server refuses are told by whether the seat is %s', (_, lost, quiet) => {
+    const h = startSession()
+    h.join()
+    const sent = h.sentOf('SetStop').length
+    expect(sent).toBeGreaterThan(0)
+    const players = base.players.map((player) =>
+      player.seat === h.state().seat ? { ...player, lost } : player,
+    )
+    h.deliver({ ...snapshot, state: { ...base, players } })
+    for (let refused = 0; refused < sent; refused += 1) h.deliver(refusal('BadMessage'))
+    expect(h.state().notice === null).toBe(quiet)
+    // What the player asks for afterwards is answered as ever.
+    h.deliver(refusal('BadMessage'))
+    expect(h.state().notice).not.toBeNull()
+  })
 })

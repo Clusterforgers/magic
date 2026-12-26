@@ -34,6 +34,13 @@
                 }
               }
             },
+            "if": {
+              "Compare": {
+                "left": { "Count": ["This", { "In": "Graveyard" }] },
+                "op": "Ge",
+                "right": 1
+              }
+            },
             "from": "Graveyard",
             "effects": [
               { "Pay": { "cost": "{3}", "paid": [{ "Move": { "what": "This", "to": "Hand" } }] } }

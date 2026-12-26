@@ -317,17 +317,17 @@ fn rules_are_attached_only_when_the_support_record_says_the_engine_runs_them() {
 #[test]
 fn an_engine_that_runs_some_of_a_card_makes_it_partial() {
     let library = library();
-    let keywords = caps_of(&["Keyword.Reach"]);
+    let keywords = caps_of(&["Keyword.Haste"]);
     assert_eq!(
-        state_of(&library, "Fang-Druid Summoner", &keywords),
+        state_of(&library, "Bloodthirsty Adversary", &keywords),
         Support::Partial
     );
     assert_eq!(
-        state_of(&library, "Fang-Druid Summoner", &Caps::none()),
+        state_of(&library, "Bloodthirsty Adversary", &Caps::none()),
         Support::Manual
     );
     assert_eq!(
-        state_of(&library, "Fang-Druid Summoner", &Caps::everything()),
+        state_of(&library, "Bloodthirsty Adversary", &Caps::everything()),
         Support::Partial,
         "its clause stays left to the table"
     );

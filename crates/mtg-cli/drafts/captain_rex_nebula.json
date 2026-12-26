@@ -24,7 +24,7 @@
                         "toughness": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                       }
                     },
-                    { "SetCreatureTypes": ["Vehicle"] },
+                    { "Cle2SetArtifactTypes": ["Vehicle"] },
                     { "SetTypes": ["Artifact"] },
                     { "AddKeyword": { "Crew": 2 } },
                     {
@@ -51,21 +51,8 @@
                                               }
                                             }
                                           },
-                                          "then": [{ "Sacrifice": { "filter": ["This"] } }]
-                                        }
-                                      },
-                                      {
-                                        "If": {
-                                          "condition": {
-                                            "Compare": {
-                                              "left": { "DieResult": "Only" },
-                                              "op": "Eq",
-                                              "right": {
-                                                "Stat": { "of": "This", "stat": "ManaValue" }
-                                              }
-                                            }
-                                          },
                                           "then": [
+                                            { "Sacrifice": { "filter": ["This"] } },
                                             {
                                               "DealDamage": {
                                                 "to": { "Target": 0 },

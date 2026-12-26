@@ -1,4 +1,5 @@
 // Goal: every server error gets its documented reaction (a notice, a Resync or a stop), and frames the session cannot read never stop it or change the game.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import { MAX_FRAME_CHARS } from '@/net/parse'
 import type { ConnectionStatus } from '@/net/socket'
@@ -37,6 +38,18 @@ describe('server errors', () => {
       expect(h.timers.pending()).toEqual([])
       h.timers.advance(10 * 60_000)
       expect(h.net.sockets).toHaveLength(1)
+    },
+  )
+
+  it.each(['StaleDecision', 'IllegalAnswer', 'BadMessage', 'Internal', 'Unfinished'] as const)(
+    '%s: the notice goes with the answer to the next question',
+    (code) => {
+      const h = connected()
+      h.deliver({ type: 'Error', code, message: 'detail' })
+      h.deliver(priorityDecision(8))
+      expect(h.state().notice).not.toBeNull()
+      h.session.answer({ Priority: 'Pass' })
+      expect(h.state().notice).toBeNull()
     },
   )
 
@@ -106,8 +119,8 @@ describe('frames the session cannot read', () => {
       expect(after.view).toBe(before.view)
       expect(h.sentTypes()).toEqual(['Join'])
       expect(h.timers.pending()).toEqual([])
-      h.deliver({ type: 'Chat', from: 1, text: 'still here' })
-      expect(h.state().chat).toEqual([{ from: 1, text: 'still here' }])
+      h.deliver(chatLine(1, 'still here'))
+      expect(h.state().chat).toMatchObject([{ from: 1, text: 'still here' }])
     },
   )
 

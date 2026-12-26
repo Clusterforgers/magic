@@ -1,13 +1,13 @@
-// Goal: the site header of a guest, an account and the admin fits at 1920, 1440, 1280, 1024, 768, 390 and 360 px wide: nothing in it is cut off or scrolls sideways, Create, the theme and the account stay in the window, and every tab of the variant is either in the row or under More, whose menu fits too. Each width is a fresh context of its own, so no page is resized under a click.
+// Goal: the site header of a guest, an account and the admin fits at 1920, 1440, 1280, 1024, 768, 390 and 360 px wide: nothing in it is cut off or scrolls sideways, Create, the theme and the account stay in the window, and every tab of the variant is either in the row or under More (from 1280 px only the rare ones), whose menu fits too. Each width is a fresh context of its own, so no page is resized under a click. The table's own bar holds every button at 1400, 1280, 1100 and 1024 px beside the open column, with house rules, a boss's phase pill, long names and people who watch.
 import { expect, test } from './test'
 import type { Browser, Page } from '@playwright/test'
 import { measure, problemsOf, TEXT_FLOOR } from './layoutAudit'
 import type { Ask } from './layoutAudit'
-import { WEB_URL } from './ports'
+import { DEV_WEB_URL, WEB_URL } from './ports'
 
 const WIDTHS = [1920, 1440, 1280, 1024, 768, 390, 360] as const
 
-const GUEST_TABS = ['Play', 'Precons']
+const GUEST_TABS = ['Play', 'Precons', 'Learn']
 const ACCOUNT_TABS = [
   'Play',
   'Precons',
@@ -16,9 +16,12 @@ const ACCOUNT_TABS = [
   'Stats',
   'Tournaments',
   'Delves',
-  'Review cards',
   'Card support',
+  'Learn',
+  'Review cards',
 ]
+/** The tabs of an account that are under More at every width. */
+const RARE = ['Learn', 'Review cards']
 
 /** A header variant: who is signed in, if anyone, and what the header must show. */
 interface Variant {
@@ -125,7 +128,8 @@ for (const variant of VARIANTS) {
       }
       const names = [...row, ...menu].map((name) => name.replace(/\d+\+?$/, '').trim())
       if (names.join('|') !== variant.tabs.join('|')) broken.push(`${width}: tabs ${names.join(', ')}`)
-      if (width >= 1280 && menu.length > 0) broken.push(`${width}: More holds ${menu.join(', ')}`)
+      const extra = menu.filter((name) => !RARE.some((rare) => name.startsWith(rare)))
+      if (width >= 1280 && extra.length > 0) broken.push(`${width}: More holds ${extra.join(', ')}`)
       await page.context().close()
     }
     expect(broken).toEqual([])
@@ -145,3 +149,35 @@ test('More opens from the keyboard and leads to a page it holds', async ({ brows
   await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(more).toHaveAccessibleName(/the current page is one of them/)
 })
+
+for (const width of [1400, 1280, 1100, 1024]) {
+  test(`the bar of a crowded table keeps its menu in the window at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    for (const scene of ['seats=4&boss=1', 'seats=4&boss=1&names=long&watched=2', 'seats=4&names=long']) {
+      await page.goto(`${DEV_WEB_URL}/dev/table?${scene}&rules=1`)
+      const bar = page.locator('[data-region="bar"]')
+      await expect(bar.locator('[data-slot="table-rules"]')).toBeVisible()
+      // The effects menu of the development table is no part of a game's bar.
+      await page.addStyleTag({ content: '[data-slot="bar-tools"] { display: none }' })
+      await expect
+        .poll(
+          () =>
+            bar.evaluate((element) => {
+              const inside = element.getBoundingClientRect()
+              const badge = element.querySelector('[data-slot="turn-badge"] h2')?.getBoundingClientRect()
+              const next = element
+                .querySelector('[data-slot="turn-badge"]')
+                ?.nextElementSibling?.getBoundingClientRect()
+              const over = badge !== undefined && next !== undefined && badge.right > next.left + 0.5
+              const past = [...element.querySelectorAll('button')]
+                .filter((button) => button.getBoundingClientRect().width > 0)
+                .filter((button) => button.getBoundingClientRect().right > inside.right + 0.5)
+                .map((button) => button.getAttribute('aria-label') ?? button.textContent)
+              return over ? [...past, 'the turn badge lies over what follows it'] : past
+            }),
+          { message: `${scene}: buttons past the end of the bar` },
+        )
+        .toEqual([])
+    }
+  })
+}

@@ -1,7 +1,7 @@
 {
   "oracle_id": "3fe61a65-b1c0-4d15-b379-e4ce22c96941",
   "name": "Urabrask, Heretic Praetor",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Urabrask, Heretic Praetor",
@@ -12,11 +12,11 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
-              { "ExileTop": { "as": "exiled" } },
+              { "ExileTop": { "as": "impulse" } },
               {
                 "Rule": {
                   "rule": {
-                    "MayCast": { "from": "Exile", "only": { "Bound": "exiled" }, "play": true }
+                    "MayCast": { "from": "Exile", "only": { "Bound": "impulse" }, "play": true }
                   },
                   "duration": "UntilEndOfTurn"
                 }
@@ -25,9 +25,34 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 102, "end": 271 }
+          "Triggered": {
+            "when": { "StepBegins": { "step": "Upkeep", "whose": "Opponents" } },
+            "effects": [
+              {
+                "Shield": {
+                  "when": { "Draw": { "who": "TriggeringPlayer" } },
+                  "by": {
+                    "InsteadNext": [
+                      { "ExileTop": { "who": "TriggeringPlayer", "as": "impulse" } },
+                      {
+                        "Rule": {
+                          "rule": {
+                            "MayCast": {
+                              "who": "TriggeringPlayer",
+                              "from": "Exile",
+                              "only": { "Bound": "impulse" },
+                              "play": true
+                            }
+                          },
+                          "duration": "UntilEndOfTurn"
+                        }
+                      }
+                    ]
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
           }
         }
       ]

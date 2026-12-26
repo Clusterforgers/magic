@@ -66,6 +66,8 @@ describe('the window of a list', () => {
     await user.keyboard('v')
     expect(window()).toHaveAttribute('data-peek')
     expect(screen.getByRole('button', { name: /Show the window/ })).toHaveAttribute('aria-pressed', 'true')
+    // Over the cards the way back has a surface of its own.
+    expect(screen.getByRole('button', { name: /Show the window/ })).toHaveClass('bg-card')
     await user.keyboard('v')
     expect(window()).not.toHaveAttribute('data-peek')
   })

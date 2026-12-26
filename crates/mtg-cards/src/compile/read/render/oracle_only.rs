@@ -79,6 +79,13 @@ mod clread10_chain;
 mod clread10_grave_or_hand;
 mod clread10_hands;
 mod clread10_until;
+mod clread17_mana_value_size;
+mod clread19_removed;
+mod clread21_face_up;
+mod clread21_repeats;
+mod clread22_chosen_source;
+mod clread22_hand_choice;
+mod clread22_unpreventable;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;
@@ -450,6 +457,7 @@ mod r306b_wholes;
 mod r379_wholes;
 mod r5502_wholes;
 mod r5523_wholes;
+use crate::seek::Seek as _;
 pub(in crate::compile::read) use clread10_until::add as clread10_until_add;
 pub(super) use r5523_wholes::add as r5523_add_whole;
 pub(in crate::compile::read) use r5523_wholes::r5523_read_whole;
@@ -765,6 +773,11 @@ pub(super) fn add_last(ability: &Ability, texts: &mut Vec<String>) {
     r304c_wordings::add(ability, texts);
 }
 
+/// Leaves out "repeat this process" where it would be about more or less than the steps repeated.
+pub(super) fn clread21_keep_process(ability: &Ability, texts: &mut Vec<String>) {
+    clread21_repeats::keep(ability, texts);
+}
+
 /// Adds the wordings of fix pass 9 and of round 7 (r7c), a search of your library and/or graveyard, fix20's "each
 /// player ..., then ..." join, rr1's lasting rules and passes over the targets, and pe1's permissions to play exiled cards.
 fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
@@ -785,6 +798,7 @@ fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
     clread10_hands::add(ability, texts);
     pass(texts);
     clread10_until::add(ability, texts);
+    clread17_mana_value_size::add(ability, texts);
     pass(texts);
     clread7_all_but::add(ability, texts);
     pass(texts);
@@ -793,6 +807,10 @@ fn add_latest(ability: &Ability, texts: &mut Vec<String>) {
     clread9_idioms::add(ability, texts);
     pass(texts);
     rr1_passes::add(ability, texts);
+    pass(texts);
+    clread21_repeats::add(ability, texts);
+    pass(texts);
+    clread21_face_up::add(ability, texts);
     pass(texts);
     pe1_permissions::add(ability, texts);
     pass(texts);
@@ -1144,7 +1162,7 @@ fn w4e_with_effects(ability: &Ability, sentence: &str) -> Vec<String> {
     super::variants(&stand)
         .iter()
         .filter(|text| text.contains(": Draw a card. "))
-        .map(|text| text.replacen(": Draw a card. ", &format!(": {said} "), 1))
+        .map(|text| text.swap_once(": Draw a card. ", &format!(": {said} ")))
         .collect()
 }
 
@@ -1383,6 +1401,14 @@ fn add_more(ability: &Ability, texts: &mut Vec<String>) {
     land_subtypes::add(ability, texts);
     pass(texts);
     performed_steps::add(ability, texts);
+    pass(texts);
+    clread19_removed::add(ability, texts);
+    pass(texts);
+    clread22_chosen_source::add(ability, texts);
+    pass(texts);
+    clread22_hand_choice::add(ability, texts);
+    pass(texts);
+    clread22_unpreventable::add(ability, texts);
     pass(texts);
     first_main::add(ability, texts);
     pass(texts);

@@ -2,7 +2,7 @@
 //! replay never sees it.
 
 use mtg_core::ids::PlayerId;
-use mtg_protocol::{ServerMessage, TableView};
+use mtg_protocol::{ServerMessage, TableView, WatcherView};
 
 use crate::actor::{GameActor, Phase};
 use crate::store::EventStore;
@@ -51,6 +51,14 @@ pub(crate) fn stamp(table: &mut TableView, connected: &[PlayerId]) {
     }
 }
 
+/// The message that tells the players who watches.
+fn spectators(watchers: Vec<WatcherView>) -> ServerMessage {
+    ServerMessage::Spectators {
+        count: u32::try_from(watchers.len()).unwrap_or(u32::MAX),
+        watchers,
+    }
+}
+
 impl<S: EventStore> GameActor<S> {
     /// Tells the seats (and the spectators) of a running game whose client came or went since they last heard; nothing in the lobby, whose
     /// roster carries the same news.
@@ -82,25 +90,23 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
-    /// Tells the connected seats how many spectators watch, when the number changed since they were last told.
-    pub(crate) fn tell_spectator_count(&mut self) {
-        let Some(count) = self.seats.spectator_news() else {
-            return;
-        };
-        let message = ServerMessage::Spectators {
-            count: u32::try_from(count).unwrap_or(u32::MAX),
-        };
-        for seat in self.seats.connected() {
-            self.seats.send(seat, message.clone());
+    /// Tells everybody at the table who watches and from where, when that changed since they were last told. A spectator who
+    /// cannot take the message is dropped by the send and is news again, so the list the table holds in the end is true.
+    pub(crate) fn tell_spectators(&mut self) {
+        while let Some(watchers) = self.seats.spectator_news() {
+            self.seats.broadcast(&spectators(watchers));
         }
     }
 
-    /// Tells a seat that just joined how many spectators watch, when some do.
+    /// Tells a seat that just joined whether its hand is hidden from spectators, when it is, and who watches, when some do.
     pub(crate) fn tell_joiner_spectators(&mut self, joiner: PlayerId) {
-        let count = self.seats.watcher_count();
-        if count > 0 {
-            let count = u32::try_from(count).unwrap_or(u32::MAX);
-            self.seats.send(joiner, ServerMessage::Spectators { count });
+        if self.seats.hides_hand(joiner) {
+            self.seats
+                .send(joiner, ServerMessage::HandHidden { on: true });
+        }
+        let watchers = self.seats.watchers();
+        if !watchers.is_empty() {
+            self.seats.send(joiner, spectators(watchers));
         }
     }
 

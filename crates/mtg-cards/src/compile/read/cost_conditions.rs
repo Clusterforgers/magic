@@ -8,6 +8,7 @@ use super::facts::{quantity, quantity_texts};
 use super::selectors::{Form, phrase, phrase_in, phrase_text, subtype, type_name};
 use super::tokens::Reader;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 use mtg_core::card::{CardType, Subtype};
 
@@ -79,7 +80,7 @@ fn counted_in_all_graveyards(r: &mut Reader<'_>) -> Option<Condition> {
     at_least(Selector(preds), number)
 }
 
-/// "an opponent controls no basic lands": no opponent controls one.
+/// "an opponent controls no basic lands": one of the opponents controls none, whatever the others control.
 fn opponent_lacks(r: &mut Reader<'_>) -> Option<Condition> {
     r.need("an opponent controls no")?;
     let mut preds = phrase(r, Form::All)?.0;
@@ -89,9 +90,13 @@ fn opponent_lacks(r: &mut Reader<'_>) -> Option<Condition> {
     {
         return None;
     }
-    preds.push(Pred::ControlledBy(Ref::Opponents));
+    // Each opponent is counted for themselves, so "you" is the player counted.
+    preds.push(Pred::ControlledBy(Ref::You));
     Some(Condition::Compare {
-        left: Amount::Count(Selector(preds)),
+        left: Amount::Smallest {
+            who: Ref::Opponents,
+            of: Selector(preds),
+        },
         op: Cmp::Eq,
         right: Amount::Fixed(0),
     })
@@ -107,6 +112,9 @@ pub(super) fn texts(held: &Condition) -> Vec<String> {
 
 /// The wordings of the counts this module reads.
 fn counted_texts(held: &Condition) -> Vec<String> {
+    if let Some(words) = lacks_text(held) {
+        return vec![words];
+    }
     let Condition::Compare {
         left: Amount::Count(selector),
         op,
@@ -141,20 +149,26 @@ fn counted_texts(held: &Condition) -> Vec<String> {
         ),
         (Cmp::Ge, preds) if allowed_on_the_battlefield(preds) => phrase_text(selector, Form::All)
             .map_or_default(|group| kind(&group, " on the battlefield")),
-        (Cmp::Eq, preds) if number == 0 => {
-            let rest: Vec<Pred> = preds
-                .iter()
-                .filter(|pred| **pred != Pred::ControlledBy(Ref::Opponents))
-                .cloned()
-                .collect();
-            if rest.len() + 1 != preds.len() {
-                return Vec::new();
-            }
-            phrase_text(&Selector(rest), Form::All)
-                .map_or_default(|group| vec![format!("an opponent controls no {group}")])
-        }
         _ => Vec::new(),
     }
+}
+
+/// "an opponent controls no basic lands": the fewest one opponent controls is none.
+fn lacks_text(held: &Condition) -> Option<String> {
+    let Condition::Compare {
+        left: Amount::Smallest { who, of },
+        op: Cmp::Eq,
+        right: Amount::Fixed(0),
+    } = held
+    else {
+        return None;
+    };
+    let (Ref::Opponents, [group @ .., Pred::ControlledBy(Ref::You)]) = (who, of.0.as_slice())
+    else {
+        return None;
+    };
+    let group = phrase_text(&Selector(group.to_vec()), Form::All)?;
+    Some(format!("an opponent controls no {group}"))
 }
 
 /// Whether a group names no zone and no player: "nonland permanents".
@@ -206,7 +220,7 @@ pub(super) fn shared_spells(r: &mut Reader<'_>) -> Option<Selector> {
 
 /// "Creature spells with power 4 or greater you cast" worded as "Creature spells you cast with power 4 or greater".
 pub(super) fn cast_before_number(subject: &str) -> Option<String> {
-    let (head, number) = subject.split_once(" with ")?;
+    let (head, number) = subject.cut_once(" with ")?;
     let (number, cast) = number
         .strip_suffix(" you cast")
         .map(|number| (number, " you cast"))

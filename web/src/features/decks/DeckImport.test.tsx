@@ -93,7 +93,7 @@ describe('the first step', () => {
   it('reads a pasted list at once: the text as it is and no kind, so the server detects it', async () => {
     const app = await openImport()
     await review(app)
-    expect(app.server.imports).toEqual([{ text: LIST, source: null, format: 'commander' }])
+    expect(app.server.imports).toEqual([{ text: LIST, source: null, format: 'freeform' }])
     const sent = app.server.calls.find((call) => call.url === '/api/decks/import')
     expect(sent?.init?.credentials).toBe('include')
   })
@@ -164,7 +164,7 @@ describe('the review', () => {
     const form = await review(app)
     expect(within(form).getByText('Read as Arena: 24 cards.')).toBeInTheDocument()
     await waitFor(() => expect(nameField()).toHaveFocus())
-    expect(within(form).getByLabelText('Format')).toHaveValue('commander')
+    expect(within(form).getByLabelText('Format')).toHaveValue('freeform')
     expect(within(form).queryByRole('status')).toBeNull()
   })
 
@@ -282,7 +282,7 @@ describe('the review', () => {
     await app.user.type(nameField(), 'Mine')
     await chooseFormat(app, 'pauper')
     expect(app.server.imports).toEqual([
-      { text: LIST, source: null, format: 'commander' },
+      { text: LIST, source: null, format: 'freeform' },
       { text: LIST, source: null, format: 'pauper' },
     ])
     expect(nameField()).toHaveValue('Mine')
@@ -301,7 +301,7 @@ describe('the review', () => {
     const form = await review(app)
     await app.user.selectOptions(screen.getByLabelText('Format'), 'pauper')
     expect(await within(form).findByRole('alert')).toBeInTheDocument()
-    expect(screen.getByLabelText('Format')).toHaveValue('commander')
+    expect(screen.getByLabelText('Format')).toHaveValue('freeform')
   })
 
   it('goes back to the list with the text and the format kept', async () => {
@@ -361,7 +361,7 @@ describe('saving', () => {
     expect(app.server.created).toEqual([
       {
         name: 'Imported Burn',
-        format: 'commander',
+        format: 'freeform',
         notes: '',
         cards: [
           { zone: 'main', oracle_id: 'oracle-lightning-bolt', printing_id: null, count: 4 },

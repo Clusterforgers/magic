@@ -10,6 +10,7 @@ use mtg_cards::value::Condition;
 use mtg_engine::DecisionKind;
 use mtg_engine::choose::CardsOptions;
 
+use crate::consequence;
 use crate::wording::target_spans;
 
 /// The longest question; a longer sentence of the card is cut at a clause.
@@ -94,8 +95,9 @@ pub(crate) struct Asked<'a> {
     pub(crate) name: &'a str,
     /// Whether the seat that answers is the "you" of the text.
     pub(crate) own: bool,
-    /// The name of the one object the spell or ability targets, as the seat reads it.
-    pub(crate) chosen: Option<&'a str>,
+    /// The names of the objects the spell or ability targets as one list ("Serra Angel and Craw Wurm"), as the seat
+    /// reads them, and whether it is more than one.
+    pub(crate) chosen: Option<(&'a str, bool)>,
     /// The effects that run after the asking one, for what a chosen card is for; the asking one first.
     pub(crate) effects: &'a [Effect],
 }
@@ -115,6 +117,9 @@ pub(crate) fn question(kind: &DecisionKind, asked: &Asked<'_>) -> Option<String>
                 (!text.is_empty()).then(|| format!("{text} {purpose}."))
             }),
         DecisionKind::ChooseOption(options) if says_little(&options.text) => clause_question(asked),
+        DecisionKind::ChooseOption(options) if options.text == "Choose an opponent." => {
+            consequence::opponent(asked.effects)
+        }
         DecisionKind::ChooseNumber(options) if says_little(&options.text) => clause_question(asked),
         _ => None,
     }
@@ -401,20 +406,24 @@ fn may_question(asked: &Asked<'_>) -> Option<String> {
     Some(format!("{}?", cut(&capitalized(&said))))
 }
 
-/// `said` with the name of the target already `chosen` for the words that ask for one: "return Ponder from your graveyard
-/// to your hand".
-fn with_chosen(said: &str, chosen: Option<&str>) -> String {
+/// `said` with the names of the targets already `chosen` for the words that ask for them: "return Ponder from your
+/// graveyard to your hand", "put Serra Angel and Craw Wurm onto the battlefield".
+fn with_chosen(said: &str, chosen: Option<(&str, bool)>) -> String {
     let spans = target_spans(said);
-    let ([span], Some(name)) = (spans.as_slice(), chosen) else {
+    let ([span], Some((name, several))) = (spans.as_slice(), chosen) else {
         return said.to_owned();
     };
     let words = &said[span.clone()];
     let phrase = said[span.start..].to_ascii_lowercase();
     // "that target's controller", "the target": the words refer back and stay.
-    if !["target ", "another target ", "any target", "up to one"]
-        .iter()
-        .any(|lead| phrase.starts_with(lead))
-    {
+    let leads = [
+        "target ",
+        "another target ",
+        "any target",
+        "up to ",
+        "any number of target ",
+    ];
+    if !leads.iter().any(|lead| phrase.starts_with(lead)) {
         return said.to_owned();
     }
     // Where it lies is said after its name: "target card from your graveyard" keeps "from your graveyard".
@@ -423,8 +432,53 @@ fn with_chosen(said: &str, chosen: Option<&str>) -> String {
         .filter_map(|mark| words.find(mark))
         .min()
         .map_or("", |at| &words[at..]);
-    let rest = if rest.starts_with(" from ") { rest } else { "" };
-    format!("{}{name}{rest}{}", &said[..span.start], &said[span.end..])
+    // Several cards may lie in the graveyards of several players ("from that player's graveyard").
+    let rest = if rest.starts_with(" from ") && !several {
+        rest
+    } else {
+        ""
+    };
+    let after = if rest.is_empty() {
+        &said[span.end + other_kinds(&said[span.end..])..]
+    } else {
+        &said[span.end..]
+    };
+    format!("{}{name}{rest}{after}", &said[..span.start])
+}
+
+/// The kinds of things a target can be, as a text lists them ("target artifact, creature, or enchantment").
+const KINDS: [&str; 10] = [
+    "artifact",
+    "battle",
+    "creature",
+    "enchantment",
+    "land",
+    "permanent",
+    "planeswalker",
+    "player",
+    "spell",
+    "vehicle",
+];
+
+/// How many bytes of `after`, the words after a target's first kind, list further kinds: " or enchantment".
+fn other_kinds(after: &str) -> usize {
+    let mut read = 0;
+    let mut kinds = 0;
+    while let Some(rest) = [", or ", " or ", ", "]
+        .iter()
+        .find_map(|joint| after[read..].strip_prefix(joint))
+    {
+        let word = rest
+            .split(|letter: char| !letter.is_alphanumeric())
+            .next()
+            .unwrap_or_default();
+        if !KINDS.contains(&word.to_ascii_lowercase().as_str()) {
+            break;
+        }
+        read = after.len() - rest.len() + word.len();
+        kinds = read;
+    }
+    kinds
 }
 
 /// The asked clause as something to do: "Put two cards from your hand on top of your library in any order.".
@@ -584,6 +638,21 @@ fn parted(options: &CardsOptions, asked: &Asked<'_>) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// Where the cards an `Effect::Choose` picks go and where the others go, when `effects` opens with one that parts them.
+pub(crate) fn places(effects: &[Effect], own: bool) -> Option<[&'static str; 2]> {
+    let (first, rest) = effects.split_first()?;
+    let Effect::Choose {
+        bind,
+        rest_as: Some(others),
+        ..
+    } = first
+    else {
+        return None;
+    };
+    let lands = |name: &str| rest.iter().find_map(|effect| moved_to(effect, name));
+    Some([place(lands(bind)?, own)?, place(lands(others)?, own)?])
 }
 
 /// What No does with a card that may be cast now and otherwise goes elsewhere (discover): "Put it into your hand".
@@ -905,19 +974,49 @@ mod tests {
     #[rstest]
     #[case::from_a_zone(
         "you may return target card from your graveyard to your hand.",
-        Some("Ponder"),
+        Some(("Ponder", false)),
         "Return Ponder from your graveyard to your hand?"
     )]
     #[case::whose(
         "you may destroy target creature an opponent controls.",
-        Some("Ponder"),
+        Some(("Ponder", false)),
         "Destroy Ponder?"
     )]
     #[case::unseen("you may destroy target creature.", None, "Destroy target creature?")]
-    #[case::none_in_the_clause("you may draw a card.", Some("Ponder"), "Draw a card?")]
+    #[case::one_of_two_kinds(
+        "you may destroy target artifact or enchantment.",
+        Some(("Sol Ring", false)),
+        "Destroy Sol Ring?"
+    )]
+    #[case::one_of_three_kinds(
+        "you may exile target artifact, creature, or enchantment until ~ leaves the battlefield.",
+        Some(("Sol Ring", false)),
+        "Exile Sol Ring until ~ leaves the battlefield?"
+    )]
+    #[case::another_thing_to_do(
+        "you may tap target creature or draw a card.",
+        Some(("Bear", false)),
+        "Tap Bear or draw a card?"
+    )]
+    #[case::none_in_the_clause("you may draw a card.", Some(("Ponder", false)), "Draw a card?")]
+    #[case::one_for_each_player(
+        "for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control.",
+        Some(("Serra Angel, Craw Wurm and Hill Giant", true)),
+        "Put Serra Angel, Craw Wurm and Hill Giant onto the battlefield under your control?"
+    )]
+    #[case::up_to_two(
+        "you may tap up to two target creatures.",
+        Some(("Bear and Elf", true)),
+        "Tap Bear and Elf?"
+    )]
+    #[case::any_number(
+        "you may untap any number of target creatures.",
+        Some(("Bear and Elf", true)),
+        "Untap Bear and Elf?"
+    )]
     fn a_may_names_the_target_already_chosen(
         #[case] text: &str,
-        #[case] chosen: Option<&str>,
+        #[case] chosen: Option<(&str, bool)>,
         #[case] expected: &str,
     ) {
         let kind = DecisionKind::YesNo(YesNoOptions::new(ObjectId(1), String::new()));

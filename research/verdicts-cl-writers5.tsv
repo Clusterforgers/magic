@@ -1,0 +1,30 @@
+slug	verdict	fault_or_missing_wording	fixed
+bag_of_holding	edge	"exile that card from your graveyard" also found a card that went elsewhere	yes
+black_widow_super_spy	wrong	"if you don't" could never hold	yes
+cut_the_tethers	wrong	"returns to its owner's hand unless that player pays {3}" asked the controller, not the owner	yes
+durnan_of_the_yawning_portal	wrong	the undaunted of the card is not given to the spell	fixed
+dwarven_armory	wrong	"activate only during any upkeep step" was read as your upkeep only	yes
+evershrike	form	"if you don't" asked for an Aura again; the plain form asks only for the choice	yes
+feed_the_pack	form	a guard on the toughness that changed nothing	yes
+fugitive_of_the_judoon	edge	one artifact Human could be both cards; with only one of them exiled the search still happens: stays a draft	partly
+gandalf_the_white	wrong	"entering or leaving the battlefield": only entering was played	yes
+glissas_retriever	form	"if you do" asked for the card itself again; the plain form asks only that it was done	yes
+goblin_tinkerer	wrong	"that artifact deals damage equal to its mana value to ~": the damage came from the Goblin	yes
+hela_mistress_of_darkness_dark_tutor	wrong	"Vengeance" of the back face (cast it only from your graveyard, then exile it) is not played, and the checker says nothing	fixed
+iroh_tea_master	edge	"if they do" held although the opponent did not get control	yes
+kindred_summons	edge	"then shuffle the rest of the revealed cards into your library": they went to the bottom instead	yes
+liliana_the_necromancer	wrong	the last ability takes creature cards from all graveyards, the rules took them from yours	yes
+minsc_boo_timeless_heroes	form	"when you do" asked for a creature again; the plain form asks only for the sacrifice	yes
+oskar_rubbish_reclaimer	edge	"you may cast it from your graveyard" also found a card that went elsewhere	yes
+red_hulk	wrong	"when you do" held although the card had left and got no counter	yes
+sigil_blessing	wrong	"other creatures you control" left out the source of the spell and not the target	yes
+sorin_imperious_bloodlord	form	"if you do" asked for a creature again; the plain form asks only for the sacrifice	yes
+the_gitrog_ravenous_ride	form	a guard on the sacrifice that changed nothing	yes
+thought_gorger	wrong	"if you do" held although the card had left and got no counter	yes
+wrench_mind	wrong	the discard asked a second target player for "target player ... they"	yes
+war_barge	wrong	the delayed trigger destroyed the Barge itself, not the target	yes
+extirpate	wrong	the target could be no basic nonland card and no nonbasic land; searched the zones of its controller, not of its owner	yes
+surgical_extraction	wrong	the target could be no basic nonland card and no nonbasic land; searched the zones of its controller, not of its owner	yes
+new_way_forward	edge	"when damage is prevented this way" is a trigger of its own; the rules went on at once	yes
+eradicate, scour, splinter	edge	the name was asked of the exiled object, which a token has no more; the target is asked as it was (found by cl-checks)	yes
+illuna_apex_of_wishes	edge	the cards were revealed and exiled at the end, the print exiles them one by one (found by cl-checks)	yes

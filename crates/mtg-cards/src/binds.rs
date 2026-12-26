@@ -3,7 +3,7 @@
 //! detection is held to in debug builds.
 
 use crate::did::Action;
-use crate::refs::Ref;
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::trigger::TriggerPattern;
 
 /// The objects an event is about.
@@ -132,6 +132,8 @@ const fn action(done: Action) -> Binds {
         | Action::ActivatedLoyalty
         | Action::ActivatedAny
         | Action::ActivatedExhaust
+        | Action::ActivatedExhaustNotMana
+        | Action::ActivatedOutlast
         | Action::ActivatedBoast
         | Action::ActivatedPowerUp
         | Action::ActivatedEternalizeOrEmbalm
@@ -142,6 +144,16 @@ const fn action(done: Action) -> Binds {
         },
         _ => Binds::BOTH,
     }
+}
+
+/// Whether a trigger on what enters is about what it entered attached to: the source itself, or an Aura or Equipment.
+/// "Whenever a creature enters" names nothing it could be attached to.
+pub fn enters_attached(what: &Selector) -> bool {
+    what.0.iter().any(|pred| match pred {
+        Pred::This => true,
+        Pred::Subtype(subtype) => matches!(subtype.0.as_str(), "Aura" | "Equipment"),
+        _ => false,
+    })
 }
 
 /// What each event `pattern` waits for binds; more than one for a pattern of several events ("enters or attacks"), whose
@@ -163,6 +175,11 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
         T::State { .. } | T::DayNightChanges { .. } => Binds::NOTHING,
         T::R120DealsExactly { .. } => Binds::NOTHING.by_a_dealer(),
         T::PlayerAttacks { .. } => Binds::PLAYER.against_one(),
+        T::ZoneChange { what, to, .. }
+            if *to == Some(ZoneKind::Battlefield) && enters_attached(what) =>
+        {
+            Binds::OBJECT.against_one()
+        }
         T::ZoneChange { .. }
         | T::ZoneChangeExcept { .. }
         | T::ResolvedToGraveyard { .. }
@@ -203,7 +220,8 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
         | T::Attacks { .. }
         | T::AttacksPlayer { .. }
         | T::AttacksPlayerOrPlaneswalker { .. }
-        | T::GroupAttacksAt { .. } => Binds::OBJECT.against_one(),
+        | T::GroupAttacksAt { .. }
+        | T::Clread17GroupAttacksWalker { .. } => Binds::OBJECT.against_one(),
         // A spell with a single target goes against that target ("targets only a single creature").
         T::SpellCast { what, .. }
             if what.0.iter().any(|pred| {

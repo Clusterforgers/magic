@@ -1,7 +1,7 @@
 {
   "oracle_id": "35e4ed0e-8ce2-4729-a009-0d6be8f47663",
   "name": "Ayesha Tanaka",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Ayesha Tanaka",
@@ -9,9 +9,28 @@
       "abilities": [
         { "Keyword": "Banding" },
         {
-          "Manual": {
-            "reason": "you apply this activated ability by hand",
-            "span": { "start": 327, "end": 467 }
+          "Activated": {
+            "cost": ["Tap"],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    { "Ability": "Activated" },
+                    { "In": "Stack" },
+                    { "FromSource": [{ "Type": "Artifact" }] }
+                  ]
+                }
+              }
+            ],
+            "effects": [
+              {
+                "Pay": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "cost": "{W}",
+                  "unpaid": [{ "Counter": { "what": { "Target": 0 } } }]
+                }
+              }
+            ]
           }
         }
       ]

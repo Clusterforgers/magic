@@ -31,7 +31,18 @@
                     }
                   },
                   "then": [
-                    { "Move": { "what": { "Bound": "revealed" }, "to": "Graveyard" } },
+                    {
+                      "Move": {
+                        "what": {
+                          "Each": [
+                            { "In": "Library" },
+                            { "Is": { "Bound": "revealed" } },
+                            { "Not": { "Is": { "Bound": "found" } } }
+                          ]
+                        },
+                        "to": "Graveyard"
+                      }
+                    },
                     {
                       "Move": {
                         "what": { "Bound": "found" },

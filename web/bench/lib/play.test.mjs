@@ -9,6 +9,10 @@ test.each([
   ['css main input = a = b', { target: 'css main input', text: 'a = b' }],
   ['css #list << 4 Shock|20 Mountain', { target: 'css #list', paste: '4 Shock\n20 Mountain' }],
   ['pick Elf until button Confirm*', { target: 'pick Elf', until: 'button Confirm*' }],
+  ['rest hand Shock', { target: 'hand Shock', how: 'rest' }],
+  ['hold card Hill Giant @1', { target: 'card Hill Giant @1', how: 'hold' }],
+  ['right pick Shock', { target: 'pick Shock', how: 'right' }],
+  ['wheel hand Shock', { target: 'hand Shock', how: 'wheel' }],
 ])('%s', (line, step) => {
   expect(stepOf(line)).toEqual(step)
 })

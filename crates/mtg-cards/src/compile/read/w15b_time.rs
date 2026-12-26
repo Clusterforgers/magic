@@ -8,6 +8,7 @@ use super::tokens::Reader;
 use crate::ability::Ability;
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, StatKind};
 
@@ -94,8 +95,8 @@ fn w15b_counters_on_it(texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains("deals damage equal to the number of"))
         .filter_map(|text| {
-            let (head, tail) = text.split_once("deals damage equal to the number of")?;
-            let (counted, rest) = tail.split_once(" counters on ~ ")?;
+            let (head, tail) = text.cut_once("deals damage equal to the number of")?;
+            let (counted, rest) = tail.cut_once(" counters on ~ ")?;
             Some(format!(
                 "{head}deals damage equal to the number of{counted} counters on it {rest}"
             ))
@@ -131,7 +132,7 @@ fn w15b_destroy_each(ability: &Ability, texts: &mut Vec<String>) {
                 texts
                     .iter()
                     .filter(|text| text.contains(&long))
-                    .map(|text| text.replacen(&long, &short, 1)),
+                    .map(|text| text.swap_once(&long, &short)),
             );
         }
         texts.extend(said);
@@ -150,7 +151,7 @@ fn w15b_then_sacrifice(ability: &Ability, texts: &mut Vec<String>) {
     let then: Vec<String> = texts
         .iter()
         .filter(|text| text.contains(". Sacrifice ~."))
-        .map(|text| text.replacen(". Sacrifice ~.", ". Then sacrifice ~.", 1))
+        .map(|text| text.swap_once(". Sacrifice ~.", ". Then sacrifice ~."))
         .collect();
     texts.extend(then);
 }

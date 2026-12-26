@@ -32,8 +32,10 @@ pub fn form_text(form: &[Modification]) -> Option<String> {
         }
     }
     let (power, toughness) = size?;
+    // "your choice of 5/1 or 1/5": a form that is a size alone.
     if types.is_empty() {
-        return None;
+        return (subtypes.is_empty() && keywords.is_empty())
+            .then(|| format!("{power}/{toughness}"));
     }
     let article = if matches!(power, 8 | 11 | 18 | 80..=89) {
         "an"
@@ -161,6 +163,7 @@ mod tests {
         r#"[{"SetPT":{"power":8,"toughness":8}},{"AddType":"Creature"}]"#,
         Some("an 8/8 creature")
     )]
+    #[case::size_alone(r#"[{"SetPT":{"power":5,"toughness":1}}]"#, Some("5/1"))]
     #[case::no_size(r#"[{"AddType":"Creature"},{"AddKeyword":"Flying"}]"#, None)]
     #[case::no_type(
         r#"[{"SetPT":{"power":2,"toughness":2}},{"AddKeyword":"Flying"}]"#,

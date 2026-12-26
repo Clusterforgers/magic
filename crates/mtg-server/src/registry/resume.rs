@@ -2,9 +2,11 @@
 
 use std::time::Instant;
 
+use mtg_core::ids::PlayerId;
 use mtg_engine::GameSetup;
 use tokio::task::JoinSet;
 
+use super::again::slots_of;
 use super::{Cause, Entry, Parts, Registry, SeatSlot};
 use crate::actor::{StartError, resume_named};
 use crate::game_id::GameId;
@@ -167,13 +169,19 @@ impl Registry {
             Ok(unpacked) => unpacked,
             Err(unloadable) => return give_up(records, id, unloadable).await,
         };
+        // A lobby that was to go on from a replay goes back to it.
+        let (decks, sat) = match self.opening_again(&record, &setup).await {
+            Ok((opening, sat)) => (decks.with_opening(opening), sat),
+            Err(detail) => return give_up(records, id, replay_failed(detail)).await,
+        };
         let house_rules = setup.house_rules.clone();
         let names: Vec<String> = seats.iter().map(|slot| slot.name.clone()).collect();
         let joined = record.seats.iter().map(|seat| seat.joined).collect();
         let recorder = Recorder::new(records.clone(), id, joined, record.manual_play)
             .with_warmer(self.warmer(), Vec::new())
             .with_reads(self.read_repo(), reads)
-            .with_ended(self.shared.ended.clone());
+            .with_ended(self.shared.ended.clone())
+            .with_films(self.shared.films.clone());
         // Replaying a log is where a bug would panic or never end; that must cost one game, not the boot, so it runs on the
         // game's threads.
         let resuming = resume_named(
@@ -196,7 +204,15 @@ impl Registry {
                 return give_up(records, id, replay_failed(error.to_string())).await;
             }
         };
-        handle.time_choices(self.shared.choices.clone()).await;
+        if record.origin.is_none() {
+            handle.time_choices(self.shared.choices.clone()).await;
+        }
+        for seat in record.seats.iter().filter(|seat| seat.hides_hand) {
+            // A game that stopped is found out right below.
+            let _ = handle
+                .start_hidden(PlayerId::from_index(seat.seat), true)
+                .await;
+        }
         let Ok(status) = handle.status().await else {
             let detail = "the game's task stopped while resuming".to_owned();
             return give_up(records, id, replay_failed(detail)).await;
@@ -240,9 +256,20 @@ impl Registry {
             seats,
             bots: bots.0.iter().map(|bot| bot.seat).collect(),
             delve,
+            follows: record.follows.clone(),
+            origin: record.origin,
+            sat,
         };
-        self.games()
-            .insert(id, Entry::new(handle.clone(), parts, created));
+        let holders = records
+            .holders(id)
+            .await
+            .inspect_err(
+                |error| tracing::warn!(game = %id, %error, "could not load who held a seat"),
+            )
+            .ok();
+        let mut entry = Entry::new(handle.clone(), parts, created);
+        entry.holders = holders;
+        self.games().insert(id, entry);
         self.spawn_bots(id, &handle, &bots.0, bots.1);
         if checked {
             tracing::info!(game = %id, started = status.started, events = status.events, "game resumed");
@@ -356,16 +383,7 @@ fn unpack(
         decks,
         bots: (recipe.bots.clone(), recipe.seed),
         format: recipe.format,
-        seats: record
-            .seats
-            .iter()
-            .map(|seat| SeatSlot {
-                state: seat.state,
-                name: seat.name.clone(),
-                digest: seat.token_digest.map(TokenDigest::from_bytes),
-                user: seat.user,
-            })
-            .collect(),
+        seats: slots_of(record),
         setup,
     })
 }

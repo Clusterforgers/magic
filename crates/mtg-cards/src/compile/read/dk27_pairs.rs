@@ -7,6 +7,7 @@ use super::tokens::{Reader, tokenize};
 use crate::ability::{Ability, CostChange};
 use crate::mana::ManaCostX;
 use crate::refs::{Pred, Selector};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The verbs of a cost the caster pays "any number of" times.
@@ -14,11 +15,11 @@ const VERBS: [&str; 4] = ["sacrifice", "exile", "discard", "remove"];
 
 /// The two abilities of the clause, or `None` for another text; the caller checks that they write back as the text.
 pub(super) fn dk27_any_number_less(text: &str) -> Option<Vec<Ability>> {
-    let (head, tail) = text.split_once(". ")?;
+    let (head, tail) = text.cut_once(". ")?;
     let body = head
         .strip_prefix("As an additional cost to cast this spell, you may ")
         .or_else(|| head.strip_prefix("As an additional cost to cast ~, you may "))?;
-    let (verb, rest) = body.split_once(" any number of ")?;
+    let (verb, rest) = body.cut_once(" any number of ")?;
     VERBS.contains(&verb).then_some(())?;
     let first = format!("As an additional cost to cast this spell, {verb} X {rest}.");
     let tokens = tokenize(&first);
@@ -31,7 +32,7 @@ pub(super) fn dk27_any_number_less(text: &str) -> Option<Vec<Ability>> {
     let less = tail
         .strip_prefix("This spell costs {")
         .or_else(|| tail.strip_prefix("~ costs {"))?;
-    let (generic, _) = less.split_once("} less to cast for each ")?;
+    let (generic, _) = less.cut_once("} less to cast for each ")?;
     let generic: u32 = generic.parse().ok().filter(|n| *n > 0)?;
     let mana: ManaCostX = format!("{{{generic}}}").parse().ok()?;
     Some(vec![

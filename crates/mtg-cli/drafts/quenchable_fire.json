@@ -17,8 +17,8 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
-                  "until": { "UntilPaid": "{U}" },
-                  "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 3 } }]
+                  "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 3 } }],
+                  "unless_paid": { "who": { "OrController": { "Target": 0 } }, "cost": "{U}" }
                 }
               }
             ]

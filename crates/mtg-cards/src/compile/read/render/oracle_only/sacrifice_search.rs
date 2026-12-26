@@ -4,6 +4,7 @@
 
 use crate::ability::Ability;
 use crate::effect::Effect;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of an ability that sacrifices a permanent and then searches, as one sentence.
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -27,7 +28,7 @@ fn joined(text: &str) -> Option<String> {
     let (head, tail) = text.split_at(at.0);
     let tail = &tail[at.1 - "search your library".len()..];
     let tail = tail
-        .replacen(", put them onto", ", put those cards onto", 1)
-        .replacen(", you put them onto", ", put those cards onto", 1);
+        .swap_once(", put them onto", ", put those cards onto")
+        .swap_once(", you put them onto", ", put those cards onto");
     Some(format!("{head}, {tail}"))
 }

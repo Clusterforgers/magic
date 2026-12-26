@@ -252,6 +252,7 @@ mod trigger_families;
 mod trigger_subjects;
 mod triggered_keywords;
 mod triggered_mana;
+mod triggers_alike;
 mod triggers_chain;
 mod triggers_delayed;
 mod triggers_order;

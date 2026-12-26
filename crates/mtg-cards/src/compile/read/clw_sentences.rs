@@ -3,6 +3,7 @@
 //! in another order, one verb said once for two objects. `clw_phrases` applies the rules.
 
 use super::clw_phrases::{Told, capital, orders, phrase};
+use crate::seek::Seek as _;
 
 /// The end of a sentence that lasts for the turn.
 const TURN: &str = " until end of turn";
@@ -217,7 +218,7 @@ pub(super) fn instead_if(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     }
     each_sentence(text, |body| {
-        let (condition, step) = body.strip_prefix("If ")?.split_once(", ")?;
+        let (condition, step) = body.strip_prefix("If ")?.cut_once(", ")?;
         let step = step
             .strip_prefix("instead ")
             .or_else(|| step.strip_suffix(" instead"))?;
@@ -246,7 +247,7 @@ pub(super) fn if_you_do(text: &str, told: &Told) -> Vec<String> {
 pub(super) fn pays_plus(text: &str, _: &Told) -> Vec<String> {
     const HEAD: &str = "pays {X}, where X is ";
     let changed = text.split_once(HEAD).and_then(|(head, rest)| {
-        let (amount, rest) = rest.split_once(" plus the number of ")?;
+        let (amount, rest) = rest.cut_once(" plus the number of ")?;
         let (group, rest) = phrase(rest);
         let (noun, place) = group.split_once(' ')?;
         let noun = super::clw_phrases::one_of(noun)?;
@@ -299,7 +300,7 @@ pub(super) fn value_and_controller(text: &str, _: &Told) -> Vec<String> {
 /// "it becomes a Plains or an Island until end of turn", and two keywords as "your choice of".
 pub(super) fn either_change(text: &str, _: &Told) -> Vec<String> {
     let joint = format!("{TURN} or it ");
-    let Some((first, second)) = text.split_once(&joint) else {
+    let Some((first, second)) = text.cut_once(&joint) else {
         return Vec::new();
     };
     for verb in ["becomes ", "gains "] {
@@ -332,10 +333,10 @@ pub(super) fn one_cast(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     }
     let changed = text
-        .replace(", or you cast a ", ", or ")
-        .replace(", or you cast an ", ", or ")
-        .replace(", you cast a ", ", ")
-        .replace(", you cast an ", ", ");
+        .swap_all(", or you cast a ", ", or ")
+        .swap_all(", or you cast an ", ", or ")
+        .swap_all(", you cast a ", ", ")
+        .swap_all(", you cast an ", ", ");
     let head = changed.split(", or ").next().unwrap_or_default();
     // Every kind but the last is one word: a longer one would lend its words to its neighbor.
     let kinds = head
@@ -387,7 +388,7 @@ pub(super) fn union_order(text: &str, _: &Told) -> Vec<String> {
 /// The source of a trigger at a step named by "it": "At the beginning of ..., if it's tapped" names nothing else.
 pub(super) fn it_is_the_source(text: &str, _: &Told) -> Vec<String> {
     let changed = text.strip_prefix("At the beginning of ").and_then(|rest| {
-        let (step, rest) = rest.split_once(", if it's ")?;
+        let (step, rest) = rest.cut_once(", if it's ")?;
         (!step.contains([',', '.'])).then(|| format!("At the beginning of {step}, if ~ is {rest}"))
     });
     changed.into_iter().collect()
@@ -395,7 +396,7 @@ pub(super) fn it_is_the_source(text: &str, _: &Told) -> Vec<String> {
 
 /// "put a flying counter on ~ or put a lifelink counter on ~" as "put a flying or lifelink counter on ~".
 pub(super) fn one_of_counters(text: &str, _: &Told) -> Vec<String> {
-    let Some(at) = text.find("put a ") else {
+    let Some(at) = text.place_of("put a ") else {
         return Vec::new();
     };
     let (steps, rest) = phrase(&text[at..]);
@@ -435,9 +436,9 @@ pub(super) fn chosen_at_once(text: &str, told: &Told) -> Vec<String> {
     };
     let line = text[at..].find('\n').map_or(text.len(), |end| at + end);
     let changed = text[at + HEAD.len()..line]
-        .split_once(". ")
+        .cut_once(". ")
         .and_then(|(target, step)| {
-            let (before, after) = step.split_once("the chosen ")?;
+            let (before, after) = step.cut_once("the chosen ")?;
             let after = after.split_once(' ').map_or_else(
                 || if after.ends_with('.') { "." } else { "" }.to_owned(),
                 |(_, rest)| format!(" {rest}"),
@@ -461,7 +462,7 @@ pub(super) fn creature_with_base(text: &str, _: &Told) -> Vec<String> {
     const HEAD: &str = " has base power and toughness ";
     const TAIL: &str = " in addition to its other types";
     let changed = text.split_once(HEAD).and_then(|(head, rest)| {
-        let (size, rest) = rest.split_once(" and is a creature")?;
+        let (size, rest) = rest.cut_once(" and is a creature")?;
         let tail = rest.strip_prefix(TAIL)?;
         (!size.contains(' ')).then(|| {
             format!("{head} is a creature with base power and toughness {size}{TAIL}{tail}")
@@ -489,8 +490,8 @@ pub(super) fn it_is_also(text: &str, _: &Told) -> Vec<String> {
     }
     for color in super::clw_phrases::COLORS {
         let head = format!(" becomes a {color} ");
-        if let Some((before, after)) = text.split_once(&head)
-            && let Some((kind, tail)) = after.split_once(" in addition to its other ")
+        if let Some((before, after)) = text.cut_once(&head)
+            && let Some((kind, tail)) = after.cut_once(" in addition to its other ")
             && !kind.contains([' ', ',', '.'])
         {
             let article = super::triggers::article(kind);
@@ -511,7 +512,7 @@ pub(super) fn damage_amount_first(text: &str, _: &Told) -> Vec<String> {
         };
         for amount in ["its power", "~'s power"] {
             let equal = format!(" equal to {amount}");
-            if let Some((to, tail)) = rest.split_once(&equal)
+            if let Some((to, tail)) = rest.cut_once(&equal)
                 && !to.contains([',', '.', '"'])
                 && (tail.is_empty() || tail.starts_with('.'))
             {
@@ -556,9 +557,9 @@ pub(super) fn twice(text: &str, _: &Told) -> Vec<String> {
 /// "any player controls two or more Equipment attached to it" as "two or more Equipment are attached to it".
 pub(super) fn are_attached(text: &str, _: &Told) -> Vec<String> {
     let changed = text
-        .split_once(" any player controls ")
+        .cut_once(" any player controls ")
         .and_then(|(head, rest)| {
-            let (group, tail) = rest.split_once(" attached to ")?;
+            let (group, tail) = rest.cut_once(" attached to ")?;
             (group.contains(" or more ") && !group.contains([',', '.']))
                 .then(|| format!("{head} {group} are attached to {tail}"))
         });
@@ -568,10 +569,10 @@ pub(super) fn are_attached(text: &str, _: &Told) -> Vec<String> {
 /// "can't be blocked by Vampires and Zombies" as "can't be blocked by Vampires or Zombies".
 pub(super) fn blocked_by_either(text: &str, _: &Told) -> Vec<String> {
     let changed = text
-        .split_once(" can't be blocked by ")
+        .cut_once(" can't be blocked by ")
         .and_then(|(head, rest)| {
             let (group, tail) = phrase(rest);
-            let (a, b) = group.split_once(" and ")?;
+            let (a, b) = group.cut_once(" and ")?;
             (!a.contains(' ') && !b.contains(' '))
                 .then(|| format!("{head} can't be blocked by {a} or {b}{tail}"))
         });
@@ -628,7 +629,7 @@ pub(super) fn one_for_each(text: &str, _: &Told) -> Vec<String> {
         {
             let (before, after) = (&head[..at], &head[at + amount.len()..]);
             let line = format!("{before}{unit}{after} for each {one}{tail}");
-            let theirs = line.replace(" in their graveyard", " in that player's graveyard");
+            let theirs = line.swap_all(" in their graveyard", " in that player's graveyard");
             return vec![line, theirs];
         }
     }
@@ -642,7 +643,7 @@ pub(super) fn you_after_others(text: &str, _: &Told) -> Vec<String> {
     for step in ["scry ", "surveil ", "draw "] {
         for joint in [" and ", ", then "] {
             let from = format!("{joint}{step}");
-            let Some((head, rest)) = text.split_once(&from) else {
+            let Some((head, rest)) = text.cut_once(&from) else {
                 continue;
             };
             let sentence = head.rsplit([',', '.', '•']).next().unwrap_or(head);
@@ -663,7 +664,7 @@ pub(super) fn protections(text: &str, _: &Told) -> Vec<String> {
     let Some((head, rest)) = text.split_once(HEAD) else {
         return Vec::new();
     };
-    let list = rest.replace(" and has protection from ", " and from ");
+    let list = rest.swap_all(" and has protection from ", " and from ");
     let words: Vec<&str> = list.split(" and from ").collect();
     let Some((final_word, colored)) = words.split_last() else {
         return Vec::new();
@@ -719,7 +720,7 @@ pub(super) fn when_it_does(text: &str, _: &Told) -> Vec<String> {
     ["connives", "explores"]
         .iter()
         .filter_map(|verb| {
-            let (head, rest) = text.split_once(&format!("it {verb}. When you do, "))?;
+            let (head, rest) = text.cut_once(&format!("it {verb}. When you do, "))?;
             Some(format!("{head}it {verb}. When it {verb} this way, {rest}"))
         })
         .collect()
@@ -742,20 +743,20 @@ pub(super) fn spell_target_it(text: &str, told: &Told) -> Vec<String> {
         let either = format!("hat {a} or {b}");
         if text.contains(&either) {
             return vec![
-                text.replace(&format!("T{either}"), "It")
-                    .replace(&format!("t{either}"), "it"),
+                text.swap_all(&format!("T{either}"), "It")
+                    .swap_all(&format!("t{either}"), "it"),
             ];
         }
     }
     for kind in ["creature", "permanent", "artifact", "land"] {
-        let first = text.replacen(&format!(". That {kind} "), ". It ", 1);
+        let first = text.swap_once(&format!(". That {kind} "), ". It ");
         if first != text {
             out.push(first);
         }
         let all = text
-            .replace(&format!(". That {kind} "), ". It ")
-            .replace(&format!(", that {kind} "), ", it ")
-            .replace(&format!(" that {kind} instead"), " it instead");
+            .swap_all(&format!(". That {kind} "), ". It ")
+            .swap_all(&format!(", that {kind} "), ", it ")
+            .swap_all(&format!(" that {kind} instead"), " it instead");
         if all != text {
             out.push(all);
         }
@@ -766,13 +767,13 @@ pub(super) fn spell_target_it(text: &str, told: &Told) -> Vec<String> {
 /// "Search your library for up to four basic land cards" as "... for four basic land cards": a player who searches for
 /// cards of a kind may find fewer (CR 701.23b).
 pub(super) fn search_for(text: &str, _: &Told) -> Vec<String> {
-    let changed = text.replace(". Shuffle", ", then shuffle");
+    let changed = text.swap_all(". Shuffle", ", then shuffle");
     let mut out = Vec::new();
     // One card is found: it is of either kind.
     if changed.contains("earch your library for a") && changed.contains(", reveal it, put it ") {
         for joint in [" and/or a ", " and/or an "] {
             if changed.contains(joint) {
-                out.push(changed.replacen(joint, &joint.replace(" and/or", " or"), 1));
+                out.push(changed.replacen(joint, &joint.swap_all(" and/or", " or"), 1));
             }
         }
     }
@@ -782,7 +783,7 @@ pub(super) fn search_for(text: &str, _: &Told) -> Vec<String> {
     for number in ["two", "three", "four", "five"] {
         let from = format!("earch your library for up to {number} ");
         if changed.contains(&from) && !changed.contains(&format!("{from}cards")) {
-            out.push(changed.replace(&from, &format!("earch your library for {number} ")));
+            out.push(changed.swap_all(&from, &format!("earch your library for {number} ")));
         }
     }
     out
@@ -798,7 +799,7 @@ pub(super) fn this_combat(text: &str, _: &Told) -> Vec<String> {
     for joint in [". It blocks", ". That creature blocks", " and blocks"] {
         let both = format!(" attacks this combat if able{joint} this combat if able");
         if text.contains(&both) {
-            out.push(text.replacen(&both, " attacks or blocks this combat if able", 1));
+            out.push(text.swap_once(&both, " attacks or blocks this combat if able"));
         }
     }
     let whole = out.first().map_or(text, String::as_str).to_owned();
@@ -830,7 +831,7 @@ pub(super) fn two_joined(text: &str, _: &Told) -> Vec<String> {
         " until your next turn",
         " until end of combat",
     ];
-    let Some((first, second)) = text.split_once(". ") else {
+    let Some((first, second)) = text.cut_once(". ") else {
         return Vec::new();
     };
     let plain = |part: &str| !part.contains(['•', '"', '\n']) && !part.contains(". ");
@@ -948,7 +949,7 @@ pub(super) fn both_at_once(text: &str, _: &Told) -> Vec<String> {
         let Some((head, rest)) = text.split_once(joint) else {
             continue;
         };
-        let Some((kind, tail)) = rest.split_once(&format!(" counter on {object}")) else {
+        let Some((kind, tail)) = rest.cut_once(&format!(" counter on {object}")) else {
             continue;
         };
         let one_kind = kind.trim_start_matches("n ").trim_start();
@@ -981,7 +982,7 @@ pub(super) fn turn_twice(text: &str, _: &Told) -> Vec<String> {
         return Vec::new();
     }
     each_sentence(text, |body| {
-        let (first, second) = body.strip_suffix(TURN)?.split_once(" and gains ")?;
+        let (first, second) = body.strip_suffix(TURN)?.cut_once(" and gains ")?;
         let change = first.contains(" has base power ") || first.contains(" gets ");
         (change && !first.contains(TURN) && !second.contains(" and "))
             .then(|| format!("{first}{TURN} and gains {second}{TURN}"))

@@ -6,6 +6,7 @@ use super::super::{Form, phrase_text};
 use crate::ability::Ability;
 use crate::effect::{Destination, Effect};
 use crate::refs::{Pred, Ref, Selector};
+use crate::seek::Seek as _;
 use crate::value::Amount;
 
 /// The selector with each amount it compares with named X, as a sentence with "where X is" words it.
@@ -49,11 +50,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             .iter()
             .filter(|text| text.contains(&from) && text.contains(" to their owners' hands"))
             .map(|text| {
-                text.replacen(&from, &into, 1).replacen(
-                    " to their owners' hands",
-                    " to its owner's hand",
-                    1,
-                )
+                text.swap_once(&from, &into)
+                    .swap_once(" to their owners' hands", " to its owner's hand")
             })
             .collect();
         texts.extend(said);

@@ -19,7 +19,7 @@
                 "right": 1
               }
             },
-            "activating": "Any",
+            "activating": "Every",
             "least": 1
           }
         },

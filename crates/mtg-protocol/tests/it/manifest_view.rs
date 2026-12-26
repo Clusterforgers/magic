@@ -1,13 +1,14 @@
 //! Goal: a manifested or cloaked card is a 2/2 on the battlefield for every seat to see and only its controller sees which card it is, wherever the library it came from stood: the move is whole for the controller and hidden for the others (the owner of a card taken from their library by another player included), the libraries show counts, the live view and the replay agree, a cloaked card shows its ward to every seat, and no part of what a seat is told in whole games names a face-down card it may not look at; at two, three and four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use crate::common::sides::project_events;
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::events::ZoneCause;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState, replay};
-use mtg_protocol::{EventBatch, EventView, HiddenEvent, ObjectView, StateView, project_events};
+use mtg_protocol::{EventBatch, EventView, HiddenEvent, ObjectView, StateView};
 use mtg_testkit::cards::{free_creature, plains};
 use mtg_testkit::{Driver, Scenario, corpus, manifest_fuzz_setup, ready};
 use rstest::rstest;

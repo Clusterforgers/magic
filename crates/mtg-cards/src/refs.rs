@@ -92,7 +92,7 @@ pub enum Ref {
     Dealer,
     /// What the subject of the trigger event went against: the player, planeswalker or battle an attacker attacks, the
     /// player a player attacks, the attacker a creature blocks, the target of a spell that `SingleTarget` or
-    /// `R114TargetsOnlyOne` describes, as it was when the spell was cast; nobody for an event with no such thing.
+    /// `R114TargetsOnlyOne` describes, as it was when the spell was cast, the permanent an attachment entered attached to; nobody for an event with no such thing.
     Against,
     /// What the source is attached to ("enchanted creature", "equipped creature").
     Attached,
@@ -116,7 +116,8 @@ pub enum Ref {
     /// player"); nobody once they have left the game.
     R4700OtherChosen,
     /// The player whose spell or ability caused the event a `TriggerPattern::Caused` matched ("whenever an opponent puts one
-    /// or more counters on a creature they control, they put ..."): as the pattern is matched and as the trigger resolves.
+    /// or more counters on a creature they control, they put ..."): as the pattern is matched and as the trigger resolves. For a `ZoneChange` to the battlefield, the player who
+    /// put the permanent there ("whenever a player puts a Swamp onto the battlefield"), whoever controls it.
     R115Causer,
     /// The player in this seat (0 is the first): written by the engine as a resolution fixes "the chosen player" into a
     /// keyword it grants ("gain protection from the chosen player"), never by a card file.
@@ -382,8 +383,9 @@ pub enum Pred {
         /// The card types that count.
         types: Vec<mtg_core::card::CardType>,
     },
-    /// Is an Aura card that could enchant the source ("an Aura card in your hand that could enchant this creature", CR 303.4).
-    CanEnchantSource,
+    /// Is an Aura card that could enchant one of the objects the reference names ("an Aura card in your hand that
+    /// could enchant this creature", "that could enchant that creature", CR 303.4).
+    CanEnchant(Ref),
     /// Is a permanent that one of the Auras the reference names could be attached to now ("another permanent it can
     /// enchant", CR 303.4, 701.3b).
     EnchantableBy(Ref),
@@ -413,6 +415,9 @@ pub enum Pred {
     /// reference names (CR 607.2a), as its `exiled` memory kept for that player holds it (`Effect::Remember` with `per`): "cards
     /// they exiled with ~"; outside a permission or a look, the player is the controller.
     R114ExiledByThem(Ref),
+    /// Is a card in exile that one of the players the reference names exiled: the controller of the spell or ability that
+    /// exiled it ("if it was exiled by an ability you controlled", "cards you exiled"), whatever becomes of its source.
+    ExiledBy(Ref),
     /// Is a creature on the battlefield that one of the cards the reference names is encoded on, which has not left since (cipher, CR 702.99).
     EncodedWith(Ref),
     /// Is the creature one of the cards the reference names haunts (CR 702.55b): the card lies in exile, exiled haunting
@@ -426,11 +431,18 @@ pub enum Pred {
     EnteredThisTurn,
     /// Is a permanent that summoning sickness holds back from attacking and from {T} abilities (CR 302.6).
     SummoningSick,
+    /// Is a permanent its controller has not controlled continuously since their latest turn began, haste or not; for the
+    /// active player's that is this turn ("each creature the player didn't control continuously since the beginning of
+    /// the turn").
+    Clread21NewToController,
     /// Is a creature that enlisted a creature this combat (CR 702.154a): "if it enlisted a creature this combat".
     R114Enlisted,
     /// Is a creature that one of the creatures the reference names enlisted this combat (CR 702.154a): "add its power to
     /// this creature's".
     R114EnlistedBy(Ref),
+    /// Is a card in a graveyard that its owner discarded this turn, cycled ones and one whose madness was not used
+    /// included ("all cards in your graveyard that you cycled or discarded this turn").
+    DiscardedThisTurn,
     /// Is a card in a graveyard that a mill put there this turn ("a land card in a graveyard that was milled this turn").
     MilledThisTurn,
     /// Is a card in a graveyard that a surveil by a player the reference names put there this turn ("cards in your
@@ -531,13 +543,16 @@ pub enum Pred {
     PairedWith(Ref),
     /// Is attacking.
     Attacking,
-    /// Is attacking the player, not a planeswalker of theirs ("attacking that player").
+    /// Is attacking the player, not a planeswalker of theirs ("attacking that player"), or the very planeswalker or battle
+    /// the reference names ("attacking the same player or planeswalker" with `Against`).
     AttackingPlayer(Ref),
     /// Is attacking a planeswalker one of the players controls ("attacking you or a planeswalker you control" is `AnyOf`
     /// of this and `AttackingPlayer`).
     AttackingPlaneswalkerOf(Ref),
     /// Is the only creature attacking ("attacking alone", CR 506.5).
     AttackingAlone,
+    /// Is the only creature blocking ("blocking alone", CR 506.5).
+    Clread22BlockingAlone,
     /// Is attacking a battle.
     AttackingBattle,
     /// Is attacking the player or a planeswalker they control ("whenever an opponent attacks you and/or a planeswalker you
@@ -602,6 +617,8 @@ pub enum Pred {
     /// Has the land type at this place among the basic land types the controller of the source chose as it entered
     /// ("lands of the first chosen type", Illusionary Terrain).
     NthChosenLandType(u8),
+    /// Has one of the card names the source noted (`Effect::R112NoteChosen`): "a name chosen for this enchantment".
+    Clread17NotedName,
     /// Has the card name the controller of the source chose as the source entered the battlefield.
     ChosenName,
     /// Matches the value the resolution remembered under the name (`Effect::ChooseValue`): has the colour, the creature,
@@ -678,7 +695,8 @@ pub enum Pred {
         /// who put the counters); anyone when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         by: Option<Ref>,
-        /// What it was done to (the player or object damaged, attacked or blocked); anything when absent.
+        /// What it was done to (the player or object damaged, attacked or blocked); anything when absent. What `Each` describes is
+        /// judged as it was then, gone or not.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<Ref>,
         /// Only in the combat phase now going on or the latest one; of damage, only combat damage, in any combat of the turn.
@@ -698,7 +716,8 @@ pub enum Pred {
     /// has dealt damage to this game"): the permanent as it is now, so one that left and came back is another.
     R6100DamagedThisGameBy(Selector),
     /// Is the card one of the objects the reference names is, in whatever zone it is now: a card that went to a graveyard is a
-    /// new object there (CR 400.7), and this finds it again by its card.
+    /// new object there (CR 400.7), and this finds it again by its card, or by each of its cards when it was a merged
+    /// permanent (CR 713.8c).
     SameCard(Ref),
     /// Is the Ring-bearer of its controller (CR 701.54).
     RingBearer,
@@ -761,6 +780,8 @@ pub enum Pred {
     BottomOfLibrary,
     /// Is the top card of its owner's graveyard.
     TopOfGraveyard,
+    /// Is the bottom card of its owner's graveyard ("exile the bottom card of target player's graveyard").
+    Clread19BottomOfGraveyard,
     /// Is the topmost creature card of its owner's graveyard.
     TopCreatureOfGraveyard,
     /// Is among the topmost `count` cards of its owner's graveyard that `among` selects ("the top three black cards of
@@ -882,6 +903,8 @@ pub enum TargetSet {
     DifferentColorSets,
     /// They all have one toughness ("with equal toughness").
     SameToughness,
+    /// They have one creature type in common, which the chooser names with them ("of the creature type of your choice").
+    SharedCreatureType,
     /// Their mana values add up to at most this ("with total mana value 3 or less").
     TotalManaValueAtMost(Amount),
     /// Their powers add up to at most this ("with total power 10 or less").
@@ -943,6 +966,9 @@ pub enum Targetable {
     /// A player the reference names ("target opponent who lost life this turn": a `PlayersWhere`), worked out as the
     /// target is chosen and again on resolution (CR 608.2b).
     PlayerAmong(Ref),
+    /// A player the reference names as the target is chosen only ("target opponent who has more life than you do as you
+    /// activate this ability"): on resolution it is legal while it could be a target player at all.
+    Clread23AsChosen(Ref),
 }
 
 impl Targetable {
@@ -1086,6 +1112,10 @@ mod tests {
     #[case::top(Pred::TopOfLibrary, r#""TopOfLibrary""#)]
     #[case::bottom(Pred::BottomOfLibrary, r#""BottomOfLibrary""#)]
     #[case::top_grave(Pred::TopOfGraveyard, r#""TopOfGraveyard""#)]
+    #[case::clread19_bottom_grave(
+        Pred::Clread19BottomOfGraveyard,
+        r#""Clread19BottomOfGraveyard""#
+    )]
     #[case::blocked_by(Pred::BlockedBy(Ref::This), r#"{"BlockedBy":"This"}"#)]
     #[case::blocks(Pred::Blocks(Ref::This), r#"{"Blocks":"This"}"#)]
     #[case::targeted_by(Pred::TargetedBy(Ref::Triggering), r#"{"TargetedBy":"Triggering"}"#)]

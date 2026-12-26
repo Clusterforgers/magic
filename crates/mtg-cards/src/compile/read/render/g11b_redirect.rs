@@ -30,7 +30,12 @@ impl Writer<'_> {
                             source,
                             combat: None,
                         },
-                    by: ReplaceBy::Redirect { to, next: true },
+                    by:
+                        ReplaceBy::Redirect {
+                            to,
+                            next: true,
+                            optional: false,
+                        },
                     duration: Duration::UntilEndOfTurn,
                 },
                 ..,
@@ -53,7 +58,12 @@ impl Writer<'_> {
                             source,
                             combat: None,
                         },
-                    by: ReplaceBy::Redirect { to, next },
+                    by:
+                        ReplaceBy::Redirect {
+                            to,
+                            next,
+                            optional: false,
+                        },
                     duration: Duration::UntilEndOfTurn,
                 },
                 ..,

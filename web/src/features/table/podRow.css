@@ -8,8 +8,18 @@
 }
 
 /* The shorter form of a chip: without the words its sign, spoken name and popover say. */
-[data-slot='pod-chips'] [data-short] [data-words] {
+[data-slot='pod-chips'] [data-short] [data-words],
+[data-slot='tile-figures'] [data-short] [data-words] {
   display: none;
+}
+
+/* The one figure for all the mana a seat could make, where its colours have no room. */
+[data-slot='mana-total'] {
+  display: none;
+}
+
+[data-short] > [data-slot='mana-total'] {
+  display: inline-flex;
 }
 
 [data-slot='pod-chips'] [data-short][role='group'] {
@@ -18,13 +28,21 @@
 }
 
 /* The room of the "+N" at the end, which a chip that grows leaves free. */
-[data-slot='pod-chips'][data-more]:not([data-lines]),
-[data-slot='tile-figures'][data-more] {
+[data-slot='pod-chips'][data-more]:not([data-lines]) {
   padding-inline-end: 2.25rem;
 
   @media (pointer: coarse) {
     padding-inline-end: 3rem;
   }
+}
+
+/* The same for "+N more". */
+[data-slot='pod-chips'][data-more='word']:not([data-lines]) {
+  padding-inline-end: 4rem;
+}
+
+[data-slot='tile-figures'][data-more] {
+  padding-inline-end: 1.75rem;
 }
 
 /* A chip is whole or not there, also one of a group without a box of its own (`contents`). */
@@ -79,4 +97,10 @@
   @media (pointer: coarse) {
     min-height: 2.75rem;
   }
+}
+
+/* The sign of a zone stands where its word has no room. */
+[data-terse][data-short] > [data-words],
+[data-terse]:not([data-short]) > [data-sign] {
+  display: none;
 }

@@ -3,6 +3,7 @@
 //! source".
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -45,14 +46,14 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .flatten()
         .collect();
     for text in wordings(&value) {
-        let Some((event, effect)) = text.split_once(", ") else {
+        let Some((event, effect)) = text.cut_once(", ") else {
             continue;
         };
         if !event.contains(" deals damage to ") {
             continue;
         }
         for amount in &amounts {
-            let event = event.replace(
+            let event = event.swap_all(
                 " deals damage to ",
                 &format!(" deals {amount} or more damage to "),
             );
@@ -60,7 +61,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             if typeless {
                 texts.push(format!(
                     "{}, {effect}",
-                    event.replacen("a permanent ", "a source ", 1)
+                    event.swap_once("a permanent ", "a source ")
                 ));
             }
         }

@@ -3,6 +3,7 @@
 //! static the other readers word; the second sentence adds `CastRider`s, and the writer words the permission without its
 //! riders and then the riders.
 
+use crate::seek::Seek as _;
 use mtg_core::card::{CardType, Subtype};
 
 use super::counters;
@@ -351,7 +352,7 @@ fn rider_texts(permission: &CastPermission) -> Vec<String> {
     };
     // A counter in addition to any it enters with: "enters with an additional +1/+1 counter on it".
     let more = matches!(first, CastRider::EntersWithCounter(_))
-        .then(|| gets.replacen("enters with a ", "enters with an additional ", 1));
+        .then(|| gets.swap_once("enters with a ", "enters with an additional "));
     let gets: Vec<String> = std::iter::once(gets).chain(more).collect();
     let also = match rest {
         [] => String::new(),

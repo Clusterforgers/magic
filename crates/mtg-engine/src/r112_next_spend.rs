@@ -42,7 +42,7 @@ pub(crate) fn r112_next_spend_as(state: &GameState, player: PlayerId, spell: Obj
         match spend_as {
             SpendAs::AnyType => return SpendAs::AnyType,
             SpendAs::AnyColor => found = SpendAs::AnyColor,
-            SpendAs::Normal | SpendAs::ColorlessAsAnyColor => {}
+            SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => {}
         }
     }
     found
@@ -68,6 +68,6 @@ pub(crate) fn r112_mana_cost(
     match r112_next_spend_as(state, player, spell) {
         SpendAs::AnyType => cost.paid_by_any_mana(),
         SpendAs::AnyColor => cost.paid_by_any_color(),
-        SpendAs::Normal | SpendAs::ColorlessAsAnyColor => cost,
+        SpendAs::Normal | SpendAs::ColorlessAsAnyColor | SpendAs::SnowAsAnyColor => cost,
     }
 }

@@ -32,6 +32,16 @@ export const KEYWORDS = laterPart('KeywordText')
 export const LEXICON = laterPart('LexiconDialog')
 /** The Commands tab. */
 export const COMMANDS = laterPart('CommandsPanel')
+/** The chat's bubbles and reactions over the table. */
+export const TALK_LAYER = laterPart('TalkLayer')
+/** The cards a player revealed, a die rolled and a coin flipped, over the boards. */
+export const MOMENTS = laterPart('TableMoments')
+/** The panel the Stops button opens. */
+export const STOPS_BAR = laterPart('StopsBar')
+/** The notice that spectators see your hand. */
+export const WATCHED_NOTICE = laterPart('WatchedNotice')
+/** The menu of a card's by-hand commands. */
+export const MANUAL_MENU = laterPart('ManualMenuHost')
 /** The tour of a first table. */
 export const TOUR = laterPart('TableTour')
 

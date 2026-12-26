@@ -3,7 +3,7 @@
 
 use mtg_core::ids::PlayerId;
 
-use super::{HOST, Registry, TableError};
+use super::{Registry, TableError};
 use crate::game_id::GameId;
 use crate::records::SeatState;
 use crate::user_id::UserId;
@@ -47,7 +47,9 @@ impl Registry {
         for (game, seat, state) in held {
             let outcome = match state {
                 SeatState::Claimed => self.release(game, seat, seat).await,
-                SeatState::Issued if seat == HOST => self.close(game, HOST).await,
+                SeatState::Issued if self.host_of(game) == Some(seat) => {
+                    self.close(game, seat).await
+                }
                 SeatState::Issued | SeatState::Open => Err(TableError::NotClaimed),
             };
             match outcome {

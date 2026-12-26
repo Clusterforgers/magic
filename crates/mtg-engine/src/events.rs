@@ -237,6 +237,10 @@ pub enum Event {
         /// The control lasts the player's next combat phase rather than their next turn.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         combat: bool,
+        /// The control lasts while this spell or ability resolves rather than a turn.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        while_resolving: Option<ObjectId>,
     },
     /// The game restarted (CR 727): every card goes back to its owner's library (a commander to the command zone), tokens
     /// and other objects cease to exist, the players start over and the opening runs again with `by` as the starting
@@ -492,6 +496,12 @@ pub enum Event {
         /// Who would have drawn.
         player: PlayerId,
     },
+    /// The state-based actions looked at the draws a player failed to make: only those made since count at the next
+    /// check (CR 704.5b), whatever became of the loss.
+    FailedDrawsChecked {
+        /// Whose draws.
+        player: PlayerId,
+    },
     /// A player's graveyard was shuffled into their library in place of losing to an empty library; the draws they
     /// could not make follow.
     LibraryRefilled {
@@ -662,6 +672,10 @@ pub enum Event {
     Regenerated {
         /// The permanent.
         object: ObjectId,
+        /// The shield used up, which tells "regenerates this way" from another way; none for a printed regeneration.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        shield: Option<EffectId>,
     },
     /// All damage marked on a permanent was removed in place of its destruction (umbra armor, CR 702.89a).
     DamageRemoved {
@@ -2112,6 +2126,7 @@ impl Event {
             | Event::ManaBurned { .. }
             | Event::LifePaid { .. }
             | Event::DrewFromEmptyLibrary { .. }
+            | Event::FailedDrawsChecked { .. }
             | Event::R109DrawReplaced { .. }
             | Event::BlockersDeclared { .. }
             | Event::DamageAssigned { .. }
@@ -2231,7 +2246,7 @@ impl Event {
             | Event::PermanentPhasedIn { object }
             | Event::RemovedFromCombat { object }
             | Event::R6400Unblocked { attacker: object }
-            | Event::Regenerated { object }
+            | Event::Regenerated { object, .. }
             | Event::DamageRemoved { object }
             | Event::CardDrawn { object, .. }
             | Event::CardDiscarded { object, .. }

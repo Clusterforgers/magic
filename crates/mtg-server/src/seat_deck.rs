@@ -14,6 +14,7 @@ use mtg_cards::deck::Issue;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::Teams;
+use mtg_engine::Event;
 use mtg_engine::un33_attractions::AttractionCard;
 use mtg_protocol::SeatDeck;
 
@@ -335,6 +336,15 @@ impl ChosenDeck {
     pub fn hidden_as(mut self, label: &str) -> ChosenDeck {
         let name = std::mem::replace(&mut self.note.name, label.to_owned());
         self.hidden = Some(name);
+        self
+    }
+
+    /// The deck under its own name, once the table knows it.
+    #[must_use]
+    fn shown(mut self) -> ChosenDeck {
+        if let Some(name) = self.hidden.take() {
+            self.note.name = name;
+        }
         self
     }
 
@@ -798,9 +808,11 @@ pub(crate) struct SeatDecks {
     teams_set: bool,
     /// The Delves fight the game is, which every recipe it writes keeps.
     campaign: Option<mtg_campaign::FightPlan>,
-    /// Whether the lobby came back from its recipe, which tells the deck a player chose from the one the seat was made
-    /// with no longer.
-    resumed: bool,
+    /// Whether the decks it was made with may be the players' own: a lobby that came back from its recipe, which tells the
+    /// deck a player chose from the one the seat was made with no longer, or a table that plays again.
+    of_players: bool,
+    /// The log the game goes on from, for one played on from a replay: its seats keep the decks they have there.
+    opening: Option<Arc<Vec<Event>>>,
 }
 
 impl SeatDecks {
@@ -816,8 +828,21 @@ impl SeatDecks {
             bots: Vec::new(),
             teams_set: false,
             campaign: None,
-            resumed: false,
+            of_players: false,
+            opening: None,
         }
+    }
+
+    /// The lobby of a game that goes on from the log `opening` in place of a new deal.
+    #[must_use]
+    pub(crate) fn with_opening(mut self, opening: Option<Arc<Vec<Event>>>) -> Self {
+        self.opening = opening;
+        self
+    }
+
+    /// The log the game goes on from, for one played on from a replay.
+    pub(crate) fn opening(&self) -> Option<&Arc<Vec<Event>>> {
+        self.opening.as_ref()
     }
 
     /// The lobby of a game whose `bots` seats are played by bots, which every recipe it writes keeps.
@@ -825,6 +850,31 @@ impl SeatDecks {
     pub(crate) fn with_bots(mut self, bots: Vec<crate::bots::BotSeat>) -> Self {
         self.bots = bots;
         self
+    }
+
+    /// Whether the decks the lobby was made with may be the players' own, which nobody else gets with the seat.
+    #[must_use]
+    pub(crate) fn of_players(mut self, on: bool) -> Self {
+        self.of_players = on;
+        self
+    }
+
+    /// Whether the game is a Delves fight.
+    pub(crate) fn is_campaign(&self) -> bool {
+        self.campaign.is_some()
+    }
+
+    /// The seats bots play.
+    pub(crate) fn bots(&self) -> &[crate::bots::BotSeat] {
+        &self.bots
+    }
+
+    /// The deck each seat played, for another game with it: one drawn at random goes by the name the start told.
+    pub(crate) fn played(&self) -> Vec<Option<ChosenDeck>> {
+        self.current
+            .iter()
+            .map(|deck| deck.clone().map(ChosenDeck::shown))
+            .collect()
     }
 
     /// The lobby of a Delves fight, which every recipe it writes keeps.
@@ -870,12 +920,11 @@ impl SeatDecks {
                 .map(Some),
             })
             .collect::<Result<_, FingerprintError>>()?;
-        let mut decks = SeatDecks::new(recipe.format, recipe.seed, defaults)
+        let decks = SeatDecks::new(recipe.format, recipe.seed, defaults)
             .with_house_rules(recipe.house_rules.clone())
             .with_bots(recipe.bots.clone())
             .with_campaign(recipe.campaign.clone());
-        decks.resumed = true;
-        Ok(decks)
+        Ok(decks.of_players(true))
     }
 
     /// What the table is told of `seat`'s deck.
@@ -927,11 +976,14 @@ impl SeatDecks {
     }
 
     /// `seat` goes back to the deck the game was made with, if it had one; that deck, for the
-    /// library to follow. In a lobby that came back from its recipe a list that is not public may be the one the player
-    /// who leaves chose, so the seat goes back to none.
+    /// library to follow. Where the decks may be the players' own ([`SeatDecks::of_players`]) a list that is not public may be the
+    /// one of the player who leaves, so the seat goes back to none.
     pub(crate) fn reset(&mut self, seat: usize) -> Option<&ChosenDeck> {
         let anyones = |deck: &ChosenDeck| {
-            !self.resumed || deck.is_public() || matches!(deck.deck, DeckRef::Demo { .. })
+            !self.of_players
+                || self.opening.is_some()
+                || deck.is_public()
+                || matches!(deck.deck, DeckRef::Demo { .. })
         };
         let default = self.defaults.get(seat)?.clone().filter(anyones);
         *self.current.get_mut(seat)? = default;

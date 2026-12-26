@@ -1,0 +1,275 @@
+=== Mad Dog stolen this turn is not sacrificed
+players 2
+bf 0 Mountain*3
+bf 1 Mad Dog !t
+hand 0 Act of Treason
+do
+cast Act of Treason > Mad Dog
+settle
+until End
+settle
+count 0 Mad Dog 1
+=== Mad Dog that did nothing on the turn after is sacrificed
+players 2
+bf 0 Mountain*2
+hand 0 Mad Dog
+do
+cast Mad Dog
+settle
+until 1.End
+settle
+count 0 Mad Dog 1
+until 3.End
+settle
+count 0 Mad Dog 0
+=== Erg Raiders hurt on the turn after they came, not on the turn they came
+players 2
+bf 0 Swamp*2
+hand 0 Erg Raiders
+do
+cast Erg Raiders
+settle
+until 1.End
+settle
+life 0 20
+until 3.End
+settle
+life 0 18
+=== Voracious Bibliophile counts a player as a target
+players 2
+bf 0 Voracious Bibliophile; Mountain
+hand 0 Shock
+lib 0 Forest*5
+do
+cast Shock > p1
+settle
+size hand 0 1
+=== Voracious Bibliophile counts a spell as a target
+players 2
+bf 0 Voracious Bibliophile; Island*2; Mountain
+hand 0 Shock; Counterspell
+lib 0 Forest*5
+do
+cast Shock > p1
+cast Counterspell > stack:Shock
+settle
+size hand 0 2
+=== Voracious Bibliophile draws nothing for a spell without a target
+players 2
+bf 0 Voracious Bibliophile; Mountain*3
+hand 0 Pyroclasm
+lib 0 Forest*5
+do
+cast Pyroclasm
+settle
+size hand 0 0
+=== Thirsting Axe keeps its creature that hit a creature, dead or alive
+players 2
+bf 0 Memnite; Thirsting Axe !a0.0
+bf 1 Ornithopter
+do
+until Att
+attack Memnite>1
+until Blk
+block Ornithopter>Memnite
+until End
+settle
+count 0 Memnite 1
+=== Thirsting Axe takes its creature that hit a player
+players 2
+bf 0 Memnite; Thirsting Axe !a0.0
+do
+until Att
+attack Memnite>1
+until End
+settle
+count 0 Memnite 0
+=== Urza's Miter pays nothing for a sacrificed artifact
+players 2
+bf 0 Urza's Miter; Memnite; Mountain*3; Ashnod's Altar
+do
+act Ashnod's Altar
+settle
+count 0 Memnite 0
+stack 0
+=== Urza's Miter draws for a destroyed artifact
+players 2
+bf 0 Urza's Miter; Memnite; Mountain*4
+hand 0 Shock
+lib 0 Forest*3
+do
+cast Shock > Memnite
+settle
+y
+settle
+size hand 0 1
+=== Shaile counts what entered under your control this turn
+players 2
+bf 0 Shaile, Dean of Radiance // Embrose, Dean of Shadow; Ornithopter
+hand 0 Memnite
+do
+cast Memnite
+settle
+act Shaile, Dean of Radiance
+settle
+pt Memnite 2/2
+pt Ornithopter 0/2
+=== April O'Neil draws for the types of the spells cast, resolved ones too
+players 2
+bf 0 April O'Neil, Hacktivist; Mountain
+hand 0 Shock; Memnite
+lib 0 Forest*6
+do
+cast Memnite
+settle
+cast Shock > p1
+settle
+until 1.End
+settle
+size hand 0 3
+=== Serene Master exchanges power
+players 2
+bf 0 Serene Master
+bf 1 Craw Wurm
+do
+until 2.Att
+attack Craw Wurm>0
+until Blk
+block Serene Master>Craw Wurm
+target Craw Wurm
+resolve
+pt Craw Wurm 0/4
+pt Serene Master 6/2
+=== Serene Master exchanges nothing once it has left
+players 2
+bf 0 Serene Master
+bf 1 Craw Wurm; Mountain
+hand 1 Shock
+do
+until 2.Att
+attack Craw Wurm>0
+until Blk
+block Serene Master>Craw Wurm
+target Craw Wurm
+cast Shock > Serene Master
+settle
+pt Craw Wurm 6/4
+=== Matzalantli: kindred is no permanent type
+players 2
+bf 0 Matzalantli, the Great Door // The Core; Forest*4
+gy 0 Bitterblossom; Forest; Grizzly Bears
+do
+refuse act Matzalantli, the Great Door##1
+=== Sivriss returns no card that is not in the graveyard
+players 2
+bf 0 Sivriss, Nightmare Speaker; Memnite; Rest in Peace
+lib 0 Shock; Forest
+do
+act Sivriss, Nightmare Speaker
+settle
+n
+settle
+size hand 0 0
+=== Stormfront Riders of another player make you nothing as they go home
+players 2
+bf 0 Mountain*3; Island*2
+bf 1 Stormfront Riders
+hand 0 Act of Treason; Unsummon
+do
+cast Act of Treason > Stormfront Riders
+settle
+cast Unsummon > Stormfront Riders
+settle
+count 0 Soldier 0
+=== Orzhov Advokist: a creature that comes later cannot attack either
+players 4
+bf 0 Orzhov Advokist; Mountain
+bf 1 Memnite; Mountain*4
+bf 2 Ornithopter
+hand 1 Goblin Guide
+do
+until 5.Upkeep
+settle
+cards Orzhov Advokist
+cards Memnite
+cards Ornithopter
+settle
+until 6.Main1
+cast Goblin Guide
+settle
+until Att
+refuse attack Goblin Guide>0
+attack Goblin Guide>2
+=== A permanent that is no artifact is no Equipment, one that is no creature no God
+players 2
+bf 0 Neurok Transmuter; Island*2; March of the Machines; Bonesplitter; Thassa, God of the Sea
+do
+isnt Thassa, God of the Sea Creature
+isnt Thassa, God of the Sea God
+act Neurok Transmuter##1 > Bonesplitter
+settle
+isnt Bonesplitter Equipment
+isnt Bonesplitter Artifact
+is Bonesplitter Blue
+=== Phyrexian Ingester gets nothing of a Vehicle that was a creature
+players 2
+bf 0 Island*7; March of the Machines
+bf 1 Smuggler's Copter
+hand 0 Phyrexian Ingester
+do
+cast Phyrexian Ingester
+resolve
+target Smuggler's Copter
+settle
+y
+settle
+zone exile Smuggler's Copter
+pt Phyrexian Ingester 3/3
+=== Phyrexian Ingester grows by a creature card
+players 2
+bf 0 Island*7
+bf 1 Craw Wurm
+hand 0 Phyrexian Ingester
+do
+cast Phyrexian Ingester
+resolve
+target Craw Wurm
+settle
+y
+settle
+pt Phyrexian Ingester 9/7
+=== Purgatory in other hands returns the card under the hand that pays
+players 2
+bf 0 Island*7; Swamp*3
+bf 1 Purgatory; Craw Wurm
+hand 0 Confiscate; Murder
+do
+cast Murder > Craw Wurm
+settle
+zone exile Craw Wurm
+cast Confiscate > Purgatory
+settle
+until 3.Upkeep
+settle
+y
+settle
+count 0 Craw Wurm 1
+life 0 18
+=== War Historian stays indestructible once the battle it attacked is gone
+players 2
+bf 0 War Historian; Craw Wurm; Forest*4; Mountain*6
+hand 0 Invasion of Zendikar // Awakened Skyclave
+lib 0 Forest*9
+do
+cast Invasion of Zendikar
+settle
+cards Forest
+settle
+until Att
+attack War Historian>Invasion of Zendikar; Craw Wurm>Invasion of Zendikar
+is War Historian Indestructible
+until Dmg
+settle
+n
+settle
+is War Historian Indestructible

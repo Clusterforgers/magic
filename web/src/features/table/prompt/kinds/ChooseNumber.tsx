@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { costPips, costText } from '../../cardModel'
@@ -100,8 +100,21 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
   )
 }
 
+/** Props of `NumberField`. */
+export interface NumberFieldProps {
+  options: NumberOptions
+  /** The question, when it is not the one the decision asks. */
+  question?: string
+  /** What Confirm says for a number; "Choose 3" without it. */
+  words?: (n: number) => string
+  /** Sends the number, when it is a part of the answer. */
+  onNumber?: (n: number) => void
+  /** The answer beside Confirm that gives no number. */
+  decline?: ReactNode
+}
+
 /** A number typed or stepped to, sent with Confirm: a wide range, or a number that cannot be taken back. */
-function NumberField({ options }: { options: NumberOptions }) {
+export function NumberField({ options, question, words, onNumber, decline }: NumberFieldProps) {
   const { answer, asking } = usePrompt()
   const { home } = useDecisionHome()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
@@ -117,7 +130,7 @@ function NumberField({ options }: { options: NumberOptions }) {
   const top = topOf(options)
   const current = Number.isFinite(value) ? value : options.min
   const set = (n: number): void => setTyped(String(n))
-  const text = asking?.question ?? options.text ?? ''
+  const text = question ?? asking?.question ?? options.text ?? ''
   const label = text === '' ? 'Number' : text
   const total =
     options.cost === undefined || problem !== undefined
@@ -126,7 +139,9 @@ function NumberField({ options }: { options: NumberOptions }) {
 
   const confirm = (event?: FormEvent): void => {
     event?.preventDefault()
-    if (problem === undefined) answer({ ChooseNumber: { Number: value } })
+    if (problem !== undefined) return
+    if (onNumber === undefined) answer({ ChooseNumber: { Number: value } })
+    else onNumber(value)
   }
   const sentence = numberSentence(askerWords(source?.name), text)
 
@@ -229,8 +244,9 @@ function NumberField({ options }: { options: NumberOptions }) {
         data-slot="number-confirm"
         disabled={problem !== undefined}
       >
-        {problem === undefined ? `Choose ${value}` : 'Choose'}
+        {problem === undefined ? (words?.(value) ?? `Choose ${value}`) : 'Choose'}
       </Button>
+      {decline}
       {options.can_cancel === true ? (
         <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
       ) : null}

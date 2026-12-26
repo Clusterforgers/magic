@@ -77,7 +77,6 @@ describe('the page in the app', () => {
       'Stats',
       'Tournaments',
       'Delves',
-      'Review cards',
       'Card support',
       'Create',
     ])

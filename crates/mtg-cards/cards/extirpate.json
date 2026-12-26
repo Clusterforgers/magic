@@ -1,0 +1,77 @@
+{
+  "oracle_id": "fa857e9d-dfe4-4348-9c1f-16aa240d69cd",
+  "name": "Extirpate",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Extirpate",
+      "oracle_fingerprint": "1bbf2acdd34d2fd19eaafdeb4c2d2ad1",
+      "abilities": [
+        { "Keyword": "SplitSecond" },
+        {
+          "Spell": {
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "AnyOf": [{ "Not": { "Supertype": "Basic" } }, { "Not": { "Type": "Land" } }]
+                    },
+                    { "In": "Graveyard" }
+                  ]
+                }
+              }
+            ],
+            "effects": [
+              {
+                "Exile": {
+                  "what": {
+                    "Each": [
+                      { "SharesName": { "Target": 0 } },
+                      { "In": "Graveyard" },
+                      { "OwnedBy": { "OwnerOf": { "Target": 0 } } }
+                    ]
+                  }
+                }
+              },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "SharesName": { "Target": 0 } },
+                      { "In": "Hand" },
+                      { "OwnedBy": { "OwnerOf": { "Target": 0 } } }
+                    ]
+                  },
+                  "count": {
+                    "min": 0,
+                    "max": {
+                      "Count": [{ "In": "Hand" }, { "OwnedBy": { "OwnerOf": { "Target": 0 } } }]
+                    }
+                  },
+                  "as": "picked2"
+                }
+              },
+              { "Exile": { "what": { "Bound": "picked2" } } },
+              {
+                "Search": {
+                  "of": { "OwnerOf": { "Target": 0 } },
+                  "filter": [{ "SharesName": { "Target": 0 } }],
+                  "count": {
+                    "min": 0,
+                    "max": {
+                      "Count": [{ "In": "Library" }, { "OwnedBy": { "OwnerOf": { "Target": 0 } } }]
+                    }
+                  },
+                  "as": "found3"
+                }
+              },
+              { "Exile": { "what": { "Bound": "found3" } } },
+              { "Shuffle": { "who": { "OwnerOf": { "Target": 0 } } } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

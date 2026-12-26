@@ -9,7 +9,7 @@ import { indexById } from '@/play/view'
 import type { Highlight } from '../cardModel'
 import { Card } from '../Card'
 import type { CardProps } from '../Card'
-import { createMarksStore, markCards, MarksContext, NO_MARKS } from './marks'
+import { createMarksStore, markCards, MarksContext, NO_MARKS, NO_NOTES } from './marks'
 import type { CardMarks, MarksStore } from './marks'
 
 const marks = (...entries: [number, Highlight][]): CardMarks => new Map(entries)
@@ -136,6 +136,66 @@ describe('the marks store', () => {
     store.select(1)
     expect(second).toHaveBeenCalledTimes(1)
     expect(store.markOf(1)).toBeUndefined()
+  })
+
+  describe('while the prompt of a decision is still loading', () => {
+    const opening = (toggles: boolean) => ({
+      marks: marks([1, 'legal'], [2, 'legal'], [3, 'dimmed']),
+      notes: NO_NOTES,
+      toggles,
+    })
+    it.each([
+      ['one press', [1], [1]],
+      ['several, in their order', [2, 1], [2, 1]],
+      ['a card pressed twice, which takes it back', [1, 2, 1], [2]],
+      ['a card pressed three times', [1, 1, 1], [1]],
+      ['a card outside the choice', [3, 9], []],
+    ] as const)('gives the prompt as it comes %s', async (_name, pressed, given) => {
+      const store = createMarksStore()
+      store.open(opening(true))
+      for (const id of pressed) store.select(id)
+      expect([1, 2].filter((id) => store.markOf(id) === 'selected')).toEqual([...given].sort())
+      const onSelect = vi.fn()
+      store.publish(opening(true).marks, onSelect, true)
+      await Promise.resolve()
+      expect(onSelect.mock.calls.map(([id]) => id as number)).toEqual(given)
+    })
+
+    it('keeps a press that acts at once and shows it as no choice', async () => {
+      const store = createMarksStore()
+      store.open(opening(false))
+      store.select(1)
+      expect(store.markOf(1)).toBe('legal')
+      const onSelect = vi.fn()
+      store.publish(opening(false).marks, onSelect, false)
+      await Promise.resolve()
+      expect(onSelect).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      ['another decision', (store: MarksStore) => store.open(opening(true))],
+      ['the end of it', (store: MarksStore) => store.clear()],
+    ])('forgets the press with %s', async (_name, end) => {
+      const store = createMarksStore()
+      store.open(opening(true))
+      store.select(1)
+      end(store)
+      const onSelect = vi.fn()
+      store.publish(opening(true).marks, onSelect, true)
+      await Promise.resolve()
+      expect(onSelect).not.toHaveBeenCalled()
+    })
+
+    it('leaves out a card the prompt does not offer after all', async () => {
+      const store = createMarksStore()
+      store.open(opening(true))
+      store.select(1)
+      store.select(2)
+      const onSelect = vi.fn()
+      store.publish(marks([1, 'dimmed'], [2, 'legal']), onSelect, true)
+      await Promise.resolve()
+      expect(onSelect.mock.calls).toEqual([[2]])
+    })
   })
 
   it('stops telling a card that unsubscribed', () => {

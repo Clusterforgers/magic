@@ -1,0 +1,47 @@
+{
+  "oracle_id": "e421d2bd-740a-40dd-8a10-205edd4991ee",
+  "name": "Deicide",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Deicide",
+      "oracle_fingerprint": "de10b0f6d0a16701c9ff94debc81c276",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": { "Object": [{ "Type": "Enchantment" }] } }],
+            "effects": [
+              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "exiled" },
+                      "selector": [{ "Subtype": "God" }],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    {
+                      "Search": {
+                        "of": { "ControllerOf": { "Target": 0 } },
+                        "zone": "Graveyard",
+                        "also": ["Hand", "Library"],
+                        "filter": [{ "SharesName": { "Bound": "exiled" } }],
+                        "count": { "min": 0, "max": null },
+                        "as": "found"
+                      }
+                    },
+                    { "Exile": { "what": { "Bound": "found" } } },
+                    { "Shuffle": { "who": { "ControllerOf": { "Target": 0 } } } }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -18,13 +18,7 @@
               }
             },
             "effects": [
-              {
-                "Sacrifice": {
-                  "who": "EachPlayer",
-                  "filter": [{ "Is": "Attached" }],
-                  "count": { "Count": [{ "Is": "Attached" }] }
-                }
-              },
+              { "Sacrifice": { "filter": [{ "Is": "Attached" }], "as": "sacrificed" } },
               {
                 "Choose": {
                   "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
@@ -35,33 +29,32 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "attached2" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
+                    "All": [
+                      {
+                        "Compare": {
+                          "left": { "Bound": "sacrificed~moved" },
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "subject": { "Bound": "attached2" },
+                          "selector": [],
+                          "op": "Ge",
+                          "right": 1
+                        }
+                      }
+                    ]
                   },
                   "then": [
                     {
                       "Untap": {
                         "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
                       }
-                    }
+                    },
+                    { "AddPhase": { "phases": ["Combat"] } }
                   ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "attached2" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "AddPhase": { "phases": ["Combat"] } }]
                 }
               }
             ]

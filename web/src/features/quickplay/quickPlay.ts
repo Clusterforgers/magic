@@ -61,6 +61,19 @@ export function loadChoice(store: KeyValueStore | null = localStore()): QuickCho
   }
 }
 
+/** Whether a quick game was made in this browser before, so its choices are the player's own. */
+export function hasChoice(store: KeyValueStore | null = localStore()): boolean {
+  try {
+    return typeof store?.getItem(KEY) === 'string'
+  } catch {
+    return false
+  }
+}
+
+/** Who a choice puts opposite, in words: "1 bot", "3 bots", "Friends". */
+export const againstText = (choice: QuickChoice): string =>
+  choice.against === 'friends' ? 'Friends' : `${choice.players - 1} ${choice.players === 2 ? 'bot' : 'bots'}`
+
 /** Keeps the choices for the next quick game; a browser that refuses is ignored. */
 export function saveChoice(choice: QuickChoice, store: KeyValueStore | null = localStore()): void {
   try {

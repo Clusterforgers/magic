@@ -3,6 +3,7 @@
 
 use super::render::written_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Every wording of two activated abilities that differ only in their cost as one line ("C1 or C2: E."); empty for any
 /// other two.
@@ -37,7 +38,7 @@ pub(super) fn r300c_either_cost(first: &Ability, second: &Ability) -> Vec<String
 
 /// The cost and the rest of an activated ability's wording, split at its first colon.
 fn split(text: &str) -> Option<(String, String)> {
-    let (head, rest) = text.split_once(": ")?;
+    let (head, rest) = text.cut_once(": ")?;
     (!head.is_empty() && !rest.is_empty()).then(|| (head.to_owned(), rest.to_owned()))
 }
 

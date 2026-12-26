@@ -1,6 +1,6 @@
 /** The words of the stats page: numbers a game, what a record says, and the line from a real game on a card. */
 import { gamesText } from '@/features/games/format'
-import type { Color, RecordKey, StatsCard, StatsRecord } from '@/protocol/generated'
+import type { Color, MomentKind, RecordKey, StatsCard, StatsRecord } from '@/protocol/generated'
 
 /** A number a game as people say it: whole from ten on, else with one decimal. */
 export function rateText(rate: number): string {
@@ -119,3 +119,20 @@ export const isKnownRecord = (record: StatsRecord): boolean =>
 /** "21 damage with Cultivate". */
 export const recordText = (record: StatsRecord): string =>
   `${RECORDS[record.key].text(record.value)}${from(record.card)}`
+
+/** The records a moment of the replay tells of. */
+const MOMENTS: Partial<Record<RecordKey, MomentKind>> = {
+  biggest_hit: 'BigHit',
+  fastest_win: 'End',
+  lowest_life_won: 'CloseCall',
+  most_knock_outs: 'Knockout',
+}
+
+/** Where the replay of a record's game opens (`features/replay/place.ts`): at the moment it was made, else at the start. */
+export function momentOf({ key, holder }: Pick<StatsRecord, 'key' | 'holder'>): {
+  moment?: MomentKind
+  by?: string
+} {
+  const moment = MOMENTS[key]
+  return moment === undefined ? {} : { moment, by: holder }
+}

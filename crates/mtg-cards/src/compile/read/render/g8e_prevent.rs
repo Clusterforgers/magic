@@ -7,6 +7,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::Duration;
 use crate::refs::{Pred, Ref, Targetable};
+use crate::seek::Seek as _;
 use crate::trigger::{ReplaceBy, ReplaceWhen};
 
 /// Which damage of an object a shield prevents.
@@ -140,7 +141,7 @@ pub fn g8e_wordings(texts: &mut Vec<String>) {
             for (start, _) in text.match_indices(&lead) {
                 let head = &text[..start];
                 let rest = &text[start + lead.len()..];
-                let Some(end) = rest.find(" this turn") else {
+                let Some(end) = rest.place_of(" this turn") else {
                     continue;
                 };
                 let object = &rest[..end];
@@ -161,13 +162,13 @@ pub fn g8e_wordings(texts: &mut Vec<String>) {
             }
         }
         if text.contains(" dealt to and dealt by it this turn") {
-            found.push(text.replace(
+            found.push(text.swap_all(
                 " dealt to and dealt by it this turn",
                 " dealt to and dealt by that creature this turn",
             ));
         }
         // "it" names the "~" before only when no other object is named between them.
-        if let Some(at) = text.find(" would be dealt to ~ this turn")
+        if let Some(at) = text.place_of(" would be dealt to ~ this turn")
             && let Some(last) = text[..at].rfind('~')
             && !text[last..at].contains("target")
             && !text[last..at].contains("creature")

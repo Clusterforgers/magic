@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::amounts::count_word;
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// Adds the wordings of a trigger at a step with an intervening "if" that the devotion to colors is at least a number.
@@ -34,7 +35,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.starts_with("At the beginning of "))
         .filter_map(|text| {
-            let (head, rest) = text.split_once(", ")?;
+            let (head, rest) = text.cut_once(", ")?;
             Some(format!(
                 "{head}, if your devotion to {} is {word} or greater, {rest}",
                 names.join(" and ")

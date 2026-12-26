@@ -1,0 +1,121 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.id, f.kind AS \"kind!\", s.seat, s.name, s.user_id, c.bot, c.deck, c.deck_public,\n                      to_char(COALESCE(g.finished_at, g.created_at) AT TIME ZONE 'UTC',\n                              'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS \"date!\"\n               FROM games g\n               JOIN game_facts f ON f.game_id = g.id AND f.version = $2 AND f.failure IS NULL\n               JOIN seats s ON s.game_id = g.id\n               JOIN seat_facts c ON c.game_id = g.id AND c.seat = s.seat\n               WHERE g.status = 'finished'\n                 AND g.id IN (SELECT game_id FROM seats WHERE user_id = ANY($1) UNION SELECT $3::uuid)\n               ORDER BY COALESCE(g.finished_at, g.created_at), g.id, s.seat",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "games",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game_facts",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "seat",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "seats",
+            "name": "seat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "seats",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "seats",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "bot",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "seat_facts",
+            "name": "bot"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "deck",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "seat_facts",
+            "name": "deck"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "deck_public",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "seat_facts",
+            "name": "deck_public"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "date!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "74df55d43e7601249937f5579feb2ab292c4ad1ce34653838bce4baad7b60c94"
+}

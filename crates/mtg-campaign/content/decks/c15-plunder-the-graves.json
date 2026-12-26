@@ -365,9 +365,9 @@
       "Wizard": 1,
       "Zombie": 5
     },
-    "tokens": 5,
+    "tokens": 6,
     "counters": 6,
-    "graveyard": 15,
+    "graveyard": 17,
     "creature_commanders": 0
   }
 }

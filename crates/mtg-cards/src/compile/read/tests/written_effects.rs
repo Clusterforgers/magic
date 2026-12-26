@@ -296,7 +296,7 @@ fn returns(selector: &str) -> String {
     "Return target Outlaw card from your graveyard to your hand."
 )]
 #[case::a_nonland_permanent(
-    r#"[{"In":"Graveyard"},{"OwnedBy":"You"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"}]}]"#,
+    r#"[{"In":"Graveyard"},{"OwnedBy":"You"},{"Not":{"Type":"Land"}},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"}]}]"#,
     "Return target nonland permanent card from your graveyard to your hand."
 )]
 #[case::a_creature(
@@ -321,6 +321,10 @@ fn a_card_of_a_subtype_or_a_nonland_permanent_card_in_a_graveyard(
 )]
 #[case::any_nonland_card_is_more_than_a_permanent_card(
     r#"[{"In":"Graveyard"},{"OwnedBy":"You"},{"Not":{"Type":"Land"}}]"#,
+    "Return target nonland permanent card from your graveyard to your hand."
+)]
+#[case::clread20_an_artifact_land_is_no_nonland_card(
+    r#"[{"In":"Graveyard"},{"OwnedBy":"You"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Battle"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Planeswalker"}]}]"#,
     "Return target nonland permanent card from your graveyard to your hand."
 )]
 #[case::a_nonland_permanent_card_is_less_than_a_nonland_card(

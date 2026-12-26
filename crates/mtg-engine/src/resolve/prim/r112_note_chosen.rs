@@ -22,7 +22,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     });
     let word = match cx.scope.chosen_value(name) {
         Some(Chosen::CreatureType(subtype)) if present => Some(subtype.0.clone()),
-        Some(Chosen::Word(word)) if present => Some(word.clone()),
+        Some(Chosen::Word(word) | Chosen::Name(word)) if present => Some(word.clone()),
         _ => None,
     };
     Ok(Run::events(

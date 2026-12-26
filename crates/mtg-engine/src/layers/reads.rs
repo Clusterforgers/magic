@@ -403,8 +403,10 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::Paired
         | Pred::EnteredThisTurn
         | Pred::SummoningSick
+        | Pred::Clread21NewToController
         | Pred::R114Enlisted
         | Pred::MilledThisTurn
+        | Pred::DiscardedThisTurn
         | Pred::DrawnThisTurn
         | Pred::LastDrawnThisTurn
         | Pred::HasAdventure
@@ -416,6 +418,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::NthCastThisTurn(_)
         | Pred::Attacking
         | Pred::AttackingAlone
+        | Pred::Clread22BlockingAlone
         | Pred::AttackingBattle
         | Pred::Blocking
         | Pred::Unblocked
@@ -424,7 +427,6 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::CastFrom(_)
         | Pred::HasCounter(_)
         | Pred::CounterCount { .. }
-        | Pred::CanEnchantSource
         | Pred::XInCost
         | Pred::R6008PaidBySpent
         | Pred::PhyrexianInCost
@@ -434,6 +436,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::Named(_)
         | Pred::OriginallyPrintedIn(_)
         | Pred::ChosenName
+        | Pred::Clread17NotedName
         | Pred::FaceDown
         | Pred::SpentFrom { .. }
         | Pred::R113SnowOfOwnColor
@@ -448,6 +451,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::TopOfLibrary
         | Pred::BottomOfLibrary
         | Pred::TopOfGraveyard
+        | Pred::Clread19BottomOfGraveyard
         | Pred::TopCreatureOfGraveyard
         | Pred::R4700TopOfGraveyard { .. }
         | Pred::Kicked
@@ -484,6 +488,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::R114CouldTarget(who)
         | Pred::TargetsPlayer(who)
         | Pred::OwnedBy(who)
+        | Pred::ExiledBy(who)
         | Pred::ProtectedBy(who)
         | Pred::AttackingPlayer(who)
         | Pred::AttackingPlaneswalkerOf(who)
@@ -503,6 +508,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::DamagedThisTurnBy(who)
         | Pred::AttachedTo(who)
         | Pred::EnchantableBy(who)
+        | Pred::CanEnchant(who)
         | Pred::ManaFrom(who)
         | Pred::PairedWith(who)
         | Pred::SameCard(who)

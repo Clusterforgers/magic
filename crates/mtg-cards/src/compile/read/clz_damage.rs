@@ -166,6 +166,7 @@ impl Script<'_> {
             }
             return found;
         }
+        found.extend(self.that_permanent_or_player(to, &on));
         let sel = list(to, "Each");
         let named = plain(to);
         if named.get("Each").is_none() {

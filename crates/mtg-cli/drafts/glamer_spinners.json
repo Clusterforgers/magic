@@ -19,7 +19,20 @@
                   "from": {
                     "Each": [
                       { "Not": { "Is": { "Target": 0 } } },
-                      { "ControlledBy": { "ControllerOf": { "Target": 0 } } }
+                      { "ControlledBy": { "ControllerOf": { "Target": 0 } } },
+                      {
+                        "Test": {
+                          "left": {
+                            "Count": [
+                              { "Subtype": "Aura" },
+                              { "AttachedTo": { "Target": 0 } },
+                              { "Not": { "CanEnchant": "Candidate" } }
+                            ]
+                          },
+                          "op": "Eq",
+                          "right": 0
+                        }
+                      }
                     ]
                   },
                   "as": "new_host"

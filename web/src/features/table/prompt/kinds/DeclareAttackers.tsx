@@ -1,7 +1,9 @@
 import { anchor } from '@/features/learn/anchors'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, Eraser, Link2, Swords, Unlink, UsersRound, X, Zap } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { cn } from '@/lib/utils'
 import type { AttackerOption, AttackTarget, ObjectId, PlayerId } from '@/protocol/generated'
 import { useDefenderStore, usePublishDefenders } from '../../combat/defender'
 import { attacksAnswer, useBlockPreview } from '../../combat/forecast'
@@ -19,6 +21,7 @@ import {
   sameTarget,
   targetKey,
 } from '../combatText'
+import { ninjutsuNotes } from '../../handReason'
 import { useSeatNamer } from '../../names'
 import { BarButton } from '../CombatBar'
 import { partyWords, teamAttacks } from '../partyAttack'
@@ -32,6 +35,7 @@ import { PreviewOutcome } from '../PreviewOutcome'
 import type { PromptComponent } from '../types'
 import { usePrimaryKey } from '../usePrimaryKey'
 import { useObjects, useTargetNames } from '../useCombatNames'
+import { useDecisionHome } from '../useDecisionHome'
 import { brokenJoins, joinWords } from '../r286Joins'
 import { SymbolText } from '../../SymbolText'
 
@@ -57,6 +61,7 @@ const SECOND_PRESS_MS = 300
  * then on it sends the attack. No attack sends an empty one.
  */
 export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ options }) => {
+  const { home } = useDecisionHome()
   const { id, answer, selection } = usePrompt()
   const seatName = useSeatNamer()
   const own = useOwnCardIds()
@@ -191,8 +196,12 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       [...offered.values()].some((option) => (option.tax?.length ?? 0) > 0 || (option.life?.length ?? 0) > 0),
     [offered],
   )
+  const waiting = useObjects(own)
   const notes = useMemo<CardNotes>(() => {
-    const map = new Map<ObjectId, CardNote>()
+    // A Ninja of the hand (or the command zone) pressed before the attack says when its ninjutsu works.
+    const map = new Map<ObjectId, CardNote>(
+      ninjutsuNotes(waiting.filter((card) => card?.zone !== 'Battlefield')),
+    )
     // A creature that is not in the attack yet says what attacking would cost.
     for (const [object, option] of offered) {
       const to = aimedAt(option, aim)
@@ -244,7 +253,20 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       }
     }
     return map
-  }, [declared, names, held, required, offered, aim, selection.ids, costs, bands, building, options.joins])
+  }, [
+    waiting,
+    declared,
+    names,
+    held,
+    required,
+    offered,
+    aim,
+    selection.ids,
+    costs,
+    bands,
+    building,
+    options.joins,
+  ])
 
   const aimAll = (ids: readonly ObjectId[], target: AttackTarget | undefined): void => {
     setTargets((current) => {
@@ -463,7 +485,35 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           with at least one creature this combat.
         </p>
       ))}
-      {several && aim !== undefined ? (
+      {several && aim !== undefined && home === 'bar' ? (
+        // A phone shows one board at a time: every defender is one press away here.
+        <div
+          role="radiogroup"
+          aria-label="Attack at"
+          data-slot="attack-at"
+          className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-0.5"
+        >
+          {defenders.map((target) => {
+            const on = sameTarget(target, aim)
+            return (
+              <Button
+                key={targetKey(target)}
+                role="radio"
+                aria-checked={on}
+                aria-label={names.long(target)}
+                variant="outline"
+                className={cn(
+                  'h-11 max-w-36 min-w-11 flex-1 shrink-0 px-2',
+                  on && 'border-primary bg-primary/15',
+                )}
+                onClick={() => pickAim(targetKey(target))}
+              >
+                <span className="truncate">{names.short(target)}</span>
+              </Button>
+            )
+          })}
+        </div>
+      ) : several && aim !== undefined ? (
         <NativeSelect
           size="sm"
           className="max-w-44"

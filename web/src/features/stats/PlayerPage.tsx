@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { listCache } from '@/net/listCache'
 import { statsApi } from '@/net/stats'
 import type { PlayerStats, StatKey, StatsGames, StatsRival } from '@/protocol/generated'
+import { BestMoments } from './BestMoments'
 import { Waiting } from './CirclePage'
 import { Face } from './Face'
 import { deckName, evenShare, figureOf, friendOf, hunter, mainDeck, perGame, target } from './model'
@@ -277,7 +278,18 @@ function Against({ friend, you }: { friend: Friend; you: string | undefined }) {
 }
 
 /** The numbers of one kind of games. */
-function Numbered({ friend, stats, you }: { friend: Friend; stats: PlayerStats; you: string | undefined }) {
+function Numbered({
+  friend,
+  stats,
+  you,
+  best,
+}: {
+  friend: Friend
+  stats: PlayerStats
+  you: string | undefined
+  /** Their best moments, which are read apart. */
+  best: ReactNode
+}) {
   const between = stats.kind === 'people'
   return (
     <>
@@ -290,13 +302,24 @@ function Numbered({ friend, stats, you }: { friend: Friend; stats: PlayerStats; 
           <Games friend={friend} stats={stats} />
         </div>
       </div>
+      {best}
       {between ? <Against friend={friend} you={you} /> : null}
     </>
   )
 }
 
 /** Reads the numbers against bots or in Delves, which the circle does not hold. */
-function OtherKind({ api, friend, kind }: { api: typeof statsApi; friend: Friend; kind: StatsGames }) {
+function OtherKind({
+  api,
+  friend,
+  kind,
+  best,
+}: {
+  api: typeof statsApi
+  friend: Friend
+  kind: StatsGames
+  best: ReactNode
+}) {
   const account = useAuth((state) => state.user?.id ?? '')
   const query = useQuery(
     {
@@ -305,7 +328,8 @@ function OtherKind({ api, friend, kind }: { api: typeof statsApi; friend: Friend
     },
     listCache,
   )
-  if (query.data !== undefined) return <Numbered friend={friend} stats={query.data} you={undefined} />
+  if (query.data !== undefined)
+    return <Numbered friend={friend} stats={query.data} you={undefined} best={best} />
   if (query.isError)
     return <StatsFailed error={query.error} busy={query.isFetching} onRetry={() => void query.refetch()} />
   return (
@@ -320,6 +344,7 @@ export function PlayerPage({
   user,
   kind = 'people',
   api = statsApi,
+  clock = Date.now,
 }: StatsPageProps & { user: string; kind?: StatsGames }) {
   usePageTitle(`${user} · Stats`)
   return (
@@ -328,6 +353,15 @@ export function PlayerPage({
         const friend = friendOf(circle, user)
         const title = titlesOf(circle.friends).get(user)
         if (friend === undefined || title === undefined) return <NotShown />
+        const best = (
+          <BestMoments
+            api={api}
+            user={user}
+            kind={kind}
+            title={friend.you ? 'Your best moments' : 'Best moments'}
+            now={clock()}
+          />
+        )
         return (
           <>
             <BackToStats />
@@ -338,9 +372,10 @@ export function PlayerPage({
                 friend={friend}
                 stats={friend.stats}
                 you={circle.friends.find((one) => one.you)?.user}
+                best={best}
               />
             ) : (
-              <OtherKind key={kind} api={api} friend={friend} kind={kind} />
+              <OtherKind key={kind} api={api} friend={friend} kind={kind} best={best} />
             )}
           </>
         )

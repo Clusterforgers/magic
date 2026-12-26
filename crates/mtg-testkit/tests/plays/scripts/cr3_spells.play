@@ -1,0 +1,286 @@
+// Worked examples of the rules, chapter 6, on abilities, spells and one-shot effects.
+=== 606.5: two loyalty costs are one: +1 puts two counters on
+players 2
+bf 0 Carth the Lion; Garruk Wildspeaker !l3; Forest*2
+do
+act Garruk Wildspeaker#0 > Forest; Forest
+settle
+on Garruk Wildspeaker loyalty 5
+=== 606.5: -4 takes three, and three are enough
+players 2
+bf 0 Carth the Lion; Garruk Wildspeaker !l3
+do
+act Garruk Wildspeaker#2
+settle
+count 0 Garruk Wildspeaker 0
+pt Carth the Lion 6/8
+=== 606.5: without the added cost three counters do not pay for -4
+players 2
+bf 0 Garruk Wildspeaker !l3; Grizzly Bears
+do
+refuse act Garruk Wildspeaker#2
+=== 607.2i: the white kicker has its own trigger
+players 2
+bf 0 Island*3; Plains
+bf 1 Grizzly Bears
+hand 0 Stormscape Battlemage
+do
+cast Stormscape Battlemage
+costs 0
+settle
+life 0 23
+count 1 Grizzly Bears 1
+=== 607.2i: the black kicker has its own trigger
+players 2
+bf 0 Island*3; Swamp*3
+bf 1 Grizzly Bears
+hand 0 Stormscape Battlemage
+do
+cast Stormscape Battlemage
+costs 1
+settle
+target Grizzly Bears
+settle
+life 0 20
+count 1 Grizzly Bears 0
+=== 607.2i: both kickers, both triggers
+players 2
+bf 0 Island*3; Swamp*3; Plains
+bf 1 Grizzly Bears
+hand 0 Stormscape Battlemage
+do
+cast Stormscape Battlemage
+costs 0,1
+settle
+target Grizzly Bears
+settle
+life 0 23
+count 1 Grizzly Bears 0
+=== 607.5a: a copy that never chose a color has no protection
+players 2
+bf 0 Unstable Shapeshifter; Plains*4; Mountain
+hand 0 Voice of All; Lightning Bolt
+do
+cast Voice of All
+settle
+opt Red
+settle
+count 0 Voice of All 2
+cast Lightning Bolt
+refuse target Voice of All~2
+target Voice of All~1
+settle
+count 0 Voice of All 1
+=== 607.5a: a color chosen for one ability serves no other
+players 2
+at 1 0 Main1
+bf 0 Island*5; Voice of All; Quirion Elves
+hand 0 Vesuvan Doppelganger
+do
+cast Vesuvan Doppelganger
+settle
+cards Voice of All
+opt Blue
+settle
+until 3.Upkeep
+settle
+target Quirion Elves
+settle
+y
+settle
+is Quirion Elves~2 Blue
+refuse mana Quirion Elves~2 for U
+mana Quirion Elves~2 for G
+=== 608.2f: control of one permanent of each opponent, all at once
+players 3
+bf 0 Island*7
+bf 1 Grizzly Bears; Forest
+bf 2 Craw Wurm; Mountain
+hand 0 Blatant Thievery
+do
+cast Blatant Thievery > Grizzly Bears; Craw Wurm
+settle
+count 0 Grizzly Bears 1
+count 0 Craw Wurm 1
+=== 608.2f: a card for each target, one after the other in the order its controller chooses
+players 2
+bf 0 Mountain*9
+bf 1 Craw Wurm
+hand 0 Soulfire Eruption
+lib 0 Shock; Craw Wurm; Forest
+do
+cast Soulfire Eruption > p1; Craw Wurm
+settle
+zone exile Shock; Craw Wurm
+life 1 19
+zone gy 1 Craw Wurm
+=== 608.2i: a creature it attacked with counts though it is no creature now
+players 2
+bf 0 Grizzly Bears; Soul Sculptor; Plains*5
+hand 0 Search Party Captain
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+act Soul Sculptor > Grizzly Bears
+settle
+isnt Grizzly Bears Creature
+taps 0 2
+cast Search Party Captain
+taps 0 5
+settle
+count 0 Search Party Captain 1
+=== 608.2j: a white and black creature is a black one
+players 2
+bf 0 Plains*3; Swamp*3
+bf 1 Tidehollow Sculler; Grizzly Bears
+hand 0 Virtue's Ruin; Hellfire
+do
+cast Hellfire
+settle
+count 1 Tidehollow Sculler 1
+count 1 Grizzly Bears 0
+=== 608.2j: and a white one
+players 2
+bf 0 Plains*3; Swamp*3
+bf 1 Tidehollow Sculler; Grizzly Bears
+hand 0 Virtue's Ruin; Hellfire
+do
+cast Virtue's Ruin
+settle
+count 1 Tidehollow Sculler 0
+count 1 Grizzly Bears 1
+=== 608.2k: the creature that was blocked goes back though it is no creature then
+players 2
+bf 0 Grizzly Bears
+bf 1 Wall of Tears; Soul Sculptor; Plains*2
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Wall of Tears>Grizzly Bears
+settle
+until Dmg
+pass
+act Soul Sculptor > Grizzly Bears
+settle
+isnt Grizzly Bears Creature
+until Main2
+count 0 Grizzly Bears 0
+size hand 0 1
+=== 609.2: lands that are creatures on the battlefield are none in a graveyard
+players 2
+bf 0 Living Plane; Swamp; Forest
+gy 0 Forest; Grizzly Bears
+hand 0 Raise Dead
+do
+is Forest Creature
+isnt gy:Forest Creature
+cast Raise Dead
+refuse target gy:Forest
+target gy:Grizzly Bears
+settle
+zone hand 0 Grizzly Bears
+=== 610.3d: two exiles that end at one moment give both cards back at once
+players 2
+bf 0 Plains*10
+bf 1 Soul Warden; Essence Warden
+hand 0 Banisher Priest*2; Day of Judgment
+do
+cast Banisher Priest
+settle
+target Soul Warden
+settle
+cast Banisher Priest
+settle
+target Essence Warden
+settle
+zone exile Soul Warden; Essence Warden
+life 1 23
+cast Day of Judgment
+settle
+count 1 Soul Warden 1
+count 1 Essence Warden 1
+life 1 25
+=== 611.2e: a permanent given a type by what put it there enters with it
+players 2
+at 4 0 Untap
+bf 0 Arbiter of the Ideal !t; Setessan Champion
+lib 0 Grizzly Bears; Forest*2
+do
+until Upkeep
+settle
+y
+settle
+is Grizzly Bears Enchantment
+on Setessan Champion +1/+1 1
+=== 611.3b: the bonus for a color follows the color
+players 2
+bf 0 Honor of the Pure; Grizzly Bears; Plains; Forest
+hand 0 Niveous Wisps; Lifelace
+do
+pt Grizzly Bears 2/2
+cast Niveous Wisps > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+cast Lifelace > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+=== 613.5: a counter, a pump, an anthem and a new base size
+players 2
+bf 0 Gray Ogre !p1; Forest*2; Plains*4; Island*3
+hand 0 Titanic Growth; Castle; Ovinize
+do
+pt Gray Ogre 3/3
+cast Titanic Growth > Gray Ogre
+settle
+pt Gray Ogre 7/7
+cast Castle
+settle
+pt Gray Ogre 7/9
+cast Ovinize > Gray Ogre
+settle
+pt Gray Ogre 5/8
+=== 613.7a: flying given to the Equipment comes after the flying it takes
+players 2
+bf 0 Colossus Hammer; Grizzly Bears; Wind Drake; Island*2; Wastes*16
+hand 0 Rune of Flight
+do
+act Colossus Hammer > Grizzly Bears
+settle
+isnt Grizzly Bears Flying
+cast Rune of Flight > Colossus Hammer
+settle
+is Grizzly Bears Flying
+pt Grizzly Bears 12/12
+act Colossus Hammer > Wind Drake
+settle
+is Wind Drake Flying
+isnt Grizzly Bears Flying
+=== 613.9: the later of two Auras about flying wins
+players 2
+bf 0 Grizzly Bears; Grizzly Bears; Island; Forest*2
+hand 0 Flight; Grounded
+do
+cast Flight > Grizzly Bears~1
+settle
+cast Grounded > Grizzly Bears~1
+settle
+isnt Grizzly Bears~1 Flying
+=== 613.9: and the other way round
+players 2
+bf 0 Grizzly Bears; Island*2; Forest*2
+hand 0 Flight; Grounded
+do
+cast Grounded > Grizzly Bears
+settle
+cast Flight > Grizzly Bears
+settle
+is Grizzly Bears Flying
+=== 613.9: a color an Aura gives counts for the bonus of that color
+players 2
+bf 0 Bad Moon; Grizzly Bears; Sinister Strength !a0.1
+do
+is Grizzly Bears Black
+isnt Grizzly Bears Green
+pt Grizzly Bears 6/4

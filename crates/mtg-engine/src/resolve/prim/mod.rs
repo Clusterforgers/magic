@@ -23,12 +23,14 @@ mod cast_from_zone;
 mod change_targets;
 mod choose;
 mod choose_at_random;
+mod choose_secretly;
 mod choose_value;
 mod chooser_words;
 mod cle3_divide_damage;
 mod cle_maker;
 mod cle_put_back;
 mod cle_room_half;
+mod cls2_rather_named;
 mod conjure;
 mod connive;
 pub(crate) mod continuous;
@@ -365,6 +367,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::Surveil { .. } => surveil::run(cx, effect),
         Effect::Proliferate { .. } => proliferate::run(cx, effect),
         Effect::Goad { .. } => goad::run(cx, effect),
+        Effect::EndGoad { .. } => goad::end(cx, effect),
         Effect::Fight { .. } => fight::run(cx, effect),
         Effect::BecomeMonarch { .. } => become_monarch::run(cx, effect),
         Effect::ReduceSpeed { .. } => r5521_reduce_speed::run(cx, effect),
@@ -490,6 +493,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::FlipCoin { .. } => flip_coin::run(cx, effect),
         Effect::Clash { .. } => w9b_clash::run(cx, effect),
         Effect::Vote { .. } => vote::run(cx, effect),
+        Effect::ChooseObjectsSecretly { .. } => choose_secretly::run(cx, effect),
         Effect::ChooseNumbers { .. } => dk27_numbers::run(cx, effect),
         Effect::ChooseWords { .. } => r376_choose_words::run(cx, effect),
         Effect::R112GuessNumber { .. } => r112_guess::run(cx, effect),
@@ -536,7 +540,7 @@ mod tests {
         {"MoveCounters":{"from":"This","to":"This","counter":"+1/+1"}}, {"SpellEntersWith":{"spell":"This"}}, {"MultiplyCounters":{"on":"This"}}, {"PutCountersOf":{"on":"This","of":"This"}}, {"Tap":{"what":"This"}},
         {"Untap":{"what":"This"}}, {"TapOrUntap":{"what":"This"}}, {"PhaseOut":{"what":"This"}}, {"Attach":{"what":"This","to":"This"}}, {"Unattach":{"what":"This"}}, {"Pair":{"what":"This","with":"This"}}, {"MyriadCopies":{"of":"This"}}, {"Transform":{"what":"This"}}, {"Flip":{"what":"This"}}, {"Prepare":{"what":"This"}}, {"Unprepare":{"what":"This"}}, {"WinGame":{}}, {"LoseGame":{}}, {"DrawGame":{}}, {"SetLife":{"amount":20}}, {"Revive":{"life":10}}, {"ExchangeLife":{"with":"Opponents"}}, {"ExchangeLifeWithToughness":{"what":"This"}}, {"RemoveDamage":{"what":"This"}}, {"RepeatWhile":{"condition":"YourTurn","effects":[{"Draw":{}}],"most":3}}, {"SeparatePiles":{"what":"This","chooser":"Opponents","as":"pile_a","rest_as":"pile_b"}}, {"AddPhase":{"phases":["Combat","Main"]}}, {"AddStep":{"step":"Upkeep"}},
         {"TurnFaceDown":{"what":"This"}}, {"Harness":{"what":"This"}}, {"Plot":{"what":"This"}},
-        {"Surveil":{}}, {"Proliferate":{}}, {"Goad":{"what":"This"}}, {"Fight":{"what":"This","with":"This"}},
+        {"Surveil":{}}, {"Proliferate":{}}, {"Goad":{"what":"This"}}, {"EndGoad":{"what":"This"}}, {"Fight":{"what":"This","with":"This"}},
         {"ControlPlayer":{"who":"Opponents"}}, {"RestartGame":{"keep":[]}},
         {"BecomeMonarch":{}}, {"ReduceSpeed":{"who":"You"}}, {"RingTempts":{}}, {"CreateEmblem":{"abilities":[]}}, {"BecomeDayNight":{"to":"Night"}}, {"Amass":{"subtype":"Orc","count":1}}, {"Empower":{"count":1}}, {"ChooseWithin":{"from":"This","within":{"TotalPowerAtMost":1},"as":"kept"}}, {"Incubate":{"count":1}}, {"Conjure":{"name":"Island","zone":"Hand"}}, {"Meld":{"with":[{"Named":"Bruna"}],"into":"Brisela"}}, "AuraSwap", "R6501RedistributeLife", {"Seek":{"filter":[]}}, {"CleRoomHalf":{"from":["Hall // Attic"]}}, {"CleUnlockDoorOf":{"what":"This"}}, {"Venture":{}}, {"OpenAttraction":{}}, {"P170bAssemble":{}}, {"RollToVisit":{}}, {"PutSticker":{"on":[]}}, {"Parade":{"what":[]}}, {"ClaimPrize":{}}, {"TakeInitiative":{}}, {"Monstrosity":{"count":1}}, {"Renown":{"count":1}}, {"Exploit":{}}, {"Enlist":{"what":"This"}}, {"BecomeLevel":{"level":2}},
         {"Adapt":{"count":1}}, {"Bolster":{"count":1}}, {"Fabricate":{"count":1}}, {"Learn":{}}, {"Crewed":{}}, {"Explore":{"what":"This"}}, {"Connive":{"what":"This"}},
@@ -573,7 +577,7 @@ mod tests {
         {"VillainousChoice":{"who":"Opponents","first":[],"second":[]}},
         {"Either":{"first":[],"second":[]}},
         {"OneOf":{"options":[[],[],[]]}},
-        {"ChooseWords":{"words":["silence","snitch"],"secret":true}},
+        {"ChooseObjectsSecretly":{"from":"This","as":"chosen"}}, {"ChooseWords":{"words":["silence","snitch"],"secret":true}},
         {"R122NoteCounters":{"what":"This","as":"noted"}}, {"R115RevealContest":{"as":"winner"}}
     ]"#;
 
@@ -593,7 +597,7 @@ mod tests {
     #[test]
     fn the_capabilities_name_exactly_the_effects_that_run() {
         let effects: Vec<Effect> = serde_json::from_str(EFFECTS).unwrap();
-        assert_eq!(effects.len(), 190, "one sample for each variant of Effect");
+        assert_eq!(effects.len(), 192, "one sample for each variant of Effect");
         let game = state(
             vec![vec![], vec![]],
             vec![vec![creature("Bear", 2, 2)], vec![]],
@@ -690,6 +694,7 @@ mod tests {
         "Effect.Surveil",
         "Effect.Proliferate",
         "Effect.Goad",
+        "Effect.EndGoad",
         "Effect.Fight",
         "Effect.ControlPlayer",
         "Effect.RestartGame",
@@ -815,6 +820,7 @@ mod tests {
         "Effect.VillainousChoice",
         "Effect.Either",
         "Effect.OneOf",
+        "Effect.ChooseObjectsSecretly",
         "Effect.ChooseWords",
         "Effect.R122NoteCounters",
         "Effect.R115RevealContest",

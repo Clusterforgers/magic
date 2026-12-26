@@ -2,6 +2,7 @@
 //! types a creature becomes in one phrase, the same step for several cards said once. `clw_phrases` applies the rules.
 
 use super::clw_phrases::{Told, capital};
+use crate::seek::Seek as _;
 
 /// The end of a change that adds types.
 const ADDED: [&str; 2] = [
@@ -19,7 +20,7 @@ pub(super) fn condition_last(text: &str, told: &Told) -> Vec<String> {
     let body = text.trim_end_matches('.');
     if let Some((condition, rule)) = body
         .strip_prefix("As long as ")
-        .and_then(|rest| rest.split_once(", ~ "))
+        .and_then(|rest| rest.cut_once(", ~ "))
         && !rule.contains([',', '"'])
         && !condition.contains(['"', '~'])
     {
@@ -34,7 +35,7 @@ pub(super) fn condition_last(text: &str, told: &Told) -> Vec<String> {
         if let Some((kind, zone)) = condition
             .strip_prefix("there are 1 or more ")
             .or_else(|| condition.strip_prefix("there are one or more "))
-            .and_then(|rest| rest.split_once(" cards in "))
+            .and_then(|rest| rest.cut_once(" cards in "))
             && !kind.contains(' ')
         {
             let article = super::triggers::article(kind);
@@ -48,7 +49,7 @@ pub(super) fn condition_last(text: &str, told: &Told) -> Vec<String> {
     }
     if let Some((condition, cost)) = body
         .strip_prefix("If ")
-        .and_then(|rest| rest.split_once(", ~ costs "))
+        .and_then(|rest| rest.cut_once(", ~ costs "))
         && cost.ends_with(" less to cast")
         && !cost.contains(',')
     {
@@ -63,7 +64,7 @@ pub(super) fn condition_last(text: &str, told: &Told) -> Vec<String> {
 /// "When enchanted creature dies, that player may" as "that creature's controller may": the event names no player.
 pub(super) fn its_controller(text: &str, _: &Told) -> Vec<String> {
     let changed = text
-        .split_once(" dies, that player ")
+        .cut_once(" dies, that player ")
         .and_then(|(head, rest)| {
             let creature = head.contains("creature");
             (creature && !head.contains("player") && !head.contains("opponent"))
@@ -74,10 +75,10 @@ pub(super) fn its_controller(text: &str, _: &Told) -> Vec<String> {
 
 /// "Whenever ~ enters or a Detective you control is turned face up" with "and whenever" between its events.
 pub(super) fn and_whenever(text: &str, _: &Told) -> Vec<String> {
-    let Some((event, _)) = text.split_once(", ") else {
+    let Some((event, _)) = text.cut_once(", ") else {
         return Vec::new();
     };
-    let Some(at) = event.find(" enters or ") else {
+    let Some(at) = event.place_of(" enters or ") else {
         return Vec::new();
     };
     let second = &event[at + " enters or ".len()..];
@@ -103,7 +104,7 @@ pub(super) fn without(text: &str, _: &Told) -> Vec<String> {
         for word in ["each ", "target ", "another "] {
             let from = format!("{word}{noun} without ");
             if text.contains(&from) {
-                out.push(text.replacen(&from, &format!("{word}{noun} that doesn't have "), 1));
+                out.push(text.swap_once(&from, &format!("{word}{noun} that doesn't have ")));
             }
         }
     }
@@ -161,7 +162,7 @@ pub(super) fn types_at_once(text: &str, _: &Told) -> Vec<String> {
         {
             for article in ["a ", "an "] {
                 let middle = format!("{added}{joint}{verb}{article}");
-                let Some((head, rest)) = text.split_once(&middle) else {
+                let Some((head, rest)) = text.cut_once(&middle) else {
                     continue;
                 };
                 let Some((second, tail)) = ADDED
@@ -191,7 +192,7 @@ pub(super) fn types_at_once(text: &str, _: &Told) -> Vec<String> {
     let lines: Vec<String> = out.iter().cloned().chain([text.to_owned()]).collect();
     for line in lines {
         for joint in [", and is a ", " and is a ", ", is a "] {
-            if let Some((head, rest)) = line.split_once(&format!(" is legendary{joint}"))
+            if let Some((head, rest)) = line.cut_once(&format!(" is legendary{joint}"))
                 && let Some((kind, tail)) = ADDED.iter().find_map(|added| rest.split_once(added))
                 && !kind.contains([',', '.'])
             {
@@ -212,12 +213,12 @@ pub(super) fn types_at_once(text: &str, _: &Told) -> Vec<String> {
 pub(super) fn becomes_with_base(text: &str, _: &Told) -> Vec<String> {
     let mut out = Vec::new();
     let mut changed = text.to_owned();
-    while let Some((head, rest)) = changed.split_once(" has base power and toughness ") {
-        let Some((size, rest)) = rest.split_once(" and becomes ") else {
+    while let Some((head, rest)) = changed.cut_once(" has base power and toughness ") {
+        let Some((size, rest)) = rest.cut_once(" and becomes ") else {
             break;
         };
         let end = rest.find([',', '.', '\n']).unwrap_or(rest.len());
-        let kind_end = rest[..end].find(" and ").unwrap_or(end);
+        let kind_end = rest[..end].place_of(" and ").unwrap_or(end);
         let (kind, tail) = rest.split_at(kind_end);
         if size.contains(' ') || !kind.starts_with('a') || kind.contains(" in addition ") {
             break;
@@ -248,7 +249,7 @@ pub(super) fn all_of_them(text: &str, _: &Told) -> Vec<String> {
     let mut out = Vec::new();
     for (each, all) in GROUPS {
         for (one, many) in VERBS {
-            let Some((head, rest)) = text.split_once(&format!("{each}{one}")) else {
+            let Some((head, rest)) = text.cut_once(&format!("{each}{one}")) else {
                 continue;
             };
             let sentence = rest.split(". ").next().unwrap_or(rest);
@@ -264,11 +265,9 @@ pub(super) fn all_of_them(text: &str, _: &Told) -> Vec<String> {
                 first.to_owned()
             };
             // The verbs after the first agree with the many.
-            let rest = rest.replacen(" and gains ", " and gain ", 1).replacen(
-                " and has ",
-                " and have ",
-                1,
-            );
+            let rest = rest
+                .swap_once(" and gains ", " and gain ")
+                .swap_once(" and has ", " and have ");
             out.push(format!("{head}{first}{all}{many}{rest}"));
         }
     }
@@ -317,11 +316,11 @@ pub(super) fn last_step_apart(text: &str, _: &Told) -> Vec<String> {
 /// A duration said at both ends of its sentence said once.
 pub(super) fn turn_once(text: &str, _: &Told) -> Vec<String> {
     const TURN: &str = "until end of turn";
-    let Some((head, rest)) = text.split_once("ntil end of turn, ") else {
+    let Some((head, rest)) = text.cut_once("ntil end of turn, ") else {
         return Vec::new();
     };
     let (sentence, tail) = rest
-        .split_once(". ")
+        .cut_once(". ")
         .map_or((rest, ""), |(one, tail)| (one, tail));
     let plain = sentence.trim_end_matches('.');
     plain

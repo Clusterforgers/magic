@@ -10,6 +10,7 @@ use crate::ability::Ability;
 use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::refs::Ref;
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// Adds the oracle wordings of the ability.
@@ -25,7 +26,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                     additional(text),
                     another(text),
                     text.contains("you've cast your commander from").then(|| {
-                        text.replace(
+                        text.swap_all(
                             "you've cast your commander from",
                             "you've cast a commander from",
                         )
@@ -36,7 +37,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                     graveyard_owner(text),
                     text.contains("At the beginning of combat on your turn")
                         .then(|| {
-                            text.replace(
+                            text.swap_all(
                                 "At the beginning of combat on your turn",
                                 "At the beginning of your combat step",
                             )
@@ -91,21 +92,23 @@ fn performed_split(ability: &Ability) -> Option<Ability> {
 
 /// "Whenever one or more +1/+1 counters are put on ~, put a +1/+1 counter on it" as "put an additional +1/+1 counter".
 fn additional(text: &str) -> Option<String> {
-    let (_, after) = text.split_once("one or more ")?;
-    let (kind, _) = after.split_once(" counters are put on ")?;
+    let (_, after) = text.cut_once("one or more ")?;
+    let (kind, _) = after.cut_once(" counters are put on ")?;
     let more = format!(", put an additional {kind} counter on it");
     [" it", " ~"].iter().find_map(|end| {
         let one = format!(", put a {kind} counter on{end}");
-        text.contains(&one).then(|| text.replacen(&one, &more, 1))
+        text.contains(&one).then(|| text.swap_once(&one, &more))
     })
 }
 
 /// The second "a ... card" of a sequence ("..., then return a creature card", ". Then that player discards a card at
 /// random") as "another ... card" when the first step named the same card.
 fn another(text: &str) -> Option<String> {
-    let at = text.find(", then ").or_else(|| text.find(". Then "))?;
+    let at = text
+        .place_of(", then ")
+        .or_else(|| text.place_of(". Then "))?;
     let (head, tail) = text.split_at(at);
-    let start = tail.find(" a ")? + 1;
+    let start = tail.place_of(" a ")? + 1;
     let words: Vec<&str> = tail[start..].split(' ').take(4).collect();
     let end = words.iter().position(|word| *word == "card")?;
     let phrase = words[..=end].join(" ");
@@ -123,17 +126,17 @@ fn another(text: &str) -> Option<String> {
 /// "exile two other red cards from your hand rather than pay ~'s mana cost" without "other": the spell is on the stack
 /// as its cost is paid, so no card it exiles from a hand is the spell itself.
 fn alternative_hand(text: &str) -> Option<String> {
-    let at = text.find(" cards from your hand rather than pay ")?;
+    let at = text.place_of(" cards from your hand rather than pay ")?;
     let start = text[..at].rfind("exile ")?;
     let segment = &text[start..at];
-    let without = segment.replacen(" other ", " ", 1);
+    let without = segment.swap_once(" other ", " ");
     (without != segment).then(|| format!("{}{without}{}", &text[..start], &text[at..]))
 }
 
 /// "a ... token with flying and crew 3 named Zeppelin." as "a ... token named Zeppelin with flying and crew 3.".
 fn named_first(text: &str) -> Option<String> {
-    let with = text.find(" token with ")? + " token".len();
-    let named = with + text[with..].find(" named ")?;
+    let with = text.place_of(" token with ")? + " token".len();
+    let named = with + text[with..].place_of(" named ")?;
     let end = named + text[named..].find('.')?;
     let name = &text[named..end];
     if name.contains(" with ") {
@@ -149,8 +152,8 @@ fn named_first(text: &str) -> Option<String> {
 
 /// "double target creature you control's power" as "double the power of target creature you control".
 fn power_of(text: &str) -> Option<String> {
-    let start = text.find("double target ")? + "double ".len();
-    let end = start + text[start..].find("'s power")?;
+    let start = text.place_of("double target ")? + "double ".len();
+    let end = start + text[start..].place_of("'s power")?;
     Some(format!(
         "{}the power of {}{}",
         &text[..start],

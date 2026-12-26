@@ -203,13 +203,27 @@ impl Writer<'_> {
                 format!("prevent all damage {chosen} would deal{to} this turn")
             }
             // To a player or permanent the shield names, the next damage is another writer's.
-            (ReplaceBy::Redirect { to, next: true }, None) => {
+            (
+                ReplaceBy::Redirect {
+                    to,
+                    next: true,
+                    optional: false,
+                },
+                None,
+            ) => {
                 let to = self.r9w_one(to)?;
                 format!(
                     "the next time {chosen} would deal damage this turn, that damage is dealt to {to} instead"
                 )
             }
-            (ReplaceBy::Redirect { to, next: false }, _) => {
+            (
+                ReplaceBy::Redirect {
+                    to,
+                    next: false,
+                    optional: false,
+                },
+                _,
+            ) => {
                 let dealt = self.clread11_to(dealt.as_ref())?;
                 let to = self.r9w_one(to)?;
                 format!(

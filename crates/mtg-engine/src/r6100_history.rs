@@ -30,7 +30,8 @@ pub(crate) fn r6100_before_move(state: &mut GameState, id: ObjectId, to: Zone) {
     let Some(object) = state.object(id) else {
         return;
     };
-    let (from, controller, owner) = (object.zone(), object.controller(), object.owner());
+    let controller = crate::characteristics::controller_of_object(state, object);
+    let (from, owner) = (object.zone(), object.owner());
     let exiled = from == Zone::Battlefield && to == Zone::Exile;
     let left_graveyard = matches!(from, Zone::Graveyard(_)) && !matches!(to, Zone::Graveyard(_));
     if !exiled && !left_graveyard {

@@ -74,3 +74,18 @@ export function replaceCardName(text: string, from: string, to: string): string 
   const next = text.replace(line, (_, before: string) => `${before}${to}`)
   return next === text ? null : next
 }
+
+const BASIC = /^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)\b/i
+
+/**
+ * The format a pasted list is read in first: Freeform for one that holds two to four copies of a card other than a basic
+ * land and names no commander, which no Commander deck may, else Commander.
+ */
+export function guessFormat(text: string): 'commander' | 'freeform' {
+  if (/^\W*commanders?\b|\*CMDR\*/im.test(text)) return 'commander'
+  const several = text.split('\n').some((line) => {
+    const [, count, name = ''] = /^\s*([2-4])x?\s+(\S.*)$/i.exec(line) ?? []
+    return count !== undefined && !BASIC.test(name)
+  })
+  return several ? 'freeform' : 'commander'
+}

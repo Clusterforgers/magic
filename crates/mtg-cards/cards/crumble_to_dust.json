@@ -14,12 +14,12 @@
               { "what": { "Object": [{ "Type": "Land" }, { "Not": { "Supertype": "Basic" } }] } }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "named" } },
+              { "Exile": { "what": { "Target": 0 } } },
               {
                 "Choose": {
                   "from": {
                     "Each": [
-                      { "SharesName": { "Bound": "named" } },
+                      { "SharesName": { "Target": 0 } },
                       { "In": "Graveyard" },
                       { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
                     ]
@@ -33,7 +33,7 @@
                 "Choose": {
                   "from": {
                     "Each": [
-                      { "SharesName": { "Bound": "named" } },
+                      { "SharesName": { "Target": 0 } },
                       { "In": "Hand" },
                       { "OwnedBy": { "ControllerOf": { "Target": 0 } } }
                     ]
@@ -46,7 +46,7 @@
               {
                 "Search": {
                   "of": { "ControllerOf": { "Target": 0 } },
-                  "filter": [{ "SharesName": { "Bound": "named" } }],
+                  "filter": [{ "SharesName": { "Target": 0 } }],
                   "count": { "min": 0, "max": null },
                   "as": "library"
                 }

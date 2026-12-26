@@ -65,6 +65,9 @@ const C7_UNTAP_ONLY: &str =
 
 /// Only a continuous effect waits for the next turn of the controller of what it changes.
 const L294_TURN_ONLY: &str = "only a continuous effect applies during its controller's next turn";
+/// The problem of `Duration::Clread17UntilExilesAnother` on anything but a permission.
+const CLREAD17_PLAY_ONLY: &str =
+    "only the permission to cast or play named cards ends with the next card exiled";
 /// `UntilItsControllersNextCombatEnds` lasts only for a requirement that a creature attacks.
 const R5502_COMBAT_ONLY: &str =
     "only a rule that a creature attacks lasts until its controller's next combat phase ends";
@@ -293,7 +296,10 @@ impl Kind {
 
 fn kind_of_targetable(what: &Targetable) -> Kind {
     match what {
-        Targetable::Player | Targetable::Opponent | Targetable::PlayerAmong(_) => Kind::Player,
+        Targetable::Player
+        | Targetable::Opponent
+        | Targetable::PlayerAmong(_)
+        | Targetable::Clread23AsChosen(_) => Kind::Player,
         Targetable::Object(_) | Targetable::PerPlayer { .. } => Kind::Object,
         Targetable::Together { what, .. }
         | Targetable::Another { what, .. }
@@ -521,6 +527,9 @@ struct Walker<'a> {
     /// The walk stands in the exceptions of an entering copy, whose granted static ability is acquired by a copy effect and
     /// so may define characteristics (CR 604.3a).
     r121_copy_grant: bool,
+    /// How many abilities deep an object has its own abilities: those of its card, of the effect that made it as a token and
+    /// of the copy effect it entered by (CR 604.3a), which define its characteristics.
+    own_depth: u32,
     /// The walk stands in the changes of a static ability that names spells, which may give a way to cast them
     /// (`Ability::AltCast`).
     r6701_spell_grant: bool,
@@ -584,6 +593,7 @@ impl<'a> Walker<'a> {
             cle_in_token: false,
             r6701_effect_grant: false,
             r121_copy_grant: false,
+            own_depth: 0,
             r6701_spell_grant: false,
             r4702_emblem_values: BTreeSet::new(),
             r6112_granted_outer: None,
@@ -643,6 +653,20 @@ impl<'a> Walker<'a> {
             .map(|fault| format!("{}: {fault}", tag_of(r)))
             .collect();
         self.misbound.extend(faults);
+    }
+
+    /// The price that calls a delayed trigger off: mana without {X}, paid by a player.
+    fn unless_paid(&mut self, price: Option<&crate::effect::UnlessPaid>) {
+        let Some(price) = price else {
+            return;
+        };
+        self.uses("DelayedTrigger", "unless_paid");
+        self.at("unless_paid", |w| {
+            w.at("who", |w| w.reference(&price.who, Kind::Player));
+            if price.cost.has_x() {
+                w.problem("the price that calls a delayed trigger off has no {X}");
+            }
+        });
     }
 
     /// Enters a delayed trigger, which names the objects its creating ability called so when its own event is about none
@@ -984,10 +1008,12 @@ impl<'a> Walker<'a> {
             Pred::CastWith(_) => self.uses("Pred", "CastWith"),
             Pred::TopOfLibrary => self.uses("Pred", "TopOfLibrary"),
             Pred::HasAdventure => self.uses("Pred", "HasAdventure"),
+            Pred::Clread17NotedName => self.uses("Pred", "Clread17NotedName"),
             Pred::Ability(AbilityKind::Cle2Loyalty) => self.uses("Pred", "Ability.Cle2Loyalty"),
             Pred::SingleTarget => self.uses("Pred", "SingleTarget"),
             Pred::BottomOfLibrary => self.uses("Pred", "BottomOfLibrary"),
             Pred::TopOfGraveyard => self.uses("Pred", "TopOfGraveyard"),
+            Pred::Clread19BottomOfGraveyard => self.uses("Pred", "Clread19BottomOfGraveyard"),
             Pred::TopCreatureOfGraveyard => self.uses("Pred", "TopCreatureOfGraveyard"),
             Pred::BlockedBy(who) => {
                 self.uses("Pred", "BlockedBy");
@@ -1108,6 +1134,7 @@ impl<'a> Walker<'a> {
             Pred::Drafted(_) => self.uses("Pred", "Drafted"),
             Pred::ControlledBy(r)
             | Pred::OwnedBy(r)
+            | Pred::ExiledBy(r)
             | Pred::ProtectedBy(r)
             | Pred::DamagedThisTurnBy(r)
             | Pred::R117SurveilledBy(r)
@@ -1158,7 +1185,7 @@ impl<'a> Walker<'a> {
             Pred::HasKeyword(keyword) => self.keyword(keyword),
             // An Aura is attached to a permanent, or to a player it enchants ("Curses attached to you").
             Pred::AttachedTo(r) => self.reference(r, Kind::Either),
-            Pred::EnchantableBy(r) => self.reference(r, Kind::Object),
+            Pred::EnchantableBy(r) | Pred::CanEnchant(r) => self.reference(r, Kind::Object),
             Pred::ChosenAs(name)
             | Pred::R6600OnlyControllersColor(name)
             | Pred::P170aInSector(name) => self.chosen_as(name),
@@ -1249,9 +1276,11 @@ impl<'a> Walker<'a> {
             | Pred::CastWith(_)
             | Pred::TopOfLibrary
             | Pred::HasAdventure
+            | Pred::Clread17NotedName
             | Pred::Ability(AbilityKind::Cle2Loyalty)
             | Pred::BottomOfLibrary
             | Pred::TopOfGraveyard
+            | Pred::Clread19BottomOfGraveyard
             | Pred::TopCreatureOfGraveyard
             | Pred::BlockedBy(_)
             | Pred::BlockedThisTurnBy(_)
@@ -1338,8 +1367,10 @@ impl<'a> Walker<'a> {
             | Pred::Paired
             | Pred::EnteredThisTurn
             | Pred::SummoningSick
+            | Pred::Clread21NewToController
             | Pred::R114Enlisted
             | Pred::MilledThisTurn
+            | Pred::DiscardedThisTurn
             | Pred::DrawnThisTurn
             | Pred::LastDrawnThisTurn
             | Pred::DamagedThisTurn
@@ -1350,6 +1381,7 @@ impl<'a> Walker<'a> {
             | Pred::NthCastThisTurn(_)
             | Pred::Attacking
             | Pred::AttackingAlone
+            | Pred::Clread22BlockingAlone
             | Pred::AttackingBattle
             | Pred::Blocking
             | Pred::Unblocked
@@ -1359,7 +1391,6 @@ impl<'a> Walker<'a> {
             | Pred::ChosenColor
             | Pred::R112SharesColorWithSpent
             | Pred::R121SharesColorWithMade
-            | Pred::CanEnchantSource
             | Pred::XInCost
             | Pred::PhyrexianInCost
             | Pred::GenericCost(_)
@@ -1792,6 +1823,7 @@ impl<'a> Walker<'a> {
                     TurnTally::CountersPut
                         | TurnTally::DamageDealtTo
                         | TurnTally::DungeonsCompleted
+                        | TurnTally::Clread17DungeonsNamed
                         | TurnTally::SpellsCastThisGame
                         | TurnTally::R115AttackPower
                 ) {
@@ -2023,7 +2055,7 @@ impl<'a> Walker<'a> {
     /// `Performed`: "if you do" of the effect just before its `If`.
     fn performed(&mut self) {
         self.uses("Condition", "Performed");
-        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile`, a `Move` or a `RemoveCounters` took something; any other effect before it waits.
+        // The engine knows whether a `May` was accepted, whether a `CastFromZone` cast or played the card and whether a `Sacrifice`, an `Exile`, a `Move` or a `RemoveCounters` took something and a `PutCounters` put one; any other effect before it waits.
         if !self.after_may {
             self.uses("Condition", "Performed.Other");
         }
@@ -2393,6 +2425,7 @@ impl<'a> Walker<'a> {
                     | CostItem::UntapPermanents { filter, count }
                     | CostItem::RevealFromHand { filter, count }
                     | CostItem::AlikeFromHand { filter, count, .. }
+                    | CostItem::Clread23TapAlike { filter, count, .. }
                     | CostItem::ReturnToHand { filter, count }
                     | CostItem::ExilePermanents { filter, count }
                     | CostItem::Behold { filter, count, .. }
@@ -2751,9 +2784,9 @@ impl<'a> Walker<'a> {
         }
         if let Some(limit) = permission.limit {
             self.uses("CastPermission", "limit");
-            if limit == 0 || permission.only.is_none() {
+            if limit == 0 {
                 self.at("limit", |w| {
-                    w.problem("a limit counts one or more of the objects `only` names");
+                    w.problem("a limit counts one or more casts");
                 });
             }
         }
@@ -2962,6 +2995,7 @@ impl<'a> Walker<'a> {
                     | CostItem::RevealFromHand { .. }
                     | CostItem::AlikeFromHand { .. }
                     | CostItem::TapPermanents { .. }
+                    | CostItem::Clread23TapAlike { .. }
                     | CostItem::TapPower { .. }
                     | CostItem::ReturnToHand { .. }
                     | CostItem::ExilePermanents { .. }
@@ -3858,6 +3892,7 @@ impl<'a> Walker<'a> {
             TriggerPattern::Unattached { what, from } => self.w11b_attached(what, from),
             TriggerPattern::GroupAttacks { .. }
             | TriggerPattern::GroupAttacksAt { .. }
+            | TriggerPattern::Clread17GroupAttacksWalker { .. }
             | TriggerPattern::Chapter { .. }
             | TriggerPattern::NthCounterPut { .. } => {
                 self.w2e_counted(pattern);
@@ -3941,6 +3976,10 @@ impl<'a> Walker<'a> {
     /// The patterns that count: the attackers of a `GroupAttacks` and the number of a `Chapter`.
     fn w2e_counted(&mut self, pattern: &TriggerPattern) {
         match pattern {
+            TriggerPattern::Clread17GroupAttacksWalker { what, of } => {
+                self.at("of", |w| w.reference(of, Kind::Player));
+                self.at("what", |w| w.selector(what));
+            }
             TriggerPattern::GroupAttacksAt {
                 what,
                 at,
@@ -4058,6 +4097,7 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::SpellCast { .. }
                 | TriggerPattern::GroupAttacks { .. }
                 | TriggerPattern::GroupAttacksAt { .. }
+                | TriggerPattern::Clread17GroupAttacksWalker { .. }
                 | TriggerPattern::Chapter { .. }
                 | TriggerPattern::NthCounterPut { .. }
         ) {
@@ -4264,6 +4304,9 @@ impl Walker<'_> {
                     self.uses("Target", "TotalManaValue");
                     self.at("rule", |w| w.amount(most));
                 }
+                if *rule == TargetSet::SharedCreatureType {
+                    self.uses("Target", "SharedCreatureType");
+                }
                 if let TargetSet::TotalPowerAtMost(most) = rule {
                     self.uses("Target", "TotalPower");
                     self.at("rule", |w| w.amount(most));
@@ -4296,6 +4339,10 @@ impl Walker<'_> {
             }
             Targetable::PlayerAmong(among) => {
                 self.uses("Target", "PlayerAmong");
+                self.at("among", |w| w.reference(among, Kind::Player));
+            }
+            Targetable::Clread23AsChosen(among) => {
+                self.uses("Target", "Clread23AsChosen");
                 self.at("among", |w| w.reference(among, Kind::Player));
             }
             Targetable::AnyTarget | Targetable::Player | Targetable::Opponent => {}
@@ -4523,7 +4570,9 @@ impl Walker<'_> {
         for (i, modification) in except.iter().enumerate() {
             self.at(format!("except[{i}]"), |w| {
                 let held = std::mem::replace(&mut w.r121_copy_grant, true);
+                let own_depth = std::mem::replace(&mut w.own_depth, w.nested + 1);
                 w.modification(modification);
+                w.own_depth = own_depth;
                 w.r121_copy_grant = held;
                 if matches!(modification, Modification::SetPT { power, toughness }
                     if !matches!((power, toughness), (Amount::Fixed(_), Amount::Fixed(_))))
@@ -4570,9 +4619,11 @@ impl Walker<'_> {
         let saved = std::mem::take(&mut self.scope);
         let outside = std::mem::replace(&mut self.cle_in_token, true);
         self.nested += 1;
+        let own_depth = std::mem::replace(&mut self.own_depth, self.nested);
         for (i, ability) in spec.abilities.iter().enumerate() {
             self.at(format!("abilities[{i}]"), |w| w.ability(ability));
         }
+        self.own_depth = own_depth;
         self.nested -= 1;
         self.cle_in_token = outside;
         self.scope = saved;
@@ -4863,6 +4914,8 @@ impl Walker<'_> {
                             | Effect::Sacrifice { .. }
                             | Effect::SacrificeUpTo { .. }
                             | Effect::RemoveCounters { .. }
+                            // Counters log an event only when at least one is put, none under "counters can't be put".
+                            | Effect::PutCounters { .. }
                             // A discard logs an event for each card discarded, none from an empty hand.
                             | Effect::Discard { .. }
                             | Effect::R110MoveOneOrMore { .. }
@@ -5447,6 +5500,7 @@ impl Walker<'_> {
             | Effect::Harness { what }
             | Effect::Plot { what }
             | Effect::Goad { what }
+            | Effect::EndGoad { what }
             | Effect::Explore { what }
             | Effect::GainSuspend { what, .. }
             => w.at("what", |w| w.reference(what, Kind::Object)),
@@ -5461,9 +5515,18 @@ impl Walker<'_> {
                 }
             }
             Effect::RestartGame { keep } => w.at("keep", |w| w.selector(keep)),
-            Effect::Fight { what, with } => {
+            Effect::Fight {
+                what,
+                with,
+                excess_as,
+            } => {
                 w.at("what", |w| w.reference(what, Kind::Object));
                 w.at("with", |w| w.reference(with, Kind::Object));
+                if let Some(name) = excess_as {
+                    w.uses("Effect", "Fight.Excess");
+                    w.at("excess_as", |w| w.bind(name, Kind::Either));
+                    w.scope.numbers.insert(name.clone());
+                }
             }
             Effect::Remember { what, per, .. } => {
                 w.at("what", |w| w.reference(what, Kind::Either));
@@ -5892,9 +5955,21 @@ impl Walker<'_> {
                 w.at("who", |w| w.reference(who, Kind::Player));
             }
             Effect::R6701ControlCombat { who } => w.at("who", |w| w.reference(who, Kind::Player)),
-            Effect::ControlPlayer { who, by, .. } => {
+            Effect::ControlPlayer {
+                who,
+                by,
+                extra_turn,
+                while_resolving,
+            } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("by", |w| w.reference(by, Kind::Player));
+                if let Some(spell) = while_resolving {
+                    w.uses("Effect", "ControlPlayer.WhileResolving");
+                    w.at("while_resolving", |w| w.reference(spell, Kind::Object));
+                    if *extra_turn {
+                        w.problem("an extra turn follows a control of a turn only");
+                    }
+                }
             }
             Effect::Performed {
                 action,
@@ -6206,6 +6281,19 @@ impl Walker<'_> {
                     w.at("words", |w| w.bind(word, Kind::Player));
                 }
             }
+            Effect::ChooseObjectsSecretly { who, from, bind } => {
+                w.at("who", |w| match who {
+                    // "you and target opponent each secretly choose"
+                    Ref::Union(parts) if parts.len() > 1 => {
+                        for part in parts {
+                            w.reference(part, Kind::Player);
+                        }
+                    }
+                    who => w.reference(who, Kind::Player),
+                });
+                w.at("from", |w| w.reference(from, Kind::Object));
+                w.at("as", |w| w.bind(bind, Kind::Object));
+            }
             Effect::ChooseNumbers {
                 who,
                 min,
@@ -6275,7 +6363,7 @@ impl Walker<'_> {
                     w.problem("a counter chosen at random is chosen among two or more kinds");
                 }
             }
-            Effect::SpellEntersWith { spell, count } => {
+            Effect::SpellEntersWith { spell, count, .. } => {
                 w.at("spell", |w| w.reference(spell, Kind::Object));
                 w.at("count", |w| w.amount(count));
             }
@@ -6565,6 +6653,9 @@ impl Walker<'_> {
                 if *duration == Duration::UntilTurnSkipped {
                     w.problem(SKIP_ONLY);
                 }
+                if *duration == Duration::Clread17UntilExilesAnother {
+                    w.problem(CLREAD17_PLAY_ONLY);
+                }
                 if matches!(duration, Duration::UntilSkipped | Duration::UntilSkippedThisTurn | Duration::TheirNextTurn) {
                     w.problem(RMT3_SKIP_ONLY);
                 }
@@ -6629,6 +6720,12 @@ impl Walker<'_> {
                     w.uses("Rule", "Duration.UntilItsControllersNextCombatEnds");
                     if !matches!(rule, GameRule::MustAttack(_)) {
                         w.problem(R5502_COMBAT_ONLY);
+                    }
+                }
+                if *duration == Duration::Clread17UntilExilesAnother {
+                    w.uses("Rule", "Duration.Clread17UntilExilesAnother");
+                    if !matches!(rule, GameRule::MayCast(permission) if permission.only.is_some()) {
+                        w.problem(CLREAD17_PLAY_ONLY);
                     }
                 }
                 if *duration == Duration::UntilTurnSkipped && !matches!(rule, GameRule::Cant { action: Prohibited::SkipTurn, .. }) {
@@ -6722,7 +6819,18 @@ impl Walker<'_> {
                     w.problem("a Class starts at level 1 and gains level 2 or more");
                 }
             }
-            Effect::Regenerate { what } => w.at("what", |w| w.reference(what, Kind::Object)),
+            Effect::Regenerate { what, then } => {
+                w.at("what", |w| w.reference(what, Kind::Object));
+                if !then.is_empty() {
+                    w.uses("Regenerate", "then");
+                    let when = crate::effect::regenerates(what);
+                    let outer = w.delayed_event(&when);
+                    let saved = std::mem::replace(&mut w.scope.in_trigger, true);
+                    w.effect_list("then", then, false);
+                    w.scope.in_trigger = saved;
+                    w.event = outer;
+                }
+            }
             Effect::R116Assimilate { what } => w.at("what", |w| w.reference(what, Kind::Object)),
             Effect::RemoveFromCombat { what, .. } | Effect::R6400Block { what, .. }
             | Effect::R115ExchangeBlocks { what }
@@ -6787,6 +6895,9 @@ impl Walker<'_> {
                 if *duration == Duration::UntilTurnSkipped {
                     w.problem(SKIP_ONLY);
                 }
+                if *duration == Duration::Clread17UntilExilesAnother {
+                    w.problem(CLREAD17_PLAY_ONLY);
+                }
                 if matches!(duration, Duration::UntilSkipped | Duration::UntilSkippedThisTurn | Duration::TheirNextTurn) {
                     w.problem(RMT3_SKIP_ONLY);
                 }
@@ -6804,8 +6915,10 @@ impl Walker<'_> {
                 when,
                 effects,
                 targets,
+                unless_paid,
                 ..
             } if !targets.is_empty() => {
+                w.unless_paid(unless_paid.as_ref());
                 w.at("when", |w| w.trigger_pattern(when));
                 // Targets of its own, as a reflexive trigger has: its effects name them and see the bound names.
                 let mut inner = Scope::new(targets, true);
@@ -6822,8 +6935,10 @@ impl Walker<'_> {
                 when,
                 effects,
                 intervening_if,
+                unless_paid,
                 ..
             } => {
+                w.unless_paid(unless_paid.as_ref());
                 w.at("when", |w| w.trigger_pattern(when));
                 let outer = w.delayed_event(when);
                 let saved = std::mem::replace(&mut w.scope.in_trigger, true);
@@ -7068,8 +7183,10 @@ impl Walker<'_> {
             self.at(format!("targets[{i}]"), |w| w.target_spec(spec));
         }
         self.effect_list("effects", effects, top);
-        for index in 0..targets.len() {
-            if !self.scope.used.contains(&index) {
+        for (index, spec) in targets.iter().enumerate() {
+            // A player judged as the ability is activated decides whether it can be activated, whatever the steps name.
+            let judged = matches!(spec.what, Targetable::Clread23AsChosen(_));
+            if !judged && !self.scope.used.contains(&index) {
                 self.at(format!("targets[{index}]"), |w| {
                     w.problem(format!("target {index} is never used"));
                 });
@@ -7232,7 +7349,7 @@ impl Walker<'_> {
                     .is_some_and(|held| !not_on_battlefield(held)),
                 from,
             );
-        } else if self.nested == 0
+        } else if self.nested == self.own_depth
             && *affected == Ref::This
             && condition.is_none()
             && from == ZoneKind::Battlefield
@@ -7659,6 +7776,7 @@ impl Walker<'_> {
             | GameRule::MustBlock(who)
             | GameRule::CantBeCountered(who)
             | GameRule::CantBeRegenerated(who)
+            | GameRule::DamageStaysOn(who)
             | GameRule::Combat { who, .. } => {
                 if let GameRule::Combat {
                     quirk: crate::modify::CombatQuirk::AttackIfAnyAttacks(among),
@@ -8050,6 +8168,14 @@ impl Walker<'_> {
         }
     }
 
+    /// Mana spent another way on abilities alone, or alone on those `given` to their permanent.
+    fn spends_on_abilities(&mut self, given: bool) {
+        self.uses("Rule", "SpendManaAs.AbilitiesOnly");
+        if given {
+            self.uses("Rule", "SpendManaAs.Given");
+        }
+    }
+
     /// The rules that set an option of the game: who they apply to, what they select and the size they set.
     fn rule_option(&mut self, tag: &str, rule: &GameRule) {
         match rule {
@@ -8106,9 +8232,10 @@ impl Walker<'_> {
                 who,
                 spells: None,
                 abilities: Some(abilities),
+                given,
                 ..
             } => self.at(tag, |w| {
-                w.uses("Rule", "SpendManaAs.AbilitiesOnly");
+                w.spends_on_abilities(*given);
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("abilities", |w| w.selector(abilities));
             }),
@@ -8258,6 +8385,16 @@ impl Walker<'_> {
                 if permission.what.0 == [Pred::This] && permission.from.is_none() && permission.flash
         );
         match from {
+            // The permission holds where the card is cast from, and nothing is cast from the battlefield.
+            ZoneKind::Battlefield
+                if matches!(rule, GameRule::MayCast(permission)
+                    if permission.what.0 == [Pred::This] && permission.only.is_none()) =>
+            {
+                self.misbound.insert(
+                    "MayCast: the permission to cast the card itself works on the battlefield only (`from`)"
+                        .to_owned(),
+                );
+            }
             ZoneKind::Battlefield => {}
             ZoneKind::Stack if spell => {}
             ZoneKind::Graveyard | ZoneKind::Exile if c8_eg_itself => {}
@@ -8554,7 +8691,12 @@ impl Walker<'_> {
             {
                 self.at("R121PreventCountedNext", |w| w.amount(amount));
             }
-            ReplaceBy::Redirect { to, .. } => self.r6f_redirect(when, 1, to),
+            ReplaceBy::Redirect { to, optional, .. } => {
+                if *optional {
+                    self.uses("ReplaceBy", "Redirect.Optional");
+                }
+                self.r6f_redirect(when, 1, to);
+            }
             ReplaceBy::Plus(effects) => self.ep21_plus(when, effects),
             _ => {}
         }
@@ -8741,7 +8883,7 @@ impl Walker<'_> {
     /// A choice of forms as a permanent enters: two or more, each made of changes a copy effect can make.
     fn r303_becomes_choice(&mut self, enters: bool, forms: &[Vec<Modification>]) {
         if !enters {
-            self.problem("only an `Enters` event becomes a chosen form");
+            self.problem("only an `Enters` or a `TurnedFaceUp` event becomes a chosen form");
         }
         if forms.is_empty() || forms.iter().any(Vec::is_empty) {
             self.problem("a choice of forms offers one form or more, each with a change");
@@ -8782,11 +8924,13 @@ impl Walker<'_> {
             && (*what != Selector::this()
                 || !matches!(
                     by,
-                    ReplaceBy::WithCounters { tapped: false, .. } | ReplaceBy::R6702MayAttach(_)
+                    ReplaceBy::WithCounters { tapped: false, .. }
+                        | ReplaceBy::R6702MayAttach(_)
+                        | ReplaceBy::BecomesChoice(_)
                 ))
         {
             self.problem(
-                "turning face up only puts counters on the permanent itself or attaches it",
+                "turning face up only puts counters on the permanent itself, attaches it or gives it a chosen form",
             );
         }
         if matches!(when, ReplaceWhen::R6603DrawsSeveral { at_least, .. } if *at_least < 2)
@@ -8907,7 +9051,14 @@ impl Walker<'_> {
                 self.problem("only an `Enters` event is entered tapped, chosen on or paid for");
             }
             ReplaceBy::ChooseWord(words) => self.e15f_choose_word(words),
-            ReplaceBy::BecomesChoice(forms) => self.r303_becomes_choice(enters, forms),
+            ReplaceBy::BecomesChoice(forms) => {
+                if matches!(when, ReplaceWhen::TurnedFaceUp { .. }) {
+                    self.uses("ReplaceBy", "BecomesChoice.TurnedUp");
+                    self.r303_becomes_choice(true, forms);
+                } else {
+                    self.r303_becomes_choice(enters, forms);
+                }
+            }
             ReplaceBy::Mill(count) => {
                 if !enters {
                     self.problem("only an `Enters` event mills as it happens");
@@ -9304,6 +9455,7 @@ fn picks(cost: &Cost) -> bool {
                 | CostItem::ExilePermanents { .. }
                 | CostItem::ExileSpell { .. }
                 | CostItem::TapPermanents { .. }
+                | CostItem::Clread23TapAlike { .. }
                 | CostItem::UntapPermanents { .. }
                 | CostItem::TapPower { .. }
                 | CostItem::CollectEvidence(_)
@@ -9851,6 +10003,9 @@ fn mentions_keyword(ability: &Ability, keyword: &str) -> bool {
 /// Whether Scryfall lists `keyword` (any case) for a card that has the keyword `k`.
 fn lists(k: &Keyword, keyword: &str) -> bool {
     k.name().eq_ignore_ascii_case(keyword)
+        // "Modular—Sunburst": sunburst sets the number of the other keyword (CR 702.44c).
+        || (keyword.eq_ignore_ascii_case("Sunburst")
+            && matches!(k, Keyword::MacroX { x: Amount::ColorsSpent, .. }))
         // Scryfall lists `Partner` as well for a "Partner with" card and a "Partner—text" card (CR 702.124).
         || (matches!(k, Keyword::PartnerWith(_) | Keyword::PartnerGroup(_))
             && Keyword::Partner.name().eq_ignore_ascii_case(keyword))
@@ -9966,6 +10121,14 @@ fn check_face_printed(
                 ));
             }
             _ => {}
+        });
+    }
+    // Rules written for another text are reported once, by the fingerprint.
+    if face.oracle_fingerprint == now {
+        walker.at("abilities", |w| {
+            for finding in crate::causes::check_face(status, face, shown) {
+                w.problem(finding);
+            }
         });
     }
 }
@@ -11859,9 +12022,9 @@ mod printed_keywords {
     )]
     #[case::a_full_card_has_no_clause_to_name_it(
         "Full",
-        &[(BIRD, "Flying", r#"{"Keyword":"Reach"}"#)],
-        &["Flying"],
-        &["Flying"]
+        &[(BIRD, "Fear", r#"{"Keyword":"Reach"}"#)],
+        &["Fear"],
+        &["Fear"]
     )]
     #[case::hexproof_from_is_listed_as_hexproof(
         "Full",
@@ -12109,6 +12272,18 @@ mod printed_keywords {
         &[(BIRD, "Exile target spell. It becomes plotted.", r#"{"Manual":{"reason":"x","span":{"start":0,"end":39}}}"#)],
         &["Plot"],
         &[]
+    )]
+    #[case::sunburst_as_the_number_of_modular(
+        "Full",
+        &[(BIRD, "Modular—Sunburst", r#"{"Keyword":{"MacroX":{"name":"modular","x":"ColorsSpent"}}}"#)],
+        &["Modular", "Sunburst"],
+        &[]
+    )]
+    #[case::modular_counted_otherwise(
+        "Full",
+        &[(BIRD, "Modular 2", r#"{"Keyword":{"Macro":{"name":"modular","amount":2}}}"#)],
+        &["Sunburst"],
+        &["Sunburst"]
     )]
     #[case::enchanted_is_not_enchant(
         "Partial",

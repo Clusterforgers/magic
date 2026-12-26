@@ -8,13 +8,17 @@ interface Note {
   at: number
 }
 
-/** The notes of each cue: a rising pair for the turn, one soft note for a decision, a rising triad for a win. */
+/** The notes of each cue: a rising pair for the turn, one soft note for a decision, a rising triad for a win, one high note twice for a call. */
 export const CUE_NOTES: Record<SoundCue, readonly Note[]> = {
   turn: [
     { hz: 523.25, at: 0 },
     { hz: 783.99, at: 0.09 },
   ],
   decision: [{ hz: 659.25, at: 0 }],
+  called: [
+    { hz: 880, at: 0 },
+    { hz: 880, at: 0.12 },
+  ],
   won: [
     { hz: 523.25, at: 0 },
     { hz: 659.25, at: 0.1 },

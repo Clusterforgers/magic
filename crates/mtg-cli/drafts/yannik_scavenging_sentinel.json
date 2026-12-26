@@ -20,6 +20,12 @@
                 }
               },
               {
+                "Let": {
+                  "as": "power",
+                  "amount": { "Stat": { "of": { "Bound": "chosen" }, "stat": "Power" } }
+                }
+              },
+              {
                 "Exile": {
                   "what": { "Bound": "chosen" },
                   "as": "exiled",
@@ -31,11 +37,8 @@
                   "targets": [
                     {
                       "what": { "Object": [{ "Type": "Creature" }] },
-                      "bounds": {
-                        "min": 0,
-                        "max": { "Stat": { "of": { "Bound": "exiled" }, "stat": "Power" } }
-                      },
-                      "divide": { "Stat": { "of": { "Bound": "exiled" }, "stat": "Power" } }
+                      "bounds": { "min": 0, "max": { "Bound": "power" } },
+                      "divide": { "Bound": "power" }
                     }
                   ],
                   "effects": [

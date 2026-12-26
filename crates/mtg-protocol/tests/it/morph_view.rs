@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use crate::common::sides::project_events;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::Cost;
@@ -13,7 +14,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::events::ZoneCause;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState, replay};
-use mtg_protocol::{EventBatch, EventView, ObjectView, StateView, project_events};
+use mtg_protocol::{EventBatch, EventView, ObjectView, StateView};
 use mtg_testkit::cards::forest;
 use mtg_testkit::{Driver, Scenario, morph_fuzz_setup, ready};
 use rstest::rstest;

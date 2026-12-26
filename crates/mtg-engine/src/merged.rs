@@ -79,6 +79,11 @@ impl Component {
         }
     }
 
+    /// Whether the card can be turned over in the permanent: no meld card can (CR 713.1c).
+    fn turns_over(&self) -> bool {
+        crate::day_night::has_other_face(&self.definition, self.face)
+    }
+
     /// Whether the merged permanent is a token of this card (a token component ceases to exist when it leaves).
     pub fn is_token(&self) -> bool {
         self.kind == ObjectKind::Token
@@ -143,6 +148,28 @@ impl Merged {
             definition,
             parted: Vec::new(),
             melded: Some(melded),
+        }
+    }
+
+    /// The cards the permanent is made of, as printed.
+    pub(crate) fn cards(&self) -> impl Iterator<Item = &CardDefinition> {
+        self.components.iter().map(|card| &*card.definition)
+    }
+
+    /// Whether a card of the permanent can be turned over.
+    pub(crate) fn turns_over(&self) -> bool {
+        self.components.iter().any(Component::turns_over)
+    }
+
+    /// The permanent with each of its double-faced cards turned to its other face (CR 731.2i).
+    pub(crate) fn turned_over(&self) -> Self {
+        let mut components = self.components.clone();
+        for card in components.iter_mut().filter(|card| card.turns_over()) {
+            card.face = crate::day_night::turned_over(card.face);
+        }
+        Merged {
+            parted: self.parted.clone(),
+            ..Merged::of(components)
         }
     }
 
@@ -541,14 +568,15 @@ pub(crate) fn taken(permanent: &mut Option<PermanentState>) -> Vec<(Component, O
 }
 
 /// Puts the cards of a merged permanent that left into `to`, or into the zone set for a card, as objects of their own
-/// owned by `owner` (CR 729.3).
+/// owned by `owner` (CR 729.3): the objects they are there.
 pub(crate) fn scatter(
     state: &mut GameState,
     cards: Vec<(Component, Option<Zone>)>,
     owner: PlayerId,
     to: Zone,
     placement: Placement,
-) {
+) -> Vec<(ObjectRef, Zone)> {
+    let mut arrived = Vec::new();
     for (card, parted) in cards {
         // A token of the merged permanent ceases to exist (CR 111.7).
         if card.is_token() {
@@ -571,6 +599,8 @@ pub(crate) fn scatter(
             ));
             state.next_timestamp += 1;
         }
+        arrived.push((object.reference(), to));
         state.objects.insert(card.id, object);
     }
+    arrived
 }

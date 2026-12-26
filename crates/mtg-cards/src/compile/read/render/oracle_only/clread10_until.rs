@@ -4,6 +4,7 @@
 //! your hand.", and "Put the exiled cards not cast this way on the bottom of your library in a random order." The head
 //! and the end of the ability and the number compared are said by the writers that know them.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::twin_json::inner_mut;
@@ -182,7 +183,7 @@ fn small_enough(value: &Value, spell: &Value) -> Option<Vec<String>> {
         with_steps(value, &json!({"GainLife": {"amount": most}}))
             .iter()
             .filter_map(|text| {
-                text.split_once("ou gain life equal to ")
+                text.cut_once("ou gain life equal to ")
                     .and_then(|(_, amount)| amount.split_once('.'))
                     .map(|(amount, _)| format!("{below} {amount}"))
             })

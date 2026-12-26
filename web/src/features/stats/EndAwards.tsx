@@ -17,11 +17,14 @@ const LIST = 'grid h-full content-start gap-1 sm:auto-cols-fr sm:grid-flow-col s
 export function EndAwards({
   game,
   nameOf,
+  token,
   api = statsApi,
   tries = TRIES_MS,
 }: {
   game: string
   nameOf: (seat: number) => string
+  /** The seat's token, for a player without an account. */
+  token?: string
   api?: Pick<StatsApi, 'game'>
   tries?: readonly number[]
 }) {
@@ -29,7 +32,7 @@ export function EndAwards({
   const query = useQuery(
     {
       queryKey: statsKey(account, 'game', game),
-      queryFn: () => api.game(game),
+      queryFn: () => api.game(game, token),
       retry: (failed, error) => error instanceof StatsError && error.status === 404 && failed < tries.length,
       retryDelay: (failed) => tries[failed] ?? 0,
       staleTime: Infinity,
@@ -50,7 +53,7 @@ export function EndAwards({
     return (
       <p className="text-sm text-muted-foreground">
         {query.error instanceof StatsError && query.error.code === 'not_counted'
-          ? 'The awards of this game are not counted yet. They will be on your Stats page.'
+          ? `The awards of this game are not counted yet.${token === undefined ? ' They will be on your Stats page.' : ''}`
           : 'The awards of this game could not be read.'}
       </p>
     )

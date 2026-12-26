@@ -1,6 +1,9 @@
 /** The counters on a player (`PlayerView.counters`) as the chips of its seat: a symbol, the count and the words. Pure. */
-import type { PlayerView } from '@/protocol/generated'
+import type { PlayerId, PlayerView, StateView } from '@/protocol/generated'
+import { teammates } from '@/lib/teams'
 import { counterName } from './cardModel'
+import { damageLevel } from './commander'
+import type { DamageLevel } from './commander'
 
 /** The kinds of player counter drawn with an icon of their own; any other kind shows a short label instead. */
 export type PlayerCounterIcon = 'poison' | 'rad' | 'energy' | 'experience' | 'ticket'
@@ -55,7 +58,6 @@ export function playerCounterLabel(owner: string, chip: PlayerCounterChip): stri
 
 /** What a kind of counter does to its player by the rules of the game. */
 const DOES: Readonly<Record<string, string>> = {
-  poison: 'A player with ten or more loses the game.',
   rad: 'At their first main phase they mill that many cards. For each nonland card milled they lose 1 life and one rad counter.',
   energy: 'They pay for what their cards ask in energy.',
 }
@@ -64,4 +66,36 @@ const DOES: Readonly<Record<string, string>> = {
 export function counterLines(key: string): readonly string[] {
   const does = DOES[key]
   return does === undefined ? [] : [does]
+}
+
+/** How far poison has a seat: the counters that count for its loss, the number that ends it and how near that is. */
+export interface PoisonFacts {
+  count: number
+  limit: number
+  level: DamageLevel
+  /** The team loses together: its counters are summed. */
+  team: boolean
+}
+
+/** The poison of `seat` against what makes it lose: ten, fifteen shared by a Two-Headed Giant team, or the table's own rule. */
+export function poisonFacts(
+  view: Pick<StateView, 'players' | 'house_rules'> | null | undefined,
+  seat: PlayerId,
+): PoisonFacts {
+  const teams = view?.house_rules?.teams
+  const team = teams?.mode === 'two_headed_giant'
+  const seats = team ? [seat, ...teammates(teams, seat)] : [seat]
+  const count = (view?.players ?? [])
+    .filter((player) => seats.includes(player.seat))
+    .flatMap((player) => player.counters ?? [])
+    .reduce((sum, [kind, held]) => (kind === 'poison' ? sum + held : sum), 0)
+  const limit = view?.house_rules?.poison_threshold ?? (team ? 15 : 10)
+  return { count, limit, level: damageLevel(count, limit), team }
+}
+
+/** What poison does at this table: "A player with 10 or more loses the game." */
+export function poisonLine({ limit, team, count }: PoisonFacts): string {
+  return team
+    ? `A team with ${limit} or more loses the game. This team has ${count}.`
+    : `A player with ${limit} or more loses the game.`
 }

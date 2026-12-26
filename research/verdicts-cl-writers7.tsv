@@ -1,0 +1,23 @@
+slug	verdict	fault_or_missing_wording	fixed
+titanias_song	wrong	"If this enchantment leaves the battlefield, this effect continues until end of turn" is not played	no
+whippoorwill	wrong	damage that can't be prevented or dealt instead to another is not played	fixed
+worldpurge	wrong	"Each player loses all unspent mana" is not played	fixed
+serene_sleuth	wrong	"each creature you control is no longer goaded" is not played	fixed
+time_reaper	wrong	the target may be a card anyone owns, not only that player's	fixed
+quicksilver_dragon	wrong	the new target may be other than a creature	fixed
+jon_irenicus_the_exile	wrong	drew at an equal number of cards in the libraries, not only at more	yes
+pattern_matcher	wrong	"another" stood on the searched card, so ~'s own name counted	yes
+seek_new_knowledge	wrong	put the spell on the bottom of the library in place of a card from the hand	yes
+hand_to_hand	wrong	activated abilities were not stopped	yes
+mwonvuli_beast_tracker	edge	the search asked for a controller of a library card	yes
+isperia_the_inscrutable	edge	the search asked for a controller of a library card	yes
+planequake	edge	the plot booster is not opened (outside the game)	no
+tropical_storm	edge	the additional damage is a damage event of its own	fixed
+drana_and_linvala	edge	mana of any color for all of its abilities, not only the gained ones	fixed
+herald_of_anafenza	edge	a wording said for it held for other rules too and is out of the table	fixed
+creepy_puppeteer	edge	a wording said for it held for other rules too and is out of the table	fixed
+errant_minion	edge	a wording said for it held for other rules too and is out of the table	fixed
+necropotence	edge	exiles the discarded card without asking that it is in the graveyard	fixed
+kav_landseeker	right	the file was not in canonical form	yes
+thought_prison	wrong	with no card exiled a spell of mana value 0 still sets it off	fixed
+sphinxs_decree	edge	the ban lasts until your next turn, so an extra turn of an opponent is covered twice	fixed

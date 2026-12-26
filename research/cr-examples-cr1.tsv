@@ -1,0 +1,38 @@
+rule	about	kind	expected	result
+101.2	land permission against land prohibition	play	the player plays no land	as expected
+101.4	each player sacrifices, chosen in turn order	play	active player chooses first, then the others in turn order, all die together	as expected
+106.7 a	Exotic Orchard, opponent without lands	play	no mana	as expected
+106.7 b	Exotic Orchards facing each other alone	play	neither makes mana	as expected
+106.7 c	Exotic Orchards beside one Forest	play	both make {G}	as expected
+107.1b a	power below zero counts negative	play	-2/4, no combat damage, total 2, +3/+0 makes it 1	as expected
+107.1b b	mana for a negative power	play	no mana	as expected
+107.4e	hybrid symbols paid either way	play	GG, GW and WW each pay {G/W}{G/W}	as expected
+107.4f	Phyrexian symbols, mana or life	play	WW, W and 2 life, or 4 life	as expected
+111.3	token with only given characteristics	play	no mana cost, supertype or ability; mana value 0	as expected
+111.4 a	unnamed token named by subtypes	unit	the name is the subtypes and the word Token	otherwise (the name lacks the word Token); left, backlog cr1c
+111.4 b	token with a given name	unit	the name given, without the word Token	as expected
+113.12	no abilities, effects grant or set	play	a granted ability ends the bonus; a set color or an unblockable effect does not	as expected
+115.7e	new targets may trade places	play	both targets are changed to each other's	otherwise at first (one object could be taken twice, targets could not trade places); mended
+118.12 a	sacrifice already gone cannot pay	play	nobody draws	as expected
+118.12 b	cost paid though its result replaced	play	the payer still does what follows the payment	as expected
+120.4 a	prevention, results, then life doubling	play	3 counters, 6 life, 2 damage marked	as expected
+120.4 b	life gain weighed inside damage event	play	life ends at 2; the floor does not apply	otherwise at first (life ended at 3); mended
+201.5a	token ability names its creator	play	each token counts its own source	as expected
+201.5b	gained ability renames its source	play	the creature that gained the ability is the one meant	as expected
+201.5c a	spliced text names the spell	play	the spell spliced onto deals the damage	as expected
+201.5c b	copy keeps renamed own ability	play	the copy, by its new name, copies again and keeps the ability	as expected
+202.2	color from mana cost symbols	unit	{2}{W} white, {2} colorless, {2}{W}{B} both	as expected
+202.3	mana value sums all symbols	unit	{3}{U}{U} is 5	as expected
+202.3b a	back face uses front cost	play	4 on either face	as expected
+202.3b b	copy of back face zero	play	0	as expected
+202.3f	hybrid mana value takes largest	unit	{1}{W/U}{W/U} is 3, {2/B} three times is 6	as expected
+202.3g	Phyrexian symbol counts as one	unit	{1}{W/P}{W/P} is 3	as expected
+205.1b a	lands become creatures, stay lands	play	both card types, and artifact where it was one	as expected
+205.1b b	artifact creature keeps other type	play	an enchantment artifact becomes all three	as expected
+205.4b	legendary stays through type change	play	still legendary	as expected
+208.2a	star is zero before choice	play	1/1 outside the battlefield	as expected
+400.6	replacement on player and permanent	play	life becomes the starting total; that player chooses graveyard or exile	otherwise at first (engine error); mended
+508.1d	one attacker allowed, one required	play	only the creature that must attack alone is legal	as expected
+509.1b	flying and shadow, both evaded	play	a blocker needs both	as expected
+509.1c	menace against one required blocker	play	both creatures block; any other declaration is illegal	as expected
+510.1c	free division among several blockers	play	any division of the full power, not less	as expected; its counterpart for blockers (510.1d) was otherwise, mended

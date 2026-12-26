@@ -143,7 +143,7 @@ export function genericChoices(kind: DecisionKind, words: GenericWords): Generic
     return some(pick('lethal', 'Assign lethal damage to each blocker in turn', { AssignDamage: shares }))
   }
   if ('ChooseTargets' in kind) {
-    const { legal, min, max, can_cancel: cancel, triggered } = kind.ChooseTargets
+    const { legal, min, max, can_cancel: cancel } = kind.ChooseTargets
     const single = min <= 1 && max >= 1
     const offer = each(single ? distinctTargets(legal) : [], (target) =>
       pick(targetKey(target), targetWords(target, words), { ChooseTargets: { Targets: [target] } }),
@@ -152,11 +152,8 @@ export function genericChoices(kind: DecisionKind, words: GenericWords): Generic
       choices: [
         ...offer.choices,
         ...(min === 0 ? [pick('no-target', 'Choose no target', { ChooseTargets: { Targets: [] } })] : []),
-        ...(cancel
-          ? [back(words, { ChooseTargets: 'Cancel' })]
-          : triggered === true
-            ? [pick('remove', 'Remove the ability', { ChooseTargets: 'Remove' })]
-            : []),
+        // A triggered ability has no way back: only the clock removes it, and the server refuses it from a player.
+        ...(cancel ? [back(words, { ChooseTargets: 'Cancel' })] : []),
       ],
       unlisted: offer.unlisted,
     }

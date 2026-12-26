@@ -42,6 +42,7 @@ export function DevStatsRoute() {
           user={who}
           kind={games === 'bots' || games === 'delves' ? games : 'people'}
           api={api}
+          clock={clock}
         />
       ) : page === 'versus' ? (
         <VersusPage user={who} other={other} api={api} clock={clock} />

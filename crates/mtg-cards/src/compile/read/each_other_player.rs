@@ -3,6 +3,7 @@
 
 use crate::ability::Ability;
 use crate::compile::read::ability_json::text_of;
+use crate::seek::Seek as _;
 
 /// The words of the opponents and those of every other player.
 const WORDS: [(&str, &str); 4] = [
@@ -43,8 +44,8 @@ pub(super) fn read(text: &str, read: impl Fn(&str) -> Option<Ability>) -> Option
         return None;
     }
     let twin = text
-        .replace("each other player", "each opponent")
-        .replace("Each other player", "Each opponent");
+        .swap_all("each other player", "each opponent")
+        .swap_all("Each other player", "Each opponent");
     let found = read(text).or_else(|| read(&twin).filter(|_| apart_from_you(text)))?;
     renamed(&found, OPPONENTS, OTHERS).or(Some(found))
 }

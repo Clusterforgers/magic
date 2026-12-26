@@ -5,6 +5,7 @@
 use crate::ability::Ability;
 use crate::cost::CostItem;
 use crate::refs::Pred;
+use crate::seek::Seek as _;
 
 /// The words "a Dragon was beheld" or "evidence was collected" of a face whose one additional cost is that cost alone.
 pub(super) fn paid_words(abilities: &[Ability]) -> Option<String> {
@@ -52,7 +53,7 @@ pub(super) fn unpaid_words(text: &str, words: &str) -> Option<String> {
         let current = out.as_deref().unwrap_or(text);
         if current.contains(&said) {
             let plain = format!("{head} this spell's additional cost was paid");
-            out = Some(current.replace(&said, &plain));
+            out = Some(current.swap_all(&said, &plain));
         }
     }
     out

@@ -27,8 +27,36 @@ export const REASON_WORDS: Readonly<Record<HandReason, { label: string; line: st
   Lesson: { label: 'Later', line: 'Not in this step of the lesson' },
 }
 
+/** What a card with ninjutsu waits for, which it says instead of the timing of its cast. */
+const NINJUTSU = {
+  hint: 'After blocks',
+  line: 'Ninjutsu: when you attack and blocks are made, swap it with an attacker that was not blocked.',
+}
+
+const hasNinjutsu = (object: ObjectView): boolean =>
+  (object.keywords ?? []).some((keyword) => /ninjutsu/iu.test(keyword))
+
+const ninjutsuNote = (blocked: Blocker): CardNote => {
+  const { hint, line } = NINJUTSU
+  return { hint, line, words: `${hint.toLowerCase()}: ${line}`, blocked }
+}
+
+/** The notes of the cards with ninjutsu among `cards` while attackers are declared: what they wait for. */
+export const ninjutsuNotes = (cards: readonly (ObjectView | undefined)[]): CardNotes =>
+  new Map(
+    cards.flatMap((card) =>
+      card !== undefined && hasNinjutsu(card) ? [[card.id, ninjutsuNote({})] as const] : [],
+    ),
+  )
+
+/** Whether `object` has a ninjutsu that waits: it is out of reach now, by the time or for the mana of a cast. */
+const waitsForBlocks = (object: ObjectView, reason: HandReason, options: PriorityOptions): boolean =>
+  (reason === 'Timing' || reason === 'Mana') &&
+  hasNinjutsu(object) &&
+  !(options.abilities ?? []).some((ability) => ability.object === object.id)
+
 /** Every card the offer lets the holder play or use now. */
-function offered(options: PriorityOptions): Set<number> {
+export function offered(options: PriorityOptions): Set<number> {
   return new Set([
     ...options.castable,
     ...options.playable_lands,
@@ -100,6 +128,10 @@ export function handNotes(
     const entry = told.get(id)
     const label = reasonLabel(reason, entry?.why)
     const blocked = blockerOf(entry?.why)
+    if (waitsForBlocks(object, reason, options)) {
+      notes.set(id, ninjutsuNote(blocked))
+      continue
+    }
     if (entry?.why === undefined) {
       const { line } = REASON_WORDS[reason]
       notes.set(id, { hint: label, line, words: label.toLowerCase(), blocked })

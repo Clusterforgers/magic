@@ -31,6 +31,7 @@ afterEach(() => {
 })
 
 async function show(setup: QuickSetup, createGame: QuickPlayApis['games']['createGame']) {
+  const onChoose = vi.fn()
   const list = vi.fn(async () => ({ precons: [], judging: false }))
   const apis = {
     games: { createGame, listDecks: async () => [{ id: 'green', name: 'Green' }] },
@@ -39,10 +40,16 @@ async function show(setup: QuickSetup, createGame: QuickPlayApis['games']['creat
   const auth = createAuthStore({ api: offlineAccounts, initial: { status: 'signed-out', user: null } })
   const view = await renderInRouter(
     <AuthContext.Provider value={auth}>
-      <PlayAgain setup={setup} apis={apis} />
+      <PlayAgain setup={setup} onChoose={onChoose} apis={apis} />
     </AuthContext.Provider>,
   )
-  return { ...view, list, user: userEvent.setup(), again: screen.getByRole('button', { name: 'Play again' }) }
+  return {
+    ...view,
+    list,
+    onChoose,
+    user: userEvent.setup(),
+    again: screen.getByRole('button', { name: 'Play again' }),
+  }
 }
 
 const made = () =>
@@ -75,6 +82,17 @@ describe('one press', () => {
     expect(list).not.toHaveBeenCalled()
     // The new game can be played again in its turn.
     expect(loadSetup('g2')).toEqual(setup)
+  })
+
+  it.each([
+    ['2 bots', PRECON],
+    ['1 bot', BURN],
+  ])('has the way to another game beside it, reading %s', async (words, setup) => {
+    const createGame = made()
+    const { user, onChoose } = await show(setup, createGame)
+    await user.click(screen.getByRole('button', { name: `${words}: choose another deck or opponents` }))
+    expect(onChoose).toHaveBeenCalledTimes(1)
+    expect(createGame).not.toHaveBeenCalled()
   })
 
   it('says why when the deck is gone, and can be pressed again', async () => {

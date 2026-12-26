@@ -636,6 +636,9 @@ fn this_turn_suffix(r: &mut Reader<'_>) -> Option<Pred> {
     if r.words(super::w13b_mill_rad::W13B_MILLED_THIS_TURN) {
         return Some(Pred::MilledThisTurn);
     }
+    if r.words("that was discarded this turn") {
+        return Some(Pred::DiscardedThisTurn);
+    }
     if r.words("that has an Adventure") || r.words("that have an Adventure") {
         return Some(Pred::HasAdventure);
     }
@@ -841,7 +844,12 @@ fn suffix_text_main(pred: &Pred, form: Form) -> Option<String> {
         Pred::ControlledBy(Ref::Triggering) => "that player controls".to_owned(),
         Pred::EnteredThisTurn => "that entered this turn".to_owned(),
         Pred::SummoningSick => "that has summoning sickness".to_owned(),
+        Pred::Clread21NewToController => {
+            "its controller hasn't controlled continuously since the beginning of the turn"
+                .to_owned()
+        }
         Pred::MilledThisTurn => "that was milled this turn".to_owned(),
+        Pred::DiscardedThisTurn => "that was discarded this turn".to_owned(),
         Pred::DrawnThisTurn => "drawn this turn".to_owned(),
         Pred::LastDrawnThisTurn => "drawn last this turn".to_owned(),
         Pred::HasAdventure => "that has an Adventure".to_owned(),
@@ -1282,19 +1290,6 @@ fn qualifier(r: &mut Reader<'_>) -> Option<Pred> {
     })
 }
 
-/// "nonland permanent card": the permanent types but land, with the adjective "nonland" taken into them.
-fn nonland_permanent_card(noun: &Noun, types: &mut Vec<CardType>, adjectives: &mut Vec<Pred>) {
-    if *noun == Noun::Card
-        && is_permanent(types)
-        && let Some(at) = adjectives
-            .iter()
-            .position(|pred| *pred == not(Pred::Type(CardType::Land)))
-    {
-        adjectives.remove(at);
-        types.retain(|card_type| *card_type != CardType::Land);
-    }
-}
-
 /// A phrase naming a set of objects ("nonblack creature", "creatures you control", "noncreature spell").
 pub fn phrase(r: &mut Reader<'_>, form: Form) -> Option<Selector> {
     phrase_in(r, form, false)
@@ -1355,8 +1350,8 @@ pub(super) fn phrase_in(r: &mut Reader<'_>, form: Form, unplaced: bool) -> Optio
         let (kinds, subtypes): (Vec<Pred>, Vec<Pred>) = qualifiers
             .into_iter()
             .partition(|pred| matches!(pred, Pred::Type(_)));
-        let (mut types, noun) = head(r, form)?;
-        nonland_permanent_card(&noun, &mut types, &mut adjectives);
+        // "nonland permanent card": an artifact land is an artifact card, so "nonland" stays beside the types.
+        let (types, noun) = head(r, form)?;
         let type_pred = match types.as_slice() {
             [] => None,
             [only] => Some(Pred::Type(*only)),
@@ -1409,8 +1404,7 @@ pub(super) fn phrase_in(r: &mut Reader<'_>, form: Form, unplaced: bool) -> Optio
             .iter()
             .any(|pred| matches!(pred, Pred::HasKeyword(_) | Pred::Compare { .. }));
         // A permanent card is the one noun for its types: "permanent card with mana value 3 or less".
-        let permanent_card =
-            noun == Noun::Card && (is_permanent(&types) || is_nonland_permanent(&types));
+        let permanent_card = noun == Noun::Card && is_permanent(&types);
         if types.len() > 2 && qualified && !permanent_card {
             return None;
         }
@@ -1427,11 +1421,11 @@ fn list_text(names: &[String], connector: &str) -> String {
     }
 }
 
-/// The words for the card types of a phrase: the kinds before them, "permanent" or "nonland permanent", "commander" as
-/// an adjective of the types, and the types themselves.
+/// The words for the card types of a phrase: the kinds before them, "permanent", "commander" as an
+/// adjective of the types, and the types themselves.
 fn type_phrase(
     kinds: &[CardType],
-    (permanent, nonland_permanent): (bool, bool),
+    permanent: bool,
     commander: bool,
     names: &[String],
     form: Form,
@@ -1440,7 +1434,7 @@ fn type_phrase(
         .iter()
         .map(|card_type| type_name(*card_type).to_owned())
         .collect();
-    words.extend(permanent_words(permanent, nonland_permanent));
+    words.extend(permanent.then(|| "permanent".to_owned()));
     if commander && !names.is_empty() {
         words.push("commander".to_owned());
     }
@@ -1532,27 +1526,6 @@ fn mixed_list(pred: &Pred) -> Option<Vec<String>> {
         .filter(|one| matches!(one, Pred::Subtype(_)))
         .count();
     (list.len() > 1 && subtypes > 0 && subtypes < list.len()).then_some(names)
-}
-
-/// The words of a phrase that names the permanent types: "permanent" (a spell) or "nonland permanent" (a card in a zone).
-fn permanent_words(permanent: bool, nonland: bool) -> Vec<String> {
-    let mut words = Vec::new();
-    if nonland {
-        words.push("nonland".to_owned());
-    }
-    if permanent || nonland {
-        words.push("permanent".to_owned());
-    }
-    words
-}
-
-/// Whether the card types are exactly those of a permanent but a land.
-fn is_nonland_permanent(types: &[CardType]) -> bool {
-    types.len() == PERMANENT_TYPES.len() - 1
-        && PERMANENT_TYPES
-            .iter()
-            .filter(|found| **found != CardType::Land)
-            .all(|found| types.contains(found))
 }
 
 /// Whether the card types are exactly those of a permanent.
@@ -1683,9 +1656,7 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
         return None;
     }
     let permanent = (spell || card) && is_permanent(&types);
-    // The card types of a permanent but land, for a card in a zone: "nonland permanent card".
-    let nonland_permanent = card && !spell && is_nonland_permanent(&types);
-    let names = if permanent || nonland_permanent {
+    let names = if permanent {
         Vec::new()
     } else {
         type_words(&types, plural && !spell && !card && !token)
@@ -1698,13 +1669,7 @@ fn phrase_text_as_ordered(selector: &Selector, form: Form) -> Option<String> {
         words.push(subtype_words(&subtypes, nouns, joiner));
     }
     words.extend(mixed.iter().map(|listed| list_text(listed, "or")));
-    words.extend(type_phrase(
-        &kinds,
-        (permanent, nonland_permanent),
-        commander,
-        &names,
-        form,
-    ));
+    words.extend(type_phrase(&kinds, permanent, commander, &names, form));
     // "Commander creatures you control": the commander is an adjective of the card types.
     let commander_noun = commander && names.is_empty();
     let bare = names.is_empty() && subtypes.is_empty() && mixed.is_none();
@@ -2174,6 +2139,10 @@ fn spec_text_as_ordered(spec: &TargetSpec) -> Option<String> {
             | Targetable::R112OpponentChooses(_) => return None,
             Targetable::Another { what, .. } => return another_text(what),
             Targetable::PlayerAmong(among) => return super::r9w_players::r9w_target_text(among),
+            Targetable::Clread23AsChosen(among) => {
+                return super::r9w_players::clread23_as_chosen(among)
+                    .map(|player| format!("target {player}"));
+            }
         });
     }
     if is_total(spec) {

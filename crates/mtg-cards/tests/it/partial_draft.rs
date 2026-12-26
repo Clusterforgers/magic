@@ -293,12 +293,12 @@ fn the_rows_left_out_are_found_without_the_library_and_whatever_they_read_back_a
     let base = row(&[1, 2]);
     let rows = rows_of_every_admission(differs);
 
-    let found = base.drafts_left_out(rows.clone());
+    let found = base.drafts_left_out(&rows, Clone::clone);
 
     assert_eq!(found, base.with_drafts(&rows).1);
     assert_eq!(
         found,
-        base.drafts_left_out(rows_of_every_admission(!differs))
+        base.drafts_left_out(&rows_of_every_admission(!differs), Clone::clone)
     );
     assert_eq!(found.len(), 4, "{found:?}");
 }

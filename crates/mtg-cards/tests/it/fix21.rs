@@ -16,6 +16,8 @@ use mtg_cards::support::{
 };
 use mtg_cards::{DraftRules, ReadState};
 
+use common::kept::lend_read_backs;
+
 /// Corpus cards whose `Differs` a reviewed corpus test overrides: the card plays right and the writer lacks the wording.
 const REVIEWED: &[&str] = &[];
 
@@ -71,7 +73,7 @@ fn drafted(printed: &PrintedCard, card: &Card) -> SupportRecord {
 
 #[rstest]
 #[case::reads(json!({"Draw": {}}), Verdict::Accepted, Support::Verified, Support::Forge)]
-#[case::another_count(json!({"Draw": {"count": 2}}), Verdict::Mismatch, Support::Manual, Support::Manual)]
+#[case::another_amount(json!({"Draw": {"count": {"Count": [{"Type": "Land"}]}}}), Verdict::Mismatch, Support::Manual, Support::Manual)]
 #[case::another_player(
     json!({"Draw": {"who": "EachPlayer"}}),
     Verdict::Mismatch,
@@ -117,21 +119,24 @@ fn rules_that_read_back_as_other_text_play_by_hand_with_the_reason(
 }
 
 /// No `Verified` corpus card has a clause that reads back as other text, unless a reviewed test overrides it.
-#[test]
-fn no_verified_corpus_card_reads_back_as_other_text() {
-    let library = common::Corpus::repo().library();
+#[rstest]
+fn no_verified_corpus_card_reads_back_as_other_text(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] part: usize,
+) {
+    let library = common::Corpus::repo_library();
     let caps = Caps::everything();
     let mut found = Vec::new();
-    for printed in common::printed() {
+    let _lent = lend_read_backs(library.read_backs());
+    for printed in common::part(part) {
         let Some(card) = library.card(&printed.oracle_id) else {
             continue;
         };
         if REVIEWED.contains(&printed.name.as_str())
-            || support(Some(card), &printed, &caps).support != Support::Verified
+            || support(Some(card), printed, &caps).support != Support::Verified
         {
             continue;
         }
-        for clause in differing(card, &printed) {
+        for clause in library.read_backs().differing(card, printed) {
             if let ClauseState::Differs { written, .. } = &clause.state {
                 found.push(format!("{}: {} / {written}", printed.name, clause.text));
             }

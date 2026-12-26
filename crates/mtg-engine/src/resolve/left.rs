@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{ResolveError, finish};
 use crate::abilities::AbilityObject;
-use crate::events::Event;
+use crate::events::{Event, ResolutionOutcome};
+use crate::flow::Progress;
 use crate::object::{GameObject, ObjectRef};
 use crate::state::GameState;
 use crate::triggers::{self, PendingTrigger};
@@ -74,6 +75,35 @@ pub(crate) fn given_up(state: &GameState) -> Option<Vec<Event>> {
         object,
         super::rules_of(state, object).as_deref(),
     ))
+}
+
+/// The events that leave a permanent spell to the table whose entering cannot happen, as when a replacement effect takes
+/// it away and does nothing instead: the spell goes to the graveyard as one that did not resolve. None while anything else
+/// comes next.
+pub(crate) fn spell_given_up(state: &GameState) -> Option<Vec<Event>> {
+    let object = state.object(*state.stack().last()?)?;
+    let Progress::Events(next) = crate::flow::next(state) else {
+        return None;
+    };
+    let enters = Event::SpellResolved {
+        object: object.id(),
+    };
+    (next.first() == Some(&enters)).then(|| {
+        vec![
+            Event::ResolutionBegan {
+                object: object.id(),
+            },
+            Event::AbilityLeftToTable(Box::new(LeftToTable {
+                source: object.reference(),
+                controller: object.controller(),
+                text: String::new(),
+            })),
+            Event::ResolutionEnded {
+                object: object.id(),
+                outcome: ResolutionOutcome::Fizzled,
+            },
+        ]
+    })
 }
 
 /// The events that leave a triggered ability to the table which cannot be put on the stack.

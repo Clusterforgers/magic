@@ -19,6 +19,12 @@
                 }
               },
               {
+                "Rule": {
+                  "rule": { "DamageStaysOn": { "Target": 0 } },
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
                 "DelayedTrigger": {
                   "when": {
                     "ZoneChange": {

@@ -86,6 +86,17 @@ const targetsMany: DevPrompt = ({ view }) => {
   }
 }
 
+/** A trigger aimed at any creature of the table: more targets than twelve, all of them in sight in a duel. */
+const targetsCrowd: DevPrompt = (fixture) => {
+  const { view } = fixture
+  const made = targetsMany(fixture)
+  const { kind } = made.decision
+  if (!('ChooseTargets' in kind)) return made
+  const legal = view.players.flatMap((player) => creaturesOf(view, player.seat).map((o) => object(o.id)))
+  const asked = { ...kind.ChooseTargets, legal, wording: 'target creature' }
+  return { ...made, decision: { ...made.decision, kind: { ChooseTargets: asked } } }
+}
+
 /** The same spell asks for up to two creatures, some of them the viewer's own. */
 const targetsTwo: DevPrompt = ({ view }) => {
   const mine = creaturesOf(view, view.viewer).slice(0, 2)
@@ -528,6 +539,7 @@ export const EFFECT_PROMPTS: Record<string, DevPrompt> = {
   'cards-exile': cardsExile,
   'targets-zones': targetsZones,
   'targets-many': targetsMany,
+  'targets-crowd': targetsCrowd,
   'targets-many-clock': (fixture) => ({ ...targetsMany(fixture), deadlineMs: 10_000 }),
   'cards-battlefield': cardsBattlefield,
   'cards-battlefield-clock': (fixture) => ({ ...cardsBattlefield(fixture), deadlineMs: 10_000 }),

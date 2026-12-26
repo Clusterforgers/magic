@@ -4,16 +4,20 @@
 use std::slice::Iter;
 
 use mtg_cards::ability::Ability;
+use mtg_cards::refs::TargetSpec;
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::abilities::Cause;
-use crate::characteristics::controller_of;
+use crate::characteristics::{characteristics, controller_of};
 use crate::choose::{
-    Choice, Choices, Target, TargetOptions, YesNoOptions, announced_specs, legal_from, spec_bases,
+    Choice, Choices, Target, TargetOptions, YesNoOptions, announced_specs, legal_from, set_rules,
+    spec_bases,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::ObjectRef;
 use crate::resolve::{Cx, ResolveError};
+use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
 
@@ -91,10 +95,33 @@ pub(super) enum Way {
     Another,
     /// As `Another`, and the new target must be a player ("The new target must be a player.").
     AnotherPlayer,
+    /// As `Another`, and the new target must be a creature ("change that spell's target to another creature").
+    AnotherCreature,
     /// The only target becomes a legal target picked at random, the current one included (CR 115.7d).
     Random,
     /// As `Random`, among the legal targets other than the chooser and the permanents they control.
     R113RandomNotYours,
+}
+
+impl Way {
+    /// Whether the only target must become another one ("change the target").
+    const fn to_another(self) -> bool {
+        matches!(
+            self,
+            Way::Another | Way::AnotherPlayer | Way::AnotherCreature
+        )
+    }
+}
+
+/// Whether the target is a creature on the battlefield.
+fn is_creature(state: &GameState, target: &Target) -> bool {
+    let Target::Object(object) = target else {
+        return false;
+    };
+    state
+        .object(object.id)
+        .is_some_and(|now| now.zone() == Zone::Battlefield)
+        && characteristics(state, object.id).is_some_and(|c| c.types.contains(CardType::Creature))
 }
 
 /// The question whether to choose new targets: `Some` ends the change (the question, or the copy kept as it is), `None`
@@ -129,6 +156,96 @@ fn ask_to_change(
     }
 }
 
+/// The target specifications of a spell or ability on the stack, each judged after the targets chosen before it (CR
+/// 601.2c): "another target" and "target creature that player controls" read those.
+struct Chain<'a> {
+    state: &'a GameState,
+    judged: PlayerId,
+    original: Original<'a>,
+    specs: Vec<&'a TargetSpec>,
+    bases: Vec<usize>,
+}
+
+impl<'a> Chain<'a> {
+    fn new(state: &'a GameState, judged: PlayerId, original: Original<'a>) -> Chain<'a> {
+        Chain {
+            state,
+            judged,
+            original,
+            specs: announced_specs(original.ability, &original.choices.modes),
+            bases: spec_bases(original.ability, &original.choices.modes),
+        }
+    }
+
+    /// The targets of `choices` the specification at `at` is judged after.
+    fn earlier<'c>(&self, at: usize, choices: &'c Choices) -> &'c [Vec<Target>] {
+        let end = at.min(choices.targets.len());
+        &choices.targets[self.bases.get(at).copied().unwrap_or(0).min(end)..end]
+    }
+
+    /// The legal targets of the specification at `at` with the targets of `choices` before it.
+    fn legal(&self, at: usize, choices: &Choices) -> Vec<Target> {
+        let Some(spec) = self.specs.get(at) else {
+            return Vec::new();
+        };
+        legal_from(
+            self.state,
+            spec,
+            self.original.origin,
+            &[],
+            self.judged,
+            self.original.cause,
+            self.original.choices.x,
+            self.original.choices.modes_chooser(),
+            self.earlier(at, choices),
+            crate::choose::r118_kind_of(Some(self.original.ability)),
+        )
+    }
+
+    /// Whether the targets before `at` are those the object was announced with.
+    fn unmoved(&self, at: usize, choices: &Choices) -> bool {
+        self.earlier(at, choices) == self.earlier(at, self.original.choices)
+    }
+
+    /// Whether the targets the object has at `at` may stay beside the targets of `choices` before them: they are as legal
+    /// as they were (CR 115.7d: a target that is illegal anyway may stay).
+    fn keeps_legal(&self, at: usize, choices: &Choices) -> bool {
+        let Some(kept) = self.original.choices.targets.get(at) else {
+            return true;
+        };
+        if kept.is_empty() || self.unmoved(at, choices) {
+            return true;
+        }
+        let (now, before) = (
+            self.legal(at, choices),
+            self.legal(at, self.original.choices),
+        );
+        kept.iter()
+            .all(|target| now.contains(target) || !before.contains(target))
+    }
+
+    /// Whether every later specification still has targets once `target` is the one at `at`.
+    fn completes(&self, at: usize, target: Target, choices: &Choices) -> bool {
+        let mut changed = choices.clone();
+        changed.targets[at] = vec![target];
+        (at + 1..self.specs.len()).all(|later| {
+            self.keeps_legal(later, &changed)
+                || self
+                    .original
+                    .choices
+                    .targets
+                    .get(later)
+                    .is_none_or(|kept| self.legal(later, &changed).len() >= kept.len())
+        })
+    }
+}
+
+/// Whether the legal targets hold another choice than the ones `kept`.
+fn has_other(legal: &[Target], kept: &[Target]) -> bool {
+    legal.len() > kept.len()
+        || (legal.len() == kept.len() && !kept.iter().all(|target| legal.contains(target)))
+}
+
 /// The targets of `original` that `way` lets change, each with its position, wording and legal new targets. The first
 /// player is the one choosing and the second is the one the new targets must be legal for.
 fn changeable_targets(
@@ -139,30 +256,18 @@ fn changeable_targets(
 ) -> Vec<(usize, String, Vec<Target>)> {
     let random = matches!(way, Way::Random | Way::R113RandomNotYours);
     let state = cx.state();
-    let specs = announced_specs(original.ability, &original.choices.modes);
-    let bases = spec_bases(original.ability, &original.choices.modes);
+    let chain = Chain::new(state, judged, original);
     let mut changeable = Vec::new();
     let single = original.choices.targets.iter().flatten().count() == 1;
-    for (at, spec) in specs.iter().enumerate() {
+    for (at, spec) in chain.specs.iter().enumerate() {
         let Some(kept) = original.choices.targets.get(at).filter(|t| !t.is_empty()) else {
             continue;
         };
-        let another = matches!(way, Way::Another | Way::AnotherPlayer);
+        let another = way.to_another();
         if way == Way::Keep || ((another || random) && !single) {
             break;
         }
-        let mut legal = legal_from(
-            state,
-            spec,
-            original.origin,
-            &[],
-            judged,
-            original.cause,
-            original.choices.x,
-            original.choices.modes_chooser(),
-            &original.choices.targets[bases.get(at).copied().unwrap_or(0).min(at)..at],
-            crate::choose::r118_kind_of(Some(original.ability)),
-        );
+        let mut legal = chain.legal(at, original.choices);
         if another || random {
             if way == Way::R113RandomNotYours {
                 legal.retain(|target| match target {
@@ -178,7 +283,11 @@ fn changeable_targets(
             if another {
                 legal.retain(|target| {
                     !kept.contains(target)
-                        && (way == Way::Another || matches!(target, Target::Player(_)))
+                        && match way {
+                            Way::AnotherPlayer => matches!(target, Target::Player(_)),
+                            Way::AnotherCreature => is_creature(state, target),
+                            _ => true,
+                        }
                 });
             }
             if !legal.is_empty() {
@@ -186,9 +295,7 @@ fn changeable_targets(
             }
             continue;
         }
-        let another = legal.len() > kept.len()
-            || (legal.len() == kept.len() && !kept.iter().all(|target| legal.contains(target)));
-        if another {
+        if has_other(&legal, kept) {
             changeable.push((at, wording::spec(spec), legal));
         }
     }
@@ -220,7 +327,7 @@ pub(super) fn ask(
     }
     // Where every choice is of one target, that choice itself offers to keep the target: nobody is asked first whether
     // to choose.
-    let may = !matches!(way, Way::Another | Way::AnotherPlayer);
+    let may = !way.to_another();
     let keeps = may
         && changeable
             .iter()
@@ -231,9 +338,32 @@ pub(super) fn ask(
     {
         return Ok(done);
     }
-    for (at, wording, legal) in changeable {
-        let count = original.choices.targets[at].len();
+    let chain = Chain::new(cx.state(), judged, original);
+    for (at, spec) in chain.specs.iter().enumerate() {
+        let Some(kept) = original.choices.targets.get(at).filter(|t| !t.is_empty()) else {
+            continue;
+        };
+        // The targets chosen before this one count as they are now (CR 115.7e): one of them may have taken the target
+        // this specification had, and may have left the one it takes.
+        let settled = chain.keeps_legal(at, &copy);
+        let mut legal = match changeable.iter().find(|(other, ..)| *other == at) {
+            Some((_, _, first)) if !may || chain.unmoved(at, &copy) => first.clone(),
+            _ if !may => continue,
+            _ => chain.legal(at, &copy),
+        };
+        if settled && !has_other(&legal, kept) {
+            continue;
+        }
+        if may && kept.len() == 1 {
+            legal.retain(|target| chain.completes(at, *target, &copy));
+        }
+        let count = kept.len();
         let wanted = u32::try_from(count).unwrap_or(u32::MAX);
+        let keeps = keeps && settled;
+        let set = set_rules(cx.state(), spec, &legal);
+        if !keeps && set.available < count {
+            continue;
+        }
         match answers.next() {
             None => {
                 return Ok(Retargeted::Ask(Decision {
@@ -241,14 +371,14 @@ pub(super) fn ask(
                     kind: DecisionKind::ChooseTargets(TargetOptions {
                         source: original.id,
                         spec: at,
-                        legal,
+                        legal: set.legal,
                         min: if keeps { 0 } else { wanted },
                         max: wanted,
                         can_cancel: false,
-                        wording,
+                        wording: wording::spec(spec),
                         triggered: false,
-                        apart: Vec::new(),
-                        together: None,
+                        apart: set.apart,
+                        together: set.together,
                         total: None,
                         paid: Box::default(),
                         mode: None,
@@ -328,31 +458,28 @@ pub(super) fn one_to(
     onto: Target,
 ) -> Result<Retargeted, ResolveError> {
     let state = cx.state();
-    let specs = announced_specs(original.ability, &original.choices.modes);
-    let bases = spec_bases(original.ability, &original.choices.modes);
+    let chain = Chain::new(state, judged, original);
     let mut copy = original.choices.clone();
     let mut changeable: Vec<(usize, Target)> = Vec::new();
-    for (at, spec) in specs.iter().enumerate() {
+    for at in 0..chain.specs.len() {
         let Some(kept) = original.choices.targets.get(at).filter(|t| !t.is_empty()) else {
             continue;
         };
         if kept.contains(&onto) {
             continue;
         }
-        let legal = legal_from(
-            state,
-            spec,
-            original.origin,
-            &[],
-            judged,
-            original.cause,
-            original.choices.x,
-            original.choices.modes_chooser(),
-            &original.choices.targets[bases.get(at).copied().unwrap_or(0).min(at)..at],
-            crate::choose::r118_kind_of(Some(original.ability)),
-        );
+        let legal = chain.legal(at, original.choices);
         if legal.contains(&onto) {
-            changeable.extend(kept.iter().map(|target| (at, *target)));
+            // The targets that stay must stay legal beside the new one (CR 115.7c).
+            changeable.extend(kept.iter().map(|target| (at, *target)).filter(|(_, old)| {
+                let mut changed = copy.clone();
+                if let Some(slot) = changed.targets[at].iter_mut().find(|t| *t == old) {
+                    *slot = onto;
+                }
+                set_rules(state, chain.specs[at], &changed.targets[at]).available
+                    >= changed.targets[at].len()
+                    && (at + 1..chain.specs.len()).all(|later| chain.keeps_legal(later, &changed))
+            }));
         }
     }
     let (at, old) = match changeable.as_slice() {

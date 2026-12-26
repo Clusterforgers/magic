@@ -2,6 +2,7 @@
 //! or red, put a +1/+1 counter on this creature." The trigger is written with the first color and the phrase swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -26,7 +27,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let listed = format!("a spell that's {}", w8c_listed(&colors));
     for text in wordings(&value) {
         if text.matches(&plain).count() == 1 {
-            texts.push(text.replacen(&plain, &listed, 1));
+            texts.push(text.swap_once(&plain, &listed));
         }
     }
 }

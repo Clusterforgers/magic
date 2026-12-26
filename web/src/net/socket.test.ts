@@ -1,4 +1,5 @@
 // Goal: the socket joins first and once, builds the address (a seat's or a spectator's) from the page origin, survives garbage frames and fatal errors, and stays idle after disconnect.
+import { chatLine } from '@/test-utils/chat'
 import { describe, expect, it } from 'vitest'
 import { GAME, TOKEN, join, nextWait, open, setup, welcome } from '@/test-utils/socketSetup'
 import type { Setup } from '@/test-utils/socketSetup'
@@ -212,13 +213,11 @@ describe('frames', () => {
     t.net.last.receive({ type: 'Nope' })
     t.net.last.receive({ type: 'Chat', from: 'me', text: 5 })
     t.net.last.receiveRaw(new ArrayBuffer(4))
-    t.net.last.receive({ type: 'Chat', from: 1, text: 'still here' })
+    const kept = chatLine(1, 'still here')
+    t.net.last.receive(kept)
     const kinds = t.events.flatMap((event) => (event.type === 'frame_error' ? [event.error.kind] : []))
     expect(kinds).toEqual(['not_json', 'unknown_type', 'bad_shape', 'not_text'])
-    expect(t.events.at(-1)).toEqual({
-      type: 'message',
-      message: { type: 'Chat', from: 1, text: 'still here' },
-    })
+    expect(t.events.at(-1)).toEqual({ type: 'message', message: kept })
     expect(t.socket.status).toBe('open')
     expect(t.timers.pending()).toEqual([])
   })
@@ -266,7 +265,7 @@ describe('frames', () => {
     t.net.last.open()
     t.net.last.receive(welcome)
     const count = t.events.length
-    old.receive({ type: 'Chat', from: 1, text: 'from the past' })
+    old.receive(chatLine(1, 'from the past'))
     old.serverClose(1006)
     expect(t.events).toHaveLength(count)
     expect(t.socket.status).toBe('open')

@@ -39,6 +39,7 @@ impl KeywordRules for Encore {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Graveyard,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![
                 one_copy_for_each_opponent(),
@@ -65,6 +66,7 @@ impl KeywordRules for Encore {
                     this_turn: false,
                     targets: Vec::new(),
                     effects: vec![sacrifice_them()],
+                    unless_paid: None,
                 },
             ],
         }]

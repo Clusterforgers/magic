@@ -397,7 +397,9 @@ export function TournamentDetail({
     <>
       <header className="grid gap-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{tournament.name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+            {tournament.name}
+          </h1>
           <Button type="button" variant="outline" size="sm" onClick={onRefresh}>
             <RefreshCwIcon aria-hidden="true" />
             Refresh

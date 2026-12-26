@@ -532,11 +532,12 @@ pub fn circle(
 }
 
 /// One game with every seat; of a person outside `visible`, one without an account included, only the name, the place and
-/// the commanders are told.
-pub fn game_stats(game: &Played, visible: &BTreeSet<String>) -> GameStats {
-    let open = |seat: usize| {
-        game.seats.get(seat).is_some_and(|seat| {
+/// the commanders are told. `own` is the seat of a reader without an account, who may see it.
+pub fn game_stats(game: &Played, visible: &BTreeSet<String>, own: Option<usize>) -> GameStats {
+    let open = |index: usize| {
+        game.seats.get(index).is_some_and(|seat| {
             seat.bot
+                || own == Some(index)
                 || seat
                     .user
                     .as_ref()

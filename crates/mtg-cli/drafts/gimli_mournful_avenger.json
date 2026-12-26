@@ -13,13 +13,7 @@
             "mods": [{ "AddKeyword": "Indestructible" }],
             "condition": {
               "Compare": {
-                "left": {
-                  "Tally": {
-                    "event": "Died",
-                    "who": "EachPlayer",
-                    "filter": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                  }
-                },
+                "left": { "Tallied": { "who": "You", "what": "CreaturesDiedUnder" } },
                 "op": "Ge",
                 "right": 2
               }

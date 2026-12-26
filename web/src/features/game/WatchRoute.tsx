@@ -20,7 +20,7 @@ function SignInToWatch({ gameId, accounts }: { gameId: string; accounts: boolean
       <h1 className="text-2xl font-semibold tracking-tight">Sign in to watch this game</h1>
       <p className="mt-2 max-w-prose text-sm text-muted-foreground">
         {accounts
-          ? 'Anyone signed in may watch a running game. Spectators see what every player sees, never a hand.'
+          ? 'Anyone signed in may watch a running game. You sit beside a player and see their hand, unless they hide it.'
           : 'This server runs without accounts, so nobody can watch its games.'}
       </p>
       {accounts ? (

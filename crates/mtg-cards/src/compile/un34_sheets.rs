@@ -6,6 +6,7 @@ use crate::ability::{Ability, Sticker};
 use crate::keyword::Keyword;
 use crate::modify::Modification;
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::support::PrintedFace;
 
 /// The type line of a sticker sheet.
@@ -168,9 +169,9 @@ fn current_wording(rest: &str) -> String {
     }
     for (count, word) in (1usize..).zip(NUMBER_WORDS) {
         let tickets = "{TK}".repeat(count);
-        text = text.replace(&format!(" {word} {{TK}}"), &format!(" {tickets}"));
+        text = text.swap_all(&format!(" {word} {{TK}}"), &format!(" {tickets}"));
         let colorless = "{C}".repeat(count);
-        text = text.replace(&format!("Add {{{count}}}"), &format!("Add {colorless}"));
+        text = text.swap_all(&format!("Add {{{count}}}"), &format!("Add {colorless}"));
     }
     text
 }

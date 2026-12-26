@@ -12,7 +12,7 @@ use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{Target, TargetOptions, spec_words};
 use mtg_engine::resolve::{
-    AsOne, AskedAt, AskedPart, as_one, asked_at, effects_from, modes_asked, stack_rules,
+    AsOne, AskedAt, AskedPart, Then, as_one, asked_at, effects_from, modes_asked, stack_rules,
 };
 use mtg_engine::state::GameState;
 use mtg_engine::triggers::{effect_words, public_cause};
@@ -21,6 +21,7 @@ use mtg_engine::{AnnouncedStep, Announcing, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::consequence;
 use crate::question;
 use crate::view::ObjectView;
 use crate::wording::target_spans;
@@ -96,16 +97,46 @@ pub struct AskingView {
     #[ts(optional)]
     pub run: Option<RunView>,
     /// The questions that belong to the one asked and are answered with it (`Answer::AsOne`): the types of several mana
-    /// added at once, or the same choice about each of several cards. Left out for a question that stands alone.
+    /// added at once, the same choice about each of several cards, or the question the answer leads to. Left out for a
+    /// question that stands alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub as_one: Option<AsOne>,
+    /// Where the cards of a search go when they are parted with it (`Then::Split`): the place of the cards picked out
+    /// and that of the others ("onto the battlefield tapped", "into your hand").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub places: Vec<String>,
+    /// The two piles a yes or no chooses between, that of Yes first (Fact or Fiction); left out for any other question.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PileView>>", optional)]
+    pub piles: Vec<PileView>,
     /// What the seat answered so far to the spell or ability it is announcing, in order, each with the `n` of
     /// `Answer::Back` that asks it again; left out while there is none and at any other decision. No other seat is
     /// told of a step.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<AnnouncedStep>>", optional)]
     pub steps: Vec<AnnouncedStep>,
+}
+
+/// One of two piles a yes or no chooses between.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PileView {
+    /// Its cards whose face the viewer sees.
+    pub cards: Vec<ObjectId>,
+    /// How many more lie in it face down.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[ts(as = "Option<usize>", optional)]
+    pub hidden: usize,
+}
+
+/// Whether nothing is counted.
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde passes a reference"
+)]
+fn is_zero(count: &usize) -> bool {
+    *count == 0
 }
 
 /// The object whose event triggered an ability.
@@ -202,6 +233,7 @@ impl AskingView {
         )?;
         if viewer == decision.player && engine.decision() == Some(decision) {
             view.steps = engine.announced_steps(viewer);
+            view.as_one = engine.as_one();
         }
         Some(view)
     }
@@ -234,7 +266,26 @@ impl AskingView {
         }
         view.asks_for_one_of_two(state, viewer, decision);
         view.as_one = as_one(state, decision);
+        view.places = view.places_of(state, decision);
         Some(view)
+    }
+
+    /// The two places of a search whose cards are parted with it; empty for any other question.
+    fn places_of(&self, state: &GameState, decision: &Decision) -> Vec<String> {
+        let parted = |run: &AsOne| matches!(run.then.as_deref(), Some(Then::Split(_)));
+        if !self.as_one.as_ref().is_some_and(parted) {
+            return Vec::new();
+        }
+        let places = || {
+            let stack = state.resolving()?.object();
+            let at = asked_at(state, stack, &decision.kind)?;
+            let AskedPart::Effect(path) = &at.part else {
+                return None;
+            };
+            let effects = effects_from(at.rules.effects(), path)?;
+            question::places(effects.get(1..)?, at_home(state, stack, decision.player))
+        };
+        places().map_or_else(Vec::new, |places| places.map(str::to_owned).to_vec())
     }
 
     /// Words a yes or no whose No does something too: a card that goes elsewhere when it is not cast (discover), or one of
@@ -255,6 +306,10 @@ impl AskingView {
         let Some(effects) = effects_from(at.rules.effects(), path) else {
             return;
         };
+        if let Some(unpaid) = consequence::unpaid(effects, own) {
+            self.no = Some(unpaid);
+            return;
+        }
         if let Some(uncast) = question::uncast(effects, own) {
             self.yes = Some("Cast it".to_owned());
             self.no = Some(uncast);
@@ -263,19 +318,38 @@ impl AskingView {
         let Some((question, taken, other)) = question::piles(effects, own) else {
             return;
         };
-        let pile = |name: &str| {
-            let cards = resolving
+        let cards = |name: &str| {
+            resolving
                 .bindings()
                 .get(name)
-                .map_or(&[][..], Vec::as_slice);
-            question::pile_words(cards.iter().map(|card| {
-                let object = card.object()?;
-                let name = ObjectView::of(state, viewer, object.id)?.name;
-                (!name.is_empty()).then_some(name)
-            }))
+                .map_or(&[][..], Vec::as_slice)
         };
-        self.yes = Some(pile(taken));
-        self.no = Some(pile(other));
+        let seen = |card: &Target| {
+            let id = card.object()?.id;
+            let name = ObjectView::of(state, viewer, id)?.name;
+            (!name.is_empty()).then_some((id, name))
+        };
+        let words = |name: &str| {
+            question::pile_words(
+                cards(name)
+                    .iter()
+                    .map(|card| seen(card).map(|(_, name)| name)),
+            )
+        };
+        self.yes = Some(words(taken));
+        self.no = Some(words(other));
+        self.piles = [taken, other]
+            .map(|name| {
+                let seen: Vec<ObjectId> = cards(name)
+                    .iter()
+                    .filter_map(|card| Some(seen(card)?.0))
+                    .collect();
+                PileView {
+                    hidden: cards(name).len() - seen.len(),
+                    cards: seen,
+                }
+            })
+            .to_vec();
         self.question = Some(question);
     }
 
@@ -314,11 +388,13 @@ impl AskingView {
         });
         let chosen = self
             .stack
-            .and_then(|stack| chosen_name(state, decision.player, stack));
+            .and_then(|stack| chosen_names(state, decision.player, stack));
         question::question(
             &decision.kind,
             &question::Asked {
-                chosen: chosen.as_deref(),
+                chosen: chosen
+                    .as_ref()
+                    .map(|(names, several)| (names.as_str(), *several)),
                 text: self.text.as_deref(),
                 clause: self.clause,
                 name: &self.name,
@@ -637,18 +713,36 @@ fn spell_words(
     (text, clause)
 }
 
-/// The name of the one object `stack` targets, as `viewer` reads it, while it is where it was targeted.
-fn chosen_name(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<String> {
-    let mut targets = state.object(stack)?.choices().targets.iter().flatten();
-    let (Some(Target::Object(object)), None) = (targets.next(), targets.next()) else {
+/// The most targets a question names.
+const NAMED: usize = 4;
+
+/// The names of the objects `stack` targets with one specification, or of its only target, as `viewer` reads them, while
+/// each is where it was targeted, and whether they are more than one; `None` where a name would be missing.
+fn chosen_names(state: &GameState, viewer: PlayerId, stack: ObjectId) -> Option<(String, bool)> {
+    let targets = &state.object(stack)?.choices().targets;
+    let all: Vec<&Target> = targets.iter().flatten().collect();
+    if all.len() > NAMED || (all.len() > 1 && targets.len() > 1) {
         return None;
+    }
+    let names: Vec<String> = all
+        .into_iter()
+        .map(|target| {
+            let object = target.object()?;
+            state
+                .object(object.id)
+                .filter(|found| found.counter() == object.counter)?;
+            let name = ObjectView::of(state, viewer, object.id)?.name;
+            (!name.is_empty()).then_some(name)
+        })
+        .collect::<Option<_>>()?;
+    let several = names.len() > 1;
+    let (last, others) = names.split_last()?;
+    let words = if several {
+        format!("{} and {last}", others.join(", "))
+    } else {
+        last.clone()
     };
-    let name = state
-        .object(object.id)
-        .filter(|found| found.counter() == object.counter)
-        .and_then(|_| ObjectView::of(state, viewer, object.id))?
-        .name;
-    (!name.is_empty()).then_some(name)
+    Some((words, several))
 }
 
 /// The words of `rules` of the object `id`, its name `name` for `~`: the card writer's, else the printed line.

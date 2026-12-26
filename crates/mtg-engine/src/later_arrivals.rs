@@ -100,8 +100,8 @@ fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
                 .map(|one| written_pred(scope, one, negated))
                 .collect::<Option<_>>()?,
         ),
-        Pred::ControlledBy(who) => Pred::ControlledBy(written_player(scope, who)?),
-        Pred::OwnedBy(who) => Pred::OwnedBy(written_player(scope, who)?),
+        Pred::ControlledBy(who) => of_players(written_players(scope, who)?, Pred::ControlledBy),
+        Pred::OwnedBy(who) => of_players(written_players(scope, who)?, Pred::OwnedBy),
         Pred::Compare { stat, op, to } => Pred::Compare {
             stat: *stat,
             op: *op,
@@ -131,20 +131,32 @@ fn written_pred(scope: &Scope<'_>, pred: &Pred, negated: bool) -> Option<Pred> {
     })
 }
 
-/// The players a group is told apart by: a word that names the same players later as it is, any other as the one player
-/// it names now.
-fn written_player(scope: &Scope<'_>, who: &Ref) -> Option<Ref> {
+/// The players a group is told apart by: a word that names the same players later as it is, any others as the seats of
+/// the players it names now ("each player who does", "that player").
+fn written_players(scope: &Scope<'_>, who: &Ref) -> Option<Vec<Ref>> {
     if matches!(
         who,
         Ref::You | Ref::YourTeam | Ref::Opponents | Ref::OtherPlayers | Ref::EachPlayer
     ) {
-        return Some(who.clone());
+        return Some(vec![who.clone()]);
     }
-    match scope.players(who).ok()?.as_slice() {
-        [player] => crate::resolve::prim::continuous::r110_seat_of(*player).map(Ref::R110Seat),
+    let named = scope.players(who).ok()?;
+    if named.is_empty() {
         // A seat no player has names nobody: one side of "that player or that planeswalker's controller".
-        [] => Some(Ref::R110Seat(u8::MAX)),
-        _ => None,
+        return Some(vec![Ref::R110Seat(u8::MAX)]);
+    }
+    named
+        .into_iter()
+        .map(|player| crate::resolve::prim::continuous::r110_seat_of(player).map(Ref::R110Seat))
+        .collect()
+}
+
+/// The fact asked of one of the players.
+fn of_players(mut players: Vec<Ref>, fact: fn(Ref) -> Pred) -> Pred {
+    if players.len() == 1 {
+        fact(players.remove(0))
+    } else {
+        Pred::AnyOf(players.into_iter().map(fact).collect())
     }
 }
 
@@ -182,6 +194,7 @@ pub(crate) fn begin_rule(
         | GameRule::MustBlock(who)
         | GameRule::CantBeCountered(who)
         | GameRule::CantBeRegenerated(who)
+        | GameRule::DamageStaysOn(who)
         | GameRule::MustBlockAttacker { who, .. }
         | GameRule::Combat { who, .. }
         | GameRule::Cant { who, .. }
@@ -226,6 +239,7 @@ pub(crate) fn rule_now(
         Rule::MustAttack(named)
         | Rule::MustBlock(named)
         | Rule::CantBeRegenerated(named)
+        | Rule::DamageStaysOn(named)
         | Rule::MustBlockAttacker {
             blockers: named, ..
         }

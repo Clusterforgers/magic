@@ -6,10 +6,15 @@
 import { createContext, useContext, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { AttackTarget, ObjectId } from '@/protocol/generated'
 
+/** Pairs of a blocker and the attacker it blocks, in the order they were made; one blocker may stand in several. */
+export interface BlockPairs extends Iterable<readonly [ObjectId, ObjectId]> {
+  readonly size: number
+}
+
 /** Choices not yet sent. */
 export interface PendingCombat {
-  /** Blocks being chosen, blocker to attacker, in the order they were made. */
-  blocks: ReadonlyMap<ObjectId, ObjectId>
+  /** Blocks being chosen. */
+  blocks: BlockPairs
   /** Attacks being chosen, attacker to what it attacks. */
   attacks: ReadonlyMap<ObjectId, AttackTarget>
   /**
@@ -19,7 +24,7 @@ export interface PendingCombat {
   team: ReadonlyMap<ObjectId, AttackTarget>
 }
 
-const NO_BLOCKS: ReadonlyMap<ObjectId, ObjectId> = new Map()
+const NO_BLOCKS: BlockPairs = new Map()
 const NO_ATTACKS: ReadonlyMap<ObjectId, AttackTarget> = new Map()
 
 /** Nothing chosen. */

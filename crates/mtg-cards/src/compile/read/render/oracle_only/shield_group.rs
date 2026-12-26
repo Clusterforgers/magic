@@ -4,6 +4,7 @@
 use super::super::variants;
 use super::twin_json::twin;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use serde_json::json;
 
 /// Adds the wordings of a prevention of combat damage to the creatures of one subtype you control.
@@ -40,10 +41,9 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .iter()
         .filter(|text| text.contains(" that would be dealt to you this turn"))
         .map(|text| {
-            text.replacen(
+            text.swap_once(
                 " that would be dealt to you this turn",
                 &format!(" that would be dealt this turn to {group}s you control"),
-                1,
             )
         })
         .collect();

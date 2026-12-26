@@ -3,6 +3,7 @@
 
 use super::twin_variants;
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 /// Adds the wordings of a spell with a step "if this spell was foretold".
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
@@ -11,7 +12,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .filter(|text| {
             text.contains("if this spell was kicked") || text.contains("If this spell was kicked")
         })
-        .map(|text| text.replace(" was kicked", " was foretold"))
+        .map(|text| text.swap_all(" was kicked", " was foretold"))
         .collect();
     texts.extend(said);
 }

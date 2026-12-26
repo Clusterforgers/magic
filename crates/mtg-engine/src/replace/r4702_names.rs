@@ -2,13 +2,12 @@
 //! name, or the name of a nonland card revealed from the opponents' hands ("As ~ enters, each opponent reveals their
 //! hand. You choose the name of a nonland card revealed this way.").
 
-use mtg_cards::definition::CardDefinition;
 use mtg_cards::trigger::EntersChoice;
-use mtg_core::card::{CardType, Supertype};
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Applied, Asked, Item, Origin, Pass, Slot};
-use crate::choose::{Choice, ChoiceOption, NameOptions, OptionOptions};
+use crate::choose::{Choice, ChoiceOption, NameKinds, NameOptions, OptionOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 use crate::events::Event;
@@ -16,18 +15,20 @@ use crate::library::Revealed;
 use crate::object::{Chosen, GameObject};
 use crate::zones::Zone;
 
-/// Whether a card with this definition may be named for the choice.
-pub(super) fn r4702_fits(card: &CardDefinition, kind: EntersChoice) -> bool {
-    let land = card.types.contains(&CardType::Land);
-    match kind {
-        EntersChoice::NonlandCardName | EntersChoice::RevealedNonlandName => !land,
-        EntersChoice::NoncreatureNonlandCardName => {
-            !land && !card.types.contains(&CardType::Creature)
+/// What the card named for the choice must be.
+pub(super) fn r4702_kinds(kind: EntersChoice) -> NameKinds {
+    let (is, isnt, nonbasic) = match kind {
+        EntersChoice::NonlandCardName | EntersChoice::RevealedNonlandName => {
+            (Vec::new(), vec![CardType::Land], false)
         }
-        EntersChoice::NonbasicLandCardName => land && !card.supertypes.contains(&Supertype::Basic),
-        EntersChoice::R121CreatureNameAndType => card.types.contains(&CardType::Creature),
-        _ => true,
-    }
+        EntersChoice::NoncreatureNonlandCardName => {
+            (Vec::new(), vec![CardType::Creature, CardType::Land], false)
+        }
+        EntersChoice::NonbasicLandCardName => (vec![CardType::Land], Vec::new(), true),
+        EntersChoice::R121CreatureNameAndType => (vec![CardType::Creature], Vec::new(), false),
+        _ => (Vec::new(), Vec::new(), false),
+    };
+    NameKinds { is, isnt, nonbasic }
 }
 
 impl Pass<'_> {
@@ -40,34 +41,15 @@ impl Pass<'_> {
         kind: EntersChoice,
         looked: Vec<String>,
     ) -> Result<Asked<Option<Chosen>>, EngineError> {
-        let (nonland, noncreature, nonbasic_land, text) = match kind {
-            EntersChoice::NonlandCardName => (true, false, false, "Choose a nonland card name."),
-            EntersChoice::NoncreatureNonlandCardName => (
-                true,
-                true,
-                false,
-                "Choose a noncreature, nonland card name.",
-            ),
-            EntersChoice::NonbasicLandCardName => {
-                (false, false, true, "Choose a nonbasic land card name.")
-            }
-            EntersChoice::R121CreatureNameAndType => {
-                (false, false, false, "Choose a creature card name.")
-            }
-            _ => (false, false, false, "Choose a card name."),
-        };
+        let kinds = r4702_kinds(kind);
         let name = match self.answer() {
             None => {
                 return Ok(Asked::Ask(Decision {
                     player: controller,
                     kind: DecisionKind::ChooseName(NameOptions {
                         source,
-                        text: text.to_owned(),
-                        nonland,
-                        noncreature,
-                        nonbasic_land,
-                        r111_not_basic_land: false,
-                        r121_creature: kind == EntersChoice::R121CreatureNameAndType,
+                        text: kinds.question(),
+                        kinds,
                         looked,
                     }),
                 }));
@@ -82,14 +64,10 @@ impl Pass<'_> {
         if name.is_empty() {
             return Ok(Asked::Got(None));
         }
-        let excluded = self
-            .state
-            .objects()
-            .map(GameObject::card)
-            .any(|card| card.name == name && !r4702_fits(card, kind));
-        if excluded {
+        if kinds.exclude(self.state, &name) {
             return Err(Self::invalid(format!(
-                "{name} is no name {controller:?} may choose here: {text}"
+                "{name} is no name {controller:?} may choose here: {}",
+                kinds.question()
             )));
         }
         Ok(Asked::Got(Some(Chosen::Name(name))))
@@ -118,8 +96,7 @@ impl Pass<'_> {
             .flat_map(|(_, cards)| cards.iter())
             .filter_map(|card| self.state.object(*card))
             .map(GameObject::card)
-            .filter(|card| r4702_fits(card, EntersChoice::RevealedNonlandName))
-            .map(|card| card.name.clone())
+            .flat_map(|card| r4702_kinds(EntersChoice::RevealedNonlandName).names(card))
             .collect();
         names.sort();
         names.dedup();

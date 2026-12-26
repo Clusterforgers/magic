@@ -110,7 +110,7 @@ fn broken(state: &GameState, id: ObjectId, partner: ObjectRef) -> bool {
         return true;
     };
     state.partner_of(id) != Some(partner.id)
-        || !state.is_alive(mine.controller())
+        || !crate::characteristics::held_by_the_living(state, mine)
         || controller_of_object(state, mine) != controller_of_object(state, theirs)
         || ![id, partner.id]
             .into_iter()

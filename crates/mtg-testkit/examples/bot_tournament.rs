@@ -27,6 +27,7 @@ use mtg_core::ids::PlayerId;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine, GameResult};
+use mtg_testkit::brain::windows::{Seated, Windows};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::harness::{PlayOptions, play_brains};
@@ -216,8 +217,23 @@ fn sensible(inner: Box<dyn SeatBrain>, rules: u8) -> Box<dyn SeatBrain> {
     Box::new(Knobbed { inner, knobs })
 }
 
-/// The brain of `seat` played by `who`.
+/// The brain of `seat` played by `who`, at the windows of a live table unless it or `WINDOWS` (`all`) says
+/// otherwise.
 fn make(who: &Who, seed: u64, seat: PlayerId, timed: bool) -> Box<dyn SeatBrain> {
+    let own = match who {
+        Who::Config(config) => config.windows,
+        _ => None,
+    };
+    let table = std::env::var("WINDOWS").ok();
+    let windows = own.or_else(|| Windows::named(&table?)).unwrap_or_default();
+    Box::new(Seated {
+        inner: played_by(who, seed, seat, timed),
+        windows,
+    })
+}
+
+/// The brain of `seat` played by `who`.
+fn played_by(who: &Who, seed: u64, seat: PlayerId, timed: bool) -> Box<dyn SeatBrain> {
     match *who {
         Who::Level(level) => brain(level, seed, seat, timed),
         Who::Config(ref config) => config::make(config, seed, seat),

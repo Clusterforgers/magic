@@ -8,6 +8,7 @@ use mtg_core::card::CardType;
 
 use super::{ResolveError, Scope, Seen, zone_kind};
 use crate::announce::payments;
+use crate::choose::Target;
 use crate::combat::AttackTarget;
 use crate::keywords::suspend::time_counter;
 use crate::keywords::{OptionalKind, keywords_of};
@@ -34,7 +35,9 @@ impl Scope<'_> {
         }))
     }
 
-    /// Whether the object is blocked by one of the named objects or, with `blocks`, blocks one of them.
+    /// Whether the object is blocked by one of the named objects or, with `blocks`, blocks one of them. A named object that
+    /// has left the battlefield is read as it last was there (CR 608.2h): "Sacrifice this creature: Destroy target
+    /// creature blocking it." still finds the blocker.
     fn fe1a_blocked(
         &self,
         named: &Ref,
@@ -43,13 +46,29 @@ impl Scope<'_> {
     ) -> Result<bool, ResolveError> {
         let others = self.objects(named)?;
         let named = |id| others.iter().any(|o| o.id == id);
-        Ok(self.state.combat().attackers().iter().any(|attacker| {
+        let combat = self.state.combat();
+        let now = combat.attackers().iter().any(|attacker| {
             if blocks {
                 named(attacker.object()) && attacker.blockers().contains(&reference.id)
             } else {
                 attacker.object() == reference.id && attacker.blockers().iter().any(|b| named(*b))
             }
-        }))
+        });
+        let stands = |object: &ObjectRef| {
+            (self.state.object(object.id)).is_some_and(|here| {
+                here.counter() == object.counter && here.zone().is_permanent_zone()
+            })
+        };
+        Ok(now
+            || stands(&reference)
+                && others.iter().filter(|other| !stands(other)).any(|gone| {
+                    let pair = if blocks {
+                        (gone.id, reference.id)
+                    } else {
+                        (reference.id, gone.id)
+                    };
+                    combat.clread24_parted.contains(&pair)
+                }))
     }
 
     /// Whether `seen` is an ability on the stack that the keyword `name` adds.
@@ -68,7 +87,25 @@ impl Scope<'_> {
             .is_some_and(|keyword| named_keyword(&keyword, name))
     }
 
+    /// Whether the object attacks a player or a planeswalker among `who`.
+    fn attacks_one_of(
+        &self,
+        who: &Ref,
+        reference: ObjectRef,
+        seen: &Seen<'_>,
+    ) -> Result<bool, ResolveError> {
+        Ok(match self.mp6_attacked(reference, seen) {
+            Some(AttackTarget::Player(player)) => self.players(who)?.contains(&player),
+            Some(AttackTarget::Planeswalker(attacked)) => self
+                .refs(who)?
+                .iter()
+                .any(|named| matches!(named, Target::Object(one) if one.id == attacked)),
+            None => false,
+        })
+    }
+
     /// Whether a predicate of this module holds for the object; false for any other predicate.
+    #[allow(clippy::too_many_lines)]
     pub(super) fn fe1a_pred(
         &self,
         pred: &Pred,
@@ -81,28 +118,27 @@ impl Scope<'_> {
             },
             Pred::CastWith(way) => self.cast_the_way(*way, reference, seen),
             Pred::Attacking => self.mp6_attacked(reference, seen).is_some(),
-            Pred::AttackingPlayer(who) => {
-                let attacked = self.players(who)?;
-                matches!(self.mp6_attacked(reference, seen),
-                    Some(AttackTarget::Player(player)) if attacked.contains(&player))
-            }
+            Pred::AttackingPlayer(who) => self.attacks_one_of(who, reference, seen)?,
             Pred::AttackingPlaneswalkerOf(who) => {
                 self.g13a_attacking_planeswalker_of(who, reference)?
             }
-            Pred::AttackingAlone => {
-                let attackers = self.state.combat().attackers();
-                attackers.len() == 1 && attackers.iter().all(|a| a.object() == reference.id)
-            }
+            // What it was while it was in combat is what counts once it has left, whoever died with it (CR 608.2h).
+            Pred::AttackingAlone => seen.shot.map_or_else(
+                || self.state.combat().is_attacking_alone(reference.id),
+                |shot| shot.alone && shot.attacking.is_some(),
+            ),
+            Pred::Clread22BlockingAlone => seen.shot.map_or_else(
+                || self.state.combat().is_blocking_alone(reference.id),
+                |shot| shot.alone && shot.blocking,
+            ),
             Pred::AttackingPlayerOrPlaneswalker(who) => {
                 self.g13d_attacking_player_or_planeswalker(who, reference)?
             }
             Pred::AttackingBattle => self.rmt8_attacking_battle(reference)?,
-            Pred::Blocking => self
-                .state
-                .combat()
-                .attackers()
-                .iter()
-                .any(|a| a.blockers().contains(&reference.id)),
+            Pred::Blocking => seen.shot.map_or_else(
+                || self.state.combat().is_blocking(reference.id),
+                |shot| shot.blocking,
+            ),
             Pred::Unblocked => self.state.combat().is_unblocked(self.state, reference.id),
             Pred::Blocked => self.state.combat().is_blocked(reference.id),
             Pred::TopOfLibrary => self.fe1a_library_end(reference, seen, true),
@@ -110,6 +146,10 @@ impl Scope<'_> {
             Pred::TopOfGraveyard => {
                 matches!(seen.zone, Zone::Graveyard(_))
                     && self.state.zone(seen.zone).last() == Some(&reference.id)
+            }
+            Pred::Clread19BottomOfGraveyard => {
+                matches!(seen.zone, Zone::Graveyard(_))
+                    && self.state.zone(seen.zone).first() == Some(&reference.id)
             }
             Pred::TopCreatureOfGraveyard => self.top_creature_of_graveyard(reference, seen)?,
             Pred::R4700TopOfGraveyard { .. } => self.r4700_top(reference, seen, pred)?,
@@ -361,7 +401,9 @@ impl Scope<'_> {
                 continue;
             };
             if a.object() == reference.id
-                && players.contains(&object.controller())
+                && players.contains(&crate::characteristics::controller_of_object(
+                    self.state, object,
+                ))
                 && self.selects(&planeswalker, object.reference())?
             {
                 return Ok(true);

@@ -30,11 +30,13 @@ fn roomy_limits() -> AttemptLimits {
         code_misses_per_ip: 10_000,
         lobby_window: Duration::from_mins(10),
         lobby_requests_per_ip: 10_000,
+        again_per_ip: 10_000,
         precon_requests_per_ip: 10_000,
         favourite_writes_per_user: 10_000,
         read_requests_per_user: 10_000,
         stats_requests_per_user: 10_000,
         fix_mark_writes_per_user: 10_000,
+        feedback_requests_per_user: 10_000,
         client_errors_per_ip: 10_000,
     }
 }

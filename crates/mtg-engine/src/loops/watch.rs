@@ -1,19 +1,20 @@
-//! The record of one step's priority points and the answers between them, and the search for a cycle in it.
+//! The record of one turn's priority points and the answers between them, and the search for a cycle in it.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use serde_json::Value;
 
-use super::shape::{self, Counts, Measure};
+use super::shape::{self, Counts, Measure, Wear, Worn};
 use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use crate::state::GameState;
 use crate::turn::Step;
 
 /// Identical cycles in a row that make a loop.
 pub(crate) const CYCLES: usize = 3;
-/// The longest cycle looked for, in priority points.
-const MAX_PERIOD: usize = 24;
+/// The longest cycle looked for, in priority points: a combat phase and what triggers in it at a table of six.
+const MAX_PERIOD: usize = 96;
 /// Priority points kept: enough for the longest cycle.
 const KEPT: usize = CYCLES * MAX_PERIOD + 1;
 
@@ -47,7 +48,7 @@ impl How {
     }
 }
 
-/// One answer given in the step.
+/// One answer given in the turn.
 #[derive(Debug, Clone)]
 pub(crate) struct Taken {
     /// Who answered.
@@ -64,7 +65,8 @@ pub(crate) struct Taken {
 struct Mark {
     shape: u64,
     counts: Counts,
-    /// Answers taken before this point, counted from the start of the step.
+    worn: Vec<Worn>,
+    /// Answers taken before this point, counted from the start of the turn.
     taken: usize,
     next_object: u64,
     lives: Vec<(PlayerId, i64)>,
@@ -82,6 +84,10 @@ pub(crate) struct Found {
     pub start: u64,
     /// The count changes of one cycle.
     pub delta: Counts,
+    /// What the cycle did to the permanents that stayed through it.
+    pub wear: Wear,
+    /// The shape of each priority point of the cycle, by the answer given at it.
+    pub points: BTreeMap<usize, u64>,
     /// The players who chose something in the cycle, in the order they did.
     pub drivers: Vec<PlayerId>,
     /// The players who passed priority while they could have acted.
@@ -97,16 +103,45 @@ pub(crate) struct Found {
 }
 
 impl Found {
-    /// Some count goes down each cycle: the loop ends by itself.
+    /// Something runs out or fills up each cycle, so the loop ends by itself: life or poison, or what it spends.
     pub(crate) fn bounded(&self) -> bool {
-        self.delta.iter().any(|(_, change)| *change < 0)
+        self.spends()
+            || self
+                .delta
+                .iter()
+                .any(|((measure, _), change)| match measure {
+                    Measure::Life => *change < 0,
+                    Measure::Poison => *change > 0,
+                    _ => false,
+                })
     }
 
-    /// Only life totals go down: the loop ends with a player's loss.
-    pub(crate) fn drains_life_only(&self) -> bool {
-        self.delta
-            .iter()
-            .all(|((measure, _), change)| *change >= 0 || *measure == Measure::Life)
+    /// The loop spends something other than life: mana, cards, permanents or the counters of a permanent that stays.
+    pub(crate) fn spends(&self) -> bool {
+        self.wear.down
+            || (self.draws() && !self.mills())
+            || self.delta.iter().any(|((measure, _), change)| {
+                *change < 0
+                    && !matches!(
+                        measure,
+                        Measure::Life | Measure::Poison | Measure::Library | Measure::Counters
+                    )
+            })
+    }
+
+    /// Cards leave a library each cycle: what they are is not known beforehand (CR 732.2a).
+    pub(crate) fn draws(&self) -> bool {
+        self.sum(Measure::Library) < 0
+    }
+
+    /// Every card that leaves a library in the cycle goes to a graveyard or to exile.
+    pub(crate) fn mills(&self) -> bool {
+        self.draws() && self.sum(Measure::Library) + self.sum(Measure::Pile) >= 0
+    }
+
+    fn sum(&self, of: Measure) -> i64 {
+        let of = self.delta.iter().filter(|((measure, _), _)| *measure == of);
+        of.map(|(_, change)| change).sum()
     }
 
     /// Every choice in the cycle was forced and no one passed while they could act.
@@ -115,12 +150,14 @@ impl Found {
     }
 }
 
-/// The priority points of the step being played.
+/// The priority points of the turn being played.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Watch {
     scope: Option<(u32, Step)>,
-    marks: Vec<Mark>,
-    taken: Vec<Taken>,
+    /// The points of the step the turn is in, among `marks`.
+    in_step: usize,
+    marks: Vec<Arc<Mark>>,
+    taken: Vec<Arc<Taken>>,
     /// Answers dropped from the front of `taken`.
     dropped: usize,
     /// The loops offered this turn, by key, with how often.
@@ -134,12 +171,13 @@ impl Watch {
     /// Whether the points of the step could hold a cycle of passes alone by now, whose answers must say if they were
     /// forced: every one of `seats` players passes in such a cycle, and its last repeat follows two others.
     pub(crate) fn may_repeat(&self, seats: usize) -> bool {
-        self.marks.len() >= (CYCLES - 1) * seats
+        self.in_step >= (CYCLES - 1) * seats
     }
 
     /// Forgets the points: a loop must repeat its cycles again before it is found.
     pub(crate) fn clear(&mut self) {
         self.marks.clear();
+        self.in_step = 0;
         self.taken.clear();
         self.dropped = 0;
     }
@@ -147,7 +185,7 @@ impl Watch {
     /// Notes an answer given.
     pub(crate) fn take(&mut self, taken: Taken) {
         if self.scope.is_some() {
-            self.taken.push(taken);
+            self.taken.push(Arc::new(taken));
         }
     }
 
@@ -173,12 +211,19 @@ impl Watch {
             self.run = 0;
         }
         if self.scope != Some(scope) {
-            self.clear();
+            // A loop of combats goes through the steps of one turn again; one of turns shows its player a new card in
+            // each, so it is none.
+            if self.scope.is_none_or(|(number, _)| number != scope.0) {
+                self.clear();
+            }
+            self.in_step = 0;
             self.scope = Some(scope);
         }
-        self.marks.push(Mark {
+        self.in_step += 1;
+        self.marks.push(Arc::new(Mark {
             shape: shape::shape(state, holder),
             counts: shape::counts(state),
+            worn: shape::worn(state),
             taken: self.dropped + self.taken.len(),
             next_object: state.next_object,
             lives: state
@@ -189,7 +234,7 @@ impl Watch {
             log,
             stack: shape::stack_names(state),
             rng: state.rng_index(),
-        });
+        }));
         if self.marks.len() > KEPT {
             self.marks.remove(0);
             let first = self.marks.first().map_or(self.dropped, |mark| mark.taken);
@@ -209,25 +254,33 @@ impl Watch {
         if !(first..=last - period).all(|i| marks[i].shape == marks[i + period].shape) {
             return None;
         }
-        // A loop goes through the stack and logs something each cycle: a cast begun and backed out of again and again
-        // changes nothing and is no loop. Nor is a cycle that draws a random number: its results are not predictable
+        // A loop logs something each cycle and goes through the stack or changes a count: a cast begun and backed out of
+        // again and again is no loop. Nor is a cycle that draws a random number: its results are not predictable
         // (CR 732.2a).
+        if marks[last].log == marks[last - period].log || marks[last].rng != marks[first].rng {
+            return None;
+        }
+        let [oldest, older, delta] = [0, 1, 2].map(|k| {
+            let from = first + k * period;
+            shape::delta(&marks[from].counts, &marks[from + period].counts)
+        });
         let cycle = &marks[last - period + 1..=last];
-        if cycle.iter().all(|mark| mark.stack.is_empty())
-            || marks[last].log == marks[last - period].log
-            || marks[last].rng != marks[first].rng
+        // Triggers that resolve one after another repeat nothing: the stack only empties.
+        let empties = |((measure, _), change): &((Measure, u64), i64)| {
+            *measure == Measure::Stack && *change < 0
+        };
+        if !shape::alike(&oldest, &older, &delta)
+            || delta.iter().any(empties)
+            || (delta.is_empty() && cycle.iter().all(|mark| mark.stack.is_empty()))
         {
             return None;
         }
-        let delta = shape::delta(&marks[last - period].counts, &marks[last].counts);
         let ids = marks[last].next_object - marks[last - period].next_object;
         let window = marks[first].next_object;
         let mut answers: Option<Vec<Value>> = None;
         for k in 0..CYCLES {
             let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
-            if to.next_object - from.next_object != ids
-                || shape::delta(&from.counts, &to.counts) != delta
-            {
+            if to.next_object - from.next_object != ids {
                 return None;
             }
             let cycle: Vec<Value> = self
@@ -243,6 +296,7 @@ impl Watch {
         }
         let from = &marks[last - period];
         let to = &marks[last];
+        let worn = [0, 1, 2, 3].map(|k| marks[first + k * period].worn.as_slice());
         let taken = self.answers(from, to)?;
         let relative = answers?;
         let mut drivers = Vec::new();
@@ -264,9 +318,18 @@ impl Watch {
         shapes.sort_unstable();
         let key = shape::loop_key(&shapes);
         Some(Found {
-            answers: taken.iter().cloned().zip(relative).collect(),
+            answers: taken
+                .iter()
+                .map(|taken| Taken::clone(taken))
+                .zip(relative)
+                .collect(),
             start: to.shape,
             delta,
+            wear: shape::wear(state, &worn),
+            points: marks[last - period..last]
+                .iter()
+                .map(|mark| (mark.taken - from.taken, mark.shape))
+                .collect(),
             drivers,
             responders,
             cards,
@@ -285,7 +348,7 @@ impl Watch {
         })
     }
 
-    fn answers(&self, from: &Mark, to: &Mark) -> Option<&[Taken]> {
+    fn answers(&self, from: &Mark, to: &Mark) -> Option<&[Arc<Taken>]> {
         let start = from.taken.checked_sub(self.dropped)?;
         let end = to.taken.checked_sub(self.dropped)?;
         self.taken.get(start..end)
@@ -293,7 +356,7 @@ impl Watch {
 }
 
 /// The names of the objects on the stack at the cycle's points and of the sources of the abilities activated in it.
-fn cards_of(state: &GameState, marks: &[Mark], taken: &[Taken]) -> Vec<String> {
+fn cards_of(state: &GameState, marks: &[Arc<Mark>], taken: &[Arc<Taken>]) -> Vec<String> {
     let mut names: Vec<String> = marks
         .iter()
         .flat_map(|mark| mark.stack.iter().cloned())
@@ -315,7 +378,8 @@ fn cards_of(state: &GameState, marks: &[Mark], taken: &[Taken]) -> Vec<String> {
 }
 
 /// `answer` as JSON with each object id made at or after `window` written relative to `base`, the first id of its
-/// cycle, so the answers of two cycles compare equal; `None` when it cannot be written.
+/// cycle, and the zone-change counter of an object as the one it has when the answer is given, so the answers of two
+/// cycles compare equal; `None` when it cannot be written.
 pub(crate) fn relative(answer: &Answer, window: u64, base: u64) -> Option<Value> {
     let mut value = serde_json::to_value(answer).ok()?;
     shift(&mut value, &|id| {
@@ -324,10 +388,10 @@ pub(crate) fn relative(answer: &Answer, window: u64, base: u64) -> Option<Value>
     Some(value)
 }
 
-/// The answer `relative` wrote, with its relative ids made absolute against `base`.
-pub(crate) fn absolute(value: &Value, base: u64) -> Option<Answer> {
+/// The answer `relative` wrote, with its relative ids made absolute against `base` and the counters of `state`.
+pub(crate) fn absolute(state: &GameState, value: &Value, base: u64) -> Option<Answer> {
     let mut value = value.clone();
-    restore(&mut value, base);
+    restore(state, &mut value, base);
     serde_json::from_value(value).ok()
 }
 
@@ -339,12 +403,31 @@ fn shift(value: &mut Value, map: &dyn Fn(u64) -> Option<Value>) {
             }
         }
         Value::Array(items) => items.iter_mut().for_each(|item| shift(item, map)),
-        Value::Object(fields) => fields.values_mut().for_each(|item| shift(item, map)),
+        Value::Object(fields) => {
+            if is_reference(fields) {
+                fields.insert(COUNTER.to_owned(), Value::String(NOW.to_owned()));
+            }
+            // The position of an ability is no id, however high it is (that of a mana ability starts at 128).
+            let ids = fields.iter_mut().filter(|(name, _)| *name != "ability");
+            ids.for_each(|(_, item)| shift(item, map));
+        }
         _ => {}
     }
 }
 
-fn restore(value: &mut Value, base: u64) {
+/// The field of an `ObjectRef` that holds the zone-change counter.
+const COUNTER: &str = "counter";
+
+/// Stands for the zone-change counter an object has when an answer that refers to it is given: an answer names objects
+/// as they are, and a loop may make a new object of a card each cycle (CR 400.7).
+const NOW: &str = "@now";
+
+/// Whether `fields` are those of an `ObjectRef`.
+fn is_reference(fields: &serde_json::Map<String, Value>) -> bool {
+    fields.len() == 2 && fields.contains_key("id") && fields.contains_key(COUNTER)
+}
+
+fn restore(state: &GameState, value: &mut Value, base: u64) {
     match value {
         Value::String(text) => {
             if let Some(offset) = text.strip_prefix('@').and_then(|n| n.parse::<i128>().ok())
@@ -353,8 +436,22 @@ fn restore(value: &mut Value, base: u64) {
                 *value = Value::from(id);
             }
         }
-        Value::Array(items) => items.iter_mut().for_each(|item| restore(item, base)),
-        Value::Object(fields) => fields.values_mut().for_each(|item| restore(item, base)),
+        Value::Array(items) => {
+            let items = items.iter_mut();
+            items.for_each(|item| restore(state, item, base));
+        }
+        Value::Object(fields) => {
+            let fields_of = fields.values_mut();
+            fields_of.for_each(|item| restore(state, item, base));
+            if is_reference(fields) && fields[COUNTER] == NOW {
+                let id = fields["id"].as_u64().map(ObjectId);
+                let now = id.and_then(|id| state.object(id));
+                // An object that is gone leaves the word, which no answer is read from.
+                if let Some(object) = now {
+                    fields.insert(COUNTER.to_owned(), Value::from(object.counter()));
+                }
+            }
+        }
         _ => {}
     }
 }

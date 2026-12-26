@@ -16,16 +16,83 @@
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               {
-                "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Paid", "selector": [{ "Subtype": "Plains" }] }
+                  },
+                  "then": [
                     {
-                      "AddKeyword": {
-                        "Landwalk": [{ "Type": "Land" }, { "SharesSubtype": "Paid" }]
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "AddKeyword": { "Landwalk": [{ "Subtype": "Plains" }] } }],
+                        "duration": "UntilEndOfTurn"
                       }
                     }
-                  ],
-                  "duration": "UntilEndOfTurn"
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Paid", "selector": [{ "Subtype": "Island" }] }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "AddKeyword": { "Landwalk": [{ "Subtype": "Island" }] } }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Paid", "selector": [{ "Subtype": "Swamp" }] }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "AddKeyword": { "Landwalk": [{ "Subtype": "Swamp" }] } }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Paid", "selector": [{ "Subtype": "Mountain" }] }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "AddKeyword": { "Landwalk": [{ "Subtype": "Mountain" }] } }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Paid", "selector": [{ "Subtype": "Forest" }] }
+                  },
+                  "then": [
+                    {
+                      "Continuous": {
+                        "affected": { "Target": 0 },
+                        "mods": [{ "AddKeyword": { "Landwalk": [{ "Subtype": "Forest" }] } }],
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -1,4 +1,4 @@
-/** Goal: for BottomCards and Discard alike, over every count from 0 to 7 and several offered sets, exactly the offered cards of the hand are marked, a click or Enter/Space toggles a card and the sentence counts "k of N chosen", Confirm waits until exactly N are chosen and then answers with them in the order chosen, a card beyond N is refused with a spoken hint that drops nothing, and a new decision starts with nothing chosen. */
+/** Goal: for BottomCards and Discard alike, over every count from 0 to 7 and several offered sets, exactly the offered cards of the hand are marked, a click or Enter/Space toggles a card and the sentence counts "k of N chosen", Confirm waits until exactly N are chosen and then answers with them in the order chosen, a card beyond N is refused with a spoken hint that drops nothing, the number drawn over a card chooses it in the order the hand is drawn, Enter then confirms once the count is met and not before, and a new decision starts with nothing chosen. */
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, DecisionKind, ObjectId } from '@/protocol/generated'
@@ -307,6 +307,30 @@ describe.each(KINDS)('%s', (_name, kind) => {
       await user.click(card(second))
       await user.click(confirm())
       expect(answer.mock.calls).toEqual([[kind.answer([first, second])]])
+    })
+
+    it('chooses by the numbers over the cards and confirms with Enter', async () => {
+      const { container, pressed, answer, user } = renderChoice(kind, hand, 2)
+      const drawn = [
+        ...container.querySelectorAll<HTMLElement>('[data-region="hand"] button[data-highlight="legal"]'),
+      ].map((element) => [
+        Number(element.getAttribute('data-object-id')),
+        element.querySelector('[data-slot="key-hint"]')?.textContent,
+      ])
+      expect(drawn.map(([, key]) => key)).toEqual(hand.map((_, at) => String((at + 1) % 10)))
+      const [first, , third] = drawn.map(([id]) => id as ObjectId)
+      await user.keyboard('3{Enter}')
+      expect(pressed()).toEqual([third])
+      expect(answer).not.toHaveBeenCalled()
+      await user.keyboard('1{Enter}')
+      expect(answer.mock.calls).toEqual([[kind.answer([must(third), must(first)])]])
+    })
+
+    it('lets go of the last card chosen from the keyboard, so Enter confirms', async () => {
+      const { card, answer, user } = renderChoice(kind, hand, 1)
+      card(must(hand[2])).focus()
+      await user.keyboard('{Enter}{Enter}')
+      expect(answer.mock.calls).toEqual([[kind.answer([must(hand[2])])]])
     })
 
     it('answers with no cards at once when none are asked for', async () => {

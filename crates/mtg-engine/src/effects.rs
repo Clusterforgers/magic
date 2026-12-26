@@ -651,6 +651,8 @@ pub(crate) fn lasts(
         | Duration::UntilPaid(_)
         | Duration::NextUntapStep
         | Duration::UntilTurnSkipped
+        // The next rule of its source ends it (`RuleEffect::ended`).
+        | Duration::Clread17UntilExilesAnother
         // `UntilSkipped` ends with the step or combat it skips (`rmt3_skips`).
         | Duration::UntilSkipped
         | Duration::UntilSkippedThisTurn
@@ -683,6 +685,7 @@ pub(crate) fn lasts(
         }
         // Begun before this turn's end step, it carries the turn before (`began_turn`), so that end step ends it.
         Duration::R513UntilNextEndStep => !(turn.number() > began && turn.step() >= Step::End),
+        Duration::Clread23UntilEndOfNextTurn => turn.number() <= began.saturating_add(1),
         Duration::UntilEndOfCombat => turn.number() == began && turn.step() <= Step::EndCombat,
         // It applies only while its combat phase is under way (`r109_in_that_combat`) and ends with the turn.
         Duration::R109ThatCombat(_) => turn.number() == began,
@@ -1154,6 +1157,9 @@ mod tests {
         let kinds = |names: &[&str]| names.iter().map(|name| Subtype((*name).into())).collect();
         let (printed, set): (Vec<Subtype>, Vec<Subtype>) = (kinds(printed), kinds(set));
         let mut chars = Characteristics {
+            types: [CardType::Artifact, CardType::Creature]
+                .into_iter()
+                .collect(),
             subtypes: printed.clone(),
             ..Characteristics::empty()
         };

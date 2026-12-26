@@ -101,6 +101,12 @@ fn cost_item(ctx: &Ctx, item: &CostItem) -> String {
         CostItem::TapPermanents { filter, count } => {
             format!("tap {} you control", taken(ctx, count, filter))
         }
+        CostItem::Clread23TapAlike { filter, count, .. } => {
+            format!(
+                "tap {} you control that are alike",
+                taken(ctx, count, filter)
+            )
+        }
         CostItem::ExileFromGraveyard {
             filter,
             count,
@@ -417,6 +423,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
         ),
         GameRule::Combat { who, quirk } => r400_combat_words(ctx, who, quirk),
         GameRule::CantBeCountered(who) => format!("{} can't be countered", phrase::who(ctx, who)),
+        GameRule::DamageStaysOn(who) => format!(
+            "damage that would be dealt to {} can't be prevented or dealt instead to another permanent or player",
+            phrase::who(ctx, who)
+        ),
         GameRule::CantBeRegenerated(who) => {
             format!("{} can't be regenerated", phrase::who(ctx, who))
         }
@@ -554,6 +564,9 @@ fn permission_terms(ctx: &Ctx, permission: &CastPermission) -> String {
         SpendAs::AnyType => terms += ", spending mana as though it were mana of any type",
         SpendAs::ColorlessAsAnyColor => {
             terms += ", spending colorless mana as though it were mana of any color";
+        }
+        SpendAs::SnowAsAnyColor => {
+            terms += ", spending mana from snow sources as though it were mana of any color";
         }
     }
     if permission.flash {

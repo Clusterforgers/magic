@@ -2,6 +2,7 @@
 //! to target creature. You may pay {W} to end this effect." The attachment is written by the plain writer of the ability
 //! without the change, which the words of the change and of its end go around.
 
+use crate::seek::Seek as _;
 use mtg_core::card::{CardType, Subtype};
 
 use crate::ability::Ability;
@@ -35,6 +36,7 @@ pub(super) fn e15g_licid_texts(
         limit,
         by,
         from,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -66,6 +68,7 @@ pub(super) fn e15g_licid_texts(
         limit: *limit,
         by: *by,
         from: *from,
+        uncopiable: false,
         targets: targets.clone(),
         effects: vec![attach.clone()],
     };
@@ -75,7 +78,7 @@ pub(super) fn e15g_licid_texts(
     let texts: Vec<String> = write(&plain)
         .iter()
         .filter_map(|text| {
-            let (head, tail) = text.split_once(": Attach ~ to ")?;
+            let (head, tail) = text.cut_once(": Attach ~ to ")?;
             let (body, rest) = tail.split_once('.')?;
             Some(format!("{head}: {change}{body}.{end}{rest}"))
         })

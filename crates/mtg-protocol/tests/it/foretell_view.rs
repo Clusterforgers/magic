@@ -1,6 +1,7 @@
 //! Goal: a foretold card lies in exile for every seat to see that it is there, and only its owner sees which card it is: the other seats and a spectator get an object with no characteristics, the move is told to them without the card, the log never names it to them while it lies face down, and it is named to everyone the moment it is cast or leaves exile for a place the viewer sees into.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use crate::common::sides::project_events;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::decision::{Answer, PayChoice, PriorityAction};
@@ -8,7 +9,7 @@ use mtg_engine::events::ZoneCause;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameState};
-use mtg_protocol::{EventBatch, EventView, HiddenEvent, ObjectView, StateView, project_events};
+use mtg_protocol::{EventBatch, EventView, HiddenEvent, ObjectView, StateView};
 use mtg_testkit::cards::{forest, island};
 use mtg_testkit::{Driver, Scenario, foretell_fuzz_setup, ready};
 use rstest::rstest;

@@ -43,7 +43,7 @@
 645	umbra_mystic	right		
 646	merry_esquire_of_rohan	right		
 647	phial_of_galadriel	right		
-648	kitesail_larcenist	edge	the permanent keeps its other artifact types	left
+648	kitesail_larcenist	edge	the permanent keeps its other artifact types	fixed
 649	ob_nixilis_captive_kingpin	right		
 650	descendants_fury	edge	a changeling shares no creature type	fixed
 651	creative_technique	right		
@@ -57,7 +57,7 @@
 660	liliana_heretical_healer_liliana_defiant_necromancer	right		
 661	avatar_roku_firebender	right		
 662	purphoros_bronze_blooded	right		
-663	remand	edge	the replacement stays when the counter fails	left
+663	remand	edge	the replacement stays when the counter fails	fixed
 664	seance_board	right		
 665	celes_rune_knight	right		
 666	yorion_sky_nomad	right		
@@ -70,7 +70,7 @@
 673	skemfar_shadowsage	right		
 674	serpent_of_yawning_depths	right		Verified
 675	summon_good_king_mog_xii	right		
-676	sunken_palace	wrong	the mana can not be tied to an activated ability	left
+676	sunken_palace	wrong	the mana can not be tied to an activated ability	fixed
 677	olorins_searing_light	edge	players exile one after another	fixed
 678	ugins_mastery	edge	the condition is read as the ability resolves instead of as it triggers	fixed
 679	kiora_bests_the_sea_god	right		
@@ -125,7 +125,7 @@
 729	sorin_lord_of_innistrad	right		
 730	fade_from_history	right		
 731	treasure_chest	right		
-733	nemata_primeval_warden	edge	the token is made inside the replacement	left
+733	nemata_primeval_warden	edge	the token is made inside the replacement	fixed
 734	monk_gyatso	right		
 736	ravenous_tyrannosaurus	right		
 737	shredder_shadow_master	edge	the tokens enter one opponent at a time, each with a sacrifice of its own	fixed
@@ -142,7 +142,7 @@
 748	gideons_sacrifice	right		
 749	shelob_child_of_ungoliant	wrong	a Spider that has left the battlefield no longer counts as having dealt damage	fixed
 750	god_eternal_rhonas	right		
-751	verdant_command	edge	any activated ability of a planeswalker is a legal target, not only a loyalty ability	left
+751	verdant_command	edge	any activated ability of a planeswalker is a legal target, not only a loyalty ability	fixed
 752	doomsday	right		
 753	toby_beastie_befriender	right		
 754	cadric_soul_kindler	edge	haste is a copiable value of the token	fixed, Verified

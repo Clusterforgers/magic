@@ -44,6 +44,9 @@ export const POD_SLIM_ROWS_PX = { fine: 94, coarse: 110 } as const
 /** The px a pod keeps for its note (a mulligan, a loss, a boss's phases) while it shows one. */
 export const POD_NOTE_PX = 56
 
+/** The room in px from which a pod without a list has the line of names: with 10 px of its gaps and its foot it is 18 px high. */
+export const POD_NAMES_PX = 10
+
 /** From this much room for the piles and marks (px) the mana has two lines, and from the second another seat's commanders a line. */
 export const POD_ROOMY_PX = { mana: 128, commander: 72 } as const
 
@@ -79,6 +82,8 @@ export interface PodPlan {
   marks: number
   /** The cards that matter are listed under the counts of the piles. */
   list: boolean
+  /** Without room for the list, one line names the cards that can be used from the piles; the parts then stand closer. */
+  names: boolean
   /** A slim pod has a row for its mana and chips. */
   chipsRow: boolean
 }
@@ -94,12 +99,12 @@ const whole = (value: number): number => (Number.isFinite(value) ? Math.max(0, M
 export function planPod(input: PodInput): PodPlan {
   const { commander = false, coarse = false, note = false, cards = Infinity } = input
   if (input.height === null)
-    return { tier: 'full', manaLines: 2, commander, marks: 4, list: true, chipsRow: false }
+    return { tier: 'full', manaLines: 2, commander, marks: 4, list: true, names: false, chipsRow: false }
   const by = coarse ? 'coarse' : 'fine'
   const height = whole(input.height - (note ? POD_NOTE_PX + POD_GAP_PX : 0))
   if (height < (coarse ? POD_CRAMPED_COARSE_PX : POD_CRAMPED_PX - 4)) {
     const chipsRow = height >= POD_SLIM_ROWS_PX[by]
-    return { tier: 'slim', manaLines: 1, commander: false, marks: 0, list: false, chipsRow }
+    return { tier: 'slim', manaLines: 1, commander: false, marks: 0, list: false, names: false, chipsRow }
   }
   const { name, life, mana, piles } = POD_ROW
   const least = [name, life, mana, piles].reduce((sum, row) => sum + row[by] + POD_GAP_PX, -POD_GAP_PX)
@@ -116,6 +121,7 @@ export function planPod(input: PodInput): PodPlan {
     marks:
       body < line ? 0 : Math.max(1, Math.floor(Math.max(body * 0.5, body - cards * PILE_LINE_PX[by]) / line)),
     list: body >= line,
+    names: body < line && body >= POD_NAMES_PX,
     chipsRow: false,
   }
 }

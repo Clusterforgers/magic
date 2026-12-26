@@ -1,0 +1,67 @@
+{
+  "oracle_id": "d97a0e41-9dd7-4466-afb7-3d8bd6cd0eed",
+  "name": "Foreboding Steamboat",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Foreboding Steamboat",
+      "oracle_fingerprint": "a8104153aeeb27b020d33b8a07ce5ebf",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              {
+                "Choose": {
+                  "who": "EachPlayer",
+                  "from": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "Not": "Token" },
+                      { "Not": { "Subtype": "Vehicle" } },
+                      { "ControlledBy": "Chooser" }
+                    ]
+                  },
+                  "count": { "min": 2, "max": 2 },
+                  "as": "card"
+                }
+              },
+              { "Exile": { "what": { "Bound": "card" }, "duration": "WhileSourceOnBattlefield" } }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "effects": [
+              {
+                "Choose": {
+                  "from": { "Each": [{ "In": "Exile" }, { "ExiledWith": "This" }] },
+                  "as": "exiled"
+                }
+              },
+              { "Move": { "what": { "Bound": "exiled" }, "to": "Graveyard", "as": "put" } },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "put" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    { "CreateToken": { "token": { "Named": "clue" } } },
+                    { "Performed": { "action": "Investigated" } }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        { "Keyword": { "Crew": 2 } }
+      ]
+    }
+  ]
+}

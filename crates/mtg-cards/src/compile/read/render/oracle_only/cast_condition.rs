@@ -4,6 +4,7 @@
 use super::super::variants;
 use crate::ability::Ability;
 use crate::refs::{Pred, Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::Condition;
 
 /// "your hand" and "your graveyard" for the zones a card is cast from.
@@ -47,7 +48,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     }
     let said: Vec<String> = variants(&plain)
         .iter()
-        .filter_map(|text| text.split_once(", "))
+        .filter_map(|text| text.cut_once(", "))
         .map(|(event, rest)| format!("{event}, if you cast it from {words}, {rest}"))
         .collect();
     texts.extend(said);

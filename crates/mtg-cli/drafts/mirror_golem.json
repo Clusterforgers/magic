@@ -11,16 +11,7 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "targets": [{ "what": { "Object": [{ "In": "Graveyard" }] } }],
-            "effects": [
-              {
-                "May": {
-                  "effects": [
-                    { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
-                    { "Remember": { "what": { "Bound": "exiled" }, "slot": "imprinted" } }
-                  ]
-                }
-              }
-            ]
+            "effects": [{ "May": { "effects": [{ "Exile": { "what": { "Target": 0 } } }] } }]
           }
         },
         {
@@ -30,20 +21,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Creature" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Creature" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -58,20 +36,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Land" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Land" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -86,20 +51,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Enchantment" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Enchantment" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -114,20 +66,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Artifact" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Artifact" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -142,20 +81,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Instant" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Instant" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -170,20 +96,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Sorcery" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Sorcery" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -198,20 +111,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Planeswalker" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Planeswalker" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -226,20 +126,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Kindred" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Kindred" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1
@@ -254,20 +141,7 @@
             "condition": {
               "Compare": {
                 "left": {
-                  "Count": [
-                    { "Is": { "Remembered": { "on": "This", "slot": "imprinted" } } },
-                    {
-                      "AnyOf": [
-                        { "In": "Battlefield" },
-                        { "In": "Hand" },
-                        { "In": "Library" },
-                        { "In": "Graveyard" },
-                        { "In": "Exile" },
-                        { "In": "Stack" }
-                      ]
-                    },
-                    { "Type": "Battle" }
-                  ]
+                  "Count": [{ "ExiledWith": "This" }, { "Type": "Battle" }, { "In": "Exile" }]
                 },
                 "op": "Ge",
                 "right": 1

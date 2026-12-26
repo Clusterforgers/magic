@@ -1,5 +1,6 @@
 /** The two piles of a scry: the cards that stay on top and the cards that go to the bottom, each first-on-top, and the moves between them. */
 import type { ObjectId } from '@/protocol/generated'
+import { lookKeys } from './lookText'
 
 /** Where the cards lie once the scry is answered; each list has the card nearest the top of the library first. */
 export interface Piles {
@@ -67,14 +68,6 @@ export function isStart(piles: Piles, looked: readonly ObjectId[]): boolean {
   )
 }
 
-/** The sentence under the piles: "Top of your library: A, then B. Bottom: C." */
-export function scryPreview(top: readonly string[], bottom: readonly string[]): string {
-  const list = (names: readonly string[]): string => (names.length === 0 ? 'none' : names.join(', then '))
-  return `Top of your library: ${list(top)}. Bottom, top to bottom: ${list(bottom)}.`
-}
-
 /** The keys of the scry for a screen reader; `count` cards are numbered in the order looked at. */
-export function scryKeys(count: number): string {
-  const range = count <= 1 ? '1' : count <= 9 ? `1 to ${count}` : '1 to 9, or 0'
-  return `Press ${range} to send that card to the other pile. Alt with the arrow keys moves the focused card within its pile. Cards can also be dragged between the piles and into order.`
-}
+export const scryKeys = (count: number): string =>
+  `${lookKeys(count)} Alt with the arrow keys moves the focused card within its pile.`

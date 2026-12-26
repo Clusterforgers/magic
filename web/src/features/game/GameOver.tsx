@@ -1,7 +1,16 @@
 import { Link } from '@tanstack/react-router'
-import { BotIcon, EyeIcon, FlagIcon, HandshakeIcon, PlusIcon, SwordsIcon, TrophyIcon } from 'lucide-react'
+import {
+  BotIcon,
+  EyeIcon,
+  FlagIcon,
+  HandshakeIcon,
+  HistoryIcon,
+  PlusIcon,
+  SwordsIcon,
+  TrophyIcon,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFitWindow } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
@@ -9,13 +18,20 @@ import { Pill } from '@/components/Pill'
 import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
+import { saveLastTable } from '@/features/again/lastTable'
+import { TableAgain } from '@/features/again/TableAgain'
+import { WatchNext } from '@/features/again/WatchNext'
+import { peopleBeside } from '@/features/again/words'
 import { PlayAgain } from '@/features/quickplay/PlayAgain'
 import { loadSetup } from '@/features/quickplay/quickPlay'
 import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
 import { formatTurnTime, turnTimeText } from '@/lib/turnTime'
 import { teamName, winningSeats } from '@/lib/teams'
 import { cn } from '@/lib/utils'
+import { api as sharedApi } from '@/net/api'
+import type { Api } from '@/net/api'
 import { useGame, usePlay } from './gameContext'
+import { playedSeat } from '@/play/store'
 import { describeResult, endKind, seatOutcomes } from './outcome'
 import type { EndKind } from './outcome'
 import { SeatFace } from './SeatFace'
@@ -25,6 +41,10 @@ import { WinBurst, WinnerBanner } from './WinBurst'
 // The awards load after the result is drawn, so the game's own code does not carry them.
 const EndAwards = lazy(() =>
   import('@/features/stats/EndAwards').then((module) => ({ default: module.EndAwards })),
+)
+
+const EndMoments = lazy(() =>
+  import('@/features/replay/EndMoments').then((module) => ({ default: module.EndMoments })),
 )
 
 /** The picture of each ending: a trophy for a win, crossed swords for a loss, a handshake, a flag for a concession. */
@@ -45,23 +65,56 @@ const EYEBROW: Record<EndKind, string> = {
 
 /**
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
- * played it, and the ways on (the same quick game again, another one, a new game, the Play page and, for an account, My
- * games and Stats). `onReview` adds a button that closes the result for a look at the final table and log (see
+ * played it, its best moments in the replay, and the ways on: the same quick game again, the same table again after a
+ * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page. The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
-export function GameOver({ onReview }: { onReview?: () => void }) {
+export function GameOver({
+  onReview,
+  api = sharedApi,
+  token,
+  watch = false,
+}: {
+  onReview?: () => void
+  /** The client that opens the table again. */
+  api?: Pick<Api, 'nextGame' | 'nextToWatch' | 'playAgain'>
+  /** The token of this page's seat; left out for a seat of the signed-in session. */
+  token?: string
+  /** The page watched the game and holds no seat. */
+  watch?: boolean
+}) {
   useFitWindow()
   const { game, lookup } = useGame()
   const { result, seat, view } = usePlay(
-    useShallow((state) => ({ result: state.result, seat: state.seat, view: state.view })),
+    useShallow((state) => ({ result: state.result, seat: playedSeat(state), view: state.view })),
   )
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const { play, dialog } = useQuickPlay()
   // A quick game against bots of this tab is played again in one press; any other game offers the dialog.
-  const [setup] = useState(() => loadSetup(game))
+  const [setup] = useState(() => {
+    const quick = loadSetup(game)
+    return quick?.choice.against === 'bots' ? quick : null
+  })
+  // The friends' next game is what a watcher came for: the quick game gives way to it.
+  const [friends, setFriends] = useState(false)
+  const found = useCallback(() => setFriends(true), [])
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
+  // A table with others meets again. A tournament says who plays whom next, and a watcher sat at no table.
+  const meets =
+    lookup.game?.from === undefined &&
+    setup === null &&
+    seat !== null &&
+    !watch &&
+    lookup.game?.tournament_match !== true
+  // A game played on from a replay goes back to its moment, for another try.
+  const from = lookup.game?.from
+  const others = peopleBeside(lookup.game?.seats ?? [], seat)
+  const company = others.join('\n')
+  useEffect(() => {
+    if (meets && company !== '') saveLastTable({ game, token, others: company.split('\n'), at: Date.now() })
+  }, [meets, company, game, token])
 
   if (result === null) return null
   const name = (who: number): string => seatName(lookup, who)
@@ -82,7 +135,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
       <section
         aria-labelledby="over-title"
         data-end={kind}
-        className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6"
+        className="flex min-h-0 flex-1 flex-col gap-4 sm:[@media(min-height:760px)]:gap-6"
       >
         {winner === null || won ? null : <WinnerBanner name={winner} />}
         {/* The words sit above the burst, so a piece flies behind the headline, never over it. */}
@@ -116,7 +169,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             {seats.map((entry) => (
               <li
                 key={entry.seat}
-                className="grid gap-0 px-4 pt-1 pb-2 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
+                className="grid gap-0 px-4 pb-1 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <SeatFace seat={entry.seat} />
@@ -125,7 +178,7 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
                   {entry.you ? <Pill>you</Pill> : null}
                   {entry.team === null ? null : <TeamBadge team={entry.team} />}
                 </span>
-                <span className="text-left sm:text-right">
+                <span className="-mt-1 text-left sm:mt-0 sm:text-right">
                   <span className={cn(entry.status === 'Winner' && 'font-medium text-success')}>
                     {entry.status}
                   </span>
@@ -136,66 +189,86 @@ export function GameOver({ onReview }: { onReview?: () => void }) {
             ))}
           </ul>
         )}
-        {signedIn && seat !== null ? (
+        {seat !== null && !watch && from === undefined ? (
           // The room of the awards stands from the start: they arrive a moment later and nothing moves.
           <div data-slot="end-awards" className="h-19 shrink-0 sm:h-15">
             <Suspense fallback={null}>
-              <EndAwards game={game} nameOf={name} />
+              <EndAwards game={game} nameOf={name} token={signedIn ? undefined : token} />
             </Suspense>
           </div>
         ) : null}
-        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-          {setup === null ? null : <PlayAgain setup={setup} />}
-          <Button
-            size="lg"
-            variant={setup === null ? 'default' : 'outline'}
-            aria-haspopup="dialog"
-            className="col-span-2 sm:col-auto"
-            onClick={(event) => play(null, event.currentTarget)}
-          >
-            <BotIcon aria-hidden="true" />
-            Quick game
-          </Button>
-          <Link
-            to="/new"
-            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'col-span-2 sm:col-auto')}
-          >
-            <PlusIcon aria-hidden="true" />
-            Create another game
-          </Link>
-          {onReview === undefined || view === null ? null : (
-            <Button
-              size="lg"
-              variant="outline"
-              data-slot="review-open"
-              className="col-span-2 sm:col-auto"
-              onClick={onReview}
+        {signedIn ? (
+          <div data-slot="end-moments" className="h-11 shrink-0">
+            <Suspense fallback={null}>
+              <EndMoments game={game} teams={teams} nameOf={name} />
+            </Suspense>
+          </div>
+        ) : null}
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
+          {watch && signedIn ? (
+            <WatchNext
+              api={api}
+              game={game}
+              players={peopleBeside(lookup.game?.seats ?? [], null)}
+              onFound={found}
+            />
+          ) : null}
+          {from !== undefined && !watch ? (
+            <Link
+              to="/replay/$gameId"
+              params={{ gameId: from.game }}
+              search={{ step: from.step + 1 }}
+              data-slot="try-again"
+              className={cn(buttonVariants({ size: 'lg' }), 'max-sm:w-full')}
             >
-              <EyeIcon aria-hidden="true" />
-              Look at the table and log
-            </Button>
-          )}
-          <Link
-            to="/replay/$gameId"
-            params={{ gameId: game }}
-            data-slot="replay-open"
-            className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}
-          >
-            Watch the replay
-          </Link>
-          <Link to="/" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-            Back to Play
-          </Link>
-          {signedIn ? (
+              <HistoryIcon aria-hidden="true" />
+              Back to that turn
+            </Link>
+          ) : meets ? (
+            <TableAgain api={api} finished={{ game, token }} others={others} />
+          ) : setup === null ? (
             <>
-              <Link to="/games" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-                My games
-              </Link>
-              <Link to="/stats" className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
-                Stats
+              <Button
+                size="lg"
+                variant={friends ? 'outline' : 'default'}
+                aria-haspopup="dialog"
+                className="max-sm:w-full"
+                onClick={(event) => play(null, event.currentTarget)}
+              >
+                <BotIcon aria-hidden="true" />
+                Quick game
+              </Button>
+              <Link
+                to="/new"
+                className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'max-sm:w-full')}
+              >
+                <PlusIcon aria-hidden="true" />
+                Create another game
               </Link>
             </>
-          ) : null}
+          ) : (
+            <PlayAgain setup={setup} onChoose={(from) => play(null, from)} />
+          )}
+          {/* The looks back stand under the ways to the next game; the pages of the bar above are not said again. */}
+          <div className="flex basis-full flex-wrap gap-2 sm:gap-3">
+            {onReview === undefined || view === null ? null : (
+              <Button variant="outline" data-slot="review-open" className="max-sm:w-full" onClick={onReview}>
+                <EyeIcon aria-hidden="true" />
+                Look at the table and log
+              </Button>
+            )}
+            <Link
+              to="/replay/$gameId"
+              params={{ gameId: game }}
+              data-slot="replay-open"
+              className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}
+            >
+              Watch the replay
+            </Link>
+            <Link to="/" className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}>
+              Back to Play
+            </Link>
+          </div>
         </div>
       </section>
       {dialog}

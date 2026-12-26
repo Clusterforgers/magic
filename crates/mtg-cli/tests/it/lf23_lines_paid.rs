@@ -416,7 +416,7 @@ async fn two_gapped_lines_go_out_as_two_cached_requests_and_come_back_as_one_car
     .await;
     let summary = result.unwrap();
     let sent = mock.messages();
-    // Two lines, then two repair rounds of the mismatching card, both lines each time.
+    // Two lines, then two repair rounds of the refused card, both lines each time.
     assert_eq!(sent.len(), 6, "{summary}");
     assert_eq!(sent[0]["system"][0]["cache_control"]["type"], "ephemeral");
     assert!(
@@ -436,7 +436,7 @@ async fn two_gapped_lines_go_out_as_two_cached_requests_and_come_back_as_one_car
     assert!(saved.contains("\"Activated\""), "the two parts are merged");
     let summary_tsv = fs::read_to_string(env.out().join("summary.tsv")).unwrap();
     assert!(
-        summary_tsv.contains("Test Wyvern 01\tmismatch\t\t6\t"),
+        summary_tsv.contains("Test Wyvern 01\tinvalid\t\t6\t"),
         "{summary_tsv}"
     );
     let labels = ledger_labels(&env);

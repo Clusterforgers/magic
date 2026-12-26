@@ -46,14 +46,7 @@
                 "DelayedTrigger": {
                   "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
                   "this_turn": true,
-                  "effects": [
-                    {
-                      "Sacrifice": {
-                        "who": { "ControllerOf": { "Target": 0 } },
-                        "filter": [{ "Is": { "Target": 0 } }]
-                      }
-                    }
-                  ]
+                  "effects": [{ "Sacrifice": { "filter": [{ "Is": { "Target": 0 } }] } }]
                 }
               }
             ]

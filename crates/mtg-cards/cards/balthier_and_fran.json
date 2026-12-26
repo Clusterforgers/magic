@@ -1,7 +1,7 @@
 {
   "oracle_id": "570cb560-c246-4652-b230-ab34f966c78a",
   "name": "Balthier and Fran",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Balthier and Fran",
@@ -19,9 +19,25 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 67, "end": 265 }
+          "Triggered": {
+            "when": {
+              "Attacks": {
+                "what": [
+                  { "Subtype": "Vehicle" },
+                  {
+                    "Test": {
+                      "left": { "CountOf": { "of": "This", "filter": [{ "Crewed": "Candidate" }] } },
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  }
+                ]
+              }
+            },
+            "if": "FirstCombat",
+            "effects": [
+              { "Pay": { "cost": "{1}{R}{G}", "paid": [{ "AddPhase": { "phases": ["Combat"] } }] } }
+            ]
           }
         }
       ]

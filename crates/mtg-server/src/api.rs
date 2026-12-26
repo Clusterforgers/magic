@@ -9,7 +9,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use mtg_core::house::{HouseRuleError, HouseRules};
 use mtg_core::ids::PlayerId;
-use mtg_protocol::rest::{GameInfo, GameSeat};
+use mtg_protocol::rest::{GameInfo, GameOrigin, GameSeat, ReplayHead};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -20,7 +20,9 @@ use crate::game_pool::PoolHealth;
 use crate::origin::origin_allowed;
 use crate::recipe::FormatKind;
 use crate::records::Visibility;
-use crate::registry::{ChosenDeck, CreateError, GameOptions};
+use crate::registry::{
+    ChosenDeck, CreateError, GameOptions, ReplayBody, ReplayRefusal, ReplayView,
+};
 use crate::server::AppState;
 
 /// Largest request body, in bytes.
@@ -379,6 +381,12 @@ pub(crate) async fn game(
         house_rules: Some(game.house_rules).filter(|rules| !rules.is_empty()),
         delve: game.delve,
         tournament_match,
+        host: game.origin.map(|origin| origin.host),
+        from: game.origin.map(|origin| GameOrigin {
+            game: origin.game.to_string(),
+            step: origin.step,
+            turn: origin.turn,
+        }),
     }))
 }
 
@@ -635,32 +643,58 @@ pub(crate) fn is_unsafe_in_names(c: char) -> bool {
 /// The query of `GET /api/games/{id}/replay`.
 #[derive(Debug, Deserialize)]
 pub(crate) struct ReplayQuery {
-    /// The seat whose view the steps show; the asker's own, else the first, when absent.
-    seat: Option<usize>,
+    /// The seat whose view the steps show, or `table` for the table without hands; the asker's own seat, else the first,
+    /// when absent.
+    seat: Option<String>,
     /// The page of steps, the first when absent.
     page: Option<usize>,
 }
 
 /// `GET /api/games/{id}/replay?seat=N&page=P`: a page of a finished recorded game step by step as seat N knew it, for
 /// any signed-in account (a finished game hides nothing). A bad id is 404 whoever asks; then no session is 401; then a
-/// seat or page that is not a number is 400; then an unknown game, one that has not ended and a seat or page it does
-/// not have look alike (404).
+/// seat or page that is not a number is 400; then an unknown game, one that has not ended or has no replay, and a seat
+/// or page it does not have look alike (404).
 pub(crate) async fn replay(
     State(app): State<AppState>,
     path: Result<Path<String>, PathRejection>,
     query: Result<Query<ReplayQuery>, QueryRejection>,
     headers: HeaderMap,
-) -> Result<Json<crate::registry::ReplayBody>, ApiError> {
-    let Path(id) = path.map_err(|_| ApiError::not_found())?;
-    let id: GameId = id.parse().map_err(|_| ApiError::not_found())?;
+) -> Result<Json<ReplayBody>, ApiError> {
+    let id = game_of(path)?;
     let user = app.auth().require_user(&headers).await?;
-    let Query(query) = query.map_err(|_| ApiError::invalid("seat and page are numbers"))?;
-    let replay = app
-        .registry()
-        .replay(id, Some(user.id), query.seat, query.page.unwrap_or(0));
-    match replay.await {
-        Ok(replay) => Ok(Json(replay)),
-        Err(crate::registry::ReplayRefusal::NotFound) => Err(ApiError::not_found()),
-        Err(crate::registry::ReplayRefusal::Failed) => Err(ApiError::internal()),
+    let bad = || ApiError::invalid("seat and page are numbers");
+    let Query(query) = query.map_err(|_| bad())?;
+    let view = match query.seat.as_deref() {
+        None => ReplayView::Own,
+        Some("table") => ReplayView::Table,
+        Some(seat) => ReplayView::Seat(seat.parse().map_err(|_| bad())?),
+    };
+    let page = query.page.unwrap_or(0);
+    let replay = app.registry().replay(id, Some(user.id), view, page);
+    replay.await.map(Json).map_err(|refusal| refused(&refusal))
+}
+
+/// `GET /api/games/{id}/replay/head`: what the replay holds, for whoever may read it; refused as a page of it is.
+pub(crate) async fn replay_head(
+    State(app): State<AppState>,
+    path: Result<Path<String>, PathRejection>,
+    headers: HeaderMap,
+) -> Result<Json<ReplayHead>, ApiError> {
+    let id = game_of(path)?;
+    let user = app.auth().require_user(&headers).await?;
+    let head = app.registry().replay_head(id, Some(user.id));
+    head.await.map(Json).map_err(|refusal| refused(&refusal))
+}
+
+/// The game a path names; a malformed id is no game.
+fn game_of(path: Result<Path<String>, PathRejection>) -> Result<GameId, ApiError> {
+    let Path(id) = path.map_err(|_| ApiError::not_found())?;
+    id.parse().map_err(|_| ApiError::not_found())
+}
+
+fn refused(refusal: &ReplayRefusal) -> ApiError {
+    match refusal {
+        ReplayRefusal::NotFound => ApiError::not_found(),
+        ReplayRefusal::Failed => ApiError::internal(),
     }
 }

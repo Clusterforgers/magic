@@ -3,7 +3,7 @@
 //! (`/api/decks`), of the fix-mark endpoints (`/api/fix-marks`), of the read endpoints
 //! (`/api/reads`), of the precon endpoints
 //! (`/api/precons`), of the game browser (`/api/lobbies`, joining) and of tournaments
-//! (`/api/tournaments`), of Delves (`/api/delves`) of the player statistics (`/api/stats`) and of the admin's games (`/api/admin/games`), with TypeScript bindings.
+//! (`/api/tournaments`), of Delves (`/api/delves`) of the player statistics (`/api/stats`) and of the admin's games (`/api/admin/games`) and of players' feedback (`/api/feedback`), with TypeScript bindings.
 //!
 //! These are the REST types the web takes from the generated bindings. The body of
 //! `POST /api/games` is still written by hand on both sides.
@@ -17,6 +17,7 @@ mod deck_groups;
 mod decks;
 mod delves;
 mod favourites;
+mod feedback;
 mod fix_marks;
 mod lobbies;
 mod precons;
@@ -27,10 +28,12 @@ mod tournaments;
 
 use std::fmt;
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::state::GameResult;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+
+use crate::chat::ChatPerson;
 
 pub use admin_games::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody, MAX_END_REASON_CHARS};
 pub use bulk_reads::{
@@ -68,13 +71,24 @@ pub use delves::{
     DelveLeaderboard, DelveList, DelveOptionView, DelveSummary, DelveView,
 };
 pub use favourites::FavouritePrecons;
+pub use feedback::{
+    AccountCardMarks, AccountCardMarksList, AdminFeedback, AdminFeedbackList, AdminPlan,
+    AdminPlanList, FEEDBACK_PAGE_ROWS, FeedbackBody, FeedbackContext, FeedbackCounts,
+    FeedbackErrorCode, FeedbackKind, FeedbackMark, FeedbackPage, FeedbackReview, FeedbackState,
+    MAX_FEEDBACK_CHARS, MAX_FEEDBACK_OPEN, MAX_FEEDBACK_OPEN_PER_USER, MAX_FEEDBACK_PER_DAY,
+    MAX_FEEDBACK_REASON_CHARS, MAX_FEEDBACK_TITLE_CHARS, MAX_FEEDBACK_VERSION_CHARS,
+    MIN_FEEDBACK_TITLE_CHARS, MyFeedback, MyFeedbackList, NotNowBody, PlanDoneBody,
+    PlanFeedbackBody, PlannedFeedback, PlannedFeedbackList,
+};
 pub use fix_marks::{
-    FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_USER, MAX_FIX_NOTE_CHARS,
+    FixMarkBody, FixMarkList, FixMarkView, MAX_FIX_MARKS_PER_DAY, MAX_FIX_MARKS_PER_USER,
+    MAX_FIX_NOTE_CHARS,
 };
 pub use lobbies::{
-    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, HostInvite, HostInvites,
-    JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame, LobbyList,
-    SeatTeamBody, TeamsBody, Visibility, VisibilityBody,
+    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameOrigin, GameSeat, HostInvite,
+    HostInvites, JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame,
+    LobbyList, NextGame, NextGameBody, PlayOnOffer, PlayOnRequest, PlayOnSeat, SeatTeamBody,
+    StartedBody, TeamsBody, Visibility, VisibilityBody,
 };
 pub use precons::{
     PRECON_DECK_PREFIX, PreconBoard, PreconCardView, PreconErrorCode, PreconList, PreconListItem,
@@ -82,14 +96,15 @@ pub use precons::{
 };
 pub use prefs::{
     HAND_GROUPS, HandGroup, HandSort, HandSortBy, MAX_AUTO_YIELDS, MAX_DEFAULT_STOPS, UserPrefs,
-    default_stops,
+    WatchingSetting, default_stops,
 };
 pub use reads::{CardDraft, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict};
 pub use stats::{
-    BetweenSide, GameStats, MAX_STATS_CARDS, MAX_STATS_DECKS, MAX_STATS_GAMES, PlayerStats,
-    RecordKey, SeatAgainst, SeatStats, StatFigure, StatKey, StatsBetween, StatsCard,
-    StatsCardCount, StatsCardDamage, StatsCircle, StatsDeck, StatsGame, StatsGames, StatsPlayer,
-    StatsRecord, StatsRival, StatsSharing, StatsStyle, StatsTable, StyleKey, StyleValue,
+    BestMoment, BestMoments, BetweenSide, CircleStats, GameStats, MAX_STATS_CARDS, MAX_STATS_DECKS,
+    MAX_STATS_GAMES, PlayerStats, RecordKey, SeatAgainst, SeatStats, StatFigure, StatKey,
+    StatsBetween, StatsCard, StatsCardCount, StatsCardDamage, StatsCircle, StatsDeck, StatsGame,
+    StatsGames, StatsPlayer, StatsRecord, StatsRival, StatsSharing, StatsStyle, StatsTable,
+    StyleKey, StyleValue,
 };
 pub use tournaments::{
     CreateTournament, EntrantView, JoinTournament, MAX_ENTRANTS, MAX_SWISS_ROUNDS,
@@ -381,6 +396,14 @@ pub struct MyGame {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub deck: Option<String>,
+    /// Whether the game ended and can be watched again; left out while not.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub replay: bool,
+    /// The replay the game was played on from; left out for any other game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub from: Option<GameOrigin>,
 }
 
 /// The answer of `GET /api/me/games`: the user's games, newest first, at most 100.
@@ -388,6 +411,129 @@ pub struct MyGame {
 pub struct MyGames {
     /// The games.
     pub games: Vec<MyGame>,
+}
+
+/// The answer of `GET /api/games/{id}/replay/head`: what a replay holds, before any of its steps is loaded.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayHead {
+    /// The seat the asking account held; null when it held none.
+    pub seat: Option<PlayerId>,
+    /// Every seat's name, in seat order.
+    pub names: Vec<String>,
+    /// How the game ended.
+    pub result: Option<GameResult>,
+    /// How many steps the replay has; a step has the same number for every viewer.
+    pub total: u32,
+    /// Where each turn begins, in order.
+    pub turns: Vec<ReplayTurn>,
+    /// Each seat's life where it changed, in seat order; the first entry of a seat is its life at the start.
+    pub life: Vec<Vec<ReplayLife>>,
+    /// The stretches worth seeing again, in order.
+    pub moments: Vec<ReplayMoment>,
+    /// What people showed the table while they played, in order; left out while nobody did.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ReplayReaction>>", optional)]
+    pub reactions: Vec<ReplayReaction>,
+    /// Where the steps come from.
+    pub source: ReplaySource,
+    /// Why the replay stops before the game's end; null when it is whole.
+    pub cut_short: Option<String>,
+}
+
+/// An emoji somebody showed the table of a game, where the replay shows it again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayReaction {
+    /// The step the table stood at.
+    pub step: u32,
+    /// The emoji.
+    pub emoji: String,
+    /// Who showed it.
+    pub by: ChatPerson,
+    /// The object on the stack it was about.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub about: Option<ObjectId>,
+}
+
+/// The start of a turn in a replay.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayTurn {
+    /// The number of the turn.
+    pub turn: u32,
+    /// Whose turn it is.
+    pub seat: PlayerId,
+    /// The step it begins at.
+    pub step: u32,
+}
+
+/// A seat's life from a step on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayLife {
+    /// The step it stands from.
+    pub step: u32,
+    /// The life.
+    pub life: i32,
+}
+
+/// Where the steps of a replay come from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum ReplaySource {
+    /// They were stored as the game ended, or later under the very cards it was played with.
+    Recorded,
+    /// They were folded later, under the cards of that day.
+    Rebuilt,
+}
+
+/// A stretch of a replay worth seeing again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayMoment {
+    /// What it was.
+    pub kind: MomentKind,
+    /// The step it begins at.
+    pub from: u32,
+    /// The step it ends at.
+    pub to: u32,
+    /// Whose moment it is.
+    pub seat: PlayerId,
+    /// The seat it happened to, when it was one other seat.
+    pub against: Option<PlayerId>,
+    /// How much: damage, life, cards, permanents or mana, as the kind says.
+    pub amount: Option<u32>,
+    /// The card that did it, by name.
+    pub card: Option<String>,
+    /// The card it happened to, by name: the spell countered or the permanent taken.
+    pub on: Option<String>,
+    /// How much it is worth seeing, 0 to 100.
+    pub weight: u32,
+}
+
+/// What a moment of a replay was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub enum MomentKind {
+    /// The end of the game.
+    End,
+    /// A player was put out of the game.
+    Knockout,
+    /// Damage dealt at once, the most of the game.
+    BigHit,
+    /// Many permanents left the battlefield at once.
+    BoardWipe,
+    /// A player came back from little life.
+    Comeback,
+    /// A player was one hit from losing and lived.
+    CloseCall,
+    /// A turn of many spells.
+    SpellStorm,
+    /// Many creatures entered at once.
+    Swarm,
+    /// Many cards were drawn at once.
+    BigDraw,
+    /// A spell that mattered was countered.
+    Denied,
+    /// A permanent of another player was taken.
+    Theft,
+    /// A commander entered for the first time.
+    Commander,
 }
 
 /// The answer of `GET /api/games/{id}/replay?seat=N&page=P`: one page of a finished game step by step, as one seat knew it.

@@ -599,3 +599,34 @@
     font-family: var(--font-display);
   }
 }
+
+/* A reaction shown to the table for a moment (`features/chat/air`): a small disc ringed in its sender's colour. */
+.talk-reaction {
+  position: absolute;
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid oklch(0.7 0.13 var(--seat-hue, 80));
+  border-radius: 9999px;
+  background: var(--popover);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* A watcher has no name on the table: the reaction says it. */
+.talk-reaction[data-by] {
+  width: 108px;
+  justify-content: flex-start;
+  gap: 4px;
+  padding-inline: 4px;
+}
+.talk-reaction[data-by]::after {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  content: attr(data-by);
+  font-size: 12px;
+  line-height: 16px;
+}

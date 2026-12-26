@@ -97,16 +97,18 @@ describe('one defender', () => {
     expect(card(a)).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it.each([
-    ['Enter', '{Enter}'],
-    ['Space', ' '],
-  ])('toggles a creature with %s', async (_key, keys) => {
-    const { card, user, marks } = attack(optionsOf(spec))
+  it('takes a creature back with Enter, and attacks with it on a second Space', async () => {
+    const { card, user, marks, answer } = attack(optionsOf(spec))
     act(() => card(a).focus())
-    await user.keyboard(keys)
+    await user.keyboard('{Enter}')
     expect(marks().get(a)).toBe('selected')
-    await user.keyboard(keys)
+    await user.keyboard('{Enter}')
     expect(marks().get(a)).toBe('legal')
+    await user.keyboard(' ')
+    expect(marks().get(a)).toBe('selected')
+    expect(answer).not.toHaveBeenCalled()
+    await user.keyboard(' ')
+    expect(answer).toHaveBeenCalledTimes(1)
   })
 
   it('ignores a dimmed creature', async () => {

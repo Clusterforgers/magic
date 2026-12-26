@@ -1,12 +1,13 @@
 //! Controlling another player (CR 722): Mindslaver's "You control target player during that player's next turn" and
-//! Opposition Agent's "You control your opponents while they're searching their libraries".
+//! Opposition Agent's "You control your opponents while they're searching their libraries", or while one spell resolves
+//! (Word of Command).
 //!
 //! A control is a fact of the state: `PlayerControlGained` schedules it, the turn of the controlled player that begins
 //! next starts it, and the turn after that ends it, so a replay rebuilds it from the log alone. The engine asks every
 //! decision of the controlled player as before; [`answerer`] names who answers it, and the engine shows the decision to
 //! that player (`Engine::decision`). The controller sees what the controlled player sees (CR 722.3, `sees_as`).
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
 use crate::decision::{Decision, DecisionKind};
@@ -28,6 +29,9 @@ pub struct PlayerControl {
     /// It lasts the player's next combat phase only: it begins with that phase and ends as it ends.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub combat: bool,
+    /// It lasts while this spell or ability resolves, this turn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub while_resolving: Option<ObjectId>,
 }
 
 impl GameState {
@@ -46,6 +50,9 @@ impl GameState {
                 control.player == player
                     && control.turn == Some(self.turn.number)
                     && self.is_alive(control.by)
+                    && control.while_resolving.is_none_or(|spell| {
+                        self.resolving().is_some_and(|now| now.object() == spell)
+                    })
             })
             .map_or(player, |control| control.by)
     }
@@ -98,17 +105,18 @@ fn searching_own_library(state: &GameState, decision: &Decision) -> bool {
 /// Schedules the control (`PlayerControlGained`).
 pub(crate) fn gain(
     state: &mut GameState,
-    player: PlayerId,
-    by: PlayerId,
+    (player, by): (PlayerId, PlayerId),
     extra_turn: bool,
     combat: bool,
+    while_resolving: Option<ObjectId>,
 ) {
     state.player_controls.push(PlayerControl {
         player,
         by,
         extra_turn,
-        turn: None,
+        turn: while_resolving.map(|_| state.turn.number),
         combat,
+        while_resolving,
     });
 }
 
@@ -189,7 +197,7 @@ mod tests {
     fn a_control_waits_for_the_players_next_turn_and_ends_after_it() {
         let mut game = game();
         game.turn.number = 4;
-        gain(&mut game, B, A, false, false);
+        gain(&mut game, (B, A), false, false, None);
         assert_eq!(game.player_controller(B), B);
         turn_began(&mut game, 5, C);
         assert_eq!(game.player_controller(B), B);
@@ -207,8 +215,8 @@ mod tests {
     #[test]
     fn the_latest_control_wins_and_an_extra_turn_follows() {
         let mut game = game();
-        gain(&mut game, B, A, false, false);
-        gain(&mut game, B, C, true, false);
+        gain(&mut game, (B, A), false, false, None);
+        gain(&mut game, (B, C), true, false, None);
         game.turn.number = 2;
         turn_began(&mut game, 2, B);
         assert_eq!(game.player_controller(B), C);
@@ -227,7 +235,7 @@ mod tests {
         #[case] controlled: bool,
     ) {
         let mut game = game();
-        gain(&mut game, B, A, false, true);
+        gain(&mut game, (B, A), false, true, None);
         game.turn.number = 3;
         game.turn.active = active;
         turn_began(&mut game, 3, active);
@@ -241,7 +249,7 @@ mod tests {
     #[test]
     fn r6701_a_combat_control_waits_past_a_turn_without_combat() {
         let mut game = game();
-        gain(&mut game, B, A, false, true);
+        gain(&mut game, (B, A), false, true, None);
         game.turn.number = 3;
         game.turn.active = B;
         turn_began(&mut game, 3, B);

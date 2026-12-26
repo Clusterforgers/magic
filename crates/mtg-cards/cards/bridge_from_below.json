@@ -51,6 +51,13 @@
                 "to": "Graveyard"
               }
             },
+            "if": {
+              "Compare": {
+                "left": { "Count": ["This", { "In": "Graveyard" }] },
+                "op": "Ge",
+                "right": 1
+              }
+            },
             "from": "Graveyard",
             "effects": [{ "Exile": { "what": "This" } }]
           }

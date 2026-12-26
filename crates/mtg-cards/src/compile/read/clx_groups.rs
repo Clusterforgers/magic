@@ -58,6 +58,10 @@ fn is_permanent(item: &Value) -> bool {
 
 /// The adjective of a quality.
 fn adjectives(item: &Value) -> Vec<String> {
+    let worded = super::czc_words::adjectives(item);
+    if !worded.is_empty() {
+        return worded;
+    }
     if let Some(word) = item.as_str() {
         return match word {
             "Other" => vec!["other".into()],
@@ -136,9 +140,24 @@ impl Script<'_> {
         many: bool,
         place: &Place,
     ) -> Vec<(Place, Vec<String>)> {
+        let mut found = self.by_qualities(sel, many, place);
+        for (on, nouns) in self.worded_group(sel, many, place) {
+            if !found.iter().any(|(known, _)| known.at == on.at) {
+                found.push((on, nouns));
+            }
+        }
+        found
+    }
+
+    /// The places after a group in words of its qualities.
+    fn by_qualities(&self, sel: &[Value], many: bool, place: &Place) -> Vec<(Place, Vec<String>)> {
         let fallen = self.fallen(sel, many, place);
         if !fallen.is_empty() {
             return fallen;
+        }
+        let abilities = self.abilities_of(sel, many, place);
+        if !abilities.is_empty() {
+            return abilities;
         }
         let mut items: Vec<Value> = Vec::new();
         for item in sel {
@@ -233,6 +252,7 @@ impl Script<'_> {
         let mut found = Vec::new();
         self.adjective(&items, &zone, many, place, &mut found);
         found.truncate(MOST);
+        self.on_the_battlefield(sel, &zone, &mut found);
         found
     }
 
@@ -635,6 +655,10 @@ impl Script<'_> {
                 .collect()
         };
         let that = if many { "that are" } else { "that's" };
+        let worded = self.worded(if many { "clauses" } else { "clause" }, item, place);
+        if !worded.is_empty() {
+            return worded;
+        }
         if let Some(word) = item.as_str() {
             return match word {
                 "Other" => lits(&["other than ~"]),
@@ -678,6 +702,9 @@ impl Script<'_> {
             }
             return self.does(who, "own", place);
         }
+        if let Some(zone) = item.get("ArrivedFrom").and_then(Value::as_str) {
+            return self.put_there(zone, many, place);
+        }
         if let Some(keyword) = item.get("HasKeyword") {
             return self.with(place, &self.keyword(keyword));
         }
@@ -692,6 +719,18 @@ impl Script<'_> {
                 &format!("with a {word} ability"),
                 &format!("with an {word} ability"),
             ]);
+        }
+        if let Some(kind) = item.get("Not").and_then(|not| not.get("HasCounter")) {
+            let kind = counter(kind);
+            return ["a", "an"]
+                .iter()
+                .flat_map(|a| {
+                    lits(&[
+                        &format!("without {a} {kind} counter on it"),
+                        &format!("that doesn't have {a} {kind} counter on it"),
+                    ])
+                })
+                .collect();
         }
         if let Some(kind) = item.get("HasCounter") {
             let kind = counter(kind);
@@ -713,6 +752,9 @@ impl Script<'_> {
         }
         if let Some(compare) = item.get("Compare") {
             return self.compared(compare, place);
+        }
+        if let Some(found) = self.like_the_held(item, many, place) {
+            return found;
         }
         if let Some(found) = self.more_clauses(item, many, place) {
             return found;
@@ -748,6 +790,14 @@ impl Script<'_> {
             .and_then(Value::as_array)
             .map(Vec::as_slice)
         {
+            let basic = [
+                json!({ "Not": { "Supertype": "Basic" } }),
+                json!({ "Not": { "Type": "Land" } }),
+            ];
+            if basic.contains(a) && basic.contains(b) && a != b {
+                let kinds = lits(&["other than a basic land card"]);
+                return if many { Vec::new() } else { kinds };
+            }
             for (one, other) in [(a, b), (b, a)] {
                 if let (Some(of), Some(by)) = (one.get("Blocks"), other.get("BlockedBy"))
                     && of == by

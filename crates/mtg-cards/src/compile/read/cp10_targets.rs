@@ -10,6 +10,7 @@
 
 use crate::compile::read::ability_json::{ability_of, value_of};
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
@@ -398,7 +399,7 @@ fn with(ability: &Ability, targets: Vec<TargetSpec>, effects: Vec<Effect>) -> Op
 /// The wording with the source said again as "it" in the step under a condition: "If this spell was kicked, it deals 3
 /// damage to another target."
 fn source_again(text: &str) -> Option<String> {
-    let at = text.find(", ~ ")?;
+    let at = text.place_of(", ~ ")?;
     text[..at].contains("~ ").then_some(())?;
     Some(format!("{}, it {}", &text[..at], &text[at + 4..]))
 }

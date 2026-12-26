@@ -1,14 +1,13 @@
-//! Goal: Ghyrson Starn, Kelermorph, loaded from its draft as the server loads it, deals 2 more damage to each permanent or player another source its controller controls deals exactly 1 damage to (once per recipient of a divided spell), never for its own, an opponent's or a bigger source's damage, and its ward {2} counters an opponent's spell unless paid, at tables of two to four seats.
+//! Goal: Ghyrson Starn, Kelermorph, loaded from the corpus as the server loads it, deals 2 more damage to each permanent or player another source its controller controls deals exactly 1 damage to (once per recipient of a divided spell), never for its own, an opponent's or a bigger source's damage, and its ward {2} counters an opponent's spell unless paid, at tables of two to four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::{Arc, LazyLock};
 
 use mtg_cards::ability::Ability;
-use mtg_cards::card::Card;
 use mtg_cards::load::Library;
-use mtg_cards::support::{PrintedCard, PrintedFace, Support, read_hash};
+use mtg_cards::support::{PrintedCard, PrintedFace, Support};
 use mtg_cards::value::CounterKind;
-use mtg_cards::{CardDefinition, DraftRules, ReadState, builtin};
+use mtg_cards::{CardDefinition, builtin};
 use mtg_core::card::CardType;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{DivideChoice, Target, YesNoChoice};
@@ -24,7 +23,6 @@ use rstest::rstest;
 use crate::common::{name_of, pid};
 
 const GHYRSON: &str = "Ghyrson Starn, Kelermorph";
-const DRAFT: &str = include_str!("../../../mtg-cli/drafts/ghyrson_starn_kelermorph.json");
 const PING: &str = r#"{"Activated":{"cost":["Tap"],"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":1}}]}}"#;
 
 /// The card as printed (Scryfall's oracle record).
@@ -47,26 +45,13 @@ fn printed() -> PrintedCard {
     }
 }
 
-/// Ghyrson as the server plays it: the built-in library with the stored draft (a trusted Forge translation, read and approved).
+/// Ghyrson as the server plays it: the printed card with the rules of the built-in library.
 static CARD: LazyLock<Arc<CardDefinition>> = LazyLock::new(|| {
-    let shown = printed();
-    let rules: Card = serde_json::from_str(DRAFT).unwrap();
-    let row = DraftRules {
-        oracle_id: rules.oracle_id.clone(),
-        read_hash: read_hash(&shown, &rules),
-        rules: serde_json::from_str(DRAFT).unwrap(),
-        read: ReadState::Approved,
-        forge: true,
-        proof: None,
-        differs: false,
-    };
-    let base: &Library = builtin::library().unwrap();
-    let (library, left_out) = base.with_drafts(&[row]);
-    assert!(left_out.is_empty(), "{left_out:?}");
-    let assembled = library.assemble(&shown, &mtg_engine::caps());
+    let library: &Library = builtin::library().unwrap();
+    let assembled = library.assemble(&printed(), &mtg_engine::caps());
     assert!(
-        matches!(assembled.support.support, Support::Read | Support::Forge),
-        "the draft runs: {:?}",
+        matches!(assembled.support.support, Support::Verified),
+        "the corpus plays the card: {:?}",
         assembled.support
     );
     Arc::new(assembled.definition)

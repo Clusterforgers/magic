@@ -25,7 +25,7 @@ cast Grizzly Bears
 cast Double Major > stack:Grizzly Bears
 settle
 on Experiment One +1/+1 1
-=== the creature that entered shrinks before the trigger resolves
+=== the creature that entered shrinks and dies before the trigger resolves: it is compared as it last was
 players 4
 bf 0 Forest*2; Experiment One
 bf 1 Swamp*2
@@ -38,7 +38,7 @@ stack 1
 pass
 cast Candy Grapple > Grizzly Bears
 settle
-on Experiment One +1/+1 1
+on Experiment One +1/+1 0
 === the creature that evolves grew in response: it is no longer smaller
 players 4
 bf 0 Forest*3; Experiment One

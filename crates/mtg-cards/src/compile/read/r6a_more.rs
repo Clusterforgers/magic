@@ -3,6 +3,8 @@
 //! blue or red", "you don't control an Ogre" for "you control no Ogres", "and/or" in a list of kinds, and the attached
 //! creature an intervening "if" names as "it" after it.
 
+use crate::seek::Seek as _;
+
 /// The colors a "that's" phrase names.
 const COLORS: [&str; 5] = ["white", "blue", "black", "red", "green"];
 
@@ -32,7 +34,7 @@ pub(super) fn rewrites(text: &str) -> Vec<String> {
 
 /// The head of a trigger about the card itself ("Whenever ~ attacks or blocks,") and the rest of the text.
 fn own_head(text: &str) -> Option<(&str, &str)> {
-    let (head, rest) = text.split_at(text.find(", ")?);
+    let (head, rest) = text.split_at(text.place_of(", ")?);
     let event = head
         .strip_prefix("Whenever ")
         .or_else(|| head.strip_prefix("When "))?;
@@ -48,7 +50,7 @@ fn itself_as_it(text: &str) -> Vec<String> {
         Some((head, rest)) => (head.len(), rest),
         None => match text
             .find('~')
-            .and_then(|first| text.find(", ").filter(|comma| *comma < first))
+            .and_then(|first| text.place_of(", ").filter(|comma| *comma < first))
         {
             Some(comma) => match text[comma..].find('~') {
                 Some(first) => (comma + first + 1, &text[comma + first + 1..]),
@@ -72,10 +74,10 @@ fn itself_as_it(text: &str) -> Vec<String> {
 
 /// "deals damage to target creature equal to its power" as "deals damage equal to its power to target creature".
 fn power_first(text: &str) -> Option<String> {
-    let text = text.replace(" equal to her power", " equal to its power");
-    let at = text.find(" deals damage to ")?;
+    let text = text.swap_all(" equal to her power", " equal to its power");
+    let at = text.place_of(" deals damage to ")?;
     let after = &text[at + " deals damage to ".len()..];
-    let end = after.find(" equal to its power")?;
+    let end = after.place_of(" equal to its power")?;
     let whom = &after[..end];
     (!whom.contains(',')).then(|| {
         format!(
@@ -95,13 +97,13 @@ fn events_swapped(text: &str) -> Option<String> {
         "Whenever ~ "
     };
     let event = head.strip_prefix(opener)?;
-    let (first, second) = event.split_once(" or ")?;
+    let (first, second) = event.cut_once(" or ")?;
     (!second.contains(" or ")).then(|| format!("{opener}{second} or {first}{rest}"))
 }
 
 /// "target creature card that's red or blue" as "target blue or red creature card": the colors of a kind before it.
 fn colors_before(text: &str) -> Option<String> {
-    let at = text.find(" that's ")?;
+    let at = text.place_of(" that's ")?;
     let after = &text[at + " that's ".len()..];
     let words: Vec<&str> = after.splitn(4, ' ').collect();
     let [one, "or", two, ..] = words.as_slice() else {
@@ -125,7 +127,7 @@ fn colors_before(text: &str) -> Option<String> {
 
 /// "if you control no Ogres" as "if you don't control an Ogre".
 fn none_controlled(text: &str) -> Option<String> {
-    let at = text.find("if you control no ")?;
+    let at = text.place_of("if you control no ")?;
     let after = &text[at + "if you control no ".len()..];
     let end = after
         .find(|c: char| !c.is_alphanumeric())
@@ -203,10 +205,13 @@ fn and_or(text: &str) -> Vec<String> {
 fn attached_as_it(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for noun in ["enchanted creature", "equipped creature"] {
-        let Some(at) = text.find(&format!(", if {noun} is ")) else {
+        let Some(at) = text.place_of(&format!(", if {noun} is ")) else {
             continue;
         };
-        let Some(comma) = text[at + 2..].find(", ").map(|found| at + 2 + found + 2) else {
+        let Some(comma) = text[at + 2..]
+            .place_of(", ")
+            .map(|found| at + 2 + found + 2)
+        else {
             continue;
         };
         let rest = &text[comma..];

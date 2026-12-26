@@ -121,8 +121,8 @@
   "textless": false,
   "booster": true,
   "story_spotlight": false,
-  "edhrec_rank": 10425,
-  "penny_rank": 7774,
+  "edhrec_rank": 10428,
+  "penny_rank": 7770,
   "preview": {
     "source": "Wizards of the Coast",
     "source_uri": "https://www.youtube.com/watch?v=Uh61r8ccgFU",
@@ -130,7 +130,7 @@
   },
   "prices": {
     "usd": "0.25",
-    "usd_foil": "0.38",
+    "usd_foil": "0.39",
     "usd_etched": null,
     "eur": "0.21",
     "eur_foil": "0.34",

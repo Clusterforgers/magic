@@ -131,6 +131,23 @@ describe('convoke and improvise in the payment prompt', () => {
       PayMana: { Manual: { pool: [], taps: [], life: 0, improvise: [a, b] } },
     })
   })
+
+  it('taps no more for a waterbend cost than its part of the cost', async () => {
+    const [a, b, c] = [must(first), must(second), must(third)]
+    const { answer, table } = renderPay({
+      cost: cost('{3}'),
+      pool: poolOf('C'),
+      improvise: [a, b, c],
+      improvise_most: 2,
+    })
+    await table.user.click(screen.getByRole('button', { name: `Tap ${nameOf(a)} to improvise for {1}` }))
+    await table.user.click(screen.getByRole('button', { name: `Tap ${nameOf(b)} to improvise for {1}` }))
+    expect(screen.getByRole('button', { name: `Tap ${nameOf(c)} to improvise for {1}` })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(answer).not.toHaveBeenCalled()
+  })
 })
 
 const yard = fixture.view.objects.filter((object) =>

@@ -160,6 +160,46 @@
     min-height: 0;
     overflow: hidden;
   }
+  /* The press areas of the first line reach over the question. */
+  &[data-home='bar'] > :is([data-slot='prompt-asker'], [data-slot='bar-stack'], [data-slot='home-stops']) {
+    position: relative;
+    z-index: 1;
+  }
+  /*
+   * The quick buttons over targets on the table stand whole between a question of up to two lines and the answers: every
+   * control of the line above is drawn 32 px high then and pressed down to the question, the quick ones 27 px, pressed up
+   * to it.
+   */
+  &[data-home='bar']:has(> [data-slot='prompt-choices'] > [data-slot='quick-select']) {
+    & > [data-slot='prompt-sentence'] [data-slot='prompt-text'] {
+      font-size: 0.875rem;
+      line-height: 1.125rem;
+    }
+    & > [data-slot='bar-stack'],
+    & > [data-slot='home-stops'] > button {
+      --hit-shift: 6px;
+      height: 2rem;
+      min-height: 0;
+    }
+    & > [data-slot='prompt-choices'] {
+      overflow: visible;
+    }
+    &:not(:has(> [data-slot='prompt-meter'])) > [data-slot='prompt-choices'] {
+      grid-row: reading / choices;
+    }
+    & > [data-slot='prompt-choices'] > [data-slot='quick-select'] {
+      min-height: 0;
+      & > button {
+        --hit-shift: -6px;
+        height: 1.6875rem;
+        min-height: 0;
+      }
+    }
+    /* No card stands in the bar: the empty row of cards takes no room. */
+    & [data-slot='card-row']:empty {
+      display: none;
+    }
+  }
   &[data-home='bar'] > [data-slot='prompt-actions'] {
     flex-wrap: nowrap;
   }
@@ -185,6 +225,24 @@
     min-width: 6rem;
     font-size: 0.75rem;
     line-height: 0.9375rem;
+  }
+  /*
+   * The opening hand: the answers keep their words and their place, and who is still deciding stands beside them in two
+   * lines at most, so nothing moves as the others decide.
+   */
+  &[data-home='bar'] > [data-slot='prompt-actions']:has(> [data-slot='mulligan-waiting']) > button {
+    flex: 0 0 auto;
+    min-width: 6.5rem;
+  }
+  &[data-home='bar'] > [data-slot='prompt-actions'] > [data-slot='mulligan-waiting'] {
+    display: -webkit-box;
+    flex: 1 1 0;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
   /* The players a target may be, beside Cancel; a crowd scrolls sideways. */
   &[data-home='bar'] > [data-slot='prompt-actions']:has(> [data-slot='player-answers']) > button {
@@ -246,7 +304,8 @@
   &[data-home='panel'] > [data-slot='prompt-actions'] > button {
     min-height: 2.75rem;
   }
-  &[data-home='panel'] > [data-slot='prompt-actions'] > button:first-child {
+  /* A yes and a no share the row, or have one each. */
+  &[data-home='panel'] > [data-slot='prompt-actions'] > button:is(:first-child, [data-answer]) {
     flex-grow: 1;
   }
 
@@ -287,12 +346,14 @@
       & > [data-slot='combat-meter'] {
         order: 0;
       }
-      & > [data-slot='native-select-wrapper'] {
+      & > [data-slot='native-select-wrapper'],
+      & > [data-slot='attack-at'] {
         flex: 1 1 6rem;
         min-width: 4rem;
       }
       /* Beside the choice of whom to attack, and from three helpers on, they stand as their icons and keep one line. */
-      &:has(> [data-slot='native-select-wrapper']) [data-slot='bar-word']:not([data-keep]),
+      &:has(> [data-slot='native-select-wrapper'], > [data-slot='attack-at'])
+        [data-slot='bar-word']:not([data-keep]),
       &:has(> button:not([data-answers]) ~ button:not([data-answers]) ~ button:not([data-answers]))
         [data-slot='bar-word']:not([data-keep]) {
         display: none;

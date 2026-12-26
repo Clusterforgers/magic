@@ -1,0 +1,192 @@
+rule	about	kind	expected	where	result
+106.5	a color to choose and none there	play	a land that asks for a color of one's permanents makes no mana without a colored one	cr3_concepts.play	as expected
+106.6	restricted mana doubled	play	the mana added by a doubler is free of the restriction of the mana it was counted from	cr3_concepts.play	as expected
+107.1b c	X read from a power below zero	play	X is 0: the creature stays -2/4 and does not double what it lacks		otherwise (the power falls further); left, backlog cr3a
+110.5c	flipped stays flipped under every copy	play	a flipped copy that becomes a plain creature and then another flip card shows that card's lower half	cr3_copies.play	as expected
+111.4 c	name of a token copy	play	the copied name alone, without the word Token and without the subtypes	cr3_concepts.play	as expected
+111.11	token by a card's name	play	the token is the card of that name: its cost, types and ability	cr3_concepts.play	as expected
+111.12	token copy of nothing	play	the ability is paid and resolves, no token comes	cr3_concepts.play	as expected
+112.4	spell recolored on the stack	play	the permanent it becomes keeps the new color	cr3_concepts.play	as expected
+113.2a	a restriction is an ability	play	the creature that loses its abilities may block again	cr3_concepts.play	as expected
+113.6k	two conditions, two zones	play	the same trigger works on the battlefield for the one event and from exile for the other	cr3_concepts.play	as expected
+113.6m	ability that leaves the graveyard	play	offered from the graveyard alone, never from hand or battlefield	cr3_concepts.play	as expected
+115.1a	target of a cycling trigger	play	cycling asks for a target, the spell cast from the hand has none	cr3_concepts.play	as expected
+118.11	draw cost whose draw is skipped	play	the upkeep is paid though no card is drawn, the enchantment stays	cr3_concepts.play	as expected
+120.4d a	prevention, wither, lifelink, doubled gain	play	1 counter, 2 life gained, 2 damage marked on the attacker	cr1: 120.4 a	as expected
+120.4d b	life floor and gain in one event	play	10 damage at 2 life, half of it turned to life: the total stays 2, the floor does nothing	cr1: 120.4 b	otherwise at first; mended by cr1
+120.5	damage does not destroy	play	the state-based check destroys the creature; the bolt is not what destroyed it	cr3_concepts.play	as expected
+123.6b	place of a word on the name	play	its controller chooses before, between or after the words		otherwise (the word always goes in front); left, backlog cr3c
+123.6c a	word remembered through an adventure	play	the short name takes the word at its end, the long one in its old place again		otherwise (the word goes in front of both names); left, backlog cr3c
+123.6c b	word kept on a copy	play	after the same number of words of the new name		otherwise (the word goes in front); left, backlog cr3c
+123.6c c	name set after the sticker	play	the name set later stands alone, without the word		otherwise (the word stays on the new name); left, backlog cr3c
+201.2b	a nameless creature is no fourth name	play	three names and a face-down one do not win, four names do	cr3_concepts.play	as expected
+201.4a	name of a card of a kind	play	any artifact name is taken, a land name is refused though that land is an artifact now	cr3_concepts.play	otherwise at first (the kind of card was not asked of the name (a nonartifact name was taken)); mended
+201.5b b	spliced text names the spell	play	the spell spliced onto deals the damage	cr1: 201.5c a	as expected
+201.5b c	copy renames its own kept ability	play	the copy, by its new name, copies again and keeps the ability	cr1: 201.5c b	as expected
+202.2a	color from the symbols of the cost	unit	{2}{W} white, {2} colorless, {2}{W}{B} both	cr1: 202.2	as expected
+202.3b c	a two-faced card as another's back face	play	mana value 0, though its own front has a cost	cr3_concepts.play	as expected
+202.3f b	three hybrid symbols of two generic	unit	{2/B} three times is 6	cr1: 202.3f	as expected
+205.3b	words after the dash	unit	each word is one subtype, of a land, of a creature, of an artifact	mtg-cards assemble: type lines	as expected
+205.3c	subtypes of two card types	play	a land that sets land types takes the land's and leaves the creature's	cr3_concepts.play	as expected
+205.3e	choice of one creature type	play	one existing creature type; two words of two types, a land type or another word are refused	cr3_concepts.play	as expected
+208.3a	bonus for a Vehicle not yet a creature	play	the bonus is there once the Vehicle becomes a creature	cr3_concepts.play	as expected
+302.3	creature types of a type line	unit	two words, two creature types	mtg-cards assemble: type lines	as expected
+305.5	land type of a type line	unit	one land type	mtg-cards assemble: type lines	as expected
+500.10	added upkeep steps	play	each is a beginning phase with an upkeep alone: nothing untaps, nothing is drawn	cr3_turn.play	as expected
+508.1c	two that can't attack alone	play	both together may attack, one alone may not	cr3_turn.play	as expected
+508.2a	turned green after it attacked	play	the ability for green attackers does not trigger	cr3_turn.play	as expected
+509.3f	blocker recolored after the block	play	the ability for blockers of that color does not trigger	cr3_turn.play	as expected
+601.4	modes that the kicker allows	play	all modes may be named with the kicker, one without it	cr3_turn.play	as expected
+603.2e	entered tapped is not tapped	play	no trigger as it enters tapped, one as it is tapped	cr3_turn.play	as expected
+603.2g	prevented damage triggers nothing	play	all prevented: no trigger; one point left: a trigger	cr3_turn.play	as expected
+603.6b	effects there as it enters	play	a land that is a creature as it enters is an arriving creature; a creature without abilities does not trigger for itself	cr3_turn.play	as expected
+603.11	static ability with its trigger	play	the first draw of a turn is revealed and a basic land among them draws one more	cr3_turn.play	as expected
+605.2	mana ability without mana	play	it never uses the stack, with or without creatures to count	cr3_turn.play	as expected
+605.4a	added mana pays the same spell	play	the extra mana is there at once and pays the spell being cast	cr3_turn.play	as expected
+606.5	two loyalty costs joined	play	+1 puts two counters on, -4 takes three and may be paid with three	cr3_spells.play	as expected
+607.2i	two kickers, a trigger for each	play	only the trigger of the kicker that was paid	cr3_spells.play	as expected
+607.5a a	copy that never chose a color	play	no protection	cr3_spells.play	as expected
+607.5a b	color chosen for another ability	play	the ability for the chosen color makes no mana	cr3_spells.play	as expected
+608.2f a	control of several at once	play	all targets change control together	cr3_spells.play	as expected
+608.2f b	card by card for each target	play	for each target in the order chosen a card is exiled, then damage dealt	cr3_spells.play	as expected
+608.2i	attacked with what is a creature no more	play	it still counts for the price	cr3_spells.play	as expected
+608.2j	black and nonblack	play	a white and black creature is destroyed by the one, not by the other	cr3_spells.play	as expected
+608.2k	the blocked creature changed	play	it goes to its owner's hand though it is no creature then	cr3_spells.play	as expected
+608.3e	a spell that can't enter	play	the copy of a land creature goes to the graveyard while lands can't enter		otherwise (the copy enters); left, backlog cr3e
+609.2	lands made creatures	play	the land cards of a graveyard stay lands alone; a price on spells touches no other card	cr3_spells.play	as expected
+609.4a	two permissions together	play	a sorcery with flashback of another's graveyard is cast at instant speed		otherwise (any card may be cast); left, backlog cr3d
+610.3d	two exiles end together	play	both cards come back in one event and see each other enter	cr3_spells.play	as expected
+611.2e	type given as it enters	play	the permanent enters as an enchantment, and what waits for one triggers	cr3_spells.play	as expected
+611.3b	bonus for a color	play	a creature that turns white gets it, one that stops being white loses it	cr3_spells.play	as expected
+613.5 b	counter, pump, anthem, base size	play	3/3, 7/7, 7/9, then 5/8	cr3_spells.play	as expected
+613.7a	ability given to an Equipment	play	the rune's flying comes after the hammer's loss, wherever the hammer moves	cr3_spells.play	as expected
+613.9 a	two Auras about flying	play	the later one wins	cr3_spells.play	as expected
+613.9 b	color given by an Aura	play	the enchanted creature has the bonus for white, whatever it was	cr3_spells.play	as expected
+614.4	regeneration after the fact	play	a shield made in response saves, afterwards nothing is there to save	cr3_replaced.play	as expected
+614.13a a	two enter from one graveyard	play	neither may be exiled for the other's arrival	cr2_replaced.play, cr3_replaced.play	as expected
+614.13a b	one creature for two devours	play	0, 3 or 5 counters, never 8	cr2_rest.play	as expected
+615.4	prevention after the fact	play	a shield made in response saves, afterwards nothing is there to prevent	cr3_replaced.play	as expected
+615.10	one point of each damage prevented	play	1 to each Cleric of that player, 2 to all others	cr3_replaced.play	as expected
+615.11	shield for all of a color	play	who shares a color as it resolves is shielded; a color changed later or a later arrival changes nothing	cr3_replaced.play	as expected
+616.1f a	two replacements of one death	play	the controller chooses one, the other finds nothing	cr3_replaced.play	as expected
+616.1f b	copy goes before entering tapped	play	an untapped copy	cr2_replaced.play: 616.1d	as expected
+616.1g	token doubler and a choice	play	two tokens, each with its own color	cr3_replaced.play	as expected
+700.1	blocked by two creatures	play	one trigger for "becomes blocked", two for "becomes blocked by a creature"	cr3_events.play	as expected
+700.3c	cards parted into piles	play	the five cards are in the library while they are parted	cr3_events.play	as expected
+700.5a	devotion before type changes	play	devotion five by an effect that adds one: the God is a creature	cr3_events.play	otherwise at first (devotion an effect adds was not counted within the layers); mended
+700.7	"that creature" when it is none	play	it is destroyed at the end step though no creature then	cr3_events.play	as expected
+700.14	fourth mana spent in one spell	play	two mana, then three more: the trigger for four happens once	cr3_events.play	as expected
+701.12a	exchange with one gone	play	the other stays where it is	cr3_events.play	as expected
+701.20c	a revealed card revealed again	play	a card in an open hand pays the cost of revealing	cr3_events.play	as expected
+701.23f	search of the top four cards	play	only those four are searched, the whole library is shuffled and it counts as a search	cr3_events.play	as expected
+701.24c a	shuffled in, but gone	play	the library is shuffled though the card was exiled	cr3_events.play	as expected
+701.24c b	shuffled in, but exiled by flashback	play	the card is exiled and the library is shuffled	cr3_events.play	as expected
+701.24d	no card to shuffle in	play	the library is shuffled	cr3_events.play	as expected
+701.24g	one shuffled in, one on top	play	the library is shuffled and the other card lies on top	cr3_events.play	as expected
+701.27d a	Clone of a back face	play	it does not transform	cr3_events.play	as expected
+701.27d b	two-faced card as a plain copy	play	it turns over and stays the copy, back face up at the end of the turn	cr3_events.play	otherwise at first (nothing turned over); mended
+701.27j	a battle whose back is a sorcery	play	the spell that would enter by its back face goes to the graveyard	cr3_keywords.play	otherwise at first (the game made no progress; what is daybound also entered with its day face up at night); mended
+701.67b	waterbend helps its own cost only	play	six may be tapped for the six, none for the spell's own mana cost	cr3_events.play	otherwise at first (an optional waterbend cost was never asked, and helpers paid any generic mana); mended
+702.1a	scavenge cost and price	play	the cost is the card's mana cost; exiling the card is on top of it	cr3_keywords.play	as expected
+702.1b a	echo that counts life	play	the price is the life total as it resolves	cr3_keywords.play	as expected
+702.1b b	flashback of a split card	play	half the card, half the price	cr3_keywords.play	as expected
+702.1c	every variant of a keyword shared	play	each landwalk and each protection goes to every creature	cr3_keywords.play	as expected
+702.14d	snow forestwalk on both sides	play	the attacker is not blocked	cr3_keywords.play	as expected
+702.15e	two with lifelink	play	two gains, two triggers	cr3_keywords.play	as expected
+702.19c	two attackers of one planeswalker	play	1 and 2 to a planeswalker of three, 5 to its controller	cr3_keywords.play	otherwise at first (each attacker weighed the planeswalker alone); mended
+702.22h	band blocked as one	play	a blocker of the one blocks the other, which it could not block alone	cr3_keywords.play	as expected
+702.24a a	price of one color or the other	play	three times either, in any mixture	cr3_keywords.play	as expected
+702.24a b	a creature for each counter	play	two different creatures or none	cr3_keywords.play	as expected
+702.24b	two cumulative upkeeps	play	1 life, then 2 more	cr3_keywords.play	as expected
+702.26b a	phased-out creature counted	play	two of three count	cr3_keywords.play	as expected
+702.26b b	phased-out creature destroyed	play	it is not	cr3_keywords.play	as expected
+702.44c	modular by colors spent	play	a counter for each color spent, moved when it dies	cr3_keywords.play	as expected
+702.47a	spliced card stays in the hand	play	it may be cast later, or be discarded for the very spell	cr3_keywords.play	otherwise at first (the splice was weighed against the mana cost alone); mended
+702.47c	red text on a blue spell	play	the spell is blue and damages a creature with protection from red	cr3_keywords.play	as expected
+702.51b	convoke after a reduction	play	{3}{G}{G}: at most two for the green, three for the rest	cr3_keywords.play	as expected
+702.65b a	Aura swap for one that can't enchant	play	nothing happens	cr3_keywords.play	as expected
+702.65b b	Aura swap of another's Aura	play	nothing happens	cr3_keywords.play	as expected
+702.103d a	bestowed under a ban on creature spells	play	it may be cast bestowed, not as a creature	cr3_keywords.play	otherwise at first (a bestowed spell was judged as a creature spell); mended
+702.103d b	bestow card on the library	play	as a creature spell it may be cast, bestowed it may not	cr3_keywords.play	otherwise at first (the permission was asked of the card, not of the spell); mended
+702.164b	toxic twice	play	2 and 1 give three poison counters	cr3_keywords.play	as expected
+702.177b	exhaust begun in the payment	play	the mana ability can't be activated while the other one is being paid	cr3_keywords.play	as expected
+702.184c	station by toughness	play	the counters are the toughness where it is larger	cr3_keywords.play	as expected
+704.4	toughness 0 while a spell resolves	play	the creature survives; a trigger for an empty hand happens	cr3_keywords.play	otherwise at first (the empty hand was not seen); mended
+707.3 a	Clone of a changed copy	play	a blue Bear by the same name with the upkeep ability	cr2_copies.play	as expected
+707.3 b	flipped one copies a flip card	play	it shows that card's lower half	cr2_beside.play, cr3_copies.play: 110.5c	as expected
+707.3 c	face-down one copies a morph	play	it stays 2/2, turns up for the copied price and is the copy then	cr3_copies.play	as expected
+707.3 d	face-down one copies no morph	play	its controller can't turn it up; an effect shows the copy	cr3_copies.play	as expected
+707.5 a	copy that enters by the copied words	play	tapped and with two fade counters	cr3_copies.play	as expected
+707.5 b	copy that triggers as it enters	play	a card is drawn	cr3_copies.play	as expected
+707.8a a	token of a two-faced permanent	play	both faces, the same face up, and it transforms	cr3_copies.play	otherwise at first (the token had one face); mended
+707.8a b	token of a Clone	play	one face, whatever it copies	cr3_copies.play	as expected
+707.9a	ability given by a copy effect	play	a Clone of it has the ability too	cr3_copies.play	as expected
+707.9d b	types added to a changeling	play	changeling stays: every creature type	cr3_copies.play	as expected
+707.9e	counters of an exception replaced	play	the second copy effect leaves no counters	cr3_copies.play	otherwise at first (the counters stayed); mended
+707.9f	exception for creatures alone	play	a copied land that was animated gets no counters and no changeling	cr3_copies.play	otherwise at first (the exception applied to a land); mended
+707.10 a	copy in another color	play	the copy is red, has the same mode and may take a new target	cr3_copies.play	as expected
+707.10 c	copy of a spell that asks what paid	play	no mana was spent for the copy: no life	cr3_copies.play	as expected
+707.10e	copy for one of two new tokens	play	the player chooses one of the two; one copy	cr3_copies.play	as expected
+707.11	name of a copy that changes back	play	the counter goes on it though it bears another name then	cr3_copies.play	as expected
+709.4b a	colors and mana value of a split card	play	both halves in the hand, one half on the stack	cr3_copies.play	as expected
+709.4b b	symbols of a split card	play	two {1} make a symbol that comes twice	cr3_copies.play	as expected
+710.2	legendary only when flipped	play	not found and no bonus before, a bonus once flipped	cr3_copies.play	as expected
+713.8	melded permanent dies	play	one creature died, two cards were put there	cr3_copies.play	otherwise at first (a card put into a graveyard counted once for both); mended
+713.8b	order of two exiled cards	play	the player says which was the last		otherwise (no order is asked); left, backlog cr3f
+713.8c a	both parts come back	play	two permanents with a counter each	cr3_copies.play	otherwise at first (one card came back); mended
+713.8c b	both parts return for the Aura	play	both under its controller's control	cr3_copies.play	otherwise at first (one card came back); mended
+713.8c c	both parts imprinted	play	one yes for the two cards	cr3_copies.play	otherwise at first (one card was imprinted); mended
+713.8d	two replacements for two cards	play	the one chosen moves both cards	cr3_copies.play	as expected
+723.3c	prepare spell of a changed copy	play	the spell is blue and an instant, nothing of the token's exception	cr3_copies.play	otherwise at first (the copy had no prepare spell); mended
+724.4	hand of a controlled player	unit	the controller sees the hand and the face-down cards	mtg-protocol tc34_control_view	as expected
+724.5 a	casts for another	play	the controller chooses spells, targets and what resolves	cr3_control.play	as expected
+724.5 b	attacks for another	play	the controller declares the attack and its damage	cr3_control.play	as expected
+724.5a	costs of the controlled player	play	cards are discarded from the hand of the one controlled	cr3_control.play: 724.5	as expected
+724.5b	what no rule asks	no game case			
+728.2	a card from outside, then a restart	no game case			
+730.5	cards of a subgame	no game case			
+733.2a	loop named by its count	play	the loop is offered with a number	cr3_control.play	as expected
+733.2b	a shortcut cut short	no game case			
+733.3	loop of two players' free abilities	no game case			
+733.5	a way out nobody has to take	play	the game is a draw though one could sacrifice something	cr3_control.play	as expected
+800.4d	delayed trigger of one who left	play	the creature stays exiled	cr3_control.play	as expected
+801.2a a	range of one seat	other format			
+801.2a b	range of two seats	other format			
+801.2c	range after a player leaves	other format			
+801.5a	choice within two ranges	other format			
+801.5b	options about players out of range	other format			
+801.5c	nobody in range to choose	other format			
+801.7	trigger partly out of range	other format			
+801.7a	leaving out of range	other format			
+801.11 a	count within a range	other format			
+801.11 b	the same count for a neighbor	other format			
+801.13a	damage moved out of range	other format			
+801.13b a	prevention, the source out of range	other format			
+801.13b b	prevention for a player in range	other format			
+801.13b c	prevention of all combat damage	other format			
+807.4a	number of turn markers	other format			
+807.4j	extra turn without a marker	other format			
+809.3c	whom an emperor may attack	other format			
+809.6a	ranges of generals and emperors	other format			
+810.8a a	team at 0 life, one can't lose for it	play	the team plays on	cr3_control.play	otherwise at first (the team lost); mended
+810.8a b	one draws from an empty library	play	the whole team loses	cr3_control.play	as expected
+810.9	damage to each player of a team	play	the team loses 8	cr3_control.play	as expected
+810.9a a	life of a team doubled	play	17 becomes 34	cr3_control.play	as expected
+810.9a b	fifty life of a team	play	the team wins	cr3_control.play	as expected
+810.9a c	half the life of a team paid	play	6 of 11 are paid, 5 left	cr3_control.play	as expected
+810.9d	every life total set	play	one member of the team loses 6, the total is 7	cr3_control.play	as expected
+811.3	seats of three teams	other format			
+902.4	life of a vanguard card	other format			
+902.5a	hand of a vanguard card	other format			
+902.5b	hand size of a vanguard card	other format			
+903.3	a commander face down or as a copy	play	it stays the commander; a copy of one is none	cr3_control.play	as expected
+903.4d	identity of the back face	unit	blue and red	game/commander_identity.rs	as expected
+903.5c	identity of the deck's cards	unit	red, green, both or none, by costs and texts	mtg-cards deck_table	as expected
+903.5d	basic land types in a deck	unit	Mountain and Forest only	game/commander_identity.rs	as expected
+903.5e	commander with a rule of its own	unit	any Angel and any basic land, else white or colorless		otherwise (the deck check warns of the cards the sentence allows); left, backlog cr3g
+607.5 a	two gained abilities that exile, one that returns	play	only the card exiled by the ability linked to the return may come back		otherwise (a card exiled by the other ability is offered too); left, backlog cr3h
+614.13b	land from the library, life for it paid with cards	play	the land is not among the cards exiled, the next two are	cr3_replaced.play	otherwise at first (the payment was never replaced, and then took the land); mended
+701.23c	a search for the name of no card	play	nothing is exiled, the library is shuffled	cr3_events.play	as expected
+701.27c	a bonus on a creature that transforms	play	it keeps the bonus	cr3_events.play	as expected
+800.4a d	tokens of a leaver and of the others	play	those made under the leaver go, the others stay	cr3_control.play	as expected
+701.42c	a card and a token of its counterpart melded	play	both are exiled, the card stays there, the token is gone	cr3_copies.play	as expected

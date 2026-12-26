@@ -1,0 +1,321 @@
+// Worked examples of the rules, chapters 1 and 2, that no other file plays.
+=== 106.5: a color to choose from among colorless permanents is no mana
+players 2
+bf 0 Meteor Crater; Forest; Ornithopter
+hand 0 Memnite
+do
+refuse mana Meteor Crater
+=== 106.5: one's own colored permanents alone give a color
+players 3
+at 5 1 Main1
+bf 0 Grizzly Bears
+bf 1 Meteor Crater; Mons's Goblin Raiders
+do
+mana Meteor Crater
+pool 1 R
+=== 106.6: doubled mana is free of the restriction
+players 2
+bf 0 Ancient Ziggurat*2; Doubling Cube; Wastes*3
+hand 0 Shock*3; Burning-Tree Emissary
+do
+mana Ancient Ziggurat for R
+mana Ancient Ziggurat for G
+refuse cast Shock > p1
+act Doubling Cube
+stack 0
+pool 0 RRGG
+cast Shock > p1
+settle
+pool 0 RGG
+refuse cast Shock > p1
+cast Burning-Tree Emissary
+settle
+count 0 Burning-Tree Emissary 1
+=== 111.4: a token copy has the name of what it copies and no other
+players 2
+bf 0 Island*6
+bf 1 Doomed Dissenter
+hand 0 Spitting Image
+do
+cast Spitting Image > Doomed Dissenter
+settle
+count 0 Doomed Dissenter 1
+count 0 Doomed Dissenter Token 0
+count 0 Human Token 0
+=== 111.11: a token by a card's name is that card
+players 2
+know Tarmogoyf
+bf 0 Disa the Restless
+gy 1 Shock; Forest
+do
+until Att
+attack Disa the Restless>1
+until Main2
+count 0 Tarmogoyf 1
+mv Tarmogoyf 2
+is Tarmogoyf Green
+is Tarmogoyf Lhurgoyf
+pt Tarmogoyf 2/3
+=== 111.12: a copy of nothing makes no token
+players 2
+bf 0 Mimic Vat; Wastes*3
+do
+act Mimic Vat
+settle
+tapped Mimic Vat
+count 0 Mimic Vat 1
+noevent TokenCreated
+=== 112.4: a spell recolored on the stack stays so as a permanent
+players 2
+bf 0 Swamp*2; Forest*2; Plains
+hand 0 Grizzly Bears; Deathlace
+do
+cast Grizzly Bears
+cast Deathlace > stack:Grizzly Bears
+settle
+is Grizzly Bears Black
+isnt Grizzly Bears Green
+=== 112.4: a recolored spell enters in its new color for what looks at arrivals
+players 2
+bf 0 Swamp*2; Forest*2; Plains
+bf 1 Knight of Grace
+hand 0 Grizzly Bears; Deathlace
+do
+cast Grizzly Bears
+cast Deathlace > stack:Grizzly Bears
+settle
+pt Knight of Grace 3/2
+=== 113.2a: "can't block" is an ability and goes with the others
+players 2
+at 4 1 Main1
+bf 0 Goblin Raider; Goblin Raider; Island*3
+bf 1 Grizzly Bears
+hand 0 Turn to Frog
+do
+until Att
+attack Grizzly Bears>0
+pass
+cast Turn to Frog > Goblin Raider~1
+settle
+until Blk
+refuse block Goblin Raider~2>Grizzly Bears
+block Goblin Raider~1>Grizzly Bears
+=== 113.6k: a trigger with one condition for the battlefield and one for exile
+players 2
+bf 0 Absolver Thrull !s; Grizzly Bears; Mountain*2; Swamp*4
+bf 1 Glorious Anthem; Leyline of Sanctity
+hand 0 Shock; Murder
+do
+cast Murder > Absolver Thrull
+settle
+target Grizzly Bears
+settle
+zone exile Absolver Thrull
+count 1 Glorious Anthem 1
+cast Shock > Grizzly Bears
+settle
+target Leyline of Sanctity
+settle
+count 1 Leyline of Sanctity 0
+count 1 Glorious Anthem 1
+=== 113.6k: the same trigger as the creature enters
+players 2
+bf 0 Plains*4
+bf 1 Glorious Anthem
+hand 0 Absolver Thrull
+do
+cast Absolver Thrull
+settle
+target Glorious Anthem
+settle
+count 1 Glorious Anthem 0
+=== 113.6m: an ability that takes its card out of the graveyard is offered there alone
+players 2
+bf 0 Reassembling Skeleton; Swamp*2
+hand 0 Reassembling Skeleton
+do
+refuse act Reassembling Skeleton
+refuse act hand:Reassembling Skeleton
+=== 113.6m: in the graveyard it is offered
+players 2
+bf 0 Swamp*2
+gy 0 Reassembling Skeleton
+do
+act gy:Reassembling Skeleton
+settle
+tapped Reassembling Skeleton
+=== 115.1a: a spell without a target whose cycling trigger has one
+players 2
+bf 0 Swamp*3; Grizzly Bears
+bf 1 Island*5; Runeclaw Bear
+hand 0 Dirge of Dread
+hand 1 Misdirection
+do
+cast Dirge of Dread
+pass
+refuse cast Misdirection
+settle
+is Grizzly Bears Fear
+is Runeclaw Bear Fear
+=== 115.1a: cycled, the same card asks for a target
+players 2
+bf 0 Swamp*3; Grizzly Bears
+bf 1 Island*5; Runeclaw Bear
+hand 0 Dirge of Dread
+do
+act hand:Dirge of Dread
+settle
+target Grizzly Bears
+settle
+y
+settle
+is Grizzly Bears Fear
+isnt Runeclaw Bear Fear
+=== 118.11: an upkeep of drawing cards is paid though the draws are skipped
+players 2
+at 4 0 Untap
+bf 0 Psychic Vortex; Obstinate Familiar; Island*2
+lib 0 Forest*10
+do
+until Upkeep
+settle
+y
+y
+on Psychic Vortex age 1
+size hand 0 0
+count 0 Psychic Vortex 1
+=== 120.5: damage marks, the check of the state destroys
+players 2
+bf 0 Mountain
+bf 1 Grizzly Bears
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+event CreatureDied { object: <Grizzly Bears#62>, cause: LethalDamage }
+=== 201.2b: three names and a face-down Demon are not four Demons with different names
+players 2
+at 1 0 Main1
+bf 0 Liliana's Contract; Maskwood Nexus; Grizzly Bears; Runeclaw Bear; Memnite; Wastes*3
+hand 0 Grinning Demon
+do
+cast Grinning Demon
+settle
+is ?Grinning Demon Demon
+until 3.Draw
+alive 0
+alive 1
+stack 0
+=== 201.2b: four names of Demons win
+players 2
+at 1 0 Main1
+bf 0 Liliana's Contract; Maskwood Nexus; Grizzly Bears; Runeclaw Bear; Memnite; Ornithopter
+do
+until 3.Upkeep
+settle
+left 1
+=== 201.4a: only the name of an artifact card may be chosen, whatever an artifact is now
+players 2
+bf 0 Swamp*3; Liquimetal Coating
+bf 1 Island
+hand 0 Dispossess
+hand 1 Sol Ring; Memnite
+lib 1 Sol Ring; Shock
+do
+act Liquimetal Coating > Island
+settle
+is Island Artifact
+cast Dispossess > p1
+settle
+refuse name Island
+refuse name Shock
+name Sol Ring
+=== 202.3b: a turned card that becomes a copy of another card's back face has no mana value
+players 2
+at 4 0 Untap
+bf 0 Delver of Secrets // Insectile Aberration; Huntmaster of the Fells // Ravager of the Fells; Forest*2; Island*2
+hand 0 Cytoshape
+lib 0 Shock; Forest
+do
+settle
+target p1
+settle
+y
+settle
+mv Insectile Aberration 1
+mv Ravager of the Fells 4
+cast Cytoshape > Insectile Aberration
+settle
+cards Ravager of the Fells
+mv Ravager of the Fells~1 0
+mv Ravager of the Fells~2 4
+=== 205.3c: a land that is told its land types keeps its creature type
+players 2
+bf 0 Dryad Arbor; Blood Moon
+do
+is Dryad Arbor Mountain
+isnt Dryad Arbor Forest
+is Dryad Arbor Dryad
+is Dryad Arbor Creature
+pt Dryad Arbor 1/1
+=== 205.3e: one creature type is chosen, and nothing else
+players 2
+bf 0 Wastes*3; Grizzly Bears
+hand 0 Adaptive Automaton
+do
+cast Adaptive Automaton
+settle
+refuse opt Swamp
+refuse opt Merfolk Wizard
+refuse opt opponent
+opt Bear
+pt Grizzly Bears 3/3
+is Adaptive Automaton Bear
+=== 208.3a: a bonus for a Vehicle that is no creature yet counts once it is one
+players 2
+bf 0 Veteran Motorist; Smuggler's Copter
+do
+act Smuggler's Copter
+settle
+is Smuggler's Copter Creature
+pt Smuggler's Copter 4/4
+=== 709.4a: a split card has the name of either half in the hand
+players 2
+bf 0 Swamp
+hand 0 Cabal Therapy
+hand 1 Fire // Ice; Shock
+do
+cast Cabal Therapy > p1
+resolve
+name Ice
+settle
+zone gy 1 Fire // Ice
+=== 716.4: a card with an Adventure has not the name of the Adventure in the hand
+players 2
+bf 0 Swamp
+hand 0 Cabal Therapy
+hand 1 Brazen Borrower // Petty Theft; Shock
+do
+cast Cabal Therapy > p1
+resolve
+name Petty Theft
+settle
+zone gy 1 -
+=== 709.4a: the named half of a split card can't be cast, the other can
+players 2
+bf 0 Island; Plains
+bf 1 Island*2; Mountain*2
+hand 0 Meddling Mage
+hand 1 Fire // Ice
+do
+cast Meddling Mage
+resolve
+name Ice
+settle
+until 2.Main1
+refuse cast Ice
+cast Fire // Ice
+target p0
+settle
+life 0 18

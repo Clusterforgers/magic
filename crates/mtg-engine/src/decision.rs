@@ -240,8 +240,8 @@ pub struct PriorityOptions {
     pub companion: bool,
     /// The faces of the cards with several faces that can be cast or played now, with their costs: a split card's halves, an
     /// Adventure, the back face of a modal double-faced card. `castable` and `playable_lands` list the card itself. A
-    /// prepared permanent whose spell its controller can cast is listed with its spell face and no entry in `castable`
-    /// (`PriorityAction::CastPrepared`).
+    /// prepared permanent whose spell its controller can cast is listed with its spell face, marked
+    /// `prepared`, and no entry in `castable` (`PriorityAction::CastPrepared`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<FaceOption>>", optional))]
     pub faces: Vec<FaceOption>,
@@ -546,6 +546,10 @@ pub struct FaceOption {
     pub cost: Option<ManaCost>,
     /// Whether the face is a land to play, not a spell to cast.
     pub land: bool,
+    /// Whether `card` is a prepared permanent and the face its spell, cast with `PriorityAction::CastPrepared`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub prepared: bool,
 }
 
 /// Options while paying for a spell.
@@ -808,6 +812,22 @@ pub struct BlockerOption {
     #[serde(default, skip_serializing_if = "w14c_is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<usize>", optional))]
     pub extra: usize,
+    /// The attackers among `can_block` a rule names for it (provoke, "all creatures able to block it"), when it may block
+    /// others beside them: what `required` asks of it is a block of each of these. Left out when any block will do.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
+    pub named: Vec<ObjectId>,
+}
+
+impl BlockerOption {
+    /// The attackers whose block meets what a rule asks of the creature: those named for it, else every one offered.
+    pub fn owed(&self) -> &[ObjectId] {
+        if self.named.is_empty() {
+            &self.can_block
+        } else {
+            &self.named
+        }
+    }
 }
 
 /// Whether a count is 0, so it is left out of the wire form.
@@ -834,7 +854,9 @@ pub struct BlockOptions {
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<(ObjectId, usize)>>", optional))]
     pub max_blockers: Vec<(ObjectId, usize)>,
     /// The creatures among `blockers` that a rule requires to block (CR 509.1c); the declaration names each of them,
-    /// together with the creatures an attacker that needs several blockers must have. Left out while there are none.
+    /// together with the creatures an attacker that needs several blockers must have. A creature listed several times must
+    /// block that many attackers if able ("blocks each attacking creature this turn if able"). Left out while there are
+    /// none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectId>>", optional))]
     pub required: Vec<ObjectId>,
@@ -906,12 +928,12 @@ impl BlockOptions {
                 blocks.iter().filter(|(_, held)| held == attacker).count()
                     < self.limit_for(*attacker)
             };
-            let easy = option.can_block.iter().copied().find(|attacker| {
+            let easy = option.owed().iter().copied().find(|attacker| {
                 room(attacker)
                     && (self.needed_for(*attacker) <= 1
                         || blocks.iter().any(|(_, held)| held == attacker))
             });
-            let any = || option.can_block.iter().copied().find(room);
+            let any = || option.owed().iter().copied().find(room);
             if let Some(attacker) = easy.or_else(any) {
                 blocks.push((option.object, attacker));
             }
@@ -939,7 +961,7 @@ impl BlockOptions {
                 }
             }
         }
-        self.w8a_capped(&blocks)
+        self.clread22_all_blocks(self.w8a_capped(&blocks))
     }
 
     /// Whether `blocker`, which the declaration `blocks` leaves out, could be added to it without breaking a rule: it
@@ -949,7 +971,7 @@ impl BlockOptions {
         let Some(option) = self.blockers.iter().find(|option| option.object == blocker) else {
             return false;
         };
-        option.can_block.iter().any(|attacker| {
+        option.owed().iter().any(|attacker| {
             let held = blocks.iter().filter(|(_, at)| at == attacker).count();
             if held >= self.limit_for(*attacker) {
                 return false;
@@ -1247,6 +1269,7 @@ mod tests {
                     object: id(*object),
                     can_block: can_block.iter().map(|attacker| id(*attacker)).collect(),
                     extra: 0,
+                    named: Vec::new(),
                 })
                 .collect(),
             must_be_blocked: Vec::new(),

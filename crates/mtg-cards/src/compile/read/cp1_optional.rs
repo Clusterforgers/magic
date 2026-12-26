@@ -12,6 +12,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Effect;
 use crate::refs::{Pred, Ref, Selector, ZoneKind};
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 use crate::value::{Amount, Cmp, Condition, CounterKind};
 
@@ -238,7 +239,7 @@ fn cp1_damage(amount: &Amount) -> Vec<String> {
             .collect(),
         _ => super::defining::value_texts(amount)
             .into_iter()
-            .map(|value| format!("damage to them equal to {}", value.replace("~'s", "its")))
+            .map(|value| format!("damage to them equal to {}", value.swap_all("~'s", "its")))
             .collect(),
     };
     let mut found = Vec::new();
@@ -275,7 +276,7 @@ fn cp1_as_step(step: Effect, written: fn(&Ability) -> Vec<String>) -> Vec<String
         if words.contains(". ") {
             continue;
         }
-        let words = words.replace("~'s", "its");
+        let words = words.swap_all("~'s", "its");
         if !found.contains(&words) {
             found.push(words);
         }
@@ -332,7 +333,7 @@ pub(super) fn cp1_that_many(cost: &Cost, steps: &[Effect]) -> Option<Vec<Effect>
     }
     let number = serde_json::to_string(counted).ok()?;
     let json = serde_json::to_string(steps).ok()?;
-    let said = json.replace(&format!(":{number}"), ":\"Triggering\"");
+    let said = json.swap_all(&format!(":{number}"), ":\"Triggering\"");
     (said != json)
         .then(|| serde_json::from_str(&said).ok())
         .flatten()

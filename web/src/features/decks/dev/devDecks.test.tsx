@@ -4,7 +4,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { membership } from '../groups/grouping'
 import { DEV_VIEWS, parseDevDecksSearch } from './decksSearch'
-import { DECKS_FIXTURE_MARKER, FIXTURE_DECK_LIST, FIXTURE_GROUPS, LONG_DECK_NAME } from './fixture'
+import { DECKS_FIXTURE_MARKER, FIXTURE_DECK_LIST, FIXTURE_GROUPS, LONG_DECK_NAME, manyDecks } from './fixture'
 
 /** The real route tree, loaded fresh so the route sees the `import.meta.env.DEV` the test has set. */
 async function visit(url: string) {
@@ -36,7 +36,7 @@ describe('parseDevDecksSearch', () => {
   })
 
   it('knows every view the route draws', () => {
-    expect(DEV_VIEWS).toEqual(['groups', 'list', 'empty', 'loading', 'error', 'unavailable'])
+    expect(DEV_VIEWS).toEqual(['groups', 'list', 'many', 'empty', 'loading', 'error', 'unavailable'])
   })
 })
 
@@ -61,6 +61,14 @@ describe('the fixture', () => {
 })
 
 describe('/dev/decks', () => {
+  it('fills the page with eighty decks, each id once and some names sixty letters long', async () => {
+    const decks = manyDecks(80)
+    expect(new Set(decks.map((deck) => deck.id)).size).toBe(80)
+    expect(decks.some((deck) => deck.name.length === 60)).toBe(true)
+    await visit('/dev/decks?view=many')
+    expect(await screen.findByText('80 decks')).toBeInTheDocument()
+  })
+
   it('draws the real page with the groups in order, Ungrouped last, the folded group folded', async () => {
     await visit('/dev/decks')
     expect(await screen.findByRole('heading', { level: 1, name: 'Decks' })).toBeInTheDocument()

@@ -53,15 +53,25 @@
         {
           "Static": {
             "affected": "This",
-            "mods": [
-              { "AddKeyword": "Flying" },
-              { "AddKeyword": "Vigilance" },
-              { "AddType": "Creature" }
-            ],
+            "mods": [{ "AddType": "Creature" }],
             "condition": {
-              "Matches": {
-                "subject": "This",
-                "selector": [{ "CounterCount": { "kind": "charge", "op": "Ge", "to": 9 } }]
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": "charge" } },
+                "op": "Ge",
+                "right": 9
+              }
+            }
+          }
+        },
+        {
+          "Static": {
+            "affected": "This",
+            "mods": [{ "AddKeyword": "Flying" }, { "AddKeyword": "Vigilance" }],
+            "condition": {
+              "Compare": {
+                "left": { "Counters": { "on": "This", "counter": "charge" } },
+                "op": "Ge",
+                "right": 9
               }
             }
           }

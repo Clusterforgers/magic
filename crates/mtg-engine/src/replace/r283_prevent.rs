@@ -6,10 +6,8 @@
 use mtg_cards::effect::Effect;
 use mtg_cards::trigger::ReplaceBy;
 
-use super::{Candidate, Item, Origin, Pass, Slot, Unit, slots_of};
-use crate::decision::Decision;
+use super::{Candidate, Item, Origin, Pass};
 use crate::events::Event;
-use crate::resolve::{Inline, r370_run_instead_bound};
 use crate::rules::Rule;
 
 impl Pass<'_> {
@@ -32,58 +30,22 @@ impl Pass<'_> {
             .unwrap_or_default()
     }
 
-    /// Prevents up to `most` of the damage at `at` and adds the events of `effects`, read with the damage prevented.
+    /// Prevents up to `most` of the damage at `at`; the effects follow once the batch is through (`follow_prevention`),
+    /// read with the damage prevented.
     pub(super) fn r283_prevent_counted_and(
         &mut self,
         at: usize,
         candidate: &Candidate,
         most: u32,
         effects: &[Effect],
-        unit: &Unit,
-        applied: &[Origin],
-    ) -> Option<Decision> {
-        let amount = match &self.slots[at].item {
-            Item::One(Event::DamageDealt { amount, .. }) => *amount,
-            _ => 0,
-        };
-        let prevented = most.min(amount);
-        let mut cause = self.w5d_cause(at, unit);
-        cause.amount = prevented;
-        let events = if prevented == 0 {
-            Vec::new()
-        } else {
-            let state = self.state;
-            let bound = self.r370_shield_bound(candidate);
-            let answers = &mut self.answers;
-            match r370_run_instead_bound(
-                state,
-                (candidate.controller, candidate.object),
-                &cause,
-                effects,
-                &bound,
-                &mut || answers.next().cloned(),
-            ) {
-                Ok(Inline::Events(events)) => events,
-                Ok(Inline::Ask(decision)) => return Some(decision),
-                Ok(Inline::Declined | Inline::R115Continue { .. }) | Err(_) => Vec::new(),
+        applied: Vec<Origin>,
+    ) {
+        if let Item::One(Event::DamageDealt { amount, .. }) = &self.slots[at].item {
+            let prevented = most.min(*amount);
+            if prevented > 0 {
+                self.note_prevented(at, candidate, effects, prevented, &applied);
             }
-        };
-        let events = self.w9c_fresh_tokens(events);
-        self.prevent(
-            at,
-            candidate,
-            &ReplaceBy::PreventUpTo(most),
-            applied.to_vec(),
-        );
-        let slots: Vec<Slot> = slots_of(events)
-            .into_iter()
-            .map(|mut slot| {
-                slot.applied = applied.to_vec();
-                slot
-            })
-            .collect();
-        let at = at.min(self.slots.len());
-        self.slots.splice(at..at, slots);
-        None
+        }
+        self.prevent(at, candidate, &ReplaceBy::PreventUpTo(most), applied);
     }
 }

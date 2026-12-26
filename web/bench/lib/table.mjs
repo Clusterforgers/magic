@@ -338,15 +338,20 @@ export async function seatGame(servers, flow) {
   }
 }
 
-/** What a watcher sees of `message`, which a seat got: no seat, no hand, no question. Null for what is the seat's own. */
-export function watched(message, seats) {
+/**
+ * What a watcher sees of `message`, which a seat got: no seat, no question, and that seat's hand only from its own side
+ * (`side`; the table's, with no hand, by default). Null for what is the seat's own.
+ */
+export function watched(message, seats, side = null) {
   const table = (view) => ({
     ...view,
-    viewer: seats,
+    viewer: side ?? seats,
     spectator: true,
-    players: view.players.map((player) => ({ ...player, hand: { ...player.hand, cards: null } })),
+    players: view.players.map((player) =>
+      player.seat === side ? player : { ...player, hand: { ...player.hand, cards: null } },
+    ),
   })
-  const seen = (objects) => objects.filter((object) => object.zone !== 'Hand')
+  const seen = (objects) => (side === null ? objects.filter((object) => object.zone !== 'Hand') : objects)
   switch (message.type) {
     case 'Welcome':
       return { ...message, player: seats }
@@ -361,18 +366,33 @@ export function watched(message, seats) {
   }
 }
 
-/** Shows a watching page what `seat` sees, less what is the seat's own. */
-export function bridge(seat, socket) {
+/**
+ * Shows a watching page what `seat` sees, less what is the seat's own. A page that asks to change sides
+ * (`docs/watching.md`) starts beside `seat` and is shown what each of `others` sees from there on.
+ */
+export function bridge(seat, socket, others = []) {
   const seats = seat.view.players.length
-  const tell = (message) => {
-    const told = watched(message, seats)
-    if (told !== null) socket.send(JSON.stringify(told))
+  const all = [seat, ...others]
+  let from = seat
+  const sit = (next, side) => {
+    from.heard = undefined
+    from = next
+    socket.send(JSON.stringify(side === null ? { type: 'Watching' } : { type: 'Watching', side }))
+    next.heard = (message) => {
+      const told = watched(message, seats, side)
+      if (told !== null) socket.send(JSON.stringify(told))
+    }
+    void next.look()
   }
   socket.onMessage((text) => {
-    // The page's Join is all a watcher says: it is answered with the table as it stands.
-    if (JSON.parse(String(text)).type !== 'Join') return
-    tell(seat.welcome)
-    seat.heard = tell
-    void seat.look()
+    const message = JSON.parse(String(text))
+    // A page of before sides were chosen drops the word about where it sits, and is shown the first player's too.
+    if (message.type === 'Join') {
+      socket.send(JSON.stringify(watched(seat.welcome, seats)))
+      sit(seat, seat.view.viewer)
+    } else if (message.type === 'WatchFrom') {
+      const side = message.side === 'Table' ? null : message.side.Player
+      sit(all.find((one) => one.view?.viewer === side) ?? seat, side)
+    }
   })
 }

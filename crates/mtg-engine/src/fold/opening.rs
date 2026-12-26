@@ -48,6 +48,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             state.looked_by_hand.retain(|(seat, _)| seat != player);
             crate::sight::forget_revealed(state, *player);
         }
+        Event::FailedDrawsChecked { player } => player_mut(state, *player)?.failed_draws = 0,
         Event::LibraryRefilled { player, order } => {
             let graveyard = state.zones.get(Zone::Graveyard(*player)).to_vec();
             let mut all = state.zones.get(Zone::Library(*player)).to_vec();

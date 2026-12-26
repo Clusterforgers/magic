@@ -44,6 +44,7 @@ const RUNS: &[&str] = &[
     "Ability.Condition",
     "Trigger.ZoneChange",
     "Trigger.GroupAttacksAt.Walkers",
+    "Trigger.Clread17GroupAttacksWalker",
     "Trigger.DealtExcess",
     "Trigger.State",
     "Trigger.Attacks",
@@ -213,6 +214,7 @@ const RUNS: &[&str] = &[
     "Cost.Pick.FilterX",
     "Cost.RevealFromHand",
     "Cost.AlikeFromHand",
+    "Cost.Clread23TapAlike",
     "Cost.OneOf",
     "Cost.TapPower",
     "Cost.Changed",
@@ -445,6 +447,9 @@ const RUNS: &[&str] = &[
     "Effect.TimeTravel",
     "Effect.GainSuspend",
     "Effect.Goad",
+    "Effect.EndGoad",
+    "Regenerate.then",
+    "DelayedTrigger.unless_paid",
     "Effect.Fight",
     "Effect.Explore",
     "Effect.Connive",
@@ -479,6 +484,7 @@ const RUNS: &[&str] = &[
     "Effect.ControlPlayer",
     "Effect.R6701ControlCombat",
     "Effect.ControlPlayer.By",
+    "Effect.ControlPlayer.WhileResolving",
     "Effect.RestartGame",
     "Effect.RingTempts",
     "Effect.Venture",
@@ -530,6 +536,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.ChooseWord",
     "ReplaceBy.OpponentChooses",
     "ReplaceBy.BecomesChoice",
+    "ReplaceBy.BecomesChoice.TurnedUp",
     "ReplaceBy.Mill",
     "ReplaceBy.UnderChosenOpponent",
     "ReplaceBy.AddAmount",
@@ -617,6 +624,7 @@ const RUNS: &[&str] = &[
     "Duration.R6112bWhileAttached",
     "Duration.WhileTapped",
     "Rule.Duration.WhileTapped",
+    "Rule.Duration.Clread17UntilExilesAnother",
     "Duration.WhileMonarch",
     "Duration.UntilItsControllersNextUntapStep",
     "Duration.UntilPaid",
@@ -624,6 +632,7 @@ const RUNS: &[&str] = &[
     "Duration.UntilCreatureSpellCast",
     "Duration.UntilEndOfTurnOrRolled",
     "Duration.R6700UntilEndOfTheirNextTurn",
+    "Duration.Clread23UntilEndOfNextTurn",
     "Duration.R122WhilePlayerHasCounter",
     "Effect.Rule",
     "Effect.Regenerate",
@@ -675,6 +684,7 @@ const RUNS: &[&str] = &[
     "Rule.IgnoreHexproof",
     "Rule.CantBeCountered",
     "Rule.CantBeRegenerated",
+    "Rule.DamageStaysOn",
     "Rule.CantGainLife",
     "Rule.CantLoseLife",
     "Rule.NoLifeLossFromDamage",
@@ -927,11 +937,13 @@ const RUNS: &[&str] = &[
     "Target.Together",
     "Target.TotalManaValue",
     "Target.TotalPower",
+    "Target.SharedCreatureType",
     "Target.Another",
     "Target.ChosenBy",
     "Target.R112OpponentChooses",
     "Target.AtRandom",
     "Target.PlayerAmong",
+    "Target.Clread23AsChosen",
     "Effect.FlipCoin",
     "Effect.Clash",
     "Effect.Modal.AtRandom",
@@ -942,6 +954,8 @@ const RUNS: &[&str] = &[
     "Effect.Vote.R115UpTo",
     "Effect.PutCountersOf.R115By",
     "Effect.ChooseNumbers",
+    "Effect.ChooseObjectsSecretly",
+    "Effect.Fight.Excess",
     "Effect.ChooseWords",
     "Effect.ChooseWords.About",
     "Effect.R112GuessNumber",
@@ -1133,6 +1147,7 @@ const RUNS: &[&str] = &[
     "Amount.DamageToFromSources",
     "Amount.DamageDealers",
     "Rule.SpendManaAs.AbilitiesOnly",
+    "Rule.SpendManaAs.Given",
     "Amount.Drafted",
     "Amount.CommanderColors",
     "Amount.Remembered",
@@ -1243,6 +1258,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.RedirectUpTo",
     "ReplaceBy.RedirectCounted",
     "ReplaceBy.Redirect",
+    "ReplaceBy.Redirect.Optional",
     "ReplaceBy.PreventAnd",
     "ReplaceBy.PreventAllBut",
     "ReplaceBy.Tapped",
@@ -1455,6 +1471,7 @@ const RUNS: &[&str] = &[
     "Pred.Modified",
     "Pred.RingBearer",
     "Pred.HasAdventure",
+    "Pred.Clread17NotedName",
     "Pred.Ability.Cle2Loyalty",
     "Pred.HasAbility",
     "Pred.HasThisAbility",
@@ -1489,6 +1506,7 @@ const RUNS: &[&str] = &[
     "Pred.TopOfLibrary",
     "Pred.BottomOfLibrary",
     "Pred.TopOfGraveyard",
+    "Pred.Clread19BottomOfGraveyard",
     "Pred.TopCreatureOfGraveyard",
     "Pred.R4700TopOfGraveyard",
     "Ref.R4700OtherChosen",
@@ -1690,6 +1708,7 @@ mod tests {
     #[case::r6008_most_damage_by_one_source("Amount.MostDamageBySource", true)]
     #[case::r6008_damage_to_from_players("Amount.DamageToFromPlayers", true)]
     #[case::r6008_spend_on_abilities_only("Rule.SpendManaAs.AbilitiesOnly", true)]
+    #[case::cle6_spend_on_given_abilities("Rule.SpendManaAs.Given", true)]
     #[case::r4708_more_cards_to_surveil("ReplaceBy.MayAddAmount", true)]
     #[case::replacing_mills("ReplaceWhen.Mill", true)]
     #[case::replacing_draws("ReplaceWhen.Draw", true)]
@@ -1822,6 +1841,7 @@ mod tests {
     #[case::ignored_hexproof("Rule.IgnoreHexproof", true)]
     #[case::spells_that_cant_be_countered("Rule.CantBeCountered", true)]
     #[case::no_regeneration("Rule.CantBeRegenerated", true)]
+    #[case::damage_that_stays("Rule.DamageStaysOn", true)]
     #[case::no_life_gain("Rule.CantGainLife", true)]
     #[case::no_life_loss("Rule.CantLoseLife", true)]
     #[case::no_life_loss_from_damage("Rule.NoLifeLossFromDamage", true)]
@@ -1916,6 +1936,9 @@ mod tests {
     #[case::every_mode_under_a_condition("Effect.Modal.AllIf", true)]
     #[case::voting("Effect.Vote", true)]
     #[case::a_kept_number("Effect.Let", true)]
+    #[case::clread23_tapping_permanents_alike("Cost.Clread23TapAlike", true)]
+    #[case::clread23_a_player_judged_as_chosen("Target.Clread23AsChosen", true)]
+    #[case::clread23_this_turn_and_the_next("Duration.Clread23UntilEndOfNextTurn", true)]
     #[case::modes_chosen_by_another_player("Effect.Modal.Who", true)]
     #[case::c10_vp_planechase("Effect.Planechase", true)]
     #[case::adding_mana("Effect.AddMana", true)]

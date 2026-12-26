@@ -525,6 +525,7 @@ fn granted() -> impl Strategy<Value = Ability> {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: gain(),
         }),
@@ -1097,7 +1098,16 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
                 except,
                 duration
             }),
-        (reference(), reference()).prop_map(|(what, with)| Effect::Fight { what, with }),
+        (reference(), reference(), any::<bool>()).prop_map(|(what, with, kept)| Effect::Fight {
+            what,
+            with,
+            excess_as: kept.then(|| "excess".to_owned()),
+        }),
+        (reference(), reference()).prop_map(|(who, from)| Effect::ChooseObjectsSecretly {
+            who,
+            from,
+            bind: "chosen".to_owned(),
+        }),
         who().prop_map(|who| Effect::BecomeMonarch { who }),
         (who(), text(), amount(), proptest::option::of("[a-z]{1,6}")).prop_map(
             |(who, subtype, count, bind)| {
@@ -1223,7 +1233,10 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             }
         ),
         (game_rule(), duration()).prop_map(|(rule, duration)| Effect::Rule { rule, duration }),
-        reference().prop_map(|what| Effect::Regenerate { what }),
+        reference().prop_map(|what| Effect::Regenerate {
+            what,
+            then: Vec::new()
+        }),
         (
             proptest::option::of(reference()),
             selector(),
@@ -1304,6 +1317,7 @@ fn effect() -> impl Strategy<Value = Effect> {
                     this_turn: false,
                     targets: Vec::new(),
                     effects,
+                    unless_paid: None,
                 }
             }),
             (
@@ -1363,6 +1377,7 @@ fn ability() -> impl Strategy<Value = Ability> {
                 limit,
                 by: mtg_cards::ability::Activators::Controller,
                 from,
+                uncopiable: false,
                 targets,
                 effects
             }

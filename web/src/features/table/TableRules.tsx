@@ -1,3 +1,4 @@
+import { useWatched } from './watching/useWatched'
 import { ScrollTextIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,18 @@ function useRuleWords(): string[] {
   const rules = usePlay((state) => state.view?.house_rules)
   const format = usePlay((state) => state.view?.format ?? 'normal')
   return useMemo(() => describeRules(rules, format), [rules, format])
+}
+
+/**
+ * How many buttons what goes on puts into the top bar: one for what is in effect or the house rules, one for the eye of
+ * who watches. On an upright phone the first takes the place of the help, whose entries go to the table menu, and the
+ * second that of the reactions, which then stand over the chat.
+ */
+export function useBarExtras(): number {
+  const rules = useRuleWords().length > 0
+  const watched = useWatched()
+  const standing = usePlay((state) => hasStanding(state.view))
+  return Number(rules || standing) + Number(watched)
 }
 
 /** The house rules at the foot of the list of what is in effect, on a phone, whose bar has room for one of the two buttons. */
@@ -32,7 +45,7 @@ export function RulesInStanding() {
 
 /**
  * The house rules of this game that differ from its format's own, in the top bar: a button with the count that opens
- * the list. Nothing is shown when the game plays by its format's rules, nor on a phone while the list of what is in
+ * the list, without its words in a narrow bar. Nothing is shown when the game plays by its format's rules, nor on a phone while the list of what is in
  * effect has a button (`TableStanding`), which tells them there.
  */
 export function TableRules() {
@@ -53,7 +66,7 @@ export function TableRules() {
         }
       >
         <ScrollTextIcon aria-hidden="true" />
-        <span aria-hidden="true" className="max-sm:sr-only">
+        <span aria-hidden="true" className="max-sm:sr-only @max-[72rem]/bar:sr-only">
           House rules
         </span>
         <span aria-hidden="true" className="rounded bg-foreground/15 px-1 text-xs leading-4">

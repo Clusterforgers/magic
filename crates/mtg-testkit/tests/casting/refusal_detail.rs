@@ -161,6 +161,7 @@ fn worker(name: &str, from: ZoneKind, sorcery: bool) -> Arc<CardDefinition> {
                 limit: None,
                 by: Activators::Controller,
                 from,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![gain_life(1)],
             }),

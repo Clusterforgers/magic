@@ -1,0 +1,556 @@
+// Worked examples of the rules, chapter 7, on copies and cards of several parts.
+=== 707.3 a face-down creature that becomes a copy of one with morph turns up as that one, for its price
+players 2
+bf 0 Exalted Angel; Swamp*3; Island; Forest*2; Plains*5
+hand 0 Skinthinner; Cytoshape
+do
+cast Skinthinner
+opt own
+settle
+cast Cytoshape > down:Skinthinner
+resolve
+cards Exalted Angel
+settle
+pt down:Exalted Angel 2/2
+isnt down:Exalted Angel Flying
+faceup ?Exalted Angel
+taps 0 10
+count 0 Exalted Angel 2
+=== 707.3 a face-down creature that becomes a copy of one without morph can't be turned up by its controller
+players 2
+bf 0 Wind Drake; Swamp*3; Island; Forest*2; Swamp*5
+bf 1 Mountain*2
+hand 0 Skinthinner; Cytoshape
+hand 1 Break Open
+do
+cast Skinthinner
+opt own
+settle
+cast Cytoshape > down:Skinthinner
+resolve
+cards Wind Drake
+settle
+refuse faceup down:Wind Drake
+pass
+cast Break Open > down:Wind Drake
+settle
+count 0 Wind Drake 2
+=== 707.5 a Clone enters by the copied words: with fade counters
+players 2
+bf 0 Skyshroud Ridgeback; Island*4
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Skyshroud Ridgeback
+settle
+on Skyshroud Ridgeback~2 fade 2
+=== 707.5 a Clone of a creature that draws as it enters draws
+players 2
+bf 0 Wall of Blossoms; Island*4
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Wall of Blossoms
+settle
+size hand 0 1
+=== 707.8a a token of a two-faced creature has both faces, shows the same one and turns over
+players 2
+bf 0 Kruin Outlaw // Terror of Kruin Pass; Forest*3; Island*3
+hand 0 Moonmist; Cackling Counterpart
+do
+cast Cackling Counterpart > Kruin Outlaw
+settle
+count 0 Kruin Outlaw 2
+cast Moonmist
+settle
+count 0 Terror of Kruin Pass 2
+=== 707.8a a token of a creature with its back face up enters with it up
+players 2
+bf 0 Kruin Outlaw // Terror of Kruin Pass; Forest*4; Island*3
+hand 0 Moonmist; Cackling Counterpart
+do
+cast Moonmist
+settle
+cast Cackling Counterpart > Terror of Kruin Pass
+settle
+count 0 Terror of Kruin Pass 2
+until 2.Upkeep
+settle
+count 0 Kruin Outlaw 2
+=== 707.8a a token of a Clone is of one face, whatever it enters as
+players 2
+bf 0 Kruin Outlaw // Terror of Kruin Pass; Forest*4; Island*8
+hand 0 Clone; Cackling Counterpart; Moonmist
+do
+cast Clone
+resolve
+cards Kruin Outlaw
+settle
+cast Cackling Counterpart > Kruin Outlaw~2
+settle
+count 0 Kruin Outlaw 3
+cast Moonmist
+settle
+=== 707.9a an ability a copy gives itself is copied with it
+players 2
+bf 0 Unstable Shapeshifter; Forest*4; Island*4
+hand 0 Memnite; Clone; Grizzly Bears
+do
+cast Memnite
+settle
+count 0 Memnite 2
+cast Clone
+resolve
+cards Memnite~2
+settle
+cast Grizzly Bears
+settle
+count 0 Memnite 1
+count 0 Grizzly Bears 3
+=== 707.9d a type added to a creature with changeling: it has them all
+players 2
+bf 0 Avian Changeling; Island*3
+hand 0 Glasspool Mimic // Glasspool Shore
+do
+cast Glasspool Mimic
+resolve
+cards Avian Changeling
+settle
+is Avian Changeling~2 Changeling
+is Avian Changeling~2 Goblin
+is Avian Changeling~2 Rogue
+=== 707.9e the counters of one copy effect are gone when another follows
+players 2
+bf 0 Forest*4; Island*8; Memnite; Glorious Anthem
+hand 0 Clone; Altered Ego
+do
+cast Clone
+resolve
+cards -
+settle
+cast Altered Ego
+num 3
+resolve
+cards Clone
+cards Memnite
+on Memnite~2 +1/+1 0
+pt Memnite~2 2/2
+=== 707.9f an exception for creatures leaves a copied land alone though it is animated
+players 2
+bf 0 Mutavault; Forest*3; Island*3; Forest
+hand 0 Moritte of the Frost
+do
+act Mutavault#0
+settle
+cast Moritte of the Frost
+resolve
+cards Mutavault
+settle
+on Mutavault~2 +1/+1 0
+isnt Mutavault~2 Changeling
+is Mutavault~2 Snow
+is Mutavault~2 Legendary
+=== 707.10 a copy in another color has the mode, and a new target if its player wants
+players 2
+bf 0 Forest; Mountain*2; Glorious Anthem
+bf 1 Intruder Alarm; Runeclaw Bear
+hand 0 Emerald Charm; Fork
+do
+cast Emerald Charm
+mode 1
+target Intruder Alarm
+cast Fork > stack:Emerald Charm
+resolve
+target Glorious Anthem
+is stack:Emerald Charm~2 Red
+isnt stack:Emerald Charm~2 Green
+isnt stack:Emerald Charm Red
+resolve
+zone gy 0 Fork; Glorious Anthem
+settle
+zone gy 1 Intruder Alarm
+=== 707.10 no mana was spent for a copy
+players 2
+bf 0 Forest; Plains; Mountain*2
+hand 0 Dawnglow Infusion; Fork
+do
+mana Forest for G
+mana Plains for W
+cast Dawnglow Infusion
+num 1
+cast Fork > stack:Dawnglow Infusion
+settle
+life 0 22
+=== 707.10e one of the two tokens is the new target
+players 2
+bf 0 Frontline Heroism; Anointed Procession; Memnite; Plains
+hand 0 Moment of Triumph
+do
+cast Moment of Triumph > Memnite
+resolve
+ask choose-targets 0
+target Soldier~2
+settle
+pt Soldier 1/1
+pt Soldier~2 3/3
+pt Memnite 3/3
+life 0 24
+=== 707.11 the ability finds its creature though it is a copy of something else by then
+players 2
+bf 0 Unstable Shapeshifter; Mountain*4; Swamp*2; Forest*2; Plains*2
+bf 1 Craw Wurm
+hand 0 Olivia Voldaren; Raise the Alarm
+do
+cast Olivia Voldaren
+settle
+cards Olivia Voldaren~2
+settle
+act Olivia Voldaren#1 > Craw Wurm
+cast Raise the Alarm
+resolve
+resolve
+is Soldier Soldier
+settle
+on Soldier +1/+1 1
+pt Soldier 2/2
+is Craw Wurm Vampire
+=== 709.4b a split card has the colors and the mana value of both halves, a spell of its own
+players 2
+bf 0 Mountain*2
+hand 0 Assault // Battery
+do
+mv hand:Assault // Battery 5
+is hand:Assault // Battery Red
+is hand:Assault // Battery Green
+cast Assault // Battery > p1
+mv stack:Assault // Battery 1
+isnt stack:Assault // Battery Green
+is stack:Assault // Battery Red
+=== 710.2 a flip card is legendary only once it is flipped
+players 2
+bf 0 Akki Lavarunner // Tok-Tok, Volcano Born; Day of Destiny; Captain Sisay
+lib 0 Akki Lavarunner // Tok-Tok, Volcano Born; Forest
+do
+pt Akki Lavarunner 1/1
+act Captain Sisay
+settle
+size hand 0 0
+until Att
+attack Akki Lavarunner>1
+until Main2
+pt Tok-Tok, Volcano Born 4/4
+=== 713.8 a melded permanent dies once, as two cards
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers; Blood Artist; Swamp*3
+hand 0 Murder
+do
+until Begin
+settle
+count 0 Chittering Host 1
+cast Murder > Chittering Host
+settle
+target p1
+settle
+life 0 21
+zone gy 0 Graf Rats; Midnight Scavengers; Murder
+=== 713.8c both cards of a melded permanent come back
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers; Plains*2
+hand 0 Otherworldly Journey
+do
+until Begin
+settle
+cast Otherworldly Journey > Chittering Host
+settle
+zone exile Graf Rats; Midnight Scavengers
+until End
+settle
+on Graf Rats +1/+1 1
+on Midnight Scavengers +1/+1 1
+=== 713.8c both return for the one who enchanted it
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers
+bf 1 Island*3; Swamp*3
+hand 1 False Demise; Murder
+do
+until 2.Main1
+cast False Demise > Chittering Host
+settle
+cast Murder > Chittering Host
+settle
+count 1 Graf Rats 1
+count 1 Midnight Scavengers 1
+=== 713.8c one answer imprints both cards
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers; Mimic Vat; Swamp*3
+hand 0 Murder
+do
+until Begin
+settle
+cast Murder > Chittering Host
+resolve
+resolve
+y
+stack 0
+zone exile Graf Rats; Midnight Scavengers
+=== 713.8d of two replacements the one chosen moves both cards
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers
+bf 1 Leyline of the Void; Forest; Plains; Swamp*3
+hand 1 Murder; Wheel of Sun and Moon
+do
+until Begin
+settle
+until 2.Main1
+cast Wheel of Sun and Moon > p0
+settle
+size lib 0 30
+cast Murder > Chittering Host
+resolve
+replace 0
+size lib 0 32
+zone gy 0 -
+=== 723.3c the prepare spell of a changed copy is as printed
+players 2
+at 4 0 Upkeep
+bf 0 Encouraging Aviator // Jump; Forest; Island*6
+hand 0 Croaking Counterpart
+do
+until Main1
+cast Croaking Counterpart > Encouraging Aviator
+settle
+pt Encouraging Aviator~2 1/1
+is Encouraging Aviator~2 Frog
+until 6.Att
+attack Encouraging Aviator~2>1
+settle
+cast Jump
+target Encouraging Aviator
+is stack:Jump Blue
+isnt stack:Jump Green
+isnt stack:Jump Frog
+settle
+is Encouraging Aviator Flying
+=== 110.5c a permanent that flipped stays flipped under every copy effect
+players 2
+bf 0 Dimir Doppelganger; Island*9; Swamp*3
+gy 0 Jushi Apprentice // Tomoya the Revealer; Runeclaw Bear; Nezumi Shortfang // Stabwhisker the Odious
+hand 0 Forest*10
+do
+act Dimir Doppelganger > gy:Jushi Apprentice
+settle
+until 3.Main1
+act Jushi Apprentice#0
+settle
+count 0 Tomoya the Revealer 1
+act Tomoya the Revealer#1 > gy:Runeclaw Bear
+settle
+count 0 Runeclaw Bear 1
+pt Runeclaw Bear 2/2
+act Runeclaw Bear#0 > gy:Nezumi Shortfang
+settle
+count 0 Stabwhisker the Odious 1
+=== 723.2b a Clone of a preparation card has its prepare spell
+players 2
+at 4 0 Main1
+bf 0 Encouraging Aviator // Jump; Island*6
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Encouraging Aviator
+settle
+until 6.Att
+attack Encouraging Aviator~2>1
+settle
+cast Jump
+target Encouraging Aviator~2
+settle
+refuse cast Jump
+=== 713.8: each card of a melded permanent is a card put into a graveyard
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers
+bf 1 Bloodchief Ascension !kquest=3; Swamp*3
+hand 1 Murder
+do
+until Begin
+settle
+until 2.Main1
+cast Murder > Chittering Host
+settle
+y
+settle
+y
+settle
+life 0 16
+life 1 24
+=== 731.3: and each card of a mutated pile
+players 2
+bf 0 Forest*8; Ravenous Chupacabra; Swamp*3
+bf 1 Bloodchief Ascension !kquest=3
+hand 0 Migratory Greathorn; Murder
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Ravenous Chupacabra
+settle
+y
+settle
+cards Forest
+settle
+cast Murder > Migratory Greathorn
+settle
+stack 3
+=== 713.8e: both cards of a melded permanent were put into the graveyard this turn
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers; Swamp*3; Plains*4
+hand 0 Murder; Faith's Reward
+do
+until Begin
+settle
+cast Murder > Chittering Host
+settle
+cast Faith's Reward
+settle
+count 0 Graf Rats 1
+count 0 Midnight Scavengers 1
+=== 707.12 a copy of a card to cast is a copy of the whole card, one half of it is cast
+players 2
+bf 0 Mountain*4
+gy 0 Fire // Ice
+hand 0 Mizzix's Mastery
+do
+cast Mizzix's Mastery
+target gy:Fire // Ice
+resolve
+y
+opt Fire
+target p1
+settle
+life 1 18
+=== 707.8a two tokens of a two-faced creature turn over with it
+players 2
+bf 0 Mondrak, Glory Dominus; Village Ironsmith // Ironfang; Forest; Island*2
+hand 0 Croaking Counterpart
+do
+cast Croaking Counterpart > Village Ironsmith
+settle
+count 0 Village Ironsmith 3
+until 3.Upkeep
+settle
+count 0 Ironfang 3
+=== 707.10g a copy of a two-faced creature spell is a token with both faces
+players 2
+bf 0 Forest*2; Island; Mountain*2
+hand 0 Village Ironsmith // Ironfang; Double Major
+do
+cast Village Ironsmith
+cast Double Major > stack:Village Ironsmith
+settle
+count 0 Village Ironsmith 2
+until 3.Upkeep
+settle
+count 0 Ironfang 2
+=== 713.7: Ixidron turns no meld card, melded permanent or two-faced creature face down
+players 2
+know Chittering Host
+bf 0 Graf Rats; Midnight Scavengers; Island*5; Graf Rats; Village Ironsmith // Ironfang; Memnite
+hand 0 Ixidron
+do
+until Begin
+settle
+until Main2
+cast Ixidron
+settle
+pt ?Memnite 3/2
+count 0 Chittering Host 1
+count 0 Graf Rats 1
+count 0 Village Ironsmith 1
+pt Ixidron 1/1
+=== 731.2i: a two-faced card under another card of a merged permanent is turned over
+players 2
+bf 0 Forest*8; Smoldering Werewolf // Erupting Dreadwolf; Mountain*8
+hand 0 Migratory Greathorn
+lib 0 Forest*20
+do
+cast Migratory Greathorn
+opt 1
+target Smoldering Werewolf
+settle
+y
+settle
+cards Forest
+settle
+act Migratory Greathorn
+settle
+cannot act Migratory Greathorn
+until Att
+attack Migratory Greathorn>1
+target p1
+settle
+until Main2
+life 1 15
+=== 731.2d: a card on top of a token makes it no token: a replacement for cards exiles it
+players 2
+bf 0 Plains*2; Forest*6; Swamp*6
+bf 1 Leyline of the Void
+hand 0 Raise the Alarm; Migratory Greathorn; Murder
+lib 0 Forest*20
+do
+cast Raise the Alarm
+settle
+cast Migratory Greathorn
+opt 1
+target Soldier
+settle
+y
+settle
+cards Forest
+settle
+cast Murder > Migratory Greathorn
+settle
+zone exile Migratory Greathorn; Murder; Raise the Alarm
+=== 731.2d: and a nontoken creature died
+players 2
+bf 0 Plains*2; Forest*6; Swamp*6; Midnight Reaper
+hand 0 Raise the Alarm; Migratory Greathorn; Murder
+lib 0 Forest*20
+do
+cast Raise the Alarm
+settle
+cast Migratory Greathorn
+opt 1
+target Soldier
+settle
+y
+settle
+cards Forest
+settle
+cast Murder > Migratory Greathorn
+settle
+life 0 19
+=== 701.42c: the melding card and a token of its counterpart are exiled, the card stays there
+players 2
+know Chittering Host
+bf 0 Midnight Scavengers; Forest; Island*2
+bf 1 Graf Rats
+hand 0 Croaking Counterpart
+do
+cast Croaking Counterpart > Graf Rats
+settle
+until Begin
+settle
+zone exile Midnight Scavengers
+count 0 Graf Rats 0
+count 0 Chittering Host 0
+count 1 Graf Rats 1

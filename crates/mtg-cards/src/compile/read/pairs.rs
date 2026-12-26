@@ -18,6 +18,14 @@ pub(super) fn second_bind(first: &str) -> String {
     format!("{first}2")
 }
 
+/// The two cards of a pair, which are put where they go at once (CR 608.2c).
+pub(super) fn both(first: &str) -> Ref {
+    Ref::Union(vec![
+        Ref::Bound(first.to_owned()),
+        Ref::Bound(second_bind(first)),
+    ])
+}
+
 /// "Up to one" card: each search of a pair that shares a type finds at most one.
 fn up_to_one() -> Bounds {
     Bounds::up_to(Some(Amount::one()))
@@ -62,13 +70,13 @@ pub(super) fn read(
     Some((up_to_one(), (Selector(preds), up_to_one())))
 }
 
-/// The searches of a library: one, or the two of a pair, and the names of what they find in order.
+/// The searches of a library: one, or the two of a pair, and what they find, which moves in one event.
 pub(super) fn searches(
     who: &Ref,
     first: (Selector, Bounds, String),
     second: Option<Second>,
     reveal: bool,
-) -> (Vec<Effect>, Vec<Ref>) {
+) -> (Vec<Effect>, Ref) {
     let search = |filter, count, bind: String| Effect::Search {
         who: who.clone(),
         of: None,
@@ -82,11 +90,11 @@ pub(super) fn searches(
         bind,
     };
     let (filter, count, bind) = first;
-    let mut found = vec![Ref::Bound(bind.clone())];
+    let mut found = Ref::Bound(bind.clone());
     let mut made = Vec::new();
     if let Some((other, other_count)) = second {
         let other_bind = second_bind(&bind);
-        found.push(Ref::Bound(other_bind.clone()));
+        found = both(&bind);
         made.push(search(filter, count, bind));
         made.push(search(other, other_count, other_bind));
     } else {

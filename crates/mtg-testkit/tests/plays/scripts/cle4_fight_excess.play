@@ -1,0 +1,51 @@
+=== The Last Agni Kai: the damage beyond lethal to the opponent's creature is that much red mana
+players 2
+at 5 0 Main1
+bf 0 Colossal Dreadmaw; Mountain*2
+bf 1 Grizzly Bears
+hand 0 The Last Agni Kai; Lightning Bolt
+do
+cast The Last Agni Kai > Colossal Dreadmaw | Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+cast Lightning Bolt > p1
+settle
+life 1 17
+=== The Last Agni Kai: a creature that is gone fights nobody, and nobody is dealt excess damage
+players 2
+at 5 0 Main1
+bf 0 Colossal Dreadmaw; Mountain*2
+bf 1 Grizzly Bears; Island
+hand 0 The Last Agni Kai; Lightning Bolt
+hand 1 Unsummon
+do
+cast The Last Agni Kai > Colossal Dreadmaw | Grizzly Bears
+pass
+cast Unsummon > Colossal Dreadmaw
+settle
+count 1 Grizzly Bears 1
+cannot Lightning Bolt
+=== Rhino's Rampage: excess damage to the own creature destroys no artifact
+players 2
+at 5 0 Main1
+bf 0 Grizzly Bears; Mountain; Forest
+bf 1 Colossal Dreadmaw; Bonesplitter
+hand 0 Rhino's Rampage
+do
+cast Rhino's Rampage > Grizzly Bears | Colossal Dreadmaw
+settle
+count 0 Grizzly Bears 0
+count 1 Bonesplitter 1
+=== Rhino's Rampage: excess damage to the opponent's creature destroys an artifact
+players 2
+at 5 0 Main1
+bf 0 Colossal Dreadmaw; Mountain; Forest
+bf 1 Grizzly Bears; Bonesplitter
+hand 0 Rhino's Rampage
+do
+cast Rhino's Rampage > Colossal Dreadmaw | Grizzly Bears
+resolve
+target Bonesplitter
+settle
+count 1 Grizzly Bears 0
+count 1 Bonesplitter 0

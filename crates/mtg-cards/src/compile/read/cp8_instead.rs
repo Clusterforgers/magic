@@ -11,6 +11,7 @@ use crate::compile::read::distinct::Distinct as _;
 use crate::effect::Effect;
 use crate::modify::Modification;
 use crate::refs::{Ref, ZoneKind};
+use crate::seek::Seek as _;
 use crate::value::{Amount, Cmp, Condition};
 
 /// The most wordings of the change taken before the sentence with "instead" is added.
@@ -253,11 +254,11 @@ fn static_conditions(
     for text in written(&other) {
         let text = text.trim_end_matches('.');
         let words = text
-            .split_once(" as long as ")
+            .cut_once(" as long as ")
             .map(|(_, words)| words)
             .or_else(|| {
                 text.strip_prefix("As long as ")
-                    .and_then(|rest| rest.split_once(", ").map(|(words, _)| words))
+                    .and_then(|rest| rest.cut_once(", ").map(|(words, _)| words))
             });
         found.extend(words.map(str::to_owned));
     }
@@ -301,7 +302,10 @@ fn step_conditions(
             continue;
         };
         let rest = &head[start..];
-        for end in [rest.find(", "), rest.rfind(", ")].into_iter().flatten() {
+        for end in [rest.place_of(", "), rest.rfind(", ")]
+            .into_iter()
+            .flatten()
+        {
             let words = rest[..end].to_owned();
             if !found.contains(&words) {
                 found.push(words);
@@ -396,7 +400,7 @@ fn after_step(text: &str, base: &str, other: &str, condition: &str) -> Vec<Strin
         return Vec::new();
     };
     let after = &text[place + base.len()..];
-    let end = after.find(". ").map_or(after.len(), |at| at + 1);
+    let end = after.place_of(". ").map_or(after.len(), |at| at + 1);
     let (tail, rest) = after.split_at(end);
     let Some(tail) = tail.strip_suffix('.') else {
         return Vec::new();

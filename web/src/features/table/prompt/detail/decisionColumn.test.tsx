@@ -94,7 +94,7 @@ describe('a "you may" in every mode and window', () => {
       expect(table.all('[data-slot="decision-sheet"]')).toHaveLength(0)
       // Off the panel the asking card's chip leads the question; in the panel the card stands above it.
       if (home !== 'panel') {
-        const chip = within(must(line)).getByRole('button', { name: /^Mentor of the Meek asks/ })
+        const chip = within(must(line)).getByRole('button', { name: /^Mentor of the Meek asks(?! about)/ })
         expect(chip).toHaveTextContent('Mentor of the Meek')
         expect(table.all('[data-slot="decision-detail"]')).toHaveLength(0)
         return
@@ -235,7 +235,9 @@ describe('ordering triggers', () => {
     expect(rows[3]).not.toHaveTextContent('Whenever')
     expect(table.one('[data-slot="decision-detail"]')).toHaveTextContent('Below them on the stack')
     const band = table.one('[data-slot="decision-line"]')
-    expect(table.one('[data-slot="decision-detail"]')).toHaveTextContent('Order 4 triggers')
+    expect(table.one('[data-slot="decision-detail"]')).toHaveTextContent(
+      'Which of your 4 triggers happens first?',
+    )
     await table.user.click(screen.getByRole('button', { name: /^Move Welcoming Vampire.* up$/ }))
     await table.user.click(screen.getByRole('button', { name: /^Move Welcoming Vampire.* up$/ }))
     expect(names(table)[1]).toBe('Welcoming Vampire')
@@ -243,6 +245,9 @@ describe('ordering triggers', () => {
     const marks = table.one('[data-slot="ask-marks"]').textContent ?? ''
     expect(marks).toContain("content:'2'")
     expect(marks).toContain("content:'just entered'")
+    // A word longer than a number leaves the box of the power and toughness free on more of the narrow cards.
+    const from = [...marks.matchAll(/clamp\(0\.1875rem,\(([\d.]+)rem/g)].map((found) => Number(found[1]))
+    expect(Math.max(...from)).toBeGreaterThan(Math.min(...from))
     await table.user.click(within(band).getByRole('button', { name: 'Confirm order' }))
     // The list is the order they resolve; the answer the order they go on the stack.
     expect(table.answer).toHaveBeenCalledWith({ OrderTriggers: [1, 2, 0, 3] })

@@ -10,6 +10,7 @@ const user = { id: 'u-1', username: 'ada_l', is_admin: false }
 const row = { id: 'u-2', username: 'bo_new', created_at: '2026-10-31T09:30:00Z', is_admin: false }
 const finished = listed({
   status: 'finished',
+  replay: true,
   result: { Winner: 0 },
   others: [{ seat: 1, name: 'Bo', user: 'bo' }],
 })

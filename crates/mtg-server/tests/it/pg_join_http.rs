@@ -1,4 +1,4 @@
-//! Goal: on Postgres a signed-in visitor joins a public game by its id or any game by its code in one request with no name, the answer names the game (a code is the only way to learn the id of an invite game), the seat is bound to the account and opens through the session alone, a repeat join returns the account's own seat without a token, leaving frees the account to join again, the host acts through the session as well as a token, a stale session is told to sign in again, and a claim or a release the database refuses is a 503 that changes nothing at the table.
+//! Goal: on Postgres a signed-in visitor joins a public game by its id or any game by its code in one request with no name, the answer names the game (a code is the only way to learn the id of an invite game), the seat is bound to the account and opens through the session alone, a repeat join returns the account's own seat without a token, also once the game runs, which turns everybody else away, leaving frees the account to join again, the host acts through the session as well as a token, a stale session is told to sign in again, and a claim or a release the database refuses is a 503 that changes nothing at the table.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -276,7 +276,7 @@ async fn an_account_in_an_invite_game_finds_it_by_the_code_and_not_by_the_id(poo
 }
 
 #[sqlx::test(migrations = false)]
-async fn a_game_that_started_turns_away_even_the_account_that_sits_in_it(pool: PgPool) {
+async fn a_game_that_started_hands_a_seat_back_and_turns_others_away(pool: PgPool) {
     let server = start(&pool).await;
     let ann = register(server.addr, "Ann", PASSWORD).await;
     let bo = register(server.addr, "Bob", PASSWORD).await;
@@ -290,26 +290,22 @@ async fn a_game_that_started_turns_away_even_the_account_that_sits_in_it(pool: P
     );
     lobby::start(&server.registry, &game.id, 2).await;
 
-    for who in [&bo, &ann] {
-        let reply = as_user(&server, who, "POST", &path, Some(&json!({}))).await;
-        assert_eq!(
-            (reply.status, reply.error_code().as_str()),
-            (409, "started")
-        );
+    // Whoever sits in the game comes back by the row or by the invite link, and nobody else does.
+    let by_code = json!({ "code": game.code });
+    let ways = [(path.as_str(), json!({})), ("/api/join", by_code)];
+    let dee = register(server.addr, "Dee", PASSWORD).await;
+    for (way, body) in &ways {
+        for (who, own) in [(&ann, Some(0)), (&bo, Some(1)), (&dee, None)] {
+            let reply = as_user(&server, who, "POST", way, Some(body)).await;
+            if let Some(seat) = own {
+                let back = json!({ "game": game.id, "seat": seat, "token": null });
+                assert_eq!((reply.status, reply.json()), (200, back), "{way}");
+            } else {
+                assert_eq!(reply.status, 409, "{way}");
+                assert_eq!(reply.error_code(), "started", "{way}");
+            }
+        }
     }
-    let reply = as_user(
-        &server,
-        &bo,
-        "POST",
-        "/api/join",
-        Some(&json!({ "code": game.code })),
-    )
-    .await;
-    assert_eq!(
-        (reply.status, reply.error_code().as_str()),
-        (409, "started")
-    );
-    // The seat itself is still theirs through the session.
     let mut socket = net::open(
         server.addr,
         &format!("/ws/{}", game.id),

@@ -381,6 +381,7 @@ function durationWords(
     UntilEndOfYourNextUpkeep: " until the end of their controller's next upkeep",
     UntilYourNextEndStep: " until their controller's next end step",
     R513UntilNextEndStep: ' until the next end step',
+    Clread23UntilEndOfNextTurn: ' until the end of the next turn',
     UntilEndOfYourNextTurn: " until the end of their controller's next turn",
     DuringItsControllersNextTurn: " during its controller's next turn",
     UntilItsControllersNextCombatEnds: " during its controller's next combat phase",
@@ -401,6 +402,10 @@ function durationWords(
         : ` while its controller controls ${n.card(source.id)} and it stays tapped`,
     UntilOpponentBecomesMonarch: ' until an opponent becomes the monarch',
     NextUntapStep: " through its controller's next untap step",
+    Clread17UntilExilesAnother:
+      source === null
+        ? ' until its source exiles another card'
+        : ` until another card is exiled with ${n.card(source.id)}`,
     UntilTurnSkipped: ' until the turn it skips',
     UntilSkipped: ' until the step or combat it skips',
     UntilSkippedThisTurn: ' until the step or combat it skips this turn',
@@ -1590,7 +1595,10 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return quiet(`${n.seat(event.ExtraTurnSkipped.player)} skips an extra turn`)
   }
   if ('PlayerControlGained' in event) {
-    const { player, by, extra_turn } = event.PlayerControlGained
+    const { player, by, extra_turn, while_resolving } = event.PlayerControlGained
+    if (while_resolving !== undefined) {
+      return line(`${n.seat(by)} controls ${n.seat(player)} while ${n.card(while_resolving)} resolves`)
+    }
     const after = extra_turn === true ? ', then takes an extra turn' : ''
     return line(`${n.seat(by)} will control ${n.seat(player)} during their next turn${after}`)
   }
@@ -1687,6 +1695,9 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return line(`${n.seat(event.CardDrawn.player)} draws ${n.card(event.CardDrawn.object)}`)
   if ('DrewFromEmptyLibrary' in event) {
     return line(`${n.seat(event.DrewFromEmptyLibrary.player)} tries to draw from an empty library`)
+  }
+  if ('FailedDrawsChecked' in event) {
+    return quiet(`The failed draws of ${n.seat(event.FailedDrawsChecked.player)} have been looked at`)
   }
   if ('R109DrawReplaced' in event)
     return quiet(`A draw of ${n.seat(event.R109DrawReplaced.player)} is replaced`)

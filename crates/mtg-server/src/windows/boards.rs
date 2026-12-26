@@ -9,6 +9,7 @@ use mtg_engine::{Answer, Engine};
 use mtg_protocol::{FullControlMode, Stop, YieldUntil};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::cards::{forest, free_creature, instant, island, mountain, plains, swamp};
+use mtg_testkit::windows::asks as bots_are_asked;
 use mtg_testkit::{RandomBot, Scenario, ready};
 use rstest::rstest;
 
@@ -223,6 +224,8 @@ struct Asked {
     idle: usize,
     /// Windows asked of a seat whose only plays were abilities that are not mana abilities.
     abilities_only: usize,
+    /// Decisions at which the games that measure bots would ask where this table does not, or the other way round.
+    apart: usize,
 }
 
 /// Plays a four-seat Commander game of the corpus for `limit` decisions with the table's windows: no stops, Full Control
@@ -237,9 +240,11 @@ fn commander_game(seed: u64, limit: usize) -> Asked {
             break;
         };
         let seat = decision.player.index();
+        let ask = verdict(&decision, &stops, &mut yields, engine.state()) == Verdict::Ask;
+        asked.apart += usize::from(ask != bots_are_asked(engine.state(), &decision));
         let answer = match &decision.kind {
             DecisionKind::Priority(options) => {
-                if verdict(&decision, &stops, &mut yields, engine.state()) == Verdict::Ask {
+                if ask {
                     asked.windows += 1;
                     asked.idle += usize::from(!options.can_act);
                     asked.abilities_only += usize::from(
@@ -264,6 +269,10 @@ fn commander_game(seed: u64, limit: usize) -> Asked {
 fn a_table_of_bots_is_asked_no_priority_window_that_is_not_a_play(#[values(2, 3, 4)] seed: u64) {
     let asked = commander_game(seed, 3_000);
     assert_eq!(asked.idle, 0, "{asked:?}");
+    assert_eq!(
+        asked.apart, 0,
+        "the bots are measured at these windows: {asked:?}"
+    );
     assert!(asked.windows > 20, "the seats play: {asked:?}");
     assert!(asked.abilities_only > 0, "boards with abilities: {asked:?}");
     assert!(

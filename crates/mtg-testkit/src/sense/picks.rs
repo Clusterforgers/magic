@@ -1,6 +1,7 @@
 //! What one choice among cards, targets or numbers says about the seat that made it, read against the other choices it
 //! was offered.
 
+use mtg_cards::effect::Effect;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
     CardsChoice, CardsOptions, ModeChoice, NumberChoice, ScryChoice, Target, TargetChoice,
@@ -18,6 +19,7 @@ use crate::brain::aim;
 use crate::brain::choices::crew_asked;
 use crate::brain::combat::{Attack, lethal, risked, sure_damage};
 use crate::brain::needs::{self, Goes, Needs};
+use crate::brain::rules;
 use crate::brain::seen::Seen;
 use crate::brain::targets::target_answer;
 use crate::brain::threat::object_threat;
@@ -323,10 +325,8 @@ fn small_target(
     aims: &[Target],
 ) -> Option<(Slip, String)> {
     let source = engine.state().source_object(options.source)?.card();
-    let text = format!("{:?}", source.rules);
-    if !(text.contains("Destroy {") || text.contains("Exile {"))
-        || aim::of_options(seen, options) != aim::Aim::Bad
-    {
+    let away = |effect: &Effect| matches!(effect, Effect::Destroy { .. } | Effect::Exile { .. });
+    if !rules::card_does(source, &away) || aim::of_options(seen, options) != aim::Aim::Bad {
         return None;
     }
     let bodies = seen.bodies();

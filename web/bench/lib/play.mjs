@@ -2,7 +2,7 @@
 import { broughtIn, buttons, exposed, focused, instrument, locate, moved, newWords, survey } from './page.mjs'
 import { expertTime } from './klm.mjs'
 import { account, answerFrom } from './account.mjs'
-import { bridge, seatGame } from './table.mjs'
+import { bridge, Seat, seatGame } from './table.mjs'
 
 export const SIZES = [
   { name: '1400x900', width: 1400, height: 900, touch: false },
@@ -123,13 +123,109 @@ export function rooms(browser) {
   }
 }
 
+/** Bo's token at each table made by `invitation`, by its address. */
+const hosts = new Map()
+
+/** The address of an invite: Bo made a game for two on the real server and waits in its lobby. */
+async function invitation(servers) {
+  const seats = [{ name: 'Bo', deck: 'mono-green' }, { name: 'Seat 2' }]
+  const made = await fetch(`${servers.server}/api/games`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ format: 'normal', visibility: 'invite', held: 1, seats }),
+  })
+  if (!made.ok) throw new Error(`no game to be invited to: ${await made.text()}`)
+  const { code, seats: links } = await made.json()
+  hosts.set(`/join/${code}`, links[0].token)
+  return `/join/${code}`
+}
+
+/** The address of an invite whose game went on without you: Bo's friend Cy took the last seat, and both are ready. */
+async function begun(servers) {
+  const path = await invitation(servers)
+  const code = path.split('/').at(-1)
+  const taken = await fetch(`${servers.server}/api/join`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code, name: 'Cy', deck: 'mono-red' }),
+  })
+  if (!taken.ok) throw new Error(`no seat for Cy: ${await taken.text()}`)
+  const { game, token } = await taken.json()
+  const host = hosts.get(path)
+  const players = [
+    new Seat(seatSocket(servers, game, host), 'Bo'),
+    new Seat(seatSocket(servers, game, token), 'Cy'),
+  ]
+  for (const player of players) {
+    await player.join(game, servers.protocol)
+    player.say({ type: 'Ready' })
+  }
+  await players[1].look()
+  for (const player of players) player.close()
+  return path
+}
+
+const seatSocket = (servers, game, token) => `${servers.server.replace('http', 'ws')}/ws/${game}/${token}`
+
+/** A game of `names` on the real server with everybody ready: its id, the tokens and the open seats. */
+async function dealt(servers, names) {
+  const decks = ['mono-red', 'mono-green', 'mono-green']
+  const seats = names.map((name, index) => ({ name, deck: decks[index] }))
+  const answer = await fetch(`${servers.server}/api/games`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ format: 'normal', visibility: 'invite', held: names.length, seats }),
+  })
+  if (!answer.ok) throw new Error(`no game to play: ${await answer.text()}`)
+  const { game, seats: links } = await answer.json()
+  const players = links.map(({ token }, index) => new Seat(seatSocket(servers, game, token), names[index]))
+  for (const player of players) {
+    await player.join(game, servers.protocol)
+    player.say({ type: 'Ready' })
+  }
+  await players[0].look()
+  return { game, players, url: `/game/${game}#seat=0&token=${links[0].token}` }
+}
+
+/** The address of your seat in a game with Bo that has just ended: Bo gave it up on the real server. */
+async function finished(servers) {
+  const { players, url } = await dealt(servers, ['Ada', 'Bo'])
+  const over = new Promise((resolve, reject) => {
+    const late = setTimeout(() => reject(new Error('the game with Bo never ended')), 10_000)
+    players[0].heard = ({ type }) => {
+      if (type !== 'GameOver') return
+      clearTimeout(late)
+      resolve()
+    }
+  })
+  players[1].say({ type: 'Concede' })
+  await over
+  for (const player of players) player.close()
+  return url
+}
+
+/** The address of your seat in a game you are out of while Bo and Cy play on. */
+async function outOf(servers) {
+  const { players, url } = await dealt(servers, ['Ada', 'Bo', 'Cy'])
+  players[0].say({ type: 'Concede' })
+  await players[1].look()
+  for (const player of players) player.close()
+  return url
+}
+
 /** Opens the flow's start on `servers` in `room` and returns the page, ready to be pressed. */
 export async function open(room, servers, flow, size) {
   const context = await room(servers, size)
   let page = await context.newPage()
-  const seen = { answers: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
+  const seen = { answers: [], read: [], decisions: 0, refused: [], errors: [], across: [], waits: false }
   const world = flow.account === undefined ? null : account(flow.account)
   if (world !== null) await answerFrom(page, world)
+  if (flow.remembers !== undefined)
+    // What the browser kept from the last visit; both versions read the same keys.
+    await page.addInitScript((kept) => {
+      for (const [key, value] of Object.entries(kept))
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value))
+    }, flow.remembers)
   page.on('pageerror', (error) => seen.errors.push(error.message))
   const heard = (socket) => {
     socket.on('framesent', ({ payload }) => {
@@ -152,7 +248,7 @@ export async function open(room, servers, flow, size) {
     seen.across = game.across
     if (flow.watch === true) {
       // The watcher holds no seat; the bench server has no accounts, so the page watches through your seat (`bridge`).
-      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket))
+      await page.routeWebSocket(/\/ws\/[^/]+\/watch$/, (socket) => bridge(game.mine, socket, game.across))
       await page.goto(game.watch)
       await page.locator('[data-region="table"], [data-seat]').first().waitFor({ timeout: 15_000 })
     } else {
@@ -160,7 +256,17 @@ export async function open(room, servers, flow, size) {
       await page.locator('[data-decision-id]').first().waitFor({ state: 'attached', timeout: 15_000 })
     }
   } else {
-    await page.goto(`${flow.dev === true ? servers.dev : servers.web}${flow.path}`)
+    const path =
+      flow.invited === true
+        ? await invitation(servers)
+        : flow.begun === true
+          ? await begun(servers)
+          : flow.finished === true
+            ? await finished(servers)
+            : flow.out === true
+              ? await outOf(servers)
+              : flow.path
+    await page.goto(`${flow.dev === true ? servers.dev : servers.web}${path}`)
   }
   if (flow.before !== undefined) {
     // What the player did before the flow starts; none of it is measured.
@@ -191,7 +297,56 @@ export async function open(room, servers, flow, size) {
 const boxOf = async (locator) =>
   (await locator.count()) === 0 ? null : ((await locator.evaluate(exposed).catch(() => null))?.box ?? null)
 
+/** How long a press is kept down to count as held, in ms (`HOLD_MS` of the table is 500). */
+const HELD_MS = 620
+/** How far a player turns the wheel to reach the end of a card's text, in px. */
+const WHEEL_PX = 1200
+
+/** What a player does with the pointer besides a press: rest it, hold the press, use the other button or the wheel. */
+async function gesture(page, how, { x, y }, size) {
+  if (size.touch) {
+    const finger = await page.context().newCDPSession(page)
+    if (how === 'swipe') {
+      await finger.send('Input.synthesizeScrollGesture', { x, y, yDistance: -WHEEL_PX, speed: 4000 })
+      return
+    }
+    if (how !== 'hold') throw new Error(`a finger cannot ${how}`)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await page.waitForTimeout(HELD_MS)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    return
+  }
+  // A pointer that comes to a card moves over it; one put there by a script does not.
+  await page.mouse.move(x + 5, y + 5)
+  await page.mouse.move(x, y)
+  if (how === 'hold') {
+    await page.mouse.down()
+    await page.waitForTimeout(HELD_MS)
+    await page.mouse.up()
+  } else if (how === 'right') await page.mouse.click(x, y, { button: 'right' })
+  else if (how === 'wheel') await page.mouse.wheel(0, WHEEL_PX)
+}
+
+/** The card whose large picture shows its last line now, or null. */
+const readToTheEnd = (page) =>
+  page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="card-preview"]')
+    const last = panel?.querySelector('[data-slot="preview-where"]')?.getBoundingClientRect()
+    if (last === undefined) return null
+    for (
+      let box = panel.querySelector('[data-slot="preview-where"]');
+      box !== null;
+      box = box.parentElement
+    ) {
+      const { top, bottom } = box.getBoundingClientRect()
+      if (last.top < top - 1 || last.bottom > bottom + 1) return null
+      if (box === panel) break
+    }
+    return panel.querySelector('[data-slot="preview-name"]')?.textContent ?? null
+  })
+
 async function press(page, step, spot, size) {
+  if (step.how !== undefined) return gesture(page, step.how, spot, size)
   if (size.touch) await page.touchscreen.tap(spot.x, spot.y)
   else await page.mouse.click(spot.x, spot.y)
   if (step.text !== undefined) {
@@ -269,9 +424,12 @@ async function restless(page) {
 
 /**
  * `css textarea << 4 Shock|20 Mountain` pastes the lines after the press; `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
- * a version whose first press only shows the card; everything else is one press.
+ * a version whose first press only shows the card. `rest hand Shock` brings the mouse over it, `hold` keeps the press
+ * down until it counts as held, `right` is the mouse's other button, `wheel` turns the wheel over it and `swipe` is a finger that scrolls it; everything else is one press.
  */
 export function stepOf(line) {
+  const other = /^(rest|hold|right|wheel|swipe) (.*)$/.exec(line)
+  if (other !== null) return { target: other[2], how: other[1] }
   const chord = /^key (.*)$/.exec(line)
   if (chord !== null) return { target: line, key: chord[1] }
   const again = /^(.*?) until (.*)$/.exec(line)
@@ -288,7 +446,16 @@ async function reached(flow, page, seen, within = 4000) {
     const [seat] = seen.across
     const view = seat === undefined ? null : await seat.look()
     const url = new URL(page.url())
-    if (await flow.done({ answers: seen.answers, view, url, page, id: (name) => idOf(view, name) }))
+    if (
+      await flow.done({
+        answers: seen.answers,
+        read: seen.read,
+        view,
+        url,
+        page,
+        id: (name) => idOf(view, name),
+      })
+    )
       return true
     if (Date.now() > until) return false
     await page.waitForTimeout(100)
@@ -345,6 +512,8 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
         spot.keys = keys
       } else await press(page, step, spot, size)
       await settled(page, seen)
+      const read = await readToTheEnd(page)
+      if (read !== null) seen.read.push(read)
       const after = await surveyed(page)
       const now = await page.evaluate(() => ({ ...window.__bench }))
       const jump = moved(before.boxes, after.boxes)

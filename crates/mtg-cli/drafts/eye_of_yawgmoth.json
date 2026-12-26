@@ -18,6 +18,7 @@
               {
                 "LookAtTop": { "count": { "Stat": { "of": "Paid", "stat": "Power" } }, "as": "top" }
               },
+              { "Reveal": { "what": { "Bound": "top" } } },
               { "Choose": { "from": { "Bound": "top" }, "as": "kept2", "rest_as": "rest3" } },
               { "Move": { "what": { "Bound": "kept2" }, "to": "Hand" } },
               { "Exile": { "what": { "Bound": "rest3" } } }

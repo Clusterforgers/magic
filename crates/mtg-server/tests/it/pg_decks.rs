@@ -414,14 +414,14 @@ async fn a_deck_with_manual_cards_or_one_that_breaks_its_format_is_not_verified(
     let server = start(&pool).await;
     let ann = register_ann(&server).await;
 
-    // Sixty cards legal in Modern, one of which (Fang-Druid Summoner) the corpus models in part.
+    // Sixty cards legal in Modern, one of which (Bloodthirsty Adversary) the corpus models in part.
     let mut partial = modern();
     partial["name"] = json!("Beast Mode");
     partial["cards"][0]["count"] = json!(35);
     partial["cards"]
         .as_array_mut()
         .unwrap()
-        .push(line("main", "Fang-Druid Summoner", 1));
+        .push(line("main", "Bloodthirsty Adversary", 1));
     let manual = create(&server, &ann, &partial).await;
     assert_eq!(manual["state"], "manual_play");
     assert_eq!(
@@ -446,7 +446,7 @@ async fn a_deck_with_manual_cards_or_one_that_breaks_its_format_is_not_verified(
         .as_array()
         .unwrap()
         .iter()
-        .find(|c| c["name"] == "Fang-Druid Summoner")
+        .find(|c| c["name"] == "Bloodthirsty Adversary")
         .unwrap();
     assert_eq!(
         (summoner["zone"].as_str(), summoner["support"].as_str()),

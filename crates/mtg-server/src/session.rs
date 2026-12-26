@@ -17,6 +17,9 @@ use crate::game_id::GameId;
 use crate::handle::JoinError;
 use crate::limit::RateLimiter;
 use crate::registry::{Removal, SeatAccess};
+use crate::seats::WatchId;
+use crate::talk::Talk;
+use crate::user_id::UserId;
 
 /// Time a closing socket gets to deliver its close frame and see the peer's reply.
 const CLOSE_WAIT: Duration = Duration::from_secs(2);
@@ -28,6 +31,8 @@ const ADMIN_END_WAIT: Duration = Duration::from_secs(1);
 pub(crate) struct Session {
     pub(crate) access: SeatAccess,
     pub(crate) limits: SocketLimits,
+    /// The spectator's name in the game, once it has joined.
+    pub(crate) watch: Option<WatchId>,
     pub(crate) stop: watch::Receiver<bool>,
     /// Held until the socket is gone, so shutdown can wait for it.
     pub(crate) _guard: mpsc::Sender<()>,
@@ -118,6 +123,7 @@ async fn handshake(
         protocol_version,
         game,
         phone,
+        side,
         ..
     }) = join
     else {
@@ -137,12 +143,16 @@ async fn handshake(
         let message = "the game does not match the socket address";
         return Err(refuse(socket, &limits, ErrorCode::UnknownGame, message).await);
     }
-    let joined = if session.access.spectator {
-        session.access.handle.watch().await
+    let joined = if let Some(who) = session.access.watcher.clone() {
+        let watching = session.access.handle.watch_as(who, side).await;
+        watching.map(|(id, queue)| {
+            session.watch = Some(id);
+            queue
+        })
     } else {
         session.access.handle.join(session.access.seat).await
     };
-    if let (Ok(_), Some(phone), false) = (&joined, phone, session.access.spectator) {
+    if let (Ok(_), Some(phone), None) = (&joined, phone, &session.access.watcher) {
         let device = if phone { Device::Phone } else { Device::Larger };
         session
             .access
@@ -170,6 +180,23 @@ async fn first_message(socket: &mut WebSocket) -> Result<Option<String>, Exit> {
     }
 }
 
+/// Passes on what a spectator may send: the side to watch from, and talk. False for anything else, which reaches no game.
+async fn watcher_sends(
+    access: &SeatAccess,
+    user: Option<UserId>,
+    watch: Option<WatchId>,
+    message: &ClientMessage,
+) -> Result<bool, Exit> {
+    let sent = if let (ClientMessage::WatchFrom { side }, Some(id)) = (message, watch) {
+        access.handle.watch_from(id, *side).await
+    } else if let (Some(user), Ok(talk)) = (user, Talk::of(message.clone())) {
+        access.handle.watcher_says(user, talk).await
+    } else {
+        return Ok(false);
+    };
+    sent.map(|()| true).map_err(|_| Exit::Say(GAME_ENDED))
+}
+
 /// Pumps the seat's queue to the socket and the socket's messages to the actor.
 async fn pump(
     socket: &mut WebSocket,
@@ -180,6 +207,7 @@ async fn pump(
         access,
         limits,
         stop,
+        watch,
         ..
     } = session;
     let mut limiter = RateLimiter::new(limits.burst, limits.per_second, Instant::now());
@@ -188,7 +216,6 @@ async fn pump(
     pings.set_missed_tick_behavior(MissedTickBehavior::Delay);
     let mut last_pong = Instant::now();
     let mut bad_in_a_row = 0u32;
-    let spectator = access.spectator;
     loop {
         // Unbiased on purpose: a long burst from the game must not starve the client's messages.
         tokio::select! {
@@ -223,13 +250,21 @@ async fn pump(
                     Message::Close(_) => return Exit::PeerClosed,
                 };
                 // A spectator that lost its place reconnects, which brings a fresh snapshot.
-                if spectator && matches!(parsed, Some(ClientMessage::Resync)) {
+                if access.watcher.is_some() && matches!(parsed, Some(ClientMessage::Resync)) {
                     return Exit::Say(TOO_SLOW);
                 }
-                if parsed.is_some() && spectator {
+                if let (Some(watcher), Some(message)) = (&access.watcher, parsed.as_ref()) {
+                    match watcher_sends(access, watcher.user, *watch, message).await {
+                        Ok(true) => {
+                            bad_in_a_row = 0;
+                            continue;
+                        }
+                        Ok(false) => {}
+                        Err(exit) => return exit,
+                    }
                     let error = ServerMessage::Error {
                         code: ErrorCode::BadMessage,
-                        message: "a spectator watches and sends nothing".into(),
+                        message: "a spectator watches and only talks".into(),
                         refusal: None,
                     };
                     if let Err(exit) = send(socket, &error, limits.send_timeout).await {
@@ -320,7 +355,7 @@ fn why_removed(removed: &watch::Receiver<Removal>) -> Goodbye {
 /// The actor closed this seat's queue: another socket took the seat, the seat was emptied, the
 /// client was too slow, or the game ended.
 async fn why_queue_closed(access: &SeatAccess) -> Goodbye {
-    if access.spectator {
+    if access.watcher.is_some() {
         // A spectator's queue closes only when it fell behind or the game ended.
         return match access.handle.status_within(ADMIN_END_WAIT).await {
             Ok(_) => TOO_SLOW,

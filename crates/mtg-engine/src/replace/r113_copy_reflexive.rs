@@ -63,6 +63,7 @@ impl Pass<'_> {
             bindings: vec![(COPIED.to_owned(), vec![Target::Object(copied)])],
             kept: None,
             origin,
+            shield: None,
         };
         let triggered = Triggered {
             source,

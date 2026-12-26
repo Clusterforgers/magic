@@ -9,6 +9,7 @@
 //! holds a branch for each row of its table and a `FlipCoin` the list for a win and then the list for a loss.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
 
 use super::Next;
 
@@ -118,7 +119,45 @@ pub(crate) fn card_path(
     Some(path)
 }
 
-/// Whether `position` is inside a `Together` batch: in its body, not at the effect itself nor past it.
+/// Whether the repeat is one blow: each of several objects deals its damage and nothing else, which all happens at the
+/// same time ("each creature you control deals damage equal to its power to ...", CR 608.2c, 120.4).
+fn clread21_one_blow(effect: &Effect) -> bool {
+    matches!(effect, Effect::RepeatEach { effects, .. } if matches!(effects.as_slice(), [Effect::DealDamage { .. }]))
+}
+
+/// Whether the second effect goes on with the damage of the first: the same source deals as much to someone else, and one
+/// of the two is a group ("deals 1 damage to each creature and each player"), which all happens at the same time.
+fn clread21_same_blow(first: &Effect, second: &Effect) -> bool {
+    const fn group(to: &Ref) -> bool {
+        matches!(
+            to,
+            Ref::Each(_)
+                | Ref::EachPlayer
+                | Ref::Opponents
+                | Ref::OtherPlayers
+                | Ref::PlayersWhere { .. }
+        )
+    }
+    let (
+        Effect::DealDamage {
+            source, to, amount, ..
+        },
+        Effect::DealDamage {
+            source: again,
+            to: other,
+            amount: as_much,
+            ..
+        },
+    ) = (first, second)
+    else {
+        return false;
+    };
+    source == again && amount == as_much && (group(to) || group(other))
+}
+
+/// Whether `position` is inside a batch whose events are judged as one, a `Together`, the passes of one blow
+/// (`clread21_one_blow`) or its second step (`clread21_same_blow`): in its body, between its passes or before its second
+/// step, not at the effect itself nor past it.
 pub(crate) fn inside_together(root: &[Effect], chosen: &[usize], position: &[usize]) -> bool {
     let mut list = root;
     let mut path = position;
@@ -127,9 +166,12 @@ pub(crate) fn inside_together(root: &[Effect], chosen: &[usize], position: &[usi
             return false;
         };
         if rest.is_empty() {
-            return false;
+            return index
+                .checked_sub(1)
+                .and_then(|before| list.get(before))
+                .is_some_and(|before| clread21_same_blow(before, effect));
         }
-        if matches!(effect, Effect::Together { .. }) {
+        if matches!(effect, Effect::Together { .. }) || clread21_one_blow(effect) {
             return true;
         }
         let Some((&branch, deeper)) = rest.split_first() else {
@@ -618,5 +660,50 @@ mod tests {
     ) {
         let tree = tree();
         assert_eq!(later(&tree, &[], position).map(<[Effect]>::len), after);
+    }
+
+    /// A damage step to `to`, from this source, of this amount.
+    fn hit(to: &str, amount: u32) -> String {
+        format!(r#"{{"DealDamage":{{"to":{to},"amount":{amount}}}}}"#)
+    }
+
+    const CREATURES: &str = r#"{"Each":[{"Type":"Creature"}]}"#;
+
+    #[rstest]
+    #[case::creatures_and_players([CREATURES, r#""EachPlayer""#], 1, true)]
+    #[case::a_target_and_its_creatures([r#"{"Target":0}"#, CREATURES], 1, true)]
+    #[case::another_amount([CREATURES, r#""EachPlayer""#], 2, false)]
+    #[case::two_targets([r#"{"Target":0}"#, r#"{"Target":1}"#], 1, false)]
+    fn clread21_a_second_step_of_the_same_damage_to_a_group_goes_on_with_the_batch(
+        #[case] to: [&str; 2],
+        #[case] second: u32,
+        #[case] one: bool,
+    ) {
+        let list = effects(&format!(
+            r#"[{{"Draw":{{}}}},{},{},{{"Draw":{{}}}}]"#,
+            hit(to[0], 1),
+            hit(to[1], second)
+        ));
+        let open: Vec<bool> = (0..5)
+            .map(|at| inside_together(&list, &[], &[at]))
+            .collect();
+        assert_eq!(open, [false, false, one, false, false]);
+    }
+
+    #[rstest]
+    #[case::damage_alone(&[r#"{"DealDamage":{"source":{"Bound":"c"},"to":{"Target":0},"amount":1}}"#], true)]
+    #[case::damage_and_more(&[r#"{"DealDamage":{"source":{"Bound":"c"},"to":{"Target":0},"amount":1}}"#, r#"{"Draw":{}}"#], false)]
+    #[case::no_damage(&[r#"{"LoseLife":{"amount":1}}"#], false)]
+    fn clread21_the_passes_of_a_repeat_that_only_deals_damage_are_one_batch(
+        #[case] body: &[&str],
+        #[case] one: bool,
+    ) {
+        let list = effects(&format!(
+            r#"[{{"RepeatEach":{{"over":{CREATURES},"as":"c","effects":[{}]}}}},{{"Draw":{{}}}}]"#,
+            body.join(",")
+        ));
+        let at = |position: &[usize]| inside_together(&list, &[], position);
+        assert_eq!((at(&[0, 0, 0]), at(&[0, NEXT_PASS])), (one, one));
+        assert!(!at(&[0]) && !at(&[1]), "not before it nor after it");
     }
 }

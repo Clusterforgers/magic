@@ -1,5 +1,6 @@
 import { useSeatAnchor } from '@/features/learn/seatAnchors'
 import { coachZone } from '@/features/learn/anchors'
+import { ArrowDown } from 'lucide-react'
 import { memo, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { usePlay } from '@/features/game/gameContext'
@@ -33,8 +34,7 @@ import type { RowEntry, SeatLayout } from './rowStacks'
 import type { FitBox } from './fit'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
 import { useEdgeFade } from './useEdgeFade'
-import { ZONE_PAD_PX } from './boardSplit'
-import { usePreviewInset } from './previewReserve'
+import { useLitBelow } from './useLitBelow'
 import { useMarkedIds } from './useMarkedIds'
 import { useStable } from './useStable'
 import { useContentBox, useStillOnResize } from './useZoneFit'
@@ -187,7 +187,6 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   const stacks = usePlay(useStable((state) => battlefieldStacks(state, seat, grouped)))
   const zone = useRef<HTMLDivElement>(null)
   useEdgeFade(zone)
-  const inset = usePreviewInset(zone)
   const content = useContentBox(zone)
   useStillOnResize(zone, content)
   // Your board keeps its lower right corner clear where the controls dock's body grows over it on a short window.
@@ -306,6 +305,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
     })
   }, [])
   const { fit } = layout
+  const lit = useLitBelow(zone, asking && marked.size > 0, fit)
   useLayoutEffect(() => {
     hold.current = fit === null || fit.scrolls ? null : { width: fit.cardWidth, shape: fit.shape }
   }, [fit])
@@ -341,13 +341,6 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
       <div
         ref={zone}
         data-slot="battlefield-zone"
-        data-preview-inset={inset.left + inset.right > 0 ? inset.left + inset.right : undefined}
-        // A pinned preview over the board narrows it, so the lanes refit beside the panel and no card lies under it.
-        style={
-          inset.left + inset.right > 0
-            ? { paddingLeft: ZONE_PAD_PX + inset.left, paddingRight: ZONE_PAD_PX + inset.right }
-            : undefined
-        }
         className={cn(
           'fade-scroll flex min-h-0 flex-1 flex-col gap-3 p-1',
           // An opponent's lanes end at the middle of the table, as yours start there.
@@ -393,7 +386,22 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
           )
         })}
       </div>
-      {fit !== null && fit.scrolls && fit.hidden > 0 ? (
+      {lit.count > 0 ? (
+        // Its cards are in the tab order and come into view as the focus reaches them.
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          data-slot="lit-below"
+          onClick={lit.show}
+          className="absolute right-2 bottom-1 flex items-end pointer-coarse:h-11"
+        >
+          <span className="flex items-center gap-1 rounded-full bg-primary px-2 text-xs font-semibold text-on-primary tabular-nums pointer-coarse:py-1">
+            {lit.count} more below
+            <ArrowDown className="size-3.5" />
+          </span>
+        </button>
+      ) : fit !== null && fit.scrolls && fit.hidden > 0 ? (
         <span
           aria-hidden="true"
           data-slot="more-hidden"

@@ -304,6 +304,7 @@ fn revealed_trigger(
         intervening_if: only_if.clone(),
         kept: None,
         origin: crate::abilities::AbilitySource::default(),
+        shield: None,
     })
 }
 

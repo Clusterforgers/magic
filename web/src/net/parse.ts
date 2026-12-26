@@ -44,6 +44,7 @@ import type {
   Stop,
   StopSide,
   TableView,
+  WatcherView,
   GoBackOffer,
   GoBackRefusal,
   TakeBackKind,
@@ -58,6 +59,7 @@ import type {
   WorkStage,
   YieldUntil,
 } from '@/protocol/generated'
+import { isChatLine, isChatLines, isChatPerson, isChatReactions, isChatRefusal } from './talkFrames'
 import { isCount, isFlag, isInt, isListOf, isRecord, isText } from './check'
 import { isTeams, readHouseRules } from './houseRules'
 import { isOptionalForecast } from './stackForecast'
@@ -80,6 +82,8 @@ export type ParsedFrame = { ok: true; message: ServerMessage } | { ok: false; er
 const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   Deciding: true,
   Spectators: true,
+  Watching: true,
+  HandHidden: true,
   Welcome: true,
   Lobby: true,
   Decision: true,
@@ -87,6 +91,10 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   Events: true,
   Snapshot: true,
   Chat: true,
+  ChatRoom: true,
+  ChatRefused: true,
+  ChatReacted: true,
+  TableReacted: true,
   Consulted: true,
   Error: true,
   GameOver: true,
@@ -593,12 +601,22 @@ const isRunEntry = (value: unknown): value is RunEntryView =>
   [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
   [value.name, value.text].every((words) => words === undefined || isText(words))
 
+/** The question an answer leads to: a number, targets or how many cards go to the first place. */
+function isThen(value: unknown): boolean {
+  if (!isRecord(value)) return false
+  if (value.Split !== undefined) return isCount(value.Split)
+  if (value.Number !== undefined) return isRecord(value.Number) && isCount(value.Number.min)
+  const { Targets } = value
+  return isRecord(Targets) && isCount(Targets.min) && isCount(Targets.max) && Array.isArray(Targets.legal)
+}
+
 /** A run of questions answered at once: how many, the card of each, and how many can be a yes. */
 const isAsOne = (value: unknown): value is AsOne =>
   isRecord(value) &&
   isCount(value.times) &&
   (value.cards === undefined || isIdList(value.cards)) &&
-  (value.most_yes === undefined || isCount(value.most_yes))
+  (value.most_yes === undefined || isCount(value.most_yes)) &&
+  (value.then === undefined || isThen(value.then))
 /** Whether `value` is a target and its share. */
 function isShare(value: unknown): value is [Target, number] {
   return Array.isArray(value) && value.length === 2 && isRecord(value[0]) && isCount(value[1])
@@ -641,7 +659,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps, as_one } = value
+  const { clause, cause, run, steps, as_one, places } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -650,7 +668,19 @@ function isAsking(value: unknown): value is AskingView {
     (run === undefined ||
       (isRecord(run) && isCount(run.id) && isCount(run.index) && isListOf(run.entries, isRunEntry))) &&
     (steps === undefined || isListOf(steps, isAnnouncedStep)) &&
+    (places === undefined || isListOf(places, isText)) &&
     (as_one === undefined || isAsOne(as_one))
+  )
+}
+
+function isWatcher(value: unknown): value is WatcherView {
+  return (
+    isRecord(value) &&
+    isText(value.name) &&
+    (value.side === undefined || isCount(value.side)) &&
+    (value.table_only === undefined || typeof value.table_only === 'boolean') &&
+    (value.number === undefined || isCount(value.number)) &&
+    (value.sees_hands === undefined || typeof value.sees_hands === 'boolean')
   )
 }
 
@@ -890,9 +920,33 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
         ...(v.rewound === true ? { rewound: true } : {}),
       }
     case 'Chat':
+      if (!isCount(v.line)) return '"line" must be a whole number'
       if (!isCount(v.from)) return '"from" must be a seat number'
-      if (!isText(v.text)) return '"text" must be text'
-      return { type, from: v.from, text: v.text }
+      if (!isText(v.text)) return '"text" must be a string'
+      if (!isChatLine(v)) return '"by" must be a person'
+      return { ...v, type }
+    case 'ChatRoom':
+      if (!isChatLines(v.lines)) return '"lines" must be a list of chat lines'
+      if (v.you !== undefined && !isCount(v.you)) return '"you" must be a whole number'
+      if (v.gif_key !== undefined && !isText(v.gif_key)) return '"gif_key" must be a string'
+      return {
+        type,
+        lines: v.lines,
+        ...(v.you === undefined ? {} : { you: v.you }),
+        ...(v.gif_key === undefined ? {} : { gif_key: v.gif_key }),
+      }
+    case 'ChatReacted':
+      if (!isCount(v.line)) return '"line" must be a whole number'
+      if (!isChatReactions(v.reactions)) return '"reactions" must be a list of reactions'
+      return { type, line: v.line, reactions: v.reactions }
+    case 'TableReacted':
+      if (!isText(v.emoji)) return '"emoji" must be a string'
+      if (!isChatPerson(v.by)) return '"by" must be a person'
+      if (v.about !== undefined && !isCount(v.about)) return '"about" must be an object id'
+      return { type, emoji: v.emoji, by: v.by, ...(v.about === undefined ? {} : { about: v.about }) }
+    case 'ChatRefused':
+      if (!isChatRefusal(v.reason)) return '"reason" must be a reason'
+      return { type, reason: v.reason }
     case 'Consulted':
       if (!isCount(v.from)) return '"from" must be a seat number'
       if (!isCount(v.to)) return '"to" must be a seat number'
@@ -951,7 +1005,21 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       return { type, stage: v.stage }
     case 'Spectators':
       if (!isCount(v.count)) return '"count" must be a whole number'
-      return { type, count: v.count }
+      if (!isListOf(v.watchers, isWatcher))
+        return '"watchers" must be a list of spectators (name, side, table_only, number, sees_hands)'
+      return { type, count: v.count, watchers: v.watchers }
+    case 'Watching':
+      if (v.side !== undefined && !isCount(v.side)) return '"side" must be a seat when present'
+      if (v.table_only !== undefined && typeof v.table_only !== 'boolean')
+        return '"table_only" must be true or false when present'
+      return {
+        type,
+        ...(v.side === undefined ? {} : { side: v.side }),
+        ...(v.table_only === undefined ? {} : { table_only: v.table_only }),
+      }
+    case 'HandHidden':
+      if (typeof v.on !== 'boolean') return '"on" must be true or false'
+      return { type, on: v.on }
     case 'TakeBackOffer':
       if (v.offer !== null && !isTakeBackOffer(v.offer))
         return '"offer" must be null or a take-back offer (player, kind, name, at)'

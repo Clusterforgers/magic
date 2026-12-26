@@ -421,6 +421,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   LifePaid: [{ LifePaid: { player: 1, amount: 4 } }, 'Bo pays 4 life'],
   CardDrawn: [{ CardDrawn: { player: 0, object: 3 } }, 'Ana draws Forest'],
   DrewFromEmptyLibrary: [{ DrewFromEmptyLibrary: { player: 1 } }, 'Bo tries to draw from an empty library'],
+  FailedDrawsChecked: [{ FailedDrawsChecked: { player: 1 } }, 'The failed draws of Bo have been looked at'],
   R109DrawReplaced: [{ R109DrawReplaced: { player: 1 } }, 'A draw of Bo is replaced'],
   CardDiscarded: [{ CardDiscarded: { player: 0, object: 2 } }, 'Ana discards Hill Giant'],
   Cycled: [{ Cycled: { player: 0, object: 2 } }, 'Ana cycles Hill Giant'],
@@ -995,6 +996,11 @@ describe('describeEvent', () => {
     expect(say(event)).toBe('An ability of Jace Beleren triggers on an ability of Serra Angel triggering')
   })
 
+  it('says a control of a player that lasts while a spell resolves', () => {
+    const event: Event = { PlayerControlGained: { player: 1, by: 0, while_resolving: 3 } }
+    expect(say(event)).toBe('Ana controls Bo while Forest resolves')
+  })
+
   it('names the attacker a token enters blocking', () => {
     const event: Event = { TokenCreated: { object: 93, controller: 1, name: 'Cat Soldier', blocking: 1 } }
     expect(say(event)).toBe('Bo creates a Cat Soldier token blocking Grizzly Bears')
@@ -1486,6 +1492,10 @@ describe('events with more than one shape', () => {
       'Hill Giant changes controller until Jace Beleren is cast from exile',
     ],
     [
+      effect(objects(2), { SetController: 1 }, 'Clread17UntilExilesAnother', { id: 6, counter: 0 }),
+      'Hill Giant changes controller until another card is exiled with Jace Beleren',
+    ],
+    [
       effect(objects(2), { SetController: 1 }, 'UntilCreatureSpellCast', { id: 6, counter: 0 }),
       'Hill Giant changes controller until a player casts a creature spell',
     ],
@@ -1534,6 +1544,10 @@ describe('events with more than one shape', () => {
       "Hill Giant has every nonlegendary creature card's name",
     ],
     [
+      effect(objects(2), 'CantAttack', 'Clread23UntilEndOfNextTurn'),
+      "Hill Giant can't attack until the end of the next turn",
+    ],
+    [
       effect(objects(2), { SetController: 1 }, 'NextUntapStep'),
       "Hill Giant changes controller through its controller's next untap step",
     ],
@@ -1548,6 +1562,10 @@ describe('events with more than one shape', () => {
     [
       effect(objects(2), { Goaded: { by: 1 } }, 'R513UntilNextEndStep'),
       'Hill Giant is goaded until the next end step',
+    ],
+    [
+      effect(objects(2), { Goaded: { by: 1 } }, 'Clread23UntilEndOfNextTurn'),
+      'Hill Giant is goaded until the end of the next turn',
     ],
     [
       effect(objects(2), { Goaded: { by: 1 } }, 'UntilYourNextTurn'),

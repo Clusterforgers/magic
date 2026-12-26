@@ -13,7 +13,7 @@ import { renderTable } from '@/test-utils/tableHarness'
 import { Card } from '../Card'
 import { buildFixture } from '../dev/fixture'
 import { fixMarkGroup, fixMarkWords } from './fixMark'
-import { ManualMenuProvider } from './ManualMenu'
+import { ManualMenuProvider } from './ManualMenuProvider'
 
 const ID = 900
 const SOL = 'oracle-sol'

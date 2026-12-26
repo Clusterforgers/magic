@@ -346,13 +346,20 @@ async fn a_client_that_cannot_keep_up_is_dropped_and_the_others_are_told_of_the_
     let mut keen = Client::join(&handle, 1).await; // one more roster for the idle seat
     handle.status().await.unwrap();
 
-    // Two changes more: the idle queue takes the first and overflows on the second. The keen seat reads all it is sent.
-    keen.drain();
-    keen.say(&handle, ClientMessage::Ready).await;
-    handle.status().await.unwrap();
-    keen.drain();
-    keen.say(&handle, ClientMessage::NotReady).await;
-    handle.status().await.unwrap();
+    // The idle queue holds three messages; the changes fill it and the last one overflows. The keen seat reads all it is
+    // sent.
+    let changes = MIN_QUEUE - 3 + 1;
+    for n in 0..changes {
+        keen.drain();
+        let ready = (changes - n).is_multiple_of(2);
+        let mind = if ready {
+            ClientMessage::Ready
+        } else {
+            ClientMessage::NotReady
+        };
+        keen.say(&handle, mind).await;
+        handle.status().await.unwrap();
+    }
 
     assert_eq!(handle.status().await.unwrap().connected, [seat(1)]);
     let last = keen.drain().pop().unwrap();
@@ -460,14 +467,15 @@ async fn chat_that_meets_the_closed_queue_first_does_not_hide_the_hang_up_either
     drop(clients.remove(1));
     let line = ClientMessage::Chat {
         text: "anyone there?".to_owned(),
+        calls: vec![],
     };
     clients[0].say(&handle, line).await;
     handle.status().await.unwrap();
     let told = clients[0].drain();
     assert_eq!(told.len(), 2, "the line and the roster: {told:?}");
-    assert!(told.contains(&ServerMessage::Chat {
-        from: seat(0),
-        text: "anyone there?".to_owned()
-    }));
+    assert!(told.iter().any(|message| matches!(
+        message,
+        ServerMessage::Chat(line) if line.from == seat(0) && line.text == "anyone there?"
+    )));
     assert!(told.contains(&roster(&[(true, false), (false, false)])));
 }

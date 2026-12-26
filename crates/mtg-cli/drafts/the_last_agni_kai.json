@@ -15,25 +15,7 @@
             ],
             "effects": [
               {
-                "Together": {
-                  "effects": [
-                    {
-                      "DealDamage": {
-                        "source": { "Target": 0 },
-                        "to": { "Target": 1 },
-                        "amount": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } },
-                        "excess": { "as": "excess" }
-                      }
-                    },
-                    {
-                      "DealDamage": {
-                        "source": { "Target": 1 },
-                        "to": { "Target": 0 },
-                        "amount": { "Stat": { "of": { "Target": 1 }, "stat": "Power" } }
-                      }
-                    }
-                  ]
-                }
+                "Fight": { "what": { "Target": 0 }, "with": { "Target": 1 }, "excess_as": "excess" }
               },
               { "AddMana": { "mana": { "Fixed": ["Red"] }, "times": { "Bound": "excess" } } },
               {

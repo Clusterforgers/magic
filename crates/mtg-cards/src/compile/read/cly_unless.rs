@@ -2,6 +2,7 @@
 //! "that player loses 3 life unless they discard a card or sacrifice a creature", "counter that spell unless that
 //! player pays {x}, where x is ...", "unless you pay {b}, tap ~".
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::clx_groups::counter;
@@ -325,7 +326,7 @@ impl Script<'_> {
                 .as_str()
                 .filter(|_| price.cost.is_string())
                 .or_else(|| part.get("Mana")?.as_str())?;
-            Some(mana.to_lowercase().replace("}{", "} {"))
+            Some(mana.to_lowercase().swap_all("}{", "} {"))
         };
         if let Some(times) = price.times {
             let [part] = parts else {

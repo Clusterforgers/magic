@@ -1,0 +1,84 @@
+=== 800.4a an Aura of the leaver: the creature goes home
+players 4
+bf 0 Mind Control !a1.0
+bf 1 Serra Angel
+do
+count 0 Serra Angel 1
+concede 0
+count 1 Serra Angel 1
+=== 800.4a a spell's control of the leaver ends
+players 3
+bf 0 Mountain*3
+bf 1 Serra Angel
+hand 0 Act of Treason
+do
+cast Act of Treason > Serra Angel
+settle
+concede 0
+count 1 Serra Angel 1
+=== 800.4a a thief of a thief leaves: the first thief has it again
+players 4
+bf 0 Mountain*3
+bf 1 Mind Control !a2.0
+bf 2 Serra Angel
+hand 0 Act of Treason
+do
+count 1 Serra Angel 1
+cast Act of Treason > Serra Angel
+settle
+count 0 Serra Angel 1
+concede 0
+count 1 Serra Angel 1
+=== 800.4a the first thief leaves while the second has it: it goes home at the end of the turn
+players 4
+bf 0 Mountain*3
+bf 1 Mind Control !a2.0
+bf 2 Serra Angel
+hand 0 Act of Treason
+do
+cast Act of Treason > Serra Angel
+settle
+concede 1
+count 0 Serra Angel 1
+until 7.Upkeep
+count 2 Serra Angel 1
+=== 800.4a the player of Bribery leaves: the creature is exiled
+players 3
+bf 0 Island*5
+lib 1 Forest*3; Serra Angel; Forest*3
+hand 0 Bribery
+do
+cast Bribery > p1
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+concede 0
+count 1 Serra Angel 0
+zone exile Serra Angel
+=== 802.2a the defending player is the one that creature attacks
+players 4
+bf 0 Goblin Guide; Goblin Guide
+lib 1 Shock*3
+lib 2 Forest*3
+do
+until Att
+attack Goblin Guide>1; Goblin Guide>2
+settle
+size hand 1 0
+size hand 2 1
+=== 800.4c an opponent's delayed trigger does not wait for a player who left: the creature Flickerwisp exiled stays away
+players 3
+bf 0 Plains*3
+bf 1 Serra Angel
+hand 0 Flickerwisp
+do
+cast Flickerwisp
+settle
+target Serra Angel
+settle
+zone exile Serra Angel
+concede 0
+until 2.Main1
+count 1 Serra Angel 0
+zone exile Serra Angel

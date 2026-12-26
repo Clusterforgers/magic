@@ -1,0 +1,173 @@
+number	slug	verdict	fault	fixed
+2701	psychic_surgery	right		
+2703	oath_of_kaya	edge	several planeswalkers attacked at once trigger it once (ruling: once each)	yes
+2704	multiple_choice	right		
+2705	izzet_chemister	right		
+2706	noctis_heir_apparent	right		
+2708	xira_the_golden_sting	right		
+2710	dr_beverly_crusher	right		
+2711	suspend_aggression	right		
+2712	trusty_boomerang	right		
+2713	dust_animus	right		
+2718	rite_of_renewal	right		
+2720	morality_shift	right		
+2722	mimeoplasm_revered_one	wrong	it enters with no counters (the count looks for the cards before they are exiled) and dies at once	yes
+2723	ghost_ark	right		
+2724	kraven_the_hunter	right		
+2725	arjun_the_shifting_flame	right		
+2728	predatory_impetus	right		
+2729	nazahn_revered_bladesmith	right		
+2730	vision_synthezoid_avenger	right		
+2732	deliver_unto_evil	right		
+2733	stitcher_geralf	right		
+2735	intrude_on_the_mind	right		
+2736	secrets_of_the_key	right		
+2737	arcus_acolyte	right		
+2739	mirkwood_trapper	right		
+2740	curse_of_the_cabal	right		
+2741	fires_of_mount_doom	right		
+2742	archmages_newt	wrong	damage to a creature gives flashback too: the trigger names no player	yes
+2743	new_frontiers	right		
+2744	nightshade_assassin	right		
+2745	cleansing_meditation	right		
+2746	yuriko_blade_of_the_mighty	wrong	the ban on activated abilities during combat is left out	yes
+2750	laboratory_drudge	right		
+2752	fireflux_squad	right		
+2755	eon_frolicker	right		
+2758	highcliff_felidar	right		
+2760	shizuko_caller_of_autumn	right		
+2761	acorn_catapult	right		
+2763	no_one_left_behind	right		
+2764	two_headed_giant	right		
+2765	mind_spiral	right		
+2766	hawkeye_master_marksman	wrong	modes and targets are chosen and paid as the trigger goes on the stack; the payment comes first, then "when you do"	yes
+2767	timecrafting	right		
+2769	tide_of_war	edge	the creatures are sacrificed one after another	yes
+2772	undercover_skrull	right		
+2774	decoy_gambit	edge	the players choose after seeing what the choice before did, instead of all choosing first	yes
+2776	ambitious_augmenter	right		
+2777	day_of_the_moon	wrong	chapters II and III goad only the name just chosen, not every name chosen for the enchantment	yes
+2780	kestia_the_cultivator	right		
+2783	energy_field	right		
+2784	gandalf_party_guest	right		
+2786	eiganjo_uprising	right		
+2787	canyon_vaulter	edge	the main phase is checked again on resolution	fixed (cl-checks)
+2788	howl_of_the_horde	right		
+2790	shadow_urchin	right		
+2792	statecraft	right		
+2793	head_games	right		
+2796	sugar_coat	right		
+2797	barroom_brawl	right		
+2798	ashes_of_the_fallen	right		
+2799	frantic_firebolt	right		
+2800	sunbird_standard_sunbird_effigy	right		
+2801	devastating_mastery	right		
+2804	dire_flail_dire_blunderbuss	right		
+2805	ore_rich_stalactite_cosmium_catalyst	right		
+2806	sifter_wurm	right		
+2808	structural_assault	right		
+2809	risona_asari_commander	right		
+2810	do_or_die	right		
+2811	surtland_flinger	right		
+2812	surestrike_trident	right		
+2813	wurmquake	right		
+2814	ludevic_necro_alchemist	edge	a teammate's life loss does not count as another player's	yes
+2815	tunnel_vision	wrong	the named card goes to the graveyard with the rest and does not end on top	yes
+2816	triumphant_chomp	right		
+2817	founding_the_third_path	right		
+2818	prized_amalgam	right		
+2819	archfiends_vessel	right		
+2827	living_end	right		
+2828	spiked_pit_trap	right		
+2829	recall	right		
+2830	merieke_ri_berit	edge	untapping and leaving are two triggers, one of which can wait after the other	yes
+2831	hero_of_bretagard	right		
+2832	purphoross_intervention	right		
+2836	morgul_knife_wound	right		
+2839	end_blaze_epiphany	right		
+2841	kaya_spirits_justice	edge	a token or a card that is no creature card may be chosen, and the card is not read as it lies in exile	yes
+2842	profaner_of_the_dead	right		
+2844	absorb_identity	right		
+2847	ghostly_keybearer	wrong	the player may also lock an unlocked door	yes
+2848	audacious_swap	edge	a land that leaves exile is asked about again as a card to cast	yes
+2849	general_tazri	right		
+2850	bane_lord_of_darkness	right		
+2851	an_unearthly_child	right		
+2852	goblin_plate_mail	right		
+2853	invasion_of_ravnica_guildpact_paragon	right		
+2855	mysterious_limousine	right		
+2857	sehts_tiger	right		
+2858	creeping_dread	edge	a teammate does not discard	yes
+2860	tezzeret_agent_of_bolas	right		
+2862	monument_to_perfection	right		
+2864	boing	right		
+2867	lagrella_the_magpie	wrong	"When an exiled card enters under your control this way, put two +1/+1 counters on it" is left out	yes
+2868	smelting_vat	right		
+2869	chimeric_mass	right		
+2870	silvan_reveler	right		
+2871	return_triumphant	right		
+2872	swashbucklers_whip	right		
+2873	twilights_call	edge	the flash cost is offered twice	yes
+2874	liars_pendulum	right		
+2875	balthier_and_fran	right		
+2876	seize_the_storm	right		
+2877	monoxa_midway_manager	right		
+2878	crop_sigil	right		
+2879	fanatic_of_the_harrowing	right		
+2880	cut_short	right		
+2881	march_of_the_machines	right		
+2883	vision_quest	edge	the X counters are put after it entered	fixed (cl-checks)
+2884	happily_ever_after	right		
+2886	seifer_balamb_rival	edge	the number of blockers is counted again on resolution	yes
+2887	aberrant_mind_sorcerer	right		
+2888	predators_rapport	right		
+2890	beluna_grandsquall_seek_thrills	edge	a spell cast as an Adventure costs {1} less (it has no Adventure on the stack)	fixed
+2891	galufs_final_act	right		
+2892	mirror_mad_phantasm	right		
+2893	skyclave_shade	right		
+2896	nissas_triumph	right		
+2897	chandra_ablaze	right		
+2898	crooked_scales	right		
+2899	uphill_battle	right		
+2901	sphinxs_approach	right		
+2902	avacyn_guardian_angel	right		
+2905	greatbow_doyen	right		
+2907	superior_foes_of_spider_man	wrong	an exiled card stays playable after the next one is exiled	yes
+2908	immortal_coil	right		
+2909	orca_siege_demon	right		
+2910	mister_hyde_monster_within	right		
+2912	feather_radiant_arbiter	edge	creatures the spell could not target may be chosen and paid for	yes
+2915	delaying_shield	right		
+2917	flotsam_jetsam	right		
+2920	thranduils_decree	wrong	the free cast follows the card into any later exile, and a nonpermanent spell exiled another way is castable	yes
+2921	ellywick_tumblestrum	edge	the same dungeon completed twice counts twice	yes
+2922	syr_carah_the_bold	right		
+2923	sculpted_sunburst	right		
+2925	dark_intimations	wrong	the loyalty counter clause is left out	fixed
+2927	vault_13_dwellers_journey	right		
+2928	glimpse_of_tomorrow	right		
+2929	renowned_weaponsmith	right		
+2934	lo_and_li_twin_tutors	right		
+2935	evelyn_the_covetous	edge	known (clx5)	fixed (cl-engine3)
+2937	drizzt_dourden	right		
+2939	pulling_teeth	right		
+2941	soul_exchange	right		
+2943	sawblade_skinripper	right		
+2945	messenger_jays	right		
+2946	the_black_arrow	right		
+2947	farideh_devils_chosen	right		
+2950	curse_of_inertia	right		
+2954	inscription_of_insight	right		
+2955	fishing_pole	right		
+2957	systems_override	right		
+2959	sokka_and_suki	right		
+2961	nissa_revane	right		
+2964	bloodthirsty_adversary	right		
+2966	power_of_persuasion	right		
+2967	kathril_aspect_warper	right		
+2970	relic_robber	right		
+2973	shifting_shadow	right		
+2974	faiths_shield	right		
+2975	saheelis_lattice_mastercraft_raptor	right		
+2977	manifold_insights	wrong	two opponents can choose the same card	yes
+2980	skyblades_boon	right		

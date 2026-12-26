@@ -1,7 +1,7 @@
 // Goal: a card choice in the overlay whose cards stand on the table offers Pick on board (V), which hides the overlay and its scrim while the home keeps the question, the count, the answers and Show choices, lets the board's marked cards choose and unchoose, keeps the table's grid as it was and brings the cards back with Show choices; a choice with no card on the table offers none; twins (one name, one controller, one zone) carry the same number on their pictures and on the table, a screen reader tells them apart, and a picture under the pointer rings its object on the table.
 import { act, fireEvent, render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { GameContext } from '@/features/game/gameContext'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -10,6 +10,12 @@ import { GameTable } from '../GameTable'
 import { TableOptionsContext } from '../tableOptions'
 import { fixtureGame } from '../dev/devGame'
 import { shownTwins, twinFacts, twinNumbers, twinStyle } from './twins'
+
+// Nothing has a size here, so every board would seem to show all its cards: some of these targets lie below an edge.
+vi.mock('./drawnCards', async (original) => ({
+  ...(await original<typeof import('./drawnCards')>()),
+  useAllInSight: () => false,
+}))
 
 const PHONE: Viewport = { width: 390, height: 844 }
 const LANDSCAPE: Viewport = { width: 844, height: 390 }

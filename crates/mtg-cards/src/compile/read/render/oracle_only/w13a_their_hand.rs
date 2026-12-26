@@ -2,6 +2,7 @@
 //! in that player's hand." The count is written as the player's own ("your hand") and the words are swapped.
 
 use crate::compile::read::ability_json::value_of;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::w4d_parts::wordings;
@@ -35,11 +36,11 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     };
     let yours = format!("your {word}");
     for text in wordings(&value) {
-        let Some((before, _)) = text.split_once(&yours) else {
+        let Some((before, _)) = text.cut_once(&yours) else {
             continue;
         };
         if text.matches(&yours).count() == 1 && before.contains("target player") {
-            texts.push(text.replace(&yours, &format!("that player's {word}")));
+            texts.push(text.swap_all(&yours, &format!("that player's {word}")));
         }
     }
 }

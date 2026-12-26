@@ -10,6 +10,7 @@ mod as_one;
 pub mod asked;
 pub(crate) mod cle2_passes;
 mod clread12_eminence;
+pub(crate) mod cls2_new_object;
 mod counted;
 #[cfg(test)]
 mod counted_tests;
@@ -47,17 +48,17 @@ use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-pub use as_one::{AsOne, as_one};
+pub use as_one::{AsOne, Then, as_one};
 pub use asked::{
     AskedAt, AskedPart, asked_at, effect_on_card, effects_from, modes_asked, stack_rules,
 };
 pub use counted::amounts_ahead;
 pub(crate) use inline::{
-    Inline, R114Replaced, mp3_run_triggered, r114_run_bound, r304_run_then_count,
-    r370_run_instead_bound, run_inline, w5d_run_instead,
+    Inline, R114Replaced, mp3_run_triggered, r114_run_bound, r304_run_then_count, run_inline,
+    w5d_run_instead,
 };
 pub use left::LeftToTable;
-pub(crate) use left::{given_up, trigger_given_up};
+pub(crate) use left::{given_up, spell_given_up, trigger_given_up};
 pub(crate) use prim::{first_step_done, lower};
 pub use value::{Bindings, ResolveError, Scope};
 pub(crate) use value::{CastTargets, R5520_PAID, zone_kind};
@@ -415,6 +416,7 @@ fn scope_of<'a>(
     if let Some(ability) = ability {
         snapshots.push(ability.snapshot());
         snapshots.extend(ability.cause().iter().flat_map(|c| c.snapshots.iter()));
+        snapshots.extend(&ability.attached);
     }
     // A modal ability announced the targets of the modes it chose, one mode after the other; inside a mode
     // `Target(0)` is that mode's first.
@@ -435,6 +437,7 @@ fn scope_of<'a>(
         cause: ability.and_then(|a| a.cause()),
         layered: None,
         casting: None,
+        cast_x: None,
         cast_targets: None,
         affected: None,
         candidate: std::cell::Cell::new(None),
@@ -848,6 +851,7 @@ mod tests {
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
                     from: ZoneKind::Battlefield,
+                    uncopiable: false,
                     targets: Vec::new(),
                     effects: vec![gain(1), gain(2), gain(4)],
                 }),

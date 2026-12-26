@@ -89,6 +89,7 @@ fn engine_with(
                 limit,
                 by: Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: what.into_iter().map(one_target).collect(),
                 effects: vec![gain_life(1)],
             }),

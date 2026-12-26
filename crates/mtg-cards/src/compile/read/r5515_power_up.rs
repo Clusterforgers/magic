@@ -26,6 +26,7 @@ pub(super) fn r5515_power_up(read: Ability) -> Option<Ability> {
             limit: None,
             by,
             from,
+            uncopiable: false,
             targets,
             effects,
         } => Some(Ability::Activated {
@@ -35,6 +36,7 @@ pub(super) fn r5515_power_up(read: Ability) -> Option<Ability> {
             limit: Some(Limit::PowerUp),
             by,
             from,
+            uncopiable: false,
             targets,
             effects,
         }),

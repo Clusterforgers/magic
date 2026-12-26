@@ -18,7 +18,7 @@ per_iteration: LoopStep,
  */
 mandatory: boolean, 
 /**
- * Something runs out (life), so the loop ends by itself.
+ * Something runs out (life) or fills up (poison), so the loop ends by itself.
  */
 bounded: boolean, 
 /**

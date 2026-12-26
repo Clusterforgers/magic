@@ -238,6 +238,7 @@ fn hidden(state: &GameState, event: &Event) -> bool {
         | Event::DrewFromEmptyLibrary { .. }
         | Event::R109DrawReplaced { .. }
         | Event::LibraryRefilled { .. }
+        | Event::FailedDrawsChecked { .. }
         | Event::CardDiscarded { .. }
         | Event::LibraryLooked(_)
         | Event::HandLooked(_)

@@ -3,6 +3,7 @@
 //! The renderers name X and say "where X is that spell's mana value" at the end.
 
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 use crate::trigger::TriggerPattern;
 
 /// The closing words the renderers add for the mana value of the spell.
@@ -29,17 +30,15 @@ fn direct(text: &str) -> Option<String> {
         return None;
     }
     if without.contains("mana value X or less") {
-        return Some(without.replacen(
+        return Some(without.swap_once(
             "mana value X or less",
             "mana value less than or equal to that spell's mana value",
-            1,
         ));
     }
     without.contains("mana value X ").then(|| {
-        without.replacen(
+        without.swap_once(
             "mana value X ",
             "mana value equal to that spell's mana value ",
-            1,
         )
     })
 }

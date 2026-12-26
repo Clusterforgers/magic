@@ -211,6 +211,7 @@ fn goblin_enters(when: &str, entry: Entry) -> usize {
             let made = Event::TokenCreated(TokenCreated {
                 object: table.next_object(),
                 copy_of,
+                back_up: false,
                 controller: ME,
                 name: "Goblin".into(),
                 tapped: false,

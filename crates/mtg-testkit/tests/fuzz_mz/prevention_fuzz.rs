@@ -233,7 +233,7 @@ fn ledger(setup: &GameSetup, events: &[Event], seen: &mut Seen) {
             }
             Event::ShieldUsed { id, left } => kept(&state, *id, *left, at, seen),
             Event::RuleExpired { id } => expire(&state, *id, at, seen),
-            Event::Regenerated { object } => {
+            Event::Regenerated { object, .. } => {
                 assert!(
                     regenerates(&state, *object),
                     "{} regenerated at {at} with no shield",

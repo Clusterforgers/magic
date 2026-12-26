@@ -11,9 +11,11 @@ import {
   cardsTitle,
   countFits,
   distinctCards,
+  noCardLabel,
   pressedCard,
 } from '../cardsText'
 import { CardChoices } from '../CardChoices'
+import { partedAnswer, partedSentence, partingOf, partingRule } from '../asOne'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
@@ -34,8 +36,8 @@ import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { usePlay } from '@/features/game/gameContext'
-import { useDrawnCards } from '../drawnCards'
-import { answersOnPress, answersWhenFull, WINDOW_FROM } from '../home'
+import { useAllInSight, useDrawnCards } from '../drawnCards'
+import { answersOnPress, answersWhenFull, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
 import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
@@ -53,7 +55,8 @@ const NONE: readonly ObjectId[] = []
  * search box of a search of a library. Cards picked for the cost of a spell or ability being announced can be backed
  * out of with Undo or Escape, which pays nothing; there the last card of an exact or full number answers
  * (`answersWhenFull`). With room for several the quick selection buttons (`QuickSelect`) add
- * every card, the viewer's own or their teammates', or take all back.
+ * every card, the viewer's own or their teammates', or take all back. A search whose cards go to two places says
+ * which card goes where, in the order of the presses; Swap turns them round.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const { answer, asking, selection } = usePrompt()
@@ -171,6 +174,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   // Permanents are pressed where they lie; only what the table does not draw is a picture here. A phone's window covers
   // the boards, so it holds all of the cards or none.
   const drawn = useDrawnCards(from)
+  const inSight = useAllInSight(from)
   const { home } = useDecisionHome()
   const listed = useMemo(() => {
     // Of equal permanents in one stack the table draws the first, and one press takes any of them.
@@ -182,11 +186,14 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     const away = from.filter(
       (id) => !stacked.has(id) && (!drawn.has(id) || byId.get(id)?.zone !== 'Battlefield'),
     )
-    return total > WINDOW_FROM || (home === 'bar' && away.length > 0) ? from : away
-  }, [total, from, drawn, byId, home, onPress, badges])
+    return windowCards(from, away, inSight && away.length === 0, home === 'bar')
+  }, [from, drawn, byId, home, onPress, badges, inSight])
 
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
+
+  // A search whose cards go to two places: the order of the presses is the order of the places.
+  const parting = useMemo(() => partingOf(asking), [asking])
 
   const isLegal = (ids: readonly ObjectId[]): boolean =>
     countFits(ids.length, bounds) && fitsCardsTotal(from, cardsTotal, ids)
@@ -205,7 +212,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       objects: (id) => byId.get(id),
       all: targeted.every((id) => ids.includes(id)),
     })
-    if (clash === null) answer({ ChooseCards: [...ids] })
+    if (clash === null) answer(partedAnswer(parting, ids))
     else setWarning(clash)
   }
   const asker = askerWords(source?.name)
@@ -215,12 +222,22 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       <CostTargetText warning={warning} />
     ) : chosen.length === 0 ? (
       <>
-        {cardsAsk(asker, words === '' ? cardsTitle(bounds, total) : words)}
+        {cardsAsk(
+          asker,
+          parting !== null ? partingRule(parting, bounds) : words === '' ? cardsTitle(bounds, total) : words,
+        )}
         <span className="sr-only">
           {' '}
           {cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))}
         </span>
       </>
+    ) : parting !== null ? (
+      partedSentence(
+        asker,
+        chosen.map((id) => byId.get(id)?.name ?? 'A card'),
+        parting,
+        hi,
+      )
     ) : (
       cardsProgress(asker, chosen.length, bounds)
     )
@@ -271,7 +288,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
                 data-slot="no-card"
                 onClick={() => void answer({ ChooseCards: [] })}
               >
-                None
+                {noCardLabel(options.text ?? '')}
               </Button>
             ) : null
           ) : (
@@ -279,6 +296,18 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
               Confirm
             </Button>
           )}
+          {parting !== null && hi > parting.first ? (
+            <Button
+              variant="outline"
+              className="h-9 px-4"
+              data-slot="swap-places"
+              disabled={chosen.length <= parting.first}
+              // The card chosen last goes to the first place; with two cards that swaps them.
+              onClick={() => setQuick([...chosen.slice(-1), ...chosen.slice(0, -1)])}
+            >
+              Swap
+            </Button>
+          ) : null}
           {options.can_cancel === true ? (
             <UndoButton zone={source?.zone} className="h-9 px-4" onUndo={() => void answer('Undo')} />
           ) : null}

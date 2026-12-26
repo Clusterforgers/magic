@@ -17,16 +17,19 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": "Hand", "as": "moved" } },
+              {
+                "Let": {
+                  "as": "mine",
+                  "amount": {
+                    "CountOf": { "of": { "Target": 0 }, "filter": [{ "ControlledBy": "You" }] }
+                  }
+                }
+              },
+              { "Move": { "what": { "Target": 0 }, "to": "Hand" } },
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "moved" },
-                      "selector": [{ "ControlledBy": "You" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
+                    "Compare": { "left": { "Bound": "mine" }, "op": "Ge", "right": 1 }
                   },
                   "then": [
                     { "CreateToken": { "token": { "Named": "clue" } } },

@@ -21,9 +21,11 @@
                       "effects": [
                         { "Sacrifice": { "filter": ["This"] } },
                         {
-                          "DealDamage": { "to": { "Each": [{ "Type": "Creature" }] }, "amount": 3 }
-                        },
-                        { "DealDamage": { "to": "EachPlayer", "amount": 3 } }
+                          "DealDamage": {
+                            "to": { "Union": [{ "Each": [{ "Type": "Creature" }] }, "EachPlayer"] },
+                            "amount": 3
+                          }
+                        }
                       ]
                     }
                   ]

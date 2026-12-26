@@ -20,24 +20,7 @@
               {
                 "Search": {
                   "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
-                  "count": {
-                    "min": 0,
-                    "max": {
-                      "Count": [
-                        { "Is": { "Bound": "discarded" } },
-                        {
-                          "AnyOf": [
-                            { "In": "Battlefield" },
-                            { "In": "Hand" },
-                            { "In": "Library" },
-                            { "In": "Graveyard" },
-                            { "In": "Exile" },
-                            { "In": "Stack" }
-                          ]
-                        }
-                      ]
-                    }
-                  },
+                  "count": { "min": 0, "max": { "Bound": "discarded~moved" } },
                   "reveal": true,
                   "as": "found2"
                 }

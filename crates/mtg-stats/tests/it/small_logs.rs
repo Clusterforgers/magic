@@ -1,8 +1,9 @@
-//! Goal: tables of small logs written by hand pin each definition: places and who knocked out whom for every way to lose, first blood and biggest hit, spells and counterspells, whose doing a creature's death is, lands missed and left idle, mana lost, extra cards, attacks and where they went, changes of control, teams, face-down cards without a name, and an unknown event that is skipped and counted.
+//! Goal: tables of small logs written by hand pin each definition: places and who knocked out whom for every way to lose, first blood and biggest hit, spells and counterspells, whose doing a creature's death is, lands missed and left idle, mana lost, extra cards, attacks and where they went, changes of control, teams, face-down cards without a name, tokens by the face that is up, and an unknown event that is skipped and counted.
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::definition::Layout;
 use mtg_cards::vanilla::{basic_land, creature};
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
@@ -15,6 +16,7 @@ use mtg_engine::events::{DeathCause, ResolutionOutcome, ZoneCause};
 use mtg_engine::format::Normal;
 use mtg_engine::player::LossReason;
 use mtg_engine::state::GameResult;
+use mtg_engine::tokens::TokenCreated;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Event, GameSetup, GameState};
@@ -36,31 +38,41 @@ fn deck() -> Vec<Arc<CardDefinition>> {
     ]
 }
 
+/// A setup of `seats` seats that each play `deck`.
+pub(crate) fn setup_of(
+    deck: &[Arc<CardDefinition>],
+    seats: usize,
+    mode: Option<TeamMode>,
+) -> GameSetup {
+    let mut setup = GameSetup::new(Arc::new(Normal), 1, vec![deck.to_vec(); seats]);
+    setup.validate_decks = false;
+    if let Some(mode) = mode {
+        setup = setup.with_house_rules(HouseRules {
+            teams: Some(Teams::even(mode, 2, 2)),
+            ..HouseRules::default()
+        });
+    }
+    setup
+}
+
 /// A table of `seats` seats with the ids of its cards.
-struct Seats {
-    setup: GameSetup,
+pub(crate) struct Seats {
+    pub(crate) setup: GameSetup,
     state: GameState,
 }
 
-fn p(seat: usize) -> PlayerId {
+pub(crate) fn p(seat: usize) -> PlayerId {
     PlayerId::from_index(seat)
 }
 
 impl Seats {
-    fn new(seats: usize, mode: Option<TeamMode>) -> Seats {
-        let mut setup = GameSetup::new(Arc::new(Normal), 1, vec![deck(); seats]);
-        setup.validate_decks = false;
-        if let Some(mode) = mode {
-            setup = setup.with_house_rules(HouseRules {
-                teams: Some(Teams::even(mode, 2, 2)),
-                ..HouseRules::default()
-            });
-        }
+    pub(crate) fn new(seats: usize, mode: Option<TeamMode>) -> Seats {
+        let setup = setup_of(&deck(), seats, mode);
         let state = GameState::from_setup(&setup).unwrap();
         Seats { setup, state }
     }
 
-    fn id(&self, seat: usize, card: &str) -> ObjectId {
+    pub(crate) fn id(&self, seat: usize, card: &str) -> ObjectId {
         assert!(CARDS.contains(&card));
         self.state
             .objects()
@@ -84,7 +96,7 @@ impl Seats {
     }
 
     /// The card is on the battlefield since before the game's first turn.
-    fn there(&self, seat: usize, card: &str) -> Event {
+    pub(crate) fn there(&self, seat: usize, card: &str) -> Event {
         Event::ZoneChanged {
             object: self.id(seat, card),
             from: Zone::Library(p(seat)),
@@ -93,7 +105,14 @@ impl Seats {
         }
     }
 
-    fn hits(&self, seat: usize, card: &str, other: usize, amount: u32, form: DamageForm) -> Event {
+    pub(crate) fn hits(
+        &self,
+        seat: usize,
+        card: &str,
+        other: usize,
+        amount: u32,
+        form: DamageForm,
+    ) -> Event {
         Event::DamageDealt {
             source: self.id(seat, card),
             target: DamageTarget::Player(p(other)),
@@ -105,11 +124,11 @@ impl Seats {
         }
     }
 
-    fn hit(&self, seat: usize, card: &str, other: usize, amount: u32) -> Event {
+    pub(crate) fn hit(&self, seat: usize, card: &str, other: usize, amount: u32) -> Event {
         self.hits(seat, card, other, amount, DamageForm::Normal)
     }
 
-    fn cast(&self, seat: usize, card: &str) -> Event {
+    pub(crate) fn cast(&self, seat: usize, card: &str) -> Event {
         Event::SpellCast {
             player: p(seat),
             object: self.id(seat, card),
@@ -117,20 +136,20 @@ impl Seats {
         }
     }
 
-    fn begins(&self, seat: usize, card: &str) -> Event {
+    pub(crate) fn begins(&self, seat: usize, card: &str) -> Event {
         Event::ResolutionBegan {
             object: self.id(seat, card),
         }
     }
 
-    fn ends(&self, seat: usize, card: &str, outcome: ResolutionOutcome) -> Event {
+    pub(crate) fn ends(&self, seat: usize, card: &str, outcome: ResolutionOutcome) -> Event {
         Event::ResolutionEnded {
             object: self.id(seat, card),
             outcome,
         }
     }
 
-    fn dies(&self, seat: usize, card: &str, cause: DeathCause) -> Event {
+    pub(crate) fn dies(&self, seat: usize, card: &str, cause: DeathCause) -> Event {
         Event::CreatureDied {
             object: self.id(seat, card),
             cause,
@@ -138,7 +157,7 @@ impl Seats {
     }
 }
 
-fn turn(number: u32, active: usize) -> Event {
+pub(crate) fn turn(number: u32, active: usize) -> Event {
     Event::TurnBegan {
         number,
         active: p(active),
@@ -146,18 +165,18 @@ fn turn(number: u32, active: usize) -> Event {
     }
 }
 
-fn step(step: Step) -> Event {
+pub(crate) fn step(step: Step) -> Event {
     Event::StepBegan { step }
 }
 
-fn out(seat: usize, reason: LossReason) -> Event {
+pub(crate) fn out(seat: usize, reason: LossReason) -> Event {
     Event::PlayerLost {
         player: p(seat),
         reason,
     }
 }
 
-fn won(seat: usize) -> Event {
+pub(crate) fn won(seat: usize) -> Event {
     Event::GameEnded {
         result: GameResult::Winner(p(seat)),
     }
@@ -627,6 +646,38 @@ fn a_face_down_card_deals_damage_without_a_name() {
     assert_eq!(own.value(StatKey::DamageToPlayers), 2);
     assert_eq!((own.cards.len(), own.hit_card.clone()), (0, None));
     assert!(!serde_json::to_string(&facts).unwrap().contains("Bear"));
+}
+
+#[rstest]
+#[case::front_up(false, 0)]
+#[case::back_up(true, 1)]
+fn a_token_of_two_faces_could_attack_by_the_face_that_is_up(
+    #[case] back_up: bool,
+    #[case] stayed_home: i32,
+) {
+    let seats = Seats::new(2, None);
+    let day = (*creature("Day", 1, &[Color::Red], 0, 2)).clone();
+    let night = (*creature("Night", 1, &[Color::Red], 2, 2)).clone();
+    let log = [
+        turn(1, 0),
+        Event::TokenCreated(TokenCreated {
+            object: ObjectId(900),
+            controller: p(0),
+            name: "Day".to_owned(),
+            tapped: false,
+            attacking: None,
+            blocking: None,
+            back_up,
+            definition: Arc::new(day.clone().with_faces(Layout::Transform, vec![day, night])),
+            copy_of: None,
+        }),
+        turn(3, 0),
+        step(Step::DeclareAttackers),
+        step(Step::EndCombat),
+        won(0),
+    ];
+    let facts = seats.fold(&log);
+    assert_eq!(facts.seats[0].value(StatKey::AttacksLeft), stayed_home);
 }
 
 #[test]

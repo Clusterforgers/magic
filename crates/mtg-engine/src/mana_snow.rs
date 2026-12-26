@@ -5,7 +5,10 @@
 //! spent on `{S}`; any snow mana may be that one, so the payments to try are the ways to pick `n` suppliers (a floating
 //! unit or a source that adds one mana for a tap) and pay the rest of the cost without them.
 
+use std::collections::HashSet;
+
 use mtg_cards::spend::SpendOn;
+use mtg_core::mana::{ManaCost, ManaSymbol};
 
 use crate::mana::{ManaOption, ManaPool, ManaSource, Payment};
 use crate::spend::{Restricted, Spend};
@@ -88,6 +91,47 @@ pub(crate) fn choices(
         .into_iter()
         .map(|picked| apply(pool, sources, &picked))
         .collect()
+}
+
+/// The ways to ask for `cost` when mana from a snow source pays each colored symbol (`Spend::snow_any_color`), the cost as
+/// it is first: each choice of colored symbols read as `{S}`, once for like symbols; with the payment that then has the
+/// leave no more. None when `spend` gives no such leave.
+pub(crate) fn colors_by_snow(cost: &ManaCost, spend: &Spend) -> Option<(Vec<ManaCost>, Spend)> {
+    if !spend.snow_any_color {
+        return None;
+    }
+    let plain = Spend {
+        snow_any_color: false,
+        ..spend.clone()
+    };
+    let mut ways: Vec<Vec<ManaSymbol>> = vec![Vec::new()];
+    for symbol in cost.symbols() {
+        let mut next = ways.clone();
+        let colored = !matches!(
+            symbol,
+            ManaSymbol::Generic(_)
+                | ManaSymbol::Colorless
+                | ManaSymbol::ColorlessPhyrexian
+                | ManaSymbol::Snow
+        );
+        if colored {
+            next.extend(ways.iter().cloned());
+        }
+        for (at, way) in next.iter_mut().enumerate() {
+            way.push(if at < ways.len() {
+                *symbol
+            } else {
+                ManaSymbol::Snow
+            });
+        }
+        ways = next;
+        // Which of several like symbols the snow mana pays makes no difference.
+        let mut told = HashSet::new();
+        ways.retain(|way| told.insert(ManaCost::from_symbols(way.iter().copied())));
+        ways.truncate(BUDGET);
+    }
+    let costs = ways.into_iter().map(ManaCost::from_symbols).collect();
+    Some((costs, plain))
 }
 
 pub(crate) fn is_snow(only: &[SpendOn]) -> bool {

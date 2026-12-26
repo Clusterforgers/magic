@@ -1,0 +1,147 @@
+=== 707.2 a copy of an animated artifact is the artifact alone
+players 2
+bf 0 Island*8; Memnite; Mirari; Karn, Silver Golem
+hand 0 Phyrexian Metamorph
+do
+act Karn, Silver Golem > Mirari
+settle
+pt Mirari 5/5
+cast Phyrexian Metamorph
+resolve
+cards Mirari
+settle
+cards Mirari
+settle
+count 0 Mirari 1
+=== 707.2 Clone of a face-down creature is a 2/2 without a name
+players 2
+bf 0 Island*8
+hand 0 Clone; Zoetic Cavern
+do
+cast Zoetic Cavern
+settle
+cast Clone
+resolve
+cards down:Zoetic Cavern
+settle
+count 0 Clone 0
+count 0 Zoetic Cavern 0
+size hand 0 0
+=== 707.3 Clone of a Vesuvan Doppelganger that is a copy: blue, with the ability of the upkeep
+players 2
+bf 0 Island*9; Grizzly Bears
+hand 0 Vesuvan Doppelganger; Clone
+do
+cast Vesuvan Doppelganger
+resolve
+cards Grizzly Bears
+settle
+is Grizzly Bears~2 Blue
+isnt Grizzly Bears~2 Green
+cast Clone
+resolve
+cards Grizzly Bears~1
+settle
+is Grizzly Bears~3 Blue
+isnt Grizzly Bears~3 Green
+=== 707.4 Unstable Shapeshifter keeps a pump and counters through its new shape
+players 2
+bf 0 Unstable Shapeshifter !p1; Forest*3
+hand 0 Giant Growth; Grizzly Bears
+do
+cast Giant Growth > Unstable Shapeshifter
+settle
+pt Unstable Shapeshifter 4/5
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+pt Grizzly Bears~1 6/6
+=== 707.5 Clone of a creature that enters tapped enters tapped
+players 2
+bf 0 Cult Conscript; Island*4
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Cult Conscript
+settle
+tapped Cult Conscript~2
+=== 707.9d Cephalid Facetaker as Maro: a set size leaves the defining ability out
+players 2
+bf 0 Cephalid Facetaker; Maro
+hand 0 Forest*6
+do
+pt Maro 6/6
+until Begin
+settle
+target Maro
+settle
+y
+settle
+count 0 Maro 2
+pt Maro~1 1/4
+pt Maro~2 6/6
+=== 707.10 a copy of Tend the Pests reads the same sacrificed creature
+players 2
+bf 0 Swamp; Forest; Craw Wurm; Island*2
+hand 0 Tend the Pests; Twincast
+do
+cast Tend the Pests
+cast Twincast > stack:Tend the Pests
+settle
+count 0 Pest 12
+=== 707.10c a copy may keep a target that is gone, and gives another one if its player wants
+players 2
+bf 0 Mountain*2; Island*2
+bf 1 Grizzly Bears; Mountain
+hand 0 Shock; Twincast
+hand 1 Shock
+do
+cast Shock > Grizzly Bears
+cast Twincast > stack:Shock
+pass
+cast Shock > Grizzly Bears
+resolve
+resolve
+y
+target p1
+settle
+life 1 18
+=== 707.12 a copy of a card is cast, a copy of a spell is not
+players 2
+bf 0 Young Pyromancer; Isochron Scepter; Mountain; Wastes*2; Island*2
+hand 0 Shock; Twincast
+do
+cast Shock > p1
+cast Twincast > Shock
+settle
+n
+settle
+count 0 Elemental 2
+life 1 16
+=== 710.1c Clone of a flipped creature is the unflipped one
+players 2
+bf 0 Nezumi Graverobber // Nighteyes the Desecrator; Swamp*4; Island*4
+gy 1 Shock
+hand 0 Clone
+do
+act Nezumi Graverobber > gy:Shock
+settle
+cast Clone
+resolve
+cards Nighteyes the Desecrator
+settle
+count 0 Nezumi Graverobber 1
+=== 711 a leveled creature copied has no level counters
+players 2
+bf 0 Caravan Escort; Plains*2; Island*4
+hand 0 Clone
+do
+act Caravan Escort
+settle
+pt Caravan Escort 2/2
+cast Clone
+resolve
+cards Caravan Escort
+settle
+pt Caravan Escort~2 1/1

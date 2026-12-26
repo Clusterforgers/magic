@@ -112,6 +112,7 @@ const fn unpaid(item: &CostItem) -> &'static str {
         CostItem::OwnManaCostLess(_) => "Cost.OwnManaCostLess",
         CostItem::RemoveCountersAmong { .. } => "Cost.RemoveCountersAmong",
         CostItem::TapPermanents { .. } => "Cost.TapPermanents",
+        CostItem::Clread23TapAlike { .. } => "Cost.Clread23TapAlike",
         CostItem::TapPower { .. } => "Cost.TapPower",
         CostItem::ExileFromGraveyard { .. } => "Cost.ExileFromGraveyard",
         CostItem::R112ExileFromOneGraveyard { .. } => "Cost.R112ExileFromOneGraveyard",
@@ -235,6 +236,15 @@ pub(crate) fn settled(
 }
 
 impl Price {
+    /// How much of the mana the helpers may pay with `x` announced (CR 701.67b); any amount while an `{X}` is not.
+    pub(crate) fn helped_most(&self, x: Option<u32>) -> Option<u32> {
+        match (self.waterbend_x, x) {
+            (0, _) => Some(self.waterbend),
+            (symbols, Some(x)) => Some(self.waterbend.saturating_add(symbols.saturating_mul(x))),
+            (_, None) => None,
+        }
+    }
+
     /// Whether artifacts and creatures may tap to pay part of the mana: a waterbend part is in the cost.
     pub(crate) fn has_waterbend(&self) -> bool {
         self.waterbend > 0 || self.waterbend_x > 0

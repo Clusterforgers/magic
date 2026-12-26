@@ -1,7 +1,7 @@
 {
   "oracle_id": "776ea0c7-fc5b-44b4-9302-5a3514ff843b",
   "name": "Tyrannical Pitlord",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Tyrannical Pitlord",
@@ -10,21 +10,37 @@
         { "Keyword": "Flying" },
         { "Keyword": "Trample" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 16, "end": 77 }
+          "Replacement": {
+            "when": { "Enters": { "what": ["This"] } },
+            "by": {
+              "AsEnters": [
+                {
+                  "Choose": {
+                    "from": { "Each": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }] },
+                    "as": "chosen"
+                  }
+                },
+                { "Remember": { "what": { "Bound": "chosen" }, "slot": "chosen" } }
+              ]
+            }
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 78, "end": 124 }
+          "Static": {
+            "affected": { "Remembered": { "on": "This", "slot": "chosen" } },
+            "mods": [{ "ModifyPT": { "power": 3, "toughness": 3 } }, { "AddKeyword": "Flying" }]
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 125, "end": 198 }
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+            "effects": [
+              {
+                "Sacrifice": {
+                  "filter": [{ "Is": { "Remembered": { "on": "This", "slot": "chosen" } } }]
+                }
+              }
+            ]
           }
         }
       ]

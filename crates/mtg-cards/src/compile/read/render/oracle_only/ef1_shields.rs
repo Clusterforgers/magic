@@ -9,6 +9,7 @@
 //! wasn't cast, exile it instead.").
 
 use crate::compile::read::distinct::Distinct as _;
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::selectors::{Form, phrase_text};
@@ -134,7 +135,7 @@ fn modified(fields: &Value) -> Vec<String> {
     for text in replaced(fields) {
         let Some((event, result)) = text
             .strip_prefix("If ")
-            .and_then(|rest| rest.split_once(", "))
+            .and_then(|rest| rest.cut_once(", "))
         else {
             continue;
         };
@@ -157,7 +158,7 @@ fn modified(fields: &Value) -> Vec<String> {
         events.extend(anyone);
         let mut results = vec![result.to_owned()];
         if event.contains(" to a creature") {
-            results.push(result.replace(" to it instead", " to that creature instead"));
+            results.push(result.swap_all(" to it instead", " to that creature instead"));
         }
         for event in &events {
             for result in &results {

@@ -23,7 +23,9 @@ pub mod needs;
 pub mod priority;
 mod race;
 pub mod reading;
+pub mod rules;
 pub mod satchel;
+mod searches;
 pub mod seen;
 pub mod sim;
 pub mod spotlight;
@@ -31,12 +33,15 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod wanted;
+pub mod windows;
 
 use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::turn::Step;
 use mtg_engine::{Decision, Engine};
 
 pub use deep::Deep;
@@ -46,6 +51,7 @@ pub use sim::{Horizon, PACED_WORK, Search, Settings};
 use knobs::{Rule, follows};
 
 use crate::bot::RandomBot;
+use crate::loop_answer::{self, Again};
 
 /// How well a bot plays.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -115,6 +121,8 @@ fn stream(seat: PlayerId) -> u64 {
 #[derive(Debug, Clone)]
 pub struct EasyBrain {
     random: RandomBot,
+    /// Where the seat's triggers were aimed this turn.
+    again: Again,
 }
 
 impl EasyBrain {
@@ -122,6 +130,7 @@ impl EasyBrain {
     pub fn new(seed: u64, seat: PlayerId) -> EasyBrain {
         EasyBrain {
             random: RandomBot::new(seed, stream(seat)),
+            again: Again::default(),
         }
     }
 }
@@ -133,11 +142,23 @@ impl SeatBrain for EasyBrain {
         {
             return Answer::Priority(PriorityAction::PlayLand(*land));
         }
-        match table.and_then(|engine| aim::narrowed(engine, decision)) {
+        if let Some(engine) = table {
+            if let DecisionKind::Loop(options) = &decision.kind {
+                return loop_answer::loop_answer_in(engine.state(), decision.player, options);
+            }
+            if let Some(answer) = self.again.ended(engine, decision) {
+                return answer;
+            }
+        }
+        let answer = match table.and_then(|engine| aim::narrowed(engine, decision)) {
             Some(aim::Narrowed::Answer(answer)) => answer,
             Some(aim::Narrowed::Decision(decision)) => self.random.choose(&decision),
             None => self.random.choose(decision),
+        };
+        if let Some(engine) = table {
+            self.again.note(engine, decision, &answer);
         }
+        answer
     }
 }
 
@@ -153,6 +174,9 @@ pub struct HeuristicBot {
     turn: u32,
     /// The plays made this turn.
     played: Vec<PriorityAction>,
+    /// The step of the last decision, and how many plays of the turn came before it.
+    step: Option<Step>,
+    earlier: usize,
     /// The share of the deep search's budget it may spend ([`SeatBrain::set_budget`]).
     budget: f64,
     /// What the tree search learnt about the seat's answers this game ([`deep::History`]).
@@ -164,7 +188,7 @@ pub struct HeuristicBot {
     /// The bot backed out of paying for its attack: the declaration that comes back does only what the rules require.
     backed_out: bool,
     /// The offers the seat took this turn.
-    again: crate::loop_answer::Again,
+    again: Again,
 }
 
 /// The longest a timed bot looks for a forced win ([`endgame::forced_win`]).
@@ -172,6 +196,9 @@ const ENDGAME_TIME: std::time::Duration = std::time::Duration::from_millis(400);
 
 /// How often one play (an ability, say) may be made in a turn.
 const REPEATS: usize = 3;
+
+/// The redealt worlds in which an ability that changes nothing is read.
+const WORLDS: u64 = 3;
 
 /// How many plays a heuristic bot makes in one turn before it only passes.
 const TURN_PLAYS: usize = 40;
@@ -187,12 +214,14 @@ impl HeuristicBot {
             random: RandomBot::new(seed, stream(seat)),
             turn: 0,
             played: Vec::new(),
+            step: None,
+            earlier: 0,
             budget: 1.0,
             history: deep::History::default(),
             started: Instant::now(),
             next_asked: None,
             backed_out: false,
-            again: crate::loop_answer::Again::default(),
+            again: Again::default(),
         }
     }
 
@@ -242,14 +271,24 @@ impl HeuristicBot {
     }
 
     /// The plays this turn the bot will not make again.
-    fn held(&self) -> Vec<PriorityAction> {
+    fn held(&self, engine: &Engine) -> Vec<PriorityAction> {
         let mut held = Vec::new();
+        // An Equipment that was moved lies where it was wanted; one that fell off may be put on again.
+        for play in self.played.iter().skip(self.earlier) {
+            if let PriorityAction::Activate(ability) = play
+                && priority::equipment(engine.state(), ability.object) == Some(true)
+                && follows(Rule::Undone)
+            {
+                held.push(play.clone());
+            }
+        }
         for play in &self.played {
             if self.played.iter().filter(|p| *p == play).count() >= REPEATS && !held.contains(play)
             {
                 held.push(play.clone());
             }
         }
+        held.extend(self.again.used_up(engine, self.seat));
         held
     }
 
@@ -259,6 +298,11 @@ impl HeuristicBot {
         if turn != self.turn {
             self.turn = turn;
             self.played.clear();
+        }
+        let step = engine.state().turn().step();
+        if self.step != Some(step) || self.earlier > self.played.len() {
+            self.step = Some(step);
+            self.earlier = self.played.len();
         }
         self.asked += 1;
         let key = self.seed ^ self.asked.wrapping_mul(0x9E37_79B9_7F4A_7C15);
@@ -277,16 +321,13 @@ impl HeuristicBot {
             && let Some(play) = satchel::plan(
                 &seen::Seen::new(engine.state(), self.seat),
                 options,
-                &self.held(),
+                &self.held(engine),
             )
         {
             self.played.push(play.clone());
             return Answer::Priority(play);
         }
-        if pending
-            && let Some(no) = crate::loop_answer::declined(engine, decision)
-                .or_else(|| self.again.declined(engine, decision))
-        {
+        if pending && let Some(no) = self.again.ended(engine, decision) {
             return no;
         }
         let matters = matches!(
@@ -310,7 +351,7 @@ impl HeuristicBot {
                 decision,
                 key,
                 self.settings.time.map(|_| self.started + ENDGAME_TIME),
-                &self.held(),
+                &self.held(engine),
             )
         {
             if let Answer::Priority(play) = &win
@@ -351,13 +392,20 @@ impl HeuristicBot {
         };
         match &decision.kind {
             DecisionKind::Loop(options) => {
-                crate::loop_answer::loop_answer_in(engine.state(), self.seat, options)
+                loop_answer::loop_answer_in(engine.state(), self.seat, options)
             }
             DecisionKind::Priority(options) if pending => {
                 if self.played.len() >= TURN_PLAYS {
                     return Answer::Priority(PriorityAction::Pass);
                 }
-                let play = priority::plan_priority(&mut search, engine, options, &self.held());
+                let mut held = self.held(engine);
+                let mut play = priority::plan_priority(&mut search, engine, options, &held);
+                while self.undone(engine, &Answer::Priority(play.clone()), key) {
+                    held.push(play);
+                    let mut again =
+                        Search::new(self.seat, self.settings, key).capped(clock::cap(self.started));
+                    play = priority::plan_priority(&mut again, engine, options, &held);
+                }
                 if play != PriorityAction::Pass {
                     self.played.push(play.clone());
                 }
@@ -560,7 +608,7 @@ impl HeuristicBot {
             }
             // What a permanent does over many turns shows in no rollout: one that has no reason to wait is cast.
             (Answer::Priority(PriorityAction::Pass), Answer::Priority(play))
-                if follows(Rule::Late) && priority::last_chance(&seen, window, play) =>
+                if follows(Rule::Late) && priority::its_moment(&seen, window, play) =>
             {
                 prior.clone()
             }
@@ -584,7 +632,7 @@ impl HeuristicBot {
         engine: &Engine,
         key: u64,
     ) -> (Answer, Vec<Answer>) {
-        let held = self.held();
+        let held = self.held(engine);
         let full = self.played.len() >= TURN_PLAYS;
         let prior = self.heuristic(decision, engine, key, true);
         if full {
@@ -602,9 +650,35 @@ impl HeuristicBot {
             return (prior, answers);
         }
         answers.retain(|answer| *answer != prior);
+        answers.retain(|answer| !self.undone(engine, answer, key));
         answers.insert(0, prior.clone());
         let answers = deep::distinct(engine, answers);
         (prior, answers)
+    }
+
+    /// Whether `answer` activates an ability on an empty stack that leaves the table as it is once it has resolved, in
+    /// every one of a few worlds whose hidden cards are redealt.
+    fn undone(&self, engine: &Engine, answer: &Answer, key: u64) -> bool {
+        let Answer::Priority(PriorityAction::Activate(ability)) = answer else {
+            return false;
+        };
+        let rule = rules::printed(&Seen::new(engine.state(), self.seat), *ability);
+        if !follows(Rule::Undone)
+            || !engine.state().stack().is_empty()
+            || rule.is_some_and(|rule| rules::any(rule.effects(), &rules::shows))
+        {
+            return false;
+        }
+        (0..WORLDS).all(|nth| {
+            let mut world = engine.clone();
+            world.redeal(self.seat, key.wrapping_add(nth));
+            Search::new(self.seat, self.settings, key)
+                .play_out(world.clone(), answer.clone(), Horizon::Settle)
+                .is_some_and(|(_, done)| {
+                    table::same_table(&world, &done, self.seat)
+                        || table::crewed_again(&world, &done, self.seat, ability.object)
+                })
+        })
     }
 
     /// What the policy charges each of `answers` for what the evaluation does not see: mana kept for held interaction,
@@ -703,6 +777,9 @@ impl SeatBrain for HeuristicBot {
             Some(engine) => self.answer(decision, engine),
             None => self.random.choose(decision),
         };
+        if let Some(engine) = table {
+            self.again.note(engine, decision, &answer);
+        }
         self.payable(decision, answer, table)
     }
 }

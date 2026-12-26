@@ -1,0 +1,254 @@
+=== 611.2b Master Thief taken before the trigger resolves: control never changes
+players 2
+bf 0 Island*4; Mountain*2
+bf 1 Mirari; Mountain
+hand 0 Master Thief
+hand 1 Shock
+do
+cast Master Thief
+resolve
+target Mirari
+pass
+cast Shock > Master Thief
+settle
+count 1 Mirari 1
+=== 611.2b Endoskeleton untapped before its ability resolves: no bonus
+players 2
+bf 0 Endoskeleton; Forest*2; Grizzly Bears; Island*2
+hand 0 Dream's Grip
+do
+act Endoskeleton > Grizzly Bears
+cast Dream's Grip
+costs -
+mode 1
+target Endoskeleton
+resolve
+untapped Endoskeleton
+settle
+pt Grizzly Bears 2/2
+=== 611.2c the creatures of a one-shot bonus are locked in, whatever color they turn
+players 2
+bf 0 Savannah Lions; Grizzly Bears; Aurora Griffin; Plains*8; Swamp*2
+hand 0 Gleam of Resistance; Raise the Alarm; Aphotic Wisps
+do
+cast Gleam of Resistance
+settle
+cast Raise the Alarm
+settle
+pt Grizzly Bears 3/4
+pt Soldier 1/1
+cast Aphotic Wisps > Savannah Lions
+settle
+pt Savannah Lions 3/3
+=== 611.2c Ethereal Haze prevents the damage of a creature that enters later
+players 2
+bf 0 Plains; Mountain*5
+bf 1 Grizzly Bears
+hand 0 Ethereal Haze; Mogg Fanatic; Shock
+do
+cast Ethereal Haze
+settle
+cast Mogg Fanatic
+settle
+act Mogg Fanatic > p1
+settle
+life 1 20
+cast Shock > p1
+settle
+life 1 18
+=== 611.3a Divine Sacrament counts a creature that turns white, and one no longer white
+players 2
+bf 0 Divine Sacrament; Grizzly Bears; Aurora Griffin; Plains; Swamp
+bf 1 Savannah Lions
+hand 0 Aphotic Wisps
+do
+pt Grizzly Bears 2/2
+act Aurora Griffin > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+pt Aurora Griffin 3/3
+cast Aphotic Wisps > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+=== 611.3c a token enters under the anthem as 2/2, so -1/-1 for its type does not kill it
+players 2
+bf 0 Glorious Anthem; Plains*2
+bf 1 Swamp*3
+hand 1 Plague Engineer
+hand 0 Raise the Alarm
+at 6 1 Main1
+do
+cast Plague Engineer
+resolve
+opt Soldier
+settle
+pass
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+pt Soldier 1/1
+=== 612.5 Exchange of Words: the abilities change places, names and sizes stay
+players 2
+bf 0 Island*3; Prodigal Pyromancer; Serra Angel; Forest
+hand 0 Exchange of Words
+do
+cast Exchange of Words
+settle
+target Prodigal Pyromancer; Serra Angel
+settle
+is Prodigal Pyromancer Flying
+isnt Serra Angel Flying
+pt Serra Angel 4/4
+act Serra Angel > p1
+settle
+life 1 19
+=== 613.2 a Clone takes the printed values of a creature that was changed
+players 2
+bf 0 Grizzly Bears !p2; Island*5; Swamp; Forest
+hand 0 Clone; Giant Growth; Aphotic Wisps
+do
+cast Giant Growth > Grizzly Bears
+settle
+cast Aphotic Wisps > Grizzly Bears
+settle
+cast Clone
+resolve
+cards Grizzly Bears
+settle
+pt Grizzly Bears~2 2/2
+is Grizzly Bears~2 Green
+=== 613.3 Turn to Frog wins over a defining ability, whichever is the older
+players 2
+bf 0 Island*2
+bf 1 Maro
+hand 1 Forest*4
+hand 0 Turn to Frog
+do
+pt Maro 4/4
+cast Turn to Frog > Maro
+settle
+pt Maro 1/1
+=== 613.4d 1/3 with +0/+1 switched is 4/1, a later power bonus goes to the toughness
+players 2
+bf 0 Aquamoeba; Bark of Doran !a0.0; Bonesplitter; Plains*6; Grizzly Bears
+hand 0 Forest
+do
+pt Aquamoeba 1/4
+act Aquamoeba
+settle
+pt Aquamoeba 4/1
+act Bonesplitter > Aquamoeba
+settle
+pt Aquamoeba 4/3
+act Bark of Doran > Grizzly Bears
+settle
+pt Aquamoeba 3/3
+=== 613.4d the toughness bonus gone, the switch stays
+players 2
+bf 0 Aquamoeba; Bark of Doran !a0.0; Plains*6; Grizzly Bears
+hand 0 Forest*2
+do
+act Aquamoeba
+cards Forest
+settle
+pt Aquamoeba 4/1
+act Bark of Doran > Grizzly Bears
+settle
+pt Aquamoeba 3/1
+act Aquamoeba
+settle
+pt Aquamoeba 1/3
+=== 613.6 Wild Mongrel: size and color of one effect
+players 2
+bf 0 Wild Mongrel; Divine Sacrament
+hand 0 Forest
+do
+act Wild Mongrel
+settle
+opt White
+settle
+pt Wild Mongrel 4/4
+isnt Wild Mongrel Green
+=== 613.6 Cyberdrive Awakener: the artifacts it made creatures keep their size, a new one is none
+players 2
+bf 0 Island*8; Mirari; Mox Pearl; Memnite
+hand 0 Cyberdrive Awakener; Elixir of Immortality
+do
+cast Cyberdrive Awakener
+settle
+pt Mirari 4/4
+is Mirari Creature
+is Mirari Flying
+cast Elixir of Immortality
+settle
+isnt Elixir of Immortality Creature
+=== 613.6 Svogthos: the ability it gains defines its size
+players 2
+bf 0 Svogthos, the Restless Tomb; Swamp*3; Forest*2
+gy 0 Craw Wurm; Memnite; Grizzly Bears
+do
+act Svogthos, the Restless Tomb
+settle
+pt Svogthos, the Restless Tomb 3/3
+is Svogthos, the Restless Tomb Land
+is Svogthos, the Restless Tomb Black
+=== 613.6 March of the Machines and Humility: the size of layer 7b by the timestamps
+players 2
+bf 0 March of the Machines; Mirari; Humility
+do
+pt Mirari 1/1
+=== 613.6 Humility before March of the Machines
+players 2
+bf 0 Humility; Mirari; March of the Machines
+do
+pt Mirari 5/5
+=== 613.7 flying gained and lost: the newer effect counts
+players 2
+bf 0 Grizzly Bears; Island*4; Forest*3; Serra Angel; Disciple of Kangee; Disciple of Kangee
+bf 1 Memnite
+hand 0 Crash Landing
+do
+act Disciple of Kangee~1 > Grizzly Bears
+settle
+is Grizzly Bears Flying
+cast Crash Landing > Serra Angel
+settle
+isnt Serra Angel Flying
+act Disciple of Kangee > Serra Angel
+settle
+is Serra Angel Flying
+=== 613.8a a color given in layer 5 counts for the bonus of layer 7, however old the bonus is
+players 2
+bf 0 Fists of the Demigod !a0.1; Grizzly Bears; Swamp
+hand 0 Aphotic Wisps
+do
+pt Grizzly Bears 2/2
+cast Aphotic Wisps > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+is Grizzly Bears Wither
+=== 613.8a Life and Limb and Living Lands: a land type given makes a creature of it
+players 2
+bf 0 Living Lands; Mountain; Yavimaya, Cradle of Growth
+do
+pt Mountain 1/1
+pt Yavimaya, Cradle of Growth 1/1
+=== 613.8a Blanket of Night enters before Blood Moon: a nonbasic is a Mountain and a Swamp by age
+players 2
+bf 0 Blood Moon; Blanket of Night; Celestial Colonnade
+do
+is Celestial Colonnade Mountain
+is Celestial Colonnade Swamp
+=== 613.8a Blanket of Night older than Blood Moon: a Mountain alone
+players 2
+bf 0 Blanket of Night; Blood Moon; Celestial Colonnade; Forest
+do
+is Celestial Colonnade Mountain
+isnt Celestial Colonnade Swamp
+is Forest Swamp
+=== 613.8b a dependency loop goes by age: Conspiracy and Life and Limb
+players 2
+bf 0 Life and Limb; Forest; Saproling Migration
+do
+pt Forest 1/1
+is Forest Saproling

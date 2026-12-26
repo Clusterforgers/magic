@@ -3,13 +3,14 @@
 
 use std::sync::Arc;
 
+use crate::common::sides::project_events;
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::zones::Zone;
-use mtg_protocol::{StateView, project_events, spectator_viewer};
+use mtg_protocol::{StateView, spectator_viewer};
 use mtg_testkit::{Driver, Scenario};
 use rstest::rstest;
 

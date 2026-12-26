@@ -13,10 +13,11 @@ use mtg_cards::effect::{Effect, Mode};
 use mtg_cards::refs::{Bounds, Ref, TargetSpec};
 use mtg_cards::value::{Amount, Condition};
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_core::mana::ManaCost;
 use serde::{Deserialize, Serialize};
 
 use super::Choices;
-use super::targets::options_before_x;
+use super::targets::unmet_in_turn;
 use crate::abilities::Cause;
 use crate::answers::Outcome;
 use crate::error::{EngineError, IllegalAnswer};
@@ -66,6 +67,26 @@ pub struct ModeOptions {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredMode>>", optional))]
     pub barred: Vec<BarredMode>,
+    /// The whole mana cost of the spell with each set of these modes that may be chosen, and with none; empty when no
+    /// mode has a cost, while an X is open and for more than [`ModeOptions::SETS`] modes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ModesTotal>>", optional))]
+    pub totals: Vec<ModesTotal>,
+}
+
+impl ModeOptions {
+    /// The most modes of which every set has its total.
+    pub const SETS: usize = 5;
+}
+
+/// The whole mana cost of a spell with a set of its modes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct ModesTotal {
+    /// The modes of the set, by index, in ascending order.
+    pub modes: Vec<usize>,
+    /// The mana to pay with them.
+    pub mana: ManaCost,
 }
 
 /// A printed mode that cannot be chosen now.
@@ -252,9 +273,7 @@ fn is_legal(
     cause: Option<&Cause>,
     by: Option<mtg_cards::refs::AbilityKind>,
 ) -> bool {
-    mode.targets.iter().enumerate().all(|(index, spec)| {
-        options_before_x(state, source, controller, index, spec, cause, by).is_some()
-    })
+    unmet_in_turn(state, source, controller, &mode.targets, cause, None, by).is_none()
 }
 
 /// Whether every mode of `modal` has the targets it needs, which choosing all of them (entwine) asks for.
@@ -433,6 +452,7 @@ pub(crate) fn announced_mode_options(
         can_cancel,
         cheapest: Vec::new(),
         barred,
+        totals: Vec::new(),
     })
 }
 
@@ -483,21 +503,11 @@ pub(crate) fn announceable(
     source: ObjectId,
     rules: &Ability,
 ) -> bool {
-    match modal_of(rules) {
-        Some(modal) => mode_options(state, source, player, &modal, true, None).is_some(),
-        None => rules.targets().iter().enumerate().all(|(index, spec)| {
-            options_before_x(
-                state,
-                source,
-                player,
-                index,
-                spec,
-                None,
-                crate::choose::r118_kind_of(Some(rules)),
-            )
-            .is_some()
-        }),
+    if let Some(modal) = modal_of(rules) {
+        return mode_options(state, source, player, &modal, true, None).is_some();
     }
+    let by = crate::choose::r118_kind_of(Some(rules));
+    unmet_in_turn(state, source, player, rules.targets(), None, None, by).is_none()
 }
 
 /// The first target specification that keeps [`announceable`] from holding: for a plain ability, the first with too
@@ -509,44 +519,18 @@ pub(crate) fn unmet_target<'a>(
     source: ObjectId,
     rules: &'a Ability,
 ) -> Option<&'a TargetSpec> {
+    let by = crate::choose::r118_kind_of(Some(rules));
+    let unmet = |specs: &'a [TargetSpec]| {
+        unmet_in_turn(state, source, player, specs, None, None, by).and_then(|at| specs.get(at))
+    };
     match modal_of(rules) {
         Some(modal) => {
             if mode_options(state, source, player, &modal, true, None).is_some() {
                 return None;
             }
-            modal.modes.iter().find_map(|mode| {
-                mode.targets.iter().enumerate().find_map(|(index, spec)| {
-                    options_before_x(
-                        state,
-                        source,
-                        player,
-                        index,
-                        spec,
-                        None,
-                        crate::choose::r118_kind_of(Some(rules)),
-                    )
-                    .is_none()
-                    .then_some(spec)
-                })
-            })
+            modal.modes.iter().find_map(|mode| unmet(&mode.targets))
         }
-        None => rules
-            .targets()
-            .iter()
-            .enumerate()
-            .find_map(|(index, spec)| {
-                options_before_x(
-                    state,
-                    source,
-                    player,
-                    index,
-                    spec,
-                    None,
-                    crate::choose::r118_kind_of(Some(rules)),
-                )
-                .is_none()
-                .then_some(spec)
-            }),
+        None => unmet(rules.targets()),
     }
 }
 
@@ -615,6 +599,7 @@ mod tests {
             can_cancel,
             cheapest: Vec::new(),
             barred: Vec::new(),
+            totals: Vec::new(),
         }
     }
 

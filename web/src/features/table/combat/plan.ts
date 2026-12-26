@@ -152,8 +152,11 @@ export function planLines({
       from: card(attacker),
       to: target(to),
     })),
-    ...[...pending.blocks].map(([blocker, attacker]): LineSpec => ({
-      key: `pending-block:${blocker}`,
+    ...[...pending.blocks].map(([blocker, attacker], at, all): LineSpec => ({
+      // The line of a blocker keeps its key when it moves; one that blocks several has a line for each.
+      key: all.slice(0, at).some(([held]) => held === blocker)
+        ? `pending-block:${blocker}:${attacker}`
+        : `pending-block:${blocker}`,
       kind: 'block',
       pending: true,
       from: card(blocker),

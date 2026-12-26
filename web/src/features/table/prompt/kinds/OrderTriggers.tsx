@@ -6,9 +6,9 @@ import { orderRule } from '../../autoSkips'
 import { RulesText } from '../../RulesText'
 import { useCoarsePointer } from '../../useCoarsePointer'
 import { ArtDisc, LeadChip } from '../detail/AskerChip'
+import { usePreviewHandlers, useReadKey } from '../../usePreviewHandlers'
 import { lightHandlers, publishBadges } from '../detail/boardBadges'
 import type { BoardBadge } from '../detail/boardBadges'
-import { Kicker } from '../detail/DecisionDetail'
 import {
   answerOf,
   defaultOrder,
@@ -16,6 +16,8 @@ import {
   moved,
   orderSentence,
   placeWords,
+  rowLabel,
+  rowsOf,
   pressSentence,
   triggerLabels,
   whichWord,
@@ -30,35 +32,48 @@ type Move = 'up' | 'down'
 /** What a row says under the name: what the trigger does, else what it waits for. */
 const effectOf = (entry: TriggerEntry): string => entry.text ?? entry.when ?? ''
 
-/** The number badges of the triggers' sources on the board, in the order they resolve; a source keeps its first. */
-function badgesOf(entries: readonly TriggerEntry[], order: readonly number[]): BoardBadge[] {
+/** The number badges of the triggers' sources on the board, by the row they stand in; a source keeps its first. */
+function badgesOf(entries: readonly TriggerEntry[], rows: readonly (readonly number[])[]): BoardBadge[] {
   const seen = new Set<number>()
-  return order.flatMap((entry, place): BoardBadge[] => {
-    const id = entries[entry]?.source.id
-    if (id === undefined || seen.has(id)) return []
-    seen.add(id)
-    return [{ id, label: String(place + 1), tone: 'placed' }]
-  })
+  return rows.flatMap((row, place) =>
+    row.flatMap((entry): BoardBadge[] => {
+      const id = entries[entry]?.source.id
+      if (id === undefined || seen.has(id)) return []
+      seen.add(id)
+      return [{ id, label: String(place + 1), tone: 'placed' }]
+    }),
+  )
 }
 
-/** A row's picture, name and effect. */
+/** A row's picture, name, how many equal triggers it holds and effect. */
 function RowWords({
   source,
   name,
   effect,
   first,
+  times,
 }: {
   source: ObjectView | undefined
   name: string
   effect: string
   first: boolean
+  times: number
 }) {
+  // The row's click picks its place; its source is read as any card is.
+  const { onFocus: _focus, onBlur: _blur, onClick: _click, ...look } = usePreviewHandlers(source?.id ?? -1)
   return (
     <>
-      <ArtDisc object={source} name={name} className="size-8 rounded-md" />
+      <span {...look}>
+        <ArtDisc object={source} name={name} className="size-8 rounded-md" />
+      </span>
       <span className="grid min-w-0">
-        <span className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] leading-[1.125rem] font-semibold">
-          <span className="truncate">{name}</span>
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[0.8125rem] leading-[1.125rem] font-semibold">
+          <span className="max-w-full truncate">{name}</span>
+          {times === 1 ? null : (
+            <span data-slot="times" className="shrink-0 tabular-nums">
+              ×{times}
+            </span>
+          )}
           {first ? (
             <em
               data-slot="first-tag"
@@ -80,7 +95,7 @@ function RowWords({
 
 /**
  * OrderTriggers: the triggers are rows of the Stack column in the order they resolve, the top one first, each with its
- * number, its source's picture and name and what it does, with the engine's own order (the last to trigger resolves
+ * number, its source's picture and name and what it does, equal ones next to each other as one row with their count, with the engine's own order (the last to trigger resolves
  * first) in place. With a mouse a row is dragged or moved by its arrows, which keep focus; on a touch screen the rows
  * stand still and are pressed in the order they should resolve: the ones pressed take the first numbers, the others
  * keep their order behind them. The band holds Default order and Confirm order, which sends the list as the order they
@@ -91,6 +106,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   const { answer } = usePrompt()
   const { session } = useGame()
   const touch = useCoarsePointer()
+  const readKey = useReadKey()
   const [always, setAlways] = useState(false)
   const entries = options.triggers
   const count = entries.length
@@ -103,27 +119,40 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
   const [shown, setShown] = useState<readonly number[]>(() => defaultOrder(count))
   // On touch: the triggers pressed so far, which resolve first in this order.
   const [picks, setPicks] = useState<readonly number[]>([])
+  // Equal triggers next to each other are one row until the player wants each alone.
+  const [apart, setApart] = useState(false)
+  const rowsNow = (list: readonly number[], alone = apart): number[][] => rowsOf(list, entries, names, alone)
   const [note, setNote] = useState<string | null>(null)
   const [dragged, setDragged] = useState<number | null>(null)
   const pressed = useRef<{ entry: number; move: Move } | null>(null)
 
   const move = (place: number, by: -1 | 1): void => {
-    const entry = shown[place]
-    if (entry === undefined) return
-    pressed.current = { entry, move: by === -1 ? 'up' : 'down' }
-    setShown(moved(shown, place, by))
-    setNote(`${labels[entry] ?? 'The trigger'} is ${placeWords(place + by, count)}.`)
+    const rows = rowsNow(shown)
+    const row = rows[place]
+    const entry = row?.[0]
+    if (row === undefined || entry === undefined) return
+    const next = moved(rows, place, by).flat()
+    const joined = rowsNow(next)
+    const to = joined.findIndex((other) => other.includes(entry))
+    pressed.current = { entry: joined[to]?.[0] ?? entry, move: by === -1 ? 'up' : 'down' }
+    setShown(next)
+    setNote(`${rowLabel(labels[entry] ?? 'The trigger', row.length)} is ${placeWords(to, joined.length)}.`)
   }
   /** Drops the dragged trigger at `place`, the others closing up. */
   const drop = (place: number): void => {
     if (dragged === null) return
-    const from = shown.indexOf(dragged)
+    const rows = rowsNow(shown)
+    const from = rows.findIndex((row) => row.includes(dragged))
+    const row = rows[from]
     setDragged(null)
-    if (from < 0 || from === place) return
-    const next = shown.filter((entry) => entry !== dragged)
-    next.splice(place, 0, dragged)
+    if (row === undefined || from === place) return
+    const left = rows.filter((other) => other !== row)
+    left.splice(place, 0, row)
+    const next = left.flat()
+    const joined = rowsNow(next)
+    const to = joined.findIndex((other) => other.includes(dragged))
     setShown(next)
-    setNote(`${labels[dragged] ?? 'The trigger'} is ${placeWords(place, count)}.`)
+    setNote(`${rowLabel(labels[dragged] ?? 'The trigger', row.length)} is ${placeWords(to, joined.length)}.`)
   }
   // A moved row is a new place in the page, which can drop focus; it goes back to the button just pressed. A button at
   // an end stays focusable (it only reads as unavailable), so pressing it again changes nothing instead of sending the
@@ -137,24 +166,38 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       ?.focus()
   }, [shown])
 
-  const pick = (entry: number): void =>
-    setPicks((now) => (now.includes(entry) ? now.filter((other) => other !== entry) : [...now, entry]))
+  const pick = (row: readonly number[]): void =>
+    setPicks((now) =>
+      row.some((entry) => now.includes(entry))
+        ? now.filter((other) => !row.includes(other))
+        : [...now, ...row],
+    )
   const order = useMemo(
     () => (touch ? [...picks, ...defaultOrder(count).filter((entry) => !picks.includes(entry))] : shown),
     [touch, picks, shown, count],
   )
+  // The rows as drawn: on touch they stand still in the default order while their numbers follow `order`.
+  const drawn = useMemo(
+    () => rowsOf(touch ? defaultOrder(count) : shown, entries, names, apart),
+    [touch, count, shown, entries, names, apart],
+  )
+  const ranked = useMemo(
+    () => [...drawn].sort((a, b) => order.indexOf(a[0] ?? 0) - order.indexOf(b[0] ?? 0)),
+    [drawn, order],
+  )
+  const equal = apart || drawn.length < count
   // What triggered them all, when it is one object: it carries its badge on the board and leads the band.
   const cause = entries.every((entry) => entry.cause === entries[0]?.cause) ? entries[0]?.cause : undefined
   const [causeObject] = useObjects(useMemo(() => (cause === undefined ? [] : [cause]), [cause]))
   const entered = entries.some((entry) => (entry.when ?? '').includes(' enters'))
   useEffect(() => {
     publishBadges([
-      ...badgesOf(entries, order),
+      ...badgesOf(entries, ranked),
       ...(cause === undefined
         ? []
         : [{ id: cause, label: entered ? 'just entered' : 'cause', tone: 'cause' as const }]),
     ])
-  }, [entries, order, cause, entered])
+  }, [entries, ranked, cause, entered])
   useEffect(() => () => publishBadges([]), [])
 
   const confirm = (): void => {
@@ -171,11 +214,12 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       data-mode="press"
       className="grid list-none gap-1.5"
     >
-      {defaultOrder(count).map((index) => {
+      {drawn.map((row) => {
+        const index = row[0] ?? 0
         const entry = entries[index]
-        const place = order.indexOf(index)
+        const place = ranked.indexOf(row)
         const picked = picks.includes(index)
-        const label = labels[index] ?? 'A trigger'
+        const label = rowLabel(labels[index] ?? 'A trigger', row.length)
         const name = names[index] ?? 'A card'
         return (
           <li key={index}>
@@ -186,9 +230,10 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
               data-interactive=""
               data-picked={picked || undefined}
               aria-pressed={picked}
-              aria-label={`${label}, resolves ${whichWord(place, count)}`}
+              aria-label={`${label}, resolves ${whichWord(place, drawn.length)}`}
               className="detail-row outline-offset-2 outline-primary focus-visible:outline-2"
-              onClick={() => pick(index)}
+              onClick={() => pick(row)}
+              onKeyDown={readKey(sources[index]?.id)}
               {...lightHandlers(sources[index]?.id)}
             >
               <span className="detail-number" data-tone={picked ? 'placed' : 'open'}>
@@ -199,6 +244,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
                 name={name}
                 effect={entry === undefined ? '' : effectOf(entry)}
                 first={place === 0}
+                times={row.length}
               />
               <span />
             </button>
@@ -213,8 +259,9 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       data-mode="move"
       className="grid list-none gap-1.5"
     >
-      {shown.map((entry, place) => {
-        const label = labels[entry] ?? 'A trigger'
+      {drawn.map((row, place) => {
+        const entry = row[0] ?? 0
+        const label = rowLabel(labels[entry] ?? 'A trigger', row.length)
         const name = names[entry] ?? 'A card'
         const one = entries[entry]
         return (
@@ -226,6 +273,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
             data-interactive=""
             data-dragging={dragged === entry || undefined}
             className="detail-row cursor-grab"
+            onKeyDown={readKey(sources[entry]?.id)}
             onDragStart={(event) => {
               event.dataTransfer.effectAllowed = 'move'
               event.dataTransfer.setData('text/plain', String(entry))
@@ -250,10 +298,11 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
               name={name}
               effect={one === undefined ? '' : effectOf(one)}
               first={place === 0}
+              times={row.length}
             />
             <span className="grid gap-0.5">
               {(['up', 'down'] as const).map((way) => {
-                const end = way === 'up' ? place === 0 : place === count - 1
+                const end = way === 'up' ? place === 0 : place === drawn.length - 1
                 return (
                   <button
                     key={way}
@@ -289,8 +338,18 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       text={touch ? pressSentence(count, picks.length) : orderSentence(count, note)}
       choices={
         <>
-          <Kicker lead={`Order ${count} triggers`} rest={touch ? '1 resolves first' : 'top resolves first'} />
           {rows}
+          {equal ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-slot="equal-triggers"
+              className="justify-self-start text-muted-foreground pointer-coarse:min-h-11"
+              onClick={() => setApart(!apart)}
+            >
+              {apart ? 'Join equal triggers' : 'Show each trigger'}
+            </Button>
+          ) : null}
           {keyed ? (
             <label className="flex h-8 items-center gap-2 text-sm">
               <input
@@ -311,7 +370,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       </Button>
       <Button
         variant="outline"
-        className="h-10 px-4"
+        className="h-10 px-4 disabled:invisible"
         disabled={touch ? picks.length === 0 : isDefaultOrder(shown)}
         onClick={() => {
           setPicks([])

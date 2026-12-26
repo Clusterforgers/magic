@@ -40,6 +40,7 @@ fn rig(first: &str, specs: &str, then: &str) -> Arc<CardDefinition> {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: steps,
         }],

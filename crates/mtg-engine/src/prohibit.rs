@@ -111,8 +111,13 @@ pub(crate) enum Doing {
     SkipStep { player: PlayerId, step: Step },
     /// The turn of `player` is skipped.
     SkipTurn { player: PlayerId },
-    /// `player` casts the card `card`.
-    Cast { player: PlayerId, card: ObjectId },
+    /// `player` casts the card `card` with the X announced; `None` while X is still to be chosen, when only a rule that
+    /// forbids every X forbids the cast (CR 601.3a).
+    Cast {
+        player: PlayerId,
+        card: ObjectId,
+        x: Option<u32>,
+    },
     /// `object`, controlled by `player`, attacks `defender` or the planeswalker `walker` they control.
     Attack {
         player: PlayerId,
@@ -307,7 +312,7 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
         }
         (
             Prohibited::R111CastOrPlay(cards),
-            Doing::PlayLandCard { player, card } | Doing::Cast { player, card },
+            Doing::PlayLandCard { player, card } | Doing::Cast { player, card, .. },
         ) => {
             covers(who, Some(player), None)
                 && state
@@ -380,7 +385,7 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
                 more_than,
                 unless,
             },
-            Doing::Cast { player, card },
+            Doing::Cast { player, card, x },
         ) => {
             covers(who, Some(player), Some(card))
                 && casting_forbidden(
@@ -388,7 +393,7 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
                     ban,
                     (filter, *more_than, unless.as_ref()),
                     player,
-                    card,
+                    (card, x),
                 )
         }
         (
@@ -525,33 +530,58 @@ fn mp3_reads_cast(pred: &Pred) -> bool {
     }
 }
 
-/// Whether a cast prohibition forbids `player` to cast `card`: the card matches the filter, the caster has cast as many
+/// The values of X a cast is tried with while X is open: a rule about the mana value that forbids all of them forbids the
+/// cast.
+const TRIED_X: u32 = 20;
+
+/// Whether the filter of a cast prohibition picks `object` cast by `player` with the X given.
+fn cast_picked(
+    state: &GameState,
+    ban: &Banned,
+    filter: &Selector,
+    (player, object): (PlayerId, &GameObject),
+    x: u32,
+) -> bool {
+    let reference = object.reference();
+    filter.is_empty()
+        || Scope {
+            casting: filter
+                .0
+                .iter()
+                .any(mp3_reads_cast)
+                .then_some((object.id(), player)),
+            cast_x: Some((object.id(), x)),
+            ..Scope::announcing(state, ban.controller, ban.source.unwrap_or(reference))
+        }
+        .selects(filter, reference)
+        .unwrap_or(false)
+}
+
+/// Whether some rule in force limits what may be cast: without one no way of a cast is judged by them.
+pub(crate) fn limits_casts(state: &GameState) -> bool {
+    state.rules().cants.iter().any(|ban| {
+        matches!(
+            ban.action,
+            Prohibited::Cast { .. } | Prohibited::R111CastOrPlay(_)
+        )
+    })
+}
+
+/// Whether a cast prohibition forbids `player` to cast `card` with `x`: the card matches the filter, the caster has cast as many
 /// such spells this turn as the limit allows (any number when there is none) and the exception does not hold for them.
 fn casting_forbidden(
     state: &GameState,
     ban: &Banned,
     (filter, limit, unless): CastBan<'_>,
     player: PlayerId,
-    card: ObjectId,
+    (card, x): (ObjectId, Option<u32>),
 ) -> bool {
     let Some(object) = state.object(card) else {
         return false;
     };
-    let picked = if filter.0.iter().any(mp3_reads_cast) {
-        Scope {
-            casting: Some((card, player)),
-            ..Scope::announcing(
-                state,
-                ban.controller,
-                ban.source.unwrap_or(object.reference()),
-            )
-        }
-        .selects(filter, object.reference())
-        .unwrap_or(false)
-    } else {
-        picks(state, ban, filter, object.reference())
-    };
-    if !picked {
+    let picked = |x| cast_picked(state, ban, filter, (player, object), x);
+    let open = x.is_none() && object.card().x_in_cost > 0;
+    if !picked(x.unwrap_or(0)) || (open && !(1..=TRIED_X).all(picked)) {
         return false;
     }
     if let Some(limit) = limit {

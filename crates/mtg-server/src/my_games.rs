@@ -7,7 +7,7 @@ use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use mtg_core::ids::PlayerId;
-use mtg_protocol::rest::{AuthErrorCode, MyGame, MyGameSeat, MyGameStatus, MyGames};
+use mtg_protocol::rest::{AuthErrorCode, GameOrigin, MyGame, MyGameSeat, MyGameStatus, MyGames};
 
 use crate::api::ApiError;
 use crate::game_id::GameId;
@@ -115,6 +115,12 @@ fn view(game: UserGame) -> Option<MyGame> {
         reason,
         team,
         deck: game.deck,
+        replay: game.replay,
+        from: game.origin.map(|(game, step, turn)| GameOrigin {
+            game: game.to_string(),
+            step,
+            turn,
+        }),
     })
 }
 
@@ -153,6 +159,8 @@ mod tests {
             seats,
             teams: None,
             deck: None,
+            replay: matches!(status, RecordStatus::Finished),
+            origin: None,
         }
     }
 

@@ -2,6 +2,7 @@
 //! opponent who chooses some of the cards found, two piles of which an opponent chooses one, and each player who puts cards
 //! of their own onto the battlefield. What is done with a creature type chosen first is in `rk4_chosen_type.rs`.
 
+use crate::seek::Seek as _;
 use serde_json::{Value, json};
 
 use super::super::super::amounts::count_word;
@@ -90,7 +91,7 @@ fn named_apart(cards: &str, demand: &str) -> Option<String> {
     if cards.ends_with(" cards") {
         return Some(format!("{cards} {demand}"));
     }
-    let (cards, value) = cards.split_once(" cards with mana value ")?;
+    let (cards, value) = cards.cut_once(" cards with mana value ")?;
     Some(format!(
         "{cards} cards {demand} that each have mana value {value}"
     ))
@@ -117,7 +118,7 @@ fn cl6_different_names(value: &Value, steps: &[Value]) -> Vec<String> {
     with_effects(value, &twin)
         .iter()
         .filter_map(|text| {
-            let from = text.find("earch your library for up to ")?;
+            let from = text.place_of("earch your library for up to ")?;
             let to = AFTER_CARDS
                 .iter()
                 .filter_map(|after| text[from..].find(after))
@@ -125,7 +126,7 @@ fn cl6_different_names(value: &Value, steps: &[Value]) -> Vec<String> {
                 + from;
             let cards = named_apart(&text[from..to], demand)?;
             let cards = if for_x {
-                cards.replacen(" up to two ", " up to X ", 1)
+                cards.swap_once(" up to two ", " up to X ")
             } else {
                 cards
             };
@@ -347,8 +348,8 @@ fn cl6_any_number_each(value: &Value, steps: &[Value]) -> Vec<String> {
     with_effects(value, &plain)
         .iter()
         .filter_map(|text| {
-            let from = text.find(" may put a")? + " may put ".len();
-            let to = text[from..].find(" card from their hand onto the battlefield")? + from;
+            let from = text.place_of(" may put a")? + " may put ".len();
+            let to = text[from..].place_of(" card from their hand onto the battlefield")? + from;
             let cards = text[from..to]
                 .strip_prefix("an ")
                 .or_else(|| text[from..to].strip_prefix("a "))?;
@@ -356,7 +357,7 @@ fn cl6_any_number_each(value: &Value, steps: &[Value]) -> Vec<String> {
                 format!(
                     "{}any number of {} cards{}",
                     &text[..from],
-                    cards.replace(", or ", ", and/or "),
+                    cards.swap_all(", or ", ", and/or "),
                     &text[to + " card".len()..]
                 )
             })
@@ -373,7 +374,7 @@ fn cl6_put_from(text: &str) -> Vec<String> {
         (" opponent returns a", " opponent puts a"),
     ] {
         if let Some((head, rest)) = text.split_once(verb)
-            && let Some((cards, tail)) = rest.split_once(" from their graveyard to the battlefield")
+            && let Some((cards, tail)) = rest.cut_once(" from their graveyard to the battlefield")
             && !cards.contains('.')
         {
             said.push(format!(
@@ -381,8 +382,8 @@ fn cl6_put_from(text: &str) -> Vec<String> {
             ));
         }
     }
-    if let Some((head, rest)) = text.split_once(" may put a")
-        && let Some((cards, tail)) = rest.split_once(" from their hand onto the battlefield")
+    if let Some((head, rest)) = text.cut_once(" may put a")
+        && let Some((cards, tail)) = rest.cut_once(" from their hand onto the battlefield")
         && !cards.contains('.')
     {
         said.push(format!(
@@ -466,8 +467,8 @@ fn cl6_one_and_or_another(value: &Value, steps: &[Value]) -> Vec<String> {
         return Vec::new();
     };
     let cut = |text: &str| {
-        let (head, rest) = text.split_once(" may put ")?;
-        let (card, tail) = rest.split_once(" from among ")?;
+        let (head, rest) = text.cut_once(" may put ")?;
+        let (card, tail) = rest.cut_once(" from among ")?;
         (card.starts_with('a') && !card.contains('.'))
             .then(|| (head.to_owned(), card.to_owned(), tail.to_owned()))
     };

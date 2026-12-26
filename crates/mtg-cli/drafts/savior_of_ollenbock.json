@@ -29,10 +29,7 @@
                 "bounds": { "min": 0, "max": 1 }
               }
             ],
-            "effects": [
-              { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
-              { "Remember": { "what": { "Bound": "exiled" }, "slot": "exiled" } }
-            ]
+            "effects": [{ "Exile": { "what": { "Target": 0 } } }]
           }
         },
         {
@@ -41,7 +38,7 @@
             "effects": [
               {
                 "Move": {
-                  "what": { "Remembered": { "on": "This", "slot": "exiled" } },
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                   "to": { "Battlefield": {} }
                 }
               }

@@ -33,11 +33,11 @@ fn w8b_a_mill_trigger(#[case] text: &str, #[case] json: &str) {
 )]
 #[case::in_your_graveyard(
     "Whenever an opponent mills a nonland card, if this creature is in your graveyard, you may return it to your hand.",
-    r#"{"Triggered":{"when":{"Milled":{"what":[{"Not":{"Type":"Land"}}],"by":"Opponents"}},"from":"Graveyard","effects":[{"May":{"effects":[{"Move":{"what":"This","to":"Hand"}}]}}]}}"#
+    r#"{"Triggered":{"when":{"Milled":{"what":[{"Not":{"Type":"Land"}}],"by":"Opponents"}},"if":{"Compare":{"left":{"Count":["This",{"In":"Graveyard"}]},"op":"Ge","right":1}},"from":"Graveyard","effects":[{"May":{"effects":[{"Move":{"what":"This","to":"Hand"}}]}}]}}"#
 )]
 #[case::in_your_graveyard_after_a_death(
     "Whenever a creature dies, if this creature is in your graveyard, you may return it to your hand.",
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"}],"from":"Battlefield","to":"Graveyard"}},"from":"Graveyard","effects":[{"May":{"effects":[{"Move":{"what":"This","to":"Hand"}}]}}]}}"#
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"}],"from":"Battlefield","to":"Graveyard"}},"if":{"Compare":{"left":{"Count":["This",{"In":"Graveyard"}]},"op":"Ge","right":1}},"from":"Graveyard","effects":[{"May":{"effects":[{"Move":{"what":"This","to":"Hand"}}]}}]}}"#
 )]
 #[case::you_get_counters_and_put(
     "Whenever this creature is dealt damage, you get three rad counters and put three +1/+1 counters on this creature.",

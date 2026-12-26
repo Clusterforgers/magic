@@ -1,0 +1,177 @@
+=== Eye of Doom: four players mark, what is marked goes
+players 4
+bf 0 Swamp*6; Serra Angel
+bf 1 Grizzly Bears
+bf 2 Goblin Psychopath
+bf 3 Forest
+hand 0 Eye of Doom
+do
+cast Eye of Doom
+settle
+cards Serra Angel
+cards Serra Angel
+cards Goblin Psychopath
+cards Grizzly Bears
+settle
+act Eye of Doom
+settle
+count 0 Serra Angel 0
+count 1 Grizzly Bears 0
+count 2 Goblin Psychopath 0
+count 3 Forest 1
+=== False Cure: each player who gains life loses twice as much
+players 4
+bf 0 Swamp*2; Forest*2; Soul Warden
+bf 1 Soul Warden
+hand 0 False Cure; Grizzly Bears
+do
+cast False Cure
+settle
+cast Grizzly Bears
+settle
+life 0 19
+life 1 19
+life 2 20
+=== Hour of Glory: the other cards of a God's name go from the hand
+players 2
+bf 0 Swamp*5
+bf 1 The Scarab God
+hand 1 The Scarab God; Forest; The Scarab God
+hand 0 Hour of Glory
+do
+cast Hour of Glory > The Scarab God
+settle
+size hand 1 1
+=== Hour of Glory: a creature that is no God leaves the hand alone
+players 2
+bf 0 Swamp*5
+bf 1 Grizzly Bears
+hand 1 Grizzly Bears
+hand 0 Hour of Glory
+do
+cast Hour of Glory > Grizzly Bears
+settle
+size hand 1 1
+=== Aether Rift: one of four players pays
+players 4
+hand 0 Grizzly Bears
+bf 0 Aether Rift
+at 4 3 End
+do
+until 5.Upkeep
+settle
+n
+n
+y
+settle
+life 2 15
+count 0 Grizzly Bears 0
+=== Aether Rift: nobody pays
+players 4
+hand 0 Grizzly Bears
+bf 0 Aether Rift
+at 4 3 End
+do
+until 5.Upkeep
+settle
+n
+n
+n
+n
+settle
+count 0 Grizzly Bears 1
+=== Amzu: the greatest mana value of the cards that left together
+players 2
+bf 0 Amzu, Swarm's Hunger; Tormod's Crypt
+gy 0 Serra Angel; Grizzly Bears
+do
+act Tormod's Crypt > p0
+settle
+y
+settle
+pt Insect 6/6
+=== Gorex: it dies and gives back one of the two cards exiled with it
+players 2
+bf 0 Swamp*8; Mountain*2
+gy 0 Grizzly Bears; Serra Angel
+hand 0 Gorex, the Tombshell; Murder
+do
+cast Gorex, the Tombshell
+num 2
+settle
+cast Murder > Gorex, the Tombshell
+settle
+size hand 0 1
+size exile 1
+=== Delif's Cube: unblocked, a counter and no damage
+players 2
+bf 0 Delif's Cube; Grizzly Bears; Plains*2
+do
+act Delif's Cube > Grizzly Bears
+settle
+until 1.Att
+attack Grizzly Bears>1
+settle
+until 1.EndC
+life 1 20
+on Delif's Cube cube 1
+=== Delif's Cube: blocked, neither
+players 2
+bf 0 Delif's Cube; Grizzly Bears; Plains*2
+bf 1 Savannah Lions
+do
+act Delif's Cube > Grizzly Bears
+settle
+until 1.Att
+attack Grizzly Bears>1
+settle
+until 1.Blk
+block Savannah Lions>Grizzly Bears
+until 1.EndC
+count 1 Savannah Lions 0
+on Delif's Cube cube 0
+=== Hateful Eidolon: the Auras you controlled on it, not theirs
+players 2
+bf 0 Hateful Eidolon; Swamp*3; Holy Strength !a1.0; Pacifism !a1.0
+bf 1 Grizzly Bears; Holy Strength !a1.0
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+size hand 0 2
+=== Adamaro: the opponent with the most cards, not you
+players 4
+bf 0 Adamaro, First to Desire
+hand 0 Forest*6
+hand 1 Forest*2
+hand 2 Forest*4
+hand 3 Forest
+do
+pt Adamaro, First to Desire 4/4
+=== Dack Fayden's emblem takes what the spell targets before it resolves
+players 4
+bf 0 Dack Fayden !l6; Mountain
+bf 2 Serra Angel
+hand 0 Lightning Bolt
+do
+act Dack Fayden#2
+settle
+cast Lightning Bolt > Serra Angel
+resolve
+count 0 Serra Angel 1
+count 2 Serra Angel 0
+=== Fear of Burning Alive: a creature of the player dealt damage, for as much
+players 4
+bf 0 Fear of Burning Alive; Mountain
+gy 0 Forest; Sol Ring; Divination; Serra Angel
+bf 1 Craw Wurm; Grizzly Bears
+bf 2 Goblin Psychopath
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+refuse target Goblin Psychopath
+target Grizzly Bears
+settle
+life 1 17
+count 1 Grizzly Bears 0

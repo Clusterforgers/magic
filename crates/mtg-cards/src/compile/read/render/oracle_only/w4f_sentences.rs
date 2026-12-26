@@ -5,6 +5,7 @@
 //! damage steps on the mana spent in one sentence and "put your choice of ... or ..." for two modes of counters.
 
 use crate::compile::read::distinct::once;
+use crate::seek::Seek as _;
 
 /// A wording of the text, or `None` when its words are not there.
 type W4fRewording = fn(&str) -> Option<String>;
@@ -41,10 +42,10 @@ pub(super) fn add(texts: &mut Vec<String>) {
 /// Two modes that put counters on the same target as one sentence: "choose one —\n• Put a +1/+1 counter on T.\n• Put
 /// two charge counters on T." as "put your choice of a +1/+1 counter or two charge counters on T.".
 fn w4f_choice_of(text: &str) -> Option<String> {
-    let (head, modes) = text.split_once("choose one —\n")?;
+    let (head, modes) = text.cut_once("choose one —\n")?;
     let (first, second) = modes.split_once('\n')?;
-    let (one, target) = first.strip_prefix("• Put ")?.split_once(" on ")?;
-    let (other, again) = second.strip_prefix("• Put ")?.split_once(" on ")?;
+    let (one, target) = first.strip_prefix("• Put ")?.cut_once(" on ")?;
+    let (other, again) = second.strip_prefix("• Put ")?.cut_once(" on ")?;
     (target == again && !again.contains('\n'))
         .then(|| format!("{head}put your choice of {one} or {other} on {target}"))
 }
@@ -70,7 +71,7 @@ fn w4f_and_amass(text: &str) -> Option<String> {
 /// The modes of an activated ability with the sentence that limits it after the last mode, as the oracle text puts
 /// it: "{4}, {T}: Choose one. Activate only as a sorcery.\n• ...".
 fn w4f_limit_first(text: &str) -> Option<String> {
-    let (head, _) = text.split_once(": Choose ")?;
+    let (head, _) = text.cut_once(": Choose ")?;
     if head.contains('\n') {
         return None;
     }
@@ -80,7 +81,7 @@ fn w4f_limit_first(text: &str) -> Option<String> {
     let limit = format!("Activate only {}", &text[at + len..]);
     let modes = &text[..at];
     (!limit.contains('\n') && modes.contains(" —\n"))
-        .then(|| modes.replacen(" —\n", &format!(". {limit}\n"), 1))
+        .then(|| modes.swap_once(" —\n", &format!(". {limit}\n")))
 }
 
 /// "Exile ~. Put three time counters on ~." as "Exile ~ with three time counters on it.".
@@ -94,7 +95,7 @@ fn w4f_exiled_with(text: &str) -> Option<String> {
     .iter()
     .find_map(|from| text.find(from).map(|at| (at, from.len())))?;
     let rest = &text[at + len..];
-    let end = rest.find(" on ~")?;
+    let end = rest.place_of(" on ~")?;
     let counters = &rest[..end];
     counters.ends_with("counters").then(|| {
         format!(
@@ -114,7 +115,7 @@ fn w4f_first_time(text: &str) -> Option<String> {
     .iter()
     .find_map(|limit| text.strip_suffix(limit))?;
     let event = body.strip_prefix("Whenever ")?;
-    let (event, effects) = event.split_once(", ")?;
+    let (event, effects) = event.cut_once(", ")?;
     Some(format!(
         "Whenever {event} for the first time each turn, {effects}"
     ))
@@ -144,15 +145,14 @@ fn w4f_and_unblockable(text: &str) -> Option<String> {
 
 /// "... protection from the color of your choice ..." as "Choose a color. ... protection from the chosen color ...".
 fn w4f_chosen_color(text: &str) -> Option<String> {
-    let at = text.find("protection from the color of your choice")?;
+    let at = text.place_of("protection from the color of your choice")?;
     let opens = text[..at]
         .rfind(". ")
         .max(text[..at].rfind(": "))
         .map_or(0, |end| end + 2);
-    let rest = text[opens..].replacen(
+    let rest = text[opens..].swap_once(
         "protection from the color of your choice",
         "protection from the chosen color",
-        1,
     );
     Some(format!("{}Choose a color. {rest}", &text[..opens]))
 }
@@ -165,7 +165,7 @@ fn w4f_exile_it(text: &str) -> Option<String> {
     let rest = &text[at + from.len()..];
     let rest = match rest
         .strip_prefix("Return all ")
-        .and_then(|after| after.split_once(" cards "))
+        .and_then(|after| after.cut_once(" cards "))
     {
         Some((kind, after)) => format!("Return each {kind} card {after}"),
         None => rest.to_owned(),
@@ -178,8 +178,8 @@ fn w4f_exile_it(text: &str) -> Option<String> {
 /// spell."
 fn w4f_spent_both(text: &str) -> Option<String> {
     let spent = " was spent to cast it";
-    let (first, second) = text.split_once(". If ")?;
-    let (condition, damage) = second.split_once(", ~ deals ")?;
+    let (first, second) = text.cut_once(". If ")?;
+    let (condition, damage) = second.cut_once(", ~ deals ")?;
     let damage = damage.strip_suffix('.').unwrap_or(damage);
     (first.starts_with("~ deals ")
         && first.ends_with(spent)

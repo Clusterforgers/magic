@@ -1,0 +1,53 @@
+=== Terror of the Peaks: the power of the creature that entered is read as it last was
+players 3
+at 5 0 Main1
+bf 0 Terror of the Peaks; Forest*4; Swamp*3
+hand 0 Grizzly Bears; Giant Growth; Murder
+lib 0 Forest*5
+do
+cast Grizzly Bears
+resolve
+target p1
+cast Giant Growth > Grizzly Bears
+resolve
+cast Murder > Grizzly Bears
+resolve
+settle
+life 1 15
+=== Valduk: the attachments it had as it left, not as the ability triggered
+players 2
+at 5 0 Main1
+bf 0 Valduk, Keeper of the Flame; Bonesplitter !a0.0; Bonesplitter !a0.0; Swamp*3; Mountain*2
+hand 0 Murder; Smash to Smithereens
+lib 0 Forest*5
+do
+until 5.Begin
+cast Smash to Smithereens > Bonesplitter
+resolve
+cast Murder > Valduk, Keeper of the Flame
+resolve
+settle
+count 0 Elemental 1
+=== Valduk: attachments that leave with it still count
+players 2
+at 5 0 Main1
+bf 0 Valduk, Keeper of the Flame; Bonesplitter !a0.0; Bonesplitter !a0.0; Oblivion Stone; Wastes*5
+lib 0 Forest*5
+do
+until 5.Begin
+act Oblivion Stone#1
+resolve
+settle
+count 0 Elemental 2
+=== Valduk: back on the battlefield it is another one, whose attachments do not count
+players 2
+at 5 0 Main1
+bf 0 Valduk, Keeper of the Flame; Bonesplitter !a0.0; Plains*3
+hand 0 Ephemerate
+lib 0 Forest*5
+do
+until 5.Begin
+cast Ephemerate > Valduk, Keeper of the Flame
+resolve
+settle
+count 0 Elemental 1

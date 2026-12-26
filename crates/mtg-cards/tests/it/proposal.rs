@@ -71,12 +71,7 @@ fn run(name: &str, rules: &str) -> Report {
     Verdict::Accepted,
     Some(Support::Manual)
 )]
-#[case::other_numbers_than_the_text(
-    "Lightning Bolt",
-    BOLT_OF_FOUR,
-    Verdict::Mismatch,
-    Some(Support::Verified)
-)]
+#[case::other_numbers_than_the_text("Lightning Bolt", BOLT_OF_FOUR, Verdict::Invalid, None)]
 #[case::an_ability_the_text_lacks(
     "Lightning Bolt",
     BOLT_AND_FLYING,
@@ -243,7 +238,6 @@ fn loyalty_abilities_whose_effects_have_writers_read_back(#[case] card: &str, #[
 
 #[rstest]
 #[case::a_modification("Sliver Legion", "sliver_legion.json", "ModifyPT")]
-#[case::a_rule("Maralen of the Mornsong", "maralen_of_the_mornsong.json", "Rule")]
 fn a_construct_without_a_writer_cannot_be_read_back_and_is_named(
     #[case] card: &str,
     #[case] file: &str,

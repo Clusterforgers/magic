@@ -18,6 +18,7 @@ mtg-protocol = { path = "crates/mtg-protocol" }
 mtg-testkit = { path = "crates/mtg-testkit" }
 mtg-campaign = { path = "crates/mtg-campaign" }
 mtg-stats = { path = "crates/mtg-stats" }
+mtg-features = { path = "crates/mtg-features" }
 
 serde = { version = "1", features = ["derive", "rc"] }
 thiserror = "2"
@@ -89,10 +90,45 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.mtg-cards]
 opt-level = 3
-# The allocator of the server and `mtg-cli`: unoptimised it is slower than the one of the system.
+# Libraries the card tests spend their time in: JSON, text search, digests, the card download and the allocator. Unoptimised
+# they take half of the time a card is judged in (`docs/performance.md`, Judging).
+[profile.dev.package.mimalloc]
+opt-level = 3
 [profile.dev.package.libmimalloc-sys]
 opt-level = 3
-[profile.dev.package.mimalloc]
+[profile.dev.package.serde]
+opt-level = 3
+[profile.dev.package.serde_core]
+opt-level = 3
+[profile.dev.package.serde_json]
+opt-level = 3
+[profile.dev.package.serde_path_to_error]
+opt-level = 3
+[profile.dev.package.itoa]
+opt-level = 3
+[profile.dev.package.zmij]
+opt-level = 3
+[profile.dev.package.memchr]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3
+[profile.dev.package.block-buffer]
+opt-level = 3
+[profile.dev.package.crypto-common]
+opt-level = 3
+[profile.dev.package.hybrid-array]
+opt-level = 3
+[profile.dev.package.flate2]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+[profile.dev.package.crc32fast]
+opt-level = 3
+[profile.dev.package.rand_chacha]
+opt-level = 3
+[profile.dev.package.rand_core]
 opt-level = 3
 # The bots, the harness and the views take a few percent of a game: level 1 runs them about as fast as level 3 and builds
 # their test binaries with less than half the instructions (`docs/performance.md`, Profile).

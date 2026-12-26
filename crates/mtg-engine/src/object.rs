@@ -596,6 +596,9 @@ pub struct GameObject {
     /// The permanent a card in exile waits for: it returns to the battlefield once that permanent has left it
     /// (CR 610.3); a zone change clears it.
     pub(crate) exiled_until: Option<ObjectRef>,
+    /// The controller of the spell or ability that exiled a card, while it lies in exile; left out of the hash, for few
+    /// cards ask.
+    pub(crate) exiled_by: Option<PlayerId>,
     /// The hand a card waiting in exile came from: it returns to its owner's hand rather than the battlefield
     /// (CR 610.3c); a zone change clears it.
     pub(crate) exiled_from_hand: Option<Zone>,
@@ -685,6 +688,7 @@ impl GameObject {
             r110_foretell_cost: None,
             exiled_until: None,
             exiled_from_hand: None,
+            exiled_by: None,
             encoded_on: None,
             haunting: None,
             r707_kept: None,
@@ -732,6 +736,7 @@ impl GameObject {
             r110_foretell_cost: None,
             exiled_until: None,
             exiled_from_hand: None,
+            exiled_by: None,
             encoded_on: None,
             haunting: None,
             r707_kept: None,
@@ -773,6 +778,15 @@ impl GameObject {
         self.kind
     }
 
+    /// Whether the object is a token to the rules and effects: a merged permanent is what its topmost card or token is,
+    /// whatever it was before (CR 731.2d).
+    pub fn is_token(&self) -> bool {
+        match self.merged() {
+            Some(merged) => merged.top().is_token(),
+            None => self.kind == ObjectKind::Token,
+        }
+    }
+
     /// What was announced for the spell or ability while it is on the stack; empty elsewhere.
     pub const fn choices(&self) -> &Choices {
         &self.choices
@@ -795,9 +809,8 @@ impl GameObject {
     pub fn cast_way(&self) -> Option<CastWay> {
         match &self.permanent {
             Some(permanent) => permanent.way,
-            None if self.kind != ObjectKind::Ability && self.zone == Zone::Stack => {
-                self.choices.way
-            }
+            // A card in another zone holds a way only in a trial of a cast (`ways::as_cast`).
+            None if self.kind != ObjectKind::Ability => self.choices.way,
             None => None,
         }
     }
@@ -896,7 +909,7 @@ impl GameObject {
         }
         if let Some(copy) = self.copy_effect() {
             // A copy of a Room has doors of its own (CR 709.5a, 707.2).
-            let shown = copy.shown();
+            let shown = self.half_of(copy.shown());
             return self
                 .permanent
                 .as_ref()
@@ -916,6 +929,29 @@ impl GameObject {
         match self.face() {
             Some(face) => self.def.face(face),
             None => &self.def,
+        }
+    }
+
+    /// Whether the permanent is flipped, a status it keeps whatever it becomes a copy of (CR 110.5, 710.4).
+    fn flipped(&self) -> bool {
+        self.permanent
+            .as_ref()
+            .is_some_and(|permanent| permanent.face == Some(1))
+            && !self.turns_over()
+    }
+
+    /// Whether the object is a double-faced card, whose second face is its back and no bottom half.
+    pub(crate) fn turns_over(&self) -> bool {
+        self.def.turns_over()
+    }
+
+    /// The part of the copied values `shown` in use: the bottom half of a flip card while the permanent is flipped, and the
+    /// face that is up of a token that is a copy of a double-faced permanent (CR 707.8a).
+    fn half_of<'a>(&self, shown: &'a CardDefinition) -> &'a CardDefinition {
+        match shown.layout {
+            Layout::Flip if self.flipped() => shown.face(1),
+            Layout::Transform | Layout::ModalDfc => shown.face(self.face().unwrap_or(0)),
+            _ => shown,
         }
     }
 
@@ -1051,6 +1087,11 @@ impl GameObject {
         self.exiled_until
     }
 
+    /// The controller of the spell or ability that exiled this card, while it lies in exile (`Pred::ExiledBy`).
+    pub const fn exiled_by(&self) -> Option<PlayerId> {
+        self.exiled_by
+    }
+
     /// The creature this card in exile is encoded on (cipher, CR 702.99a), as it was when the card was encoded; the link
     /// holds only while that creature is still the object it was on the battlefield (`GameState::encoded_on`).
     pub const fn encoded_on(&self) -> Option<ObjectRef> {
@@ -1087,7 +1128,7 @@ impl GameObject {
         let printed = if let Some(shown) = self.face_down_shown() {
             shown.type_set()
         } else if let Some(copy) = self.copy_effect() {
-            copy.shown().type_set()
+            self.half_of(copy.shown()).type_set()
         } else if let Some(merged) = self.merged() {
             merged.definition().type_set()
         } else {
@@ -1111,11 +1152,7 @@ impl GameObject {
             Some(permanent) => {
                 permanent.way == Some(CastWay::Bestow) && permanent.attached_to.is_some()
             }
-            None => {
-                self.kind != ObjectKind::Ability
-                    && self.zone == Zone::Stack
-                    && self.choices.way == Some(CastWay::Bestow)
-            }
+            None => self.kind != ObjectKind::Ability && self.choices.way == Some(CastWay::Bestow),
         }
     }
 
@@ -1180,6 +1217,7 @@ impl PartialEq for GameObject {
             && self.r110_foretell_cost == other.r110_foretell_cost
             && self.exiled_until == other.exiled_until
             && self.exiled_from_hand == other.exiled_from_hand
+            && self.exiled_by == other.exiled_by
             && self.encoded_on == other.encoded_on
             && self.haunting == other.haunting
             && self.r707_kept == other.r707_kept

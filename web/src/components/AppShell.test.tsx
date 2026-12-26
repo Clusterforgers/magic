@@ -14,6 +14,7 @@ import { jsonResponse } from '@/test-utils/fakeFetch'
 
 beforeEach(() => {
   appTheme().setChoice('system')
+  window.localStorage.removeItem('mtg.sounds')
 })
 
 afterEach(() => {
@@ -51,12 +52,12 @@ describe('a notice another page left behind', () => {
 })
 
 describe('the main navigation', () => {
-  it('has the brand, Play, Precons and Create for a guest, and no Decks and no My games', async () => {
+  it('has the brand, Play, Precons, Learn and Create for a guest, and no Decks and no My games', async () => {
     await open()
     expect(screen.getByRole('link', { name: 'Magic' })).toHaveAttribute('href', '/')
     const links = within(mainNav()).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(['Play', 'Precons', 'Create'])
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/precons', '/new'])
+    expect(links.map((link) => link.textContent)).toEqual(['Play', 'Precons', 'Learn', 'Create'])
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/precons', '/learn', '/new'])
   })
 
   it('keeps the tabs in a strip that takes the room left, never scrolls, with Create outside it', async () => {
@@ -71,11 +72,10 @@ describe('the main navigation', () => {
       within(mainNav())
         .getAllByRole('link')
         .filter((link) => strip?.contains(link)),
-    ).toHaveLength(9)
-    expect(within(mainNav()).queryByRole('button', { name: /^More pages/ })).toBeNull()
+    ).toHaveLength(8)
   })
 
-  it('adds Decks, My games, Stats, Tournaments, Delves, Review cards and Card support, between Precons and Create, for an account', async () => {
+  it('adds Decks, My games, Stats, Tournaments, Delves and Card support between Precons and Create, and More, for an account', async () => {
     await open('/', true)
     const links = within(mainNav()).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual([
@@ -86,7 +86,6 @@ describe('the main navigation', () => {
       'Stats',
       'Tournaments',
       'Delves',
-      'Review cards',
       'Card support',
       'Create',
     ])
@@ -98,10 +97,10 @@ describe('the main navigation', () => {
       '/stats',
       '/tournaments',
       '/delves',
-      '/review?mine=true',
       '/support',
       '/new',
     ])
+    expect(within(mainNav()).getByRole('button', { name: 'More pages' })).toBeInTheDocument()
   })
 
   it('marks the page you are on, and only that one', async () => {
@@ -123,7 +122,7 @@ describe('the main navigation', () => {
   })
 })
 
-describe('the Review cards tab', () => {
+describe('Review cards under More', () => {
   const waiting = (oracleId: string, inDecks: boolean, state: ReadState = 'pending') => ({
     oracle_id: oracleId,
     name: oracleId,
@@ -142,44 +141,56 @@ describe('the Review cards tab', () => {
     await waitFor(() => expect(app.store.getState().status).not.toBe('loading'))
     return app
   }
-  const tab = () => within(mainNav()).getByRole('link', { name: /^Review cards/ })
+  const more = () => within(mainNav()).getByRole('button', { name: /^More pages/ })
+  async function item(app: Awaited<ReturnType<typeof openWith>>) {
+    await app.user.click(more())
+    return screen.findByRole('menuitem', { name: /^Review cards/ })
+  }
 
   it.each([
     ['cards of your decks, each once', [waiting('a', true), waiting('b', true), waiting('a', true)], 2],
     ['only the cards your decks hold', [waiting('a', true), waiting('x', false), waiting('y', false)], 1],
     ['a pending draft only', [waiting('a', true), waiting('b', true, 'approved')], 1],
   ])('counts %s on a badge named in the label', async (_case, cards, count) => {
-    await openWith(cards)
-    await waitFor(() => expect(tab()).toHaveAccessibleName(`Review cards, ${count} to read`))
-    expect(tab().querySelector('[data-slot="to-read-badge"]')).toHaveTextContent(String(count))
-    expect(tab()).toHaveAttribute('href', '/review?mine=true')
+    const app = await openWith(cards)
+    await waitFor(() =>
+      expect(more()).toHaveAccessibleName(`More pages, ${count} ${count === 1 ? 'card' : 'cards'} to read`),
+    )
+    expect(more()).toHaveTextContent(`More${count}`)
+    const review = await item(app)
+    expect(review).toHaveAccessibleName(`Review cards, ${count} to read`)
+    expect(review.querySelector('[data-slot="to-read-badge"]')).toHaveTextContent(String(count))
+    expect(review).toHaveAttribute('href', '/review?mine=true')
   })
 
   it('is the current page on the review of your decks, and Decks is not', async () => {
-    await renderApp('/review?mine=true', {
+    const app = await renderApp('/review?mine=true', {
       accounts: { users: { [ADA.username]: ADA.password }, signedIn: ADA.username },
     })
-    await waitFor(() => expect(tab()).toHaveAttribute('aria-current', 'page'))
+    await waitFor(() => expect(more()).toHaveAttribute('data-current'))
     expect(within(mainNav()).getByRole('link', { name: 'Decks' })).not.toHaveAttribute('aria-current')
+    expect(await item(app)).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows no badge when none of your cards waits', async () => {
     const app = await openWith([waiting('x', false)])
     await app.settle()
-    expect(tab()).toHaveAccessibleName('Review cards')
-    expect(tab().querySelector('[data-slot="to-read-badge"]')).toBeNull()
+    expect(more()).toHaveAccessibleName('More pages')
+    const review = await item(app)
+    expect(review).toHaveAccessibleName('Review cards')
+    expect(review.querySelector('[data-slot="to-read-badge"]')).toBeNull()
   })
 
   it('shows 99+ for a long list', async () => {
-    await openWith(Array.from({ length: 120 }, (_, at) => waiting(`c${at}`, true)))
-    await waitFor(() => expect(tab()).toHaveAccessibleName('Review cards, 120 to read'))
-    expect(tab().querySelector('[data-slot="to-read-badge"]')).toHaveTextContent('99+')
+    const app = await openWith(Array.from({ length: 120 }, (_, at) => waiting(`c${at}`, true)))
+    await waitFor(() => expect(more()).toHaveTextContent('99+'))
+    expect(await item(app)).toHaveTextContent('99+')
   })
 
   it('is not there for a guest, who is not asked for the count', async () => {
     const app = await openWith([waiting('a', true)], false)
     await app.settle()
-    expect(within(mainNav()).queryByRole('link', { name: /^Review cards/ })).toBeNull()
+    expect(within(mainNav()).queryByRole('button', { name: /^More pages/ })).toBeNull()
   })
 
   it('tells the home page to point there while cards wait', async () => {
@@ -216,12 +227,12 @@ describe('the More menu of a row too narrow for the tabs', () => {
     [
       450,
       ['Play', 'Precons', 'Decks', 'Create'],
-      ['My games', 'Stats', 'Tournaments', 'Delves', 'Review cards', 'Card support'],
+      ['My games', 'Stats', 'Tournaments', 'Delves', 'Card support', 'Learn', 'Review cards'],
     ],
     [
       750,
       ['Play', 'Precons', 'Decks', 'My games', 'Stats', 'Tournaments', 'Create'],
-      ['Delves', 'Review cards', 'Card support'],
+      ['Delves', 'Card support', 'Learn', 'Review cards'],
     ],
     [
       150,
@@ -234,8 +245,9 @@ describe('the More menu of a row too narrow for the tabs', () => {
         'Stats',
         'Tournaments',
         'Delves',
-        'Review cards',
         'Card support',
+        'Learn',
+        'Review cards',
       ],
     ],
   ])('in %i px keeps the tabs that fit in order and lists the rest under More', async (room, row, menu) => {
@@ -247,10 +259,19 @@ describe('the More menu of a row too narrow for the tabs', () => {
     expect(items.map((item) => item.textContent)).toEqual(menu)
   })
 
-  it('shows every tab and no More where they all fit', async () => {
-    narrow(900)
-    await open('/', true)
-    await waitFor(() => expect(rowNames()).toHaveLength(10))
+  it('keeps the rare pages under More however much room there is', async () => {
+    narrow(2000)
+    const app = await open('/', true)
+    await waitFor(() => expect(rowNames()).toHaveLength(9))
+    await app.user.click(more())
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual(['Learn', 'Review cards'])
+  })
+
+  it('shows a guest every tab and no More where they all fit', async () => {
+    narrow(300)
+    await open('/')
+    await waitFor(() => expect(rowNames()).toEqual(['Play', 'Precons', 'Learn', 'Create']))
     expect(within(mainNav()).queryByRole('button', { name: /^More pages/ })).toBeNull()
   })
 
@@ -325,29 +346,43 @@ describe('the way past the header', () => {
   })
 })
 
-describe('the theme menu', () => {
+describe('the menu of the theme and the sounds', () => {
   it('shows the choice in force and offers Light, Dark and System', async () => {
     const app = await open()
-    await app.user.click(screen.getByRole('button', { name: 'Theme: System' }))
+    await app.user.click(screen.getByRole('button', { name: 'Theme and sounds: System, with sounds' }))
     const items = await screen.findAllByRole('menuitemradio')
-    expect(items.map((item) => item.textContent)).toEqual(['Light', 'Dark', 'System'])
-    expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true'])
+    expect(items.map((item) => item.textContent)).toEqual([
+      ...['Light', 'Dark', 'System'],
+      ...['On', 'My turn only', 'Off'],
+    ])
+    expect(items.map((item) => item.getAttribute('aria-checked'))).toEqual([
+      ...['false', 'false', 'true'],
+      ...['true', 'false', 'false'],
+    ])
+  })
+
+  it('turns the sounds off for a guest and says so on the button', async () => {
+    const app = await open()
+    await app.user.click(screen.getByRole('button', { name: /^Theme and sounds/ }))
+    await app.user.click(await screen.findByRole('menuitemradio', { name: 'Off' }))
+    expect(window.localStorage.getItem('mtg.sounds')).toBe('off')
+    expect(screen.getByRole('button', { name: 'Theme and sounds: System, silent' })).toBeInTheDocument()
   })
 
   it('puts the page in the dark theme, remembers it and shows it on the button', async () => {
     const app = await open()
     expect(document.documentElement).not.toHaveClass('dark')
-    await app.user.click(screen.getByRole('button', { name: 'Theme: System' }))
+    await app.user.click(screen.getByRole('button', { name: 'Theme and sounds: System, with sounds' }))
     await app.user.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
     expect(document.documentElement).toHaveClass('dark')
     expect(window.localStorage.getItem('theme')).toBe('dark')
-    expect(screen.getByRole('button', { name: 'Theme: Dark' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Theme and sounds: Dark, with sounds' })).toBeInTheDocument()
   })
 
   it('goes back to the system, which forgets the choice', async () => {
     const app = await open()
     appTheme().setChoice('dark')
-    await app.user.click(await screen.findByRole('button', { name: 'Theme: Dark' }))
+    await app.user.click(await screen.findByRole('button', { name: 'Theme and sounds: Dark, with sounds' }))
     await app.user.click(await screen.findByRole('menuitemradio', { name: 'System' }))
     expect(document.documentElement).not.toHaveClass('dark')
     expect(window.localStorage.getItem('theme')).toBeNull()
@@ -355,13 +390,13 @@ describe('the theme menu', () => {
 
   it('is operable from the keyboard', async () => {
     const app = await open()
-    screen.getByRole('button', { name: 'Theme: System' }).focus()
+    screen.getByRole('button', { name: 'Theme and sounds: System, with sounds' }).focus()
     await app.user.keyboard('{Enter}')
     const light = await screen.findByRole('menuitemradio', { name: 'Light' })
     await act(async () => light.focus())
     await app.user.keyboard('{Enter}')
     expect(appTheme().getChoice()).toBe('light')
-    expect(await screen.findByRole('button', { name: 'Theme: Light' })).toHaveFocus()
+    expect(await screen.findByRole('button', { name: 'Theme and sounds: Light, with sounds' })).toHaveFocus()
   })
 })
 

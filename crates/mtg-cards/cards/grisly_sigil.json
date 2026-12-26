@@ -1,7 +1,7 @@
 {
   "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895",
   "name": "Grisly Sigil",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Grisly Sigil",
@@ -9,9 +9,37 @@
       "abilities": [
         { "Keyword": { "Casualty": 1 } },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 166, "end": 370 }
+          "Spell": {
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }]
+                }
+              }
+            ],
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "TallyTo": { "event": "R6100NoncombatDamaged", "to": { "Target": 0 } }
+                      },
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } },
+                    { "GainLife": { "amount": 3 } }
+                  ],
+                  "otherwise": [
+                    { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
+                    { "GainLife": { "amount": 1 } }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

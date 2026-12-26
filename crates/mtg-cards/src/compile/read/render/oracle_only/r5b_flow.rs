@@ -3,6 +3,7 @@
 //! count of "instant and/or sorcery cards".
 
 use crate::ability::Ability;
+use crate::seek::Seek as _;
 
 const RESOLVED: &str = " time this ability has resolved this turn";
 const EITHER: &str = " or more instant or sorcery cards in your graveyard";
@@ -18,7 +19,7 @@ pub(super) fn add(_ability: &Ability, texts: &mut Vec<String>) {
         let mut shortened = tail.to_owned();
         for time in ["second", "third"] {
             for opening in ["If", "if"] {
-                shortened = shortened.replace(
+                shortened = shortened.swap_all(
                     &format!("{opening} this is the {time}{RESOLVED}"),
                     &format!("{opening} it's the {time} time"),
                 );

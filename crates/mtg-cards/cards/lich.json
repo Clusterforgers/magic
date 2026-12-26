@@ -1,7 +1,7 @@
 {
   "oracle_id": "5b7515f2-7a5a-4e2a-9784-6cbacd768172",
   "name": "Lich",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Lich",
@@ -21,9 +21,25 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this triggered ability by hand",
-            "span": { "start": 173, "end": 276 }
+          "Triggered": {
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "You" } } },
+            "effects": [
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": { "Count": [{ "Not": "Token" }, { "ControlledBy": "You" }] },
+                      "op": "Ge",
+                      "right": "Triggering"
+                    }
+                  },
+                  "then": [
+                    { "Sacrifice": { "filter": [{ "Not": "Token" }], "count": "Triggering" } }
+                  ],
+                  "otherwise": [{ "LoseGame": {} }]
+                }
+              }
+            ]
           }
         },
         {

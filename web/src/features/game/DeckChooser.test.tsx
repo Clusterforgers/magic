@@ -119,6 +119,9 @@ describe('the rows', () => {
     const row = await screen.findByRole('option', { name: /^Burn/ })
     expect(row).toHaveAttribute('data-chosen', 'true')
     await waitFor(() => expect(row).toHaveAttribute('aria-selected', 'true'))
+    // The preview knows it too, though no answer of this tab named the deck: it is not offered again.
+    expect(within(pane()).getByRole('button', { name: 'This is your deck' })).toBeDisabled()
+    expect(within(pane()).queryByRole('button', { name: 'Use this deck' })).toBeNull()
   })
 })
 
@@ -445,7 +448,17 @@ describe('one column and two', () => {
     })
     expect(screen.queryByRole('dialog')).toBeNull()
     cleanup()
-    const { user, choose } = await open({ chosenId: 'stored-atraxa' })
+    // The taken deck folds the list away; Change deck brings it back.
+    const { user, choose } = await open({
+      chosenId: 'stored-atraxa',
+      current: { name: 'Atraxa Superfriends', format: 'commander', manual_cards: 0, warnings: 0 },
+    })
+    const tabs = () => screen.queryByRole('tablist')?.parentElement
+    await waitFor(() => expect(tabs()).toHaveClass('hidden'))
+    expect(screen.getByRole('heading', { name: 'Your deck' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Change deck' }))
+    expect(tabs()).not.toHaveClass('hidden')
+    expect(screen.queryByRole('button', { name: 'Change deck' })).toBeNull()
     await user.click(await screen.findByRole('option', { name: /Atraxa Superfriends/ }))
     const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByRole('heading', { name: 'Atraxa Superfriends' })).toBeInTheDocument()

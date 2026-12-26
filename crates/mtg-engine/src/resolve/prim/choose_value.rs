@@ -3,7 +3,7 @@
 
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Effect, ValueKind};
-use mtg_cards::refs::{Pred, Selector};
+use mtg_cards::refs::Selector;
 use mtg_cards::value::Amount;
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
@@ -12,7 +12,8 @@ use mtg_core::ids::PlayerId;
 use super::wrong_effect;
 use crate::choose::values;
 use crate::choose::{
-    Choice, ChoiceOption, NameOptions, NumberOptions, OptionChooser, Optioned, pick_options,
+    Choice, ChoiceOption, NameKinds, NameOptions, NumberOptions, OptionChooser, Optioned,
+    pick_options,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::Chosen;
@@ -315,28 +316,30 @@ fn number(
 }
 
 /// The card name the player gave, read from the journal, or the question for it. Any card may be named (CR 201.3), so the
-/// question carries no list; naming nothing is no value. A filter that leaves out lands is passed on to the client.
+/// question carries no list; naming nothing is no value. What the card must be goes
+/// on to the client, and a card of the game that is not it is refused (CR 201.4a).
 fn name(
     cx: &Cx<'_>,
     player: PlayerId,
     filter: &Selector,
 ) -> Result<Result<Option<Chosen>, Decision>, ResolveError> {
+    let kinds = NameKinds::of(filter);
     match cx.journal() {
-        [(who, Choice::Name(name))] if *who == player => Ok(Ok(
-            (!name.is_empty()).then(|| Chosen::Name(name.clone()))
-        )),
+        [(who, Choice::Name(name))] if *who == player && kinds.exclude(cx.state(), name) => {
+            Err(ResolveError::Invalid(format!(
+                "{name} is no name {player:?} may choose here: {}",
+                kinds.question()
+            )))
+        }
+        [(who, Choice::Name(name))] if *who == player => {
+            Ok(Ok((!name.is_empty()).then(|| Chosen::Name(name.clone()))))
+        }
         [] => Ok(Err(Decision {
             player,
             kind: DecisionKind::ChooseName(NameOptions {
                 source: cx.scope.source.id,
-                text: question(&ValueKind::CardName(filter.clone())),
-                nonland: filter.0.iter().any(
-                    |pred| matches!(pred, Pred::Not(inner) if **inner == Pred::Type(CardType::Land)),
-                ),
-                noncreature: false,
-                nonbasic_land: false,
-                r111_not_basic_land: false,
-                r121_creature: false,
+                text: kinds.question(),
+                kinds,
                 looked: Vec::new(),
             }),
         })),
@@ -878,16 +881,16 @@ mod tests {
     }
 
     #[rstest]
-    #[case::any_card(r#"{"CardName":[]}"#, "Choose a card name.", false)]
+    #[case::any_card(r#"{"CardName":[]}"#, "Choose a card name.", &[])]
     #[case::a_filter_without_lands(
         r#"{"CardName":[{"Not":{"Type":"Land"}}]}"#,
-        "Choose a card name.",
-        true
+        "Choose a nonland card name.",
+        &[CardType::Land]
     )]
     fn a_card_name_is_asked_as_text_with_no_list(
         #[case] json: &str,
         #[case] text: &str,
-        #[case] nonland: bool,
+        #[case] isnt: &[CardType],
     ) {
         let Run::Ask(decision) = run_with(vec![], &kind(json)).unwrap() else {
             panic!("the controller is asked");
@@ -896,7 +899,7 @@ mod tests {
         let DecisionKind::ChooseName(options) = decision.kind else {
             panic!("a name was expected");
         };
-        assert_eq!((options.text.as_str(), options.nonland), (text, nonland));
+        assert_eq!((options.text.as_str(), &*options.kinds.isnt), (text, isnt));
     }
 
     #[rstest]

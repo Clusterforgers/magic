@@ -257,7 +257,9 @@ fn drive(
     continues: bool,
 ) -> Result<(Inline, i64), ResolveError> {
     let mut resolving = Resolving::begin(object);
-    resolving.bindings.extend(bound.iter().cloned());
+    // What a shield fixed as it began is what a step before the first one bound: names, kept numbers and the X.
+    let start = resolving.position.clone();
+    crate::fold::step_done(&mut resolving, &start, bound, &[]).map_err(ResolveError::Invalid)?;
     let mut events = Vec::new();
     let mut steps = 0_usize;
     let mut moved = std::collections::BTreeSet::new();
@@ -381,12 +383,14 @@ enum Base<'s> {
 
 /// `state` with `events` folded onto a copy of it, or `None` when one of them does not fold there: the steps after then
 /// read the state the run began in, as they did before any step was folded. The counters put on `entering`, a permanent
-/// that is not there before its card enters, wait for it and are not folded.
+/// that is not there before its card enters, and the form it takes wait for it and are not folded.
 fn folded(state: &GameState, events: &[Event], entering: Option<ObjectRef>) -> Option<GameState> {
     let mut copy = state.clone();
     let waits = |event: &Event| {
         matches!(event, Event::CountersChanged(changed)
             if entering.is_some_and(|permanent| changed.on == crate::choose::Target::Object(permanent)))
+            || matches!(event, Event::BecameCopy(copy)
+                if entering.is_some_and(|permanent| copy.object == permanent.id))
     };
     events
         .iter()
