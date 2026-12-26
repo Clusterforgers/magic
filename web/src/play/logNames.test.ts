@@ -63,6 +63,18 @@ describe('the names a batch takes from the view', () => {
     expect(rememberDeparted(was, held(5), [])).toBe(was)
   })
 
+  it.each<[string, (ObjectView | undefined)[], Record<number, string>]>([
+    ['a card shown and not in view', [held(8)[8]], { 5: 'Card 5', 8: 'Card 8' }],
+    [
+      'the name it was shown with, not the one it had',
+      [{ ...held(5)[5], name: 'Turned' } as ObjectView],
+      { 5: 'Turned' },
+    ],
+    ['no card shown', [], { 5: 'Card 5' }],
+  ])('remember %s', (_what, shown, expected) => {
+    expect(rememberDeparted({}, held(5), [5], shown as ObjectView[])).toEqual(expected)
+  })
+
   it('leaves out an object the page saw with no name (face down)', () => {
     const before = { 5: { ...must(base.objects[0], 'an object'), id: 5, name: '' } }
     expect(rememberDeparted({}, before, [5])).toEqual({})

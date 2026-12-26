@@ -709,7 +709,7 @@ export function createSession(deps: SessionDeps): Session {
         batch.events,
         state.seat,
       ),
-      logNames: rememberDeparted(state.logNames, state.objectsById, batch.gone),
+      logNames: rememberDeparted(state.logNames, state.objectsById, batch.gone, batch.shown),
       phase: state.result === null ? 'playing' : 'over',
       lobby: null,
       answered: null,
