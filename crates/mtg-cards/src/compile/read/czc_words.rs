@@ -40,6 +40,8 @@ struct Row {
     nouns: Option<(Vec<String>, bool)>,
     /// The holes that are targets the words choose, each with what may be chosen for it.
     targets: Vec<(String, Value)>,
+    /// The holes that are targets chosen before, each with what it was chosen from ("?t {spec}").
+    before: Vec<(String, Value)>,
     /// What "it" is in the steps of an ability, or after a condition ("@it [names]").
     it: Vec<Value>,
 }
@@ -83,6 +85,16 @@ fn opens(value: &Value) -> String {
     }
 }
 
+/// Whether the part has a hole that is never said.
+fn has_any(data: &Value) -> bool {
+    match data {
+        Value::String(name) => name.trim_end_matches("..") == "$_",
+        Value::Array(items) => items.iter().any(has_any),
+        Value::Object(map) => map.values().any(has_any),
+        _ => false,
+    }
+}
+
 /// Reads the table: a line of a kind and its data, the lines after it indented, one for each wording.
 fn parse(text: &str) -> Result<Table, String> {
     let mut rows: Vec<Row> = Vec::new();
@@ -113,7 +125,19 @@ fn parse(text: &str) -> Result<Table, String> {
                     .ok_or_else(|| format!("line {}: a target of nothing", at + 1))?;
                 let spec =
                     serde_json::from_str(spec).map_err(|err| format!("line {}: {err}", at + 1))?;
+                if has_any(&spec) {
+                    return Err(format!("line {}: something goes unsaid", at + 1));
+                }
                 row.targets.push((hole.to_owned(), spec));
+                continue;
+            }
+            if let Some(target) = line.trim().strip_prefix('?') {
+                let (hole, spec) = target
+                    .split_once(' ')
+                    .ok_or_else(|| format!("line {}: a target of nothing", at + 1))?;
+                let spec =
+                    serde_json::from_str(spec).map_err(|err| format!("line {}: {err}", at + 1))?;
+                row.before.push((hole.to_owned(), spec));
                 continue;
             }
             for way in either(line.trim()) {
@@ -130,12 +154,16 @@ fn parse(text: &str) -> Result<Table, String> {
         if kind != "ability" && by_number(&data) {
             return Err(format!("line {}: a target by its number", at + 1));
         }
+        if has_any(&data) {
+            return Err(format!("line {}: something goes unsaid", at + 1));
+        }
         rows.push(Row {
             kind: kind.to_owned(),
             data,
             ways: Vec::new(),
             nouns: None,
             targets: Vec::new(),
+            before: Vec::new(),
             it: Vec::new(),
         });
     }
@@ -236,7 +264,9 @@ fn holes(data: &Value, key: &str, found: &mut Vec<String>) {
             );
             if let Some(name) = name.strip_prefix('$').filter(|_| !names) {
                 let name = name.trim_end_matches("..");
-                found.push(name.split(':').next().unwrap_or(name).to_owned());
+                if name != ANY {
+                    found.push(name.split(':').next().unwrap_or(name).to_owned());
+                }
             }
         }
         Value::Array(items) => items.iter().for_each(|item| holes(item, key, found)),
@@ -253,10 +283,9 @@ fn holes(data: &Value, key: &str, found: &mut Vec<String>) {
 fn unsaid(row: &Row, way: &[Token]) -> Result<(), String> {
     let mut all = Vec::new();
     holes(&row.data, "", &mut all);
-    row.targets
-        .iter()
-        .for_each(|(_, spec)| holes(spec, "", &mut all));
-    all.retain(|hole| !row.targets.iter().any(|(target, _)| target == hole));
+    let targets = || row.targets.iter().chain(&row.before);
+    targets().for_each(|(_, spec)| holes(spec, "", &mut all));
+    all.retain(|hole| !targets().any(|(target, _)| target == hole));
     for hole in all {
         let said = way.iter().any(|token| match token {
             Token::Hole(name, how) | Token::Part(_, (name, how), _) => {
@@ -299,6 +328,9 @@ fn fits(shape: &Value, value: &Value, key: &str, holes: &mut Holes) -> bool {
             let Some(hole) = name.strip_prefix('$') else {
                 return shape == value;
             };
+            if hole == ANY {
+                return true;
+            }
             // "$x~moved" is a name made from another.
             let (hole, tail) = hole
                 .split_once('~')
@@ -413,6 +445,9 @@ fn among(shapes: &[Value], items: Vec<Value>, rest: Option<&str>, holes: &mut Ho
     }
     false
 }
+
+/// The hole of what a target chosen before may be besides: it is not said again.
+const ANY: &str = "_";
 
 /// The qualities of a group, given as they are or as each of it.
 fn qualities(value: &Value) -> Option<&Vec<Value>> {
@@ -681,7 +716,10 @@ impl Script<'_> {
                     ),
                     (shape, part) => (1, fits(shape, part, "", &mut holes)),
                 };
-                if !whole || !self.chosen_here(row, &mut holes, place) {
+                if !whole
+                    || !self.chosen_here(row, &mut holes, place)
+                    || !self.chosen_before(row, &mut holes, place)
+                {
                     continue;
                 }
                 // What an ability is about is known before its steps, what a condition is about once it is said.
@@ -762,6 +800,21 @@ impl Script<'_> {
                 .and_then(|index| usize::try_from(index).ok())
                 .and_then(|index| self.targets.get(index));
             place.find(&target, true).is_none()
+                && spec.is_some_and(|spec| fits(shape, spec, "", holes))
+        })
+    }
+
+    /// Whether the targets a row calls by what they are were chosen as that, and before.
+    fn chosen_before(&self, row: &Row, holes: &mut Holes, place: &Place) -> bool {
+        row.before.iter().all(|(hole, shape)| {
+            let Some(target) = in_hole(holes, hole).cloned() else {
+                return false;
+            };
+            let index = target.get("Target").and_then(Value::as_u64);
+            let spec = index
+                .and_then(|index| usize::try_from(index).ok())
+                .and_then(|index| self.targets.get(index));
+            place.find(&target, true).is_some()
                 && spec.is_some_and(|spec| fits(shape, spec, "", holes))
         })
     }
@@ -1139,6 +1192,10 @@ mod tests {
     #[case::unsaid("step {\"Draw\":{\"count\":\"$n\"}}\n  draw cards")]
     #[case::no_data("  draw cards")]
     #[case::not_json("step {Draw}\n  draw")]
+    #[case::unsaid_part("step {\"Draw\":{\"count\":\"$_\"}}\n  draw cards")]
+    #[case::unsaid_of_a_choice("object \"$t\"\n  @t {\"what\":\"$_\"}\n  target creature")]
+    #[case::a_target_before_of_nothing("object \"$t\"\n  ?t\n  the creature")]
+    #[case::a_target_before_unsaid("object \"$t\"\n  ?t {\"what\":\"$q\"}\n  the creature")]
     #[case::open_hole("step {\"Draw\":{\"count\":\"$n\"}}\n  draw <n n cards")]
     fn a_faulty_row_is_told(#[case] text: &str) {
         assert!(parse(text).is_err());
@@ -1159,6 +1216,10 @@ mod tests {
     #[case::two_targets(json!(["$a:target", "$b:target"]), json!([{ "Target": 0 }, { "Target": 1 }]), true)]
     #[case::one_target_twice(json!(["$a:target", "$b:target"]), json!([{ "Target": 0 }, { "Target": 0 }]), false)]
     #[case::a_longer_list(json!(["$a"]), json!([1, 2]), false)]
+    #[case::anything_unsaid(json!({ "what": "$_" }), json!({ "what": { "Object": [] } }), true)]
+    #[case::the_rest_unsaid(json!(["Spell", "$_.."]), json!(["Spell", { "In": "Stack" }]), true)]
+    #[case::unsaid_beside_another(json!(["Spell", "$_.."]), json!([{ "In": "Stack" }]), false)]
+    #[case::unsaid_is_there(json!({ "what": "$_" }), json!({}), false)]
     #[case::a_number(json!("$a:num"), json!("X"), false)]
     #[case::the_other_fields(json!({ "a": 1, "..": "$r" }), json!({ "a": 1, "b": 2, "c": 3 }), true)]
     #[case::no_other_field(json!({ "a": 1, "..": "$r" }), json!({ "a": 1 }), false)]

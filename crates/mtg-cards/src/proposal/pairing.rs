@@ -623,6 +623,7 @@ impl<'a> Pairer<'a> {
         self.either_way_pairs();
         self.haunt_pairs();
         self.shared_pairs();
+        self.czi_eminence();
         self.exact();
         self.blocks();
         self.clx_toward();
@@ -1090,6 +1091,34 @@ impl<'a> Pairer<'a> {
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);
                 self.places[at] = self.places[at - 1];
+            }
+        }
+    }
+
+    /// The two triggers of an eminence sentence, wherever they stand among the abilities, are written toward it as one.
+    fn czi_eminence(&mut self) {
+        let abilities = self.abilities;
+        for (command, there) in abilities.iter().enumerate() {
+            for (field, here) in abilities.iter().enumerate() {
+                if self.taken[field] || self.taken[command] {
+                    continue;
+                }
+                let Some(whole) = super::czi_eminence::from_both(here, there) else {
+                    continue;
+                };
+                let slot = self
+                    .open_slots(&[ClauseKind::Triggered])
+                    .into_iter()
+                    .find(|&slot| {
+                        super::czi_eminence::anywhere(unflavored(&self.slots[slot]))
+                            .is_some_and(|text| self.clx_reads(&whole, &text))
+                    });
+                if let Some(slot) = slot {
+                    self.settle(field, slot, ClauseState::Reads { ability: field });
+                    self.taken[command] = true;
+                    self.slot_of[command] = Some(slot);
+                    self.places[command] = self.places[field];
+                }
             }
         }
     }
