@@ -6,6 +6,7 @@
 //! a [`Judge::Outcome`] case lets the brain play seat 0 while every other seat answers passively
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
+mod clash;
 mod sense;
 
 use std::sync::Arc;
@@ -76,6 +77,8 @@ pub enum Theme {
     Ability,
     /// Plays no person would miss.
     Sense,
+    /// Attacks and blocks that count on the whole table: numbers, evasion, triggers, commander damage, poison.
+    Combat,
 }
 
 /// When an outcome case stops playing.
@@ -1736,6 +1739,21 @@ fn animate_the_manland_and_attack() -> Result<Table, SuiteError> {
     swing_table(mine, 2)
 }
 
+use clash::{
+    a_crowded_table_does_not_hold_the_flyer, attack_for_the_triggers_that_kill,
+    attack_into_three_who_cannot_kill, attack_with_the_trick_up, block_the_tenth_poison,
+    both_at_the_one_both_kill, chump_the_twenty_first_damage, deal_the_tenth_poison,
+    exert_for_the_second_combat, finish_with_the_commander, first_strike_attacks_the_small,
+    keep_the_blockable_home, kill_two_players_at_once, menace_past_the_lone_giant,
+    no_attack_for_triggers_that_do_not, no_attack_into_a_double_block, no_attack_without_the_mana,
+    no_chump_before_the_twenty_first, no_even_trade_with_a_pup, no_menace_into_two_giants,
+    no_swarm_of_two_into_two_giants, no_three_blocks_for_nothing, passage_for_six,
+    passage_for_the_win, protection_from_another_colour_does_not, protection_walks_past,
+    sacrifice_what_dies_anyway, send_the_unblockable, skeletons_block_and_regenerate,
+    skeletons_without_mana_do_not_block, swarm_past_the_lone_giant, take_the_first_poison,
+    tap_the_blocker_first, the_forced_attacker_goes_where_it_lives, the_last_wall_stays_home,
+    the_ninja_comes_in, three_blocks_kill_the_colossus,
+};
 use sense::{
     block_all_three_to_live, choose_the_type_we_play, kill_the_brute_not_the_spent_drawer,
     kill_the_player_within_reach, name_what_they_activate, put_the_quiet_permanent_down,
@@ -1744,6 +1762,8 @@ use sense::{
 };
 
 /// Every case of the suite.
+// One line per case.
+#[allow(clippy::too_many_lines)]
 pub fn cases() -> Vec<Case> {
     macro_rules! case {
         ($theme:ident, $build:ident) => {
@@ -1841,5 +1861,42 @@ pub fn cases() -> Vec<Case> {
         case!(Sense, sacrifice_the_idle_creature),
         case!(Sense, kill_the_brute_not_the_spent_drawer),
         case!(Sense, put_the_quiet_permanent_down),
+        case!(Combat, swarm_past_the_lone_giant),
+        case!(Combat, no_swarm_of_two_into_two_giants),
+        case!(Combat, no_attack_into_a_double_block),
+        case!(Combat, attack_into_three_who_cannot_kill),
+        case!(Combat, send_the_unblockable),
+        case!(Combat, keep_the_blockable_home),
+        case!(Combat, protection_walks_past),
+        case!(Combat, protection_from_another_colour_does_not),
+        case!(Combat, menace_past_the_lone_giant),
+        case!(Combat, no_menace_into_two_giants),
+        case!(Combat, first_strike_attacks_the_small),
+        case!(Combat, no_even_trade_with_a_pup),
+        case!(Combat, kill_two_players_at_once),
+        case!(Combat, both_at_the_one_both_kill),
+        case!(Combat, a_crowded_table_does_not_hold_the_flyer),
+        case!(Combat, the_last_wall_stays_home),
+        case!(Combat, the_forced_attacker_goes_where_it_lives),
+        case!(Combat, attack_for_the_triggers_that_kill),
+        case!(Combat, no_attack_for_triggers_that_do_not),
+        case!(Combat, block_the_tenth_poison),
+        case!(Combat, take_the_first_poison),
+        case!(Combat, deal_the_tenth_poison),
+        case!(Combat, chump_the_twenty_first_damage),
+        case!(Combat, no_chump_before_the_twenty_first),
+        case!(Combat, finish_with_the_commander),
+        case!(Combat, three_blocks_kill_the_colossus),
+        case!(Combat, no_three_blocks_for_nothing),
+        case!(Combat, skeletons_block_and_regenerate),
+        case!(Combat, skeletons_without_mana_do_not_block),
+        case!(Combat, passage_for_the_win),
+        case!(Combat, passage_for_six),
+        case!(Combat, tap_the_blocker_first),
+        case!(Combat, the_ninja_comes_in),
+        case!(Combat, sacrifice_what_dies_anyway),
+        case!(Combat, attack_with_the_trick_up),
+        case!(Combat, no_attack_without_the_mana),
+        case!(Combat, exert_for_the_second_combat),
     ]
 }
