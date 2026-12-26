@@ -100,7 +100,7 @@ test('two seats play a vanilla game to the end in the browser', async ({ browser
       const list = standings(page)
       await expect(list.getByRole('listitem')).toHaveCount(2)
       await expect(list.getByRole('listitem').filter({ hasText: 'Winner' })).toHaveCount(1)
-      await expect(list.getByRole('listitem').filter({ hasText: winner.name })).toContainText('Winner')
+      await expect(list.getByRole('listitem').filter({ hasText: 'Winner' })).toContainText(winner.name)
     }
     for (const player of players) expect(player.errors, `${player.name}'s page errors`).toEqual([])
   } catch (error) {

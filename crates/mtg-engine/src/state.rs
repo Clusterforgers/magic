@@ -449,6 +449,10 @@ pub struct GameState {
     pub(crate) result: Option<GameResult>,
     /// The cards of the loop of mandatory actions that drew the game (`Event::LoopDrawn`).
     pub(crate) loop_draw: Option<Vec<String>>,
+    /// What hurt each player since the last priority ([`crate::fall`]); words for the table, so no part of the hash.
+    pub(crate) hurts: crate::fall::Hurts,
+    /// When each player who lost did and what they fell to, in order.
+    pub(crate) falls: Vec<crate::fall::Loss>,
     /// The loop offer waiting for its answer (`Event::LoopOffered`), dropped by the next event.
     pub(crate) loop_offer: Option<Box<crate::loops::LoopOffer>>,
     /// Day or night (CR 726); neither until a permanent with daybound or nightbound appears.

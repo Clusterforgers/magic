@@ -479,14 +479,24 @@ The turn is a fixed run of steps (`turn.rs`, `steps.rs`) with two queues (CR 500
 - None past `MAX_WORK` (events folded times permanents on the battlefield), so a sweep of a crowded table holds nobody up.
 - `Engine::preview_targets(seat, &answer)` (`engine/preview_targets.rs`) gives the same list for a spell's `ChooseTargets` answer.
 
+### Losing
+
+Who and what a player fell to is kept with the loss (`fall.rs`, `GameState::fall`, `PlayerView.fall`), so the end of a game, the log and a pod name it.
+
+- A `Fall` has how (`Attack`, `Effect`, `Commander`, `Poison`, `Payment`), by which player, how much, and the card where one card did it. The combat damage of one player is one attack ("Cy's attack for 24"), with a card only when one creature dealt it all; commander damage and poison count what gathered over the game.
+- `Hurts` gathers what took life or gave poison since the last check of state-based actions and starts anew with the next hurt after priority was given; a loss reads it. An empty library, a concession and a leader's fall have no `Fall`: the reason says all.
+- The card is named to a viewer only while its object is not hidden from them (`project.rs`, `fall_view`).
+- `PlayerView.lost_turn` is the turn of the loss: the end of a long game tells the last falls and the viewer's own.
+
 ### Counted amounts
 
-A step that works out a variable amount says so: `StepDone.amounts` lists `Counted { value, reason }`, the reason in the card writer's words (`mtg_cards::read::amount_words`).
+A step that works out a variable amount says so: `StepDone.amounts` lists `Counted { value, reason }`, the reason in the card writer's words (`mtg_cards::read::amount_words`). The object a trigger saw, a target and what was paid are named (`counted.rs`, `table_words`: "Regisaur Alpha's toughness"), only by a public name; words of the rules' own workings are left out.
 
 - `Scope.noted` (`resolve/counted.rs`) records each amount that is not a printed number or announced share, at most four per step; amounts inside conditions or other amounts are not noted, nor any that reads a hand or library.
 - `resolve::amounts_ahead(state, id)` previews them for `ObjectView.amounts`: each effect of the rules, and for a `Modal` the effects of the modes chosen, in the order chosen.
 - Amounts stay on a hidden `StepDone` (`HiddenEvent::StepDone.amounts`).
 - A `SpellPaid` note after `SpellCast` words the alternative and optional costs paid and each mode chosen that has a cost of its own (Spree, Tiered: `paying {1} for "Destroy target artifact"`, the text cut at 80 letters; `announce/paid_words.rs`); an `If` on how the source was cast says so on `StepDone.branch`.
+- An option chosen is told in its words by an `OptionTaken` after its `ChoiceMade`; a vote or a pick made in secret has none before it is shown.
 - The web words a reason from the viewer's side ("the number of creatures Bo controls").
 
 ## Verification

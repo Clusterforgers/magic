@@ -45,6 +45,7 @@ const SCALAR_KEYS: &[&str] = &[
     "combat_end",
     "turn_end",
     "life",
+    "lost_turn",
     "life_after",
     "count",
     // The seat whose library a move of its top cards names (`ManualAction::MoveTop`).

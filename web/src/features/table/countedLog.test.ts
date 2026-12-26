@@ -1,4 +1,4 @@
-// Goal: the log says what a resolution step counted before the lines of what it did ("An ability of Oreskos Explorer: the number of players who control more lands than you is 0"), for a step the viewer sees whole or hidden, says nothing for a step that counted nothing, and folds an ability that triggered several times in a row into one line that says how many times; a cast line says the optional costs paid and the alternative cost ("with overload", "kicked twice"), a branch on how the spell was cast is a line of its own with the cards its effects moved ("Desolation Giant was kicked (2 destroyed)"), and counted reasons read from the viewer's side ("you" only for the controller).
+// Goal: the log says what a resolution step counted before the lines of what it did ("Oreskos Explorer's ability: the number of players who control more lands than you is 0"), for a step the viewer sees whole or hidden, says nothing for a step that counted nothing, and folds an ability that triggered several times in a row into one line that says how many times; a cast line says the optional costs paid and the alternative cost ("with overload", "kicked twice"), a branch on how the spell was cast is a line of its own with the cards its effects moved ("Desolation Giant was kicked (2 destroyed)"), and counted reasons read from the viewer's side ("you" only for the controller).
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Counted, EventView, PlayerId } from '@/protocol/generated'
@@ -27,12 +27,8 @@ const stepDone = (amounts?: Counted[]): EventView =>
 
 describe('the words of a counted amount', () => {
   it.each([
-    [
-      [LANDS],
-      20,
-      'An ability of Oreskos Explorer: the number of players who control more lands than you is 0',
-    ],
-    [[CREATURES], 20, 'An ability of Oreskos Explorer: the number of creatures you control is 3'],
+    [[LANDS], 20, "Oreskos Explorer's ability: the number of players who control more lands than you is 0"],
+    [[CREATURES], 20, "Oreskos Explorer's ability: the number of creatures you control is 3"],
     [[X, CREATURES], 9, 'Fireball: X is 5; the number of creatures you control is 3'],
     [[X], undefined, 'The resolution: X is 5'],
   ] as const)('%j counted by %s reads "%s"', (amounts, resolving, text) => {
@@ -55,8 +51,8 @@ describe('a step that counted in the log', () => {
     ['hidden from the viewer', hid({ StepDone: { position: [1], amounts: [LANDS] } })],
   ])('goes before the lines of what the step did when %s', (_, done) => {
     expect(fold([pub({ ResolutionBegan: { object: 20 } }), found, done])).toEqual([
-      'An ability of Oreskos Explorer begins to resolve',
-      'An ability of Oreskos Explorer: the number of players who control more lands than you is 0',
+      "Oreskos Explorer's ability resolves",
+      "Oreskos Explorer's ability: the number of players who control more lands than you is 0",
       'Alice finds no cards',
     ])
   })
@@ -66,7 +62,7 @@ describe('a step that counted in the log', () => {
     expect(
       fold([pub({ ResolutionBegan: { object: 9 } }), lost, stepDone([X]), lost, stepDone([CREATURES])]),
     ).toEqual([
-      'Fireball begins to resolve',
+      'Fireball resolves',
       'Fireball: X is 5',
       'Bo loses 3 life',
       'Fireball: the number of creatures you control is 3',
@@ -76,7 +72,7 @@ describe('a step that counted in the log', () => {
 
   it('adds no line for a step that counted nothing', () => {
     expect(fold([pub({ ResolutionBegan: { object: 9 } }), found, stepDone()])).toEqual([
-      'Fireball begins to resolve',
+      'Fireball resolves',
       'Alice finds no cards',
     ])
   })
@@ -98,17 +94,15 @@ describe('an ability that triggered several times', () => {
   it.each([1, 2, 3, 5])('says it triggered %i times in one line', (times) => {
     const lines = fold(Array.from({ length: times }, () => triggered))
     expect(lines).toEqual([
-      times === 1
-        ? 'An ability of Soul Warden triggers'
-        : `An ability of Soul Warden triggers ${times} times`,
+      times === 1 ? "Soul Warden's ability triggers" : `Soul Warden's ability triggers ${times} times`,
     ])
   })
 
   it('counts on across the ability that goes on the stack between, but not across another ability', () => {
     expect(fold([triggered, onStack, triggered, other, triggered])).toEqual([
-      'An ability of Soul Warden triggers 2 times',
-      'An ability of Oreskos Explorer triggers',
-      'An ability of Soul Warden triggers',
+      "Soul Warden's ability triggers 2 times",
+      "Oreskos Explorer's ability triggers",
+      "Soul Warden's ability triggers",
     ])
   })
 
@@ -116,7 +110,7 @@ describe('an ability that triggered several times', () => {
     expect(triggeredTimes('The Ring triggers (Bo): it tempts you', 2)).toBe(
       'The Ring triggers 2 times (Bo): it tempts you',
     )
-    expect(triggeredTimes('An ability of Soul Warden triggers', 1)).toBe('An ability of Soul Warden triggers')
+    expect(triggeredTimes("Soul Warden's ability triggers", 1)).toBe("Soul Warden's ability triggers")
   })
 })
 
@@ -134,17 +128,17 @@ describe('how a spell was cast', () => {
     expect(castWith(paid)).toBe(words)
   })
 
-  it('stands on the cast line from the note after it, before the targets, and the note is no line of its own', () => {
+  it('stands on the cast line from the note after it, after the targets, and the note is no line of its own', () => {
     const cast = pub({ SpellCast: { player: 0, object: 9, choices: { targets: [[{ Player: 1 }]] } } })
     const paid = pub({ SpellPaid: { object: 9, words: ['with overload', 'kicked 3 times'] } })
     expect(fold([cast, paid])).toEqual([
-      'Alice casts Fireball, with overload and kicked 3 times targeting Bo',
+      'Alice casts Fireball targeting Bo, with overload and kicked 3 times',
     ])
     expect(fold([cast])).toEqual(['Alice casts Fireball targeting Bo'])
     // A spree's modes are words of the same note.
     const spree = pub({ SpellPaid: { object: 9, words: ['paying {1} for "Destroy target artifact"'] } })
     expect(fold([cast, spree])).toEqual([
-      'Alice casts Fireball, paying {1} for "Destroy target artifact" targeting Bo',
+      'Alice casts Fireball targeting Bo, paying {1} for "Destroy target artifact"',
     ])
   })
 })
@@ -173,7 +167,7 @@ describe('a branch on how the spell was cast', () => {
       pub({ ResolutionEnded: { object: 9, outcome: 'Resolved' } as never }),
       destroyed(33),
     ])
-    expect(lines.slice(0, 2)).toEqual(['Fireball begins to resolve', 'Fireball was kicked (2 destroyed)'])
+    expect(lines.slice(0, 2)).toEqual(['Fireball resolves', 'Fireball was kicked (2 destroyed)'])
   })
 })
 
@@ -181,6 +175,8 @@ describe('a counted reason from the viewer side', () => {
   it.each([
     ['the number of creatures you control', 'the number of creatures Bo controls'],
     ['your life total', "Bo's life total"],
+    ["the life you've gained this turn", 'the life Bo has gained this turn'],
+    ['the damage dealt to your opponents this turn', "the damage dealt to Bo's opponents this turn"],
     [
       'the number of players who control more lands than you',
       'the number of players who control more lands than Bo',

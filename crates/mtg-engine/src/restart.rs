@@ -160,6 +160,8 @@ fn forget_the_old_game(state: &mut GameState) {
         // The end of a game, which one that restarts has not come to.
         result: _,
         loop_draw: _,
+        hurts: _,
+        falls: _,
         // Stickers stay with their cards, and the decks above were filled again.
         un34: _,
         un33,

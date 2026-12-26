@@ -151,6 +151,26 @@ pub fn pending_combat_forecast(state: &GameState) -> Option<CombatForecast> {
     pending.then(|| combat_forecast(state))
 }
 
+/// The state once the combat damage still ahead has been dealt and no one has done anything about it; `None` outside the
+/// steps where attackers and blockers are declared, with something on the stack, and when a question of the damage would
+/// decide it.
+pub(crate) fn after_combat(state: &GameState) -> Option<GameState> {
+    let ahead = matches!(
+        state.turn().step(),
+        Step::DeclareAttackers | Step::DeclareBlockers
+    );
+    if state.stage() != Stage::Turns
+        || !ahead
+        || !state.stack().is_empty()
+        || state.combat().attackers().is_empty()
+    {
+        return None;
+    }
+    let run = Run::of(state, Vec::new());
+    let open = run.picks.asked().iter().any(|&options| options > 1);
+    (!open).then_some(run.after)
+}
+
 /// What combat damage would do if dealt now, from the declared attackers and blockers.
 ///
 /// Meaningful while an attack is declared and damage has not been dealt; see

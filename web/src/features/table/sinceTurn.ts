@@ -1,8 +1,11 @@
 /** What the others did since the viewer's last turn, in a line for each of them and one for the viewer's losses. */
 import type { LogEntry } from '@/play/store'
-import type { Event, ObjectId, PlayerId } from '@/protocol/generated'
+import { describeLoss } from '@/features/game/outcome'
+import type { Event, LossReason, ObjectId, PlayerId } from '@/protocol/generated'
 import { countedNames } from './eventText'
 import type { EventNames } from './eventText'
+
+type Damage = Extract<Event, { DamageDealt: unknown }>['DamageDealt']
 
 /** The most different names one line says; the rest is a number. */
 const NAMES_MOST = 4
@@ -12,7 +15,7 @@ interface Deeds {
   cast: ObjectId[]
   /** The creatures it attacked the viewer with. */
   attacked: ObjectId[]
-  out: boolean
+  out: LossReason | null
 }
 
 /** The public event of an entry, when it has fields. */
@@ -28,6 +31,13 @@ function namesOf(ids: readonly ObjectId[], names: EventNames): string {
   if (kinds.length <= NAMES_MOST) return countedNames(all)
   const shown = all.filter((name) => kinds.indexOf(name) < NAMES_MOST - 1)
   return `${countedNames(shown, ', ')} and ${all.length - shown.length} more`
+}
+
+/** The life `player` loses to `damage`, which no line of its own tells; none where the source gives poison instead. */
+function lifeOf({ target, amount, form }: Damage, player: PlayerId): number {
+  if (!('Player' in target) || target.Player !== player) return 0
+  if (form === 'Infect' || form === 'NoLifeLoss') return 0
+  return typeof form === 'object' ? amount * form.LossTimes : amount
 }
 
 /**
@@ -49,7 +59,7 @@ export function sinceLastTurn(
   if (from < 0 && (log[0]?.seq ?? 0) === 0) return []
   const seats = new Map<PlayerId, Deeds>()
   const deedsOf = (seat: PlayerId): Deeds => {
-    const known = seats.get(seat) ?? { cast: [], attacked: [], out: false }
+    const known = seats.get(seat) ?? { cast: [], attacked: [], out: null }
     seats.set(seat, known)
     return known
   }
@@ -75,8 +85,9 @@ export function sinceLastTurn(
           .map(([id]) => id),
       )
     if ('PlayerLost' in event && event.PlayerLost.player !== viewer)
-      deedsOf(event.PlayerLost.player).out = true
+      deedsOf(event.PlayerLost.player).out = event.PlayerLost.reason
     if ('LifeLost' in event && event.LifeLost.player === viewer) life -= event.LifeLost.amount
+    if ('DamageDealt' in event) life -= lifeOf(event.DamageDealt, viewer)
     if ('LifeGained' in event && event.LifeGained.player === viewer) life += event.LifeGained.amount
     if (
       'ZoneChanged' in event &&
@@ -89,7 +100,7 @@ export function sinceLastTurn(
     const did = [
       ...(cast.length === 0 ? [] : [`cast ${namesOf(cast, names)}`]),
       ...(attacked.length === 0 ? [] : [`attacked you with ${namesOf(attacked, names)}`]),
-      ...(out ? ['is out of the game'] : []),
+      ...(out === null ? [] : [describeLoss(out, names.fall?.(seat), { seat, name: names.seat })]),
     ]
     return did.length === 0 ? [] : [`${names.seat(seat)}: ${did.join('; ')}`]
   })

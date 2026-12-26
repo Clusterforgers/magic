@@ -199,6 +199,8 @@ export type { EventBatch } from "./EventBatch";
 export type { EventView } from "./EventView";
 export type { FaceDown } from "./FaceDown";
 export type { FaceOption } from "./FaceOption";
+export type { Fall } from "./Fall";
+export type { FallBy } from "./FallBy";
 export type { Fate } from "./Fate";
 export type { FavouritePrecons } from "./FavouritePrecons";
 export type { FeedEvent } from "./FeedEvent";

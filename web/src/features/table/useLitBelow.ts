@@ -16,27 +16,31 @@ export function liesBelow(card: HTMLElement, zone: HTMLElement, scrolled = zone.
   return topOf(card) + card.offsetHeight / 2 > topOf(zone) + zone.clientHeight + scrolled
 }
 
-/** The cards of `zone` that a question lights and that lie mostly below its lower edge, top to bottom. */
-export function litBelow(zone: HTMLElement): HTMLElement[] {
-  return [...zone.querySelectorAll<HTMLElement>('button[data-object-id][data-highlight="legal"]')].filter(
-    (card) => liesBelow(card, zone),
-  )
+/** The cards a question lights, and those that came since the viewer's last turn. */
+const LIT = 'button[data-object-id][data-highlight="legal"]'
+export const CAME = 'button[data-object-id][data-news="New"]'
+
+/** The cards of `zone`, those a question lights by default, that lie mostly below its lower edge, top to bottom. */
+export function litBelow(zone: HTMLElement, which = LIT): HTMLElement[] {
+  return [...zone.querySelectorAll<HTMLElement>(which)].filter((card) => liesBelow(card, zone))
 }
 
 /**
  * How many cards that can be chosen now lie below the edge of a board that scrolls, and what brings the next of them
- * into view. Read while `asking`, after every new `fit`, mark and scroll of the board.
+ * into view; with `CAME` for `which`, the same of the cards that came since the viewer's last turn. Read while `asking`,
+ * after every new `fit`, mark and scroll of the board.
  */
 export function useLitBelow(
   ref: RefObject<HTMLElement | null>,
   asking: boolean,
   fit: unknown,
+  which = LIT,
 ): { count: number; show: () => void } {
   const [count, setCount] = useState(0)
   const read = useCallback(() => {
     const zone = ref.current
-    setCount(!asking || zone === null ? 0 : litBelow(zone).length)
-  }, [ref, asking])
+    setCount(!asking || zone === null ? 0 : litBelow(zone, which).length)
+  }, [ref, asking, which])
   // The marks of a question are written by its prompt after the board has drawn: a frame later they stand.
   useLayoutEffect(() => {
     if (!asking) {
@@ -51,7 +55,7 @@ export function useLitBelow(
       frame = requestAnimationFrame(read)
     }
     const marks = typeof MutationObserver === 'function' ? new MutationObserver(again) : null
-    marks?.observe(zone, { subtree: true, childList: true, attributeFilter: ['data-highlight'] })
+    marks?.observe(zone, { subtree: true, childList: true, attributeFilter: ['data-highlight', 'data-news'] })
     // A lane that wraps its cards into another line grows without a new fit.
     const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(again) : null
     sizes?.observe(zone)
@@ -70,9 +74,9 @@ export function useLitBelow(
   }, [ref, asking, read])
   const show = useCallback(() => {
     const zone = ref.current
-    const next = zone === null ? undefined : litBelow(zone)[0]
+    const next = zone === null ? undefined : litBelow(zone, which)[0]
     if (zone === null || next === undefined) return
     zone.scrollTo({ top: topOf(next) - topOf(zone) - GAP_PX })
-  }, [ref])
+  }, [ref, which])
   return { count, show }
 }

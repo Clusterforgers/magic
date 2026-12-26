@@ -51,15 +51,12 @@ describe.each([2, 4])('the log of a turn at a table of %i', (count) => {
     ]
     expect(shape(events, count)).toEqual([
       "turn:Turn 5 begins: Alice's turn",
-      'step:Draw',
       'play:Alice draws Card 3',
       'step:Precombat main',
       'play:Alice plays Card 4',
       'play:Alice casts Card 7',
-      'play:All pass',
       'play:Card 7 resolves',
-      'play:Alice has no possible attackers',
-      'play:Alice declares no attackers',
+      "play:Alice doesn't attack",
     ])
   })
 

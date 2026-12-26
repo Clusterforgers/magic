@@ -77,6 +77,8 @@ impl GameState {
             leaving: _,
             result: _,
             loop_draw: _,
+            hurts: _,
+            falls: _,
             loop_offer: _,
             // The objects themselves; the invariants of zones, attachments and pairs hold them.
             objects: _,

@@ -107,6 +107,7 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
         state.rules_cache.reset();
         sight::r406_keep_looks(state);
     }
+    crate::fall::note(state, event);
     w2c_note_destroyed(state, event);
     w14b_note_exiled(state, event);
     crate::memory::forget_object(state, event);
@@ -216,10 +217,11 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::R115Continued { .. }
         | Event::ResolutionEnded { .. } => resolution::apply(state, event),
         // A note for the table: the game state does not change.
-        // How a spell was paid is told to the log only.
+        // How a spell was paid and which option was taken is told to the log only.
         // A prevention changes nothing of its own; triggers read it.
         Event::AbilityLeftToTable(_)
         | Event::SpellPaid { .. }
+        | Event::OptionTaken { .. }
         | Event::ByHandDue(_)
         | Event::ConditionsFailed { .. }
         | Event::DamagePrevented { .. }

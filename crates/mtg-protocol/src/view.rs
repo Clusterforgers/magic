@@ -17,6 +17,7 @@ use mtg_engine::choose::Target;
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::companions::CompanionStage;
 use mtg_engine::day_night::DayNight;
+use mtg_engine::fall::Fall;
 use mtg_engine::forecast::CombatForecast;
 use mtg_engine::gives::GivenRule;
 use mtg_engine::mana::ManaPool;
@@ -927,6 +928,14 @@ pub struct PlayerView {
     pub life: i32,
     /// Why the player lost, once they have.
     pub lost: Option<LossReason>,
+    /// By whom and by what they fell; left out while they play and where the reason says it all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub fall: Option<Fall>,
+    /// The number of the turn in which they lost; left out while they play.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub lost_turn: Option<u32>,
     /// Mana floating in the pool.
     pub mana: ManaPool,
     /// The mana they can make now and where it comes from; left out while they can make none.

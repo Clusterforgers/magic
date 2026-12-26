@@ -338,6 +338,27 @@ const FLOWS = [
     fewest: { clicks: 1, questions: 1 },
     done: ({ view }) => on(view, 'Giada, Font of Hope', 0).length === 1,
   },
+  {
+    id: 'commander-return',
+    goal: 'Your commander, Giada, died to Doom Blade. Put it back in the command zone.',
+    asks: /command zone/i,
+    weight: 2,
+    kinds: ['YesNo'],
+    table: {
+      format: 'commander',
+      seats: [
+        { hand: ['Plains'], battlefield: ['Plains*3'], commanders: ['Giada, Font of Hope'] },
+        { hand: ['Doom Blade'], battlefield: ['Swamp*2'] },
+        { battlefield: ['Island*3'] },
+        { battlefield: ['Mountain*3'] },
+      ],
+    },
+    lead: { until: { kind: 'YesNo' }, lines: castAt('Giada, Font of Hope') },
+    across: { 1: castAt('Doom Blade', 'Giada, Font of Hope') },
+    steps: ['button Yes*|Return*|Command zone*'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ answers }) => last(answers, 'YesNo') === true,
+  },
   // Choices of a spell
   {
     id: 'modal-spell',

@@ -1196,6 +1196,20 @@ impl Table {
                 let alive = state.is_alive(seat()?);
                 Table::holds(&alive.to_string(), &(word == "alive").to_string(), rest)
             }
+            // `fell SEAT how by amount card`, no card for several: what brought the player down; `fell SEAT -` for no more
+            // than the reason.
+            "fell" => {
+                let got = state.fall(seat()?).map_or_else(
+                    || "-".to_owned(),
+                    |fall| {
+                        let card = fall.card.as_deref().unwrap_or_default();
+                        let said =
+                            format!("{:?} {} {} {card}", fall.how, fall.by.index(), fall.amount);
+                        said.trim_end().to_owned()
+                    },
+                );
+                Table::holds(&got, after, rest)
+            }
             // `count SEAT name n`: how many the seat controls.
             "count" => {
                 let (name, count) = after.rsplit_once(' ').ok_or("count SEAT NAME N")?;

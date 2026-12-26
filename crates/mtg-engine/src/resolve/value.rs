@@ -3404,7 +3404,7 @@ impl<'a> Scope<'a> {
     pub fn amount(&self, amount: &Amount) -> Result<i64, ResolveError> {
         let value = self.amount_of(amount, None)?;
         if let Some(noted) = self.noted {
-            super::counted::note(noted, amount, value);
+            super::counted::note(self, noted, amount, value);
         }
         Ok(value)
     }

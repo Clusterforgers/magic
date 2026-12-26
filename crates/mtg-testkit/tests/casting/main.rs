@@ -341,6 +341,7 @@ mod tapped_for_mana;
 mod target_reductions;
 mod token_costs;
 mod trigger_conditions;
+mod ui73_modal_offers;
 mod unearth;
 mod w17a_cascade_spells;
 mod w19_conditional_flash;

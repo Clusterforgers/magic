@@ -29,9 +29,9 @@ function lines(names: Record<number, string>, object = GONE): string[] {
 
 describe('the log lines about objects that left the view', () => {
   it.each([
-    ['a name the page kept', { [GONE]: 'Goblin token' }, 'Goblin token dies from lethal damage'],
-    ['no name at all', {}, 'a card dies from lethal damage'],
-    ['a name of another object', { 5: 'Elf' }, 'a card dies from lethal damage'],
+    ['a name the page kept', { [GONE]: 'Goblin token' }, 'Goblin token dies'],
+    ['no name at all', {}, 'A card dies'],
+    ['a name of another object', { 5: 'Elf' }, 'A card dies'],
   ])('read %s', (_what, names, expected) => {
     expect(lines(names)).toContain(expected)
   })
@@ -66,7 +66,9 @@ describe('the log lines about an ability the view holds', () => {
       }),
     })
     const items = within(screen.getByRole('log', { name: 'Game log' })).getAllByRole('listitem')
-    expect(items.map((item) => item.textContent)).toContain(`An ability of ${held.name} begins to resolve`)
+    expect(items.map((item) => item.textContent)).toContain(
+      `${held.name}${held.name.endsWith('s') ? "'" : "'s"} ability resolves`,
+    )
   })
 })
 

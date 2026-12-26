@@ -14,10 +14,13 @@ use mtg_cards::value::CounterKind;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::{CardType, CardTypes, Subtype};
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::abilities::{AbilityObject, AbilityRef};
+use mtg_engine::ability_reader::keyword_adding;
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of};
 use mtg_engine::choose::Target;
 use mtg_engine::combat::Attacker;
 use mtg_engine::companions::CompanionStage;
+use mtg_engine::fall::Fall;
 use mtg_engine::forecast::pending_combat_forecast;
 use mtg_engine::gives::gives;
 use mtg_engine::keywords::{keywords_of, summoning_sick};
@@ -34,6 +37,7 @@ use mtg_engine::state::{GameState, Stage};
 use mtg_engine::w11d_dungeon::room_of;
 use mtg_engine::zones::Zone;
 
+use crate::events::knows;
 use crate::message::AutoYield;
 use crate::modifiers::{
     cost_views, lasting_views, modifier_views, playable_views, player_effect_views, source_name,
@@ -534,7 +538,12 @@ fn trigger_view(sight: &Sight<'_>, object: &GameObject) -> Option<TriggerView> {
 }
 
 /// The words of the ability an object is on the stack, or nothing for a card, a hidden source or an unworded ability.
-fn stack_text(object: &GameObject, shown: &str, granter: Option<Granter>) -> Option<String> {
+fn stack_text(
+    state: &GameState,
+    object: &GameObject,
+    shown: &str,
+    granter: Option<Granter>,
+) -> Option<String> {
     if shown.is_empty() {
         return None;
     }
@@ -547,13 +556,37 @@ fn stack_text(object: &GameObject, shown: &str, granter: Option<Granter>) -> Opt
         return Some(rules.to_owned());
     }
     let Some(text) = rules_words_of(ability.rules()) else {
-        return Some(object.card().printed_line(ability.rules())?.text.clone());
+        let printed = object.card().printed_line(ability.rules());
+        return printed
+            .map(|line| line.text.clone())
+            .or_else(|| keyword_text(state, ability, shown));
     };
     let stands_for_source = match granter {
         Some(granter) => granter.source_words(),
         None => shown,
     };
     Some(text.replace('~', stands_for_source))
+}
+
+/// What a keyword's ability does that the card writer has no words for: the keyword's reminder, else its name.
+fn keyword_text(state: &GameState, ability: &AbilityObject, shown: &str) -> Option<String> {
+    let source = ability.source();
+    let known = state.object(source.id)?.counter() == source.counter;
+    if !known || ability.delayed().is_some() {
+        return None;
+    }
+    let address = AbilityRef {
+        object: source.id,
+        ability: ability.index(),
+        source: ability.origin(),
+    };
+    Some(match keyword_adding(state, address)? {
+        Keyword::Hideaway(count) => format!(
+            "When {shown} enters, look at the top {count} cards of your library, exile one face down, then put the \
+             rest on the bottom in a random order."
+        ),
+        keyword => keyword.shown_name(),
+    })
 }
 
 /// What the ability an object is on the stack belongs to when no object does: the Ring that gave its source the ability.
@@ -598,7 +631,7 @@ impl AutoYield {
         let Reading::Named(named) = Reading::of(state, &sight, object)? else {
             return None;
         };
-        let text = stack_text(object, &named.name, named.granter);
+        let text = stack_text(state, object, &named.name, named.granter);
         (!named.name.is_empty()).then(|| AutoYield {
             name: named.name,
             text: text.unwrap_or_default(),
@@ -763,7 +796,7 @@ impl ObjectView {
         let is_token = object.is_token() && !behind;
         // An ability on the stack tells whether its source's card is owed when it resolves wherever it names the source,
         // so a client holds the seat across batches without the source in its view.
-        let rules_text = stack_text(object, &name, granter);
+        let rules_text = stack_text(state, object, &name, granter);
         let manual_owed = (printed || !name.is_empty()) && card.manual_owed();
         // A face-down permanent's abilities are the 2/2's; the card behind it is read off `abilities`.
         let mut modifiers = modifier_views(state, sight, object, look, &name);
@@ -954,6 +987,16 @@ impl ObjectView {
     }
 }
 
+/// What the player in `seat` fell to, without the name of a card that has gone where the viewer cannot see it.
+fn fall_view(state: &GameState, viewer: Viewer, seat: PlayerId) -> Option<Fall> {
+    let mut fall = state.fall(seat).cloned()?;
+    let source = state.fall_source(seat);
+    if source.is_some_and(|id| state.object(id).is_some() && !knows(state, id, viewer)) {
+        fall.card = None;
+    }
+    Some(fall)
+}
+
 impl PlayerView {
     fn of(state: &GameState, viewer: Viewer, player: &Player) -> PlayerView {
         let seat = player.id();
@@ -964,6 +1007,8 @@ impl PlayerView {
                 PlayerStatus::InGame => None,
                 PlayerStatus::Lost(reason) => Some(reason.clone()),
             },
+            fall: fall_view(state, viewer, seat),
+            lost_turn: state.lost_turn(seat),
             mana: player.mana().clone(),
             mana_now: mana_now_view(state, viewer, seat),
             counters: player

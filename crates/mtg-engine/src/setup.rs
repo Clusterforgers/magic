@@ -730,6 +730,8 @@ impl GameState {
             possible: Possible::default(),
             result: None,
             loop_draw: None,
+            hurts: crate::fall::Hurts::default(),
+            falls: Vec::new(),
             loop_offer: None,
             day_night: None,
             seat_turns: crate::shared_objects::Shared::default(),

@@ -35,6 +35,7 @@ mod encoded;
 mod exile_return;
 mod face_down;
 mod faces;
+pub mod fall;
 #[cfg(test)]
 mod fixtures;
 mod flow;

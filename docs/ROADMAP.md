@@ -118,17 +118,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us41) The number of a seat's mana counts sources whose mana ability is announced (Vexing Puzzlebox, `ManaShape` announced) where their least is known (`mana_tally.rs`)
 - [ ] (us42) Costs that cannot be paid together say so while an X is open and among more than four extra costs too (`CostsOptions.totals`)
 - [ ] (us43) The own low pod of a crowded boss table keeps the number of its mana in view while mana floats (`SeatPanel`, `fitRow`)
-- [ ] (us34a) Another seat's declared attackers do not stop a seat whose only answer is a draw that waits: 34 of 235 such stops in seeded four-seat games (`windows::verdict`, `draw_answers.rs`)
-- [ ] (us35a) On a phone the tile of an opponent and the "+N" of a full row say that a permanent new since your last turn is behind them (`sinceTurn.ts`)
-- [ ] (us44) The log says what was counted of a trigger's object in plain words, "toughness of Regisaur Alpha is 4" instead of "of the triggering object" (`Ref::Triggering` in `read/phrase.rs`)
-- [ ] (us45) A trigger that "may" have its source do something reads "you may have Goblin Arsonist deal 1 damage", not "you may Goblin Arsonist deals" (the asking card's text)
-- [ ] (us46) The end of the game and a player's fall say by whom and by what ("Cy's attack for 24"), not only "ran out of life"
-- [ ] (us47) The question whether a commander goes to the command zone says what killed or exiled it
-- [ ] (us48) The log says the option chosen or voted for in its words, not "option 2" (`describeChoice`)
-- [ ] (us49) An activated ability's "goes on the stack" repeats the line of its activation (`logFold.ts`)
-- [ ] (us50) A modal spell of which no mode has a legal target (Destroy Evil) is not offered as castable
-- [ ] (us51) The stack chip of an ability with no written text (Mosswort Bridge) says what it does
 - [ ] (us52) Tokens alike that enter attacking are asked about together, how many attack whom, instead of one question each (260 for one trigger of Redoubled Stormsinger)
+- [ ] (us53) The log names a permanent that has left ("Bo activates a card", "Tangleweave Armor is attached to a card") and tells the rules to apply by hand of a spell once, not at its cast and again as it resolves (`eventText.ts`, `logFold.ts`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
