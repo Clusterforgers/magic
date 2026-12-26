@@ -90,8 +90,8 @@ fn main() {
             if let Some(sense) = std::env::var("SENSE").ok().and_then(|s| s.parse().ok()) {
                 knobs.sense = sense;
             }
-            if let Some(without) = std::env::var("WITHOUT").ok().and_then(|s| s.parse().ok()) {
-                knobs.without = without;
+            if let Ok(without) = std::env::var("WITHOUT") {
+                knobs.without = config::left_out(without.parse().unwrap());
             }
             match with_knobs(knobs, || run(case, bot.as_mut())) {
                 Ok(verdict) => {

@@ -12,6 +12,7 @@ use std::sync::Arc;
 use common::pid;
 use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::value::CounterKind;
 use mtg_core::card::CardType;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
@@ -24,9 +25,10 @@ use mtg_engine::spotlight;
 use mtg_engine::spotlight_aim::{self, AimWhy};
 use mtg_engine::turn::Step;
 use mtg_testkit::brain::seen::Seen;
-use mtg_testkit::brain::{Level, brain, combat, targets};
+use mtg_testkit::brain::{Level, brain, combat, spotlight as bosses, targets};
 use mtg_testkit::cards::{burn, free_creature, mountain, pinger};
-use mtg_testkit::{Driver, Scenario, ScriptError, ready};
+use mtg_testkit::corpus::card;
+use mtg_testkit::{Driver, Scenario, ScriptError, ready, with_counters};
 use rstest::rstest;
 
 /// One hero: life, creatures, the cards in hand, artifacts (2 presence each) and keywords.
@@ -203,6 +205,53 @@ fn attacks_go_at_the_eyed_hero_not_the_weakest(
     assert_eq!((aim.hero, aim.why), (eyed, None));
     let events = driver.answer(answer)?;
     assert!(shifts(&events).is_empty(), "no reason is needed");
+    Ok(())
+}
+
+#[rstest]
+fn only_the_planeswalkers_of_the_eyed_hero_are_attacked(
+    #[values(2, 3, 4)] heroes: usize,
+    #[values(true, false)] eyed_has_one: bool,
+    #[values(Level::Normal, Level::Hard)] level: Level,
+) -> Result<(), ScriptError> {
+    let party: Vec<Hero> = (0..heroes)
+        .map(|seat| hero(30).cards(if seat == 0 { 7 } else { 1 }))
+        .collect();
+    let board = [("Brute A", 3, 3), ("Brute B", 3, 3), ("Brute C", 3, 3)];
+    let mut scenario = fight(&party, 60, &board, Vec::new(), 0);
+    for seat in usize::from(!eyed_has_one)..heroes {
+        let jace = ready(card("Jace Beleren").unwrap());
+        let jace = with_counters(jace, CounterKind::Loyalty, 3);
+        scenario = scenario.battlefield(seat, [jace]);
+    }
+    let (driver, options) = at_attack(scenario, heroes, heroes + 1);
+    let boss = pid(heroes);
+    let eyed = spotlight::focus(driver.state(), boss).unwrap();
+    assert_eq!(eyed, pid(0));
+    let seen = Seen::new(driver.state(), boss);
+    let aim = spotlight_aim::attack_aim(driver.state(), boss, &options).unwrap();
+    let at_walkers = |attack: &combat::Attack| {
+        let mut targets = attack.iter().map(|(_, target)| target);
+        targets.any(|target| matches!(target, AttackTarget::Planeswalker(_)))
+    };
+    // Whatever a search weighs keeps to the spotlight, an attack at a planeswalker too.
+    let candidates = combat::attack_candidates(&seen, &options);
+    for attack in &candidates {
+        assert!(bosses::fair_attack(&seen, attack), "{attack:?}");
+        assert!(bosses::bound_attack(&seen, &options, &aim, attack));
+    }
+    assert_eq!(candidates.iter().any(at_walkers), eyed_has_one);
+    let decision = driver.decision()?.clone();
+    let answer = brain(level, 7, boss, false).choose(&decision, Some(driver.engine()));
+    let Answer::DeclareAttackers(attack) = answer else {
+        panic!("no attack")
+    };
+    assert!(!attack.is_empty(), "the brutes attack");
+    for (_, target) in &attack {
+        let holder = mtg_engine::combat::defending_player(driver.state(), *target);
+        assert_eq!(holder, Some(eyed));
+    }
+    assert_eq!(at_walkers(&attack), eyed_has_one);
     Ok(())
 }
 
