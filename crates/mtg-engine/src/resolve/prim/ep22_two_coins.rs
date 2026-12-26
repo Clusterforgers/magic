@@ -117,6 +117,7 @@ fn question(cx: &Cx<'_>, player: PlayerId, options: Vec<ChoiceOption>, text: Str
         player,
         kind: DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: cx.scope.source.id,
             options,
             text,

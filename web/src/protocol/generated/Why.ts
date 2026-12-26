@@ -67,7 +67,11 @@ spell: ObjectId,
 /**
  * Its name.
  */
-name: string, } } | "SummoningSick" | "Tapped" | "LimitSpent" | "OtherCost" | "NoWay" | { "Host": { 
+name: string, } } | "SummoningSick" | "Tapped" | "LimitSpent" | { "Part": { 
+/**
+ * What the part takes.
+ */
+needs: string, } } | "OtherCost" | "NoWay" | { "Host": { 
 /**
  * What the host must be, with its article ("a creature").
  */

@@ -814,15 +814,14 @@ pub(crate) fn abilities_now(
             for (address, rules) in printed.chain(provided_here(state, object)) {
                 match activation(state, player, object, address, &rules) {
                     Activation::Ready => found.push(address),
-                    // A card of a graveyard, exile or the command zone says why; one in hand speaks of its cast.
-                    Activation::Hindered(reason, why) if object.zone() != Zone::Hand(player) => {
+                    Activation::Hindered(reason, why) => {
                         inactive.push(InactiveAbility {
                             ability: address,
                             reason,
                             why,
                         });
                     }
-                    Activation::Hindered(..) | Activation::Never => {}
+                    Activation::Never => {}
                 }
             }
         }
@@ -1079,8 +1078,6 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
     let offered = unplayable::Offered {
         lands: &playable_lands,
         castable: &castable,
-        faces: &faces,
-        special: [&suspendable, &foretellable, &plottable],
     };
     let at_hand = (&pool, all_mana.as_slice(), life);
     let unplayable = unplayable::unplayable(state, player, &judged, &offered, at_hand, restricted);

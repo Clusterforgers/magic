@@ -797,10 +797,11 @@ impl Driver {
             }),
             DecisionKind::YesNo(_) => Answer::YesNo(YesNoChoice(false)),
             DecisionKind::ChooseOption(_) => Answer::ChooseOption(OptionChoice(0)),
-            DecisionKind::ChooseCosts(o) if o.can_cancel => {
+            // Costs none of which can be paid leave the cast as it is.
+            DecisionKind::ChooseCosts(o) if o.can_cancel && !o.optional.is_empty() => {
                 Answer::ChooseCosts(CostsChoice::Cancel)
             }
-            DecisionKind::ChooseCosts(_) => Answer::ChooseCosts(CostsChoice::Costs(Vec::new())),
+            DecisionKind::ChooseCosts(o) => Answer::ChooseCosts(o.least()),
             DecisionKind::OrderTriggers(o) => {
                 Answer::OrderTriggers(TriggersChoice((0..o.triggers.len()).collect()))
             }

@@ -183,6 +183,7 @@ fn r6102_whether(
                 player,
                 kind: DecisionKind::ChooseOption(OptionOptions {
                     can_cancel: false,
+                    barred: Vec::new(),
                     source: cx.scope.source.id,
                     options: vec![
                         ChoiceOption::Label(format!("Put another {name} counter")),

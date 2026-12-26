@@ -169,6 +169,8 @@ function isWhy(value: unknown): value is Why {
       return Array.isArray(inner.cost) && isCount(inner.at_hand)
     case 'ForbiddenBy':
       return inner.name === undefined || isText(inner.name)
+    case 'Part':
+      return isText(inner.needs)
     case 'Counters':
       return isText(inner.counter) && isCount(inner.needs) && isCount(inner.has)
     case 'SplitSecond':

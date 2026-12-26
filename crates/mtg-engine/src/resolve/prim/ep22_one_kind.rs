@@ -50,6 +50,7 @@ fn question(cx: &Cx<'_>, kinds: &[(CounterKind, u32)]) -> Decision {
         player: cx.scope.controller,
         kind: DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: cx.scope.source.id,
             options: kinds
                 .iter()

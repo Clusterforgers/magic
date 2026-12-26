@@ -421,7 +421,7 @@ pub(super) fn slips(engine: &Engine, decision: &Decision, answer: &Answer) -> Ve
             }
         }
         (DecisionKind::ChooseCosts(options), Answer::ChooseCosts(CostsChoice::Costs(costs)))
-            if !costs.is_empty() =>
+            if !costs.is_empty() && options.without.is_none() =>
         {
             let without = Answer::ChooseCosts(CostsChoice::Costs(Vec::new()));
             if let (Some(with), Some(without)) = (

@@ -50,6 +50,7 @@ impl Pass<'_> {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
                             can_cancel: false,
+                            barred: Vec::new(),
                             source: object,
                             options,
                             text: "Choose a player or planeswalker for it to attack.".to_owned(),

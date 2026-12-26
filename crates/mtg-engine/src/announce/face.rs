@@ -2,13 +2,13 @@
 //! double-faced card. The rules move the card to the stack before anything else is announced, so this comes first;
 //! every later step reads the card as that face (`GameState::with_face`).
 //!
-//! The faces that can be cast now are tried one at a time (`faces`); with more than one the player picks with
-//! `ChooseOption` over their names and costs, with one there is nothing to ask. The face is kept in `Choices.face`.
+//! The faces that can be cast now are tried one at a time (`faces`); the player picks with `ChooseOption` over their
+//! names and costs, the faces that cannot be cast now beside them, barred. With one face to cast there is nothing to ask. The face is kept in `Choices.face`.
 
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{Done, Granted, Next};
-use crate::choose::{ChoiceOption, Choices, OptionOptions};
+use crate::choose::{Choices, OptionOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::faces;
 use crate::mana::ManaPool;
@@ -29,8 +29,12 @@ pub(super) fn run(
         return None;
     }
     let can_cancel = granted.is_none();
-    let usable = if let Some(granted) = granted {
-        faces::grantable_faces(state, player, card, &granted)
+    let (usable, barred) = if let Some(granted) = granted {
+        // An effect that casts the card says which face: no other is an option of it.
+        (
+            faces::grantable_faces(state, player, card, &granted),
+            Vec::new(),
+        )
     } else {
         let seat = state.player(player)?;
         let pool: ManaPool = seat.mana().clone();
@@ -38,35 +42,36 @@ pub(super) fn run(
         let abilities = abilities_now(state, player).0;
         let taps = mana_options(state, player);
         let sources = r281_cast_mana(state, player, &abilities, &taps);
-        faces::castable_faces(state, player, card, &pool, &sources, seat.life())
+        let usable = faces::castable_faces(state, player, card, &pool, &sources, seat.life());
+        let barred = if usable.is_empty() || done.face_picked.is_some() {
+            Vec::new()
+        } else {
+            let at_hand = (&pool, &*sources, seat.life());
+            super::barred::faces_barred(state, player, card, &usable, at_hand)
+        };
+        (usable, barred)
     };
-    let picked = match usable.as_slice() {
-        [] => return Some(Next::Drop),
-        [only] => *only,
-        _ => match done.face_picked {
-            Some(pick) if pick < usable.len() => usable[pick],
-            _ => {
-                let options = usable
-                    .iter()
-                    .map(|face| {
-                        let (name, cost) = faces::describe(state, card, *face);
-                        ChoiceOption::Label(
-                            cost.map_or_else(|| name.clone(), |cost| format!("{name} {cost}")),
-                        )
-                    })
-                    .collect();
-                done.asked = Some(super::Phase::Face);
-                return Some(Next::Ask(Decision {
-                    player,
-                    kind: DecisionKind::ChooseOption(OptionOptions {
-                        source: card,
-                        options,
-                        text: "Choose which face to cast.".to_owned(),
-                        can_cancel,
-                    }),
-                }));
-            }
-        },
+    let picked = match (usable.as_slice(), done.face_picked) {
+        ([], _) => return Some(Next::Drop),
+        (_, Some(pick)) if pick < usable.len() => usable[pick],
+        ([only], _) if barred.is_empty() => *only,
+        (_, _) => {
+            let options = usable
+                .iter()
+                .map(|face| super::barred::face_label(state, card, *face))
+                .collect();
+            done.asked = Some(super::Phase::Face);
+            return Some(Next::Ask(Decision {
+                player,
+                kind: DecisionKind::ChooseOption(OptionOptions {
+                    barred,
+                    source: card,
+                    options,
+                    text: "Choose which face to cast.".to_owned(),
+                    can_cancel,
+                }),
+            }));
+        }
     };
     choices.face = picked;
     done.face = true;

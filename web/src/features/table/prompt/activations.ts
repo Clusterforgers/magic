@@ -202,10 +202,11 @@ export function abilityPlays(
   const ends = options.endable ?? []
   const ignores = options.ignorable ?? []
   const payments = options.r114_payable ?? []
+  const lands = (options.faces ?? []).filter((face) => face.land)
   const special = specialActions(options)
   if (
     seat === null ||
-    abilities.length + doors.length + ends.length + ignores.length + payments.length + special.length === 0
+    [abilities, doors, ends, ignores, payments, lands, special].every((offer) => offer.length === 0)
   )
     return NONE
   const found = new Map<ObjectId, Play[]>()
@@ -249,6 +250,20 @@ export function abilityPlays(
   for (const option of payments) {
     const object = objectsById[option.object]
     if (object !== undefined) add(option.object, r114PayPlay(option, object.name))
+  }
+  // The land side of a two-faced card; its front land is the card's own land play.
+  for (const { card, face, name } of lands) {
+    const object = objectsById[card]
+    const own = face === 0 && options.playable_lands.includes(card)
+    if (own || object === undefined || !usable(object, seat)) continue
+    const words = `Play ${name}`
+    add(card, {
+      key: `land-${face}`,
+      label: words,
+      words,
+      cue: words,
+      action: { PlayLandFace: [card, face] },
+    })
   }
   for (const [id, verb, action] of special) {
     const object = objectsById[id]
@@ -465,14 +480,17 @@ export function playsOf(
   return [...first, ...(abilities.get(id) ?? []), ...mana.map((option) => manaPlay(option, mana))]
 }
 
-/** An ability of a card that cannot be activated now: its line, as a play's, and why, for a disabled line of the chooser. */
+/** A cast or an ability of a card that cannot be used now: its line, as a play's, and why, for a disabled line of the chooser. */
 export interface Blocked {
   key: string
   label: string
   line: string
 }
 
-/** The abilities of `id` the offer leaves out (`PriorityOptions.inactive`), each with its reason in words. */
+/**
+ * What `id` cannot do now beside its plays, each with its reason in words: its cast (`PriorityOptions.unplayable`), then
+ * its abilities (`PriorityOptions.inactive`).
+ */
 export function blockedPlays(
   id: ObjectId,
   options: PriorityOptions,
@@ -480,7 +498,18 @@ export function blockedPlays(
 ): Blocked[] {
   const object = objectsById[id]
   if (object === undefined) return []
-  return (options.inactive ?? [])
+  const uncast = (options.unplayable ?? [])
+    .filter((entry) => entry.card === id)
+    .map((entry) => ({
+      key: 'cast',
+      label: `${object.types.includes('Land') ? 'Play' : 'Cast'} ${object.name}`,
+      line: whyLine(
+        { name: object.name, rulesText: object.rules_text, doing: 'cast' },
+        entry.reason,
+        entry.why,
+      ),
+    }))
+  const inactive = (options.inactive ?? [])
     .filter((entry) => entry.ability.object === id)
     .map((entry) => {
       const worded = object.activated?.find(
@@ -496,6 +525,7 @@ export function blockedPlays(
         ),
       }
     })
+  return [...uncast, ...inactive]
 }
 
 /**

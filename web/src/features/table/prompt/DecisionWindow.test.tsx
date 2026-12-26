@@ -54,7 +54,7 @@ describe('the window of a list', () => {
 
   it('draws one Confirm, and sends it once however often it is pressed', async () => {
     const { answer, user } = table('costs', RAIL)
-    await user.dblClick(screen.getByRole('button', { name: /^Confirm costs/ }))
+    await user.dblClick(screen.getByRole('button', { name: /^Cast without/ }))
     expect(answer).toHaveBeenCalledTimes(1)
   })
 

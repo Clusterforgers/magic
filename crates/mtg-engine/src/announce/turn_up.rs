@@ -14,13 +14,13 @@ use std::sync::Arc;
 
 use super::{Done, Next, Phase, suspend};
 use crate::characteristics::controller_of;
-use crate::choose::{CardsOptions, Choices, NumberOptions, OptionOptions, Target};
+use crate::choose::{BarredOption, CardsOptions, Choices, NumberOptions, OptionOptions, Target};
 use crate::copies::{BecameCopy, copiable_values, may_be_copied};
 use crate::counters::CountersChanged;
 use crate::decision::{Decision, DecisionKind};
 use crate::events::Event;
-use crate::face_down::TurnUp;
-use crate::mp6_turn_up::{chosen, labels, payable as payable_ways};
+use crate::face_down::{TurnUp, turn_ups};
+use crate::mp6_turn_up::{can_pay, chosen, label};
 use crate::parts::{Part, Payer};
 use crate::state::GameState;
 
@@ -162,29 +162,71 @@ fn mp6_way(
     choices: &mut Choices,
     done: &mut Done,
 ) -> Option<Next> {
-    let ways = payable_ways(state, player, card);
-    let picked = match ways.as_slice() {
-        [] => return Some(Next::Drop),
-        [only] => only,
-        _ => {
-            let Some(picked) = done.way_picked.and_then(|pick| ways.get(pick)) else {
-                done.asked = Some(Phase::Alternative);
-                return Some(Next::Ask(Decision {
-                    player,
-                    kind: DecisionKind::ChooseOption(OptionOptions {
-                        source: card,
-                        options: labels(&ways),
-                        text: "Choose how to turn it face up.".to_owned(),
-                        can_cancel: true,
-                    }),
-                }));
-            };
-            picked
+    let (ways, barred) = turn_up_ways(state, player, card);
+    let picked = match (ways.as_slice(), done.way_picked) {
+        ([], _) => return Some(Next::Drop),
+        (_, Some(pick)) if pick < ways.len() => &ways[pick],
+        ([only], _) if barred.is_empty() => only,
+        (_, _) => {
+            done.asked = Some(Phase::Alternative);
+            return Some(Next::Ask(Decision {
+                player,
+                kind: DecisionKind::ChooseOption(OptionOptions {
+                    source: card,
+                    options: ways.iter().map(|(_, up)| label(up)).collect(),
+                    barred,
+                    text: "Choose how to turn it face up.".to_owned(),
+                    can_cancel: true,
+                }),
+            }));
         }
     };
     choices.choose_cost(picked.0);
     done.alternative = true;
     None
+}
+
+/// The ways to turn `card` face up `player` can pay, each with its place among all of them, and those they cannot pay
+/// now, each with why. A permanent with one way is judged by its payment.
+fn turn_up_ways(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+) -> (Vec<(u8, TurnUp)>, Vec<BarredOption>) {
+    let all = turn_ups(state, card);
+    let Some(seat) = state.player(player).filter(|_| all.len() > 1) else {
+        return ((0..).zip(all).collect(), Vec::new());
+    };
+    let sources = crate::priority::mana_options(state, player);
+    let funds = (seat.mana(), sources.as_slice(), seat.life());
+    let mut ways = Vec::new();
+    let mut barred = Vec::new();
+    for (at, up) in all.into_iter().enumerate() {
+        if can_pay(state, (player, card), &up, funds) {
+            ways.push((u8::try_from(at).unwrap_or(u8::MAX), up));
+            continue;
+        }
+        let part = super::barred::missing_part(state, player, card, &up.parts);
+        let short = if part.is_some() {
+            None
+        } else {
+            super::barred::least_more(&up.mana, |rest| {
+                let less = TurnUp {
+                    mana: rest.clone(),
+                    ..up.clone()
+                };
+                can_pay(state, (player, card), &less, funds)
+            })
+        };
+        barred.push(BarredOption {
+            at,
+            option: label(&up),
+            why: part
+                .unwrap_or_else(|| crate::why::mana(up.mana.clone(), seat.mana(), &sources, 0)),
+            short,
+        });
+    }
+    (ways, barred)
 }
 
 /// A pick of at most one of `options` after the parts of the cost, skipped as an empty pick when there is none.

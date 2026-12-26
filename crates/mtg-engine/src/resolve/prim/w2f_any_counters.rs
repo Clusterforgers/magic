@@ -141,6 +141,7 @@ fn w2f_question(cx: &Cx<'_>, holder: Target, kinds: &[CounterKind], up_to: bool)
         player: cx.scope.controller,
         kind: DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: cx.scope.source.id,
             options,
             text: format!("Choose a counter to remove{whose}."),

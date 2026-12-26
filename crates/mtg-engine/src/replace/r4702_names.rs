@@ -109,6 +109,7 @@ impl Pass<'_> {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
                             can_cancel: false,
+                            barred: Vec::new(),
                             source,
                             options: names.iter().cloned().map(ChoiceOption::Label).collect(),
                             text: "Choose the name of a nonland card revealed this way.".to_owned(),

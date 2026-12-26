@@ -760,13 +760,15 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
     if let DecisionKind::ChooseCosts(options) = &decision.kind
         && follows(Rule::CostsLast)
     {
-        let count = options.optional.len().min(4);
-        let mut answers = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
-        answers.extend((0..count).map(|at| Answer::ChooseCosts(CostsChoice::Costs(vec![at]))));
-        if count > 1 {
-            answers.push(Answer::ChooseCosts(CostsChoice::Costs(
-                (0..count).collect(),
-            )));
+        let costs: Vec<usize> = options.optional.iter().take(4).map(|c| c.index).collect();
+        let mut answers = vec![Answer::ChooseCosts(options.least())];
+        answers.extend(
+            costs
+                .iter()
+                .map(|cost| Answer::ChooseCosts(CostsChoice::Costs(vec![*cost]))),
+        );
+        if costs.len() > 1 {
+            answers.push(Answer::ChooseCosts(CostsChoice::Costs(costs)));
         }
         return answers;
     }

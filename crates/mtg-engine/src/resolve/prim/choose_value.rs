@@ -379,6 +379,7 @@ fn colors(cx: &Cx<'_>, player: PlayerId) -> Result<Result<Option<Chosen>, Decisi
                 player,
                 kind: DecisionKind::ChooseOption(crate::choose::OptionOptions {
                     can_cancel: false,
+                    barred: Vec::new(),
                     source: cx.scope.source.id,
                     options,
                     text: if chosen.is_empty() {

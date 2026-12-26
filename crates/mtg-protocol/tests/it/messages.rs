@@ -586,6 +586,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
         DecisionKind::YesNo(YesNoOptions::new(b, "Pay {1}?")),
         DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: b,
             options: vec![
                 ChoiceOption::Player(PlayerId(1)),
@@ -600,6 +601,8 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                 index: 0,
                 label: "Kicker {R}".into(),
             }],
+            barred: Vec::new(),
+            without: None,
             can_cancel: true,
             totals: Vec::new(),
         }),
@@ -2327,6 +2330,7 @@ fn the_question_of_a_yes_no_or_option_decision_is_left_out_while_empty_and_a_mod
         shape(DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
             source,
+            barred: Vec::new(),
             options: vec![ChoiceOption::Color(Color::Red)],
             text: String::new(),
         })),

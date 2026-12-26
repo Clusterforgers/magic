@@ -185,6 +185,7 @@ impl<'a> Questions<'a> {
                 player,
                 kind: DecisionKind::ChooseOption(OptionOptions {
                     can_cancel: false,
+                    barred: Vec::new(),
                     source: self.source,
                     options,
                     text,

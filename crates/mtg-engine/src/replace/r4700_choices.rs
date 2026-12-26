@@ -252,6 +252,7 @@ impl Pass<'_> {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
                             can_cancel: false,
+                            barred: Vec::new(),
                             source,
                             options,
                             text,

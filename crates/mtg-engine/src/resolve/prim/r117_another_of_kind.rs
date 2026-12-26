@@ -45,6 +45,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     return Ok(Run::Ask(Decision {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
+                            barred: Vec::new(),
                             source: cx.scope.source.id,
                             options: several
                                 .iter()

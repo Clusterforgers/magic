@@ -1,16 +1,17 @@
 //! The way a spell is cast (CR 601.2b, 118.9): for its mana cost, or for an alternative cost (flashback, evoke, overload,
 //! madness, casting without paying its mana cost).
 //!
-//! `ways::of` lists the ways the card has where it is, with the cost each one pays in place of the mana cost. When more
-//! than one can be used now (the targets can be announced and the cost paid) the player picks one with `ChooseOption`;
-//! with one there is nothing to ask. The way chosen is kept in `Choices.way`, its cost replaces the mana cost in the total
+//! `ways::of` lists the ways the card has where it is, with the cost each one pays in place of the mana cost. A card
+//! with two or more is asked about with `ChooseOption`: the ways that can be used now (the targets can be announced and the
+//! cost paid) are its options, the others stand beside them barred, each with why. With one way there is nothing to ask. The way chosen is kept in `Choices.way`, its cost replaces the mana cost in the total
 //! cost, and the spell and the permanent it becomes remember it.
 
 use mtg_core::mana::ManaCost;
 
-use super::{Ctx, Granted, Next, What, Work, total};
-use crate::choose::{ChoiceOption, Choices, OptionOptions};
-use crate::decision::DecisionKind;
+use super::barred::Bar;
+use super::{Ctx, Granted, Needs, Next, What, Work, total};
+use crate::choose::{BarredOption, ChoiceOption, Choices, OptionOptions};
+use crate::decision::{DecisionKind, Why};
 use crate::state::GameState;
 use crate::ways::{self, Way};
 
@@ -42,12 +43,14 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         return None;
     }
     let offered = usable(ctx, work.choices);
-    let picked = match offered.as_slice() {
-        [] => return Some(Next::Drop),
-        [only] => *only,
-        _ => match work.done.way_picked {
-            Some(pick) if pick < offered.len() => offered[pick],
-            _ => {
+    let picked = match (offered.as_slice(), work.done.way_picked) {
+        ([], _) => return Some(Next::Drop),
+        (_, Some(pick)) if pick < offered.len() => offered[pick],
+        (_, _) => {
+            let barred = barred(ctx, work.choices, &offered);
+            if offered.len() == 1 && barred.is_empty() {
+                offered[0]
+            } else {
                 let options = offered
                     .iter()
                     .map(|index| {
@@ -55,13 +58,14 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                     })
                     .collect();
                 return Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+                    barred,
                     source: ctx.source,
                     options,
                     text: "Choose how to cast it.".to_owned(),
                     can_cancel: ctx.can_cancel(),
                 })));
             }
-        },
+        }
     };
     work.choices.way = ctx.needs.ways[picked].alternative;
     work.choices.choose_cost(ctx.needs.ways[picked].variant);
@@ -69,12 +73,103 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     None
 }
 
-/// The label of a way with the whole mana cost of the spell cast that way, taxes and reductions included, in place of the
-/// cost the way prints; the printed one while an X is open.
-fn whole_label(ctx: &Ctx<'_>, choices: &Choices, way: &Way) -> String {
+/// The ways the card has where it is that are not among `usable` (by index in `needs.ways`), each with its place among
+/// all of them and why it cannot be used now.
+pub(super) fn barred(ctx: &Ctx<'_>, choices: &Choices, usable: &[usize]) -> Vec<BarredOption> {
+    let every: Vec<(Way, Option<Why>)> = if ctx.granted.is_some() {
+        ctx.needs
+            .ways
+            .iter()
+            .map(|way| (way.clone(), None))
+            .collect()
+    } else {
+        ways::every(ctx.state, ctx.player, ctx.source, &ctx.needs.ways)
+    };
+    if every.len() < 2 {
+        return Vec::new();
+    }
+    every
+        .into_iter()
+        .enumerate()
+        .filter(|(_, (way, closed))| {
+            closed.is_some() || !usable.iter().any(|index| ctx.needs.ways[*index] == *way)
+        })
+        .map(|(at, (way, closed))| {
+            // A way that is closed is not among those of the card, so its total is worked out as the only one.
+            let needs = Needs {
+                ways: vec![way.clone()],
+                ..ctx.needs.clone()
+            };
+            let ctx = &Ctx {
+                needs: &needs,
+                granted: ctx.granted.clone(),
+                ..*ctx
+            };
+            let bar = closed.map_or_else(|| why_not(ctx, choices, &way), Bar::from);
+            BarredOption {
+                at,
+                option: ChoiceOption::Label(whole_label(ctx, choices, &way)),
+                why: bar.why,
+                short: bar.short,
+            }
+        })
+        .collect()
+}
+
+/// `choices` with the spell cast in `way`.
+fn taking(choices: &Choices, way: &Way) -> Choices {
     let mut trial = choices.clone();
     trial.way = way.alternative;
     trial.choose_cost(way.variant);
+    trial
+}
+
+/// Why `way`, one the card has, cannot be used now: the time, a target or host, else its cost.
+fn why_not(ctx: &Ctx<'_>, choices: &Choices, way: &Way) -> Bar {
+    let (state, player, spell) = (ctx.state, ctx.player, ctx.source);
+    if !(way.instant || ctx.granted.is_some() || crate::priority::sorcery_timing(state, player)) {
+        return Why::SorcerySpeed.into();
+    }
+    if !ways::announceable_in(state, player, spell, way.alternative) {
+        return crate::why::host(state, player, spell, way.alternative)
+            .or_else(|| crate::why::target(state, player, spell, ctx.ability?))
+            .unwrap_or(Why::OwnCondition)
+            .into();
+    }
+    super::barred::unpaid(ctx, &taking(choices, way))
+}
+
+/// What keeps the ways open now from being paid that `reads` accepts, the one short of the least mana first; of every
+/// way when none is open (a spell without a target is short of mana all the same).
+fn nearest(ctx: &Ctx<'_>, reads: impl Fn(&Why) -> bool) -> Option<Bar> {
+    let choices = Choices::default();
+    let least = |trials: Vec<Choices>| {
+        trials
+            .iter()
+            .map(|trial| super::barred::unpaid(ctx, trial))
+            .filter(|bar| reads(&bar.why))
+            .min_by_key(|bar| bar.short.as_ref().map_or(u32::MAX, ManaCost::mana_value))
+    };
+    least(open_ways(ctx, &choices).map(|(_, trial)| trial).collect()).or_else(|| {
+        let ways = ctx.needs.ways.iter();
+        least(ways.map(|way| taking(&choices, way)).collect())
+    })
+}
+
+/// The way open now that is short of the least mana.
+pub(super) fn nearest_mana(ctx: &Ctx<'_>) -> Option<Bar> {
+    nearest(ctx, |why| matches!(why, Why::Mana { .. }))
+}
+
+/// The first way open now that lacks a part of its cost.
+pub(super) fn nearest_part(ctx: &Ctx<'_>) -> Option<Bar> {
+    nearest(ctx, |why| matches!(why, Why::Part { .. }))
+}
+
+/// The label of a way with the whole mana cost of the spell cast that way, taxes and reductions included, in place of the
+/// cost the way prints; the printed one while an X is open.
+fn whole_label(ctx: &Ctx<'_>, choices: &Choices, way: &Way) -> String {
+    let trial = taking(choices, way);
     let printed = way.cost(printed_mana(ctx).as_ref());
     match total::mana_of(ctx, &trial) {
         Some(total) => with_total(&way.label, printed.as_ref(), &total),
@@ -126,12 +221,7 @@ fn open_ways<'a>(
         .filter(|(_, way)| {
             ways::announceable_in(ctx.state, ctx.player, ctx.source, way.alternative)
         })
-        .map(|(index, way)| {
-            let mut trial = choices.clone();
-            trial.way = way.alternative;
-            trial.choose_cost(way.variant);
-            (index, trial)
-        })
+        .map(|(index, way)| (index, taking(choices, way)))
 }
 
 /// Whether `pays` holds of `choices` in some way the spell can still be cast, before the way is chosen: what is asked first

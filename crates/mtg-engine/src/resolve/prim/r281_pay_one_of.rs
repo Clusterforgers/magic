@@ -115,6 +115,7 @@ fn question(cx: &Cx<'_>, player: PlayerId, prices: &[Price], offered: &[usize]) 
     Decision {
         player,
         kind: DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
             source: cx.scope.source.id,
             options,
             text: "Pay one of these costs?".to_owned(),

@@ -2971,6 +2971,7 @@ impl Pass<'_> {
                 player,
                 kind: DecisionKind::ChooseOption(OptionOptions {
                     can_cancel: false,
+                    barred: Vec::new(),
                     source: chosen.object.id,
                     options,
                     text: format!("Choose the damage {maker} prevents first."),
@@ -4961,6 +4962,7 @@ impl Pass<'_> {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
                             can_cancel: false,
+                            barred: Vec::new(),
                             source,
                             options,
                             text,

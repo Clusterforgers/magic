@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { CostsOptions, OptionalCost } from '@/protocol/generated'
@@ -6,8 +6,9 @@ import { costPips, costText } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { useSeatNamer } from '../../names'
 import { ManaPips } from '../../ManaPips'
-import { askerWords, numberKey } from '../choiceText'
+import { askerWords, numberKey, numberKeysWords } from '../choiceText'
 import {
+  confirmCosts,
   costKeysWords,
   costsAnswer,
   costsSentence,
@@ -17,11 +18,13 @@ import {
   isSplice,
   labelPieces,
   onlyGifts,
+  printedCosts,
   refusal,
   wholeCost,
   withCostLine,
   withoutCostLine,
 } from '../costsText'
+import { BarredLine } from '../BarredLine'
 import { KeyHint } from '../KeyHint'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -51,10 +54,11 @@ function CostLabel({ label }: { label: string }) {
 }
 
 /**
- * ChooseCosts: the optional costs of a spell or ability (kicker, buyback, a gift) the player can pay for. One of them, or
+ * ChooseCosts: the optional costs of a spell or ability (kicker, buyback, a gift); one the player cannot pay now stands at
+ * its place with why (`BarredLine`). One of them, or
  * a gift, is a line without it and a line with it, and a press answers (`OneCost`); several are each a
  * toggle that shows the cost as the card prints it and a check when it is taken. The line under them adds up what the
- * choice costs extra, and Confirm costs sends the chosen set, none included. The engine accepts one gift: a second is
+ * choice costs extra, and the button, which names the choice ("Cast without kicker"), sends the chosen set, none included. The engine accepts one gift: a second is
  * refused with the reason in words until the first is taken back. The number keys toggle the first ten. A cast can be
  * taken back with Undo or Escape. Focus starts on Confirm, so a press made without looking pays nothing extra, the answer the
  * response clock gives where the cast cannot be taken back.
@@ -66,10 +70,12 @@ export const ChooseCostsPrompt: PromptComponent<'ChooseCosts'> = ({ options }) =
     () => ({
       ...options,
       optional: options.optional.map((cost) => ({ ...cost, label: costLabel(cost, seatName) })),
+      barred: (options.barred ?? []).map((cost) => ({ ...cost, label: costLabel(cost, seatName) })),
     }),
     [options, seatName],
   )
-  return options.can_cancel === true && (named.optional.length === 1 || onlyGifts(named.optional)) ? (
+  const costs = printedCosts(named)
+  return options.can_cancel === true && (costs.length === 1 || onlyGifts(costs)) ? (
     <OneCost options={named} />
   ) : (
     <SeveralCosts options={named} />
@@ -85,11 +91,12 @@ function OneCost({ options }: { options: CostsOptions }) {
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
+  const idBase = useId()
   const send = (costs: number[]) => () => void answer({ ChooseCosts: { Costs: costs } })
-  const { optional } = options
-  const gifts = onlyGifts(optional)
-  const plain = optional[0]
-  const lines = [
+  const costs = printedCosts(options)
+  const gifts = onlyGifts(costs)
+  const plain = costs[0]
+  const all = [
     {
       label: gifts
         ? 'No gift'
@@ -97,12 +104,20 @@ function OneCost({ options }: { options: CostsOptions }) {
           ? 'No extra cost'
           : withoutCostLine(plain, wholeCost(options, [])),
       costs: [] as number[],
+      why: options.without,
+      short: undefined,
     },
-    ...optional.map((cost) => ({
+    ...costs.map((cost) => ({
       label: gifts ? cost.label : withCostLine(cost, wholeCost(options, [cost.index])),
       costs: [cost.index],
+      why: 'why' in cost ? cost.why : undefined,
+      short: 'short' in cost ? cost.short : undefined,
     })),
-  ].map((line, place) => ({ ...line, key: String(place + 1) }))
+  ]
+  // The keys count the lines that can be pressed.
+  const lines = all
+    .filter((line) => line.why === undefined)
+    .map((line, place) => ({ ...line, key: String(place + 1) }))
   usePromptKeys(Object.fromEntries(lines.map((line) => [line.key, send(line.costs)])))
   return (
     <PromptLayout
@@ -110,9 +125,11 @@ function OneCost({ options }: { options: CostsOptions }) {
         <>
           {`${askerWords(source?.name)}: ${gifts ? 'promise a gift?' : 'pay the extra cost?'}`}
           <span className="sr-only">
-            {gifts
-              ? ` Press 1 for no gift, ${lines.length > 2 ? `2 to ${lines.length}` : '2'} to promise it.`
-              : ' Press 1 for no extra cost, 2 to pay it.'}
+            {lines.length < all.length
+              ? ` ${numberKeysWords(lines.length)}`
+              : gifts
+                ? ` Press 1 for no gift, ${lines.length > 2 ? `2 to ${lines.length}` : '2'} to promise it.`
+                : ' Press 1 for no extra cost, 2 to pay it.'}
           </span>
         </>
       }
@@ -120,26 +137,45 @@ function OneCost({ options }: { options: CostsOptions }) {
         <div
           role="group"
           aria-label="Optional cost"
+          aria-describedby={
+            all
+              .filter((line) => line.why !== undefined)
+              .map((line) => `${idBase}-${line.costs[0] ?? 'none'}`)
+              .join(' ') || undefined
+          }
           data-slot="cost-list"
           className="grid basis-full gap-1 p-0.5"
         >
-          {lines.map((line, place) => (
-            <Button
-              key={line.key}
-              ref={place === 0 ? first : undefined}
-              variant="outline"
-              className="h-auto min-h-9 justify-start whitespace-normal px-3 py-0.5 text-left text-sm leading-snug pointer-coarse:min-h-11"
-              aria-label={line.label}
-              aria-keyshortcuts={line.key}
-              data-cost={line.costs[0]}
-              onClick={send(line.costs)}
-            >
-              <KeyHint>{line.key}</KeyHint>
-              <span className="ml-2 min-w-0">
-                <CostLabel label={line.label} />
-              </span>
-            </Button>
-          ))}
+          {all.map((one) => {
+            if (one.why !== undefined)
+              return (
+                <BarredLine
+                  key={one.costs[0] ?? 'none'}
+                  id={`${idBase}-${one.costs[0] ?? 'none'}`}
+                  label={one.label}
+                  why={one.why}
+                  short={one.short}
+                />
+              )
+            const line = lines.find((other) => other.costs === one.costs)
+            return line === undefined ? null : (
+              <Button
+                key={line.costs[0] ?? 'none'}
+                ref={line === lines[0] ? first : undefined}
+                variant="outline"
+                className="h-auto min-h-9 justify-start whitespace-normal px-3 py-0.5 text-left text-sm leading-snug pointer-coarse:min-h-11"
+                aria-label={line.label}
+                aria-keyshortcuts={line.key}
+                data-cost={line.costs[0]}
+                onClick={send(line.costs)}
+              >
+                <KeyHint>{line.key}</KeyHint>
+                <span className="ml-2 min-w-0">
+                  <CostLabel label={line.label} />
+                </span>
+              </Button>
+            )
+          })}
         </div>
       }
     >
@@ -153,8 +189,11 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
   const { answer } = usePrompt()
   const { optional } = options
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
-  // The indices of the chosen costs in the order they were chosen.
-  const [chosen, setChosen] = useState<readonly number[]>([])
+  const idBase = useId()
+  // The indices of the chosen costs in the order they were chosen; the only one a spell can be cast with is taken.
+  const [chosen, setChosen] = useState<readonly number[]>(() =>
+    options.without !== undefined && optional.length === 1 ? optional.map((cost) => cost.index) : [],
+  )
   const [problem, setProblem] = useState<string | undefined>(undefined)
   const confirm = useRef<HTMLButtonElement>(null)
   useDefaultFocus(confirm)
@@ -180,13 +219,15 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
 
   const extra = extraCost(optional.filter((cost) => chosen.includes(cost.index)).map((cost) => cost.label))
   const whole = wholeCost(options, chosen)
+  // A spell that can be cast only with one of its costs waits for one (`CostsOptions.without`).
+  const short = options.without !== undefined && chosen.length === 0
   const none = extra.mana.length === 0 && extra.others.length === 0
 
   return (
     <PromptLayout
       text={
         <>
-          {costsSentence(askerWords(source?.name), chosen.length, isSplice(optional))}
+          {costsSentence(askerWords(source?.name), chosen.length, isSplice(printedCosts(options)))}
           <span className="sr-only"> {costKeysWords(optional.length)}</span>
         </>
       }
@@ -195,11 +236,24 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
           <div
             role="group"
             aria-label="Optional costs"
+            aria-describedby={
+              (options.barred ?? []).map((cost) => `${idBase}-${cost.index}`).join(' ') || undefined
+            }
             data-slot="cost-list"
             className="grid max-h-56 basis-full grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] content-start gap-1 overflow-y-auto p-0.5"
           >
-            {optional.map((cost, place) => {
-              const key = numberKey(place)
+            {printedCosts(options).map((cost) => {
+              if ('why' in cost)
+                return (
+                  <BarredLine
+                    key={cost.index}
+                    id={`${idBase}-${cost.index}`}
+                    label={cost.label}
+                    why={cost.why}
+                    short={cost.short}
+                  />
+                )
+              const key = numberKey(optional.indexOf(cost))
               const picked = chosen.includes(cost.index)
               const refused = refusal(cost, chosen, optional) !== undefined
               return (
@@ -235,9 +289,11 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
         ref={confirm}
         className="h-10 px-4"
         data-slot="costs-confirm"
+        disabled={short}
+        focusableWhenDisabled
         onClick={() => answer({ ChooseCosts: { Costs: costsAnswer(chosen) } })}
       >
-        Confirm costs
+        {confirmCosts(options, chosen, source?.zone === 'Battlefield' ? 'Activate' : 'Cast')}
       </Button>
       {options.can_cancel === true ? (
         <UndoButton zone={source?.zone} onUndo={() => void answer('Undo')} />
@@ -249,6 +305,8 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
             <ManaPips pips={costPips(whole)} sizeClass={SIZE.compact.pip} label={costText(whole)} />
             {extra.others.length === 0 ? null : <span>{extra.others.join(', ')}</span>}
           </>
+        ) : short ? (
+          'Needs one of these costs'
         ) : none ? (
           'No extra cost'
         ) : (

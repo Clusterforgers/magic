@@ -1,7 +1,7 @@
 /** Goal: for lists of optional costs with and without a gift and a cancel, the ChooseCosts prompt shows each cost as the card prints it as a toggle, adds up the extra cost of the chosen ones, toggles from the number keys, refuses a second gift with the reason, starts with focus on Confirm so a press pays nothing extra, answers once with the chosen set in ascending order (none included) or Cancel when the options allow it. */
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { CostsOptions, OptionalCost } from '@/protocol/generated'
+import type { BarredCost, CostsOptions, OptionalCost } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 import { SEAT_BASE } from './costsText'
@@ -24,7 +24,7 @@ function mount(optional: OptionalCost[], given: Partial<CostsOptions> = {}) {
   const table = renderDecision({ ChooseCosts: options })
   const root = table.container
   const toggle = (label: string): HTMLElement => screen.getByRole('button', { name: label })
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm costs' })
+  const confirm = (): HTMLElement => must(root.querySelector<HTMLElement>('[data-slot="costs-confirm"]'))
   const total = (): string => must(root.querySelector('[data-slot="costs-total"]')).textContent ?? ''
   const problem = (): string | null => root.querySelector('[data-slot="costs-problem"]')?.textContent ?? null
   const pressed = (): string[] =>
@@ -215,6 +215,61 @@ describe('a gift alone', () => {
   it('may be left out with the first line', async () => {
     const { user, answer } = mount([GIFT_A], { can_cancel: true })
     await user.keyboard('1')
+    expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: [] } }]])
+  })
+})
+
+describe('a cost that cannot be paid', () => {
+  const FOUR: BarredCost = {
+    ...KICKER,
+    why: { Mana: { cost: [{ Generic: 4 }], at_hand: 2 } },
+    short: [{ Generic: 2 }],
+  }
+  const NO_ARTIFACT: BarredCost = { ...BUYBACK, why: { Part: { needs: 'Sacrifice an artifact' } } }
+  const barredLines = (root: HTMLElement): (string | null)[] =>
+    [...root.querySelectorAll('[data-slot="barred-line"]')].map((line) => line.textContent)
+
+  it('stands beside the plain way with why, takes no press or key, and one press answers', async () => {
+    const { user, answer, container } = mount([], {
+      can_cancel: true,
+      barred: [FOUR],
+      totals: [{ costs: [], mana: [{ Colored: 'Red' }] }],
+    })
+    expect(barredLines(container)).toEqual(['Kicker {2}{R}, not now: Needs {2} more'])
+    const lines = [...container.querySelectorAll<HTMLElement>('[data-slot="cost-list"] button')]
+    expect(lines.map((line) => line.getAttribute('aria-label'))).toEqual(['Without kicker {R}'])
+    expect(lines[0]).toHaveFocus()
+    expect(container.querySelector('[data-slot="costs-confirm"]')).toBeNull()
+    await user.click(must(container.querySelector('[data-slot="barred-line"]')))
+    await user.keyboard('2')
+    expect(answer).not.toHaveBeenCalled()
+    await user.keyboard('1')
+    expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: [] } }]])
+  })
+
+  it('leaves the plain way barred when the spell can be cast with the cost alone', async () => {
+    const without = { Target: { needs: 'a creature', zone: 'Battlefield' } } as const
+    const { user, answer, container } = mount([KICKER], { can_cancel: true, without })
+    expect(barredLines(container)).toEqual(['No extra cost, not now: No target: needs a creature'])
+    await user.keyboard('1')
+    expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: [0] } }]])
+  })
+
+  it('keeps its place among several, and the keys count those that can be paid', async () => {
+    const { user, pressed, container, confirm } = mount([BUYBACK], { barred: [FOUR] })
+    const list = must(container.querySelector('[data-slot="cost-list"]'))
+    expect([...list.children].map((line) => line.tagName)).toEqual(['P', 'BUTTON'])
+    expect(list).toHaveAccessibleDescription(/kicker.*needs \{2\} more/iu)
+    await user.keyboard('1')
+    expect(pressed()).toEqual([BUYBACK.label])
+    expect(confirm()).toHaveTextContent('Activate with buyback')
+  })
+
+  it('answers with one press when none of several can be paid', async () => {
+    const { user, answer, confirm } = mount([], { can_cancel: true, barred: [FOUR, NO_ARTIFACT] })
+    expect(confirm()).toHaveTextContent('Activate without extras')
+    expect(confirm()).toHaveFocus()
+    await user.click(confirm())
     expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: [] } }]])
   })
 })

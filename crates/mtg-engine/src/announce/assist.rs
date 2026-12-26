@@ -101,6 +101,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         let mut options = vec![ChoiceOption::Label("No one".to_owned())];
         options.extend(helpers.iter().map(|(id, _)| ChoiceOption::Player(*id)));
         return Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
             source: ctx.source,
             options,
             text: "Choose a player to help pay for it (assist).".to_owned(),

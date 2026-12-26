@@ -5,6 +5,7 @@
  */
 import type { ManaCost, ObjectView, PriorityOptions, StateView, Unplayable, Why } from '@/protocol/generated'
 import { sharesTurn } from '@/lib/teams'
+import { barredLine } from './prompt/barredText'
 import type { Blocker, CardNote, CardNotes } from './prompt/marks'
 import { manaValue } from './prompt/payment'
 import { HOST_LABEL, whyLine } from './whyWords'
@@ -137,15 +138,18 @@ export function handNotes(
       notes.set(id, { hint: label, line, words: label.toLowerCase(), blocked })
       continue
     }
-    const said = whyLine(
-      { name: object.name, rulesText: object.rules_text, doing: 'cast' },
-      entry.reason,
-      entry.why,
-    )
+    // A card with several ways or faces says for each what it lacks.
+    const each = (entry.options ?? []).map(barredLine)
+    const said =
+      each.length > 1
+        ? each.join(' ')
+        : whyLine({ name: object.name, rulesText: object.rules_text, doing: 'cast' }, entry.reason, entry.why)
     notes.set(id, { hint: label, line: said, words: `${label.toLowerCase()}: ${said}`, blocked })
   }
   return notes
 }
+
+const inHand = ({ zone }: ObjectView): boolean => typeof zone === 'object' && 'Hand' in zone
 
 /**
  * The note of every card of the viewer with activated abilities, none of which can be activated now: the reason of its
@@ -162,7 +166,8 @@ export function inactiveNotes(
   for (const entry of options.inactive ?? []) {
     const id = entry.ability.object
     const object = objectsById[id]
-    if (object === undefined || usable.has(id) || notes.has(id)) continue
+    // A card of the hand speaks of its cast.
+    if (object === undefined || usable.has(id) || notes.has(id) || inHand(object)) continue
     const line = whyLine(
       { name: object.name, rulesText: object.rules_text, doing: 'activate' },
       entry.reason,

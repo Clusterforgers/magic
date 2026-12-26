@@ -32,6 +32,7 @@ pub(crate) fn form_question(
         player,
         kind: DecisionKind::ChooseOption(OptionOptions {
             can_cancel,
+            barred: Vec::new(),
             source,
             text: format!("Choose what this becomes: {}.", labels.join(", or ")),
             options: labels.into_iter().map(ChoiceOption::Label).collect(),

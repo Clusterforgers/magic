@@ -49,6 +49,7 @@ pub(crate) fn question(state: &GameState) -> Option<Decision> {
         Some(Decision {
             player,
             kind: DecisionKind::ChooseOption(OptionOptions {
+                barred: Vec::new(),
                 source: id,
                 options: Color::ALL.into_iter().map(ChoiceOption::Color).collect(),
                 text: ASKED.to_owned(),

@@ -109,6 +109,7 @@ pub(crate) fn question(state: &GameState) -> Option<Decision> {
             Some(Decision {
                 player,
                 kind: DecisionKind::ChooseOption(OptionOptions {
+                    barred: Vec::new(),
                     source: id,
                     options: ways(count)
                         .iter()
