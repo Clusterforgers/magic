@@ -16,9 +16,9 @@ const TIME_LINE = '85950e815'
 /** The commit from which the end screen offers the moments of the game. */
 const END_MOMENTS = '85950e815'
 /** The commit from which a replay is played on from the step it shows. */
-const PLAY_ON = 'a48092ba7'
+const PLAY_ON = '6fa62a6ff'
 /** The commit from which a player's page shows their best moments. */
-const BEST_MOMENTS = '5afaf535f'
+const BEST_MOMENTS = '6fa62a6ff'
 const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers'
 
 /** The commits from which players give feedback, and a planned title that looks alike takes a "Me too". */
