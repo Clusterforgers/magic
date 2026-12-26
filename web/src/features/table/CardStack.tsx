@@ -111,7 +111,10 @@ export const CardStack = memo(function CardStack({
     >
       <CardFace object={object} role={role} size={size} fit={fit} note={note} stacked={!picks} />
       {covered ? null : (
-        <StackCount count={count} className={picks ? 'px-2 text-sm leading-5 font-bold' : undefined} />
+        <StackCount
+          count={count}
+          className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
+        />
       )}
       {chosen ? <ChosenMark /> : null}
     </button>
