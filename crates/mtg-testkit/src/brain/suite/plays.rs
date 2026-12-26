@@ -499,3 +499,14 @@ pub(super) fn equip_for_the_last_points() -> Result<Table, SuiteError> {
 pub(super) fn a_creature_before_the_equipment() -> Result<Table, SuiteError> {
     equip_or_cast(20, |e| on_battlefield(e, "Stout Rhino"))
 }
+
+/// A solid creature is worth the mana of a counterspell that may find nothing to counter.
+pub(super) fn tap_out_for_a_solid_creature() -> Result<Table, SuiteError> {
+    let hand = vec![
+        real("Counterspell")?,
+        beast("Stout Serpent", 2, Color::Blue, 3, 3, NONE),
+    ];
+    own_turn(hand, lands(island, 4), lands(mountain, 4), |e| {
+        on_battlefield(e, "Stout Serpent")
+    })
+}

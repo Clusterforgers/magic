@@ -1246,6 +1246,9 @@ fn reactive(share: f64) -> f64 {
 /// discard.
 const CROWDED_HAND: usize = 8;
 
+/// The share of an answer's worth that a play at sorcery speed which takes its mana has to beat.
+const DOUBT: f64 = 0.5;
+
 /// What `play` must gain beyond the margin in `window` when the seat plays carefully: a main-phase play that leaves
 /// too little mana for the instant-speed interaction the seat holds pays for that interaction's worth
 /// ([`threat::hold_value`]) by its share of the opponents, a mana source nothing; a flash permanent or other instant in the main phase waits for the opponents' turn.
@@ -1294,7 +1297,14 @@ pub fn hold_cost(
         1.0
     };
     if lost > 0.0 && opponents && !crowded && !(develops && makes_mana(card)) {
-        cost += super::knobs::knobs().tap_out * lost * share * threat::hold_value(seen);
+        // Without a look at the opponents' turn: an answer often finds nothing to meet, a creature on the table works every turn; one with flash loses nothing by
+        // waiting.
+        let doubt = if follows(Rule::Tempo) && !settings.lookahead && !traits.fast {
+            DOUBT
+        } else {
+            1.0
+        };
+        cost += super::knobs::knobs().tap_out * doubt * lost * share * threat::hold_value(seen);
     }
     cost
 }

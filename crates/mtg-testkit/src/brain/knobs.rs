@@ -188,6 +188,9 @@ pub enum Rule {
     LandFaces = 92,
     /// An Equipment is moved before combat for the attack it makes, not only for the creature it leaves.
     Equips = 93,
+    /// Without a look at the next turn, a play that takes the mana of an answer in hand has to beat half the answer's
+    /// worth, not all of it.
+    Tempo = 94,
 }
 
 /// Whether the current thread plays by `rule`.

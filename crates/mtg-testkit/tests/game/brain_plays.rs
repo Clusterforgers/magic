@@ -39,6 +39,7 @@ fn passes(name: &str, level: Level, without: Option<Rule>) -> bool {
 #[case::cards_first(Rule::Finders, "draw_before_the_creature")]
 #[case::spell_as_land(Rule::LandFaces, "the_land_not_the_spell")]
 #[case::equipment(Rule::Equips, "equip_for_the_last_points")]
+#[case::tempo(Rule::Tempo, "tap_out_for_a_solid_creature")]
 #[case::other_side(Rule::LandFaces, "the_other_side_of_the_land")]
 fn a_rule_is_what_finds_its_play(#[case] rule: Rule, #[case] position: &str) {
     assert!(passes(position, Level::Normal, None), "{position}");
