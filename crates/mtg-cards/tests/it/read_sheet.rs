@@ -16,7 +16,8 @@ use mtg_cards::read::{ReadRow, ReadSheet, RowState, sheet};
 use mtg_cards::support::{PrintedCard, Support, support};
 use rstest::rstest;
 
-use common::{Corpus, find_oracle_cards, printed, printed_of_download, token_sources};
+use common::kept::Kept;
+use common::{Corpus, find_oracle_cards, json_of, printed, printed_of_download, token_sources};
 
 /// The printed card and the rules of a card of the corpus, by name.
 fn corpus_card(name: &str) -> (PrintedCard, Card) {
@@ -58,94 +59,93 @@ fn problems(printed: &PrintedCard, sheet: &ReadSheet) -> Vec<String> {
     found
 }
 
-/// The sheets of the cards of the corpus: every card file, with the fixture record it belongs to.
-fn corpus_sheets() -> Vec<(PrintedCard, Card, ReadSheet)> {
-    let library = Corpus::repo().library();
-    printed()
-        .into_iter()
-        .filter_map(|printed| {
-            let card = library.card(&printed.oracle_id)?.clone();
-            let shown = sheet(&card, &printed);
-            Some((printed, card, shown))
+/// What the sheet of a `Verified` card leaves out: an ability on no clause, a clause left to the table or something
+/// beside the clauses. Empty when it shows everything.
+fn left_out(card: &Card, shown: &ReadSheet) -> String {
+    let placed: BTreeSet<(usize, usize)> = shown
+        .rows
+        .iter()
+        .flat_map(|row| {
+            row.abilities
+                .iter()
+                .map(move |&ability| (row.face, ability))
         })
-        .collect()
+        .collect();
+    let wanted: BTreeSet<(usize, usize)> = card
+        .faces
+        .iter()
+        .enumerate()
+        .flat_map(|(face, rules)| {
+            rules
+                .abilities
+                .iter()
+                .enumerate()
+                .filter(|(_, ability)| !ability.is_manual())
+                .map(move |(at, _)| (face, at))
+        })
+        .collect();
+    let by_hand = shown
+        .rows
+        .iter()
+        .filter(|row| matches!(row.state, RowState::ByHand { .. }))
+        .count();
+    if shown.extra.is_empty() && by_hand == 0 && placed == wanted {
+        return String::new();
+    }
+    format!(
+        "{} extra, {by_hand} by hand, shown {placed:?} of {wanted:?}",
+        shown.extra.len()
+    )
 }
 
-#[test]
-fn every_card_of_the_corpus_has_a_sheet_with_no_blank_row() {
-    let sheets = corpus_sheets();
-    assert!(
-        sheets.len() > 1000,
-        "the corpus gave {} cards",
-        sheets.len()
-    );
-    let mut found = Vec::new();
-    let mut empty = 0;
-    for (printed, _, shown) in &sheets {
-        found.extend(problems(printed, shown));
-        let has_text = printed
-            .faces
-            .iter()
-            .any(|face| mtg_cards::support::has_rules_text(&face.oracle_text));
-        if has_text && shown.rows.is_empty() {
-            empty += 1;
-            found.push(format!("{}: text but no rows", printed.name));
-        }
+/// The problems of a card's sheet and, for a `Verified` card, what the sheet leaves out.
+fn judged(printed: &PrintedCard, card: &Card) -> (Vec<String>, Option<String>) {
+    let shown = sheet(card, printed);
+    let mut found = problems(printed, &shown);
+    let has_text = printed
+        .faces
+        .iter()
+        .any(|face| mtg_cards::support::has_rules_text(&face.oracle_text));
+    if has_text && shown.rows.is_empty() {
+        found.push(format!("{}: text but no rows", printed.name));
     }
+    let verified = support(Some(card), printed, &Caps::everything()).support == Support::Verified;
+    (found, verified.then(|| left_out(card, &shown)))
+}
+
+#[rstest]
+fn every_card_of_the_corpus_has_a_sheet_and_a_verified_one_shows_every_ability(
+    #[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)] part: usize,
+) {
+    let kept = Kept::of("read_sheet", include_str!("read_sheet.rs"));
+    let (mut tried, mut verified) = (0, 0);
+    let (mut found, mut hidden) = (Vec::new(), Vec::new());
+    for printed in common::part(part) {
+        let Some(card) = Corpus::repo_library().card(&printed.oracle_id) else {
+            continue;
+        };
+        let keys = [json_of(card), json_of(printed)];
+        let (problems, shows) = kept.verdict(&printed.name, &[&keys[0], &keys[1]], || {
+            judged(printed, card)
+        });
+        tried += 1;
+        found.extend(problems);
+        verified += usize::from(shows.is_some());
+        hidden.extend(
+            shows
+                .filter(|left| !left.is_empty())
+                .map(|left| format!("{}: {left}", printed.name)),
+        );
+    }
+    assert!(tried > 500, "{tried} cards");
     assert!(
         found.is_empty(),
-        "{empty} sheets without rows; {} problems; the first: {:#?}",
+        "{} problems; the first: {:#?}",
         found.len(),
         &found[..found.len().min(5)]
     );
-}
-
-#[test]
-fn a_verified_card_shows_every_ability_on_a_clause_and_leaves_nothing_to_hand() {
-    let mut found = Vec::new();
-    let mut verified = 0;
-    for (printed, card, shown) in corpus_sheets() {
-        if support(Some(&card), &printed, &Caps::everything()).support != Support::Verified {
-            continue;
-        }
-        verified += 1;
-        let placed: BTreeSet<(usize, usize)> = shown
-            .rows
-            .iter()
-            .flat_map(|row| {
-                row.abilities
-                    .iter()
-                    .map(move |&ability| (row.face, ability))
-            })
-            .collect();
-        let wanted: BTreeSet<(usize, usize)> = card
-            .faces
-            .iter()
-            .enumerate()
-            .flat_map(|(face, rules)| {
-                rules
-                    .abilities
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, ability)| !ability.is_manual())
-                    .map(move |(at, _)| (face, at))
-            })
-            .collect();
-        let by_hand = shown
-            .rows
-            .iter()
-            .filter(|row| matches!(row.state, RowState::ByHand { .. }))
-            .count();
-        if !shown.extra.is_empty() || by_hand > 0 || placed != wanted {
-            found.push(format!(
-                "{}: {} extra, {by_hand} by hand, shown {placed:?} of {wanted:?}",
-                printed.name,
-                shown.extra.len()
-            ));
-        }
-    }
-    assert!(verified > 1000, "{verified} verified cards");
-    assert!(found.len() < 25, "{} cards: {found:#?}", found.len());
+    assert!(verified > 500, "{verified} verified cards");
+    assert!(hidden.is_empty(), "{} cards: {hidden:#?}", hidden.len());
 }
 
 /// The cards of an Oracle Cards download in the cache, or `None` with a message on a machine without one.
