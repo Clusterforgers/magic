@@ -116,7 +116,28 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 - No gain, not kept: abilities and card-finding instants a seat keeps for an end step used in its second main phase instead, once an answer in hand no longer needs the mana (Normal, precon pods, live windows, equal work: 45.8 ± 4.3% won, 48.9 ± 2.3% outlasted, 71 deals).
 - No gain, not kept: asking a bot also at the last end step before its own turn, about 0.8 s a round for each bot at a live table (Normal, precon pods, equal work, the luck of all other questions held still, seeds from 1140000: 51.0 ± 2.5% won, 50.5 ± 1.5% outlasted, 199 deals).
 - No gain shown, not kept: each attack Hard compares played in four redealt worlds and on once round the table (precon pods, live windows, `hard*0.3` with longer thought on attacks, 61 deals from 1300000: 49.2 ± 7.7% won, 47.7 ± 4.8% outlasted), though over 400 attack positions its picks are worth 1.7 ± 1.0 points of a hundred more a few turns on, for six times the simulated answers an attack.
-- Attacks at planeswalkers (`Rule::Walkers`), Normal, precons with twelve planeswalkers swapped into each deck (`WALKERS=12`), against the same bot without the rule: in duels it wins 51.8 ± 1.7% (300 deals from 1430000), in pods 51.3 ± 2.3% and outlasts 49.4 ± 1.4% (500 deals from 1400000). Worth by loyalty and cost, unshared, it wins 53.0 ± 1.9% of the duels but outlasts 48.2 ± 2.1% in pods (200 deals from 1380000): the seat pays alone for what every opponent gains.
+- Attacks at planeswalkers (`Rule::Walkers`), Normal unless said, each against the same bot without the rule; swapped in: twelve planeswalkers in each precon (`WALKERS=12`). A rule stays when neither share lies below even with its whole interval and the lower end of the opponents outlasted is above 48%.
+
+| Attack | Games | Won | Opponents outlasted | Deals | Kept |
+| --- | --- | --- | --- | --- | --- |
+| Worth its loyalty and cost, creatures from home join, blocks for it | pods, swapped in | 46.7 ± 3.9% | 46.9 ± 2.3% | 199 | no |
+| Worth its loyalty and cost | pods, swapped in | 49.3 ± 3.8% | 48.2 ± 2.1% | 200 | no |
+| The same | duels, swapped in | 53.0 ± 1.9% |  | 300 | even with the next |
+| Three tenths of that | pods, swapped in | 50.2 ± 3.6% | 48.8 ± 2.0% | 200 | no |
+| Worth the next three uses of its best ability | pods, swapped in | 51.2 ± 3.7% | 48.9 ± 2.0% | 200 | no |
+| The same | duels, swapped in | 53.2 ± 2.0% |  | 300 |  |
+| Three tenths of that | pods, swapped in | 52.5 ± 3.6% | 50.6 ± 1.8% | 200 | tried as the next row |
+| The uses shared among the opposing sides, no reading above 20 | pods, swapped in | 51.3 ± 2.3% | 49.4 ± 1.4% | 500 |  |
+| The same | duels, swapped in | 51.8 ± 1.7% |  | 300 |  |
+| The same | pods, ordinary | 49.3 ± 1.3% | 49.3 ± 0.7% | 400 | no: below even |
+| The same, only while one side opposes the seat | pods, ordinary | 50.4 ± 0.4% | 50.1 ± 0.1% | 400 | kept |
+| Blocks for its own planeswalker (`Rule::Guards`), against opponents that attack them | pods, swapped in | 51.7 ± 2.0% | 50.7 ± 1.0% | 400 | kept |
+| Hard (`hard*0.3`): worth its loyalty and cost, all parts | pods, swapped in | 52.9 ± 7.4% | 46.6 ± 4.7% | 70 | no |
+| Hard: the uses shared among the opposing sides | pods, swapped in | 47.5 ± 5.4% | 47.2 ± 3.0% | 101 | no: ended early at 101 of 200 deals, under 1% to pass |
+| Hard: only while one side opposes the seat | duels, swapped in | 52.8 ± 2.8% |  | 200 | kept |
+
+  Creatures the aimed player's blockers hold off attack another open player already, so an attack that gives up nothing does not occur with several opponents; giving up their damage at that player instead adds 57 attacks to 80 in 100 such pods (not measured further). Planeswalkers attacked in 100 pods with twelve in each deck, without the rule 3 ± 3, while one side opposes 80 ± 26, in every pod at a share 348 ± 60; still there two turns after they enter 93%, 90% and 73%.
+
 - Matches and slips not said to have the windows of a live table come from games that ask at every priority: they compare the policies at such a table, where a play kept for an opponent's end step gets its moment.
 - The counts with `SENSE` below come from detectors that played on at the real table; in redealt worlds they note about a tenth fewer.
 - Slips per 100 games of Normal (`SENSE=0` against the rules): over 60 Commander pods missed kills 110 and 0, plays that hurt their own seat 138 and 27, abilities for nothing 52 and 30, open players spared 263 and 142, wrong names 25 and 3, unblocked deaths 8 and 0; over 200 duels missed wins 10 and 0, plays that hurt their own seat 5.5 and 3.
