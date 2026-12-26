@@ -75,7 +75,8 @@ fn take(value: &mut Value, said: &mut Option<(&'static str, String)>) -> Option<
     }
 }
 
-/// Adds the wordings of an ability that counts what you control of one of two kinds.
+/// Adds the wordings of an ability that counts what you control of one of two kinds; a bonus counted this way after a list
+/// of keywords is said apart (", and it gets +X/+X").
 pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let Some(shared) = value_of(ability).filter(|value| counts_kinds(value)) else {
         return;
@@ -97,5 +98,15 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         .filter(|text| text.matches(&counted).count() == 1 && text.matches(group).count() == 1)
         .map(|text| text.replacen(&counted, &format!("{counted} that are {kinds}"), 1))
         .collect::<Vec<_>>();
+    let gets = [
+        " and gets +X/+X, where X is",
+        ", and it gets +X/+X, where X is",
+    ];
+    let apart: Vec<String> = found
+        .iter()
+        .filter(|text| text.contains(" has ") && text.matches(gets[0]).count() == 1)
+        .map(|text| text.replacen(gets[0], gets[1], 1))
+        .collect();
     texts.extend(found);
+    texts.extend(apart);
 }

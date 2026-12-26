@@ -18,9 +18,7 @@
                   "then": [
                     {
                       "Continuous": {
-                        "affected": {
-                          "Each": [{ "In": "Exile" }, { "Is": { "Bound": "exiled" } }]
-                        },
+                        "affected": { "Each": [{ "In": "Exile" }, { "Is": { "Bound": "exiled" } }] },
                         "mods": [
                           {
                             "GrantAbility": {
@@ -68,9 +66,9 @@
                                             "what": "This",
                                             "to": {
                                               "R6502BattlefieldAs": {
-                                                "under": "You",
                                                 "becomes": [],
-                                                "r110_counters": [["+1/+1", { "Bound": "voyages" }]]
+                                                "r110_counters": [["+1/+1", { "Bound": "voyages" }]],
+                                                "under": "You"
                                               }
                                             }
                                           }

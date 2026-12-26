@@ -15,9 +15,7 @@
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
             "if": {
               "Matches": {
                 "subject": "Triggering",
@@ -52,8 +50,8 @@
                         "to": {
                           "R6502BattlefieldAs": {
                             "becomes": [],
-                            "under": "You",
-                            "r110_counters": [[{ "Other": "revival" }, { "Bound": "n" }]]
+                            "r110_counters": [[{ "Other": "revival" }, { "Bound": "n" }]],
+                            "under": "You"
                           }
                         }
                       }

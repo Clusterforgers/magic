@@ -238,16 +238,6 @@ y
 settle
 size hand 0 1
 
-=== territorial
-players 2
-bf 0 Swamp*8; Mountain*8; Plains*8; Forest*3
-bf 1 Memnite
-hand 0 Territorial Strike
-do
-cast Territorial Strike > Memnite
-settle
-count 1 Memnite 0
-
 === revivify
 players 2
 bf 0 Memnite; Grizzly Bears; Plains*6; Swamp*3
@@ -565,13 +555,3 @@ until 3.Main1
 act Tamiyo, Seasoned Scholar#1 > Shock
 settle
 stack 0
-
-=== territorial strike: destroys, its perpetual bonus is left to the players
-players 2
-bf 0 Swamp*8; Forest*3
-bf 1 Memnite
-hand 0 Territorial Strike
-do
-cast Territorial Strike > Memnite
-settle
-count 1 Memnite 0

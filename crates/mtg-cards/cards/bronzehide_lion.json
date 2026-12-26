@@ -23,16 +23,13 @@
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
             "effects": [
               {
                 "Move": {
                   "what": "This",
                   "to": {
                     "R6502BattlefieldAs": {
-                      "under": "You",
                       "becomes": [
                         { "SetTypes": ["Enchantment"] },
                         { "AddSubtype": "Aura" },
@@ -58,7 +55,8 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "under": "You"
                     }
                   }
                 }

@@ -11,9 +11,7 @@
         { "Keyword": "Vigilance" },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield", "to": "Graveyard" } },
             "if": { "Matches": { "subject": "This", "selector": [{ "Type": "Creature" }] } },
             "effects": [
               {
@@ -21,7 +19,6 @@
                   "what": "This",
                   "to": {
                     "R6502BattlefieldAs": {
-                      "under": "You",
                       "becomes": [
                         { "SetTypes": ["Enchantment"] },
                         { "AddSubtype": "Aura" },
@@ -57,7 +54,8 @@
                             }
                           }
                         }
-                      ]
+                      ],
+                      "under": "You"
                     }
                   }
                 }

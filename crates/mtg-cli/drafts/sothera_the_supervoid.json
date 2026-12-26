@@ -50,9 +50,7 @@
                       "who": "EachPlayer",
                       "test": {
                         "CountOf": {
-                          "subject": {
-                            "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
-                          },
+                          "subject": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
                           "selector": [],
                           "op": "Eq",
                           "right": 0

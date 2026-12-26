@@ -106,6 +106,20 @@ use super::*;
         (r#""power":{"Count":[{"Type":"Creature"},"#, r#""power":{"Count":["#),
     ],
 )]
+#[case::counted_bonus_after_keywords(
+    r#"{"Static":{"affected":"Attached","mods":[{"AddKeyword":"Flying"},{"AddKeyword":"Lifelink"},{"ModifyPT":{"power":{"Count":[{"AnyOf":[{"Subtype":"Spirit"},{"Type":"Enchantment"}]},{"ControlledBy":"You"}]},"toughness":{"Count":[{"AnyOf":[{"Subtype":"Spirit"},{"Type":"Enchantment"}]},{"ControlledBy":"You"}]}}}]}}"#,
+    "Enchanted creature has flying and lifelink, and it gets +X/+X, where X is the number of permanents you control that are Spirits and/or enchantments.",
+    &[
+        ("+X/+X", "+X/+0"),
+        ("Spirits and/or enchantments", "Spirits"),
+        ("permanents you control", "creatures you control"),
+        ("flying and lifelink", "flying"),
+    ],
+    &[
+        (r#"{"AddKeyword":"Lifelink"},"#, r#""#),
+        (r#"{"Subtype":"Spirit"},{"Type":"Enchantment"}]},{"ControlledBy":"You"}]}}}"#, r#"{"Subtype":"Spirit"},{"Type":"Artifact"}]},{"ControlledBy":"You"}]}}}"#),
+    ],
+)]
 fn clread27_what_is_left_out_is_refused(
     #[case] data: &str,
     #[case] clause: &str,

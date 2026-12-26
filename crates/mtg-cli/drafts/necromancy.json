@@ -21,7 +21,7 @@
                   "as": "moved"
                 }
               },
-              { "Remember": { "slot": "returned", "what": { "Bound": "moved" } } },
+              { "Remember": { "what": { "Bound": "moved" }, "slot": "returned" } },
               {
                 "Continuous": {
                   "affected": "This",
