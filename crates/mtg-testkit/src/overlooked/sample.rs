@@ -2,7 +2,8 @@
 //! for all it stands for, so that what is found adds up to what a game holds.
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind};
+use mtg_engine::combat::AttackTarget;
+use mtg_engine::decision::{Answer, DecisionKind, PriorityOptions};
 use mtg_engine::rng::GameRng;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -18,10 +19,15 @@ use crate::brain::{SeatBrain, Seen};
 pub enum Sort {
     /// Attackers.
     Attack,
+    /// Attackers where a planeswalker or battle may be attacked.
+    Siege,
     /// Blockers.
     Block,
     /// Priority in the seat's own main phase on an empty stack.
     Main,
+    /// Priority with a play no list of a bot holds: foretelling, plotting, suspending, a prepared spell, paying to end
+    /// an effect.
+    Unlisted,
     /// Priority with something on the stack.
     Reply,
     /// Priority anywhere else: in combat, at an end step.
@@ -38,10 +44,12 @@ pub enum Sort {
 
 impl Sort {
     /// Every sort.
-    pub const ALL: [Sort; 9] = [
+    pub const ALL: [Sort; 11] = [
         Sort::Attack,
+        Sort::Siege,
         Sort::Block,
         Sort::Main,
+        Sort::Unlisted,
         Sort::Reply,
         Sort::Other,
         Sort::Target,
@@ -64,7 +72,9 @@ impl Sort {
             DecisionKind::Priority(options) => {
                 let main = matches!(seen.turn().step(), Step::Main1 | Step::Main2)
                     && seen.is_active(decision.player);
-                let sort = if !seen.stack().is_empty() {
+                let sort = if unlisted(options) {
+                    Sort::Unlisted
+                } else if !seen.stack().is_empty() {
                     Sort::Reply
                 } else if main {
                     Sort::Main
@@ -74,7 +84,13 @@ impl Sort {
                 (sort, options.can_act)
             }
             DecisionKind::DeclareAttackers(options) => {
-                (Sort::Attack, !options.attackers.is_empty())
+                let siege = options
+                    .attackers
+                    .iter()
+                    .flat_map(|option| &option.defenders)
+                    .any(|defender| matches!(defender, AttackTarget::Planeswalker(_)));
+                let sort = if siege { Sort::Siege } else { Sort::Attack };
+                (sort, !options.attackers.is_empty())
             }
             DecisionKind::DeclareBlockers(options) => (Sort::Block, !options.blockers.is_empty()),
             DecisionKind::ChooseTargets(options) => (
@@ -97,6 +113,18 @@ impl Sort {
         };
         open.then_some(sort)
     }
+}
+
+/// Whether `options` hold a play no list of a bot does.
+fn unlisted(options: &PriorityOptions) -> bool {
+    !(options.suspendable.is_empty()
+        && options.foretellable.is_empty()
+        && options.plottable.is_empty()
+        && options.r120_discardable.is_empty()
+        && options.endable.is_empty()
+        && options.ignorable.is_empty()
+        && options.r114_payable.is_empty())
+        || options.faces.iter().any(|face| face.prepared)
 }
 
 /// How many decisions of each sort are looked at in a game; a share is the chance of one.

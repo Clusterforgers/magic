@@ -3,7 +3,7 @@
 //! `cargo run --release -p mtg-testkit --example bot_gaps -- <duel|pod|giant|precon> <level> find [games] [first seed]
 //! [threads]` plays the tables of `bot_sense`, looks at a few decisions of every sort in each game and prints a line per
 //! decision looked at; `OUT=<file>` adds the lines to a file. `MINUTES=n` starts no game after that many. `QUOTA`
-//! names the decisions looked at in a game (`attack=2,main=2,reply=0.5`; sorts: attack, block, main, reply, other,
+//! names the decisions looked at in a game (`attack=2,main=2,reply=0.5`; sorts: attack, siege, block, main, unlisted, reply, other,
 //! target, choice, small, opening), `SENSE=n` plays the bots by the common-sense rules up to `n` alone while the games
 //! played on follow them all, `PROOF=normal` proves by Normal's games, `FIELD=n` bounds the answers
 //! compared, `RACE=n` the seconds for one race and `WINDOWS=all` asks at every priority.
@@ -114,7 +114,7 @@ fn limits() -> Limits {
 /// The decisions looked at in a game.
 fn quota() -> Quota {
     let named = std::env::var("QUOTA").unwrap_or_else(|_| {
-        "attack=2,block=1,main=3,reply=1,other=1,target=1,choice=1,small=0.25,opening=0.25".into()
+        "attack=2,siege=2,block=1,main=3,unlisted=2,reply=1,other=1,target=1,choice=1,small=0.25,opening=0.25".into()
     });
     named
         .split(',')

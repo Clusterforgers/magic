@@ -39,7 +39,7 @@ pub struct Care {
 const CLEAR: f64 = 2.0;
 
 /// The worlds after which answers that never came out differently are taken for equal.
-const SAME: usize = 8;
+const SAME: usize = 4;
 
 /// The standard errors a finalist has to stay ahead by at each look at the fresh worlds.
 const HOPE: f64 = 0.5;
