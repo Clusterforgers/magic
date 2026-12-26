@@ -1,7 +1,7 @@
 //! Goal: the optional costs beyond kicker's mana and the keyword costs with parts other than mana play whole: buyback returns the spell to its owner's hand only as it resolves (not when it is countered or fizzles), entwine chooses every mode and asks none, "as an additional cost, you may" and a kicker with a sacrifice are offered only when the parts can be paid, ask their picks and pay them before the spell is cast, flashback pays life and evoke exiles a card from the hand, what a kicked permanent paid is read by its trigger after a state-based action took the permanent away, every game replays to the same state, and the answers of a player who cannot pay are not offered.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use crate::common::casting::{choose_way, lands, pay, resolve, ways};
+use crate::common::casting::{choose_way, decline_barred, lands, pay, resolve, ways};
 use crate::common::{names, pid};
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{CardsChoice, CostsChoice, ModeChoice, Target};
@@ -29,18 +29,6 @@ fn common_name(driver: &Driver, id: ObjectId) -> String {
 fn kick(driver: &mut Driver, costs: &[usize]) -> Result<Vec<Event>, ScriptError> {
     driver.expect_decision(0, "choose-costs")?;
     driver.answer(Answer::ChooseCosts(CostsChoice::Costs(costs.to_vec())))
-}
-
-/// Declines the costs of the pending question, which must hold `label` alone as a cost that cannot be paid.
-fn decline_barred(driver: &mut Driver, label: &str) -> Result<(), ScriptError> {
-    let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
-        panic!("the cost is shown: {}", driver.decision()?.kind.name());
-    };
-    assert!(options.optional.is_empty());
-    let barred: Vec<_> = options.barred.iter().map(|cost| &*cost.label).collect();
-    assert_eq!(barred, [label]);
-    kick(driver, &[])?;
-    Ok(())
 }
 
 /// The cards the pending question offers for a cost, by name.

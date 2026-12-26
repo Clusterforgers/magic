@@ -44,6 +44,7 @@ type Offered = (u32, Option<u32>, Vec<u32>);
 /// Casts Blazing Shoal for its alternative cost with X = `x` on the Bear; what X offered.
 fn cast(driver: &mut Driver, x: u32) -> Result<Option<Offered>, ScriptError> {
     driver.begin_cast("Blazing Shoal")?;
+    driver.take_what_is_open()?;
     let mut offered = None;
     for _ in 0..12 {
         let Ok(decision) = driver.decision() else {

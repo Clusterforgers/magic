@@ -189,13 +189,6 @@ fn the_blitz_cost_is_offered_beside_the_mana_cost_only_when_it_can_be_paid(
         return Ok(());
     }
     driver.begin_cast("Riveteers Requisitioner")?;
-    if let [only] = offered {
-        assert!(
-            !matches!(driver.decision()?.kind, DecisionKind::ChooseOption(_)),
-            "the only way, {only}, is not asked"
-        );
-        return Ok(());
-    }
     let labels = ways(&driver)?;
     assert_eq!(labels.len(), offered.len(), "{labels:?}");
     for start in offered {
