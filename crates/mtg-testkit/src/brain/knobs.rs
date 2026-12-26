@@ -219,6 +219,10 @@ pub enum Rule {
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
     Guards = 72,
+    /// The blocks of a simulation are chosen by arithmetic over the whole combat, not by a few forecasts.
+    Reckoned = 73,
+    /// Creatures that block together are worth what is left when the attacker's player divides its damage.
+    Divided = 74,
     /// Modes that cost mana are compared as the others are: each one and every set the mana pays for.
     Priced = 77,
     /// An X asked for before the seat's own combat is judged by the attack it leads to, as a target is.
@@ -367,6 +371,8 @@ mod tests {
             Rule::Tempo,
             Rule::Burnt,
             Rule::Guards,
+            Rule::Reckoned,
+            Rule::Divided,
             Rule::Clash,
         ];
         let plays = |pack: f64| {

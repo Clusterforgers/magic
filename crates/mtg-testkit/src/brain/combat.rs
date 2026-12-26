@@ -923,6 +923,14 @@ fn scored_blocks(fights: &mut Fights<'_>, budget: &mut u32, gangs: bool) -> (f64
     let options = fights.options();
     let mut blocks = options.legal_blocks();
     let mut best = fights.score(&blocks, budget).unwrap_or(f64::MIN);
+    if follows(Rule::Reckoned) {
+        let reckoned = fights.reckoned();
+        if let Some(worth) = fights.score(&reckoned, budget)
+            && worth > best
+        {
+            (best, blocks) = (worth, reckoned);
+        }
+    }
     loop {
         let mut improved: Option<(f64, Blocks)> = None;
         for option in &options.blockers {
@@ -992,6 +1000,10 @@ pub fn quick_blocks(
     budget: u32,
 ) -> Blocks {
     let mut budget = budget.max(4);
+    // Arithmetic has looked at the whole combat; the forecast only says whether to block so at all.
+    if follows(Rule::Reckoned) {
+        budget = 2;
+    }
     greedy_blocks(engine, player, options, &mut budget, false)
 }
 

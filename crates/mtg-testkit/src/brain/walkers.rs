@@ -87,7 +87,7 @@ fn several_oppose(seen: &Seen<'_>) -> bool {
 }
 
 /// What the attacked permanent `body` is worth to the side that wants it gone, with the damage that takes it out.
-fn stake(seen: &Seen<'_>, body: &Body) -> (f64, i32) {
+pub(super) fn stake(seen: &Seen<'_>, body: &Body) -> (f64, i32) {
     let counters = |kind: &CounterKind| {
         seen.state()
             .object(body.id)

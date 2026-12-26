@@ -47,28 +47,28 @@ const POISON: f64 = 4.0;
 // Independent facts about one creature.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone)]
-struct Fighter {
-    id: ObjectId,
+pub(super) struct Fighter {
+    pub(super) id: ObjectId,
     power: i32,
     toughness: i32,
-    worth: f64,
+    pub(super) worth: f64,
     first: bool,
     double: bool,
     deathtouch: bool,
     trample: bool,
-    lifelink: bool,
+    pub(super) lifelink: bool,
     lasting: bool,
-    infect: bool,
-    toxic: i32,
+    pub(super) infect: bool,
+    pub(super) toxic: i32,
     /// How many must block it together.
-    needs: usize,
+    pub(super) needs: usize,
     /// What it brings by attacking, whatever becomes of it.
     trigger: f64,
 }
 
 impl Fighter {
     /// `body` as it fights.
-    fn of(seen: &Seen<'_>, body: &Body, field: &[Body]) -> Fighter {
+    pub(super) fn of(seen: &Seen<'_>, body: &Body, field: &[Body]) -> Fighter {
         let (mut infect, mut toxic) = (false, 0);
         for keyword in keywords_of(seen.state(), body.id) {
             match keyword {
@@ -101,7 +101,7 @@ impl Fighter {
     }
 
     /// The damage it deals a player who does not block it.
-    fn hits(&self) -> i32 {
+    pub(super) fn hits(&self) -> i32 {
         self.power * if self.double { 2 } else { 1 }
     }
 
@@ -128,18 +128,18 @@ fn of_attacking(rule: &Ability) -> bool {
 
 /// What becomes of one attacker and those that block it.
 #[derive(Debug, Clone, Copy, Default)]
-struct Fight {
+pub(super) struct Fight {
     /// Whether the attacker dies.
-    lost: bool,
+    pub(super) lost: bool,
     /// The worth of the blockers that die.
-    killed: f64,
+    pub(super) killed: f64,
     /// The damage that tramples past the blockers.
-    past: i32,
+    pub(super) past: i32,
 }
 
 /// The fight of `sent` with the blockers `walls`: who strikes first strikes, and the attacker kills what is worth most
 /// for its damage.
-fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
+pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     let mut fight = Fight::default();
     let deadly = |walls: &mut dyn Iterator<Item = &&Fighter>| {
         let mut dealt = 0;
@@ -159,14 +159,18 @@ fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
         let price = |wall: &Fighter| wall.worth / f64::from(sent.needed(wall));
         price(b).total_cmp(&price(a))
     });
-    let mut power = sent.hits();
+    // What falls to the first of two strikes deals no damage; what falls to the second has dealt its own.
+    let (mut power, mut first) = (sent.hits(), if sent.first { sent.power } else { 0 });
     let mut fallen: Vec<ObjectId> = Vec::new();
     for wall in &order {
         let needed = sent.needed(wall);
         if needed <= power && !wall.lasting {
             power -= needed;
             fight.killed += wall.worth;
-            fallen.push(wall.id);
+            if needed <= first {
+                first -= needed;
+                fallen.push(wall.id);
+            }
         }
     }
     if sent.trample {
@@ -176,7 +180,7 @@ fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     fight.lost = deadly(
         &mut walls
             .iter()
-            .filter(|wall| wall.first || !(sent.first && fallen.contains(&wall.id))),
+            .filter(|wall| wall.first || !fallen.contains(&wall.id)),
     );
     fight
 }

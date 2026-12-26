@@ -14,6 +14,8 @@ use mtg_engine::effects::Selector;
 use mtg_engine::object::GameObject;
 
 use super::combat::{Blocks, forecast_score, worth_in_fight};
+use super::knobs::{Rule, follows};
+use super::reckon::Reckoning;
 use super::seen::{Body, Seen};
 
 /// Which attackers are blocked by what: the kind of each and of its blockers in order, whichever creatures they are.
@@ -23,6 +25,7 @@ type Shape = Vec<(usize, Vec<usize>)>;
 pub struct Fights<'a> {
     engine: &'a Engine,
     seen: Seen<'a>,
+    bodies: Vec<Body>,
     options: &'a BlockOptions,
     /// What each creature is worth in the fight.
     values: BTreeMap<ObjectId, f64>,
@@ -54,6 +57,7 @@ impl<'a> Fights<'a> {
         Fights {
             engine,
             seen,
+            bodies,
             options,
             values,
             kinds,
@@ -71,6 +75,13 @@ impl<'a> Fights<'a> {
         self.options
     }
 
+    /// The best blocks by arithmetic ([`Reckoning`]).
+    pub fn reckoned(&self) -> Blocks {
+        let worth = |id: ObjectId| self.values.get(&id).copied().unwrap_or_default();
+        let kind = |id: ObjectId| self.kind(id);
+        Reckoning::of(&self.seen, self.options, &self.bodies, worth, kind).blocks()
+    }
+
     /// What `blocks` are worth to the seat, for one of the forecasts left in `budget`; `None` without one, for blocks the
     /// rules refuse and once the seat has to answer.
     pub fn score(&mut self, blocks: &Blocks, budget: &mut u32) -> Option<f64> {
@@ -78,6 +89,8 @@ impl<'a> Fights<'a> {
             return None;
         }
         *budget -= 1;
+        let ordered = follows(Rule::Divided).then(|| self.as_divided(blocks));
+        let blocks = ordered.as_ref().unwrap_or(blocks);
         let shape = self.shape(blocks);
         if let Some(known) = self.known.get(&shape) {
             return *known;
@@ -89,6 +102,24 @@ impl<'a> Fights<'a> {
             .map(|forecast| forecast_score(&self.seen, &self.values, &forecast));
         self.known.insert(shape, worth);
         worth
+    }
+
+    /// `blocks` in the order in which the attacker's player kills them, which the forecast takes from the declaration: what
+    /// is worth most for its damage first.
+    fn as_divided(&self, blocks: &Blocks) -> Blocks {
+        let price = |blocker: ObjectId, attacker: ObjectId| {
+            let body = |id: ObjectId| self.bodies.iter().find(|body| body.id == id);
+            let touch = body(attacker).is_some_and(|body| body.keys.deathtouch);
+            let needed =
+                body(blocker).map_or(1, |body| if touch { 1 } else { body.toughness().max(1) });
+            self.values.get(&blocker).copied().unwrap_or_default() / f64::from(needed)
+        };
+        let mut ordered = blocks.clone();
+        ordered.sort_by(|a, b| {
+            a.1.cmp(&b.1)
+                .then_with(|| price(b.0, b.1).total_cmp(&price(a.0, a.1)))
+        });
+        ordered
     }
 
     fn shape(&self, blocks: &Blocks) -> Shape {
