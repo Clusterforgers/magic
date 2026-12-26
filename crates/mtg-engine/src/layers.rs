@@ -838,13 +838,26 @@ impl GameState {
         *self.layers.0.reads.get_or_init(|| still::reads_of(self))
     }
 
-    /// Whether the layers kept over an event are those a new pass makes; for debug builds.
-    pub(crate) fn layers_hold(&self) -> bool {
-        self.layers.0.derived.get().is_none_or(|kept| {
-            let _computing = Computing::enter();
-            let made = compute(self);
-            kept.held == made.held && kept.players == made.players
-        })
+    /// Where the layers kept over an event differ from those a new pass makes; for debug builds.
+    pub(crate) fn layers_differ(&self) -> Option<String> {
+        let kept = self.layers.0.derived.get()?;
+        let _computing = Computing::enter();
+        let made = compute(self);
+        let permanent = kept
+            .held
+            .keys()
+            .chain(made.held.keys())
+            .find(|id| kept.held.get(id) != made.held.get(id));
+        if let Some(id) = permanent {
+            let name = self.object(*id).map(|object| object.card().name.clone());
+            return Some(format!(
+                "{name:?} was {:?}, is {:?}",
+                kept.held.get(id),
+                made.held.get(id)
+            ));
+        }
+        (kept.players != made.players)
+            .then(|| format!("players were {:?}, are {:?}", kept.players, made.players))
     }
 
     /// The objects whose abilities may work where they are, in id order (`card_facts::working`): listed once for as
