@@ -17,7 +17,7 @@ use super::*;
     ],
     &[
         (r#""most":3"#, r#""most":2"#),
-        (r#","most":3"#, r#""#),
+        (r#","most":3"#, ""),
         (r#""max":"Triggering""#, r#""max":2"#),
         (r#""min":0,"max":"Triggering""#, r#""min":1,"max":"Triggering""#),
     ],
@@ -33,7 +33,7 @@ use super::*;
     ],
     &[
         (r#""most":4"#, r#""most":3"#),
-        (r#","most":4"#, r#""#),
+        (r#","most":4"#, ""),
         (r#""max":"Triggering""#, r#""max":2"#),
     ],
 )]
@@ -75,8 +75,8 @@ use super::*;
     ],
     &[
         (r#""UntilEndOfTurn""#, r#""UntilYourNextTurn""#),
-        (r#"{"Subtype":"Jace"},"#, r#""#),
-        (r#",{"ControlledBy":"You"}"#, r#""#),
+        (r#"{"Subtype":"Jace"},"#, ""),
+        (r#",{"ControlledBy":"You"}"#, ""),
     ],
 )]
 #[case::returned_under_your_control(
@@ -87,8 +87,8 @@ use super::*;
         ("battlefield tapped", "battlefield"),
     ],
     &[
-        (r#""under":"You","#, r#""#),
-        (r#","tapped":true"#, r#""#),
+        (r#""under":"You","#, ""),
+        (r#","tapped":true"#, ""),
     ],
 )]
 #[case::counted_of_two_kinds(
@@ -116,7 +116,7 @@ use super::*;
         ("flying and lifelink", "flying"),
     ],
     &[
-        (r#"{"AddKeyword":"Lifelink"},"#, r#""#),
+        (r#"{"AddKeyword":"Lifelink"},"#, ""),
         (r#"{"Subtype":"Spirit"},{"Type":"Enchantment"}]},{"ControlledBy":"You"}]}}}"#, r#"{"Subtype":"Spirit"},{"Type":"Artifact"}]},{"ControlledBy":"You"}]}}}"#),
     ],
 )]

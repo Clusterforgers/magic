@@ -854,6 +854,14 @@ fn mode(number: usize, mode: &Mode, depth: u8, out: &mut Vec<Step>) {
     list(&inner, &mode.effects, depth + 1, out);
 }
 
+/// How often a cost may be paid: "any number of times", "up to 3 times".
+fn at_most(most: Option<u32>) -> String {
+    most.map_or_else(
+        || "any number of times".to_owned(),
+        |most| format!("up to {most} times"),
+    )
+}
+
 /// The effects that hold other effects: a block of steps under a line that says when or for whom they run.
 fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
     match effect {
@@ -889,11 +897,7 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
             who, cost, most, ..
         } => {
             let paid = may_pay(ctx, who, &parts::cost(ctx, cost));
-            let times = most.map_or_else(
-                || "any number of times".to_owned(),
-                |most| format!("up to {most} times"),
-            );
-            out.push(Step::new(depth, format!("{paid} {times}")));
+            out.push(Step::new(depth, format!("{paid} {}", at_most(*most))));
         }
         Effect::Pay {
             who,

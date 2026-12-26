@@ -675,6 +675,14 @@ fn others_control(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     }
 }
 
+/// A spell cast from a hand, whoever cast it.
+const fn cast_from_a_hand() -> Pred {
+    Pred::WasCast {
+        by: None,
+        from: Some(ZoneKind::Hand),
+    }
+}
+
 pub(super) fn suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     if let Some(pred) = r.attempt(|r| super::t17b_attached::suffix(r, form)) {
         return Some(pred);
@@ -694,10 +702,7 @@ pub(super) fn suffix(r: &mut Reader<'_>, form: Form) -> Option<Pred> {
     }
     // A card in a hand is in its owner's hand, whoever casts it (CR 400.3); `CastFrom` asks for the caster's own hand.
     if form == Form::Target && r.words("that wasn't cast from its owner's hand") {
-        return Some(not(Pred::WasCast {
-            by: None,
-            from: Some(ZoneKind::Hand),
-        }));
+        return Some(not(cast_from_a_hand()));
     }
     if let Some(pred) = others_control(r, form) {
         return Some(pred);

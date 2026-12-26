@@ -567,6 +567,7 @@ pub(crate) fn activation(
 }
 
 /// Why an X that cannot be paid is the one to pay.
+#[derive(Clone, Copy)]
 enum Short {
     /// It is the least the player may choose.
     Least,
