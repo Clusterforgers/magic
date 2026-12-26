@@ -363,7 +363,9 @@ mod tests {
         let kinds: Vec<&str> = groups.iter().map(|group| group.kind.as_str()).collect();
         assert_eq!(kinds, ["common and cheap", "rare and dear", "luck"]);
         assert_eq!([groups[0].holds, groups[1].again], [1, 0]);
-        assert!((groups[0].cost - 1000.0).abs() < 1e-6, "{}", groups[0].cost);
+        // Played again by Normal's games it counts its mean there; else its mean less one error.
+        assert!((groups[0].cost - 1300.0).abs() < 1e-6, "{}", groups[0].cost);
+        assert!((groups[1].cost - 500.0).abs() < 1e-6, "{}", groups[1].cost);
         assert!((groups[0].often - 100.0).abs() < 1e-6);
         assert_eq!(groups[2].proven, 0);
         assert_eq!(table(&groups).lines().count(), 5);
