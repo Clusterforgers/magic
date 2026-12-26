@@ -323,6 +323,12 @@ pub fn plan_priority(
         Vec::new()
     };
     if !lands.is_empty()
+        && follows(Rule::Growing)
+        && let Some(play) = grown_first(search, engine, &seen, options, held)
+    {
+        return play;
+    }
+    if !lands.is_empty()
         && let Some(land) = if follows(Rule::Lands) {
             best_land(search, engine, &lands)
         } else {
@@ -417,6 +423,23 @@ fn judged_quickly(
         false,
     )
     .play
+}
+
+/// The spell that leaves something which grows as a land enters, when the mana casts it without the land in hand.
+fn grown_first(
+    search: &Search,
+    engine: &Engine,
+    seen: &Seen<'_>,
+    options: &PriorityOptions,
+    held: &[PriorityAction],
+) -> Option<PriorityAction> {
+    let casts = options.castable.iter().copied();
+    let plays: Vec<PriorityAction> = casts
+        .map(PriorityAction::CastSpell)
+        .filter(|play| !held.contains(play))
+        .collect();
+    let play = judged_quickly(search, engine, seen, &searches::growing(seen, &plays));
+    (play != PriorityAction::Pass).then_some(play)
 }
 
 thread_local! {
