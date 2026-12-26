@@ -144,6 +144,7 @@ fn with(
 #[case::two_mana_lands(with(plains(1), vec![tomb(), tomb(), karoo()]), 7, &["1 lands 1", "Tomb×2 4", "Karoo×1 2"])]
 #[case::a_filter_land_is_a_land(with(plains(1), vec![gate()]), 2, &["2 lands 2"])]
 #[case::a_doubled_filter_land(with(plains(1), vec![gate(), overflow()]), 4, &["2 lands 2", "+Overflow 2"])]
+#[case::a_filter_land_among_many(with(plains(3), vec![gate(), karoo(), elf(), tomb(), overflow()]), 15, &["4 lands 4", "1 creatures 1", "Karoo×1 2", "Tomb×1 2", "+Overflow 6"])]
 #[case::a_signet_alone_makes_nothing(vec![signet()], 0, &[])]
 #[case::a_signet_and_a_land(with(plains(1), vec![signet()]), 2, &["1 lands 1", "Signet×1 1"])]
 #[case::treasures_and_creatures(with(plains(2), vec![treasure(), treasure(), elf()]), 5, &["2 lands 2", "1 creatures 1", "Treasure×2 2"])]

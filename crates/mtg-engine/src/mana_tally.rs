@@ -244,8 +244,8 @@ fn best_of<'a>(options: impl Iterator<Item = &'a Traced>) -> Vec<&'a Traced> {
     best.into_values().collect()
 }
 
-/// The uses of the largest payment of generic mana the solver finds, less the pool: for sources that ask for something
-/// themselves (a Signet's {1}, a creature to tap).
+/// The uses that make the most for sources that ask for something themselves (a Signet's {1}, a creature to tap): those of
+/// the largest payment of generic mana the solver finds, where it beats the sources that ask for nothing.
 fn solved<'a>(
     traced: &'a [Traced],
     open: &[ManaOption],
@@ -253,8 +253,15 @@ fn solved<'a>(
     life: i32,
     spend: &Spend,
 ) -> Vec<&'a Traced> {
+    let free = best_of(traced.iter().filter(|one| {
+        is_free(&one.option) && open.iter().any(|option| option.source == one.option.source)
+    }));
+    let made: i32 = free.iter().map(|one| one.net()).sum();
+    let least = pool
+        .total()
+        .saturating_add(u32::try_from(made).unwrap_or(0));
     let mut total = most(None, open, pool, life, spend);
-    while total > 0 {
+    while total > least {
         if let Some(payment) = auto_payment(&cost_of(None, total), pool, open, life, spend) {
             return payment
                 .taps
@@ -264,7 +271,7 @@ fn solved<'a>(
         }
         total -= 1;
     }
-    Vec::new()
+    free
 }
 
 /// The most mana of `kind` the open sources make with the pool.
