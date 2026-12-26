@@ -60,7 +60,7 @@ pub struct CostsOptions {
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub can_cancel: bool,
     /// The whole mana cost of the spell with each set of these costs, none first; the sets of one alone when there are
-    /// more than [`CostsOptions::SETS`] costs, and left out while an X is open.
+    /// more than [`CostsOptions::SETS`] costs, then with each barred cost alone; left out while an X is open.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CostsTotal>>", optional))]
     pub totals: Vec<CostsTotal>,

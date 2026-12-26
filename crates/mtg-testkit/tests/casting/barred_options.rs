@@ -138,6 +138,32 @@ fn the_question_names_every_option_and_bars_what_cannot_be_chosen(
     Ok(())
 }
 
+/// The whole cost is told with an extra cost that is short of mana as with one that can be paid.
+#[rstest]
+#[case::kicker("Torch Slinger", "RRR", &["{2}{R}", "{3}{R}{R}"])]
+#[case::kicker_paid("Torch Slinger", "RRRRR", &["{2}{R}", "{3}{R}{R}"])]
+#[case::buyback("Whim of Volrath", "U", &["{U}", "{2}{U}"])]
+#[case::none_without_the_sacrifice("Torch the Tower", "Rc", &["{R}"])]
+fn the_whole_cost_is_told_with_a_barred_cost_too(
+    #[values(2, 3, 4)] players: usize,
+    #[case] name: &str,
+    #[case] mine: &str,
+    #[case] wanted: &[&str],
+) -> Result<(), ScriptError> {
+    let mut driver = holding(players, Step::Main1, name, mine);
+    driver.begin_cast(name)?;
+    let DecisionKind::ChooseCosts(asked) = &driver.decision()?.kind else {
+        panic!("no question of costs");
+    };
+    let told: Vec<String> = asked
+        .totals
+        .iter()
+        .map(|one| one.mana.to_string())
+        .collect();
+    assert_eq!(told, wanted);
+    Ok(())
+}
+
 #[rstest]
 #[case::kicker("Torch Slinger", "RRR")]
 #[case::buyback("Whim of Volrath", "U")]

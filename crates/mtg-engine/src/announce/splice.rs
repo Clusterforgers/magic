@@ -56,7 +56,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.done.splice = true;
         return None;
     }
-    let totals = total::with_each(ctx, &offered, |costs| {
+    let totals = total::with_each(ctx, &offered, &barred, |costs| {
         let mut trial = work.choices.clone();
         trial.set_spliced(
             costs

@@ -434,7 +434,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         if offered.is_empty() && barred.is_empty() {
             work.done.repeated = Some(0);
         } else {
-            let totals = total::with_each(ctx, &offered, |costs| {
+            let totals = total::with_each(ctx, &offered, &barred, |costs| {
                 let mut trial = work.choices.clone();
                 trial.optional_costs.extend_from_slice(costs);
                 trial
