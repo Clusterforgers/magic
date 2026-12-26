@@ -149,7 +149,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 ### Fail-soft resolution
 
 - A card in state `Read`, `Forge` or `Unverified` runs unproven rules ([cards-dsl.md](cards-dsl.md)). When a resolution step of a source with `read` returns a `ResolveError`, the engine keeps the folded steps, drops the rest and logs `AbilityLeftToTable {source, controller, text}` so the table finishes by hand. Other cards keep the `EngineError` for tests, except `Unsupported`, always left to the table.
-- `Engine::set_fail_soft` (the server's games) leaves every other failure to the table too: a resolution of any card that fails, whose events do not apply or that makes no progress in `MAX_INTERNAL_STEPS`, and a triggered ability that cannot be put on the stack. The log goes back to before the failed step first, and one answer leaves at most `MAX_GIVEN_UP` of them.
+- `Engine::set_fail_soft` (the server's games) leaves every other failure to the table too: a resolution of any card that fails, whose events do not apply or that makes no progress (`MAX_INTERNAL_STEPS`, or `MAX_IDLE_STEPS` in a row without an event), a permanent spell whose entering is replaced by nothing (it goes to the graveyard), and a triggered ability that cannot be put on the stack. The log goes back to before the failed step first, and one answer leaves at most `MAX_GIVEN_UP` of them.
 
 ### By-hand lines
 

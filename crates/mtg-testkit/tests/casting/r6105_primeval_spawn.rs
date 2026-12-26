@@ -1,9 +1,11 @@
 //! Goal: when Primeval Spawn leaves the battlefield its controller exiles the top ten cards of their library and casts
 //! any number of spells among them with total mana value 10 or less for free: one at a time, among those that fit what is
-//! left of the total, at two to four seats; the log replays to the live state.
+//! left of the total, at two to four seats; cast without paying mana it is exiled from the stack instead of entering; the
+//! log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::choose::{CardsChoice, YesNoChoice};
+use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::replay;
 use mtg_engine::turn::Step;
@@ -176,5 +178,65 @@ fn r6105_spawn_stays_only_when_cast_with_mana(
         .filter_map(|id| driver.state().object(*id))
         .any(|object| object.card().name == "Primeval Spawn");
     assert_eq!(exiled, !cast);
+    Ok(())
+}
+
+/// Etali casts the Spawn from the top of a library without paying its mana cost, so it is exiled where it would enter,
+/// the attack goes on and the game with it.
+#[rstest]
+fn r6105_spawn_cast_for_nothing_is_exiled_from_the_stack(
+    #[values(2, 4)] seats: usize,
+    #[values(0, 1)] owner: usize,
+    #[values("Forest", "Urabrask the Hidden", "Torpor Orb")] beside: &str,
+) -> Result<(), ScriptError> {
+    let mut scenario = Scenario::new(seats).at(5, 0, Step::Main1).battlefield(
+        0,
+        ["Etali, Primal Storm", beside].map(|name| ready(card(name).unwrap())),
+    );
+    for seat in 0..seats {
+        let top = if seat == owner {
+            card("Primeval Spawn").unwrap()
+        } else {
+            island()
+        };
+        scenario = scenario.library(seat, std::iter::once(top).chain(vec![island(); 6]));
+    }
+    let setup = scenario.clone().setup().unwrap();
+    let mut driver = Driver::from_scenario(scenario)?;
+    let mut cast = 0;
+    for _ in 0..80 {
+        if driver.state().turn().step() == Step::Main2 {
+            break;
+        }
+        match driver.decision()?.kind.clone() {
+            DecisionKind::DeclareAttackers(options) => {
+                driver.answer(Answer::DeclareAttackers(vec![(
+                    options.attackers[0].object,
+                    AttackTarget::Player(pid(1)),
+                )]))?;
+            }
+            DecisionKind::ChooseCards(options) => {
+                cast += 1;
+                driver.answer(Answer::ChooseCards(CardsChoice(vec![options.from[0]])))?;
+            }
+            DecisionKind::PayMana(_) => {
+                driver.answer(Answer::PayMana(PayChoice::Auto))?;
+            }
+            _ => {
+                driver.answer_passively()?;
+            }
+        }
+    }
+    assert_eq!(cast, 1, "Etali offers the Spawn");
+    assert_eq!(driver.state().turn().step(), Step::Main2);
+    assert!(driver.state().stack().is_empty());
+    let spawns = |zone: Zone| {
+        let ids = driver.state().zone(zone).iter();
+        ids.filter(|id| driver.state().object(**id).unwrap().card().name == "Primeval Spawn")
+            .count()
+    };
+    assert_eq!((spawns(Zone::Exile), spawns(Zone::Battlefield)), (1, 0));
+    let replayed = replay(&setup, driver.engine().events()).unwrap();
+    assert_eq!(replayed.state_hash(), driver.state().state_hash());
     Ok(())
 }

@@ -1,4 +1,4 @@
-//! Goal: a spell, a triggered ability and an activated ability of a card that runs on a player's read, whose rules fail partway, keep the steps already done, log `AbilityLeftToTable` and end like any resolution (the cost paid, the stack and priority consistent, the game going on, a rebuilt engine in the same state) at two to four seats, while the same rules on a card that is not on a read still stop the game and undo the action that reached them, unless the engine is told to leave to the table whatever cannot run, as a server does, which also ends a resolution that makes no progress; whole bot games full of failing read cards keep every invariant.
+//! Goal: a spell, a triggered ability and an activated ability of a card that runs on a player's read, whose rules fail partway, keep the steps already done, log `AbilityLeftToTable` and end like any resolution (the cost paid, the stack and priority consistent, the game going on, a rebuilt engine in the same state) at two to four seats, while the same rules on a card that is not on a read still stop the game and undo the action that reached them, unless the engine is told to leave to the table whatever cannot run, as a server does, which also ends a resolution that makes no progress and puts a permanent spell whose entering is replaced by nothing into the graveyard; whole bot games full of failing read cards keep every invariant.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -338,6 +338,42 @@ fn a_fail_soft_engine_leaves_the_rules_of_any_card_to_the_table_and_goes_on(
     .unwrap();
     assert_eq!(rebuilt.state_hash(), driver.engine().state_hash());
     assert_eq!(rebuilt.decision(), driver.engine().decision(), "{kind:?}");
+}
+
+/// A creature that destroys each planeswalker instead of entering.
+fn never_enters() -> Arc<CardDefinition> {
+    let instead: Ability = serde_json::from_str(
+        r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},
+            "by":{"Instead":[{"Destroy":{"what":{"Each":[{"Type":"Planeswalker"}]}}}]}}}"#,
+    )
+    .unwrap();
+    creature_with(NAME, vec![instead])
+}
+
+#[rstest]
+fn a_permanent_spell_whose_entering_is_replaced_by_nothing_is_left_to_the_table(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(false, true)] soft: bool,
+) {
+    let scenario = scenario(seats, Kind::Spell, false).hand(0, [never_enters()]);
+    let setup = scenario.clone().setup().unwrap();
+    let mut engine = scenario.build().unwrap();
+    engine.set_fail_soft(soft);
+    let mut driver = Driver::new(engine).unwrap();
+    driver.cast(NAME).unwrap();
+    let resolved = resolve_the_stack(&mut driver);
+    if !soft {
+        let stalled = ScriptError::Engine(EngineError::Stalled(100));
+        assert_eq!(resolved.unwrap_err().to_string(), stalled.to_string());
+        return;
+    }
+    resolved.unwrap();
+    assert_eq!(left_to_table(driver.engine().events()).len(), 1);
+    assert!(find(&driver, Zone::Graveyard(pid(0))).is_some());
+    assert!(driver.state().stack().is_empty() && driver.state().resolving().is_none());
+    assert_eq!(driver.decision().unwrap().kind.name(), "priority");
+    let replayed = mtg_engine::replay(&setup, driver.engine().events()).unwrap();
+    assert_eq!(replayed.state_hash(), driver.state().state_hash());
 }
 
 /// A spell that gains 1 life for each pair of creatures, one step at a time.

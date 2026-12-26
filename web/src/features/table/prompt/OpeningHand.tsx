@@ -65,10 +65,12 @@ function LargeRow({
   ids,
   card,
   label,
+  coach,
 }: {
   ids: readonly ObjectId[]
   card: number
   label: string | undefined
+  coach: ReturnType<typeof anchor>
 }) {
   const { current, ...roving } = useRoving(ids, false, OPENING_CARD)
   return (
@@ -76,7 +78,7 @@ function LargeRow({
       role="list"
       aria-label={label}
       data-slot="opening-hand"
-      {...anchor('opening.hand')}
+      {...coach}
       data-large=""
       style={{ '--card-w': `${card}px`, '--card-h': `${Math.round((card * 7) / 5)}px` } as CSSProperties}
       className="flex basis-full justify-center gap-2"
@@ -102,7 +104,14 @@ export function OpeningHand({ card }: { card?: number } = {}) {
   const name = useSeatNamer()
   if (ids.length === 0) return null
   if (card !== undefined)
-    return <LargeRow ids={ids} card={card} label={seat === null ? undefined : `${name(seat)}'s hand`} />
+    return (
+      <LargeRow
+        ids={ids}
+        card={card}
+        label={seat === null ? undefined : `${name(seat)}'s hand`}
+        coach={coach}
+      />
+    )
   return <OpeningRow ids={ids} coach={coach} />
 }
 
