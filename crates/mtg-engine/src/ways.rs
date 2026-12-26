@@ -304,18 +304,18 @@ pub(crate) fn every(
         let now = listed(false);
         listed(true)
             .into_iter()
-            .map(|way| match same(open, &way) {
-                Some(open) => (open, None),
-                None => {
-                    let forbidden = same(&now, &way).and_then(|_| ban_on(state, player, id, &way));
-                    let why = forbidden
-                        .or_else(|| {
-                            (way.alternative == Some(CastWay::Mutate))
-                                .then(|| crate::why::host(state, player, id, way.alternative))?
-                        })
-                        .unwrap_or(Why::OwnCondition);
-                    (way, Some(why))
+            .map(|way| {
+                if let Some(open) = same(open, &way) {
+                    return (open, None);
                 }
+                let forbidden = same(&now, &way).and_then(|_| ban_on(state, player, id, &way));
+                let why = forbidden
+                    .or_else(|| {
+                        (way.alternative == Some(CastWay::Mutate))
+                            .then(|| crate::why::host(state, player, id, way.alternative))?
+                    })
+                    .unwrap_or(Why::OwnCondition);
+                (way, Some(why))
             })
             .collect()
     };
