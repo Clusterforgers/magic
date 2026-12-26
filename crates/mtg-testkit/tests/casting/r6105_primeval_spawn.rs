@@ -229,7 +229,7 @@ fn r6105_spawn_cast_for_nothing_is_exiled_from_the_stack(
     }
     assert_eq!(cast, 1, "Etali offers the Spawn");
     assert_eq!(driver.state().turn().step(), Step::Main2);
-    assert!(driver.state().stack().is_empty());
+    assert_eq!(driver.state().stack(), []);
     let spawns = |zone: Zone| {
         let ids = driver.state().zone(zone).iter();
         ids.filter(|id| driver.state().object(**id).unwrap().card().name == "Primeval Spawn")

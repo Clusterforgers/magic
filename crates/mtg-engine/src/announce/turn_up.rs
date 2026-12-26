@@ -46,8 +46,12 @@ pub(super) fn next(
     };
     // "Morph {X}{X}{R}": X is announced first (CR 601.2b by way of 702.37e), and the cost takes X mana per `{X}`.
     if up.x > 0 && !done.x {
+        let spend = crate::mp6_turn_up::special(state, card, &up).r111_by(state, player);
+        let Some(most) = suspend::most_x(state, player, card, (&up.mana, up.x), &spend) else {
+            return Next::Drop;
+        };
         done.asked = Some(Phase::X);
-        return Next::Ask(x_question(player, card, &up));
+        return Next::Ask(x_question(player, card, &up, most));
     }
     let mut settled = 0;
     for part in &up.parts {
@@ -132,14 +136,14 @@ pub(super) fn next(
     })
 }
 
-/// The value of X for the cost `up` of turning `card` face up.
-fn x_question(player: PlayerId, card: ObjectId, up: &TurnUp) -> Decision {
+/// The value of X for the cost `up` of turning `card` face up, at most `most`.
+fn x_question(player: PlayerId, card: ObjectId, up: &TurnUp, most: u32) -> Decision {
     Decision {
         player,
         kind: DecisionKind::ChooseNumber(NumberOptions {
             source: card,
             min: 0,
-            max: None,
+            max: Some(most),
             except: Vec::new(),
             text: "Choose a value for X.".to_owned(),
             can_cancel: true,

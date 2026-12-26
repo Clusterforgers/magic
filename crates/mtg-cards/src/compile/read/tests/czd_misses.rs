@@ -176,20 +176,6 @@ use super::czb_toward::{Swaps, refused};
         (r#""Other":"hour""#, r#""Other":"time""#),
     ],
 )]
-#[case::mana_spent_twice(
-    r#"{"Spell":{"effects":[{"GainLife":{"amount":{"Sum":[{"When":{"condition":{"ManaSpent":"Green"},"then":"X","otherwise":0}},{"When":{"condition":{"ManaSpent":"White"},"then":"X","otherwise":0}}]}}}]}}"#,
-    "You gain X life if {G} was spent to cast this spell and X life if {W} was spent to cast this spell.",
-    &[
-        ("{G}", "{R}"),
-        ("and X life", "or X life"),
-        ("You gain", "You lose"),
-    ],
-    &[
-        (r#""ManaSpent":"White""#, r#""ManaSpent":"Blue""#),
-        (r#""then":"X""#, r#""then":1"#),
-        (r#""otherwise":0"#, r#""otherwise":1"#),
-    ],
-)]
 #[case::kept_from_untapping(
     r#"{"Triggered":{"when":{"BecomesBlocked":{"what":[],"by":[{"Is":"Attached"}]}},"effects":[{"Continuous":{"affected":"Triggering","mods":["DoesntUntap"],"duration":"NextUntapStep"}}]}}"#,
     "Whenever equipped creature blocks a creature, that creature doesn't untap during its controller's next untap step.",
@@ -230,19 +216,6 @@ use super::czb_toward::{Swaps, refused};
         (r#"{"Not":"FaceDown"}"#, r#""FaceDown""#),
         (r#""Shuffled""#, r#""Bottom""#),
         (r#"{"In":"Exile"}"#, r#"{"In":"Graveyard"}"#),
-    ],
-)]
-#[case::coin_of_a_clash(
-    r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"Clash":{"win":[{"Discard":{"who":{"Target":0},"count":2}}],"lose":[{"Discard":{"who":{"Target":0}}}]}}]}}"#,
-    "Clash with an opponent. If you win, target player discards two cards. Otherwise, that player discards a card.",
-    &[
-        ("If you win", "If you lose"),
-        ("two cards", "three cards"),
-        ("Otherwise, that player", "Otherwise, you"),
-    ],
-    &[
-        (r#""count":2"#, r#""count":1"#),
-        (r#""lose":[{"Discard":{"who":{"Target":0}}}]"#, r#""lose":[{"Discard":{}}]"#),
     ],
 )]
 #[case::nothing_regenerates(

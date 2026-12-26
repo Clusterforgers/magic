@@ -675,15 +675,19 @@ fn largest(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
     }
 }
 
-/// The largest X whose total cost the player can pay. More X is more generic mana, so what can be paid for is a run of
-/// values from 0: doubling finds an X too large and a bisection where the run ends, so no cost far beyond what the player
-/// has is ever priced.
+/// The largest X whose total cost the player can pay.
 fn largest_payable(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
     let mut trial = choices.clone();
-    let mut payable = |x: u32| {
+    largest_run(|x| {
         trial.x = Some(x);
         total::of(ctx, &trial).is_some_and(|total| total::affordable(ctx, &total))
-    };
+    })
+}
+
+/// The largest X that is `payable`. More X is more generic mana, so what can be paid for is a run of values from 0:
+/// doubling finds an X too large and a bisection where the run ends, so no cost far beyond what the player has is ever
+/// priced.
+pub(super) fn largest_run(mut payable: impl FnMut(u32) -> bool) -> Option<u32> {
     if !payable(0) {
         return None;
     }

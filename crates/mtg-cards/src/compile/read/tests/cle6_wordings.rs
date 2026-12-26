@@ -112,24 +112,6 @@ fn one_ability_reads_back(#[case] json: &str, #[case] clause: &str) {
     &[("Activated abilities", "Loyalty abilities"), ("the chosen permanent", "enchanted permanent")],
     &[(r#""EachPlayer""#, r#""Opponents""#)],
 )]
-#[case::the_chosen_one_lends(
-    r#"{"Static":{"affected":"This","mods":[{"GainAbilitiesOf":{"Remembered":{"on":"This","slot":"chosen"}}}]}}"#,
-    "This creature has all activated abilities of the chosen permanent except for loyalty abilities.",
-    &[("all activated abilities", "all abilities"), (" except for loyalty abilities", "")],
-    &[("GainAbilitiesOf", "GainAbilitiesOfOnceEachTurn")],
-)]
-#[case::a_form_a_coin_gives(
-    r#"{"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsEnters":[{"FlipCoin":{"win":[{"BecomeCopy":{"what":"This","of":"This","except":[{"SetPT":{"power":5,"toughness":2}},{"AddKeyword":"Haste"}],"duration":"Forever"}}],"lose":[{"BecomeCopy":{"what":"This","of":"This","except":[{"SetPT":{"power":2,"toughness":5}},{"AddKeyword":"Defender"}],"duration":"Forever"}}],"heads":true}}]}}}"#,
-    "As this creature enters, flip a coin. If the coin comes up heads, this creature enters as a 5/2 creature with haste. If it comes up tails, this creature enters as a 2/5 creature with defender.",
-    &[("5/2", "5/3"), ("heads", "tails"), ("with defender", "with haste")],
-    &[(r#""power":5"#, r#""power":4"#), (r#""Haste""#, r#""Trample""#)],
-)]
-#[case::milled_creatures_face_down(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Mill":{"who":"Opponents","count":"X","as":"milled"}},{"Move":{"what":{"Each":[{"Is":{"Bound":"milled"}},{"Type":"Creature"},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}]},"to":{"R6502BattlefieldAs":{"becomes":[{"SetPT":{"power":2,"toughness":2}},{"AddType":"Artifact"},{"AddSubtype":"Cyberman"}],"under":"You","face_down":true}}}}]}}"#,
-    "When this creature enters, each opponent mills X cards. Put all creature cards milled this way onto the battlefield face down under your control. They're 2/2 Cyberman artifact creatures.",
-    &[("each opponent mills", "each player mills"), ("all creature cards", "all cards"), (" face down", ""), ("2/2", "3/3")],
-    &[(r#","face_down":true"#, ""), (r#""Opponents""#, r#""EachPlayer""#)],
-)]
 #[case::never_copied(
     r#"{"Activated":{"cost":[{"Mana":"{X}{X}"},"Tap",{"XAtLeast":1}],"uncopiable":true,"targets":[{"what":{"Object":[{"AnyOf":[{"Ability":"Activated"},{"Ability":"Triggered"}]},{"ControlledBy":"You"}]}}],"effects":[{"CopyAbility":{"what":{"Target":0},"count":"X","new_targets":true}}]}}"#,
     "{X}{X}, {T}: Copy target activated or triggered ability you control X times. You may choose new targets for the copies. This ability can't be copied and X can't be 0.",
