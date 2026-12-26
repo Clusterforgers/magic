@@ -918,11 +918,16 @@ pub fn greedy_blocks(
     scored_blocks(&mut Fights::of(engine, player, options), budget, gangs).1
 }
 
+/// Forecasts that tell which damage does not reach a creature with a shield.
+const SHIELDS: u32 = 6;
+
 /// The blocks to better: those the rules ask for or, when the forecast likes them more, those of arithmetic.
 fn first_blocks(fights: &mut Fights<'_>, budget: &mut u32) -> (f64, Blocks) {
     let plain = fights.options().legal_blocks();
     let held = fights.score(&plain, budget).unwrap_or(f64::MIN);
     if follows(Rule::Reckoned) {
+        let few = SHIELDS.min(*budget / 2);
+        *budget -= few - fights.ask_shields(few);
         let reckoned = fights.reckoned();
         if let Some(worth) = fights.score(&reckoned, budget)
             && worth > held
@@ -1005,33 +1010,12 @@ pub fn quick_blocks(
     options: &BlockOptions,
     budget: u32,
 ) -> Blocks {
-    if follows(Rule::Reckoned) {
-        return reckoned_blocks(engine, player, options);
-    }
     let mut budget = budget.max(4);
-    greedy_blocks(engine, player, options, &mut budget, false)
-}
-
-/// Forecasts for the creatures damage does not reach.
-const SHIELDED: u32 = 6;
-
-/// The blocks arithmetic finds for `player` over the whole combat. The forecast only says whether to block so at all, and
-/// which attacker a creature takes that damage does not reach.
-fn reckoned_blocks(engine: &Engine, player: PlayerId, options: &BlockOptions) -> Blocks {
-    let mut fights = Fights::of(engine, player, options);
-    let (mut best, mut blocks) = first_blocks(&mut fights, &mut 2);
-    let mut budget = SHIELDED;
-    for (wall, attacker) in fights.shielded() {
-        let mut moved = blocks.clone();
-        moved.retain(|(held, _)| *held != wall);
-        moved.push((wall, attacker));
-        if let Some(worth) = fights.score(&moved, &mut budget)
-            && worth > best + 0.01
-        {
-            (best, blocks) = (worth, moved);
-        }
+    // Arithmetic has looked at the whole combat; the forecast only says whether to block so at all.
+    if follows(Rule::Reckoned) {
+        return first_blocks(&mut Fights::of(engine, player, options), &mut budget).1;
     }
-    blocks
+    greedy_blocks(engine, player, options, &mut budget, false)
 }
 
 /// Block sets worth comparing for `seat`, the greedy blocks with gangs first: those, the greedy blocks without gangs,

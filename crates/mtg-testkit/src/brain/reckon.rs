@@ -9,7 +9,7 @@ use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::BlockOptions;
 use mtg_engine::forecast::CombatForecast;
 
-use super::clash::{Fighter, fight};
+use super::clash::{Fight, Fighter, fight};
 use super::combat::Blocks;
 use super::eval::life_value;
 use super::seen::{Body, Seen};
@@ -110,6 +110,8 @@ pub struct Reckoning<'a> {
     prizes: Vec<(ObjectId, f64, i32)>,
     /// The combat damage of one commander that loses the game.
     general: Option<i32>,
+    /// Kinds of blockers no damage of an attacker, by place, reaches.
+    untouched: BTreeSet<(usize, usize)>,
 }
 
 impl<'a> Reckoning<'a> {
@@ -179,6 +181,7 @@ impl<'a> Reckoning<'a> {
             walls,
             prizes,
             general,
+            untouched: BTreeSet::new(),
         }
     }
 
@@ -381,8 +384,8 @@ impl<'a> Reckoning<'a> {
         free.chain(busy).collect()
     }
 
-    /// Takes the damage each attacker deals when nothing blocks it from `forecast`, the engine's of no blocks: what
-    /// doubles or prevents it is in there.
+    /// Takes from `forecast`, the engine's of some blocks, what no arithmetic can tell: the damage each attacker nothing
+    /// blocks deals, doubled or prevented, and which attacker's damage does not reach the first creature in its way.
     pub fn learn(&mut self, forecast: &CombatForecast) {
         for sent in &mut self.sent {
             let told = forecast
@@ -394,6 +397,25 @@ impl<'a> Reckoning<'a> {
             if let Some(dealt) = dealt.filter(|dealt| *dealt > 0) {
                 sent.alone = i32::try_from(dealt).unwrap_or(i32::MAX / 4);
             }
+        }
+    }
+
+    /// Takes from `forecast`, the engine's of blocks in which `wall` is the first in the way of `attacker`, whether its
+    /// damage reaches `wall` at all.
+    pub fn learn_shield(&mut self, forecast: &CombatForecast, wall: ObjectId, attacker: ObjectId) {
+        let at = self
+            .sent
+            .iter()
+            .position(|sent| sent.fighter.id == attacker);
+        let stands = self.walls.iter().find(|held| held.fighter.id == wall);
+        let (Some(at), Some(stands)) = (at, stands) else {
+            return;
+        };
+        // One that falls to a first strike has dealt nothing whatever protects the blocker.
+        let deals = fight(&self.sent[at].fighter, &[&stands.fighter]).power > 0;
+        let told = forecast.creatures.iter().find(|told| told.object == wall);
+        if deals && told.is_some_and(|told| told.damage == 0) {
+            self.untouched.insert((stands.kind, at));
         }
     }
 
@@ -411,17 +433,37 @@ impl<'a> Reckoning<'a> {
                 ..Outcome::default()
             };
         }
-        let walls: Vec<&Fighter> = walls
-            .iter()
-            .map(|wall| &self.walls[*wall].fighter)
-            .collect();
-        let end = fight(sent, &walls);
+        let end = self.met(at, walls);
         Outcome {
             traded: if end.lost { sent.worth } else { 0.0 } - end.killed,
             past: end.past,
             drained: end.drained,
             healed: end.healed,
         }
+    }
+
+    /// The fight of the attacker `at` with `walls`, those its damage does not reach unhurt.
+    fn met(&self, at: usize, walls: &[usize]) -> Fight {
+        let unhurt = |wall: &usize| {
+            let mut wall = self.walls[*wall].fighter.clone();
+            wall.safe = true;
+            wall
+        };
+        let safe = |wall: &usize| self.untouched.contains(&(self.walls[*wall].kind, at));
+        let copies: Vec<Option<Fighter>> = if self.untouched.is_empty() {
+            vec![None; walls.len()]
+        } else {
+            walls
+                .iter()
+                .map(|wall| safe(wall).then(|| unhurt(wall)))
+                .collect()
+        };
+        let there: Vec<&Fighter> = walls
+            .iter()
+            .zip(&copies)
+            .map(|(wall, copy)| copy.as_ref().unwrap_or(&self.walls[*wall].fighter))
+            .collect();
+        fight(&self.sent[at].fighter, &there)
     }
 
     /// What `blocks` are worth to the seat by arithmetic.
@@ -446,11 +488,7 @@ impl<'a> Reckoning<'a> {
     pub fn in_order(&self, blocks: &Blocks) -> Blocks {
         let on = self.on(blocks).into_iter().enumerate();
         let ordered = on.map(|(at, walls)| {
-            let there: Vec<&Fighter> = walls
-                .iter()
-                .map(|wall| &self.walls[*wall].fighter)
-                .collect();
-            let order = fight(&self.sent[at].fighter, &there).order;
+            let order = self.met(at, &walls).order;
             order.into_iter().map(|nth| walls[nth]).collect()
         });
         self.declared(&ordered.collect::<Vec<_>>())

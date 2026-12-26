@@ -87,9 +87,58 @@ impl<'a> Fights<'a> {
         self.reckoning.blocks()
     }
 
-    /// The blocks no arithmetic can judge: each creature with protection or that damage does not reach, before each
-    /// attacker it may block.
-    pub fn shielded(&self) -> Blocks {
+    /// Asks the forecast, `most` times, whose damage does not reach the creatures with protection or a shield of their
+    /// own; how many of the times are left.
+    pub fn ask_shields(&mut self, most: u32) -> u32 {
+        let (mut open, mut left) = (self.shielded(), most);
+        while left > 0 && !open.is_empty() && !super::clock::stopped() {
+            left -= 1;
+            // One question for as many of them as there are attackers, each first in the way of its own.
+            let mut asked = Blocks::new();
+            for (wall, at) in &open {
+                if !asked.iter().any(|(held, met)| held == wall || met == at) {
+                    asked.push((*wall, *at));
+                }
+            }
+            open.retain(|pair| !asked.contains(pair));
+            let blocks = self.with_needed(&asked);
+            let answer = Answer::DeclareBlockers(blocks.clone());
+            let forecast = self.engine.preview_forecast(self.seen.seat(), &answer);
+            let Some(forecast) = forecast.ok().filter(|_| self.options.accepts(&blocks)) else {
+                continue;
+            };
+            for (wall, at) in asked.into_iter().filter(|pair| blocks.contains(pair)) {
+                self.reckoning.learn_shield(&forecast, wall, at);
+            }
+        }
+        left
+    }
+
+    /// `blocks` with one more creature behind each that blocks what takes two, without those that have none to spare.
+    fn with_needed(&self, blocks: &Blocks) -> Blocks {
+        let mut all = blocks.clone();
+        for (wall, at) in blocks {
+            let two = self
+                .options
+                .min_blockers
+                .iter()
+                .any(|(held, least)| held == at && *least > 1);
+            if !two {
+                continue;
+            }
+            let mut spare = self.options.blockers.iter().filter(|option| {
+                option.can_block.contains(at) && !all.iter().any(|(held, _)| *held == option.object)
+            });
+            match spare.next().map(|option| option.object) {
+                Some(other) => all.push((other, *at)),
+                None => all.retain(|pair| *pair != (*wall, *at)),
+            }
+        }
+        all
+    }
+
+    /// Each creature with protection or that some damage does not reach, before each attacker it may block.
+    fn shielded(&self) -> Blocks {
         let shield = |rule: &Ability| {
             matches!(
                 rule,
@@ -321,14 +370,23 @@ mod tests {
         board
     }
 
-    /// Seat 0 attacks with all it has, at every other seat in turn; the first of them has to block. With `shield`, one of
-    /// the attackers takes no damage this turn.
-    fn attacked(seats: usize, seed: u64, shield: bool, kinds: &[Kind]) -> Option<Driver> {
+    /// Seat 0 attacks with all it has, at every other seat in turn; the first of them has to block, with the cards `more`
+    /// too. With `shield`, one of the attackers takes no damage this turn.
+    fn attacked(
+        seats: usize,
+        seed: u64,
+        shield: bool,
+        kinds: &[Kind],
+        more: &[&str],
+    ) -> Option<Driver> {
         let mut rng = GameRng::substream(seed, 0xF1);
         let mut table = Scenario::new(seats).at(6, 0, Step::Main1);
         for seat in 0..seats {
             let mut board = board(&mut rng, seat, kinds);
             board.push(ready(plains()));
+            if seat == 1 {
+                board.extend(more.iter().map(|name| ready(card(name).unwrap())));
+            }
             let life = i32::try_from(4 + rng.below(20)).unwrap();
             table = table.battlefield(seat, board).life(seat, life);
         }
@@ -369,7 +427,7 @@ mod tests {
     ) {
         let (mut asked, mut forecasts) = (0, 0);
         for seed in 0..25 {
-            let Some(driver) = attacked(seats, seed, shield, FEW) else {
+            let Some(driver) = attacked(seats, seed, shield, FEW, &[]) else {
                 continue;
             };
             let engine = driver.engine();
@@ -410,12 +468,16 @@ mod tests {
         blocks
     }
 
-    /// Without triggers and shields the fights are arithmetic: what it says of any blocks is what the engine forecasts.
+    /// Without triggers the fights are arithmetic: what it says of any blocks is what the engine forecasts, once that has
+    /// told whom which damage does not reach.
     #[rstest]
-    fn arithmetic_says_what_the_forecast_says(#[values(2, 4)] seats: usize) {
+    fn arithmetic_says_what_the_forecast_says(
+        #[values(2, 4)] seats: usize,
+        #[values(&[], &["Guard Gomazoa", "Teysa, Envoy of Ghosts"])] more: &[&str],
+    ) {
         let mut asked = 0;
         for seed in 100..160 {
-            let Some(driver) = attacked(seats, seed, false, MANY) else {
+            let Some(driver) = attacked(seats, seed, false, MANY, more) else {
                 continue;
             };
             let engine = driver.engine();
@@ -432,6 +494,7 @@ mod tests {
             if none.0 < -400.0 {
                 continue;
             }
+            fights.ask_shields(12);
             for _ in 0..40 {
                 let blocks = some_blocks(options, &mut rng);
                 let Some(told) = fights.score(&blocks, &mut 1) else {
@@ -453,7 +516,7 @@ mod tests {
     fn reckoned_blocks_are_the_better_ones(#[values(2, 4)] seats: usize) {
         let (mut asked, mut worse) = (0, 0);
         for seed in 200..240 {
-            let Some(driver) = attacked(seats, seed, false, MANY) else {
+            let Some(driver) = attacked(seats, seed, false, MANY, &[]) else {
                 continue;
             };
             let engine = driver.engine();
@@ -514,7 +577,7 @@ mod tests {
     fn the_best_blocks_of_a_small_combat_are_found() {
         let (mut asked, mut short) = (0, Vec::new());
         for seed in 300..420 {
-            let Some(driver) = attacked(2, seed, false, MANY) else {
+            let Some(driver) = attacked(2, seed, false, MANY, &[]) else {
                 continue;
             };
             let engine = driver.engine();

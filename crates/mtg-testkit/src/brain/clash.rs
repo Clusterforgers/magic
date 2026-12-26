@@ -58,6 +58,8 @@ pub(super) struct Fighter {
     trample: bool,
     pub(super) lifelink: bool,
     lasting: bool,
+    /// Whether damage does not reach it.
+    pub(super) safe: bool,
     pub(super) infect: bool,
     pub(super) toxic: i32,
     /// How many must block it together.
@@ -99,6 +101,7 @@ impl Fighter {
             trample: body.keys.trample,
             lifelink: body.keys.lifelink,
             lasting: body.keys.indestructible,
+            safe: false,
             infect,
             toxic,
             needs: blockers_needed(seen.state(), body.id),
@@ -146,6 +149,8 @@ pub(super) struct Fight {
     pub(super) killed: f64,
     /// The damage that tramples past the blockers.
     pub(super) past: i32,
+    /// The damage the attacker deals, past its blockers or not.
+    pub(super) power: i32,
     /// Life the attacker's player gains by it, and the blockers' player.
     pub(super) drained: i32,
     pub(super) healed: i32,
@@ -154,7 +159,7 @@ pub(super) struct Fight {
 }
 
 /// The order in which the player of `sent` deals `power` damage to `walls`, by place, and who falls to it: what is worth
-/// most for the damage it takes, as long as that kills, and then the others.
+/// most for the damage it takes, as long as that kills, then the others, last those it does not reach.
 fn divided(sent: &Fighter, walls: &[&Fighter], mut power: i32) -> Vec<(usize, bool)> {
     let price = |at: usize| walls[at].worth / f64::from(sent.needed(walls[at]));
     let mut order: Vec<usize> = (0..walls.len()).collect();
@@ -163,13 +168,29 @@ fn divided(sent: &Fighter, walls: &[&Fighter], mut power: i32) -> Vec<(usize, bo
         .into_iter()
         .map(|at| {
             let needed = sent.needed(walls[at]);
-            let falls = needed <= power && !walls[at].lasting;
+            let falls = needed <= power && !walls[at].lasting && !walls[at].safe;
             power -= if falls { needed } else { 0 };
             (at, falls)
         })
         .collect();
-    order.sort_by_key(|(_, falls)| !falls);
+    order.sort_by_key(|(at, falls)| (!falls, walls[*at].safe));
     order
+}
+
+/// What of `power` damage `sent` tramples past `walls`. Lethal damage has to be dealt to all of them; to one it does not
+/// reach with each of two strikes.
+fn past(sent: &Fighter, walls: &[&Fighter], power: i32) -> i32 {
+    let needed = |safe: bool| -> i32 {
+        let these = walls.iter().filter(|wall| wall.safe == safe);
+        these.map(|wall| sent.needed(wall)).sum()
+    };
+    let (hurt, safe) = (needed(false), needed(true));
+    if safe == 0 || power <= sent.power {
+        return (power - hurt - safe).max(0);
+    }
+    let first = (sent.power - hurt - safe).max(0);
+    let second = power - sent.power - (hurt - sent.power).max(0) - safe;
+    first + second.max(0)
 }
 
 /// The fight of `sent` with the blockers `walls`: who strikes first strikes, and the attacker kills what is worth most
@@ -191,7 +212,11 @@ pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     let early = deadly(&dealt);
     let mut first = if sent.first { sent.power } else { 0 };
     let power = if early { first } else { sent.hits() }.max(0);
-    let (mut fight, mut after) = (Fight::default(), Vec::new());
+    let mut after = Vec::new();
+    let mut fight = Fight {
+        power,
+        ..Fight::default()
+    };
     for (at, falls) in divided(sent, walls, power) {
         let needed = sent.needed(walls[at]);
         fight.killed += if falls { walls[at].worth } else { 0.0 };
@@ -209,11 +234,20 @@ pub(super) fn fight(sent: &Fighter, walls: &[&Fighter]) -> Fight {
     // Who falls to the first strikes takes them first.
     fight.order.append(&mut after);
     fight.lost = early || deadly(&dealt);
-    if sent.trample {
-        let all: i32 = walls.iter().map(|wall| sent.needed(wall)).sum();
-        fight.past = (power - all).max(0);
-    }
-    fight.drained = if sent.lifelink { power } else { 0 };
+    fight.past = if sent.trample {
+        past(sent, walls, power)
+    } else {
+        0
+    };
+    // What is left for a creature damage does not reach is dealt to nobody.
+    let missed = if walls.iter().any(|wall| wall.safe) {
+        let hurt = walls.iter().filter(|wall| !wall.safe);
+        let hurt: i32 = hurt.map(|wall| sent.needed(wall)).sum();
+        (power - fight.past - hurt).max(0)
+    } else {
+        0
+    };
+    fight.drained = if sent.lifelink { power - missed } else { 0 };
     let healing = walls.iter().zip(&dealt).filter(|(wall, _)| wall.lifelink);
     fight.healed = healing.map(|(_, dealt)| *dealt).sum();
     fight
