@@ -197,6 +197,9 @@ const ENDGAME_TIME: std::time::Duration = std::time::Duration::from_millis(400);
 /// How often one play (an ability, say) may be made in a turn.
 const REPEATS: usize = 3;
 
+/// How often an ability that costs mana may be used in a turn.
+const SINKS: usize = 10;
+
 /// The redealt worlds in which an ability that changes nothing is read.
 const WORLDS: u64 = 3;
 
@@ -283,8 +286,12 @@ impl HeuristicBot {
             }
         }
         for play in &self.played {
-            if self.played.iter().filter(|p| *p == play).count() >= REPEATS && !held.contains(play)
-            {
+            let most = if priority::spends_mana(engine.state(), play) {
+                SINKS
+            } else {
+                REPEATS
+            };
+            if self.played.iter().filter(|p| *p == play).count() >= most && !held.contains(play) {
                 held.push(play.clone());
             }
         }

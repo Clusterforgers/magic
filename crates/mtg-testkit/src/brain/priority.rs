@@ -624,6 +624,16 @@ fn small_x(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
 /// What each step of X below [`FAIR_X`] costs.
 const SHORT_X: f64 = 3.0;
 
+/// Whether `play` is an ability that costs mana, so that the mana bounds how often it is used.
+pub(super) fn spends_mana(state: &GameState, play: &PriorityAction) -> bool {
+    let PriorityAction::Activate(ability) = play else {
+        return false;
+    };
+    follows(Rule::Sinks)
+        && mtg_engine::ability_reader::ability(state, *ability)
+            .is_some_and(|rule| rules::mana(&rule) > 0)
+}
+
 /// Whether `play` gains nothing by waiting past this window: a permanent, or a search for a land.
 pub(super) fn its_moment(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
     last_chance(seen, window, play) || searches::now(seen, window, play)
