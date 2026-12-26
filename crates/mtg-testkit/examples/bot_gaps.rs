@@ -18,8 +18,9 @@
 //! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`,
 //! ranks them by what they gain there and writes every line to `OUT`.
 //!
-//! `SENSE=n ... mended <file>...` checks the finder with planted gaps: for each finding in games of Normal played with the
-//! rules up to `n` alone it says which later rule changes the bot's answer there, and whether to the one found.
+//! `... <mode> normal planted [games] [first seed]` checks the finder: at decisions of games without the common-sense
+//! rules that the rules answer otherwise (`QUOTA=n` a game, on `THREADS=n`), it compares the two answers directly and asks
+//! whether the finder finds a better move where the rules know one.
 //!
 //! `... <mode> <level> cost <seed>` prints what a game played on takes by each policy.
 //!
@@ -42,13 +43,14 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::GameSetup;
+use mtg_engine::decision::Answer;
+use mtg_engine::{Decision, Engine, GameSetup};
 use mtg_testkit::brain::knobs::Knobs;
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Level, SeatBrain, Settings, brain, paced_brain};
 use mtg_testkit::overlooked::playout::play_on;
 use mtg_testkit::overlooked::report::{Record, finding, ranked, table as ranking};
-use mtg_testkit::overlooked::sample::{Limits, Quota, find, sample};
+use mtg_testkit::overlooked::sample::{Limits, Quota, find, picked, sample};
 use mtg_testkit::overlooked::{
     Bounds, Care, Finalist, Policy, Sort, Spot, examine, judge, show, wide,
 };
@@ -361,46 +363,97 @@ fn confirm(files: &[String]) {
 /// The number of the last common-sense rule.
 const RULES: u32 = 52;
 
-/// Says for each finding in `files`, played with the rules `SENSE` names, which further rule changes the bot's answer
-/// there and whether to the one found.
-fn mended(files: &[String]) {
-    let (_, records) = read(files);
-    let base: f64 = var("SENSE", 0.0);
-    let (mut found, mut changed, mut all) = (0, 0, 0);
-    for record in records.iter().filter(|record| record.proven()) {
-        let mut seated = brains(&record.mode, &record.level, record.seed);
-        let game = dealt(&record.mode, record.seed);
-        let Some(spot) = find(game, &mut seated, limits(), record.nth) else {
-            continue;
-        };
-        let decision = spot.engine.decision().unwrap().clone();
-        let better = record.better.as_ref().unwrap();
-        let answers = |sense: u32| {
-            let mut knobs = Knobs::TUNED;
-            knobs.sense = f64::from(sense);
-            let inner = brain(Level::Normal, record.seed, decision.player, false);
-            let answer = config::Knobbed { inner, knobs }.choose(&decision, Some(&spot.engine));
-            show::words(&spot.engine, &answer)
-        };
-        all += 1;
-        let first = answers(base as u32);
-        let by = (base as u32 + 1..=RULES).find(|sense| answers(*sense) != first);
-        let last = answers(RULES);
-        let word = if last == better.answer {
-            found += 1;
-            "plays what was found"
-        } else if last != better.chosen {
-            changed += 1;
-            "plays something else"
-        } else {
-            "plays the same"
-        };
-        println!(
-            "{word}, first changed by rule {by:?}: {}",
-            finding(record).unwrap()
-        );
-    }
-    println!("of {all} findings the rules mend {found} as found and answer {changed} otherwise");
+/// What Normal answers to the decision pending in `spot`'s table by the rules up to `sense`.
+fn by_rules(engine: &Engine, seed: u64, sense: u32) -> Answer {
+    let decision = engine.decision().unwrap().clone();
+    let mut knobs = Knobs::TUNED;
+    knobs.sense = f64::from(sense);
+    let inner = brain(Level::Normal, seed, decision.player, false);
+    config::Knobbed { inner, knobs }.choose(&decision, Some(engine))
+}
+
+/// Checks the finder with planted gaps: in games Normal plays without the common-sense rules it takes decisions the
+/// rules answer otherwise, compares the two answers directly, and asks whether the finder, which is told nothing of the
+/// rules, finds a better move where theirs is one.
+fn planted(mode: &str, games: u64, first: u64) {
+    let (next, started) = (AtomicU64::new(0), Instant::now());
+    let minutes: f64 = var("MINUTES", f64::INFINITY);
+    // Decisions the rules change; those where theirs wins more; those of them the finder finds, and by the same move.
+    let counts = Mutex::new([0; 5]);
+    let care = care();
+    std::thread::scope(|scope| {
+        for _ in 0..var("THREADS", 4) {
+            scope.spawn(|| {
+                while started.elapsed().as_secs_f64() < 60.0 * minutes {
+                    let seed = first + next.fetch_add(1, Ordering::SeqCst);
+                    if seed >= first + games {
+                        break;
+                    }
+                    let mut seated = ruleless(mode, seed);
+                    let otherwise = |engine: &Engine, _: &Decision, chosen: &Answer| {
+                        by_rules(engine, seed, RULES) != *chosen
+                    };
+                    let most = var("QUOTA", 6);
+                    let spots =
+                        picked(dealt(mode, seed), &mut seated, limits(), most, seed, otherwise);
+                    for spot in spots.unwrap_or_default() {
+                        let ruled = by_rules(&spot.engine, seed, RULES);
+                        let rule = (1..=RULES)
+                            .find(|sense| by_rules(&spot.engine, seed, *sense) == ruled)
+                            .unwrap_or(0);
+                        let seat = spot.engine.decision().unwrap().player;
+                        let direct = Care {
+                            looks: vec![96],
+                            rounds: Vec::new(),
+                            seconds: f64::INFINITY,
+                            ..care.clone()
+                        };
+                        let key = worlds_of(seed, spot.nth);
+                        let pair = [spot.chosen.clone(), ruled.clone()];
+                        let gain = judge(&spot.engine, seat, &pair, &direct, key ^ 0x9A17)
+                            .finalist
+                            .map_or_else(judge::Gain::default, |finalist| finalist.fresh);
+                        let seen = examine(&spot, &care, key).unwrap();
+                        let ruled = show::words(&spot.engine, &ruled);
+                        let better = seen.better.as_ref().filter(|b| b.finalist.fresh.proven());
+                        let same = better.is_some_and(|better| better.answer == ruled);
+                        let real = gain.proven();
+                        let mut counts = counts.lock().unwrap();
+                        counts[0] += 1;
+                        counts[1] += usize::from(real);
+                        counts[2] += usize::from(real && better.is_some());
+                        counts[3] += usize::from(real && same);
+                        counts[4] += usize::from(!real && better.is_some());
+                        println!(
+                            "{seed} {}: rule {rule}, {} instead of {}: {:+.0} ± {:.0}; the finder: {}",
+                            spot.nth,
+                            ruled,
+                            seen.chosen,
+                            100.0 * gain.mean(),
+                            196.0 * gain.error(),
+                            better.map_or("nothing", |better| better.answer.as_str())
+                        );
+                    }
+                }
+            });
+        }
+    });
+    let [all, real, found, same, others] = counts.into_inner().unwrap();
+    println!(
+        "{all} decisions the rules answer otherwise; theirs wins more in {real}, of which the finder finds a better move in {found}, {same} times theirs; in {others} of the others it finds one too"
+    );
+}
+
+/// Normal at every seat without the common-sense rules.
+fn ruleless(mode: &str, seed: u64) -> Vec<Box<dyn SeatBrain>> {
+    let mut knobs = Knobs::TUNED;
+    knobs.sense = 0.0;
+    (0..seats(mode))
+        .map(|at| {
+            let inner = brain(Level::Normal, seed, PlayerId::from_index(at), false);
+            Box::new(config::Knobbed { inner, knobs }) as Box<dyn SeatBrain>
+        })
+        .collect()
 }
 
 /// Prints the seconds and answers a game played on takes from decisions of the game of `seed`, by each policy.
@@ -456,13 +509,11 @@ fn main() {
     if args.first().is_some_and(|first| first == "confirm") {
         return confirm(&args[1..]);
     }
-    if args.first().is_some_and(|first| first == "mended") {
-        return mended(&args[1..]);
-    }
     let number = |at: usize, default: u64| args.get(at).map_or(default, |a| a.parse().unwrap());
     let (mode, level) = (args[0].as_str(), args[1].as_str());
     match args.get(2).map(String::as_str) {
         Some("show") => shown(mode, level, number(3, 1), number(4, 0) as usize),
+        Some("planted") => planted(mode, number(3, 10), number(4, 1)),
         Some("cost") => cost(mode, level, number(3, 1)),
         _ => run(mode, level, number(3, 10), number(4, 1), number(5, 4)),
     }

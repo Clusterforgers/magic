@@ -275,6 +275,55 @@ pub fn sample(
     })
 }
 
+/// Up to `most` decisions of the game [`sample`] plays that `wanted` takes, drawn from `seed`; it is asked at each
+/// with the answer the bot gave.
+pub fn picked(
+    setup: GameSetup,
+    brains: &mut [Box<dyn SeatBrain>],
+    limits: Limits,
+    most: usize,
+    seed: u64,
+    mut wanted: impl FnMut(&Engine, &Decision, &Answer) -> bool,
+) -> Option<Vec<Spot>> {
+    let mut rng = GameRng::substream(seed, 0x91C4);
+    let (mut spots, mut met, mut nth) = (Vec::new(), 0, 0);
+    play(setup, brains, limits, |engine, decision, chosen, tried| {
+        let at = nth;
+        nth += 1;
+        let Some(sort) = Sort::of(engine, decision) else {
+            return true;
+        };
+        if engine.state().zone(Zone::Battlefield).len() > CROWDED
+            || !wanted(engine, decision, chosen)
+        {
+            return true;
+        }
+        met += 1;
+        let place = if spots.len() < most {
+            spots.len()
+        } else {
+            rng.index(met)
+        };
+        if place < most {
+            spots.truncate(most);
+            let spot = Spot {
+                engine: engine.clone(),
+                chosen: chosen.clone(),
+                tried: tried.to_vec(),
+                nth: at,
+                sort,
+                weight: 1.0,
+            };
+            match spots.get_mut(place) {
+                Some(held) => *held = spot,
+                None => spots.push(spot),
+            }
+        }
+        true
+    })?;
+    Some(spots)
+}
+
 /// The decision number `nth` of the game [`sample`] plays with the same brains and limits.
 pub fn find(
     setup: GameSetup,

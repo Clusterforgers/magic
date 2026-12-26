@@ -22,18 +22,24 @@ use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::windows::{Windows, asked};
 use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::cards::{
-    forest, free_creature, island, keyworded, keyworded_creature, mountain, plains,
+    creature, forest, free_creature, island, keyworded, keyworded_creature, mountain, plains,
 };
 use mtg_testkit::corpus::card;
 use mtg_testkit::overlooked::show::words;
 use mtg_testkit::overlooked::wide::attack_of;
-use mtg_testkit::{Scenario, ready, with_counters};
+use mtg_testkit::{Scenario, ready, sick, with_counters};
 
-/// A position: its name, the table, and whether an answer of seat 0 is the better move.
+/// A position: its name, the table, and whether an answer of seat 0 is the better move; a win
+/// this turn always is.
 struct Position {
     name: &'static str,
     table: Engine,
     better: fn(&Engine, &Answer) -> bool,
+}
+
+/// For the positions where the better play is to win before the turn is over: no single answer tells.
+fn wins(_: &Engine, _: &Answer) -> bool {
+    false
 }
 
 /// The answers after which seat 0 has had its chance.
@@ -50,7 +56,7 @@ fn plays(position: &Position, level: Level) -> bool {
         let Some(decision) = table.decision().cloned() else {
             break;
         };
-        if table.state().turn().number() != turn {
+        if table.state().turn().number() != turn && table.result().is_none() {
             break;
         }
         let answer = if asked(table.state(), &decision, Windows::Live) {
@@ -66,7 +72,7 @@ fn plays(position: &Position, level: Level) -> bool {
         }
         apply_answer(&mut table, &decision, answer).unwrap();
     }
-    false
+    !table.state().is_alive(PlayerId(1))
 }
 
 /// A legendary creature for {1}, with haste.
@@ -218,6 +224,93 @@ fn bolts(bolts: usize, life: i32) -> Engine {
         .unwrap()
 }
 
+/// Seat 0's 3/3 is blocked by a 2/4 and a new 2/1 of its own stands by; it holds a Giant Growth.
+fn blocked_attacker() -> Engine {
+    let mut table = Scenario::new(2)
+        .at(5, 0, Step::DeclareAttackers)
+        .library(0, vec![plains(); 30])
+        .library(1, vec![plains(); 30])
+        .hand(0, vec![card("Giant Growth").unwrap()])
+        .battlefield(
+            0,
+            vec![
+                ready(forest()),
+                ready(free_creature("Fighter", 3, 3)),
+                sick(free_creature("Bystander", 2, 1)),
+            ],
+        )
+        .battlefield(1, vec![ready(free_creature("Spider", 2, 4))])
+        .build()
+        .unwrap();
+    while let Some(decision) = table.decision().cloned() {
+        let answer = match &decision.kind {
+            DecisionKind::DeclareAttackers(options) => {
+                let sent = options.attackers.iter();
+                Answer::DeclareAttackers(sent.map(|o| (o.object, o.defenders[0])).collect())
+            }
+            DecisionKind::DeclareBlockers(options) => {
+                let sent = options.blockers.iter();
+                Answer::DeclareBlockers(sent.map(|o| (o.object, o.can_block[0])).collect())
+            }
+            _ if table.state().turn().step() == Step::DeclareBlockers => break,
+            _ => Answer::Priority(PriorityAction::Pass),
+        };
+        table.apply(answer).unwrap();
+    }
+    table
+}
+
+/// Seat 0 kills with three 2/2s and a Lightning Bolt; seat 1 has 5 life and one creature to block with.
+fn bolt_and_attack() -> Engine {
+    Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .library(0, vec![plains(); 30])
+        .library(1, vec![plains(); 30])
+        .hand(0, vec![card("Lightning Bolt").unwrap()])
+        .battlefield(
+            0,
+            vec![
+                ready(mountain()),
+                ready(free_creature("A", 2, 2)),
+                ready(free_creature("B", 2, 2)),
+                ready(free_creature("C", 2, 2)),
+            ],
+        )
+        .battlefield(1, vec![ready(free_creature("Foe", 3, 3))])
+        .life(1, 5)
+        .build()
+        .unwrap()
+}
+
+/// Seat 0 has three lands, a creature and a Counterspell on an empty table.
+fn empty_table() -> Engine {
+    Scenario::new(2)
+        .at(5, 0, Step::Main1)
+        .library(0, vec![plains(); 30])
+        .library(1, vec![plains(); 30])
+        .hand(
+            0,
+            vec![
+                card("Counterspell").unwrap(),
+                creature("Sailor", 2, &[], 2, 2),
+            ],
+        )
+        .hand(1, vec![plains(); 5])
+        .battlefield(0, vec![ready(island()); 3])
+        .battlefield(1, vec![ready(island()); 3])
+        .build()
+        .unwrap()
+}
+
+/// Whether the answer aims at a permanent called `name`.
+fn aims_at(table: &Engine, answer: &Answer, name: &str) -> bool {
+    let named = |at: &Target| {
+        matches!(at, Target::Object(object)
+            if table.state().object(object.id).is_some_and(|o| o.card().name == name))
+    };
+    matches!(answer, Answer::ChooseTargets(TargetChoice::Targets(at)) if at.iter().any(named))
+}
+
 /// Seat 0 at 9 life holds one removal spell; seat 1 has a wall that never attacks and a flyer that does.
 fn wall_and_flyer() -> Engine {
     Scenario::new(2)
@@ -242,10 +335,6 @@ fn main() {
     let blocks =
         |_: &Engine, answer: &Answer| matches!(answer, Answer::DeclareBlockers(b) if !b.is_empty());
     let attacks = |_: &Engine, answer: &Answer| !attack_of(answer).is_empty();
-    let burns = |_: &Engine, answer: &Answer| {
-        matches!(answer, Answer::ChooseTargets(TargetChoice::Targets(at))
-            if at.contains(&Target::Player(PlayerId(1))))
-    };
     let positions = [
         Position {
             name: "blocks a 5/5 commander whose damage becomes lethal, at 40 life",
@@ -279,25 +368,39 @@ fn main() {
         Position {
             name: "(control) one Lightning Bolt at 3 life opposite",
             table: bolts(1, 3),
-            better: burns,
+            better: wins,
         },
         Position {
             name: "two Lightning Bolts at 5 life opposite, 6 lands",
             table: bolts(2, 5),
-            better: burns,
+            better: wins,
         },
         Position {
             name: "three Lightning Bolts at 9 life opposite, 6 lands",
             table: bolts(3, 9),
-            better: burns,
+            better: wins,
         },
         Position {
             name: "removal hits the 1/2 flyer, not the 0/5 wall with defender",
             table: wall_and_flyer(),
+            better: |table, answer| aims_at(table, answer, "Flyer"),
+        },
+        Position {
+            name: "Giant Growth in combat goes on the blocked 3/3, not on the creature standing by",
+            table: blocked_attacker(),
+            better: |table, answer| aims_at(table, answer, "Fighter"),
+        },
+        Position {
+            name: "three 2/2s and a Lightning Bolt at 5 life opposite, one blocker",
+            table: bolt_and_attack(),
+            better: wins,
+        },
+        Position {
+            name: "casts its only creature on an empty table, though a Counterspell then stays without mana",
+            table: empty_table(),
             better: |table, answer| {
-                matches!(answer, Answer::ChooseTargets(TargetChoice::Targets(at))
-                    if at.iter().any(|at| matches!(at, Target::Object(object)
-                        if table.state().object(object.id).is_some_and(|o| o.card().name == "Flyer"))))
+                matches!(answer, Answer::Priority(PriorityAction::CastSpell(id))
+                    if table.state().object(*id).is_some_and(|o| o.card().name == "Sailor"))
             },
         },
         Position {
