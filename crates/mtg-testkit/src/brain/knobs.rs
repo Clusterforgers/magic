@@ -180,6 +180,8 @@ pub enum Rule {
     Regrowth = 83,
     /// An ability or instant for this turn alone is judged by the attack it makes, as a sorcery is.
     Openers = 84,
+    /// Who may block whom is asked of the rules (protection, menace, "can't be blocked"), not read off flying alone.
+    Evasion = 85,
 }
 
 /// Whether the current thread plays by `rule`.

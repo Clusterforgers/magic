@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
-use mtg_engine::combat::{AttackTarget, defending_player};
+use mtg_engine::combat::{AttackTarget, blockers_needed, defending_player, pair_may_block};
 use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
@@ -201,7 +201,12 @@ pub fn sure_damage(
         .iter()
         .map(|attacker| {
             (0..blockers.len())
-                .filter(|at| attacker.blockable_by(blockers[*at]))
+                .filter(|at| {
+                    let wall = blockers[*at];
+                    attacker.blockable_by(wall)
+                        && (!follows(Rule::Evasion)
+                            || pair_may_block(seen.state(), attacker.id, wall.id))
+                })
                 .collect()
         })
         .collect();
@@ -459,10 +464,30 @@ fn blocks_for(seen: &Seen<'_>, target: Option<PlayerId>, body: &Body) -> bool {
 /// Whether `attacker` deals damage and no creature that blocks for `target` makes its attack a loss.
 fn unpunished(seen: &Seen<'_>, field: &[Body], attacker: &Body, target: Option<PlayerId>) -> bool {
     let worth = |body: &Body| worth_in_fight(seen, body, field);
-    attacker.power() > 0
-        && !field
-            .iter()
-            .any(|b| blocks_for(seen, target, b) && punishes(b, attacker, worth))
+    let mut walls = field.iter().filter(|b| blocks_for(seen, target, b));
+    if attacker.power() < 1 {
+        return false;
+    }
+    if !follows(Rule::Evasion) {
+        return !walls.any(|b| punishes(b, attacker, worth));
+    }
+    let may = |b: &Body| pair_may_block(seen.state(), attacker.id, b.id);
+    // Striking first, it kills a small blocker before that deals damage.
+    let first = |b: &Body| {
+        attacker.keys.first_strike
+            && !b.keys.first_strike
+            && !b.keys.double_strike
+            && kills(attacker, b)
+    };
+    let mut punished = field
+        .iter()
+        .filter(|b| blocks_for(seen, target, b))
+        .filter(|b| punishes(b, attacker, worth) && !first(b) && may(b));
+    if punished.next().is_none() {
+        return true;
+    }
+    let needs = blockers_needed(seen.state(), attacker.id);
+    needs > 1 && walls.filter(|b| may(b)).count() < needs
 }
 
 /// The attack read off the battlefield alone ([`open_attack`]), the fewest creatures that take out an opposing
