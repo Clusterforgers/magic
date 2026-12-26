@@ -104,10 +104,9 @@ describe('an ability that triggered several times', () => {
     ])
   })
 
-  it('counts on across the quiet lines between, but not across another ability', () => {
+  it('counts on across the ability that goes on the stack between, but not across another ability', () => {
     expect(fold([triggered, onStack, triggered, other, triggered])).toEqual([
       'An ability of Soul Warden triggers 2 times',
-      'An ability of Soul Warden goes on the stack',
       'An ability of Oreskos Explorer triggers',
       'An ability of Soul Warden triggers',
     ])

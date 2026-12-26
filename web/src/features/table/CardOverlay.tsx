@@ -86,6 +86,7 @@ const MARK =
 const TONE: Record<ChipTone, string> = {
   plain: 'bg-foreground text-background',
   danger: 'bg-destructive text-background',
+  quiet: 'bg-background/80 text-foreground ring-1 ring-foreground/50 ring-inset',
 }
 
 const COUNTER_TONE: Record<CounterChip['tone'], string> = {
@@ -132,10 +133,10 @@ export function Overlay({
   const badge = statBadge(object, printed, statCounterOf(object))
   const manual = object.manual ?? []
   const granted = object.granted ?? []
-  const chips = statusChips(object, role)
+  const chips = statusChips(object, role, links?.news)
   const damage = chips.find((chip) => chip.kind === 'damage')
   const sick = chips.some((chip) => chip.kind === 'sick')
-  const head = chips.filter((chip) => chip.kind === 'role' || chip.kind === 'identity')
+  const head = chips.filter((chip) => ['role', 'identity', 'news'].includes(chip.kind))
   const kinds = counterChips(object)
   const host = links?.host
   const carried = links?.attaches ?? []

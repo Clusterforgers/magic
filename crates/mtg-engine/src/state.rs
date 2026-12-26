@@ -106,6 +106,9 @@ pub(crate) struct Possible {
     pub(crate) linked_exile: bool,
     /// Two creatures have been paired (soulbond), so the pairs are watched.
     pub(crate) pairs: bool,
+    /// Some card asks for the counters put this turn on what it names ("each creature you put a counter on this turn"), so
+    /// the turn's log keeps them with the permanent as it was.
+    pub(crate) counter_log: bool,
     /// Some card has space sculptor, so the sectors are watched (`p170a_sectors`).
     pub(crate) sectors: bool,
 }

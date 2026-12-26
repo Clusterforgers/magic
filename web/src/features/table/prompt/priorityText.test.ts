@@ -1,7 +1,7 @@
-/** Goal: the Priority prompt tells the player in plain words what they may do (play a land, cast a spell, use an ability, unlock a door, pass), names tapping for mana only where it is all there is to do, says when they are responding to a spell on the stack in a sentence two lines of the narrow dock hold, and groups mana abilities by permanent. */
+/** Goal: the Priority prompt tells the player in plain words what they may do (play a land, cast a spell, use an ability, unlock a door, pass), names tapping for mana only where it is all there is to do, says at what moment of another player's turn they are asked and when they are responding to a spell on the stack in a sentence two lines of the narrow dock hold, and groups mana abilities by permanent. */
 import { describe, expect, it } from 'vitest'
-import type { ManaOption, PriorityOptions } from '@/protocol/generated'
-import { byHandText, manaByPermanent, priorityText } from './priorityText'
+import type { AttackTarget, ManaOption, PriorityOptions, StateView } from '@/protocol/generated'
+import { byHandText, manaByPermanent, momentLead, priorityLead, priorityText } from './priorityText'
 import type { StackTop } from './priorityText'
 
 const NAMES = ['Ana', 'Bo', 'Cy']
@@ -99,6 +99,52 @@ describe('priorityText', () => {
       expect(priorityText(given, top, 0, name, null)).toBe(priorityText(given, top, 0, name))
     },
   )
+})
+
+describe('the moment a seat is asked at', () => {
+  const at = (step: string, active: number, attacked: AttackTarget[], teams?: object): StateView =>
+    ({
+      turn: { step, active },
+      combat: { attackers: attacked.map((target, object) => ({ object, target })) },
+      house_rules: teams === undefined ? undefined : { teams },
+    }) as never
+  const walker = { 50: { id: 50, controller: 1 } } as never
+  const [you, bo, cy] = [{ Player: 0 }, { Player: 1 }, { Player: 2 }]
+  const giants = { mode: 'two_headed_giant', seats: [0, 1, 0, 1] }
+
+  it.each<[string, StateView | null, string]>([
+    ['no table', null, ''],
+    ['your main phase', at('Main1', 0, []), ''],
+    ["another's main phase", at('Main1', 2, []), ''],
+    ['an attack at you', at('DeclareAttackers', 2, [you, you]), 'Cy attacks you: '],
+    ['an attack at another', at('DeclareAttackers', 2, [bo]), 'Cy attacks Bo: '],
+    ['an attack at both, you first', at('DeclareAttackers', 2, [bo, you]), 'Cy attacks you and Bo: '],
+    ['an attack at three', at('DeclareAttackers', 3, [cy, bo, you]), 'Seat 3 attacks you, Bo and Cy: '],
+    [
+      'an attack at all of six',
+      at(
+        'DeclareAttackers',
+        5,
+        [0, 1, 2, 3].map((Player) => ({ Player })),
+      ),
+      'Seat 5 attacks you and 3 others: ',
+    ],
+    ['a planeswalker of another', at('DeclareAttackers', 2, [{ Planeswalker: 50 }]), 'Cy attacks Bo: '],
+    ['no attack', at('DeclareAttackers', 2, []), ''],
+    ['your own attack', at('DeclareAttackers', 0, [bo]), ''],
+    ['the attack of your Two-Headed Giant team', at('DeclareAttackers', 2, [bo], giants), ''],
+    ['blocks that are declared', at('DeclareBlockers', 2, [bo]), 'Before damage: '],
+    ['blocks in your own combat', at('DeclareBlockers', 0, [bo]), 'Before damage: '],
+    ["the end of another's turn", at('End', 2, []), "End of Cy's turn: "],
+    ['the end of your turn', at('End', 0, []), ''],
+  ])('leads the sentence at %s', (_what, view, expected) => {
+    const lead = momentLead(view, walker, 0, name)
+    expect(lead).toBe(expected)
+    const said = priorityText(options({ castable: [2] }), null, 0, name, null, lead)
+    expect(said).toBe(lead === '' ? 'Cast a spell, or go on.' : `${lead}cast a spell, or go on.`)
+    // What is on the stack is the nearer reason.
+    expect(priorityLead(growth, 0, name, lead)).toBe("Responding to Bo's Giant Growth: ")
+  })
 })
 
 describe('manaByPermanent', () => {

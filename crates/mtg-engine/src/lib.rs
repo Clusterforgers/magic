@@ -27,6 +27,7 @@ mod commanders;
 pub mod cost_colors;
 mod costly_mana;
 mod damage;
+pub mod draw_answers;
 #[cfg(test)]
 mod e14a_spend_facts;
 mod encoded;
@@ -73,6 +74,7 @@ mod mana_sole;
 #[cfg(test)]
 mod mana_sources_tests;
 mod mana_takes;
+pub mod mana_tally;
 mod mp1_given_costs;
 mod mp1_ways_anywhere;
 mod mp3_entering_counters;

@@ -584,7 +584,7 @@ pub fn piled_on_top(
     let mut order: Vec<usize> = (0..options.triggers.len()).collect();
     order.sort_by_cached_key(piled);
     let most = order.last().map_or(0, piled);
-    (most >= AGAIN).then(|| Answer::OrderTriggers(TriggersChoice(order)))
+    (most >= AGAIN).then_some(Answer::OrderTriggers(TriggersChoice(order)))
 }
 
 /// Whether `player` wants more of the tokens `round` made for it ([`wanted`]); `None` when it made none.

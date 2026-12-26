@@ -57,6 +57,35 @@ describe('whyLine', () => {
       'Needs {1}{G}: you have 2 mana available. Nothing you have makes {G}.',
     ],
     [
+      'too little of a colour',
+      cast('Avenger of Zendikar'),
+      'Mana',
+      {
+        Mana: {
+          cost: [
+            { Generic: 1 },
+            { Colored: 'Green' },
+            { Colored: 'Green' },
+            { Colored: 'Blue' },
+            { Colored: 'Blue' },
+          ],
+          at_hand: 11,
+          short: [
+            { kind: 'Green', at_hand: 1 },
+            { kind: 'Blue', at_hand: 1 },
+          ],
+        },
+      },
+      'Needs {1}{G}{G}{U}{U}: you have 11 mana available, only 1 of it {G} and 1 of it {U}.',
+    ],
+    [
+      'colours that do for one part or the other',
+      cast('Grizzly Bears'),
+      'Mana',
+      { Mana: { cost: [{ Colored: 'Blue' }, { Colored: 'Green' }], at_hand: 2 } },
+      'Needs {U}{G}: you have 2 mana available, but not in the colors it asks for.',
+    ],
+    [
       'a commander with its tax',
       cast('Kenrith'),
       'Mana',

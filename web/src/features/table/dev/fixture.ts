@@ -20,6 +20,7 @@ import type {
 import { COMMANDERS, CREATURES, INSTANTS, LANDS, OTHERS, PARTNERS, PLANESWALKER } from './cards'
 import type { NonEmpty, Template } from './cards'
 import { buildLog } from './fixtureLog'
+import { withManaNow } from './devManaNow'
 
 /** The tokens the viewer's cards make, for the Tokens row of the Commands panel. */
 const DEV_TOKENS: TokenOfferView[] = [
@@ -144,6 +145,27 @@ function commanderDamage(
   return damage.length === 0 ? {} : { commander_damage: damage }
 }
 
+/** Has `land` make one more mana of its kind by a Wild Growth. */
+function doubled(land: ObjectView): void {
+  land.activated = land.abilities.flatMap((ability) =>
+    'Mana' in ability
+      ? [
+          {
+            cost: '{T}',
+            effect: 'Add mana.',
+            mana: true,
+            ways: [
+              {
+                mana: [ability.Mana.produces, ability.Mana.produces],
+                by: [{ name: 'Wild Growth', more: 1 }],
+              },
+            ],
+          },
+        ]
+      : [],
+  )
+}
+
 /** Builds a table of `seats` seats; the same options always give the same table. */
 export function buildFixture(options: FixtureOptions): Fixture {
   const seats = Math.max(2, Math.floor(options.seats))
@@ -196,6 +218,8 @@ export function buildFixture(options: FixtureOptions): Fixture {
     for (let i = 0; i < landCount; i += 1) {
       const land = add(pick(LANDS, i + seat), seat, 'Battlefield')
       if (i % 3 === 0 && land.permanent !== null) land.permanent.tapped = true
+      // A duel shows lands that make more than one mana, whose mark the others never wear.
+      if (duel && i % 3 === 2) doubled(land)
       mine.lands.push(land.id)
     }
     for (let i = 0; i < creatureCount; i += 1) {
@@ -346,7 +370,7 @@ export function buildFixture(options: FixtureOptions): Fixture {
     first_player: 0,
     turn: { number: 5, round: Math.ceil(5 / seats), active, step: 'DeclareBlockers', lands_played: 1 },
     priority: { holder: viewer, passed: [active] },
-    players,
+    players: withManaNow(players, objects),
     battlefield: zoneView(battlefield),
     stack: zoneView(stack),
     exile: zoneView(exile),

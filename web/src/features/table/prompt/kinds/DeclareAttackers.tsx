@@ -500,10 +500,13 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           : missing.length > 0
             ? `${missingCreatures.map((object) => object?.name ?? 'A creature').join(', ')} must attack if able.`
             : declared.length > 0
-              ? `${attackSummary(
-                  declared.map((entry) => entry.target),
-                  names,
-                )}.${several && heldTarget !== undefined ? ` Choose what ${held.length > 1 ? `these ${held.length} attack` : `${heldCreature?.name ?? 'it'} attacks`}.` : ''}`
+              ? // The arrows and the seats count the attack already, so a creature just pressed is asked about alone.
+                several && heldTarget !== undefined
+                ? `${held.length > 1 ? `These ${held.length} attack` : `${heldCreature?.name ?? 'It'} attacks`} ${names.short(heldTarget)}. Press a player to switch.`
+                : `${attackSummary(
+                    declared.map((entry) => entry.target),
+                    names,
+                  )}.`
               : several && aim !== undefined
                 ? `Press creatures to attack ${names.short(aim)}. Press a player to switch.`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
@@ -517,10 +520,13 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       compact
       text={`${partyWords(options.party, seatName)}${text}`}
       meter={
-        <ForecastTotal
-          forecast={declared.length === 0 ? null : preview}
-          checking={previewStatus === 'checking'}
-        />
+        // Among several to attack each seat says what it would take; a sum over them says nothing, and takes a line.
+        several && home === 'dock' ? null : (
+          <ForecastTotal
+            forecast={declared.length === 0 ? null : preview}
+            checking={previewStatus === 'checking'}
+          />
+        )
       }
     >
       {options.most === undefined ? null : (

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { AbilityRef, ManaOption, ManaType, ObjectId } from '@/protocol/generated'
+import { SymbolText } from '../../SymbolText'
 import { abilityKey, abilityLine, keywordDoing, spoken } from '../activations'
 import { LIFE_PER_SYMBOL, manaWords } from '../../manaSymbols'
 import { SideContext } from '../../sideContext'
@@ -11,7 +12,15 @@ import { markCards, useCardMarks } from '../marks'
 import { useOwnCardIds } from '../ownCards'
 import { PayColumn, PayMeter } from '../PayColumn'
 import { paySlots } from '../paySlots'
-import { askedText, LAST_LIFE_ASKED, payText, proposalNote, spendWords } from '../payText'
+import {
+  askedText,
+  costReasons,
+  LAST_LIFE_ASKED,
+  leftOverWords,
+  payText,
+  proposalNote,
+  spendWords,
+} from '../payText'
 import {
   allowed,
   completable,
@@ -20,6 +29,7 @@ import {
   fittingOptions,
   fromPayment,
   lifeChoices,
+  leftOver,
   lifeOf,
   MANA_TYPES,
   optionKey,
@@ -101,6 +111,8 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
     useShallow((state) => named.map((id) => state.objectsById[id]?.types.includes('Creature') === true)),
   )
   const isCreature = (id: ObjectId): boolean => creatures[named.indexOf(id)] === true
+  // An ability's payment is not what the rules on its source's own cost are about.
+  const why = usePlay((state) => (options.ability === undefined ? costReasons(state.objectsById[spell]) : ''))
   const spellZone = usePlay((state) => state.objectsById[spell]?.zone)
   // What the payment is for, named in the band: the keyword of the ability activated ("Plainscycling"), or a cast.
   const activating = options.ability
@@ -374,6 +386,8 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   }, [chooser, openSheet])
 
   const hasLife = lifeSwitches.length > 0
+  // What a source gives beyond the cost stays in the pool: said before the Confirm that taps it.
+  const left = covered ? leftOverWords(leftOver(cost, spends, life)) : ''
   const text = payText({
     spell: nameOf(spell),
     ability: isAbility ? (keyword ?? 'an ability') : undefined,
@@ -386,7 +400,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
     cancel: options.can_cancel,
     attack: options.attack === true,
     block: options.block === true,
-    note,
+    note: [note, left].filter((part) => part !== '').join(' '),
     life: hasLife ? { paid: paidLife, after: options.life - paidLife, may: lifeCanPay } : undefined,
   })
   const nothingChosen = spends.length === 0 && life.length === 0
@@ -424,17 +438,24 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
           )
         })
       : null
+  // The dock draws no column either to say why the cost is another and what stays in the pool: the meter's line does.
+  const aside = home === 'dock' ? [left, why].filter((part) => part !== '').join(' ') : ''
   return (
     <PromptLayout
       text={text}
       quiet
       doing={doing}
       meter={
-        dockActivate === null ? (
+        dockActivate === null && aside === '' ? (
           <PayMeter slots={slots} />
         ) : (
           <>
             <PayMeter slots={slots} />
+            {aside === '' ? null : (
+              <span data-slot="pay-aside" title={spoken(aside)} className="min-w-0 flex-1 truncate text-xs">
+                <SymbolText text={aside} />
+              </span>
+            )}
             {dockActivate}
           </>
         )
@@ -447,6 +468,8 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
           spends={spends}
           covered={covered}
           note={note}
+          left={left}
+          why={why}
           nameOf={nameOf}
           sources={byPermanent}
           fitting={(id) => instead.get(id) ?? fitting(id)}

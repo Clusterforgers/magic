@@ -169,7 +169,7 @@ describe('a creature, then a defender', () => {
     const t = render(s, [{ object: a, defenders: s.defenders }], 4)
     await t.user.click(t.card(a))
     expect(t.card(a)).toHaveAttribute('data-cue', 'active')
-    expect(t.text()).toMatch(/Choose what .+ attacks\.$/)
+    expect(t.text()).toMatch(/^.+ attacks Bo\. Press a player to switch\.$/)
     await s.click(t)
     expect(t.card(a)).not.toHaveAttribute('data-cue')
     expect(t.text()).toBe('1 attacker at Dee.')

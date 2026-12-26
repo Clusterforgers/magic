@@ -55,26 +55,34 @@ function AbilityText({ ability }: { ability: BossAbility }) {
   )
 }
 
+/** Whether the chip says its summary too: the fight's modifier, once its rules are read. */
+const saysRule = (ability: BossAbility): boolean => ability.kind === 'modifier' && ability.summary !== ''
+
 /**
  * One ability as a chip: its kind's icon and name, its summary for a screen reader; hover or focus shows its card in
- * the card preview and a press pins it there, as a card of the table does.
+ * the card preview and a press pins it there, as a card of the table does. The fight's modifier changes what every card
+ * at the table does, so its chip says the summary in view; on a phone the others (`terse`) give it their names' room.
  */
 function AbilityChip({
   ability,
   all,
   owner,
   hidden,
+  terse,
 }: {
   ability: BossAbility
   all: readonly BossAbility[]
   owner: string
   hidden: boolean
+  /** On a phone the chip is its icon alone, beside a rule that is written out. */
+  terse: boolean
 }) {
   const Icon = ICONS[ability.kind]
   const tone = CHIP[ability.kind]
   // Its rule is what keeps the card the viewer just pressed from being played.
   const blocking = useIsBlockerNamed(ability.name)
   const handlers = useCustomPreview(ability, all, owner)
+  const arena = saysRule(ability)
   return (
     <button
       type="button"
@@ -86,12 +94,26 @@ function AbilityChip({
       className={cn(
         'flex h-7 max-w-48 min-w-0 items-center gap-1 rounded-full border px-2 text-left text-xs font-semibold transition-colors outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring',
         tone.chip,
+        terse && !arena && 'max-sm:w-8 max-sm:justify-center max-sm:px-0',
+        arena && 'h-8 max-w-full rounded-2xl font-normal sm:h-7',
         blocking ? 'border-primary bg-primary/15 ring-2 ring-primary' : null,
       )}
     >
       <Icon aria-hidden="true" className={cn('size-3.5 shrink-0', tone.icon)} />
-      <span className="truncate">{ability.name}</span>
-      {ability.summary === '' ? null : <span className="sr-only"> {ability.summary}</span>}
+      {arena ? (
+        <span
+          data-slot="boss-arena-rule"
+          className="line-clamp-2 min-w-0 leading-[0.9375rem] sm:line-clamp-1"
+        >
+          <span className="font-semibold">{ability.name}</span>{' '}
+          <span className="text-muted-foreground">{ability.summary}</span>
+        </span>
+      ) : (
+        <>
+          <span className={cn('truncate', terse && 'max-sm:sr-only')}>{ability.name}</span>
+          {ability.summary === '' ? null : <span className="sr-only"> {ability.summary}</span>}
+        </>
+      )}
     </button>
   )
 }
@@ -107,8 +129,9 @@ function useWrapped(ref: RefObject<HTMLElement | null>, count: number): number {
     if (box === null) return
     const measure = (): void => {
       const items = Array.from(box.children) as HTMLElement[]
-      const top = items[0]?.offsetTop ?? 0
-      setWrapped(items.filter((item) => item.offsetTop > top).length)
+      // Chips of a line are centred in it, so a lower one of the first line starts under the top of a higher one.
+      const foot = (items[0]?.offsetTop ?? 0) + (items[0]?.offsetHeight ?? 0)
+      setWrapped(items.filter((item) => item.offsetTop >= foot && item.offsetTop > 0).length)
     }
     measure()
     if (typeof ResizeObserver !== 'function') return
@@ -208,21 +231,26 @@ export function BossAbilitiesBar({ seat }: { seat: PlayerId }) {
   const hidden = useWrapped(list, abilities.length)
   if (all.length === 0) return null
   const shown = abilities.length - hidden
+  const terse = abilities.some(saysRule)
   return (
     <div data-slot="boss-abilities" className="flex h-8 min-w-0 shrink-0 items-center gap-1.5 px-1">
       <ul
         ref={list}
         aria-label={`${name}'s abilities`}
-        className="flex h-7 min-w-0 flex-1 flex-wrap items-center gap-1.5 overflow-hidden"
+        className="flex h-7 min-w-0 flex-1 flex-wrap items-center gap-1.5 overflow-hidden max-sm:h-8"
       >
         {abilities.map((ability, at) => (
           <li
             key={ability.key}
-            className="flex h-7 min-w-0"
+            // The rule of the fight takes the room the others leave, and never more than its words need.
+            className={cn(
+              'flex min-w-0',
+              saysRule(ability) ? 'h-7 max-w-fit grow basis-48 max-sm:h-8 max-sm:basis-60' : 'h-7',
+            )}
             data-clipped={at >= shown || undefined}
             aria-hidden={at >= shown || undefined}
           >
-            <AbilityChip ability={ability} all={all} owner={name} hidden={at >= shown} />
+            <AbilityChip ability={ability} all={all} owner={name} hidden={at >= shown} terse={terse} />
           </li>
         ))}
       </ul>

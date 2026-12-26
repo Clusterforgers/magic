@@ -14,7 +14,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 use mtg_engine::PresetPermanent;
 use mtg_engine::decision::{
-    Answer, DecisionKind, PriorityAction, PriorityOptions, TargetZone, Unplayable, Why,
+    Answer, DecisionKind, PriorityAction, PriorityOptions, ShortMana, TargetZone, Unplayable, Why,
 };
 use mtg_engine::effects::Duration;
 use mtg_engine::error::{EngineError, IllegalAnswer};
@@ -211,8 +211,9 @@ fn an_ability_that_waits_for_counters_says_how_many(
 #[case::a_reanimation_with_an_empty_graveyard(Step::Main1, || vec![targeting("Raise", vec![Pred::Type(CardType::Creature), Pred::In(ZoneKind::Graveyard), Pred::OwnedBy(Ref::You)])], no_permanents, "Raise", Unplayable::Targets, Some(target("a creature card in your graveyard", TargetZone::Graveyard)))]
 #[case::a_creature_in_upkeep(Step::Upkeep, || vec![card("Grizzly Bears")], || vec![ready(forest()), ready(forest())], "Grizzly Bears", Unplayable::Timing, Some(Why::SorcerySpeed))]
 #[case::a_land_in_upkeep(Step::Upkeep, || vec![forest()], no_permanents, "Forest", Unplayable::Timing, Some(Why::SorcerySpeed))]
-#[case::one_mana_short(Step::Main1, || vec![card("Grizzly Bears")], || vec![ready(forest())], "Grizzly Bears", Unplayable::Mana, Some(Why::Mana { cost: cost(1, &[Color::Green]), at_hand: 1, missing: Vec::new(), tax: 0 }))]
-#[case::the_wrong_colour(Step::Main1, || vec![card("Grizzly Bears")], || vec![ready(island()), ready(island())], "Grizzly Bears", Unplayable::Mana, Some(Why::Mana { cost: cost(1, &[Color::Green]), at_hand: 2, missing: vec![ManaType::Green], tax: 0 }))]
+#[case::one_mana_short(Step::Main1, || vec![card("Grizzly Bears")], || vec![ready(forest())], "Grizzly Bears", Unplayable::Mana, Some(Why::Mana { cost: cost(1, &[Color::Green]), at_hand: 1, missing: Vec::new(), short: Vec::new(), tax: 0 }))]
+#[case::the_wrong_colour(Step::Main1, || vec![card("Grizzly Bears")], || vec![ready(island()), ready(island())], "Grizzly Bears", Unplayable::Mana, Some(Why::Mana { cost: cost(1, &[Color::Green]), at_hand: 2, missing: vec![ManaType::Green], short: Vec::new(), tax: 0 }))]
+#[case::too_little_of_a_colour(Step::Main1, || vec![card("Timeless Witness")], || [ready(forest())].into_iter().chain((0..6).map(|_| ready(island()))).collect(), "Timeless Witness", Unplayable::Mana, Some(Why::Mana { cost: cost(2, &[Color::Green, Color::Green]), at_hand: 7, missing: Vec::new(), short: vec![ShortMana { kind: ManaType::Green, at_hand: 1 }], tax: 0 }))]
 #[case::nothing_to_sacrifice(Step::Main1, || vec![card("Altar's Reap")], || vec![ready(swamp()), ready(swamp())], "Altar's Reap", Unplayable::Cost, Some(Why::OtherCost))]
 #[case::cast_only_in_combat(Step::Main1, || vec![combat_trick()], no_permanents, "Combat Trick", Unplayable::Restricted, Some(Why::OwnCondition))]
 fn a_card_says_why_in_detail(
@@ -353,9 +354,9 @@ fn split_second_names_the_spell_for_cards_and_abilities(#[values(2, 3, 4)] playe
 #[case::already_tapped(|| vec![tapped(tapper())], "Tapper", Step::Main1, Unplayable::Cost, Some(Why::Tapped))]
 #[case::sorcery_speed(|| vec![ready(engine_with("Slow", vec![CostItem::Tap], Timing::Sorcery, None, None))], "Slow", Step::Upkeep, Unplayable::Timing, Some(Why::SorcerySpeed))]
 #[case::no_spell_to_target(|| vec![ready(engine_with("Redirector", vec![CostItem::Tap], Timing::Instant, None, Some(Targetable::Object(Selector(vec![Pred::Spell])))))], "Redirector", Step::Main1, Unplayable::Targets, Some(target("a spell on the stack", TargetZone::Stack)))]
-#[case::too_little_mana(|| vec![ready(engine_with("Pricey", vec![CostItem::Mana("{3}{R}".parse().unwrap())], Timing::Instant, None, None)), ready(mountain())], "Pricey", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(3, &[Color::Red]), at_hand: 1, missing: Vec::new(), tax: 0 }))]
-#[case::an_x_the_text_defines(|| vec![with_counters(ready(card("Voodoo Doll")), CounterKind::Other("pin".into()), 1), ready(mountain())], "Voodoo Doll", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(2, &[]), at_hand: 1, missing: Vec::new(), tax: 0 }))]
-#[case::an_x_the_text_defines_with_no_mana(|| vec![with_counters(ready(card("Voodoo Doll")), CounterKind::Other("pin".into()), 3)], "Voodoo Doll", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(6, &[]), at_hand: 0, missing: Vec::new(), tax: 0 }))]
+#[case::too_little_mana(|| vec![ready(engine_with("Pricey", vec![CostItem::Mana("{3}{R}".parse().unwrap())], Timing::Instant, None, None)), ready(mountain())], "Pricey", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(3, &[Color::Red]), at_hand: 1, missing: Vec::new(), short: Vec::new(), tax: 0 }))]
+#[case::an_x_the_text_defines(|| vec![with_counters(ready(card("Voodoo Doll")), CounterKind::Other("pin".into()), 1), ready(mountain())], "Voodoo Doll", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(2, &[]), at_hand: 1, missing: Vec::new(), short: Vec::new(), tax: 0 }))]
+#[case::an_x_the_text_defines_with_no_mana(|| vec![with_counters(ready(card("Voodoo Doll")), CounterKind::Other("pin".into()), 3)], "Voodoo Doll", Step::Main1, Unplayable::Mana, Some(Why::Mana { cost: cost(6, &[]), at_hand: 0, missing: Vec::new(), short: Vec::new(), tax: 0 }))]
 fn an_ability_says_why_in_detail(
     #[values(2, 3, 4)] players: usize,
     #[case] mine: Permanents,

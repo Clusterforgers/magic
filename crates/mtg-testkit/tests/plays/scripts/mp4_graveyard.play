@@ -488,3 +488,72 @@ do
 act Heartless Hidetsugu
 settle
 life 0 1
+
+=== Eumidian Wastewaker: each land discarded or sacrificed is a card
+players 2
+bf 0 Eumidian Wastewaker
+bf 1 Forest; Grizzly Bears
+hand 0 Plains
+lib 0 Swamp*4
+do
+until Att
+attack Eumidian Wastewaker>1
+settle
+opt 0
+cards Forest
+settle
+size hand 0 2
+
+=== Eumidian Wastewaker: a creature sacrificed is no card
+players 2
+bf 0 Eumidian Wastewaker
+bf 1 Forest; Grizzly Bears
+hand 0 Plains
+lib 0 Swamp*4
+do
+until Att
+attack Eumidian Wastewaker>1
+settle
+opt 0
+cards Grizzly Bears
+settle
+size hand 0 1
+
+=== Danse Macabre: a creature sacrificed this way comes back, whoever sacrificed it
+players 2
+bf 0 Swamp*5; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Danse Macabre
+do
+cast Danse Macabre
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 0
+
+=== Heart-Shaped Herb: the creature sacrificed comes back larger
+players 2
+bf 0 Heart-Shaped Herb; Swamp*2; Grizzly Bears
+do
+act Heart-Shaped Herb
+settle
+y
+settle
+pt Grizzly Bears 5/5
+
+=== Eumidian Wastewaker: a land exiled in place of the graveyard is no card
+players 2
+bf 0 Eumidian Wastewaker
+bf 1 Forest; Leyline of the Void
+hand 0 Plains
+lib 0 Swamp*4
+do
+until Att
+attack Eumidian Wastewaker>1
+settle
+opt 0
+cards Forest
+settle
+zone exile Plains
+size hand 0 1

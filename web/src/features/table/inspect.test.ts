@@ -1,4 +1,4 @@
-// Goal: the preview's text says each thing once: an activated ability and a clause played by hand mark the printed line they are instead of adding a line, a basic land's reminder is its one rule, "Taps for" is left out where a line already says it, a keyword that stands alone on a line takes its reminder there, and the state chips tell only what the printed card does not (a moved size against the printed one, counters, loyalty, damage and what the card is doing).
+// Goal: the preview's text says each thing once: an activated ability and a clause played by hand mark the printed line they are instead of adding a line, a basic land's reminder is its one rule, "Makes" is left out where a line already says it, a keyword that stands alone on a line takes its reminder there, and the state chips tell only what the printed card does not (a moved size against the printed one, counters, loyalty, damage and what the card is doing).
 import { describe, expect, it } from 'vitest'
 import type { ManualClause, ObjectView } from '@/protocol/generated'
 import { permanent } from '@/test-utils/cards'
@@ -128,7 +128,7 @@ describe('the rules of a card without printed text', () => {
     abilities: [{ Mana: { produces: 'Green' } }, { Mana: { produces: 'Green' } }] as never,
   })
 
-  it('lists its mana abilities once, and none while "Taps for" tells them', () => {
+  it('lists its mana abilities once, and none while "Makes" tells them', () => {
     expect(rulesOf(forest, null, [], []).lines.map((line) => line.text)).toEqual(['{T}: Add {G}.'])
     expect(rulesOf(forest, null, [], [], true).lines).toEqual([])
   })

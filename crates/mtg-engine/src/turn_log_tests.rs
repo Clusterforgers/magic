@@ -30,10 +30,40 @@ const FOE: PlayerId = PlayerId(1);
 
 /// Seat 0 holds a Card in hand and controls a Bear; seat 1 controls an Ogre.
 fn table() -> GameState {
-    state(
+    let mut game = state(
         vec![vec![creature("Card", 1, 1)], Vec::new()],
         vec![vec![creature("Bear", 2, 2)], vec![creature("Ogre", 3, 4)]],
-    )
+    );
+    game.possible.counter_log = true;
+    game
+}
+
+/// The counters put are logged only in a game some card of which reads them: each entry keeps the permanent as it was.
+#[rstest]
+#[case::a_trigger_of_its_own(
+    r#"{"Triggered":{"when":{"CountersPut":{"what":["This"]}},"effects":[{"Draw":{}}]}}"#,
+    false
+)]
+#[case::a_count(
+    r#"{"Triggered":{"when":{"StepBegins":{"step":"End","whose":"You"}},"effects":[{"Draw":{"count":{"Tally":{"event":"PlusOneCountersPut","who":"You","filter":[]}}}}]}}"#,
+    true
+)]
+fn counters_are_logged_only_where_a_card_reads_them(#[case] rules: &str, #[case] logged: bool) {
+    let reader = Arc::new(CardDefinition {
+        rules: vec![Arc::new(serde_json::from_str(rules).unwrap())],
+        ..CardDefinition::clone(&creature("Reader", 1, 1))
+    });
+    let mut game = state(
+        vec![vec![], vec![reader]],
+        vec![vec![creature("Bear", 2, 2)], vec![]],
+    );
+    let put = Event::CountersChanged(CountersChanged {
+        on: Target::Object(named(&game, "Bear")),
+        counter: CounterKind::PlusOnePlusOne,
+        delta: 1,
+    });
+    fold(&mut game, &[put]);
+    assert_eq!(game.tallies.records.len(), if logged { 2 } else { 0 });
 }
 
 fn id(state: &GameState, name: &str) -> ObjectId {

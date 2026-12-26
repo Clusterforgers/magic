@@ -12,6 +12,7 @@ import type {
 } from '@/protocol/generated'
 import { BY_HAND } from '@/lib/byHand'
 import { isUnattached } from '@/play/hosts'
+import type { News } from '@/play/sinceTurn'
 import { LIFE_PER_SYMBOL, shapeOf, symbolText } from './manaSymbols'
 import type { Attach } from './attachMarks'
 import { doorWords } from './rooms'
@@ -331,6 +332,32 @@ export interface Links {
   doors?: Doors | undefined
   /** What resolved abilities left on it (`doing.ts`), what matters most first. */
   doing?: readonly Doing[] | undefined
+  /** What is new about it since the viewer's last turn. */
+  news?: CardNews | undefined
+}
+
+/** What is new about a permanent, or about `count` of a pile where not all of them are. */
+export interface CardNews {
+  what: News
+  count?: number | undefined
+  /** The controller has no turn now: that it cannot attack yet is no news of this turn, and "New" says why. */
+  idle?: boolean | undefined
+}
+
+/** The word of `news` on a face: "New", or "3 new" of a pile. */
+export function newsLabel({ what, count }: CardNews): string {
+  return count === undefined ? what : `${count} ${what.toLowerCase()}`
+}
+
+const NEWS_WORDS: Record<News, string> = {
+  New: 'new since your last turn',
+  Grew: 'grew since your last turn',
+  Taken: 'changed hands since your last turn',
+}
+
+/** The same in full words. */
+export function newsWords({ what, count }: CardNews): string {
+  return count === undefined ? NEWS_WORDS[what] : `${count} of them ${NEWS_WORDS[what]}`
 }
 
 /** How a battle names its protector: "battle protected by Bo". */
@@ -347,8 +374,10 @@ export function linkWords({
   doors,
   protector,
   doing = [],
+  news,
 }: Links): string[] {
   const words: string[] = doing.map((one) => one.words)
+  if (news !== undefined) words.unshift(newsWords(news))
   if (doors !== undefined) words.push(doorWords(doors))
   if (partner !== undefined) words.push(`paired with ${partner}`)
   if (protector !== undefined) words.push(battleWords(protector))
@@ -368,11 +397,11 @@ export function abilityWords(ability: AbilityDef): string {
   return `Tap: add ${ability.Mana.produces.toLowerCase()} mana`
 }
 
-/** How a state chip reads: plain, or a warning. */
-export type ChipTone = 'plain' | 'danger'
+/** How a state chip reads: plain, a warning, or quiet news that is no state of the card. */
+export type ChipTone = 'plain' | 'danger' | 'quiet'
 
 /** What a state chip is about: a picture gives each kind its own place and size. */
-export type ChipKind = 'tapped' | 'sick' | 'damage' | 'role' | 'identity'
+export type ChipKind = 'tapped' | 'sick' | 'damage' | 'role' | 'identity' | 'news'
 
 /** One short state of a permanent, as a chip on its face. */
 export interface StatusChip {
@@ -397,7 +426,7 @@ export function showsBackFace(object: ObjectView): boolean {
 const mergedCount = (object: ObjectView): number => object.merged?.length ?? 1
 
 /** The chips of a permanent's state, as drawn on the card face. */
-export function statusChips(object: ObjectView, role: CombatRole | null): StatusChip[] {
+export function statusChips(object: ObjectView, role: CombatRole | null, news?: CardNews): StatusChip[] {
   const chips: StatusChip[] = []
   const add = (kind: ChipKind, label: string, tone: ChipTone = 'plain'): void => {
     chips.push({ label, tone, kind })
@@ -406,7 +435,7 @@ export function statusChips(object: ObjectView, role: CombatRole | null): Status
   // First, so that a card with room for one mark says why nothing touches it.
   if (state?.phased_out === true) add('identity', 'Phased out')
   if (state?.tapped === true) add('tapped', 'Tapped')
-  if (state?.summoning_sick === true) add('sick', 'Sick')
+  if (state?.summoning_sick === true && !(news?.idle === true && news.what === 'New')) add('sick', 'Sick')
   if (state !== null && state.damage > 0) {
     add('damage', `${state.damage} dmg`, isLethal(object) ? 'danger' : 'plain')
   }
@@ -427,6 +456,7 @@ export function statusChips(object: ObjectView, role: CombatRole | null): Status
   if (state?.level !== undefined) add('identity', `Level ${state.level}`)
   const stickers = object.stickers?.length ?? 0
   if (stickers > 0) add('identity', stickers === 1 ? 'Sticker' : `${stickers} stickers`)
+  if (news !== undefined) add('news', newsLabel(news), 'quiet')
   return chips
 }
 

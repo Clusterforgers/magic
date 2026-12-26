@@ -13,6 +13,7 @@ import type {
   Why,
 } from '@/protocol/generated'
 import { costText } from './cardModel'
+import { costValue } from './manaSymbols'
 
 /** Whether the sentence is about casting a card or activating one of its abilities. */
 export type Doing = 'cast' | 'activate'
@@ -31,6 +32,23 @@ const MANA_SYMBOL: Readonly<Record<ManaType, string>> = {
   Red: '{R}',
   Green: '{G}',
   Colorless: '{C}',
+}
+
+/**
+ * What of the mana at hand is of little use for the cost, after "you have 11 mana": ", only 3 of it {G}", or ", but not
+ * in the colors it asks for" where each kind alone would do. Empty where the amount says it all.
+ */
+export function shortOfKind({
+  cost,
+  at_hand,
+  missing = [],
+  short = [],
+}: Extract<Why, { Mana: unknown }>['Mana']): string {
+  if (short.length > 0) {
+    const kinds = short.map(({ kind, at_hand: made }) => `${made} of it ${MANA_SYMBOL[kind]}`)
+    return `, only ${kinds.join(' and ')}`
+  }
+  return missing.length === 0 && at_hand >= costValue(cost) ? ', but not in the colors it asks for' : ''
 }
 
 /** The line each coarse reason says when the engine gives no detail. */
@@ -191,7 +209,7 @@ function detailLine(subject: Subject, why: Why): string {
       missing === undefined || missing.length === 0
         ? ''
         : ` Nothing you have makes ${missing.map((kind) => MANA_SYMBOL[kind]).join(' or ')}.`
-    return `Needs ${costText(cost)}${taxed}: you have ${at_hand} mana available.${lacking}`
+    return `Needs ${costText(cost)}${taxed}: you have ${at_hand} mana available${shortOfKind(why.Mana)}.${lacking}`
   }
   if ('ForbiddenBy' in why) {
     const { name: source, limit } = why.ForbiddenBy

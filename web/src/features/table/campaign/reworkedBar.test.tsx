@@ -30,7 +30,7 @@ describe.each([
   ['desktop', DESKTOP],
   ['phone', PHONE],
 ] as const)('a reworked boss on a %s', (_, viewport) => {
-  it('counts down to Phase 1 in the top bar and keeps the innate, personality and modifier in the row', () => {
+  it('counts down to Phase 1 in the top bar and leads the row with the modifier, then the innate and personality', () => {
     fight(1, viewport)
     expect(pill()).toHaveAccessibleName('Phase 1 in 3 rounds.')
     expect(pill()).toHaveTextContent('Phase 1 in 3 rounds')
@@ -41,7 +41,7 @@ describe.each([
     const kinds = within(row)
       .getAllByRole('button', { hidden: true })
       .map((chip) => chip.getAttribute('data-kind'))
-    expect(kinds.slice(0, 3)).toEqual(['innate', 'personality', 'modifier'])
+    expect(kinds.slice(0, 3)).toEqual(['modifier', 'innate', 'personality'])
     expect(kinds).not.toContain('next-phase')
     expect(kinds).not.toContain('phase')
     expect(within(row).getByText('Brood III')).toBeInTheDocument()
