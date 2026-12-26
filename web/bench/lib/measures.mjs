@@ -91,6 +91,17 @@ export const MEASURES = [
     of: (play) => sum(play.steps, 'shift'),
   },
   {
+    id: 'slow',
+    name: 'Frames over 50 ms',
+    unit: '',
+    better: 'less',
+    flow: 3,
+    all: 1,
+    noisy: true,
+    main: false,
+    of: (play) => sum(play.steps, 'slow'),
+  },
+  {
     id: 'response',
     name: 'Click to first change',
     unit: 'ms',

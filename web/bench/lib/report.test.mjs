@@ -11,6 +11,7 @@ const step = {
   first: 30,
   opened: 0,
   shift: 0,
+  slow: 0,
   moved: 1,
   words: 4,
   size: 48,
