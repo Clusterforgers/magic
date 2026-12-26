@@ -20,22 +20,22 @@ const growth: StackTop = { name: 'Giant Growth', controller: 1 }
 
 describe('priorityText', () => {
   it.each([
-    ['nothing to do', options(), null, 'Nothing to play; pass to go on.'],
-    ['a land', options({ playable_lands: [1] }), null, 'Play a land, or pass.'],
-    ['a spell', options({ castable: [1] }), null, 'Cast a spell, or pass.'],
-    ['mana', options({ mana_abilities: [mana] }), null, 'Nothing to play; pass to go on.'],
-    ['an ability', options({ abilities: [{ object: 7, ability: 0 }] }), null, 'Use an ability, or pass.'],
+    ['nothing to do', options(), null, 'Nothing to play; go on.'],
+    ['a land', options({ playable_lands: [1] }), null, 'Play a land, or go on.'],
+    ['a spell', options({ castable: [1] }), null, 'Cast a spell, or go on.'],
+    ['mana', options({ mana_abilities: [mana] }), null, 'Nothing to play; go on.'],
+    ['an ability', options({ abilities: [{ object: 7, ability: 0 }] }), null, 'Use an ability, or go on.'],
     [
       'an ability and mana',
       options({ abilities: [{ object: 7, ability: 0 }], mana_abilities: [mana] }),
       null,
-      'Use an ability, or pass.',
+      'Use an ability, or go on.',
     ],
     [
       'a door to unlock',
       options({ unlockable: [{ card: 8, face: 1, name: 'Grand Entryway', land: false }] }),
       null,
-      'Unlock a door, or pass.',
+      'Unlock a door, or go on.',
     ],
     [
       'an ability over a stack',
@@ -47,13 +47,13 @@ describe('priorityText', () => {
       'a land and a spell',
       options({ playable_lands: [1], castable: [2] }),
       null,
-      'Play a land or cast a spell, or pass.',
+      'Play a land or cast a spell, or go on.',
     ],
     [
       'everything',
       options({ playable_lands: [1], castable: [2], mana_abilities: [mana] }),
       null,
-      'Play a land or cast a spell, or pass.',
+      'Play a land or cast a spell, or go on.',
     ],
     ['a land but no pass', options({ playable_lands: [1], can_pass: false }), null, 'Play a land.'],
     ['no move at all', options({ can_pass: false }), null, 'No legal move.'],

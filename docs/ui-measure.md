@@ -36,6 +36,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
+- `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.
 - `flows/screens.mjs`: the pages beside the table. `invited` starts on the invite link of a friend's table, `begun` on one whose game has started, `finished` on the end screen of a game with a friend, `out` in a game that goes on without you, all on the real server.
 - A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types, `css X << a|b` pastes the lines a and b (one chord).
 - `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
@@ -66,6 +67,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 | Boxes that moved            | controls, cards and regions that stand elsewhere (over 4 px) after a press       | less   | 3                 | 1                |
 | Boxes moving by themselves  | controls, cards and regions that move at the start while nobody presses anything | less   | 1                 | 0.1              |
 | Layout shift                | the browser's layout-shift score over the flow                                   | less   | 0.05              | 0.02             |
+| Frames over 50 ms           | long tasks after a press: work that holds the page for more than 50 ms           | less   | 3                 | 1                |
 | Click to first change       | the click to the first frame with a change, the middle one of the flow           | less   | 50 ms             | 20 ms            |
 | Accessibility faults        | elements axe-core faults (WCAG 2 A and AA) on the start screen                   | less   | 1                 | 0.2              |
 | Contrast faults             | those of them that are about contrast                                            | less   | 1                 | 0.2              |

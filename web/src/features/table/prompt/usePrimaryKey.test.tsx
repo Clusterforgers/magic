@@ -2,7 +2,7 @@
 import { render, renderHook } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isFocusFree, primaryKeyOf, usePrimaryKey } from './usePrimaryKey'
+import { isFocusFree, pointedCard, primaryKeyOf, usePrimaryKey } from './usePrimaryKey'
 import type { PrimaryKeys } from './usePrimaryKey'
 
 afterEach(() => {
@@ -243,5 +243,38 @@ describe('the shortcut', () => {
     await user.keyboard(' {Enter}')
     expect(space).toHaveBeenCalledTimes(1)
     expect(enter).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a card pressed with the pointer', () => {
+  const CARD = '<button data-object-id="7"><span>Bear</span></button>'
+  /** `card` focused as after a press of the pointer (`seen` false) or after a key. */
+  const focus = (card: HTMLElement, seen: boolean): void => {
+    const matches = card.matches.bind(card)
+    vi.spyOn(card, 'matches').mockImplementation((selector: string) =>
+      selector === ':focus-visible' ? seen : matches(selector),
+    )
+    card.focus()
+  }
+
+  it.each([
+    ['a card after the pointer', CARD, false, true],
+    ['a card reached with the keys', CARD, true, false],
+    ['a card offered in a window', '<button data-object-id="7" data-candidate="">x</button>', false, false],
+    ['another button', '<button>Next</button>', false, false],
+  ])('%s', (_what, html, seen, answers) => {
+    const space = vi.fn()
+    const enter = vi.fn()
+    renderHook(() => usePrimaryKey({ space, enter }, true))
+    const button = make(html)
+    focus(button, seen)
+    expect(pointedCard(button) !== null).toBe(answers)
+    const press = (key: string): boolean =>
+      button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    press('Enter')
+    expect(enter).not.toHaveBeenCalled()
+    expect(press(' ')).toBe(!answers)
+    expect(space).toHaveBeenCalledTimes(answers ? 1 : 0)
+    expect(document.activeElement === button).toBe(!answers)
   })
 })

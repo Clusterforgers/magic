@@ -5,6 +5,7 @@
 import type { PendingDecision, PlayState, PlayStore } from '@/play/store'
 import type { ObjectId, Target } from '@/protocol/generated'
 import type { DecisionName } from '../turnText'
+import { blockPilesOf, pilesOf } from './attackPiles'
 import { boundsOf, distinctCards } from './cardsText'
 import { overTotal } from './cardsTotal'
 import { distinctTargets as attackTargets } from './combatText'
@@ -49,16 +50,23 @@ const OPENINGS: { [K in DecisionName]?: (options: OptionsOf<K>, state: PlayState
         ? defenders.flatMap((target) => ('Planeswalker' in target ? [target.Planeswalker] : []))
         : []
     const attacking = required.filter((id) => legal.includes(id))
-    return picks(markCards(ownCardIds(state), [...walkers, ...legal], attacking))
+    return {
+      ...picks(markCards(ownCardIds(state), [...walkers, ...legal], attacking)),
+      piles: pilesOf(able, required, new Map()),
+    }
   },
-  DeclareBlockers: ({ blockers }, state) => {
+  DeclareBlockers: ({ blockers, required = [] }, state) => {
     const able = blockers.filter((option) => option.can_block.length > 0)
-    return picks(
-      markCards(
-        ownCardIds(state),
-        able.map((option) => option.object),
+    const attacking = state.view?.combat.attackers.map((attacker) => attacker.object) ?? []
+    return {
+      ...picks(
+        markCards(
+          ownCardIds(state),
+          able.map((option) => option.object),
+        ),
       ),
-    )
+      piles: blockPilesOf(blockers, attacking, { alone: new Set(required), choices: [] }),
+    }
   },
   AssignDamage: ({ blockers }) => picks(markCards([], blockers)),
   Discard: ({ hand, count }, state) => picks(markCards(ownCardIds(state), count > 0 ? hand : [])),

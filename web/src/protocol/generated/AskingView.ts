@@ -97,4 +97,9 @@ piles?: Array<PileView>,
  * `Answer::Back` that asks it again; left out while there is none and at any other decision. No other seat is
  * told of a step.
  */
-steps?: Array<AnnouncedStep>, };
+steps?: Array<AnnouncedStep>, 
+/**
+ * How many equal triggers ask this one after the other, the asking one among them: one answer may stand for them all
+ * (`ClientMessage::AnswerSame`). Left out for a question that stands alone.
+ */
+same?: number, };

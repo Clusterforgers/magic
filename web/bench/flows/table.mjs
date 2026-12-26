@@ -18,6 +18,7 @@ import {
 } from '../lib/table.mjs'
 import { ABILITIES } from './abilities.mjs'
 import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
+import { LATE } from './late.mjs'
 import { READING } from './reading.mjs'
 import { SIGHT } from './sight.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
@@ -1495,4 +1496,5 @@ export const TABLE = [
   ...ASKS,
   ...READING,
   ...SIGHT,
+  ...LATE,
 ]

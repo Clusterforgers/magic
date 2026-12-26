@@ -3,10 +3,13 @@
  * the flows of `table.mjs`.
  */
 import { castAt } from '../lib/table.mjs'
-import { answered, bo, duel, last, on } from './told.mjs'
+import { bo, duel, last, on } from './told.mjs'
 
 /** The commit from which equal triggers of equal cards ask for no order. */
 const EQUAL_UNASKED = '24caf50a6'
+
+/** The commit from which one answer stands for equal triggers that ask the same. */
+const ONE_ANSWER = '1c2937b1b'
 
 const PAY = 'button Confirm payment'
 const CAST = /land|cast|play|main/i
@@ -45,11 +48,14 @@ export const SIGHT = [
       {
         name: 'nothing to order',
         since: EQUAL_UNASKED,
+        until: ONE_ANSWER,
         steps: ['css [data-answer=yes]', 'css [data-answer=yes]'],
       },
+      { name: 'one answer for both', since: ONE_ANSWER, steps: ['css [data-answer=yes]'] },
     ],
-    fewest: { clicks: 2, questions: 2 },
-    done: ({ answers }) => answered('YesNo')(answers).filter((one) => one.YesNo === true).length === 2,
+    fewest: { clicks: 1, questions: 1 },
+    // Two cards drawn, by the count the seats across see, and nothing left to answer.
+    done: ({ view }) => view.players.find((one) => one.seat === 0)?.hand.count >= 3,
   },
   {
     id: 'scry-two',

@@ -57,6 +57,14 @@ decision: DecisionId,
 /**
  * The chosen answer, built from the decision's options.
  */
+answer: Answer, } | { "type": "AnswerSame", 
+/**
+ * The decision being answered.
+ */
+decision: DecisionId, 
+/**
+ * The chosen answer, built from the decision's options.
+ */
 answer: Answer, } | { "type": "Preview", 
 /**
  * The decision the answer is for.

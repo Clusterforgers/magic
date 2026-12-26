@@ -330,12 +330,14 @@ impl ChoiceTimes {
 }
 
 impl<S: EventStore> GameActor<S> {
-    /// [`GameActor::answer`], timed: counts the answer of a person once the game took it.
+    /// [`GameActor::answer`], timed: counts the answer of a person once the game took it; `same` when it stands for the
+    /// equal triggers that wait too.
     pub(crate) async fn timed_answer(
         &mut self,
         seat: PlayerId,
         id: DecisionId,
         answer: Answer,
+        same: bool,
     ) -> Result<(), Fatal> {
         let timed = match &self.phase {
             Phase::Running(running)
@@ -352,7 +354,7 @@ impl<S: EventStore> GameActor<S> {
             }
             _ => None,
         };
-        self.answer(seat, id, answer).await?;
+        self.answer(seat, id, answer, same).await?;
         if let Phase::Running(running) = &self.phase {
             // First, so that what this answer did is not taken for what it settled.
             self.choice_times.settle_done(&running.engine);

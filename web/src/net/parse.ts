@@ -659,7 +659,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps, as_one, places } = value
+  const { clause, cause, run, steps, as_one, places, same } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -669,7 +669,8 @@ function isAsking(value: unknown): value is AskingView {
       (isRecord(run) && isCount(run.id) && isCount(run.index) && isListOf(run.entries, isRunEntry))) &&
     (steps === undefined || isListOf(steps, isAnnouncedStep)) &&
     (places === undefined || isListOf(places, isText)) &&
-    (as_one === undefined || isAsOne(as_one))
+    (as_one === undefined || isAsOne(as_one)) &&
+    (same === undefined || isCount(same))
   )
 }
 
