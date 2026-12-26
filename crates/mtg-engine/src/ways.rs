@@ -248,7 +248,15 @@ fn both_halves(card: &GameObject) -> bool {
 /// the required additional costs of the card (`announce/required.rs`).
 pub(crate) fn of(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     crate::faces::remembered(state, crate::faces::ways_table, (player, id), || {
-        let ways = allowed(state, player, id, listed(state, player, id));
+        let mut ways = allowed(state, player, id, listed(state, player, id));
+        // The bans in force are asked about the card where it is, what lets it be cast about the player's own graveyard.
+        if let Some(view) = crate::ce6_as_own::view(state, player, id) {
+            for way in allowed(state, player, id, listed(&view, player, id)) {
+                if !ways.contains(&way) {
+                    ways.push(way);
+                }
+            }
+        }
         with_required(state, player, id, ways)
     })
 }
@@ -1919,7 +1927,7 @@ pub(crate) fn elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
             .map(crate::player::Player::id)
             .filter(|p| *p != player)
     };
-    if opened(ZoneKind::Graveyard) {
+    if opened(ZoneKind::Graveyard) || state.rules().ce6_graveyards_as_own.contains(&player) {
         found.extend(others().flat_map(|other| state.zone(Zone::Graveyard(other)).iter().copied()));
     }
     if opened(ZoneKind::Hand) {

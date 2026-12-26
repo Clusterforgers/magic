@@ -1,5 +1,5 @@
 //! What is settled once every replacement effect of a batch has applied: an Aura that enters as a copy is attached to what
-//! its controller chooses (CR 303.4f), and of two moves of one object only the one its controller chooses happens (CR
+//! its controller chooses (CR 303.4f) and stays out with nothing to enchant (`ce6_stays_out`), and of two moves of one object only the one its controller chooses happens (CR
 //! 400.6): a permanent dies in the very moment a replacement effect exiles it.
 
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -15,14 +15,31 @@ use crate::state::GameState;
 use crate::wording;
 use crate::zones::Zone;
 
+/// What came of attaching the Auras that enter as copies.
+enum Attaching {
+    /// A player chooses what one enchants.
+    Ask(Decision),
+    /// One had nothing to enchant and went from the stack to a graveyard.
+    StaysOut,
+    /// Each is attached, or did not enter.
+    Done,
+}
+
 impl Pass<'_> {
     /// Asks what is left to ask once no effect applies any more, and changes the batch by the answers.
     pub(super) fn cr1_after_all(&mut self) -> Result<Run, EngineError> {
-        let asked = match self.moved_once()? {
-            None => self.attach_copied_auras()?,
-            asked => asked,
-        };
-        Ok(asked.map_or(Run::Done, Run::Ask))
+        if let Some(asked) = self.moved_once()? {
+            return Ok(Run::Ask(asked));
+        }
+        // A spell that goes to a graveyard instead of entering is a move of its own for the effects in force.
+        if self.ce6_forbidden_copies() {
+            return self.run();
+        }
+        match self.attach_copied_auras()? {
+            Attaching::Ask(decision) => Ok(Run::Ask(decision)),
+            Attaching::StaysOut => self.run(),
+            Attaching::Done => Ok(Run::Done),
+        }
     }
 
     /// Where the item takes a permanent away to, with that permanent.
@@ -101,8 +118,8 @@ impl Pass<'_> {
     }
 
     /// Attaches each Aura that enters as a copy to a permanent or player its controller chooses; with nothing to enchant
-    /// it is left unattached.
-    fn attach_copied_auras(&mut self) -> Result<Option<Decision>, EngineError> {
+    /// it does not enter (CR 303.4g).
+    fn attach_copied_auras(&mut self) -> Result<Attaching, EngineError> {
         let copies: Vec<ObjectId> = self
             .slots
             .iter()
@@ -128,15 +145,23 @@ impl Pass<'_> {
             let Some(after) = self.mp6_as_entered(aura) else {
                 continue;
             };
-            let host = match self.host_of(&after, aura, controller)? {
-                Asked::Ask(decision) => return Ok(Some(decision)),
-                Asked::Got(host) => host,
-            };
-            if let Some(host) = host {
-                self.slots.push(Slot::new(Item::One(host.attach(aura))));
+            // An Aura that is a creature as well enters unattached (CR 303.4d).
+            if characteristics(&after, aura).is_none_or(|c| c.is_creature()) {
+                continue;
+            }
+            match self.host_of(&after, aura, controller)? {
+                Asked::Ask(decision) => return Ok(Attaching::Ask(decision)),
+                Asked::Got(Some(host)) => {
+                    self.slots.push(Slot::new(Item::One(host.attach(aura))));
+                }
+                Asked::Got(None) => {
+                    if self.ce6_keep_out(aura) {
+                        return Ok(Attaching::StaysOut);
+                    }
+                }
             }
         }
-        Ok(None)
+        Ok(Attaching::Done)
     }
 
     /// What `controller` attaches `aura` to, which `after` has on the battlefield: the only thing it can enchant, else
@@ -147,10 +172,7 @@ impl Pass<'_> {
         aura: ObjectId,
         controller: PlayerId,
     ) -> Result<Asked<Option<Host>>, EngineError> {
-        let Some(object) = after
-            .object(aura)
-            .filter(|_| characteristics(after, aura).is_some_and(|c| !c.is_creature()))
-        else {
+        let Some(object) = after.object(aura) else {
             return Ok(Asked::Got(None));
         };
         let mut objects =

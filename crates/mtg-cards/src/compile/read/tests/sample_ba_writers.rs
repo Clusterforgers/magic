@@ -243,7 +243,7 @@ fn a_kicked_card_is_not_it_in_a_spell_and_keeps_its_group(
 /// "Whenever another creature you control enters, double this creature's power until end of turn."
 fn doubling(of: &str, toughness: u32, duration: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":[{{"Type":"Creature"}},"Other",{{"ControlledBy":"You"}}],"to":"Battlefield"}}}},"effects":[{{"Continuous":{{"affected":"This","mods":[{{"ModifyPT":{{"power":{{"Stat":{{"of":{of},"stat":"Power"}}}},"toughness":{toughness}}}}}],"duration":"{duration}"}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":[{{"Type":"Creature"}},"Other",{{"ControlledBy":"You"}}],"to":"Battlefield"}}}},"effects":[{{"Continuous":{{"affected":"This","mods":[{{"ModifyPT":{{"power":{{"Ce6Doubling":{{"Stat":{{"of":{of},"stat":"Power"}}}}}},"toughness":{toughness}}}}}],"duration":"{duration}"}}}}]}}}}"#
     )
 }
 

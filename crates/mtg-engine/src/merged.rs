@@ -482,6 +482,18 @@ pub(crate) fn cards_apart(object: &GameObject) -> Vec<ObjectId> {
         .map_or_else(Vec::new, |merged| merged.apart().collect())
 }
 
+/// The ids of the cards, no tokens, a merged permanent is made of, the one the permanent was among them; else none.
+pub(crate) fn ce6_cards_in(object: &GameObject) -> Vec<ObjectId> {
+    object.merged().map_or_else(Vec::new, |merged| {
+        merged
+            .components
+            .iter()
+            .filter(|part| !part.is_token())
+            .map(Component::id)
+            .collect()
+    })
+}
+
 /// The cards that leave with `object` as the objects they become in the next zone (CR 400.7, 729.3).
 pub(crate) fn become_apart(object: &GameObject) -> Vec<ObjectRef> {
     object

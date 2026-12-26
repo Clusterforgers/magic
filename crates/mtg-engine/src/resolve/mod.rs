@@ -134,6 +134,8 @@ pub struct Resolving {
     pub(crate) r6702_flips: u32,
     /// The damage the resolution has dealt so far, after prevention, which "the damage dealt this way" reads.
     pub(crate) g10c_dealt: u32,
+    /// The same damage by what it was dealt to, which "each player dealt damage this way" reads.
+    pub(crate) ce6_dealt: Vec<(Target, u32)>,
     /// The dice rolled so far in the resolution, in the order logged, which "the result" reads.
     pub(crate) rolled: Vec<u32>,
     /// Who rolled each die of `rolled`, with its result, which "the highest result" among players reads.
@@ -178,6 +180,7 @@ impl Resolving {
             lost: 0,
             r6702_flips: 0,
             g10c_dealt: 0,
+            ce6_dealt: Vec::new(),
             rolled: Vec::new(),
             r6601_rollers: Vec::new(),
             destroyed: Vec::new(),
@@ -445,6 +448,7 @@ fn scope_of<'a>(
         asker: None,
         r114_permitted: None,
         caused: None,
+        ce6_land_played: None,
         granter: ability.and_then(|a| a.origin().granter()),
         granter_player: ability.and_then(|a| effect_controller(state, a.origin())),
         r6097_colorless: None,
@@ -764,6 +768,9 @@ fn run_step(
             }
             // What a permanent exiles it remembers as exiled with it (CR 607.2a), whichever effect exiled it.
             if let Some(remembered) = crate::memory::exiled_by(cx.scope.source, &events, state) {
+                // An ability it has from elsewhere is linked to its own pair alone (CR 607.5).
+                let origin = crate::ce6_linked::of_stack(state, cx.resolving.object);
+                events.extend(crate::ce6_linked::apart(origin, &remembered));
                 events.push(remembered);
             }
             events.push(Event::StepDone {

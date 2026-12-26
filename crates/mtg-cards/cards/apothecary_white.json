@@ -15,7 +15,26 @@
             },
             "effects": [
               {
-                "CreateToken": { "token": { "Named": "food" }, "count": { "Players": "Attacked" } }
+                "CreateToken": {
+                  "token": { "Named": "food" },
+                  "count": {
+                    "Players": {
+                      "PlayersWhere": {
+                        "who": "EachPlayer",
+                        "test": {
+                          "CountOf": {
+                            "subject": {
+                              "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                            },
+                            "selector": [],
+                            "op": "Gt",
+                            "right": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           }

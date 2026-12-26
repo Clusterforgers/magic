@@ -230,6 +230,9 @@ pub fn variants(ability: &Ability) -> Vec<String> {
 
 /// [`variants`] without the table of abilities written already.
 fn variants_anew(ability: &Ability) -> Vec<String> {
+    if let Some(texts) = super::ce6_doubling::ce6_texts(ability, variants) {
+        return texts;
+    }
     if let Some(plain) = from_graveyard::without_is_there(ability) {
         let mut texts = variants(&plain);
         texts.retain(|text| text.contains("is in your graveyard, "));
@@ -677,6 +680,9 @@ fn produced_wordings(texts: &mut Vec<String>) {
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::whole(ability, |ability| {
         super::table_work::anew(ability, |ability| {
+            if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
+                return texts;
+            }
             if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
                 return texts;
             }
@@ -685,6 +691,7 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
+                super::ce6_doubling::ce6_keep(ability, &mut texts);
             }
             texts
         })

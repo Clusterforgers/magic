@@ -32,8 +32,12 @@
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": { "Stat": { "of": "Triggering", "stat": "Power" } },
-                        "toughness": { "Stat": { "of": "Triggering", "stat": "Toughness" } }
+                        "power": {
+                          "Ce6Doubling": { "Stat": { "of": "Triggering", "stat": "Power" } }
+                        },
+                        "toughness": {
+                          "Ce6Doubling": { "Stat": { "of": "Triggering", "stat": "Toughness" } }
+                        }
                       }
                     }
                   ],

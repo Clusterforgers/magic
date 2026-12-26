@@ -1,0 +1,349 @@
+=== Curse of Echoes 1, 2, 3: each other player in turn order gets a copy and may aim it anew
+players 4
+bf 0 Island*5
+bf 1 Mountain
+hand 0 Curse of Echoes
+hand 1 Shock
+do
+cast Curse of Echoes > p1
+settle
+until 2.Main1
+cast Shock > p0
+settle
+ask yes-no 2
+y
+y
+target p1
+ask yes-no 3
+n
+ask yes-no 0
+y
+y
+target p1
+settle
+life 0 18
+life 1 16
+=== Curse of Echoes 5: the copies have the X of the spell
+players 2
+bf 0 Island*5
+bf 1 Mountain*4
+hand 0 Curse of Echoes
+hand 1 Blaze
+do
+cast Curse of Echoes > p1
+settle
+until 2.Main1
+cast Blaze
+num 3
+target p0
+settle
+y
+y
+target p1
+settle
+life 0 17
+life 1 17
+=== Tocatli Honor Guard 3, 4: an artifact creature entering triggers nothing, its own ability neither
+players 2
+bf 0 Tocatli Honor Guard; Island*6; Soul Warden
+lib 0 Forest*6
+hand 0 Mulldrifter
+do
+cast Mulldrifter
+opt 0
+settle
+size hand 0 0
+life 0 20
+=== Tocatli Honor Guard 4: a noncreature artifact entering triggers
+players 2
+bf 0 Tocatli Honor Guard; Sarinth Steelseeker; Mountain*2
+lib 0 Forest; Plains
+hand 0 Sol Ring
+do
+cast Sol Ring
+resolve
+stack 1
+=== Tocatli Honor Guard 2: counters it enters with are no trigger
+players 2
+bf 0 Tocatli Honor Guard; Forest*4
+hand 0 Hangarback Walker
+do
+cast Hangarback Walker
+num 2
+settle
+pt Hangarback Walker 2/2
+=== Tocatli Honor Guard 6: two that enter together
+players 2
+bf 0 Swamp*7
+gy 0 Tocatli Honor Guard; Mulldrifter
+hand 0 Rise of the Dark Realms; Living Death
+lib 0 Forest*5
+do
+until 1.Main1
+size hand 0 2
+=== Umezawa's Jitte 2, 5: the bonus goes to the creature equipped as it resolves
+players 2
+bf 0 Umezawa's Jitte !c1 !a0.1; Grizzly Bears; Llanowar Elves; Forest*2
+do
+act Umezawa's Jitte
+mode 0
+settle
+pt Grizzly Bears 4/4
+=== Umezawa's Jitte 4: it leaves in response and the last creature equipped gets the bonus
+players 2
+bf 0 Umezawa's Jitte !c1 !a0.1; Grizzly Bears
+bf 1 Plains*2
+hand 1 Disenchant
+do
+act Umezawa's Jitte
+mode 0
+pass
+cast Disenchant > Umezawa's Jitte
+settle
+zone gy 0 Umezawa's Jitte
+pt Grizzly Bears 4/4
+=== Umezawa's Jitte 1, 3: the target of the second mode is chosen as it is activated
+players 2
+bf 0 Umezawa's Jitte !c1
+bf 1 Llanowar Elves
+do
+act Umezawa's Jitte
+mode 1
+target Llanowar Elves
+stack 1
+settle
+count 1 Llanowar Elves 0
+=== Umezawa's Jitte 2: with no creature equipped the first mode does nothing
+players 2
+bf 0 Umezawa's Jitte !c1; Grizzly Bears
+do
+act Umezawa's Jitte
+mode 0
+settle
+pt Grizzly Bears 2/2
+=== Prophet of Kruphix 1, 2: it untaps in the untap step of others what stays tapped in one's own
+players 4
+bf 0 Prophet of Kruphix; Forest !t; Grizzly Bears !t; Claustrophobia !a0.2; Sol Ring !t
+do
+until 2.Main1
+untapped Forest
+untapped Grizzly Bears
+tapped Sol Ring
+=== Prophet of Kruphix 5: a creature spell from the graveyard has flash too
+players 2
+at 2 1 Main1
+bf 0 Prophet of Kruphix; Swamp; Eternal Taskmaster
+gy 0 Gravecrawler
+do
+pass
+cast Gravecrawler
+settle
+count 0 Gravecrawler 1
+=== Collective Restraint 1, 2, 3: the price is the number of basic land types, a planeswalker is attacked freely
+players 2
+at 2 1 Main1
+bf 0 Collective Restraint; Island; Island; Swamp; Karn, the Great Creator !l5
+bf 1 Grizzly Bears; Llanowar Elves !s
+do
+until Att
+attack Grizzly Bears>Karn, the Great Creator
+attacking Grizzly Bears>Karn, the Great Creator
+=== Collective Restraint 1: the attacker's controller pays two for one creature
+players 2
+at 2 1 Main1
+bf 0 Collective Restraint; Island; Island; Swamp
+bf 1 Grizzly Bears; Forest*3
+do
+until Att
+attack Grizzly Bears>0
+pay
+taps 1 2
+=== Bedlam Reveler 1, 2, 4: the reduction leaves the red mana, no hand is no matter
+players 2
+bf 0 Mountain*2
+gy 0 Shock*8
+lib 0 Forest*5
+hand 0 Bedlam Reveler
+do
+cast Bedlam Reveler
+settle
+taps 0 2
+size hand 0 3
+=== Bedlam Reveler 3: prowess resolves although the spell is countered
+players 2
+bf 0 Bedlam Reveler; Mountain
+bf 1 Island*2
+hand 0 Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+pt Bedlam Reveler 4/5
+life 1 20
+=== Avenger of Zendikar 1, 3: a land put onto the battlefield triggers as one played, each land once
+players 2
+bf 0 Forest*13
+lib 0 Forest*4
+hand 0 Avenger of Zendikar; Harrow
+do
+cast Avenger of Zendikar
+settle
+cast Harrow
+cards Forest~1
+settle
+cards Forest; Forest
+settle
+y
+settle
+y
+settle
+size gy 0 2
+pt Plant~1 2/3
+=== Field of the Dead 2: lands of the same name count once
+players 2
+bf 0 Field of the Dead; Plains*4; Island*2; Swamp
+hand 0 Mountain
+do
+land Mountain
+settle
+count 0 Zombie 0
+=== Field of the Dead 1: it counts itself and the land that enters
+players 2
+bf 0 Field of the Dead; Plains; Island; Swamp; Mountain; Command Tower
+hand 0 Forest
+do
+land Forest
+settle
+count 0 Zombie 1
+=== Field of the Dead 3: lands that enter together are all counted, itself too
+players 2
+bf 0 Forest*8
+lib 0 Forest; Plains; Island; Swamp; Mountain; Field of the Dead; Field of the Dead; Command Tower; Grizzly Bears
+hand 0 Scapeshift
+do
+cast Scapeshift
+settle
+cards Forest; Forest; Forest; Forest; Forest; Forest; Forest; Forest
+settle
+cards Forest; Plains; Island; Swamp; Mountain; Field of the Dead; Field of the Dead; Command Tower
+settle
+count 0 Zombie 16
+=== Dragon Tempest 1, 3: a flying Dragon triggers both, the count is taken as the ability resolves
+players 2
+bf 0 Dragon Tempest; Shivan Dragon; Mountain*6
+hand 0 Shivan Dragon
+do
+cast Shivan Dragon
+settle
+target p1
+settle
+life 1 18
+is Shivan Dragon~2 Haste
+=== Dragon Tempest 2: the Dragon deals its damage after it left
+players 2
+bf 0 Dragon Tempest; Shivan Dragon; Mountain*6
+bf 1 Swamp*3
+hand 0 Shivan Dragon
+hand 1 Murder
+do
+cast Shivan Dragon
+resolve
+order 0,1
+target p1
+pass
+cast Murder > Shivan Dragon~2
+settle
+life 1 19
+=== Conqueror's Flail 1, 3: it grows and shrinks with the colors
+players 2
+bf 0 Conqueror's Flail !a0.1; Grizzly Bears; Boggart Ram-Gang; Swamp*3
+hand 0 Murder
+do
+pt Grizzly Bears 4/4
+cast Murder > Boggart Ram-Gang
+settle
+pt Grizzly Bears 3/3
+=== Conqueror's Flail 2: opponents cast nothing while it moves
+players 2
+bf 0 Conqueror's Flail !a0.1; Grizzly Bears; Llanowar Elves; Forest*2
+bf 1 Mountain
+hand 1 Shock
+do
+act Conqueror's Flail > Llanowar Elves
+pass
+cannot Shock
+settle
+pass
+cannot Shock
+=== Lifecrafter's Bestiary 2, 3: the ability resolves though the spell is countered, and is paid once
+players 2
+bf 0 Lifecrafter's Bestiary; Forest*5
+bf 1 Island*2
+lib 0 Forest*5
+hand 0 Grizzly Bears
+hand 1 Counterspell
+do
+cast Grizzly Bears
+pass
+cast Counterspell > stack:Grizzly Bears
+settle
+y
+settle
+taps 0 3
+size hand 0 1
+zone gy 0 Grizzly Bears
+=== Brago 1, 2, 3: he blinks himself, and an Aura comes back where its owner puts it, on hexproof too
+players 2
+bf 0 Brago, King Eternal; Claustrophobia !a1.0; Sol Ring !t
+bf 1 Grizzly Bears; Sigarda, Host of Herons
+do
+until Att
+attack Brago, King Eternal>1
+until Dmg
+target Brago, King Eternal; Claustrophobia; Sol Ring
+settle
+cards Sigarda, Host of Herons
+settle
+attached Claustrophobia to Sigarda, Host of Herons
+untapped Sol Ring
+attacking Brago, King Eternal>no
+=== Dance of the Dead 1: the creature comes tapped, larger, and leaves with the Aura
+players 2
+bf 0 Swamp*2; Plains*2
+gy 1 Grizzly Bears
+hand 0 Dance of the Dead; Disenchant
+do
+cast Dance of the Dead > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+tapped Grizzly Bears
+pt Grizzly Bears 3/3
+attached Dance of the Dead to Grizzly Bears
+cast Disenchant > Dance of the Dead
+settle
+zone gy 1 Grizzly Bears
+=== Dance of the Dead 3: a creature with protection from black does not keep it
+players 2
+bf 0 Swamp*2
+gy 0 White Knight
+hand 0 Dance of the Dead
+do
+cast Dance of the Dead > gy:White Knight
+settle
+zone gy 0 Dance of the Dead; White Knight
+=== Dance of the Dead 4: two of them, one payment untaps
+players 2
+bf 0 Swamp*4
+gy 0 Grizzly Bears
+hand 0 Dance of the Dead
+do
+cast Dance of the Dead > gy:Grizzly Bears
+settle
+until 3.Upkeep
+tapped Grizzly Bears
+settle
+y
+settle
+untapped Grizzly Bears

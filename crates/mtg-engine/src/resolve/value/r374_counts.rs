@@ -178,7 +178,7 @@ impl Scope<'_> {
         let mut found = BTreeSet::new();
         match stat {
             StatKind::R374ManaCost => {
-                for object in self.measured(of)? {
+                for object in self.ce6_measured_openly(of)? {
                     let cost = self
                         .seen(object)
                         .filter(|seen| seen.face_up().is_some())
@@ -187,7 +187,7 @@ impl Scope<'_> {
                 }
             }
             StatKind::R374ColorSet => {
-                for object in self.measured(of)? {
+                for object in self.ce6_measured_openly(of)? {
                     if let Some(seen) = self.seen(object)
                         && !seen.chars.colors.is_empty()
                     {

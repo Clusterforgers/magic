@@ -268,6 +268,8 @@ function modificationWords(modification: Modification, group: boolean, n: EventN
   if ('GrantText' in modification) return `${gains} “${modification.GrantText}”`
   if ('AddNameWords' in modification)
     return `${group ? 'have' : 'has'} “${modification.AddNameWords}” added to the name`
+  if ('Ce6AddNameWords' in modification)
+    return `${group ? 'have' : 'has'} “${modification.Ce6AddNameWords.words}” added to the name`
   if ('SetController' in modification) return `${group ? 'change' : 'changes'} controller`
   if ('SetPower' in modification) return `${becomes} ${modification.SetPower} power`
   if ('SetToughness' in modification) return `${becomes} ${modification.SetToughness} toughness`

@@ -1,0 +1,261 @@
+=== Polymorph 1: an indestructible target stays and the rest happens
+players 2
+bf 0 Island*4
+bf 1 Darksteel Myr
+lib 1 Forest; Grizzly Bears; Plains
+hand 0 Polymorph
+do
+cast Polymorph > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+count 1 Grizzly Bears 1
+size lib 1 2
+=== Polymorph 2: with an illegal target nothing happens
+players 2
+bf 0 Island*4
+bf 1 Grizzly Bears; Swamp*3
+lib 1 Forest; Llanowar Elves; Plains
+hand 0 Polymorph
+hand 1 Murder
+do
+cast Polymorph > Grizzly Bears
+pass
+cast Murder > Grizzly Bears
+settle
+count 1 Llanowar Elves 0
+size lib 1 3
+=== Polymorph 3, 5: no creature card in the library
+players 2
+bf 0 Island*4
+bf 1 Grizzly Bears
+lib 1 Forest*3
+hand 0 Polymorph
+do
+cast Polymorph > Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+size lib 1 3
+=== Synthetic Destiny 2, 3: tokens count, the exiled cards stay in exile
+players 2
+bf 0 Island*6; Plains*2; Grizzly Bears
+lib 0 Forest; Llanowar Elves; Forest; Runeclaw Bear; Serra Angel
+hand 0 Raise the Alarm; Synthetic Destiny
+do
+cast Raise the Alarm
+settle
+cast Synthetic Destiny
+settle
+zone exile Grizzly Bears
+until End
+settle
+count 0 Llanowar Elves 1
+count 0 Runeclaw Bear 1
+count 0 Serra Angel 1
+size lib 0 2
+=== Synthetic Destiny 6: fewer creature cards than exiled creatures
+players 2
+bf 0 Island*6; Grizzly Bears; Grizzly Bears; Grizzly Bears
+lib 0 Forest; Llanowar Elves; Forest
+hand 0 Synthetic Destiny
+do
+cast Synthetic Destiny
+settle
+until End
+settle
+count 0 Llanowar Elves 1
+size lib 0 2
+=== Synthetic Destiny 5: a commander exiled this way may go to the command zone and still counts
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Forest*2; Island*6
+lib 0 Forest; Llanowar Elves; Plains*2
+hand 0 Synthetic Destiny
+do
+cast Grizzly Bears
+settle
+until 3.Main1
+cast Synthetic Destiny
+settle
+y
+settle
+zone cmd 0 Grizzly Bears
+until End
+settle
+count 0 Llanowar Elves 1
+=== Birthing Pod 2, 6: a Phyrexian symbol counts one, a creature of three finds one of four
+players 2
+bf 0 Birthing Pod; Boggart Ram-Gang; Forest*2
+lib 0 Forest; Runeclaw Bear; Hill Giant; Serra Angel
+do
+mv Birthing Pod 4
+act Birthing Pod
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+=== Birthing Pod 7: a token has mana value 0
+players 2
+bf 0 Birthing Pod; Forest*2; Plains*2
+lib 0 Llanowar Elves; Grizzly Bears
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Birthing Pod
+cards Soldier~1
+settle
+cards Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+=== Birthing Pod 8: a copy has the mana value of what it copies
+players 2
+bf 0 Birthing Pod; Forest*2; Island*2
+bf 1 Hill Giant
+lib 0 Forest; Serra Angel; Llanowar Elves
+hand 0 Phantasmal Image
+do
+cast Phantasmal Image
+settle
+cards Hill Giant
+settle
+act Birthing Pod
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+=== Finale of Devastation 2, 4: with ten or more the creatures grow, the found one too
+players 2
+bf 0 Forest*12; Grizzly Bears
+lib 0 Hangarback Walker; Llanowar Elves; Forest
+hand 0 Finale of Devastation
+do
+cast Finale of Devastation
+num 10
+settle
+opt 0
+cards Llanowar Elves
+settle
+pt Llanowar Elves 11/11
+pt Grizzly Bears 12/12
+is Llanowar Elves Haste
+=== Green Sun's Zenith 1: countered, it goes to the graveyard
+players 2
+bf 0 Forest*2
+bf 1 Island*2
+lib 0 Llanowar Elves; Forest
+hand 0 Green Sun's Zenith
+hand 1 Counterspell
+do
+cast Green Sun's Zenith
+num 1
+pass
+cast Counterspell > stack:Green Sun's Zenith
+settle
+zone gy 0 Green Sun's Zenith
+=== Green Sun's Zenith 2: it is shuffled into the library
+players 2
+bf 0 Forest*2; Psychogenic Probe
+lib 0 Llanowar Elves; Forest
+hand 0 Green Sun's Zenith
+do
+cast Green Sun's Zenith
+num 1
+settle
+cards Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+zone lib 0 Forest; Green Sun's Zenith
+life 0 16
+=== Commune with Lava 1, 2, 3, 4: the cards are played by the usual rules until the end of the next turn
+players 2
+bf 0 Mountain*4; Forest*2
+lib 0 Grizzly Bears; Forest; Plains; Plains
+hand 0 Commune with Lava; Swamp
+do
+cast Commune with Lava
+num 2
+settle
+zone exile Grizzly Bears; Forest
+land Forest
+refuse land Swamp
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Theater of Horrors 1, 4: cards are playable only after an opponent lost life
+players 4
+bf 0 Theater of Horrors; Mountain*5
+lib 0 Plains; Forest; Shock; Forest
+do
+until 5.Main1
+size exile 1
+refuse land Plains
+act Theater of Horrors > p2
+settle
+life 2 19
+concede 2
+land Plains
+=== Mind's Dilation 3, 4, 5, 6: a nonland card may be cast free before the spell that triggered it
+players 2
+at 2 1 Main1
+bf 0 Mind's Dilation
+bf 1 Mountain*2
+lib 1 Shock; Forest
+hand 1 Shock; Shock
+do
+cast Shock > p0
+stack 2
+resolve
+y
+target p1
+settle
+life 1 18
+life 0 18
+size exile 0
+cast Shock > p0
+stack 1
+=== Mind's Dilation 6: a land stays in exile
+players 2
+at 2 1 Main1
+bf 0 Mind's Dilation
+bf 1 Mountain
+lib 1 Forest
+hand 1 Shock
+do
+cast Shock > p0
+settle
+zone exile Forest
+=== Thief of Sanity 1, 2, 3: the face-down card is cast by the usual rules and by its first player alone
+players 2
+bf 0 Thief of Sanity; Plains*4; Swamp*3
+lib 1 Grizzly Bears; Forest; Swamp; Plains
+hand 0 Murder
+do
+until Att
+attack Thief of Sanity>1
+until Dmg
+settle
+cards Grizzly Bears
+settle
+size gy 1 2
+cannot Grizzly Bears
+until Main2
+cast Murder > Thief of Sanity
+settle
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Arcane Bombardment 1, 3, 5: the spell that triggers it is not exiled, each exiled card is copied
+players 2
+bf 0 Arcane Bombardment; Mountain
+gy 0 Shock
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+cards Shock
+target p1
+settle
+life 1 16
+size exile 1
+size gy 0 1

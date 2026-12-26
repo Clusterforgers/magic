@@ -1,0 +1,45 @@
+=== 406.3a: a foretold card is no instant card in exile (Serpentine Curve)
+players 2
+bf 0 Island*8
+hand 0 Saw It Coming; Serpentine Curve
+gy 0 Shock
+do
+foretell Saw It Coming
+settle
+cast Serpentine Curve
+settle
+pt Fractal 2/2
+=== a card face up in exile counts
+players 2
+bf 0 Island*8; Rest in Peace
+hand 0 Serpentine Curve; Opt
+do
+cast Opt
+settle
+scry -
+settle
+cast Serpentine Curve
+settle
+pt Fractal 2/2
+=== each card you own in exile counts, whatever it is (Cosmogoyf)
+players 2
+bf 0 Island*8; Cosmogoyf
+hand 0 Saw It Coming
+do
+foretell Saw It Coming
+settle
+pt Cosmogoyf 1/2
+=== a foretold card has no mana value in exile (Ashiok, Wicked Manipulator)
+players 2
+bf 0 Island*8; Ashiok, Wicked Manipulator !l8; Rest in Peace
+hand 0 Saw It Coming; Opt
+do
+cast Opt
+settle
+scry -
+settle
+foretell Saw It Coming
+settle
+act Ashiok, Wicked Manipulator#3 > p1
+settle
+size exile 3

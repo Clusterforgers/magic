@@ -38,14 +38,14 @@
                               "counter": "+1/+1",
                               "count": 2
                             }
-                          },
-                          { "Goad": { "what": { "Bound": "creature" } } }
+                          }
                         ]
                       }
                     }
                   ]
                 }
-              }
+              },
+              { "Goad": { "what": { "Ce6GotCounters": {} } } }
             ]
           }
         }

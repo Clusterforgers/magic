@@ -163,6 +163,9 @@ pub enum Ref {
     /// The opponents of the controller that their creatures attacked this combat, not only a planeswalker of theirs
     /// ("each opponent you attacked this combat", CR 508.6); a creature that left combat still counts.
     Attacked,
+    /// The players the controller's creatures are attacking now, not only a planeswalker of theirs ("each opponent you're
+    /// attacking"): a creature that left combat attacks nobody (CR 506.4).
+    Ce6Attacking,
     /// The opponents of the controller that their creatures attacked this turn, not only a planeswalker of theirs
     /// ("each opponent you attacked this turn", CR 508.6); an attack of an earlier combat of the turn still counts.
     AttackedThisTurn,
@@ -197,6 +200,13 @@ pub enum Ref {
     /// The creatures tapped to help cast the spell the source is or became, with convoke (CR 702.51): "each creature that
     /// convoked it"; none for a spell cast without convoking and once a creature has changed zones.
     Convoked,
+    /// The objects the resolution in progress really put counters of the kind on so far, of any kind when it names none
+    /// ("each creature that had a counter put on it this way"): one that can have no counters is left out (CR 122.1).
+    Ce6GotCounters {
+        /// The kind of the counters, any when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        counter: Option<CounterKind>,
+    },
     /// The object a static ability's change applies to, worked out for each such object ("for each other creature that shares a type with it").
     Affected,
     /// The object a `Pred::Test` is judging: "a creature you control with power greater than its base power".
@@ -795,6 +805,12 @@ pub enum Pred {
     /// Was blocked this turn by one of the creatures the reference names (read from the turn's log of blocks), whether or
     /// not it is still attacking ("all creatures that were blocked by that creature this turn").
     BlockedThisTurnBy(Ref),
+    /// Was blocked by one of the creatures the reference names in the combat phase now going on or the latest one ("each
+    /// creature it blocked this combat"), whether or not either is still in combat.
+    Ce6BlockedThisCombatBy(Ref),
+    /// Enters the battlefield, or is a spell, because one of the players the reference names plays it: a spell they cast or
+    /// a land they put down (CR 701.14a); nothing put onto the battlefield, no token and no copy was played.
+    Ce6PlayedBy(Ref),
     /// Was cast this turn before the spell the reference names, read from the turn's log of casts ("each other instant
     /// and sorcery spell you've cast before it this turn"); a spell never before itself.
     CastBefore(Ref),

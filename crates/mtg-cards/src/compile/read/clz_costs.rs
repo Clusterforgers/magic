@@ -293,7 +293,7 @@ impl Script<'_> {
     /// sacrificed this turn", "spell your opponents have cast this turn", "opponent you're attacking".
     pub(super) fn deeds(&self, amount: &Value, place: &Place) -> Vec<Place> {
         let mut found = Vec::new();
-        if *amount == json!({ "Players": "Attacked" }) {
+        if *amount == json!({ "Players": "Ce6Attacking" }) {
             found.extend(self.lit(place, "opponent you're attacking"));
         }
         if *amount == json!({ "Tallied": { "who": "You", "what": "Attackers" } }) {

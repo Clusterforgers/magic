@@ -474,6 +474,8 @@ pub enum Rule {
     HandSizeChange(Vec<(PlayerId, i64)>),
     /// The legend rule does not apply to the players' permanents (CR 704.5j).
     NoLegendRule(Vec<PlayerId>),
+    /// The players may play the cards of other players' graveyards as though they were in their own (CR 609.4a).
+    Ce6OthersGraveyardsAsOwn(Vec<PlayerId>),
     /// The legend rule does not apply to the permanents the selector picks, judged for the rule's controller (CR
     /// 704.5j).
     NoLegendRuleFor(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Selector),
@@ -1246,6 +1248,8 @@ pub(crate) struct RulesInForce {
     max_hand: BTreeMap<PlayerId, u32>,
     hand_change: BTreeMap<PlayerId, i64>,
     no_legend: BTreeSet<PlayerId>,
+    /// The players other graveyards are open to as their own.
+    pub(crate) ce6_graveyards_as_own: BTreeSet<PlayerId>,
     no_legend_for: Vec<NoLegendFor>,
     /// The sources whose effects a player may pay to ignore, with the price (`Rule::PayToIgnore`).
     pay_to_ignore: Vec<Ignorable>,
@@ -1401,6 +1405,16 @@ impl Cast {
 
     /// Whether the permission lets `player` cast the card `card`, which is in its zone now.
     pub(crate) fn covers(&self, state: &GameState, player: PlayerId, card: &GameObject) -> bool {
+        // "As though those cards were in your graveyard": what the player's own graveyard allows covers it too.
+        self.ce6_covers(state, player, card)
+            || crate::ce6_as_own::view(state, player, card.id()).is_some_and(|view| {
+                view.object(card.id())
+                    .is_some_and(|lent| self.ce6_covers(&view, player, lent))
+            })
+    }
+
+    /// [`Cast::covers`] for the card where it lies.
+    fn ce6_covers(&self, state: &GameState, player: PlayerId, card: &GameObject) -> bool {
         (!self.opens_no_zone || r305c_cast_anyway(state, player, card))
             && self.c11b_open(state)
             && self.r5503_open(state)
@@ -1559,6 +1573,7 @@ impl RulesInForce {
                 }
             }
             Rule::NoLegendRule(players) => self.no_legend.extend(players),
+            Rule::Ce6OthersGraveyardsAsOwn(players) => self.ce6_graveyards_as_own.extend(players),
             Rule::TriggerAgain {
                 cause,
                 source: from,
@@ -2026,6 +2041,7 @@ impl RulesInForce {
             Rule::MaxHandSize(_)
             | Rule::HandSizeChange(_)
             | Rule::NoLegendRule(_)
+            | Rule::Ce6OthersGraveyardsAsOwn(_)
             | Rule::NoLegendRuleFor(_)
             | Rule::PayToIgnore(_)
             | Rule::PayToIgnoreBy { .. }
@@ -2720,6 +2736,7 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
         GameRule::MaxHandSize { .. }
         | GameRule::HandSizeChange { .. }
         | GameRule::NoLegendRule(_)
+        | GameRule::Ce6OthersGraveyardsAsOwn(_)
         | GameRule::NoLegendRuleFor(_)
         | GameRule::PayToIgnore(_)
         | GameRule::R114PayToDo { .. }
@@ -2909,6 +2926,9 @@ fn lower_option(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, ResolveErr
             )
         }
         GameRule::NoLegendRule(who) => Rule::NoLegendRule(scope.players(who)?),
+        GameRule::Ce6OthersGraveyardsAsOwn(who) => {
+            Rule::Ce6OthersGraveyardsAsOwn(scope.players(who)?)
+        }
         GameRule::NoLegendRuleFor(what) => Rule::NoLegendRuleFor(what.clone()),
         GameRule::PayToIgnore(cost) => Rule::PayToIgnore(cost.rest().clone()),
         GameRule::R114PayToDo { cost, effects } => Rule::R114PayToDo {
@@ -3026,6 +3046,7 @@ pub(crate) fn names_nothing(rule: &Rule) -> bool {
         | Rule::R122CascadeLand(players)
         | Rule::R6500ZeroLoyaltyStays(players)
         | Rule::NoLegendRule(players)
+        | Rule::Ce6OthersGraveyardsAsOwn(players)
         | Rule::NoMaxHandSize(players)
         | Rule::LoyaltyTwice(players)
         | Rule::R6600LoyaltyOnceMore(players)
@@ -3335,6 +3356,7 @@ static NONE: RulesInForce = RulesInForce {
     max_hand: BTreeMap::new(),
     hand_change: BTreeMap::new(),
     no_legend: BTreeSet::new(),
+    ce6_graveyards_as_own: BTreeSet::new(),
     no_legend_for: Vec::new(),
     pay_to_ignore: Vec::new(),
     haste_for_abilities: Vec::new(),

@@ -413,6 +413,24 @@ impl CombatState {
         changed
     }
 
+    /// The attackers and blockers that are no creatures any more leave combat (CR 506.4): a God whose devotion fell, an
+    /// attacker that became a copy of a land. Asked with the state-based actions, not after each event.
+    pub(crate) fn ce6_no_creatures(&self, state: &GameState) -> Vec<Event> {
+        self.attackers
+            .iter()
+            .flat_map(|attacker| std::iter::once(&attacker.object).chain(&attacker.blockers))
+            .filter(|id| {
+                state
+                    .object(**id)
+                    .is_some_and(|object| object.zone() == Zone::Battlefield)
+                    && !characteristics(state, **id).is_some_and(|c| c.is_creature())
+            })
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .map(|id| Event::RemovedFromCombat { object: *id })
+            .collect()
+    }
+
     /// Removes attackers aimed at a player that left the game.
     pub(crate) fn remove_attackers_targeting(&mut self, target: AttackTarget) {
         self.attackers.retain(|a| a.target != target);

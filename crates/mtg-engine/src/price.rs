@@ -236,6 +236,19 @@ pub(crate) fn settled(
 }
 
 impl Price {
+    /// Whether paying it sacrifices a permanent.
+    pub(crate) fn ce6_sacrifices(&self) -> bool {
+        fn sacrifices(part: &Part) -> bool {
+            match part {
+                Part::SacrificeAll(_) => true,
+                Part::Pick(pick) => pick.kind == crate::parts::Kind::Sacrifice,
+                Part::X(inner) => sacrifices(inner),
+                _ => false,
+            }
+        }
+        self.leaves == Leaves::Sacrificed || self.parts.iter().any(sacrifices)
+    }
+
     /// How much of the mana the helpers may pay with `x` announced (CR 701.67b); any amount while an `{X}` is not.
     pub(crate) fn helped_most(&self, x: Option<u32>) -> Option<u32> {
         match (self.waterbend_x, x) {

@@ -14,7 +14,11 @@
               {
                 "ModifyPT": {
                   "power": {
-                    "Tally": { "event": "Attacked", "who": "You", "filter": [{ "Is": "Affected" }] }
+                    "Tally": {
+                      "event": "Attacked",
+                      "who": "EachPlayer",
+                      "filter": [{ "Is": "Affected" }]
+                    }
                   },
                   "toughness": 0
                 }

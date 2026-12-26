@@ -1,0 +1,22 @@
+=== 111.4: a Dinosaur Egg token is named Dinosaur Egg Token, not as the card Dinosaur Egg
+players 2
+bf 0 Forest*5; Island*4; Mountain; Dinosaur Egg
+hand 0 Palani's Hatcher; Echoing Truth
+do
+cast Palani's Hatcher
+settle
+count 0 Dinosaur Egg 3
+cast Echoing Truth > Dinosaur Egg~1
+settle
+count 0 Dinosaur Egg 2
+=== 111.4: the tokens share their name with each other
+players 2
+bf 0 Forest*5; Island*4; Mountain; Dinosaur Egg
+hand 0 Palani's Hatcher; Echoing Truth
+do
+cast Palani's Hatcher
+settle
+cast Echoing Truth > Dinosaur Egg~2
+settle
+count 0 Dinosaur Egg 1
+size hand 0 0

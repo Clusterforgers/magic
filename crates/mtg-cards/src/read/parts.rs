@@ -484,6 +484,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
             "the legend rule does not apply to {}",
             phrase::who(ctx, who)
         ),
+        GameRule::Ce6OthersGraveyardsAsOwn(who) => format!(
+            "{} may play lands and cast spells from other players' graveyards as though they were in their own",
+            phrase::who(ctx, who)
+        ),
         GameRule::NoLegendRuleFor(what) => format!(
             "the legend rule does not apply to {}",
             phrase::selector(ctx, what)

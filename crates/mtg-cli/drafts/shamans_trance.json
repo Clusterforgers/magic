@@ -34,13 +34,7 @@
               },
               {
                 "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "what": [{ "Not": { "OwnedBy": "You" } }],
-                      "from": "Graveyard",
-                      "play": true
-                    }
-                  },
+                  "rule": { "Ce6OthersGraveyardsAsOwn": "You" },
                   "duration": "UntilEndOfTurn"
                 }
               }

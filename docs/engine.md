@@ -90,7 +90,7 @@ Stickers (CR 123, `un34_stickers.rs`); a sheet lists `Ability::Sticker`, cards c
 
 - A sheet's text compiles into stickers (`compile/un34_sheets.rs`): a free name sticker per word of its name, three free art stickers, and one per "{TK}{TK} — ..." line; lines no reader joins read whole from `read/un34s_wholes.json`.
 - `PlayerSetup::stickers`: with more than three sheets, the opening picks three at random (`StickerSheetsChosen`, CR 103.2d).
-- Putting one on asks the object (`ChooseCards`) and an unused, affordable sticker (`ChooseOption`), then logs `CountersChanged` (tickets) and `StickerPut`. `up_to` N asks one at a time; the last name sticker's unique vowels feed `Amount::StickerVowels`.
+- Putting one on asks the object (`ChooseCards`) and an unused, affordable sticker (`ChooseOption`), then logs `CountersChanged` (tickets) and `StickerPut`. `up_to` N asks one at a time; the last name sticker's unique vowels feed `Amount::StickerVowels`. The player says after which word of the name a name sticker goes (`StickerPut.ce6_after`, CR 123.6b).
 - Stickers stay with a card in every zone. On the battlefield each applies through the layers (`un34_stickers::effects`): names in layer 3 (`Modification::AddNameWords`; `GameState::name_of`), abilities in 6, power/toughness in 7b. `Modification::R114StickerAbilitiesOf` lends sticker abilities to another object; `r114_free_at_most` N puts one costing N or less for free.
 - Sticker kicker (`Rule::R114StickerKicker`, `announce/r114_sticker_kick.rs`): each paid kick picks a sticker for the spell; others see the spell as kicked, it and its permanent do not.
 - `Amount::NameStickers`, `StickerLetters` and `StickerStats` count name stickers, letters and sticker stats; `StickerPut` reads as `Did { PutSticker }` and by kind.
@@ -306,6 +306,8 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - New delayed triggers, effects and rules take the next free id as the batch folds (`batch_ids::FreshIds`), renaming later references in the batch; tokens get theirs in the replacement step (`w9c_fresh_tokens`).
 - A name a step gives to its tokens stands for every token made after the replacement effects (`replace/mp1_named_tokens.rs`); "sacrifice it" sacrifices each of them.
 - Cleanup ends damage and "until end of turn" effects in a batch of their own (`steps::wear_off`, CR 514.2), so delayed triggers see it and get priority (CR 514.3a).
+- A rule that makes abilities trigger again because a creature dies leaves "whenever you sacrifice" alone (`ce6_by_the_act`).
+- A count of a turn over opponents or each player includes those who left the game since (`Scope::ce6_counted`).
 - Per-mechanic triggers and rules (evolve, haunt, circled colours, life-reduced-to, attack and block reassignment, colorless damage, control keeping, warp, opening-hand cards, unattach) live in their files under `triggers/`, `replace/` and `keywords/`.
 
 ## Combat and keywords
@@ -332,6 +334,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - `Rule::R6400ChoosesBlocks` gives a defender's declaration to another player (CR 509.1a); `AttackOptions.at_least_one` and `BlockOptions.must_be_blocked_by` carry "with at least one" rules (`r5502_*.rs`).
 - Removal from combat (CR 506.4) and changed blocks (`resolve/prim/r115_blocks.rs`) fold into the combat state; `CombatState::r6400_blocked_by` keeps every blocking pair.
 - Enlist (`r114_enlist.rs`) and banding (`keywords/banding.rs`, `CombatState::bands`) are chosen with the attack declaration.
+- An attacker or blocker that changed controller leaves combat as the event that did it folds (`w7d_leave_on_control_change`), one that is no creature any more with the housekeeping after state-based actions (`CombatState::ce6_no_creatures`).
 - A token entering attacking or blocking (CR 508.4) is never declared and triggers nothing.
 
 ## Continuous effects

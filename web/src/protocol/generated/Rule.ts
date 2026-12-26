@@ -335,7 +335,7 @@ may: boolean,
 /**
  * Whether it works only on the controller's turns.
  */
-your_turns: boolean, } } | { "BoastTwice": Array<PlayerId> } | { "R111RevealDraws": Array<PlayerId> } | { "LoyaltyAnyTime": Array<PlayerId> } | { "Clread13LoyaltyAnyTimeOf": unknown } | { "LoyaltyCostsMore": Array<[PlayerId, number]> } | { "MaxHandSize": Array<[PlayerId, number]> } | { "HandSizeChange": Array<[PlayerId, number]> } | { "NoLegendRule": Array<PlayerId> } | { "NoLegendRuleFor": unknown } | { "PayToIgnore": ManaCost } | { "R114PayToDo": { 
+your_turns: boolean, } } | { "BoastTwice": Array<PlayerId> } | { "R111RevealDraws": Array<PlayerId> } | { "LoyaltyAnyTime": Array<PlayerId> } | { "Clread13LoyaltyAnyTimeOf": unknown } | { "LoyaltyCostsMore": Array<[PlayerId, number]> } | { "MaxHandSize": Array<[PlayerId, number]> } | { "HandSizeChange": Array<[PlayerId, number]> } | { "NoLegendRule": Array<PlayerId> } | { "Ce6OthersGraveyardsAsOwn": Array<PlayerId> } | { "NoLegendRuleFor": unknown } | { "PayToIgnore": ManaCost } | { "R114PayToDo": { 
 /**
  * What each payment costs.
  */

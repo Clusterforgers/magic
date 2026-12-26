@@ -10,24 +10,16 @@
         {
           "Spell": {
             "effects": [
-              { "Proliferate": { "as": "proliferated" } },
+              { "Proliferate": {} },
               {
                 "Choose": {
                   "from": {
-                    "Each": [
-                      { "Is": { "Bound": "proliferated" } },
-                      { "ControlledBy": "You" },
-                      { "DidThisTurn": { "event": "CountersPut" } }
-                    ]
+                    "Each": [{ "Is": { "Ce6GotCounters": {} } }, { "ControlledBy": "You" }]
                   },
                   "count": {
                     "min": 0,
                     "max": {
-                      "Count": [
-                        { "Is": { "Bound": "proliferated" } },
-                        { "ControlledBy": "You" },
-                        { "DidThisTurn": { "event": "CountersPut" } }
-                      ]
+                      "Count": [{ "Is": { "Ce6GotCounters": {} } }, { "ControlledBy": "You" }]
                     }
                   },
                   "as": "chosen"

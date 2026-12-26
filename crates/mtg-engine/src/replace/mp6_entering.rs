@@ -87,9 +87,22 @@ impl Pass<'_> {
         };
         let scope = Scope {
             bindings: bound,
+            ce6_land_played: self.ce6_land_played(object),
             ..Scope::announcing(&after, controller, source)
         };
         Ok(Some(scope.selects(what, reference)?))
+    }
+
+    /// The land and the player who plays it when `object` enters because it is played as a land.
+    pub(super) fn ce6_land_played(&self, object: ObjectId) -> Option<(ObjectId, PlayerId)> {
+        self.slots.iter().find_map(|slot| match &slot.item {
+            Item::One(Event::LandPlayed {
+                player,
+                object: land,
+                ..
+            }) if *land == object => Some((object, *player)),
+            _ => None,
+        })
     }
 
     /// Gives the copy the batch makes `object` the values `values`.
