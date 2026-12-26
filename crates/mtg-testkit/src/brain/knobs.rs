@@ -56,6 +56,8 @@ pub struct Knobs {
     /// The common-sense rules in play, counted from the first ([`Rule`]); 0 plays without them, as a yardstick
     /// (`main-<level>` of `examples/bot_tournament.rs`).
     pub sense: f64,
+    /// The number of one common-sense rule that is left out alone; 0 for none.
+    pub without: f64,
 }
 
 /// A rule against plays no person would make, each measured by the detectors of [`crate::sense`]; the knob `sense`
@@ -164,11 +166,15 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// Creatures attack a planeswalker they take out when it is worth more than their damage, and block for their own.
+    Walkers = 70,
 }
 
 /// Whether the current thread plays by `rule`.
 pub fn follows(rule: Rule) -> bool {
-    knobs().sense >= f64::from(rule as u8)
+    let (knobs, number) = (knobs(), f64::from(rule as u8));
+    // Rules are whole numbers: half a step tells two apart.
+    knobs.sense >= number && (knobs.without - number).abs() > 0.5
 }
 
 impl Knobs {
@@ -198,6 +204,7 @@ impl Knobs {
         rival: 0.4,
         spread: 0.2,
         sense: 99.0,
+        without: 0.0,
     };
 
     /// The constants every brain plays with.
@@ -223,7 +230,8 @@ pub fn with_knobs<T>(knobs: Knobs, work: impl FnOnce() -> T) -> T {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a thread plays with the tuned constants unless a tuner swaps others in for a while.
+    //! Goal: a thread plays with the tuned constants unless a tuner swaps others in for a while, and the rule named is
+    //! left out alone.
     use super::*;
 
     #[test]
@@ -234,5 +242,19 @@ mod tests {
         let seen = with_knobs(other, knobs);
         assert_eq!(seen, other);
         assert_eq!(knobs(), Knobs::TUNED);
+    }
+
+    #[test]
+    fn a_rule_is_followed_up_to_the_sense_unless_it_is_left_out() {
+        let plays = |sense: f64, without: f64| {
+            let mut knobs = Knobs::TUNED;
+            (knobs.sense, knobs.without) = (sense, without);
+            let rules = [Rule::SureKill, Rule::Rounds, Rule::Walkers];
+            with_knobs(knobs, || rules.map(follows))
+        };
+        assert_eq!(plays(99.0, 0.0), [true, true, true]);
+        assert_eq!(plays(52.0, 0.0), [true, true, false]);
+        assert_eq!(plays(99.0, 52.0), [true, false, true]);
+        assert_eq!(plays(52.0, 2.0), [false, true, false]);
     }
 }
