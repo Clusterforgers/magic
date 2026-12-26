@@ -44,3 +44,28 @@ life 1 20
 cast Lightning Bolt > Stuffy Doll
 settle
 left 1
+=== draw: two Black Bolts that can aim only at each other, before anything resolves
+bf 0 Black Bolt, Inhuman King; Mountain
+bf 1 Black Bolt, Inhuman King
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Black Bolt, Inhuman King@1
+round
+target Black Bolt, Inhuman King@0
+target Black Bolt, Inhuman King@1
+end
+loop draw
+=== no draw: a Black Bolt whose trigger may take a Sol Ring instead
+bf 0 Black Bolt, Inhuman King; Mountain; Sol Ring
+bf 1 Black Bolt, Inhuman King
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Black Bolt, Inhuman King@1
+round
+target Black Bolt, Inhuman King@0
+target Black Bolt, Inhuman King@1
+end
+loop none
+target Sol Ring
+settle
+zone gy 0 Black Bolt, Inhuman King; Lightning Bolt; Sol Ring

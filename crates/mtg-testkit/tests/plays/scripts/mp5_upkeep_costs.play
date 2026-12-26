@@ -72,7 +72,7 @@ on Glacial Chasm age 0
 players 4
 bf 0 Jötun Grunt
 gy 1 Forest*2
-gy 2 Island
+gy 2 Island*2
 do
 until 5.Upkeep
 settle

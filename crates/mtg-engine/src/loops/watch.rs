@@ -165,6 +165,8 @@ pub(crate) struct Watch {
     turn: u32,
     /// Iterations run by shortcuts this turn.
     pub run: u32,
+    /// Triggers that bring each other back without a priority point between them.
+    pub(super) circle: super::circle::Circle,
 }
 
 impl Watch {
@@ -180,6 +182,23 @@ impl Watch {
         self.in_step = 0;
         self.taken.clear();
         self.dropped = 0;
+        self.circle = super::circle::Circle::default();
+    }
+
+    /// The cards of triggers that bring each other back without end, once an answer given `how` brought `events` and no
+    /// player got priority (`circle.rs`).
+    pub(crate) fn circles(
+        &mut self,
+        state: &GameState,
+        how: How,
+        events: &[crate::events::Event],
+    ) -> Option<Vec<String>> {
+        self.circle.note(state, how, events)
+    }
+
+    /// Forgets the triggers put on the stack: a player has priority.
+    pub(crate) fn uncircled(&mut self) {
+        self.circle = super::circle::Circle::default();
     }
 
     /// Notes an answer given.

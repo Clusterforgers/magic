@@ -1,6 +1,7 @@
 //! Loops (CR 104.4b, CR 732): the engine notes the state at every priority decision, finds a cycle that repeats, and
 //! either ends the game in a draw, runs it to its end, or offers its driver a shortcut of a number of iterations.
 
+mod circle;
 mod shape;
 mod watch;
 
