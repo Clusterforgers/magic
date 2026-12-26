@@ -4,7 +4,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::value::CounterKind;
+use mtg_core::house::HouseRules;
 use mtg_core::ids::ObjectId;
+use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, AttackOptions, DecisionKind};
 use mtg_engine::turn::Step;
@@ -89,13 +91,12 @@ fn declared(engine: &Engine, level: Level) -> Attack {
 
 #[rstest]
 fn the_fewest_creatures_take_a_planeswalker_out(
-    #[values(2, 4)] seats: usize,
     #[values(1, 2, 3, 4, 5, 6)] loyalty: u32,
     #[values(1, 2, 3)] size: i32,
     #[values(1, 2, 4)] count: usize,
 ) {
     let theirs = vec![walker("Sarkhan the Masterless", loyalty)];
-    let engine = table(seats, 40, bears("Ours", count, size), theirs)
+    let engine = table(2, 40, bears("Ours", count, size), theirs)
         .build()
         .unwrap();
     let options = options(&engine);
@@ -118,10 +119,9 @@ fn the_fewest_creatures_take_a_planeswalker_out(
 #[rstest]
 fn every_level_attacks_a_planeswalker_nobody_guards(
     #[values(Level::Normal, Level::Hard)] level: Level,
-    #[values(2, 4)] seats: usize,
     #[values("Sarkhan the Masterless", "Vivien Reid")] name: &str,
 ) {
-    let engine = table(seats, 40, bears("Ours", 3, 2), vec![walker(name, 3)])
+    let engine = table(2, 40, bears("Ours", 3, 2), vec![walker(name, 3)])
         .build()
         .unwrap();
     let (at_walker, _) = split(&declared(&engine, level));
@@ -131,17 +131,21 @@ fn every_level_attacks_a_planeswalker_nobody_guards(
 }
 
 #[rstest]
-// Alone against its controller the seat keeps all it gains.
-#[case::duel(2, "Jace Beleren", 2)]
-// With others at the table they gain as much, so a small one is not worth the damage and a big one still is.
-#[case::pod(4, "Jace Beleren", 0)]
-#[case::pod_big(4, "Sarkhan the Masterless", 2)]
-fn a_planeswalker_is_worth_a_share_at_a_table_of_several(
+#[case::duel(None, 2, 2)]
+#[case::pod(None, 4, 0)]
+#[case::two_teams(Some(Teams::even(TeamMode::Teams, 2, 2)), 4, 2)]
+fn planeswalkers_are_attacked_while_one_side_opposes_the_seat(
+    #[case] teams: Option<Teams>,
     #[case] seats: usize,
-    #[case] name: &str,
     #[case] wanted: usize,
+    #[values("Jace Beleren", "Sarkhan the Masterless")] name: &str,
 ) {
+    let house = HouseRules {
+        teams,
+        ..HouseRules::default()
+    };
     let engine = table(seats, 40, bears("Ours", 3, 3), vec![walker(name, 4)])
+        .house_rules(house)
         .build()
         .unwrap();
     let seen = Seen::new(engine.state(), pid(0));
@@ -203,19 +207,6 @@ fn a_planeswalker_on_its_last_use_is_left_alone(
     let seen = Seen::new(engine.state(), pid(0));
     let attack = quick_attack(&seen, &options(&engine));
     assert_eq!(split(&attack), (wanted, 1 - wanted));
-}
-
-#[rstest]
-fn creatures_one_opponent_holds_off_attack_the_open_planeswalker_of_another(
-    #[values(1, 2)] loyalty: u32,
-) {
-    let engine = table(3, 40, bears("Ours", 2, 2), bears("Wall", 3, 5))
-        .battlefield(2, [walker("Jace Beleren", loyalty)])
-        .build()
-        .unwrap();
-    let seen = Seen::new(engine.state(), pid(0));
-    let attack = quick_attack(&seen, &options(&engine));
-    assert_eq!(split(&attack).0, 1, "{attack:?}");
 }
 
 #[rstest]

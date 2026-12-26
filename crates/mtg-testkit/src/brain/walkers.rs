@@ -74,21 +74,16 @@ pub fn uses_worth(card: &CardDefinition, left: i32) -> f64 {
     best.min(MOST)
 }
 
-/// The part of what the opponents' `body` is worth that taking it out brings the seat: all of a battle, which its side
-/// casts, and of a planeswalker its share among the opposing sides, since each other side gains as much and the seat's
-/// creatures alone pay.
-fn share(seen: &Seen<'_>, body: &Body) -> f64 {
-    if body.chars.types.contains(CardType::Battle) {
-        return 1.0;
-    }
-    let mut teams: Vec<_> = seen
+/// Whether several sides oppose the seat. Each of them gains as much as the seat when one loses a planeswalker, and the
+/// seat's creatures alone pay for it.
+fn several_oppose(seen: &Seen<'_>) -> bool {
+    let mut teams = seen
         .opponents()
         .into_iter()
-        .map(|player| seen.team_of(player))
-        .collect();
-    teams.sort_unstable();
-    teams.dedup();
-    1.0 / f64::from(u32::try_from(teams.len().max(1)).unwrap_or(u32::MAX))
+        .map(|player| seen.team_of(player));
+    teams
+        .next()
+        .is_some_and(|first| teams.any(|team| team != first))
 }
 
 /// What the attacked permanent `body` is worth to the side that wants it gone, with the damage that takes it out.
@@ -121,7 +116,7 @@ pub fn damage_gain(seen: &Seen<'_>, field: &[Body], id: ObjectId, damage: u32, g
     let worth = if holder.is_some_and(|holder| seen.is_teammate(holder)) {
         -worth
     } else {
-        share(seen, body) * worth
+        worth
     };
     if gone {
         worth
@@ -145,12 +140,12 @@ pub fn prize(seen: &Seen<'_>, field: &[Body], id: ObjectId) -> Option<Prize> {
         id,
         holder,
         left,
-        worth: share(seen, body) * worth,
+        worth,
     })
 }
 
-/// The permanents `options` lets the seat attack that are worth it, the most valuable first; for a boss's side those of
-/// `at` alone, the hero its attacks go at.
+/// The permanents `options` lets the seat attack that are worth it, the most valuable first: battles, and planeswalkers
+/// while one side opposes the seat; for a boss's side those of `at` alone, the hero its attacks go at.
 pub fn prizes(
     seen: &Seen<'_>,
     options: &AttackOptions,
@@ -169,8 +164,14 @@ pub fn prizes(
         }
     }
     let boss = !ids.is_empty() && super::spotlight::boss_seat(seen);
+    let several = several_oppose(seen);
+    let battle = |id: ObjectId| {
+        let mut bodies = field.iter();
+        bodies.any(|body| body.id == id && body.chars.types.contains(CardType::Battle))
+    };
     let mut found: Vec<Prize> = ids
         .into_iter()
+        .filter(|id| !several || battle(*id))
         .filter_map(|id| prize(seen, field, id))
         .filter(|prize| !boss || Some(prize.holder) == at)
         .collect();
