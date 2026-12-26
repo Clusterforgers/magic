@@ -1,6 +1,6 @@
 //! Goal: each rule about a play that is easily overlooked (put a card aside, two spells for one, mana for a spell, an
 //! ability used while the mana lasts, what grows before the land, cycling, the order of two spells, the land on the back of
-//! a card) wins the suite
+//! a card, the Equipment for the attack, the mana of an answer) wins the suite
 //! positions made for it, is what wins them, and leaves the positions beside them, where the same play is wrong, as
 //! they are.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -38,6 +38,7 @@ fn passes(name: &str, level: Level, without: Option<Rule>) -> bool {
 #[case::payoff(Rule::Order, "the_payoff_before_what_it_sees")]
 #[case::cards_first(Rule::Finders, "draw_before_the_creature")]
 #[case::spell_as_land(Rule::LandFaces, "the_land_not_the_spell")]
+#[case::equipment(Rule::Equips, "equip_for_the_last_points")]
 #[case::other_side(Rule::LandFaces, "the_other_side_of_the_land")]
 fn a_rule_is_what_finds_its_play(#[case] rule: Rule, #[case] position: &str) {
     assert!(passes(position, Level::Normal, None), "{position}");

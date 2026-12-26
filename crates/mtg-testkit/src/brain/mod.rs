@@ -728,7 +728,7 @@ impl HeuristicBot {
             .iter()
             .map(|answer| match answer {
                 Answer::Priority(play) => {
-                    priority::hold_cost(self.settings.careful, &seen, window, play)
+                    priority::hold_cost(&self.settings, &seen, window, play)
                         + aim::misaim_cost(&seen, play)
                         - priority::ramp_bonus(&mut ramp, &world, window, play)
                 }

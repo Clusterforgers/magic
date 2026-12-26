@@ -20,7 +20,7 @@ use super::needs::Needs;
 use super::rules;
 use super::searches;
 use super::seen::Seen;
-use super::sim::{Horizon, Search};
+use super::sim::{Horizon, Search, Settings};
 use super::table::alike;
 use super::threat;
 use crate::bot::apply_answer;
@@ -665,7 +665,7 @@ pub(super) fn last_chance(seen: &Seen<'_>, window: Window, play: &PriorityAction
     follows(Rule::Unspent)
         && window == Window::Main
         && seen.turn().step() == Step::Main2
-        && hold_cost(true, seen, window, play) <= 0.0
+        && hold_cost(&Settings::NORMAL, seen, window, play) <= 0.0
         && small_x(seen, window, play) <= 0.0
         && seen.card(*id).is_some_and(|card| {
             let read = threat::traits(card);
@@ -767,7 +767,7 @@ fn judge_plays(
         if window == Window::Main
             && let Some(outcome) = paid_for(search, engine, play, &mut after)
         {
-            let score = outcome.score + beside(search.settings().careful, seen, window, play);
+            let score = outcome.score + beside(&search.settings(), seen, window, play);
             if score > baseline.score + super::knobs::knobs().margin + RITUAL
                 && best.as_ref().is_none_or(|(held, _)| score > *held)
             {
@@ -794,12 +794,22 @@ fn judge_plays(
             };
             outcome.score = baseline.score + gain;
         }
+        // An Equipment on a creature shows little until the creature has attacked with it.
+        if before_combat
+            && !attacks_only
+            && follows(Rule::Equips)
+            && matches!(play, PriorityAction::Activate(ability)
+                if equipment(engine.state(), ability.object).is_some())
+            && let Some(gain) = attacks_gain(search, engine, play, &mut pass_through, &mut complete)
+        {
+            outcome.score = outcome.score.max(baseline.score + gain);
+        }
         let knobs = super::knobs::knobs();
         let gained = count(outcome.sources.saturating_sub(baseline.sources));
         let score = outcome.score
             + exiled
             + ramp_worth(seen, window, baseline.sources, gained)
-            + beside(search.settings().careful, seen, window, play);
+            + beside(&search.settings(), seen, window, play);
         // A source that gives back the mana it took costs nothing: whatever comes next has at least as much.
         if window == Window::Main
             && follows(Rule::SpareMana)
@@ -1038,9 +1048,9 @@ fn open_and_pool(seen: &Seen<'_>) -> u32 {
 }
 
 /// What `play` is worth beside its outcome: what the simulation cannot see of holding back, aiming and X.
-fn beside(careful: bool, seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
+fn beside(settings: &Settings, seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
     cashed_in(seen, window, play) + searches::colors(seen, window, play)
-        - hold_cost(careful, seen, window, play)
+        - hold_cost(settings, seen, window, play)
         - aim::misaim_cost(seen, play)
         - small_x(seen, window, play)
 }
@@ -1240,8 +1250,13 @@ const CROWDED_HAND: usize = 8;
 /// too little mana for the instant-speed interaction the seat holds pays for that interaction's worth
 /// ([`threat::hold_value`]) by its share of the opponents, a mana source nothing; a flash permanent or other instant in the main phase waits for the opponents' turn.
 /// Interaction cast at any time already pays its worth in the evaluation ([`threat::held_interaction`]).
-pub fn hold_cost(careful: bool, seen: &Seen<'_>, window: Window, play: &PriorityAction) -> f64 {
-    if !careful || window != Window::Main {
+pub fn hold_cost(
+    settings: &Settings,
+    seen: &Seen<'_>,
+    window: Window,
+    play: &PriorityAction,
+) -> f64 {
+    if !settings.careful || window != Window::Main {
         return 0.0;
     }
     let PriorityAction::CastSpell(id) = play else {

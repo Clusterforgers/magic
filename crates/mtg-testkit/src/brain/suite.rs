@@ -1747,17 +1747,18 @@ use sense::{
 };
 
 use plays::{
-    a_creature_before_a_level, a_ritual_for_the_dragon, cast_it_face_down,
-    cast_rather_than_foretell, cast_rather_than_suspend, cast_the_commander_again,
-    cast_the_prepared_spell, cycle_the_spare_land, develop_rather_than_foretell,
-    draw_before_the_creature, embalm_with_mana_left_over, flashback_with_mana_left_over,
-    foretell_with_mana_left_over, keep_the_healthy_creature, keep_the_ritual,
-    level_up_with_all_the_mana, one_spell_that_is_worth_two, open_the_way_for_the_attacker,
-    play_the_needed_land, plot_what_is_out_of_reach, sacrifice_the_doomed_for_cards,
-    suspend_on_the_first_turn, suspend_what_is_out_of_reach, the_creature_before_its_payoff,
-    the_creature_before_the_cards, the_land_not_the_spell, the_land_pays_for_the_tracker,
-    the_land_waits_for_the_tracker, the_other_side_of_the_land, the_payoff_before_what_it_sees,
-    the_spell_not_the_land, the_way_is_open_already, two_spells_for_the_price_of_one,
+    a_creature_before_a_level, a_creature_before_the_equipment, a_ritual_for_the_dragon,
+    cast_it_face_down, cast_rather_than_foretell, cast_rather_than_suspend,
+    cast_the_commander_again, cast_the_prepared_spell, cycle_the_spare_land,
+    develop_rather_than_foretell, draw_before_the_creature, embalm_with_mana_left_over,
+    equip_for_the_last_points, flashback_with_mana_left_over, foretell_with_mana_left_over,
+    keep_the_healthy_creature, keep_the_ritual, level_up_with_all_the_mana,
+    one_spell_that_is_worth_two, open_the_way_for_the_attacker, play_the_needed_land,
+    plot_what_is_out_of_reach, sacrifice_the_doomed_for_cards, suspend_on_the_first_turn,
+    suspend_what_is_out_of_reach, the_creature_before_its_payoff, the_creature_before_the_cards,
+    the_land_not_the_spell, the_land_pays_for_the_tracker, the_land_waits_for_the_tracker,
+    the_other_side_of_the_land, the_payoff_before_what_it_sees, the_spell_not_the_land,
+    the_way_is_open_already, two_spells_for_the_price_of_one,
 };
 
 /// Every case of the suite.
@@ -1891,5 +1892,7 @@ pub fn cases() -> Vec<Case> {
         case!(Play, the_spell_not_the_land),
         case!(Play, the_land_not_the_spell),
         case!(Play, the_other_side_of_the_land),
+        case!(Play, equip_for_the_last_points),
+        case!(Play, a_creature_before_the_equipment),
     ]
 }

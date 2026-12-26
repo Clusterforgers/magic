@@ -186,6 +186,8 @@ pub enum Rule {
     /// The land on the back of a card is played too; one that is a spell on its front only while the lands out do not
     /// pay for what else the seat holds.
     LandFaces = 92,
+    /// An Equipment is moved before combat for the attack it makes, not only for the creature it leaves.
+    Equips = 93,
 }
 
 /// Whether the current thread plays by `rule`.

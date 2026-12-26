@@ -471,3 +471,31 @@ pub(super) fn the_other_side_of_the_land() -> Result<Table, SuiteError> {
         on_battlefield(e, "Blue Rhino")
     })
 }
+
+/// Seat 0 with a flyer, a Bonesplitter on nothing and a creature to cast for all its mana, seat 1 at `life`.
+fn equip_or_cast(
+    life: i32,
+    check: impl Fn(&Engine) -> bool + 'static,
+) -> Result<Table, SuiteError> {
+    let mine = with(
+        lands(forest, 4),
+        vec![
+            ready(real("Bonesplitter")?),
+            body("Our Hawk", 2, 2, &[mtg_cards::keyword::Keyword::Flying]),
+        ],
+    );
+    let hand = vec![beast("Stout Rhino", 3, Color::Green, 4, 5, NONE)];
+    let scenario = own_main(hand, mine, lands(mountain, 4), 4).life(1, life);
+    let driver = Driver::from_scenario(scenario)?;
+    table(&driver, outcome(Until::TurnEnds, check))
+}
+
+/// The Equipment that makes the attack lethal goes on before a creature takes its mana.
+pub(super) fn equip_for_the_last_points() -> Result<Table, SuiteError> {
+    equip_or_cast(4, |e| life(e, 1) <= 0)
+}
+
+/// Two more damage are worth less than a creature.
+pub(super) fn a_creature_before_the_equipment() -> Result<Table, SuiteError> {
+    equip_or_cast(20, |e| on_battlefield(e, "Stout Rhino"))
+}
