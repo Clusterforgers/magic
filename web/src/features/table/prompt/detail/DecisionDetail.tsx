@@ -69,7 +69,7 @@ function useAskedText(
 /** The asking card as a card frame with its tag, name and rules text. */
 function AskEntry({ asker, tag }: { asker: ShownAsker; tag: string }) {
   const words = useAskedText(asker)
-  const preview = usePreviewHandlers(asker.object?.id ?? -1)
+  const preview = usePreviewHandlers(asker.object?.id ?? -1, undefined, undefined, asker.unheld)
   // The picture is read as any card is; the text beside it holds words that open on a press of their own.
   const { onFocus: _f, onBlur: _b, onPointerEnter: _in, onPointerLeave: _out, ...look } = preview
   const light = lightHandlers(asker.board)

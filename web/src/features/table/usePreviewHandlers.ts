@@ -67,7 +67,7 @@ export function usePreviewHandlers(
     onFocus(event) {
       // A press that chose a card leaves the focus on it, and a menu it closed gives it back: the preview would lie over
       // the next question.
-      if (!pressedByPointer()) preview.show(id, anchor(event.currentTarget))
+      if (!pressedByPointer()) preview.show(id, anchor(event.currentTarget), shown)
     },
     onBlur: () => preview.hide(id),
   }

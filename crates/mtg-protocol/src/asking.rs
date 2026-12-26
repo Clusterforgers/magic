@@ -435,6 +435,9 @@ impl AskingView {
             }
             _ => return None,
         };
+        let identity = (seen.is_none() && !name.is_empty())
+            .then(|| state.source_object(source)?.card().identity.clone())
+            .flatten();
         let rules = announcing.rules.as_ref()?;
         let text = (!name.is_empty())
             .then(|| {
@@ -463,6 +466,7 @@ impl AskingView {
         Some(AskingView {
             source: seen.map(|seen| seen.id),
             name,
+            identity,
             ability: announcing.ability,
             text,
             clause,

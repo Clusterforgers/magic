@@ -87,21 +87,24 @@ describe('hover and focus', () => {
     expect(store.get()).toBeNull()
   })
 
-  it.each(['mouse', 'key'])('stop showing a permanent the %s acted on, until it is read again', async (by) => {
-    const act = vi.fn()
-    const { store, user } = mount(act)
-    card().parentElement?.setAttribute('data-battlefield-seat', '0')
-    if (by === 'mouse') await user.click(card())
-    else {
-      act.mockClear()
-      card().focus()
-      expect(store.get()).toMatchObject({ id: 7 })
-      await user.keyboard('{Enter}')
-    }
-    expect(act).toHaveBeenCalledOnce()
-    expect(store.get()).toBeNull()
-    await user.unhover(card())
-    await user.hover(card())
-    expect(store.get()).toMatchObject({ id: 7, pinned: false })
-  })
+  it.each(['mouse', 'key'])(
+    'stop showing a permanent the %s acted on, until it is read again',
+    async (by) => {
+      const act = vi.fn()
+      const { store, user } = mount(act)
+      card().parentElement?.setAttribute('data-battlefield-seat', '0')
+      if (by === 'mouse') await user.click(card())
+      else {
+        act.mockClear()
+        card().focus()
+        expect(store.get()).toMatchObject({ id: 7 })
+        await user.keyboard('{Enter}')
+      }
+      expect(act).toHaveBeenCalledOnce()
+      expect(store.get()).toBeNull()
+      await user.unhover(card())
+      await user.hover(card())
+      expect(store.get()).toMatchObject({ id: 7, pinned: false })
+    },
+  )
 })

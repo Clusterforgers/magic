@@ -44,6 +44,21 @@ describe('the card of an asker', () => {
     expect(shown.shown).toBe('Martyr')
   })
 
+  it.each([
+    ['with its picture', last],
+    ['by its name alone', undefined],
+  ])('draws a source that left before its trigger is on the stack %s', (_what, identity) => {
+    const shown = shownAsker(asker(identity), undefined, undefined)
+    expect(shown.object).toBe(shown.unheld)
+    expect(shown.object?.name).toBe('Martyr')
+    expect(shown.object?.identity).toEqual(identity)
+    expect(shown.board).toBeUndefined()
+  })
+
+  it('draws nothing for a source without a name', () => {
+    expect(shownAsker({ ...asker(undefined), name: '' }, undefined, undefined).object).toBeUndefined()
+  })
+
   it('draws a source the view holds as itself', () => {
     const shown = shownAsker(asker(last, card.id), card, ability)
     expect(shown.object).toBe(card)

@@ -287,9 +287,7 @@ describe('several defenders', () => {
       await table.user.selectOptions(screen.getByRole('combobox', { name: 'Attack at' }), last)
       await table.user.click(table.card(b))
       await table.user.click(table.card(c))
-      expect(table.text()).toMatch(
-        new RegExp(`^.+ attacks ${last}\\. Press a player to switch\\.$`),
-      )
+      expect(table.text()).toMatch(new RegExp(`^.+ attacks ${last}\\. Press a player to switch\\.$`))
       await table.user.click(table.button('Confirm attack'))
       expect(table.answer.mock.calls).toEqual([
         [
