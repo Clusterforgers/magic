@@ -540,7 +540,9 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
     {
         ways.push(way);
     }
-    let costs = mp5_two_costs::costs(state, player, id);
+    let kept = crate::r110_foretell::r110_kept_keyword(state, id);
+    let given = crate::spell_keywords::given_to_spell(state, player, id);
+    let costs = mp5_two_costs::costs_among(state, id, kept.as_ref(), &given);
     for keyword in keywords_of(state, id) {
         ways.extend(crate::c9_emerge_ways::c9_emerge_ways(
             state, id, keyword, here, instant,
@@ -550,12 +552,11 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
         }
     }
     // A card foretold with a foretell cost it was only given is cast for the cost it kept (CR 702.143a).
-    if let Some(kept) = crate::r110_foretell::r110_kept_keyword(state, id)
+    if let Some(kept) = kept
         && let Some(way) = keyword_way(state, player, id, &kept, (here, closed), instant)
     {
         mp5_two_costs::add(&mut ways, &costs, &kept, way);
     }
-    let given = crate::spell_keywords::given_to_spell(state, player, id);
     ways.extend(r5510_given_emerge(state, id, &given, here, instant));
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
@@ -1838,12 +1839,17 @@ fn hindrance_noting(
     if ways.is_empty() && unhosted.is_none() {
         return Some(Unplayable::Cost);
     }
+    let timing = sorcery_timing(state, player);
+    // Out of time for every way, and so for a mutate without a host, which is as fast as they are: what would pay for one
+    // is not asked.
+    if !timing && !ways.iter().any(|way| way.instant) {
+        return Some(Unplayable::Timing);
+    }
     let printed_spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
     let all_sources = sources;
     let no_pool = ManaPool::default();
     let no_mana = crate::r400_no_mana::r400_no_mana(state, id);
     let base = help::offered(state, player, id, &[], None);
-    let timing = sorcery_timing(state, player);
     // The checks of one way, cheapest first within the order of `Unplayable`.
     let hindrance = |way: &Way| {
         if !(way.instant || timing) {

@@ -6,6 +6,7 @@
 //! must pay is the plain cost with those symbols taken out. A creature or artifact taps for it whether or not it is
 //! summoning sick, and it is not tapped for mana as well.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use mtg_cards::keyword::Keyword;
@@ -627,13 +628,17 @@ fn variants_of(
 
 /// The sources that are not permanents tapped for convoke or improvise, and what their costs may take without those
 /// permanents.
-pub fn without_tapped(sources: &[ManaOption], used: &Used, kept: &Used) -> Vec<ManaOption> {
+pub fn without_tapped<'a>(
+    sources: &'a [ManaOption],
+    used: &Used,
+    kept: &Used,
+) -> Cow<'a, [ManaOption]> {
     if used.convoke.is_empty()
         && used.improvise.is_empty()
         && kept.convoke.is_empty()
         && kept.improvise.is_empty()
     {
-        return sources.to_vec();
+        return Cow::Borrowed(sources);
     }
     let left: Vec<ManaOption> = sources
         .iter()
@@ -643,7 +648,9 @@ pub fn without_tapped(sources: &[ManaOption], used: &Used, kept: &Used) -> Vec<M
         })
         .cloned()
         .collect();
-    crate::mana_takes::without_taken(&left, &|id| used.taps(id) || kept.taps(id))
+    Cow::Owned(crate::mana_takes::without_taken(&left, &|id| {
+        used.taps(id) || kept.taps(id)
+    }))
 }
 
 /// The two lists `kept` and `more` as one.

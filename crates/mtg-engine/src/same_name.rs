@@ -14,6 +14,9 @@ use crate::zones::Zone;
 /// (latest timestamp) first to go; the permanents in `gone` already leave in this pass and are not counted. A creature
 /// with no name counts for none.
 pub(crate) fn sacrifices(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
+    if !crate::rules::same_name_limited(state) {
+        return Vec::new();
+    }
     let mut found: BTreeMap<(PlayerId, String), Vec<(u64, ObjectId)>> = BTreeMap::new();
     for &id in state.zone(Zone::Battlefield) {
         let Some(object) = state.object(id) else {

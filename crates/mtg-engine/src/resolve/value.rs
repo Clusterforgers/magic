@@ -55,7 +55,7 @@ mod da_attached_auras;
 use super::still_there;
 use crate::abilities::Cause;
 use crate::announce::{kicked_with, payments, r117_paid_with};
-use crate::characteristics::{Characteristics, characteristics, controller_of, seen_as};
+use crate::characteristics::{Characteristics, controller_of, seen_as};
 use crate::choose::{Choices, Target};
 use crate::choose::{clread23_rechecked, legal_from};
 use crate::keywords::{self, OptionalKind, gift};
@@ -1352,7 +1352,7 @@ impl<'a> Scope<'a> {
                 controller,
                 zone,
                 kind: object.kind(),
-                chars: Cow::Owned(chars),
+                chars,
                 tapped,
                 card: Some(object),
                 keywords: None,
@@ -2556,6 +2556,20 @@ impl<'a> Scope<'a> {
             }
         }
         self.matching_in(selector, &zones)
+    }
+
+    /// The objects of [`Scope::matching`] one by one, by zone, for a selector that can always be judged; an object it
+    /// cannot be judged of is left out.
+    pub(crate) fn each_matching<'s>(
+        &'s self,
+        selector: &'s Selector,
+    ) -> impl Iterator<Item = ObjectRef> + 's {
+        self.zones_of(selector)
+            .into_iter()
+            .flat_map(|zone| self.state.zone(zone))
+            .filter_map(|id| self.state.object(*id))
+            .map(GameObject::reference)
+            .filter(|object| self.selects(selector, *object).unwrap_or(false))
     }
 
     /// Every object in these zones the selector matches, in id order.
@@ -5361,7 +5375,7 @@ impl<'a> Scope<'a> {
         self.state
             .object(object.id)
             .filter(|o| o.counter() == object.counter && o.zone() == Zone::Battlefield)
-            .and_then(|o| characteristics(self.state, o.id()))
+            .and_then(|o| crate::characteristics::borrowed(self.state, o.id()))
             .is_some_and(|chars| {
                 [CardType::Creature, CardType::Planeswalker, CardType::Battle]
                     .into_iter()

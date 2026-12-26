@@ -96,13 +96,14 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     if !crate::checked::keeps(event) {
         state.checked.reset();
     }
+    state.offered.reset();
     let left = if changes_layers {
         crate::layers::left_by(state, event)
     } else {
         crate::layers::Left::LayersAndLists
     };
     if changes_layers {
-        state.layers.keep(left);
+        state.layers.keep(&left);
         state.rules_cache.reset();
         sight::r406_keep_looks(state);
     }
@@ -116,9 +117,10 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     // A loop offer waits for its answer, and any event that follows has answered it.
     state.loop_offer = None;
     let folded = fold_event(state, event);
+    state.offered.reset();
     // A read in the middle of the fold saw the state before the rest of the event: forget it.
     if changes_layers {
-        state.layers.keep(left);
+        state.layers.keep_folded(&left);
         if cfg!(debug_assertions) && folded.is_ok() {
             let differs = state.layers_differ();
             debug_assert!(

@@ -1364,6 +1364,8 @@ impl Engine {
         }
         let progress = if self.unread() {
             crate::priority::as_shortcut(|| next(&self.state))
+        } else if self.reading.is_some() {
+            crate::priority::as_playout(|| next(&self.state))
         } else {
             next(&self.state)
         };

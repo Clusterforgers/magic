@@ -4437,6 +4437,11 @@ pub(crate) fn r113_roll_exchangers(
         .collect()
 }
 
+/// Whether a limit on creatures with the same name holds for any player.
+pub(crate) fn same_name_limited(state: &GameState) -> bool {
+    !state.rules().same_name_limit.is_empty()
+}
+
 /// The most creatures with one name `player` may control, when a rule limits it (Mirror Hall).
 pub fn same_name_limit(state: &GameState, player: PlayerId) -> Option<u32> {
     state.rules().same_name_limit.get(&player).copied()

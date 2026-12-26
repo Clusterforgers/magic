@@ -77,12 +77,16 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 ## Tooling
 
 - [ ] (pf1l) A face view of a card outside the battlefield keeps its state's layers and rules in force while its face changes nothing they read (now each view works out its own: sharing the layers takes 1.1% off an engine answer)
-- [ ] (pf4a) The layers keep each effect's set and amount until an event writes what it reads, so an event that changes one permanent runs no whole pass (`docs/engine.md`, Continuous effects)
+- [ ] (pf4k) The effects of the corpus name what they read (`layers/still.rs`: of the modifications, conditions and amounts that read everything the most played first), so a dealt game keeps its layers over an event as the measured boards do (whole passes are 42% of a thought)
+- [ ] (pf4l) Who controls the creatures in combat is asked only when a permanent in play, or one that just left, can set a controller, given and copied abilities included, not when a card of some library can (19% of a bot game, 3% of a thought; `combat::w7d_leave_on_control_change`)
+- [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (`docs/engine.md`, Continuous effects; at most 12% of a playout, `docs/performance.md`, Playouts)
 - [ ] (pf4b) The writers give an ability the same wordings whatever was written before it, so the stand-ins of a question share the rest of the ability and no first clause takes over 100 ms (`docs/performance.md`, Questions)
-- [ ] (pf4c) A playout leaves out why cards cannot be played, which no bot reads (3% of a thought)
 - [ ] (pf4e) The set of a static ability that names cards in several zones ("the same is true for creature cards you own that aren't on the battlefield") is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
 - [ ] (pf4f) `bot_tournament` measures what two times the rollouts are worth in games won, at the live clock and at half of it, over some hundred games on a quiet machine
 - [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) follows what a live thought plays out now, two and a half times as much, with the Delves difficulty measured again
+- [ ] (pf4h) The loop watch counts what an event changes instead of the whole board at every priority (3% to 10% of a playout; `loops/shape.rs`)
+- [ ] (pf4i) The forecast of blocks plays a combat without triggers or replacement effects out by its sums alone (34% of a playout on a board of tokens; `forecast.rs`)
+- [ ] (pf4j) The ways a card in hand can be cast are kept while no permission, turn or step changes them (5% of a playout; `ways.rs`)
 - [ ] (pf1c) Live moves stay under `SLOW_MOVE` (250 ms): the `slow move` warnings of a week of live games name the stage of each, and a stage over budget becomes its own line
 - [ ] (pf1o) A change of a writer judges every card within two minutes on 24 cores: the abilities `slow-cards` in the folder of the kept verdicts names (over 5 s each) take under a second (`docs/performance.md`, Judging)
 - [ ] (pf1p) No ability has over 2,000 wordings, held by the `mtg-cards` example `words_cost` (251 of the 25,897 of the corpus and the drafts have more, Spinal Embrace 717,904): the checker compares the parts of a sentence instead of every sentence

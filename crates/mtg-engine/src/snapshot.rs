@@ -179,7 +179,7 @@ pub fn snapshot(state: &GameState, id: ObjectId) -> Option<Snapshot> {
         controller,
         owner: object.owner(),
         zone: object.zone(),
-        characteristics,
+        characteristics: characteristics.into_owned(),
         keywords: keywords_of(state, id).into_iter().cloned().collect(),
         counters: object.permanent().map_or_else(
             || {

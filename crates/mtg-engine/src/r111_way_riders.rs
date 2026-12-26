@@ -70,6 +70,10 @@ fn all_riders(way: Option<CastWay>, paid: &[usize]) -> impl Iterator<Item = Abil
 /// The riders `object` has: those of the way its spell was cast, when its card prints no alternative cost of that way, and
 /// those of the additional costs it was given and paid.
 pub(crate) fn r111_riders(object: &GameObject) -> Vec<(AbilityRef, Arc<Ability>)> {
+    // Almost every object: nothing is made to find that out.
+    if object.cast_way().is_none() && object.paid_costs().is_empty() {
+        return Vec::new();
+    }
     let way = object.cast_way().filter(|way| !prints(object.card(), *way));
     all_riders(way, object.paid_costs())
         .enumerate()

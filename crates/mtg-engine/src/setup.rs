@@ -726,6 +726,7 @@ impl GameState {
             rules_possible: false,
             rules_cache: RulesCache::default(),
             checked: crate::checked::Checked::default(),
+            offered: crate::sight::Offered::default(),
             possible: Possible::default(),
             result: None,
             loop_draw: None,
@@ -820,6 +821,7 @@ impl GameState {
         let elsewhere = self.any_face(crate::ability_reader::definition_works_elsewhere);
         self.possible.elsewhere = elsewhere;
         self.possible.others_activate = self.others_may_activate();
+        self.possible.by_hand = self.any_face(crate::triggers::waits_by_hand);
         let states = self.any_face(crate::ability_reader::definition_has_state_trigger);
         self.possible.states = states;
         let counters = self.objects().any(|object| {

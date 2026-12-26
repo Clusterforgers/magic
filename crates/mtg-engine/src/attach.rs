@@ -64,13 +64,13 @@ pub(crate) fn kind_of(state: &GameState, id: ObjectId) -> Option<Kind> {
     KINDS
         .iter()
         .find(|(name, _)| {
-            let removed = held.is_some_and(|chars| {
-                has(&chars.subtypes_removed, name)
-                    || !chars.clread26_holds(&Subtype((*name).to_owned()))
-            });
-            !removed
-                && (has(&object.card().subtypes, name)
-                    || held.is_some_and(|chars| has(&chars.subtypes, name)))
+            let named = has(&object.card().subtypes, name)
+                || held.is_some_and(|chars| has(&chars.subtypes, name));
+            named
+                && !held.is_some_and(|chars| {
+                    has(&chars.subtypes_removed, name)
+                        || !chars.clread26_holds(&Subtype((*name).to_owned()))
+                })
         })
         .map(|(_, kind)| *kind)
 }

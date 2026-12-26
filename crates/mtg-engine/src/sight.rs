@@ -5,6 +5,8 @@
 //! `Scried` and `Revealed` events and ends with the resolution; what a seat is asked is what the step that waits
 //! puts to it, which only that step can say.
 
+use std::sync::OnceLock;
+
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::decision::{Decision, DecisionKind};
@@ -12,6 +14,25 @@ use crate::object::{FaceDown, GameObject, ObjectRef};
 use crate::resolve::{Progress, Shown, step};
 use crate::state::{GameState, Stage};
 use crate::zones::Zone;
+
+/// The cards the pending question offers and the seat asked ([`offered_cards`]), worked out when first asked for and
+/// dropped by every event: a seat that looks at a hundred cards one by one has the waiting step run once.
+#[derive(Debug, Default)]
+pub(crate) struct Offered(OnceLock<Option<(PlayerId, Vec<ObjectId>)>>);
+
+// A clone may be changed by hand, so it asks anew.
+impl Clone for Offered {
+    fn clone(&self) -> Self {
+        Offered::default()
+    }
+}
+
+impl Offered {
+    /// Forgets the question: the state has changed.
+    pub(crate) fn reset(&mut self) {
+        self.0.take();
+    }
+}
 
 impl GameState {
     /// Whether `viewer` may look at what the object is: anyone may unless it lies face down (CR 708), and then only
@@ -330,6 +351,16 @@ pub(crate) fn show(state: &mut GameState, to: Option<PlayerId>, cards: &[ObjectI
 /// cards in an order: that seat may identify them wherever they are. It is read from the step itself, which asks
 /// the same question until it is answered, so it holds for a state rebuilt from the log as for the live one.
 pub fn offered_cards(state: &GameState) -> Option<(PlayerId, Vec<ObjectId>)> {
+    let kept = state.offered.0.get_or_init(|| offered_now(state));
+    debug_assert!(
+        *kept == offered_now(state),
+        "the question changed without an event: {kept:?}"
+    );
+    kept.clone()
+}
+
+/// [`offered_cards`], worked out afresh.
+fn offered_now(state: &GameState) -> Option<(PlayerId, Vec<ObjectId>)> {
     if state.stage() == Stage::Mulligan {
         // The first seat that scries after keeping its hand is asked about the top card of its library.
         return state

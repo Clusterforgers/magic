@@ -78,7 +78,15 @@ pub(crate) fn unmet_in_turn(
             by,
         )
     };
-    if let Some(alone) = (0..specs.len()).find(|index| options(*index, None).is_none()) {
+    let unmet = |index: &usize| {
+        let told = specs
+            .get(*index)
+            .and_then(|spec| can_be_met(state, source, controller, spec, cause, x, by));
+        let listed = || options(*index, None).is_some();
+        debug_assert!(told.is_none_or(|met| met == listed()), "{specs:?}");
+        !told.unwrap_or_else(listed)
+    };
+    if let Some(alone) = (0..specs.len()).find(unmet) {
         return Some(alone);
     }
     let last = specs
@@ -498,6 +506,30 @@ pub(crate) fn legal_from(
     earlier: &[Vec<Target>],
     by: Option<AbilityKind>,
 ) -> Vec<Target> {
+    let mut legal = legal_up_to(
+        state, spec, source, known, controller, cause, x, modes_by, earlier, by, None,
+    );
+    legal.sort_unstable();
+    legal.dedup();
+    legal
+}
+
+/// The legal targets of [`legal_from`] in no order, some twice; with `enough`, the first that many of a [`plain`]
+/// specification.
+#[allow(clippy::too_many_arguments)]
+fn legal_up_to(
+    state: &GameState,
+    spec: &TargetSpec,
+    source: ObjectRef,
+    known: &[&Snapshot],
+    controller: PlayerId,
+    cause: Option<&Cause>,
+    x: Option<u32>,
+    modes_by: Option<PlayerId>,
+    earlier: &[Vec<Target>],
+    by: Option<AbilityKind>,
+    enough: Option<usize>,
+) -> Vec<Target> {
     let announced = Choices {
         x,
         modes_by: modes_by.and_then(|player| u8::try_from(player.index()).ok()),
@@ -526,7 +558,6 @@ pub(crate) fn legal_from(
         .flat_map(|c| c.snapshots.iter())
         .chain(known.iter().copied())
         .collect();
-    let mut legal = candidates(&scope, &spec.what).unwrap_or_default();
     let origin = keywords::Source {
         object: source,
         snapshots: &scope.snapshots,
@@ -557,7 +588,7 @@ pub(crate) fn legal_from(
     // A spell is on the stack before its targets are chosen (CR 601.2a), so the card is no target in the zone it is cast
     // from: Regrowth cast from a graveyard finds every card there but itself.
     let mp5_itself = (cast_by.is_some() && cause.is_none()).then_some(source.id);
-    legal.retain(|target| match target {
+    let allowed = |target: &Target| match target {
         Target::Object(object) => {
             mp5_itself != Some(object.id)
                 && !crate::w17b_statics::w17b_shielded_in_graveyard(state, object.id)
@@ -577,10 +608,130 @@ pub(crate) fn legal_from(
                 && !forbidden(Target::Player(*player))
                 && !keywords::protected_from(state, keywords::Holder::Player(*player), origin)
         }
-    });
-    legal.sort_unstable();
-    legal.dedup();
+    };
+    if let Some(enough) = enough {
+        return first_of(&scope, &spec.what, enough, allowed);
+    }
+    let mut legal = candidates(&scope, &spec.what).unwrap_or_default();
+    legal.retain(allowed);
     legal
+}
+
+/// The first `enough` of the [`candidates`] of a [`plain`] specification that `allowed` lets through.
+fn first_of(
+    scope: &Scope<'_>,
+    what: &Targetable,
+    enough: usize,
+    allowed: impl Fn(&Target) -> bool,
+) -> Vec<Target> {
+    let state = scope.state;
+    let dealt = |object: ObjectRef| scope.can_be_dealt_damage(object);
+    let on_the_table = || {
+        let here = state.zone(Zone::Battlefield).iter();
+        here.filter_map(|id| state.object(*id))
+            .map(GameObject::reference)
+    };
+    match what {
+        Targetable::AnyTarget => state
+            .alive_players()
+            .map(Target::Player)
+            .chain(on_the_table().filter(|o| dealt(*o)).map(Target::Object))
+            .filter(allowed)
+            .take(enough)
+            .collect(),
+        Targetable::Object(selector) => scope
+            .each_matching(selector)
+            .map(Target::Object)
+            .filter(allowed)
+            .take(enough)
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Whether what `spec` may target and how many it takes is told by each object alone, so [`first_of`] finds whether it can
+/// be met: any target, or objects by predicates that name no other object and can always be judged.
+fn plain(spec: &TargetSpec) -> bool {
+    fn judged(pred: &Pred) -> bool {
+        match pred {
+            Pred::Type(_)
+            | Pred::Supertype(_)
+            | Pred::Subtype(_)
+            | Pred::Color(_)
+            | Pred::Colorless
+            | Pred::Token
+            | Pred::Commander
+            | Pred::Spell
+            | Pred::Other
+            | Pred::Tapped
+            | Pred::Untapped
+            | Pred::In(_)
+            | Pred::HasKeyword(_)
+            | Pred::ControlledBy(Ref::You)
+            | Pred::OwnedBy(Ref::You) => true,
+            Pred::Not(inner) => judged(inner),
+            Pred::AnyOf(any) => any.iter().all(judged),
+            _ => false,
+        }
+    }
+    let told = match &spec.what {
+        Targetable::AnyTarget => true,
+        Targetable::Object(selector) => selector.0.iter().all(judged),
+        _ => false,
+    };
+    told && matches!(spec.bounds.min, Amount::Fixed(_))
+        && matches!(spec.bounds.max, None | Some(Amount::Fixed(_)))
+}
+
+/// Whether the specification `spec` of an ability can be met whatever was chosen before it: what [`options_for`] says,
+/// without the list of every legal target; `None` where the first few do not tell ([`plain`]).
+fn can_be_met(
+    state: &GameState,
+    source: ObjectId,
+    controller: PlayerId,
+    spec: &TargetSpec,
+    cause: Option<&Cause>,
+    x: Option<u32>,
+    by: Option<AbilityKind>,
+) -> Option<bool> {
+    if !plain(spec) {
+        return None;
+    }
+    let fixed = |amount: &Amount| match amount {
+        Amount::Fixed(n) => u32::try_from(*n).unwrap_or(0),
+        _ => u32::MAX,
+    };
+    let most = [&spec.bounds.max, &spec.divide]
+        .into_iter()
+        .flatten()
+        .map(fixed)
+        .min()
+        .unwrap_or(u32::MAX);
+    let enough = usize::try_from(fixed(&spec.bounds.min).min(most)).unwrap_or(usize::MAX);
+    if enough == 0 {
+        return Some(true);
+    }
+    let from = state.object(source).map_or(
+        ObjectRef {
+            id: source,
+            counter: 0,
+        },
+        GameObject::reference,
+    );
+    let found = legal_up_to(
+        state,
+        spec,
+        from,
+        &[],
+        controller,
+        cause,
+        x,
+        None,
+        &[],
+        by,
+        Some(enough),
+    );
+    Some(found.len() == enough)
 }
 
 /// Whether a rule keeps an object from being the target of a spec that can target only Walls.
@@ -1386,6 +1537,37 @@ mod tests {
         #[case] expected: &[&str],
     ) {
         assert_eq!(legal(&game(), json), expected);
+        // Whether so many targets are there is told by the first of them as by the whole list.
+        let game = game();
+        let spell = game.zone(Zone::Hand(PlayerId(0)))[0];
+        for (min, most) in (0..=5).flat_map(|min| [None, Some(0), Some(2)].map(|most| (min, most)))
+        {
+            let mut wanted = spec(json);
+            wanted.bounds.min = Amount::Fixed(min);
+            wanted.bounds.max = most.map(Amount::Fixed);
+            let me = PlayerId(0);
+            let whole = options_for(
+                &game,
+                spell,
+                me,
+                0,
+                &wanted,
+                false,
+                None,
+                None,
+                None,
+                &[],
+                None,
+                None,
+                None,
+            );
+            let told = can_be_met(&game, spell, me, &wanted, None, None, None);
+            assert_eq!(told.is_some(), plain(&wanted));
+            assert!(
+                told.is_none_or(|met| met == whole.is_some()),
+                "{min} to {most:?} of {expected:?}"
+            );
+        }
     }
 
     #[test]

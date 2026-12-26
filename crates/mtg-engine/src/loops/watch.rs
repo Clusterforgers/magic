@@ -279,6 +279,15 @@ impl Watch {
         if marks[last].log == marks[last - period].log || marks[last].rng != marks[first].rng {
             return None;
         }
+        // Each cycle makes as many objects as the one before.
+        let ids = marks[last].next_object - marks[last - period].next_object;
+        let made = |k: usize| {
+            let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
+            to.next_object - from.next_object
+        };
+        if (0..CYCLES).any(|k| made(k) != ids) {
+            return None;
+        }
         let [oldest, older, delta] = [0, 1, 2].map(|k| {
             let from = first + k * period;
             shape::delta(&marks[from].counts, &marks[from + period].counts)
@@ -294,14 +303,10 @@ impl Watch {
         {
             return None;
         }
-        let ids = marks[last].next_object - marks[last - period].next_object;
         let window = marks[first].next_object;
         let mut answers: Option<Vec<Value>> = None;
         for k in 0..CYCLES {
             let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
-            if to.next_object - from.next_object != ids {
-                return None;
-            }
             let cycle: Vec<Value> = self
                 .answers(from, to)?
                 .iter()

@@ -22,11 +22,12 @@ mod r111_on_trigger;
 mod r288_final_chapter;
 mod r403_excess;
 
+pub(crate) use by_hand::waits_by_hand;
 pub use by_hand::{ByHandDue, due};
 
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
-use crate::ability_reader::{abilities_of, provided_here, working_here};
+use crate::ability_reader::{provided_here, working_here};
 use crate::characteristics::{controller_of, controller_of_object};
 use crate::choose::{Choices, Target};
 use crate::combat::{AttackTarget, DamageForm, DamageTarget};
@@ -3799,10 +3800,21 @@ type Watched = Box<[(AbilityRef, Arc<Ability>)]>;
 impl Watchers {
     /// The permanents, in battlefield order.
     pub(crate) fn permanents(state: &GameState) -> Watchers {
-        Self::among(state.zone(Zone::Battlefield).iter().map(|&id| {
-            let abilities = abilities_of(state, id);
-            (id, abilities)
+        let here = state.zone(Zone::Battlefield).iter();
+        Self::among(here.filter_map(|id| state.object(*id)).map(|object| {
+            let mut found = Vec::new();
+            crate::ability_reader::each_ability_of(state, object, |address, rules| {
+                if matches!(**rules, Ability::Triggered { .. }) {
+                    found.push((address, Arc::clone(rules)));
+                }
+            });
+            (object.id(), found)
         }))
+    }
+
+    /// Each object with its triggered abilities.
+    pub(crate) fn iter(&self) -> impl Iterator<Item = (ObjectId, &[(AbilityRef, Arc<Ability>)])> {
+        self.0.iter().map(|(id, abilities)| (*id, &**abilities))
     }
 
     /// The cards that are not on the battlefield and work from the zone they are in (a graveyard, a hand, exile, the

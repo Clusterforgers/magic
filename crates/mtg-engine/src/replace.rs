@@ -158,19 +158,15 @@ fn replaced(
     // step runs again with the view holding the tokens a replacement adds to the batch.
     let mut more_tokens: Vec<Event> = Vec::new();
     for _ in 0..r109_tokens_enter::R109_RERUNS {
-        let token_view = r109_tokens_enter::r109_token_view(
-            state,
-            &proposed,
-            &more_tokens,
-            (&sources, &shields),
-        );
+        let token_view =
+            r109_tokens_enter::r109_token_view(state, &proposed, &more_tokens, (sources, &shields));
         let (read, r109_tokens) = match &token_view {
             Some((view, made)) => (view, made.clone()),
             None => (state, Vec::new()),
         };
         let mut step = Pass {
             state: read,
-            sources: sources.clone(),
+            sources: sources.into(),
             shields: shields.clone(),
             left: left.clone(),
             touched: Vec::new(),
@@ -592,8 +588,8 @@ fn destroyed(item: &Item) -> Option<ObjectId> {
 }
 
 /// A replacement effect of an object in play, with whose it is.
-#[derive(Debug, Clone)]
-struct Source {
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Source {
     address: AbilityRef,
     ability: Arc<Ability>,
     controller: PlayerId,
@@ -603,8 +599,15 @@ struct Source {
 }
 
 /// The replacement effects that work now: those of the permanents (printed, granted, added by a keyword) and of
-/// objects in the zone an ability says it works from.
-fn gather(state: &GameState) -> Vec<Source> {
+/// objects in the zone an ability says it works from, listed once for as long as the layers are kept.
+fn gather(state: &GameState) -> &[Source] {
+    let kept = state.replacing(|| gathered(state));
+    debug_assert!(*kept == *gathered(state), "a replacement effect changed");
+    kept
+}
+
+/// [`gather`], listed afresh.
+fn gathered(state: &GameState) -> Vec<Source> {
     let mut found = Vec::new();
     for id in state.working_objects().iter() {
         let Some(object) = state.object(*id) else {
@@ -1188,7 +1191,7 @@ struct Putting {
 /// The step's working state.
 struct Pass<'a> {
     state: &'a GameState,
-    sources: Vec<Source>,
+    sources: std::borrow::Cow<'a, [Source]>,
     shields: Vec<RuleEffect>,
     /// What the prevention shields that prevent a given amount still prevent, as the batch has used them so far.
     left: BTreeMap<EffectId, u32>,
@@ -1900,7 +1903,7 @@ impl Pass<'_> {
             });
             Ok(())
         };
-        for source in &self.sources {
+        for source in self.sources.iter() {
             consider(self, source, false)?;
         }
         for own in self.r6603_turned_up(&unit) {

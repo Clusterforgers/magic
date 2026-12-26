@@ -78,11 +78,9 @@ pub(crate) fn state_based(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
         .iter()
         .filter_map(|id| state.object(*id))
         .filter(|object| {
-            !gone.contains(&object.id())
-                && crate::characteristics::held_by_the_living(state, object)
-        })
-        .filter(|object| {
             object.base_types().contains(CardType::Battle)
+                && !gone.contains(&object.id())
+                && crate::characteristics::held_by_the_living(state, object)
                 && object
                     .permanent()
                     .is_some_and(|permanent| permanent.counters_of(&defense) == 0)

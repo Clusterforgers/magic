@@ -154,6 +154,7 @@ fn forget_the_old_game(state: &mut GameState) {
         layers: _,
         rules_cache: _,
         checked: _,
+        offered: _,
         mp6_judged: _,
         leaving: _,
         // The end of a game, which one that restarts has not come to.

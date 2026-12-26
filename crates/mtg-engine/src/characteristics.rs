@@ -1,5 +1,7 @@
 //! Derived characteristics: base values from the card plus continuous effects, layer by layer.
 
+use std::borrow::Cow;
+
 use mtg_cards::AbilityDef;
 use mtg_cards::modify::Attacked;
 use mtg_core::card::{CardType, CardTypes, Subtype, Supertype};
@@ -190,6 +192,11 @@ impl Characteristics {
 /// 613.8). Only a permanent is affected by effects; an object elsewhere has the characteristics its card prints, with
 /// those its characteristic-defining abilities define (CR 604.3). An ability on the stack has none.
 pub fn characteristics(state: &GameState, id: ObjectId) -> Option<Characteristics> {
+    borrowed(state, id).map(Cow::into_owned)
+}
+
+/// [`characteristics`] for a reader that keeps none of them.
+pub(crate) fn borrowed(state: &GameState, id: ObjectId) -> Option<Cow<'_, Characteristics>> {
     seen_as(state, id).map(|(chars, _)| chars)
 }
 
@@ -209,15 +216,18 @@ pub fn has_supertype(state: &GameState, id: ObjectId, supertype: Supertype) -> b
 
 /// The characteristics and the controller of `id` from one reading of the layers: what the value evaluator and the
 /// snapshots read an object as.
-pub(crate) fn seen_as(state: &GameState, id: ObjectId) -> Option<(Characteristics, PlayerId)> {
+pub(crate) fn seen_as(
+    state: &GameState,
+    id: ObjectId,
+) -> Option<(Cow<'_, Characteristics>, PlayerId)> {
     let object = state.object(id)?;
     if object.kind() == ObjectKind::Ability {
-        return Some((Characteristics::empty(), object.controller()));
+        return Some((Cow::Owned(Characteristics::empty()), object.controller()));
     }
     if object.zone() == Zone::Battlefield {
         return Some(match state.layers().get(id) {
-            Some(held) => (held.chars.clone(), held.controller),
-            None => (base(object), object.controller()),
+            Some(held) => (Cow::Borrowed(&held.chars), held.controller),
+            None => (Cow::Owned(base(object)), object.controller()),
         });
     }
     let mut chars = outside(state, object, None);
@@ -225,7 +235,7 @@ pub(crate) fn seen_as(state: &GameState, id: ObjectId) -> Option<(Characteristic
     if let Some(held) = state.layers().get(id) {
         held.replay(&mut chars);
     }
-    Some((chars, object.controller()))
+    Some((Cow::Owned(chars), object.controller()))
 }
 
 /// The creature types of `id` as the game sees it now (printed ones no effect replaced and those effects gave), and whether it

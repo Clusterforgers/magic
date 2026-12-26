@@ -72,6 +72,7 @@ impl GameState {
             layers: _,
             rules_cache: _,
             checked: _,
+            offered: _,
             mp6_judged: _,
             leaving: _,
             result: _,

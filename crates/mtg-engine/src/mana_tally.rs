@@ -211,7 +211,7 @@ fn tally(state: &GameState, player: PlayerId) -> ManaNow {
     let traced = folded(state, player, &bonuses(state), own);
     let spend = Spend::other();
     let options: Vec<ManaOption> = traced.iter().map(|one| one.option.clone()).collect();
-    let open: Vec<ManaOption> = usable(&options, &spend, life);
+    let open = usable(&options, &spend, life);
     let used = if open.iter().all(needs_no_payment) {
         best_of(
             traced

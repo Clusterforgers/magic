@@ -176,6 +176,6 @@ impl Pass<'_> {
                 copied: false,
             })
             .collect();
-        self.sources.extend(found);
+        self.sources.to_mut().extend(found);
     }
 }

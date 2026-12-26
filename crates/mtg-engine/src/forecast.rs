@@ -261,9 +261,14 @@ const MAX_SETTLE_ROUNDS: usize = 64;
 impl Run {
     /// Plays the steps; `script` answers the questions of the replacement step (see [`Picks`]).
     fn of(state: &GameState, script: Vec<usize>) -> Run {
-        let mut after = state.clone();
         // Combat damage is dealt with nothing resolving; a spell that waits for an answer is not part of the step.
-        after.resolving = None;
+        let after = if state.resolving.is_none() {
+            state.twin()
+        } else {
+            let mut after = state.clone();
+            after.resolving = None;
+            after
+        };
         let mut run = Run {
             after,
             dealt: BTreeMap::new(),
