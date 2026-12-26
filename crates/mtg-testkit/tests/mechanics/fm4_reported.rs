@@ -226,9 +226,9 @@ fn a_card_being_cast_counts_as_a_spell_for_what_it_may_target(
     Ok(())
 }
 
-/// Seat 0 plays Ripples of Potential, proliferates the permanents in `picked` and phases out all it is offered: what it
-/// was offered and what phased out.
-fn ripples(picked: &[&str], twice: bool) -> Result<(Vec<String>, Vec<String>), ScriptError> {
+/// Seat 0 plays Ripples of Potential, proliferates the permanents each of `rounds` names (Tekuthal makes it two) and
+/// phases out all it is offered: what it was offered and what phased out.
+fn ripples(rounds: &[&[&str]]) -> Result<(Vec<String>, Vec<String>), ScriptError> {
     let holds = |name: &str| {
         with_counters(
             ready(free_creature(name, 1, 1)),
@@ -237,7 +237,7 @@ fn ripples(picked: &[&str], twice: bool) -> Result<(Vec<String>, Vec<String>), S
         )
     };
     let mut mine = vec![holds("One"), holds("Two"), ready(island()), ready(island())];
-    if twice {
+    if rounds.len() == 2 {
         mine.push(ready(named("Tekuthal, Inquiry Dominus")));
     }
     let scenario = libraries(
@@ -260,15 +260,8 @@ fn ripples(picked: &[&str], twice: bool) -> Result<(Vec<String>, Vec<String>), S
             return None;
         };
         let name = |id: &ObjectId| driver.state().object(*id).unwrap().card().name.clone();
-        if proliferations < 1 + usize::from(twice) {
-            // With two proliferations each gives one of the picked permanents a counter.
-            let turn = proliferations;
+        if let Some(wanted) = rounds.get(proliferations) {
             proliferations += 1;
-            let wanted: Vec<&str> = if twice {
-                picked.iter().skip(turn).take(1).copied().collect()
-            } else {
-                picked.to_vec()
-            };
             let chosen = options.from.iter().copied();
             return Some(Answer::ChooseCards(CardsChoice(
                 chosen
@@ -290,16 +283,19 @@ fn ripples(picked: &[&str], twice: bool) -> Result<(Vec<String>, Vec<String>), S
 }
 
 #[rstest]
-#[case::one_of_two(&["One"], false, &["One"])]
-#[case::an_opponents_beside_it(&["Two", "Theirs"], false, &["Two"])]
-#[case::none(&[], false, &[])]
-#[case::one_with_each_of_two_proliferations(&["One", "Two"], true, &["One", "Two"])]
+#[case::one_of_two(&[&["One"] as &[&str]], &["One"])]
+#[case::an_opponents_beside_it(&[&["Two", "Theirs"] as &[&str]], &["Two"])]
+#[case::none(&[&[] as &[&str]], &[])]
+#[case::one_with_each_of_two_proliferations(&[&["One"] as &[&str], &["Two"]], &["One", "Two"])]
+#[case::the_same_with_both_proliferations(&[&["One", "Two"] as &[&str], &["One", "Two"]], &["One", "Two"])]
+#[case::fewer_with_the_second_proliferation(&[&["One", "Two"] as &[&str], &["Two"]], &["One", "Two"])]
+#[case::none_with_the_first_proliferation(&[&[] as &[&str], &["One"]], &["One"])]
+#[case::none_with_either_proliferation(&[&[] as &[&str], &[]], &[])]
 fn ripples_of_potential_phases_out_only_what_it_gave_counters(
-    #[case] picked: &[&str],
-    #[case] twice: bool,
+    #[case] rounds: &[&[&str]],
     #[case] out: &[&str],
 ) -> Result<(), ScriptError> {
-    let (offered, phased) = ripples(picked, twice)?;
+    let (offered, phased) = ripples(rounds)?;
     assert_eq!(offered, out);
     assert_eq!(phased, out);
     Ok(())

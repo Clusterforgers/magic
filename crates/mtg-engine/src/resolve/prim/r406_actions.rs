@@ -302,8 +302,7 @@ fn r406_item(cx: &Cx<'_>, effect: &Effect, item: &R406Item) -> Result<Run, Resol
                 let earlier = bind
                     .as_deref()
                     .and_then(|name| cx.scope.bindings.get(name))
-                    .cloned()
-                    .unwrap_or_default();
+                    .cloned();
                 Stop::settle(
                     proliferations(cx, &[*player])
                         .map(|events| given(events, bind.as_deref(), earlier)),
