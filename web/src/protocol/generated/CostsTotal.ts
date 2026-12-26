@@ -12,4 +12,8 @@ costs: Array<number>,
 /**
  * The mana to pay with them.
  */
-mana: ManaCost, };
+mana: ManaCost, 
+/**
+ * Whether the costs of the set cannot all be paid now, though each alone can.
+ */
+unpaid?: boolean, };

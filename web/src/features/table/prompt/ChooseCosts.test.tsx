@@ -273,3 +273,26 @@ describe('a cost that cannot be paid', () => {
     expect(answer.mock.calls).toEqual([[{ ChooseCosts: { Costs: [] } }]])
   })
 })
+
+describe('two costs that can each be paid but not together', () => {
+  const mana = (generic: number) => [{ Generic: generic }]
+  const totals = [
+    { costs: [], mana: mana(1) },
+    { costs: [0], mana: mana(4) },
+    { costs: [1], mana: mana(4) },
+    { costs: [0, 1], mana: mana(7), unpaid: true },
+  ]
+
+  it('says so while both are chosen and casts nothing, until one is taken back', () => {
+    const { toggle, confirm, problem } = mount([KICKER, BUYBACK], { totals })
+    fireEvent.click(toggle(KICKER.label))
+    expect(problem()).toBeNull()
+    fireEvent.click(toggle(BUYBACK.label))
+    expect(problem()).toBe('You cannot pay for both: {7} in all. Take one back.')
+    expect(confirm()).toHaveAttribute('aria-disabled', 'true')
+    expect(confirm()).toHaveAccessibleDescription('You cannot pay for both: {7} in all. Take one back.')
+    fireEvent.click(toggle(KICKER.label))
+    expect(problem()).toBeNull()
+    expect(confirm()).not.toHaveAttribute('aria-disabled', 'true')
+  })
+})

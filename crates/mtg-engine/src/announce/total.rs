@@ -335,7 +335,8 @@ pub(super) fn mana_of(ctx: &Ctx<'_>, choices: &Choices) -> Option<ManaCost> {
 }
 
 /// The whole mana cost with each set of the costs `offered`, as `with` announces a set: every set of a few costs, none
-/// and each alone of many, then each of the `barred` ones alone. A total that cannot be worked out is left out.
+/// and each alone of many, then each of the `barred` ones alone. A total that cannot be worked out is left
+/// out, and a set of several says whether it cannot all be paid now.
 pub(super) fn with_each(
     ctx: &Ctx<'_>,
     offered: &[OptionalCost],
@@ -360,8 +361,15 @@ pub(super) fn with_each(
     sets.into_iter()
         .chain(barred.iter().map(|cost| vec![cost.index]))
         .filter_map(|costs| {
-            let mana = mana_of(ctx, &with(&costs))?;
-            Some(CostsTotal { costs, mana })
+            let choices = with(&costs);
+            let mana = mana_of(ctx, &choices)?;
+            let unpaid =
+                costs.len() > 1 && !of(ctx, &choices).is_some_and(|total| affordable(ctx, &total));
+            Some(CostsTotal {
+                costs,
+                mana,
+                unpaid,
+            })
         })
         .collect()
 }

@@ -257,3 +257,29 @@ fn the_log_does_not_tell_what_was_barred(
     assert_eq!(kinds(poor)?, kinds(rich)?);
     Ok(())
 }
+
+/// Two extra costs that can each be paid: the set of both says whether it can too, and paying it is possible exactly then.
+#[rstest]
+#[case::neither_with_the_other("Stormscape Battlemage", "UUUUWB", true)]
+#[case::one_land_short("Stormscape Battlemage", "UUUUUWB", false)]
+#[case::no_white_beside_black("Stormscape Battlemage", "UUUUUB", false)]
+#[case::other_colors_paid("Anavolver", "GGGGGUB", false)]
+#[case::other_colors_short("Anavolver", "GGGGUB", true)]
+fn costs_that_cannot_be_paid_together_say_so(
+    #[values(2, 4)] players: usize,
+    #[case] name: &str,
+    #[case] mine: &str,
+    #[case] short: bool,
+) -> Result<(), ScriptError> {
+    let mut driver = holding(players, Step::Main1, name, mine);
+    driver.begin_cast(name)?;
+    let DecisionKind::ChooseCosts(asked) = driver.decision()?.kind.clone() else {
+        panic!("costs, got {}", driver.decision()?.kind.name());
+    };
+    for total in &asked.totals {
+        assert!(total.costs.len() > 1 || !total.unpaid, "{total:?}");
+    }
+    let both = asked.totals.iter().find(|total| total.costs.len() == 2);
+    assert_eq!(both.is_some_and(|total| total.unpaid), short, "{both:?}");
+    Ok(())
+}
