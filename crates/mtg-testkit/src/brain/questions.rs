@@ -210,8 +210,8 @@ pub fn divided(seen: &Seen<'_>, options: &DivideOptions) -> Vec<(Target, u32)> {
     shares
 }
 
-/// The sets of optional costs worth trying: the fewest that can be paid, each alone, all but the gifts together, and a gift promised to the
-/// opponent it helps least.
+/// The sets of optional costs worth trying: the fewest that can be paid, each alone, all but the gifts together, and a
+/// gift promised to the opponent it helps least.
 pub fn cost_sets(seen: &Seen<'_>, options: &CostsOptions) -> Vec<Answer> {
     let (gifts, plain): (Vec<usize>, Vec<usize>) = options
         .optional
@@ -241,7 +241,7 @@ pub fn cost_sets(seen: &Seen<'_>, options: &CostsOptions) -> Vec<Answer> {
 const COSTS: usize = 4;
 
 /// The optional costs a seat pays without a look: the one that takes most mana of those that take any, for mana is there
-/// to be spent; none that takes something else, and no gift.
+/// to be spent; none that takes something else, and no gift, as far as the cast goes without.
 pub fn dearest_cost(options: &CostsOptions) -> Answer {
     let bare = options
         .totals
@@ -254,8 +254,10 @@ pub fn dearest_cost(options: &CostsOptions) -> Answer {
         .filter(|total| matches!(total.costs[..], [index] if index < gift::SEAT_BASE))
         .filter(|total| total.mana.mana_value() > bare)
         .max_by_key(|total| total.mana.mana_value());
-    let costs = dearest.map_or_else(Vec::new, |total| total.costs.clone());
-    Answer::ChooseCosts(CostsChoice::Costs(costs))
+    Answer::ChooseCosts(dearest.map_or_else(
+        || options.least(),
+        |total| CostsChoice::Costs(total.costs.clone()),
+    ))
 }
 
 /// The modes among `options` that have a target on the right side or need none; every one when too few do.

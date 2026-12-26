@@ -36,6 +36,8 @@ const DEALS: u32 = 8;
 #[case::swaps("sacrifice_the_one_that_pays", 68.0)]
 #[case::burnt("burn_the_better_one_that_dies", 69.0)]
 #[case::burnt_a_walker("burn_the_walker_that_dies", 69.0)]
+#[case::costed_modes("destroy_the_enchantment_that_matters", 77.0)]
+#[case::a_wall("remove_the_flyer_not_the_wall", 79.0)]
 fn a_rule_finds_the_answer(#[case] name: &str, #[case] rule: f64) {
     assert_eq!(passed(name, 0.0), DEALS, "{name} with every rule");
     assert!(passed(name, rule) < DEALS, "{name} without {rule}");
@@ -49,6 +51,11 @@ fn a_rule_finds_the_answer(#[case] name: &str, #[case] rule: f64) {
 #[case("copy_their_better_one")]
 #[case("sacrifice_the_least_one")]
 #[case("burn_the_creature_beside_the_walkers")]
+#[case("destroy_the_artifact_that_matters")]
+#[case("destroy_the_artifact_and_the_enchantment")]
+#[case("slip_the_team_past_the_giants")]
+#[case("the_land_before_the_horde")]
+#[case("remove_the_brute_not_the_wall")]
 fn the_rules_leave_the_other_answer_where_it_is_right(#[case] name: &str) {
     assert_eq!(passed(name, 0.0), DEALS, "{name}");
 }
