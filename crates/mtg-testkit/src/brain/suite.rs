@@ -7,6 +7,7 @@
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
 mod clash;
+mod plays;
 mod sense;
 
 use std::sync::Arc;
@@ -79,6 +80,8 @@ pub enum Theme {
     Sense,
     /// Attacks and blocks that count on the whole table: numbers, evasion, triggers, commander damage, poison.
     Combat,
+    /// Plays at priority a quick look passes over.
+    Play,
 }
 
 /// When an outcome case stops playing.
@@ -1774,7 +1777,7 @@ pub fn cases() -> Vec<Case> {
             }
         };
     }
-    vec![
+    let mut cases = vec![
         case!(Counter, counter_the_bomb),
         case!(Counter, let_the_mana_dork_resolve),
         case!(Counter, let_the_bear_resolve),
@@ -1898,5 +1901,7 @@ pub fn cases() -> Vec<Case> {
         case!(Combat, attack_with_the_trick_up),
         case!(Combat, no_attack_without_the_mana),
         case!(Combat, exert_for_the_second_combat),
-    ]
+    ];
+    cases.extend(plays::cases());
+    cases
 }

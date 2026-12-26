@@ -165,7 +165,8 @@ pub fn candidates(
         DecisionKind::Priority(options) => {
             let window = priority::window(&seen);
             if window == priority::Window::Idle
-                || (window == priority::Window::Main && !options.playable_lands.is_empty())
+                || (window == priority::Window::Main
+                    && !priority::land_plays(&seen, options).is_empty())
             {
                 return Vec::new();
             }

@@ -307,7 +307,7 @@ fn main() {
         eprintln!("{} precons", precons::count());
     }
     let windows = std::env::var("WINDOWS").map_or(Windows::Live, |name| {
-        Windows::named(&name).expect("live or all")
+        Windows::named(&name).expect("live, bare or all")
     });
     let lost: Mutex<BTreeMap<(&'static str, String), usize>> = Mutex::new(BTreeMap::new());
     let started = Instant::now();

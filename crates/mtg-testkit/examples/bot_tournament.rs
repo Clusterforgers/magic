@@ -1,7 +1,8 @@
 //! Seeded tournaments between bot levels on the duel decks: `cargo run --release -p mtg-testkit --example
 //! bot_tournament -- <strong> <weak> [games] [mode] [first seed] [threads]`, a level being `easy`, `normal`, `hard` or
 //! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating), `cpod` (a pod of
-//! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks). Games are untimed, so
+//! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks) or `duels` (two
+//! seats, the duel decks and themed Commander decks in turn). Games are untimed, so
 //! each result replays with its seed (`TIMED=1` times them; `DUEL=1` seats two instead of four in `precon`). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
@@ -32,6 +33,7 @@ use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
 use mtg_testkit::harness::{PlayOptions, play_brains};
 use mtg_testkit::match_stats::{Pairs, Sprt, elo, elo_interval};
+use mtg_testkit::sense::decks::Mode;
 
 #[allow(dead_code, clippy::all, clippy::pedantic)]
 #[path = "legacy_brain/mod.rs"]
@@ -422,7 +424,7 @@ fn main() {
     let threads: u64 = args.get(5).map_or(4, |a| a.parse().unwrap());
     let timed = std::env::var("TIMED").is_ok();
     let (seats, teams) = match mode.as_str() {
-        "1v1" => (2, None),
+        "1v1" | "duels" => (2, None),
         "2v2" => (4, Some(Teams::even(TeamMode::Teams, 2, 2))),
         "3ffa" => (3, None),
         "precon" if std::env::var("DUEL").is_ok() => (2, None),
@@ -513,9 +515,13 @@ fn main() {
                     } else if mode == "precon" {
                         let decks = precons::seats(seed, seats);
                         precons::pod(seed, decks.into_iter().map(precons::precon).collect())
-                    } else if mode == "tables" {
-                        mtg_testkit::sense::decks::table(mtg_testkit::sense::decks::Mode::Pod, seed)
-                            .unwrap()
+                    } else if mode == "tables" || mode == "duels" {
+                        let of = if mode == "duels" {
+                            Mode::Duel
+                        } else {
+                            Mode::Pod
+                        };
+                        mtg_testkit::sense::decks::table(of, seed).unwrap()
                     } else {
                         duel_setup(&decks, seed, house).unwrap()
                     };

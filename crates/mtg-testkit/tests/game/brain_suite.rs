@@ -44,6 +44,7 @@ fn every_case_builds_with_a_decision_for_seat_0() {
         Theme::Ability,
         Theme::Sense,
         Theme::Combat,
+        Theme::Play,
     ] {
         assert!(all.iter().any(|case| case.theme == theme), "{theme:?}");
     }

@@ -182,6 +182,19 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// A card is put aside for a later turn (foretold, plotted, suspended) with mana nothing else uses, and the spell of
+    /// a prepared permanent and the payments an effect offers are plays like others.
+    Aside = 53,
+    /// Two or three spells that use the mana better than the best single one are cast in its place.
+    Pairs = 54,
+    /// A spell that makes mana is judged by the best permanent its mana casts.
+    Rituals = 55,
+    /// An ability that costs mana is used as often as the mana allows, not three times a turn.
+    Sinks = 56,
+    /// What grows as a land enters is cast before the land when the mana is there without it.
+    Growing = 57,
+    /// A card worth less to the seat than an unseen one is cycled with mana left over.
+    Cycles = 59,
     /// Creatures attack a planeswalker they take out when it is worth more than their damage, and block for their own.
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
@@ -200,6 +213,18 @@ pub enum Rule {
     Evasion = 85,
     /// A seat whose blocks leave it dead looks at more of them than its budget of forecasts allows.
     LastStand = 86,
+    /// Of two spells the mana pays for, the one the other profits from is cast first.
+    Order = 90,
+    /// Without a land to play, a spell that finds cards is cast before the others the mana still pays for.
+    Finders = 91,
+    /// The land on the back of a card is played too; one that is a spell on its front only while the lands out do not
+    /// pay for what else the seat holds.
+    LandFaces = 92,
+    /// An Equipment is moved before combat for the attack it makes, not only for the creature it leaves.
+    Equips = 93,
+    /// Without a look at the next turn, a play that takes the mana of an answer in hand has to beat half the answer's
+    /// worth, not all of it.
+    Tempo = 94,
 }
 }
 

@@ -11,6 +11,7 @@ mod brain_loops;
 mod brain_matches;
 mod brain_needs;
 mod brain_paced;
+mod brain_plays;
 mod brain_repeats;
 mod brain_searches;
 mod brain_sense;
