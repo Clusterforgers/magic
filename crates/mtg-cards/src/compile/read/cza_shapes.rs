@@ -187,7 +187,10 @@ impl Script<'_> {
         let Some(when) = last.get("Reflexive") else {
             return Vec::new();
         };
-        if names.iter().any(|step| step.get("Bind").is_none()) {
+        if names
+            .iter()
+            .any(|step| step.get("Bind").is_none() && step.get("Let").is_none())
+        {
             return Vec::new();
         }
         let mut on = place.clone();

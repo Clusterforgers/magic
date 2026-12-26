@@ -254,6 +254,9 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (cze3) Drafts read as right whose clause holds a sentence no other card prints (`research/verdicts-cl-writers9.tsv`, 552 with "right") read back through walks, not rows
 - [ ] (czg1) The 726 rows of `czc_words.txt` whose words stand on one card, drafts counted (671 cards), share their words with other cards or go; the test of `czg_rows.rs` then refuses every row of one card, not whole sentences alone
 - [ ] (czg2) Uphill Battle is held by a selector for creatures *played* by a player, which counts creatures cast and lands put down alike
+- [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
+- [ ] (czf3) 26 rows at the end of `czc_words.txt` are parts of a sentence whose words stand on one card, drafts counted: they share their words with other cards or go
+- [ ] (czf2) Mirror Golem has protection from each card type of the exiled card, not from creatures alone
 - [ ] (cze5) `cargo test -p mtg-cards --test it --lib --no-run` builds under 12 GB: the two test builds side by side pass it, one after the other they do not
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (clx3) Small wordings the walk has no words for: a count of what a step did "this way" (Declaration in Stone), "cast the exiled card" of the card a step exiled (Duelist's Flame), three kinds of target joined with "and" (Will Kenrith), an ability word with a dash in the name of its card (ED-E, Lonesome Eyebot)

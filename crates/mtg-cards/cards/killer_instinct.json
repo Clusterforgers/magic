@@ -27,12 +27,6 @@
                 }
               },
               {
-                "Move": {
-                  "what": { "Bound": "top" },
-                  "to": { "Library": { "place": "Top", "order": "Chosen" } }
-                }
-              },
-              {
                 "Continuous": {
                   "affected": { "Bound": "moved4" },
                   "mods": [{ "AddKeyword": "Haste" }],

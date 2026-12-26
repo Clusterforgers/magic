@@ -1,0 +1,47 @@
+{
+  "oracle_id": "088dfd02-c0e0-41d1-9923-efe023fb2ad1",
+  "name": "Counterbalance",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Counterbalance",
+      "oracle_fingerprint": "07f49f2a68fab54306decb93e77ced53",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "SpellCast": { "by": "Opponents" } },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    { "LookAtTop": { "as": "top" } },
+                    { "Reveal": { "what": { "Bound": "top" } } },
+                    {
+                      "If": {
+                        "condition": {
+                          "Matches": {
+                            "subject": { "Bound": "top" },
+                            "selector": [
+                              {
+                                "Compare": {
+                                  "stat": "ManaValue",
+                                  "op": "Eq",
+                                  "to": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "then": [{ "Counter": { "what": "Triggering" } }]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

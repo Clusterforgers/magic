@@ -31,7 +31,7 @@
                   "then": [
                     {
                       "Move": {
-                        "what": { "Each": ["TopOfLibrary", { "In": "Library" }] },
+                        "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
                         "to": { "Battlefield": {} }
                       }
                     }

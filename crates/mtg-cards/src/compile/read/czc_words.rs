@@ -199,7 +199,10 @@ fn tokens(way: &str) -> Result<Vec<Token>, String> {
         let name = words.next().unwrap_or_default();
         let how: Vec<String> = words.collect();
         // What says nothing of its own touches the word before it for its sake alone.
-        let silent = how.last().is_some_and(|word| word == "known");
+        let silent = how
+            .first()
+            .is_some_and(|word| ["known", "said", "done", "them", "hand"].contains(&word.as_str()))
+            || how.last().is_some_and(|word| word == "known");
         if silent {
             let words = [before, behind].into_iter().filter(|word| !word.is_empty());
             found.extend(words.map(|word| Token::Words(word.to_owned())));
@@ -699,7 +702,7 @@ impl Script<'_> {
                 for way in &row.ways {
                     let early = named_early(row, way);
                     let after = |on: Place| match early {
-                        Some(_) => Self::chose(row, &holes, on),
+                        Some(_) => self.chose(row, &holes, on),
                         None => on,
                     };
                     let (head, tail) = way.split_at(early.unwrap_or(way.len()));
@@ -712,7 +715,7 @@ impl Script<'_> {
                                 "ability" => on,
                                 _ => about(on),
                             },
-                            _ if !row.targets.is_empty() => Self::chose(row, &holes, on),
+                            _ if !row.targets.is_empty() => self.chose(row, &holes, on),
                             Some((nouns, many)) => {
                                 let now = if kind == "step" {
                                     names_given(&row.data, &holes)
@@ -764,7 +767,7 @@ impl Script<'_> {
     }
 
     /// The place with the targets of a row named.
-    fn chose(row: &Row, holes: &Holes, place: Place) -> Place {
+    fn chose(&self, row: &Row, holes: &Holes, place: Place) -> Place {
         let (nouns, many) = row.nouns.clone().unwrap_or_default();
         let targets = row.targets.iter();
         let targets = targets.filter_map(|(hole, _)| holes.iter().find(|(known, _)| known == hole));
@@ -778,6 +781,16 @@ impl Script<'_> {
             });
             if own && row.targets.len() == 1 {
                 on = on.owned(target, Some(&json!("You")));
+            }
+            // Without nouns of its own it has those of what may be chosen.
+            let index = target.get("Target").and_then(Value::as_u64);
+            if row.nouns.is_none()
+                && let Some(index) = index
+                && let Some(spec) = usize::try_from(index)
+                    .ok()
+                    .and_then(|at| self.targets.get(at))
+            {
+                return Self::with_reals(on, &[(index, spec.clone())]);
             }
             on.saying(Said {
                 now: vec![target.clone()],
@@ -795,7 +808,8 @@ impl Script<'_> {
         for token in way {
             let mut next = Vec::new();
             for on in &places {
-                if !self.work() {
+                // A wording that does not begin here costs nothing.
+                if !matches!(token, Token::Words(_)) && !self.work() {
                     return Vec::new();
                 }
                 match token {
@@ -847,6 +861,9 @@ impl Script<'_> {
             let texts = texts.iter();
             return texts.filter_map(|words| self.lit(place, words)).collect();
         }
+        if let Some(places) = self.relied_on(value, &words, place) {
+            return places;
+        }
         match words.as_slice() {
             ["obj"] => Self::places(self.object(value, place)),
             ["its"] => self.owner(value, place),
@@ -855,6 +872,11 @@ impl Script<'_> {
             ["may"] => self.may(value, place),
             ["n"] => self.number(value, place),
             ["amt"] => self.amount(value, place),
+            // An amount that differs for each player just told of: "the number of cards in that player's hand".
+            ["amt", who] => in_hole(holes, who).map_or_else(Vec::new, |who| {
+                let on = Self::each_told(who, "player", place);
+                self.amount(value, &on)
+            }),
             // "for each card in your hand"; a number of times would go unsaid.
             ["each"] if value.get("Times").is_none() => {
                 self.for_each(std::slice::from_ref(value), place)
@@ -873,6 +895,11 @@ impl Script<'_> {
             ["steps"] => value
                 .as_array()
                 .map_or_else(Vec::new, |steps| self.inside(steps, place)),
+            // Steps the player just told of does: "each opponent who can't loses 1 life".
+            ["by", who] => in_hole(holes, who).map_or_else(Vec::new, |who| {
+                let one = std::slice::from_ref(value);
+                self.done_by(who, value.as_array().map_or(one, Vec::as_slice), place)
+            }),
             // The steps of a "when you do", which choose their own targets.
             ["reflex"] => self.reflexive(value, place),
             ["event"] => self.happens(value, place),

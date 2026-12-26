@@ -55,7 +55,6 @@
                     }
                   },
                   "then": [
-                    { "Bind": { "what": { "Bound": "sacrificed" }, "as": "when2" } },
                     {
                       "Reflexive": {
                         "effects": [

@@ -758,7 +758,10 @@ impl Script<'_> {
         if let Some(mut on) = self.lit(place, &word.swap_all(&number, "x"))
             && on.x.as_ref().is_none_or(|known| known == amount)
         {
-            on.x = Some(amount.clone());
+            // "Pay {X}, where X is ...": what was said once is not said again.
+            if on.x.is_some() || !Self::x_is(&on, amount) {
+                on.x = Some(amount.clone());
+            }
             found.push((at + 1, on));
         }
         if *word != number {
@@ -1473,7 +1476,8 @@ impl Script<'_> {
         ways.push((0, place.clone(), None));
         let mut found = Vec::new();
         while let Some((at, on, verb)) = ways.pop() {
-            if !self.work() || found.len() >= PLACES {
+            // The words are said already: that costs nothing.
+            if found.len() >= PLACES || (at < words.len() && !self.work()) {
                 break;
             }
             if at == words.len() {

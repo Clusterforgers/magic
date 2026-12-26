@@ -1,7 +1,7 @@
 {
   "oracle_id": "941c9acd-2773-456a-88d5-0537735f93c6",
   "name": "Zurgo and Ojutai",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Zurgo and Ojutai",
@@ -17,9 +17,35 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 77, "end": 349 }
+          "Triggered": {
+            "when": {
+              "Batch": {
+                "DealsDamage": {
+                  "source": [{ "Subtype": "Dragon" }, { "ControlledBy": "You" }],
+                  "to": { "Union": ["EachPlayer", { "Each": [{ "Type": "Battle" }] }] },
+                  "combat": true
+                }
+              }
+            },
+            "effects": [
+              { "LookAtTop": { "count": 3, "as": "top" } },
+              { "Choose": { "from": { "Bound": "top" }, "as": "kept", "rest_as": "rest" } },
+              { "Move": { "what": { "Bound": "kept" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": { "Bound": "rest" },
+                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                }
+              },
+              {
+                "May": {
+                  "effects": [
+                    { "Choose": { "from": "Dealer", "as": "dragon" } },
+                    { "Move": { "what": { "Bound": "dragon" }, "to": "Hand" } }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

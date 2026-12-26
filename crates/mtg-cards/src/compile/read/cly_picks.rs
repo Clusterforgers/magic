@@ -299,6 +299,9 @@ impl Script<'_> {
             if let Some(step) = around(&asked, &card, then) {
                 for (_, mut on) in self.run(std::slice::from_ref(&step), place) {
                     on.did.extend(names.iter().cloned());
+                    if may {
+                        on.did.push(super::clx_steps::NONE.to_owned());
+                    }
                     on.before.clone_from(&place.said);
                     on.closed = true;
                     found.push((count, on));
@@ -313,11 +316,17 @@ impl Script<'_> {
             let mut step = effects[0].clone();
             step[kind]["what"] = card.clone();
             if let Some(step) = around(&asked, &card, vec![step]) {
-                found.extend(
-                    self.run(std::slice::from_ref(&step), place)
-                        .into_iter()
-                        .map(|(_, on)| (1, on)),
-                );
+                for (_, mut on) in self.run(std::slice::from_ref(&step), place) {
+                    // "If it's a creature card, put it onto the battlefield. That creature gains haste".
+                    if body["to"].get("Battlefield").is_some()
+                        && let Some(at) = on.find(plain(&card), true)
+                    {
+                        let mut nouns = super::clx_abilities::nouns_of(&asked);
+                        nouns.retain(|noun| !on.said[at].nouns.contains(noun));
+                        on.said[at].nouns.extend(nouns);
+                    }
+                    found.push((1, on));
+                }
             }
         }
         found
@@ -494,6 +503,24 @@ impl Script<'_> {
             .collect()
     }
 
+    /// "That color", "the chosen type": the one value chosen, by its kind.
+    pub(super) fn chosen_words(&self, name: &str, place: &Place) -> Vec<Place> {
+        let mut kinds = place
+            .lets
+            .iter()
+            .filter(|(known, _)| known.starts_with(KIND));
+        let (Some((known, kind)), None) = (kinds.next(), kinds.next()) else {
+            return Vec::new();
+        };
+        let Some(kind) = kind.as_str().filter(|_| *known == format!("{KIND}{name}")) else {
+            return Vec::new();
+        };
+        ["that", "the chosen"]
+            .iter()
+            .filter_map(|that| self.lit(place, &format!("{that} {kind}")))
+            .collect()
+    }
+
     /// "The chosen color" or "that color", when a color is all that was chosen.
     pub(super) fn the_chosen_color(&self, name: &str, place: &Place) -> Option<Place> {
         let mut kinds = place
@@ -509,9 +536,20 @@ impl Script<'_> {
             .find_map(|words| self.lit(place, words))
     }
 
+    /// Whether a step moves all cards of a kind out of the hand the first step showed.
+    fn out_of_hand(body: &Value, effects: &[Value], who: &Value) -> bool {
+        let what = list(&body["what"], "Each");
+        effects
+            .first()
+            .is_some_and(|first| first.get("Reveal").is_some())
+            && what.contains(&json!({ "In": "Hand" }))
+            && what.contains(&json!({ "OwnedBy": who }))
+    }
+
     /// "You may look at the top four cards of your library. If you do, ...": the first steps are always done when the
     /// player says so, and the choice covers the others.
     pub(super) fn may_and_if(&self, body: &Value, place: &Place) -> Vec<Place> {
+        let may = body;
         let effects = list(body, "effects");
         let mut found = Vec::new();
         // A player can always search their own library, whatever they find.
@@ -541,6 +579,8 @@ impl Script<'_> {
                     some && what == Some(&json!({ "Target": 0 })) && self.targets.len() == 1
                 }
                 "Rule" => body["rule"].get("Combat").is_some(),
+                // All of a kind out of a hand just shown: none is as good as some.
+                "Move" if Self::out_of_hand(body, effects, &who(may, "who")) => true,
                 // What is made after is made of the exiled card: without one nothing follows.
                 "Exile" => {
                     let used = body.get("as").is_some_and(|name| {
@@ -575,21 +615,32 @@ impl Script<'_> {
     /// "If you don't put the card onto the battlefield": where the step before would have put it.
     pub(super) fn not_put(&self, place: &Place) -> Vec<Place> {
         let mut found = Vec::new();
-        for who in ["you don't", "they don't", "that player doesn't"] {
-            for what in ["it", "the card", "that card"] {
+        for who in [
+            "you don't",
+            "you didn't",
+            "they don't",
+            "that player doesn't",
+        ] {
+            for what in ["it", "the card", "that card", "the revealed card"] {
                 for to in [
                     "onto the battlefield",
                     "into your hand",
                     "into their hand",
                     "into your graveyard",
                 ] {
-                    found.extend(self.lit(place, &format!("if {who} put {what} {to} ,")));
+                    for way in [" ,", " this way ,"] {
+                        found.extend(self.lit(place, &format!("if {who} put {what} {to}{way}")));
+                    }
                 }
             }
         }
         // Only what the step before said it did: the same words stand there.
         found.retain(|on| {
             let to = &self.words[..on.at - 1];
+            let to = match to {
+                [to @ .., this, way] if this == "this" && way == "way" => to,
+                _ => to,
+            };
             let tail = &to[to.len().saturating_sub(3)..];
             let tail = if tail
                 .first()
