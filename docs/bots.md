@@ -169,6 +169,15 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 - The needs rules show no loss of strength for Normal (`normal` against `sense-12`): 50.5 ± 7.1% over 190 games in pods of precon and themed decks (`tables`), 55.0 ± 5.6% over 300 in pods of duel decks, 52.5 ± 4.9% over 400 duels, 50.7 ± 5.7% over 300 with `DECKS=auras`. Hard is not measured: 12 of 24 duels.
 - Real precons, Normal, 394 pods: the weakest are Built From Scratch (C14), 1 win in 26, and Counter Intelligence (EOC), 0 in 16, where a seat wins 25%; both are mostly among the first two seats out. With 182 precons and few games each, no other result stands out from chance.
 - The combat rules 80 to 86 against the same level without them, equal work (95% intervals): Normal 55.8 ± 2.7% over 400 duels (`DECKS=all`), undecided in pods of `tables` (56 ± 10% over 90 games); Hard at 0.3 of its budget 52.5 ± 3.4% over 160 duels, undecided. `examples/combat_gaps.rs` counts how often they change a declaration and what that is worth.
+- The rules that mend single positions, Normal against itself without the one (precons): no change in strength, kept for the positions (`tests/game/brain_questions.rs`).
+
+| Rule | Games | Won | Opponents outlasted | Deals |
+| --- | --- | --- | --- | --- |
+| Modes that cost mana compared (`Rule::Priced`, 77) | Commander pods, from 1720000 | 50 ± 0% | 50 ± 0% | 227: no deal differs |
+| An X before combat judged by the attack (`Rule::Reach`, 78) | Commander pods, from 1700000 | @78 |
+| Half the toughness of a wall (`Rule::Walls`, 79) | Commander pods, from 1710000 | 49.6 ± 1.4% | 49.8 ± 0.9% | 400 |
+| The same | duels, from 1730000 | 50.1 ± 0.6% | | 400 |
+
 - The rules for the questions of a play (60 to 69), Normal with them against without (`sense=59`), which knows 13 of the 24 positions:
   - Answers that differ, both played out in 12 redealt worlds (40 Commander pods from seed 6000, points of a hundred, 95% intervals): targets 3.4 ± 2.1 on 3.2 answers a pod, yes or no 7.1 ± 3.6 on 0.3, cards 0.3 ± 3.2 on 0.5, priority −1.5 ± 2.4 on 1.5. Alone, targets judged by the attack they lead to (66) gain 4.9 ± 3.7 and those chosen in combat judged after it (65) 3.6 ± 2.7; the others mend positions and are rare or even.
   - Pods (`tables`): 51.5 ± 4.3% won and 50.2 ± 2.3% outlasted over 360 games from 410000, 49.6 ± 5.1% and 49.8 ± 2.8% over 240 from 440000: even.
