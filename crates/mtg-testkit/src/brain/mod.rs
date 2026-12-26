@@ -33,6 +33,7 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod wanted;
 pub mod windows;
 
 use std::time::Instant;
@@ -50,6 +51,7 @@ pub use sim::{Horizon, PACED_WORK, Search, Settings};
 use knobs::{Rule, follows};
 
 use crate::bot::RandomBot;
+use crate::loop_answer::{self, Again};
 
 /// How well a bot plays.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -120,7 +122,7 @@ fn stream(seat: PlayerId) -> u64 {
 pub struct EasyBrain {
     random: RandomBot,
     /// Where the seat's triggers were aimed this turn.
-    again: crate::loop_answer::Again,
+    again: Again,
 }
 
 impl EasyBrain {
@@ -128,7 +130,7 @@ impl EasyBrain {
     pub fn new(seed: u64, seat: PlayerId) -> EasyBrain {
         EasyBrain {
             random: RandomBot::new(seed, stream(seat)),
-            again: crate::loop_answer::Again::default(),
+            again: Again::default(),
         }
     }
 }
@@ -140,8 +142,13 @@ impl SeatBrain for EasyBrain {
         {
             return Answer::Priority(PriorityAction::PlayLand(*land));
         }
-        if let Some(answer) = table.and_then(|engine| self.again.elsewhere(engine, decision)) {
-            return answer;
+        if let Some(engine) = table {
+            if let DecisionKind::Loop(options) = &decision.kind {
+                return loop_answer::loop_answer_in(engine.state(), decision.player, options);
+            }
+            if let Some(answer) = self.again.ended(engine, decision) {
+                return answer;
+            }
         }
         let answer = match table.and_then(|engine| aim::narrowed(engine, decision)) {
             Some(aim::Narrowed::Answer(answer)) => answer,
@@ -181,7 +188,7 @@ pub struct HeuristicBot {
     /// The bot backed out of paying for its attack: the declaration that comes back does only what the rules require.
     backed_out: bool,
     /// The offers the seat took this turn.
-    again: crate::loop_answer::Again,
+    again: Again,
 }
 
 /// The longest a timed bot looks for a forced win ([`endgame::forced_win`]).
@@ -214,7 +221,7 @@ impl HeuristicBot {
             started: Instant::now(),
             next_asked: None,
             backed_out: false,
-            again: crate::loop_answer::Again::default(),
+            again: Again::default(),
         }
     }
 
@@ -281,6 +288,7 @@ impl HeuristicBot {
                 held.push(play.clone());
             }
         }
+        held.extend(self.again.used_up(engine, self.seat));
         held
     }
 
@@ -319,11 +327,7 @@ impl HeuristicBot {
             self.played.push(play.clone());
             return Answer::Priority(play);
         }
-        if pending
-            && let Some(no) = crate::loop_answer::declined(engine, decision)
-                .or_else(|| self.again.declined(engine, decision))
-                .or_else(|| self.again.elsewhere(engine, decision))
-        {
+        if pending && let Some(no) = self.again.ended(engine, decision) {
             return no;
         }
         let matters = matches!(
@@ -388,7 +392,7 @@ impl HeuristicBot {
         };
         match &decision.kind {
             DecisionKind::Loop(options) => {
-                crate::loop_answer::loop_answer_in(engine.state(), self.seat, options)
+                loop_answer::loop_answer_in(engine.state(), self.seat, options)
             }
             DecisionKind::Priority(options) if pending => {
                 if self.played.len() >= TURN_PLAYS {

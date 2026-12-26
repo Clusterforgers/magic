@@ -365,12 +365,13 @@ fn main() {
                         })
                     });
                     eprintln!(
-                        "seed {seed}: {:?}, turn {}, {} answers, {} slips, {:.1} s",
+                        "seed {seed}: {:?}, turn {}, {} answers, {} slips, {:.1} s, longest turn {} answers",
                         watched.result,
                         watched.turns,
                         watched.answers,
                         watched.findings.len(),
-                        begun.elapsed().as_secs_f64()
+                        begun.elapsed().as_secs_f64(),
+                        watched.longest
                     );
                     if let Some(dir) = &log_dir {
                         let mut text = String::new();

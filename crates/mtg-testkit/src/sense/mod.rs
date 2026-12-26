@@ -368,6 +368,8 @@ pub struct Watched {
     pub findings: Vec<Finding>,
     /// Answers given.
     pub answers: usize,
+    /// The most answers given in one turn.
+    pub longest: usize,
     /// The turn it ended on.
     pub turns: u32,
     /// The game where it stopped, if it began.
@@ -385,6 +387,7 @@ pub fn watch_game(
     let mut watch = Watch::default();
     let mut answers = 0;
     let mut turns = 0;
+    let (mut longest, mut begun) = (0, 0);
     let mut end = None;
     let result = (|| {
         let mut engine = Engine::new(setup).map_err(|fault| fault.to_string())?;
@@ -412,7 +415,10 @@ pub fn watch_game(
             shown(&engine, &decision, &answer);
             apply_answer(&mut engine, &decision, answer).map_err(|fault| fault.to_string())?;
             answers += 1;
-            turns = engine.state().turn().number();
+            longest = longest.max(answers - begun);
+            if engine.state().turn().number() != turns {
+                (turns, begun) = (engine.state().turn().number(), answers);
+            }
         }
         let result = engine.result();
         end = Some(Box::new(engine));
@@ -422,6 +428,7 @@ pub fn watch_game(
         result,
         findings: watch.findings,
         answers,
+        longest,
         turns,
         end,
     }

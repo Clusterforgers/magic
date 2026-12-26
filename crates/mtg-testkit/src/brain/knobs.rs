@@ -162,6 +162,8 @@ pub enum Rule {
     Undone = 50,
     /// Several targets are taken as whole sets in a search and in the games it plays out too, not one alone.
     Sets = 51,
+    /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
+    Rounds = 52,
 }
 
 /// Whether the current thread plays by `rule`.
