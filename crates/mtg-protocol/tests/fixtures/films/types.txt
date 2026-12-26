@@ -2708,3 +2708,9 @@ Zone|Stack
 - Rule|DevotionIncreased.by: number # only a static ability gave it, and those rules are derived: no page holds one
 - Rule|DevotionIncreased.who: Array<PlayerId> # only a static ability gave it, and those rules are derived: no page holds one
 + TokenCreated.back_up?: boolean # optional: older pages leave it out
++ Characteristics.ce6_name_after?: Array<number> # optional: older pages leave it out
++ Event|StickerPut.ce6_after?: number # optional: older pages leave it out
++ Modification|Ce6AddNameWords # a new variant: no older page holds one
++ Modification|Ce6AddNameWords.after: number # a new variant: no older page holds one
++ Modification|Ce6AddNameWords.words: string # a new variant: no older page holds one
++ Rule|Ce6OthersGraveyardsAsOwn: Array<PlayerId> # a new variant: no older page holds one

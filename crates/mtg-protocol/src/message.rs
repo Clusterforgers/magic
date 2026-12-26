@@ -224,6 +224,11 @@ pub struct AutoChoices {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub auto_pay_all: bool,
+    /// "Always show the payment": a payment of the seat's own spell or ability that can be made in one way only is asked
+    /// like every other; left out (false) it is made at once, out of Full Control.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub show_payment: bool,
     /// Which objects on top of the stack the seat is asked at; left out when it is asked at all of them.
     #[serde(default, skip_serializing_if = "StackStops::is_all")]
     #[ts(as = "Option<StackStops>", optional)]
@@ -375,6 +380,15 @@ pub enum ClientMessage {
     NotReady,
     /// Answers the pending decision with this id.
     Answer {
+        /// The decision being answered.
+        decision: DecisionId,
+        /// The chosen answer, built from the decision's options.
+        answer: Answer,
+    },
+    /// [`ClientMessage::Answer`] that stands for every equal trigger waiting behind the one that asks
+    /// (`AskingView::same`): each of them is given the same answer in its turn, while it still asks the same and the
+    /// answer is still legal. A question that stands alone is answered as by `Answer`.
+    AnswerSame {
         /// The decision being answered.
         decision: DecisionId,
         /// The chosen answer, built from the decision's options.

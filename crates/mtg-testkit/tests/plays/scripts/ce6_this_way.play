@@ -1,0 +1,74 @@
+=== Cut a Deal counts the opponents who drew, not the cards
+players 4
+bf 0 Island*2; Plains*2
+lib 0 Island*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+hand 0 Cut a Deal
+do
+cast Cut a Deal
+settle
+size hand 0 3
+size hand 1 1
+=== Cut a Deal beside Notion Thief: an opponent's draws are the thief's
+players 4
+bf 0 Island*2; Plains*2
+bf 1 Notion Thief
+lib 0 Island*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+hand 0 Cut a Deal
+do
+cast Cut a Deal
+settle
+size hand 1 4
+size hand 2 0
+size hand 3 0
+size hand 0 0
+=== Cut a Deal beside my own Notion Thief: nobody else drew, so the thief's three are all
+players 4
+bf 0 Island*2; Plains*2; Notion Thief
+lib 0 Island*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+hand 0 Cut a Deal
+do
+cast Cut a Deal
+settle
+size hand 0 3
+size hand 1 0
+=== Chandra, Roaring Flame: damage of earlier in the turn is not damage dealt this way
+players 3
+bf 0 Chandra, Fire of Kaladesh // Chandra, Roaring Flame; Doubling Season; Mountain*3
+bf 1 Circle of Protection: Red; Plains
+hand 0 Shock*3
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+act Chandra, Fire of Kaladesh > p1
+settle
+cast Shock > p2
+settle
+act Chandra, Fire of Kaladesh > p1
+settle
+cast Shock > p2
+settle
+act Chandra, Fire of Kaladesh > p1
+settle
+life 1 17
+life 2 16
+act Chandra, Roaring Flame#2
+pass
+act Circle of Protection: Red
+resolve
+settle
+life 1 17
+life 2 10
+until 2.Draw
+life 1 17
+until 3.Draw
+life 2 7

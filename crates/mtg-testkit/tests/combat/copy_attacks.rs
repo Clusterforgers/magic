@@ -175,6 +175,7 @@ fn march_of_progress_copies_an_artifact_creature_the_caster_chose_and_no_other_c
     let setup = build().setup()?;
     let mut driver = Driver::from_scenario(build())?;
     driver.begin_cast("March of Progress")?;
+    driver.take_what_is_open()?;
     assert!(driver.target_named("Own Robot").is_ok());
     let robot = driver.target_named("Own Robot")?;
     driver.choose_targets(&[robot])?;

@@ -15,8 +15,7 @@
         },
         {
           "Triggered": {
-            "when": { "BecomesCrewed": { "what": [{ "Subtype": "Vehicle" }] } },
-            "if": { "Matches": { "subject": "This", "selector": [{ "Crewed": "Triggering" }] } },
+            "when": { "Ce6Crews": { "what": ["This"] } },
             "effects": [
               {
                 "Continuous": {

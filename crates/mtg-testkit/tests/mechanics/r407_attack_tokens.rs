@@ -119,6 +119,7 @@ fn r407_protean_hydra_regrows_two_for_each_counter_removed(
             .counters_of(&CounterKind::PlusOnePlusOne)
     };
     driver.begin_cast(spell)?;
+    driver.take_what_is_open()?;
     let hydra = driver.target_named("Protean Hydra")?;
     driver.choose_targets(&[hydra])?;
     driver.pay_tapping(&["Mountain"], 0)?;

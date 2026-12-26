@@ -47,11 +47,37 @@ export function changeWords(change: Change, controllerName?: (seat: number) => s
   return `${signed(life_after - life)} → ${life_after}`
 }
 
+/** What one counter of a kind adds to power and toughness; null for a counter that does something else. */
+function sizeOf(kind: CounterKind): readonly [number, number] | null {
+  const parts = /^([+-]\d+)\/([+-]\d+)$/u.exec(counterName(kind))
+  return parts === null ? null : [Number(parts[1]), Number(parts[2])]
+}
+
+/** Whether counters say no more than the new power and toughness beside them do: "+1/+1 → 9/9" is the +1/+1 counter. */
+function saidByStats(change: Change, changes: readonly Change[]): boolean {
+  if (typeof change === 'string' || !('Counters' in change)) return false
+  const size = sizeOf(change.Counters.kind)
+  const [from, to] = change.Counters.count
+  return (
+    size !== null &&
+    changes.some((other) => {
+      if (typeof other === 'string' || !('Stats' in other)) return false
+      const { power, toughness } = other.Stats
+      return (
+        power[1] - power[0] === size[0] * (to - from) && toughness[1] - toughness[0] === size[1] * (to - from)
+      )
+    })
+  )
+}
+
 /** Every change of one card or seat, joined: "3 damage · dies"; null when there is none. */
 export function forecastWords(
   changes: readonly Change[],
   controllerName?: (seat: number) => string,
 ): string | null {
   if (changes.length === 0) return null
-  return changes.map((change) => changeWords(change, controllerName)).join(' · ')
+  return changes
+    .filter((change) => !saidByStats(change, changes))
+    .map((change) => changeWords(change, controllerName))
+    .join(' · ')
 }

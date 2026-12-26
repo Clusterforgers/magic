@@ -2,6 +2,9 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
+/** How long a lead may take: a wave of tokens takes the unoptimised engine of the bench its time. */
+const LEAD_MS = 40_000
+
 const ROOT = path.resolve(import.meta.dirname, '../../..')
 const CORPUS = path.join(ROOT, 'crates/mtg-cards/tests/fixtures/corpus')
 const EXTRA = path.join(import.meta.dirname, '../cards.jsonl')
@@ -322,7 +325,7 @@ export async function seatGame(servers, flow) {
   }
   if (flow.lead === undefined) await mine.look()
   else {
-    const late = new Promise((resolve) => setTimeout(() => resolve('late'), 10_000))
+    const late = new Promise((resolve) => setTimeout(() => resolve('late'), LEAD_MS))
     if ((await Promise.race([mine.left, late])) === 'late')
       throw new Error(
         `the lead of ${flow.id} never came to ${flow.lead.until.kind}: ${mine.failure ?? across.map((seat) => seat.failure).find(Boolean) ?? mine.asked?.decision ?? 'nothing asked'}`,

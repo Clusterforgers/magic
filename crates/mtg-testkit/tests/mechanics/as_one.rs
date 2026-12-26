@@ -9,8 +9,8 @@ use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
-    CardsChoice, DivideChoice, NumberChoice, OptionChoice, Target, TargetChoice, TargetOptions,
-    YesNoChoice,
+    CardsChoice, CostsChoice, DivideChoice, NumberChoice, OptionChoice, Target, TargetChoice,
+    TargetOptions, YesNoChoice,
 };
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::error::IllegalAnswer;
@@ -667,6 +667,23 @@ fn unlike(stored: &serde_json::Value, now: &serde_json::Value, at: &str) -> Opti
     }
 }
 
+/// The answer to a question that shows options that cannot be chosen beside the one that can, or beside no cost to pay.
+fn only_answer(engine: &Engine) -> Option<Answer> {
+    match &engine.decision()?.kind {
+        DecisionKind::ChooseOption(options)
+            if options.options.len() == 1 && !options.barred.is_empty() =>
+        {
+            Some(Answer::ChooseOption(OptionChoice(0)))
+        }
+        DecisionKind::ChooseCosts(options)
+            if options.optional.is_empty() && !options.barred.is_empty() =>
+        {
+            Some(Answer::ChooseCosts(CostsChoice::Costs(Vec::new())))
+        }
+        _ => None,
+    }
+}
+
 #[test]
 fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
     // The card seat 0 plays, the seed, the answers given and the log.
@@ -678,6 +695,13 @@ fn a_log_stored_with_the_single_answers_loads_and_its_answers_still_play() {
         let events: Vec<Event> = serde_json::from_value(stored.clone()).unwrap();
         let mut loaded = Engine::resume(played.setup().clone(), events).unwrap();
         for answer in answers {
+            // The one way or cost that was open was not asked when these answers were given; the log is the same.
+            while let Some(only) = only_answer(&played) {
+                if std::mem::discriminant(&only) == std::mem::discriminant(&answer) {
+                    break;
+                }
+                played.apply(only).unwrap();
+            }
             played.apply(answer).unwrap();
         }
         let now = serde_json::to_value(played.events()).unwrap();

@@ -1,4 +1,4 @@
-// Goal: in every hand layout (desktop fan, short dock, phone, a hand of rows) a hand card whose cast is too dear but whose Plainscycling is offered wears the ability's ring and names "Plainscycling {2}" on its foot (on the head that shows where a row lies over its foot), a click still cycles it, and its spoken name says so; a card that can be cast as well keeps the cast's look and the chooser.
+// Goal: in every hand layout (desktop fan, short dock, phone, a hand of rows) a hand card whose cast is too dear but whose Plainscycling is offered wears the ability's ring and names "Plainscycling {2}" on its foot (on the head that shows where a row lies over its foot), a click shows the cycling with the cast that is too dear greyed under it, one press more cycles it, and its spoken name says so; a card that can be cast as well keeps the cast's look and the chooser.
 import { act } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Answer, ObjectId } from '@/protocol/generated'
@@ -74,6 +74,18 @@ describe('a hand card whose only play is its ability', () => {
     expect(cue(angel)?.className).toMatch(/group-data-\[back\]\/slot:bottom-/)
     expect(card.getAttribute('aria-label')).toMatch(/Activate Plainscycling 2, not castable/)
     act(() => card.click())
+    // A card pressed to be cast is never cycled by that press.
+    expect(answer).not.toHaveBeenCalled()
+    const chooser = must(document.querySelector('[data-slot="ability-chooser"]'))
+    const blocked = must(chooser.querySelector<HTMLElement>('[data-blocked="cast"]'))
+    expect(blocked).toHaveTextContent('Cast Angel of the Ruins')
+    expect(blocked.querySelector('[data-symbol]'), 'the mana it needs is drawn').not.toBeNull()
+    expect(blocked).toHaveAttribute('aria-disabled', 'true')
+    act(() => blocked.click())
+    expect(answer).not.toHaveBeenCalled()
+    const line = must(chooser.querySelector<HTMLElement>('button[role="menuitem"]'))
+    expect(line).toHaveFocus()
+    act(() => line.click())
     expect(answer.mock.calls).toEqual([[{ Priority: { Activate: { object: angel, ability: 1 } } }]])
     h.unmount()
   })

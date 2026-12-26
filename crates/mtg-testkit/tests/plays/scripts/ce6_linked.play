@@ -1,0 +1,17 @@
+=== 607.5: pairs gained by two effects stay apart (Quicksilver Elemental)
+players 3
+bf 0 Quicksilver Elemental; Island*12
+bf 1 Sisters of Stone Death; Grizzly Bears
+bf 2 Dark Impostor
+do
+act Quicksilver Elemental > Sisters of Stone Death
+settle
+act Quicksilver Elemental##0 > Dark Impostor
+settle
+act Quicksilver Elemental##3 > Grizzly Bears
+settle
+zone exile Grizzly Bears
+act Quicksilver Elemental##2
+settle
+zone exile Grizzly Bears
+count 0 Grizzly Bears 0

@@ -102,6 +102,7 @@ pub(super) fn r114_run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             )))
         }));
         return Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
             source: ctx.source,
             options,
             text: "Sticker kicker: choose a sticker to put on the spell.".to_owned(),

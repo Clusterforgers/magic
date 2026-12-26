@@ -3,9 +3,11 @@
  * presses stand (docs/ui-measure.md, Moments).
  */
 import { chromium } from '@playwright/test'
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
+import { PAID_AT_ONCE } from './flows/paid.mjs'
 import { build, describe, serve } from './lib/build.mjs'
 import { exposed, locate } from './lib/page.mjs'
 import { SIZES, play, rooms } from './lib/play.mjs'
@@ -22,13 +24,19 @@ if (options.ref === undefined || options.out === undefined)
   throw new Error(
     'usage: node web/bench/moments.mjs --ref <ref> --out <dir> [--only ids] [--sizes 390x844,…]',
   )
-const { MOMENTS } = await import('./flows/moments.mjs')
+const { MOMENTS, PAID } = await import('./flows/moments.mjs')
 const only = options.only?.split(',')
 const wanted = MOMENTS.filter((one) => only === undefined || only.includes(one.id))
 const version = await describe(options.ref)
+const atOnce =
+  spawnSync('git', ['merge-base', '--is-ancestor', PAID_AT_ONCE, version.commit], {
+    cwd: import.meta.dirname,
+  }).status === 0
 const servers = await serve(await build(version, console.log))
 const browser = await chromium.launch({
-  executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined,
+  executablePath:
+    process.env.CHROMIUM_PATH ??
+    (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined),
 })
 mkdirSync(options.out, { recursive: true })
 const taken = []
@@ -43,7 +51,9 @@ await Promise.all(
     const room = rooms(browser)
     for (let job = jobs.shift(); job !== undefined; job = jobs.shift()) {
       const { moment, size } = job
-      const before = moment.steps ?? []
+      const before = (moment.steps ?? []).flatMap((step) =>
+        step === PAID ? (atOnce ? [] : [PAID.replace(/ once$/, '')]) : [step],
+      )
       const picture = `${moment.id}-${size.name}.png`
       const boxes = []
       let there = false

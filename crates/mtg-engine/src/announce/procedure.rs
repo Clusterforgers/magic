@@ -278,8 +278,8 @@ fn way(alternative: Option<CastWay>, cost: Option<&str>) -> Way {
 #[case::a_free_one_leaves_nothing_to_pay(&[(Some(CastWay::Free), Some("{0}"))], &["pay-mana"], 0, Some(CastWay::Free))]
 #[case::the_printed_way_alone_is_not_asked(&[(None, None)], &["pay-mana"], 1, None)]
 #[case::two_ways_are_asked_and_the_first_is_taken(&[(None, None), (Some(CastWay::Evoke), Some("{2}"))], &["choose-option", "pay-mana"], 1, None)]
-#[case::an_alternative_that_cannot_be_paid_is_not_offered(&[(None, None), (Some(CastWay::Overload), Some("{9}"))], &["pay-mana"], 1, None)]
-#[case::an_alternative_that_cannot_be_paid_leaves_the_other(&[(Some(CastWay::Flashback), Some("{9}")), (Some(CastWay::Free), Some("{0}"))], &["pay-mana"], 0, Some(CastWay::Free))]
+#[case::an_alternative_that_cannot_be_paid_is_asked_beside_the_printed_one(&[(None, None), (Some(CastWay::Overload), Some("{9}"))], &["choose-option", "pay-mana"], 1, None)]
+#[case::an_alternative_that_cannot_be_paid_leaves_the_other(&[(Some(CastWay::Flashback), Some("{9}")), (Some(CastWay::Free), Some("{0}"))], &["choose-option", "pay-mana"], 0, Some(CastWay::Free))]
 fn the_way_the_spell_is_cast_decides_the_cost_it_pays(
     #[case] ways: &[(Option<CastWay>, Option<&str>)],
     #[case] asked_for: &[&str],

@@ -15,6 +15,7 @@ import {
   abilityPlays,
   activateWords,
   activationNotes,
+  blockedPlays,
   castDetail,
   keywordDoing,
   mergeNotes,
@@ -582,5 +583,37 @@ describe('a play whose line says only a name', () => {
     ['constructor', ''],
   ])('%s stays as it is without the words for it', (cue, text) => {
     expect(toldPlay(play(cue), text)).toEqual(play(cue))
+  })
+})
+
+describe('the two sides of a card and what it cannot do now', () => {
+  const MIRE = { card: 10, face: 1, name: 'Malakir Mire', land: true }
+  const FRONT = { card: 10, face: 0, name: 'Malakir Rebirth', land: true }
+  const rebirth = card({ id: 10, name: 'Malakir Rebirth', zone: { Hand: ME }, types: ['Instant'] })
+  const byId = { 10: rebirth }
+  const short: PriorityOptions['unplayable'] = [
+    { card: 10, reason: 'Mana', why: { Mana: { cost: [{ Colored: 'Black' }], at_hand: 0 } } },
+  ]
+  it.each<[string, Partial<PriorityOptions>, string[], string[]]>([
+    ['the land side alone', { faces: [MIRE], unplayable: short }, ['land-1'], ['cast']],
+    ['both sides', { faces: [MIRE], castable: [10] }, ['cast', 'land-1'], []],
+    ['two land sides', { faces: [FRONT, MIRE], playable_lands: [10] }, ['land', 'land-1'], []],
+    [
+      'a side to cast is asked by the cast',
+      { faces: [{ ...MIRE, land: false }], castable: [10] },
+      ['cast'],
+      [],
+    ],
+    ['nothing', { unplayable: short }, [], ['cast']],
+  ])('%s', (_what, over, plays, blocked) => {
+    const offer = options([], over)
+    const found = abilityPlays(offer, byId, ME)
+    expect(playsOf(10, rebirth.name, offer, found, []).map((play) => play.key)).toEqual(plays)
+    expect(blockedPlays(10, offer, byId).map((line) => line.key)).toEqual(blocked)
+  })
+
+  it('names the side and answers with its place', () => {
+    const [play] = abilityPlays(options([], { faces: [MIRE] }), byId, ME).get(10) ?? []
+    expect(play).toMatchObject({ label: 'Play Malakir Mire', action: { PlayLandFace: [10, 1] } })
   })
 })

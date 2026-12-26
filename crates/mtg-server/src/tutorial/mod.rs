@@ -16,7 +16,7 @@ use axum::http::StatusCode;
 use mtg_cards::{CardDefinition, builtin};
 use mtg_core::ids::PlayerId;
 use mtg_import::scryfall::{CardRecord, cards};
-use mtg_protocol::ClientMessage;
+use mtg_protocol::{AutoChoices, ClientMessage};
 use serde::{Deserialize, Serialize};
 
 pub use bot::spawn as spawn_bot;
@@ -158,6 +158,15 @@ pub(crate) async fn start(
         .registry()
         .register_tutorial(setup, vec![name, BOT_NAME.to_owned()], BOT_SEAT, account)
         .await?;
+    // The lessons teach the payment, so one that can be made in one way only is shown too.
+    let choices = AutoChoices {
+        show_payment: true,
+        ..AutoChoices::default()
+    };
+    handle
+        .send(PLAYER_SEAT, ClientMessage::AutoChoices { choices })
+        .await
+        .map_err(|_| ApiError::internal())?;
     for &(side, step) in lesson.stops {
         let stop = ClientMessage::SetStop {
             side,

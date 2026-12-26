@@ -195,6 +195,24 @@ pub enum Rule {
     Growing = 57,
     /// A card worth less to the seat than an unseen one is cycled with mana left over.
     Cycles = 59,
+    /// An amount shared among targets goes where it kills most, not at one target or by chance.
+    Shares = 60,
+    /// Every optional cost is tried by its own number, a gift among them.
+    Promises = 61,
+    /// A simulation and the tree look at the modes and extra costs of a play, and puts all the mana there is into X.
+    Looks = 62,
+    /// Triggers, replacement effects and cards put back go in the better order.
+    Orders = 63,
+    /// What a permanent enters as a copy of, and which of two of a legend stays, is what is worth most.
+    Gained = 64,
+    /// A question of a play made in combat is judged once the combat is over.
+    Moments = 65,
+    /// A target chosen before the seat's own combat is judged by the attack it leads to.
+    Ahead = 66,
+    /// Of cards given up or paid with the least and the most valuable ones are tried, none by chance.
+    Swaps = 68,
+    /// Burn goes at what it kills before what it only scratches, and at a player before that when it kills nothing.
+    Burnt = 69,
     /// Creatures attack a planeswalker they take out when it is worth more than their damage, and block for their own.
     Walkers = 70,
     /// A block counts what the planeswalker under attack is worth.
@@ -320,7 +338,7 @@ mod tests {
 
     #[test]
     fn a_number_without_a_rule_is_known() {
-        let missing = [0.0, 3.0, 69.0, 71.5, 200.0, -1.0];
+        let missing = [0.0, 3.0, 67.0, 71.5, 200.0, -1.0];
         assert!(missing.into_iter().all(|number| !names_rule(number)));
         let rules = [Rule::OwnBlockers, Rule::Rounds, Rule::Walkers];
         assert!(

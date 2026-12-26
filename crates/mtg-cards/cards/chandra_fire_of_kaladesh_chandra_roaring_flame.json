@@ -82,7 +82,7 @@
                       "who": "Opponents",
                       "test": {
                         "Compare": {
-                          "left": { "DamageDealtByTo": { "by": "This", "to": "You" } },
+                          "left": { "Ce6DealtThisWayTo": "You" },
                           "op": "Gt",
                           "right": 0
                         }

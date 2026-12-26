@@ -38,6 +38,9 @@ import { useObjects, useTargetNames } from '../useCombatNames'
 import { useDecisionHome } from '../useDecisionHome'
 import { brokenJoins, joinWords } from '../r286Joins'
 import { SymbolText } from '../../SymbolText'
+import { faceOf } from '../../group'
+import { countAt, oneLess, oneMore, pilesOf, shared } from '../attackPiles'
+import { AttackShare } from '../AttackShare'
 
 /** The attacker's defender that is `aim`, else its first defender; undefined for an attacker with none. */
 function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackTarget | undefined {
@@ -93,8 +96,10 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
   const wanted = aimKey ?? defenderStore.remembered()
   const aim = defenders.find((target) => targetKey(target) === wanted) ?? defenders[0]
   const [targets, setTargets] = useState<ReadonlyMap<ObjectId, AttackTarget>>(new Map())
-  // The creature clicked into the attack last, which a click on a defender sends there.
-  const [held, setHeld] = useState<ObjectId | null>(null)
+  // The creature or pile clicked into the attack last, which a click on a defender sends there.
+  const [held, setHeld] = useState<readonly ObjectId[]>([])
+  // The equal creatures of the last press, which the bar shares among the defenders.
+  const [group, setGroup] = useState<readonly ObjectId[]>([])
   // The bands formed (CR 702.22c), and the members of the band being formed while the player picks them.
   const [formed, setFormed] = useState<readonly (readonly ObjectId[])[]>([])
   const [building, setBuilding] = useState<readonly ObjectId[] | null>(null)
@@ -114,11 +119,11 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
   )
   // A click on a defender sends the held creature there when it may attack it, and aims the next creatures there.
   const pickTarget = (target: AttackTarget): void => {
-    const option = held === null ? undefined : offered.get(held)
-    if (held !== null && option?.defenders.some((to) => sameTarget(to, target)) === true) {
-      setTargets((current) => new Map(current).set(held, target))
-    }
-    setHeld(null)
+    const able = held.filter(
+      (object) => offered.get(object)?.defenders.some((to) => sameTarget(to, target)) === true,
+    )
+    if (able.length > 0) aimAll(able, target)
+    setHeld([])
     pickAim(targetKey(target))
   }
   const latestPick = useRef(pickTarget)
@@ -146,6 +151,10 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
   const declaredIds = useMemo(() => declared.map((entry) => entry.object), [declared])
   // The attack as chosen so far is drawn as lines from each attacker to what it attacks, before anything is sent.
   const drawn = useMemo(() => new Map(declared.map(({ object, target }) => [object, target])), [declared])
+  const piles = useMemo(
+    () => pilesOf(options.attackers, required, drawn),
+    [options.attackers, required, drawn],
+  )
   const team = useMemo(() => teamAttacks(options.party), [options.party])
   usePublishPending({ attacks: drawn, team })
   // The engine is asked what the attack would do each time it changes (nobody is blocking yet); its forecast comes
@@ -220,7 +229,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       const owed = pays === '' ? '' : `; attacking ${pays}`
       map.set(
         object,
-        object === held
+        held.includes(object)
           ? {
               ...(label === undefined ? {} : { label }),
               words: `attacking ${names.long(target)}${owed}; choose a player, planeswalker or battle to send it there`,
@@ -268,7 +277,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
     options.joins,
   ])
 
-  const aimAll = (ids: readonly ObjectId[], target: AttackTarget | undefined): void => {
+  function aimAll(ids: readonly ObjectId[], target: AttackTarget | undefined): void {
     setTargets((current) => {
       const next = new Map(current)
       for (const id of ids) {
@@ -279,7 +288,42 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       return next
     })
   }
-  const choose = (id: ObjectId): void => {
+  // The equal creatures of the table that may attack alike, by each of them: the same face, place and price.
+  const creatures = useObjects(legal)
+  const equals = useMemo(() => {
+    const kinds = pilesOf(options.attackers, required, new Map())
+    const byFace = new Map<string, ObjectId[]>()
+    for (const creature of creatures) {
+      const kind = creature === undefined ? undefined : kinds.get(creature.id)
+      if (creature === undefined || kind === undefined) continue
+      const face = `${kind} ${faceOf(creature)}`
+      const alike = byFace.get(face)
+      if (alike === undefined) byFace.set(face, [creature.id])
+      else alike.push(creature.id)
+    }
+    return new Map([...byFace.values()].flatMap((ids) => ids.map((id) => [id, ids] as const)))
+  }, [creatures, options.attackers, required])
+  const choosePile = (ids: readonly ObjectId[]): void => {
+    const [first] = ids
+    if (first === undefined) return
+    setGroup(equals.get(first) ?? [])
+    if (selection.has(first)) {
+      setHeld([])
+      selection.set([...selection.ids].filter((id) => !ids.includes(id)))
+      return
+    }
+    // A rule that lets only so many attack takes as many of the pile.
+    const room = options.most === undefined ? ids.length : Math.max(0, options.most - selection.ids.size)
+    const sent = ids.slice(0, room)
+    aimAll(sent, aim)
+    setHeld(several ? sent : [])
+    selection.set([...selection.ids, ...sent])
+  }
+  const choose = (id: ObjectId, _from?: HTMLElement, pile?: readonly ObjectId[]): void => {
+    if (pile !== undefined && pile.length > 1) {
+      choosePile(pile)
+      return
+    }
     if (!offered.has(id)) {
       if (walkers.includes(id)) pickTarget({ Planeswalker: id })
       return
@@ -291,15 +335,16 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
     }
     // A creature a rule requires to attack stays in the attack.
     if (required.includes(id)) return
+    setGroup(equals.get(id) ?? [])
     if (selection.has(id)) {
-      if (held === id) setHeld(null)
+      setHeld(held.filter((other) => other !== id))
     } else {
       aimAll([id], aim)
-      if (several) setHeld(id)
+      if (several) setHeld([id])
     }
     selection.toggle(id)
   }
-  useCardMarks(marks, choose, { toggles: true })
+  useCardMarks(marks, choose, { toggles: true, piles })
   useCardNotes(notes)
 
   // The creatures a rule requires to attack start in the attack, once, at the defender chosen when they may.
@@ -325,8 +370,31 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
     selection.set([...selection.ids, ...left])
   }
   const allAt = (): void => aimAll(declaredIds, aim)
+  // The players the group is shared among: planeswalkers and battles are attacked by choice, one at a time.
+  const shareAmong = (offered.get(group[0] ?? -1)?.defenders ?? []).filter((target) => 'Player' in target)
+  const added = aim === undefined ? undefined : oneMore(group, drawn, aim, defenders)
+  const noRoom = options.most !== undefined && declared.length >= options.most
+  const more = (): void => {
+    const id = added
+    if (id === undefined) return
+    setHeld([])
+    aimAll([id], aim)
+    if (!selection.has(id)) selection.set([...selection.ids, id])
+  }
+  const less = (): void => {
+    const id = aim === undefined ? undefined : oneLess(group, drawn, aim)
+    if (id === undefined) return
+    setHeld([])
+    selection.set([...selection.ids].filter((other) => other !== id))
+  }
+  const share = (): void => {
+    setHeld([])
+    setTargets((current) => new Map([...current, ...shared(group, shareAmong)]))
+    selection.set([...new Set([...selection.ids, ...group])])
+  }
   const clear = (): void => {
-    setHeld(null)
+    setHeld([])
+    setGroup([])
     setFormed([])
     setBuilding(null)
     aimAll(required, aim)
@@ -384,7 +452,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
   const mayBand =
     declaredIds.length > 1 && declaredIds.some((object) => offered.get(object)?.banding === true)
   const startBand = (): void => {
-    setHeld(null)
+    setHeld([])
     setBuilding([])
   }
   // The new band takes its members from any band they were in, and every member attacks where its first one does.
@@ -420,8 +488,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
   // With nothing focused, Enter confirms the attack that is chosen; Space is left alone.
   usePrimaryKey({ space: () => undefined, enter: confirm }, declared.length > 0)
 
-  const heldTarget = declared.find((entry) => entry.object === held)?.target
-  const [heldCreature] = useObjects(held === null ? [] : [held])
+  const heldTarget = declared.find((entry) => held.includes(entry.object))?.target
+  const [heldCreature] = useObjects(held.slice(0, 1))
   const text =
     legal.length === 0
       ? 'None of your creatures can attack. Choose No attack to go on.'
@@ -435,10 +503,11 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
               ? `${attackSummary(
                   declared.map((entry) => entry.target),
                   names,
-                )}.${several && heldTarget !== undefined ? ` Choose what ${heldCreature?.name ?? 'it'} attacks.` : ''}`
+                )}.${several && heldTarget !== undefined ? ` Choose what ${held.length > 1 ? `these ${held.length} attack` : `${heldCreature?.name ?? 'it'} attacks`}.` : ''}`
               : several && aim !== undefined
-                ? `Choose a creature, then what it attacks (${names.short(aim)} until then).`
+                ? `Press creatures to attack ${names.short(aim)}. Press a player to switch.`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
+  const [groupCreature] = useObjects(group.slice(0, 1))
   // One of the two "Attack with all" is drawn at a time: the main button, or the helper beside a choice begun.
   const allAnchor = anchor('attack.all')
   const cleared = selection.ids.size === required.length && missing.length === 0
@@ -528,6 +597,18 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           ))}
         </NativeSelect>
       ) : null}
+      {aim === undefined || group.length < 2 || building !== null ? null : (
+        <AttackShare
+          name={groupCreature?.name ?? 'creature'}
+          total={group.length}
+          at={names.short(aim)}
+          count={countAt(group, drawn, aim)}
+          full={added === undefined || (noRoom && !drawn.has(added))}
+          onLess={less}
+          onMore={more}
+          onShare={shareAmong.length > 1 ? share : undefined}
+        />
+      )}
       {several && aim !== undefined && elsewhere ? (
         <BarButton
           variant="outline"

@@ -1,0 +1,108 @@
+=== 115.7e: new targets of a copy keep to the total power together
+players 2
+bf 0 Plains*7
+bf 1 Island*2
+gy 0 Grizzly Bears; Hill Giant
+gy 1 Colossal Dreadmaw*2; Hill Giant; Grizzly Bears
+hand 0 Reunion of the House
+hand 1 Twincast
+do
+cast Reunion of the House > Grizzly Bears; Hill Giant
+pass
+cast Twincast > stack:Reunion of the House
+resolve
+y
+refuse target gy:Colossal Dreadmaw@1~1; gy:Colossal Dreadmaw@1~2
+target gy:Colossal Dreadmaw@1~1; gy:Hill Giant@1
+resolve
+count 1 Colossal Dreadmaw 1
+count 1 Hill Giant 1
+settle
+count 0 Grizzly Bears 1
+=== 115.7e: no two of the new cards fit: the copy keeps its targets and does nothing
+players 4
+bf 0 Plains*7
+bf 1 Island*2
+gy 0 Grizzly Bears; Hill Giant
+gy 1 Colossal Dreadmaw*2
+hand 0 Reunion of the House
+hand 1 Twincast
+do
+cast Reunion of the House > Grizzly Bears; Hill Giant
+pass
+cast Twincast > stack:Reunion of the House
+resolve
+y
+refuse target gy:Colossal Dreadmaw@1~1; gy:Colossal Dreadmaw@1~2
+settle
+count 1 Colossal Dreadmaw 0
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+=== ruling of Slaughter the Strong: a power below zero takes from the total of targets
+players 2
+bf 0 Plains*7
+gy 0 Char-Rumbler; Colossal Dreadmaw; Craw Wurm
+hand 0 Reunion of the House
+do
+cast Reunion of the House > Char-Rumbler; Colossal Dreadmaw
+settle
+count 0 Char-Rumbler 1
+count 0 Colossal Dreadmaw 1
+=== ruling of Reunion of the House: the total has grown over 10 by the time it resolves
+players 2
+bf 0 Plains*7
+bf 1 Mountain
+gy 0 Tarmogoyf; Colossal Dreadmaw; Hill Giant
+hand 0 Reunion of the House
+hand 1 Shock
+do
+cast Reunion of the House > Tarmogoyf; Colossal Dreadmaw; Hill Giant
+pass
+cast Shock > p0
+settle
+count 0 Tarmogoyf 0
+count 0 Colossal Dreadmaw 0
+zone gy 0 Colossal Dreadmaw; Hill Giant; Reunion of the House; Tarmogoyf
+=== ruling of Run Away Together: both under one player by then, both illegal
+players 4
+bf 0 Island*2; Grizzly Bears
+bf 1 Mountain*3; Hill Giant
+hand 0 Run Away Together
+hand 1 Act of Aggression
+do
+cast Run Away Together > Grizzly Bears; Hill Giant
+pass
+cast Act of Aggression > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 1
+zone gy 0 Run Away Together
+=== ruling of Run Away Together: one is gone, the other is returned
+players 4
+bf 0 Island*2; Grizzly Bears
+bf 1 Mountain; Hill Giant
+hand 0 Run Away Together
+hand 1 Shock
+do
+cast Run Away Together > Grizzly Bears; Hill Giant
+pass
+cast Shock > Grizzly Bears
+settle
+count 1 Hill Giant 0
+zone gy 0 Run Away Together; Grizzly Bears
+size hand 1 1
+=== Barrin's Spite: no longer one player's, both illegal
+players 4
+bf 0 Island*2; Swamp*2
+bf 1 Runeclaw Bear; Hill Giant
+bf 2 Mountain*5
+hand 0 Barrin's Spite
+hand 2 Act of Aggression
+do
+cast Barrin's Spite > Runeclaw Bear; Hill Giant
+pass
+pass
+cast Act of Aggression > Hill Giant
+settle
+count 1 Runeclaw Bear 1
+count 2 Hill Giant 1

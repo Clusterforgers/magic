@@ -62,6 +62,8 @@ mod card_grants;
 mod cast;
 mod ce29_arrest;
 mod ce29_charm;
+mod ce6_being_attacked;
+mod ce6_doubling;
 mod champion;
 mod chance;
 mod changes;
@@ -1110,6 +1112,7 @@ pub fn clause_with(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Opt
         .or_else(|| clause_read(text, kind, x_free, own))
         .filter(|found| !found.is_manual())
         .map(r117_04_affected::r117_04_affected)
+        .map(|found| ce6_doubling::ce6_marked(text, found))
 }
 
 /// The reading of `clause_with` before the object of a group static is named.

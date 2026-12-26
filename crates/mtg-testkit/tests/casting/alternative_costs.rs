@@ -1,7 +1,7 @@
 //! Goal: alternative costs play whole: flashback casts a card from the graveyard for its flashback cost when the lands pay it and the timing of its type allows, asks nothing while it is the only way, and exiles the spell however it leaves the stack (resolved, countered); evoke is asked beside the mana cost, pays the evoke cost and sacrifices the permanent as it enters while its enters trigger still resolves; a way that cannot be paid is not offered; backing out leaves no trace; bot games with the cards keep every invariant.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use crate::common::casting::{choose_way, discard, lands, pay, resolve};
+use crate::common::casting::{choose_way, discard, lands, pay, resolve, ways};
 use crate::common::{names, pid};
 use mtg_engine::Event;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
@@ -140,12 +140,12 @@ fn mulldrifter(count: usize) -> Scenario {
 }
 
 #[rstest]
-#[case::evoked(5, Some("Evoke"), "{2}{U}", 2, 1, 0)]
-#[case::cast_for_its_mana_cost(5, Some("Cast"), "{4}{U}", 2, 0, 1)]
-#[case::only_the_evoke_cost_is_affordable(3, None, "{2}{U}", 2, 1, 0)]
+#[case::evoked(5, "Evoke", "{2}{U}", 2, 1, 0)]
+#[case::cast_for_its_mana_cost(5, "Cast", "{4}{U}", 2, 0, 1)]
+#[case::only_the_evoke_cost_is_affordable(3, "Evoke", "{2}{U}", 2, 1, 0)]
 fn mulldrifter_draws_two_and_is_sacrificed_only_when_evoked(
     #[case] count: usize,
-    #[case] way: Option<&str>,
+    #[case] way: &str,
     #[case] cost: &str,
     #[case] drawn: usize,
     #[case] in_graveyard: usize,
@@ -153,10 +153,7 @@ fn mulldrifter_draws_two_and_is_sacrificed_only_when_evoked(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(mulldrifter(count))?;
     driver.begin_cast("Mulldrifter")?;
-    match way {
-        Some(label) => choose_way(&mut driver, label)?,
-        None => driver.expect_decision(0, "pay-mana")?,
-    }
+    choose_way(&mut driver, way)?;
     assert_eq!(driver.pay_options()?.cost.to_string(), cost);
     pay(&mut driver)?;
     resolve(&mut driver)?;
@@ -186,15 +183,14 @@ fn mulldrifter_draws_two_and_is_sacrificed_only_when_evoked(
 }
 
 #[test]
-fn the_cost_of_a_way_that_cannot_be_paid_is_not_offered_and_nothing_is_asked()
--> Result<(), ScriptError> {
+fn a_way_that_cannot_be_paid_is_not_among_the_answers_of_the_question() -> Result<(), ScriptError> {
     // Two Islands pay neither {4}{U} nor {2}{U}.
     let mut driver = Driver::from_scenario(mulldrifter(2))?;
     assert!(driver.begin_cast("Mulldrifter").is_err());
-    // Three Islands pay only the evoke cost: the way is taken without a question.
+    // Three Islands pay only the evoke cost: the way is asked with that answer alone.
     let mut driver = Driver::from_scenario(mulldrifter(3))?;
     driver.begin_cast("Mulldrifter")?;
-    assert_eq!(driver.decision()?.kind.name(), "pay-mana");
+    assert_eq!(ways(&driver)?, ["Evoke {2}{U}"]);
     Ok(())
 }
 

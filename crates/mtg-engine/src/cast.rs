@@ -177,6 +177,8 @@ pub(crate) fn activation_events(
     }
     // The cards a permanent exiles to pay for its ability are exiled with it (CR 607.2a).
     if let Some(remembered) = crate::memory::exiled_by(source.reference(), &events, state) {
+        let origin = crate::ce6_linked::of_ability(state, ability, &rules);
+        events.extend(crate::ce6_linked::apart(origin, &remembered));
         events.push(remembered);
     }
     events.push(Event::AbilityActivated {
@@ -734,7 +736,7 @@ fn r114_sticker_kicks(
             delta: 1,
         }));
         if let Some(at) = kick.sticker {
-            events.extend(crate::un34_stickers::put_events(state, at, on, true));
+            events.extend(crate::un34_stickers::put_events(state, at, on, true, 0));
         }
     }
     events

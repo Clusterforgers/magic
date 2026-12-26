@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSeatNamer } from '../names'
-import { chosenWords, rememberOutcome } from './detail/runMemory'
+import { chosenWords, outcomeOf, rememberOutcome } from './detail/runMemory'
 import type { ComponentType } from 'react'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { PendingDecision } from '@/play/store'
@@ -15,6 +15,7 @@ import { UnsupportedPrompt } from './PromptLayout'
 import { whenIdle } from '@/features/cards/prefetch'
 import { preloadRarePrompts } from './rarePrompts'
 import { PROMPTS } from './registry'
+import { allAtFirst, chosenFor, rememberChoice, timesAsked } from './sameAnswer'
 
 const NOTHING: ReadonlySet<ObjectId> = new Set()
 
@@ -60,25 +61,43 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
     [ids],
   )
 
+  const name = kindName(decision.kind)
+  const times = timesAsked(asking)
+  const [all, setAll] = useState(
+    () => (asking === undefined ? undefined : chosenFor(asking)) ?? allAtFirst(name),
+  )
+  const forAll = times > 1 && all
+
   const answer = useCallback(
     (given: Answer): boolean => {
       // The store may have moved to another decision before this one was redrawn; an answer built for the old options
       // must not reach the new one.
       if (sent.current || session.store.getState().pending?.id !== id) return false
-      sent.current = session.answer(given)
+      // A step back answers nothing, so it stands for nothing.
+      const stands = forAll && typeof given === 'object' && !('Back' in given)
+      sent.current = stands ? session.answer(given, true) : session.answer(given)
       const run = asking?.run
       if (sent.current && run !== undefined) {
         const { objectsById } = session.store.getState()
         const words = chosenWords(given, (card) => objectsById[card]?.name, seatName)
         if (words !== undefined) rememberOutcome(run.id, run.index, words)
+        const told = outcomeOf(run.id, run.index)
+        if (stands && told !== undefined)
+          for (let next = 1; next < times; next += 1) rememberOutcome(run.id, run.index + next, told)
       }
       if (sent.current) noteAnswer(session, typeof given === 'object' && 'PayMana' in given)
       return sent.current
     },
-    [session, id, asking, seatName],
+    [session, id, asking, seatName, forAll, times],
   )
 
-  const name = kindName(decision.kind)
+  const choose = useCallback(
+    (next: boolean): void => {
+      setAll(next)
+      if (asking !== undefined) rememberChoice(asking, next)
+    },
+    [asking],
+  )
   const api = useMemo<PromptApi>(
     () => ({
       id,
@@ -88,8 +107,9 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
       selection,
       ...(asking === undefined ? {} : { asking }),
       ...(counts === undefined ? {} : { counts }),
+      ...(times > 1 ? { same: { times, all, choose } } : {}),
     }),
-    [id, name, decision, answer, selection, asking, counts],
+    [id, name, decision, answer, selection, asking, counts, times, all, choose],
   )
   // The prompt draws its parts into the decision's home (`PromptLayout`), so its state lives here whichever home it is in.
   return (

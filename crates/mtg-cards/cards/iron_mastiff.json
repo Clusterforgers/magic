@@ -14,7 +14,23 @@
               {
                 "RollDice": {
                   "sides": 20,
-                  "highest": { "Players": "Attacked" },
+                  "highest": {
+                    "Players": {
+                      "PlayersWhere": {
+                        "who": "EachPlayer",
+                        "test": {
+                          "CountOf": {
+                            "subject": {
+                              "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                            },
+                            "selector": [],
+                            "op": "Gt",
+                            "right": 0
+                          }
+                        }
+                      }
+                    }
+                  },
                   "results": [
                     {
                       "from": 1,

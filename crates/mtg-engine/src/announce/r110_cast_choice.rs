@@ -85,6 +85,7 @@ pub(super) fn r110_run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         return None;
     }
     Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+        barred: Vec::new(),
         source: ctx.source,
         options: offered,
         text: "Choose a creature type.".to_owned(),

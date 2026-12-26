@@ -239,6 +239,7 @@ fn super_combo_has_one_creature_deal_damage_equal_to_its_power_to_another(
     let mut driver = Driver::from_scenario(scenario)?;
     let targets = [driver.target_named("Mine")?, driver.target_named("Theirs")?];
     driver.begin_cast("Super Combo")?;
+    driver.take_what_is_open()?;
     driver.choose_targets(&targets[..1])?;
     driver.choose_targets(&targets[1..])?;
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
@@ -289,6 +290,7 @@ fn a_creature_that_left_before_super_combo_resolved_deals_no_damage(
     let mut driver = Driver::from_scenario(scenario)?;
     let targets = [driver.target_named("Mine")?, driver.target_named("Theirs")?];
     driver.begin_cast("Super Combo")?;
+    driver.take_what_is_open()?;
     driver.choose_targets(&targets[..1])?;
     driver.choose_targets(&targets[1..])?;
     driver.answer(Answer::PayMana(PayChoice::Auto))?;

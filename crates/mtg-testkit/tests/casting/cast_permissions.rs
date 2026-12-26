@@ -113,17 +113,17 @@ fn the_same_spell_cast_for_its_mana_cost_targets_one_object_and_leaves_the_other
 }
 
 #[rstest]
-#[case::two_islands_pay_only_the_mana_cost(2, two_bears(), "choose-targets")]
-#[case::seven_islands_and_a_target_ask_the_way(7, two_bears(), "choose-option")]
-#[case::seven_islands_and_nothing_to_target_cast_overloaded_without_asking(7, vec![ready(keyworded("Hexer", 1, 1, &[Keyword::Hexproof]))], "pay-mana")]
-fn the_way_is_asked_only_when_more_than_one_can_be_used(
+#[case::two_islands_pay_only_the_mana_cost(2, two_bears(), &["Cast for {1}{U}"])]
+#[case::seven_islands_and_a_target(7, two_bears(), &["Cast for {1}{U}", "Overload {6}{U}"])]
+#[case::seven_islands_and_nothing_to_target(7, vec![ready(keyworded("Hexer", 1, 1, &[Keyword::Hexproof]))], &["Overload {6}{U}"])]
+fn the_way_is_asked_with_the_answers_that_can_be_used(
     #[case] count: usize,
     #[case] theirs: Vec<PresetPermanent>,
-    #[case] asked: &str,
+    #[case] open: &[&str],
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(rift(count, theirs))?;
     driver.begin_cast("Cyclonic Rift")?;
-    driver.expect_decision(0, asked)?;
+    assert_eq!(ways(&driver)?, open);
     Ok(())
 }
 
@@ -133,7 +133,7 @@ fn nothing_to_affect_is_no_fizzle_and_a_spell_with_no_target_and_no_overload_is_
     // Overloaded with nothing of theirs but lands: the spell resolves and does nothing.
     let mut driver = Driver::from_scenario(rift(7, Vec::new()))?;
     driver.begin_cast("Cyclonic Rift")?;
-    driver.expect_decision(0, "pay-mana")?;
+    choose_way(&mut driver, "Overload")?;
     pay(&mut driver)?;
     resolve(&mut driver)?;
     assert_eq!(
@@ -193,9 +193,11 @@ fn omniscience(count: usize, permission: &str) -> Scenario {
 }
 
 #[test]
-fn without_lands_the_free_way_is_the_only_one_and_costs_nothing() -> Result<(), ScriptError> {
+fn without_lands_the_free_way_is_the_only_answer_and_costs_nothing() -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(omniscience(0, "Omniscience"))?;
     driver.begin_cast("Mulldrifter")?;
+    assert_eq!(ways(&driver)?, ["Cast without paying its mana cost"]);
+    choose_way(&mut driver, "Cast without")?;
     assert_eq!(driver.pay_options()?.cost.to_string(), "{0}");
     let events = pay(&mut driver)?;
     assert_eq!(announced(&events).way, Some(CastWay::Free));
@@ -426,6 +428,7 @@ fn backing_out_of_a_free_cast_leaves_the_card_where_it_was() -> Result<(), Scrip
     let mut driver = Driver::from_scenario(omniscience(0, "Omniscience"))?;
     let before = driver.engine().events().len();
     driver.begin_cast("Mulldrifter")?;
+    choose_way(&mut driver, "Cast without")?;
     driver.answer(Answer::PayMana(mtg_engine::decision::PayChoice::Cancel))?;
     assert_eq!(driver.engine().events().len(), before);
     assert_eq!(names(driver.state(), Zone::Hand(pid(0))), ["Mulldrifter"]);

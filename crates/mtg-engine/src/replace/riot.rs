@@ -92,6 +92,7 @@ impl Pass<'_> {
                     player: controller,
                     kind: DecisionKind::ChooseOption(OptionOptions {
                         can_cancel: false,
+                        barred: Vec::new(),
                         source: object,
                         options: vec![
                             ChoiceOption::Label(COUNTER.to_owned()),

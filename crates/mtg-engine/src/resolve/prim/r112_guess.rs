@@ -69,6 +69,7 @@ fn walk(
                     player: controller,
                     kind: DecisionKind::ChooseOption(crate::choose::OptionOptions {
                         can_cancel: false,
+                        barred: Vec::new(),
                         source: cx.scope.source.id,
                         options: several.iter().copied().map(ChoiceOption::Player).collect(),
                         text: "Choose an opponent to guess.".to_owned(),

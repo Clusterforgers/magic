@@ -193,11 +193,12 @@ function PreviewBody({ target, onRead }: { target: PreviewTarget; onRead: (card:
   // The face switch starts over with every card.
   // A window of cards takes a press outside of it for a wish to close, so a card read in one is drawn in it.
   const host = pinned ? windowOf(id, DIALOG) : null
-  const among = host !== null || (pinned && windowOf(id, CHOICES) !== null)
+  const choice = windowOf(id, CHOICES) !== null
+  const among = host !== null || choice
   const panel = (
     <PreviewPanel
       key={id}
-      room={target.menu === true ? NO_ROOM : among ? WINDOW_ROOM : ROOM}
+      room={target.menu === true ? NO_ROOM : choice && !pinned ? CHOICE_ROOM : among ? WINDOW_ROOM : ROOM}
       target={target}
       held={held}
       object={object}
@@ -225,6 +226,8 @@ const ROOM: FitRoom = { info: INFO_COLUMN_PX, sheet: true }
 const NO_ROOM: FitRoom = {}
 /** Over a window of cards it stays as narrow, so the other cards of the window stay in sight. */
 const WINDOW_ROOM: FitRoom = { sheet: true }
+/** A card of a question's window under the pointer: the least panel, which leaves the cards beside it to compare. */
+const CHOICE_ROOM: FitRoom = { slim: true }
 const NO_HOLDS: readonly Hold[] = []
 /** What stands between a hovered card's first words and the list of what changes it: its name, type and state. */
 const HEAD_PX = 124

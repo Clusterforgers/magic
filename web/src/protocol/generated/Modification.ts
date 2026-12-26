@@ -15,7 +15,15 @@ import type { TextWord } from "./TextWord";
 /**
  * What an effect changes.
  */
-export type Modification = { "AddType": CardType } | { "RemoveType": CardType } | { "SetTypes": CardTypes } | { "AddSupertype": Supertype } | { "RemoveSupertype": Supertype } | { "AddSubtype": Subtype } | { "R2051RemoveSubtype": Subtype } | { "SetCreatureTypes": Array<Subtype> } | { "Cle2SetArtifactTypes": Array<Subtype> } | { "SetLandTypes": Array<Subtype> } | "AddAllCreatureTypes" | { "SetColors": ColorSet } | { "AddNameWords": string } | { "SetName": string } | "R2013AllCreatureNames" | { "GrantText": string } | { "AddColors": ColorSet } | { "AddKeyword": unknown } | { "AddKeywords": unknown } | { "RemoveKeyword": unknown } | { "RemoveKeywordKind": "Landwalk" | "Protection" | "Ward" | "BandsWithOther" } | { "LockKeyword": unknown } | { "GrantAbility": unknown } | { "GainAbilities": Array<Borrowed> } | { "R114StickerAbilities": Array<R114StickerGiven> } | "LoseAbilities" | "LoseAbilitiesExceptMana" | { "LoseAbility": AbilityRef } | { "SetController": PlayerId } | { "ChangeText": { 
+export type Modification = { "AddType": CardType } | { "RemoveType": CardType } | { "SetTypes": CardTypes } | { "AddSupertype": Supertype } | { "RemoveSupertype": Supertype } | { "AddSubtype": Subtype } | { "R2051RemoveSubtype": Subtype } | { "SetCreatureTypes": Array<Subtype> } | { "Cle2SetArtifactTypes": Array<Subtype> } | { "SetLandTypes": Array<Subtype> } | "AddAllCreatureTypes" | { "SetColors": ColorSet } | { "AddNameWords": string } | { "Ce6AddNameWords": { 
+/**
+ * The words.
+ */
+words: string, 
+/**
+ * After how many words of the name they go.
+ */
+after: number, } } | { "SetName": string } | "R2013AllCreatureNames" | { "GrantText": string } | { "AddColors": ColorSet } | { "AddKeyword": unknown } | { "AddKeywords": unknown } | { "RemoveKeyword": unknown } | { "RemoveKeywordKind": "Landwalk" | "Protection" | "Ward" | "BandsWithOther" } | { "LockKeyword": unknown } | { "GrantAbility": unknown } | { "GainAbilities": Array<Borrowed> } | { "R114StickerAbilities": Array<R114StickerGiven> } | "LoseAbilities" | "LoseAbilitiesExceptMana" | { "LoseAbility": AbilityRef } | { "SetController": PlayerId } | { "ChangeText": { 
 /**
  * The word replaced.
  */

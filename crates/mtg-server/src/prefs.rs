@@ -113,6 +113,7 @@ fn read(stored: StoredPrefs) -> UserPrefs {
             skip_triggers: stored.auto_skip_triggers,
             auto_pay: stored.auto_pay,
             auto_pay_all: stored.auto_pay_all,
+            show_payment: stored.show_payment,
             // A word the server did not write reads as the default.
             stack_stops: serde_json::from_value(stored.stack_stops.into()).unwrap_or_default(),
         },
@@ -147,6 +148,7 @@ pub(crate) async fn put(
         auto_skip_triggers: prefs.auto_choices.skip_triggers,
         auto_pay: prefs.auto_choices.auto_pay,
         auto_pay_all: prefs.auto_choices.auto_pay_all,
+        show_payment: prefs.auto_choices.show_payment,
         auto_yields: serde_json::to_value(&prefs.auto_yields)
             .map_err(|_| ApiError::unavailable())?,
         hand_sort: (prefs.hand_sort != HandSort::default())

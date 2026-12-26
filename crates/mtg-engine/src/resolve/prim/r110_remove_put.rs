@@ -63,6 +63,21 @@ pub(crate) fn r110_note(resolving: &mut Resolving, changed: &CountersChanged) {
     }
 }
 
+/// The kinds of counters this run recorded in `own` and those carried under `prefix` in `bindings`, each once.
+pub(crate) fn r110_kinds(own: &R110Counted, bindings: &Bindings, prefix: &str) -> Vec<CounterKind> {
+    let carried = bindings.keys().filter_map(|name| {
+        let kind = name.strip_prefix(prefix)?.splitn(3, ':').nth(2)?;
+        serde_json::from_str::<CounterKind>(kind).ok()
+    });
+    let mut kinds = Vec::new();
+    for kind in own.iter().map(|(_, kind, _)| kind.clone()).chain(carried) {
+        if !kinds.contains(&kind) {
+            kinds.push(kind);
+        }
+    }
+    kinds
+}
+
 /// The objects and counts of `counter` this run recorded in `own`, and those the run that set it up carried under
 /// `prefix` in `bindings`.
 pub(crate) fn r110_this_way(

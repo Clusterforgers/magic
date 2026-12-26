@@ -63,11 +63,15 @@ pub struct Characteristics {
     pub toughness: Option<i32>,
     /// Abilities.
     pub abilities: Vec<AbilityDef>,
-    /// The words name stickers added to its name, in the order they were put on (layer 3); the name is these words
-    /// and the printed name after them.
+    /// The words name stickers added to its name, in the order they were put on (layer 3), each before the
+    /// name or where `ce6_name_after` says.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<String>>", optional))]
     pub name_words: Vec<String>,
+    /// After how many words of the name it found each of `name_words` goes (CR 123.6b).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
+    pub ce6_name_after: Vec<u32>,
     /// The name an effect gave it in place of its printed one ("named Legitimate Businessperson", layer 3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -106,6 +110,7 @@ impl Characteristics {
     /// Gives it this name in place of every other (layer 3): the words of earlier name stickers go with the old name.
     pub(crate) fn set_name(&mut self, name: &str) {
         self.name_words.clear();
+        self.ce6_name_after.clear();
         self.name_set = Some(name.to_owned());
     }
 
@@ -114,6 +119,7 @@ impl Characteristics {
     pub fn name_for(&self, printed: &str) -> String {
         crate::un34_stickers::name_with(
             &self.name_words,
+            &self.ce6_name_after,
             self.name_set.as_deref().unwrap_or(printed),
         )
     }
@@ -169,6 +175,7 @@ impl Characteristics {
             toughness: None,
             abilities: Vec::new(),
             name_words: Vec::new(),
+            ce6_name_after: Vec::new(),
             name_set: None,
             r2013_names: R2013Names::Own,
         }
@@ -581,6 +588,7 @@ pub(crate) fn base(object: &GameObject) -> Characteristics {
         toughness: prototype.map_or(card.toughness, |(_, _, toughness)| Some(toughness)),
         abilities: card.abilities.clone(),
         name_words: Vec::new(),
+        ce6_name_after: Vec::new(),
         name_set: None,
         r2013_names: R2013Names::Own,
     }

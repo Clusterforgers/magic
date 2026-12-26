@@ -8,10 +8,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::abilities::AbilityRef;
 use crate::choose::{
-    CardsChoice, CardsOptions, CostsChoice, CostsOptions, DivideChoice, DivideOptions, ModeChoice,
-    ModeOptions, NameChoice, NameOptions, NumberChoice, NumberOptions, OptionChoice, OptionOptions,
-    OrderChoice, OrderOptions, ReplacementChoice, ReplacementOptions, ScryChoice, ScryOptions,
-    TargetChoice, TargetOptions, TriggersChoice, TriggersOptions, YesNoChoice, YesNoOptions,
+    BarredOption, CardsChoice, CardsOptions, CostsChoice, CostsOptions, DivideChoice,
+    DivideOptions, ModeChoice, ModeOptions, NameChoice, NameOptions, NumberChoice, NumberOptions,
+    OptionChoice, OptionOptions, OrderChoice, OrderOptions, ReplacementChoice, ReplacementOptions,
+    ScryChoice, ScryOptions, TargetChoice, TargetOptions, TriggersChoice, TriggersOptions,
+    YesNoChoice, YesNoOptions,
 };
 use crate::combat::{AttackTarget, DamageTarget};
 use crate::help::{Help, Offered};
@@ -245,7 +246,8 @@ pub struct PriorityOptions {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<FaceOption>>", optional))]
     pub faces: Vec<FaceOption>,
-    /// The cards of the holder's hand and command zone that none of the lists above offers, then those of the other zones
+    /// The cards of the holder's hand and command zone that `castable` and `playable_lands` leave out (one with another play,
+    /// its land side or suspend, too), then those of the other zones
     /// a way to cast or a permission to play names for the holder (a graveyard, exile, the top of their library), each
     /// with why.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -284,6 +286,10 @@ pub struct UnplayableCard {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub why: Option<Why>,
+    /// Every way to cast a card that has two or more (its faces, else its ways), each with why it cannot be used now.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredOption>>", optional))]
+    pub options: Vec<BarredOption>,
 }
 
 /// An activated ability of the holder's permanent that cannot be activated now, and why.
@@ -390,6 +396,11 @@ pub enum Why {
     Tapped,
     /// The ability's limit is spent ("Activate only once each turn", one loyalty ability a turn).
     LimitSpent,
+    /// A part of a cost besides mana cannot be paid: what it takes, in the words of the cost ("sacrifice an artifact").
+    Part {
+        /// What the part takes.
+        needs: String,
+    },
     /// A cost besides mana cannot be paid: the life, the counters or the objects it takes are not there.
     OtherCost,
     /// The card has no way to be cast from where it is.

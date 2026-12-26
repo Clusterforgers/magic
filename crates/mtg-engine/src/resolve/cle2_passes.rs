@@ -379,6 +379,8 @@ fn act(
         taken.extend(events.iter().filter_map(from_library));
         tokens = own_tokens(state, &mut events, &mut bound, tokens);
         if let Some(remembered) = crate::memory::exiled_by(cx.scope.source, &events, state) {
+            let origin = crate::ce6_linked::of_stack(state, cx.resolving.object);
+            events.extend(crate::ce6_linked::apart(origin, &remembered));
             events.push(remembered);
         }
         bound.push((format!("{ACTED}{place}"), Vec::new()));

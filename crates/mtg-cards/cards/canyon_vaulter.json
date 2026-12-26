@@ -11,20 +11,14 @@
           "Triggered": {
             "when": {
               "AnyOf": [
-                { "BecomesSaddled": { "what": [{ "Subtype": "Mount" }] } },
-                { "BecomesCrewed": { "what": [{ "Subtype": "Vehicle" }] } }
+                { "Ce6Crews": { "what": ["This"], "saddle": true } },
+                { "Ce6Crews": { "what": ["This"] } }
               ]
             },
             "if": {
               "All": [
                 { "AtTrigger": "YourTurn" },
-                { "AtTrigger": { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] } },
-                {
-                  "Any": [
-                    { "Matches": { "subject": "This", "selector": [{ "Saddled": "Triggering" }] } },
-                    { "Matches": { "subject": "This", "selector": [{ "Crewed": "Triggering" }] } }
-                  ]
-                }
+                { "AtTrigger": { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] } }
               ]
             },
             "effects": [

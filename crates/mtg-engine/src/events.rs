@@ -1545,6 +1545,10 @@ pub enum Event {
         sheet: usize,
         /// The sticker, as an index among the stickers of the sheet.
         sticker: usize,
+        /// After how many words of the name a name sticker goes, before them all when absent (CR 123.6b).
+        #[serde(default, skip_serializing_if = "is_zero")]
+        #[cfg_attr(feature = "ts", ts(optional, as = "Option<u32>"))]
+        ce6_after: u32,
     },
     /// A player flipped a coin (CR 705): the flip came from the game's random stream, which it moved on by one.
     CoinFlipped {

@@ -1,14 +1,14 @@
 //! The splice step (CR 601.2b, 702.47a): the caster may reveal cards of their hand with splice onto the spell's kind.
 //!
 //! The cards that may be spliced are read when the announcement begins (`Needs::splice`); those whose cost the player can
-//! pay with the rest of the total cost are offered in `ChooseCosts`, by position among them. The cards chosen are kept in
+//! pay with the rest of the total cost are offered in `ChooseCosts`, by position among them, the others barred. The cards chosen are kept in
 //! `Choices::spliced`: from then on the spell ability the announcement reads has their effects and targets
 //! (`keywords::splice::with_spliced`), and their mana joins the total cost.
 
 use mtg_core::mana::ManaCost;
 
 use super::{Ctx, Next, What, Work, total};
-use crate::choose::{Choices, CostsOptions, OptionalCost};
+use crate::choose::{BarredCost, Choices, CostsOptions, OptionalCost};
 use crate::decision::DecisionKind;
 use crate::keywords::splice::{Spliceable, spliceable};
 use crate::parts::Part;
@@ -31,28 +31,32 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if work.done.splice {
         return None;
     }
-    let offered: Vec<OptionalCost> = ctx
-        .needs
-        .splice
-        .iter()
-        .enumerate()
-        .filter(|(_, card)| {
-            let mut trial = work.choices.clone();
-            trial.set_spliced(vec![card.card]);
-            super::alternative::in_some_way(ctx, &trial, |trial| {
-                super::mp6_paid_less::mp6_affordable(ctx, trial) && claimable(ctx, trial)
-            })
-        })
-        .map(|(index, card)| OptionalCost {
-            index,
-            label: card.label.clone(),
-        })
-        .collect();
-    if offered.is_empty() {
+    let mut offered: Vec<OptionalCost> = Vec::new();
+    let mut barred: Vec<BarredCost> = Vec::new();
+    for (index, card) in ctx.needs.splice.iter().enumerate() {
+        let mut trial = work.choices.clone();
+        trial.set_spliced(vec![card.card]);
+        let paid = super::alternative::in_some_way(ctx, &trial, |trial| {
+            super::mp6_paid_less::mp6_affordable(ctx, trial) && claimable(ctx, trial)
+        });
+        let label = card.label.clone();
+        if paid {
+            offered.push(OptionalCost { index, label });
+        } else {
+            let bar = super::barred::unpaid(ctx, &trial);
+            barred.push(BarredCost {
+                index,
+                label,
+                why: bar.why,
+                short: bar.short,
+            });
+        }
+    }
+    if offered.is_empty() && barred.is_empty() {
         work.done.splice = true;
         return None;
     }
-    let totals = total::with_each(ctx, &offered, |costs| {
+    let totals = total::with_each(ctx, &offered, &barred, |costs| {
         let mut trial = work.choices.clone();
         trial.set_spliced(
             costs
@@ -66,6 +70,8 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     Some(ctx.ask(DecisionKind::ChooseCosts(CostsOptions {
         source: ctx.source,
         optional: offered,
+        barred,
+        without: None,
         can_cancel: ctx.can_cancel(),
         totals,
     })))

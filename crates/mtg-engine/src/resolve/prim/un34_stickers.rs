@@ -10,9 +10,9 @@ use crate::choose::{ChoiceOption, Questions, Stop};
 use crate::events::Event;
 use crate::object::{GameObject, ObjectRef};
 use crate::resolve::{Cx, LET, Next, ResolveError, Run};
-use crate::un34_stickers::{StickerAt, VOWELS, put_events, r114_unused, sticker_text};
+use crate::un34_stickers::{StickerAt, VOWELS, ce6_places, put_events, r114_unused, sticker_text};
 use crate::zones::Zone;
-use mtg_cards::ability::StickerKind;
+use mtg_cards::ability::{Sticker, StickerKind};
 
 /// Puts a sticker on or claims the prize.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
@@ -135,7 +135,19 @@ fn put_stickers(
             spent += sticker.tickets();
         }
         taken.push(*at);
-        events.extend(put_events(state, *at, chosen, free.is_none()));
+        // The player says where in the name the words go (CR 123.6b).
+        let after = match sticker {
+            Sticker::Name { words, .. } => {
+                let options = ce6_places(state, chosen.id, words)
+                    .into_iter()
+                    .map(ChoiceOption::Label)
+                    .collect();
+                let text = "Choose where in the name the sticker goes.".to_owned();
+                u32::try_from(questions.w9b_option(player, options, text)?).unwrap_or(0)
+            }
+            _ => 0,
+        };
+        events.extend(put_events(state, *at, chosen, free.is_none(), after));
     }
     questions.end()?;
     Ok(Run::Done {

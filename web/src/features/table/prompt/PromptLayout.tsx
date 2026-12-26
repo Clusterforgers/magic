@@ -30,6 +30,7 @@ import { detailKind } from './detail/asking'
 import { useAsker } from './detail/useAsker'
 import { useWindowHost } from './choiceOverlay'
 import { CardBox } from './CardBox'
+import { SameAnswer } from './SameAnswer'
 import { StepChips } from './StepChips'
 import { KeyHint } from './KeyHint'
 import { useHomeKeys } from './homeKeys'
@@ -83,13 +84,21 @@ function LiveText({
     </p>
   )
 }
-/** Follows whether `ref`'s text is cut by its clamp, as the band and the words change. */
-function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): boolean {
+/**
+ * Follows whether `ref`'s text is cut by its clamp, as the band and the words change. Words that were cut once are
+ * `long` until other words come: a phone's bar draws them smaller on one line more (`promptBand.css`).
+ */
+function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): { clamped: boolean; long: boolean } {
   const [clamped, setClamped] = useState(false)
+  const [longWords, setLongWords] = useState<string | null>(null)
   useLayoutEffect(() => {
     const box = ref.current
     if (box === null || open) return undefined
-    const check = (): void => setClamped(isClamped(box))
+    const check = (): void => {
+      const cut = isClamped(box)
+      setClamped(cut)
+      setLongWords((was) => (cut || was === box.textContent ? box.textContent : null))
+    }
     check()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null
     observer?.observe(box)
@@ -100,14 +109,14 @@ function useClamped(ref: RefObject<HTMLElement | null>, open: boolean): boolean 
       words?.disconnect()
     }
   }, [ref, open])
-  return clamped
+  return { clamped, long: longWords !== null }
 }
 
 /**
  * The sentence of the band: one line (three beside choices, `promptBand.css`), cut with an ellipsis where it does not
  * fit, and a button that opens it whole. The live region holds every word, so a screen reader hears the whole sentence.
  */
-function Sentence({
+export function PromptSentence({
   text,
   quiet = false,
   capital = false,
@@ -125,11 +134,12 @@ function Sentence({
 }) {
   const [open, setOpen] = useState(false)
   const words = useRef<HTMLParagraphElement>(null)
-  const clamped = useClamped(words, open)
+  const { clamped, long } = useClamped(words, open)
   const id = useId()
   return (
     <div
       data-slot="prompt-sentence"
+      data-long={long || undefined}
       data-open={open || undefined}
       data-quiet={quiet || undefined}
       className={cn('relative flex min-w-0 items-start gap-1', quiet && 'sr-only')}
@@ -498,7 +508,7 @@ export function PromptLayout({
       ) : null}
       {/* A phone's bar has one line for the steps and what a payment is made of. */}
       <StepChips asked={typeof text === 'string' ? text : undefined}>{meterBySteps ? meter : null}</StepChips>
-      <Sentence
+      <PromptSentence
         text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
         quiet={quiet && side !== null}
         capital={named && home !== null}
@@ -519,6 +529,7 @@ export function PromptLayout({
           {meter}
         </div>
       ) : null}
+      <SameAnswer />
       {!hasContent(choices) || at === 'none' ? null : at === 'sheet' ? (
         side === null || side.detail === null ? null : (
           createPortal(

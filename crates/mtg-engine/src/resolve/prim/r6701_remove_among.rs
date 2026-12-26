@@ -114,6 +114,7 @@ fn r6701_question(cx: &Cx<'_>, held: &[Held], offered: &[usize]) -> Decision {
         player: cx.scope.controller,
         kind: DecisionKind::ChooseOption(OptionOptions {
             can_cancel: false,
+            barred: Vec::new(),
             source: cx.scope.source.id,
             options,
             text: "Choose a counter to remove, or stop.".into(),

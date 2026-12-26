@@ -28,8 +28,12 @@
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } },
-                        "toughness": { "Stat": { "of": { "Target": 0 }, "stat": "Toughness" } }
+                        "power": {
+                          "Ce6Doubling": { "Stat": { "of": { "Target": 0 }, "stat": "Power" } }
+                        },
+                        "toughness": {
+                          "Ce6Doubling": { "Stat": { "of": { "Target": 0 }, "stat": "Toughness" } }
+                        }
                       }
                     }
                   ],

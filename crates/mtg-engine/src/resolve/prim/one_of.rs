@@ -79,6 +79,11 @@ fn possible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
                                 .is_some_and(|object| object.zone() == Zone::Battlefield)
                                 && controller_of(state, permanent.id) == Some(player)
                                 && crate::prohibit::may_sacrifice(state, player, permanent.id)
+                                && !crate::rules::ep24_spared_sacrifice(
+                                    state,
+                                    player,
+                                    cx.controller(),
+                                )
                         })
                     })
             }

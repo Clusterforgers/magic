@@ -340,6 +340,7 @@ fn r112_pick_chooser(
         return None;
     }
     Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+        barred: Vec::new(),
         source: ctx.source,
         options: opponents.into_iter().map(ChoiceOption::Player).collect(),
         text: "Choose the opponent who chooses this target.".to_owned(),

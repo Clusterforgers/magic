@@ -22,18 +22,28 @@
                   "as": "number"
                 }
               },
+              { "Let": { "as": "paid", "amount": { "ChosenAs": "number" } } },
               {
-                "Pay": {
-                  "cost": [{ "PayEnergy": 1 }],
-                  "times": { "ChosenAs": "number" },
-                  "paid": [
+                "If": {
+                  "condition": {
+                    "Compare": { "left": { "ChosenAs": "number" }, "op": "Ge", "right": 1 }
+                  },
+                  "then": [
                     {
-                      "Reflexive": {
-                        "effects": [
+                      "Pay": {
+                        "cost": [{ "PayEnergy": 1 }],
+                        "times": { "ChosenAs": "number" },
+                        "paid": [
                           {
-                            "DealDamage": {
-                              "to": { "Each": [{ "Type": "Creature" }, "Other"] },
-                              "amount": { "ChosenAs": "number" }
+                            "Reflexive": {
+                              "effects": [
+                                {
+                                  "DealDamage": {
+                                    "to": { "Each": [{ "Type": "Creature" }, "Other"] },
+                                    "amount": { "Bound": "paid" }
+                                  }
+                                }
+                              ]
                             }
                           }
                         ]

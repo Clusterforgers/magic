@@ -105,7 +105,7 @@ export interface DevSearch {
   watched?: number
   /** `1` has the viewer's last creature phased out (`withPhasedOut`), to look at its ghost. */
   phased?: true
-  /** `1` offers the viewer "Take back" for a spell, as the server does after a cast, to look at the fullest controls dock. */
+  /** `1` offers the viewer "Undo" for a spell, as the server does after a cast, to look at the fullest controls dock. */
   takeback?: true
   /** A go-back request over the table's passes: `ask` has the viewer asked by the next seat, `wait` has the viewer wait on the others. */
   goback?: 'ask' | 'wait'

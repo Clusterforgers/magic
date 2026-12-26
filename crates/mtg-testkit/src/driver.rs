@@ -276,7 +276,29 @@ impl Driver {
     /// Starts casting the named spell and pays automatically.
     pub fn cast(&mut self, name: &str) -> Result<Vec<Event>, ScriptError> {
         self.begin_cast(name)?;
+        self.take_what_is_open()?;
         self.answer(Answer::PayMana(PayChoice::Auto))
+    }
+
+    /// Answers the questions of an announcement that show options that cannot be chosen beside one that can, or beside
+    /// none for costs nobody has to pay: takes the one, and pays no extra cost.
+    pub fn take_what_is_open(&mut self) -> Result<(), ScriptError> {
+        loop {
+            let answer = match &self.decision()?.kind {
+                DecisionKind::ChooseOption(options)
+                    if options.options.len() == 1 && !options.barred.is_empty() =>
+                {
+                    Answer::ChooseOption(OptionChoice(0))
+                }
+                DecisionKind::ChooseCosts(options)
+                    if options.optional.is_empty() && !options.barred.is_empty() =>
+                {
+                    Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))
+                }
+                _ => return Ok(()),
+            };
+            self.answer(answer)?;
+        }
     }
 
     /// Starts casting the named spell and pays by tapping the named lands.
@@ -292,6 +314,7 @@ impl Driver {
         life: u32,
     ) -> Result<Vec<Event>, ScriptError> {
         self.begin_cast(name)?;
+        self.take_what_is_open()?;
         self.pay_tapping(lands, life)
     }
 
@@ -492,6 +515,7 @@ impl Driver {
     /// Casts the named spell at these targets (one specification) and pays automatically.
     pub fn cast_at(&mut self, name: &str, targets: &[Target]) -> Result<Vec<Event>, ScriptError> {
         self.begin_cast(name)?;
+        self.take_what_is_open()?;
         self.choose_targets(targets)?;
         self.answer(Answer::PayMana(PayChoice::Auto))
     }
@@ -797,10 +821,11 @@ impl Driver {
             }),
             DecisionKind::YesNo(_) => Answer::YesNo(YesNoChoice(false)),
             DecisionKind::ChooseOption(_) => Answer::ChooseOption(OptionChoice(0)),
-            DecisionKind::ChooseCosts(o) if o.can_cancel => {
+            // Costs none of which can be paid leave the cast as it is.
+            DecisionKind::ChooseCosts(o) if o.can_cancel && !o.optional.is_empty() => {
                 Answer::ChooseCosts(CostsChoice::Cancel)
             }
-            DecisionKind::ChooseCosts(_) => Answer::ChooseCosts(CostsChoice::Costs(Vec::new())),
+            DecisionKind::ChooseCosts(o) => Answer::ChooseCosts(o.least()),
             DecisionKind::OrderTriggers(o) => {
                 Answer::OrderTriggers(TriggersChoice((0..o.triggers.len()).collect()))
             }

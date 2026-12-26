@@ -23,10 +23,14 @@
                           {
                             "ModifyPT": {
                               "power": {
-                                "Stat": { "of": { "Bound": "creature" }, "stat": "Power" }
+                                "Ce6Doubling": {
+                                  "Stat": { "of": { "Bound": "creature" }, "stat": "Power" }
+                                }
                               },
                               "toughness": {
-                                "Stat": { "of": { "Bound": "creature" }, "stat": "Toughness" }
+                                "Ce6Doubling": {
+                                  "Stat": { "of": { "Bound": "creature" }, "stat": "Toughness" }
+                                }
                               }
                             }
                           }

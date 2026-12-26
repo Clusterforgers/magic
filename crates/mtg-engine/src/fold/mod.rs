@@ -119,10 +119,14 @@ pub fn apply_event(state: &mut GameState, event: &Event) -> Result<(), EngineErr
     // A read in the middle of the fold saw the state before the rest of the event: forget it.
     if changes_layers {
         state.layers.keep(left);
-        debug_assert!(
-            folded.is_err() || state.layers_hold(),
-            "{event:?} changed what the layers kept over it make"
-        );
+        if cfg!(debug_assertions) && folded.is_ok() {
+            let differs = state.layers_differ();
+            debug_assert!(
+                differs.is_none(),
+                "{event:?} changed what the layers kept over it make: {}",
+                differs.unwrap_or_default()
+            );
+        }
         state.rules_cache.reset();
         crate::combat::w7d_leave_on_control_change(state);
     }
@@ -412,8 +416,14 @@ fn show_learned(state: &mut GameState, event: &Event) {
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
             sight::show(state, Some(found.player), &found.cards);
+            let cards: Vec<_> = found
+                .cards
+                .iter()
+                .filter_map(|id| state.object(*id).map(GameObject::reference))
+                .collect();
             if let Some(resolving) = state.resolving.as_mut() {
                 resolving.searched.push((found.player, found.zone));
+                resolving.found.extend(cards);
             }
         }
         Event::Revealed(revealed) => {
@@ -1290,6 +1300,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
             object,
             sheet,
             sticker,
+            ce6_after,
         } => crate::un34_stickers::fold_put(
             state,
             crate::un34_stickers::StickerAt {
@@ -1298,6 +1309,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
                 sticker: *sticker,
             },
             *object,
+            *ce6_after,
         ),
         Event::InitiativeTaken { player, object } => {
             crate::w15a_initiative::w15a_fold_taken(state, *player, *object)
