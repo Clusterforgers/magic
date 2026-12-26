@@ -166,6 +166,9 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// A card is put aside for a later turn (foretold, plotted, suspended) with mana nothing else uses, and the spell of
+    /// a prepared permanent and the payments an effect offers are plays like others.
+    Aside = 53,
     /// An ability that costs mana is used as often as the mana allows, not three times a turn.
     Sinks = 56,
     /// What grows as a land enters is cast before the land when the mana is there without it.

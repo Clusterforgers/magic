@@ -10,6 +10,7 @@
 //! seat's candidate answers that a level's settings may add.
 
 pub mod aim;
+mod aside;
 pub mod choices;
 pub mod clock;
 pub mod combat;
@@ -299,8 +300,24 @@ impl HeuristicBot {
         held
     }
 
-    /// The answer to `decision`, pending in `engine`.
+    /// The answer to `decision`, pending in `engine`: what [`HeuristicBot::weighed`] finds, or in place of ending the turn
+    /// what the mana left over still buys ([`aside::left_over`]).
     fn answer(&mut self, decision: &Decision, engine: &Engine) -> Answer {
+        let answer = self.weighed(decision, engine);
+        if answer == Answer::Priority(PriorityAction::Pass)
+            && let DecisionKind::Priority(options) = &decision.kind
+            && self.played.len() < TURN_PLAYS
+            && let Some(play) = aside::left_over(&Seen::new(engine.state(), self.seat), options)
+            && !self.held(engine).contains(&play)
+        {
+            self.played.push(play.clone());
+            return Answer::Priority(play);
+        }
+        answer
+    }
+
+    /// The answer the heuristics and the searches find for `decision`.
+    fn weighed(&mut self, decision: &Decision, engine: &Engine) -> Answer {
         let turn = engine.state().turn().number();
         if turn != self.turn {
             self.turn = turn;

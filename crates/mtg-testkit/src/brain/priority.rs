@@ -109,6 +109,12 @@ pub fn plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> 
             .iter()
             .map(|door| PriorityAction::UnlockDoor(door.card, door.face)),
     );
+    if follows(Rule::Aside) {
+        let prepared = options.faces.iter().filter(|face| face.prepared);
+        plays.extend(prepared.map(|face| PriorityAction::CastPrepared(face.card)));
+        let paid = options.r114_payable.iter();
+        plays.extend(paid.map(|paid| PriorityAction::R114PayToDo(paid.effect)));
+    }
     if options.companion {
         plays.push(PriorityAction::BringCompanion);
     }
