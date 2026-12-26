@@ -11,7 +11,7 @@
         {
           "Replacement": {
             "when": { "Enters": { "what": ["This"] } },
-            "by": { "Choose": { "Number": { "min": 0, "max": 1000 } } }
+            "by": { "Choose": { "Number": { "min": 0, "max": 1000000 } } }
           }
         },
         {

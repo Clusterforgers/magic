@@ -10,9 +10,7 @@
         {
           "Triggered": {
             "when": { "Blocks": { "what": ["This"] } },
-            "targets": [
-              { "what": { "Object": [{ "Type": "Creature" }, { "BlockedBy": "This" }] } }
-            ],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }, { "BlockedBy": "This" }] } }],
             "effects": [
               {
                 "If": {

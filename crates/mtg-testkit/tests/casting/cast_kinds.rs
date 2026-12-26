@@ -68,6 +68,8 @@ impl Spell {
 
 const CREATURE: &[CardType] = &[CardType::Creature];
 const ARTIFACT: &[CardType] = &[CardType::Artifact];
+/// A creature type stands on a card that is no creature with this type alone (CR 205.3m, 308.2).
+const KINDRED: &[CardType] = &[CardType::Kindred, CardType::Artifact];
 const ENCHANTMENT: &[CardType] = &[CardType::Enchantment];
 const INSTANT: &[CardType] = &[CardType::Instant];
 const RED: &[Color] = &[Color::Red];
@@ -172,7 +174,7 @@ fn a_cast_trigger_fires_for_the_kind_of_spell_it_names(
 #[case::two_colors_make_a_token("Hero of Precinct One", Spell::new(CREATURE, &[], RED_GREEN), "Human", 1)]
 #[case::one_color_makes_none("Hero of Precinct One", Spell::new(CREATURE, &[], RED), "Human", 0)]
 #[case::a_wizard_permanent_is_copied("Archmage of Echoes", Spell::new(CREATURE, &["Wizard"], GREEN), "Test Spell", 2)]
-#[case::a_faerie_permanent_is_copied("Archmage of Echoes", Spell::new(ARTIFACT, &["Faerie"], &[]), "Test Spell", 2)]
+#[case::a_faerie_permanent_is_copied("Archmage of Echoes", Spell::new(KINDRED, &["Faerie"], &[]), "Test Spell", 2)]
 #[case::a_wizard_instant_is_not_copied("Archmage of Echoes", Spell::new(INSTANT, &["Wizard"], GREEN), "Test Spell", 0)]
 #[case::another_subtype_is_not_copied("Archmage of Echoes", Spell::new(CREATURE, &["Elf"], RED), "Test Spell", 1)]
 fn the_cards_that_read_a_kind_of_spell_act_on_it(

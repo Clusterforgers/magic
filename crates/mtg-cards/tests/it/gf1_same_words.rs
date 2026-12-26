@@ -47,6 +47,10 @@ const SAME: &[(&str, &str)] = &[
         "a count that is one when the condition holds",
     ),
     (
+        "other creatures you control get -1/-1.",
+        "on an Aura the others are those it does not enchant",
+    ),
+    (
         "prevent all damage that would be dealt by enchanted creature.",
         "an enchanted creature is a creature",
     ),

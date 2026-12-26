@@ -262,6 +262,7 @@ Ordered by scripts freed per piece (`mtg-cli translate-forge`, `forge-check`). `
 - [ ] (clread26c) "Each time it has attacked this turn" counts the attacks a creature made under another controller (Moraug, Fury of Akoum)
 - [ ] (clread26d) "Each creature that had a counter put on it this way" names the creatures that got one: with overload Spectacular Showdown goads one that can have no counters too (Tatterkite)
 - [ ] (czg2) Uphill Battle is held by a selector for creatures *played* by a player, which counts creatures cast and lands put down alike
+- [ ] (czg3) "It" is what the last step named after a sentence "it gains haste until end of turn" too: the row `<o obj> <m mods o> <d time>` makes that sentence's subject the only "it" (Unexpected Request, "unattach it")
 - [ ] (czf1) Drafts with a choice or a condition inside a sentence that do not read back yet, by group (`research/writers-10.tsv`); most need words no other card prints (15 with right rules are named in `research/verdicts-cl-writers10.tsv`)
 - [ ] (czf3) 26 rows at the end of `czc_words.txt` are parts of a sentence whose words stand on one card, drafts counted: they share their words with other cards or go
 - [ ] (czf2) Mirror Golem has protection from each card type of the exiled card, not from creatures alone
