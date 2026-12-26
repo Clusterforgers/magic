@@ -1,7 +1,7 @@
 /** Goal: for every combination of what priority offers (lands, spells, mana abilities, pass or not) exactly those cards of the player's hand and battlefield are marked legal and the rest dimmed; a click, Enter or Space on a legal card answers PlayLand, CastSpell or ActivateMana, a permanent with several mana abilities asks which first, Pass answers Pass, and dimmed cards do nothing. */
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { Answer, ManaOption, ObjectId, PriorityOptions } from '@/protocol/generated'
+import type { Answer, ManaOption, ObjectId, PriorityOptions, TurnView } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { primaryButton } from '@/test-utils/passControls'
 import { renderTable } from '@/test-utils/tableHarness'
@@ -93,7 +93,10 @@ const CASES: [string, PriorityOptions, [ObjectId, Answer][]][] = [
 ]
 
 /** The table of seat 0 facing `given`, with an `answer` spy that accepts everything. */
-function renderPriority(given: PriorityOptions, { emptyStack = false } = {}) {
+function renderPriority(
+  given: PriorityOptions,
+  { emptyStack = false, turn }: { emptyStack?: boolean; turn?: Partial<TurnView> } = {},
+) {
   const answer = vi.fn((_answer: Answer) => true)
   const table = renderTable({
     session: { answer },
@@ -102,6 +105,7 @@ function renderPriority(given: PriorityOptions, { emptyStack = false } = {}) {
       if (!emptyStack) return next
       const emptied = clone(must(state.view))
       emptied.stack = { count: 0, cards: [] }
+      emptied.turn = { ...emptied.turn, ...turn }
       return { ...next, view: emptied }
     },
   })
@@ -272,6 +276,16 @@ describe('the words', () => {
     expect(lead.nextSibling?.textContent).toBe('cast a spell, or let it resolve.')
     const empty = renderPriority(options({ playable_lands: [play1] }), { emptyStack: true })
     expect(empty.container.querySelector('[data-slot="prompt-lead"]')).toBeNull()
+  })
+
+  it("leads with the moment of another's turn, which a sentence of one line keeps", () => {
+    const { container } = renderPriority(options({ castable: [spell1] }), {
+      emptyStack: true,
+      turn: { step: 'End', active: 1 },
+    })
+    expect(text(container)).toMatch(/^End of .+'s turn: cast a spell, or go on\.$/)
+    expect(container.querySelector('[data-slot="prompt-moment"]')).toHaveTextContent(/^End of .+'s turn:$/)
+    expect(container.querySelector('[data-slot="prompt-lead"]')).toBeNull()
   })
 
   it('says what may be done when the stack is empty', () => {

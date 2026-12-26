@@ -139,7 +139,8 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
   const sentence = inBar
     ? `Tap ${objectsById[choosing]?.name ?? 'the permanent'} for`
     : priorityText(options, top, decision.player, name, byHand, moment)
-  // The spell answered leads the sentence as a part of its own: a sentence of one line leaves it out (`promptBand.css`).
+  // The spell answered leads the sentence as a part of its own: a sentence of one line leaves it out (`promptBand.css`),
+  // but not the moment it is asked at, which nothing else there says.
   const lead = byHand === null && !inBar ? priorityLead(top, decision.player, name, moment) : ''
   return (
     <PromptLayout
@@ -148,7 +149,7 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
           sentence
         ) : (
           <>
-            <span data-slot="prompt-lead">{lead}</span>
+            <span data-slot={top === null ? 'prompt-moment' : 'prompt-lead'}>{lead}</span>
             {sentence.slice(lead.length)}
           </>
         )
