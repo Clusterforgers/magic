@@ -1,8 +1,10 @@
-/** Goal: the PayMana prompt tells the player in plain words what a cost asks for (hybrid and Phyrexian symbols included), what is still owed, what the last click did and what to do next (choose a source, pay life, confirm, remove a choice or cancel), names the ability a payment is for by its keyword, and says what a proposed payment uses. */
+/** Goal: the PayMana prompt tells the player in plain words what a cost asks for (hybrid and Phyrexian symbols included), what is still owed, what the last click did and what to do next (choose a source, pay life, confirm, remove a choice or cancel), names the ability a payment is for by its keyword, says what a proposed payment uses and what each of its sources pays, what stays in the pool, and who changed the cost. */
 import { describe, expect, it } from 'vitest'
+import type { ManaOption } from '@/protocol/generated'
 import { cost, source } from '@/test-utils/mana'
+import { leftOver } from './payment'
 import type { Spend } from './payment'
-import { costWords, manaName, payText, proposalNote } from './payText'
+import { costReasons, costWords, leftOverWords, manaName, paysWords, payText, proposalNote } from './payText'
 import type { PayTextInput } from './payText'
 
 const NOTHING = cost('')
@@ -282,5 +284,75 @@ describe('payText with a cost that life can pay', () => {
     ],
   ])('%s', (_what, given, words) => {
     expect(payText(given)).toBe(words)
+  })
+})
+
+const of = (letter: string, extra: Partial<ManaOption> = {}, id = 1): ManaOption => ({
+  ...source(id, letter),
+  ...extra,
+})
+
+describe('paysWords', () => {
+  it.each<[string, ManaOption, string]>([
+    ['one mana', of('U'), 'pays U'],
+    ['two of its own', of('C', { count: 2 }), 'pays CC'],
+    ['one more by another', of('W', { also: ['Green'] }), 'pays WG'],
+    ['doubled and one more', of('G', { count: 2, also: ['Green'] }), 'pays GGG'],
+    ['given up', of('R', { sacrifice: true }), 'used up, pays R'],
+  ])('%s', (_what, option, words) => {
+    expect(paysWords(option)).toBe(words)
+  })
+})
+
+describe('what stays in the pool', () => {
+  const tap = (id: number, letter: string, extra: Partial<ManaOption> = {}): Spend => ({
+    kind: 'tap',
+    option: of(letter, extra, id),
+  })
+  it.each<[string, string, Spend[], string]>([
+    ['nothing over', '{1}{G}', [tap(1, 'G'), tap(2, 'G')], ''],
+    ['one of a doubled land', '{G}', [tap(1, 'G', { count: 2 })], '1 {G} stays in your pool.'],
+    ['two of a rock', '{1}', [tap(1, 'C', { count: 3 })], '2 {C} stay in your pool.'],
+    ['the other colour', '{G}', [tap(1, 'G', { also: ['White'] })], '1 {W} stays in your pool.'],
+    ['either of two colours', '{1}', [tap(1, 'G', { also: ['White'] })], '1 mana stays in your pool.'],
+    ['a cost not paid yet', '{4}', [tap(1, 'C', { count: 2 })], ''],
+  ])('%s', (_what, asked, spends, words) => {
+    expect(leftOverWords(leftOver(cost(asked), spends))).toBe(words)
+  })
+})
+
+describe('why a cost is another than the printed one', () => {
+  const card = (...modifiers: [string, string][]) =>
+    ({ modifiers: modifiers.map(([effect, from]) => ({ effect, source: from, count: 1 })) }) as never
+  it.each<[string, [string, string][], string]>([
+    ['nobody changes it', [], ''],
+    [
+      'a tax',
+      [['Costs {1} more', 'Thalia, Guardian of Thraben']],
+      'Thalia, Guardian of Thraben: costs {1} more.',
+    ],
+    [
+      'a tax and a reduction',
+      [
+        ['Costs {1} more', 'Sphere of Resistance'],
+        ['Costs {1} less', 'Goblin Electromancer'],
+      ],
+      'Sphere of Resistance: costs {1} more. Goblin Electromancer: costs {1} less.',
+    ],
+    ['a change that is no cost', [['+1/+1', 'Glorious Anthem']], ''],
+  ])('%s', (_what, modifiers, words) => {
+    expect(costReasons(card(...modifiers))).toBe(words)
+  })
+
+  it.each([
+    ['one line with a count', [2]],
+    ['a line for each', [1, 1]],
+  ])('counts sources alike: %s', (_what, counts) => {
+    const modifiers = counts.map((count) => ({
+      effect: 'Costs {1} more',
+      source: 'Sphere of Resistance',
+      count,
+    }))
+    expect(costReasons({ modifiers } as never)).toBe('Sphere of Resistance ×2: costs {1} more each.')
   })
 })
