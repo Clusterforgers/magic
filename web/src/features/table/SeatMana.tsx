@@ -7,9 +7,6 @@ import { kindsOf, manaLines, manaSpoken } from './manaNow'
 import { KindsDisc } from './ManaPips'
 import { ManaDot } from './ManaPool'
 
-/** From this many kinds on each is a disc without its number: the seat makes nearly every color, and the total says how much. */
-const MANY_KINDS = 5
-
 /** The list behind the number: a line for each thing that makes mana. */
 function ManaList({ now }: { now: ManaNowView }) {
   return (
@@ -36,7 +33,7 @@ const FINGER =
 
 /**
  * How much mana a seat can make now, by the reckoning of the payments (`PlayerView.mana_now`): the number first, then a
- * symbol for each kind with the most of it, where that is less than all. A press or the mouse over it lists where the
+ * symbol for each kind, with how much of it where those add up to the number. A press or the mouse over it lists where the
  * mana comes from. A row without room for the kinds keeps the number and one disc of their colors (`podRow.css`).
  * `plain` draws the same in a control that is pressed itself, such as a tile; `zero` keeps the place of a seat that can
  * make none.
@@ -66,8 +63,8 @@ export function SeatMana({
       </span>
     ) : null
   const kinds = kindsOf(now)
-  const [only] = kinds
-  const counted = kinds.length < MANY_KINDS && !(kinds.length === 1 && only?.count === now.total)
+  // A source of either color counts for both, so the numbers of the kinds stand only where they add up to the total.
+  const counted = kinds.length > 1 && kinds.reduce((sum, { count }) => sum + count, 0) === now.total
   const look = cn('items-center gap-1 text-xs text-muted-foreground inline-flex rounded-full px-1', className)
   const drawn = (
     <>
