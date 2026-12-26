@@ -540,8 +540,13 @@ pub(crate) fn activation(
     };
     // "X can't be 0": the least X must be paid for.
     let least = crate::announce::least_of(&cost);
+    // An X the text defines is no choice: what it comes to now is what is paid (CR 107.3c).
+    let fixed = crate::announce::fixed_of(state, player, object, &cost).unwrap_or(0);
+    if fixed != 0 && !affords(fixed) {
+        return x_short(state, player, object, &price, fixed, Short::Fixed);
+    }
     if least != 0 && !affords(least) {
-        return least_x_short(state, player, object, &price, least);
+        return x_short(state, player, object, &price, least, Short::Least);
     }
     if !announceable(state, player, object.id(), rules) {
         return targets();
@@ -561,19 +566,32 @@ pub(crate) fn activation(
     }
 }
 
-/// The refusal of an ability whose cost cannot be paid at its least X: its mana when that is short, else the counters or
-/// objects the other parts take at that X.
-fn least_x_short(
+/// Why an X that cannot be paid is the one to pay.
+enum Short {
+    /// It is the least the player may choose.
+    Least,
+    /// The text defines it.
+    Fixed,
+}
+
+/// The refusal of an ability whose cost cannot be paid at the X `least`, the smallest that is allowed: its mana when that
+/// is short, else the counters or objects the other parts take at that X.
+fn x_short(
     state: &GameState,
     player: PlayerId,
     object: &GameObject,
     price: &Price,
     least: u32,
+    short: Short,
 ) -> Activation {
     let at = price.at(least);
     let claimed = at.r5506_claimed_parts(state, player, object.id(), &[]);
     let Some(claimed) = claimed else {
-        return Activation::Hindered(Unplayable::Cost, Some(crate::why::least_x(least, None)));
+        let why = match short {
+            Short::Least => crate::why::least_x(least, None),
+            Short::Fixed => Why::OtherCost,
+        };
+        return Activation::Hindered(Unplayable::Cost, Some(why));
     };
     let Some(seat) = state.player(player) else {
         return Activation::Never;
@@ -582,13 +600,11 @@ fn least_x_short(
     let mana = crate::price::with_x(mana, least.saturating_mul(price.x), price.x_color);
     let mut sources = at.sources(state, player, object.id());
     r5506_leave_to_parts(&mut sources, at.parts.iter(), &claimed);
-    Activation::Hindered(
-        Unplayable::Mana,
-        Some(crate::why::least_x(
-            least,
-            Some((mana, seat.mana(), &sources)),
-        )),
-    )
+    let why = match short {
+        Short::Least => crate::why::least_x(least, Some((mana, seat.mana(), &sources))),
+        Short::Fixed => crate::why::mana(mana, seat.mana(), &sources, 0),
+    };
+    Activation::Hindered(Unplayable::Mana, Some(why))
 }
 
 /// The refusal of an ability whose targets read X when no X from `least` that `affords` pays for leaves a target.
