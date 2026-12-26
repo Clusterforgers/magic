@@ -179,7 +179,7 @@ fn is_public(state: &GameState, option: &ManaOption) -> bool {
 }
 
 /// Whether using the option asks for nothing that another source or another use could want as well.
-fn is_free(option: &ManaOption) -> bool {
+fn needs_no_payment(option: &ManaOption) -> bool {
     !option.is_costly() && option.takes.is_empty() && option.energy == 0 && !option.repeat
 }
 
@@ -212,7 +212,7 @@ fn tally(state: &GameState, player: PlayerId) -> ManaNow {
     let spend = Spend::other();
     let options: Vec<ManaOption> = traced.iter().map(|one| one.option.clone()).collect();
     let open: Vec<ManaOption> = usable(&options, &spend, life);
-    let used = if open.iter().all(is_free) {
+    let used = if open.iter().all(needs_no_payment) {
         best_of(
             traced
                 .iter()
@@ -254,7 +254,8 @@ fn solved<'a>(
     spend: &Spend,
 ) -> Vec<&'a Traced> {
     let free = best_of(traced.iter().filter(|one| {
-        is_free(&one.option) && open.iter().any(|option| option.source == one.option.source)
+        needs_no_payment(&one.option)
+            && open.iter().any(|option| option.source == one.option.source)
     }));
     let made: i32 = free.iter().map(|one| one.net()).sum();
     let least = pool
@@ -276,7 +277,7 @@ fn solved<'a>(
 
 /// The most mana of `kind` the open sources make with the pool.
 fn most_of(kind: ManaType, open: &[ManaOption], pool: &ManaPool, life: i32, spend: &Spend) -> u32 {
-    if open.iter().all(is_free) {
+    if open.iter().all(needs_no_payment) {
         return pool.get(kind).saturating_add(sum_of(Some(kind), open));
     }
     most(Some(kind), open, pool, life, spend)
@@ -303,7 +304,11 @@ fn most(
     spend: &Spend,
 ) -> u32 {
     let floating = kind.map_or_else(|| pool.total(), |kind| pool.get(kind));
-    let free: Vec<ManaOption> = open.iter().filter(|one| is_free(one)).cloned().collect();
+    let free: Vec<ManaOption> = open
+        .iter()
+        .filter(|one| needs_no_payment(one))
+        .cloned()
+        .collect();
     let least = floating.saturating_add(sum_of(kind, &free));
     if kind.is_some() && least == 0 && sum_of(kind, open) == 0 {
         return 0;

@@ -69,6 +69,8 @@ const SPARED = {
   'pay-for-a-study': [0],
   'cycling-only': [0],
   'exile-cast': [0, 1],
+  'late-stack': [0],
+  'late-wipe': [0],
 }
 
 /** `steps` without the presses that pay: the Confirms at the places `at`. */
@@ -77,10 +79,14 @@ export function withoutPayment(steps, at) {
   return steps.filter((_, index) => !at.some((place) => confirms[place] === index))
 }
 
-/** `flow` with a way without the payment for each way it still has. */
+/** `flow` with a way without the payment for each way it still has, where the lands pay in one way only. */
 export function paidAtOnce(flow) {
   const at = SPARED[flow.id]
-  if (at === undefined) return flow
+  return at === undefined ? flow : madeAtOnce(flow, at)
+}
+
+/** `flow` with a way without the Confirms at the places `at` for each way it still has. */
+export function madeAtOnce(flow, at) {
   const { steps, touch, ways = [{ name: 'path', steps, touch }], ...rest } = flow
   return {
     ...rest,

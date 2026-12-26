@@ -54,6 +54,7 @@ mod counter_actions;
 mod counter_mana;
 mod counting_costs;
 mod created_others;
+mod crowd_of_rocks;
 mod cx8_cards;
 mod dice_results;
 mod discard_casts;

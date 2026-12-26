@@ -197,7 +197,7 @@ pub enum Rule {
     Cycles = 59,
     /// An amount shared among targets goes where it kills most, not at one target or by chance.
     Shares = 60,
-    /// Every optional cost is tried by its own number, a gift among them.
+    /// A gift is promised to the opponent it helps least and joins no set of the other costs.
     Promises = 61,
     /// A simulation and the tree look at the modes and extra costs of a play, and puts all the mana there is into X.
     Looks = 62,
