@@ -1,18 +1,7 @@
-/** Goal: a choice of cards is a scry or surveil split only for library cards asked in the engine's words with 0 to all of them allowed, the split keeps the order looked at for 0, 1, 2, 3 and 5 cards, and the words of the split and of the order (piles, preview, keys, which end of the library) are exact. */
+/** Goal: a choice of cards is a scry or surveil split only for library cards asked in the engine's words with 0 to all of them allowed, the split keeps the order looked at for 0, 1, 2, 3 and 5 cards, and the words of the split and of the order (piles, keys, which end of the library) are exact. */
 import { describe, expect, it } from 'vitest'
 import type { Zone } from '@/protocol/generated'
-import {
-  awayOf,
-  awayPile,
-  lookKeys,
-  lookPreview,
-  lookProgress,
-  lookTitle,
-  orderPreview,
-  pileHeading,
-  pileOf,
-  splitLooked,
-} from './lookText'
+import { awayOf, awayPile, lookKeys, pileHeading, pileOf, splitLooked } from './lookText'
 
 const SCRY = 'Put any number of the cards on the bottom of your library.'
 const SURVEIL = 'Put any number of the cards into your graveyard.'
@@ -66,41 +55,18 @@ describe('splitLooked', () => {
 
 describe('the words', () => {
   it.each([
-    ['bottom', 'On the bottom'],
-    ['graveyard', 'In the graveyard'],
+    ['bottom', 'on the bottom'],
+    ['graveyard', 'in the graveyard'],
   ] as const)('name the away pile of a %s split "%s"', (kind, pile) => {
     expect(awayPile(kind)).toBe(pile)
   })
 
   it.each([
-    ['bottom', 1, 'Put the card on the bottom of your library, or keep it on top.'],
-    ['bottom', 3, 'Choose which of the cards go on the bottom of your library.'],
-    ['graveyard', 2, 'Choose which of the cards go into your graveyard.'],
-  ] as const)('title a %s split of %i cards', (kind, count, title) => {
-    expect(lookTitle(kind, count)).toBe(title)
-  })
-
-  it.each([
-    [3, 1, 'bottom', 'Opt: 3 cards stay on top, 1 goes to the bottom. Press Confirm when it is right.'],
-    [1, 2, 'bottom', 'Opt: 1 card stays on top, 2 go to the bottom. Press Confirm when it is right.'],
-    [0, 4, 'graveyard', 'Opt: None stay on top, 4 go to the graveyard. Press Confirm when it is right.'],
-    [2, 0, 'bottom', 'Opt: 2 cards stay on top, none go to the bottom. Press Confirm when it is right.'],
-  ] as const)('tell progress of %i on top and %i away (%s)', (top, away, kind, said) => {
-    expect(lookProgress('Opt', top, away, kind)).toBe(said)
-  })
-
-  it.each([
     [1, 'Press 1 to move the card, then Confirm.'],
-    [4, 'Press 1 to 4 to move that card between the top and the other pile, the top card being 1.'],
-    [12, 'Press 1 to 9, or 0, to move that card between the top and the other pile, the top card being 1.'],
+    [4, 'Press 1 to 4 to send that card to the other pile, the top card being 1.'],
+    [12, 'Press 1 to 9, or 0, to send that card to the other pile, the top card being 1.'],
   ])('tell the keys for %i cards', (count, keys) => {
     expect(lookKeys(count)).toBe(keys)
-  })
-
-  it('previews both piles', () => {
-    expect(lookPreview(['A', 'B'], ['C'], 'bottom')).toBe('On top: A, B. On the bottom: C.')
-    expect(lookPreview([], ['C', 'D'], 'graveyard')).toBe('On top: none. In the graveyard: C, D.')
-    expect(lookPreview(['A'], [], 'bottom')).toBe('On top: A. On the bottom: none.')
   })
 })
 
@@ -114,10 +80,8 @@ describe('the order of the cards put back', () => {
     expect(pileOf(words)).toBe(pile)
   })
 
-  it('heads and previews each end', () => {
-    expect(pileHeading('top')).toBe('Going on top of your library')
-    expect(pileHeading('bottom')).toBe('Going on the bottom of your library')
-    expect(orderPreview(['A', 'B', 'C'], 'top')).toBe('Top of your library: A, then B, then C.')
-    expect(orderPreview(['A'], 'bottom')).toBe('Bottom of your library, top to bottom: A.')
+  it('heads each end', () => {
+    expect(pileHeading('top')).toBe('Top of your library')
+    expect(pileHeading('bottom')).toBe('Bottom of your library')
   })
 })

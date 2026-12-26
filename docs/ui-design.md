@@ -215,7 +215,7 @@ Every decision has one home that holds its question and answers; who asks and th
 
 - A viewer who turns to another tab mid-decision gets the question in the dock; nothing else moves a home.
 - Panel block, top to bottom: a kicker ("Asking you", "Resolving now · asks you", "<cause> · trigger 2 of 3"), the asking card with the asked clause marked, the question, one reading line, the detail, the clock and the answers as a fixed 44 px foot; only the detail scrolls. Under it: "Below it on the stack".
-- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. While the panel is the home the dock keeps the stops and "Answer under <card> in the Stack panel" (A); a payment's answers stand in the dock itself, Confirm where the pass button does, with its details in the panel.
+- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. While the panel is the home the dock keeps the stops and one quiet line, "In the Stack panel" (A), which is no answer and does not look like one; a payment's answers stand in the dock itself, Confirm where the pass button does, with its details in the panel.
 - The bar keeps its height in every prompt; the payment sheet is at most 330 px and its handle folds it back.
 - On touch a finger held on a card reads it large, wherever the card is and whatever a tap on it does; a picked card never rests large over the cards still to choose from.
 - The opening hand keeps its centred panel; on a phone the hand dock shows the hand and the bar (on its side the controls dock) holds Keep and Mulligan.

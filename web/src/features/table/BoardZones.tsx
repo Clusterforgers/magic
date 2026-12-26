@@ -3,8 +3,8 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { PlayerId } from '@/protocol/generated'
 import { LibraryChip } from './DeckListDialog'
-import { hasMore, listOf } from './deckLists'
 import { commandCardsOf, exileOf, NO_IDS, playerOf, shownHandOf } from './selectors'
+import { useZoneChips } from './useZoneChips'
 import { useWatchable } from './watching/useWatching'
 import { WatchFromButton } from './watching/WatchFromButton'
 import { ZoneButton } from './ZoneButton'
@@ -22,7 +22,7 @@ export function BoardZones({ seat, owner }: { seat: PlayerId; owner: string }) {
   const graveyardCoach = useSeatAnchor(seat, 'graveyard')
   const exile = usePlay(useShallow((state) => exileOf(state, seat)))
   const commanders = usePlay(useShallow((state) => commandCardsOf(state, seat)))
-  const decked = usePlay((state) => state.seat !== seat && hasMore(listOf(state.deckLists, seat)))
+  const { library: decked } = useZoneChips(seat)
   if (player === undefined) return null
   const hand = shownHandOf(player, you)
   const watch = watchable ? <WatchFromButton seat={seat} owner={owner} /> : null

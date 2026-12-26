@@ -304,7 +304,8 @@
   &[data-home='panel'] > [data-slot='prompt-actions'] > button {
     min-height: 2.75rem;
   }
-  &[data-home='panel'] > [data-slot='prompt-actions'] > button:first-child {
+  /* A yes and a no share the row, or have one each. */
+  &[data-home='panel'] > [data-slot='prompt-actions'] > button:is(:first-child, [data-answer]) {
     flex-grow: 1;
   }
 
@@ -345,12 +346,14 @@
       & > [data-slot='combat-meter'] {
         order: 0;
       }
-      & > [data-slot='native-select-wrapper'] {
+      & > [data-slot='native-select-wrapper'],
+      & > [data-slot='attack-at'] {
         flex: 1 1 6rem;
         min-width: 4rem;
       }
       /* Beside the choice of whom to attack, and from three helpers on, they stand as their icons and keep one line. */
-      &:has(> [data-slot='native-select-wrapper']) [data-slot='bar-word']:not([data-keep]),
+      &:has(> [data-slot='native-select-wrapper'], > [data-slot='attack-at'])
+        [data-slot='bar-word']:not([data-keep]),
       &:has(> button:not([data-answers]) ~ button:not([data-answers]) ~ button:not([data-answers]))
         [data-slot='bar-word']:not([data-keep]) {
         display: none;

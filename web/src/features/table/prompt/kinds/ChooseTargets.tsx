@@ -198,17 +198,20 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     else setPending({ warning, targets: shares })
   }
   const labelOf = (target: Target): string => labels.get(targetKey(target)) ?? 'a target'
-  // Targets on the table are pressed there; only the ones it does not draw (a graveyard, the stack, exile) are pictures here.
+  // Targets on the table are pressed there; only the ones it does not draw (a graveyard, the stack, exile) are pictures
+  // here, or all of them where the window covers the boards.
   const drawn = useDrawnCards(objectIds)
   const inSight = useAllInSight(objectIds)
+  const { home } = useDecisionHome()
   const offTable = useMemo(
     () =>
       windowCards(
         objectIds,
         objectIds.filter((id) => !drawn.has(id)),
         inSight,
+        home === 'bar',
       ),
-    [objectIds, drawn, inSight],
+    [objectIds, drawn, inSight, home],
   )
   // Twins are numbered over every legal object, as the labels are, so a picture and its label agree.
   const twins = useMemo(
@@ -328,7 +331,6 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
 
   const subject = subjectWords(source?.name, triggered)
   const wording = options.wording ?? ''
-  const { home } = useDecisionHome()
   const sentence =
     counts !== undefined
       ? countedSentence(subject, wording, chosen.length, max, home === 'bar')

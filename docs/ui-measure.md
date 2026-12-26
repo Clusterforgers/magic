@@ -102,6 +102,10 @@ Readers are a stand-in for people: language models that see one picture and one 
 - All readers of a comparison are the same model. A small one is enough and nearer to a hurried newcomer; it sometimes mixes up two pictures of its packet, which costs both versions alike.
 - At least 8 readers see each flow of each version. Shares carry Wilson 95 % intervals in one version; between versions the difference is over the flows.
 
+### Moments
+
+`web/bench/flows/moments.mjs` holds the 40 questions and moments that come up most in a four-seat Commander game, each with its table, the goal in one plain sentence, what it means and the presses that are right. `node web/bench/moments.mjs --ref <commit> --out <dir>` takes a picture of each at its size (half at 390 px) and writes where the right presses stand (`moments.json`); `--sizes` and `--only` take others. One fresh reader sees one picture and the goal and says what is asked, what they press first, what happens then and how sure they are; a press inside a right box is right. A new version is read by new readers, its pictures and the old ones mixed.
+
 ### Crowded tables
 
 `web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.

@@ -50,7 +50,7 @@ describe('a scry of four cards', () => {
     await press(d, 'cross')
     await press(d, 'up')
     await press(c, 'up')
-    await user.dblClick(screen.getByRole('button', { name: 'Confirm' }))
+    await user.dblClick(screen.getByRole('button', { name: /^Confirm/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 41, answer: { Scry: { top: [c, a], bottom: [d, b] } } },
     ])
@@ -62,7 +62,7 @@ describe('a scry of four cards', () => {
     const { h, send, user } = mount()
     const cards = library.slice(0, 3)
     send(decision(44, { Scry: { source, cards, text: SCRY } }))
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 44, answer: { Scry: { top: cards, bottom: [] } } },
     ])

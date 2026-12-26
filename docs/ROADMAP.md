@@ -50,7 +50,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (pd1a) Your creatures at four seats of 34 permanents each on 1400x900 are 60 px or more (58 with opponents at the 44 px floor)
 - [ ] (a2f) The real database holds every precon printing (`fetch scryfall --printings`), so the table draws precon art
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (fl2) Scry, surveil, piles and orders share one pair of trays with names; a press sends a card to the other tray, and Confirm says what it does ("Put 2 on top") (`kinds/Scry*.tsx`, `OrderCards.tsx`, `R509BlockPiles.tsx`)
 - [ ] (uw2a) The last 1.2 % of the corpus' triggers and 2.6 % of the drafts' (`question_words triggers`) say what they do as they are ordered: those a keyword or a frame gives (champion, warp, a Siege) beside a printed trigger, and lines the card keeps by hand
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
@@ -112,12 +111,14 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck, which the server must fetch (`ImportDialog.tsx`)
 - [ ] (us14) A payment that can be made in one way only asks for no Confirm, with an Undo until the next answer
-- [ ] (us18) Equal triggers of several equal cards ask for no order: two Rhystic Studies ask on every spell of an opponent (`triggers/queue.rs`, `order_matters`)
-- [ ] (us19) An ally's tile at the boss table says hand and library once, not in its line and again as chips
-- [ ] (us20) The line of a player who is out says why in whole at 1280x720 on the boss table, where your board's foot cuts it
-- [ ] (us21) A choice between two piles shows the cards of each on a phone, where two buttons list their names (Fact or Fiction)
-- [ ] (us22) A choice of an opponent says what the opponent does ("Choose an opponent." of Fact or Fiction does not say that they split the cards)
-- [ ] (us23) The graveyard on the first line of your pod on a phone is pressed over 44 px, where the line below takes 3 of them
+- [ ] (us24) On a phone a target's sentence keeps its last words: a long one ("where X is the number of Swamps you control") is cut after two lines (`PromptLayout.tsx`)
+- [ ] (us26) The forecast on a card says a counter once: "+1/+1 → 9/9 · +1 +1/+1 counter" repeats it
+- [ ] (us27) Priority with a land or a spell to play names what its buttons do: "or pass" stands over "Next: Combat" and "End turn" (`priorityText.ts`)
+- [ ] (us28) Dividing combat damage asks without the list of blockers, which the rows below show (`AssignDamage.tsx`)
+- [ ] (us29) The large picture of a pointed card leaves the other cards of a search in sight at 1400 px
+- [ ] (us30) One question of a mode says "Choose one", without the word mode (`choiceText.ts`)
+- [ ] (us31) The opening hand is understood in one reading after two mulligans: how many cards keeping and another mulligan leave (`mulliganText.ts`)
+- [ ] (us32) The first words of an attack name the press and the player in one reading: "Choose a creature, then what it attacks (Bo until then)" (`DeclareAttackers.tsx`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

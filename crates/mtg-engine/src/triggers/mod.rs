@@ -4,6 +4,7 @@
 //! Detection is a function of events and data ([`detect()`]); the queue is state, so a log folds to the same queue
 //! and an engine rebuilt from it carries on (`docs/cards-dsl.md`, Triggers, replacement and layers).
 
+mod alike;
 mod cause_of;
 mod counter_putters;
 mod delayed;

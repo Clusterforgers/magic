@@ -396,21 +396,26 @@ pub(crate) fn removing(entry: &PendingTrigger) -> Event {
 /// Whether the order the controller puts `group` on the stack in can matter.
 ///
 /// Triggers of one source that run the same rules do the same whichever goes first: those of one ability, and the
-/// instances of a keyword (two ward, two prowess). Every other group is the controller's to order, once.
+/// instances of a keyword (two ward, two prowess). So do the triggers of equal cards that read neither their source nor
+/// each other's cause (`alike`). Every other group is the controller's to order, once.
 fn order_matters(state: &GameState, group: &[usize]) -> bool {
     let entries = || group.iter().map(|at| &state.pending_triggers[*at]);
-    let first = entries().next();
+    let Some(first) = entries().next() else {
+        return false;
+    };
     group.len() >= 2
         && entries().any(|e| !e.ordered)
-        && entries().any(|e| {
-            first.is_some_and(|first| {
-                let same_ability = (e.trigger.origin, e.trigger.ability)
-                    == (first.trigger.origin, first.trigger.ability);
-                e.trigger.source.id != first.trigger.source.id
-                    || e.trigger.delayed != first.trigger.delayed
-                    || !(same_ability || e.rules() == first.rules())
-            })
-        })
+        && !(entries().all(|e| of_one_source(first, e))
+            || entries().all(|e| super::alike::alike(state, first, e)))
+}
+
+/// Whether two triggers come from one source and run the same rules.
+fn of_one_source(one: &PendingTrigger, other: &PendingTrigger) -> bool {
+    let same_ability =
+        (one.trigger.origin, one.trigger.ability) == (other.trigger.origin, other.trigger.ability);
+    one.trigger.source.id == other.trigger.source.id
+        && one.trigger.delayed == other.trigger.delayed
+        && (same_ability || one.rules() == other.rules())
 }
 
 /// What the engine does next about the triggers waiting for the stack, if any are.

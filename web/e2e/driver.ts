@@ -276,6 +276,11 @@ const prompt = (page: Page): Locator => page.locator('[data-decision]')
 // A window over the table repeats the home's answers after it: the first is the home's.
 const button = (page: Page, name: string): Locator =>
   prompt(page).getByRole('button', { name, exact: true }).first()
+/** The Confirm of the trays, which goes on to say what it does ("Confirm: Keep it on top"). */
+const confirmTrays = (page: Page): Locator =>
+  prompt(page)
+    .getByRole('button', { name: /^Confirm/ })
+    .first()
 /** The prompt's Cancel ("Cancel the spell", "Cancel the ability"): backs out of the spell or ability being announced. */
 const undo = (page: Page): Locator => prompt(page).locator('[data-slot="undo"]').first()
 /**
@@ -368,6 +373,16 @@ async function payFor(page: Page, label: string, id: string, done: string): Prom
 export async function aimAt(page: Page, wanted: readonly string[]): Promise<string | null> {
   const list = prompt(page).getByLabel('Attack at')
   if (wanted.length === 0 || (await list.count()) === 0) return null
+  // On a phone every defender is a button of one row.
+  if ((await list.getAttribute('role')) === 'radiogroup') {
+    for (const candidate of wanted) {
+      const one = list.getByRole('radio', { name: candidate, exact: true })
+      if ((await one.count()) === 0) continue
+      await one.click()
+      return candidate
+    }
+    return null
+  }
   const offered = await list.locator('option').allTextContents()
   const name = wanted.find((candidate) => offered.includes(candidate))
   if (name === undefined) return null
@@ -689,7 +704,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
 
   async ChooseCards({ player }) {
     // As few cards as the prompt allows: none for a scry or a "may", the minimum for a discard-like choice.
-    const confirm = button(player.page, 'Confirm')
+    const confirm = confirmTrays(player.page)
     const asked = await prompt(player.page).getAttribute('data-decision-id')
     // Cards out of a list are pictures; permanents are pressed where they lie.
     const listed = prompt(player.page).locator('button[data-candidate]')
@@ -759,12 +774,12 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async OrderCards({ player }) {
-    await button(player.page, 'Confirm order').click()
+    await confirmTrays(player.page).click()
     return 'keeps the order of the cards'
   },
 
   async Scry({ player }) {
-    await button(player.page, 'Confirm').click()
+    await confirmTrays(player.page).click()
     return 'keeps every card of the scry on top'
   },
 

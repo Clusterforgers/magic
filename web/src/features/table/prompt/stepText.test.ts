@@ -1,7 +1,7 @@
 // Goal: every kind of step an announcement takes reads in few words on its chip and in full in its tip, a choice of nothing says so and more than two names are counted.
 import { describe, expect, it } from 'vitest'
 import type { StepChoice, Target } from '@/protocol/generated'
-import { stepWords } from './stepText'
+import { saidAgain, stepWords } from './stepText'
 
 const names = {
   seat: (seat: number): string => ['Ana', 'Bo'][seat] ?? '?',
@@ -58,5 +58,22 @@ describe('stepWords', () => {
   ]
   it.each(cases)('%s', (_name, chose, short, full) => {
     expect(stepWords(chose, 0, names)).toEqual({ short, full })
+  })
+})
+
+describe('a question that says a mode again', () => {
+  it.each([
+    ['Destroy target creature', 'Destroy target creature.', true],
+    ['Destroy target creature', 'Destroy Evil: Destroy target creature.', true],
+    ['Boros Charm deals 4 damage to any target', 'Deal 4 damage to any target.', true],
+    ['Boros Charm deals 4 damage to any target', 'Boros Charm: Deal 4 damage to any target.', true],
+    ['Destroy target creature', 'Destroy target enchantment.', false],
+    ['Target creature gains flying', 'Target creature gains reach.', false],
+    ['You gain 2 life', 'Choose a color.', false],
+    ['Draw a card', 'Discard a card.', false],
+    ['', 'Destroy target creature.', false],
+    ['Destroy target creature', '', false],
+  ])('%s under %s: %s', (words, asked, again) => {
+    expect(saidAgain(words, asked)).toBe(again)
   })
 })

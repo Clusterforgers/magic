@@ -6,7 +6,14 @@ import { cn } from '@/lib/utils'
 import type { TakeBackNotice } from '@/play/store'
 import { useDockForm } from './dockLayout'
 import { useSeatNamer } from './names'
-import { outcomeWords, REFUSAL_WORDS, secondsLeft, TAKE_BACK_NOTICE_MS, takeBackAction } from './takeBackText'
+import {
+  outcomeWords,
+  REFUSAL_WORDS,
+  secondsLeft,
+  TAKE_BACK_NOTICE_MS,
+  takeBackAction,
+  takeBackLabel,
+} from './takeBackText'
 import { useNow } from './useNow'
 import type { SeatNamer } from './names'
 
@@ -121,7 +128,7 @@ export const TakeBackControls = memo(function TakeBackControls() {
           disabled={!online}
           onClick={() => session.takeBack()}
         >
-          <span className="min-w-0 truncate">Take back {takeBackAction(offer.kind, offer.name)}</span>
+          <span className="min-w-0 truncate">Take back {takeBackLabel(offer.kind, offer.name)}</span>
         </Button>
       )}
     </div>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { GameResult, LossReason, PlayerView, Teams } from '@/protocol/generated'
 import { clone } from '@/test-utils/batches'
 import { lateJoin } from '@/test-utils/transcripts'
-import { describeLoss, describeResult, endKind, seatOutcomes } from './outcome'
+import { describeLoss, lossNote, describeResult, endKind, seatOutcomes } from './outcome'
 import type { EndKind } from './outcome'
 
 const name = (seat: number): string => ['Ana', 'Bo', 'Cy', 'Di'][seat] ?? `Seat ${seat + 1}`
@@ -192,5 +192,20 @@ describe('seatOutcomes', () => {
 
   it('has nothing to list without a view', () => {
     expect(seatOutcomes({ Winner: 0 }, 0, name, [])).toEqual([])
+  })
+})
+
+describe('lossNote', () => {
+  it.each([
+    'ZeroLife',
+    'EmptyLibrary',
+    'Poison',
+    'Conceded',
+    'CommanderDamage',
+    'OpponentReachedLife',
+    'LeaderFell',
+  ] as const)('says %s in one line of a pod', (reason) => {
+    expect(lossNote(reason).length).toBeGreaterThan(0)
+    expect(lossNote(reason).length).toBeLessThanOrEqual(22)
   })
 })

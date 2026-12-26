@@ -65,3 +65,20 @@ export function stepWords(chose: StepChoice, viewer: PlayerId | null, names: Ste
     'shares',
   )
 }
+
+/** The words of the chip of a mode the question under it says again: what a press on it does instead. */
+export const OTHER_MODE = 'Choose another mode'
+
+const plain = (words: string): string => words.replace(/[.\s]+$/, '').toLowerCase()
+
+/**
+ * Whether the question `asked` already says what the chip's `words` do, so the chip would repeat it. The card names itself
+ * where the question commands: "Boros Charm deals 4 damage to any target" under "Deal 4 damage to any target".
+ */
+export function saidAgain(words: string, asked: string): boolean {
+  const [chip, question] = [plain(words), plain(asked)]
+  if (chip === '' || question === '') return false
+  // Without the asker's name ("Boros Charm: Deal…") and the verb.
+  const act = (question.split(': ').at(-1) ?? '').split(' ').slice(1)
+  return question.endsWith(chip) || (act.length > 2 && chip.endsWith(` ${act.join(' ')}`))
+}

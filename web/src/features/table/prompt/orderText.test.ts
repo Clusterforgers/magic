@@ -125,11 +125,9 @@ describe('words', () => {
   })
 
   it('asks for the order, and says where the last move put a trigger', () => {
-    expect(orderSentence(2, null)).toBe(
-      'Order your 2 triggers: the top one resolves first. Confirm when the order is right.',
-    )
+    expect(orderSentence(2, null)).toBe('Which of your 2 triggers happens first?')
     expect(orderSentence(3, 'Elf is now 2nd of 3.')).toBe(
-      'Order your 3 triggers: the top one resolves first. Elf is now 2nd of 3.',
+      'Which of your 3 triggers happens first? Elf is now 2nd of 3.',
     )
   })
 })

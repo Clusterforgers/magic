@@ -208,7 +208,7 @@ test.describe('the decision homes', () => {
       /you may pay .*If you do, draw a card\./,
     )
     // The dock says where to answer; A takes the focus there.
-    await expect(page.locator('[data-slot="answer-jump"]')).toContainText('Answer under')
+    await expect(page.locator('[data-slot="answer-jump"]')).toContainText('in the Stack panel')
     await page.keyboard.press('n')
     await expect(page.getByRole('tab', { name: /^Log/ })).toHaveAttribute('aria-selected', 'true')
   })
@@ -310,8 +310,8 @@ test.describe('the decision homes', () => {
           )
           return {
             words: box('[data-slot="prompt-text"]')?.bottom ?? Infinity,
-            helpers: box('[data-slot="native-select-wrapper"]')?.top ?? -Infinity,
-            under: box('[data-slot="native-select-wrapper"]')?.bottom ?? Infinity,
+            helpers: box('[data-slot="attack-at"]')?.top ?? -Infinity,
+            under: box('[data-slot="attack-at"]')?.bottom ?? Infinity,
             answers: Math.min(...answers.map((one) => one.top)),
             foot: Math.max(...answers.map((one) => one.bottom)) - bar.getBoundingClientRect().bottom,
           }

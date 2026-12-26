@@ -214,6 +214,11 @@ export interface PromptLayoutProps {
    * table where the dock or a phone's bar is the home (`home.ts`, `detailPlace`).
    */
   choices?: ReactNode
+  /**
+   * A rule for later that may be set with the answer ("Always Yes"): under the answers in the Stack panel and the dock,
+   * in the stack sheet on a phone, whose bar has no line for it.
+   */
+  standing?: ReactNode
   /** The choices are short (a number, a few options): they stand beside the question in every home. */
   inline?: boolean
   /** A short reading between the question and the answers: a run's place, what a payment still owes; a compact prompt draws it as the line under its row (the combat total), or at the end of the last line of answers where Stops stands beside the sentence. */
@@ -394,6 +399,7 @@ export function PromptLayout({
   text,
   children,
   choices,
+  standing,
   inline = false,
   compact = false,
   meter,
@@ -491,7 +497,7 @@ export function PromptLayout({
         />
       ) : null}
       {/* A phone's bar has one line for the steps and what a payment is made of. */}
-      <StepChips>{meterBySteps ? meter : null}</StepChips>
+      <StepChips asked={typeof text === 'string' ? text : undefined}>{meterBySteps ? meter : null}</StepChips>
       <Sentence
         text={named && home !== null ? withoutAsker(text, asker.shown) : withoutAsker(text, '')}
         quiet={quiet && side !== null}
@@ -549,6 +555,16 @@ export function PromptLayout({
         <>
           {clock}
           {answers}
+          {home !== 'bar'
+            ? standing
+            : hasContent(standing) && side !== null && side.detail !== null
+              ? createPortal(
+                  <div data-slot="prompt-standing" className="min-w-0">
+                    {standing}
+                  </div>,
+                  side.detail,
+                )
+              : null}
         </>
       ) : (
         createPortal(

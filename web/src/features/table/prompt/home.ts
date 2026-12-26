@@ -69,12 +69,15 @@ export const WINDOW_FROM = 12
 /**
  * The cards of a choice that stand in a window of pictures: the ones the table does not draw (`away`); past
  * `WINDOW_FROM` none while the table shows every one at once (`inSight`), else all of them, so there is one place to look.
+ * A window that `covers` the boards (a phone's) holds all of the cards or none.
  */
 export function windowCards(
   ids: readonly ObjectId[],
   away: readonly ObjectId[],
   inSight: boolean,
+  covers = false,
 ): readonly ObjectId[] {
+  if (covers && away.length > 0) return ids
   if (ids.length <= WINDOW_FROM) return away
   return inSight ? [] : ids
 }

@@ -21,6 +21,7 @@ use mtg_engine::{AnnouncedStep, Announcing, Decision, DecisionKind, Engine};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::consequence;
 use crate::question;
 use crate::view::ObjectView;
 use crate::wording::target_spans;
@@ -106,12 +107,36 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<String>>", optional)]
     pub places: Vec<String>,
+    /// The two piles a yes or no chooses between, that of Yes first (Fact or Fiction); left out for any other question.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<PileView>>", optional)]
+    pub piles: Vec<PileView>,
     /// What the seat answered so far to the spell or ability it is announcing, in order, each with the `n` of
     /// `Answer::Back` that asks it again; left out while there is none and at any other decision. No other seat is
     /// told of a step.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<AnnouncedStep>>", optional)]
     pub steps: Vec<AnnouncedStep>,
+}
+
+/// One of two piles a yes or no chooses between.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PileView {
+    /// Its cards whose face the viewer sees.
+    pub cards: Vec<ObjectId>,
+    /// How many more lie in it face down.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[ts(as = "Option<usize>", optional)]
+    pub hidden: usize,
+}
+
+/// Whether nothing is counted.
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde passes a reference"
+)]
+fn is_zero(count: &usize) -> bool {
+    *count == 0
 }
 
 /// The object whose event triggered an ability.
@@ -281,6 +306,10 @@ impl AskingView {
         let Some(effects) = effects_from(at.rules.effects(), path) else {
             return;
         };
+        if let Some(unpaid) = consequence::unpaid(effects, own) {
+            self.no = Some(unpaid);
+            return;
+        }
         if let Some(uncast) = question::uncast(effects, own) {
             self.yes = Some("Cast it".to_owned());
             self.no = Some(uncast);
@@ -289,19 +318,38 @@ impl AskingView {
         let Some((question, taken, other)) = question::piles(effects, own) else {
             return;
         };
-        let pile = |name: &str| {
-            let cards = resolving
+        let cards = |name: &str| {
+            resolving
                 .bindings()
                 .get(name)
-                .map_or(&[][..], Vec::as_slice);
-            question::pile_words(cards.iter().map(|card| {
-                let object = card.object()?;
-                let name = ObjectView::of(state, viewer, object.id)?.name;
-                (!name.is_empty()).then_some(name)
-            }))
+                .map_or(&[][..], Vec::as_slice)
         };
-        self.yes = Some(pile(taken));
-        self.no = Some(pile(other));
+        let seen = |card: &Target| {
+            let id = card.object()?.id;
+            let name = ObjectView::of(state, viewer, id)?.name;
+            (!name.is_empty()).then_some((id, name))
+        };
+        let words = |name: &str| {
+            question::pile_words(
+                cards(name)
+                    .iter()
+                    .map(|card| seen(card).map(|(_, name)| name)),
+            )
+        };
+        self.yes = Some(words(taken));
+        self.no = Some(words(other));
+        self.piles = [taken, other]
+            .map(|name| {
+                let seen: Vec<ObjectId> = cards(name)
+                    .iter()
+                    .filter_map(|card| Some(seen(card)?.0))
+                    .collect();
+                PileView {
+                    hidden: cards(name).len() - seen.len(),
+                    cards: seen,
+                }
+            })
+            .to_vec();
         self.question = Some(question);
     }
 

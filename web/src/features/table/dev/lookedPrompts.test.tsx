@@ -65,7 +65,9 @@ describe.each(PROMPTS)('?prompt=%s', (prompt, name, count) => {
     if (name === 'ChooseReplacement') await user.keyboard('1')
     else
       await user.click(
-        must(screen.getAllByRole('button', { name: name === 'OrderCards' ? 'Confirm order' : 'Confirm' })[0]),
+        must(
+          screen.getAllByRole('button', { name: name === 'OrderCards' ? /^Confirm order/ : /^Confirm/ })[0],
+        ),
       )
     expect(document.querySelector('[data-decision]')).toBeNull()
     expect(game.session.store.getState().pending).toBeNull()

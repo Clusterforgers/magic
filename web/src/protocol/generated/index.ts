@@ -368,6 +368,7 @@ export type { PermanentView } from "./PermanentView";
 export type { Pick } from "./Pick";
 export type { PictureCard } from "./PictureCard";
 export type { PileGoalView } from "./PileGoalView";
+export type { PileView } from "./PileView";
 export type { PlanDoneBody } from "./PlanDoneBody";
 export type { PlanFeedbackBody } from "./PlanFeedbackBody";
 export type { PlannedFeedback } from "./PlannedFeedback";

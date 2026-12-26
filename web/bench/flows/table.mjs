@@ -19,6 +19,7 @@ import {
 import { ABILITIES } from './abilities.mjs'
 import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
 import { READING } from './reading.mjs'
+import { SIGHT } from './sight.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
 
 /** Two-Headed Giant: you and Cy against Bo and Di. */
@@ -1493,4 +1494,5 @@ export const TABLE = [
   ...ABILITIES,
   ...ASKS,
   ...READING,
+  ...SIGHT,
 ]

@@ -186,7 +186,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     const away = from.filter(
       (id) => !stacked.has(id) && (!drawn.has(id) || byId.get(id)?.zone !== 'Battlefield'),
     )
-    return home === 'bar' && away.length > 0 ? from : windowCards(from, away, inSight && away.length === 0)
+    return windowCards(from, away, inSight && away.length === 0, home === 'bar')
   }, [from, drawn, byId, home, onPress, badges, inSight])
 
   const first = useRef<HTMLButtonElement>(null)

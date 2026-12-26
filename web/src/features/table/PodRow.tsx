@@ -220,7 +220,8 @@ export function PodRow({
           title={`${more} more: show them all`}
           // A finger presses a box of 44 px around the sign, moved as every press area of its row is (`--hit-shift`).
           className={cn(
-            'absolute right-0 flex min-w-8 -translate-y-1/2 items-center rounded-lg pointer-coarse:min-w-11',
+            // The box itself is moved, so its press area moves no further.
+            'absolute right-0 flex min-w-8 -translate-y-1/2 items-center rounded-lg pointer-coarse:min-w-11 after:[--hit-shift:0px]',
             // Only the row of a two-line pod has the room for it: elsewhere the box is the sign's and the area reaches past it.
             slot === 'pod-figures' ? 'pointer-coarse:h-11' : 'pointer-coarse:h-8',
             lines > 1

@@ -127,6 +127,16 @@ describe('decision homes', () => {
   })
 
   it.each([
+    ['none off the table', 5, 0, 0],
+    ['one off the table', 5, 1, 5],
+    ['all off the table', 3, 3, 3],
+    ['many, none off the table', WINDOW_FROM + 1, 0, 0],
+  ])('holds all of the cards or none where the window covers the boards: %s', (_, count, away, shown) => {
+    const ids = Array.from({ length: count }, (_none, at) => at + 1)
+    expect(windowCards(ids, ids.slice(0, away), away === 0, true)).toHaveLength(shown)
+  })
+
+  it.each([
     ['ChooseTargets', false, true],
     ['ChooseCards', false, true],
     ['ChooseCards', true, false],

@@ -51,7 +51,7 @@ describe.each(CARDS.flatMap((prompt) => [prompt, `${prompt}-clock`]))('?prompt=%
     const user = userEvent.setup()
     expect(document.querySelector(`[data-decision="${name}"]`)).not.toBeNull()
     if (ordering) {
-      await user.click(must(screen.getAllByRole('button', { name: 'Confirm order' })[0]))
+      await user.click(must(screen.getAllByRole('button', { name: /^Confirm order/ })[0]))
     } else if (prompt.startsWith('cards-battlefield')) {
       // Permanents are pressed where they lie, and the press on the one wanted answers.
       const kind = must(game.session.store.getState().pending).decision.kind

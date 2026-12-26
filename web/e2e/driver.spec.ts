@@ -188,6 +188,19 @@ test.describe('driver helpers', () => {
     expect(await aimAt(page, [])).toBeNull()
   })
 
+  test('on a phone an attack aims with a press in the row of players', async ({ page }) => {
+    await page.setContent(`
+      <div data-decision="DeclareAttackers" data-decision-id="3">
+        <div role="radiogroup" aria-label="Attack at">
+          <button role="radio" aria-checked="true">Ada</button>
+          <button role="radio" aria-checked="false" onclick="this.setAttribute('aria-checked', 'true')">Cy</button>
+        </div>
+      </div>`)
+    expect(await aimAt(page, ['Bo', 'Cy', 'Ada'])).toBe('Cy')
+    await expect(page.getByRole('radio', { name: 'Cy' })).toHaveAttribute('aria-checked', 'true')
+    expect(await aimAt(page, ['Bo'])).toBeNull()
+  })
+
   test('an attack with one defender has no list to aim with', async ({ page }) => {
     await page.setContent(
       '<div data-decision="DeclareAttackers" data-decision-id="3"><button>Attack with all</button></div>',

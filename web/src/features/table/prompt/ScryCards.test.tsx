@@ -1,4 +1,4 @@
-/** Goal: a scry or surveil of 0 to 5 library cards is drawn as the cards looked at, numbered from the top, in a pile that stays and a pile that goes (the bottom or the graveyard), a click or the card's number moves a card between the piles, the preview and the sentence follow, Confirm sends the cards that go away in the order looked at as a ChooseCards answer exactly once, and a choice of hand cards in the same words stays a plain pick. */
+/** Goal: a scry or surveil of 0 to 5 library cards is drawn as the cards looked at, numbered from the top, in a pile that stays and a pile that goes (the bottom or the graveyard), a click or the card's number moves a card between the piles, Confirm says what it does and sends the cards that go away in the order looked at as a ChooseCards answer exactly once, and a choice of hand cards in the same words stays a plain pick. */
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Answer, ObjectId } from '@/protocol/generated'
@@ -44,9 +44,8 @@ function mount(from: ObjectId[], words = SCRY) {
       (b) => Number(b.getAttribute('data-candidate')),
     )
   const text = (): string => must(root.querySelector('[data-slot="prompt-text"]')).textContent ?? ''
-  const preview = (): string => must(root.querySelector('[data-slot="look-preview"]')).textContent ?? ''
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm' })
-  return { ...table, answer, card, pileOf, inPile, text, preview, confirm, root }
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^Confirm/ })
+  return { ...table, answer, card, pileOf, inPile, text, confirm, root }
 }
 
 describe('the piles at first', () => {
@@ -77,12 +76,12 @@ describe('the piles at first', () => {
     expect(pileOf(must(cards[0]))).toBe('look-away')
   })
 
-  it('previews the result and tells a screen reader the keys', () => {
+  it('says what Confirm does and tells a screen reader the keys', () => {
     const cards = library.slice(0, 3)
-    const { preview, text } = mount(cards)
-    expect(preview()).toBe(`On top: ${cards.map(nameOf).join(', ')}. On the bottom: none.`)
+    const { confirm, text } = mount(cards)
+    expect(confirm()).toHaveTextContent('Keep all 3 on top')
     expect(text()).toBe(
-      `${sourceName}: ${SCRY} Press 1 to 3 to move that card between the top and the other pile, the top card being 1.`,
+      `${sourceName}: Which cards go to the bottom? Press 1 to 3 to send that card to the other pile, the top card being 1.`,
     )
   })
 })
@@ -118,15 +117,12 @@ describe('moving cards', () => {
     expect(card(must(cards[1]))).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('previews and tells the result after a move', async () => {
+  it('tells the result after a move', async () => {
     const cards = library.slice(0, 4)
-    const { card, user, preview, text } = mount(cards)
+    const { card, user, confirm } = mount(cards)
     await user.click(card(must(cards[1])))
     await user.click(card(must(cards[3])))
-    expect(preview()).toBe(
-      `On top: ${nameOf(must(cards[0]))}, ${nameOf(must(cards[2]))}. On the bottom: ${nameOf(must(cards[1]))}, ${nameOf(must(cards[3]))}.`,
-    )
-    expect(text()).toContain(`${sourceName}: 2 cards stay on top, 2 go to the bottom.`)
+    expect(confirm()).toHaveTextContent('Put 2 on the bottom')
     expect(card(must(cards[1]))).toHaveAccessibleName(`${nameOf(must(cards[1]))}, on the bottom, card 2 of 4`)
   })
 })
@@ -163,11 +159,11 @@ describe('the keys', () => {
 describe('a surveil', () => {
   it('sends the cards for the graveyard from the graveyard pile', async () => {
     const cards = library.slice(0, 3)
-    const { card, user, confirm, answer, text, preview, root } = mount(cards, SURVEIL)
-    expect(text()).toContain(SURVEIL)
+    const { card, user, confirm, answer, text, root } = mount(cards, SURVEIL)
+    expect(text()).toContain('Which cards go to the graveyard?')
     await user.click(card(must(cards[2])))
-    expect(root.querySelector('[data-slot="look-away"]')).toHaveAccessibleName('In the graveyard: 1')
-    expect(preview()).toContain(`In the graveyard: ${nameOf(must(cards[2]))}.`)
+    expect(root.querySelector('[data-slot="look-away"]')).toHaveAccessibleName('Put in the graveyard: 1')
+    expect(confirm()).toHaveTextContent('Put 1 in the graveyard')
     await user.click(confirm())
     expect(answer.mock.calls[0]?.[0]).toEqual({ ChooseCards: [cards[2]] })
   })

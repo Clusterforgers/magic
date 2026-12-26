@@ -14,7 +14,6 @@ const looked = must(LOOKED_MOMENTS['scry'])(fixtureOf(2))
 const library = looked.view.objects
   .filter((o) => typeof o.zone === 'object' && 'Library' in o.zone)
   .map((o) => o.id)
-const nameOf = (id: ObjectId): string => must(looked.view.objects.find((o) => o.id === id)).name
 const source = must(creaturesOf(fixtureOf(2), 0)[0])
 
 function mount(cards: ObjectId[], text = TOP) {
@@ -34,16 +33,16 @@ function mount(cards: ObjectId[], text = TOP) {
     )
   const move = (id: ObjectId, way: 'up' | 'down' | 'first'): HTMLElement =>
     must(root.querySelector<HTMLElement>(`button[data-card="${id}"][data-move="${way}"]`))
-  const preview = (): string | null => root.querySelector('[data-slot="order-preview"]')?.textContent ?? null
-  const pile = (): string => must(root.querySelector('[data-slot="order-pile"]')).textContent ?? ''
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm order' })
-  return { ...table, answer, root, shown, move, preview, pile, confirm }
+  const pile = (): string =>
+    must(root.querySelector('[data-slot="order-tray"]')).getAttribute('aria-label') ?? ''
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^Confirm order/ })
+  return { ...table, answer, root, shown, move, pile, confirm }
 }
 
 describe('the strip', () => {
   it.each([
-    [TOP, 'top', 'Going on top of your library. Press a card to put it first.'],
-    [BOTTOM, 'bottom', 'Going on the bottom of your library. Press a card to put it first.'],
+    [TOP, 'top', 'Top of your library: 3'],
+    [BOTTOM, 'bottom', 'Bottom of your library: 3'],
   ])('for the words "%s" names the %s end of the library', (words, end, heading) => {
     const { pile, root } = mount(library.slice(0, 3), words)
     expect(pile()).toBe(heading)
@@ -57,19 +56,16 @@ describe('the strip', () => {
   })
 
   it.each([
-    [TOP, 'Top of your library: '],
-    [BOTTOM, 'Bottom of your library, top to bottom: '],
-  ])('previews the result for "%s" from the top down and follows a move', async (words, head) => {
+    [TOP, ['Drawn next', '2nd', '3rd']],
+    [BOTTOM, ['1st', '2nd', '3rd']],
+  ])('says the places for "%s" and follows a move', async (words, places) => {
     const [a, b, c] = library as [ObjectId, ObjectId, ObjectId]
-    const { preview, move, user } = mount([a, b, c], words)
-    expect(preview()).toBe(`${head}${[a, b, c].map(nameOf).join(', then ')}.`)
+    const { root, shown, move, user } = mount([a, b, c], words)
     await user.click(move(c, 'up'))
     await user.click(move(c, 'up'))
-    expect(preview()).toBe(`${head}${[c, a, b].map(nameOf).join(', then ')}.`)
-  })
-
-  it('has no preview for nothing to order', () => {
-    expect(mount([]).preview()).toBeNull()
+    expect(shown()).toEqual([c, a, b])
+    const captions = [...root.querySelectorAll('[data-slot="card-order"] li > span:first-child')]
+    expect(captions.map((one) => one.firstChild?.textContent)).toEqual(places)
   })
 })
 

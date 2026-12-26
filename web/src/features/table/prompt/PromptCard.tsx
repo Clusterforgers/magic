@@ -50,6 +50,8 @@ export interface PromptCardProps {
   size: PromptCardSize
   /** The card is in the choice. */
   chosen: boolean
+  /** Whether a card in the choice is ringed and ticked; false where the tray it lies in says it. */
+  marked?: boolean
   /** The choice is full and this card is not in it. */
   closed: boolean
   /** The one card of its list that Tab reaches. */
@@ -85,6 +87,7 @@ export function PromptCard({
   label,
   size,
   chosen,
+  marked = true,
   closed,
   tabbable,
   hotkey,
@@ -129,7 +132,7 @@ export function PromptCard({
       className={cn(
         'relative grid h-(--card-h) w-(--card-w) shrink-0 place-items-center rounded-md outline-offset-2 outline-primary focus-visible:outline-2',
         overlay ? OVERLAY_CARD_BOX : PROMPT_CARD_BOX[size],
-        chosen
+        chosen && marked
           ? HIGHLIGHT.selected
           : closed
             ? HIGHLIGHT.dimmed
@@ -188,7 +191,7 @@ export function PromptCard({
           {taken === 0 ? `×${count}` : `${taken} of ${count}`}
         </span>
       )}
-      {chosen ? <ChosenMark /> : null}
+      {chosen && marked ? <ChosenMark /> : null}
       {/* The minus stands where the key was. */}
       {hotkey === undefined || (onLess !== undefined && taken > 0) ? null : <CornerKey>{hotkey}</CornerKey>}
     </button>

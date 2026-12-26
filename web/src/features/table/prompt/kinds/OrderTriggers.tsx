@@ -9,7 +9,6 @@ import { ArtDisc, LeadChip } from '../detail/AskerChip'
 import { usePreviewHandlers, useReadKey } from '../../usePreviewHandlers'
 import { lightHandlers, publishBadges } from '../detail/boardBadges'
 import type { BoardBadge } from '../detail/boardBadges'
-import { Kicker } from '../detail/DecisionDetail'
 import {
   answerOf,
   defaultOrder,
@@ -339,7 +338,6 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       text={touch ? pressSentence(count, picks.length) : orderSentence(count, note)}
       choices={
         <>
-          <Kicker lead={`Order ${count} triggers`} rest={touch ? '1 resolves first' : 'top resolves first'} />
           {rows}
           {equal ? (
             <Button
@@ -372,7 +370,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
       </Button>
       <Button
         variant="outline"
-        className="h-10 px-4"
+        className="h-10 px-4 disabled:invisible"
         disabled={touch ? picks.length === 0 : isDefaultOrder(shown)}
         onClick={() => {
           setPicks([])

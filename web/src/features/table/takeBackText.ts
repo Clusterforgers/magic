@@ -18,6 +18,10 @@ export function takeBackAction(kind: TakeBackKind, name: string): string {
   return `${VERBS[kind]} ${name}`
 }
 
+/** The same on the dock's narrow button: the card alone, so that its name fits; the tooltip says the whole. */
+export const takeBackLabel = (kind: TakeBackKind, name: string): string =>
+  kind === 'Activation' ? 'ability' : name
+
 /** Why the seat's take-back was refused, as one sentence. */
 export const REFUSAL_WORDS: Record<TakeBackRefusal, string> = {
   Off: 'Take-backs are off in this game.',

@@ -34,7 +34,10 @@ describe('the homes', () => {
       /position:\s*sticky;[\s\S]*flex-wrap:\s*wrap-reverse/,
     )
     expect(
-      blockAfter(home, "&[data-home='panel'] > [data-slot='prompt-actions'] > button:first-child {"),
+      blockAfter(
+        home,
+        "&[data-home='panel'] > [data-slot='prompt-actions'] > button:is(:first-child, [data-answer]) {",
+      ),
     ).toMatch(/flex-grow:\s*1/)
   })
 })

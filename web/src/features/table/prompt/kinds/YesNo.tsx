@@ -16,6 +16,7 @@ import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { AlwaysAnswer, useOwnAbility } from './AlwaysAnswer'
 import { NumberField } from './ChooseNumber'
 import { EachCard } from './EachCard'
+import { PileChoice } from './PileChoice'
 
 /** Up to so many characters an answer stands on a button; the longer of two makes both lines. */
 const BUTTON_WORDS = 24
@@ -27,7 +28,7 @@ const BUTTON_WORDS = 24
  * question the engine marks as a commander's return is the return choice (`CommanderReturn`); any other question
  * about a commander (its own "you may") is a plain one. A question of the seat's own ability on top of the stack also
  * offers "Always Yes" and "Always No": the server keeps the rule for the rest of the game and answers it from then on.
- * The same question about each of several cards is one prompt (`EachCard`). Where No does something of its own (the other
+ * One of two piles is taken by a press on the pile (`PileChoice`). The same question about each of several cards is one prompt (`EachCard`). Where No does something of its own (the other
  * of two piles, under instead of on top), it says so, a yes that leads to a number is asked with it (`PayHowMuch`), and answers too long for a button are lines.
  */
 export const YesNoPrompt: PromptComponent<'YesNo'> = ({ options }) => {
@@ -131,6 +132,10 @@ function PlainYesNo({
   usePromptKeys(onlyNo ? { n: say(false) } : { y: say(true), n: say(false) })
 
   const sentence = yesNoSentence(askerWords(name), question)
+  const [first, second] = asking?.piles ?? []
+  if (first !== undefined && second !== undefined) {
+    return <PileChoice text={sentence} piles={[first, second]} onPick={send} />
+  }
   if (asking?.no !== undefined && Math.max(yes.length, refuse.length) > BUTTON_WORDS) {
     const lines = [
       { label: yes, accepted: true, key: 'Y', answer: 'yes' },
@@ -183,7 +188,7 @@ function PlainYesNo({
         </>
       }
       meter={run === undefined ? undefined : <RunDots index={run.index} count={run.entries.length} />}
-      choices={
+      standing={
         ability === null ? undefined : <AlwaysAnswer ability={ability} noYes={onlyNo} onAlways={send} />
       }
     >
