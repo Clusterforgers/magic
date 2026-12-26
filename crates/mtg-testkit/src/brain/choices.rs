@@ -5,8 +5,8 @@ use mtg_cards::effect::Effect;
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, ModeChoice, ModeOptions, NumberChoice,
-    NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
+    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, CostsOptions, ModeChoice, ModeOptions,
+    NumberChoice, NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
 };
 use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PayChoice};
 use mtg_engine::object::GameObject;
@@ -750,6 +750,18 @@ fn numbers(options: &NumberOptions) -> Vec<Answer> {
     numbers.into_iter().map(answer).collect()
 }
 
+/// The sets of extra costs a brain weighs: as few as can be, each of the first four alone, and those four together.
+fn cost_sets(options: &CostsOptions) -> Vec<Answer> {
+    let costs: Vec<usize> = options.optional.iter().take(4).map(|c| c.index).collect();
+    let mut answers = vec![Answer::ChooseCosts(options.least())];
+    let alone = |cost: &usize| Answer::ChooseCosts(CostsChoice::Costs(vec![*cost]));
+    answers.extend(costs.iter().map(alone));
+    if costs.len() > 1 {
+        answers.push(Answer::ChooseCosts(CostsChoice::Costs(costs)));
+    }
+    answers
+}
+
 /// A few candidate answers to a choice that a search can tell apart: the quick answer, then each simple alternative.
 fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> Vec<Answer> {
     // Where an Aura goes is known from what it does.
@@ -760,17 +772,7 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
     if let DecisionKind::ChooseCosts(options) = &decision.kind
         && follows(Rule::CostsLast)
     {
-        let costs: Vec<usize> = options.optional.iter().take(4).map(|c| c.index).collect();
-        let mut answers = vec![Answer::ChooseCosts(options.least())];
-        answers.extend(
-            costs
-                .iter()
-                .map(|cost| Answer::ChooseCosts(CostsChoice::Costs(vec![*cost]))),
-        );
-        if costs.len() > 1 {
-            answers.push(Answer::ChooseCosts(CostsChoice::Costs(costs)));
-        }
-        return answers;
+        return cost_sets(options);
     }
     let mut answers = vec![quick_choice(engine, decision, random)];
     match &decision.kind {
