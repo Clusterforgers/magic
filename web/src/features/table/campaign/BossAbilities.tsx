@@ -129,8 +129,9 @@ function useWrapped(ref: RefObject<HTMLElement | null>, count: number): number {
     if (box === null) return
     const measure = (): void => {
       const items = Array.from(box.children) as HTMLElement[]
-      const top = items[0]?.offsetTop ?? 0
-      setWrapped(items.filter((item) => item.offsetTop > top).length)
+      // Chips of a line are centred in it, so a lower one of the first line starts under the top of a higher one.
+      const foot = (items[0]?.offsetTop ?? 0) + (items[0]?.offsetHeight ?? 0)
+      setWrapped(items.filter((item) => item.offsetTop >= foot && item.offsetTop > 0).length)
     }
     measure()
     if (typeof ResizeObserver !== 'function') return

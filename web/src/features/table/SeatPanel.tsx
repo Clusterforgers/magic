@@ -541,7 +541,7 @@ export const SeatPanel = memo(function SeatPanel({
           <PodRow slot="pod-figures" owner={owner} className={folded ? 'hidden' : POD_LINE_H}>
             {/* The lands lead the row: their chip and the mana the seat can make stay in view however many figures follow. */}
             {lands}
-            <SeatMana seat={seat} first={flags.you} bare={flags.you && floats} />
+            <SeatMana seat={seat} bare={flags.you && floats} />
             {timers}
             <div role="group" aria-label={`${owner}'s zones`} className="contents">
               {library}
@@ -569,7 +569,7 @@ export const SeatPanel = memo(function SeatPanel({
             </PodRow>
             <PodRow slot="pod-mana" owner={owner} className={POD_LINE_H}>
               {lands}
-              <SeatMana seat={seat} first={flags.you} />
+              <SeatMana seat={seat} />
               {pool}
               {rest}
               {badged ? timers : null}
@@ -648,7 +648,7 @@ export const SeatPanel = memo(function SeatPanel({
   const sources = (
     <SeatMana
       seat={seat}
-      first={flags.you}
+
       bare={plan.manaLines === 1 && (threats.length > 0 || floats)}
       zero={plan.manaLines === 2}
     />

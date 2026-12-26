@@ -44,7 +44,6 @@ export function SeatMana({
   bare = false,
   plain = false,
   zero = false,
-  first = false,
 }: {
   seat: PlayerId
   className?: string
@@ -52,8 +51,6 @@ export function SeatMana({
   bare?: boolean | 'narrow'
   plain?: boolean
   zero?: boolean
-  /** The seat's own number, which its player plans by, gives way after every mark. */
-  first?: boolean
 }) {
   const now = usePlay((state) => state.view?.players.find((player) => player.seat === seat)?.mana_now)
   if (now === undefined)
@@ -89,8 +86,6 @@ export function SeatMana({
   const marks = {
     'data-slot': 'mana-sources',
     'data-terse': '',
-    // On the one line of another seat's low pod what binds the seat comes before what it could pay.
-    'data-give': first ? '0' : '1',
   }
   if (plain)
     return (
