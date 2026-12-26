@@ -115,6 +115,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us35) A permanent that came, grew or changed hands since your last turn wears a quiet mark until your first play (`sinceTurn.ts`, `Card.tsx`)
 - [ ] (us36) The large picture of a card just pressed on your own board leaves the opponents' boards in sight (`previewClear.ts`)
 - [ ] (us37) The asking card of a trigger whose source has died keeps its name and picture (`prompt/detail/AskerChip.tsx`)
+- [ ] (us38) A dock that grows by one row while an attacker is chosen leaves the size of the cards beside it (`Battlefield.tsx`, `notchMoved`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
