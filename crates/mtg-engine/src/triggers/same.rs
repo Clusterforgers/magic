@@ -6,8 +6,6 @@
 //! did (other words, a target that is gone, a cost that cannot be paid) is asked anew. A group is read from the stack
 //! and the queue of triggers alone, which every player sees.
 
-use std::sync::Arc;
-
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Effect, branches};
@@ -268,7 +266,7 @@ fn equal_waiting(state: &GameState, one: &PendingTrigger, other: &PendingTrigger
         && b.delayed.is_none()
         && name.is_some()
         && name == open_name(state, b.source.id)
-        && (Arc::ptr_eq(&one.rules, &other.rules) || one.rules == other.rules)
+        && same_rules(one.rules(), other.rules())
 }
 
 /// Whether two objects on the stack are triggers of one player from equal cards with the same rules.
@@ -285,7 +283,12 @@ fn equal_on_stack(state: &GameState, one: &GameObject, other: &GameObject) -> bo
         && one.choices().modes == other.choices().modes
         && name.is_some()
         && name == open_name(state, b.source.id)
-        && (Arc::ptr_eq(&a.rules, &b.rules) || a.rules == b.rules)
+        && same_rules(a.rules(), b.rules())
+}
+
+/// Whether two abilities are one: the same place in memory, as triggers of one card mostly are, or equal word for word.
+fn same_rules(one: &Ability, other: &Ability) -> bool {
+    std::ptr::eq(one, other) || one == other
 }
 
 /// Whether a yes to one of the trigger's questions is paid with something else than mana: life, a sacrifice, a card. One

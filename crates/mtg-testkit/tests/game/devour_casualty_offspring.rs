@@ -224,7 +224,10 @@ fn cast_join_the_maestros(
     let mut driver = Driver::from_scenario(table(seats, &["Join the Maestros"], permanents))?;
     driver.begin_cast("Join the Maestros")?;
     match pays {
-        None => decline_barred(&mut driver, "Casualty 2")?,
+        None => decline_barred(
+            &mut driver,
+            "Casualty Sacrifice a creature with power 2 or greater",
+        )?,
         Some(paid) => {
             let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
                 panic!("casualty is asked: {}", driver.decision()?.kind.name());
