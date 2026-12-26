@@ -86,7 +86,7 @@ use crate::triggers::{PendingTrigger, Triggered};
 use crate::ways::Way;
 use anchor::Anchor;
 
-pub(crate) use modifiers::{c11a_reduced, cheapest, floored};
+pub(crate) use modifiers::{c11a_reduced, cheapest, floored, possible_specs};
 pub(crate) use optional::{
     Optional, kicked, kicked_with, optional_costs_of, payments, printed_names, r117_paid_with,
 };

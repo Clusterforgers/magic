@@ -32,17 +32,27 @@
                 "Draw": {
                   "count": {
                     "Sum": [
-                      { "CountOf": { "of": { "Bound": "d1" }, "filter": [{ "Type": "Land" }] } },
                       {
                         "CountOf": {
-                          "of": { "Bound": "s1" },
+                          "of": { "Arrived": { "of": { "Bound": "d1" }, "zone": "Graveyard" } },
+                          "filter": [{ "Type": "Land" }]
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "of": { "Arrived": { "of": { "Bound": "s1" }, "zone": "Graveyard" } },
                           "filter": [{ "Type": "Land" }, { "Not": "Token" }]
                         }
                       },
-                      { "CountOf": { "of": { "Bound": "d2" }, "filter": [{ "Type": "Land" }] } },
                       {
                         "CountOf": {
-                          "of": { "Bound": "s2" },
+                          "of": { "Arrived": { "of": { "Bound": "d2" }, "zone": "Graveyard" } },
+                          "filter": [{ "Type": "Land" }]
+                        }
+                      },
+                      {
+                        "CountOf": {
+                          "of": { "Arrived": { "of": { "Bound": "s2" }, "zone": "Graveyard" } },
                           "filter": [{ "Type": "Land" }, { "Not": "Token" }]
                         }
                       }

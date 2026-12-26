@@ -67,7 +67,8 @@
                                             "to": {
                                               "R6502BattlefieldAs": {
                                                 "becomes": [],
-                                                "r110_counters": [["+1/+1", { "Bound": "voyages" }]]
+                                                "r110_counters": [["+1/+1", { "Bound": "voyages" }]],
+                                                "under": "You"
                                               }
                                             }
                                           }

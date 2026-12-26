@@ -193,7 +193,7 @@ fn hold_to(card: &str, most_writes: usize, most_wordings: usize) {
 #[rstest]
 #[case::archghoul_of_thraben(corpus_card!("archghoul_of_thraben"), 200, 1_000)]
 #[case::arcane_proxy(corpus_card!("arcane_proxy"), 400, 1_000)]
-#[case::cosmic_rebirth(draft!("cosmic_rebirth"), 90, 1_000)]
+#[case::cosmic_rebirth(corpus_card!("cosmic_rebirth"), 90, 1_000)]
 #[case::counterbalance(corpus_card!("counterbalance"), 50, 1_000)]
 #[case::deicide(corpus_card!("deicide"), 175, 1_000)]
 #[case::doom_foretold(corpus_card!("doom_foretold"), 15, 1_400)]

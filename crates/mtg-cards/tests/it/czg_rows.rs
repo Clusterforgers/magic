@@ -202,7 +202,7 @@ fn rows(table: &str) -> Vec<(usize, Vec<String>)> {
         if !line.starts_with(' ') {
             rows.push((at + 1, Vec::new()));
         } else if let Some((_, ways)) = rows.last_mut()
-            && !line.trim().starts_with(['@', '='])
+            && !line.trim().starts_with(['@', '=', '?'])
         {
             ways.extend(choices(line.trim()));
         }

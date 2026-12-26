@@ -1,0 +1,822 @@
+=== a token copy: nezahal
+players 2
+bf 0 Nezahal, Primal Tide; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Shock*3
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Nezahal, Primal Tide
+settle
+cards Nezahal, Primal Tide@0
+count 0 Nezahal, Primal Tide 1
+act Nezahal, Primal Tide
+until 2.Main1
+count 0 Nezahal, Primal Tide 1
+
+=== a token copy: flicker at once
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Cloudshift
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Cloudshift > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size exile 0
+
+=== a token copy: flicker two
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Ghostly Flicker
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Ghostly Flicker > Craw Wurm; Craw Wurm
+settle
+count 0 Craw Wurm 1
+size exile 0
+
+=== a token copy: flickerwisp
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Flickerwisp
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Flickerwisp
+settle
+target Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size exile 0
+until 2.Main1
+count 0 Craw Wurm 1
+
+=== a token copy: semesters end
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Semester's End
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Semester's End > Craw Wurm; Craw Wurm
+settle
+count 0 Craw Wurm 0
+size exile 1
+until 2.Main1
+count 0 Craw Wurm 1
+pt Craw Wurm 7/5
+
+=== a token copy: banishing light
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Oblivion Ring; Disenchant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Oblivion Ring
+settle
+target Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size exile 0
+cast Disenchant > Oblivion Ring
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: feign death
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Feign Death; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Feign Death > Craw Wurm~2
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size gy 0 3
+
+=== a token copy: undying
+players 2
+bf 0 Young Wolf; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Young Wolf
+settle
+cast Murder > Young Wolf~2
+settle
+count 0 Young Wolf 1
+pt Young Wolf 1/1
+
+=== a token copy: persist
+players 2
+bf 0 Kitchen Finks; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Kitchen Finks
+settle
+cast Murder > Kitchen Finks~2
+settle
+count 0 Kitchen Finks 1
+pt Kitchen Finks 3/2
+
+=== a token copy: luminous broodmoth
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8; Luminous Broodmoth
+hand 0 Cackling Counterpart; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: nine lives
+players 2
+bf 0 Nine-Lives Familiar; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Nine-Lives Familiar
+settle
+count 0 Nine-Lives Familiar 2
+cast Murder > Nine-Lives Familiar~2
+settle
+until 2.Main1
+count 0 Nine-Lives Familiar 1
+
+=== a token copy: god-eternal
+players 2
+bf 0 God-Eternal Oketra; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > God-Eternal Oketra
+settle
+cards God-Eternal Oketra@0
+count 0 God-Eternal Oketra 1
+
+=== a token copy: chaos warp
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Chaos Warp
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Chaos Warp > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+count 0 Forest 7
+size lib 0 8
+
+=== a token copy: hand
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Unsummon
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Unsummon > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size hand 0 0
+
+=== a token copy: beneath the top
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Unexpectedly Absent
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Unexpectedly Absent
+num 1
+target Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size lib 0 9
+
+=== a token copy: saffi
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8; Saffi Eriksdotter
+hand 0 Cackling Counterpart; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+act Saffi Eriksdotter > Craw Wurm~2
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: thassa
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8; Thassa, Deep-Dwelling
+hand 0 Cackling Counterpart
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+until 1.End
+target Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size exile 0
+
+=== a token copy: displacer
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8; Eldrazi Displacer; Wastes
+hand 0 Cackling Counterpart
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+act Eldrazi Displacer > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size exile 0
+
+=== a token copy: kaya ghostform
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Kaya's Ghostform; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Kaya's Ghostform > Craw Wurm~2
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: gift of immortality
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Gift of Immortality; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Gift of Immortality > Craw Wurm~2
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+until 2.Main1
+count 0 Gift of Immortality 0
+
+=== a token copy: swords to plowshares
+players 2
+bf 0 Craw Wurm; Island*12; Forest*6; Plains*8; Swamp*8; Mountain*8
+hand 0 Cackling Counterpart; Path to Exile
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cackling Counterpart > Craw Wurm
+settle
+cast Path to Exile > Craw Wurm~2
+settle
+y
+cards Forest
+settle
+count 0 Craw Wurm 1
+size exile 0
+
+=== a token copy: elesh saga
+players 2
+bf 0 Elesh Norn // The Argent Etchings; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Memnite*4
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Elesh Norn
+settle
+n
+settle
+act Elesh Norn~2
+cards Memnite;Memnite;Memnite
+settle
+count 0 Elesh Norn 1
+count 0 The Argent Etchings 0
+size exile 0
+
+=== a token copy: kytheon attack
+players 2
+bf 0 Kytheon, Hero of Akros // Gideon, Battle-Forged; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Memnite;Grizzly Bears
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Kytheon, Hero of Akros
+settle
+n
+settle
+until 3.Att
+attack Kytheon, Hero of Akros~2>1; Grizzly Bears>1; Memnite>1
+until 3.Main2
+count 0 Kytheon, Hero of Akros 1
+count 0 Gideon, Battle-Forged 0
+size exile 0
+
+=== a token copy: fiend hunter holds a token
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Fiend Hunter;Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Fiend Hunter
+settle
+target Craw Wurm~2
+settle
+y
+settle
+count 0 Craw Wurm 1
+cast Murder > Fiend Hunter
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: norin
+players 2
+bf 0 Norin the Wary; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Norin the Wary
+settle
+n
+settle
+until 2.Main1
+count 0 Norin the Wary 1
+
+=== a token copy: cosima
+players 2
+bf 0 Cosima, God of the Voyage // The Omenkeel; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Cosima, God of the Voyage
+settle
+n
+settle
+until 3.Upkeep
+order
+settle
+y
+settle
+y
+settle
+count 0 Cosima, God of the Voyage 0
+size exile 1
+until 3.Main1
+land Forest
+settle
+
+=== a token copy: golden guardian
+players 2
+bf 0 Golden Guardian // Gold-Forge Garrison; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Golden Guardian
+settle
+n
+settle
+act Golden Guardian~2 > Golden Guardian~1
+settle
+count 0 Golden Guardian 0
+count 0 Gold-Forge Garrison 0
+
+=== a token copy: enduring vitality
+players 2
+bf 0 Enduring Vitality; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Enduring Vitality
+settle
+n
+settle
+cast Murder > Enduring Vitality~2
+settle
+count 0 Enduring Vitality 1
+
+=== a token copy: scroll thief: nim deathmantle
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Nim Deathmantle
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+act Nim Deathmantle > Craw Wurm~2
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: athreos shroud veiled
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Athreos, Shroud-Veiled
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+until 1.End
+target Craw Wurm~2
+settle
+cast Murder > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: meathook
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Meathook Massacre II
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Murder > Craw Wurm~2
+settle
+y
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: stolen token dies
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+bf 1 It That Betrays
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Murder > Craw Wurm~2
+settle
+count 1 Craw Wurm 0
+
+=== a token copy: valkyries call
+players 2
+bf 0 Serra Angel; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Valkyrie's Call
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Serra Angel
+settle
+n
+settle
+cast Murder > Serra Angel~2
+settle
+count 0 Serra Angel 1
+
+=== a token copy: saw in half
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Saw in Half
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Saw in Half > Craw Wurm~2
+settle
+count 0 Craw Wurm 3
+
+=== a token copy: squee own
+players 2
+bf 0 Whip of Erebos; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+gy 0 Craw Wurm
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Whip of Erebos
+settle
+n
+settle
+act Whip of Erebos~2 > Craw Wurm
+settle
+count 0 Craw Wurm 1
+
+=== a copy of a spell: rebound
+players 2
+bf 0 Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+bf 1 Craw Wurm; Memnite; Forest*4
+hand 0 Reverberate; Staggershock
+gy 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Staggershock > p1
+cast Reverberate > stack:Staggershock
+resolve
+n
+settle
+life 1 16
+size exile 1
+until 3.Upkeep
+settle
+
+=== a copy of a spell: shuffle in
+players 2
+bf 0 Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+bf 1 Craw Wurm; Memnite; Forest*4
+hand 0 Reverberate; Beacon of Immortality
+gy 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Beacon of Immortality > p0
+cast Reverberate > stack:Beacon of Immortality
+resolve
+n
+settle
+life 0 80
+size lib 0 10
+
+=== a copy of a spell: zenith
+players 2
+bf 0 Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+bf 1 Craw Wurm; Memnite; Forest*4
+hand 0 Reverberate; Green Sun's Zenith
+gy 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Green Sun's Zenith
+num 1
+cast Reverberate > stack:Green Sun's Zenith
+settle
+size lib 0 10
+size gy 0 2
+
+=== a copy of a spell: self exile
+players 2
+bf 0 Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+bf 1 Craw Wurm; Memnite; Forest*4
+hand 0 Reverberate; Mnemonic Betrayal
+gy 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Mnemonic Betrayal
+cast Reverberate > stack:Mnemonic Betrayal
+settle
+size exile 1
+
+=== a copy of a spell: suspends itself
+players 2
+bf 0 Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+bf 1 Craw Wurm; Memnite; Forest*4
+hand 0 Reverberate; Rousing Refrain
+gy 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Rousing Refrain > p1
+cast Reverberate > stack:Rousing Refrain
+settle
+size exile 1
+count 0 Rousing Refrain 0
+
+=== a token copy: flicker with counters: transmogrant
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Planar Incision
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Planar Incision > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+size exile 0
+
+=== a token copy: angel of serenity
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Angel of Serenity;Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Angel of Serenity
+settle
+target Craw Wurm;Craw Wurm
+settle
+y
+settle
+size exile 1
+cast Murder > Angel of Serenity
+settle
+size hand 0 1
+count 0 Craw Wurm 0
+
+=== a token copy: lagrella
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Lagrella, the Magpie;Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Lagrella, the Magpie
+settle
+target Craw Wurm~2
+settle
+size exile 0
+count 0 Craw Wurm 1
+cast Murder > Lagrella, the Magpie
+settle
+count 0 Craw Wurm 1
+
+=== a token copy: yorion
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Yorion, Sky Nomad
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Yorion, Sky Nomad
+settle
+cards Craw Wurm~2; Craw Wurm~1
+settle
+size exile 1
+until 2.Main1
+count 0 Craw Wurm 1
+
+=== a token copy: champion
+players 2
+bf 0 Mistbind Clique; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Spellstutter Sprite
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Mistbind Clique
+settle
+n
+settle
+cards Spellstutter Sprite
+settle
+target p1
+settle
+cast Murder > Mistbind Clique~2
+settle
+count 0 Spellstutter Sprite 1
+count 0 Mistbind Clique 1
+
+=== a token copy: banishing with return to hand: oathkeeper
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Undying Malice; Swords to Plowshares
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Undying Malice > Craw Wurm~2
+settle
+cast Swords to Plowshares > Craw Wurm~2
+settle
+count 0 Craw Wurm 1
+life 0 26
+
+=== a token copy: time counters
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Unsubstantiate
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Unsubstantiate
+target Craw Wurm~2
+settle
+size hand 0 0
+count 0 Craw Wurm 1
+
+=== a token copy: condemn
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Submerge
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+cast Submerge
+target Craw Wurm~2
+settle
+size lib 0 9
+
+=== a token copy: ojer
+players 2
+bf 0 Ojer Taq, Deepest Foundation // Temple of Civilization; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box
+hand 0 Replication Technique; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Ojer Taq, Deepest Foundation
+settle
+n
+settle
+cast Murder > Ojer Taq, Deepest Foundation~2
+settle
+count 0 Ojer Taq, Deepest Foundation 3
+count 0 Temple of Civilization 0
+
+=== a token copy: identity thief
+players 2
+bf 0 Craw Wurm; Island*14; Forest*8; Plains*8; Swamp*8; Mountain*8; Mirror Box; Identity Thief
+hand 0 Replication Technique
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Replication Technique > Craw Wurm
+settle
+n
+settle
+until 3.Att
+attack Identity Thief>1
+settle
+count 0 Craw Wurm 2

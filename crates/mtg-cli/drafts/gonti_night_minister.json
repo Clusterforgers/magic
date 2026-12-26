@@ -9,8 +9,14 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "SpellCast": { "what": [{ "Not": { "OwnedBy": { "ControllerOf": "Triggering" } } }] }
+            "when": { "SpellCast": {} },
+            "if": {
+              "AtTrigger": {
+                "Matches": {
+                  "subject": "Triggering",
+                  "selector": [{ "Not": { "OwnedBy": "TriggeringPlayer" } }]
+                }
+              }
             },
             "effects": [
               { "CreateToken": { "who": "TriggeringPlayer", "token": { "Named": "treasure" } } }

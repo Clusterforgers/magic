@@ -21,6 +21,7 @@
                   "as": "moved"
                 }
               },
+              { "Remember": { "what": { "Bound": "moved" }, "slot": "returned" } },
               {
                 "Continuous": {
                   "affected": "This",
@@ -28,7 +29,10 @@
                     { "AddSubtype": "Aura" },
                     {
                       "AddKeyword": {
-                        "Enchant": [{ "Type": "Creature" }, { "Is": { "Bound": "moved" } }]
+                        "Enchant": [
+                          { "Type": "Creature" },
+                          { "Is": { "Remembered": { "on": "This", "slot": "returned" } } }
+                        ]
                       }
                     }
                   ],

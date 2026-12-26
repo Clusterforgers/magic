@@ -16,7 +16,7 @@ fn names(custom: &Value, key: &str) -> Vec<String> {
 }
 
 /// Whether an ability gives its card the size, which the print then leaves out before the colors.
-fn sizes(ability: &Value) -> bool {
+pub(super) fn sizes(ability: &Value) -> bool {
     let given = &ability["Static"];
     given["defining"] == true
         && (given["mods"].as_array())

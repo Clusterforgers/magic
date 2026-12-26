@@ -4943,7 +4943,8 @@ impl<'a> Scope<'a> {
     }
 
     /// Whether `seen` is a spell cast from a zone of this kind: a spell being announced still lies there, one on the
-    /// stack remembers a hand, a graveyard or exile.
+    /// stack remembers a hand, a graveyard or exile. A hand is the caster's own ("a spell from anywhere other than your
+    /// hand"); `Pred::WasCast` without a caster takes any.
     fn cast_from(&self, seen: &Seen<'_>, kind: ZoneKind) -> bool {
         let Some(spell) = seen
             .card
@@ -4951,8 +4952,9 @@ impl<'a> Scope<'a> {
         else {
             return false;
         };
-        if self.casting.is_some_and(|(cast, _)| cast == spell.id()) {
-            return zone_kind(spell.zone()) == kind;
+        if let Some((_, caster)) = self.casting.filter(|(cast, _)| *cast == spell.id()) {
+            return zone_kind(spell.zone()) == kind
+                && (kind != ZoneKind::Hand || spell.zone() == Zone::Hand(caster));
         }
         match kind {
             ZoneKind::Hand => spell.cast_from_hand(),
@@ -5066,14 +5068,40 @@ impl<'a> Scope<'a> {
     }
 
     /// A condition on the spell as it is announced: one judged as the announcement ends (`announce/r401_flash.rs`) holds
-    /// before then, so the cast may begin; "it targets" reads the targets announced.
+    /// before then, so the cast may begin, unless the spell can target nothing of what it must; "it targets" reads the
+    /// targets announced.
     fn r401_on_cast(&self, condition: &Condition) -> Result<bool, ResolveError> {
+        if let Condition::R401OnCast(inner) = condition
+            && let Condition::R401Targets(what) = &**inner
+        {
+            return self.may_target(what);
+        }
         let Condition::R401Targets(what) = condition else {
             return Ok(true);
         };
         for target in self.choices.targeted_objects() {
             if self.selects(what, target)? {
                 return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether the card this is about, not yet cast, may target something `what` selects; so may a spell the rule of a
+    /// permanent is about, which is not known here.
+    fn may_target(&self, what: &Selector) -> Result<bool, ResolveError> {
+        let card = self.source.id;
+        let object = self.state.object(card);
+        if object.is_none_or(|object| object.zone() == Zone::Battlefield) {
+            return Ok(true);
+        }
+        for spec in crate::announce::possible_specs(self.state, card) {
+            for target in crate::choose::legal_targets(self.state, &spec, card, self.controller) {
+                if let Some(object) = target.object()
+                    && self.selects(what, object)?
+                {
+                    return Ok(true);
+                }
             }
         }
         Ok(false)
