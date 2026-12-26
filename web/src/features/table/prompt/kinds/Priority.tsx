@@ -18,7 +18,7 @@ import { spiritEmblem } from '../../campaign/haunt'
 import { PromptLayout } from '../PromptLayout'
 import { usePrompt } from '../PromptContext'
 import { priorityMarks, priorityNotes } from '../priorityMarks'
-import { manaByPermanent, priorityLead, priorityText, topOfStack } from '../priorityText'
+import { manaByPermanent, momentLead, priorityLead, priorityText, topOfStack } from '../priorityText'
 import type { PromptComponent } from '../types'
 import { useDecisionHome } from '../useDecisionHome'
 
@@ -128,6 +128,7 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
     answer({ Priority: play.action })
   }
 
+  const moment = momentLead(view, objectsById, decision.player, name)
   const { home } = useDecisionHome()
   const manaChoice = choosing !== undefined && choices !== undefined && choices.length > 1
   // A phone's bar has one line of answers: the colors stand there for as long as they are asked.
@@ -137,9 +138,9 @@ export const PriorityPrompt: PromptComponent<'Priority'> = ({ options }) => {
   ) : null
   const sentence = inBar
     ? `Tap ${objectsById[choosing]?.name ?? 'the permanent'} for`
-    : priorityText(options, top, decision.player, name, byHand)
+    : priorityText(options, top, decision.player, name, byHand, moment)
   // The spell answered leads the sentence as a part of its own: a sentence of one line leaves it out (`promptBand.css`).
-  const lead = byHand === null && !inBar ? priorityLead(top, decision.player, name) : ''
+  const lead = byHand === null && !inBar ? priorityLead(top, decision.player, name, moment) : ''
   return (
     <PromptLayout
       text={

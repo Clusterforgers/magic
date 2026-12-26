@@ -113,6 +113,13 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us34a) Another seat's declared attackers do not stop a seat whose only answer is a draw that waits: 34 of 235 such stops in seeded four-seat games (`windows::verdict`, `draw_answers.rs`)
 - [ ] (us40) Two extra costs that can each be paid but not together say so while both are chosen; the cast is refused and rewound (`costsText.ts`, `refusal`)
 - [ ] (us35a) On a phone the tile of an opponent and the "+N" of a full row say that a permanent new since your last turn is behind them (`sinceTurn.ts`)
+- [ ] (us41) The log says what was counted of a trigger's object in plain words, "toughness of Regisaur Alpha is 4" instead of "of the triggering object" (`Ref::Triggering` in `read/phrase.rs`)
+- [ ] (us42) A trigger that "may" have its source do something reads "you may have Goblin Arsonist deal 1 damage", not "you may Goblin Arsonist deals" (the asking card's text)
+- [ ] (us43) The end of the game and a player's fall say by whom and by what ("Cy's attack for 24"), not only "ran out of life"
+- [ ] (us44) On a phone the bar's one-line sentence says at what moment of another's turn you are asked, which it leaves out now (`prompt-lead`, `promptBand.css`)
+- [ ] (us45) The question whether a commander goes to the command zone says what killed or exiled it
+- [ ] (us46) The log says the option chosen or voted for in its words, not "option 2" (`describeChoice`)
+- [ ] (us47) An activated ability's "goes on the stack" repeats the line of its activation (`logFold.ts`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more

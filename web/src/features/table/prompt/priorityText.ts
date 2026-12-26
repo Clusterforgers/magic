@@ -1,6 +1,14 @@
 /** The Priority prompt in plain words. */
+import { sharesTurn } from '@/lib/teams'
 import type { PlayState } from '@/play/store'
-import type { ManaOption, ObjectId, PlayerId, PriorityOptions } from '@/protocol/generated'
+import type {
+  ManaOption,
+  ObjectId,
+  ObjectView,
+  PlayerId,
+  PriorityOptions,
+  StateView,
+} from '@/protocol/generated'
 
 type Names = (seat: PlayerId) => string
 
@@ -27,16 +35,58 @@ function orList(items: readonly string[]): string {
 /** What a seat held at its by-hand window reads: the clauses of its resolved card `card` are its to apply, then it goes on. */
 export const byHandText = (card: string): string => `Apply ${card}'s text by hand, then continue.`
 
-/** The words that lead `priorityText` over a stack ("Responding to Bo's Giant Growth: "); empty over none. */
-export function priorityLead(top: StackTop | null, viewer: PlayerId, name: Names): string {
-  if (top === null) return ''
+/** The players a sentence names one by one; more are counted. */
+const NAMED = 3
+
+/** "you", "you and Bo", "4 players": the seats Cy attacks, the viewer first. */
+function attackedWords(seats: readonly PlayerId[], viewer: PlayerId, name: Names): string {
+  if (seats.length > NAMED)
+    return seats.includes(viewer) ? `you and ${seats.length - 1} others` : `${seats.length} players`
+  const words = seats.filter((seat) => seat !== viewer).map(name)
+  if (seats.includes(viewer)) words.unshift('you')
+  const last = words.at(-1) ?? ''
+  return words.length === 1 ? last : `${words.slice(0, -1).join(', ')} and ${last}`
+}
+
+/**
+ * The moment of a turn a seat is asked at with nothing on the stack, where the turn alone does not say it: whom another
+ * player attacks, the last moment before combat damage, the end of another's turn. Empty for every other moment, the
+ * viewer's own main phases first of all.
+ */
+export function momentLead(
+  view: StateView | null,
+  objects: Readonly<Record<ObjectId, ObjectView>>,
+  viewer: PlayerId,
+  name: Names,
+): string {
+  if (view === null) return ''
+  const { step, active } = view.turn
+  const theirs = !sharesTurn(view.house_rules?.teams, viewer, active)
+  const attackers = view.combat.attackers
+  if (step === 'DeclareBlockers' && attackers.length > 0) return 'Before damage: '
+  if (step === 'End' && theirs) return `End of ${name(active)}'s turn: `
+  if (step !== 'DeclareAttackers' || !theirs) return ''
+  const seats = attackers.flatMap(({ target }) => {
+    const seat = 'Player' in target ? target.Player : objects[target.Planeswalker]?.controller
+    return seat === undefined ? [] : [seat]
+  })
+  const attacked = [...new Set(seats)].sort((a, b) => a - b)
+  return attacked.length === 0 ? '' : `${name(active)} attacks ${attackedWords(attacked, viewer, name)}: `
+}
+
+/**
+ * The words that lead `priorityText` over a stack ("Responding to Bo's Giant Growth: "); over none those of the `moment`
+ * (`momentLead`).
+ */
+export function priorityLead(top: StackTop | null, viewer: PlayerId, name: Names, moment = ''): string {
+  if (top === null) return moment
   return `Responding to ${top.controller === viewer ? 'your' : `${name(top.controller)}'s`} ${top.name}: `
 }
 
 /**
  * What the player may do in a sentence short enough for the narrow dock ("Play a land or cast a spell, or go on."), led
  * over a non-empty stack by the spell they respond to ("Responding to Bo's Giant Growth: cast a spell, or let it
- * resolve."). Tapping for mana is named only where it is all there is to do: a spell or an ability says it. `byHand` (the card the seat is
+ * resolve.") and else by the `moment` ("Cy attacks you: cast a spell, or go on."). Tapping for mana is named only where it is all there is to do: a spell or an ability says it. `byHand` (the card the seat is
  * held at its by-hand window for, `PlayState.byHand`) says what is left to do by hand instead.
  */
 export function priorityText(
@@ -45,10 +95,11 @@ export function priorityText(
   viewer: PlayerId,
   name: Names,
   byHand: string | null = null,
+  moment = '',
 ): string {
   if (byHand !== null) return byHandText(byHand)
   // One short line, as Arena words it: the strip's corner already says who holds priority.
-  const lead = priorityLead(top, viewer, name)
+  const lead = priorityLead(top, viewer, name, moment)
   const say = (rest: string): string =>
     lead === '' ? rest.charAt(0).toUpperCase() + rest.slice(1) : lead + rest
   const acts = [
