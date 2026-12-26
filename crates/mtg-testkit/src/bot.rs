@@ -1470,6 +1470,9 @@ impl RandomBot {
             keep
         });
         chosen.sort_unstable();
+        if chosen.is_empty() {
+            return Answer::ChooseCosts(options.least());
+        }
         Answer::ChooseCosts(CostsChoice::Costs(chosen))
     }
 

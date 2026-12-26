@@ -751,11 +751,11 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async ChooseCosts({ player }) {
-    // The optional costs (kicker, buyback, a gift) are left alone: "Confirm costs" with none taken, or the line without
-    // the only one.
-    const without = prompt(player.page).getByRole('button', { name: 'No extra cost', exact: true })
-    if ((await without.count()) > 0) {
-      await without.click()
+    // The optional costs (kicker, buyback, a gift) are left alone: the button with none taken, or the first line, which is
+    // the cast without the only one while that can be chosen.
+    const lines = prompt(player.page).locator('[data-slot="cost-list"] button:not([aria-pressed])')
+    if ((await lines.count()) > 0) {
+      await lines.first().click()
       return 'pays no optional cost'
     }
     await prompt(player.page).locator('[data-slot="costs-confirm"]').click()

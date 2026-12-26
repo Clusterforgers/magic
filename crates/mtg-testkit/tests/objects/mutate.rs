@@ -152,10 +152,10 @@ fn replays(driver: &Driver, seats: usize, scenario: &Scenario) {
 
 #[rstest]
 #[case::own_bear("bear", 5, &["Cast", "Mutate"])]
-#[case::own_bear_too_little_mana_to_mutate("bear", 2, &[])]
-#[case::only_a_human("human", 5, &[])]
-#[case::only_the_opponents_creature("theirs", 5, &[])]
-#[case::no_creature("none", 5, &[])]
+#[case::own_bear_too_little_mana_to_mutate("bear", 2, &["Cast"])]
+#[case::only_a_human("human", 5, &["Cast"])]
+#[case::only_the_opponents_creature("theirs", 5, &["Cast"])]
+#[case::no_creature("none", 5, &["Cast"])]
 fn mutate_is_offered_beside_the_mana_cost_only_with_a_non_human_creature_you_own_and_the_mana(
     #[values(2, 3, 4)] seats: usize,
     #[case] board: &str,
@@ -170,17 +170,12 @@ fn mutate_is_offered_beside_the_mana_cost_only_with_a_non_human_creature_you_own
     };
     let mut driver = Driver::from_scenario(table(seats, count, mine, theirs))?;
     driver.begin_cast(GNARR)?;
-    if offered.is_empty() {
-        // Only the mana cost is left, so nothing is asked but the payment.
-        assert!(matches!(driver.decision()?.kind, DecisionKind::PayMana(_)));
-    } else {
-        let labels = ways(&driver)?;
-        let words: Vec<_> = labels
-            .iter()
-            .map(|label| label.split(' ').next().unwrap())
-            .collect();
-        assert_eq!(words, offered);
-    }
+    let labels = ways(&driver)?;
+    let words: Vec<_> = labels
+        .iter()
+        .map(|label| label.split(' ').next().unwrap())
+        .collect();
+    assert_eq!(words, offered);
     Ok(())
 }
 

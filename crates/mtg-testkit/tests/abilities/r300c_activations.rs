@@ -279,6 +279,7 @@ fn r300c_marshland_bloodcaster_lets_the_next_spell_be_paid_in_life(
     r300c_resolve(&mut driver)?;
     let life = driver.state().player(pid(0)).unwrap().life();
     driver.begin_cast("Ogre")?;
+    driver.take_what_is_open()?;
     assert_eq!(driver.pay_options()?.cost.to_string(), "{0}");
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
     r300c_resolve(&mut driver)?;

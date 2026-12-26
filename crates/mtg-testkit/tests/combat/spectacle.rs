@@ -110,9 +110,7 @@ fn rafter_demon_makes_each_opponent_discard_only_when_its_spectacle_cost_was_pai
     }
     driver.idle_until(1, Step::Main2)?;
     driver.begin_cast("Rafter Demon")?;
-    if matches!(driver.decision()?.kind, DecisionKind::ChooseOption(_)) {
-        choose_way(&mut driver, "Spectacle")?;
-    }
+    choose_way(&mut driver, if attack { "Spectacle" } else { "Cast for" })?;
     pay(&mut driver)?;
     settle(&mut driver)?;
     assert!(on_battlefield(driver.state(), "Rafter Demon").is_some());

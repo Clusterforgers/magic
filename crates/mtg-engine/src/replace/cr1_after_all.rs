@@ -184,6 +184,7 @@ impl Pass<'_> {
             ([one], _) => return Ok(Asked::Got(Some(Host::Object(*one)))),
             ([], [one]) => return Ok(Asked::Got(Some(Host::Player(*one)))),
             ([], _) => DecisionKind::ChooseOption(OptionOptions {
+                barred: Vec::new(),
                 source: aura,
                 options: players.iter().copied().map(ChoiceOption::Player).collect(),
                 text: wording::ENCHANT.into(),

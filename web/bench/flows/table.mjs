@@ -19,6 +19,8 @@ import {
 import { ABILITIES } from './abilities.mjs'
 import { ASKS, BESIDE_HAND, SHARES_ANSWER } from './asks.mjs'
 import { LATE } from './late.mjs'
+import { OPTIONS } from './options.mjs'
+import { paidAtOnce } from './paid.mjs'
 import { READING } from './reading.mjs'
 import { SIGHT } from './sight.mjs'
 import { bo, duel, four, gone, last, life, on, tapped } from './told.mjs'
@@ -1494,7 +1496,8 @@ export const TABLE = [
   ...PLAYED.filter((flow) => flow.id in BY_KEYS).map(byKeys),
   ...ABILITIES,
   ...ASKS,
+  ...OPTIONS,
   ...READING,
   ...SIGHT,
   ...LATE,
-]
+].map(paidAtOnce)

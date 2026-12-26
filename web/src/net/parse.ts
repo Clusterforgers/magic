@@ -169,6 +169,8 @@ function isWhy(value: unknown): value is Why {
       return Array.isArray(inner.cost) && isCount(inner.at_hand)
     case 'ForbiddenBy':
       return inner.name === undefined || isText(inner.name)
+    case 'Part':
+      return isText(inner.needs)
     case 'Counters':
       return isText(inner.counter) && isCount(inner.needs) && isCount(inner.has)
     case 'SplitSecond':
@@ -708,6 +710,7 @@ function isAutoChoices(value: unknown): value is SentAutoChoices {
     (value.skip_triggers === undefined || isFlag(value.skip_triggers)) &&
     (value.auto_pay === undefined || isFlag(value.auto_pay)) &&
     (value.auto_pay_all === undefined || isFlag(value.auto_pay_all)) &&
+    (value.show_payment === undefined || isFlag(value.show_payment)) &&
     (value.stack_stops === undefined || ['All', 'Opponents', 'Aimed'].includes(value.stack_stops as string))
   )
 }

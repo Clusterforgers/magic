@@ -261,6 +261,121 @@ pub(crate) fn of(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> 
     })
 }
 
+/// Whether the card `id` may have two or more ways to be cast from where it is, those closed to `player` now counted.
+pub(crate) fn has_several(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
+    let ways = of(state, player, id);
+    ways.len() > 1 || (!ways.is_empty() && may_close(state, player, id))
+}
+
+/// Whether something could keep a way of the card `id` out of [`of`]: a rule against casting, or a way of the card that
+/// asks for a turn, a condition or a host.
+fn may_close(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
+    let asks = |keyword: &Keyword| {
+        matches!(
+            keyword,
+            Keyword::Mutate(_)
+                | Keyword::Prowl(_)
+                | Keyword::Spectacle(_)
+                | Keyword::Freerunning(_)
+        )
+    };
+    crate::prohibit::limits_casts(state)
+        || keywords_of(state, id).into_iter().any(asks)
+        || state.object(id).is_some_and(|card| {
+            ability_reader::printed_rules(card.card())
+                .any(|rule| matches!(&**rule, Ability::AltCast { .. } | Ability::FreeCast { .. }))
+        })
+        || crate::spell_keywords::given_to_spell(state, player, id)
+            .iter()
+            .any(asks)
+}
+
+/// Every way the card `id` has where it is, in their order: those of `open`, which [`of`] lists, and the ones closed to
+/// `player` now, each with why (the rule that forbids it, the host it lacks, or the condition the card sets for it).
+/// While only an added cost lets a card in hand be cast as an instant, its plain way waits for the time of a sorcery.
+pub(crate) fn every(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    open: &[Way],
+) -> Vec<(Way, Option<Why>)> {
+    let mut found: Vec<(Way, Option<Why>)> = if open.is_empty() || !may_close(state, player, id) {
+        open.iter().map(|way| (way.clone(), None)).collect()
+    } else {
+        let listed =
+            |closed| with_required(state, player, id, listed_in(state, player, id, closed));
+        let same = |ways: &[Way], way: &Way| {
+            ways.iter()
+                .find(|other| other.alternative == way.alternative && other.variant == way.variant)
+                .cloned()
+        };
+        let now = listed(false);
+        listed(true)
+            .into_iter()
+            .map(|way| {
+                if let Some(open) = same(open, &way) {
+                    return (open, None);
+                }
+                let forbidden = same(&now, &way).and_then(|_| ban_on(state, player, id, &way));
+                let why = forbidden
+                    .or_else(|| {
+                        (way.alternative == Some(CastWay::Mutate))
+                            .then(|| crate::why::host(state, player, id, way.alternative))?
+                    })
+                    .unwrap_or(Why::OwnCondition);
+                (way, Some(why))
+            })
+            .collect()
+    };
+    if let Some(at) = found.iter().position(|(way, _)| way.alternative.is_none())
+        && let Some(plain) = plain_beside_flash(state, player, id)
+    {
+        found.insert(at, (plain, Some(Why::SorcerySpeed)));
+    }
+    found
+}
+
+/// The rule that forbids `player` to cast the card `id` in `way`, in words.
+fn ban_on(state: &GameState, player: PlayerId, id: ObjectId, way: &Way) -> Option<Why> {
+    let view = as_cast(state, id, way.alternative);
+    let doing = crate::prohibit::Doing::Cast {
+        player,
+        card: id,
+        x: None,
+    };
+    let state = view.as_ref().unwrap_or(state);
+    crate::prohibit::forbidding(state, doing).map(|ban| crate::why::forbidden_by_ban(state, ban))
+}
+
+/// The way to cast the card `id` for its mana cost alone, which [`of`] leaves out while only a cast with an added cost has
+/// flash; `None` at any other time.
+fn plain_beside_flash(state: &GameState, player: PlayerId, id: ObjectId) -> Option<Way> {
+    if sorcery_timing(state, player) || !cast_permissions(state).iter().any(|p| p.flash) {
+        return None;
+    }
+    let card = state.object(id)?;
+    let permissions: Vec<&Cast> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.covers(state, player, card))
+        .collect();
+    let open = card.zone() == Zone::Hand(player) && !ep29_instant(state, card, &permissions);
+    ep29_paid_flash(state, player, &permissions, open)?;
+    let cost = card.card().mana_cost.as_ref()?;
+    with_required(state, player, id, vec![printed_way(cost, false)]).pop()
+}
+
+/// The way to cast a card for the mana cost printed on it.
+fn printed_way(cost: &ManaCost, instant: bool) -> Way {
+    Way {
+        alternative: None,
+        label: format!("Cast for {cost}"),
+        mana: None,
+        instant,
+        variant: 0,
+        parts: Vec::new(),
+    }
+}
+
 /// `ways` with the required additional costs of the card `id` added to each, their counts counted for `player` now.
 fn with_required(state: &GameState, player: PlayerId, id: ObjectId, ways: Vec<Way>) -> Vec<Way> {
     state.object(id).map_or_else(Vec::new, |card| {
@@ -320,8 +435,13 @@ fn r5510_given_emerge(
 }
 
 /// The ways of [`of`] before the required additional costs.
-#[allow(clippy::too_many_lines)]
 fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
+    listed_in(state, player, id, false)
+}
+
+/// [`listed`], with the ways whose turn, condition or host is not there now too when `closed`.
+#[allow(clippy::too_many_lines)]
+fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) -> Vec<Way> {
     let Some(card) = state.object(id) else {
         return Vec::new();
     };
@@ -397,17 +517,12 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     if let Some(cost) = printed
         && let Some(added) = added
     {
-        ways.push(added.onto(
-            Way {
-                alternative: None,
-                label: format!("Cast for {cost}"),
-                mana: None,
-                instant: instant || paid_flash,
-                variant: 0,
-                parts: Vec::new(),
-            },
-            printed,
-        ));
+        let mut way = added.onto(printed_way(cost, instant || paid_flash), printed);
+        if paid_flash {
+            let whole = way.cost(printed).unwrap_or(ManaCost::ZERO);
+            way.label = format!("Cast with flash for {}", cost_words(&whole, &way.parts));
+        }
+        ways.push(way);
     }
     ways.extend(rather_way(state, player, card, &permissions, instant));
     let free_permissions = permissions
@@ -421,7 +536,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
                 .map(|added| added.onto(free_way(instant), printed)),
         );
     } else if !ways.is_empty()
-        && let Some(way) = w14c_printed_alternative(state, player, card, instant)
+        && let Some(way) = w14c_printed_alternative(state, player, card, (instant, closed))
     {
         ways.push(way);
     }
@@ -430,13 +545,13 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
         ways.extend(crate::c9_emerge_ways::c9_emerge_ways(
             state, id, keyword, here, instant,
         ));
-        if let Some(way) = keyword_way(state, player, id, keyword, here, instant) {
+        if let Some(way) = keyword_way(state, player, id, keyword, (here, closed), instant) {
             mp5_two_costs::add(&mut ways, &costs, keyword, way);
         }
     }
     // A card foretold with a foretell cost it was only given is cast for the cost it kept (CR 702.143a).
     if let Some(kept) = crate::r110_foretell::r110_kept_keyword(state, id)
-        && let Some(way) = keyword_way(state, player, id, &kept, here, instant)
+        && let Some(way) = keyword_way(state, player, id, &kept, (here, closed), instant)
     {
         mp5_two_costs::add(&mut ways, &costs, &kept, way);
     }
@@ -444,7 +559,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     ways.extend(r5510_given_emerge(state, id, &given, here, instant));
     // An alternative cost a static ability gives the spell as it is cast ("Each creature spell you cast ... has blitz").
     for keyword in &given {
-        if let Some(way) = keyword_way(state, player, id, keyword, here, instant) {
+        if let Some(way) = keyword_way(state, player, id, keyword, (here, closed), instant) {
             mp5_two_costs::add(&mut ways, &costs, keyword, way);
         }
     }
@@ -456,7 +571,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
     r282_ways(state, player, id, here, instant, &mut ways);
     // The back face of a card with disturb is cast from its graveyard (CR 702.146a).
     ways.extend(keywords::disturb::way(state, id, instant));
-    ways.extend(alt_cast_ways(state, player, card, here, instant));
+    ways.extend(alt_cast_ways(state, player, card, (here, closed), instant));
     if let Some(added) = beside {
         ways = ways
             .into_iter()
@@ -475,7 +590,7 @@ fn listed(state: &GameState, player: PlayerId, id: ObjectId) -> Vec<Way> {
                 state,
                 player,
                 card,
-                keyword_way(state, player, id, keyword, true, instant).filter(|way| {
+                keyword_way(state, player, id, keyword, (true, closed), instant).filter(|way| {
                     way.alternative
                         .is_some_and(|way| way != CastWay::FaceDown && remakes(way))
                 }),
@@ -555,7 +670,7 @@ fn alt_cast_ways(
     state: &GameState,
     player: PlayerId,
     card: &GameObject,
-    anywhere: bool,
+    (anywhere, closed): (bool, bool),
     instant: bool,
 ) -> Vec<Way> {
     let zone = zone_kind(card.zone());
@@ -588,9 +703,10 @@ fn alt_cast_ways(
                 && crate::mp1_ways_anywhere::open_anywhere(*way))
             || (*from == ZoneKind::Hand
                 && crate::r111_way_riders::r111_cast_from(state, player, card, *way, zone));
-        let open = condition
-            .as_ref()
-            .is_none_or(|held| scope.holds(held).unwrap_or(false));
+        let open = closed
+            || condition
+                .as_ref()
+                .is_none_or(|held| scope.holds(held).unwrap_or(false));
         if !here || !open || found.iter().any(|seen| seen.alternative == Some(*way)) {
             continue;
         }
@@ -725,15 +841,16 @@ fn w14c_printed_alternative(
     state: &GameState,
     player: PlayerId,
     card: &GameObject,
-    instant: bool,
+    (instant, closed): (bool, bool),
 ) -> Option<Way> {
     let scope = Scope::announcing(state, player, card.reference());
     let open: Vec<Option<&Cost>> = ability_reader::printed_rules(card.card())
         .filter_map(|rule| match &**rule {
             Ability::FreeCast { condition, cost }
-                if condition
-                    .as_ref()
-                    .is_none_or(|held| scope.holds(held).unwrap_or(false)) =>
+                if closed
+                    || condition
+                        .as_ref()
+                        .is_none_or(|held| scope.holds(held).unwrap_or(false)) =>
             {
                 Some(cost.as_ref())
             }
@@ -759,7 +876,7 @@ fn w14c_printed_alternative(
 }
 
 /// The alternative cost the keyword gives the card `id` for casting it where it is, when it gives one; `here` says whether
-/// the card can be cast for its mana cost from there.
+/// the card can be cast for its mana cost from there, `closed` whether a way whose turn or host is not there counts too.
 // One arm for each keyword that gives an alternative cost.
 #[allow(clippy::too_many_lines)]
 fn keyword_way(
@@ -767,7 +884,7 @@ fn keyword_way(
     player: PlayerId,
     id: ObjectId,
     keyword: &Keyword,
-    here: bool,
+    (here, closed): (bool, bool),
     instant: bool,
 ) -> Option<Way> {
     let zone = state.object(id)?.zone();
@@ -809,13 +926,13 @@ fn keyword_way(
             CastWay::Mutate,
             "Mutate",
             cost,
-            here && is_creature(state, id) && merged::announceable(state, player, id),
+            here && is_creature(state, id) && (closed || merged::announceable(state, player, id)),
         ),
         Keyword::Prowl(cost) => (
             CastWay::Prowl,
             "Prowl",
             cost,
-            here && prowl_open(state, player, id),
+            here && (closed || prowl_open(state, player, id)),
         ),
         // Cast from the graveyard in the turn its owner discarded the card; the timing of the card still applies (CR 702.190a).
         Keyword::Mayhem(cost) => (
@@ -829,14 +946,14 @@ fn keyword_way(
             CastWay::Spectacle,
             "Spectacle",
             cost,
-            here && state.opponent_lost_life(player),
+            here && (closed || state.opponent_lost_life(player)),
         ),
         // Open in a turn in which an Assassin or a commander of the caster dealt combat damage to a player (CR 702.173a).
         Keyword::Freerunning(cost) => (
             CastWay::Freerunning,
             "Freerunning",
             cost,
-            here && state.freerunning_open(player),
+            here && (closed || state.freerunning_open(player)),
         ),
         Keyword::Awaken { cost, .. } => (CastWay::Awaken, "Awaken", cost, here),
         Keyword::Prototype { cost, .. } => (CastWay::Prototype, "Prototype", cost, here),
@@ -1826,7 +1943,7 @@ pub(crate) fn why_now(
 }
 
 /// [`why_now`] for the card as it stands.
-fn why_as_is(
+pub(crate) fn why_as_is(
     state: &GameState,
     player: PlayerId,
     id: ObjectId,

@@ -236,6 +236,17 @@ impl Engine {
         Some((pending.announcement()?, pending.taken()))
     }
 
+    /// Whether the pending question is the payment of an announced spell or ability that can be made in one way only
+    /// (`mana_sole.rs`), so it asks nothing.
+    pub fn pays_one_way(&self) -> bool {
+        self.announcement().is_some()
+            && self.decision.as_ref().is_some_and(|decision| {
+                matches!(&decision.kind, crate::decision::DecisionKind::PayMana(options)
+                    if !options.attack && !options.block
+                        && crate::mana_sole::pays_one_way(&self.state, decision.player, options))
+            })
+    }
+
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()

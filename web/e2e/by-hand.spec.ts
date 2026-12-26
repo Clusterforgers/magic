@@ -194,11 +194,7 @@ for (const size of SIZES) {
       await page.locator('[data-region="hand"] button[data-object-id][aria-label^="Plains"]').first().click()
       await expect(priority(active)).toBeVisible()
       await infantry.first().click()
-      // The payment the game proposes waits for its Confirm under the spell.
-      const confirmPayment = page
-        .getByRole('button', { name: 'Confirm payment', exact: true })
-        .filter({ visible: true })
-      await confirmPayment.click({ timeout: 10_000 })
+      // Its one Plains is the one way to pay, so nothing asks for the payment.
       const field = page.locator(`section[aria-label="${active.name}'s battlefield"]`)
       const entered = field.locator(`button[data-object-id][aria-label^="${PARTIAL}"]`)
       await expect(async () => {

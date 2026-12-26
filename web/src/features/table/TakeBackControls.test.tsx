@@ -1,4 +1,4 @@
-// Goal: the controls dock offers "Take back …" for the seat's offer and sends TakeBack; a seat the table waits on gets Allow and Decline with the time left, which vote; the asker and everyone else see that the table is asked; the end of a request and every refusal show in words and go by themselves; nothing can be pressed while the connection is down.
+// Goal: the controls dock offers "Undo …" for the seat's offer and sends TakeBack; a seat the table waits on gets Allow and Decline with the time left, which vote; the asker and everyone else see that the table is asked; the end of a request and every refusal show in words and go by themselves; nothing can be pressed while the connection is down.
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PlayState, TakeBackNotice, TakeBackRequest } from '@/play/store'
@@ -44,11 +44,11 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('the Take back button', () => {
+describe('the Undo button', () => {
   it.each([
-    [offerOf('Cast', 'Shock'), 'Take back Shock'],
-    [offerOf('Activation', 'Prodigal Sorcerer'), 'Take back ability'],
-    [offerOf('Land', 'Forest'), 'Take back Forest'],
+    [offerOf('Cast', 'Shock'), 'Undo Shock'],
+    [offerOf('Activation', 'Prodigal Sorcerer'), 'Undo ability'],
+    [offerOf('Land', 'Forest'), 'Undo Forest'],
   ])('names what it undoes and sends TakeBack once', async (offer, words) => {
     const { takeBack, dock, user } = renderTakeBack({ takeBackOffer: offer })
     await user.click(within(dock()).getByRole('button', { name: words }))
@@ -57,11 +57,11 @@ describe('the Take back button', () => {
 
   it('is not there without an offer, once the game is over, or while a request is open', () => {
     const { update } = renderTakeBack({ takeBackOffer: null })
-    expect(screen.queryByRole('button', { name: /^Take back/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull()
     update(() => ({ takeBackOffer: offerOf('Cast', 'Shock'), phase: 'over' }))
-    expect(screen.queryByRole('button', { name: /^Take back/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull()
     update(() => ({ phase: 'playing', takeBackRequest: request(offerOf('Cast', 'Shock'), [1]) }))
-    expect(screen.queryByRole('button', { name: /^Take back/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull()
   })
 
   it('cannot be pressed while the connection is down', async () => {
@@ -69,7 +69,7 @@ describe('the Take back button', () => {
       takeBackOffer: offerOf('Cast', 'Shock'),
       status: 'reconnecting',
     })
-    const button = screen.getByRole('button', { name: 'Take back Shock' })
+    const button = screen.getByRole('button', { name: 'Undo Shock' })
     expect(button).toBeDisabled()
     await user.click(button)
     expect(takeBack).not.toHaveBeenCalled()

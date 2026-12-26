@@ -111,7 +111,7 @@ fn the_cost_chosen_is_the_one_paid(
 #[rstest]
 #[case::no_other_card(0, 20, "pay 3 life")]
 #[case::too_little_life(1, 2, "discard a card")]
-fn a_cost_the_caster_cannot_give_is_not_offered(
+fn a_cost_the_caster_cannot_give_is_no_answer(
     #[case] others: usize,
     #[case] life: i32,
     #[case] only: &str,
@@ -119,7 +119,10 @@ fn a_cost_the_caster_cannot_give_is_not_offered(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(bitter(seats, bitter_hand(others), life))?;
     driver.begin_cast("Bitter Triumph")?;
-    // One way is left, so nothing is asked about how.
+    // One way is left: it is the only answer.
+    let open = ways(&driver)?;
+    assert!(open.len() == 1 && open[0].contains(only), "{open:?}");
+    driver.answer(Answer::ChooseOption(OptionChoice(0)))?;
     let target = driver.target_named("Bear")?;
     driver.choose_targets(&[target])?;
     let events = pay(&mut driver)?;
@@ -223,7 +226,9 @@ fn mana_pays_when_there_is_nothing_to_reveal(
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(thunderherd(seats, others))?;
     driver.begin_cast("Thunderherd Migration")?;
-    // The reveal is not offered, so the one cost left is paid without a question: {1}{G} and {1}.
+    // The reveal is no answer, so the one cost left is paid: {1}{G} and {1}.
+    assert_eq!(ways(&driver)?.len(), 1);
+    driver.answer(Answer::ChooseOption(OptionChoice(0)))?;
     assert_eq!(
         driver.pay_options()?.cost,
         ManaCost::parse("{2}{G}").unwrap()

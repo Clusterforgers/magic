@@ -92,7 +92,7 @@ describe("the phone's bar loses no line", () => {
     expect(line).toContainElement(one('[data-slot="bar-stack"]'))
     expect(line).toContainElement(one('[data-slot="stops-button"]'))
     expect(one('[data-slot="take-back-slot"]')).toHaveClass('min-w-0')
-    expect(one('[data-slot="take-back"] button')).toHaveTextContent('Take back Lightning Bolt')
+    expect(one('[data-slot="take-back"] button')).toHaveTextContent('Undo Lightning Bolt')
     expect(
       one('[data-slot="decision-bar"] [data-slot="decision-line"]').querySelector('[data-slot="bar-stack"]'),
     ).toBeNull()

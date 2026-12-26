@@ -241,9 +241,12 @@ fn r6701_web_slinging_casts_a_legendary_colored_spell(
 ) -> Result<(), ScriptError> {
     let mut driver = r6701_spider_man(seats, vec![card("Sliver Queen")])?;
     // {W}{U}{B}{R}{G} is out of reach (no black source): web-slinging {G}{W}{U}, which returns the tapped Bears, is the
-    // one way, so none is asked.
+    // one way that is open.
     let ways = r6701_ways(&mut driver, "Sliver Queen")?;
-    assert_eq!(ways, Vec::<String>::new());
+    assert!(
+        ways.len() == 1 && ways[0].contains("Web-slinging"),
+        "{ways:?}"
+    );
     r6701_play(&mut driver, "Web-slinging", &["Grizzly Bears"])?;
     assert!(r6701_names(&driver, Zone::Battlefield).contains(&"Sliver Queen".to_owned()));
     assert!(r6701_names(&driver, Zone::Hand(PlayerId(0))).contains(&"Grizzly Bears".to_owned()));

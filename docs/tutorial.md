@@ -38,7 +38,7 @@ The Learn course (seven short lessons at a scripted table with a coach that ligh
 | `script` | the learner's script `(turn, step, decision kind, act)` for every decision the learner is sent |
 
 - Lesson 1 starts at the mulligan with `GameSetup::stacked` (libraries dealt in order, seat 0 first); the others start with `Start::At` in the state they need.
-- The bot answers after a beat (`MTG_TUTORIAL_BEAT_MS`, 700 ms by default, 0 in tests). The table starts with Full Control and automatic payment off, the lesson's stops and no saved preferences. The learner's seat is named after the account, else "Guest".
+- The bot answers after a beat (`MTG_TUTORIAL_BEAT_MS`, 700 ms by default, 0 in tests). The table starts with Full Control and automatic payment off, every payment shown, the lesson's stops and no saved preferences. The learner's seat is named after the account, else "Guest".
 
 ### States
 

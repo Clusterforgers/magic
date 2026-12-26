@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use crate::decision::{FaceOption, Unplayable, UnplayableCard, Why};
+use crate::decision::{Unplayable, UnplayableCard, Why};
 use crate::mana::{ManaOption, ManaPool};
 use crate::object::ObjectKind;
 use crate::priority::{land_play_left, sorcery_timing};
@@ -79,16 +79,13 @@ pub(crate) fn castable(
         .collect()
 }
 
-/// What the offer lists for the cards a player could play: the cards in it count as playable now.
+/// What the offer lists for the cards a player could play: the cards in it count as playable now. A card with only its land
+/// side or a special action (suspend, foretell, plot) to use is not in it, so its cast says why it cannot be made.
 pub(crate) struct Offered<'a> {
     /// `PriorityOptions.playable_lands`.
     pub(crate) lands: &'a [ObjectId],
     /// `PriorityOptions.castable`.
     pub(crate) castable: &'a [ObjectId],
-    /// `PriorityOptions.faces`.
-    pub(crate) faces: &'a [FaceOption],
-    /// `PriorityOptions.suspendable`, `foretellable` and `plottable`.
-    pub(crate) special: [&'a [ObjectId]; 3],
 }
 
 /// The cards `unplayable` speaks of, in order: `player`'s hand and command zone, then each card of another zone that
@@ -160,8 +157,6 @@ pub(crate) fn unplayable(
         .lands
         .iter()
         .chain(offered.castable)
-        .chain(offered.faces.iter().map(|face| &face.card))
-        .chain(offered.special.iter().flat_map(|ids| ids.iter()))
         .copied()
         .collect();
     explained_cards(state, player)
@@ -187,8 +182,16 @@ pub(crate) fn unplayable(
                 Some(reason) => ways::why_now(state, player, card, reason, at_hand, restricted),
                 None => None,
             };
+            // A rule or a time that stops every cast says it once.
+            let once = [None, Some(Unplayable::Restricted), Some(Unplayable::Timing)];
+            let options = if land || once.contains(&reason) {
+                Vec::new()
+            } else {
+                crate::announce::barred::options_of_unplayable(state, player, card, at_hand)
+            };
             Some(UnplayableCard {
                 card,
+                options,
                 reason: reason.unwrap_or(Unplayable::Restricted),
                 why,
             })

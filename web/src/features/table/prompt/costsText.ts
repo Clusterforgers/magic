@@ -3,7 +3,14 @@
  * ("Kicker {2}{R}"), the extra cost of a choice added up, and the rule that refuses a combination. A gift is offered
  * once per opponent as `SEAT_BASE + seat`, and the engine accepts one gift at most.
  */
-import type { Color, CostsOptions, ManaCost, ManaSymbol, OptionalCost } from '@/protocol/generated'
+import type {
+  BarredCost,
+  Color,
+  CostsOptions,
+  ManaCost,
+  ManaSymbol,
+  OptionalCost,
+} from '@/protocol/generated'
 import { costText } from '../cardModel'
 import { symbolText } from '../manaSymbols'
 
@@ -12,6 +19,10 @@ export const SEAT_BASE = 1 << 16
 
 /** Whether the cost is a gift promised to an opponent. */
 export const isGift = (cost: OptionalCost): boolean => cost.index >= SEAT_BASE
+
+/** Every optional cost of the spell in the order of the card, those that cannot be paid now among them. */
+export const printedCosts = ({ optional, barred }: CostsOptions): (OptionalCost | BarredCost)[] =>
+  [...optional, ...(barred ?? [])].toSorted((one, other) => one.index - other.index)
 
 /** Whether the only optional cost is a gift, offered once for each opponent: the player picks one of them or none. */
 export const onlyGifts = (optional: readonly OptionalCost[]): boolean =>
@@ -116,6 +127,35 @@ export function withoutCostLine(cost: OptionalCost, whole: ManaCost | undefined)
   if (whole === undefined) return 'No extra cost'
   const [, name = ''] = PRICED.exec(cost.label) ?? []
   return `${name === '' ? 'No extra cost' : `Without ${lowered(name)}`} ${costText(whole)}`
+}
+
+/** What an optional cost is called on a button: "kicker", and "the extra cost" for one without a name of its own. */
+function costName(cost: OptionalCost): string {
+  if (isGift(cost)) return cost.label.replace(/^Gift .* to /, 'a gift to ')
+  const [, name = ''] = PRICED.exec(cost.label) ?? []
+  return name === '' ? 'the extra cost' : lowered(name)
+}
+
+/**
+ * The button that sends the costs `chosen`: "Cast without kicker" for a spell with one, "Cast with kicker", "Cast
+ * without extras" and "Cast with 2 extras" for one with several; "Cast without splicing" for cards to splice.
+ */
+export function confirmCosts(
+  options: CostsOptions,
+  chosen: readonly number[],
+  verb: 'Cast' | 'Activate' = 'Cast',
+): string {
+  const costs = printedCosts(options)
+  const [only, ...more] = costs.filter((cost) => chosen.includes(cost.index))
+  if (isSplice(costs)) {
+    if (only === undefined) return `${verb} without splicing`
+    return more.length === 0 ? `${verb} with 1 spliced card` : `${verb} with ${more.length + 1} spliced cards`
+  }
+  const [one] = costs
+  if (only === undefined && one !== undefined && costs.every(isGift)) return `${verb} without a gift`
+  if (only === undefined)
+    return `${verb} without ${costs.length === 1 && one !== undefined ? costName(one) : 'extras'}`
+  return more.length === 0 ? `${verb} with ${costName(only)}` : `${verb} with ${more.length + 1} extras`
 }
 
 const lowered = (name: string): string => name.charAt(0).toLowerCase() + name.slice(1)

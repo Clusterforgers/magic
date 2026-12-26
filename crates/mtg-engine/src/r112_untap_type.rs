@@ -37,6 +37,7 @@ pub(crate) fn r112_question(state: &GameState, actives: &[PlayerId]) -> Option<D
     Some(Decision {
         player,
         kind: DecisionKind::ChooseOption(OptionOptions {
+            barred: Vec::new(),
             source,
             options: R112_TYPES
                 .iter()

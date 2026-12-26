@@ -69,6 +69,7 @@ mod mana_scale_tests;
 mod mana_snow;
 #[cfg(test)]
 mod mana_snow_tests;
+mod mana_sole;
 #[cfg(test)]
 mod mana_sources_tests;
 mod mana_takes;

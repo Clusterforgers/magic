@@ -91,25 +91,21 @@ fn r115_in(driver: &Driver, zone: Zone, name: &str) -> bool {
 }
 
 #[rstest]
-#[case::sacrifice_chosen(true, true, "Sacrifice an artifact", "Sol Ring", true)]
-#[case::discard_chosen(true, true, "Discard a nonland card", "Grizzly Bears", true)]
-#[case::only_the_sacrifice(true, false, "", "Sol Ring", false)]
-#[case::only_the_discard(false, true, "", "Grizzly Bears", false)]
+#[case::sacrifice_chosen(true, true, "Sacrifice an artifact", "Sol Ring", &["Sacrifice an artifact", "Discard a nonland card"])]
+#[case::discard_chosen(true, true, "Discard a nonland card", "Grizzly Bears", &["Sacrifice an artifact", "Discard a nonland card"])]
+#[case::only_the_sacrifice(true, false, "Sacrifice an artifact", "Sol Ring", &["Sacrifice an artifact"])]
+#[case::only_the_discard(false, true, "Discard a nonland card", "Grizzly Bears", &["Discard a nonland card"])]
 fn r115_the_cost_chosen_is_the_one_paid(
     #[values(2, 3, 4)] seats: usize,
     #[case] artifact: bool,
     #[case] card_in_hand: bool,
     #[case] pick: &str,
     #[case] paid: &str,
-    #[case] question: bool,
+    #[case] open: &[&str],
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(r115_table(seats, artifact, card_in_hand))?;
     let asked = r115_activate(&mut driver, pick)?;
-    if question {
-        assert_eq!(asked, ["Sacrifice an artifact", "Discard a nonland card"]);
-    } else {
-        assert!(asked.is_empty(), "one way to pay is no question");
-    }
+    assert_eq!(asked, open);
     let me = mtg_core::ids::PlayerId(0);
     assert!(r115_in(&driver, Zone::Graveyard(me), paid), "{paid} paid");
     if artifact && card_in_hand {

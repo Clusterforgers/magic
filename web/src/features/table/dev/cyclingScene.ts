@@ -4,7 +4,14 @@
  * and `?prompt=pay-cycling` (paying for Plainscycling, which names what it pays for and can be backed out of).
  */
 import type { PendingDecision } from '@/play/store'
-import type { AbilityRef, ManaOption, ObjectView, PayOptions, StateView } from '@/protocol/generated'
+import type {
+  AbilityRef,
+  ManaOption,
+  ObjectView,
+  PayOptions,
+  StateView,
+  UnplayableCard,
+} from '@/protocol/generated'
 import { withProposal } from './payProposal'
 import type { DevPrompt, DevTable } from './prompts'
 
@@ -74,9 +81,13 @@ export const withCyclingOnly =
     const { kind } = pending.decision
     if (card === undefined || !('Priority' in kind)) return pending
     const castable = kind.Priority.castable.filter((id) => id !== card.id)
+    const unplayable: UnplayableCard[] = [
+      ...(kind.Priority.unplayable ?? []),
+      { card: card.id, reason: 'Mana', why: { Mana: { cost: card.mana_cost ?? [], at_hand: 2 } } },
+    ]
     return {
       ...pending,
-      decision: { ...pending.decision, kind: { Priority: { ...kind.Priority, castable } } },
+      decision: { ...pending.decision, kind: { Priority: { ...kind.Priority, castable, unplayable } } },
     }
   }
 

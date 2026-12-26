@@ -8,6 +8,7 @@ use mtg_core::mana::ManaCost;
 use serde::{Deserialize, Serialize};
 
 use crate::answers::Outcome;
+use crate::decision::Why;
 use crate::error::{EngineError, IllegalAnswer};
 use crate::keywords::gift;
 
@@ -21,6 +22,22 @@ pub struct OptionalCost {
     pub label: String,
 }
 
+/// An optional cost the spell has that cannot be paid now, shown to the player with why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct BarredCost {
+    /// Its index among the ability's optional costs.
+    pub index: usize,
+    /// The cost as the card prints it.
+    pub label: String,
+    /// Why it cannot be paid.
+    pub why: Why,
+    /// The least mana that would pay for it on top of what the player has, when mana is what it lacks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub short: Option<ManaCost>,
+}
+
 /// The optional costs a player may add.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -29,12 +46,21 @@ pub struct CostsOptions {
     pub source: ObjectId,
     /// The costs that may be paid.
     pub optional: Vec<OptionalCost>,
+    /// The costs the spell has that cannot be paid now: an answer never names one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredCost>>", optional))]
+    pub barred: Vec<BarredCost>,
+    /// Why the spell cannot be cast without one of these costs, when it cannot ("This spell costs {2} less if it's
+    /// bargained"): the answer then names at least one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub without: Option<Why>,
     /// Whether the cast or activation may still be backed out of: nothing is logged until it is paid for.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub can_cancel: bool,
     /// The whole mana cost of the spell with each set of these costs, none first; the sets of one alone when there are
-    /// more than [`CostsOptions::SETS`] costs, and left out while an X is open.
+    /// more than [`CostsOptions::SETS`] costs, then with each barred cost alone; left out while an X is open.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CostsTotal>>", optional))]
     pub totals: Vec<CostsTotal>,
@@ -43,6 +69,12 @@ pub struct CostsOptions {
 impl CostsOptions {
     /// The most costs of which every set has its total.
     pub const SETS: usize = 4;
+
+    /// The answer that pays the least: no cost, or the first alone when the spell cannot be cast without one.
+    pub fn least(&self) -> CostsChoice {
+        let first = self.optional.first().filter(|_| self.without.is_some());
+        CostsChoice::Costs(first.map(|cost| cost.index).into_iter().collect())
+    }
 }
 
 /// The whole mana cost of a spell with a set of its optional costs.
@@ -76,6 +108,9 @@ pub(crate) fn answer(
         CostsChoice::Cancel => return Err(IllegalAnswer::NotOffered("cancel").into()),
         CostsChoice::Costs(costs) => costs,
     };
+    if costs.is_empty() && options.without.is_some() {
+        return Err(IllegalAnswer::NotOffered("no cost").into());
+    }
     for (at, cost) in costs.iter().enumerate() {
         if costs[..at].contains(cost) {
             return Err(IllegalAnswer::Duplicate("cost").into());
@@ -118,6 +153,8 @@ mod tests {
                     label: format!("Kicker {index}"),
                 })
                 .collect(),
+            barred: Vec::new(),
+            without: None,
             can_cancel,
             totals: Vec::new(),
         }

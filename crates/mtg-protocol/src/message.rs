@@ -224,6 +224,11 @@ pub struct AutoChoices {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub auto_pay_all: bool,
+    /// "Always show the payment": a payment of the seat's own spell or ability that can be made in one way only is asked
+    /// like every other; left out (false) it is made at once, out of Full Control.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub show_payment: bool,
     /// Which objects on top of the stack the seat is asked at; left out when it is asked at all of them.
     #[serde(default, skip_serializing_if = "StackStops::is_all")]
     #[ts(as = "Option<StackStops>", optional)]

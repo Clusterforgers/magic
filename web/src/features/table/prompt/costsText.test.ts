@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { CostsOptions, OptionalCost } from '@/protocol/generated'
 import { cost } from '@/test-utils/mana'
 import {
+  confirmCosts,
   costKeysWords,
   costsAnswer,
   costsSentence,
@@ -176,5 +177,32 @@ describe('the whole cost', () => {
     ['no total', 'Kicker {5}', undefined, 'No extra cost'],
   ])('leaves %s', (_what, label, mana, line) => {
     expect(withoutCostLine({ index: 0, label }, mana === undefined ? undefined : cost(mana))).toBe(line)
+  })
+})
+
+describe('the button that sends the costs', () => {
+  const kicker: OptionalCost = { index: 0, label: 'Kicker {2}{R}' }
+  const buyback: OptionalCost = { index: 1, label: 'Buyback {3}' }
+  const sacrifice: OptionalCost = { index: 0, label: 'Sacrifice an artifact' }
+  const splice: OptionalCost = { index: 0, label: 'Splice Glacial Ray {1}{R}' }
+  const gifts: OptionalCost[] = [
+    { index: SEAT_BASE + 1, label: 'Gift a card to Bo' },
+    { index: SEAT_BASE + 2, label: 'Gift a card to Cy' },
+  ]
+  const short = { ...kicker, why: 'OtherCost' } as const
+  it.each<[string, Pick<CostsOptions, 'optional' | 'barred'>, number[], string]>([
+    ['one left', { optional: [kicker] }, [], 'Cast without kicker'],
+    ['one taken', { optional: [kicker] }, [0], 'Cast with kicker'],
+    ['one that cannot be paid', { optional: [], barred: [short] }, [], 'Cast without kicker'],
+    ['one without mana', { optional: [sacrifice] }, [0], 'Cast with the extra cost'],
+    ['none of two', { optional: [buyback], barred: [short] }, [], 'Cast without extras'],
+    ['one of two', { optional: [kicker, buyback] }, [1], 'Cast with buyback'],
+    ['both', { optional: [kicker, buyback] }, [0, 1], 'Cast with 2 extras'],
+    ['no gift', { optional: gifts }, [], 'Cast without a gift'],
+    ['a gift', { optional: gifts }, [SEAT_BASE + 2], 'Cast with a gift to Cy'],
+    ['no splice', { optional: [splice] }, [], 'Cast without splicing'],
+    ['a splice', { optional: [splice] }, [0], 'Cast with 1 spliced card'],
+  ])('%s', (_what, costs, chosen, words) => {
+    expect(confirmCosts({ source: 1, ...costs }, chosen)).toBe(words)
   })
 })

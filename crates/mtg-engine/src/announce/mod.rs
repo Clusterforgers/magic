@@ -10,6 +10,7 @@ mod again;
 mod alternative;
 mod anchor;
 pub(crate) mod assist;
+pub(crate) mod barred;
 mod c9_emerge_reduce;
 pub(crate) mod companion;
 mod division;

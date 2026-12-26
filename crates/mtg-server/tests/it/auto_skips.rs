@@ -135,6 +135,10 @@ async fn join(handle: &GameHandle, mode: FullControlMode) -> Vec<Client> {
     for n in 0..2 {
         clients.push(Client::join(handle, n).await);
     }
+    for client in &clients {
+        let choices = skipping(false);
+        send(handle, client, ClientMessage::AutoChoices { choices }).await;
+    }
     send(handle, &clients[1], ClientMessage::FullControl { mode }).await;
     clients
 }
@@ -555,10 +559,11 @@ async fn stack_size(handle: &GameHandle, client: &mut Client) -> usize {
         .await as usize
 }
 
-/// The choices with "Auto-skip triggers" as given and the rest off.
+/// The choices with "Auto-skip triggers" as given and every payment shown.
 fn skipping(on: bool) -> AutoChoices {
     AutoChoices {
         skip_triggers: on,
+        show_payment: true,
         ..AutoChoices::default()
     }
 }
@@ -638,6 +643,8 @@ async fn turning_auto_skip_triggers_on_at_a_trigger_passes_at_once() {
     for n in 0..2 {
         clients.push(Client::join(&handle, n).await);
     }
+    let choices = skipping(false);
+    send(&handle, &clients[0], ClientMessage::AutoChoices { choices }).await;
     ready_all(&handle, &clients).await;
     burn_the_victim(&handle, &mut clients, victim).await;
     pass_the_bolt(&handle, &mut clients[0]).await;
