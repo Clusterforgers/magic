@@ -558,7 +558,9 @@ fn read_clause(
                 Some(ability) if kind == ClauseKind::Loyalty && stays_unsaid(text, &ability) => {
                     (None, Vec::new())
                 }
-                Some(ability) if czd_named::mistaken(text, &ability) => (None, Vec::new()),
+                Some(ability) if czd_named::mistaken(text, &ability) => {
+                    (czd_named::said_of_the_giver(text, &ability), Vec::new())
+                }
                 single => (single, Vec::new()),
             }
         }
