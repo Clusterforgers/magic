@@ -600,6 +600,39 @@ fn win_held(engine: &Engine, decision: &Decision, options: &PriorityOptions) -> 
     None
 }
 
+/// The slip of sending `sent` at `player` when each of them is eaten and as many blockers wait that eat one.
+fn thrown_away(
+    engine: &Engine,
+    seen: &Seen<'_>,
+    bodies: &[Body],
+    sent: &[ObjectId],
+    player: PlayerId,
+) -> Option<(Slip, String)> {
+    let walls: Vec<&Body> = bodies
+        .iter()
+        .filter(|b| b.is_creature() && !b.tapped && seen.same_team(b.controller, player))
+        .collect();
+    let attackers: Vec<&Body> = bodies.iter().filter(|b| sent.contains(&b.id)).collect();
+    let doomed = |a: &&Body| walls.iter().any(|b| stops(engine, b, a));
+    let eater = |b: &&&Body| attackers.iter().any(|a| stops(engine, b, a));
+    let lost = !sent.is_empty()
+        && attackers.len() == sent.len()
+        && attackers.iter().all(doomed)
+        && walls.iter().filter(eater).count() >= sent.len();
+    lost.then(|| {
+        let into = names(engine, walls.iter().map(|b| b.id));
+        (
+            Slip::ChumpAttack,
+            format!("{} into {into}", names(engine, sent.iter().copied())),
+        )
+    })
+}
+
+/// Whether `blocker` may block `attacker` and eats it.
+fn stops(engine: &Engine, blocker: &Body, attacker: &Body) -> bool {
+    eats(blocker, attacker) && pair_may_block(engine.state(), attacker.id, blocker.id)
+}
+
 /// The slips of a declaration of attackers.
 fn attacks(
     engine: &Engine,
@@ -653,37 +686,11 @@ fn attacks(
     if kills {
         return slips;
     }
-    let may = |a: &Body, b: &Body| pair_may_block(engine.state(), a.id, b.id);
     // Attackers that all die for nothing: as many blockers wait that eat one as there are attackers.
     for player in seen.opponents() {
         let sent = at(player);
-        let walls: Vec<&Body> = bodies
-            .iter()
-            .filter(|b| b.is_creature() && !b.tapped && seen.same_team(b.controller, player))
-            .collect();
-        let doomed: Vec<ObjectId> = sent
-            .iter()
-            .copied()
-            .filter(|id| !options.required.contains(id))
-            .filter(|id| body(*id).is_some_and(|a| walls.iter().any(|b| eats(b, a) && may(a, b))))
-            .collect();
-        let eaters = walls
-            .iter()
-            .filter(|b| {
-                sent.iter()
-                    .filter_map(|id| body(*id))
-                    .any(|a| eats(b, a) && may(a, b))
-            })
-            .count();
-        if !doomed.is_empty() && doomed.len() == sent.len() && eaters >= sent.len() {
-            slips.push((
-                Slip::ChumpAttack,
-                format!(
-                    "{} into {}",
-                    names(engine, doomed),
-                    names(engine, walls.iter().map(|b| b.id))
-                ),
-            ));
+        if sent.iter().all(|id| !options.required.contains(id)) {
+            slips.extend(thrown_away(engine, seen, &bodies, &sent, player));
         }
     }
     // A player without blockers, spared by a creature that could go without danger; a kill missed says it already.
