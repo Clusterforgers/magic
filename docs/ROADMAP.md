@@ -119,6 +119,8 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us44) The question whether a commander goes to the command zone says what killed or exiled it
 - [ ] (us45) The log says the option chosen or voted for in its words, not "option 2" (`describeChoice`)
 - [ ] (us46) An activated ability's "goes on the stack" repeats the line of its activation (`logFold.ts`)
+- [ ] (us47) A modal spell of which no mode has a legal target (Destroy Evil) is not offered as castable
+- [ ] (us48) The stack chip of an ability with no written text (Mosswort Bridge) says what it does
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
 - [ ] (ai36a) Hard beats Normal by 70% or more in 1v1 and Very Hard beats Hard by 65% or more
