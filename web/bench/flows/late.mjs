@@ -124,6 +124,9 @@ const at = (attackers, player) => attackers.filter(([, target]) => target.Player
 /** The commit that lets one answer stand for all equal triggers. */
 const ONE_ANSWER = '1c2937b1b'
 
+/** The commit that keeps equal creatures in one pile while attackers and blockers are declared. */
+const PILES = 'dcf470032'
+
 export const LATE = [
   {
     id: 'late-equip-token',
@@ -221,21 +224,37 @@ export const LATE = [
       [45, 0, 'Main1'],
     ),
     lead: { until: { kind: 'DeclareAttackers' }, lines: WAVE },
-    steps: [
-      ...Array(7).fill(HOME),
-      'player 2',
-      ...Array(5).fill(HOME),
-      'player 3',
-      ...Array(3).fill(HOME),
-      'button Confirm attack*',
-    ],
-    touch: [
-      ...Array(6).fill(HOME),
-      'radio Cy',
-      ...Array(5).fill(HOME),
-      'radio Di',
-      ...Array(4).fill(HOME),
-      'button Confirm attack*',
+    ways: [
+      {
+        name: 'one by one',
+        until: PILES,
+        steps: [
+          ...Array(7).fill(HOME),
+          'player 2',
+          ...Array(5).fill(HOME),
+          'player 3',
+          ...Array(3).fill(HOME),
+          'button Confirm attack*',
+        ],
+        touch: [
+          ...Array(6).fill(HOME),
+          'radio Cy',
+          ...Array(5).fill(HOME),
+          'radio Di',
+          ...Array(4).fill(HOME),
+          'button Confirm attack*',
+        ],
+      },
+      {
+        name: 'the pile, split',
+        since: PILES,
+        steps: [
+          'card 15 × Goblin',
+          'button Split the 15*',
+          'button One Goblin more*',
+          'button Confirm attack*',
+        ],
+      },
     ],
     fewest: { clicks: 7, questions: 1 },
     done: ({ answers }) =>
@@ -250,14 +269,33 @@ export const LATE = [
     table: commander([BEARS, { ...GOBLINS, battlefield: HORDE }, SQUIRRELS, VAMPIRES], [45, 1, 'Main1']),
     across: { 1: [...WAVE, attackSome('Goblin', 15, 0)] },
     lead: { until: { kind: 'DeclareBlockers' }, lines: [] },
-    steps: [
-      BLOCKER,
-      'card Goblin, @1 #1',
-      BLOCKER,
-      'card Goblin, @1 #2',
-      BLOCKER,
-      'card Goblin, @1 #3',
-      'button Confirm*',
+    ways: [
+      {
+        name: 'one of a row',
+        until: PILES,
+        steps: [
+          BLOCKER,
+          'card Goblin, @1 #1',
+          BLOCKER,
+          'card Goblin, @1 #2',
+          BLOCKER,
+          'card Goblin, @1 #3',
+          'button Confirm*',
+        ],
+      },
+      {
+        name: 'one of a pile',
+        since: PILES,
+        steps: [
+          'card 4 × Centaur Courser',
+          'card 15 × Goblin',
+          'card 3 × Centaur Courser',
+          'card 14 × Goblin',
+          'card 2 × Centaur Courser',
+          'card 13 × Goblin',
+          'button Confirm*',
+        ],
+      },
     ],
     fewest: { clicks: 7, questions: 1 },
     done: ({ answers }) => new Set(last(answers, 'DeclareBlockers')?.map(([, to]) => to)).size === 3,
