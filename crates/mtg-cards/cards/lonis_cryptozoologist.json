@@ -13,9 +13,9 @@
               "ZoneChange": {
                 "what": [
                   { "Type": "Creature" },
-                  { "ControlledBy": "You" },
                   { "Not": "Token" },
-                  "Other"
+                  "Other",
+                  { "ControlledBy": "You" }
                 ],
                 "to": "Battlefield"
               }

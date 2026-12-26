@@ -11,7 +11,7 @@
         {
           "Static": {
             "affected": "Attached",
-            "mods": [{ "CantBeBlockedBy": [{ "Type": "Creature" }, { "Type": "Artifact" }] }]
+            "mods": [{ "CantBeBlockedBy": [{ "Type": "Artifact" }, { "Type": "Creature" }] }]
           }
         },
         {

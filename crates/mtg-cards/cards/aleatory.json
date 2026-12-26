@@ -7,18 +7,7 @@
       "name": "Aleatory",
       "oracle_fingerprint": "3aeaecdad314d93f8bcfaa06b1f5b6ee",
       "abilities": [
-        {
-          "CastOnly": {
-            "condition": {
-              "Any": [
-                { "Step": "DeclareBlockers" },
-                { "Step": "FirstStrikeDamage" },
-                { "Step": "CombatDamage" },
-                { "Step": "EndCombat" }
-              ]
-            }
-          }
-        },
+        { "CastOnly": { "condition": "AfterBlockers" } },
         {
           "Spell": {
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
@@ -33,8 +22,7 @@
                         "duration": "UntilEndOfTurn"
                       }
                     }
-                  ],
-                  "lose": []
+                  ]
                 }
               },
               {

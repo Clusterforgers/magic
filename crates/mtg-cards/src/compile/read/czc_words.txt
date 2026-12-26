@@ -4028,10 +4028,6 @@ step [{"Move":{"what":"$a:target","to":"Hand"}},{"Move":{"what":"$b:target","to"
   @d {"what":{"Object":["$q..",{"Color":"Red"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
   @e {"what":{"Object":["$q..",{"Color":"Green"},{"OwnedBy":"You"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
   for each color , return up to one target <q+=Card single> of that color from your graveyard to your hand
-step {"Clash":{"win":"$w","lose":"$l"}}
-  clash with an opponent . if you win , <w steps> . <l say otherwise>
-otherwise "$s"
-  otherwise , <s steps>
 clause {"AnyOf":[{"Compare":{"stat":"ManaValue","op":"Eq","to":"$a:num"}},{"Compare":{"stat":"ManaValue","op":"Eq","to":"$b:num"}}]}
   with mana value <a fig> or <b fig>
 step [{"Choose":{"from":{"Each":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]},"count":{"min":"$n","max":"$n"},"as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Hand"}}]
@@ -4197,8 +4193,6 @@ cond {"CountOf":{"subject":"$x","selector":[{"SharesType":"$y"}],"op":"Ge","righ
   <x obj> shares a card type with <y obj>
 step {"CastFromZone":{"who":"$w","what":{"Arrived":{"of":"$e","zone":"Exile"}},"free":true}}
   <w who> may cast the exiled card<e done exiled> without paying its mana cost
-step {"CastFromZone":{"what":{"Each":[{"Is":"$e:bound"},{"In":"Exile"}]},"free":true,"spell":["$q",{"Compare":{"stat":"ManaValue","op":"Le","to":"$n"}}],"otherwise":"$o"}}
-  you may cast the exiled card<e said> without paying its mana cost if it's [a|an] <q kind> spell with mana value <n n> or less . if you don't , <o steps>
 step {"CastFromZone":{"who":"Triggering","what":"$e","free":true}}
   that [player|opponent] may cast <e obj> without paying its mana cost
 granted {"what":[{"Not":{"Type":"Land"}},"$z"]}

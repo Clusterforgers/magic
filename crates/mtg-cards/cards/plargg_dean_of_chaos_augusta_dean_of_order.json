@@ -42,7 +42,7 @@
         {
           "Static": {
             "affected": {
-              "Each": ["Other", "Tapped", { "Type": "Creature" }, { "ControlledBy": "You" }]
+              "Each": [{ "Type": "Creature" }, "Tapped", "Other", { "ControlledBy": "You" }]
             },
             "mods": [{ "ModifyPT": { "power": 1, "toughness": 0 } }]
           }
@@ -50,7 +50,7 @@
         {
           "Static": {
             "affected": {
-              "Each": ["Other", "Untapped", { "Type": "Creature" }, { "ControlledBy": "You" }]
+              "Each": [{ "Type": "Creature" }, "Untapped", "Other", { "ControlledBy": "You" }]
             },
             "mods": [{ "ModifyPT": { "power": 0, "toughness": 1 } }]
           }

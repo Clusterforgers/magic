@@ -10,12 +10,7 @@
         { "Rule": { "rule": { "RevealTop": "You" } } },
         {
           "Rule": {
-            "rule": {
-              "MayCast": {
-                "what": [{ "Subtype": "Goblin" }, "TopOfLibrary", { "Not": { "Type": "Land" } }],
-                "from": "Library"
-              }
-            }
+            "rule": { "MayCast": { "what": [{ "Subtype": "Goblin" }], "from": "Library" } }
           }
         },
         {

@@ -49,9 +49,7 @@
                       "Activated": {
                         "cost": [{ "TapPermanents": { "filter": [{ "Type": "Artifact" }] } }],
                         "targets": [{ "what": "AnyTarget" }],
-                        "effects": [
-                          { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 1 } }
-                        ]
+                        "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
                       }
                     }
                   ]

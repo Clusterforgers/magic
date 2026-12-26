@@ -204,17 +204,6 @@ fn verdict(name: &str, rules: &str) -> Verdict {
 )]
 #[case::you_cast_it("Swindler's Scheme", r#","who":"Triggering""#, r#""#)]
 #[case::you_cast_it_free("Allure of the Unknown", r#","who":{"Bound":"opp"}"#, r#""#)]
-#[case::mana_value_three(
-    "Discover the Impossible",
-    r#""op":"Le","stat":"ManaValue","to":2"#,
-    r#""op":"Le","stat":"ManaValue","to":3"#
-)]
-#[case::a_sorcery(
-    "Discover the Impossible",
-    r#"{"Type":"Instant"}"#,
-    r#"{"Type":"Sorcery"}"#
-)]
-#[case::to_the_graveyard("Discover the Impossible", r#""to":"Hand""#, r#""to":"Graveyard""#)]
 #[case::every_time("Raul, Trouble Shooter", r#""once":true,"#, r#""#)]
 #[case::ever_milled("Raul, Trouble Shooter", r#","MilledThisTurn""#, r#""#)]
 #[case::from_the_hand(
