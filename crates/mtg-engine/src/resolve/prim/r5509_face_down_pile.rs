@@ -17,7 +17,7 @@ use crate::zones::Zone;
 /// out) and the top `top` cards of the controller's library each move to exile face down, seen by no player; a
 /// `ChosenAtRandom` logs the shuffled order, spending a substream of the generator. Each card then moves in that order:
 /// onto the battlefield face down under the controller's control (manifested or cloaked, an `Entered` after it when it
-/// enters tapped or under another player's control) or on top of its owner's library. With `whole`, a named object that
+/// enters tapped or under another player's control) or on top of its owner's library; a token stays behind. With `whole`, a named object that
 /// is gone or a library short of `top` cards makes the effect do nothing.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::FaceDownPile {
@@ -79,7 +79,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 by: cx.scope.source,
             },
         });
-        pile.push(id);
+        // A token goes to exile and no further (CR 111.8): it is no card of the pile.
+        if object.kind() != ObjectKind::Token {
+            pile.push(id);
+        }
     }
     if pile.is_empty() {
         return done(events);
@@ -197,6 +200,30 @@ mod tests {
         };
         assert_eq!(next, Next::Sibling);
         events
+    }
+
+    /// A token exiled with the pile ceases to exist (CR 111.8): the cards of the library alone are shuffled and placed.
+    #[rstest]
+    #[case::manifested(r#""Manifest""#, Zone::Battlefield)]
+    #[case::cloaked(r#"{"Cloak":{}}"#, Zone::Battlefield)]
+    #[case::put_back(r#""OnTop""#, Zone::Library(ME))]
+    fn a_token_is_exiled_and_never_placed(
+        #[values(2, 3, 4)] seats: usize,
+        #[values(0, 1, 2)] top: usize,
+        #[case] then: &str,
+        #[case] lands: Zone,
+    ) {
+        let mut game = game(seats);
+        let source = game.zone(Zone::Battlefield)[0];
+        game.objects.get_mut(&source).unwrap().kind = ObjectKind::Token;
+        let events = r5509_run(
+            &game,
+            &format!(r#"{{"FaceDownPile":{{"what":"This","top":{top},"then":{then}}}}}"#),
+        );
+        assert_eq!(r5509_moves(&events, Zone::Exile).len(), 1 + top);
+        let placed = r5509_moves(&events, lands);
+        assert_eq!(placed.len(), top);
+        assert!(placed.iter().all(|(id, _)| *id != source));
     }
 
     fn r5509_moves(events: &[Event], to: Zone) -> Vec<(ObjectId, ZoneCause)> {
