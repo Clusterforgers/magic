@@ -413,6 +413,16 @@ pub(crate) fn clread27_grants_entering(definition: &CardDefinition) -> bool {
     })
 }
 
+/// Whether a card with this definition asks for the cards exiled with it (`Pred::ExiledWith`, `Ref::LastExiledWith`, the
+/// slot of its exiles).
+pub(crate) fn clread27_reads_exiled(definition: &CardDefinition) -> bool {
+    const ASKS: [&str; 3] = ["ExiledWith", "\"exiled\"", "ExiledToGraveyard"];
+    definition.rules.iter().any(|rules| {
+        serde_json::to_string(&**rules)
+            .is_ok_and(|text| ASKS.iter().any(|asks| text.contains(asks)))
+    })
+}
+
 /// Whether a card with this definition has a static ability that reads a mana pool (`Amount::ManaInPoolOf`,
 /// `Amount::ManaInPool`).
 pub(crate) fn r5523_static_reads_pool(definition: &CardDefinition) -> bool {
