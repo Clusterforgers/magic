@@ -80,12 +80,12 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 
 ## Measured
 
-| Level | Suite (183 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36 of them) | Questions of a play (24 of them) |
-| --- | --- | --- | --- | --- |
-| Easy | 34% | 5/11 | 7/36 | 7/24 |
-| Normal | 99% | 11/11 | 35/36 | 24/24 |
-| Hard | 96% | 11/11 | 34/36 | 24/24 |
-| Very Hard | 96% | 11/11 | 34/36 | 24/24 |
+| Level | Suite (190 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36) | Questions of a play (31) | Combat (37) |
+| --- | --- | --- | --- | --- | --- |
+| Easy | 35% | 5/11 | 7/36 | 8/31 | 17/37 |
+| Normal | 97% | 11/11 | 35/36 | 31/31 | 32/37 |
+| Hard | 94% | 11/11 | 34/36 | 31/31 | 30/37 |
+| Very Hard | 94% | 11/11 | 34/36 | 31/31 | 30/37 |
 
 - Aim over the pool (4,003 castings of cards that help or harm, both creatures there; without `brain/aim` → with it), and the cards cast with only the wrong side to aim at:
 
@@ -149,6 +149,15 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 | Very Hard (`veryhard*0.3`): only while one side opposes the seat | duels, swapped in | 53.8 ± 4.2% |  | 80 | kept: enough to see a large loss alone |
 
   Creatures the aimed player's blockers hold off attack another open player already, so an attack that gives up nothing does not occur with several opponents; giving up their damage at that player instead adds 57 attacks to 80 in 100 such pods. Planeswalkers attacked in 100 pods with twelve in each deck, without the rule 3 ± 3, while one side opposes 80 ± 26, the attacked player's at a share 317 ± 65, everybody's at a share 348 ± 60; still there two turns after they enter 93%, 90%, 87% and 73%.
+
+- All rules past 52 and the windows of a live table together, against the same level without them (`sense=52,windows=bare`), precons at equal work, 95% intervals. Fixes both sides share are not in these numbers.
+
+| Level | Games | Won | Opponents outlasted | Deals |
+| --- | --- | --- | --- | --- |
+| Normal | duels, from 1610000 | 55.6 ± 1.6% | | 799 |
+| Normal | Commander pods, from 1600000 | 57.0 ± 2.6% | 53.1 ± 1.6% | 599 |
+| Hard (`hard*0.3`) | duels, from 1620000 | 54.4 ± 2.5% | | 297 |
+| Hard (`hard*0.3`) | Commander pods, from 1630000 | 52.4 ± 4.2% | 49.0 ± 2.7% | 149 |
 
 - The rules for overlooked plays, Normal against `normal*1:sense=52`: 51.6 ± 1.1% in duels of which half are themed Commander decks (`duels`, 1,000 deals from seed 1010000). Half the worth of a held answer (rule 94) gives most of it: 51.4 ± 0.9% (800 deals from 910000); the Equipment's attack (rule 93) alone 50.2 ± 0.6% (475 deals from 940000), and the rules 53 to 59 alone 49.7 ± 0.6% in duels of every pairing. Permanents left in hand with the mana for them fall from 183 to 67 turns per 100 duels, slips stay even (61 and 65 per 100 over 120 duels), and a thought applies 2% more answers. In Commander pods (`tables`) 54.2 ± 4.5% over the 107 deals that ended within the time given (seeds from 1020000 and 1120000). Hard (`hard*0.3`, `duels`) splits every one of 47 deals: no result yet that tells it from the same bot without them.
 - Asked at the end step before its own turn (Normal against `normal*1:windows=bare`): 51.1 ± 0.6% in duels of every pairing (2,000 deals from seed 860000), 49.9 ± 0.9% in duels of which half are themed Commander decks (`duels`, 800 deals from 850000), 51.0 ± 2.5% in precon pods (199 deals from 1140000).
