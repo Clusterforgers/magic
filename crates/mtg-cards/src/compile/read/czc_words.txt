@@ -3752,7 +3752,7 @@ arrived "$z"
   cards in your graveyard that were put there from <z say origin> this turn
 origin {"Not":{"ArrivedFrom":"Battlefield"}}
   anywhere other than the battlefield
-mod {"GainAbilitiesOf":{"Each":"$g"}}
+mod {"R6702GainActivatedAndTriggeredOf":{"Each":"$g"}}
   has all activated and triggered abilities of the <g say heldcard>
 heldcard [{"ExiledWith":"This"},{"In":"Exile"}]
   exiled card
