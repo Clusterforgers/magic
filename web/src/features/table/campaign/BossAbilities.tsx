@@ -61,18 +61,21 @@ const saysRule = (ability: BossAbility): boolean => ability.kind === 'modifier' 
 /**
  * One ability as a chip: its kind's icon and name, its summary for a screen reader; hover or focus shows its card in
  * the card preview and a press pins it there, as a card of the table does. The fight's modifier changes what every card
- * at the table does, so its chip says the summary in view; on a phone it has the row and "All" counts the others.
+ * at the table does, so its chip says the summary in view; on a phone the others (`terse`) give it their names' room.
  */
 function AbilityChip({
   ability,
   all,
   owner,
   hidden,
+  terse,
 }: {
   ability: BossAbility
   all: readonly BossAbility[]
   owner: string
   hidden: boolean
+  /** On a phone the chip is its icon alone, beside a rule that is written out. */
+  terse: boolean
 }) {
   const Icon = ICONS[ability.kind]
   const tone = CHIP[ability.kind]
@@ -91,6 +94,7 @@ function AbilityChip({
       className={cn(
         'flex h-7 max-w-48 min-w-0 items-center gap-1 rounded-full border px-2 text-left text-xs font-semibold transition-colors outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring',
         tone.chip,
+        terse && !arena && 'max-sm:w-8 max-sm:justify-center max-sm:px-0',
         arena && 'h-8 max-w-full rounded-2xl font-normal sm:h-7',
         blocking ? 'border-primary bg-primary/15 ring-2 ring-primary' : null,
       )}
@@ -106,7 +110,7 @@ function AbilityChip({
         </span>
       ) : (
         <>
-          <span className="truncate">{ability.name}</span>
+          <span className={cn('truncate', terse && 'max-sm:sr-only')}>{ability.name}</span>
           {ability.summary === '' ? null : <span className="sr-only"> {ability.summary}</span>}
         </>
       )}
@@ -226,6 +230,7 @@ export function BossAbilitiesBar({ seat }: { seat: PlayerId }) {
   const hidden = useWrapped(list, abilities.length)
   if (all.length === 0) return null
   const shown = abilities.length - hidden
+  const terse = abilities.some(saysRule)
   return (
     <div data-slot="boss-abilities" className="flex h-8 min-w-0 shrink-0 items-center gap-1.5 px-1">
       <ul
@@ -239,14 +244,12 @@ export function BossAbilitiesBar({ seat }: { seat: PlayerId }) {
             // The rule of the fight takes the room the others leave, and never more than its words need.
             className={cn(
               'flex min-w-0',
-              saysRule(ability)
-                ? 'h-7 max-w-fit grow basis-48 max-sm:h-8 max-sm:max-w-full max-sm:basis-full'
-                : 'h-7',
+              saysRule(ability) ? 'h-7 max-w-fit grow basis-48 max-sm:h-8 max-sm:basis-60' : 'h-7',
             )}
             data-clipped={at >= shown || undefined}
             aria-hidden={at >= shown || undefined}
           >
-            <AbilityChip ability={ability} all={all} owner={name} hidden={at >= shown} />
+            <AbilityChip ability={ability} all={all} owner={name} hidden={at >= shown} terse={terse} />
           </li>
         ))}
       </ul>
