@@ -93,6 +93,10 @@ Proof names the position in `brain/suite/picks.rs`; the position beside it, wher
 
 Rules 65 and 66 gain beyond chance; 60, 61, 62, 63, 64, 68 and 69 mend positions and are rare or even in games.
 
+## Slips
+
+`bot_sense pod normal 100 420000`, slips per 100 pods with the rules against without: 372 against 321. `WorsePick` 80 against 50, `WorseChoice` 13 against 3, `ZeroForX` 11 against 5, `PermanentHeld` 68 against 47 (in 9 and 12 pods), `AbilityForgotten` 29 against 38, `CommanderHeld` 8 against 18 (in 1 and 3). Over 40 pods `WorsePick` is 92 with all rules, 77 without rule 66 and 75 without any, so most of its rise comes from rule 66, which judges a target after the attack where the detector judges it before. The rises of `WorseChoice` and `ZeroForX` are unexplained: neither goes with rule 66.
+
 ## What the evaluation does not see
 
 `examples/eval_blind.rs` gives one of two even seats a thing and prints what `eval::evaluate` changes; a card in hand is worth 2.2. `eval.rs` is not changed here.
