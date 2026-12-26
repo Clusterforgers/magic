@@ -413,6 +413,30 @@ impl CombatState {
         changed
     }
 
+    /// The attackers and blockers that are no creatures any more (CR 506.4): a God whose devotion fell, an attacker that
+    /// became a copy of a land.
+    fn ce6_no_creatures(&self, state: &GameState) -> Vec<ObjectId> {
+        let layered = state.possible.mp6_changes
+            || state.effects.iter().any(|effect| {
+                matches!(
+                    effect.modification,
+                    crate::effects::Modification::RemoveType(_)
+                        | crate::effects::Modification::SetTypes(_)
+                )
+            });
+        self.attackers
+            .iter()
+            .flat_map(|attacker| std::iter::once(attacker.object).chain(attacker.blockers.clone()))
+            .filter(|id| {
+                state.object(*id).is_some_and(|object| {
+                    object.zone() == Zone::Battlefield
+                        && (layered || !object.card().types.contains(&CardType::Creature))
+                        && !characteristics(state, *id).is_some_and(|c| c.is_creature())
+                })
+            })
+            .collect()
+    }
+
     /// Removes attackers aimed at a player that left the game.
     pub(crate) fn remove_attackers_targeting(&mut self, target: AttackTarget) {
         self.attackers.retain(|a| a.target != target);
@@ -484,12 +508,15 @@ pub(crate) fn can_attack(state: &GameState, id: ObjectId, player: PlayerId) -> b
         && is_untapped_creature(state, id)
 }
 
-/// Removes from combat each creature that changed controller since it was declared an attacker or a blocker
-/// (CR 506.4); the fold calls it after every event that can change control, while an effect sets a controller or a card
+/// Removes from combat each attacker or blocker that is no creature any more, and each creature that changed controller
+/// since it was declared (CR 506.4); the fold calls it after every event that can change control, while an effect sets a controller or a card
 /// of the game has a static ability that does.
 pub(crate) fn w7d_leave_on_control_change(state: &mut GameState) {
     if state.combat.attackers.is_empty() {
         return;
+    }
+    for id in state.combat.ce6_no_creatures(state) {
+        state.combat.remove_object(id);
     }
     let controls = state.possible.controls
         || state.effects.iter().any(|effect| {

@@ -1,0 +1,128 @@
+card	ruling	play	result
+Thassa, Deep-Dwelling	1 returns as a new object	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	2 a token does not return	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	3 creature held until end of turn	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	4 hybrid symbols count for devotion	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	5 kept, exiled when its controller leaves	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	6 generic symbols do not count	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	9 Aura on an opponent's permanent counts	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	10 always a creature spell	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	11 own symbols not counted while entering	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	12 own symbols counted once entered	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	13 loses creature type and subtype	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	14 abilities work without a creature	ce6_rulings_gods.play	as expected
+Thassa, Deep-Dwelling	15 a noncreature leaves the combat	ce6_rulings_gods.play	otherwise (it went on blocking); mended
+Thassa, Deep-Dwelling	16 counters stay on a noncreature	ce6_rulings_gods.play	as expected
+Xenagos, God of Revels	1, 7 devotion as it enters	ce6_rulings_gods.play	as expected
+Xenagos, God of Revels	3 no abilities, still no creature	ce6_rulings_gods.play	as expected
+Xenagos, God of Revels	4 a noncreature leaves the combat	ce6_rulings_gods.play	otherwise (it went on attacking); mended
+Xenagos, God of Revels	5 two-color symbol counts once	ce6_rulings_gods.play	as expected
+Xenagos, God of Revels	10 X counted once on resolution	ce6_rulings_gods.play	as expected
+Angel's Grace	1 below 1 life goes further	ce6_rulings_grace.play	as expected
+Angel's Grace	3 commander damage is still tracked	ce6_rulings_grace.play	as expected
+Angel's Grace	4 lifelink gains the full amount	ce6_rulings_grace.play	as expected
+Angel's Grace	5 loss of life not stopped	ce6_rulings_grace.play	as expected
+Angel's Grace	6 only mana under split second	ce6_rulings_grace.play	as expected
+Angel's Grace	7 face-down creature may turn up	ce6_rulings_grace.play	as expected
+Angel's Grace	8 Chalice triggers and counters it	ce6_rulings_grace.play	as expected
+Angel's Grace	9 no more life than held	ce6_rulings_grace.play	as expected
+Kediss, Emberclaw Familiar	1 its damage is no combat damage	ce6_rulings_mirrors.play	as expected
+Kediss, Emberclaw Familiar	3 a planeswalker does not trigger it	ce6_rulings_mirrors.play	as expected
+Drivnod, Carnage Dominus	1 a creature's own dies ability	ce6_rulings_deaths.play	as expected
+Drivnod, Carnage Dominus	2 each trigger has its targets	ce6_rulings_deaths.play	as expected
+Drivnod, Carnage Dominus	5 "whenever you sacrifice" triggers once	ce6_rulings_deaths.play	otherwise (it triggered twice); mended, Teysa Karlov too
+Drivnod, Carnage Dominus	6 a land that is a creature	ce6_rulings_deaths.play	as expected
+Drivnod, Carnage Dominus	8 Drivnod itself dying	ce6_rulings_deaths.play	as expected
+Mirage Mirror	1 loses its own ability	ce6_rulings_mirrors.play	as expected
+Mirage Mirror	2 counters are not copied	ce6_rulings_mirrors.play	as expected
+Mirage Mirror	4 the last to resolve wins	ce6_rulings_mirrors.play	as expected
+Mirage Mirror	5 earlier effects go on applying	ce6_rulings_mirrors.play	as expected
+Mirage Mirror	6 summoning sick as a creature	ce6_rulings_mirrors.play	as expected
+Mirage Mirror	7 legend rule for the copy	ce6_rulings_mirrors.play	as expected
+Mirage Mirror	8 as an Aura or Equipment	ce6_rulings_mirrors.play	as expected
+Birthing Pod	2 Phyrexian symbol counts as one	ce6_rulings_library.play	as expected
+Birthing Pod	4 2 life not payable at 1	ce6_rulings_grace.play	as expected
+Birthing Pod	6 mana value from the corner	ce6_rulings_library.play	as expected
+Birthing Pod	7 a token has value 0	ce6_rulings_library.play	as expected
+Birthing Pod	8 a copy's mana value	ce6_rulings_library.play	as expected
+Thassa's Oracle	1 devotion zero, with empty library	ce6_rulings_gods.play	as expected
+Thassa's Oracle	5, 6 devotion counted on resolution	ce6_rulings_gods.play	as expected
+Meren of Clan Nel Toth	1 leaves together with others	ce6_rulings_deaths.play	as expected
+Meren of Clan Nel Toth	2 battlefield or hand, no choice	ce6_rulings_deaths.play	as expected
+Meren of Clan Nel Toth	3 X is 0 in graveyard	ce6_rulings_deaths.play	as expected
+Karn, the Great Creator	1 opposing equip is stopped	ce6_rulings_mirrors.play	as expected
+Karn, the Great Creator	4 X is 0, creature dies	ce6_rulings_mirrors.play	as expected
+Karn, the Great Creator	5 face-up artifact card in exile	ce6_rulings_mirrors.play	as expected
+Mind's Dilation	1, 4 cast at once, resolves first	ce6_rulings_library.play	as expected
+Mind's Dilation	5 instant goes to the graveyard	ce6_rulings_library.play	as expected
+Mind's Dilation	6 a land stays in exile	ce6_rulings_library.play	as expected
+Synthetic Destiny	2 exiled cards stay in exile	ce6_rulings_library.play	as expected
+Synthetic Destiny	3 creature tokens count	ce6_rulings_library.play	as expected
+Synthetic Destiny	5 an exiled commander counts	ce6_rulings_library.play	as expected
+Synthetic Destiny	6 too few creature cards	ce6_rulings_library.play	as expected
+Curse of Echoes	1 copies in turn order	ce6_rulings_table.play	as expected
+Curse of Echoes	3 targets kept or chosen anew	ce6_rulings_table.play	as expected
+Curse of Echoes	5 copies keep X	ce6_rulings_table.play	as expected
+Tajuru Preserver	1 an edict takes nothing	ce6_rulings_deaths.play	as expected
+Tajuru Preserver	3 its controller sacrifices for costs	ce6_rulings_deaths.play	as expected
+Tajuru Preserver	6 legend rule is no sacrifice	ce6_rulings_deaths.play	as expected
+Tocatli Honor Guard	2 entering with counters unaffected	ce6_rulings_table.play	as expected
+Tocatli Honor Guard	3 own enters ability is stopped	ce6_rulings_table.play	as expected
+Tocatli Honor Guard	4 noncreature artifact still triggers	ce6_rulings_table.play	as expected
+Nykthos, Shrine to Nyx	1 mana ability without the stack	ce6_rulings_gods.play	as expected
+Nykthos, Shrine to Nyx	4 hybrid and Phyrexian symbols count	ce6_rulings_gods.play	as expected
+Agent of Treachery	1 Equipment stays with its controller	ce6_rulings_mirrors.play	as expected
+Agent of Treachery	2 borrowed permanents count at end	ce6_rulings_mirrors.play	as expected
+Agent of Treachery	4 control outlasts the Agent	ce6_rulings_mirrors.play	as expected
+Arcane Bombardment	1 triggering spell is not exiled	ce6_rulings_library.play	as expected
+Arcane Bombardment	3 copies cast during the resolution	ce6_rulings_library.play	as expected
+Umezawa's Jitte	1, 3 mode and target on activation	ce6_rulings_table.play	as expected
+Umezawa's Jitte	2 unattached, the bonus does nothing	ce6_rulings_table.play	as expected
+Umezawa's Jitte	4 leaves, last equipped gets bonus	ce6_rulings_table.play	as expected
+Thief of Sanity	1 usual timing rules	ce6_rulings_library.play	as expected
+Thief of Sanity	3 castable after the Thief leaves	ce6_rulings_library.play	as expected
+Polymorph	1 indestructible target, rest happens	ce6_rulings_library.play	as expected
+Polymorph	2 illegal target, nothing happens	ce6_rulings_library.play	as expected
+Polymorph	3, 5 no creature card there	ce6_rulings_library.play	as expected
+Prophet of Kruphix	2 "doesn't untap" binds own step	ce6_rulings_table.play	otherwise (it stayed tapped); mended, Seedborn Muse and its like too
+Prophet of Kruphix	5 flash for a graveyard creature	ce6_rulings_table.play	as expected
+Finale of Devastation	2 the found creature grows too	ce6_rulings_library.play	as expected
+Green Sun's Zenith	1 countered, to the graveyard	ce6_rulings_library.play	as expected
+Green Sun's Zenith	2 the library is shuffled twice	ce6_rulings_library.play	as expected
+Butcher of Malakir	1 sees itself and others die	ce6_rulings_deaths.play	as expected
+Butcher of Malakir	2 two of them trigger each	ce6_rulings_deaths.play	as expected
+Butcher of Malakir	3 choose in order, sacrifice together	ce6_rulings_deaths.play	as expected
+Butcher of Malakir	4 two opposing ones, chain reaction	ce6_rulings_deaths.play	as expected
+Soulherder	3 a token does not return	ce6_rulings_deaths.play	as expected
+Soulherder	4 a commander counts as exiled	ce6_rulings_deaths.play	as expected
+Dance of the Dead	1 returns tapped and attached	ce6_rulings_table.play	as expected
+Dance of the Dead	3 protection from black	ce6_rulings_table.play	as expected
+Mob Rule	2 later power does not matter	ce6_rulings_mirrors.play	as expected
+Mob Rule	3 one's own creatures untap	ce6_rulings_mirrors.play	as expected
+Commune with Lava	1 exiled face up	ce6_rulings_library.play	as expected
+Commune with Lava	3 one land a turn	ce6_rulings_library.play	as expected
+Theater of Horrors	1 damage is loss of life	ce6_rulings_library.play	as expected
+Theater of Horrors	4 the opponent leaves the game	ce6_rulings_library.play	otherwise (the loss was forgotten); mended for every count of a turn over opponents or each player
+Collective Restraint	1 basic land types, not lands	ce6_rulings_table.play	as expected
+Collective Restraint	3 a planeswalker is attacked freely	ce6_rulings_table.play	as expected
+Obeka, Brute Chronologist	1 the stack is exiled	ce6_rulings_grace.play	as expected
+Obeka, Brute Chronologist	3 delayed trigger waits a turn	ce6_rulings_grace.play	as expected
+Bedlam Reveler	2 red mana is not reduced	ce6_rulings_table.play	as expected
+Bedlam Reveler	3 prowess though the spell is countered	ce6_rulings_table.play	as expected
+Bedlam Reveler	4 an empty hand draws three	ce6_rulings_table.play	as expected
+Avenger of Zendikar	1 lands put onto the battlefield	ce6_rulings_table.play	as expected
+Field of the Dead	1 counts itself and the newcomer	ce6_rulings_table.play	as expected
+Field of the Dead	2 equal names count once	ce6_rulings_table.play	as expected
+Field of the Dead	3 lands entering together	ce6_rulings_table.play	as expected
+Dragon Tempest	1 Dragons counted on resolution	ce6_rulings_table.play	as expected
+Dragon Tempest	2 the Dragon has left	ce6_rulings_table.play	as expected
+Dragon Tempest	3 both abilities trigger	ce6_rulings_table.play	as expected
+Conqueror's Flail	2 no gap while it moves	ce6_rulings_table.play	as expected
+Conqueror's Flail	3 shrinks with the colors	ce6_rulings_table.play	as expected
+Lifecrafter's Bestiary	2 resolves though spell is countered	ce6_rulings_table.play	as expected
+Lifecrafter's Bestiary	3 paid once	ce6_rulings_table.play	as expected
+Brago, King Eternal	2 he blinks himself	ce6_rulings_table.play	as expected
+Brago, King Eternal	3 the Aura's owner chooses anew	ce6_rulings_table.play	as expected
+Sigarda, Host of Herons	1 the option is not there	ce6_rulings_deaths.play	as expected
+Sigarda, Host of Herons	2 "unless you sacrifice" is closed	ce6_rulings_deaths.play	otherwise (Mogis let the player sacrifice); mended for every payment, "may" and choice of effects
+Sigarda, Host of Herons	2 Killing Wave, all are kept	ce6_rulings_deaths.play	as expected

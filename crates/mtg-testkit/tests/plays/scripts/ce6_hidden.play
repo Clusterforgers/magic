@@ -11,14 +11,16 @@ settle
 pt Fractal 2/2
 === a card face up in exile counts
 players 2
-bf 0 Island*8
-hand 0 Serpentine Curve
-exile 0 Saw It Coming
-gy 0 Shock
+bf 0 Island*8; Rest in Peace
+hand 0 Serpentine Curve; Opt
 do
+cast Opt
+settle
+scry -
+settle
 cast Serpentine Curve
 settle
-pt Fractal 3/3
+pt Fractal 2/2
 === each card you own in exile counts, whatever it is (Cosmogoyf)
 players 2
 bf 0 Island*8; Cosmogoyf
@@ -29,12 +31,15 @@ settle
 pt Cosmogoyf 1/2
 === a foretold card has no mana value in exile (Ashiok, Wicked Manipulator)
 players 2
-bf 0 Island*8; Ashiok, Wicked Manipulator !l8
-hand 0 Saw It Coming
-exile 0 Shock
+bf 0 Island*8; Ashiok, Wicked Manipulator !l8; Rest in Peace
+hand 0 Saw It Coming; Opt
 do
+cast Opt
+settle
+scry -
+settle
 foretell Saw It Coming
 settle
 act Ashiok, Wicked Manipulator#3 > p1
 settle
-size exile 1 1
+size exile 3

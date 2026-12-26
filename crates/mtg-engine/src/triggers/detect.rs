@@ -3786,7 +3786,15 @@ fn object_triggers(
             // An ability that triggers only once each turn does so once, whatever else is said of it; one that works
             // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`).
             if limit.is_none() {
-                for _ in 0..repeats(state, happened, &trigger.cause, controller, source) {
+                let by_the_act = ce6_by_the_act(when, happened, &scope);
+                for _ in 0..repeats(
+                    state,
+                    happened,
+                    &trigger.cause,
+                    controller,
+                    source,
+                    by_the_act,
+                ) {
                     found.push(trigger.clone());
                 }
             }
@@ -3886,6 +3894,26 @@ fn triggered_among(
     }
 }
 
+/// Whether an ability triggers on a sacrifice and on nothing that comes of it: "whenever you sacrifice a creature" is not
+/// caused by the creature dying (the Teysa Karlov and Drivnod rulings on CR 603.2d).
+fn ce6_by_the_act(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) -> bool {
+    match pattern {
+        TriggerPattern::Sacrificed { .. } => true,
+        TriggerPattern::Batch(inner) | TriggerPattern::AllPlayers(inner) => {
+            ce6_by_the_act(inner, happened, scope)
+        }
+        TriggerPattern::Nth { event: inner, .. }
+        | TriggerPattern::R6701WhileActivating { inner, .. }
+        | TriggerPattern::R109WhileCasting { inner, .. }
+        | TriggerPattern::Caused { inner, .. } => ce6_by_the_act(inner, happened, scope),
+        TriggerPattern::AnyOf(patterns) => patterns
+            .iter()
+            .filter(|inner| matching(inner, happened, scope).is_some())
+            .all(|inner| matches!(inner, TriggerPattern::Sacrificed { .. })),
+        _ => false,
+    }
+}
+
 /// How many additional times a triggered ability of a permanent `controller` controls triggers on `happened`: once for
 /// each rule in force that says so and whose event this is.
 fn repeats(
@@ -3894,10 +3922,14 @@ fn repeats(
     triggered: &Cause,
     controller: PlayerId,
     watcher: ObjectRef,
+    by_the_act: bool,
 ) -> usize {
     triggers_again(state)
         .iter()
         .filter(|again| again.controller == controller)
+        .filter(|again| {
+            !by_the_act || matches!(again.cause, None | Some(TriggerPattern::Sacrificed { .. }))
+        })
         .filter(|again| again_watches(state, again.from.as_ref(), watcher))
         .filter(|again| {
             again.from.as_ref().is_none_or(|from| {

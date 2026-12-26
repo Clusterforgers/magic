@@ -233,6 +233,7 @@ pub(super) fn did_happened(
             object,
             sheet,
             sticker,
+            ..
         } => {
             let at = crate::un34_stickers::StickerAt {
                 player: *player,

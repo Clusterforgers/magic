@@ -736,7 +736,7 @@ fn r114_sticker_kicks(
             delta: 1,
         }));
         if let Some(at) = kick.sticker {
-            events.extend(crate::un34_stickers::put_events(state, at, on, true));
+            events.extend(crate::un34_stickers::put_events(state, at, on, true, 0));
         }
     }
     events

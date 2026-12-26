@@ -1,0 +1,183 @@
+=== Kediss 1, 2: the damage goes to each other opponent once and is no combat damage
+players 4
+commander
+cmd 0 Goblin Guide
+bf 0 Kediss, Emberclaw Familiar; Mountain
+do
+cast Goblin Guide
+settle
+until Att
+attack Goblin Guide>1
+settle
+until Main2
+life 1 38
+life 2 38
+life 3 38
+=== Kediss 3: damage to a planeswalker does not trigger it
+players 4
+commander
+cmd 0 Goblin Guide
+bf 0 Kediss, Emberclaw Familiar; Mountain
+bf 1 Chandra, Torch of Defiance !l4
+do
+cast Goblin Guide
+settle
+until Att
+attack Goblin Guide>Chandra, Torch of Defiance
+settle
+until Main2
+on Chandra, Torch of Defiance loyalty 2
+life 1 40
+life 2 40
+life 3 40
+=== Mirage Mirror 1, 6: a copy has the copied abilities only, and a mirror of this turn cannot attack
+players 2
+bf 0 Mirage Mirror !s; Island*4
+bf 1 Llanowar Elves
+do
+act Mirage Mirror > Llanowar Elves
+settle
+pt Llanowar Elves@0 1/1
+cannot Llanowar Elves@0
+=== Mirage Mirror 2: counters and changes are not copied
+players 2
+bf 0 Mirage Mirror; Island*2
+bf 1 Grizzly Bears !p3
+do
+act Mirage Mirror > Grizzly Bears
+settle
+pt Grizzly Bears@0 2/2
+until 2.Main1
+count 0 Mirage Mirror 1
+=== Mirage Mirror 4: the last ability to resolve wins, and all end together
+players 2
+bf 0 Mirage Mirror; Island*4
+bf 1 Grizzly Bears; Serra Angel
+do
+act Mirage Mirror > Serra Angel
+act Mirage Mirror > Grizzly Bears
+settle
+pt Serra Angel@0 4/4
+until 2.Main1
+count 0 Mirage Mirror 1
+=== Mirage Mirror 5: an effect on it stays through the next copy
+players 2
+bf 0 Mirage Mirror; Island*4; Forest
+bf 1 Grizzly Bears; Serra Angel
+hand 0 Giant Growth
+do
+act Mirage Mirror > Serra Angel
+act Mirage Mirror > Grizzly Bears
+resolve
+cast Giant Growth > Grizzly Bears@0
+resolve
+pt Grizzly Bears@0 5/5
+settle
+pt Serra Angel@0 7/7
+=== Mirage Mirror 7: a copy of a legendary permanent of its controller meets the legend rule
+players 2
+bf 0 Mirage Mirror; Island*2; Thalia, Guardian of Thraben
+do
+act Mirage Mirror > Thalia, Guardian of Thraben
+settle
+cards Thalia, Guardian of Thraben~1
+settle
+count 0 Thalia, Guardian of Thraben 1
+size gy 0 1
+=== Mirage Mirror 8: a copy of an Aura attached to nothing goes to the graveyard
+players 2
+bf 0 Mirage Mirror; Island*2
+bf 1 Grizzly Bears; Claustrophobia !a1.0
+do
+act Mirage Mirror > Claustrophobia
+settle
+zone gy 0 Mirage Mirror
+=== Mirage Mirror 8: a copy of an Equipment comes off as it is a Mirror again
+players 2
+bf 0 Mirage Mirror; Island*4; Grizzly Bears
+bf 1 Bonesplitter
+do
+act Mirage Mirror > Bonesplitter
+settle
+act Bonesplitter@0 > Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+until 2.Main1
+count 0 Mirage Mirror 1
+attached Mirage Mirror to nothing
+pt Grizzly Bears 2/2
+=== Karn 1, 2: only artifacts of the opponents on the battlefield are stopped
+players 2
+bf 0 Karn, the Great Creator !l5; Sol Ring
+bf 1 Sol Ring; Bonesplitter; Grizzly Bears
+do
+mana Sol Ring
+pool 0 CC
+until 2.Main1
+cannot Bonesplitter
+=== Karn 3, 4: the artifact is a creature with its mana value, X as 0
+players 2
+bf 0 Karn, the Great Creator !l5; Chalice of the Void !c2
+do
+act Karn, the Great Creator#1 > Chalice of the Void
+settle
+zone gy 0 Chalice of the Void
+=== Karn 5: a face-up artifact card in exile comes to the hand
+players 2
+bf 0 Karn, the Great Creator !l5; Darksteel Myr; Plains
+hand 0 Swords to Plowshares
+do
+cast Swords to Plowshares > Darksteel Myr
+settle
+act Karn, the Great Creator#2
+settle
+y
+opt 1
+settle
+zone hand 0 Darksteel Myr
+=== Agent of Treachery 1, 4: the thief takes the creature and not its Equipment, and keeps it
+players 2
+bf 0 Island*7; Swamp*3
+bf 1 Grizzly Bears; Bonesplitter !a1.0
+hand 0 Agent of Treachery; Murder
+do
+cast Agent of Treachery
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 1 Bonesplitter 1
+attached Bonesplitter to Grizzly Bears
+cast Murder > Agent of Treachery
+settle
+until 3.Main1
+count 0 Grizzly Bears 1
+=== Agent of Treachery 2: permanents held until end of turn count in the end step
+players 2
+bf 0 Agent of Treachery; Mountain*6
+bf 1 Grizzly Bears; Llanowar Elves; Runeclaw Bear
+hand 0 Mob Rule
+do
+cast Mob Rule
+mode 1
+settle
+count 0 Grizzly Bears 1
+until End
+settle
+size hand 0 3
+=== Mob Rule 1, 2, 3: power is read as it resolves, one's own creatures untap too
+players 2
+bf 0 Grizzly Bears !t; Mountain*6
+bf 1 Serra Angel; Llanowar Elves !t
+hand 0 Mob Rule
+do
+cast Mob Rule
+mode 1
+settle
+count 0 Serra Angel 0
+count 0 Llanowar Elves 1
+untapped Grizzly Bears
+untapped Llanowar Elves
+is Llanowar Elves Haste
+until 2.Main1
+count 1 Llanowar Elves 1

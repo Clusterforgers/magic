@@ -1290,6 +1290,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
             object,
             sheet,
             sticker,
+            ce6_after,
         } => crate::un34_stickers::fold_put(
             state,
             crate::un34_stickers::StickerAt {
@@ -1298,6 +1299,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
                 sticker: *sticker,
             },
             *object,
+            *ce6_after,
         ),
         Event::InitiativeTaken { player, object } => {
             crate::w15a_initiative::w15a_fold_taken(state, *player, *object)

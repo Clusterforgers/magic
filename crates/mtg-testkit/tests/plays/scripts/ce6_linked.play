@@ -6,6 +6,12 @@ bf 2 Dark Impostor
 do
 act Quicksilver Elemental > Sisters of Stone Death
 settle
-act Quicksilver Elemental#0 > Dark Impostor
+act Quicksilver Elemental##0 > Dark Impostor
 settle
-show
+act Quicksilver Elemental##3 > Grizzly Bears
+settle
+zone exile Grizzly Bears
+act Quicksilver Elemental##2
+settle
+zone exile Grizzly Bears
+count 0 Grizzly Bears 0

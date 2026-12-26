@@ -256,7 +256,9 @@ impl<'a> Seen<'a> {
     fn bears(&self, name: &str) -> bool {
         let named = |printed: &str| self.chars.name_for(printed) == name;
         match self.face_up() {
-            Some(card) => named(&card.name) || (!card.faces.is_empty() && card.names().any(named)),
+            Some(card) => {
+                named(&card.rules_name()) || (!card.faces.is_empty() && card.names().any(named))
+            }
             None => self.chars.name_set.is_some() && named(""),
         }
     }
@@ -707,6 +709,26 @@ impl<'a> Scope<'a> {
         Ok(total)
     }
 
+    /// The players a count of what happened this turn is over: those `who` names, and with "opponents" or "each
+    /// player" the ones who left the game since, whose losses happened all the same (the Theater of Horrors ruling).
+    fn ce6_counted(&self, who: &Ref) -> Result<Vec<PlayerId>, ResolveError> {
+        let mut players = self.players(who)?;
+        let gone = |player: &PlayerId| match who {
+            Ref::Opponents => self.state.is_opponent(self.controller, *player),
+            Ref::EachPlayer => true,
+            _ => false,
+        };
+        players.extend(
+            self.state
+                .players()
+                .iter()
+                .filter(|player| !player.is_in_game())
+                .map(crate::player::Player::id)
+                .filter(gone),
+        );
+        Ok(players)
+    }
+
     /// The largest count of the turn among the players `who` names, or among the objects it names for the times counters
     /// were put on them; with `last`, of the turn that ended last.
     #[allow(clippy::too_many_lines)]
@@ -758,19 +780,19 @@ impl<'a> Scope<'a> {
             TurnTally::CardsGraved => Tally::G10cCardsGraved,
             TurnTally::CreatureCardsGraved => Tally::G10cCreatureCardsGraved,
             TurnTally::Clread17DungeonsNamed => {
-                let total: usize = (self.players(who)?.into_iter())
+                let total: usize = (self.ce6_counted(who)?.into_iter())
                     .map(|player| self.state.clread17_dungeons_named(player))
                     .sum();
                 return Ok(i64::try_from(total).unwrap_or(i64::MAX));
             }
             TurnTally::DungeonsCompleted => {
-                let total: u32 = (self.players(who)?.into_iter())
+                let total: u32 = (self.ce6_counted(who)?.into_iter())
                     .map(|player| self.state.w11d_completed(player))
                     .sum();
                 return Ok(i64::from(total));
             }
             TurnTally::UntappedLandsAsTurnBegan => {
-                let total: u32 = (self.players(who)?.into_iter())
+                let total: u32 = (self.ce6_counted(who)?.into_iter())
                     .map(|player| {
                         self.state
                             .r5522
@@ -783,13 +805,13 @@ impl<'a> Scope<'a> {
                 return Ok(i64::from(total));
             }
             TurnTally::R115AttackPower => {
-                let total: u32 = (self.players(who)?.into_iter())
+                let total: u32 = (self.ce6_counted(who)?.into_iter())
                     .map(|player| self.state.combat.r115_attack_power(player))
                     .sum();
                 return Ok(i64::from(total));
             }
             TurnTally::SpellsCastThisGame => {
-                let total: u32 = (self.players(who)?.into_iter())
+                let total: u32 = (self.ce6_counted(who)?.into_iter())
                     .map(|player| self.state.r379_cast_game.get(&player).copied().unwrap_or(0))
                     .sum();
                 return Ok(i64::from(total));
@@ -865,7 +887,7 @@ impl<'a> Scope<'a> {
                     _ => Tally::DiedNontoken,
                 };
                 let total: u32 = self
-                    .players(who)?
+                    .ce6_counted(who)?
                     .into_iter()
                     .map(|player| tally_of(player, kind))
                     .sum();
@@ -873,7 +895,7 @@ impl<'a> Scope<'a> {
             }
             TurnTally::LifeLost => {
                 let life_lost: u32 = self
-                    .players(who)?
+                    .ce6_counted(who)?
                     .into_iter()
                     .map(|player| tally_of(player, Tally::Lost))
                     .sum();
@@ -894,7 +916,7 @@ impl<'a> Scope<'a> {
             }
         };
         Ok(self
-            .players(who)?
+            .ce6_counted(who)?
             .into_iter()
             .map(|player| i64::from(tally_of(player, kind)))
             .max()
@@ -3072,7 +3094,7 @@ impl<'a> Scope<'a> {
             }
             Pred::OriginallyPrintedIn(set) => seen
                 .printed()
-                .is_some_and(|c| set.has(&seen.chars.name_for(&c.name))),
+                .is_some_and(|c| set.has(&seen.chars.name_for(&c.rules_name()))),
             Pred::ChosenColor
             | Pred::ChosenSubtype
             | Pred::NthChosenLandType(_)
@@ -3232,7 +3254,8 @@ impl<'a> Scope<'a> {
 
     /// The printed name of the card, none for a face-down card (it has no name).
     pub(super) fn card_name(seen: &Seen<'_>) -> Option<String> {
-        seen.face_up().map(|card| seen.chars.name_for(&card.name))
+        seen.face_up()
+            .map(|card| seen.chars.name_for(&card.rules_name()))
     }
 
     /// The mana spent to cast the object: as it was once it is another object, else as it remembers it.

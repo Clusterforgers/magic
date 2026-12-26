@@ -171,7 +171,12 @@ pub enum Modification {
     /// Replaces the colors (layer 5).
     SetColors(ColorSet),
     /// Adds words to the name, as a name sticker does (layer 3, a text change of the name).
-    AddNameWords(String),
+    AddNameWords {
+        /// The words.
+        words: String,
+        /// After how many words of the name they go.
+        after: u32,
+    },
     /// Replaces the name (layer 3): "named Legitimate Businessperson". Name stickers put on before it are gone with the
     /// old name.
     SetName(String),
@@ -366,7 +371,7 @@ impl Modification {
             Modification::ChangeText { .. }
             | Modification::R612ExchangeTextBoxes
             | Modification::R612TextBoxOf(_)
-            | Modification::AddNameWords(_)
+            | Modification::AddNameWords { .. }
             | Modification::R2013AllCreatureNames
             | Modification::SetName(_) => Layer::Text,
             Modification::AddType(_)
@@ -423,7 +428,10 @@ impl Modification {
 
     pub(crate) fn apply(&self, chars: &mut Characteristics) {
         match self {
-            Modification::AddNameWords(words) => chars.name_words.push(words.clone()),
+            Modification::AddNameWords { words, after } => {
+                chars.name_words.push(words.clone());
+                chars.ce6_name_after.push(*after);
+            }
             Modification::SetName(name) => chars.set_name(name),
             Modification::R2013AllCreatureNames => chars.r2013_names = crate::characteristics::R2013Names::AllCreatureNames,
             Modification::AddType(ty) => chars.types = chars.types.with(*ty),

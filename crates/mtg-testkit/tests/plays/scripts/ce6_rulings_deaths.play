@@ -1,0 +1,227 @@
+=== Drivnod 1: a creature's own dies ability triggers twice
+players 2
+bf 0 Drivnod, Carnage Dominus; Doomed Traveler; Swamp*3
+hand 0 Murder
+do
+cast Murder > Doomed Traveler
+settle
+count 0 Spirit 2
+=== Drivnod 2: each of the two triggers has its own target
+players 2
+bf 0 Drivnod, Carnage Dominus; Blood Artist; Grizzly Bears; Swamp*3
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+target p1
+target p1
+settle
+life 1 18
+life 0 22
+=== Drivnod 5: an ability on a sacrifice triggers once
+players 2
+bf 0 Drivnod, Carnage Dominus; Juri, Master of the Revue; Viscera Seer; Grizzly Bears
+do
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+on Juri, Master of the Revue +1/+1 1
+=== Drivnod 8: Drivnod itself dying doubles the triggers of a permanent that stays
+players 2
+bf 0 Drivnod, Carnage Dominus; Grim Haruspex; Swamp*3
+hand 0 Murder
+do
+cast Murder > Drivnod, Carnage Dominus
+settle
+size hand 0 2
+=== Drivnod 6: a land that is a creature dies
+players 2
+bf 0 Drivnod, Carnage Dominus; Grim Haruspex; Dryad Arbor; Swamp*3
+hand 0 Murder
+do
+cast Murder > Dryad Arbor
+settle
+size hand 0 2
+=== Meren 1: Meren dying with others sees each of them
+players 2
+bf 0 Meren of Clan Nel Toth; Grizzly Bears; Llanowar Elves; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+counters 0 experience 2
+=== Meren 2: a card of mana value two goes to the battlefield with two experience counters
+players 2
+bf 0 Meren of Clan Nel Toth; Llanowar Elves; Llanowar Elves; Swamp*3
+hand 0 Murder
+gy 0 Grizzly Bears
+do
+cast Murder > Llanowar Elves~1
+settle
+counters 0 experience 1
+until End
+target gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+zone hand 0 Grizzly Bears
+=== Meren 3: X is 0 in the graveyard
+players 2
+bf 0 Meren of Clan Nel Toth; Llanowar Elves; Swamp*3
+hand 0 Murder
+gy 0 Hangarback Walker
+do
+until End
+target gy:Hangarback Walker
+settle
+zone gy 0 Hangarback Walker
+=== Butcher of Malakir 1: it sees itself and the others that die with it
+players 4
+bf 0 Butcher of Malakir; Grizzly Bears; Plains*4
+bf 1 Darksteel Myr; Darksteel Myr; Darksteel Myr
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+cards Darksteel Myr
+settle
+cards Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+stack 0
+=== Butcher of Malakir 2, 3: two of them, and the opponents choose in turn order before anything is sacrificed
+players 4
+bf 0 Butcher of Malakir; Butcher of Malakir; Grizzly Bears; Swamp*3
+bf 1 Llanowar Elves; Grizzly Bears; Runeclaw Bear
+bf 2 Llanowar Elves; Grizzly Bears; Runeclaw Bear
+hand 0 Murder
+do
+cast Murder > Grizzly Bears@0
+settle
+ask choose-cards 1
+cards Llanowar Elves
+ask choose-cards 2
+count 1 Llanowar Elves 1
+cards Llanowar Elves
+settle
+count 1 Llanowar Elves 0
+count 2 Llanowar Elves 0
+cards Grizzly Bears
+cards Grizzly Bears
+settle
+count 1 Runeclaw Bear 1
+count 2 Runeclaw Bear 1
+=== Butcher of Malakir 4: two opposing ones run through both boards
+players 2
+bf 0 Butcher of Malakir; Grizzly Bears; Swamp*3
+bf 1 Butcher of Malakir; Grizzly Bears
+hand 0 Murder
+do
+cast Murder > Grizzly Bears@0
+settle
+ask choose-cards 1
+cards Grizzly Bears
+settle
+count 0 Butcher of Malakir 0
+count 1 Butcher of Malakir 0
+=== Tajuru Preserver 1: annihilator and an edict take nothing
+players 2
+bf 0 Swamp*3
+bf 1 Tajuru Preserver; Grizzly Bears
+hand 0 Chainer's Edict
+do
+cast Chainer's Edict > p1
+settle
+count 1 Tajuru Preserver 1
+count 1 Grizzly Bears 1
+=== Tajuru Preserver 3: its controller sacrifices for costs
+players 2
+bf 0 Tajuru Preserver; Viscera Seer; Grizzly Bears
+do
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+zone gy 0 Grizzly Bears
+=== Tajuru Preserver 6: the legend rule is no sacrifice
+players 2
+bf 0 Tajuru Preserver; Thalia, Guardian of Thraben; Plains*3
+bf 1 Thalia, Guardian of Thraben
+hand 0 Thalia, Guardian of Thraben
+do
+cast Thalia, Guardian of Thraben
+settle
+cards Thalia, Guardian of Thraben@0~1
+count 0 Thalia, Guardian of Thraben 1
+=== Sigarda 1: the option to sacrifice to Desecration Demon is not there
+players 2
+bf 0 Desecration Demon
+bf 1 Sigarda, Host of Herons; Grizzly Bears
+do
+until Begin
+settle
+refuse y
+n
+settle
+stack 0
+on Desecration Demon +1/+1 0
+count 1 Grizzly Bears 1
+untapped Desecration Demon
+=== Sigarda 2: Mogis deals its damage, no creature can be sacrificed
+players 2
+bf 0 Mogis, God of Slaughter
+bf 1 Sigarda, Host of Herons; Grizzly Bears
+do
+until 2.Upkeep
+settle
+refuse y
+n
+settle
+life 1 18
+count 1 Grizzly Bears 1
+=== Sigarda 2: Killing Wave, the player may pay and keeps all without
+players 2
+bf 0 Swamp*4
+bf 1 Sigarda, Host of Herons; Grizzly Bears
+hand 0 Killing Wave
+do
+cast Killing Wave
+num 3
+settle
+n
+n
+settle
+stack 0
+life 1 20
+count 1 Grizzly Bears 1
+count 1 Sigarda, Host of Herons 1
+=== Soulherder 1, 3: a token exiled counts for Soulherder and does not return
+players 2
+bf 0 Soulherder; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+until End
+target Soldier~1
+settle
+y
+settle
+count 0 Soldier 1
+on Soulherder +1/+1 1
+=== Soulherder 4: a commander put into the command zone was exiled first
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Soulherder; Forest*2; Plains*3
+hand 0 Swords to Plowshares
+do
+cast Grizzly Bears
+settle
+cast Swords to Plowshares > Grizzly Bears
+settle
+y
+settle
+on Soulherder +1/+1 1
+zone cmd 0 Grizzly Bears

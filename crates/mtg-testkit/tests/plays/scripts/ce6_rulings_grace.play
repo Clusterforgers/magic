@@ -1,0 +1,150 @@
+=== Angel's Grace 1: with less than 1 life damage goes further down
+players 2
+bf 0 Plains; Platinum Angel
+life 0 0
+hand 0 Angel's Grace
+bf 1 Mountain
+hand 1 Shock
+do
+cast Angel's Grace
+settle
+pass
+cast Shock > p0
+settle
+life 0 -2
+=== Angel's Grace 4: damage with lifelink gains its full amount
+players 2
+at 2 1 Main1
+bf 0 Plains
+life 0 2
+hand 0 Angel's Grace
+bf 1 Vampire Nighthawk
+do
+pass
+cast Angel's Grace
+settle
+until Att
+attack Vampire Nighthawk>0
+until Main2
+life 0 1
+life 1 22
+=== Angel's Grace 5: loss of life is not stopped and the player lives
+players 2
+bf 0 Plains
+life 0 2
+hand 0 Angel's Grace
+bf 1 Swamp*2
+hand 1 Sign in Blood
+at 2 1 Main1
+do
+pass
+cast Angel's Grace
+settle
+cast Sign in Blood > p0
+settle
+life 0 0
+alive 0
+=== Angel's Grace 3: damage of a commander is counted in full
+players 2
+commander
+at 2 1 Main1
+bf 0 Plains
+life 0 2
+hand 0 Angel's Grace
+cmd 1 Goblin Guide
+bf 1 Mountain
+do
+cast Goblin Guide
+settle
+pass
+cast Angel's Grace
+settle
+until Att
+attack Goblin Guide>0
+until Main2
+life 0 1
+event commander
+=== Angel's Grace 6: under split second only mana and special actions
+players 2
+bf 0 Plains; Llanowar Elves; Viscera Seer
+bf 1 Mountain
+hand 0 Angel's Grace
+hand 1 Shock
+do
+cast Angel's Grace
+mana Llanowar Elves
+pool 0 G
+pass
+cannot Shock
+=== Angel's Grace 7: a face-down creature is turned up under split second
+players 2
+bf 0 Plains*5
+hand 0 Exalted Angel; Angel's Grace
+do
+cast Exalted Angel
+settle
+until 3.Main1
+cast Angel's Grace
+faceup Exalted Angel
+is Exalted Angel Flying
+=== Angel's Grace 8: Chalice of the Void triggers and counters under split second
+players 2
+bf 0 Plains
+bf 1 Chalice of the Void !c1
+hand 0 Angel's Grace
+do
+cast Angel's Grace
+stack 2
+settle
+zone gy 0 Angel's Grace
+=== Angel's Grace 9: life below what a cost asks cannot be paid
+players 2
+bf 0 Plains; Birthing Pod; Grizzly Bears
+life 0 1
+hand 0 Angel's Grace
+do
+cast Angel's Grace
+settle
+cannot Birthing Pod
+=== Obeka 3: the creatures exiled in response come at the next end step
+players 2
+bf 0 Obeka, Brute Chronologist; Island*6; Grizzly Bears
+lib 0 Llanowar Elves; Runeclaw Bear; Forest*3
+hand 0 Synthetic Destiny
+do
+act Obeka, Brute Chronologist
+cast Synthetic Destiny
+resolve
+settle
+y
+turn 2 1
+count 0 Llanowar Elves 0
+until 2.End
+settle
+count 0 Llanowar Elves 1
+count 0 Runeclaw Bear 1
+=== Obeka 1: spells on the stack are exiled
+players 2
+bf 0 Obeka, Brute Chronologist; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+act Obeka, Brute Chronologist
+resolve
+y
+zone exile Shock
+life 1 20
+turn 2 1
+=== Obeka 1: the active player decides, and may let the turn go on
+players 4
+at 2 1 Main1
+bf 0 Obeka, Brute Chronologist
+do
+pass
+pass
+pass
+act Obeka, Brute Chronologist
+settle
+ask yes-no 1
+n
+turn 2 1
