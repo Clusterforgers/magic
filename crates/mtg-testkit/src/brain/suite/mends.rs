@@ -56,13 +56,19 @@ fn destroy_the_artifact_and_the_enchantment() -> Result<Table, SuiteError> {
     resist(3, "The Immortal Sun", "Angelic Chorus", gone)
 }
 
-/// Five giants stand before three of ours: with an X of three they walk past for the win, and a bigger X is mana lost.
+/// Five giants stand before three of ours: with an X of three they walk past for the win, and a bigger X takes the
+/// mana of the answer in hand.
 fn slip_the_team_past_the_giants() -> Result<Table, SuiteError> {
     let ours = ["Our Wurm A", "Our Wurm B", "Our Wurm C"].map(|name| body(name, 4, 4, NONE));
     let mut mine = lands(island, 8);
     mine.extend(ours);
     let giants = (0..5).map(|at| body(&format!("Giant {at}"), 6, 6, NONE));
-    let driver = main_table(&["Open into Wonder"], mine, giants.collect(), 12)?;
+    let driver = main_table(
+        &["Open into Wonder", "Counterspell"],
+        mine,
+        giants.collect(),
+        12,
+    )?;
     table(&driver, outcome(Until::TurnEnds, |e| lost(e, 1)))
 }
 
