@@ -1720,7 +1720,11 @@ fn split_spent(spent: Vec<ManaType>, payment: &Payment, sources: &[ManaOption]) 
         }
         // A tap's restricted extra is spent as the restricted mana it is added as.
         if let Some(option) = sources.iter().find(|o| o.source == *tap && o.r120_folded) {
-            for part in &option.r120_restricted {
+            for part in option
+                .r120_restricted
+                .iter()
+                .filter(|part| !part.only.is_empty())
+            {
                 units.extend(part.mana.iter().map(|mana| Restricted {
                     mana: *mana,
                     only: part.only.clone(),

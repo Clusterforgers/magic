@@ -1,6 +1,7 @@
 //! "You may have an opponent gain 3 life" as a cost (`CostItem::OpponentGainsLife`, CR 118.3, 601.2h): the payer
 //! chooses one of their opponents as the cost is paid, kept in `CostTaken::players`, and that player gains the life
-//! with the other parts of the payment; a player who can't gain life gains none, and the cost is still paid.
+//! with the other parts of the payment. A player who can't gain life can't be chosen: the cost can't be paid with them
+//! (CR 119.7).
 
 use mtg_core::ids::PlayerId;
 
@@ -9,13 +10,31 @@ use crate::choose::Choices;
 use crate::events::Event;
 use crate::state::GameState;
 
-/// The opponents of `payer` still in the game, in turn order: those the cost may choose.
-pub(crate) fn r109_opponents(state: &GameState, payer: PlayerId) -> Vec<PlayerId> {
+/// The opponents of `payer` still in the game who can gain `amount` life, in turn order: those the cost may choose.
+pub(crate) fn r109_opponents(state: &GameState, payer: PlayerId, amount: u32) -> Vec<PlayerId> {
     state
         .opponents_of(payer)
         .into_iter()
-        .filter(|player| state.is_alive(*player))
+        .filter(|player| state.is_alive(*player) && can_gain(state, *player, amount))
         .collect()
+}
+
+/// Whether some opponent of `payer` can gain `amount` life, as a cost that has one of them gain it asks.
+pub(super) fn one_can_gain(state: &GameState, payer: PlayerId, amount: u32) -> bool {
+    !r109_opponents(state, payer, amount).is_empty()
+}
+
+/// Whether every other player still in the game can gain `amount` life, as a cost that has each of them gain it asks.
+pub(super) fn others_can_gain(state: &GameState, payer: PlayerId, amount: u32) -> bool {
+    state
+        .alive_players()
+        .filter(|player| *player != payer)
+        .all(|player| can_gain(state, player, amount))
+}
+
+/// Whether an effect of the game lets `player` gain `amount` life; gaining none is always possible.
+fn can_gain(state: &GameState, player: PlayerId, amount: u32) -> bool {
+    amount == 0 || !crate::rules::cant_gain_life(state, player)
 }
 
 /// The life the opponents chosen in `choices` gain, one for each part of `parts` that has an opponent gain life, in

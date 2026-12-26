@@ -29,7 +29,7 @@ fn rest(count: &str) -> String {
     )
 }
 
-const COMMANDER: &str = r#"{"Spell":{"effects":[{"Move":{"what":{"Each":["Commander",{"OwnedBy":"You"},{"In":"Command"}]},"to":"Hand"}}]}}"#;
+const COMMANDER: &str = r#"{"Spell":{"effects":[{"Choose":{"from":{"Each":["Commander",{"OwnedBy":"You"},{"In":"Command"}]},"as":"picked"}},{"Move":{"what":{"Bound":"picked"},"to":"Hand"}}]}}"#;
 
 /// A permission to cast with flash.
 fn flash(duration: &str, from: &str) -> String {

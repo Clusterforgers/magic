@@ -1,0 +1,535 @@
+=== Ghost Quarter 1: an indestructible land's controller still searches
+players 2
+bf 0 Ghost Quarter
+bf 1 Darksteel Citadel
+lib 1 Forest*3
+do
+act Ghost Quarter > Darksteel Citadel
+settle
+y
+cards Forest
+settle
+count 1 Darksteel Citadel 1
+count 1 Forest 1
+=== Ghost Quarter 2: the land gone, no search
+players 2
+bf 0 Ghost Quarter
+bf 1 Mountain; Zuran Orb
+lib 1 Forest*3
+do
+act Ghost Quarter > Mountain
+pass
+act Zuran Orb
+settle
+size lib 1 3
+=== Ghost Quarter 3: its own target it does nothing
+players 2
+bf 0 Ghost Quarter
+lib 0 Forest*3
+do
+act Ghost Quarter > Ghost Quarter
+settle
+size lib 0 3
+=== Elesh Norn, Grand Cenobite 1: the legend rule and the deaths at once
+players 2
+bf 0 Elesh Norn, Grand Cenobite; Island*4
+bf 1 Serra Angel; Craw Wurm
+hand 0 Clone
+do
+cast Clone
+settle
+cards Elesh Norn, Grand Cenobite
+ask choose-cards 0
+count 1 Serra Angel 1
+cards Elesh Norn, Grand Cenobite~1
+count 1 Serra Angel 0
+count 0 Elesh Norn, Grand Cenobite 1
+=== Delney, Streetwise Lookout 1: blocked it stays blocked
+players 2
+bf 0 Delney, Streetwise Lookout; Hill Giant; Island; Mountain
+bf 1 Craw Wurm
+hand 0 Shrink; Sudden Spoiling
+bf 0 Forest
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Craw Wurm>Hill Giant
+cast Shrink > Hill Giant
+until Main2
+life 1 20
+count 0 Hill Giant 0
+=== Delney, Streetwise Lookout 1: a big creature cannot block a small one
+players 2
+bf 0 Delney, Streetwise Lookout; Memnite
+bf 1 Craw Wurm
+do
+until Att
+attack Memnite>1
+until Main2
+life 1 19
+=== Delney, Streetwise Lookout 2: a trigger of a small creature comes twice
+players 2
+bf 0 Delney, Streetwise Lookout; Forest*2
+hand 0 Elvish Visionary
+lib 0 Swamp*4
+do
+cast Elvish Visionary
+settle
+size hand 0 2
+=== Delney, Streetwise Lookout 4: a choice as it enters is no trigger
+players 2
+bf 0 Delney, Streetwise Lookout; Forest*3
+hand 0 Mossborn Hydra
+do
+cast Mossborn Hydra
+settle
+on Mossborn Hydra +1/+1 1
+=== Delney, Streetwise Lookout 7: both exiled cards come back
+players 2
+bf 0 Delney, Streetwise Lookout; Plains*3; Ashnod's Altar
+bf 1 Hill Giant; Craw Wurm
+hand 0 Fiend Hunter
+do
+cast Fiend Hunter
+settle
+target Hill Giant
+target Craw Wurm
+settle
+y
+settle
+y
+settle
+size exile 2
+act Ashnod's Altar
+cards Fiend Hunter
+settle
+count 1 Hill Giant 1
+count 1 Craw Wurm 1
+=== Delney, Streetwise Lookout 10: what triggered twice stays, later power does not matter
+players 2
+bf 0 Delney, Streetwise Lookout; Forest*3
+hand 0 Elvish Visionary; Giant Growth
+lib 0 Swamp*4
+do
+cast Elvish Visionary
+resolve
+stack 2
+cast Giant Growth > Elvish Visionary
+settle
+size hand 0 2
+=== Delney, Streetwise Lookout 10: made small afterwards it stays a single one
+players 2
+bf 0 Delney, Streetwise Lookout; Forest*7; Plains*2
+hand 0 Pelakka Wurm; Humble
+do
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+cast Pelakka Wurm
+resolve
+stack 1
+cast Humble > Pelakka Wurm
+settle
+pt Pelakka Wurm 0/1
+life 0 27
+=== Fiery Emancipation 1: the one dealt the damage orders the effects
+players 2
+bf 0 Fiery Emancipation; Mountain
+bf 1 Samite Healer
+hand 0 Shock
+do
+cast Shock > p1
+pass
+act Samite Healer > p1
+resolve
+pass
+pass
+ask choose-replacement 1
+replace 0
+life 1 15
+=== Fiery Emancipation 2: assigned first, then tripled
+players 2
+bf 0 Fiery Emancipation; Grizzly Bears !p1; Rancor !a0.1
+bf 1 Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+until Dmg
+damage Hill Giant=3
+until Main2
+life 1 14
+=== Fiery Emancipation 3: divided first, then tripled
+players 2
+bf 0 Fiery Emancipation; Mountain*3
+bf 1 Craw Wurm
+hand 0 Arc Lightning
+do
+cast Arc Lightning
+target Craw Wurm; p1
+divide Craw Wurm=2; p1=1
+settle
+life 1 17
+count 1 Craw Wurm 0
+=== Expressive Iteration 1, 3: a land needs a play, and only this turn
+players 2
+bf 0 Island; Mountain
+hand 0 Expressive Iteration; Swamp
+lib 0 Hill Giant; Memnite; Plains; Forest*3
+do
+cast Expressive Iteration
+settle
+cards Memnite
+cards Hill Giant
+settle
+size exile 1
+land Swamp
+cannot land Plains
+until 3.Main1
+cannot land Plains
+size exile 1
+=== Expressive Iteration 2: with two cards none is exiled
+players 2
+bf 0 Island; Mountain
+hand 0 Expressive Iteration
+lib 0 Hill Giant; Memnite
+do
+cast Expressive Iteration
+settle
+cards Memnite
+settle
+size exile 0
+size hand 0 1
+size lib 0 1
+=== Blade of Selves 4, 9: a copy for each other opponent, as it was printed
+players 4
+bf 0 Blade of Selves !a0.1; Hill Giant !p2
+do
+until Att
+attack Hill Giant>1
+settle
+opt 0
+settle
+opt 0
+settle
+count 0 Hill Giant 3
+pt Hill Giant~2 3/3
+until Main2
+life 1 15
+life 2 17
+life 3 17
+count 0 Hill Giant 1
+=== Padeem, Consul of Innovation 1, 2: only artifacts count, an X is zero
+players 2
+bf 0 Padeem, Consul of Innovation; Sol Ring
+bf 1 Craw Wurm; Hangarback Walker !p3
+lib 0 Forest*5
+at 6 1 End
+do
+until 7.Upkeep
+stack 1
+settle
+size hand 0 1
+=== Padeem, Consul of Innovation 3: not the highest, no trigger
+players 2
+bf 0 Padeem, Consul of Innovation; Sol Ring
+bf 1 Gilded Lotus
+at 6 1 End
+do
+until 7.Upkeep
+stack 0
+=== Padeem, Consul of Innovation 4: no longer the highest as it resolves
+players 2
+bf 0 Padeem, Consul of Innovation; Gilded Lotus; Krark-Clan Ironworks
+bf 1 Gilded Lotus
+lib 0 Forest*5
+at 6 1 End
+do
+until 7.Upkeep
+stack 1
+act Krark-Clan Ironworks
+cards Gilded Lotus
+settle
+size hand 0 0
+=== Rite of Replication 7: the copy of a kicked one is kicked
+players 2
+bf 0 Island*9; Mountain*2; Grizzly Bears
+hand 0 Rite of Replication; Reverberate
+do
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+mana Island
+cast Rite of Replication
+costs 0
+target Grizzly Bears
+cast Reverberate > stack:Rite of Replication
+settle
+count 0 Grizzly Bears 11
+=== Rite of Replication 8: a copy of a kicked creature is not kicked
+players 2
+bf 0 Swamp*2; Island*7; Forest*6
+bf 1 Memnite; Grizzly Bears; Ornithopter; Craw Wurm
+hand 0 Gatekeeper of Malakir; Rite of Replication
+bf 0 Swamp*2
+do
+cast Gatekeeper of Malakir
+costs 0
+settle
+target p1
+settle
+cards Memnite
+settle
+cast Rite of Replication
+costs -
+target Gatekeeper of Malakir
+settle
+count 0 Gatekeeper of Malakir 2
+count 1 Grizzly Bears 1
+count 1 Ornithopter 1
+count 1 Craw Wurm 1
+=== Rite of Replication 9: the kicker once
+players 2
+bf 0 Island*14; Grizzly Bears
+hand 0 Rite of Replication
+do
+cast Rite of Replication
+refuse costs 0, 0
+costs 0
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 6
+taps 0 9
+=== Rite of Replication 11: put into play it is not kicked
+players 2
+bf 0 Swamp
+bf 1 Memnite
+gy 0 Gatekeeper of Malakir
+hand 0 Reanimate
+do
+cast Reanimate > gy:Gatekeeper of Malakir
+settle
+count 1 Memnite 1
+stack 0
+=== Breach the Multiverse 1, 2: one from before, Phyrexians as long as they are creatures
+players 2
+bf 0 Swamp*7; Memnite
+gy 0 Hill Giant
+gy 1 Craw Wurm
+hand 0 Breach the Multiverse
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Breach the Multiverse
+settle
+count 0 Hill Giant 1
+count 0 Craw Wurm 1
+is Hill Giant Phyrexian
+is Craw Wurm Phyrexian
+is Memnite Phyrexian
+=== Mesa Enchantress 1, 2: before the spell, though it is countered
+players 2
+bf 0 Mesa Enchantress; Forest*3
+bf 1 Island*2
+hand 0 Rancor; Grizzly Bears
+hand 1 Counterspell
+lib 0 Forest*3
+do
+cast Rancor > Mesa Enchantress
+stack 2
+pass
+cast Counterspell > stack:Rancor
+settle
+y
+settle
+size hand 0 2
+=== Mesa Enchantress 3: put into play without a cast
+players 2
+bf 0 Mesa Enchantress; Plains*4
+gy 0 Glorious Anthem
+hand 0 Open the Vaults
+bf 0 Plains*2
+do
+cast Open the Vaults
+settle
+count 0 Glorious Anthem 1
+size hand 0 0
+=== Rancor 1: the target gone it does not come back
+players 2
+bf 0 Forest; Grizzly Bears; Ashnod's Altar
+hand 0 Rancor
+do
+cast Rancor > Grizzly Bears
+act Ashnod's Altar
+settle
+size hand 0 0
+zone gy 0 Grizzly Bears; Rancor
+=== Disrupt Decorum 1: another player if there is one it can attack
+players 3
+bf 0 Mountain*4
+bf 1 Hill Giant; Memnite
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+refuse attack Hill Giant>0; Memnite>2
+refuse attack Hill Giant>2
+attack Hill Giant>2; Memnite>2
+=== Disrupt Decorum 1: with two players it attacks the one who goaded
+players 2
+bf 0 Mountain*4
+bf 1 Hill Giant
+hand 0 Disrupt Decorum
+do
+cast Disrupt Decorum
+settle
+until 2.Att
+refuse attack -
+attack Hill Giant>0
+=== Myr Retriever 1: an artifact that died with it
+players 2
+bf 0 Myr Retriever; Memnite; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target gy:Memnite
+settle
+size hand 0 1
+=== Myr Retriever 1: not itself
+players 2
+bf 0 Myr Retriever; Ashnod's Altar
+do
+act Ashnod's Altar
+settle
+size hand 0 0
+=== Essence Flux 1: a Spirit after it has returned
+players 2
+bf 0 Island*2; Selfless Spirit; Grizzly Bears
+hand 0 Essence Flux*2
+do
+cast Essence Flux > Selfless Spirit
+settle
+on Selfless Spirit +1/+1 1
+cast Essence Flux > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 0
+=== Essence Flux 1: a Spirit only as long as it was changed
+players 2
+bf 0 Island; Changeling Outcast; Darksteel Mutation !a0.1
+hand 0 Essence Flux
+do
+isnt Changeling Outcast Spirit
+cast Essence Flux > Changeling Outcast
+settle
+on Changeling Outcast +1/+1 1
+=== Essence Flux 2: nothing stays with it
+players 2
+bf 0 Island; Hill Giant !p2; Rancor !a0.1; Bonesplitter !a0.1
+hand 0 Essence Flux
+do
+cast Essence Flux > Hill Giant
+settle
+pt Hill Giant 3/3
+count 0 Bonesplitter 1
+count 0 Rancor 0
+size hand 0 1
+=== Essence Flux 3: a token does not return
+players 2
+bf 0 Island; Plains*2
+hand 0 Raise the Alarm; Essence Flux
+do
+cast Raise the Alarm
+settle
+cast Essence Flux > Soldier~1
+settle
+count 0 Soldier 1
+=== Essence Flux 4: a double-faced card returns front face up
+players 2
+bf 0 Island*2; Delver of Secrets // Insectile Aberration
+hand 0 Essence Flux; Shock
+lib 0 Shock; Forest*3
+at 6 1 End
+do
+until 7.Upkeep
+settle
+y
+settle
+count 0 Insectile Aberration 1
+cast Essence Flux > Insectile Aberration
+settle
+count 0 Delver of Secrets 1
+=== Burgeoning 1: played, not put
+players 2
+bf 0 Burgeoning
+bf 1 Forest*2
+hand 0 Forest*2
+hand 1 Rampant Growth; Forest
+lib 1 Forest*2
+at 6 1 Main1
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+size hand 0 2
+land Forest
+settle
+y
+cards Forest
+settle
+size hand 0 1
+=== Emeria, the Sky Ruin 1: six Plains do not trigger it, and it is checked again
+players 2
+bf 0 Emeria, the Sky Ruin; Plains*6
+gy 0 Hill Giant
+at 6 1 End
+do
+until 7.Upkeep
+stack 0
+=== Emeria, the Sky Ruin 1: fewer than seven as it resolves
+players 2
+bf 0 Emeria, the Sky Ruin; Plains*7; Zuran Orb
+gy 0 Hill Giant
+at 6 1 End
+do
+until 7.Upkeep
+target gy:Hill Giant
+act Zuran Orb
+cards Plains
+settle
+count 0 Hill Giant 0
+=== Tataru Taru 1: the target gone, no card for you
+players 3
+bf 0 Plains*2
+hand 0 Tataru Taru
+lib 0 Forest*2
+do
+cast Tataru Taru
+settle
+target p1
+concede 1
+settle
+size hand 0 0
+=== Elvish Archdruid 1, 2: itself in the count but not in the bonus, no stack
+players 2
+bf 0 Elvish Archdruid; Llanowar Elves; Grizzly Bears
+bf 1 Elvish Mystic
+do
+pt Elvish Archdruid 2/2
+pt Llanowar Elves 2/2
+mana Elvish Archdruid
+stack 0
+pool 0 GG

@@ -2,10 +2,14 @@
 //! control can't have -1/-1 counters put on them" (CR 614.17) cover the counters a permanent enters with too. The
 //! permanent is judged as it will be on the battlefield, by the prohibitions in force before it is there.
 
-use mtg_cards::modify::Prohibited;
+use mtg_cards::ability::Ability;
+use mtg_cards::modify::{GameRule, Prohibited};
+use mtg_cards::value::CounterKind;
 
 use crate::choose::Target;
+use crate::counters::CountersChanged;
 use crate::events::Event;
+use crate::object::ObjectRef;
 use crate::prohibit::{Doing, forbidden_by};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -13,12 +17,10 @@ use crate::zones::Zone;
 /// The events of a batch without the counters its arriving permanents can't have put on them.
 pub(crate) fn kept(state: &GameState, events: Vec<Event>) -> Vec<Event> {
     let bans = &state.rules().cants;
-    if !bans.iter().any(|ban| {
-        matches!(
-            ban.action,
-            Prohibited::PutCounter | Prohibited::PutCounterOf(_)
-        )
-    }) || !events.iter().any(|event| arrives_with(state, event))
+    let arriving = |event: &Event| arrives_with(state, event);
+    if !events.iter().any(arriving)
+        || !bans.iter().any(|ban| about_counters(&ban.action))
+            && !events.iter().any(|event| bans_its_own(state, event))
     {
         return events;
     }
@@ -29,7 +31,8 @@ pub(crate) fn kept(state: &GameState, events: Vec<Event>) -> Vec<Event> {
             let _ = crate::fold::apply_event(&mut view, event);
         }
     }
-    // A prohibition that arrives in the same batch does not reach what arrives with it.
+    // A prohibition that arrives in the same batch does not reach what arrives with it, but one of the arriving
+    // permanent about itself does (CR 614.12).
     let before: Vec<_> = bans.iter().map(|ban| ban.source).collect();
     events
         .into_iter()
@@ -44,10 +47,52 @@ pub(crate) fn kept(state: &GameState, events: Vec<Event>) -> Vec<Event> {
                         on: changed.on,
                         counter: changed.counter.clone(),
                     },
-                    |ban| before.contains(&ban.source),
+                    |ban| {
+                        before.contains(&ban.source)
+                            || matches!(changed.on, Target::Object(named) if ban.source.is_some_and(|by| by.id == named.id))
+                    },
                 )
         })
         .collect()
+}
+
+/// Whether the permanent the batch `events` brings in could not be given a counter of `kind` as it enters.
+pub(crate) fn refused(
+    state: &GameState,
+    mut events: Vec<Event>,
+    permanent: ObjectRef,
+    kind: &CounterKind,
+) -> bool {
+    events.push(Event::CountersChanged(CountersChanged {
+        on: Target::Object(permanent),
+        counter: kind.clone(),
+        delta: 1,
+    }));
+    let count = events.len();
+    kept(state, events).len() < count
+}
+
+/// Whether the rule forbids putting counters.
+fn about_counters(action: &Prohibited) -> bool {
+    matches!(action, Prohibited::PutCounter | Prohibited::PutCounterOf(_))
+}
+
+/// Whether `event` puts counters on an arriving card that prints a prohibition of counters itself.
+fn bans_its_own(state: &GameState, event: &Event) -> bool {
+    let Event::CountersChanged(CountersChanged {
+        on: Target::Object(named),
+        ..
+    }) = event
+    else {
+        return false;
+    };
+    arrives_with(state, event)
+        && state.object(named.id).is_some_and(|object| {
+            crate::ability_reader::printed_rules(object.card()).any(|rules| {
+                matches!(&**rules, Ability::Rule { rule: GameRule::Cant { action, .. }, .. }
+                    if about_counters(action))
+            })
+        })
 }
 
 /// Whether `event` puts counters on an object that is not on the battlefield yet.
@@ -122,5 +167,43 @@ mod tests {
         // A counter on the card where it lies is no counter on a creature.
         let still = vec![counters(card, now)];
         assert_eq!(kept(&game, still.clone()), still);
+    }
+
+    #[rstest]
+    #[case::about_itself("\"This\"", CounterKind::PlusOnePlusOne, true)]
+    #[case::about_itself_in_play(
+        r#"{"Each":["This",{"In":"Battlefield"}]}"#,
+        CounterKind::PlusOnePlusOne,
+        true
+    )]
+    #[case::about_others(
+        r#"{"Each":[{"Not":"This"},{"In":"Battlefield"}]}"#,
+        CounterKind::PlusOnePlusOne,
+        false
+    )]
+    fn a_permanent_that_forbids_its_own_counters_enters_without_them(
+        #[case] who: &str,
+        #[case] kind: CounterKind,
+        #[case] none: bool,
+    ) {
+        let rule =
+            format!(r#"{{"Rule":{{"rule":{{"Cant":{{"who":{who},"action":"PutCounter"}}}}}}}}"#);
+        let keeper = CardDefinition::new("Keeper")
+            .with_type(CardType::Creature)
+            .with_power_toughness(4, 4)
+            .with_rules(serde_json::from_str(&rule).unwrap());
+        let game = state(vec![vec![Arc::new(keeper)], vec![]], vec![vec![], vec![]]);
+        let id = game.zone(Zone::Hand(PlayerId(0)))[0];
+        let arrival = Event::ZoneChanged {
+            object: id,
+            from: Zone::Hand(PlayerId(0)),
+            to: Zone::Battlefield,
+            cause: ZoneCause::Moved,
+        };
+        let counter = game.object(id).unwrap().counter() + 1;
+        assert_eq!(
+            refused(&game, vec![arrival], ObjectRef { id, counter }, &kind),
+            none
+        );
     }
 }

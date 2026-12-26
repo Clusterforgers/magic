@@ -1,0 +1,362 @@
+=== Altar of Dementia 1: the power the creature last had
+players 2
+bf 0 Altar of Dementia; Grizzly Bears !p2; Glorious Anthem
+lib 1 Forest*9
+do
+act Altar of Dementia > p1
+settle
+size gy 1 5
+=== Altar of Dementia 2: a short library is milled out and nobody loses yet
+players 2
+bf 0 Altar of Dementia; Craw Wurm
+lib 1 Forest*2
+do
+act Altar of Dementia > p1
+settle
+size gy 1 2
+size lib 1 0
+alive 1
+=== Archaeomancer's Map 1: with as many lands it does not trigger
+players 2
+bf 0 Archaeomancer's Map; Forest*3
+hand 0 Plains
+bf 1 Forest*2
+hand 1 Mountain
+at 6 1 Main1
+do
+land Mountain
+stack 0
+=== Archaeomancer's Map 1, 2: one land more triggers, and it is checked again
+players 2
+bf 0 Archaeomancer's Map; Forest*2
+hand 0 Plains
+bf 1 Forest*2; Mountain; Zuran Orb
+hand 1 Mountain
+at 6 1 Main1
+do
+land Mountain
+stack 1
+act Zuran Orb
+cards Forest
+act Zuran Orb
+cards Forest
+settle
+size hand 0 1
+=== Bontu's Monument 1: a team loses twice, one player gains
+players 4
+teams two_headed_giant
+bf 0 Bontu's Monument; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+life 2 28
+life 0 31
+=== Bontu's Monument 2, 4: a green creature costs its price and still drains
+players 2
+bf 0 Bontu's Monument; Swamp*4; Forest
+hand 0 Hollowhenge Beast; Gravedigger; Llanowar Elves
+do
+cast Gravedigger
+settle
+life 1 19
+taps 0 3
+mv Gravedigger 4
+cast Llanowar Elves
+settle
+life 1 18
+=== Bontu's Monument 5: the creature spell is countered, the drain stays
+players 2
+bf 0 Bontu's Monument; Forest*2
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Counterspell
+do
+cast Grizzly Bears
+stack 2
+pass
+cast Counterspell > stack:Grizzly Bears
+resolve
+count 0 Grizzly Bears 0
+stack 1
+settle
+life 1 19
+life 0 21
+=== Reckless Fireweaver 1: two damage to a team
+players 4
+teams two_headed_giant
+bf 0 Reckless Fireweaver
+hand 0 Memnite
+do
+cast Memnite
+settle
+life 2 28
+=== Incubation Druid 1: adapt with a counter puts none
+players 2
+bf 0 Incubation Druid !p1; Forest*5
+do
+act Incubation Druid
+settle
+pt Incubation Druid 1/3
+taps 0 5
+=== Incubation Druid 2: the counters gone it adapts again
+players 2
+bf 0 Incubation Druid !p1 !m1; Forest*5
+do
+act Incubation Druid
+settle
+pt Incubation Druid 3/5
+=== Incubation Druid 6: a land's mana without its costs or its conditions
+players 2
+bf 0 Incubation Druid; Spire of Industry !t
+do
+mana Incubation Druid for W
+pool 0 W
+=== Consecrated Sphinx 1, 2: a trigger each card, two cards or none
+players 2
+bf 0 Consecrated Sphinx
+bf 1 Island*2
+hand 1 Divination; Island
+bf 1 Island*3
+lib 0 Forest*9
+at 6 1 Main1
+do
+cast Divination
+resolve
+stack 2
+resolve
+y
+size hand 0 2
+resolve
+n
+size hand 0 2
+=== Consecrated Sphinx 3: two of them go on until one declines
+players 2
+bf 0 Consecrated Sphinx
+bf 1 Consecrated Sphinx; Island; Swamp
+hand 1 Opt
+lib 0 Forest*9
+lib 1 Forest*9
+at 6 1 Main1
+do
+cast Opt
+resolve
+scry -
+stack 1
+resolve
+y
+stack 2
+resolve
+y
+stack 3
+resolve
+n
+resolve
+n
+resolve
+n
+stack 0
+=== All That Glitters 1, 2: it counts itself, an artifact enchantment once
+players 2
+bf 0 Grizzly Bears; All That Glitters !a0.0; Whip of Erebos
+do
+pt Grizzly Bears 4/4
+=== All That Glitters 3: put on another's creature it counts what you control
+players 2
+bf 0 Glorious Anthem; Sol Ring; Plains*2
+bf 1 Grizzly Bears
+hand 0 All That Glitters
+do
+cast All That Glitters > Grizzly Bears
+settle
+pt Grizzly Bears 5/5
+=== Ozolith, the Shattered Spire 2: a creature entering with counters has one more
+players 2
+bf 0 Ozolith, the Shattered Spire; Forest*3
+hand 0 Mossborn Hydra
+do
+cast Mossborn Hydra
+settle
+on Mossborn Hydra +1/+1 2
+=== Ozolith, the Shattered Spire 3: the owner of the permanent orders the effects
+players 2
+bf 0 Ozolith, the Shattered Spire; Doubling Season; Grizzly Bears; Forest*2
+do
+act Ozolith, the Shattered Spire > Grizzly Bears
+pass
+pass
+ask choose-replacement 0
+replace 0
+settle
+on Grizzly Bears +1/+1 4
+=== Treasure Cruise 2: no more than seven cards are exiled
+players 2
+bf 0 Island
+gy 0 Forest*9
+hand 0 Treasure Cruise
+lib 0 Swamp*5
+do
+cast Treasure Cruise
+settle
+size gy 0 3
+size exile 7
+size hand 0 3
+=== Treasure Cruise 3: delve pays a tax too
+players 2
+bf 0 Island
+bf 1 Thalia, Guardian of Thraben
+gy 0 Forest*8
+hand 0 Treasure Cruise
+lib 0 Swamp*5
+do
+cast Treasure Cruise
+settle
+size exile 8
+size hand 0 3
+=== Distant Melody 1: kindred cards that are no creatures count
+players 2
+bf 0 Island*4; Llanowar Elves; Prowess of the Fair; Grizzly Bears
+hand 0 Distant Melody
+lib 0 Swamp*5
+do
+cast Distant Melody
+settle
+opt Elf
+settle
+size hand 0 2
+=== Bridgeworks Battle 2: only the creature you control
+players 2
+bf 0 Forest*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Bridgeworks Battle // Tanglespan Bridgeworks
+do
+cast Bridgeworks Battle
+target Grizzly Bears
+target -
+settle
+pt Grizzly Bears 4/4
+damaged Hill Giant 0
+=== Bridgeworks Battle 8: put into play by its front face, no land
+players 2
+bf 0 Forest*4
+hand 0 Bridgeworks Battle // Tanglespan Bridgeworks; Growth Spiral
+bf 0 Island
+do
+cast Growth Spiral
+settle
+count 0 Tanglespan Bridgeworks 0
+size hand 0 2
+=== Sculpting Steel 1: no counters, no tapped state, no animation
+players 2
+bf 0 Sol Ring !t !c2; Island*3
+hand 0 Sculpting Steel
+do
+cast Sculpting Steel
+settle
+cards Sol Ring
+settle
+count 0 Sol Ring 2
+untapped Sol Ring~2
+on Sol Ring~2 Charge 0
+=== Sculpting Steel 2: the copy of a copy
+players 2
+bf 0 Sol Ring; Island*6
+hand 0 Sculpting Steel*2
+do
+cast Sculpting Steel
+settle
+cards Sol Ring
+settle
+cast Sculpting Steel
+settle
+cards Sol Ring~2
+settle
+count 0 Sol Ring 3
+=== Sculpting Steel 3: a copy of a token is no token
+players 2
+bf 0 Island*4; Sai, Master Thopterist
+hand 0 Sculpting Steel; Unsummon; Memnite
+do
+cast Memnite
+settle
+cast Sculpting Steel
+settle
+cards Thopter~1
+settle
+count 0 Thopter 3
+cast Unsummon > Thopter~3
+settle
+size hand 0 1
+=== Sculpting Steel 4: it may copy nothing
+players 2
+bf 0 Island*3; Sol Ring
+hand 0 Sculpting Steel
+do
+cast Sculpting Steel
+settle
+cards -
+settle
+count 0 Sculpting Steel 1
+=== Sculpting Steel 5: the copied enter abilities work
+players 2
+bf 0 Ichor Wellspring; Island*3
+hand 0 Sculpting Steel
+lib 0 Forest*3
+do
+cast Sculpting Steel
+settle
+cards Ichor Wellspring
+settle
+size hand 0 1
+=== Windbrisk Heights 1: a later controller still looks and plays
+players 2
+hand 0 Windbrisk Heights
+lib 0 Lightning Bolt; Forest*5
+do
+land Windbrisk Heights
+settle
+cards Lightning Bolt
+settle
+size exile 1
+size lib 0 5
+tapped Windbrisk Heights
+=== Knight of the White Orchid 1: a Plains that is not basic
+players 2
+bf 0 Plains*2
+bf 1 Forest*3
+hand 0 Knight of the White Orchid
+lib 0 Sacred Foundry; Forest
+do
+cast Knight of the White Orchid
+settle
+y
+cards Sacred Foundry
+y
+settle
+count 0 Sacred Foundry 1
+=== Knight of the White Orchid 2: as many lands do not trigger it
+players 2
+bf 0 Plains*2
+bf 1 Forest*2
+hand 0 Knight of the White Orchid
+lib 0 Plains
+do
+cast Knight of the White Orchid
+resolve
+stack 0
+=== Knight of the White Orchid 2: no longer more lands as it resolves
+players 2
+bf 0 Plains*2
+bf 1 Forest*3; Zuran Orb
+hand 0 Knight of the White Orchid
+lib 0 Plains
+do
+cast Knight of the White Orchid
+resolve
+stack 1
+pass
+act Zuran Orb
+cards Forest
+settle
+count 0 Plains 2
+size lib 0 1

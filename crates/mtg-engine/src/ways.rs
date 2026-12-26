@@ -1458,6 +1458,7 @@ pub(crate) fn can_suspend(
     if card.kind() != ObjectKind::Card
         || card.base_types().contains(CardType::Land)
         || card.zone() != Zone::Hand(player)
+        || cast_ban(state, player, id).is_some()
     {
         return false;
     }
@@ -2110,6 +2111,34 @@ pub(crate) fn lands_elsewhere(state: &GameState, player: PlayerId) -> Vec<Object
                             .iter()
                             .any(|permission| permission.plays(state, player, card)))
             })
+        })
+        .collect()
+}
+
+/// The cards outside `player`'s hand with a land among their faces that a permission lets them play (CR 712.8a). A face
+/// that fits what the permission covers is enough: "play lands from your graveyard" opens the land behind a spell.
+pub(crate) fn land_faces_elsewhere(state: &GameState, player: PlayerId) -> Vec<ObjectId> {
+    let permissions: Vec<_> = cast_permissions(state)
+        .iter()
+        .filter(|permission| permission.play)
+        .collect();
+    if permissions.is_empty() {
+        return Vec::new();
+    }
+    elsewhere(state, player)
+        .into_iter()
+        .filter(|id| {
+            let covered = |face: Option<u8>| {
+                let view = state.with_face(*id, face);
+                view.object(*id).is_some_and(|card| {
+                    card.kind() == ObjectKind::Card
+                        && permissions
+                            .iter()
+                            .any(|permission| permission.plays(&view, player, card))
+                })
+            };
+            let lands = faces::land_faces(state, *id);
+            !lands.is_empty() && (covered(None) || lands.into_iter().any(covered))
         })
         .collect()
 }

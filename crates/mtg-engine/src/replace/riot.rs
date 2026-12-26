@@ -76,6 +76,27 @@ pub(super) fn given_to_entering(
 }
 
 impl Pass<'_> {
+    /// Whether the permanent the card `object` entering at `at` becomes can have a +1/+1 counter put on it.
+    fn takes_counter(&self, at: usize, object: ObjectId) -> bool {
+        let Some(permanent) = self.r614_becomes(at, object) else {
+            return true;
+        };
+        let events = self
+            .slots
+            .iter()
+            .filter_map(|slot| match &slot.item {
+                Item::One(event) => Some(event.clone()),
+                Item::Tokens(_) => None,
+            })
+            .collect();
+        !crate::mp3_entering_counters::refused(
+            self.state,
+            events,
+            permanent,
+            &CounterKind::PlusOnePlusOne,
+        )
+    }
+
     /// Riot: `controller` picks a +1/+1 counter or haste for the permanent `object` becomes. The counter is proposed
     /// with the events that bring it in, so a replacement of counters reaches it; haste is an effect that lasts while
     /// the permanent stays on the battlefield.
@@ -86,7 +107,10 @@ impl Pass<'_> {
         controller: PlayerId,
         applied: Vec<Origin>,
     ) -> Result<Applied, EngineError> {
+        // A permanent that can't have the counter put on it can't be given it as it enters: riot leaves haste alone.
+        let counter = self.takes_counter(at, object);
         let haste = match self.answer() {
+            _ if !counter => true,
             None => {
                 return Ok(Applied::Ask(Decision {
                     player: controller,

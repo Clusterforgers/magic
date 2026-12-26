@@ -1,0 +1,165 @@
+=== Cultivate 1: one card found goes to the battlefield
+players 2
+bf 0 Forest*3
+hand 0 Cultivate
+lib 0 Plains; Island; Grizzly Bears
+do
+cast Cultivate
+settle
+cards Plains
+settle
+count 0 Plains 1
+tapped Plains
+size hand 0 0
+size lib 0 2
+=== Kodama's Reach 1: one card found goes to the battlefield
+players 2
+bf 0 Forest*3
+hand 0 Kodama's Reach
+lib 0 Plains; Island; Grizzly Bears
+do
+cast Kodama's Reach
+settle
+cards Island
+settle
+count 0 Island 1
+tapped Island
+size hand 0 0
+=== Kodama's Reach 1: none at all
+players 2
+bf 0 Forest*3
+hand 0 Kodama's Reach
+lib 0 Plains; Island; Grizzly Bears
+do
+cast Kodama's Reach
+settle
+cards -
+settle
+size hand 0 0
+size lib 0 3
+event LibraryShuffled
+=== Farseek 1: a dual land with one of the types, though it is a Forest too
+players 2
+bf 0 Forest*2
+hand 0 Farseek
+lib 0 Forest; Savannah; Dryad Arbor; Badlands
+do
+cast Farseek
+settle
+refuse cards Forest
+refuse cards Dryad Arbor
+cards Savannah
+settle
+tapped Savannah
+=== Nature's Lore 1: any land with the type Forest
+players 2
+bf 0 Forest*2
+hand 0 Nature's Lore
+lib 0 Forest; Dryad Arbor; Badlands
+do
+cast Nature's Lore
+settle
+refuse cards Badlands
+cards Dryad Arbor
+settle
+untapped Dryad Arbor
+=== Three Visits 2: the card need not be found
+players 2
+bf 0 Forest*2
+hand 0 Three Visits
+lib 0 Forest; Savannah
+do
+cast Three Visits
+settle
+cards -
+settle
+size lib 0 2
+count 0 Forest 2
+event LibraryShuffled
+=== Rampant Growth 1: the land of the turn is still open
+players 2
+bf 0 Forest*2
+hand 0 Rampant Growth; Swamp
+lib 0 Island; Grizzly Bears
+do
+cast Rampant Growth
+settle
+cards Island
+settle
+tapped Island
+land Swamp
+count 0 Swamp 1
+=== Myriad Landscape 1: one card alone
+players 2
+bf 0 Myriad Landscape; Wastes*2
+lib 0 Island; Island; Swamp; Grizzly Bears
+do
+act Myriad Landscape
+settle
+cards Swamp
+settle
+count 0 Swamp 1
+count 0 Island 0
+=== Fabled Passage 1: the land enters tapped, then untaps
+players 2
+bf 0 Fabled Passage; Wastes*4; Amulet of Vigor
+lib 0 Island; Grizzly Bears
+do
+act Fabled Passage
+settle
+cards Island
+stack 1
+untapped Island
+=== Fabled Passage 2: the new land makes the fourth
+players 2
+bf 0 Fabled Passage; Wastes*3
+lib 0 Island; Grizzly Bears
+do
+act Fabled Passage
+settle
+cards Island
+settle
+untapped Island
+=== Fabled Passage 2: the sacrificed Passage is not counted
+players 2
+bf 0 Fabled Passage; Wastes*2
+lib 0 Island; Grizzly Bears
+do
+act Fabled Passage
+settle
+cards Island
+settle
+tapped Island
+=== Path to Exile 1: no search, no shuffle
+players 2
+bf 0 Plains
+bf 1 Grizzly Bears
+hand 0 Path to Exile
+lib 1 Forest; Island
+do
+cast Path to Exile > Grizzly Bears
+settle
+ask yes-no 1
+n
+settle
+zone exile Grizzly Bears
+noevent LibraryShuffled
+count 1 Forest 0
+=== Path to Exile 2: without the target nothing is searched
+players 2
+bf 0 Plains
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Path to Exile
+lib 1 Forest; Island
+do
+cast Path to Exile > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+stack 0
+ask priority 0
+noevent LibraryShuffled
+zone gy 1 Grizzly Bears

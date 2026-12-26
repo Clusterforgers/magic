@@ -3720,6 +3720,7 @@ fn object_triggers(
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
         let causes = causes(when, happened, &scope);
+        let causes = super::team_steps::for_each_player(causes, (when, &rules), &scope);
         let condition = intervening_if.as_ref();
         for cause in super::mp5_last_counter::one_for_the_last(causes, when, condition) {
             // CR 603.4: an "if" in the trigger is checked as the event happens.

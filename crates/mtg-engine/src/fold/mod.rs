@@ -1560,9 +1560,7 @@ fn player_lost(
     }
     player.status = PlayerStatus::Lost(reason.clone());
     player.failed_draws = 0;
-    state
-        .combat
-        .remove_attackers_targeting(crate::combat::AttackTarget::Player(id));
+    state.combat.player_left(id);
     if state.monarch == Some(id) {
         let successor = crate::monarch::successor(state, id);
         crate::monarch::set(state, successor);

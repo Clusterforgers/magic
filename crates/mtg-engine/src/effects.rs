@@ -772,7 +772,8 @@ pub(crate) fn lasts(
                 began,
                 controller,
                 source,
-            ) && source.is_some_and(|source| {
+            ) && phased_in(state, source)
+                && source.is_some_and(|source| {
                 crate::characteristics::controller_of(state, source.id) == Some(controller)
             })
         }
@@ -789,6 +790,12 @@ pub(crate) fn lasts(
         | Duration::WhileSourceAttached => false,
         Duration::UntilCastFromExile => !source.is_some_and(|source| cast_from_exile(state, source)),
     }
+}
+
+/// Whether the source is not phased out: an effect that lasts "for as long as you control ~" can't see a permanent that is,
+/// and ends (CR 702.26f).
+fn phased_in(state: &GameState, source: Option<ObjectRef>) -> bool {
+    source.is_none_or(|source| !crate::phasing::is_phased_out(state, source.id))
 }
 
 /// Whether the card `source` named became a card in exile with its next zone change and a spell cast from there with the
@@ -957,9 +964,10 @@ impl ContinuousEffect {
     /// [`ended`](Self::ended) without reading the condition of `Duration::R113While`: the layers ask this while they
     /// derive the characteristics the condition reads, so the housekeeping that follows each batch ends it instead.
     fn run_out(&self, state: &GameState) -> bool {
-        !(self.lasts_by(state, &self.duration)
-            && !self.spent(state)
-            && !self.gives_control_to_a_player_who_left(state))
+        !self.lasts_by(state, &self.duration)
+            || !self.sees_its_source(state)
+            || self.spent(state)
+            || self.gives_control_to_a_player_who_left(state)
     }
 
     /// Whether the condition of a `Duration::R113While` effect fails for one of the objects it names (CR 611.2b), read
@@ -1004,9 +1012,25 @@ impl ContinuousEffect {
             other => other,
         };
         self.lasts_by(state, duration)
+            && self.sees_its_source(state)
             && !self.spent(state)
             && !self.gives_control_to_a_player_who_left(state)
             && self.in_its_turn(state)
+    }
+
+    /// Whether an effect that lasts "for as long as" its source stays, stays tapped or stays under a player's control can
+    /// see it: one that is phased out it can't, and it ends (CR 702.26f). An effect on the source itself phases with it.
+    fn sees_its_source(&self, state: &GameState) -> bool {
+        let follows = matches!(
+            self.duration,
+            Duration::WhileSourceOnBattlefield
+                | Duration::WhileSourceTapped
+                | Duration::WhileYouControlSource
+                | Duration::WhileYouControlSourceTapped
+        );
+        let on_itself = matches!(&self.selector, Selector::Objects(named)
+            if named.iter().all(|object| Some(*object) == self.source));
+        !follows || on_itself || phased_in(state, self.source)
     }
 
     /// Whether `duration` has not run out for this effect: the one rule for every duration, and for a counter the
@@ -1160,6 +1184,40 @@ mod tests {
     const ME: PlayerId = PlayerId(0);
     const FOE: PlayerId = PlayerId(1);
 
+    #[rstest]
+    #[case::while_it_stays(Duration::WhileSourceOnBattlefield, false, true)]
+    #[case::while_you_control_it(Duration::WhileYouControlSource, false, true)]
+    #[case::about_itself_it_phases_along(Duration::WhileSourceOnBattlefield, true, false)]
+    #[case::for_ever(Duration::Forever, false, false)]
+    fn an_effect_that_follows_its_source_ends_for_good_as_that_phases_out(
+        #[case] duration: Duration,
+        #[case] on_itself: bool,
+        #[case] ends: bool,
+    ) {
+        let board = vec![creature("Source", 1, 1), creature("Wolf", 1, 1)];
+        let mut game = state(vec![vec![], vec![]], vec![board, vec![]]);
+        let [source, other] = [0, 1].map(|at| {
+            let id = game.zone(Zone::Battlefield)[at];
+            game.object(id).unwrap().reference()
+        });
+        let effect = ContinuousEffect {
+            source: Some(source),
+            selector: Selector::Objects(vec![if on_itself { source } else { other }]),
+            ..effect(&game, duration, ME)
+        };
+        assert!(!effect.ended(&game));
+        let out = Event::PermanentPhasedOut {
+            object: source.id,
+            controller: ME,
+            indirect: false,
+            until: None,
+            tapped: false,
+            r112_visit: None,
+        };
+        apply_event(&mut game, &out).unwrap();
+        assert_eq!(effect.ended(&game), ends);
+    }
+
     /// Artifact types set in place of the others (CR 205.1a): the artifact types printed or added before are gone, those
     /// added later stay, and no creature or enchantment type moves.
     #[rstest]
@@ -1172,9 +1230,13 @@ mod tests {
         let kinds = |names: &[&str]| names.iter().map(|name| Subtype((*name).into())).collect();
         let (printed, set): (Vec<Subtype>, Vec<Subtype>) = (kinds(printed), kinds(set));
         let mut chars = Characteristics {
-            types: [CardType::Artifact, CardType::Creature]
-                .into_iter()
-                .collect(),
+            types: [
+                CardType::Artifact,
+                CardType::Creature,
+                CardType::Enchantment,
+            ]
+            .into_iter()
+            .collect(),
             subtypes: printed.clone(),
             ..Characteristics::empty()
         };

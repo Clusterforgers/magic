@@ -1,0 +1,414 @@
+=== Jeska's Will 3: the hand is counted on resolution
+players 2
+bf 0 Mountain*3
+bf 1 Mountain
+hand 0 Jeska's Will
+hand 1 Lightning Bolt; Forest*3
+do
+cast Jeska's Will
+mode 0
+target p1
+pass
+cast Lightning Bolt > p0
+settle
+pool 0 RRR
+=== Jeska's Will 4, 8: any commander opens both, gone in response or not
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Forest*2; Mountain*3
+bf 1 Mountain
+hand 0 Jeska's Will
+hand 1 Lightning Bolt; Forest
+do
+mana Forest
+mana Forest
+cast Grizzly Bears
+settle
+cast Jeska's Will
+mode 0,1
+target p1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+y
+settle
+pool 0 R
+size exile 3
+=== Jeska's Will 4: without a commander one mode alone
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Mountain*3
+hand 0 Jeska's Will
+do
+cast Jeska's Will
+refuse mode 0,1
+mode 1
+settle
+size exile 3
+=== Jeska's Will 6: costs and timing stay, one land a turn
+players 2
+bf 0 Mountain*3
+hand 0 Jeska's Will; Swamp
+lib 0 Island; Plains; Lightning Bolt; Forest*5
+do
+cast Jeska's Will
+mode 1
+settle
+cannot exile:Lightning Bolt
+land exile:Island
+cannot exile:Plains
+cannot Swamp
+=== Cavern of Souls 1: a creature type is chosen, no card type
+players 2
+hand 0 Cavern of Souls
+do
+land Cavern of Souls
+refuse opt Artifact
+refuse opt Treasure
+opt Warrior
+=== Cavern of Souls 2: its mana in a kicker protects the spell
+players 2
+bf 0 Forest*4
+bf 1 Island*2
+hand 0 Cavern of Souls; Kavu Titan
+hand 1 Counterspell
+do
+land Cavern of Souls
+opt Kavu
+mana Cavern of Souls for G
+cast Kavu Titan
+costs 0
+pass
+cast Counterspell > stack:Kavu Titan
+settle
+pt Kavu Titan 5/5
+=== Cavern of Souls 2: another spell is still countered
+players 2
+bf 0 Forest*4
+bf 1 Island*2
+hand 0 Cavern of Souls; Kavu Titan
+hand 1 Counterspell
+do
+land Cavern of Souls
+opt Elf
+cast Kavu Titan
+costs -
+pass
+cast Counterspell > stack:Kavu Titan
+settle
+count 0 Kavu Titan 0
+=== Delighted Halfling 1: a copy of the legendary spell can be countered
+players 2
+bf 0 Delighted Halfling; Forest*2; Island
+bf 1 Island*4
+hand 0 Thalia, Guardian of Thraben; Double Major
+hand 1 Counterspell; Counterspell
+do
+mana Delighted Halfling for W
+cast Thalia, Guardian of Thraben
+cast Double Major > stack:Thalia, Guardian of Thraben
+resolve
+stack 2
+pass
+cast Counterspell > stack:Thalia, Guardian of Thraben~2
+settle
+count 0 Thalia, Guardian of Thraben 1
+size gy 0 1
+=== Delighted Halfling 1: the spell itself cannot
+players 2
+bf 0 Delighted Halfling; Forest
+bf 1 Island*4
+hand 0 Thalia, Guardian of Thraben
+hand 1 Counterspell
+do
+mana Delighted Halfling for W
+cast Thalia, Guardian of Thraben
+pass
+cast Counterspell > stack:Thalia, Guardian of Thraben
+settle
+count 0 Thalia, Guardian of Thraben 1
+=== Delighted Halfling 2: its mana in the kicker of a free spell protects it
+players 2
+bf 0 Delighted Halfling; Omniscience; Swamp*5
+bf 1 Island*2
+hand 0 Josu Vess, Lich Knight
+hand 1 Counterspell
+do
+mana Delighted Halfling for B
+cast Josu Vess, Lich Knight
+opt 1
+costs 0
+taps 0 5
+pass
+cast Counterspell > stack:Josu Vess, Lich Knight
+settle
+count 0 Josu Vess, Lich Knight 1
+=== Secluded Courtyard 1: without a type its mana pays for nothing
+players 2
+bf 0 Secluded Courtyard
+hand 0 Llanowar Elves
+do
+refuse mana Secluded Courtyard for G
+cannot Llanowar Elves
+=== Chrome Mox 1, 2: nothing exiled, no mana
+players 2
+hand 0 Chrome Mox; Llanowar Elves
+do
+cast Chrome Mox
+settle
+n
+settle
+refuse mana Chrome Mox for G
+refuse mana Chrome Mox for C
+=== Chrome Mox 1, 2: a colorless card gives no mana, not colorless either
+players 2
+hand 0 Chrome Mox; Thought-Knot Seer
+do
+cast Chrome Mox
+settle
+y
+cards Thought-Knot Seer
+settle
+size exile 1
+refuse mana Chrome Mox for C
+refuse mana Chrome Mox for W
+=== Chrome Mox 3: either color of a gold card, anew each time
+players 2
+hand 0 Chrome Mox; Lightning Helix
+do
+cast Chrome Mox
+settle
+y
+cards Lightning Helix
+settle
+refuse mana Chrome Mox for G
+mana Chrome Mox for W
+pool 0 W
+until 3.Main1
+mana Chrome Mox for R
+pool 0 R
+=== Mox Amber 1: one color among them, not one of each
+players 2
+bf 0 Mox Amber; Tymna the Weaver; Jace Beleren !l3
+do
+refuse mana Mox Amber for R
+mana Mox Amber for U
+pool 0 U
+=== Mox Amber 2: no legendary creature or planeswalker, no mana
+players 2
+bf 0 Mox Amber; Llanowar Elves; Urborg, Tomb of Yawgmoth
+do
+refuse mana Mox Amber for G
+refuse mana Mox Amber for C
+=== Mox Amber 3: a colorless one gives nothing
+players 2
+bf 0 Mox Amber; Kozilek, Butcher of Truth
+do
+refuse mana Mox Amber for C
+=== Cabal Coffers 1: every land with the type Swamp
+players 2
+bf 0 Cabal Coffers; Blood Crypt; Swamp; Forest; Forest
+do
+mana Forest
+mana Forest
+mana Cabal Coffers
+pool 0 BB
+=== Wild Growth 1: the land could not produce the extra mana
+players 2
+bf 0 Exotic Orchard
+bf 1 Island; Wild Growth !a1.0
+do
+refuse mana Exotic Orchard for G
+mana Exotic Orchard for U
+pool 0 U
+=== Herald's Horn 1: increases before reductions
+players 2
+bf 0 Forest*8
+bf 1 Grand Arbiter Augustin IV
+hand 0 Herald's Horn; Llanowar Elves
+do
+cast Herald's Horn
+settle
+opt Elf
+settle
+taps 0 4
+cast Llanowar Elves
+taps 0 5
+mv stack:Llanowar Elves 1
+=== Herald's Horn 4: colored mana is not reduced
+players 2
+bf 0 Forest*8
+hand 0 Herald's Horn; Llanowar Elves; Priest of Titania
+do
+cast Herald's Horn
+settle
+opt Elf
+settle
+taps 0 3
+cast Llanowar Elves
+settle
+taps 0 4
+cast Priest of Titania
+taps 0 5
+=== Herald's Horn 5: one of a creature's two types is enough
+players 2
+bf 0 Plains*8
+hand 0 Herald's Horn; Leonin Skyhunter; Savannah Lions
+do
+cast Herald's Horn
+settle
+opt Knight
+settle
+taps 0 3
+cast Leonin Skyhunter
+taps 0 5
+=== Herald's Horn 6: without a chosen type nothing is cheaper, the top card is looked at and stays
+players 2
+at 5 0 Untap
+bf 0 Forest*8; Herald's Horn
+hand 0 Nameless Race; Grizzly Bears
+lib 0 Grizzly Bears; Forest
+do
+until Upkeep
+settle
+size hand 0 2
+until Main1
+cast Grizzly Bears
+taps 0 2
+=== Three Tree City 1: a creature type is chosen, nothing else
+players 2
+hand 0 Three Tree City
+do
+land Three Tree City
+refuse opt Artifact
+refuse opt Vehicle
+refuse opt Jace
+refuse opt Treasure
+opt Lizard
+=== Patchwork Banner 1: a creature type is chosen, no card type
+players 2
+bf 0 Forest*3; Grizzly Bears
+hand 0 Patchwork Banner
+do
+cast Patchwork Banner
+settle
+refuse opt Artifact
+opt Bear
+settle
+pt Grizzly Bears 3/3
+=== Urza's Saga 1: played as a land, never cast
+players 2
+bf 0 Forest*5
+hand 0 Forest; Urza's Saga
+do
+land Forest
+cannot Urza's Saga
+=== Urza's Saga 2, 3, 4, 5: it keeps what its chapters gave, finds a printed cost alone and is sacrificed
+players 2
+bf 0 Wastes*3; Urza's Mine; Urza's Power Plant; Urza's Tower
+hand 0 Urza's Saga
+lib 0 Forest; Forest; Sol Ring; Walking Ballista; Mox Opal; Esper Sentinel; Bonesplitter; Hangarback Walker; Everflowing Chalice
+do
+land Urza's Saga
+settle
+mana Urza's Saga for C
+until 3.Main1
+settle
+mana Urza's Tower
+pool 0 CCC
+until 3.Main2
+act Urza's Saga
+settle
+pt Construct 1/1
+until 5.Main1
+stack 1
+act Urza's Saga
+settle
+refuse cards Walking Ballista
+refuse cards Esper Sentinel
+refuse cards Hangarback Walker
+cards Sol Ring
+settle
+count 0 Sol Ring 1
+count 0 Construct 2
+zone gy 0 Urza's Saga
+=== Urza's Saga 5: it is none of the three
+players 2
+bf 0 Urza's Mine; Urza's Tower
+hand 0 Urza's Saga
+do
+land Urza's Saga
+settle
+mana Urza's Tower
+pool 0 C
+=== Roaming Throne 1: each time has targets of its own
+players 2
+bf 0 Wastes*4; Mountain*4
+bf 1 Hill Giant; Shivan Dragon
+hand 0 Roaming Throne; Flametongue Kavu
+do
+cast Roaming Throne
+settle
+opt Kavu
+settle
+is Roaming Throne Kavu
+cast Flametongue Kavu
+settle
+target Hill Giant
+target Shivan Dragon
+settle
+count 1 Hill Giant 0
+damaged Shivan Dragon 4
+=== Roaming Throne 2: two of them, three triggers
+players 2
+bf 0 Wastes*8; Forest*2
+hand 0 Roaming Throne; Roaming Throne; Elvish Visionary
+do
+cast Roaming Throne
+settle
+opt Elf
+settle
+cast Roaming Throne
+settle
+opt Elf
+settle
+cast Elvish Visionary
+settle
+size hand 0 3
+=== Sink into Stupor 4: a permission to play opens the land
+players 2
+bf 0 Mountain*3; Island*3
+hand 0 Jeska's Will
+lib 0 Sink into Stupor // Soporific Springs; Forest*5
+do
+cast Jeska's Will
+mode 1
+settle
+land Soporific Springs
+n
+settle
+count 0 Soporific Springs 1
+=== Sink into Stupor 4: a permission to cast does not
+players 2
+bf 0 Island*6
+bf 1 Grizzly Bears
+gy 0 Sink into Stupor // Soporific Springs
+hand 0 Snapcaster Mage
+do
+cast Snapcaster Mage
+settle
+target gy:Sink into Stupor
+settle
+refuse land gy:Sink into Stupor
+mv gy:Sink into Stupor 3
+=== Sink into Stupor 7: the front in the hand, the land on the battlefield
+players 2
+bf 0 Forest
+hand 0 Sink into Stupor // Soporific Springs
+do
+mv hand:Sink into Stupor 3
+land Soporific Springs
+n
+mv Soporific Springs 0

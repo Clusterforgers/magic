@@ -35,7 +35,7 @@ use crate::combat::AttackTarget;
 use crate::effects::{Duration, lasts};
 use crate::error::EngineError;
 use crate::fold::invalid;
-use crate::object::{GameObject, ObjectKind, ObjectRef};
+use crate::object::{GameObject, ObjectKind, ObjectRef, PermanentState};
 
 /// A spend permission in force: the player, how the mana may be spent, the spells and the abilities' sources it is for,
 /// whether only abilities had of other objects are meant, and the rule's source, which `This` in those selectors names.
@@ -1092,6 +1092,25 @@ pub(crate) struct ManaRule {
     pub(crate) change: ManaChange,
 }
 
+/// What a rule does to a player's maximum hand size (CR 402.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HandSize {
+    /// No maximum.
+    NoMaximum,
+    /// This maximum.
+    Set(u32),
+    /// The maximum is changed by this much.
+    Change(i64),
+}
+
+/// A rule about the maximum hand size of a player, with when it was made (`made`).
+#[derive(Debug, Clone, Copy)]
+struct HandRule {
+    made: (bool, u64),
+    player: PlayerId,
+    size: HandSize,
+}
+
 /// The rules in force in a state.
 // Independent rules in force, not the states of one machine.
 #[allow(clippy::struct_excessive_bools)]
@@ -1207,7 +1226,6 @@ pub(crate) struct RulesInForce {
     control_searches: Vec<(PlayerId, PlayerId)>,
     /// Whose searches exile what they find, with the controller and source of each rule that says so.
     exile_found: Vec<(PlayerId, PlayerId, Option<ObjectRef>)>,
-    no_hand_limit: BTreeSet<PlayerId>,
     /// The players who may activate each planeswalker's loyalty abilities twice each turn.
     loyalty_twice: BTreeSet<PlayerId>,
     /// The planeswalkers whose loyalty abilities may be activated twice each turn.
@@ -1245,8 +1263,8 @@ pub(crate) struct RulesInForce {
     r605_tap_others: Vec<(PlayerId, Vec<mtg_cards::spend::SpendOn>)>,
     extra_lands: BTreeMap<PlayerId, u32>,
     again: Vec<Again>,
-    max_hand: BTreeMap<PlayerId, u32>,
-    hand_change: BTreeMap<PlayerId, i64>,
+    /// What the rules do to the maximum hand sizes, in timestamp order once they are gathered.
+    hand_sizes: Vec<HandRule>,
     no_legend: BTreeSet<PlayerId>,
     /// The players other graveyards are open to as their own.
     pub(crate) ce6_graveyards_as_own: BTreeSet<PlayerId>,
@@ -1555,21 +1573,42 @@ impl RulesInForce {
         }
     }
 
+    /// Puts what a rule does to the maximum hand size of `player` in force; `gather` dates it.
+    fn put_hand(&mut self, player: PlayerId, size: HandSize) {
+        self.hand_sizes.push(HandRule {
+            made: (false, 0),
+            player,
+            size,
+        });
+    }
+
+    /// The maximum hand size of `player` in force, `base` where no rule has a say; none for no maximum. The rules apply in
+    /// timestamp order (CR 613.11), so one that sets a size counts after "no maximum hand size" and before what changes it.
+    fn hand_size(&self, player: PlayerId, base: Option<usize>) -> Option<usize> {
+        self.hand_sizes
+            .iter()
+            .filter(|rule| rule.player == player)
+            .fold(base, |now, rule| match rule.size {
+                HandSize::NoMaximum => None,
+                HandSize::Set(size) => Some(usize::try_from(size).unwrap_or(usize::MAX)),
+                HandSize::Change(by) => now.map(|now| {
+                    let size = i64::try_from(now).unwrap_or(i64::MAX).saturating_add(by);
+                    usize::try_from(size.max(0)).unwrap_or(usize::MAX)
+                }),
+            })
+    }
+
     /// Puts a rule about hands, the legend rule or the untap step in force.
     fn put_option(&mut self, rule: &Rule, controller: PlayerId, source: Option<ObjectRef>) {
         match rule {
             Rule::MaxHandSize(sizes) => {
                 for (player, size) in sizes {
-                    let least = self
-                        .max_hand
-                        .get(player)
-                        .map_or(*size, |was| (*was).min(*size));
-                    self.max_hand.insert(*player, least);
+                    self.put_hand(*player, HandSize::Set(*size));
                 }
             }
             Rule::HandSizeChange(changes) => {
                 for (player, by) in changes {
-                    *self.hand_change.entry(*player).or_insert(0) += by;
+                    self.put_hand(*player, HandSize::Change(*by));
                 }
             }
             Rule::NoLegendRule(players) => self.no_legend.extend(players),
@@ -2006,7 +2045,11 @@ impl RulesInForce {
             Rule::ControlSearches(players) => self
                 .control_searches
                 .extend(players.iter().map(|player| (*player, controller))),
-            Rule::NoMaxHandSize(players) => self.no_hand_limit.extend(players),
+            Rule::NoMaxHandSize(players) => {
+                for player in players {
+                    self.put_hand(*player, HandSize::NoMaximum);
+                }
+            }
             Rule::LoyaltyTwice(players) => self.loyalty_twice.extend(players),
             Rule::P158LoyaltyTwiceThis(permanent) => self.p158_loyalty_twice.push(*permanent),
             Rule::R6600LoyaltyOnceMore(players) => {
@@ -3152,9 +3195,13 @@ fn gather(state: &GameState) -> RulesInForce {
     let mut found = RulesInForce::default();
     each_rule(state, |rule, controller, source, effect| {
         let before = found.casts.len();
+        let hands = found.hand_sizes.len();
         found.put(rule, controller, source);
         for cast in &mut found.casts[before..] {
             cast.effect = effect;
+        }
+        for hand in &mut found.hand_sizes[hands..] {
+            hand.made = made(state, source, effect);
         }
         if let (None, Some(source), Rule::SpellCost { .. }) = (effect, source, rule) {
             found
@@ -3162,7 +3209,20 @@ fn gather(state: &GameState) -> RulesInForce {
                 .push((rule.clone(), controller, source));
         }
     });
+    found.hand_sizes.sort_by_key(|rule| rule.made);
     found
+}
+
+/// When a rule was made: a static one with the permanent it is on (CR 613.7), one a spell or ability made after those, in
+/// the order they were made.
+fn made(state: &GameState, source: Option<ObjectRef>, effect: Option<EffectId>) -> (bool, u64) {
+    let entered = || {
+        source
+            .and_then(|source| state.object(source.id))
+            .and_then(GameObject::permanent)
+            .map_or(0, PermanentState::timestamp)
+    };
+    effect.map_or_else(|| (false, entered()), |id| (true, id.0))
 }
 
 /// Every rule in force in `state` with its controller and the object it comes from, when one does.
@@ -3331,7 +3391,6 @@ static NONE: RulesInForce = RulesInForce {
     r119_revealed: Vec::new(),
     control_searches: Vec::new(),
     exile_found: Vec::new(),
-    no_hand_limit: BTreeSet::new(),
     loyalty_twice: BTreeSet::new(),
     p158_loyalty_twice: Vec::new(),
     loyalty_once_more: BTreeMap::new(),
@@ -3353,8 +3412,7 @@ static NONE: RulesInForce = RulesInForce {
     r605_tap_others: Vec::new(),
     extra_lands: BTreeMap::new(),
     again: Vec::new(),
-    max_hand: BTreeMap::new(),
-    hand_change: BTreeMap::new(),
+    hand_sizes: Vec::new(),
     no_legend: BTreeSet::new(),
     ce6_graveyards_as_own: BTreeSet::new(),
     no_legend_for: Vec::new(),
@@ -4085,11 +4143,6 @@ pub(crate) fn r6007_limit_holds(
 /// Whether `player` skips their draw step: the one place the turn's steps read this rule.
 pub(crate) fn skips_draw_step(state: &GameState, player: PlayerId) -> bool {
     state.rules().skip_draw.contains(&player)
-}
-
-/// Whether `player` has no maximum hand size: the one place cleanup reads this rule, beside the house rule's limit.
-pub(crate) fn no_max_hand_size(state: &GameState, player: PlayerId) -> bool {
-    state.rules().no_hand_limit.contains(&player)
 }
 
 /// What the mana `player` gets by tapping a land another player controls may be spent on, when a rule lets them tap such
@@ -4888,20 +4941,14 @@ pub(crate) fn attack_taxes(state: &GameState) -> &[Taxing] {
     &state.rules().taxes
 }
 
-/// The maximum hand size of `player` under the rules in force, `base` when no rule sets one: the one place cleanup reads
-/// it, beside `no_max_hand_size`.
-pub(crate) fn max_hand_size(state: &GameState, player: PlayerId, base: usize) -> usize {
-    let set = state
-        .rules()
-        .max_hand
-        .get(&player)
-        .map_or(base, |size| usize::try_from(*size).unwrap_or(usize::MAX));
-    let change = state.rules().hand_change.get(&player).copied().unwrap_or(0);
-    let size = i64::try_from(set)
-        .unwrap_or(i64::MAX)
-        .saturating_add(change)
-        .max(0);
-    usize::try_from(size).unwrap_or(usize::MAX)
+/// The maximum hand size of `player` under the rules in force, `base` where no rule has a say and none for no maximum: the
+/// one place cleanup reads it.
+pub(crate) fn max_hand_size(
+    state: &GameState,
+    player: PlayerId,
+    base: Option<usize>,
+) -> Option<usize> {
+    state.rules().hand_size(player, base)
 }
 
 /// Whether the legend rule does not apply to the permanents `player` controls: the one place the state-based actions

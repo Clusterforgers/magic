@@ -513,7 +513,7 @@ Deviations from the Comprehensive Rules:
 
 Readings of the rules:
 
-- The legend rule asks one question per name and player, so two names are two batches (CR 704.3 makes them simultaneous).
+- The legend rule asks one question per name and player, before the deaths of its pass, which leave with the permanents not kept; two names are two batches (CR 704.3 makes them simultaneous).
 - An Aura spell is rechecked with the targeting rule; an Aura entering uncast may enchant a hexproof creature. An Aura that enters as a copy is attached as the last step of its batch, and of two moves of one permanent in a batch its controller chooses one (`replace/cr1_after_all.rs`, CR 303.4f, 400.6).
 - A state trigger (CR 603.8) is looked for where a player would receive priority and after each batch of events within a resolution (`Engine::fold_and_log`), not while a spell is cast or a cost paid.
 - A card off the battlefield has only its printed abilities. A static ability working from another zone has timestamp 0; an ability from a hand or library names its source as it goes on the stack ([protocol.md](protocol.md), Visibility).

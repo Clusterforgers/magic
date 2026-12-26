@@ -6,7 +6,7 @@ use mtg_core::color::Color;
 use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 
-use super::{RulesInForce, seat_bit};
+use super::{HandSize, RulesInForce, seat_bit};
 use crate::modifiers::Span;
 use crate::object::ObjectRef;
 use crate::state::GameState;
@@ -143,6 +143,14 @@ fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<Playe
     {
         out.push(PlayerEffect::LifeFloor(floor));
     }
+    // The last rule that sets the hand size or takes its limit away is the one in force.
+    let hand = rules
+        .hand_sizes
+        .iter()
+        .rev()
+        .filter(|rule| rule.player == player)
+        .map(|rule| rule.size)
+        .find(|size| !matches!(size, HandSize::Change(_)));
     let more = [
         (rules.no_draw.contains(&player), PlayerEffect::CantDraw),
         (
@@ -155,7 +163,7 @@ fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<Playe
             PlayerEffect::SkipsExtraTurns,
         ),
         (
-            rules.no_hand_limit.contains(&player),
+            hand == Some(HandSize::NoMaximum),
             PlayerEffect::NoMaxHandSize,
         ),
     ];
@@ -163,8 +171,8 @@ fn ruled(state: &GameState, rules: &RulesInForce, player: PlayerId) -> Vec<Playe
         more.into_iter()
             .filter_map(|(on, effect)| on.then_some(effect)),
     );
-    if let Some(max) = rules.max_hand.get(&player) {
-        out.push(PlayerEffect::MaxHandSize(*max));
+    if let Some(HandSize::Set(max)) = hand {
+        out.push(PlayerEffect::MaxHandSize(max));
     }
     if let Some(lands) = rules.extra_lands.get(&player).filter(|lands| **lands > 0) {
         out.push(PlayerEffect::ExtraLandPlays(*lands));

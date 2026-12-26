@@ -1,0 +1,330 @@
+=== Brash Taunter 1: all the damage it is dealt
+players 2
+bf 0 Brash Taunter; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Brash Taunter
+settle
+target p1
+settle
+life 1 17
+=== Brash Taunter 2: you lose before the ability
+players 2
+life 0 3
+life 1 3
+bf 0 Brash Taunter; Mountain*3
+bf 1 Mountain*4
+hand 1 Chain Reaction; Pestilence
+hand 0 Earthquake
+do
+cast Earthquake
+num 2
+settle
+target p1
+settle
+life 1 -1
+=== Brash Taunter 2: dead at once with the damage, the trigger never comes
+players 2
+life 0 2
+life 1 5
+bf 0 Brash Taunter
+bf 1 Pestilence; Swamp*2
+at 6 1 Main1
+do
+act Pestilence
+act Pestilence
+settle
+target p1
+settle
+left 0
+alive 1
+=== Brash Taunter 3: the target gone no fight, itself gone no damage
+players 2
+bf 0 Brash Taunter; Mountain*3
+bf 1 Hill Giant; Ashnod's Altar
+do
+act Brash Taunter > Hill Giant
+pass
+act Ashnod's Altar
+settle
+damaged Brash Taunter 0
+life 1 20
+=== Forsaken Monument 1, 5: one more for a tap for several
+players 2
+bf 0 Forsaken Monument; Sol Ring; Lotus Petal
+do
+mana Sol Ring
+pool 0 CCC
+=== Forsaken Monument 3, 4: the life though the spell is countered, none for a land
+players 2
+bf 0 Forsaken Monument
+bf 1 Island*2
+hand 0 Memnite; Wastes
+hand 1 Counterspell
+do
+land Wastes
+settle
+life 0 20
+cast Memnite
+pass
+cast Counterspell > stack:Memnite
+settle
+count 0 Memnite 0
+life 0 22
+=== Urza's Tower 1: the types count, not the names
+players 2
+bf 0 Urza's Tower; Urza's Mine; Urza's Power Plant; Planar Nexus
+do
+mana Urza's Tower
+pool 0 CCC
+=== Urza's Mine 1: a land of every type completes the set
+players 2
+bf 0 Urza's Mine; Planar Nexus
+do
+mana Urza's Mine
+pool 0 CC
+=== Raise the Palisade 1: no Equipment, no Forest, one type
+players 2
+bf 0 Island*5; Llanowar Elves; Grizzly Bears
+hand 0 Raise the Palisade
+do
+cast Raise the Palisade
+resolve
+refuse opt Equipment
+refuse opt Forest
+opt Elf
+settle
+count 0 Llanowar Elves 1
+size hand 0 1
+=== Enduring Curiosity 1: no Cat when it comes back
+players 2
+bf 0 Enduring Curiosity; Ashnod's Altar
+do
+act Ashnod's Altar
+settle
+is Enduring Curiosity Enchantment
+isnt Enduring Curiosity Cat
+isnt Enduring Curiosity Glimmer
+=== Ledger Shredder 3: between the discard and the counter nobody acts
+players 2
+bf 0 Ledger Shredder; Forest
+bf 1 Mountain
+hand 0 Memnite*2; Hill Giant
+hand 1 Shock
+lib 0 Forest*2
+do
+cast Memnite
+settle
+cast Memnite
+resolve
+ask choose-cards 0
+cards Hill Giant
+on Ledger Shredder +1/+1 1
+=== Splendid Reclamation 1: tapped even with the condition met
+players 2
+bf 0 Forest*4; Swamp
+gy 0 Castle Locthwain
+hand 0 Splendid Reclamation
+do
+cast Splendid Reclamation
+settle
+tapped Castle Locthwain
+=== Lotus Field 1: with one other land all are sacrificed
+players 2
+bf 0 Forest
+hand 0 Lotus Field
+do
+land Lotus Field
+settle
+count 0 Lotus Field 0
+count 0 Forest 0
+=== Aesi, Tyrant of Gyre Strait 1: a land put into play counts
+players 2
+bf 0 Aesi, Tyrant of Gyre Strait; Forest*2
+hand 0 Rampant Growth
+lib 0 Forest*4
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+y
+settle
+size hand 0 1
+=== The Mycosynth Gardens 1: neither tapped nor with its counters
+players 2
+bf 0 The Mycosynth Gardens; Everflowing Chalice !t !c2; Forest
+do
+act The Mycosynth Gardens
+target Everflowing Chalice
+settle
+count 0 Everflowing Chalice 2
+on Everflowing Chalice~1 charge 0
+on Everflowing Chalice~2 charge 2
+=== The Mycosynth Gardens 2: the copy of a copy
+players 2
+bf 0 The Mycosynth Gardens; Sol Ring; Island*4
+hand 0 Sculpting Steel
+do
+cast Sculpting Steel
+settle
+cards Sol Ring
+settle
+act The Mycosynth Gardens
+target Sol Ring~2
+settle
+count 0 Sol Ring 3
+count 0 The Mycosynth Gardens 0
+=== Ashaya, Soul of the Wild 1: in every zone
+players 2
+bf 0 Forest*3
+hand 0 Ashaya, Soul of the Wild
+do
+pt hand:Ashaya, Soul of the Wild 3/3
+=== Ashaya, Soul of the Wild 2: itself a land
+players 2
+bf 0 Forest*3; Ashaya, Soul of the Wild; Grizzly Bears
+do
+pt Ashaya, Soul of the Wild 5/5
+is Ashaya, Soul of the Wild Forest
+=== Ashaya, Soul of the Wild 3: marked damage becomes lethal when a land goes
+players 2
+bf 0 Forest*3; Ashaya, Soul of the Wild !d3; Zuran Orb
+do
+count 0 Ashaya, Soul of the Wild 1
+act Zuran Orb
+cards Forest
+settle
+count 0 Ashaya, Soul of the Wild 0
+=== Ashaya, Soul of the Wild 5: a creature taps for green
+players 2
+bf 0 Ashaya, Soul of the Wild; Hill Giant; Memnite !s
+do
+mana Hill Giant
+pool 0 G
+refuse mana Memnite
+=== Tear Asunder 1: a creature only when kicked
+players 2
+bf 0 Forest*2
+bf 1 Hill Giant; Sol Ring
+hand 0 Tear Asunder
+do
+cast Tear Asunder
+refuse target Hill Giant
+target Sol Ring
+settle
+count 1 Sol Ring 0
+=== Tear Asunder 1: kicked it takes any nonland permanent
+players 2
+bf 0 Forest*2; Swamp*2
+bf 1 Hill Giant; Sol Ring
+hand 0 Tear Asunder
+do
+cast Tear Asunder
+costs 0
+target Hill Giant
+settle
+count 1 Hill Giant 0
+size exile 1
+=== Monument to Endurance 1: the fourth discard does nothing
+players 2
+bf 0 Monument to Endurance; Zombie Infestation
+hand 0 Forest*4
+lib 0 Swamp*4
+do
+act Zombie Infestation
+cards Forest; Forest
+mode 1
+refuse mode 1
+mode 2
+settle
+act Zombie Infestation
+mode 0
+settle
+life 1 17
+count 0 Treasure 1
+size hand 0 1
+=== Loot, Exuberant Explorer 1: with another such effect three lands
+players 2
+bf 0 Loot, Exuberant Explorer; Exploration
+hand 0 Forest*4
+do
+land Forest
+land Forest
+land Forest
+cannot land Forest
+=== Loot, Exuberant Explorer 2: an X in the library is zero
+players 2
+bf 0 Loot, Exuberant Explorer; Forest*6
+lib 0 Hangarback Walker; Island*2; Worldspine Wurm; Island*3
+do
+act Loot, Exuberant Explorer
+settle
+refuse cards Worldspine Wurm
+cards Hangarback Walker
+settle
+size gy 0 1
+=== Reconnaissance 1: what triggered on the attack stays
+players 2
+bf 0 Reconnaissance; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 2
+act Reconnaissance > Hero of Bladehold
+settle
+untapped Hero of Bladehold
+count 0 Soldier 2
+until Main2
+life 1 16
+=== Bloodletter of Aclazotz 1: the damage, and so lifelink, stays as it is
+players 2
+bf 0 Bloodletter of Aclazotz; Vampire of the Dire Moon
+do
+until Att
+attack Vampire of the Dire Moon>1
+until Main2
+life 1 18
+life 0 21
+=== Heraldic Banner 1: one of the five colours
+players 2
+bf 0 Forest*3; Memnite; Grizzly Bears
+hand 0 Heraldic Banner
+do
+cast Heraldic Banner
+resolve
+refuse opt Colorless
+opt Green
+settle
+pt Grizzly Bears 3/2
+pt Memnite 1/1
+=== Heraldic Banner 2: without a chosen colour nothing
+players 2
+bf 0 Heraldic Banner; Memnite; Grizzly Bears
+do
+pt Grizzly Bears 2/2
+pt Memnite 1/1
+refuse mana Heraldic Banner
+pool 0 -
+=== Thousand-Year Elixir 1: abilities yes, haste and attacks no
+players 2
+bf 0 Thousand-Year Elixir; Llanowar Elves !s
+do
+isnt Llanowar Elves Haste
+mana Llanowar Elves
+pool 0 G
+=== Thousand-Year Elixir 1: it cannot attack
+players 2
+bf 0 Thousand-Year Elixir; Llanowar Elves !s; Memnite
+do
+until Att
+refuse attack Llanowar Elves>1
+=== Xorn 1: two of them make two more
+players 2
+bf 0 Xorn; Xorn; Strike It Rich; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 3

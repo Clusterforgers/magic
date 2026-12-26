@@ -184,3 +184,42 @@ fn an_ability_that_does_more_than_add_mana_still_triggers_onto_the_stack() {
     let stacked = crate::triggers::detect(&pre, &events, &game);
     assert_eq!(stacked.len(), 1, "{stacked:?}");
 }
+
+/// A land with "{T}: Add {C}. Spend this mana only on `only`", which with nothing listed is free.
+fn workshop(only: &str) -> Arc<CardDefinition> {
+    let json = format!(
+        r#"{{"Activated":{{"cost":["Tap"],"effects":[{{"AddMana":{{"mana":{{"Fixed":["Colorless"]}},"only":{only}}}}}]}}}}"#
+    );
+    Arc::new(
+        CardDefinition::new("Workshop")
+            .with_type(CardType::Land)
+            .with_rules(serde_json::from_str(&json).unwrap()),
+    )
+}
+
+#[rstest]
+#[case::without_a_restriction("[]", vec![C, C], 0)]
+#[case::with_one(r#"["CumulativeUpkeep"]"#, vec![C], 1)]
+fn the_restriction_of_the_tap_does_not_go_with_the_mana_a_trigger_adds(
+    #[case] only: &str,
+    #[case] own: Vec<ManaType>,
+    #[case] apart: usize,
+) {
+    let game = state(
+        vec![vec![], vec![]],
+        vec![
+            vec![workshop(only), trigger(LAND, "You", "You", r#""OfTapped""#)],
+            vec![],
+        ],
+    );
+    let found = options(&game, ME);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].made(), own);
+    assert_eq!(found[0].r120_restricted.len(), apart);
+    let free = activation(&game, ME, &found[0], &[])
+        .unwrap()
+        .into_iter()
+        .filter(|event| matches!(event, Event::ManaAdded { only, .. } if only.is_empty()))
+        .count();
+    assert_eq!(free, 2 - apart);
+}

@@ -438,6 +438,16 @@ fn check_attachments_settled(state: &GameState) -> Result<(), Violation> {
     Ok(())
 }
 
+/// Whether the decision is the choice of the legend rule, which comes before the pass of state-based actions it is part of
+/// (CR 704.3); `check_legends` judges its cards.
+fn asks_for_a_legend(engine: &Engine) -> bool {
+    let rule =
+        |options: &mtg_engine::choose::CardsOptions| options.text.starts_with("Legend rule:");
+    engine.decision().is_some_and(
+        |asked| matches!(&asked.kind, DecisionKind::ChooseCards(options) if rule(options)),
+    )
+}
+
 /// At a decision point no player controls two legendary permanents with one name (CR 704.5j), unless the engine is asking that
 /// player which to keep: then the question names exactly those permanents and asks for one. State-based actions wait while an announcement is under way.
 fn check_legends(engine: &Engine) -> Result<(), Violation> {
@@ -636,7 +646,7 @@ fn check_attackers(state: &GameState) -> Result<(), Violation> {
             return Err(book(format!("blocker {missing:?} left the battlefield")));
         }
         match attacker.target() {
-            AttackTarget::Player(p) if !state.is_alive(p) => {
+            AttackTarget::Player(p) if !state.is_alive(p) && !attacker.attacks_nothing() => {
                 return Err(book(format!("attacking eliminated {p:?}")));
             }
             AttackTarget::Planeswalker(o) if !on_battlefield(o) && !attacker.attacks_nothing() => {
@@ -792,7 +802,7 @@ pub struct InvariantChecker {
     since_full: usize,
     /// The engine is asking about events it has not applied: what state-based actions would do is still to come.
     replacing: bool,
-    /// A cast, activation or attack is being announced, so state-based actions wait for its end.
+    /// A cast, activation or attack is being announced, or the legend rule asks: the state-based actions are still to come.
     announcing: bool,
 }
 
@@ -871,7 +881,7 @@ impl InvariantChecker {
     /// [`observe`](Self::observe) for a live engine, with the checks that depend on the decision it stands at.
     pub fn observe_engine(&mut self, engine: &Engine) -> Result<(), Violation> {
         self.replacing = engine.replacing();
-        self.announcing = engine.announcing();
+        self.announcing = engine.announcing() || asks_for_a_legend(engine);
         self.observe(engine.state(), engine.events())?;
         if self.replacing {
             return Ok(());

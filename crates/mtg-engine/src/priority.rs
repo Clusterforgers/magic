@@ -895,7 +895,13 @@ fn face_options(
 ) -> Vec<FaceOption> {
     let mut found = Vec::new();
     let hand = state.zone(Zone::Hand(player));
-    for &card in hand.iter().chain(castable) {
+    // A permission to play a card lets its land face be played from where it lies (CR 712.8a).
+    let elsewhere: Vec<ObjectId> = if may_play_land {
+        ways::land_faces_elsewhere(state, player)
+    } else {
+        Vec::new()
+    };
+    for &card in hand.iter().chain(&elsewhere).chain(castable) {
         if !faces::is_multi_face(state, card) || found.iter().any(|o: &FaceOption| o.card == card) {
             continue;
         }
@@ -910,7 +916,10 @@ fn face_options(
                 prepared: false,
             }
         };
-        if may_play_land && hand.contains(&card) && land_card_open(state, player, card) {
+        if may_play_land
+            && (hand.contains(&card) || elsewhere.contains(&card))
+            && land_card_open(state, player, card)
+        {
             found.extend(
                 faces::land_faces(state, card)
                     .into_iter()
@@ -1102,7 +1111,8 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
     let suspendable: Vec<ObjectId> = hand
         .iter()
         .copied()
-        .filter(|id| ways::can_suspend(state, player, *id, &pool, &all_mana, life))
+        // Only a card its owner could begin to cast is suspended (CR 702.62a).
+        .filter(|id| !restricted && ways::can_suspend(state, player, *id, &pool, &all_mana, life))
         .collect();
     let foretellable: Vec<ObjectId> = hand
         .iter()

@@ -1,0 +1,390 @@
+=== Elas il-Kor, Sadistic Pilgrim 1: one that enters with it
+players 2
+bf 0 Swamp*5
+gy 0 Elas il-Kor, Sadistic Pilgrim; Grizzly Bears; Hill Giant
+hand 0 Living Death
+do
+cast Living Death
+settle
+life 0 22
+=== Elas il-Kor, Sadistic Pilgrim 2: those that die with it
+players 2
+bf 0 Swamp*2; Plains*2; Elas il-Kor, Sadistic Pilgrim; Grizzly Bears; Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+life 1 18
+=== Elas il-Kor, Sadistic Pilgrim 3: a team loses twice
+players 4
+teams two_headed_giant
+bf 0 Elas il-Kor, Sadistic Pilgrim; Memnite; Swamp
+hand 0 Village Rites
+do
+cast Village Rites
+cards Memnite
+settle
+life 2 28
+=== Deathrite Shaman 1: the first ability uses the stack
+players 2
+bf 0 Deathrite Shaman
+bf 1 Mountain
+hand 1 Shock
+gy 0 Forest
+do
+act Deathrite Shaman#0 > gy:Forest
+stack 1
+pool 0 -
+pass
+cast Shock > Deathrite Shaman
+settle
+opt Black
+pool 0 B
+=== Deathrite Shaman 2: with the card gone nothing happens
+players 2
+bf 0 Deathrite Shaman; Forest; Deathrite Shaman; Forest
+gy 1 Grizzly Bears
+do
+mana Forest
+mana Forest
+act Deathrite Shaman#2 > gy:Grizzly Bears
+act Deathrite Shaman#2 > gy:Grizzly Bears
+settle
+life 0 22
+=== Greater Good 1: the power it last had
+players 2
+bf 0 Greater Good; Grizzly Bears !p2; Glorious Anthem
+hand 0 Swamp*3
+lib 0 Forest*9
+do
+act Greater Good
+settle
+size hand 0 8
+cards Swamp; Swamp; Swamp
+settle
+size hand 0 5
+=== Greater Good 2, 3: fewer than three are all discarded
+players 2
+bf 0 Greater Good; Grizzly Bears
+lib 0 Forest*9
+do
+act Greater Good
+settle
+size hand 0 0
+size gy 0 3
+=== Gravecrawler 1: at sorcery speed only
+players 2
+bf 0 Swamp; Festering Mummy
+gy 0 Gravecrawler
+do
+can gy:Gravecrawler
+until End
+cannot gy:Gravecrawler
+=== Gravecrawler 2: the Zombie dies while it is on the stack
+players 2
+bf 0 Swamp; Walking Corpse
+bf 1 Mountain
+gy 0 Gravecrawler
+hand 1 Lightning Bolt
+do
+cast gy:Gravecrawler
+pass
+cast Lightning Bolt > Walking Corpse
+settle
+count 0 Gravecrawler 1
+count 0 Walking Corpse 0
+=== Goreclaw, Terror of Qal Sisma 1: counters it will enter with are not counted
+players 2
+bf 0 Goreclaw, Terror of Qal Sisma; Forest*6; Glorious Anthem
+hand 0 Hungering Hydra
+do
+cast Hungering Hydra
+num 5
+taps 0 6
+=== Goreclaw, Terror of Qal Sisma 2, 3: judged as it resolves, and it stays
+players 2
+bf 0 Goreclaw, Terror of Qal Sisma; Hill Giant; Forest; Grizzly Bears
+hand 0 Giant Growth
+do
+until Att
+attack Goreclaw, Terror of Qal Sisma>1; Hill Giant>1
+stack 1
+cast Giant Growth > Hill Giant
+settle
+pt Hill Giant 7/7
+is Hill Giant Trample
+pt Grizzly Bears 2/2
+=== Archdruid's Charm 1: the second mode needs both creatures
+players 2
+bf 0 Forest*3; Grizzly Bears; Mind Stone
+hand 0 Archdruid's Charm
+do
+cast Archdruid's Charm
+refuse mode 1
+=== Archdruid's Charm 2: the own creature gone, no damage
+players 2
+bf 0 Forest*3; Grizzly Bears
+bf 1 Hill Giant; Mountain
+hand 0 Archdruid's Charm
+hand 1 Lightning Bolt
+do
+cast Archdruid's Charm
+mode 1
+target Grizzly Bears
+target Hill Giant
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Hill Giant 0
+=== Archdruid's Charm 3: the other creature gone, the counter is put
+players 2
+bf 0 Forest*3; Grizzly Bears
+bf 1 Hill Giant; Viscera Seer
+hand 0 Archdruid's Charm
+do
+cast Archdruid's Charm
+mode 1
+target Grizzly Bears
+target Hill Giant
+pass
+act Viscera Seer
+cards Hill Giant
+settle
+scry -
+settle
+pt Grizzly Bears 3/3
+=== Torment of Hailfire 1: with X 0 nothing happens
+players 2
+bf 0 Swamp*2
+hand 0 Torment of Hailfire
+do
+cast Torment of Hailfire
+settle
+life 1 20
+=== Torment of Hailfire 2: life may always be chosen
+players 2
+bf 0 Swamp*4
+bf 1 Memnite
+hand 0 Torment of Hailfire
+hand 1 Forest
+do
+cast Torment of Hailfire
+num 2
+settle
+opt 0
+n
+settle
+life 1 17
+opt 1
+settle
+n
+settle
+life 1 14
+size hand 1 1
+=== The Earth Crystal 1: the controller of the creature orders the effects
+players 2
+bf 0 The Earth Crystal; Hardened Scales; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+pass
+pass
+ask choose-replacement 0
+=== The Earth Crystal 2: green mana is not reduced
+players 2
+bf 0 The Earth Crystal; Forest*3
+hand 0 Llanowar Elves; Grizzly Bears
+do
+cast Llanowar Elves
+settle
+taps 0 1
+cast Grizzly Bears
+taps 0 2
+=== The Earth Crystal 5: the kicker is reduced too, the mana value stays
+players 2
+bf 0 The Earth Crystal; Forest*9
+hand 0 Vines of Vastwood; Kavu Titan
+do
+cast Kavu Titan
+costs 0
+mv stack:Kavu Titan 2
+taps 0 4
+=== The Earth Crystal 6: two of them quadruple
+players 2
+bf 0 The Earth Crystal; The Earth Crystal; Mirror Gallery; Grizzly Bears; Forest
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+settle
+pt Grizzly Bears 6/6
+=== Imp's Mischief 1, 8, 9: the target is chosen on resolution, a legal one
+players 2
+at 6 1 Main1
+bf 0 Swamp*2; Grizzly Bears; Slippery Bogle
+bf 1 Mountain; Hill Giant
+hand 0 Imp's Mischief
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Imp's Mischief > stack:Lightning Bolt
+settle
+refuse target Slippery Bogle
+refuse target Grizzly Bears
+target Hill Giant
+settle
+count 1 Hill Giant 0
+life 0 19
+=== Imp's Mischief 2: a spell with several targets is none
+players 2
+at 6 1 Main1
+bf 0 Swamp*2; Grizzly Bears; Hill Giant; Memnite
+bf 1 Mountain*2; Plains; Forest
+hand 0 Imp's Mischief
+hand 1 Seeds of Strength
+do
+cast Seeds of Strength > Grizzly Bears | Hill Giant | Memnite
+pass
+refuse cast Imp's Mischief > stack:Seeds of Strength
+=== Imp's Mischief 3, 4, 5: a counterspell aimed at another spell or at this one, not at itself
+players 2
+at 6 1 Main1
+bf 0 Swamp*2
+bf 1 Mountain*2; Island*2
+hand 0 Shock; Imp's Mischief
+bf 0 Mountain
+hand 1 Lightning Bolt; Counterspell
+do
+cast Lightning Bolt > p0
+pass
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+pass
+cast Imp's Mischief > stack:Counterspell
+resolve
+refuse target stack:Counterspell
+target stack:Imp's Mischief
+settle
+life 1 18
+life 0 15
+=== Imp's Mischief 6: the new target is targeted
+players 2
+at 6 1 Main1
+bf 0 Swamp*2; Grizzly Bears
+bf 1 Mountain; Phantasmal Bear
+hand 0 Imp's Mischief
+hand 1 Shock
+do
+cast Shock > Grizzly Bears
+pass
+cast Imp's Mischief > stack:Shock
+resolve
+target Phantasmal Bear
+stack 2
+resolve
+count 1 Phantasmal Bear 0
+=== Imp's Mischief 7: the present target may be illegal
+players 2
+at 6 1 Main1
+bf 0 Swamp*3; Grizzly Bears; Viscera Seer
+bf 1 Mountain
+hand 0 Imp's Mischief
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry -
+pass
+cast Imp's Mischief > stack:Lightning Bolt
+resolve
+target p1
+settle
+life 1 17
+=== Cryptolith Rite 1: two Rites give one mana
+players 2
+bf 0 Cryptolith Rite; Cryptolith Rite; Grizzly Bears
+do
+mana Grizzly Bears
+refuse mana Grizzly Bears
+=== Caretaker's Talent 1: the token is copied as it was made
+players 2
+bf 0 Caretaker's Talent; Plains*3
+hand 0 Raise the Alarm
+lib 0 Forest*4
+do
+mana Plains
+mana Plains
+cast Raise the Alarm
+settle
+act Caretaker's Talent
+settle
+target Soldier~1
+settle
+count 0 Soldier 3
+size hand 0 1
+=== Caretaker's Talent 9: each has its own level
+players 2
+bf 0 Caretaker's Talent; Caretaker's Talent; Memnite; Plains
+do
+act Caretaker's Talent~1
+settle
+refuse act Caretaker's Talent~2
+=== Borne Upon a Wind 1: abilities at sorcery speed keep their time
+players 2
+at 6 1 Main1
+bf 0 Island*2; Bonesplitter; Memnite; Forest*3
+hand 0 Borne Upon a Wind; Grizzly Bears
+do
+pass
+mana Island
+mana Island
+cast Borne Upon a Wind
+settle
+pass
+can Grizzly Bears
+refuse act Bonesplitter
+=== Plaguecrafter 1: chosen in turn order, sacrificed together, then the discard
+players 3
+bf 0 Swamp*3; Memnite
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Plaguecrafter
+hand 2 Forest; Island
+do
+cast Plaguecrafter
+settle
+ask choose-cards 0
+cards Memnite
+ask choose-cards 1
+count 0 Memnite 1
+cards Hill Giant
+ask choose-cards 2
+count 0 Memnite 0
+cards Forest
+settle
+size hand 2 1
+=== Plaguecrafter 2: a creature or a planeswalker, as they like
+players 2
+bf 0 Swamp*3
+bf 1 Karn, Scion of Urza; Memnite
+hand 0 Plaguecrafter
+do
+cast Plaguecrafter
+settle
+cards Karn, Scion of Urza
+settle
+count 1 Memnite 1
+count 1 Karn, Scion of Urza 0
+=== Plaguecrafter 3: itself when alone
+players 2
+bf 0 Swamp*3
+hand 0 Plaguecrafter
+hand 1 Forest
+do
+cast Plaguecrafter
+settle
+count 0 Plaguecrafter 0
+size hand 1 0

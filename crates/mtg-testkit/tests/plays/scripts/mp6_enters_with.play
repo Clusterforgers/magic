@@ -121,7 +121,10 @@ cast Clone
 settle
 cards Polukranos, Unchained
 settle
+cards Polukranos, Unchained~2
+settle
 zone gy 0 Clone
+count 0 Polukranos, Unchained 1
 === Yixlid Jailer: Polukranos in the graveyard has no escape to cast it by
 players 4
 bf 0 Swamp*4; Forest*4

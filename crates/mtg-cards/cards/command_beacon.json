@@ -18,11 +18,12 @@
             "cost": ["Tap", "SacrificeSelf"],
             "effects": [
               {
-                "Move": {
-                  "what": { "Each": ["Commander", { "OwnedBy": "You" }, { "In": "Command" }] },
-                  "to": "Hand"
+                "Choose": {
+                  "from": { "Each": ["Commander", { "OwnedBy": "You" }, { "In": "Command" }] },
+                  "as": "picked"
                 }
-              }
+              },
+              { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } }
             ]
           }
         }

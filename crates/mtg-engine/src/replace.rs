@@ -201,6 +201,7 @@ fn replaced(
                 cost_counters::resettle(&original, &mut events);
                 let mut events = mp3_within_limits(state, events);
                 mp1_named_tokens::renamed(&original, &mut events);
+                drawn_names::renamed(state, &original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
         }
@@ -3797,22 +3798,34 @@ impl Pass<'_> {
             .collect()
     }
 
-    /// The life a source with lifelink gains with the damage it deals is gained with the damage it deals now.
+    /// The life a source with lifelink gains with the damage it deals is gained with the damage it deals now: the one gain
+    /// for all it deals in the batch comes after the last of that damage (`damage::one_gain_a_source`).
     fn follow_lifelink(&mut self, at: usize, source: ObjectId, before: u32, now: u32) {
-        let Some(Slot {
-            item: Item::One(Event::LifeGained { player, amount }),
-            ..
-        }) = self.slots.get_mut(at + 1)
-        else {
-            return;
-        };
         let dealer = crate::damage::Dealer::live(self.state, source);
-        if *amount != before || !dealer.lifelink_for(*player) {
-            return;
+        let mut dealt = Some(source);
+        let mut gain = None;
+        for (place, slot) in self.slots.iter().enumerate().skip(at + 1) {
+            match &slot.item {
+                Item::One(Event::DamageDealt { source: next, .. }) => dealt = Some(*next),
+                Item::One(Event::LifeGained { player, amount })
+                    if dealt == Some(source)
+                        && *amount >= before
+                        && dealer.lifelink_for(*player) =>
+                {
+                    gain = Some(place);
+                    break;
+                }
+                Item::One(Event::DamagePrevented { .. }) => {}
+                // Only the gain that follows the damage of the source at once is its own.
+                _ => dealt = None,
+            }
         }
-        *amount = now;
-        if now == 0 {
-            self.slots.remove(at + 1);
+        let Some(place) = gain else { return };
+        if let Item::One(Event::LifeGained { amount, .. }) = &mut self.slots[place].item {
+            *amount = *amount - before + now;
+            if *amount == 0 {
+                self.slots.remove(place);
+            }
         }
     }
 
@@ -5376,6 +5389,7 @@ mod w13a_moved;
 mod w5d_instead;
 
 mod after_prevention;
+mod drawn_names;
 mod mp1_named_tokens;
 mod r109_tokens_enter;
 mod r110_may_prevent;

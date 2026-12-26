@@ -1380,7 +1380,7 @@ impl<'a> Scope<'a> {
             zone: shot.zone,
             kind: live.map_or(ObjectKind::Card, GameObject::kind),
             chars: Cow::Borrowed(&shot.characteristics),
-            tapped: None,
+            tapped: (shot.zone == Zone::Battlefield).then_some(shot.tapped),
             card: live,
             keywords: Some(shot.keywords.as_slice()),
             counters: Counted::Shot(&shot.counters),
@@ -2220,12 +2220,11 @@ impl<'a> Scope<'a> {
         let host = (self.snapshots.iter())
             .filter(|shot| gone && shot.reference() == self.source)
             .find_map(|shot| shot.host)?;
-        state
-            .object(host.id)
-            .is_some_and(|object| {
-                object.counter() == host.counter && object.zone() == Zone::Battlefield
-            })
-            .then_some(host)
+        let there = state.object(host.id).is_some_and(|object| {
+            object.counter() == host.counter && object.zone() == Zone::Battlefield
+        });
+        // A host that left with it is read as it last existed.
+        (there || self.snapshot_of(host).is_some()).then_some(host)
     }
 
     /// The permanent whose static ability gave the running ability, while it is on the battlefield, or the spell that gave
@@ -2919,10 +2918,14 @@ impl<'a> Scope<'a> {
             }
             Pred::Color(color) => seen.chars.colors.contains(*color),
             Pred::Colorless => seen.chars.colors.is_empty(),
-            Pred::OutsideCommanderIdentity => !seen
-                .chars
-                .colors
-                .is_subset_of(crate::commanders::dk25_identity(state, self.controller)),
+            // Without a commander no color is outside the undefined identity (CR 903.4f).
+            Pred::OutsideCommanderIdentity => {
+                crate::commanders::r9034f_has_commander(state, self.controller)
+                    && !seen
+                        .chars
+                        .colors
+                        .is_subset_of(crate::commanders::dk25_identity(state, self.controller))
+            }
             Pred::Token => seen.is_token(),
             Pred::Commander => state.is_commander(reference.id),
             Pred::Spell => seen.zone == Zone::Stack && seen.kind != ObjectKind::Ability,
@@ -5616,6 +5619,32 @@ mod tests {
             .unwrap();
         }
         assert_eq!(host(&game), Vec::<String>::new());
+    }
+
+    #[rstest]
+    #[case::both_left_together(true, true)]
+    #[case::the_host_is_not_held(false, false)]
+    fn a_host_that_left_with_the_source_is_read_as_it_was(#[case] held: bool, #[case] found: bool) {
+        let mut setup = crate::fixtures::setup(
+            vec![vec![], vec![]],
+            vec![vec![bear(), relic()], vec![ogre()]],
+        );
+        setup.players[0].battlefield[1].attached_to = Some((1, 0));
+        let mut game = GameState::from_setup(&setup).unwrap();
+        let (relic, ogre) = (named(&game, "Relic", 0), named(&game, "Ogre", 1));
+        let shots = [relic, ogre].map(|named| crate::snapshot::snapshot(&game, named.id).unwrap());
+        for (gone, seat) in [(relic, 0), (ogre, 1)] {
+            let left = Event::ZoneChanged {
+                object: gone.id,
+                from: Zone::Battlefield,
+                to: Zone::Graveyard(PlayerId(seat)),
+                cause: crate::events::ZoneCause::Destroyed,
+            };
+            apply_event(&mut game, &left).unwrap();
+        }
+        let mut scope = Scope::announcing(&game, PlayerId(0), relic);
+        scope.snapshots = shots.iter().take(1 + usize::from(held)).collect();
+        assert_eq!(scope.host(), found.then_some(ogre));
     }
 
     #[test]

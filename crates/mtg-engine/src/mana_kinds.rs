@@ -205,7 +205,6 @@ fn collect(
     }
 }
 
-/// Adds to `found` the types the permanent `id` could produce.
 /// The types of mana the permanent `id` could produce with its mana abilities, costs and restrictions ignored (CR 106.7).
 pub(crate) fn could_produce(state: &GameState, id: ObjectId) -> Vec<ManaType> {
     let mut found = Vec::new();
@@ -257,10 +256,23 @@ fn left_types(state: &GameState, shot: &Snapshot, found: &mut Vec<ManaType>) {
     }
 }
 
+/// Adds to `found` the types the permanent `id` could produce, with the replacements in force applied to them (CR 106.7).
 fn types_of(
     state: &GameState,
     id: ObjectId,
     all: &[ManaType],
+    visiting: &mut Vec<(ObjectId, usize)>,
+    found: &mut Vec<ManaType>,
+) {
+    let mut own = Vec::new();
+    unreplaced_types_of(state, id, visiting, &mut own);
+    found.extend(crate::mana_replace::types_after(state, id, own));
+}
+
+/// Adds to `found` the types the mana abilities of `id` add before any replacement changes them.
+fn unreplaced_types_of(
+    state: &GameState,
+    id: ObjectId,
     visiting: &mut Vec<(ObjectId, usize)>,
     found: &mut Vec<ManaType>,
 ) {

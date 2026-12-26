@@ -1,0 +1,375 @@
+=== Birgi, God of Storytelling 10: it cannot come in transformed or be transformed
+players 2
+bf 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty; Moonmist; Forest*2; Island*5
+hand 0 Moonmist
+do
+cast Moonmist
+settle
+count 0 Birgi, God of Storytelling 1
+count 0 Harnfel, Horn of Bounty 0
+=== Return the Favor 21: no mode twice
+players 2
+bf 0 Mountain*6
+hand 0 Return the Favor; Lightning Bolt
+do
+cast Lightning Bolt > p1
+cast Return the Favor
+refuse mode 0, 0
+=== Imp's Mischief 10: the player it goes to is no target of it
+players 2
+bf 0 Swamp*2
+bf 1 Mountain; Leyline of Sanctity
+hand 0 Imp's Mischief
+hand 1 Lightning Bolt
+at 6 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Imp's Mischief
+target stack:Lightning Bolt
+settle
+target p1
+settle
+life 1 17
+life 0 19
+=== Collective Resistance 3: in the order written, whatever is chosen
+players 2
+bf 0 Forest*4; Hill Giant
+bf 1 Sol Ring; Glorious Anthem
+hand 0 Collective Resistance
+do
+cast Collective Resistance
+mode 0, 1, 2
+target Sol Ring
+target Glorious Anthem
+target Hill Giant
+settle
+count 1 Sol Ring 0
+count 1 Glorious Anthem 0
+is Hill Giant Indestructible
+=== Eldritch Evolution 2: once it is cast the creature is gone
+players 2
+bf 0 Forest*3; Memnite
+bf 1 Mountain
+hand 0 Eldritch Evolution
+hand 1 Lightning Bolt
+lib 0 Grizzly Bears; Forest
+do
+cast Eldritch Evolution
+count 0 Memnite 0
+ask priority 0
+pass
+cast Lightning Bolt
+refuse target Memnite
+target p0
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+=== Liliana, Dreadhorde General 2: herself, when she dies as a creature
+players 2
+bf 0 Liliana, Dreadhorde General !l6; Sydri, Galvanic Genius; Liquimetal Coating; Island; Swamp*3
+hand 0 Murder
+lib 0 Forest*4
+do
+act Liquimetal Coating > Liliana, Dreadhorde General
+settle
+act Sydri, Galvanic Genius > Liliana, Dreadhorde General
+settle
+is Liliana, Dreadhorde General Creature
+cast Murder > Liliana, Dreadhorde General
+settle
+size hand 0 1
+=== Etali, Primal Conqueror 3: X is zero
+players 2
+bf 0 Mountain*7
+hand 0 Etali, Primal Conqueror // Etali, Primal Sickness
+lib 0 Blaze
+lib 1 Forest*3
+do
+cast Etali, Primal Conqueror
+settle
+cards Blaze
+target p1
+settle
+life 1 20
+zone gy 0 Blaze
+=== Etali, Primal Conqueror 4: a later spell may take an earlier one as its target
+players 2
+bf 0 Mountain*7
+hand 0 Etali, Primal Conqueror // Etali, Primal Sickness
+lib 0 Lightning Bolt
+lib 1 Twincast; Forest
+do
+cast Etali, Primal Conqueror
+settle
+cards Lightning Bolt
+target p1
+cards Twincast
+target stack:Lightning Bolt
+settle
+target p1
+settle
+life 1 14
+=== Etali, Primal Conqueror 6: the cards of a player who leaves go too
+players 3
+bf 0 Mountain*7
+hand 0 Etali, Primal Conqueror // Etali, Primal Sickness
+lib 0 Memnite
+lib 1 Hill Giant
+lib 2 Craw Wurm
+do
+cast Etali, Primal Conqueror
+settle
+cards Hill Giant
+cards -
+settle
+count 0 Hill Giant 1
+concede 1
+count 0 Hill Giant 0
+size exile 2
+=== Etali, Primal Conqueror 7: the tenth counter loses though Etali is gone
+players 2
+bf 0 Island*2; Etali, Primal Conqueror // Etali, Primal Sickness
+poison 1 9
+hand 0 Prologue to Phyresis
+lib 0 Forest*3
+do
+cast Prologue to Phyresis
+settle
+left 1
+=== Mizzix's Mastery 3: overloaded no target is chosen
+players 2
+bf 0 Mountain*8; Memnite
+gy 0 Lightning Bolt
+hand 0 Mizzix's Mastery
+do
+cast Mizzix's Mastery
+opt 1
+ask priority 0
+settle
+=== Mizzix's Mastery 4: a tax is added to the overload cost
+players 2
+bf 0 Mountain*8
+bf 1 Thalia, Guardian of Thraben
+gy 0 Lightning Bolt
+hand 0 Mizzix's Mastery
+do
+cast Mizzix's Mastery > gy:Lightning Bolt
+taps 0 5
+mv stack:Mizzix's Mastery 4
+=== Mizzix's Mastery 5: now or never, a sorcery too
+players 2
+bf 0 Mountain*8
+gy 0 Lightning Bolt; Divination
+hand 0 Mizzix's Mastery
+lib 0 Forest*4
+do
+cast Mizzix's Mastery
+opt 1
+settle
+cards Divination
+n
+settle
+size hand 0 2
+life 1 20
+cannot cast Lightning Bolt
+=== Yawgmoth, Thran Physician 1: a pair of counters goes away
+players 2
+bf 0 Yawgmoth, Thran Physician; Memnite; Hill Giant !p2
+lib 0 Forest*2
+do
+act Yawgmoth, Thran Physician#1
+cards Memnite
+target Hill Giant
+settle
+on Hill Giant +1/+1 1
+on Hill Giant -1/-1 0
+life 0 19
+=== Yawgmoth, Thran Physician 2, 3: anyone's permanents and players, as many as you like
+players 2
+bf 0 Yawgmoth, Thran Physician; Swamp*2; Hill Giant !p1
+bf 1 Craw Wurm !p1
+poison 1 3
+hand 0 Forest
+do
+act Yawgmoth, Thran Physician#2
+settle
+cards Craw Wurm
+n
+settle
+on Craw Wurm +1/+1 2
+on Hill Giant +1/+1 1
+=== Yawgmoth, Thran Physician 5: proliferating with nothing chosen
+players 2
+bf 0 Yawgmoth, Thran Physician; Swamp*2; Ezuri, Stalker of Spheres
+hand 0 Forest
+lib 0 Island*2
+do
+act Yawgmoth, Thran Physician#2
+settle
+size hand 0 1
+=== High Fae Trickster 1: not the abilities
+players 2
+bf 0 High Fae Trickster; Bonesplitter; Forest; Memnite
+hand 0 Memnite
+at 6 1 Main1
+do
+pass
+cannot act Bonesplitter
+can cast Memnite
+=== The Mycosynth Gardens 3: an X in the cost is zero
+players 2
+bf 0 The Mycosynth Gardens; Hangarback Walker !p3
+do
+act The Mycosynth Gardens
+target Hangarback Walker
+settle
+count 0 The Mycosynth Gardens 0
+count 0 Hangarback Walker 1
+=== Blade of Selves 7: the tokens never attacked, and no tax for them
+players 3
+bf 0 Blade of Selves !a0.1; Hero of Bladehold
+bf 2 Propaganda
+do
+until Att
+attack Hero of Bladehold>1
+order 0, 1, 2
+settle
+opt 0
+settle
+opt 0
+settle
+count 0 Hero of Bladehold 2
+count 0 Soldier 2
+attacking Hero of Bladehold~2>2
+stack 0
+=== Blade of Selves 11: with twice the tokens each may attack a planeswalker
+players 3
+bf 0 Blade of Selves !a0.1; Hill Giant; Doubling Season
+bf 2 Liliana, Dreadhorde General !l6
+do
+until Att
+attack Hill Giant>1
+settle
+opt 1
+settle
+count 0 Hill Giant 3
+until Main2
+count 2 Liliana, Dreadhorde General 0
+life 1 17
+=== Promise of Loyalty 1: the counter moved to another creature binds nobody
+players 2
+bf 0 Plains*5
+bf 1 Hill Giant; Fate Transfer; Swamp*2; Island*5
+hand 0 Promise of Loyalty
+hand 1 Memnite; Fate Transfer
+do
+cast Promise of Loyalty
+settle
+until 2.Main1
+cast Memnite
+settle
+cast Fate Transfer
+target Hill Giant
+target Memnite
+settle
+on Memnite vow 1
+on Hill Giant vow 0
+until Att
+attack Hill Giant>0
+=== Metallic Mimic 4: chosen as it enters, with nobody in between
+players 2
+bf 0 Forest*2
+hand 0 Metallic Mimic
+do
+cast Metallic Mimic
+resolve
+ask choose-option 0
+opt Elf
+stack 0
+is Metallic Mimic Elf
+=== Vesuva 4: not a land that comes with it
+players 2
+bf 0 Forest*4
+gy 0 Vesuva; Radiant Fountain
+hand 0 Splendid Reclamation
+do
+cast Splendid Reclamation
+settle
+refuse cards Radiant Fountain
+cards Forest
+settle
+count 0 Forest 5
+count 0 Radiant Fountain 1
+=== Alhammarret's Archive 4: the player drawing orders the effects
+players 2
+bf 0 Alhammarret's Archive; Words of Worship; Forest*2; Island*3
+hand 0 Opt
+lib 0 Forest*6
+do
+act Words of Worship
+settle
+cast Opt
+resolve
+scry -
+replace 0
+settle
+size hand 0 1
+life 0 30
+=== Alhammarret's Archive 4: replaced by something else first there is no draw to double
+players 2
+bf 0 Alhammarret's Archive; Words of Worship; Forest*2; Island*3
+hand 0 Opt
+lib 0 Forest*6
+do
+act Words of Worship
+settle
+cast Opt
+resolve
+scry -
+replace 1
+settle
+size hand 0 0
+life 0 30
+=== City on Fire 2: with its cost reduced by creatures it is still an eight drop
+players 2
+bf 0 Mountain*6; Memnite; Ornithopter
+bf 1 Thalia, Guardian of Thraben
+hand 0 City on Fire
+do
+cannot cast City on Fire
+=== City on Fire 2: the tax first, then the creatures
+players 2
+bf 0 Mountain*6; Memnite; Ornithopter; Hill Giant
+bf 1 Thalia, Guardian of Thraben
+hand 0 City on Fire
+do
+cast City on Fire
+mv stack:City on Fire 8
+taps 0 6
+tapped Hill Giant
+=== All Is Dust 2, 3: an Eldrazi and a kindred card
+players 2
+bf 0 Eldrazi Temple; Forest*5; Eye of Ugin
+hand 0 All Is Dust
+do
+cast All Is Dust
+settle
+taps 0 4
+=== Agadeem's Awakening 9: it is not transformed
+players 2
+bf 0 Agadeem's Awakening // Agadeem, the Undercrypt; Forest*2
+hand 0 Moonmist
+do
+stack 0
+=== Inspiring Statuary 3: a tax first, then the artifacts
+players 2
+bf 0 Inspiring Statuary; Memnite*3; Island
+bf 1 Thalia, Guardian of Thraben
+hand 0 Divination
+do
+cast Divination
+taps 0 1
+mv stack:Divination 3
+tapped Inspiring Statuary

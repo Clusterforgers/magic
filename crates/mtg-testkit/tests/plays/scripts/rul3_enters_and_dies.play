@@ -1,0 +1,618 @@
+=== Eternal Witness 1: the spell that brought it is already in the graveyard
+players 2
+bf 0 Forest*4; Llanowar Elves
+hand 0 Natural Order
+lib 0 Eternal Witness; Forest
+do
+cast Natural Order
+settle
+cards Eternal Witness
+settle
+target gy:Natural Order
+settle
+y
+settle
+zone hand 0 Natural Order
+=== Victimize 1: two cards or none
+players 2
+bf 0 Swamp*3; Llanowar Elves
+gy 0 Hill Giant
+hand 0 Victimize
+do
+cannot Victimize
+=== Victimize 2: one card gone, the other returns
+players 2
+bf 0 Swamp*3; Llanowar Elves
+bf 1 Swamp
+gy 0 Hill Giant; Grizzly Bears
+hand 0 Victimize
+hand 1 Cremate
+do
+cast Victimize > gy:Hill Giant; gy:Grizzly Bears
+ask priority 0
+pass
+cast Cremate > gy:Hill Giant
+settle
+tapped Grizzly Bears
+count 0 Llanowar Elves 0
+=== Victimize 2: both cards gone, nothing is sacrificed
+players 2
+bf 0 Swamp*3; Llanowar Elves
+bf 1 Swamp*2
+gy 0 Hill Giant; Grizzly Bears
+hand 0 Victimize
+hand 1 Cremate; Cremate
+do
+cast Victimize > gy:Hill Giant; gy:Grizzly Bears
+pass
+cast Cremate > gy:Hill Giant
+cast Cremate > gy:Grizzly Bears
+settle
+ask priority 0
+count 0 Llanowar Elves 1
+=== Victimize 3, 4: the creature is chosen on resolution and must be
+players 2
+bf 0 Swamp*3; Llanowar Elves; Shivan Dragon
+gy 0 Hill Giant; Grizzly Bears
+hand 0 Victimize
+do
+cast Victimize > gy:Hill Giant; gy:Grizzly Bears
+ask priority 0
+settle
+ask choose-cards 0
+refuse cards -
+cards Shivan Dragon
+settle
+tapped Hill Giant
+tapped Grizzly Bears
+zone gy 0 Shivan Dragon; Victimize
+=== Blood Artist 1: each creature that dies with it
+players 2
+bf 0 Blood Artist; Grizzly Bears; Plains*4
+bf 1 Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+target p1
+target p1
+target p1
+settle
+life 1 17
+life 0 23
+=== Pitiless Plunderer 1: the others that die with it
+players 2
+bf 0 Pitiless Plunderer; Grizzly Bears; Llanowar Elves; Plains*4
+bf 1 Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Treasure 2
+=== Impact Tremors 1: once for each creature
+players 2
+bf 0 Impact Tremors; Plains*2
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+life 1 18
+=== Impact Tremors 1: creatures that enter with it
+players 2
+bf 0 Plains*6
+gy 0 Impact Tremors; Ornithopter; Ornithopter
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+life 1 18
+=== Austere Command 1: what a later mode destroys is not seen
+players 2
+bf 0 Blood Artist; Grizzly Bears; Plains*6
+bf 1 Shivan Dragon
+hand 0 Austere Command
+do
+cast Austere Command
+mode 2,3
+settle
+target p1
+target p1
+settle
+life 1 18
+count 1 Shivan Dragon 0
+=== Austere Command 2: a creature that comes back meets the later mode
+players 2
+bf 0 Plains*9
+bf 1 Shivan Dragon
+hand 0 Austere Command; Banisher Priest
+do
+cast Banisher Priest
+settle
+target Shivan Dragon
+settle
+zone exile Shivan Dragon
+cast Austere Command
+mode 2,3
+settle
+zone gy 1 Shivan Dragon
+=== Austere Command 2: a creature that comes back after its mode stays
+players 2
+bf 0 Plains*9
+bf 1 Grizzly Bears
+hand 0 Austere Command; Banisher Priest
+do
+cast Banisher Priest
+settle
+target Grizzly Bears
+settle
+cast Austere Command
+mode 2,3
+settle
+count 1 Grizzly Bears 1
+=== Austere Command 3: one shield is not enough for two modes
+players 2
+bf 0 Plains*6; Welding Jar; Juggernaut
+hand 0 Austere Command
+do
+act Welding Jar > Juggernaut
+settle
+cast Austere Command
+mode 0,3
+settle
+count 0 Juggernaut 0
+=== Austere Command 3: two shields are
+players 2
+bf 0 Plains*6; Welding Jar; Welding Jar; Juggernaut
+hand 0 Austere Command
+do
+act Welding Jar > Juggernaut
+settle
+act Welding Jar > Juggernaut
+settle
+cast Austere Command
+mode 0,3
+settle
+count 0 Juggernaut 1
+=== Farewell 1: the order written, a creature freed by the enchantments stays
+players 2
+bf 0 Plains*9
+bf 1 Hill Giant; Grizzly Bears
+gy 1 Forest
+hand 0 Banishing Light; Farewell
+do
+cast Banishing Light
+settle
+target Hill Giant
+settle
+cast Farewell
+mode 1,2,3
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 0
+size gy 1 0
+=== Mystic Sanctuary 1 & Shipwreck Marsh 1: lands that enter with them are not counted
+players 2
+at 5 0 Upkeep
+bf 0 The Mending of Dominaria !klore=2
+gy 0 Mystic Sanctuary; Island*3; Shipwreck Marsh; Lightning Bolt
+do
+until Main1
+settle
+tapped Mystic Sanctuary
+tapped Shipwreck Marsh
+stack 0
+=== Mystic Sanctuary 2: put there tapped it is tapped and does not trigger
+players 2
+bf 0 Forest*4; Island*3
+gy 0 Mystic Sanctuary; Lightning Bolt
+hand 0 Splendid Reclamation
+do
+cast Splendid Reclamation
+settle
+tapped Mystic Sanctuary
+stack 0
+ask priority 0
+=== Boros Charm 1: a permanent of later in the turn is not covered
+players 2
+bf 0 Mountain*2; Plains; Hill Giant; Forest
+hand 0 Boros Charm; Llanowar Elves
+do
+mana Mountain
+cast Boros Charm
+mode 1
+settle
+cast Llanowar Elves
+settle
+is Hill Giant Indestructible
+isnt Llanowar Elves Indestructible
+=== Boros Charm 2: an indestructible planeswalker still loses loyalty and dies without
+players 2
+bf 0 Mountain; Plains; Jace Beleren !l3
+bf 1 Mountain
+hand 0 Boros Charm
+hand 1 Lightning Bolt
+do
+cast Boros Charm
+mode 1
+settle
+is Jace Beleren Indestructible
+pass
+cast Lightning Bolt > Jace Beleren
+settle
+zone gy 0 Boros Charm; Jace Beleren
+=== Command Beacon 1, 4: one of two partners
+players 2
+commander
+cmd 0 Tymna the Weaver; Thrasios, Triton Hero
+bf 0 Command Beacon
+do
+act Command Beacon
+settle
+cards Thrasios, Triton Hero
+settle
+n
+settle
+zone hand 0 Thrasios, Triton Hero
+zone cmd 0 Tymna the Weaver
+=== Command Beacon 2, 5: no commander in the command zone, nothing happens
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Command Beacon; Forest*2
+do
+cast Grizzly Bears
+settle
+act Command Beacon
+settle
+size hand 0 0
+count 0 Grizzly Bears 1
+=== Command Beacon 3: from the hand there is no tax, and none is added
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Command Beacon; Forest*8; Viscera Seer
+do
+cast Grizzly Bears
+settle
+act Viscera Seer
+cards Grizzly Bears
+y
+settle
+scry -
+settle
+zone cmd 0 Grizzly Bears
+act Command Beacon
+settle
+n
+settle
+zone hand 0 Grizzly Bears
+cast Grizzly Bears
+settle
+taps 0 4
+act Viscera Seer
+cards Grizzly Bears
+y
+settle
+scry -
+settle
+cast Grizzly Bears
+taps 0 8
+=== Akroma's Will 6: another player's commander will do
+players 2
+commander
+at 6 1 Main1
+cmd 1 Grizzly Bears
+bf 1 Forest*2
+bf 0 Mountain*3; Plains*4
+hand 0 Act of Treason; Akroma's Will
+do
+cast Grizzly Bears
+settle
+until 7.Main1
+cast Act of Treason > Grizzly Bears
+settle
+cast Akroma's Will
+mode 0,1
+settle
+is Grizzly Bears Flying
+is Grizzly Bears Indestructible
+=== Doubling Season 1: twice the loyalty on entering, not from a cost
+players 2
+bf 0 Doubling Season; Island*3
+hand 0 Jace Beleren
+do
+cast Jace Beleren
+settle
+on Jace Beleren loyalty 6
+act Jace Beleren#0
+settle
+on Jace Beleren loyalty 8
+=== Doubling Season 2: the extra tokens are tapped and attacking too
+players 2
+bf 0 Doubling Season; Hero of Bladehold
+do
+until Att
+attack Hero of Bladehold>1
+settle
+count 0 Soldier 4
+attacking Soldier~4>1
+tapped Soldier~4
+=== Doubling Season 3: counters a creature enters with
+players 2
+bf 0 Doubling Season; Wastes*6
+hand 0 Triskelion
+do
+cast Triskelion
+settle
+on Triskelion +1/+1 6
+=== Doubling Season 4: a battle enters with twice its defense
+players 2
+bf 0 Doubling Season; Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+lib 0 Forest
+do
+cast Invasion of Zendikar
+settle
+cards -
+settle
+on Invasion of Zendikar defense 6
+=== Doubling Season 5: two of them make four times as many
+players 2
+bf 0 Doubling Season; Doubling Season; Plains*2; Wastes*6
+hand 0 Raise the Alarm; Triskelion
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 8
+cast Triskelion
+settle
+on Triskelion +1/+1 12
+=== Hardened Scales 1: the controller of the creature orders the effects, an opponent's too
+players 2
+bf 0 Hardened Scales; Forest; Hill Giant
+bf 1 Vorinclex, Monstrous Raider
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Hill Giant
+pass
+pass
+ask choose-replacement 0
+=== Hardened Scales 2: a creature that enters with counters
+players 2
+bf 0 Hardened Scales; Wastes*6
+hand 0 Triskelion
+do
+cast Triskelion
+settle
+on Triskelion +1/+1 4
+=== Hardened Scales 3: two of them add two
+players 2
+bf 0 Hardened Scales; Hardened Scales; Forest; Hill Giant
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Hill Giant
+settle
+on Hill Giant +1/+1 3
+=== Idol of Oblivion 1: a token made before it came and gone since
+players 2
+bf 0 Plains*4; Viscera Seer
+hand 0 Raise the Alarm; Idol of Oblivion
+do
+cast Raise the Alarm
+settle
+act Viscera Seer
+cards Soldier
+settle
+scry -
+act Viscera Seer
+cards Soldier
+settle
+scry -
+cast Idol of Oblivion
+settle
+count 0 Soldier 0
+act Idol of Oblivion
+settle
+size hand 0 1
+=== Stroke of Midnight 1: no target, no Human
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Stroke of Midnight
+do
+cast Stroke of Midnight > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 1 Human 0
+count 0 Human 0
+=== Stroke of Midnight 1: an indestructible target still brings the Human
+players 2
+bf 0 Plains*3
+bf 1 Darksteel Myr
+hand 0 Stroke of Midnight
+do
+cast Stroke of Midnight > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+count 1 Human 1
+=== Rapid Hybridization 1: an indestructible target still brings the token
+players 2
+bf 0 Island
+bf 1 Darksteel Myr
+hand 0 Rapid Hybridization
+do
+cast Rapid Hybridization > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+count 1 Frog Lizard 1
+=== Rapid Hybridization 2: no target, no token
+players 2
+bf 0 Island
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Rapid Hybridization
+do
+cast Rapid Hybridization > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 1 Frog Lizard 0
+count 0 Frog Lizard 0
+=== Force of Will 1: the tax comes on top of the other cost, the mana value stays five
+players 2
+bf 0 Island; Thalia, Guardian of Thraben
+bf 1 Mountain*2
+hand 0 Force of Will; Divination
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+pass
+cast Force of Will > stack:Lightning Bolt
+taps 0 1
+mv stack:Force of Will 5
+life 0 19
+zone exile Divination
+settle
+life 0 19
+=== Animate Dead 1: gone before its trigger resolves, the creature stays in the graveyard
+players 2
+bf 0 Swamp*2
+bf 1 Plains*2
+gy 0 Hill Giant
+hand 0 Animate Dead
+hand 1 Disenchant
+do
+cast Animate Dead > gy:Hill Giant
+resolve
+stack 1
+pass
+cast Disenchant > Animate Dead
+settle
+zone gy 0 Animate Dead; Hill Giant
+=== Animate Dead 2: it stays on the battlefield and moves to the creature
+players 2
+bf 0 Swamp*2
+gy 1 Hill Giant
+hand 0 Animate Dead
+do
+cast Animate Dead > gy:Hill Giant
+settle
+attached Animate Dead to Hill Giant
+count 0 Hill Giant 1
+pt Hill Giant 2/3
+=== Animate Dead 3: it cannot be moved to another creature
+players 2
+bf 0 Swamp*2; Grizzly Bears
+bf 1 Island*2; Llanowar Elves
+gy 0 Hill Giant
+hand 0 Animate Dead
+hand 1 Aura Graft
+do
+cast Animate Dead > gy:Hill Giant
+settle
+pass
+cast Aura Graft > Animate Dead
+settle
+attached Animate Dead to Hill Giant
+=== Animate Dead 4: a card with shroud can be the target
+players 2
+bf 0 Swamp*2
+gy 0 Blurred Mongoose
+hand 0 Animate Dead
+do
+cast Animate Dead > gy:Blurred Mongoose
+settle
+attached Animate Dead to Blurred Mongoose
+pt Blurred Mongoose 1/1
+=== Animate Dead 5: a creature with protection from black is sacrificed
+players 2
+bf 0 Swamp*2
+gy 0 White Knight
+hand 0 Animate Dead
+do
+cast Animate Dead > gy:White Knight
+settle
+zone gy 0 White Knight; Animate Dead
+=== Crop Rotation 1: no land to sacrifice, no spell
+players 2
+bf 0 Llanowar Elves
+hand 0 Crop Rotation
+do
+cannot Crop Rotation
+=== Crop Rotation 1: one land, no more
+players 2
+bf 0 Forest*3
+hand 0 Crop Rotation
+lib 0 Ancient Tomb; Island
+do
+cast Crop Rotation
+refuse cards Forest; Forest
+cards Forest
+settle
+cards Ancient Tomb
+settle
+untapped Ancient Tomb
+count 0 Forest 2
+=== Sensei's Divining Top 1: the draw in response puts it among the three
+players 2
+bf 0 Sensei's Divining Top; Wastes
+lib 0 Forest; Island; Swamp; Plains
+do
+act Sensei's Divining Top#0
+act Sensei's Divining Top#1
+resolve
+zone hand 0 Forest
+resolve
+cards Island; Swamp; Sensei's Divining Top
+settle
+size lib 0 4
+=== Sensei's Divining Top 2: it left before its ability resolved, the card is still drawn
+players 2
+bf 0 Sensei's Divining Top
+bf 1 Mountain*2
+lib 0 Forest; Island
+hand 1 Smash to Smithereens
+do
+act Sensei's Divining Top#1
+pass
+cast Smash to Smithereens > Sensei's Divining Top
+settle
+zone hand 0 Forest
+zone gy 0 Sensei's Divining Top
+=== The Great Henge 2: the power is read once the card is on the stack
+players 2
+bf 0 Forest*9; Maro
+hand 0 The Great Henge; Swamp*4
+do
+pt Maro 5/5
+cast The Great Henge
+taps 0 5
+=== The Great Henge 4: the creature is gone, the card is still drawn
+players 2
+bf 0 The Great Henge; Forest; Viscera Seer
+hand 0 Llanowar Elves
+do
+cast Llanowar Elves
+resolve
+stack 1
+act Viscera Seer
+cards Llanowar Elves
+resolve
+scry -
+settle
+size hand 0 1
+=== The Great Henge 6: increases before reductions, the mana value stays
+players 2
+bf 0 Forest*9; Thalia, Guardian of Thraben; Hill Giant !p5
+hand 0 The Great Henge
+do
+cast The Great Henge
+taps 0 2
+mv stack:The Great Henge 9

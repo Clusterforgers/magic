@@ -6,11 +6,11 @@ use mtg_core::ids::ObjectId;
 use crate::choose::Target;
 use crate::events::Event;
 use crate::object::ObjectRef;
-use crate::resolve::{Cx, LET, MOVED, Next, Run};
+use crate::resolve::{Cx, Next, Run, moved_count};
 
 /// The entry that keeps how many objects the step named `name` moved, for `Amount::Bound("<name>~moved")`.
 pub(super) fn count_entry(name: &str, moved: usize) -> (String, Vec<Target>) {
-    (format!("{LET}{moved}:{name}{MOVED}"), Vec::new())
+    (moved_count(name, moved), Vec::new())
 }
 
 /// The name the effect binds its moved objects to, when it has one.
@@ -151,7 +151,7 @@ mod tests {
         assert!(
             bound
                 .iter()
-                .any(|(name, _)| *name == format!("{LET}{count}:it{MOVED}")),
+                .any(|(name, _)| *name == crate::resolve::moved_count("it", count)),
             "{bound:?}"
         );
         assert_eq!(events.len(), count);
@@ -234,7 +234,7 @@ mod tests {
         assert!(
             bound
                 .iter()
-                .any(|(name, _)| *name == format!("{LET}{drew}:it{MOVED}")),
+                .any(|(name, _)| *name == crate::resolve::moved_count("it", drew)),
             "{bound:?}"
         );
     }

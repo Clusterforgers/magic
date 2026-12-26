@@ -43,7 +43,7 @@ pub(crate) fn next(state: &GameState) -> Progress {
 }
 
 /// The objects of players who left first (CR 800.4a), then a resolution (state-based actions wait for it to end,
-/// CR 704.3), then the end of the game when one player is left (CR 104.2a), then state-based actions to a fixpoint, then the game-end check, then the legend rule, then the state triggers whose state is true (CR 603.8), then the triggered
+/// CR 704.3), then the end of the game when one player is left (CR 104.2a), then state-based actions to a fixpoint (the legend rule asks before a pass in which permanents leave), then the game-end check, then the legend rule, then the state triggers whose state is true (CR 603.8), then the triggered
 /// abilities waiting for the stack (CR 603.3), then the turn structure.
 ///
 /// Priority passing from seat to seat changes nothing these checks read, so a state found done stays done until another
@@ -68,13 +68,12 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     if !departing.is_empty() {
         return Some(Progress::Events(departing));
     }
-    if state.resolving().is_some() {
-        return Some(resolve::next(state));
-    }
-    if let Some(ended) = sba::game_over(state) {
+    let resolving = state.resolving().is_some();
+    if !resolving && let Some(ended) = sba::game_over(state) {
         return Some(Progress::Events(vec![ended]));
     }
-    // A card exiled until a permanent leaves returns the moment it has left, before anything is checked (CR 610.3).
+    // A card exiled until a permanent leaves returns the moment it has left, before anything is checked (CR 610.3): the
+    // next instruction of the spell or ability that made it leave finds it back.
     let returning = exile_return::returns(state);
     if !returning.is_empty() {
         return Some(Progress::Events(returning));
@@ -84,13 +83,19 @@ fn before_priority(state: &GameState) -> Option<Progress> {
     if !released.is_empty() {
         return Some(Progress::Events(released));
     }
+    if resolving {
+        return Some(resolve::next(state));
+    }
     // Sectors are lost the moment no permanent with space sculptor is left, so no block restriction outlives them.
     if let Some(lost) = crate::p170a_sectors::p170a_lost(state) {
         return Some(Progress::Events(vec![lost]));
     }
     let actions = sba::check(state);
     if !actions.is_empty() {
-        return Some(Progress::Events(actions));
+        return Some(match legend::with_deaths(state, &actions) {
+            Some(decision) => Progress::Decide(decision),
+            None => Progress::Events(actions),
+        });
     }
     let settling = settle(state);
     if settling.is_some() {

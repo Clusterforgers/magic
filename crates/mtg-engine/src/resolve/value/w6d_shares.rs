@@ -234,9 +234,9 @@ impl Scope<'_> {
 
     /// Whether the object's mana cost is exactly `n` generic mana.
     fn generic_cost(n: u32, seen: &Seen<'_>) -> bool {
-        seen.face_up()
-            .and_then(|_| seen.mana_cost())
-            .is_some_and(|cost| cost.is_generic_only(n))
+        // An {X} is a symbol of the cost, whatever it stands for.
+        seen.face_up().is_some_and(|card| card.x_in_cost == 0)
+            && seen.mana_cost().is_some_and(|cost| cost.is_generic_only(n))
     }
 
     /// Whether the object is a creature on the battlefield that some player goads.

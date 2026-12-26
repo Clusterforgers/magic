@@ -305,7 +305,8 @@ impl Pass<'_> {
         if let Item::One(Event::DamageDealt { source, amount, .. }) = self.slots[at].item {
             self.follow_lifelink(at, source, amount, 0);
         }
-        let events = self.w9c_fresh_tokens(events);
+        let mut events = self.w9c_fresh_tokens(events);
+        self.r7018_same_deed(at, unit, &mut events);
         let slots: Vec<_> = slots_of(events)
             .into_iter()
             .map(|mut slot| {
@@ -320,6 +321,29 @@ impl Pass<'_> {
             self.drop_stray_entered(*object);
         }
         None
+    }
+
+    /// The card a player discards or the permanent they sacrifice is discarded or sacrificed though an effect sends it
+    /// elsewhere instead (CR 701.8c, 701.21a): the move of that object among `events` keeps the cause it had.
+    fn r7018_same_deed(&self, at: usize, unit: &Unit, events: &mut [Event]) {
+        let Unit::Move { object: moved, .. } = unit else {
+            return;
+        };
+        let deed = match &self.slots[at].item {
+            Item::One(Event::CardDiscarded { .. }) => ZoneCause::Discarded,
+            Item::One(Event::ZoneChanged {
+                cause: cause @ (ZoneCause::Discarded | ZoneCause::Sacrificed),
+                ..
+            }) => *cause,
+            _ => return,
+        };
+        for event in events {
+            if let Event::ZoneChanged { object, cause, .. } = event
+                && object == moved
+            {
+                *cause = deed;
+            }
+        }
     }
 
     /// The tokens of the event at `at` are created and the tokens the effects make join them: one event, so the

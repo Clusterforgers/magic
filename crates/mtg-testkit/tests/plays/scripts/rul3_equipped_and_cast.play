@@ -1,0 +1,223 @@
+=== Reliquary Tower 1: a later Null Profusion sets the size to two
+players 2
+bf 0 Reliquary Tower; Swamp*6
+hand 0 Null Profusion; Forest*5
+do
+cast Null Profusion
+settle
+until 2.Upkeep
+size hand 0 2
+=== Reliquary Tower 1: a later Tower takes the limit of Null Profusion away
+players 2
+bf 0 Null Profusion
+hand 0 Reliquary Tower; Forest*9
+do
+land Reliquary Tower
+settle
+until 2.Upkeep
+size hand 0 10
+=== Swiftfoot Boots 1: the creature that lost haste cannot attack
+players 2
+bf 0 Swiftfoot Boots; Forest*2; Grizzly Bears !s; Runeclaw Bear !s
+do
+act Swiftfoot Boots > Grizzly Bears
+settle
+is Grizzly Bears Haste
+act Swiftfoot Boots > Runeclaw Bear
+settle
+until Att
+refuse attack Grizzly Bears>1; Runeclaw Bear>1
+attack Runeclaw Bear>1
+=== Lightning Greaves 1: the creature that lost haste cannot attack
+players 2
+bf 0 Lightning Greaves; Grizzly Bears !s; Runeclaw Bear !s
+do
+act Lightning Greaves > Grizzly Bears
+settle
+act Lightning Greaves > Runeclaw Bear
+settle
+until Att
+refuse attack Grizzly Bears>1
+attack Runeclaw Bear>1
+=== Rogue's Passage 1: a blocked creature stays blocked
+players 2
+bf 0 Rogue's Passage; Forest*4; Hill Giant
+bf 1 Llanowar Elves
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Llanowar Elves>Hill Giant
+act Rogue's Passage > Hill Giant
+settle
+until Main2
+life 1 20
+zone gy 1 Llanowar Elves
+=== Blasphemous Act 1: twelve creatures leave the red mana
+players 2
+bf 0 Mountain*3; Grizzly Bears*6
+bf 1 Grizzly Bears*6
+hand 0 Blasphemous Act
+do
+cast Blasphemous Act
+taps 0 1
+=== Blasphemous Act 2: increases come before reductions, the mana value stays
+players 2
+bf 0 Mountain*3; Grizzly Bears*5
+bf 1 Grizzly Bears*4; Thalia, Guardian of Thraben
+hand 0 Blasphemous Act
+do
+cast Blasphemous Act
+taps 0 1
+mv stack:Blasphemous Act 9
+=== Blasphemous Act 4: a creature sacrificed in response comes too late
+players 2
+bf 0 Mountain*7; Grizzly Bears
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Blasphemous Act
+do
+cast Blasphemous Act
+taps 0 6
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+taps 0 6
+count 0 Grizzly Bears 0
+=== An Offer You Can't Refuse 1: no target, no Treasures
+players 2
+bf 0 Island*2
+bf 1 Mountain
+hand 0 An Offer You Can't Refuse; An Offer You Can't Refuse
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+pass
+cast An Offer You Can't Refuse > stack:Lightning Bolt
+cast An Offer You Can't Refuse > stack:Lightning Bolt
+settle
+count 1 Treasure 2
+life 0 20
+=== An Offer You Can't Refuse 2: an uncounterable spell still brings the Treasures
+players 2
+bf 0 Island*2; Grizzly Bears
+bf 1 Swamp; Forest
+hand 0 An Offer You Can't Refuse
+hand 1 Abrupt Decay
+do
+pass
+cast Abrupt Decay > Grizzly Bears
+pass
+cast An Offer You Can't Refuse > stack:Abrupt Decay
+settle
+count 1 Treasure 2
+count 0 Grizzly Bears 0
+=== Rhystic Study 1, 2: it resolves before the spell, countered or not; the draw is asked after the payment is refused
+players 2
+bf 0 Rhystic Study; Island*2
+bf 1 Mountain*2
+hand 0 Counterspell
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+stack 2
+pass
+cast Counterspell > stack:Lightning Bolt
+resolve
+zone gy 1 Lightning Bolt
+resolve
+ask yes-no 1
+n
+ask yes-no 0
+y
+settle
+size hand 0 1
+=== Arcane Denial 1: the number is chosen as the ability resolves
+players 2
+bf 0 Island*2
+bf 1 Mountain
+hand 0 Arcane Denial
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > p0
+pass
+cast Arcane Denial > stack:Lightning Bolt
+settle
+size hand 1 0
+until 2.Upkeep
+settle
+ask choose-number 1
+num 1
+settle
+size hand 1 1
+size hand 0 1
+=== Reanimate 1: the mana value of the card, not of what it became
+players 2
+bf 0 Swamp
+bf 1 Grizzly Bears
+gy 0 Clone
+hand 0 Reanimate
+do
+cast Reanimate > gy:Clone
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+life 0 16
+=== Reanimate 2: X is 0
+players 2
+bf 0 Swamp
+gy 0 Hangarback Walker
+hand 0 Reanimate
+do
+cast Reanimate > gy:Hangarback Walker
+settle
+life 0 20
+zone gy 0 Hangarback Walker; Reanimate
+=== Reanimate 3: the creature is exiled when its controller leaves
+players 4
+bf 0 Swamp
+gy 2 Hill Giant
+hand 0 Reanimate
+do
+cast Reanimate > gy:Hill Giant
+settle
+count 0 Hill Giant 1
+concede 0
+zone exile Hill Giant
+=== Reanimate 3: the owner's cards leave with them
+players 4
+bf 0 Swamp
+gy 2 Hill Giant
+hand 0 Reanimate
+do
+cast Reanimate > gy:Hill Giant
+settle
+concede 2
+count 0 Hill Giant 0
+size exile 0
+=== Reanimate 4: Platinum Emperion is there before the life would be lost
+players 2
+bf 0 Swamp
+gy 0 Platinum Emperion
+hand 0 Reanimate
+do
+cast Reanimate > gy:Platinum Emperion
+settle
+life 0 20
+=== Reanimate 5: the life is lost before what the creature triggers
+players 2
+life 0 4
+bf 0 Swamp
+gy 0 Siege Rhino
+hand 0 Reanimate
+do
+cast Reanimate > gy:Siege Rhino
+settle
+left 0
+life 1 20

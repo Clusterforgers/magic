@@ -964,14 +964,16 @@ impl Part {
             Part::Damage(_) => payer.state.object(payer.source).is_some().then(Vec::new),
             Part::Unattach => unattach::payable(payer).then(Vec::new),
             Part::R110RevealChosen => r110_reveal_chosen::payable(payer).then(Vec::new),
-            Part::R110ControllerDraws(_) => Some(Vec::new()),
-            Part::DiscardHand | Part::RevealHand | Part::OthersGainLife(_) | Part::Poison(_) => {
-                Some(Vec::new())
+            Part::R110ControllerDraws(_)
+            | Part::DiscardHand
+            | Part::RevealHand
+            | Part::Poison(_) => Some(Vec::new()),
+            Part::OthersGainLife(amount) => {
+                r109_opponent_life::others_can_gain(payer.state, payer.player, *amount)
+                    .then(Vec::new)
             }
-            Part::OpponentGainsLife(_) => {
-                r109_opponent_life::r109_opponents(payer.state, payer.player)
-                    .first()
-                    .map(|_| Vec::new())
+            Part::OpponentGainsLife(amount) => {
+                r109_opponent_life::one_can_gain(payer.state, payer.player, *amount).then(Vec::new)
             }
             Part::SacrificeAll(filter) => r303c_sacrifice_all::r303c_all(payer, filter),
             Part::ExileTop(amount) => exile_top::payable(payer, *amount).then(Vec::new),
@@ -995,7 +997,10 @@ impl Part {
             Part::Counters { counter, count } => {
                 counters::payable(payer, counter, *count).then(Vec::new)
             }
-            Part::PutCounters { .. } | Part::Exert => source::payable(payer).then(Vec::new),
+            Part::PutCounters { counter, .. } => (source::payable(payer)
+                && source::may_put(payer.state, payer.source, counter))
+            .then(Vec::new),
+            Part::Exert => source::payable(payer).then(Vec::new),
             Part::Among {
                 counter,
                 filter,
@@ -1401,6 +1406,7 @@ impl Pick {
             | Kind::ExileSpell
             | Kind::Craft
             | Kind::Behold(true) => crate::prohibit::may_exile(payer.state, *id),
+            Kind::Blight(_) => source::may_put(payer.state, *id, &CounterKind::MinusOneMinusOne),
             _ => true,
         });
         if let Some(alike) = self.alike {

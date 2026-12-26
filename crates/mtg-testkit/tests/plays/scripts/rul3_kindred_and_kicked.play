@@ -1,0 +1,230 @@
+=== Bitterblossom 2: a Faerie though no creature
+players 2
+bf 0 Scion of Oona; Bitterblossom; Glorious Anthem
+do
+is Bitterblossom Shroud
+isnt Glorious Anthem Shroud
+isnt Bitterblossom Creature
+=== Archway of Innovation 2: improvise twice still taps an artifact for one mana
+players 2
+bf 0 Inspiring Statuary; Memnite; Mountain*2; Swamp
+hand 0 Maverick Thopterist; Reverse Engineer
+do
+cannot cast Reverse Engineer
+=== Archway of Innovation 2: improvise beside an improvise that is granted
+players 2
+bf 0 Inspiring Statuary; Memnite; Ornithopter; Island*2
+hand 0 Reverse Engineer
+lib 0 Forest*5
+do
+cast Reverse Engineer
+taps 0 2
+settle
+size hand 0 3
+=== Boromir, Warden of the Tower 3: the Ring tempts, a bearer is chosen and is legendary
+players 2
+bf 0 Boromir, Warden of the Tower; Memnite; Hill Giant
+do
+act Boromir, Warden of the Tower
+settle
+cards Memnite
+settle
+is Memnite Legendary
+isnt Hill Giant Legendary
+=== Castle Locthwain 3: a common land with a basic type is no basic land
+players 2
+bf 0 Evolving Wilds
+lib 0 Mystic Sanctuary; Idyllic Grange; Forest
+do
+act Evolving Wilds
+settle
+refuse cards Mystic Sanctuary
+cards Forest
+settle
+count 0 Forest 1
+=== Castle Garenbrig 3: a common land with a basic type is no basic land
+players 2
+bf 0 Plains
+bf 1 Mystic Sanctuary; Dwarven Mine; Island
+do
+refuse act Plains
+count 1 Mystic Sanctuary 1
+=== Castle Garenbrig 2: untapped with a spell it triggers no more
+players 2
+bf 0 Island*2
+gy 0 Divination
+hand 0 Mystic Sanctuary; Twiddle
+do
+land Mystic Sanctuary
+tapped Mystic Sanctuary
+stack 0
+cast Twiddle > Mystic Sanctuary
+settle
+y
+settle
+opt 1
+settle
+untapped Mystic Sanctuary
+stack 0
+zone gy 0 Divination; Twiddle
+=== Annie Joins Up 6: with two cards exiled the variable is their sum
+players 2
+bf 0 Annie Joins Up; Leyline of Singularity; Island*9
+hand 0 Elite Arcanist; Think Twice; Opt
+lib 0 Forest*8
+do
+cast Elite Arcanist
+settle
+y
+cards Opt
+settle
+y
+settle
+size exile 2
+until 3.Main1
+act Elite Arcanist
+taps 0 3
+=== Rite of Replication 10: kicked only when the kicker was paid
+players 2
+bf 0 Hallar, the Firefletcher; Island*9; Memnite
+hand 0 Rite of Replication
+do
+cast Rite of Replication
+costs -
+target Memnite
+settle
+life 1 20
+count 0 Memnite 2
+=== Bastion Protector 2: a creature that is no commander, and a commander that is no creature
+players 2
+commander
+bf 0 Bastion Protector; Memnite
+cmd 0 Thalia, Guardian of Thraben
+bf 0 Plains*2
+do
+cast Thalia, Guardian of Thraben
+settle
+pt Thalia, Guardian of Thraben 4/3
+is Thalia, Guardian of Thraben Indestructible
+pt Memnite 1/1
+isnt Memnite Indestructible
+=== Bridgeworks Battle 1: turned over it stays what it was
+players 2
+bf 0 Forest*2; Memnite
+hand 0 Bridgeworks Battle // Tanglespan Bridgeworks; Moonmist
+do
+land Tanglespan Bridgeworks
+y
+settle
+life 0 17
+count 0 Tanglespan Bridgeworks 1
+cast Moonmist
+settle
+count 0 Tanglespan Bridgeworks 1
+count 0 Bridgeworks Battle 0
+=== Mentor of the Meek 3: one payment, one card
+players 2
+bf 0 Mentor of the Meek; Island*6
+hand 0 Memnite
+lib 0 Forest*5
+do
+cast Memnite
+settle
+y
+settle
+taps 0 1
+size hand 0 1
+=== Dryad Arbor 6: green without a mana cost, until an effect gives it another color
+players 2
+bf 0 Dryad Arbor; Cerulean Wisps; Island*2
+hand 0 Cerulean Wisps
+lib 0 Forest*2
+do
+is Dryad Arbor Green
+cast Cerulean Wisps > Dryad Arbor
+settle
+is Dryad Arbor Blue
+isnt Dryad Arbor Green
+=== Ripples of Potential 5: control for as long as something else stays ends as it phases out
+players 2
+bf 0 Island*2; Unspeakable Symbol
+bf 1 Hill Giant
+hand 0 Ripples of Potential; Sower of Temptation
+bf 0 Island*4
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+act Unspeakable Symbol > Sower of Temptation
+settle
+cast Ripples of Potential
+settle
+cards Sower of Temptation
+settle
+cards Sower of Temptation
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+until 3.Main1
+count 1 Hill Giant 1
+count 0 Sower of Temptation 1
+=== Annie Joins Up 7: turned face up it is legendary, and it triggers twice
+players 2
+bf 0 Annie Joins Up; Leyline of Singularity; Island*6
+bf 1 Hill Giant; Craw Wurm
+hand 0 Echo Tracer
+do
+cast Echo Tracer
+opt 1
+settle
+until 3.Main1
+faceup Echo Tracer
+target Hill Giant
+target Craw Wurm
+stack 2
+settle
+size hand 1 3
+=== Annie Joins Up 7: no legend once it is face up, one trigger
+players 2
+bf 0 Annie Joins Up; Island*6
+bf 1 Hill Giant; Craw Wurm
+hand 0 Echo Tracer
+do
+cast Echo Tracer
+opt 1
+settle
+until 3.Main1
+faceup Echo Tracer
+target Hill Giant
+stack 1
+=== Delney, Streetwise Lookout 9: power two once it is face up, and it triggers twice
+players 2
+bf 0 Delney, Streetwise Lookout; Island*6
+bf 1 Hill Giant; Craw Wurm
+hand 0 Echo Tracer
+do
+cast Echo Tracer
+opt 1
+settle
+until 3.Main1
+faceup Echo Tracer
+target Hill Giant
+target Craw Wurm
+stack 2
+settle
+size hand 1 3
+=== Delney, Streetwise Lookout 9: a face-down 2/2 that is bigger face up triggers once
+players 2
+bf 0 Delney, Streetwise Lookout; Forest*6
+bf 1 Darksteel Relic; Leyline of Sanctity
+hand 0 Nantuko Vigilante
+do
+cast Nantuko Vigilante
+opt 1
+settle
+until 3.Main1
+faceup Nantuko Vigilante
+target Darksteel Relic
+stack 1

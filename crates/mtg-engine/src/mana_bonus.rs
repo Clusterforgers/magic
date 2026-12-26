@@ -232,7 +232,8 @@ fn with(mut option: ManaOption, added: &[ManaType]) -> ManaOption {
     option
 }
 
-/// `option` with `added` mana that may be spent only on `only` made by the same tap; no mana leaves it as it is.
+/// `option` with `added` mana that may be spent only on `only` made by the same tap, on anything with nothing listed; no
+/// mana leaves it as it is.
 fn restricted(
     mut option: ManaOption,
     added: Vec<ManaType>,
@@ -288,7 +289,8 @@ fn expand(
                     .enumerate()
                     .map(|(pick, mana)| {
                         let mut next = traced.clone();
-                        if shape.only.is_empty() {
+                        // The restriction of the tap's own mana does not go with the mana added (CR 106.6).
+                        if shape.only.is_empty() && next.option.only.is_empty() {
                             next.option = with(next.option, &mana);
                             next.adds(trigger.source.id, mana);
                         } else {

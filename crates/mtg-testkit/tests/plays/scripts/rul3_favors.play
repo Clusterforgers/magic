@@ -1,0 +1,318 @@
+=== Return the Favor 1: the copy has the mode of the original
+players 2
+at 6 1 Main1
+bf 1 Mountain*3; Mind Stone
+bf 0 Mountain*3; Sol Ring; Ornithopter
+hand 1 Abrade
+hand 0 Return the Favor
+do
+cast Abrade
+mode 1
+target Sol Ring
+pass
+cast Return the Favor
+mode 0
+target stack:Abrade
+resolve
+target Mind Stone
+settle
+count 1 Mind Stone 0
+count 0 Sol Ring 0
+count 0 Ornithopter 1
+=== Return the Favor 2: the copy is not cast
+players 2
+at 6 1 Main1
+bf 1 Mountain*3; Guttersnipe
+bf 0 Mountain*3; Guttersnipe
+hand 1 Lightning Bolt
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+settle
+until 7.Main1
+life 0 15
+=== Return the Favor 2: the copy triggers nothing that watches a cast
+players 2
+at 6 1 Main1
+bf 1 Mountain*3
+bf 0 Mountain*3; Guttersnipe
+hand 1 Lightning Bolt
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 0
+target stack:Lightning Bolt
+resolve
+life 1 18
+resolve
+target p1
+settle
+life 1 15
+life 0 17
+=== Return the Favor 3: the mana value is that of the mana cost
+players 2
+at 6 1 Main1
+bf 1 Mountain
+bf 0 Mountain*4
+hand 1 Lightning Bolt
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 0, 1
+target stack:Lightning Bolt
+target stack:Lightning Bolt
+mv stack:Return the Favor 2
+taps 0 4
+=== Return the Favor 4: the division stays, the number of targets too
+players 2
+at 6 1 Main1
+bf 1 Mountain*4; Memnite; Ornithopter
+bf 0 Mountain*3; Grizzly Bears; Memnite
+hand 1 Forked Bolt
+hand 0 Return the Favor
+do
+cast Forked Bolt
+target Memnite@0; Grizzly Bears
+divide Memnite=1; Grizzly Bears=1
+pass
+cast Return the Favor
+mode 0
+target stack:Forked Bolt
+resolve
+y
+refuse target p1
+target p1; Memnite@1
+settle
+life 1 19
+count 1 Memnite 0
+=== Return the Favor 6: cast for free it still costs its modes
+players 2
+at 6 1 Main1
+bf 1 Mountain*4
+bf 0 Mountain*2; Omniscience
+hand 1 Lightning Bolt
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 0, 1
+target stack:Lightning Bolt
+target stack:Lightning Bolt
+taps 0 2
+=== Return the Favor 7, 13: the copy first, then the change of target
+players 2
+at 6 1 Main1
+bf 1 Mountain*4
+bf 0 Mountain*4
+hand 1 Lightning Bolt
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 0, 1
+target stack:Lightning Bolt
+target stack:Lightning Bolt
+resolve
+target p1
+target p1
+settle
+life 1 14
+life 0 20
+=== Return the Favor 8: with no legal other target it stays
+players 2
+at 6 1 Main1
+bf 1 Swamp*3
+bf 0 Mountain*3; Grizzly Bears
+hand 1 Murder
+hand 0 Return the Favor
+do
+cast Murder > Grizzly Bears
+pass
+cast Return the Favor
+mode 1
+target stack:Murder
+settle
+count 0 Grizzly Bears 0
+=== Return the Favor 11: one of two targets gone, the other is affected
+players 2
+at 6 1 Main1
+bf 1 Mountain*2; Island*2
+bf 0 Mountain*4
+hand 1 Lightning Bolt; Shock; Memory Lapse
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+cast Shock > p0
+pass
+cast Return the Favor
+mode 0, 1
+target stack:Lightning Bolt
+target stack:Shock
+pass
+cast Memory Lapse > stack:Shock
+settle
+target p1
+settle
+life 1 17
+life 0 17
+=== Return the Favor 11: all targets gone, nothing happens
+players 2
+at 6 1 Main1
+bf 1 Mountain*2; Island*2
+bf 0 Mountain*4
+hand 1 Lightning Bolt; Memory Lapse
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 0
+target stack:Lightning Bolt
+pass
+cast Memory Lapse > stack:Lightning Bolt
+settle
+stack 0
+life 0 20
+life 1 20
+=== Return the Favor 12: the copy knows what was sacrificed
+players 2
+bf 0 Mountain*3; Hill Giant; Brion Stoutarm; Plains
+hand 0 Return the Favor
+do
+mana Plains
+act Brion Stoutarm
+target p1
+cast Return the Favor
+mode 0
+target stack:ability of Brion Stoutarm
+settle
+target -
+settle
+life 1 14
+=== Return the Favor 14: the copy keeps its target or gets another
+players 2
+at 6 1 Main1
+bf 1 Mountain
+bf 0 Mountain*3
+hand 1 Lightning Bolt
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 0
+target stack:Lightning Bolt
+resolve
+target -
+settle
+life 0 14
+=== Return the Favor 15: the X is copied
+players 2
+at 6 1 Main1
+bf 1 Mountain*5
+bf 0 Mountain*3
+hand 1 Blaze
+hand 0 Return the Favor
+do
+cast Blaze
+num 4
+target p0
+pass
+cast Return the Favor
+mode 0
+target stack:Blaze
+resolve
+target p1
+settle
+life 1 16
+life 0 16
+=== Return the Favor 16, 17: a mode is needed, and one with a target
+players 2
+at 6 1 Main1
+bf 1 Plains*4
+bf 0 Mountain*4
+hand 1 Wrath of God
+hand 0 Return the Favor
+do
+cast Wrath of God
+pass
+cast Return the Favor
+refuse mode -
+refuse mode 1
+refuse mode 0, 1
+refuse mode 0, 0
+mode 0
+target stack:Wrath of God
+taps 0 3
+=== Return the Favor 18: the kicker of the original counts for the copy
+players 2
+at 6 1 Main1
+bf 1 Mountain*5
+bf 0 Mountain*3
+hand 1 Burst Lightning
+hand 0 Return the Favor
+do
+cast Burst Lightning
+costs 0
+target p0
+pass
+cast Return the Favor
+mode 0
+target stack:Burst Lightning
+resolve
+target p1
+settle
+life 1 16
+life 0 16
+=== Return the Favor 19: two targets, one of them gone, is no single target
+players 2
+at 6 1 Main1
+bf 1 Mountain*4
+bf 0 Mountain*5; Grizzly Bears; Memnite; Viscera Seer
+hand 1 Forked Bolt
+hand 0 Return the Favor
+do
+cast Forked Bolt
+target Memnite; Grizzly Bears
+divide Memnite=1; Grizzly Bears=1
+pass
+act Viscera Seer
+cards Memnite
+resolve
+scry -
+pass
+cast Return the Favor
+refuse mode 1
+mode 0
+=== Return the Favor 20: a copy of it keeps its modes
+players 2
+at 6 1 Main1
+bf 1 Mountain*5
+bf 0 Mountain*3
+hand 1 Lightning Bolt; Return the Favor
+hand 0 Return the Favor
+do
+cast Lightning Bolt > p0
+pass
+cast Return the Favor
+mode 1
+target stack:Lightning Bolt
+pass
+cast Return the Favor
+mode 0
+target stack:Return the Favor
+resolve
+target -
+settle
+target p1
+settle
+target p0
+settle
+life 0 17
+life 1 20

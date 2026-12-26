@@ -122,13 +122,14 @@ pub struct Attacker {
     pub(crate) blocked: bool,
     pub(crate) blockers: Vec<ObjectId>,
     pub(crate) assignment: Option<Vec<(ObjectId, u32)>>,
-    /// The planeswalker it attacks has left the battlefield: it goes on attacking, aimed at nothing (CR 506.4c).
+    /// What it attacks is gone, a planeswalker or a player who left the game: it goes on attacking, aimed at nothing
+    /// (CR 506.4c, 800.4e).
     pub(crate) target_left: bool,
 }
 
 impl Attacker {
-    /// Whether the planeswalker it attacks has left the battlefield: it is still an attacking creature, deals no combat
-    /// damage to the planeswalker and is not redirected (CR 506.4c).
+    /// Whether what it attacks is gone: it is still an attacking creature, deals no combat damage to that player or
+    /// planeswalker and is not redirected (CR 506.4c).
     pub const fn attacks_nothing(&self) -> bool {
         self.target_left
     }
@@ -431,9 +432,14 @@ impl CombatState {
             .collect()
     }
 
-    /// Removes attackers aimed at a player that left the game.
-    pub(crate) fn remove_attackers_targeting(&mut self, target: AttackTarget) {
-        self.attackers.retain(|a| a.target != target);
+    /// The player `id` left the game: the creatures attacking them go on attacking nothing, and deal no combat damage
+    /// to a player (CR 506.4, 800.4e).
+    pub(crate) fn player_left(&mut self, id: PlayerId) {
+        for attacker in &mut self.attackers {
+            if attacker.target == AttackTarget::Player(id) {
+                attacker.target_left = true;
+            }
+        }
     }
 
     /// The planeswalker or battle `id` left the battlefield: the creatures attacking it go on attacking nothing (CR 506.4c).

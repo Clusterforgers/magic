@@ -106,7 +106,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     Ok(Run::Done {
-        events,
+        events: damage::one_gain_a_source(events),
         bound,
         snapshots: Vec::new(),
         next: Next::Sibling,

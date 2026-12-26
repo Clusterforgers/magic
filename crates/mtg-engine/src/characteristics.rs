@@ -149,12 +149,17 @@ impl Characteristics {
     }
 
     /// Whether the object has a card type the subtype is a type of: a creature type goes with the last of creature and
-    /// kindred, an artifact type with artifact and a land type with land, and comes back with it (CR 205.1a, 205.3d).
+    /// kindred, an artifact, enchantment, planeswalker or land type with its card type, and comes back with it (CR
+    /// 205.1a, 205.3d).
     pub fn clread26_holds(&self, subtype: &Subtype) -> bool {
         if subtype.is_creature_type() {
             self.types.contains(CardType::Creature) || self.types.contains(CardType::Kindred)
         } else if subtype.is_artifact_type() {
             self.types.contains(CardType::Artifact)
+        } else if subtype.is_enchantment_type() {
+            self.types.contains(CardType::Enchantment)
+        } else if subtype.is_planeswalker_type() {
+            self.types.contains(CardType::Planeswalker)
         } else {
             !is_land_type(subtype) || self.types.contains(CardType::Land)
         }
@@ -202,6 +207,10 @@ pub(crate) fn borrowed(state: &GameState, id: ObjectId) -> Option<Cow<'_, Charac
 
 /// Whether the object `id` has `supertype`: printed on its card or given by an effect (CR 205.4).
 pub fn has_supertype(state: &GameState, id: ObjectId, supertype: Supertype) -> bool {
+    // The Ring makes its bearer legendary (CR 701.54c).
+    if supertype == Supertype::Legendary && crate::ring::is_legendary_bearer(state, id) {
+        return true;
+    }
     let printed = state
         .object(id)
         .is_some_and(|object| object.card().supertypes.contains(&supertype));
@@ -634,6 +643,9 @@ mod tests {
     #[case::a_land("Forest", &[CardType::Land, CardType::Creature], true)]
     #[case::no_land_now("Forest", &[CardType::Creature], false)]
     #[case::of_an_enchantment("Aura", &[CardType::Enchantment], true)]
+    #[case::no_enchantment_now("Shrine", &[CardType::Artifact], false)]
+    #[case::of_a_planeswalker("Jace", &[CardType::Planeswalker], true)]
+    #[case::no_planeswalker_now("Jace", &[CardType::Creature], false)]
     #[case::of_a_spell("Arcane", &[CardType::Instant], true)]
     fn clread26_a_subtype_goes_with_its_card_type(
         #[case] subtype: &str,

@@ -1,0 +1,744 @@
+=== Choked Estuary 1: a nonbasic Island may be revealed
+players 2
+hand 0 Choked Estuary; Prairie Stream
+do
+land Choked Estuary
+y
+untapped Choked Estuary
+=== Choked Estuary 2: put there tapped it stays tapped though a card is revealed
+players 2
+bf 0 Forest*4
+gy 0 Choked Estuary
+hand 0 Splendid Reclamation; Island
+do
+cast Splendid Reclamation
+settle
+y
+settle
+tapped Choked Estuary
+=== Choked Estuary 3: the Island that enters with it from the hand may be revealed
+players 2
+bf 0 Manabond
+hand 0 Choked Estuary; Island
+do
+until End
+settle
+y
+y
+settle
+untapped Choked Estuary
+untapped Island
+=== Choked Estuary 4: another one is no Island
+players 2
+hand 0 Choked Estuary; Choked Estuary; Forest
+do
+land Choked Estuary
+refuse y
+n
+tapped Choked Estuary
+=== Foreboding Ruins 2: a nonbasic Swamp may be revealed
+players 2
+hand 0 Foreboding Ruins; Sunken Hollow
+do
+land Foreboding Ruins
+y
+untapped Foreboding Ruins
+=== Foreboding Ruins 3: put there tapped it stays tapped though a card is revealed
+players 2
+bf 0 Forest*4
+gy 0 Foreboding Ruins
+hand 0 Splendid Reclamation; Mountain
+do
+cast Splendid Reclamation
+settle
+y
+settle
+tapped Foreboding Ruins
+=== Foreboding Ruins 1: the Swamp that enters with it from the hand may be revealed
+players 2
+bf 0 Manabond
+hand 0 Foreboding Ruins; Swamp
+do
+until End
+settle
+y
+y
+settle
+untapped Foreboding Ruins
+=== Shadowspear 1, 3: damage already there destroys, attached or not
+players 2
+bf 0 Shadowspear; Forest
+bf 1 Darksteel Myr !d1; Darksteel Citadel
+do
+act Shadowspear#1
+settle
+count 1 Darksteel Myr 0
+isnt Darksteel Citadel Indestructible
+=== Shadowspear 2: a permanent that comes later keeps it
+players 2
+bf 0 Shadowspear; Forest
+bf 1 Vedalken Orrery; Wastes*3
+hand 1 Darksteel Myr
+do
+act Shadowspear#1
+settle
+pass
+cast Darksteel Myr
+settle
+is Darksteel Myr Indestructible
+=== Shadowspear 2: indestructible gained later stays
+players 2
+bf 0 Shadowspear; Forest
+bf 1 Hill Giant; Mountain; Plains; Darksteel Citadel
+hand 1 Boros Charm
+do
+act Shadowspear#1
+settle
+pass
+cast Boros Charm
+mode 1
+settle
+is Hill Giant Indestructible
+is Darksteel Citadel Indestructible
+=== The Ozolith 1: the same number goes on it and on what the creature leaves
+players 2
+bf 0 The Ozolith; Hangarback Walker !p2; Swamp*3
+hand 0 Murder
+do
+cast Murder > Hangarback Walker
+settle
+on The Ozolith +1/+1 2
+count 0 Thopter 2
+=== The Ozolith 2: keyword counters work on it
+players 2
+bf 0 The Ozolith; Hill Giant !p1 !kflying=1; Swamp*3
+hand 0 Murder
+do
+is Hill Giant Flying
+cast Murder > Hill Giant
+settle
+on The Ozolith flying 1
+is The Ozolith Flying
+isnt The Ozolith Creature
+=== The Ozolith 3, 4: on resolution, all of them or none
+players 2
+bf 0 The Ozolith !p2 !kflying=1; Hill Giant
+do
+until Begin
+target Hill Giant
+settle
+ask yes-no 0
+y
+settle
+on Hill Giant +1/+1 2
+on Hill Giant flying 1
+on The Ozolith +1/+1 0
+on The Ozolith flying 0
+=== The Ozolith 3: they may stay
+players 2
+bf 0 The Ozolith !p2; Hill Giant
+do
+until Begin
+target Hill Giant
+settle
+n
+settle
+on Hill Giant +1/+1 0
+on The Ozolith +1/+1 2
+=== The Ozolith 5: the target is gone, the counters stay
+players 2
+bf 0 The Ozolith !p2; Hill Giant
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+until Begin
+target Hill Giant
+pass
+cast Lightning Bolt > Hill Giant
+settle
+on The Ozolith +1/+1 2
+=== The Ozolith 6: it left, nothing is moved
+players 2
+bf 0 The Ozolith !p2; Hill Giant
+bf 1 Mountain*2
+hand 1 Smash to Smithereens; Shatter
+do
+until Begin
+target Hill Giant
+pass
+cast Shatter > The Ozolith
+settle
+on Hill Giant +1/+1 0
+count 0 The Ozolith 0
+=== Phyrexian Metamorph 1: X of the copied cost is 0
+players 2
+bf 0 Island*4; Walking Ballista !p3
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Walking Ballista
+settle
+count 0 Walking Ballista 1
+zone gy 0 Phyrexian Metamorph
+=== Phyrexian Metamorph 2: a copy of a token is an artifact and no token
+players 2
+bf 0 Island*4; Plains*2; Viscera Seer
+hand 0 Phyrexian Metamorph; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Phyrexian Metamorph
+settle
+cards Soldier~1
+settle
+count 0 Soldier 3
+is Soldier~3 Artifact
+isnt Soldier~1 Artifact
+act Viscera Seer
+cards Soldier~3
+settle
+scry -
+zone gy 0 Raise the Alarm; Phyrexian Metamorph
+=== Phyrexian Metamorph 3: what enters with it cannot be copied
+players 2
+bf 0 Plains*6; Bonesplitter
+gy 0 Phyrexian Metamorph; Sol Ring
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+settle
+refuse cards Sol Ring
+cards Bonesplitter
+settle
+count 0 Bonesplitter 2
+count 0 Sol Ring 1
+=== Phyrexian Metamorph 4: a copy of an artifact is no creature
+players 2
+bf 0 Island*4; Sol Ring
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Sol Ring
+settle
+count 0 Sol Ring 2
+isnt Sol Ring~2 Creature
+=== Phyrexian Metamorph 5: a copy of a Clone is what the Clone copied
+players 2
+bf 0 Island*8
+bf 1 Grizzly Bears
+hand 0 Phyrexian Metamorph; Clone
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+cast Phyrexian Metamorph
+settle
+cards Grizzly Bears@0
+settle
+count 0 Grizzly Bears 2
+is Grizzly Bears@0~2 Artifact
+=== Phyrexian Metamorph 6: what the permanent does as it enters happens
+players 2
+bf 0 Island*8; Elvish Visionary; Triskelion !p1
+hand 0 Phyrexian Metamorph; Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Elvish Visionary
+settle
+size hand 0 2
+cast Phyrexian Metamorph
+settle
+cards Triskelion
+settle
+on Triskelion~2 +1/+1 3
+=== Phyrexian Metamorph 7: counters, Auras, Equipment and a tapped state are not copied
+players 2
+bf 0 Island*4; Grizzly Bears !t !p2; Rancor !a0.4; Bonesplitter !a0.4
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears~1 8/4
+pt Grizzly Bears~2 2/2
+untapped Grizzly Bears~2
+isnt Grizzly Bears~2 Trample
+=== Phyrexian Metamorph 8: no copy, a 0/0 that dies
+players 2
+bf 0 Island*4; Grizzly Bears
+hand 0 Phyrexian Metamorph
+do
+cast Phyrexian Metamorph
+settle
+cards -
+settle
+zone gy 0 Phyrexian Metamorph
+=== Urza's Incubator 1, 2: the type is chosen before anything triggers, two of them add up
+players 2
+bf 0 Wastes*7; Forest*3; Reckless Fireweaver
+hand 0 Urza's Incubator; Urza's Incubator; Craw Wurm
+do
+cast Urza's Incubator
+settle
+ask choose-option 0
+stack 1
+opt Wurm
+stack 1
+settle
+cast Urza's Incubator
+settle
+opt Wurm
+settle
+taps 0 6
+cast Craw Wurm
+taps 0 8
+=== Dryad of the Ilysian Grove 1: two of them, three lands
+players 2
+bf 0 Dryad of the Ilysian Grove; Dryad of the Ilysian Grove
+hand 0 Island; Swamp; Plains; Mountain
+do
+land Island
+land Swamp
+land Plains
+cannot Mountain
+=== Dryad of the Ilysian Grove 2, 3: every basic type and its mana beside what the land has
+players 2
+bf 0 Dryad of the Ilysian Grove; Ancient Tomb; Forest
+do
+is Ancient Tomb Plains
+is Ancient Tomb Island
+is Ancient Tomb Swamp
+is Ancient Tomb Mountain
+is Ancient Tomb Forest
+isnt Ancient Tomb Basic
+isnt Forest Legendary
+is Forest Basic
+mana Ancient Tomb for C
+mana Forest for U
+pool 0 UCC
+=== Lotus Cobra 1: permanents that become lands do not trigger it
+players 2
+bf 0 Lotus Cobra; Forest*5; Grizzly Bears
+hand 0 Ashaya, Soul of the Wild
+do
+cast Ashaya, Soul of the Wild
+settle
+is Grizzly Bears Forest
+ask choose-option 0
+opt 0
+settle
+ask priority 0
+=== Lotus Cobra 2: the landfall abilities are ordered by their controller
+players 2
+bf 0 Lotus Cobra; Scute Swarm
+hand 0 Forest
+do
+land Forest
+ask order-triggers 0
+=== Sun Titan 2: a card of mana value five is no target
+players 2
+bf 0 Plains*6
+gy 0 Mulldrifter; Grizzly Bears
+hand 0 Sun Titan
+do
+cast Sun Titan
+settle
+refuse target gy:Mulldrifter
+target gy:Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 1
+=== Sun Titan 3, 4: X is 0, a land has none
+players 2
+bf 0 Sun Titan; Glorious Anthem
+gy 0 Hydroid Krasis; Ancient Tomb; Mulldrifter
+do
+until Att
+attack Sun Titan>1
+refuse target gy:Mulldrifter
+target gy:Hydroid Krasis
+settle
+y
+settle
+count 0 Hydroid Krasis 1
+until 3.Att
+attack Sun Titan>1
+target gy:Ancient Tomb
+settle
+y
+settle
+count 0 Ancient Tomb 1
+=== Guardian Project 1: the creature lies in the graveyard as the ability resolves
+players 2
+bf 0 Guardian Project; Forest*2; Viscera Seer
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+resolve
+stack 1
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry -
+settle
+size hand 0 0
+=== Guardian Project 2: face-down creatures share no name
+players 2
+bf 0 Guardian Project; Wastes*6
+hand 0 Willbender; Willbender
+do
+cast Willbender
+settle
+size hand 0 2
+cast Willbender
+settle
+size hand 0 2
+=== Guardian Project 3: the second of its name does not trigger it
+players 2
+bf 0 Guardian Project; Forest*2; Grizzly Bears
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+resolve
+stack 0
+size hand 0 0
+=== Guardian Project 4: it left and came back, the new one draws alone
+players 2
+bf 0 Guardian Project; Forest*2; Plains
+hand 0 Grizzly Bears; Ephemerate
+do
+mana Forest
+mana Forest
+cast Grizzly Bears
+resolve
+stack 1
+cast Ephemerate > Grizzly Bears
+resolve
+stack 2
+settle
+size hand 0 1
+=== Port Town 1: a nonbasic Plains may be revealed
+players 2
+hand 0 Port Town; Canopy Vista
+do
+land Port Town
+y
+untapped Port Town
+=== Port Town 2 & Frostboil Snarl 2: put there tapped they stay tapped though a card is revealed
+players 2
+bf 0 Forest*4
+gy 0 Port Town; Frostboil Snarl
+hand 0 Splendid Reclamation; Island
+do
+cast Splendid Reclamation
+settle
+y
+y
+settle
+tapped Port Town
+tapped Frostboil Snarl
+=== Port Town 3: another one is neither Plains nor Island
+players 2
+hand 0 Port Town; Port Town; Swamp
+do
+land Port Town
+refuse y
+n
+tapped Port Town
+=== Frostboil Snarl 1: another Snarl has no type
+players 2
+hand 0 Frostboil Snarl; Frostboil Snarl; Swamp
+do
+land Frostboil Snarl
+refuse y
+n
+tapped Frostboil Snarl
+=== Frostboil Snarl 3: a nonbasic Mountain may be revealed
+players 2
+hand 0 Frostboil Snarl; Stomping Ground
+do
+land Frostboil Snarl
+y
+untapped Frostboil Snarl
+=== Frostboil Snarl 4 & Fortified Village 3: the land that enters with them from the hand may be revealed
+players 2
+bf 0 Manabond
+hand 0 Frostboil Snarl; Island; Fortified Village; Plains
+do
+until End
+settle
+y
+y
+y
+settle
+untapped Frostboil Snarl
+untapped Fortified Village
+=== Fortified Village 2: a nonbasic Plains may be revealed
+players 2
+hand 0 Fortified Village; Prairie Stream
+do
+land Fortified Village
+y
+untapped Fortified Village
+=== Spark Double 2: a copy of a legendary creature is not legendary, a copy of the copy neither
+players 2
+bf 0 Island*8; Thalia, Guardian of Thraben; Island
+hand 0 Spark Double; Clone
+do
+cast Spark Double
+settle
+cards Thalia, Guardian of Thraben
+settle
+count 0 Thalia, Guardian of Thraben 2
+is Thalia, Guardian of Thraben~1 Legendary
+isnt Thalia, Guardian of Thraben~2 Legendary
+on Thalia, Guardian of Thraben~2 +1/+1 1
+cast Clone
+settle
+cards Thalia, Guardian of Thraben~1
+settle
+count 0 Thalia, Guardian of Thraben 3
+isnt Thalia, Guardian of Thraben~3 Legendary
+on Thalia, Guardian of Thraben~3 +1/+1 0
+=== Spark Double 3: X of the copied cost is 0
+players 2
+bf 0 Island*4; Walking Ballista !p3
+hand 0 Spark Double
+do
+cast Spark Double
+settle
+cards Walking Ballista
+settle
+on Walking Ballista~2 +1/+1 1
+=== Spark Double 4: a copy of a Clone is what the Clone copied
+players 2
+bf 0 Island*8
+bf 1 Hill Giant
+hand 0 Spark Double; Clone
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+cast Spark Double
+settle
+cards Hill Giant@0
+settle
+pt Hill Giant@0~2 4/4
+=== Spark Double 5: a copy of a token is no token
+players 2
+bf 0 Island*4; Plains*2; Viscera Seer
+hand 0 Spark Double; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Spark Double
+settle
+cards Soldier~1
+settle
+pt Soldier~3 2/2
+act Viscera Seer
+cards Soldier~3
+settle
+scry -
+zone gy 0 Raise the Alarm; Spark Double
+=== Spark Double 6, 7: what the creature does as it enters, and one counter more
+players 2
+bf 0 Island*8; Elvish Visionary; Triskelion !p1
+hand 0 Spark Double; Spark Double
+do
+cast Spark Double
+settle
+cards Elvish Visionary
+settle
+size hand 0 2
+on Elvish Visionary~2 +1/+1 1
+cast Spark Double
+settle
+cards Triskelion
+settle
+on Triskelion~2 +1/+1 4
+=== Spark Double 7: a planeswalker enters with one loyalty more
+players 2
+bf 0 Island*4; Jace Beleren !l1
+hand 0 Spark Double
+do
+cast Spark Double
+settle
+cards Jace Beleren
+settle
+count 0 Jace Beleren 2
+on Jace Beleren~2 loyalty 4
+=== Spark Double 8: a Gideon animated by its ability is copied as a planeswalker alone
+players 2
+bf 0 Island*4; Gideon Jura !l6
+hand 0 Spark Double
+do
+act Gideon Jura#2
+settle
+is Gideon Jura Creature
+cast Spark Double
+settle
+cards Gideon Jura
+settle
+isnt Gideon Jura~2 Creature
+on Gideon Jura~2 loyalty 7
+on Gideon Jura~2 +1/+1 0
+=== Spark Double 8: Gideon Blackblade on its controller's turn brings both counters
+players 2
+bf 0 Island*4; Gideon Blackblade !l4
+hand 0 Spark Double
+do
+cast Spark Double
+settle
+cards Gideon Blackblade
+settle
+on Gideon Blackblade~2 loyalty 5
+on Gideon Blackblade~2 +1/+1 1
+=== Spark Double 9: a creature that enters with it cannot be copied
+players 2
+bf 0 Swamp*5
+gy 0 Spark Double; Hill Giant
+hand 0 Living Death
+do
+cast Living Death
+settle
+settle
+count 0 Hill Giant 1
+zone gy 0 Living Death; Spark Double
+=== Helm of the Host 2: a copy of a Clone is what the Clone copied
+players 2
+bf 0 Island*4; Helm of the Host; Wastes*5
+bf 1 Hill Giant
+hand 0 Clone
+do
+cast Clone
+settle
+cards Hill Giant
+settle
+act Helm of the Host > Hill Giant
+settle
+until Begin
+settle
+count 0 Hill Giant 2
+is Hill Giant@0~2 Haste
+=== Helm of the Host 4, 5: the token is not legendary, its copy neither; haste stays and is not copied
+players 2
+bf 0 Isamaru, Hound of Konda; Helm of the Host !a0.0; Island*4
+hand 0 Clone
+do
+until Begin
+settle
+count 0 Isamaru, Hound of Konda 2
+isnt Isamaru, Hound of Konda~2 Legendary
+until Main2
+cast Clone
+settle
+cards Isamaru, Hound of Konda~2
+settle
+count 0 Isamaru, Hound of Konda 3
+isnt Isamaru, Hound of Konda~3 Legendary
+isnt Isamaru, Hound of Konda~3 Haste
+until 3.Upkeep
+is Isamaru, Hound of Konda~2 Haste
+=== Helm of the Host 6: X is 0
+players 2
+bf 0 Walking Ballista !p3; Helm of the Host !a0.0; Glorious Anthem
+do
+until Begin
+settle
+count 0 Walking Ballista 2
+on Walking Ballista~2 +1/+1 0
+=== Helm of the Host 7: the token enters with the counters of the card
+players 2
+bf 0 Triskelion !p1; Helm of the Host !a0.0
+do
+until Begin
+settle
+on Triskelion~2 +1/+1 3
+=== Helm of the Host 7: the token's own ability triggers
+players 2
+bf 0 Elvish Visionary; Helm of the Host !a0.0
+do
+until Begin
+settle
+size hand 0 1
+=== Helm of the Host 8: the creature left, no token
+players 2
+bf 0 Hill Giant; Helm of the Host !a0.0
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+until Begin
+pass
+cast Lightning Bolt > Hill Giant
+settle
+count 0 Hill Giant 0
+=== Helm of the Host 8: nothing equipped, no token
+players 2
+bf 0 Hill Giant; Helm of the Host
+do
+until Begin
+settle
+count 0 Hill Giant 1
+=== Helm of the Host 8: the Helm left, the token still comes
+players 2
+bf 0 Hill Giant; Helm of the Host !a0.0
+bf 1 Mountain*2
+hand 1 Shatter
+do
+until Begin
+pass
+cast Shatter > Helm of the Host
+settle
+count 0 Helm of the Host 0
+count 0 Hill Giant 2
+=== Shifting Woodland 1 & Mistrise Village 1 & Arena of Glory 1: the land they ask for enters with them, too late
+players 2
+at 5 0 Upkeep
+bf 0 The Mending of Dominaria !klore=2
+gy 0 Shifting Woodland; Mistrise Village; Arena of Glory; Forest; Mountain
+do
+until Main1
+settle
+tapped Shifting Woodland
+tapped Mistrise Village
+tapped Arena of Glory
+=== Shifting Woodland 2, 3: the printed card is copied, the land's own counters stay
+players 2
+bf 0 Shifting Woodland !p1; Forest*4
+gy 0 Hill Giant; Lightning Bolt; Divination; Island
+do
+act Shifting Woodland
+target gy:Hill Giant
+settle
+pt Hill Giant 4/4
+isnt Hill Giant Land
+until 2.Upkeep
+is Shifting Woodland Land
+=== Shifting Woodland 4, 5: X is 0 and nothing enters
+players 2
+bf 0 Shifting Woodland; Forest*4
+gy 0 Walking Ballista; Lightning Bolt; Divination; Island
+do
+act Shifting Woodland
+target gy:Walking Ballista
+settle
+count 0 Shifting Woodland 0
+count 0 Walking Ballista 0
+=== Shifting Woodland 5: no ability of entering triggers
+players 2
+bf 0 Shifting Woodland; Forest*4
+gy 0 Elvish Visionary; Lightning Bolt; Divination; Island
+do
+act Shifting Woodland
+target gy:Elvish Visionary
+settle
+count 0 Elvish Visionary 1
+size hand 0 0

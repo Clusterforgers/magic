@@ -1,0 +1,513 @@
+=== The Meathook Massacre 1: not cast, X is 0
+players 2
+bf 0 Plains*6; Llanowar Elves
+gy 0 The Meathook Massacre
+hand 0 Open the Vaults
+do
+cast Open the Vaults
+stack 1
+resolve
+stack 1
+settle
+count 0 The Meathook Massacre 1
+count 0 Llanowar Elves 1
+=== Hangarback Walker & Hydroid Krasis 1: put in without being cast, X is 0
+players 2
+bf 0 Swamp
+gy 0 Hydroid Krasis
+hand 0 Reanimate
+do
+cast Reanimate > gy:Hydroid Krasis
+settle
+count 0 Hydroid Krasis 0
+=== Valakut Awakening 1: how many is chosen as it resolves
+players 2
+bf 0 Mountain*3
+hand 0 Valakut Awakening // Valakut Stoneforge; Forest; Island; Swamp
+do
+cast Valakut Awakening
+size hand 0 3
+settle
+ask choose-cards 0
+cards Forest; Island
+cards Forest; Island
+settle
+size hand 0 4
+=== Valakut Awakening 2: none put back, one card
+players 2
+bf 0 Mountain*3
+hand 0 Valakut Awakening // Valakut Stoneforge; Forest; Island
+do
+cast Valakut Awakening
+settle
+cards -
+settle
+size hand 0 3
+=== Necropotence 1: its controller may not look
+players 2
+bf 0 Necropotence
+lib 0 Forest*3
+do
+act Necropotence
+settle
+size exile 1
+size lib 0 2
+life 0 19
+until End
+settle
+size hand 0 1
+=== Necropotence 2: a card that never reaches the graveyard is not exiled
+players 2
+bf 0 Necropotence
+bf 1 Swamp*3
+hand 0 Obstinate Baloth; Forest
+hand 1 Mind Rot
+at 6 1 Main1
+do
+cast Mind Rot > p0
+settle
+count 0 Obstinate Baloth 1
+zone exile Forest
+=== Necropotence 3: madness cast, the card is not exiled by it
+players 2
+bf 0 Necropotence; Mountain
+bf 1 Swamp*3
+hand 0 Fiery Temper; Forest
+hand 1 Mind Rot
+at 6 1 Main1
+do
+cast Mind Rot > p0
+settle
+y
+target p1
+settle
+life 1 17
+zone gy 0 Fiery Temper
+zone exile Forest
+=== Necropotence 4: the card comes though Necropotence is gone
+players 2
+bf 0 Necropotence; Plains*4
+hand 0 Planar Cleansing
+bf 0 Plains*2
+lib 0 Forest*3
+do
+act Necropotence
+settle
+cast Planar Cleansing
+settle
+count 0 Necropotence 0
+until End
+settle
+size hand 0 1
+=== Wishclaw Talisman 1: without counters it stays and does nothing
+players 2
+bf 0 Wishclaw Talisman; Swamp
+do
+refuse act Wishclaw Talisman
+count 0 Wishclaw Talisman 1
+=== Wishclaw Talisman 2: the opponent is chosen on resolution, and it comes back when they leave
+players 3
+bf 0 Wishclaw Talisman !kwish=1; Swamp
+lib 0 Forest*3
+do
+act Wishclaw Talisman
+settle
+cards Forest
+settle
+opt 1
+settle
+count 2 Wishclaw Talisman 1
+concede 2
+settle
+count 0 Wishclaw Talisman 1
+=== Exquisite Blood 1: at 0 life its controller loses first
+players 2
+at 6 1 Main1
+life 0 2
+life 1 20
+bf 0 Exquisite Blood; Mountain*3
+bf 1 Mountain*3
+hand 1 Earthquake
+do
+cast Earthquake
+num 2
+settle
+left 0
+=== Exquisite Blood 2: damage and life paid both count
+players 2
+at 6 1 Main1
+bf 0 Exquisite Blood; Mountain
+hand 0 Lightning Bolt
+bf 1 Polluted Delta
+do
+act Polluted Delta
+settle
+life 1 19
+life 0 21
+=== Exquisite Blood 2: damage counts
+players 2
+bf 0 Exquisite Blood; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+life 0 23
+=== Blasphemous Edict 1: fewer than thirteen, all of them
+players 2
+bf 0 Swamp*5; Grizzly Bears
+bf 1 Hill Giant*4
+hand 0 Blasphemous Edict
+do
+cast Blasphemous Edict
+taps 0 5
+settle
+count 0 Grizzly Bears 0
+count 1 Hill Giant 0
+=== Blasphemous Edict 2: the active player chooses first, all go together
+players 2
+bf 0 Swamp*1; Grizzly Bears*14; Blood Artist
+bf 1 Hill Giant*14
+hand 0 Blasphemous Edict
+do
+cast Blasphemous Edict
+taps 0 1
+settle
+ask choose-cards 0
+cards Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Grizzly Bears; Blood Artist
+ask choose-cards 1
+count 0 Grizzly Bears 14
+=== Felidar Retreat 1: a land put onto the battlefield triggers it as well
+players 2
+bf 0 Felidar Retreat; Evolving Wilds
+hand 0 Forest
+lib 0 Plains*3
+do
+land Forest
+mode 0
+settle
+act Evolving Wilds
+settle
+cards Plains
+settle
+mode 0
+settle
+count 0 Cat Beast 2
+=== Ignoble Hierarch 1: two declared, one removed, nobody attacked alone
+players 2
+bf 0 Ignoble Hierarch; Grizzly Bears; Hill Giant
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+stack 0
+pass
+cast Lightning Bolt > Hill Giant
+settle
+until Main2
+life 1 18
+=== Ignoble Hierarch 1: one creature attacks alone
+players 2
+bf 0 Ignoble Hierarch; Grizzly Bears; Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 17
+=== Gitaxian Probe 2: a Phyrexian symbol counts one
+players 2
+hand 0 Gitaxian Probe; Mental Misstep; Dismember
+do
+mv hand:Gitaxian Probe 1
+mv hand:Mental Misstep 1
+mv hand:Dismember 3
+=== Dread Return 7: put into the graveyard, it is cast at once
+players 2
+bf 0 Swamp*4; Llanowar Elves; Elvish Mystic; Memnite
+gy 0 Craw Wurm; Hill Giant
+hand 0 Dread Return
+do
+cast Dread Return > gy:Craw Wurm
+settle
+ask priority 0
+cast gy:Dread Return
+cards Llanowar Elves; Elvish Mystic; Memnite
+target gy:Hill Giant
+settle
+count 0 Craw Wurm 1
+count 0 Hill Giant 1
+zone exile Dread Return
+=== Elemental Bond 1: a static bonus counts as it enters
+players 2
+bf 0 Elemental Bond; Glorious Anthem; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+size hand 0 1
+=== Elemental Bond 1: a trigger that raises the power is too late
+players 2
+bf 0 Elemental Bond; Cathars' Crusade; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+size hand 0 0
+=== Laboratory Maniac 1: a win that can't happen still replaces the draw
+players 2
+at 6 1 Main1
+bf 0 Laboratory Maniac; Island
+bf 1 Plains
+hand 0 Opt
+hand 1 Angel's Grace
+lib 0 -
+do
+cast Angel's Grace
+settle
+pass
+cast Opt
+settle
+alive 0
+alive 1
+count 0 Laboratory Maniac 1
+=== Laboratory Maniac 2: the active player draws first and wins
+players 2
+at 6 1 Main1
+bf 0 Laboratory Maniac; Vision Skeins
+bf 1 Laboratory Maniac; Island*2
+hand 1 Vision Skeins
+lib 0 -
+lib 1 -
+do
+cast Vision Skeins
+settle
+left 1
+=== Displacer Kitten 1: a token does not come back
+players 2
+bf 0 Displacer Kitten; Plains*2; Island
+hand 0 Raise the Alarm; Opt
+do
+cast Raise the Alarm
+settle
+target -
+settle
+cast Opt
+settle
+target Soldier~1
+settle
+scry -
+settle
+count 0 Soldier 1
+=== Graven Cairns 1: either color pays
+players 2
+bf 0 Graven Cairns; Mountain
+do
+mana Mountain
+mana Graven Cairns#2
+pool 0 BR
+=== Sword of Feast and Famine 1: an empty hand, the lands untap
+players 2
+bf 0 Sword of Feast and Famine !a0.1; Grizzly Bears; Forest !t; Forest !t
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+untapped Forest~1
+untapped Forest~2
+=== Sword of Feast and Famine 2: mana made with the trigger on the stack is lost after the step
+players 2
+bf 0 Sword of Feast and Famine !a0.1; Grizzly Bears; Forest
+do
+until Att
+attack Grizzly Bears>1
+until Dmg
+stack 1
+mana Forest
+pool 0 G
+settle
+untapped Forest
+until Main2
+pool 0 -
+=== Springleaf Drum 1: a creature that just came pays
+players 2
+bf 0 Springleaf Drum; Grizzly Bears !s
+do
+act Springleaf Drum#0
+opt Green
+stack 0
+pool 0 G
+tapped Grizzly Bears
+=== Mindbreak Trap 1: three spells cast, resolved or not
+players 2
+at 6 1 Main1
+bf 1 Mountain*3
+hand 1 Lightning Bolt; Shock; Burst Lightning
+hand 0 Mindbreak Trap
+do
+cast Shock > p0
+settle
+cast Lightning Bolt > p0
+cannot Mindbreak Trap
+cast Burst Lightning
+target p0
+pass
+cast Mindbreak Trap
+target stack:Lightning Bolt; stack:Burst Lightning
+settle
+life 0 18
+=== Mindbreak Trap 2: three opponents with one spell each do not open it
+players 4
+at 6 1 Main1
+bf 1 Mountain
+bf 2 Mountain
+bf 3 Mountain
+hand 1 Lightning Bolt
+hand 2 Lightning Bolt
+hand 3 Lightning Bolt
+hand 0 Mindbreak Trap
+do
+cast Lightning Bolt > p0
+pass
+cast Lightning Bolt > p0
+pass
+cast Lightning Bolt > p0
+pass
+ask priority 0
+cannot Mindbreak Trap
+=== Mindbreak Trap 3: a spell that can't be countered is exiled
+players 2
+at 6 1 Main1
+bf 0 Island*4
+bf 1 Forest*4
+hand 0 Mindbreak Trap
+hand 1 Toski, Bearer of Secrets
+do
+cast Toski, Bearer of Secrets
+pass
+cast Mindbreak Trap > stack:Toski, Bearer of Secrets
+settle
+zone exile Toski, Bearer of Secrets
+=== Second Harvest 1: original values, untapped
+players 2
+bf 0 Forest*6; Plains*2
+hand 0 Raise the Alarm; Second Harvest; Battlegrowth
+do
+mana Plains
+mana Plains
+cast Raise the Alarm
+settle
+cast Battlegrowth > Soldier~1
+settle
+cast Second Harvest
+settle
+count 0 Soldier 4
+pt Soldier~1 2/2
+pt Soldier~3 1/1
+pt Soldier~4 1/1
+=== Second Harvest 2: tokens that are no creatures as well
+players 2
+bf 0 Forest*4; Mountain*2; Tireless Tracker
+hand 0 Second Harvest; Mountain
+do
+land Mountain
+settle
+count 0 Clue 1
+cast Second Harvest
+settle
+count 0 Clue 2
+=== Icetill Explorer 1: with Exploration three lands
+players 2
+bf 0 Icetill Explorer; Exploration
+hand 0 Forest; Island; Swamp; Plains
+do
+land Forest
+settle
+land Island
+settle
+land Swamp
+settle
+cannot Plains
+=== Icetill Explorer 2: from the graveyard in a main phase alone
+players 2
+bf 0 Icetill Explorer
+gy 0 Forest
+do
+until 3.Upkeep
+cannot Forest
+until 3.Main1
+land gy:Forest
+settle
+count 0 Forest 1
+=== Icetill Explorer 3: no cycling from the graveyard
+players 2
+bf 0 Icetill Explorer; Forest*3
+gy 0 Tranquil Thicket
+do
+refuse act gy:Tranquil Thicket
+=== Cathars' Crusade 1: the creature that entered gets one as well
+players 2
+bf 0 Cathars' Crusade; Forest*2; Llanowar Elves
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+pt Llanowar Elves 2/2
+=== Cathars' Crusade 1: unless it has left
+players 2
+bf 0 Cathars' Crusade; Forest*2; Llanowar Elves
+bf 1 Mountain
+hand 0 Grizzly Bears
+hand 1 Lightning Bolt
+do
+cast Grizzly Bears
+resolve
+stack 1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+pt Llanowar Elves 2/2
+=== Talon Gates of Madara 3, 5: it phases in with its counters, may attack, and nothing entered or left
+players 2
+bf 0 Grizzly Bears !p1; Soul Warden; Blood Artist
+hand 0 Talon Gates of Madara
+do
+land Talon Gates of Madara
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+life 0 20
+until 3.Att
+life 0 20
+attack Grizzly Bears>1
+pt Grizzly Bears 3/3
+=== Talon Gates of Madara 7: the choice is remembered
+players 2
+bf 0 Island*3
+hand 0 Talon Gates of Madara; Adaptive Automaton
+do
+cast Adaptive Automaton
+settle
+opt Goblin
+settle
+land Talon Gates of Madara
+target Adaptive Automaton
+settle
+until 3.Main1
+is Adaptive Automaton Goblin
+=== Talon Gates of Madara 8: no longer in the hand, nothing happens
+players 2
+bf 0 Wastes*4
+bf 1 Swamp*3
+hand 0 Talon Gates of Madara
+bf 0 Merfolk Looter
+do
+act hand:Talon Gates of Madara
+act Merfolk Looter
+resolve
+cards Talon Gates of Madara
+settle
+count 0 Talon Gates of Madara 0
+zone gy 0 Talon Gates of Madara

@@ -301,3 +301,36 @@ fn r5511_the_activation_adds_the_chosen_color(#[case] color: ManaType) {
         .collect();
     assert_eq!(added, [color]);
 }
+
+#[rstest]
+#[case::none_applies(r#"[{"Subtype":"Plains"}]"#, "EachPlayer", r#"{"OnlyType":"Black"}"#, &[G], &[G], &[W, C])]
+#[case::another_type(LAND, "EachPlayer", r#"{"OnlyType":"Black"}"#, &[B], &[B], &[W, C])]
+#[case::one_mana_of_a_type(LAND, "EachPlayer", r#"{"One":"Black"}"#, &[B], &[B], &[W, C])]
+#[case::the_taps_of_one_player(LAND, "You", r#"{"OnlyType":"Red"}"#, &[R], &[G], &[W, C])]
+#[case::one_type_converted(r"[]", "EachPlayer", r#"{"Convert":{"from":"White","to":"Blue"}}"#, &[G], &[G], &[U, C])]
+#[case::more_of_the_same(r"[]", "EachPlayer", r#"{"Times":3}"#, &[G], &[G], &[W, C])]
+#[case::a_chosen_color(LAND, "EachPlayer", r#""OnlyChosenColor""#, &[W, U, B, R, G], &[W, U, B, R, G], &[W, C])]
+fn what_a_permanent_could_produce_is_told_after_the_replacements(
+    #[case] what: &str,
+    #[case] who: &str,
+    #[case] change: &str,
+    #[case] mine: &[ManaType],
+    #[case] theirs: &[ManaType],
+    #[case] ring: &[ManaType],
+) {
+    let game = board(replacement(what, who, change));
+    let could = |name: &str, player: PlayerId| {
+        let id = *game
+            .zone(crate::zones::Zone::Battlefield)
+            .iter()
+            .find(|id| {
+                let object = game.object(**id).unwrap();
+                object.card().name == name && object.owner() == player
+            })
+            .unwrap();
+        crate::mana_kinds::could_produce(&game, id)
+    };
+    assert_eq!(could("Forest", ME), mine);
+    assert_eq!(could("Forest", FOE), theirs);
+    assert_eq!(could("Ring", ME), ring);
+}

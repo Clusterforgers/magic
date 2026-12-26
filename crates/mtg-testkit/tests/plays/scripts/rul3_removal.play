@@ -1,0 +1,164 @@
+=== Swords to Plowshares 1: the power as it left the battlefield
+players 2
+bf 0 Plains; Forest
+bf 1 Grizzly Bears !p2; Forest; Bonesplitter !a1.0
+hand 0 Swords to Plowshares
+hand 1 Giant Growth
+do
+cast Swords to Plowshares > Grizzly Bears
+pass
+cast Giant Growth > Grizzly Bears
+settle
+life 1 29
+=== Beast Within 1: no target, no Beast
+players 2
+bf 0 Forest*3
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Beast Within
+do
+cast Beast Within > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 1 Beast 0
+count 0 Beast 0
+=== Beast Within 1: an indestructible target still brings the Beast
+players 2
+bf 0 Forest*3
+bf 1 Darksteel Citadel
+hand 0 Beast Within
+do
+cast Beast Within > Darksteel Citadel
+settle
+count 1 Darksteel Citadel 1
+count 1 Beast 1
+=== Heroic Intervention 1: an indestructible Siege loses its counters and is defeated
+players 2
+bf 0 Hill Giant; Forest*6
+lib 0 Island
+hand 0 Heroic Intervention; Invasion of Zendikar // Awakened Skyclave
+do
+cast Invasion of Zendikar
+settle
+cards -
+settle
+cast Heroic Intervention
+settle
+is Invasion of Zendikar Indestructible
+until Att
+attack Hill Giant>Invasion of Zendikar
+until Dmg
+settle
+y
+settle
+count 0 Awakened Skyclave 1
+=== Heroic Intervention 2: a permanent of later in the turn gains nothing
+players 2
+bf 0 Forest*3; Hill Giant
+hand 0 Heroic Intervention; Llanowar Elves
+do
+cast Heroic Intervention
+settle
+cast Llanowar Elves
+settle
+is Hill Giant Indestructible
+is Forest Indestructible
+isnt Llanowar Elves Indestructible
+isnt Llanowar Elves Hexproof
+=== Heroic Intervention 3: an indestructible planeswalker dies without loyalty
+players 2
+bf 0 Forest*2; Jace Beleren !l3; Jace, the Mind Sculptor !l5
+bf 1 Mountain
+hand 0 Heroic Intervention
+hand 1 Lightning Bolt
+do
+cast Heroic Intervention
+settle
+is Jace Beleren Indestructible
+act Jace Beleren#1 > p0
+settle
+on Jace Beleren loyalty 2
+=== Chaos Warp 1: without the target no library is touched
+players 2
+bf 0 Mountain*3
+bf 1 Grizzly Bears; Viscera Seer
+hand 0 Chaos Warp
+lib 1 Forest*5
+do
+cast Chaos Warp > Grizzly Bears
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+stack 0
+noevent LibraryShuffled
+size lib 1 5
+count 1 Forest 0
+=== Chaos Warp 2: a card that is no permanent stays on top
+players 2
+bf 0 Forest*3; Mountain*3
+bf 1 Darksteel Citadel
+hand 0 Beast Within; Chaos Warp
+lib 1 Lightning Bolt*3
+do
+cast Beast Within > Darksteel Citadel
+settle
+cast Chaos Warp > Beast
+settle
+count 1 Beast 0
+size lib 1 3
+size hand 1 0
+size gy 1 0
+event LibraryShuffled
+=== Chaos Warp 3: an Aura with nothing to enchant stays on top
+players 2
+bf 0 Forest*3; Mountain*3
+bf 1 Darksteel Citadel
+hand 0 Beast Within; Chaos Warp
+lib 1 Pacifism*3
+do
+cast Beast Within > Darksteel Citadel
+settle
+cast Chaos Warp > Beast
+settle
+count 1 Beast 0
+size lib 1 3
+size gy 1 0
+count 1 Pacifism 0
+=== Chaos Warp 4: the owner of a token is who it was made for
+players 2
+bf 0 Forbidden Orchard; Mountain*6
+hand 0 Act of Treason; Chaos Warp
+lib 0 Forest*3
+lib 1 Island*3
+do
+mana Forbidden Orchard for G
+target p1
+settle
+count 1 Spirit 1
+cast Act of Treason > Spirit
+settle
+count 0 Spirit 1
+cast Chaos Warp > Spirit
+settle
+count 1 Island 1
+size lib 1 2
+size lib 0 3
+=== Chaos Warp 5: a planeswalker is a permanent card
+players 2
+bf 0 Forbidden Orchard; Mountain*3
+hand 0 Chaos Warp
+lib 1 Jace Beleren*3
+do
+mana Forbidden Orchard for G
+target p1
+settle
+cast Chaos Warp > Spirit
+settle
+count 1 Jace Beleren 1
+on Jace Beleren loyalty 3

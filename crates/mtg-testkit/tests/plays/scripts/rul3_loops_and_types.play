@@ -1,0 +1,595 @@
+=== Hexing Squelcher 1: a counterspell may target it and does the rest
+players 2
+bf 0 Hexing Squelcher; Forest*2
+hand 0 Grizzly Bears
+bf 1 Island*4
+hand 1 Dismiss
+do
+cast Grizzly Bears
+pass
+cast Dismiss > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 1 1
+=== Faeburrow Elder 1: five colors at most, no colorless
+players 2
+bf 0 Faeburrow Elder; Fusion Elemental; Ornithopter; Darksteel Citadel
+do
+pt Faeburrow Elder 5/5
+mana Faeburrow Elder
+pool 0 WUBRG
+=== Faeburrow Elder 2: alone it is 2/2 and makes both its colors
+players 2
+bf 0 Faeburrow Elder
+do
+pt Faeburrow Elder 2/2
+mana Faeburrow Elder
+pool 0 WG
+=== Vito, Thorn of the Dusk Rose 2: with Exquisite Blood it loops to the end
+players 2
+bf 0 Vito, Thorn of the Dusk Rose; Exquisite Blood; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+round
+target p1
+settle
+end
+left 1
+=== Vito, Thorn of the Dusk Rose 3: a trigger for each creature with lifelink
+players 3
+bf 0 Vito, Thorn of the Dusk Rose; Vampire Nighthawk; Child of Night
+do
+until Att
+attack Vampire Nighthawk>1; Child of Night>1
+until Dmg
+target p1
+target p2
+settle
+life 0 24
+life 1 14
+life 2 18
+=== Vito, Thorn of the Dusk Rose 3: one creature dealing damage to two is one gain
+players 2
+bf 0 Vito, Thorn of the Dusk Rose; Child of Night; Rancor !a0.1
+bf 1 Llanowar Elves
+do
+until Att
+attack Child of Night>1
+until Blk
+block Llanowar Elves>Child of Night
+until Dmg
+damage Llanowar Elves=1
+order 0, 1
+target p1
+settle
+life 0 24
+life 1 13
+=== Vito, Thorn of the Dusk Rose 4: life for each of something is one gain
+players 3
+bf 0 Vito, Thorn of the Dusk Rose; Grizzly Bears*2; Plains*2
+hand 0 Congregate
+bf 0 Plains*2
+do
+cast Congregate > p0
+settle
+target p1
+settle
+life 0 26
+life 1 14
+life 2 20
+=== Vito, Thorn of the Dusk Rose 5: a teammate's life is not yours
+players 4
+teams two_headed_giant
+bf 0 Vito, Thorn of the Dusk Rose; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 33
+life 2 30
+=== Sanguine Bond 1: a teammate's life is not yours
+players 4
+teams two_headed_giant
+bf 0 Sanguine Bond; Plains
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p1
+settle
+life 0 33
+life 2 30
+=== Sanguine Bond 2: a trigger for each creature with lifelink
+players 3
+bf 0 Sanguine Bond; Vampire Nighthawk; Child of Night
+do
+until Att
+attack Vampire Nighthawk>1; Child of Night>1
+until Dmg
+target p1
+target p2
+settle
+life 1 14
+life 2 18
+=== Sanguine Bond 3: with Exquisite Blood it loops to the end
+players 2
+bf 0 Sanguine Bond; Exquisite Blood; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+round
+target p1
+settle
+end
+left 1
+=== Sanguine Bond 4: life for each creature is one gain
+players 3
+bf 0 Sanguine Bond; Grizzly Bears*3; Plains*4
+hand 0 Congregate
+do
+cast Congregate > p0
+settle
+target p2
+settle
+life 0 26
+life 2 14
+=== Adeline, Resplendent Cathar 1: its power is defined in every zone
+players 2
+bf 0 Grizzly Bears*2; Adeline, Resplendent Cathar
+hand 0 Adeline, Resplendent Cathar
+gy 0 Adeline, Resplendent Cathar
+do
+pt Adeline, Resplendent Cathar 3/4
+pt hand:Adeline, Resplendent Cathar 3/4
+pt gy:Adeline, Resplendent Cathar 3/4
+=== Adeline, Resplendent Cathar 2: any attacker will do
+players 2
+bf 0 Adeline, Resplendent Cathar; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+count 0 Human 1
+attacking Human>1
+=== Adeline, Resplendent Cathar 3: the token may attack a planeswalker
+players 2
+bf 0 Adeline, Resplendent Cathar
+bf 1 Karn, Scion of Urza
+do
+until Att
+attack Adeline, Resplendent Cathar>1
+settle
+opt Karn
+until Main2
+on Karn, Scion of Urza loyalty 4
+=== Adeline, Resplendent Cathar 4: the token was never declared as an attacker
+players 2
+bf 0 Adeline, Resplendent Cathar; Hellrider; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+settle
+life 1 19
+count 0 Human 1
+=== Adeline, Resplendent Cathar 5: a token for each opponent, attacked or not
+players 4
+bf 0 Adeline, Resplendent Cathar
+do
+until Att
+attack Adeline, Resplendent Cathar>2
+settle
+count 0 Human 3
+=== Maskwood Nexus 2: its token keeps every type once it has left
+players 2
+bf 0 Maskwood Nexus; Forest*3; Forest*2; Grizzly Bears
+hand 0 Naturalize
+do
+is Grizzly Bears Goblin
+act Maskwood Nexus
+settle
+cast Naturalize > Maskwood Nexus
+settle
+is Shapeshifter Goblin
+isnt Grizzly Bears Goblin
+is Grizzly Bears Bear
+=== Maskwood Nexus 5: a changeling made a new type is that type alone
+players 2
+bf 0 Universal Automaton; Island*3
+hand 0 Turn to Frog
+do
+is Universal Automaton Goblin
+cast Turn to Frog > Universal Automaton
+settle
+is Universal Automaton Frog
+isnt Universal Automaton Goblin
+=== Bolt Bend 2: a new target is chosen as it resolves, and only a legal one
+players 2
+at 6 1 Main1
+bf 0 Mountain; Craw Wurm; Slippery Bogle
+bf 1 Mountain; Hill Giant
+hand 0 Bolt Bend
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > Craw Wurm
+pass
+cast Bolt Bend > stack:Lightning Bolt
+taps 0 1
+settle
+refuse target Slippery Bogle
+target Hill Giant
+settle
+count 1 Hill Giant 0
+=== Bolt Bend 3: a spell at a player is turned too
+players 2
+at 6 1 Main1
+bf 0 Mountain; Craw Wurm
+bf 1 Mountain
+hand 0 Bolt Bend
+hand 1 Lightning Bolt
+do
+cast Lightning Bolt > p0
+pass
+cast Bolt Bend > stack:Lightning Bolt
+settle
+target p1
+settle
+life 1 17
+=== Bolt Bend 5: losing the creature changes nothing
+players 2
+at 6 1 Main1
+bf 0 Mountain; Craw Wurm
+bf 1 Mountain; Swamp*3; Swamp*3
+hand 0 Bolt Bend
+hand 1 Lightning Bolt; Murder
+do
+mana Mountain
+cast Lightning Bolt > p0
+pass
+cast Bolt Bend > stack:Lightning Bolt
+pass
+cast Murder > Craw Wurm
+settle
+target p1
+settle
+count 0 Craw Wurm 0
+life 1 17
+=== Clever Concealment 3: a creature that came this turn convokes
+players 2
+bf 0 Plains*2; Grizzly Bears !s; Llanowar Elves !s
+hand 0 Clever Concealment
+do
+cast Clever Concealment > Grizzly Bears; Llanowar Elves
+stack 1
+=== Clever Concealment 6: a creature tapped for mana cannot convoke too
+players 2
+bf 0 Plains*2; Llanowar Elves
+hand 0 Clever Concealment
+do
+cannot Clever Concealment
+=== Clever Concealment 7: an attacker that phases out leaves combat
+players 2
+bf 0 Plains*4; Grizzly Bears
+hand 0 Clever Concealment
+do
+until Att
+attack Grizzly Bears>1
+cast Clever Concealment > Grizzly Bears
+settle
+until Main2
+life 1 20
+count 0 Grizzly Bears 0
+until 3.Main1
+count 0 Grizzly Bears 1
+=== Overwhelming Stampede 1: the greatest power as it resolves goes to each
+players 2
+bf 0 Forest*6; Grizzly Bears; Hill Giant; Llanowar Elves
+hand 0 Overwhelming Stampede; Giant Growth
+do
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+mana Forest
+cast Overwhelming Stampede
+cast Giant Growth > Hill Giant
+settle
+pt Hill Giant 12/12
+pt Grizzly Bears 8/8
+pt Llanowar Elves 7/7
+=== Veil of Summer 1: two blue spells, one card
+players 2
+at 6 1 Main1
+bf 0 Forest
+bf 1 Island*2
+hand 0 Veil of Summer
+hand 1 Opt; Opt
+do
+cast Opt
+settle
+scry -
+settle
+cast Opt
+settle
+scry -
+settle
+pass
+cast Veil of Summer
+settle
+size hand 0 1
+=== Veil of Summer 2: itself it can be countered
+players 2
+bf 0 Forest
+bf 1 Island*2
+hand 0 Veil of Summer
+hand 1 Counterspell
+do
+cast Veil of Summer
+pass
+cast Counterspell > stack:Veil of Summer
+settle
+zone gy 0 Veil of Summer
+size hand 0 0
+=== Veil of Summer 3: a counterspell aimed after it does only the rest
+players 2
+bf 0 Forest*3
+bf 1 Island*4
+hand 0 Veil of Summer; Grizzly Bears
+hand 1 Dismiss
+do
+cast Veil of Summer
+settle
+size hand 0 1
+cast Grizzly Bears
+pass
+cast Dismiss > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 1 1
+=== Terror of the Peaks 1: the power as the trigger resolves
+players 2
+bf 0 Terror of the Peaks; Forest*3
+hand 0 Grizzly Bears; Giant Growth
+do
+cast Grizzly Bears
+settle
+target p1
+cast Giant Growth > Grizzly Bears
+settle
+life 1 15
+=== Terror of the Peaks 1: the last power of a creature that left
+players 2
+bf 0 Terror of the Peaks; Forest*2
+bf 1 Mountain
+hand 0 Grizzly Bears
+hand 1 Lightning Bolt
+do
+cast Grizzly Bears
+settle
+target p1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+life 1 18
+=== Ramunap Excavator 1: one land a turn, in the main phase
+players 2
+bf 0 Ramunap Excavator
+gy 0 Forest; Island
+do
+land gy:Forest
+cannot Island
+until 3.Upkeep
+cannot Island
+until 3.Main1
+land gy:Island
+count 0 Island 1
+=== Ramunap Excavator 2: no cycling from the graveyard
+players 2
+bf 0 Ramunap Excavator; Forest*3
+gy 0 Tranquil Thicket
+do
+refuse act gy:Tranquil Thicket
+land gy:Tranquil Thicket
+settle
+count 0 Tranquil Thicket 1
+=== Crucible of Worlds & Ramunap Excavator 2: with both still one land
+players 2
+bf 0 Ramunap Excavator; Crucible of Worlds
+gy 0 Forest; Island
+do
+land gy:Forest
+refuse land gy:Island
+=== Chord of Calling 7: a creature of two colors pays for either
+players 2
+bf 0 Watchwolf; Watchwolf; Watchwolf; Forest
+hand 0 Chord of Calling
+lib 0 Memnite; Grizzly Bears
+do
+cast Chord of Calling
+num 0
+stack 1
+tapped Watchwolf~2
+=== Read the Bones 5: no scry without a legal target
+players 2
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Llanowar Elves; Swamp
+hand 0 Magma Jet
+hand 1 Disfigure
+do
+cast Magma Jet > Llanowar Elves
+pass
+cast Disfigure > Llanowar Elves
+settle
+stack 0
+zone gy 0 Magma Jet
+=== Unwinding Clock 1, 3: untapped with the active player's permanents, two clocks once
+players 2
+bf 0 Unwinding Clock; Unwinding Clock; Sol Ring !t
+bf 1 Island !t
+do
+until 2.Upkeep
+untapped Sol Ring
+untapped Island
+=== Unwinding Clock 2: held in its controller's untap step it untaps in another's
+players 2
+bf 0 Unwinding Clock; Basalt Monolith !t; Mana Vault !t
+do
+until 2.Upkeep
+untapped Basalt Monolith
+untapped Mana Vault
+=== Oracle of Mul Daya 1: two of them, three lands
+players 2
+bf 0 Oracle of Mul Daya; Oracle of Mul Daya
+hand 0 Forest; Island; Swamp; Plains
+do
+land Forest
+land Island
+land Swamp
+cannot Plains
+=== Oracle of Mul Daya 2, 3: from the top, one after the other, each a land play
+players 2
+bf 0 Oracle of Mul Daya
+lib 0 Forest; Island; Swamp
+do
+land lib:Forest
+land lib:Island
+cannot Swamp
+=== Oracle of Mul Daya 2: not at upkeep
+players 2
+bf 0 Oracle of Mul Daya
+lib 0 Forest; Island; Swamp
+do
+until 3.Upkeep
+cannot Forest
+cannot Island
+=== Bonders' Enclave 1: once activated the creature may go
+players 2
+bf 0 Bonders' Enclave; Wastes*3; Craw Wurm
+bf 1 Swamp*3
+hand 1 Murder
+do
+act Bonders' Enclave#0
+pass
+cast Murder > Craw Wurm
+resolve
+count 0 Craw Wurm 0
+settle
+size hand 0 1
+=== Bonders' Enclave 2: without the creature it is not activated
+players 2
+bf 0 Bonders' Enclave; Wastes*3; Hill Giant
+do
+refuse act Bonders' Enclave#0
+=== Birgi, God of Storytelling 2: twice, but only once it attacked
+players 2
+bf 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty; Goldspan Dragon; Varragoth, Bloodsky Sire; Swamp*4
+do
+refuse act Varragoth, Bloodsky Sire
+=== Birgi, God of Storytelling 7: permission to play opens both faces, permission to cast not the land
+players 2
+bf 0 Mountain*8
+hand 0 Jeska's Will
+lib 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty; Forest*4
+do
+cast Jeska's Will
+mode 1
+settle
+cast Harnfel, Horn of Bounty
+settle
+count 0 Harnfel, Horn of Bounty 1
+=== Birgi, God of Storytelling 14, 16, 17: played under the usual rules, the discard stays
+players 2
+bf 0 Mountain*6
+hand 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty; Forest; Mountain
+lib 0 Grizzly Bears; Swamp; Island*3
+do
+cast Harnfel, Horn of Bounty
+settle
+act Harnfel, Horn of Bounty
+cards Forest
+settle
+size exile 2
+cannot Grizzly Bears
+refuse land gy:Forest
+land exile:Swamp
+until 2.Main1
+zone exile Grizzly Bears
+=== Birgi, God of Storytelling 12: either face may be named, only that name counts
+players 2
+at 6 1 Main1
+bf 0 Pithing Needle
+bf 1 Mountain*5
+hand 1 Birgi, God of Storytelling // Harnfel, Horn of Bounty
+bf 0 Plains; Island
+hand 0 Meddling Mage
+do
+until 7.Main1
+cast Meddling Mage
+settle
+name Harnfel, Horn of Bounty
+settle
+until 8.Main1
+cast Birgi, God of Storytelling
+stack 1
+settle
+count 1 Birgi, God of Storytelling 1
+=== Massacre Wurm 1: creatures that come later are spared
+players 2
+at 7 0 Main1
+bf 0 Swamp*6
+bf 1 Hill Giant; Plains*2
+hand 0 Massacre Wurm
+hand 1 Raise the Alarm
+do
+cast Massacre Wurm
+settle
+pt Hill Giant 1/1
+pass
+cast Raise the Alarm
+settle
+count 1 Soldier 2
+pt Soldier 1/1
+=== Massacre Wurm 2: those its own ability kills count
+players 2
+bf 0 Swamp*6
+bf 1 Grizzly Bears; Llanowar Elves; Hill Giant
+hand 0 Massacre Wurm
+do
+cast Massacre Wurm
+settle
+life 1 16
+=== Massacre Wurm 3: creatures that die with it count
+players 2
+bf 0 Massacre Wurm; Plains*4
+bf 1 Grizzly Bears; Llanowar Elves
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Massacre Wurm 0
+life 1 16
+=== Massacre Wurm 4: at 0 life its controller loses first
+players 2
+life 0 2
+life 1 2
+bf 0 Massacre Wurm; Grizzly Bears
+bf 1 Llanowar Elves; Hill Giant
+at 6 1 Main1
+do
+until Att
+attack Hill Giant>0; Llanowar Elves>0
+until Blk
+block Grizzly Bears>Llanowar Elves
+until Dmg
+left 0
+life 1 2
+=== Relic of Legends 1: a legendary creature that just came pays
+players 2
+bf 0 Relic of Legends; Birgi, God of Storytelling // Harnfel, Horn of Bounty !s
+do
+act Relic of Legends#1
+tapped Birgi, God of Storytelling
