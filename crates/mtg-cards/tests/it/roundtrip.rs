@@ -525,6 +525,7 @@ fn granted() -> impl Strategy<Value = Ability> {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: gain(),
         }),
@@ -1376,6 +1377,7 @@ fn ability() -> impl Strategy<Value = Ability> {
                 limit,
                 by: mtg_cards::ability::Activators::Controller,
                 from,
+                uncopiable: false,
                 targets,
                 effects
             }

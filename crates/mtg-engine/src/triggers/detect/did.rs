@@ -641,6 +641,14 @@ fn activated(
         } else {
             Vec::new()
         };
+        // "Whenever you activate an exhaust ability" counts one that is a mana ability too.
+        found.extend(
+            rules
+                .as_deref()
+                .map_or_default(Action::activation_kinds)
+                .into_iter()
+                .map(|kind| did(kind, Some(player), Some(source))),
+        );
         found.extend(untapped);
         return found;
     }
@@ -654,10 +662,13 @@ fn activated(
     let sacrificing = on_stack
         .and_then(|id| post.object(id))
         .is_some_and(crate::r6104_activation_facts::r6104_paid_by_sacrifice);
+    let adding = ability_reader::keyword_adding(pre, address);
     let eternalize = matches!(
-        ability_reader::keyword_adding(pre, address),
+        adding,
         Some(mtg_cards::keyword::Keyword::Eternalize(_) | mtg_cards::keyword::Keyword::Embalm(_))
     );
+    let outlast = matches!(adding, Some(mtg_cards::keyword::Keyword::Outlast(_)));
+    let exhaust = kinds.contains(&Action::ActivatedExhaust);
     // The mana the activation spent, which the ability on the stack keeps (CR 601.2h, 602.2b).
     let spent: Vec<mtg_cards::spend::SpentFrom> = on_stack
         .and_then(|id| post.object(id))
@@ -666,6 +677,8 @@ fn activated(
         .into_iter()
         .chain(kinds)
         .chain(eternalize.then_some(Action::ActivatedEternalizeOrEmbalm))
+        .chain(outlast.then_some(Action::ActivatedOutlast))
+        .chain(exhaust.then_some(Action::ActivatedExhaustNotMana))
         .chain(sacrificing.then_some(Action::R6104ActivatedSacrificing))
         .chain(loyalty.then_some(Action::ActivatedLoyalty))
         .map(|action| Happened::Did {

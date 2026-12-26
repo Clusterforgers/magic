@@ -52,6 +52,27 @@ describe('withOwedBlocks', () => {
         [GUARD, FOX],
       ],
     ],
+    [
+      'a named attacker is owed beside another',
+      {
+        required: [GUARD],
+        blockers: [{ object: GUARD, can_block: [WOLF, FOX, OX], extra: 1, named: [FOX] }],
+      },
+      [[GUARD, WOLF]],
+      [
+        [GUARD, WOLF],
+        [GUARD, FOX],
+      ],
+    ],
+    [
+      'the named attacker is blocked already',
+      {
+        required: [GUARD],
+        blockers: [{ object: GUARD, can_block: [WOLF, FOX, OX], extra: 1, named: [FOX] }],
+      },
+      [[GUARD, FOX]],
+      [[GUARD, FOX]],
+    ],
   ] as [string, Partial<BlockOptions>, [number, number][], [number, number][]][])(
     '%s',
     (_, over, chosen, expected) => {

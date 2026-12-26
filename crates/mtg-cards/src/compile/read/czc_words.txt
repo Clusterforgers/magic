@@ -2270,3 +2270,21 @@ step [{"Tap":{"what":"$t:target"}},"$s.."]
   tap target untapped <q single> . if you do , <s steps>
 step {"AddMana":{"mana":{"Fixed":["Colorless"]},"times":"$n"}}
   add an amount of {c} equal to <n amt>
+ability {"Static":{"affected":{"Each":[{"Type":"$t"},{"OwnedBy":"You"},{"AnyOf":[{"In":"Stack"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Command"}]}]},"mods":[{"AddKeyword":"$k"}]}}
+  <t kind> cards you own that aren't on the battlefield have <k kind>
+step {"DelayedTrigger":{"when":{"Did":{"action":"ActivatedExhaustNotMana","who":"You"}},"this_turn":true,"effects":[{"CopyAbility":{"what":"Dealer","new_targets":true}}]}}
+  when you next activate an exhaust ability that isn't a mana ability this turn , copy it . you may choose new targets for the copy
+ability {"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"AnyColor","abilities":["This"],"given":true}}}}
+  you may spend mana as though it were mana of any color to activate those abilities
+ability {"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsEnters":[{"Choose":{"from":{"Each":[{"Not":{"Type":"Land"}}]},"count":{"min":0,"max":1},"as":"chosen"}},{"Remember":{"what":{"Bound":"chosen"},"slot":"chosen"}}]}}}
+  as ~ enters , you may choose a nonland permanent
+ability {"Rule":{"rule":{"Cant":{"who":"EachPlayer","action":{"ActivateKind":{"kind":"Every","sources":[{"Is":{"Remembered":{"on":"This","slot":"chosen"}}}]}}}}}}
+  activated abilities of the chosen permanent can't be activated
+ability {"Static":{"affected":"This","mods":[{"GainAbilitiesOf":{"Remembered":{"on":"This","slot":"chosen"}}}]}}
+  ~ has all activated abilities of the chosen permanent except for loyalty abilities
+ability {"Replacement":{"when":{"Enters":{"what":["This"]}},"by":{"AsEnters":[{"FlipCoin":{"win":[{"BecomeCopy":{"what":"This","of":"This","except":[{"SetPT":{"power":5,"toughness":2}},{"AddKeyword":"Haste"}],"duration":"Forever"}}],"lose":[{"BecomeCopy":{"what":"This","of":"This","except":[{"SetPT":{"power":2,"toughness":5}},{"AddKeyword":"Defender"}],"duration":"Forever"}}],"heads":true}}]}}}
+  as ~ enters , flip a coin . if the coin comes up heads , ~ enters as a 5/2 creature with haste . if it comes up tails , ~ enters as a 2/5 creature with defender
+ability {"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Mill":{"who":"Opponents","count":"X","as":"milled"}},{"Move":{"what":{"Each":[{"Is":{"Bound":"milled"}},{"Type":"Creature"},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}]},"to":{"R6502BattlefieldAs":{"becomes":[{"SetPT":{"power":2,"toughness":2}},{"AddType":"Artifact"},{"AddSubtype":"Cyberman"}],"under":"You","face_down":true}}}}]}}
+  when ~ enters , each opponent mills x cards . put all creature cards milled this way onto the battlefield face down under your control . they're 2/2 cyberman artifact creatures
+cond {"Matches":{"subject":"This","selector":[{"BlockedThisTurn":"$g"}]}}
+  ~ blocked or was blocked by a <g single> this turn

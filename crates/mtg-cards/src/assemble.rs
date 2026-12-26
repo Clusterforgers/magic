@@ -380,6 +380,7 @@ pub(crate) fn bare_tap_mana(ability: &Ability) -> Option<&Produce> {
         limit: None,
         by: Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -790,6 +791,7 @@ pub fn mana_shape(ability: &Ability) -> Option<ManaShape<'_>> {
         limit,
         by: Activators::Controller,
         from: from @ (ZoneKind::Battlefield | ZoneKind::Hand | ZoneKind::Command),
+        uncopiable: _,
         targets,
         effects,
     } = ability

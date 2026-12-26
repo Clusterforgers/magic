@@ -290,6 +290,7 @@ mod tests {
                         vec![id(1), id(2)]
                     },
                     extra: 0,
+                    named: Vec::new(),
                 })
                 .collect(),
             min_blockers: min,

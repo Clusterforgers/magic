@@ -270,6 +270,7 @@ pub fn once_each_turn(ability: Ability) -> Ability {
             limit: Some(Limit::OncePerTurn),
             by: mtg_cards::ability::Activators::Controller,
             from,
+            uncopiable: false,
             targets,
             effects,
         },
@@ -352,6 +353,7 @@ pub fn delaying(when: TriggerPattern, once: bool, effects: Vec<Effect>) -> Abili
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![Effect::DelayedTrigger {
             intervening_if: None,

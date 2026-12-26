@@ -8,7 +8,7 @@ joint_assault	wrong	the second +2/+2 went to the target again, never to the crea
 shamans_trance	wrong	other players could still play cards from their graveyards	yes
 jin_gitaxias_the_great_synthesis	edge	the Saga came back under its owner's control, not yours	yes
 sheoldred_the_true_scriptures	edge	the Saga came back under its owner's control, not yours	yes
-vorinclex_the_grand_evolution	edge	the Saga came back under its owner's control, not yours	yes
+vorinclex_the_grand_evolution	edge	the Saga came back under its owner's control, not yours	fixed
 elesh_norn_the_argent_etchings	edge	the Saga came back under its owner's control, not yours	yes
 urabrask_the_great_work	edge	the Saga came back under its owner's control, not yours	yes
 clive_ifrits_dominant_ifrit_warden_of_inferno	edge	the Saga came back under its owner's control, not yours	yes
@@ -25,7 +25,7 @@ oath_of_mages	edge	"is their opponent" was any other player, a teammate too	yes
 oath_of_scholars	edge	"is their opponent" was any other player, a teammate too	yes
 pale_wayfarer	edge	you chose the color, not the controller of the target	yes
 wishmonger	edge	the player who activated it chose the color, not the controller of the target	yes
-cultivator_drone	edge	"or pay a cost that contains {C}": no word for it in `SpendOn`	no
-aquamorph_entity	edge	"or is turned face up": the engine only adds counters to a permanent turned face up	no
+cultivator_drone	edge	"or pay a cost that contains {C}": no word for it in `SpendOn`	fixed
+aquamorph_entity	edge	"or is turned face up": the engine only adds counters to a permanent turned face up	fixed
 red_herring	edge	the stored text is another card of that name (a playtest card); the rules are the printed card's	no
-hela_mistress_of_darkness_dark_tutor	wrong	the back face lacks "Vengeance" (clx9)	no
+hela_mistress_of_darkness_dark_tutor	wrong	the back face lacks "Vengeance" (clx9)	fixed

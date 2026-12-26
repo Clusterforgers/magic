@@ -333,6 +333,19 @@ fn rider(only: &[SpendOn]) -> Option<&'static str> {
             SpendOn::Spell(spell),
             SpendOn::Special(SpecialAction::TurnFaceUp),
         ] if *spell == face_down => Some("cast face-down spells or to turn creatures face up"),
+        [
+            SpendOn::Spell(spell),
+            SpendOn::Special(SpecialAction::TurnUpMorphOrManifest),
+        ] if *spell
+            == SpendFilter {
+                types: vec![CardType::Creature],
+                ..face_down.clone()
+            } =>
+        {
+            Some(
+                "cast a face-down creature spell, pay a mana cost to turn a manifested creature face up, or pay a morph cost",
+            )
+        }
         _ => None,
     }
 }

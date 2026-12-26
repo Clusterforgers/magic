@@ -49,6 +49,7 @@ impl Writer<'_> {
             who,
             by: Ref::You,
             extra_turn,
+            while_resolving: None,
         } = effect
         else {
             return None;

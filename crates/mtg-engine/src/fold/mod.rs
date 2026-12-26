@@ -596,7 +596,14 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             by,
             extra_turn,
             combat,
-        } => crate::player_control::gain(state, *player, *by, *extra_turn, *combat),
+            while_resolving,
+        } => crate::player_control::gain(
+            state,
+            (*player, *by),
+            *extra_turn,
+            *combat,
+            *while_resolving,
+        ),
         Event::ExtraTurnSkipped { player } => {
             if state.extra_turns.pop().map(|turn| turn.player) != Some(*player) {
                 return Err(invalid(format!("{player:?} has no extra turn to skip")));

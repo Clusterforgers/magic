@@ -18,7 +18,19 @@
                       {
                         "Compare": {
                           "left": {
-                            "Count": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }]
+                            "Count": [
+                              { "Is": { "Bound": "milled" } },
+                              {
+                                "AnyOf": [
+                                  { "In": "Battlefield" },
+                                  { "In": "Hand" },
+                                  { "In": "Library" },
+                                  { "In": "Graveyard" },
+                                  { "In": "Exile" },
+                                  { "In": "Stack" }
+                                ]
+                              }
+                            ]
                           },
                           "op": "Ge",
                           "right": 2
@@ -36,7 +48,19 @@
                             {
                               "Compare": {
                                 "left": {
-                                  "Count": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }]
+                                  "Count": [
+                                    { "Is": { "Bound": "milled" } },
+                                    {
+                                      "AnyOf": [
+                                        { "In": "Battlefield" },
+                                        { "In": "Hand" },
+                                        { "In": "Library" },
+                                        { "In": "Graveyard" },
+                                        { "In": "Exile" },
+                                        { "In": "Stack" }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "op": "Ge",
                                 "right": 2
@@ -67,7 +91,19 @@
                       {
                         "Compare": {
                           "left": {
-                            "Count": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }]
+                            "Count": [
+                              { "Is": { "Bound": "milled" } },
+                              {
+                                "AnyOf": [
+                                  { "In": "Battlefield" },
+                                  { "In": "Hand" },
+                                  { "In": "Library" },
+                                  { "In": "Graveyard" },
+                                  { "In": "Exile" },
+                                  { "In": "Stack" }
+                                ]
+                              }
+                            ]
                           },
                           "op": "Ge",
                           "right": 2
@@ -85,7 +121,19 @@
                             {
                               "Compare": {
                                 "left": {
-                                  "Count": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }]
+                                  "Count": [
+                                    { "Is": { "Bound": "milled" } },
+                                    {
+                                      "AnyOf": [
+                                        { "In": "Battlefield" },
+                                        { "In": "Hand" },
+                                        { "In": "Library" },
+                                        { "In": "Graveyard" },
+                                        { "In": "Exile" },
+                                        { "In": "Stack" }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "op": "Ge",
                                 "right": 2
@@ -116,7 +164,19 @@
                       {
                         "Compare": {
                           "left": {
-                            "Count": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }]
+                            "Count": [
+                              { "Is": { "Bound": "milled" } },
+                              {
+                                "AnyOf": [
+                                  { "In": "Battlefield" },
+                                  { "In": "Hand" },
+                                  { "In": "Library" },
+                                  { "In": "Graveyard" },
+                                  { "In": "Exile" },
+                                  { "In": "Stack" }
+                                ]
+                              }
+                            ]
                           },
                           "op": "Ge",
                           "right": 2
@@ -134,7 +194,19 @@
                             {
                               "Compare": {
                                 "left": {
-                                  "Count": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }]
+                                  "Count": [
+                                    { "Is": { "Bound": "milled" } },
+                                    {
+                                      "AnyOf": [
+                                        { "In": "Battlefield" },
+                                        { "In": "Hand" },
+                                        { "In": "Library" },
+                                        { "In": "Graveyard" },
+                                        { "In": "Exile" },
+                                        { "In": "Stack" }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 "op": "Ge",
                                 "right": 2

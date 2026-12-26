@@ -92,9 +92,7 @@ impl BlockOptions {
                 if have >= count {
                     break;
                 }
-                if option.can_block.contains(&attacker)
-                    && !blocks.iter().any(|(blocker, _)| *blocker == option.object)
-                {
+                if option.can_block.contains(&attacker) && self.has_room(option, attacker, blocks) {
                     blocks.push((option.object, attacker));
                 }
             }

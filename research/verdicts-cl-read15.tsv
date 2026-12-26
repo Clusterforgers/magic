@@ -15,7 +15,7 @@ number	slug	verdict	fault	fixed
 2159	gloom_ripper	right		
 2160	indulge_excess	right		
 2161	eye_of_the_storm	edge	the copies are cast in a fixed order	fixed
-2162	haldan_avid_arcanist	edge	cards an opponent exiled with the same permanent count as "cards you exiled"	open (clread15a)
+2162	haldan_avid_arcanist	edge	cards an opponent exiled with the same permanent count as "cards you exiled"	fixed
 2163	manabond	right		
 2164	trailblazers_torch	edge	"creature it blocks" reads the equipped creature after the Equipment moved	fixed
 2166	collectors_cage	right		
@@ -40,7 +40,7 @@ number	slug	verdict	fault	fixed
 2200	tenacious_underdog	right		
 2201	liege_of_the_tangle	wrong	engine: one land that loses its counter ends the effect for all (also dread_wight)	fixed
 2202	myriad_construct	edge	no tokens when the creature was not sacrificed by this trigger	fixed
-2204	rhinos_rampage	edge	the fight is written as two damages	open (clread15b)
+2204	rhinos_rampage	edge	the fight is written as two damages	fixed
 2205	insidious_dreams	right		
 2207	krenkos_buzzcrusher	right		
 2208	web_of_inertia	right		

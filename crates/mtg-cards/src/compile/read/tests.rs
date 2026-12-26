@@ -1258,6 +1258,7 @@ mod t20c_writers;
 // g8a
 mod g8a_writers;
 // r6b
+mod cle6_wordings;
 mod r6b;
 // r7b
 mod r7b;

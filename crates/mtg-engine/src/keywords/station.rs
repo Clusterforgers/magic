@@ -33,6 +33,7 @@ impl KeywordRules for Station {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![Effect::PutCounters {
                 on: Ref::This,

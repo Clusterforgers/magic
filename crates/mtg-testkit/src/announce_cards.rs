@@ -164,6 +164,7 @@ pub fn split_pinger(name: &str) -> Arc<CardDefinition> {
                 limit: None,
                 by: mtg_cards::ability::Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: vec![divided(2)],
                 effects: vec![share_damage()],
             }),

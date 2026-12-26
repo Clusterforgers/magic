@@ -1560,11 +1560,48 @@ impl<'a> Scope<'a> {
         let mut held = Vec::new();
         for source in self.objects(on)? {
             let objects = crate::memory::recall(self.state, source, slot);
+            let objects_none = objects.is_empty();
             held.extend(objects.into_iter().map(Target::Object));
             let players = crate::memory::recall_players(self.state, source, slot);
+            if objects_none && players.is_empty() {
+                held.extend(self.cle6_to_remember(source, slot));
+            }
             held.extend(players.into_iter().map(Target::Player));
         }
         Ok(held)
+    }
+
+    /// The player an ability of `source` still on the stack will have it remember in `slot`, the target chosen for it:
+    /// "that player" of a leaves trigger names them already (CR 607.2, rulings of Laquatus's Champion).
+    fn cle6_to_remember(&self, source: ObjectRef, slot: &str) -> Vec<Target> {
+        let waits = |id: &ObjectId| {
+            let object = self.state.object(*id)?;
+            let sheet = object.ability()?;
+            // The ability that is resolving has yet to say what it remembers.
+            if sheet.source() != source
+                || self.state.resolving().is_some_and(|now| now.object == *id)
+            {
+                return None;
+            }
+            let index = sheet
+                .rules
+                .effects()
+                .iter()
+                .find_map(|effect| match effect {
+                    mtg_cards::effect::Effect::Remember {
+                        what: Ref::Target(index),
+                        slot: kept,
+                        per: None,
+                    } if kept == slot => Some(usize::from(*index)),
+                    _ => None,
+                })?;
+            object.choices().targets.get(index)?.first().copied()
+        };
+        let mut waiting = self.state.stack().iter().rev().filter_map(waits);
+        waiting
+            .find(|target| matches!(target, Target::Player(player) if self.state.is_alive(*player)))
+            .into_iter()
+            .collect()
     }
 
     /// The cards the delve of the source's spell exiled that are still those objects in exile (CR 702.66, 607.2a).

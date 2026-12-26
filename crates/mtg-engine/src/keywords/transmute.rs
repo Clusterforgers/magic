@@ -34,6 +34,7 @@ impl KeywordRules for Transmute {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Hand,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![
                 Effect::Search {

@@ -32,6 +32,7 @@ impl KeywordRules for Craft {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: vec![Effect::Move {
                 what: Ref::Arrived {

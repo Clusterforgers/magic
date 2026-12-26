@@ -10,7 +10,7 @@
         { "Keyword": { "Outlast": "{2}{W}" } },
         {
           "Triggered": {
-            "when": { "Did": { "action": "Activated", "who": "You", "what": ["This"] } },
+            "when": { "Did": { "action": "ActivatedOutlast", "who": "You", "what": ["This"] } },
             "effects": [
               {
                 "CreateToken": {

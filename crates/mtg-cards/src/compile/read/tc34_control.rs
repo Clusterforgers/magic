@@ -77,6 +77,7 @@ pub(super) fn tc34_control_player(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         who,
         by: Ref::You,
         extra_turn: gain,
+        while_resolving: None,
     }])
 }
 

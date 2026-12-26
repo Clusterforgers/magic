@@ -53,8 +53,8 @@ pub use asked::{
 };
 pub use counted::amounts_ahead;
 pub(crate) use inline::{
-    Inline, R114Replaced, mp3_run_triggered, r114_run_bound, r304_run_then_count,
-    r370_run_instead_bound, run_inline, w5d_run_instead,
+    Inline, R114Replaced, mp3_run_triggered, r114_run_bound, r304_run_then_count, run_inline,
+    w5d_run_instead,
 };
 pub use left::LeftToTable;
 pub(crate) use left::{given_up, trigger_given_up};
@@ -849,6 +849,7 @@ mod tests {
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
                     from: ZoneKind::Battlefield,
+                    uncopiable: false,
                     targets: Vec::new(),
                     effects: vec![gain(1), gain(2), gain(4)],
                 }),

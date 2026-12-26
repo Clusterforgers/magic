@@ -52,6 +52,7 @@ pub fn forecast_lines(ability: &Ability, written: fn(&Ability) -> Vec<String>) -
         limit: Some(Limit::OncePerTurn),
         by: Activators::Controller,
         from: ZoneKind::Hand,
+        uncopiable: false,
         targets,
         effects,
     } = ability
@@ -80,6 +81,7 @@ pub fn forecast_lines(ability: &Ability, written: fn(&Ability) -> Vec<String>) -
         limit: None,
         by: Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets: targets.clone(),
         effects: effects.clone(),
     };

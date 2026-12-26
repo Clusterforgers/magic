@@ -31,6 +31,7 @@ fn pilot() -> Arc<CardDefinition> {
                 limit: None,
                 by: Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: vec![one_target(Targetable::AtRandom(Box::new(
                     Targetable::Opponent,
                 )))],

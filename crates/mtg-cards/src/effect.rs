@@ -1742,6 +1742,10 @@ pub enum Effect {
         /// Whether that player takes an extra turn after that turn (Emrakul, the Promised End).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         extra_turn: bool,
+        /// The spell or ability while whose resolution the control lasts, in place of the player's next turn ("You
+        /// control that player until ~ finishes resolving"); nothing happens when it names none.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        while_resolving: Option<Ref>,
     },
     /// The controller of the effect controls the players during each one's next combat phase (CR 722, 506.1): "You
     /// control target opponent during their next combat phase."

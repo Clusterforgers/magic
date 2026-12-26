@@ -484,6 +484,7 @@ const RUNS: &[&str] = &[
     "Effect.ControlPlayer",
     "Effect.R6701ControlCombat",
     "Effect.ControlPlayer.By",
+    "Effect.ControlPlayer.WhileResolving",
     "Effect.RestartGame",
     "Effect.RingTempts",
     "Effect.Venture",
@@ -535,6 +536,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.ChooseWord",
     "ReplaceBy.OpponentChooses",
     "ReplaceBy.BecomesChoice",
+    "ReplaceBy.BecomesChoice.TurnedUp",
     "ReplaceBy.Mill",
     "ReplaceBy.UnderChosenOpponent",
     "ReplaceBy.AddAmount",
@@ -935,6 +937,7 @@ const RUNS: &[&str] = &[
     "Target.Together",
     "Target.TotalManaValue",
     "Target.TotalPower",
+    "Target.SharedCreatureType",
     "Target.Another",
     "Target.ChosenBy",
     "Target.R112OpponentChooses",
@@ -1144,6 +1147,7 @@ const RUNS: &[&str] = &[
     "Amount.DamageToFromSources",
     "Amount.DamageDealers",
     "Rule.SpendManaAs.AbilitiesOnly",
+    "Rule.SpendManaAs.Given",
     "Amount.Drafted",
     "Amount.CommanderColors",
     "Amount.Remembered",
@@ -1704,6 +1708,7 @@ mod tests {
     #[case::r6008_most_damage_by_one_source("Amount.MostDamageBySource", true)]
     #[case::r6008_damage_to_from_players("Amount.DamageToFromPlayers", true)]
     #[case::r6008_spend_on_abilities_only("Rule.SpendManaAs.AbilitiesOnly", true)]
+    #[case::cle6_spend_on_given_abilities("Rule.SpendManaAs.Given", true)]
     #[case::r4708_more_cards_to_surveil("ReplaceBy.MayAddAmount", true)]
     #[case::replacing_mills("ReplaceWhen.Mill", true)]
     #[case::replacing_draws("ReplaceWhen.Draw", true)]

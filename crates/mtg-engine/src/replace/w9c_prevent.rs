@@ -9,9 +9,7 @@ use mtg_cards::effect::Effect;
 use mtg_cards::refs::{Pred, Selector};
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
 
-use super::w5d_instead::Ran;
-use super::{Candidate, Item, Origin, Pass, Slot, Unit, slots_of};
-use crate::decision::Decision;
+use super::{Candidate, Item, Origin, Pass, Slot, slots_of};
 use crate::events::Event;
 use mtg_core::ids::ObjectId;
 
@@ -118,35 +116,20 @@ impl Pass<'_> {
         }
     }
 
-    /// Prevents all of the damage at `at` and runs the effects in its place, reading it as `Instead` does (its
-    /// recipient, its amount and its source). Their events carry the effects already applied, this one included. When
-    /// the effects ask a question, its player answers first; when they are declined or cannot run, the damage is
-    /// prevented and nothing else happens.
+    /// Prevents all of the damage at `at`; the effects follow once the batch is through (`follow_prevention`), reading
+    /// it as `Instead` does (its recipient, its amount and its source).
     pub(super) fn w9c_prevent_and(
         &mut self,
         at: usize,
         candidate: &Candidate,
         effects: &[Effect],
-        unit: &Unit,
-        applied: &[Origin],
-    ) -> Option<Decision> {
-        let events = match self.w5d_run(at, candidate, effects, unit) {
-            Ran::Events(events) => events,
-            Ran::Ask(decision) => return Some(decision),
-            Ran::Kept => Vec::new(),
-        };
-        let events = self.w9c_fresh_tokens(events);
-        self.prevent(at, candidate, &ReplaceBy::Prevent, applied.to_vec());
-        let slots: Vec<Slot> = slots_of(events)
-            .into_iter()
-            .map(|mut slot| {
-                slot.applied = applied.to_vec();
-                slot
-            })
-            .collect();
-        let at = at.min(self.slots.len());
-        self.slots.splice(at..at, slots);
-        None
+        applied: Vec<Origin>,
+    ) {
+        if let Item::One(Event::DamageDealt { amount, .. }) = &self.slots[at].item {
+            let amount = *amount;
+            self.note_prevented(at, candidate, effects, amount, &applied);
+        }
+        self.prevent(at, candidate, &ReplaceBy::Prevent, applied);
     }
 
     /// Prevents all but `kept` of the damage at `at`; damage of `kept` or less is left as it is.

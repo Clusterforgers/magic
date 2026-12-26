@@ -110,9 +110,10 @@ impl BlockOptions {
             {
                 continue;
             }
-            let free = able
-                .iter()
-                .find(|blocker| !blocks.iter().any(|(held, _)| held == *blocker));
+            let free = able.iter().find(|blocker| {
+                let option = self.blockers.iter().find(|held| held.object == **blocker);
+                option.is_none_or(|option| self.has_room(option, *attacker, blocks))
+            });
             let Some(blocker) = free else {
                 continue;
             };

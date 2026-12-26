@@ -170,6 +170,7 @@ mod tests {
                     limit: None,
                     by: mtg_cards::ability::Activators::Controller,
                     from: mtg_cards::refs::ZoneKind::Battlefield,
+                    uncopiable: false,
                     targets: Vec::new(),
                     effects: Vec::new(),
                 }),

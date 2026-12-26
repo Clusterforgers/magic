@@ -118,7 +118,11 @@ fn fixed(value: &Value) -> Vec<String> {
         "effects": [{ "May": { "effects": [
             { "Mill": { "count": "Triggering", "as": "milled" } },
             { "Choose": {
-                "from": { "Each": [{ "In": "Graveyard" }, { "Is": { "Bound": "milled" } }, { "Type": "Land" }] },
+                "from": { "Each": [
+                    { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
+                    { "Is": { "Bound": "milled" } },
+                    { "Type": "Land" }
+                ] },
                 "count": { "min": 0, "max": null },
                 "as": "lands"
             } },

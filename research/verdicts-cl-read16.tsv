@@ -125,7 +125,7 @@ number	slug	verdict	fault	fixed
 2607	hypergenesis	right		
 2610	lavabrink_floodgates	right		
 2611	mister_fantastic	right		
-2614	malik_grim_manipulator	edge	the first choice is public, not secret	no (clread16b)
+2614	malik_grim_manipulator	edge	the first choice is public, not secret	fixed
 2616	wort_the_raidmother	right		
 2617	lodestone_bauble	wrong	nobody drew: the owner was looked up after the cards had moved	fixed
 2618	hostile_investigator	right		

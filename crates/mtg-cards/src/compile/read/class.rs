@@ -51,6 +51,7 @@ fn level_up(level: u32, cost: Cost) -> Ability {
         limit: None,
         by: crate::ability::Activators::Controller,
         from: ZoneKind::Battlefield,
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![Effect::BecomeLevel { level }],
     }

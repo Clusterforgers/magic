@@ -901,6 +901,8 @@ pub enum TargetSet {
     DifferentColorSets,
     /// They all have one toughness ("with equal toughness").
     SameToughness,
+    /// They have one creature type in common, which the chooser names with them ("of the creature type of your choice").
+    SharedCreatureType,
     /// Their mana values add up to at most this ("with total mana value 3 or less").
     TotalManaValueAtMost(Amount),
     /// Their powers add up to at most this ("with total power 10 or less").

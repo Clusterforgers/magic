@@ -60,6 +60,7 @@ fn pump_rig() -> Arc<CardDefinition> {
                 limit: None,
                 by: Activators::Controller,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![gain_life(1)],
             }),

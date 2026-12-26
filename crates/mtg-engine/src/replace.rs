@@ -131,13 +131,7 @@ pub fn process(
         return r4708_reveal::r4708_reveals(state, proposed, events, journal);
     }
     let original = proposed.clone();
-    let left: BTreeMap<EffectId, u32> = shields
-        .iter()
-        .filter_map(|effect| match &effect.rule {
-            Rule::PreventDamage(shield) => shield.left.map(|left| (effect.id, left)),
-            _ => None,
-        })
-        .collect();
+    let left = amounts_left(&shields);
     // A token the batch creates is read as it would exist on the battlefield (CR 614.12, `r109_tokens_enter`); the
     // step runs again with the view holding the tokens a replacement adds to the batch.
     let mut more_tokens: Vec<Event> = Vec::new();
@@ -171,6 +165,7 @@ pub fn process(
                 .map(|cause| (cause.player, state.resolving().is_some())),
             r109_tokens,
             r114_settled: Vec::new(),
+            prevented: Vec::new(),
         };
         step.prime();
         match step.run()? {
@@ -506,6 +501,17 @@ fn leaves_stack_exiled(state: &GameState, item: &Item) -> bool {
                         || (spell.cast_from_graveyard() && keywords::aftermath::has(state, object)))
             })
     })
+}
+
+/// How much each prevention shield with an amount still prevents.
+fn amounts_left(shields: &[RuleEffect]) -> BTreeMap<EffectId, u32> {
+    shields
+        .iter()
+        .filter_map(|effect| match &effect.rule {
+            Rule::PreventDamage(shield) => shield.left.map(|left| (effect.id, left)),
+            _ => None,
+        })
+        .collect()
 }
 
 /// The shields in play: prevention and regeneration shields that still last, in the order they began.
@@ -1184,6 +1190,8 @@ struct Pass<'a> {
     /// The events the passes over the draws inside a replacement's steps made, which this pass leaves as they are
     /// (`r114_inner_draws`).
     r114_settled: Vec<Event>,
+    /// The damage prevented so far whose steps are still to come (`follow_prevention`).
+    prevented: Vec<after_prevention::Prevented>,
 }
 
 impl Pass<'_> {
@@ -2756,7 +2764,16 @@ impl Pass<'_> {
         // Each effect applies to an event once, so the work is bounded by the effects times the events (a token for each
         // of thousands of tokens is thousands of events).
         let mut steps = 0_usize;
-        while at < self.slots.len() {
+        loop {
+            if at >= self.slots.len() {
+                if self.prevented.is_empty() {
+                    break;
+                }
+                if let Some(decision) = self.follow_prevention() {
+                    return Ok(Run::Ask(decision));
+                }
+                continue;
+            }
             steps += 1;
             if steps > 10_000 + 64 * self.slots.len() {
                 return Err(Self::invalid(
@@ -5141,6 +5158,7 @@ mod changes;
 mod e15b_counter_of;
 mod e15f_word;
 mod r303_forms;
+pub(crate) use r303_forms::form_question;
 mod r303_mills;
 mod r403_counters_of;
 mod riot;
@@ -5198,6 +5216,7 @@ mod r6f_redirect;
 mod w13a_moved;
 mod w5d_instead;
 
+mod after_prevention;
 mod mp1_named_tokens;
 mod r109_tokens_enter;
 mod r110_may_prevent;

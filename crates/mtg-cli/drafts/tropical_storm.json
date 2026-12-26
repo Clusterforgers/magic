@@ -15,13 +15,37 @@
                   "effects": [
                     {
                       "DealDamage": {
-                        "to": { "Each": [{ "Type": "Creature" }, { "HasKeyword": "Flying" }] },
+                        "to": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "HasKeyword": "Flying" },
+                            { "Not": { "Color": "Blue" } }
+                          ]
+                        },
                         "amount": "X"
                       }
                     },
                     {
                       "DealDamage": {
-                        "to": { "Each": [{ "Type": "Creature" }, { "Color": "Blue" }] },
+                        "to": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "HasKeyword": "Flying" },
+                            { "Color": "Blue" }
+                          ]
+                        },
+                        "amount": { "Sum": ["X", 1] }
+                      }
+                    },
+                    {
+                      "DealDamage": {
+                        "to": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "Color": "Blue" },
+                            { "Not": { "HasKeyword": "Flying" } }
+                          ]
+                        },
                         "amount": 1
                       }
                     }

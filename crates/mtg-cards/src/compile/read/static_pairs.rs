@@ -287,6 +287,10 @@ pub fn texts(first: &Ability, second: &Ability) -> Vec<String> {
     if !paid_less.is_empty() {
         return paid_less;
     }
+    let copied = super::cle6_pairs::texts(first, second);
+    if !copied.is_empty() {
+        return copied;
+    }
     let taxes = super::g11c_taxes::g11c_pair_texts(first, second);
     if !taxes.is_empty() {
         return taxes;

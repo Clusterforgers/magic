@@ -120,6 +120,9 @@ pub enum SpendFact {
 pub enum SpecialAction {
     /// Turning a face-down permanent face up (CR 116.2b).
     TurnFaceUp,
+    /// Turning a permanent face up for its morph or megamorph cost, or a manifested creature for its mana cost: no disguise
+    /// cost and no cloaked creature ("pay a mana cost to turn a manifested creature face up, or pay a morph cost").
+    TurnUpMorphOrManifest,
     /// Unlocking a door of a Room (CR 709.5).
     Unlock,
     /// Foretelling a card from a hand (CR 702.143a).

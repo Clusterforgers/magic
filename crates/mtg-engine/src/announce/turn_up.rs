@@ -47,20 +47,7 @@ pub(super) fn next(
     // "Morph {X}{X}{R}": X is announced first (CR 601.2b by way of 702.37e), and the cost takes X mana per `{X}`.
     if up.x > 0 && !done.x {
         done.asked = Some(Phase::X);
-        return Next::Ask(Decision {
-            player,
-            kind: DecisionKind::ChooseNumber(NumberOptions {
-                source: card,
-                min: 0,
-                max: None,
-                except: Vec::new(),
-                text: "Choose a value for X.".to_owned(),
-                can_cancel: true,
-                cost: Some(up.mana.clone()),
-                per_x: up.x,
-                secret: false,
-            }),
-        });
+        return Next::Ask(x_question(player, card, &up));
     }
     let mut settled = 0;
     for part in &up.parts {
@@ -126,15 +113,41 @@ pub(super) fn next(
         let text = "You may choose another creature to copy.";
         return optional_pick(state, (player, card), choices, done, (options, text));
     }
+    // "As this creature is turned face up, it becomes your choice of 5/1 or 1/5" (CR 708.8).
+    if let Some(forms) = turned_up_forms(state, card).filter(|forms| forms.len() > 1) {
+        let Some(picked) = done.way_picked.filter(|_| done.form_asked) else {
+            done.form_asked = true;
+            done.asked = Some(Phase::Alternative);
+            return Next::Ask(crate::replace::form_question(player, card, &forms, true));
+        };
+        choices.modes = vec![picked];
+    }
     let paid = choices.clone();
-    let spend = crate::spend::Spend::special(mtg_cards::spend::SpecialAction::TurnFaceUp)
-        .r111_by(state, player);
+    let spend = crate::mp6_turn_up::special(state, card, &up).r111_by(state, player);
     let mana = up.mana.with(ManaSymbol::Generic(
         up.x.saturating_mul(choices.x.unwrap_or(0)),
     ));
     suspend::pay_for(state, player, card, (mana, spend), || {
         events(state, player, card, &paid)
     })
+}
+
+/// The value of X for the cost `up` of turning `card` face up.
+fn x_question(player: PlayerId, card: ObjectId, up: &TurnUp) -> Decision {
+    Decision {
+        player,
+        kind: DecisionKind::ChooseNumber(NumberOptions {
+            source: card,
+            min: 0,
+            max: None,
+            except: Vec::new(),
+            text: "Choose a value for X.".to_owned(),
+            can_cancel: true,
+            cost: Some(up.mana.clone()),
+            per_x: up.x,
+            secret: false,
+        }),
+    }
 }
 
 /// Settles which cost turns `card` face up, or returns the question that does or the end of the attempt.
@@ -258,10 +271,53 @@ pub(crate) fn events(
             to: host,
         });
     }
+    if let Some(forms) = turned_up_forms(state, card) {
+        let form = forms.get(choices.modes.first().copied().unwrap_or(0))?;
+        events.push(turned_up_form(state, card, form)?);
+    }
     if let Some(&copied) = picks.next().and_then(|picked| picked.first()) {
         events.push(r115_turned_up_copy(state, player, card, copied)?);
     }
     Some(events)
+}
+
+/// The forms the face-up card of `card` becomes one of as it is turned face up (`ReplaceBy::BecomesChoice` of a
+/// `ReplaceWhen::TurnedFaceUp`), if it has any.
+pub(crate) fn turned_up_forms(state: &GameState, card: ObjectId) -> Option<Vec<Vec<Modification>>> {
+    let object = state.object(card)?;
+    crate::ability_reader::printed_rules(&object.def).find_map(|rules| match &**rules {
+        Ability::Replacement {
+            when: ReplaceWhen::TurnedFaceUp { what },
+            by: ReplaceBy::BecomesChoice(forms),
+            ..
+        } if *what == Selector::this() => Some(forms.clone()),
+        _ => None,
+    })
+}
+
+/// `card` with the changes of `form` as its copiable values (CR 707.2), until it is turned face down.
+pub(crate) fn turned_up_form(
+    state: &GameState,
+    card: ObjectId,
+    form: &[Modification],
+) -> Option<Event> {
+    let object = state.object(card)?;
+    let mut values = (*object.def).clone();
+    form.iter()
+        .all(|change| values.except(change))
+        .then_some(())?;
+    Some(Event::BecameCopy(BecameCopy {
+        object: card,
+        of: object.reference(),
+        definition: Arc::new(values),
+        until_end_of_turn: false,
+        until_next_turn_of: None,
+        attached_by: None,
+        r6104_while_tapped: None,
+        r707_static: None,
+        r115_until_face_down: true,
+        r513_until_end_step: false,
+    }))
 }
 
 /// The creatures `card` may become a copy of as it is turned face up, with the exceptions of that copy: what its face-up

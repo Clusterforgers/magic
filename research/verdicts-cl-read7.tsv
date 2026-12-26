@@ -57,7 +57,7 @@
 660	liliana_heretical_healer_liliana_defiant_necromancer	right		
 661	avatar_roku_firebender	right		
 662	purphoros_bronze_blooded	right		
-663	remand	edge	the replacement stays when the counter fails	no case left: a spell that is not countered then can not be countered later either
+663	remand	edge	the replacement stays when the counter fails	fixed
 664	seance_board	right		
 665	celes_rune_knight	right		
 666	yorion_sky_nomad	right		
@@ -70,7 +70,7 @@
 673	skemfar_shadowsage	right		
 674	serpent_of_yawning_depths	right		Verified
 675	summon_good_king_mog_xii	right		
-676	sunken_palace	wrong	the mana can not be tied to an activated ability	left
+676	sunken_palace	wrong	the mana can not be tied to an activated ability	fixed
 677	olorins_searing_light	edge	players exile one after another	fixed
 678	ugins_mastery	edge	the condition is read as the ability resolves instead of as it triggers	fixed
 679	kiora_bests_the_sea_god	right		

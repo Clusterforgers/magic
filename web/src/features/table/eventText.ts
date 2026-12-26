@@ -383,6 +383,7 @@ function durationWords(
     R513UntilNextEndStep: ' until the next end step',
     Clread23UntilEndOfNextTurn: ' until the end of the next turn',
     UntilEndOfYourNextTurn: " until the end of their controller's next turn",
+    Clread23UntilEndOfNextTurn: ' until the end of the next turn',
     DuringItsControllersNextTurn: " during its controller's next turn",
     UntilItsControllersNextCombatEnds: " during its controller's next combat phase",
     UntilEndOfCombatOnYourNextTurn: " until end of combat on their controller's next turn",
@@ -1595,7 +1596,10 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
     return quiet(`${n.seat(event.ExtraTurnSkipped.player)} skips an extra turn`)
   }
   if ('PlayerControlGained' in event) {
-    const { player, by, extra_turn } = event.PlayerControlGained
+    const { player, by, extra_turn, while_resolving } = event.PlayerControlGained
+    if (while_resolving !== undefined) {
+      return line(`${n.seat(by)} controls ${n.seat(player)} while ${n.card(while_resolving)} resolves`)
+    }
     const after = extra_turn === true ? ', then takes an extra turn' : ''
     return line(`${n.seat(by)} will control ${n.seat(player)} during their next turn${after}`)
   }

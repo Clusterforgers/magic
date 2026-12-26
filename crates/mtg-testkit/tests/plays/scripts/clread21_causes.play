@@ -267,8 +267,6 @@ act Withering Wisps
 settle
 y
 settle
-y
-settle
 life 0 20
 damaged Grizzly Bears 0
 damaged Ripjaw Raptor 3

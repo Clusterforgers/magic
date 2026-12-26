@@ -2,6 +2,7 @@
 
 use mtg_cards::definition::Layout;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::spend::SpecialAction;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::characteristics::controller_of;
@@ -12,7 +13,7 @@ use crate::face_down::{TurnUp, turn_ups};
 use crate::keywords::keywords_of;
 use crate::mana::{ManaOption, ManaPool, can_afford};
 use crate::mana_takes::for_card;
-use crate::object::GameObject;
+use crate::object::{FaceDown, GameObject};
 use crate::spend::Spend;
 use crate::state::GameState;
 
@@ -56,6 +57,16 @@ pub(crate) fn is_double_faced(object: &GameObject) -> bool {
     )
 }
 
+/// What the payment of `up` for the permanent `id` is to restricted mana.
+pub(crate) fn special(state: &GameState, id: ObjectId, up: &TurnUp) -> Spend {
+    let cloaked = state.object(id).and_then(GameObject::face_down) == Some(FaceDown::Cloak);
+    Spend::special(if up.disguise || (cloaked && !up.morph) {
+        SpecialAction::TurnFaceUp
+    } else {
+        SpecialAction::TurnUpMorphOrManifest
+    })
+}
+
 /// Whether `player` can pay `up` for the permanent `id` they control with this mana.
 pub(crate) fn can_pay(
     state: &GameState,
@@ -74,7 +85,7 @@ pub(crate) fn can_pay(
             pool,
             &for_card(state, sources, id),
             life,
-            &Spend::special(mtg_cards::spend::SpecialAction::TurnFaceUp).r111_by(state, player),
+            &special(state, id, up).r111_by(state, player),
         )
 }
 

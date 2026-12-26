@@ -495,7 +495,7 @@ pub(crate) fn activation(
             );
         };
         // Mana spent as though of any color or type pays the total (`announce/total.rs`).
-        let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(object.id()));
+        let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
         let chosen_only = spend_as == SpendAs::Normal
             && cost.0.contains(&mtg_cards::cost::CostItem::ChosenColorOnly);
         let mana = match spend_as {

@@ -16,6 +16,29 @@ use crate::copies::{BecameCopy, copiable_values};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
 
+/// The question which of `forms` the permanent `source` becomes, which a player may back out of when `can_cancel`.
+pub(crate) fn form_question(
+    player: PlayerId,
+    source: ObjectId,
+    forms: &[Vec<Modification>],
+    can_cancel: bool,
+) -> Decision {
+    let labels: Vec<String> = forms
+        .iter()
+        .enumerate()
+        .map(|(at, form)| form_text(form).unwrap_or_else(|| format!("form {}", at + 1)))
+        .collect();
+    Decision {
+        player,
+        kind: DecisionKind::ChooseOption(OptionOptions {
+            can_cancel,
+            source,
+            text: format!("Choose what this becomes: {}.", labels.join(", or ")),
+            options: labels.into_iter().map(ChoiceOption::Label).collect(),
+        }),
+    }
+}
+
 impl Pass<'_> {
     /// Asks `controller` which of `forms` the card `object` becomes as it enters (never asked for one form), then has
     /// it enter as a copy of its own copiable values with the form's changes; the index of this choice among the rules of
@@ -34,22 +57,7 @@ impl Pass<'_> {
             1 => 0,
             _ => match self.answer() {
                 None => {
-                    let labels: Vec<String> = forms
-                        .iter()
-                        .enumerate()
-                        .map(|(at, form)| {
-                            form_text(form).unwrap_or_else(|| format!("form {}", at + 1))
-                        })
-                        .collect();
-                    return Ok(Asked::Ask(Decision {
-                        player: controller,
-                        kind: DecisionKind::ChooseOption(OptionOptions {
-                            can_cancel: false,
-                            source,
-                            text: format!("Choose what this becomes: {}.", labels.join(", or ")),
-                            options: labels.into_iter().map(ChoiceOption::Label).collect(),
-                        }),
-                    }));
+                    return Ok(Asked::Ask(form_question(controller, source, forms, false)));
                 }
                 Some((who, Choice::Option(index)))
                     if *who == controller && *index < forms.len() =>

@@ -396,7 +396,7 @@ fn milled_kept(ability: &Ability, written: fn(&Ability) -> Vec<String>) -> Vec<S
     let kept = json!({"Move": {
         "what": {"Each": [
             {"Is": {"Bound": "milled"}},
-            {"In": "Graveyard"},
+            {"AnyOf": [{"In": "Graveyard"}, {"In": "Exile"}]},
             {"Type": "Creature"},
             {"HasAbility": "NonManaActivated"},
         ]},

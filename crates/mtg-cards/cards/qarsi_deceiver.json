@@ -16,7 +16,7 @@
                   "mana": { "Fixed": ["Colorless"] },
                   "only": [
                     { "Spell": { "types": ["Creature"], "facts": ["FaceDown"] } },
-                    { "Special": "TurnFaceUp" }
+                    { "Special": "TurnUpMorphOrManifest" }
                   ]
                 }
               }

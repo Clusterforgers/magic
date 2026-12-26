@@ -117,7 +117,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         _ => None,
     };
     let source = match ctx.what {
-        What::Ability(address) => Some(address.object),
+        What::Ability(address) => Some(*address),
         _ => None,
     };
     let mana = match crate::rules::ep24_spend_as(ctx.state, ctx.player, spell, source) {

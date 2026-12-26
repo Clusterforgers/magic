@@ -1172,7 +1172,12 @@ impl<'a> Pairer<'a> {
             if written.is_empty() {
                 continue;
             }
-            if let Some(slot) = self.find_text(&[ClauseKind::Static], &written, None) {
+            // Two activated abilities that differ in the counter their cost removes are one activated ability.
+            let kind = match abilities[at] {
+                Ability::Activated { .. } => ClauseKind::Activated,
+                _ => ClauseKind::Static,
+            };
+            if let Some(slot) = self.find_text(&[kind], &written, None) {
                 self.settle(at - 1, slot, ClauseState::Reads { ability: at - 1 });
                 self.taken[at] = true;
                 self.slot_of[at] = Some(slot);

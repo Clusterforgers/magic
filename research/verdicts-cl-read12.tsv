@@ -27,7 +27,7 @@ number	slug	verdict	fault	fixed
 1460	tax_collector	right		
 1461	dispelling_exhale	right		
 1462	strago_and_relm	right		
-1464	master_of_the_wild_hunt	wrong	the target creature deals no damage back to the Wolves	backlog clread12a
+1464	master_of_the_wild_hunt	wrong	the target creature deals no damage back to the Wolves	fixed
 1465	torment_of_scarabs	right		
 1466	phoenix_fleet_airship	right		
 1467	katsumasa_the_animator	right		

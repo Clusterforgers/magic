@@ -102,7 +102,7 @@ impl BlockOptions {
             .into_iter()
             .map(|option| {
                 option
-                    .can_block
+                    .owed()
                     .iter()
                     .map(|attacker| (option.object, *attacker))
                     .collect()

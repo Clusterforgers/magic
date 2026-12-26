@@ -70,6 +70,7 @@ mod choices;
 mod class;
 mod cle2_keep_if;
 mod cle3_toward;
+mod cle6_pairs;
 mod cle_died;
 mod cle_wholes;
 mod clread11_fights;
@@ -965,6 +966,8 @@ fn read_static_pair(text: &str, x_free: bool, own: &Own) -> Option<Vec<Ability>>
     } else if let Some(found) = r406_actions::r406_pair_read(text) {
         found
     } else if let Some(found) = dk27_pairs::dk27_any_number_less(text) {
+        found
+    } else if let Some(found) = cle6_pairs::read(text) {
         found
     } else if let Some(found) = ce29_arrest::ce29_arrest(text, x_free, own) {
         found

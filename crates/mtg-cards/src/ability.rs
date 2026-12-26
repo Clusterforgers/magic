@@ -364,6 +364,9 @@ pub enum Ability {
         /// The zone it can be activated from.
         #[serde(default, skip_serializing_if = "ZoneKind::is_battlefield")]
         from: ZoneKind,
+        /// "This ability can't be copied" (CR 707.10): an effect that would copy it on the stack makes no copy.
+        #[serde(default, skip_serializing_if = "is_false")]
+        uncopiable: bool,
         /// The targets, chosen as it is activated.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         targets: Vec<TargetSpec>,
@@ -708,6 +711,7 @@ mod tests {
             limit: None,
             by: Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: vec![],
             effects: vec![add(&[ManaType::Colorless, ManaType::Colorless])],
         };

@@ -37,7 +37,7 @@ number	slug	verdict	fault	fixed
 954	green_suns_twilight	wrong	with X 5 or more each card is asked for alone	fixed
 955	joined_researchers_secret_rendezvous	right		
 956	chocobo_kick	right		
-957	hauntwoods_shrieker	wrong	a manifested noncreature card may be turned face up	left, proven
+957	hauntwoods_shrieker	wrong	a manifested noncreature card may be turned face up	fixed
 958	blessed_sanctuary	right		
 959	kagha_shadow_archdruid	right		
 960	golden_argosy	right		

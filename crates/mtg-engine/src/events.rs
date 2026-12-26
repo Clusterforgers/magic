@@ -237,6 +237,10 @@ pub enum Event {
         /// The control lasts the player's next combat phase rather than their next turn.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         combat: bool,
+        /// The control lasts while this spell or ability resolves rather than a turn.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        while_resolving: Option<ObjectId>,
     },
     /// The game restarted (CR 727): every card goes back to its owner's library (a commander to the command zone), tokens
     /// and other objects cease to exist, the players start over and the opening runs again with `by` as the starting

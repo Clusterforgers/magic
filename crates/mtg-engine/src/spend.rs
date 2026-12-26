@@ -275,7 +275,12 @@ impl Spend {
                     SpendKind::Other | SpendKind::Special(_) | SpendKind::CumulativeUpkeep
                 ),
                 SpendOn::CumulativeUpkeep => self.kind == SpendKind::CumulativeUpkeep,
-                SpendOn::Special(action) => self.kind == SpendKind::Special(*action),
+                SpendOn::Special(action) => {
+                    self.kind == SpendKind::Special(*action)
+                        // A morph cost or a manifested creature's mana cost turns a permanent face up as well.
+                        || *action == SpecialAction::TurnFaceUp
+                            && self.kind == SpendKind::Special(SpecialAction::TurnUpMorphOrManifest)
+                }
                 SpendOn::R114LastExiled { card } => {
                     self.kind == SpendKind::Spell
                         && card.is_some()

@@ -442,7 +442,7 @@ Draw a card.",
     ),
     // oko_lorwyn_liege_oko_shadowmoor_scion
     (
-        r#"{"Loyalty":{"cost":{"Minus":1},"effects":[{"Mill":{"count":3,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"In":"Graveyard"},{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"},{"Type":"Battle"}]}]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}}]}}"#,
+        r#"{"Loyalty":{"cost":{"Minus":1},"effects":[{"Mill":{"count":3,"as":"milled"}},{"Choose":{"from":{"Each":[{"Is":{"Bound":"milled"}},{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]},{"AnyOf":[{"Type":"Artifact"},{"Type":"Creature"},{"Type":"Enchantment"},{"Type":"Land"},{"Type":"Planeswalker"},{"Type":"Battle"}]}]},"count":{"min":0,"max":1},"as":"kept"}},{"Move":{"what":{"Bound":"kept"},"to":"Hand"}}]}}"#,
         r"−1: Mill three cards. You may put a permanent card from among them into your hand.",
     ),
     // soul_transfer

@@ -26,6 +26,7 @@ fn gadget(by: Activators, limit: Option<Limit>, cost: Vec<CostItem>) -> Arc<Card
                 limit,
                 by,
                 from: ZoneKind::Battlefield,
+                uncopiable: false,
                 targets: Vec::new(),
                 effects: vec![gain_life(1)],
             }),

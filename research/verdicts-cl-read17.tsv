@@ -121,7 +121,7 @@ number	slug	verdict	fault	fixed
 2886	seifer_balamb_rival	edge	the number of blockers is counted again on resolution	yes
 2887	aberrant_mind_sorcerer	right		
 2888	predators_rapport	right		
-2890	beluna_grandsquall_seek_thrills	edge	a spell cast as an Adventure costs {1} less (it has no Adventure on the stack)	yes
+2890	beluna_grandsquall_seek_thrills	edge	a spell cast as an Adventure costs {1} less (it has no Adventure on the stack)	fixed
 2891	galufs_final_act	right		
 2892	mirror_mad_phantasm	right		
 2893	skyclave_shade	right		

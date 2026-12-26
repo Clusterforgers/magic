@@ -15,7 +15,11 @@
               {
                 "Choose": {
                   "from": {
-                    "Each": [{ "Is": { "Bound": "milled" } }, { "In": "Graveyard" }, "XInCost"]
+                    "Each": [
+                      { "Is": { "Bound": "milled" } },
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] },
+                      "XInCost"
+                    ]
                   },
                   "count": { "min": 0, "max": 1 },
                   "as": "kept"

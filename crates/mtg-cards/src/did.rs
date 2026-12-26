@@ -106,8 +106,12 @@ pub enum Action {
     Foraged,
     /// A card became plotted (CR 702.170a): its owner exiled it face up with plot.
     Plotted,
-    /// An exhaust ability was activated (CR 702.177); `what` is its source.
+    /// An exhaust ability was activated (CR 702.177), a mana ability included; `what` is its source.
     ActivatedExhaust,
+    /// An exhaust ability that isn't a mana ability was activated; `what` is its source.
+    ActivatedExhaustNotMana,
+    /// An outlast ability was activated (CR 702.107); `what` is its source.
+    ActivatedOutlast,
     /// A boast ability was activated (CR 702.142); `what` is its source.
     ActivatedBoast,
     /// A power-up ability was activated (`Limit::PowerUp`); `what` is its source.
@@ -296,6 +300,14 @@ impl Action {
                 "activate an exhaust ability",
                 "activates an exhaust ability",
             ),
+            Action::ActivatedExhaustNotMana => (
+                "activate an exhaust ability that isn't a mana ability",
+                "activates an exhaust ability that isn't a mana ability",
+            ),
+            Action::ActivatedOutlast => (
+                "activate an outlast ability",
+                "activates an outlast ability",
+            ),
             Action::ActivatedBoast => ("activate a boast ability", "activates a boast ability"),
             Action::ActivatedPowerUp => (
                 "activate a power-up ability",
@@ -381,6 +393,8 @@ impl Action {
                 | Action::ActivatedWithoutTap
                 | Action::ActivatedLoyalty
                 | Action::ActivatedExhaust
+                | Action::ActivatedExhaustNotMana
+                | Action::ActivatedOutlast
                 | Action::ActivatedBoast
                 | Action::ActivatedPowerUp
                 | Action::ActivatedEternalizeOrEmbalm

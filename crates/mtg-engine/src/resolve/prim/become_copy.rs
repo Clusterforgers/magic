@@ -11,6 +11,7 @@ use crate::abilities::{AbilityObject, AbilityRef, AbilitySource};
 use crate::ability_reader;
 use crate::copies::{BecameCopy, copiable_values};
 use crate::events::Event;
+use crate::object::ObjectRef;
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -76,7 +77,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     // "For as long as this Equipment remains attached to it": a permanent it is no longer attached to is not changed.
     let attached_by = (*duration == Duration::WhileSourceAttached).then_some(cx.scope.source);
     let mut events = Vec::new();
-    if let Some(original) = cx.scope.objects(of)?.into_iter().next()
+    // "As ~ enters, flip a coin": the entering card is both the original and what becomes the copy, before it is there.
+    let entering = cx.scope.r614_enters;
+    let as_card = |object: ObjectRef| match entering {
+        Some((card, permanent)) if object == permanent => card,
+        _ => object,
+    };
+    if let Some(original) = (cx.scope.objects(of)?.into_iter().next()).map(as_card)
         && let Some(values) = copiable_values(state, original, cx.scope.snapshot_of(original))
     {
         let mut definition = values;
@@ -96,7 +103,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }
         }
         let definition = Arc::new(definition);
-        for permanent in cx.scope.live_objects(what)? {
+        let named = cx.scope.objects(what)?.into_iter().map(as_card);
+        let named: Vec<_> = named
+            .filter(|object| entering.is_some_and(|(card, _)| card == *object))
+            .filter_map(|card| state.object(card.id))
+            .chain(cx.scope.live_objects(what)?)
+            .collect();
+        for permanent in named {
             // "For as long as that creature remains tapped": nothing changes when it is no longer tapped.
             let tapped = *duration != Duration::WhileTapped
                 || state.object(original.id).is_some_and(|copied| {
@@ -113,7 +126,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                         .is_some_and(|source| source.counter() == by.counter)
                         && state.host_of(by.id) == Some(permanent.id())
                 });
-            if permanent.zone() == Zone::Battlefield && held {
+            let enters = entering.is_some_and(|(card, _)| card.id == permanent.id());
+            let again = enters
+                && (events.iter()).any(
+                    |event| matches!(event, Event::BecameCopy(copy) if copy.object == permanent.id()),
+                );
+            if (enters || permanent.zone() == Zone::Battlefield) && held && !again {
                 events.push(Event::BecameCopy(BecameCopy {
                     object: permanent.id(),
                     of: original,

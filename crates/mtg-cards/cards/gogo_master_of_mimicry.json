@@ -10,6 +10,7 @@
         {
           "Activated": {
             "cost": [{ "Mana": "{X}{X}" }, "Tap", { "XAtLeast": 1 }],
+            "uncopiable": true,
             "targets": [
               {
                 "what": {

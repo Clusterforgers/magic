@@ -27,7 +27,7 @@ number	slug	verdict	fault	fixed
 4699	precognition	right		
 4706	goblin_artisans	right		
 4707	foriysian_totem	right		
-4708	clarion_ultimatum	edge	a card already found is offered again for the next permanent	no: clread23e
+4708	clarion_ultimatum	edge	a card already found is offered again for the next permanent	fixed
 4709	shield_of_the_righteous	right		
 4710	the_lady_of_otaria	edge	a land you controlled but do not own is left out	yes
 4711	naya_soulbeast	right		
@@ -80,7 +80,7 @@ number	slug	verdict	fault	fixed
 4845	basalt_golem	right		
 4846	goblin_researcher	wrong	the card can no longer be played once the Researcher is gone	yes
 4847	primordial_ooze	right		
-4852	creepy_puppeteer	edge	creatures put onto the battlefield attacking count as attacked with	yes
+4852	creepy_puppeteer	edge	creatures put onto the battlefield attacking count as attacked with	fixed
 4854	shapeshifters_marrow	right		
 4858	silent_assassin	edge	the delayed trigger is lost when the turn has no later end of combat	yes
 4860	mindblaze	right		
@@ -89,7 +89,7 @@ number	slug	verdict	fault	fixed
 4867	skophos_maze_warden	right		
 4869	rumbling_ruin	right		
 4872	builders_bane	edge	an artifact a replacement sent elsewhere counts as put into a graveyard	yes
-4880	laquatuss_champion	edge	leaves before its first trigger resolved: the second one knows no player	no, clread23d
+4880	laquatuss_champion	edge	leaves before its first trigger resolved: the second one knows no player	fixed
 4881	wellspring	right		
 4883	sutured_ghoul	edge	entering from the graveyard it may exile itself	yes
 4885	emergent_haunting	right		
@@ -178,7 +178,7 @@ number	slug	verdict	fault	fixed
 5119	insubordination	edge	a creature that left deals no damage to its controller	yes
 5126	grenzos_rebuttal	right		
 5127	linessa_zephyr_mage	right		
-5135	aquamorph_entity	wrong	turned face up it asks for no form and is 0/0	no, clread23a
+5135	aquamorph_entity	wrong	turned face up it asks for no form and is 0/0	fixed
 5136	dermoplasm	right		
 5138	sengir_nosferatu	right		
 5140	petra_sphinx	right		

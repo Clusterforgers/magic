@@ -38,12 +38,13 @@ use crate::fold::invalid;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
 
 /// A spend permission in force: the player, how the mana may be spent, the spells and the abilities' sources it is for,
-/// and the rule's source, which `This` in those selectors names.
+/// whether only abilities had of other objects are meant, and the rule's source, which `This` in those selectors names.
 type SpendManaAsHeld = (
     PlayerId,
     mtg_cards::modify::SpendAs,
     Option<Selector>,
     Option<Selector>,
+    bool,
     Option<ObjectRef>,
 );
 use crate::resolve::{ResolveError, Scope};
@@ -406,6 +407,9 @@ pub enum Rule {
         /// With `spells`, the permanents whose abilities it is also for.
         #[cfg_attr(feature = "ts", ts(type = "unknown"))]
         abilities: Option<Selector>,
+        /// Only for the abilities the permanents have of other objects.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        given: bool,
     },
     /// The players play with the top card of their library revealed.
     RevealTop(Vec<PlayerId>),
@@ -1934,12 +1938,12 @@ impl RulesInForce {
                 spend_as,
                 spells,
                 abilities,
+                given,
             } => {
-                self.spend_mana_as.extend(
-                    players
-                        .iter()
-                        .map(|p| (*p, *spend_as, spells.clone(), abilities.clone(), source)),
-                );
+                self.spend_mana_as.extend(players.iter().map(|p| {
+                    let (spells, abilities) = (spells.clone(), abilities.clone());
+                    (*p, *spend_as, spells, abilities, *given, source)
+                }));
             }
             Rule::DrawLimit(players, most) => {
                 self.draw_limit.extend(players.iter().map(|p| (*p, *most)));
@@ -2630,11 +2634,13 @@ pub(crate) fn lower_rule(scope: &Scope<'_>, wanted: &GameRule) -> Result<Rule, R
             spend_as,
             spells,
             abilities,
+            given,
         } => Rule::SpendManaAs {
             players: scope.players(who)?,
             spend_as: *spend_as,
             spells: spells.clone(),
             abilities: abilities.clone(),
+            given: *given,
         },
         GameRule::DrawLimit { who, most } => Rule::DrawLimit(scope.players(who)?, *most),
         GameRule::PayLifeForMana { who, color } => {
@@ -4176,17 +4182,22 @@ pub(crate) fn r4702_spared_discard(state: &GameState, player: PlayerId, by: Play
     state.is_opponent(by, player) && state.rules().spared_discard.contains(&player)
 }
 
-/// How `player` may spend mana on the spell `spell`, or on an ability of `source` when `spell` is `None`, under the rules
+/// How `player` may spend mana on the spell `spell`, or on the ability `ability` when `spell` is `None`, under the rules
 /// in force: any type over any color over the normal rule.
 pub(crate) fn ep24_spend_as(
     state: &GameState,
     player: PlayerId,
     spell: Option<ObjectId>,
-    source: Option<ObjectId>,
+    ability: Option<crate::abilities::AbilityRef>,
 ) -> SpendAs {
+    let source = ability.map(|address| address.object);
     let mut found = SpendAs::Normal;
-    for (who, spend_as, spells, abilities, rule_source) in &state.rules().spend_mana_as {
+    for (who, spend_as, spells, abilities, given, rule_source) in &state.rules().spend_mana_as {
         if *who != player {
+            continue;
+        }
+        // "To activate those abilities": the ones it has of other objects.
+        if *given && !ability.is_some_and(|address| address.source.is_lent()) {
             continue;
         }
         // "This" in the selector is the rule's source ("to activate ~'s abilities"), else the object judged.

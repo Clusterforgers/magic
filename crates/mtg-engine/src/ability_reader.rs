@@ -110,6 +110,7 @@ pub(crate) fn tap_for_mana(produces: ManaType) -> Arc<Ability> {
         limit: None,
         by: mtg_cards::ability::Activators::Controller,
         from: ZoneKind::default(),
+        uncopiable: false,
         targets: Vec::new(),
         effects: vec![Effect::AddMana {
             who: Ref::you(),
@@ -1178,6 +1179,7 @@ mod tests {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: Vec::new(),
             effects: gain(),
         }

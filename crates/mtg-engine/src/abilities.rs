@@ -115,6 +115,16 @@ impl AbilitySource {
         }
     }
 
+    /// Whether the object has the ability, or the keyword that adds it, because an effect says it has the abilities of
+    /// another object ("~ has all activated abilities of all creatures your opponents control").
+    pub const fn is_lent(&self) -> bool {
+        matches!(
+            self,
+            AbilitySource::Granted(Grant::Borrowed { .. } | Grant::R111Lent { .. })
+                | AbilitySource::GrantedKeyword(Grant::Borrowed { .. } | Grant::R111Lent { .. })
+        )
+    }
+
     /// The player whose Ring gave the ability and the level that did, when the Ring did: the ability is the Ring's, and
     /// the Ring-bearer only has it.
     pub const fn ring(&self) -> Option<(PlayerId, u8)> {

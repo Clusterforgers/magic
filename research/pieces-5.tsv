@@ -1,0 +1,54 @@
+piece	lines	cards	best_rank	decks	before	after	names
+what follows a prevention happens once with the whole damage	clread22d	7	784	2	open	built	awe_strike shadowbane divine_deflection refraction_trap phyrexian_vindicator chant_of_vitu_ghazi inkshield
+milled this way finds the card in the graveyard or in exile	clread20g	14	2038	2	open	built	vorinclex_the_grand_evolution greensleeves rosheen_roaring_prophet grist_the_hunger_tide the_tale_of_tamiyo oko_lorwyn_liege_oko_shadowmoor_scion terra_magical_adept_esper_terra first_contact transwarp_hub tazri_stalwart_survivor temporal_anomaly rampant_frogantua the_cyber_controller beluna_grandsquall_seek_thrills
+what follows a payment is a trigger of the spell ("when you do, copy this spell")	dl1, czd2	1	1151	1	open	built	plumb_the_forbidden
+mana that pays for some of an object's abilities, or only a morph cost	clread22b	2	1941	0	open	built	drana_and_linvala qarsi_deceiver
+an ability that can't be copied	ep31a	1	3357	0	open	built	gogo_master_of_mimicry
+a target no step names	czb2	4	12687	0	open	open	oath_of_druids oath_of_ghouls oath_of_lieges oath_of_scholars
+lasting flash of creature cards wherever they are	clread6 row	1	4316	0	open	built	teferi_mage_of_zhalfir
+a spell cast by this permission ("cast this way")	czd2	1	9317	1	open	built	jaya_ballard
+the player who may play a card plays it under another player's control	clx5a	1	19380	1	open	built	word_of_command
+targets that share a creature type	clread19d, czd2	2	17513	0	open	built	aphetto_dredging selective_snare
+cards exiled with this permanent, by whom	clread15a	1	11305	0	open	solved	haldan_avid_arcanist
+an exhaust ability that is no mana ability	czd2	1	11737	0	open	built	pit_automaton
+a form chosen as a permanent enters or is turned face up, one a coin flip gives	clread23a, clread21d, czb1a, czd2	2	22592	0	open	built	aquamorph_entity molten_sentry
+an effect of a static ability goes on until end of turn after its source left	clread19b, czc1	1	16689	0	open	open	titanias_song
+one blocker takes several attackers when a rule asks for one of them	clread22c	1	18333	0	open	built	palace_guard
+two cards found by two searches of which one depends on the other	writers5 row	1	19234	0	open	open	fugitive_of_the_judoon
+a cost of a counter of either kind	writers8 row	1	20885	0	open	built	ion_storm
+a trigger on one keyword's activated ability	clread21b, czd2	1	21115	0	open	built	herald_of_anafenza
+damage that can't be prevented or dealt instead to another	clchecks3	1	21164	0	open	open	lava_burst
+a shield that prevents X of what each creature deals at one time	clread21a	1	21514	0	open	open	cover_of_winter
+mana of the color symbols of the card a cost milled	clread21c	1	22365	0	open	open	charmed_pendant
+last known blockers of a source that left	clread21e	1	22445	0	open	solved	vortex_elemental
+a duration "for as long as it remains on top of your library"	clread22a	1	23753	0	open	open	temporal_aperture
+the back face of a card played by its own rule	clx9	1	23950	0	open	open	hela_mistress_of_darkness_dark_tutor
+who put a permanent onto the battlefield	clx5	1	24040	0	open	open	natures_wrath
+a repeat that reads what its earlier passes found	clread23e	1	24839	0	open	solved	clarion_ultimatum
+an additional cost on a card cast from a zone	clread23b	1	24966	0	open	open	ogre_battlecaster
+cards played as though they were in your graveyard	clread23c	1	25916	0	open	open	shamans_trance
+the player of an ability still on the stack	clread23d	1	26366	0	open	built	laquatuss_champion
+additional damage in the same event	writers7 row	1	29560	0	open	built (draft only)	tropical_storm
+a tally of the creatures an object blocked this turn	clread24a	1	32170	0	open	solved	sea_troll
+the stored text is another card's; outside the game	writers rows	2	99999	0	open	open	red_herring planequake
+solved by an existing piece: a card that is still in the graveyard	writers7 row	1	523	3	solved	solved	necropotence
+no case left in play: a spell not countered now can't be countered later	clread7, clread11	2	4636	1	solved	solved	remand kheru_spellsnatcher
+solved by an existing piece: mana that brings an effect when it is spent	clread7 row	1	4603	0	solved	solved	sunken_palace
+solved by an existing piece: divided and returned damage, fights	clread12a, clread15b	2	8800	0	solved	solved	master_of_the_wild_hunt rhinos_rampage
+solved by an existing piece: who may turn a permanent face up	clread9 row	1	5864	0	solved	solved	hauntwoods_shrieker
+solved by an existing piece: looks at a card of a hidden zone at any time	clread10a	1	6892	0	solved	solved	xanathar_guild_kingpin
+solved by an existing piece: mana of snow sources pays any color	clread14a	1	11052	0	solved	solved	draugr_necromancer
+solved by an existing piece: a keyword the next spell has	writers5 row	1	11557	0	solved	solved	durnan_of_the_yawning_portal
+solved by an existing piece: a secret choice	clread16b	1	13353	0	solved	solved	malik_grim_manipulator
+solved by an existing piece: a new target of one kind	writers rows	2	23837	0	solved	solved	quicksilver_dragon silver_wyvern
+solved by an existing piece: a wording for this card alone	writers7 rows	2	25993	0	solved	solved	errant_minion creepy_puppeteer
+solved by an existing piece: a cost paid at any time before a step	clread20b	2	27813	0	solved	solved	glass_asp quenchable_fire
+solved by an existing piece: a spell enters with a counter	czd2	1	14781	0	solved	solved	dark_intimations
+solved by an existing piece: mana for costs with {C}	czd2	1	20431	0	solved	solved	cultivator_drone
+solved by an existing piece: no longer goaded	czc1, writers8 row	1	20788	0	solved	solved	serene_sleuth
+solved by an existing piece: a target owned by the player of the trigger	writers7 row	1	21771	0	solved	solved	time_reaper
+solved by an existing piece: a shield knows its own regeneration	clread19a	1	22336	0	solved	solved	soldevi_sentry
+solved by an existing piece: until the end of their next turn	czc1	1	23394	0	solved	solved	sphinxs_decree
+solved by an existing piece: a player loses unspent mana	writers7 row	1	23765	0	solved	solved	worldpurge
+solved by an existing piece: a condition on the cards exiled	writers7 row	1	23808	0	solved	solved	thought_prison
+solved by an existing piece: damage that stays on its target	czc1	1	27493	0	solved	solved	whippoorwill

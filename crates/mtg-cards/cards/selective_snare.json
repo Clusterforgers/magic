@@ -11,19 +11,16 @@
           "Spell": {
             "targets": [
               {
-                "what": { "Object": [{ "Type": "Creature" }] },
+                "what": {
+                  "Together": {
+                    "what": { "Object": [{ "Type": "Creature" }] },
+                    "rule": "SharedCreatureType"
+                  }
+                },
                 "bounds": { "min": "X", "max": "X" }
               }
             ],
-            "effects": [
-              { "ChooseValue": { "kind": "CreatureType", "as": "type" } },
-              {
-                "Move": {
-                  "what": { "Each": [{ "Is": { "Target": 0 } }, { "ChosenAs": "type" }] },
-                  "to": "Hand"
-                }
-              }
-            ]
+            "effects": [{ "Move": { "what": { "Target": 0 }, "to": "Hand" } }]
           }
         }
       ]

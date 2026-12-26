@@ -60,6 +60,7 @@ fn fanatic(keywords: &[Keyword]) -> Arc<CardDefinition> {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: vec![one_target(Targetable::AnyTarget)],
             effects: vec![damage(Ref::Target(0), 2)],
         }],

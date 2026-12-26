@@ -38,6 +38,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     stolen_unless_paid(ability, texts);
     source_controller(ability, texts);
     x_not_zero(ability, texts);
+    never_copied(ability, texts);
+    of_a_chosen_type(ability, texts);
     creatures_and_vehicles(ability, texts);
     lost_while_tapped(ability, texts);
     returned_face_down(ability, texts);
@@ -233,6 +235,64 @@ fn x_not_zero(ability: &Ability, texts: &mut Vec<String>) {
             // A keyword's cost ("Kicker {X}. X can't be 0.") ends with no stop of its own.
             None if matches!(ability, Ability::Keyword(_)) => format!("{text}. X can't be 0."),
             None => format!("{text} X can't be 0."),
+        })
+        .collect();
+    texts.extend(found);
+}
+
+/// "Return X target creatures of the creature type of your choice to their owner's hand.": targets that share a creature
+/// type, written from the twin whose targets share none.
+fn of_a_chosen_type(ability: &Ability, texts: &mut Vec<String>) {
+    let Some(mut json) = serde_json::to_value(ability).ok() else {
+        return;
+    };
+    let Some(what) = json.pointer_mut("/Spell/targets/0/what") else {
+        return;
+    };
+    let shared =
+        |what: &Value| what.pointer("/Together/rule") == Some(&json!("SharedCreatureType"));
+    let Some(plain) = Some(&*what).filter(|what| shared(what)) else {
+        return;
+    };
+    let Some(plain) = plain.pointer("/Together/what").cloned() else {
+        return;
+    };
+    *what = plain;
+    let Ok(twin) = serde_json::from_value::<Ability>(json) else {
+        return;
+    };
+    for text in crate::compile::written_variants(&twin) {
+        for noun in [" target creature cards", " target creatures"] {
+            if text.matches(noun).count() == 1 {
+                let said =
+                    text.replace(noun, &format!("{noun} of the creature type of your choice"));
+                // Printed in the singular too: "Return X target creatures ... to their owner's hand."
+                texts.push(said.replace(" their owners' hands", " their owner's hand"));
+                texts.push(said);
+                break;
+            }
+        }
+    }
+}
+
+/// "This ability can't be copied." and "This ability can't be copied and X can't be 0.": written from the twin that says
+/// nothing of copies.
+fn never_copied(ability: &Ability, texts: &mut Vec<String>) {
+    let Some(twin) = json_twin(ability, r#""uncopiable":true,"#, "") else {
+        return;
+    };
+    let found: Vec<String> = crate::compile::written_variants(&twin)
+        .into_iter()
+        .map(|text| {
+            let joined = text.replace(
+                " X can't be 0.",
+                " This ability can't be copied and X can't be 0.",
+            );
+            if joined == text {
+                format!("{text} This ability can't be copied.")
+            } else {
+                joined
+            }
         })
         .collect();
     texts.extend(found);

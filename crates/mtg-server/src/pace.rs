@@ -1991,11 +1991,13 @@ mod tests {
                     object: ObjectId(1),
                     can_block: vec![ObjectId(9)],
                     extra: 0,
+                    named: Vec::new(),
                 },
                 BlockerOption {
                     object: ObjectId(2),
                     can_block: vec![ObjectId(9)],
                     extra: 0,
+                    named: Vec::new(),
                 },
             ],
             must_be_blocked: Vec::new(),

@@ -24,20 +24,7 @@
           "Loyalty": {
             "cost": { "Plus": 1 },
             "effects": [
-              {
-                "Choose": {
-                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
-                  "count": { "min": 0, "max": 3 },
-                  "as": "chosen"
-                }
-              },
-              {
-                "Discard": {
-                  "count": { "Count": [{ "Is": { "Bound": "chosen" } }, { "In": "Hand" }] },
-                  "filter": [{ "Is": { "Bound": "chosen" } }],
-                  "as": "discarded"
-                }
-              },
+              { "Discard": { "count": 3, "optional": true, "as": "discarded" } },
               { "Draw": { "count": { "Bound": "discarded~moved" } } }
             ]
           }
@@ -54,26 +41,10 @@
                         "rule": {
                           "MayCast": {
                             "what": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }],
-                            "from": "Graveyard"
+                            "from": "Graveyard",
+                            "riders": ["ExiledInstead"]
                           }
                         }
-                      }
-                    },
-                    {
-                      "Replacement": {
-                        "when": {
-                          "ZoneChange": {
-                            "what": [
-                              "Spell",
-                              { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                              { "CastFrom": "Graveyard" },
-                              { "OwnedBy": "You" }
-                            ],
-                            "from": "Stack",
-                            "to": "Graveyard"
-                          }
-                        },
-                        "by": { "MoveTo": "Exile" }
                       }
                     }
                   ]

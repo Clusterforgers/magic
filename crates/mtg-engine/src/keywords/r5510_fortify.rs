@@ -24,6 +24,7 @@ impl KeywordRules for Fortify {
             limit: None,
             by: mtg_cards::ability::Activators::Controller,
             from: ZoneKind::Battlefield,
+            uncopiable: false,
             targets: vec![TargetSpec {
                 what: Targetable::Object(Selector(vec![
                     Pred::Type(CardType::Land),

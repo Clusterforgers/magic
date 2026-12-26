@@ -18,13 +18,18 @@
                   "as": "chosen"
                 }
               },
+              { "ControlPlayer": { "who": { "Target": 0 }, "while_resolving": "This" } },
               {
                 "CastFromZone": {
                   "who": { "Target": 0 },
                   "what": { "Bound": "chosen" },
                   "play": true,
+                  "as": "cast",
                   "must": true
                 }
+              },
+              {
+                "ControlPlayer": { "who": { "Target": 0 }, "while_resolving": { "Bound": "cast" } }
               }
             ]
           }

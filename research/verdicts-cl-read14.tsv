@@ -118,7 +118,7 @@ number	slug	verdict	fault	fixed
 2062	step_between_worlds	right		
 2063	avatar_destiny	right		
 2064	psychic_spiral	right		
-2065	draugr_necromancer	wrong	mana from snow sources does not pay as mana of any color	no (clread14a)
+2065	draugr_necromancer	wrong	mana from snow sources does not pay as mana of any color	fixed
 2066	new_way_forward	right		
 2067	public_enemy	right		
 2072	sinister_concierge	right		
