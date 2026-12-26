@@ -196,6 +196,8 @@ pub enum Rule {
     Openers = 84,
     /// Who may block whom is asked of the rules (protection, menace, "can't be blocked"), not read off flying alone.
     Evasion = 85,
+    /// A seat whose blocks leave it dead looks at more of them than its budget of forecasts allows.
+    LastStand = 86,
 }
 }
 

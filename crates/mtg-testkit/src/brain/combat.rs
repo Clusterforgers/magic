@@ -1044,6 +1044,7 @@ pub fn block_candidates(
     let greedy = greedy_blocks(engine, seat, options, &mut first, true);
     let mut second = budget - half;
     let plain = greedy_blocks(engine, seat, options, &mut second, false);
+    let plain = last_stand(engine, seat, options, plain);
     let mut candidates: Vec<Blocks> = vec![greedy.clone(), plain, options.legal_blocks()];
     for at in 0..greedy.len() {
         let mut fewer = greedy.clone();
@@ -1060,6 +1061,38 @@ pub fn block_candidates(
         unique.push(greedy);
     }
     unique
+}
+
+/// The forecasts a seat about to die looks at besides its budget.
+const LAST_STAND: u32 = 400;
+
+/// Whether `blocks` leave `seat` dead by the forecast.
+fn dies(engine: &Engine, seat: PlayerId, blocks: &Blocks) -> bool {
+    let seen = Seen::new(engine.state(), seat);
+    let answer = Answer::DeclareBlockers(blocks.clone());
+    engine
+        .preview_forecast(seat, &answer)
+        .is_ok_and(|forecast| {
+            let mut own = forecast.players.iter().filter(|p| p.player == seat);
+            own.any(|p| p.lethal || p.life_after <= 0)
+                || super::clash::other_death(&seen, &forecast, seat)
+        })
+}
+
+/// `blocks`, or when they leave `seat` dead blocks that do not, found with more forecasts: a wide combat uses up the
+/// budget before every attacker is met.
+fn last_stand(engine: &Engine, seat: PlayerId, options: &BlockOptions, blocks: Blocks) -> Blocks {
+    if !follows(Rule::LastStand) || !dies(engine, seat, &blocks) {
+        return blocks;
+    }
+    let mut left = LAST_STAND;
+    for gangs in [false, true] {
+        let more = greedy_blocks(engine, seat, options, &mut left, gangs);
+        if options.accepts(&more) && !dies(engine, seat, &more) {
+            return more;
+        }
+    }
+    blocks
 }
 
 /// The seat's blocks: [`greedy_blocks`] within the search's forecast budget. A search that looks ahead also blocks with
@@ -1080,7 +1113,8 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
         let (alone, single) = scored_blocks(engine, seat, options, &mut half, false);
         let mut rest = budget / 2 + half;
         let (together, pairs) = scored_blocks(engine, seat, options, &mut rest, true);
-        return if together > alone { pairs } else { single };
+        let blocks = if together > alone { pairs } else { single };
+        return last_stand(engine, seat, options, blocks);
     }
     let candidates = block_candidates(engine, seat, options, budget);
     let fallback = candidates[0].clone();

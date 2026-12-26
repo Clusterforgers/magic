@@ -252,3 +252,50 @@ fn damage_past_every_count_is_still_blocked(
     }
     panic!("no block was asked for");
 }
+
+/// Whether Normal blocks every one of `n` attackers, each of whom kills.
+fn meets_all(n: usize, knobs: Knobs) -> bool {
+    let side = |name: &str, power: i32| -> Vec<PresetPermanent> {
+        (0..n)
+            .map(|_| ready(keyworded(name, power, 3, &[])))
+            .collect()
+    };
+    let scenario = Scenario::new(2)
+        .at(6, 1, Step::DeclareAttackers)
+        .battlefield(0, side("Guard", 1))
+        .battlefield(1, side("Raider", 4))
+        .life(0, 3);
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    let attack = offered(driver.engine())
+        .attackers
+        .iter()
+        .map(|option| (option.object, AttackTarget::Player(pid(0))))
+        .collect();
+    driver.answer(Answer::DeclareAttackers(attack)).unwrap();
+    for _ in 0..10 {
+        let decision = driver.decision().unwrap().clone();
+        if matches!(decision.kind, DecisionKind::DeclareBlockers(_)) {
+            let mut bot = brain(Level::Normal, 1, pid(0), false);
+            let answer = with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())));
+            let Answer::DeclareBlockers(blocks) = answer else {
+                panic!("{answer:?}");
+            };
+            let met: std::collections::BTreeSet<_> = blocks.iter().map(|(_, sent)| *sent).collect();
+            return met.len() == n;
+        }
+        driver.answer(Driver::passive_answer(&decision)).unwrap();
+    }
+    panic!("no block was asked for");
+}
+
+#[rstest]
+fn a_wide_attack_is_met_when_every_block_is_needed(#[values(2, 5, 7)] n: usize) {
+    assert!(meets_all(n, Knobs::TUNED));
+}
+
+#[test]
+fn the_budget_alone_does_not_meet_a_wide_attack() {
+    let mut knobs = Knobs::TUNED;
+    knobs.without = 86.0;
+    assert!(!meets_all(7, knobs));
+}
