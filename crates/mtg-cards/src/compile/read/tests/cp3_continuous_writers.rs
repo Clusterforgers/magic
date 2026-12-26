@@ -33,7 +33,7 @@ const CP3_COAT_OF_ARMS: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creatu
 const CP3_COAT_OF_ARMS_TEXT: &str = "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it.";
 const CP3_DEATHS_APPROACH: &str = r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Count":[{"Type":"Creature"},{"OwnedBy":{"ControllerOf":"Attached"}},{"In":"Graveyard"}]}}},"toughness":{"Times":{"by":-1,"of":{"Count":[{"Type":"Creature"},{"OwnedBy":{"ControllerOf":"Attached"}},{"In":"Graveyard"}]}}}}}]}}"#;
 const CP3_DEATHS_APPROACH_TEXT: &str = "Enchanted creature gets -X/-X, where X is the number of creature cards in its controller's graveyard.";
-const CP3_MORAUG_FURY_OF_AKOUM: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"Tally":{"event":"Attacked","who":"You","filter":[{"Is":"Affected"}]}},"toughness":0}}]}}"#;
+const CP3_MORAUG_FURY_OF_AKOUM: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"Tally":{"event":"Attacked","who":"EachPlayer","filter":[{"Is":"Affected"}]}},"toughness":0}}]}}"#;
 const CP3_MORAUG_FURY_OF_AKOUM_TEXT: &str =
     "Each creature you control gets +1/+0 for each time it has attacked this turn.";
 const CP3_NEPHILIM_EPOCHAL: &str = r#"{"Static":{"affected":{"Each":[{"Subtype":"Nephilim"},{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"Sum":[{"Count":[{"Subtype":"Nephilim"},{"ControlledBy":"You"}]},-1]},"toughness":{"Sum":[{"Count":[{"Subtype":"Nephilim"},{"ControlledBy":"You"}]},-1]}}},{"CantBeBlockedBy":[{"Type":"Creature"},{"Compare":{"stat":"Colors","op":"Eq","to":1}}]}]}}"#;

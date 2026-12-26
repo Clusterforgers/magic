@@ -116,7 +116,11 @@ fn altered(name: &str, from: &str, to: &str) -> String {
     r#""action":"Sacrificed""#
 )]
 #[case::more_power("Veteran Motorist", r#""power":1"#, r#""power":2"#)]
-#[case::any_crew("Veteran Motorist", r#"{"Crewed":"Triggering"}"#, r#""Tapped""#)]
+#[case::any_crew(
+    "Veteran Motorist",
+    r#""what":["This"]}},"effects":[{"Continuous"#,
+    r#""what":[]}},"effects":[{"Continuous"#
+)]
 #[case::any_exploit("Skull Skaab", r#""ExploitedNontoken""#, r#""Exploited""#)]
 #[case::opponents_exploit(
     "Skull Skaab",

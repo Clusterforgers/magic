@@ -749,6 +749,15 @@ pub enum TriggerPattern {
         /// The creature that exploits.
         what: Selector,
     },
+    /// A creature matching the selector crews a Vehicle or saddles a Mount: it is tapped to pay the cost of a crew (saddle)
+    /// ability ("whenever this creature crews a Vehicle", CR 702.122b, 702.171c); `Triggering` is the Vehicle or Mount.
+    Ce6Crews {
+        /// The creature tapped for the cost.
+        what: Selector,
+        /// It saddles a Mount.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        saddle: bool,
+    },
     /// A Vehicle matching the selector becomes crewed, a crew ability of it resolved ("whenever this Vehicle becomes
     /// crewed", CR 702.122); `Triggering` is its controller.
     BecomesCrewed {

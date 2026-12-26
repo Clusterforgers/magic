@@ -11,6 +11,7 @@ pub mod binds;
 pub mod builtin;
 pub mod card;
 pub mod causes;
+pub mod ce6_rulebreaker;
 pub mod companion;
 pub mod compile;
 pub mod cores;

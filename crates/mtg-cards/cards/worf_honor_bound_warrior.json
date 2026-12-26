@@ -33,7 +33,7 @@
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": { "Stat": { "of": "This", "stat": "Power" } },
+                        "power": { "Ce6Doubling": { "Stat": { "of": "This", "stat": "Power" } } },
                         "toughness": 0
                       }
                     }

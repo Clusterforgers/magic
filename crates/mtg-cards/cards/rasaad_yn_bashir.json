@@ -25,9 +25,9 @@
                           {
                             "ModifyPT": {
                               "power": 0,
-                              "toughness": {
+                              "toughness": { "Ce6Doubling": {
                                 "Stat": { "of": { "Bound": "doubled" }, "stat": "Toughness" }
-                              }
+                              } }
                             }
                           }
                         ],

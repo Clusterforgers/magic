@@ -19,7 +19,19 @@
                       "Discard": { "count": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] } }
                     }
                   ],
-                  "paid": [{ "Draw": { "count": { "Players": "Attacked" } } }]
+                  "paid": [{ "Draw": { "count": { "Players": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": {
+                        "CountOf": {
+                          "subject": { "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }] },
+                          "selector": [],
+                          "op": "Gt",
+                          "right": 0
+                        }
+                      }
+                    }
+                  } } } }]
                 }
               }
             ]

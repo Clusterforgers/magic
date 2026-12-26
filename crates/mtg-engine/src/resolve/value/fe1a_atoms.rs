@@ -155,7 +155,22 @@ impl Scope<'_> {
             Pred::R4700TopOfGraveyard { .. } => self.r4700_top(reference, seen, pred)?,
             Pred::BandedWith(named) => self.l290_banded_with(named, reference)?,
             Pred::BlockedBy(named) => self.fe1a_blocked(named, reference, false)?,
-            Pred::BlockedThisTurnBy(named) => self.r378_blocked_this_turn_by(named, reference)?,
+            Pred::BlockedThisTurnBy(named) => {
+                self.r378_blocked_this_turn_by(named, reference, 0)?
+            }
+            Pred::Ce6BlockedThisCombatBy(named) => {
+                let from = self.state.tallies.combat_from;
+                self.r378_blocked_this_turn_by(named, reference, from)?
+            }
+            Pred::Ce6PlayedBy(by) => {
+                let land = self
+                    .ce6_land_played
+                    .filter(|(land, _)| *land == reference.id);
+                match land {
+                    Some((_, player)) => self.players(by)?.contains(&player),
+                    None => self.fe1a_was_cast(Some(by), None, reference, seen)?,
+                }
+            }
             Pred::CastBefore(named) => self.r4703_cast_before(named, reference)?,
             Pred::Blocks(named) => self.fe1a_blocked(named, reference, true)?,
             Pred::TargetedBy(named) => self.fe1a_targeted_by(named, reference)?,
@@ -226,13 +241,14 @@ impl Scope<'_> {
         &self,
         named: &Ref,
         reference: ObjectRef,
+        from: usize,
     ) -> Result<bool, ResolveError> {
         let blockers: Vec<ObjectRef> = self
             .refs(named)?
             .into_iter()
             .filter_map(crate::choose::Target::object)
             .collect();
-        Ok(self.state.tallies.records.iter().any(|record| {
+        Ok(self.state.tallies.records.iter().skip(from).any(|record| {
             record.event == mtg_cards::value::TallyEvent::Blocked
                 && record.other == Some(crate::choose::Target::Object(reference))
                 && record

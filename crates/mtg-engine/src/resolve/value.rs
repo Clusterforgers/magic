@@ -27,6 +27,8 @@ use thiserror::Error;
 use super::W7D_LEGAL;
 use super::share::{OUTSIDE_A_DIVISION, Share};
 
+mod ce6_face_down_exile;
+mod ce6_sets;
 mod clread7_shares;
 mod fe1a_atoms;
 mod r287_above;
@@ -151,6 +153,8 @@ pub struct Scope<'a> {
     pub(crate) r114_permitted: Option<PlayerId>,
     /// The spell or ability that caused the events a trigger is being matched against (`TriggerPattern::Caused`).
     pub(crate) caused: Option<crate::triggers::CausedBy>,
+    /// The land being played as it enters, with the player who plays it (`Pred::Ce6PlayedBy`).
+    pub(crate) ce6_land_played: Option<(ObjectId, PlayerId)>,
     /// The permanent whose static ability gave the running ability to its source (`Ref::Granter`).
     pub(crate) granter: Option<ObjectId>,
     /// The player whose spell or ability gave the running ability to its source for a time (`Ref::Granter` when a resolved
@@ -614,6 +618,7 @@ impl<'a> Scope<'a> {
             asker: None,
             r114_permitted: None,
             caused: None,
+            ce6_land_played: None,
             granter: None,
             granter_player: None,
             r6097_colorless: None,
@@ -1564,7 +1569,7 @@ impl<'a> Scope<'a> {
     /// The legal choices now for the target specification at `index` of the announced ones, or none without one.
     fn legal_for(&self, index: usize) -> Option<Vec<Target>> {
         let spec = self.specs.get(index)?;
-        Some(legal_from(
+        let mut legal = legal_from(
             self.state,
             &clread23_rechecked(spec),
             self.source,
@@ -1575,7 +1580,12 @@ impl<'a> Scope<'a> {
             self.choices.modes_chooser(),
             self.earlier(index),
             self.r118_by,
-        ))
+        );
+        let broken = self.ce6_set_broken(index);
+        if !broken.is_empty() {
+            legal.retain(|target| !broken.contains(target));
+        }
+        Some(legal)
     }
 
     /// The targets chosen before the specification `index` within its mode, which a filter of it reads as
@@ -1627,7 +1637,11 @@ impl<'a> Scope<'a> {
     fn remembered(&self, on: &Ref, slot: &str) -> Result<Vec<Target>, ResolveError> {
         let mut held = Vec::new();
         for source in self.objects(on)? {
-            let objects = crate::memory::recall(self.state, source, slot);
+            let objects = if slot == mtg_cards::refs::EXILED_SLOT {
+                crate::ce6_linked::exiled(self.state, source, self.ce6_origin(source).as_ref())
+            } else {
+                crate::memory::recall(self.state, source, slot)
+            };
             let objects_none = objects.is_empty();
             held.extend(objects.into_iter().map(Target::Object));
             let players = crate::memory::recall_players(self.state, source, slot);
@@ -1712,7 +1726,8 @@ impl<'a> Scope<'a> {
     fn r5511_last_exiled(&self, on: &Ref, filter: &Selector) -> Result<Vec<Target>, ResolveError> {
         let mut found = Vec::new();
         for source in self.objects(on)? {
-            let exiled = crate::memory::recall(self.state, source, mtg_cards::refs::EXILED_SLOT);
+            let exiled =
+                crate::ce6_linked::exiled(self.state, source, self.ce6_origin(source).as_ref());
             for object in exiled.into_iter().rev() {
                 let in_exile = self
                     .state
@@ -1858,6 +1873,7 @@ impl<'a> Scope<'a> {
                 .into_iter()
                 .map(Target::Player)
                 .collect(),
+            Ref::Ce6Attacking => self.ce6_attacking().map(Target::Player).collect(),
             Ref::R6601HighestRollers => self.r6601_highest_rollers(),
             Ref::AttackedThisTurn => self
                 .r5523_attacked_this_turn()
@@ -1874,6 +1890,7 @@ impl<'a> Scope<'a> {
             Ref::Bound(name) => self.bindings.get(name).cloned().unwrap_or_default(),
             Ref::Paid => self.paid(),
             Ref::Convoked => self.convoked(),
+            Ref::Ce6GotCounters(counter) => self.ce6_got_counters(counter.as_ref())?,
             Ref::Delved => self.r5511_delved(),
             Ref::R114ChosenObject => self.r114_chosen_object(),
             Ref::R6702CraftedWith => self.r6702_crafted_with(),
@@ -2123,6 +2140,21 @@ impl<'a> Scope<'a> {
                 self.state.is_opponent(self.controller, *player) && attacked.contains(player)
             })
             .collect()
+    }
+
+    /// The players the controller's creatures are attacking now, in turn order (`Ref::Ce6Attacking`).
+    fn ce6_attacking(&self) -> impl Iterator<Item = PlayerId> {
+        let state = self.state;
+        let mine = self.controller;
+        state
+            .turn_order_from(state.turn().active())
+            .into_iter()
+            .filter(move |player| {
+                state.combat().attackers().iter().any(|attacker| {
+                    attacker.target().player() == Some(*player)
+                        && controller_of(state, attacker.object()) == Some(mine)
+                })
+            })
     }
 
     /// The players with the most life among those still in the game.
@@ -2656,6 +2688,23 @@ impl<'a> Scope<'a> {
         }))
     }
 
+    /// Where the ability that reads what `source` exiled comes from, when it is known which one reads: the ability of
+    /// `source` that is resolving, and a static ability of a permanent that is no copy.
+    fn ce6_origin(&self, source: ObjectRef) -> Option<crate::ce6_linked::Origin> {
+        if source != self.source {
+            return None;
+        }
+        if let Some(run) = self.own_run() {
+            return crate::ce6_linked::of_stack(self.state, run.object);
+        }
+        let own = self.layered.is_some()
+            && self
+                .state
+                .object(source.id)
+                .is_some_and(|object| object.copy_effect().is_none());
+        own.then_some(crate::ce6_linked::Origin::Own)
+    }
+
     /// Whether the object is a card in exile that one of the permanents the reference names hid face down (hideaway) or exiled.
     fn exiled_with(&self, named: &Ref, reference: ObjectRef) -> Result<bool, ResolveError> {
         let card = self
@@ -2680,7 +2729,7 @@ impl<'a> Scope<'a> {
         };
         Ok(sources.into_iter().any(|source| {
             delved(source)
-                || crate::memory::recall(self.state, source, mtg_cards::refs::EXILED_SLOT)
+                || crate::ce6_linked::exiled(self.state, source, self.ce6_origin(source).as_ref())
                     .contains(&reference)
         }))
     }
@@ -2932,7 +2981,8 @@ impl<'a> Scope<'a> {
                 .any(|name| Self::is_chosen(seen, &Chosen::Name(name))),
             // A spell cast as an Adventure has no Adventure itself (CR 715.3b).
             Pred::HasAdventure => seen.card.is_some_and(|c| {
-                c.whole_card().layout == Layout::Adventure
+                !ce6_face_down_exile::hidden(c)
+                    && c.whole_card().layout == Layout::Adventure
                     && !(seen.zone == Zone::Stack && c.face() == Some(1))
             }),
             Pred::DamagedThisTurn => state.object_tallied(reference, None, Tally::Damaged) > 0,
@@ -3107,6 +3157,8 @@ impl<'a> Scope<'a> {
             | Pred::R4700TopOfGraveyard { .. }
             | Pred::BlockedBy(_)
             | Pred::BlockedThisTurnBy(_)
+            | Pred::Ce6BlockedThisCombatBy(_)
+            | Pred::Ce6PlayedBy(_)
             | Pred::CastBefore(_)
             | Pred::BandedWith(_)
             | Pred::Blocks(_)
@@ -3471,6 +3523,7 @@ impl<'a> Scope<'a> {
             Amount::Difference(left, right) => {
                 (self.amount_of(left, share)? - self.amount_of(right, share)?).abs()
             }
+            Amount::Ce6Doubling(inner) => self.amount_of(inner, share)?,
             Amount::CountedAsCast(inner) => match self.counted_as_cast(inner) {
                 Some(counted) => counted,
                 None => self.amount_of(inner, share)?,
@@ -3514,6 +3567,7 @@ impl<'a> Scope<'a> {
             Amount::LifeLostThisWay => self.life_lost_this_way(),
             Amount::R6702FlipStakes => self.r6702_flip_stakes(),
             Amount::DamageDealtThisWay => self.g10c_dealt_this_way(),
+            Amount::Ce6DealtThisWayTo(to) => self.ce6_dealt_this_way_to(to)?,
             Amount::Destroyed(of) => self.w2c_destroyed(of)?,
             Amount::CleDied(of) => self.cle_died(of)?,
             Amount::Exiled(of) => self.w14b_exiled(of)?,
@@ -3943,6 +3997,26 @@ impl<'a> Scope<'a> {
         Ok(found.iter().map(|(_, count)| i64::from(*count)).sum())
     }
 
+    /// The objects the steps before really put counters of the kind on, of any kind for none (`Ref::Ce6GotCounters`).
+    fn ce6_got_counters(&self, counter: Option<&CounterKind>) -> Result<Vec<Target>, ResolveError> {
+        use super::prim::r110_remove_put::{R110_PUT, r110_kinds, r110_this_way};
+        let none = Vec::new();
+        let own = self.own_run().map_or(&none, |run| &run.r110_put);
+        let kinds = match counter {
+            Some(counter) => vec![counter.clone()],
+            None => r110_kinds(own, self.bindings, R110_PUT),
+        };
+        let mut found = Vec::new();
+        for kind in kinds {
+            for (object, _) in r110_this_way(own, self.bindings, R110_PUT, &kind)? {
+                if !found.contains(&Target::Object(object)) {
+                    found.push(Target::Object(object));
+                }
+            }
+        }
+        Ok(found)
+    }
+
     /// The run of the scope's own effects: the steps run inline, else the state's resolution when it is the resolution
     /// of this scope's spell or ability.
     fn own_run(&self) -> Option<&super::Resolving> {
@@ -4147,6 +4221,7 @@ impl<'a> Scope<'a> {
         let scanned = self.zones_of(of);
         // What the selector names is read below, each once: a sacrificed creature as it was, not as the card it became.
         let mut found = self.matching_in(of, &scanned)?;
+        self.ce6_keep_hidden_apart(of, &mut found)?;
         // A selector that names its zones ("if it's still on the battlefield") measures only what is there now.
         let zoned = of.0.iter().any(|pred| match pred {
             Pred::In(_) => true,
@@ -4224,7 +4299,7 @@ impl<'a> Scope<'a> {
 
     fn stats(&self, of: &Selector, stat: StatKind) -> Result<Vec<i64>, ResolveError> {
         Ok(self
-            .measured(of)?
+            .ce6_measured_openly(of)?
             .into_iter()
             .filter_map(|object| self.seen(object).and_then(|seen| Self::stat(&seen, stat)))
             .collect())
@@ -4310,7 +4385,7 @@ impl<'a> Scope<'a> {
 
     fn card_types_among(&self, of: &Selector) -> Result<i64, ResolveError> {
         let seen: Vec<Seen<'a>> = self
-            .measured(of)?
+            .ce6_measured_openly(of)?
             .into_iter()
             .filter_map(|object| self.seen(object))
             .collect();
@@ -4475,7 +4550,7 @@ impl<'a> Scope<'a> {
         if stat == StatKind::Colors {
             // Each color once among the objects, a multicolored object adding every one of its colors.
             let mut colors = BTreeSet::new();
-            for object in self.measured(of)? {
+            for object in self.ce6_measured_openly(of)? {
                 if let Some(seen) = self.seen(object) {
                     colors.extend(seen.chars.colors.iter().map(|color| format!("{color:?}")));
                 }
@@ -4501,7 +4576,7 @@ impl<'a> Scope<'a> {
         if stat == StatKind::R6018PermanentTypes {
             // Each permanent type once among the objects, a card of several adding each of them.
             let seen: Vec<Seen<'a>> = self
-                .measured(of)?
+                .ce6_measured_openly(of)?
                 .into_iter()
                 .filter_map(|object| self.seen(object))
                 .collect();
@@ -4521,7 +4596,7 @@ impl<'a> Scope<'a> {
         if stat == StatKind::Subtypes {
             // Each subtype once among the objects, an object of several subtypes adding each of them.
             let mut subtypes = BTreeSet::new();
-            for object in self.measured(of)? {
+            for object in self.ce6_measured_openly(of)? {
                 if let Some(seen) = self.seen(object) {
                     let printed: &[mtg_core::card::Subtype] = seen.printed_subtypes();
                     subtypes.extend(
@@ -4541,7 +4616,7 @@ impl<'a> Scope<'a> {
         }
         if stat == StatKind::Name {
             let mut names = BTreeSet::new();
-            for object in self.measured(of)? {
+            for object in self.ce6_measured_openly(of)? {
                 // A face-down card has no name.
                 if let Some(name) = self.seen(object).as_ref().and_then(Self::card_name) {
                     names.insert(name);
@@ -4552,7 +4627,7 @@ impl<'a> Scope<'a> {
         let values: BTreeSet<i64> = if stat == StatKind::BasicLandTypes {
             // Domain counts each basic land type once, a land of several types adding each of them.
             let mut types = BTreeSet::new();
-            for object in self.measured(of)? {
+            for object in self.ce6_measured_openly(of)? {
                 if let Some(seen) = self.seen(object) {
                     types.extend(
                         Self::w7a_basic_land_types(&seen).filter_map(|i| i64::try_from(i).ok()),
@@ -4630,6 +4705,19 @@ impl<'a> Scope<'a> {
                 .as_ref()
                 .map_or(0, |resolving| resolving.g10c_dealt),
         )
+    }
+
+    /// The damage the resolving spell or ability has dealt to what `to` names so far; zero outside a resolution.
+    fn ce6_dealt_this_way_to(&self, to: &Ref) -> Result<i64, ResolveError> {
+        let named = self.refs(to)?;
+        Ok(self.state.resolving.as_ref().map_or(0, |resolving| {
+            resolving
+                .ce6_dealt
+                .iter()
+                .filter(|(hit, _)| named.contains(hit))
+                .map(|(_, amount)| i64::from(*amount))
+                .sum()
+        }))
     }
 
     /// The stakes of the latest flip of the resolution: 1, doubled for each flip before it.

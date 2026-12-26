@@ -378,6 +378,12 @@ pub(super) enum Happened {
         nth: u32,
         creatures: u32,
     },
+    /// A creature was tapped to pay the cost of a crew (saddle) ability of `of` (CR 702.122b, 702.171c).
+    Ce6Crews {
+        creature: ObjectId,
+        of: ObjectId,
+        saddle: bool,
+    },
     /// A Mount became saddled, the `nth` time of the turn.
     Saddled {
         object: ObjectId,
@@ -2436,6 +2442,19 @@ fn matching_player_action(
                 .selects(what, mentor)
                 .ok()?
                 .then(|| counted(state, vec![Target::Object(mentored)], 1))
+        }
+        (
+            TriggerPattern::Ce6Crews { what, saddle },
+            Happened::Ce6Crews {
+                creature,
+                of,
+                saddle: saddled,
+            },
+        ) => {
+            let of = state.object(*of).map(GameObject::reference)?;
+            let creature = state.object(*creature).map(GameObject::reference)?;
+            (saddle == saddled && scope.selects(what, creature).ok()?)
+                .then(|| counted(state, vec![Target::Object(of)], 1))
         }
         (TriggerPattern::W11cCrime { who }, Happened::W11cCrime { player }) => {
             by(who, player).then(|| counted(state, vec![Target::Player(*player)], 0))

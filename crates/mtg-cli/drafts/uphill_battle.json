@@ -10,7 +10,7 @@
         {
           "Replacement": {
             "when": {
-              "Enters": { "what": [{ "Type": "Creature" }, { "WasCast": { "by": "Opponents" } }] }
+              "Enters": { "what": [{ "Type": "Creature" }, { "Ce6PlayedBy": "Opponents" }] }
             },
             "by": "Tapped"
           }

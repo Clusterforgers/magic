@@ -1,5 +1,5 @@
 //! r37-5 trigger events and their writers: "Whenever you pay life", "Whenever ~ crews a Vehicle, that Vehicle ..." (the
-//! Vehicle becoming crewed, if ~ crewed it, is the triggering object), "Whenever a creature you control exploits a nontoken
+//! Vehicle whose crew cost ~ is tapped for is the triggering object), "Whenever a creature you control exploits a nontoken
 //! creature", "Whenever an opponent gains control of a permanent from you" and "Whenever a creature you control
 //! explores a land card" (or a nonland card).
 
@@ -9,7 +9,6 @@ use crate::ability::Ability;
 use crate::did::Action;
 use crate::refs::{Pred, Ref, Selector, TargetSpec, Targetable, ZoneKind};
 use crate::trigger::TriggerPattern;
-use crate::value::Condition;
 use mtg_core::card::Subtype;
 
 /// The Vehicle a crew trigger's steps name, as a target of the twin they are read and written with.
@@ -97,16 +96,11 @@ fn vehicles() -> Selector {
     Selector(vec![Pred::Subtype(Subtype("Vehicle".to_owned()))])
 }
 
-/// A Vehicle becomes crewed.
-fn crewed_vehicle() -> TriggerPattern {
-    TriggerPattern::BecomesCrewed { what: vehicles() }
-}
-
-/// The card itself crewed the Vehicle that triggered (CR 702.122).
-fn crewed_by_this() -> Condition {
-    Condition::Matches {
-        subject: Ref::This,
-        selector: Selector(vec![Pred::Crewed(Ref::Triggering)]),
+/// The card itself crews a Vehicle (CR 702.122b).
+fn crews() -> TriggerPattern {
+    TriggerPattern::Ce6Crews {
+        what: Selector::this(),
+        saddle: false,
     }
 }
 
@@ -145,8 +139,8 @@ pub(super) fn r375_crew_read(
     };
     (targets.as_slice() == [vehicle()]).then_some(())?;
     Some(Ability::Triggered {
-        when: crewed_vehicle(),
-        intervening_if: Some(crewed_by_this()),
+        when: crews(),
+        intervening_if: None,
         limit: None,
         from: ZoneKind::Battlefield,
         targets: Vec::new(),
@@ -162,7 +156,7 @@ pub(super) fn r375_crew_wordings(
 ) {
     let Ability::Triggered {
         when,
-        intervening_if: Some(condition),
+        intervening_if: None,
         limit: None,
         from: ZoneKind::Battlefield,
         targets,
@@ -171,7 +165,7 @@ pub(super) fn r375_crew_wordings(
     else {
         return;
     };
-    if *when != crewed_vehicle() || *condition != crewed_by_this() || !targets.is_empty() {
+    if *when != crews() || !targets.is_empty() {
         return;
     }
     let text = serde_json::to_string(effects).unwrap_or_default();

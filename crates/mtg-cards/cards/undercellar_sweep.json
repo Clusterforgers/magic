@@ -18,7 +18,7 @@
             "when": {
               "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
             },
-            "if": { "Any": [{ "Initiative": "You" }, { "Initiative": "Attacked" }] },
+            "if": { "Any": [{ "Initiative": "You" }, { "Initiative": "Ce6Attacking" }] },
             "effects": [
               {
                 "CreateToken": {

@@ -18,7 +18,7 @@ mod replacement;
 mod scry;
 mod sole;
 mod targets;
-pub(crate) use targets::{object_key, set_rules, together_key};
+pub(crate) use targets::{ce6_kept_total, object_key, set_rules, together_key};
 mod triggers;
 pub(crate) mod values;
 mod yes_no;

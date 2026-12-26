@@ -795,6 +795,9 @@ impl<'a> Walker<'a> {
             self.at("of", |w| w.reference(of, Kind::Object));
             self.at("by", |w| w.reference(by, Kind::Object));
         }
+        if matches!(r, Ref::Ce6GotCounters(_)) {
+            self.uses("Ref", "Ce6GotCounters");
+        }
         if let Ref::R111LastDamagedYou(by) = r {
             self.uses("Ref", "R111LastDamagedYou");
             self.at("R111LastDamagedYou", |w| w.selector(by));
@@ -814,6 +817,7 @@ impl<'a> Walker<'a> {
             | Ref::Chosen
             | Ref::Promised
             | Ref::Attacked
+            | Ref::Ce6Attacking
             | Ref::AttackedThisTurn
             | Ref::R6601HighestRollers
             | Ref::MostLife
@@ -832,6 +836,7 @@ impl<'a> Walker<'a> {
             | Ref::Attached
             | Ref::Granter
             | Ref::Convoked
+            | Ref::Ce6GotCounters(_)
             | Ref::CleMaker
             | Ref::R111Object(_)
             | Ref::R6072Source { .. } => {
@@ -1022,6 +1027,14 @@ impl<'a> Walker<'a> {
             Pred::BlockedThisTurnBy(who) => {
                 self.uses("Pred", "BlockedThisTurnBy");
                 self.reference(who, Kind::Object);
+            }
+            Pred::Ce6BlockedThisCombatBy(who) => {
+                self.uses("Pred", "Ce6BlockedThisCombatBy");
+                self.reference(who, Kind::Object);
+            }
+            Pred::Ce6PlayedBy(who) => {
+                self.uses("Pred", "Ce6PlayedBy");
+                self.reference(who, Kind::Player);
             }
             Pred::CastBefore(who) => {
                 self.uses("Pred", "CastBefore");
@@ -1284,6 +1297,8 @@ impl<'a> Walker<'a> {
             | Pred::TopCreatureOfGraveyard
             | Pred::BlockedBy(_)
             | Pred::BlockedThisTurnBy(_)
+            | Pred::Ce6BlockedThisCombatBy(_)
+            | Pred::Ce6PlayedBy(_)
             | Pred::CastBefore(_)
             | Pred::BandedWith(_)
             | Pred::Blocks(_)
@@ -1795,6 +1810,14 @@ impl<'a> Walker<'a> {
             Amount::R117GreatestOf { of, .. } => {
                 self.uses("Amount", "R117GreatestOf");
                 self.at("of", |w| w.reference(of, Kind::Object));
+            }
+            Amount::Ce6Doubling(inner) => {
+                self.uses("Amount", "Ce6Doubling");
+                self.at("inner", |w| w.amount(inner));
+            }
+            Amount::Ce6DealtThisWayTo(to) => {
+                self.uses("Amount", "Ce6DealtThisWayTo");
+                self.at("to", |w| w.reference(to, Kind::Either));
             }
             Amount::CountedAsCast(inner) => {
                 self.uses("Amount", "CountedAsCast");
@@ -3868,6 +3891,7 @@ impl<'a> Walker<'a> {
             | TriggerPattern::BecomesRenowned { what }
             | TriggerPattern::Exploits { what }
             | TriggerPattern::BecomesCrewed { what }
+            | TriggerPattern::Ce6Crews { what, .. }
             | TriggerPattern::BecomesSaddled { what }
             | TriggerPattern::Exerted { what }
             | TriggerPattern::BecomesLevel { what, .. }
@@ -4081,6 +4105,7 @@ impl<'a> Walker<'a> {
                 | TriggerPattern::BecomesRenowned { .. }
                 | TriggerPattern::Exploits { .. }
                 | TriggerPattern::BecomesCrewed { .. }
+                | TriggerPattern::Ce6Crews { .. }
                 | TriggerPattern::BecomesSaddled { .. }
                 | TriggerPattern::Exerted { .. }
                 | TriggerPattern::BecomesLevel { .. }
@@ -4684,6 +4709,7 @@ impl Walker<'_> {
             | Ref::Chosen
             | Ref::Promised
             | Ref::Attacked
+            | Ref::Ce6Attacking
             | Ref::AttackedThisTurn
             | Ref::R6601HighestRollers
             | Ref::MostLife
@@ -4717,6 +4743,7 @@ impl Walker<'_> {
             | Ref::Granter
             | Ref::Paid
             | Ref::Convoked
+            | Ref::Ce6GotCounters(_)
             | Ref::Arrived { .. }
             | Ref::Departed(_)
             | Ref::SourceOf(_)
@@ -8132,6 +8159,7 @@ impl Walker<'_> {
             | GameRule::ControlSearches(_)
             | GameRule::ExileFound(_)
             | GameRule::NoLegendRule(_)
+            | GameRule::Ce6OthersGraveyardsAsOwn(_)
             | GameRule::NoLegendRuleFor(_)
             | GameRule::AbilitiesAsThoughHaste(_)
             | GameRule::Clread13LoyaltyAnyTimeOf(_)
@@ -8192,6 +8220,7 @@ impl Walker<'_> {
                 self.scope = saved;
             }
             GameRule::NoLegendRule(who)
+            | GameRule::Ce6OthersGraveyardsAsOwn(who)
             | GameRule::ControlSearches(who)
             | GameRule::ExileFound(who) => self.at(tag, |w| w.reference(who, Kind::Player)),
             GameRule::NoLegendRuleFor(what)

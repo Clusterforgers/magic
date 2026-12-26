@@ -813,6 +813,34 @@ fn doings(state: &GameState, event: &Event) -> Vec<Doing> {
     found
 }
 
+/// Whether a rule in force keeps something from entering the battlefield.
+pub(crate) fn ce6_bars_entering(state: &GameState) -> bool {
+    state
+        .rules()
+        .cants
+        .iter()
+        .any(|ban| matches!(ban.action, Prohibited::EnterBattlefield))
+}
+
+/// Whether a rule in force keeps the token out: it is judged as it would be on the battlefield (CR 614.12), and one that
+/// can't enter is not created.
+fn ce6_token_barred(state: &GameState, event: &Event) -> bool {
+    let Event::TokenCreated(token) = event else {
+        return false;
+    };
+    if !ce6_bars_entering(state) {
+        return false;
+    }
+    let mut after = state.clone();
+    crate::fold::apply_event(&mut after, event).is_ok()
+        && forbidden(
+            &after,
+            Doing::EnterBattlefield {
+                object: token.object,
+            },
+        )
+}
+
 /// The events a batch keeps once the prohibitions in force take out those they forbid.
 pub(crate) fn filter(state: &GameState, events: Vec<Event>) -> Vec<Event> {
     if state.rules().cants.is_empty() {
@@ -836,6 +864,10 @@ pub(crate) fn filter(state: &GameState, events: Vec<Event>) -> Vec<Event> {
             Event::CountersChanged(changed)
                 if matches!(changed.on, Target::Object(named) if stays.contains(&named.id)) =>
             {
+                false
+            }
+            Event::TokenCreated(token) if ce6_token_barred(state, event) => {
+                stays.push(token.object);
                 false
             }
             _ => {

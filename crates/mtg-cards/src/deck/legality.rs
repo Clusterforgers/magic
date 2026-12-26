@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{CardFacts, DeckZone, Legality, name_of};
 use crate::assemble::assemble;
+use crate::ce6_rulebreaker::{DeckCard, Rulebreaker, outside_identity, printed_rulebreaker};
 use crate::support::Caps;
 
 /// Cards in a Commander deck, its commanders included.
@@ -327,6 +328,28 @@ fn own_limit(facts: &CardFacts) -> OwnLimit {
         .map_or(OwnLimit::Unsaid, OwnLimit::UpTo)
 }
 
+/// The card as a Rulebreaker sentence sees it.
+fn ce6_deck_card(facts: &CardFacts) -> DeckCard {
+    let cost = facts
+        .printed
+        .faces
+        .first()
+        .and_then(|face| mtg_core::mana::ManaCost::parse_faces(&face.mana_cost).ok());
+    DeckCard {
+        words: type_words(facts),
+        every_creature_type: facts
+            .printed
+            .keywords
+            .iter()
+            .any(|word| word == "Changeling"),
+        mana_value: cost
+            .iter()
+            .flatten()
+            .fold(0, |all, half| all.saturating_add(half.mana_value())),
+        identity: facts.color_identity,
+    }
+}
+
 /// Whether a card can be a commander on its own: a legendary creature, a legendary Vehicle or
 /// Spacecraft with a power, or a card that says it can.
 fn can_command(facts: &CardFacts) -> bool {
@@ -490,7 +513,13 @@ fn commander(deck: &Deck, cards: &Cards, issues: &mut Vec<Issue>) {
     }
 
     let size = copies_in(deck, DeckZone::Main).saturating_add(seats);
-    if size != COMMANDER_SIZE {
+    let rules: Vec<Rulebreaker> = known
+        .iter()
+        .flat_map(|(_, facts)| &facts.printed.faces)
+        .filter_map(|face| printed_rulebreaker(&face.oracle_text))
+        .collect();
+    let endless = rules.iter().any(|rule| rule.no_maximum);
+    if size != COMMANDER_SIZE && !(endless && size > COMMANDER_SIZE) {
         issues.push(Issue::deck(
             IssueCode::DeckSize,
             format!("a Commander deck has exactly {COMMANDER_SIZE} cards with its commanders, this one has {size}"),
@@ -509,9 +538,22 @@ fn commander(deck: &Deck, cards: &Cards, issues: &mut Vec<Issue>) {
         let identity = known.iter().fold(ColorSet::EMPTY, |all, (_, facts)| {
             facts.color_identity.iter().fold(all, ColorSet::with)
         });
-        for (zone, id, _, facts) in cards_in(deck, cards, &[DeckZone::Main, DeckZone::Companion]) {
-            let Some(facts) = facts else { continue };
-            if !facts.color_identity.is_subset_of(identity) {
+        let main: Vec<_> = cards_in(deck, cards, &[DeckZone::Main, DeckZone::Companion])
+            .into_iter()
+            .filter_map(|(zone, id, _, facts)| Some((zone, id, facts?)))
+            .collect();
+        let held: Vec<DeckCard> = main
+            .iter()
+            .map(|(_, _, facts)| ce6_deck_card(facts))
+            .collect();
+        let outside = outside_identity(&rules, &held, identity);
+        for (at, (zone, id, facts)) in main.into_iter().enumerate() {
+            // The sentence is about the deck, and a companion is not in it.
+            let breaks = match zone {
+                DeckZone::Companion => !facts.color_identity.is_subset_of(identity),
+                _ => outside.contains(&at),
+            };
+            if breaks {
                 let outside: ColorSet = facts
                     .color_identity
                     .iter()

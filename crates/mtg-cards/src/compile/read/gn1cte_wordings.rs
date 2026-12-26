@@ -1,13 +1,12 @@
 //! gn1cte: wordings of one meaning the other writers say another way, each exact: the object of a trigger named by its
 //! creature type ("Whenever a Sliver becomes blocked, that Sliver gets +1/+1"), the second counter of a kind put on one
 //! object as "another" ("Then if ..., put another +1/+1 counter on ~"), a creature that can't be blocked by a group as
-//! that group that can't block it (CR 509.1b), life gained "equal to" an amount, "each player being attacked" for the
-//! opponents attacked (`Ref::Attacked`, as the dice reader takes it) and the mana spent on the cast as "five or more mana
-//! was spent to cast that spell".
+//! that group that can't block it (CR 509.1b), life gained "equal to" an amount and the mana spent on the cast as "five or
+//! more mana was spent to cast that spell".
 
 use crate::compile::read::ability_json::value_of;
 use crate::seek::Seek as _;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::ability::Ability;
 use crate::effect::Effect;
@@ -216,20 +215,6 @@ pub(super) fn gn1cte_wordings(ability: &Ability, texts: &mut Vec<String>) {
     }
     if json.contains("\"GainLife\"") {
         more.extend(texts.iter().filter_map(|text| gn1cte_life_equal(text)));
-    }
-    if json.contains(&json!({ "Players": "Attacked" }).to_string()) {
-        more.extend(
-            texts
-                .iter()
-                .filter(|text| !text.contains("opponent you attacked this turn"))
-                .filter(|text| text.contains("for each opponent you attacked"))
-                .map(|text| {
-                    text.swap_all(
-                        "for each opponent you attacked",
-                        "for each player being attacked",
-                    )
-                }),
-        );
     }
     super::gn1js3_named::gn1js3_add(texts, &more);
 }

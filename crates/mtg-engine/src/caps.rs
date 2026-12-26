@@ -105,6 +105,7 @@ const RUNS: &[&str] = &[
     "Trigger.BecomesRenowned",
     "Trigger.Exploits",
     "Trigger.BecomesCrewed",
+    "Trigger.Ce6Crews",
     "Trigger.BecomesSaddled",
     "Trigger.FinalChapter",
     "Trigger.BecomesLevel",
@@ -597,6 +598,7 @@ const RUNS: &[&str] = &[
     "Condition.R111AttackedLastCombat",
     "Condition.R111DamagedThisTurnBy",
     "Ref.R111LastDamagedYou",
+    "Ref.Ce6GotCounters",
     "Ref.R111BlockedController",
     "ValueKind.R111SpellDamage",
     "ValueKind.R113CreatureTypeOfNotNoted",
@@ -758,6 +760,7 @@ const RUNS: &[&str] = &[
     "Rule.MaxHandSize",
     "Rule.HandSizeChange",
     "Rule.NoLegendRule",
+    "Rule.Ce6OthersGraveyardsAsOwn",
     "Rule.NoLegendRuleFor",
     "Rule.PayToIgnore",
     "Rule.PayToIgnoreBy",
@@ -1087,6 +1090,8 @@ const RUNS: &[&str] = &[
     "Condition.CastOffSorceryTiming",
     "Condition.AsCast",
     "Amount.CountedAsCast",
+    "Amount.Ce6Doubling",
+    "Amount.Ce6DealtThisWayTo",
     "Condition.ManaSpent",
     "Rule.MayCast",
     "NewTargets.Random",
@@ -1513,6 +1518,8 @@ const RUNS: &[&str] = &[
     "Ref.R114ChosenObject",
     "Pred.BlockedBy",
     "Pred.BlockedThisTurnBy",
+    "Pred.Ce6BlockedThisCombatBy",
+    "Pred.Ce6PlayedBy",
     "Pred.CastBefore",
     "Amount.TallyTypes",
     "Pred.BandedWith",
@@ -1855,6 +1862,7 @@ mod tests {
     #[case::a_set_maximum_hand_size("Rule.MaxHandSize", true)]
     #[case::a_changed_maximum_hand_size("Rule.HandSizeChange", true)]
     #[case::no_legend_rule("Rule.NoLegendRule", true)]
+    #[case::ce6_graveyards_as_own("Rule.Ce6OthersGraveyardsAsOwn", true)]
     #[case::no_legend_rule_for_some("Rule.NoLegendRuleFor", true)]
     #[case::untapping_in_other_steps("Rule.UntapDuring", true)]
     #[case::untapping_at_most_some_permanents("Rule.UntapLimit", true)]
@@ -2147,6 +2155,7 @@ mod tests {
     #[case::amassing_triggers("Trigger.Amassed", true)]
     #[case::becoming_monstrous_triggers("Trigger.BecomesMonstrous", true)]
     #[case::becoming_crewed_triggers("Trigger.BecomesCrewed", true)]
+    #[case::crewing_triggers("Trigger.Ce6Crews", true)]
     #[case::becoming_saddled_triggers("Trigger.BecomesSaddled", true)]
     #[case::r288_final_chapter_triggers("Trigger.FinalChapter", true)]
     #[case::becoming_a_level_triggers("Trigger.BecomesLevel", true)]

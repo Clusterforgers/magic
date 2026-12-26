@@ -1,0 +1,112 @@
+=== 702.122b: the trigger of the crew resolves before the Vehicle is a creature
+players 2
+bf 0 Smuggler's Copter; Veteran Motorist
+do
+act Smuggler's Copter
+stack 2
+resolve
+stack 1
+isnt Smuggler's Copter Creature
+settle
+pt Smuggler's Copter 4/4
+=== ruling of Veteran Motorist: it may leave before its trigger resolves
+players 4
+bf 0 Smuggler's Copter; Veteran Motorist
+bf 1 Mountain
+hand 1 Shock
+do
+act Smuggler's Copter
+pass
+cast Shock > Veteran Motorist
+settle
+count 0 Veteran Motorist 0
+pt Smuggler's Copter 4/4
+=== a crew without the Pilot does not trigger it
+players 2
+bf 0 Smuggler's Copter; Veteran Motorist; Grizzly Bears
+do
+act Smuggler's Copter
+cards Grizzly Bears
+stack 1
+settle
+pt Smuggler's Copter 3/3
+=== two Pilots tapped for one crew trigger each
+players 4
+bf 0 Smuggler's Copter; Veteran Motorist; Gearshift Ace
+do
+act Smuggler's Copter
+cards Veteran Motorist; Gearshift Ace
+order 0,1
+stack 3
+settle
+pt Smuggler's Copter 4/4
+is Smuggler's Copter FirstStrike
+=== the loyalty of a planeswalker crews without a creature
+players 2
+bf 0 Heart of Kiran; Jace Beleren; Veteran Motorist
+do
+act Heart of Kiran#3
+stack 1
+settle
+pt Heart of Kiran 4/4
+=== a stolen Pilot crews for who controls it
+players 4
+bf 0 Smuggler's Copter; Mountain*3
+bf 1 Veteran Motorist; Smuggler's Copter
+hand 0 Act of Treason
+do
+cast Act of Treason > Veteran Motorist
+settle
+act Smuggler's Copter@0
+settle
+pt Smuggler's Copter@0 4/4
+isnt Smuggler's Copter@1 Creature
+=== a token copy of the Pilot triggers as the Pilot does
+players 2
+bf 0 Smuggler's Copter; Veteran Motorist; Island*4; Mountain
+hand 0 Quasiduplicate
+do
+cast Quasiduplicate > Veteran Motorist
+settle
+scry -
+settle
+act Smuggler's Copter
+cards Veteran Motorist; Veteran Motorist
+order 0,1
+stack 3
+settle
+pt Smuggler's Copter 5/5
+=== Canyon Vaulter: in the main phase, whatever the step of the resolution
+players 2
+bf 0 Smuggler's Copter; Canyon Vaulter
+do
+act Smuggler's Copter
+stack 2
+settle
+is Smuggler's Copter Flying
+=== Canyon Vaulter: not at the beginning of combat
+players 2
+bf 0 Smuggler's Copter; Canyon Vaulter
+do
+until Begin
+act Smuggler's Copter
+stack 1
+=== Canyon Vaulter saddles a Mount: it flies before it is saddled
+players 4
+bf 0 Bridled Bighorn; Canyon Vaulter
+do
+act Bridled Bighorn
+stack 2
+resolve
+is Bridled Bighorn Flying
+isnt Bridled Bighorn Saddled
+settle
+is Bridled Bighorn Saddled
+=== Luxurious Locomotive: becoming crewed waits for the ability to resolve
+players 2
+bf 0 Rambling Possum; Grizzly Bears
+do
+act Rambling Possum
+stack 1
+settle
+is Rambling Possum Saddled

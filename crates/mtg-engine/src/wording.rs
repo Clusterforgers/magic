@@ -1181,6 +1181,18 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
             format!("{} mentors a creature", subject(what)),
             what.0 == [Pred::This],
         ),
+        TriggerPattern::Ce6Crews { what, saddle } => (
+            format!(
+                "{} {}",
+                subject(what),
+                if *saddle {
+                    "saddles a Mount"
+                } else {
+                    "crews a Vehicle"
+                }
+            ),
+            what.0 == [Pred::This],
+        ),
         TriggerPattern::BecomesMonstrous { what } => (
             format!("{} becomes monstrous", subject(what)),
             what.0 == [Pred::This],

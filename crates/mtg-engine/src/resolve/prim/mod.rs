@@ -20,6 +20,7 @@ mod bind_ref;
 mod bolster;
 mod c10_vp_planechase;
 mod cast_from_zone;
+mod ce6_each_counter;
 mod change_targets;
 mod choose;
 mod choose_at_random;

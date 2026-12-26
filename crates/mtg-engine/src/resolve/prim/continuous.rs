@@ -612,6 +612,27 @@ fn chosen_word(scope: &Scope<'_>, name: &str) -> Result<TextWord, ResolveError> 
     }
 }
 
+/// What a change of power or toughness by `wanted` adds: an amount that is worked out counts as 0 below zero (CR 107.1b), as
+/// the X of "-X/-X" does, unless it doubles the power or toughness (CR 701.10b); a printed number stays as it is.
+fn ce6_change(wanted: &Amount, worked_out: i32) -> i32 {
+    match wanted {
+        Amount::Stat { .. }
+        | Amount::Total { .. }
+        | Amount::Greatest { .. }
+        | Amount::Bound(_)
+        | Amount::Half { .. } => worked_out.max(0),
+        Amount::Times { by, .. } if *by < 0 => worked_out.min(0),
+        Amount::Times { of, .. } => {
+            if ce6_change(of, worked_out) == worked_out {
+                worked_out
+            } else {
+                0
+            }
+        }
+        _ => worked_out,
+    }
+}
+
 /// What the engine applies for a modification of the card: its amounts worked out and the player it names found in
 /// `scope`. An effect of a spell or ability does this as it begins and a static ability whenever the state changes, so
 /// both run the same modification.
@@ -624,8 +645,8 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
     };
     Ok(match wanted {
         Wanted::ModifyPT { power, toughness } => Modification::ModifyPowerToughness {
-            power: amount(power)?,
-            toughness: amount(toughness)?,
+            power: ce6_change(power, amount(power)?),
+            toughness: ce6_change(toughness, amount(toughness)?),
         },
         Wanted::SetPT { power, toughness } => Modification::SetPowerToughness {
             power: amount(power)?,

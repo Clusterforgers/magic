@@ -2,17 +2,15 @@
 //! combat damage this combat", "surveil X, where X is the number of opponents being attacked", "1 life for each card type
 //! among those cards".
 
+use super::super::ce6_being_attacked::ce6_being_attacked;
 use crate::effect::Effect;
 use crate::modify::{CombatQuirk, Duration, GameRule};
 use crate::refs::{Pred, Ref, ZoneKind};
-use crate::value::{Amount, Condition};
+use crate::value::Amount;
 
-/// Whether the amount is the number of opponents being attacked: those attacked in the combat in progress (CR 506.2).
+/// Whether the amount is the number of opponents being attacked: those a creature is attacking now (CR 506.4).
 fn r307c_opponents_attacked(amount: &Amount) -> bool {
-    let Amount::Players(Ref::PlayersWhere { who, test }) = amount else {
-        return false;
-    };
-    **who == Ref::Opponents && **test == Condition::AttackedThisCombat(Ref::You)
+    *amount == ce6_being_attacked(Ref::Opponents)
 }
 
 /// The sentence of an effect this pack writes, without its period.

@@ -22,12 +22,12 @@
                         "mods": [
                           {
                             "ModifyPT": {
-                              "power": {
+                              "power": { "Ce6Doubling": {
                                 "Stat": { "of": { "Bound": "creature" }, "stat": "Power" }
-                              },
-                              "toughness": {
+                              } },
+                              "toughness": { "Ce6Doubling": {
                                 "Stat": { "of": { "Bound": "creature" }, "stat": "Toughness" }
-                              }
+                              } }
                             }
                           }
                         ],

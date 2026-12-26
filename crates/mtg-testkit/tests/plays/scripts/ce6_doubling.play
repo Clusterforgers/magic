@@ -1,0 +1,55 @@
+=== 107.1b: X read from a power below zero is 0
+players 2
+bf 0 Wall of Frost; Forest*2; Swamp*2
+hand 0 Weakness; Berserk
+do
+cast Weakness > Wall of Frost
+settle
+pt Wall of Frost -2/6
+cast Berserk > Wall of Frost
+settle
+pt Wall of Frost -2/6
+is Wall of Frost Trample
+=== 701.10b: a power below zero is doubled below zero
+players 2
+bf 0 Wall of Frost; Mountain*2; Swamp*2
+hand 0 Weakness; Unleash Fury
+do
+cast Weakness > Wall of Frost
+settle
+cast Unleash Fury > Wall of Frost
+settle
+pt Wall of Frost -4/6
+=== a power above zero grows alike by both
+players 4
+bf 0 Grizzly Bears; Mountain*2; Forest
+hand 0 Berserk; Unleash Fury
+do
+cast Berserk > Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+cast Unleash Fury > Grizzly Bears
+settle
+pt Grizzly Bears 8/2
+=== every creature doubles by its own, below zero and above
+players 4
+bf 0 Wall of Frost; Grizzly Bears; Swamp*2; Unnatural Growth
+hand 0 Weakness
+do
+cast Weakness > Wall of Frost
+settle
+until Begin
+settle
+pt Wall of Frost -4/12
+pt Grizzly Bears 4/4
+=== the doubling of a creature another player controls
+players 4
+bf 0 Mountain*2; Swamp*2
+bf 2 Wall of Frost
+hand 0 Weakness; Unleash Fury
+do
+cast Weakness > Wall of Frost
+settle
+cast Unleash Fury > Wall of Frost
+settle
+pt Wall of Frost -4/6

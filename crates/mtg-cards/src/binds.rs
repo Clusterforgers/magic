@@ -200,6 +200,7 @@ pub fn binds(pattern: &TriggerPattern) -> Vec<Binds> {
         | T::NthCounterPut { .. }
         | T::Unattached { .. }
         | T::R6401Mentors { .. }
+        | T::Ce6Crews { .. }
         | T::R111AbilityTriggered { .. } => Binds::OBJECT,
         T::Milled { per_player, .. } if !per_player => Binds::OBJECT,
         T::Milled { .. }
