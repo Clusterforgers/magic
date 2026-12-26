@@ -821,8 +821,10 @@ fn judge_plays(
         }
         let ties = spare(seen, window, play) && score >= baseline.score;
         let wins = ties || score > baseline.score + knobs.margin;
+        // Cards found are worth a little less than they cost here and are cast at the end of the turn all the same.
+        let finds = |id| seen.card(id).is_some_and(|card| threat::traits(card).finds);
         if let PriorityAction::CastSpell(id) = play
-            && wins
+            && (wins || score > baseline.score && follows(Rule::Finders) && finds(*id))
             && !attacks_only
         {
             gains.push(aside::Gain {
@@ -855,6 +857,14 @@ fn judge_plays(
         && follows(Rule::Pairs)
         && let Some((_, PriorityAction::CastSpell(id))) = &best
         && let Some(first) = first_of_set(search, engine, seen, &gains, *id)
+    {
+        return Judged::new(PriorityAction::CastSpell(first), !complete);
+    }
+    if window == Window::Main
+        && horizon == Horizon::Settle
+        && !follow_ups
+        && let Some((_, PriorityAction::CastSpell(id))) = &best
+        && let Some(first) = first_in_order(search, engine, seen, &gains, *id)
     {
         return Judged::new(PriorityAction::CastSpell(first), !complete);
     }
@@ -946,6 +956,79 @@ fn first_of_set(
     rest.iter()
         .all(|gain| options.castable.contains(&gain.id))
         .then_some(first.id)
+}
+
+/// Spells tried in both orders with the best one.
+const ORDERS: usize = 3;
+
+/// How much better a table one order of two spells has to leave than the other.
+const ORDERED: f64 = 0.5;
+
+/// The spell of `gains` that is cast before `best` though the mana pays for both: one that finds cards while a land may
+/// still be played and none is in hand, else one after which `best` leaves a better table than before it (what triggers
+/// on the other, or makes it cheaper).
+fn first_in_order(
+    search: &mut Search,
+    engine: &Engine,
+    seen: &Seen<'_>,
+    gains: &[aside::Gain],
+    best: ObjectId,
+) -> Option<ObjectId> {
+    let open = open_and_pool(seen);
+    let cost = gains.iter().find(|gain| gain.id == best)?.cost;
+    let beside = |gain: &&aside::Gain| gain.id != best && gain.cost + cost <= open;
+    let finds = |id: ObjectId| seen.card(id).is_some_and(|card| threat::traits(card).finds);
+    if follows(Rule::Finders) && !finds(best) && wants_a_land(seen) {
+        let finders = gains.iter().filter(beside).filter(|gain| finds(gain.id));
+        if let Some(first) = finders.min_by_key(|gain| (gain.cost, gain.id)) {
+            return Some(first.id);
+        }
+    }
+    if !follows(Rule::Order) {
+        return None;
+    }
+    let mut others: Vec<aside::Gain> = gains
+        .iter()
+        .filter(beside)
+        .filter(|gain| gain.permanent)
+        .copied()
+        .collect();
+    others.sort_by(|a, b| b.gain.total_cmp(&a.gain));
+    let cast = |id| Answer::Priority(PriorityAction::CastSpell(id));
+    let mut both = |first, second| {
+        let (_, mut after) = search.played(engine, cast(first), Horizon::Settle)?;
+        after.read_all();
+        let next = after.decision().filter(|next| next.player == seen.seat())?;
+        let DecisionKind::Priority(options) = &next.kind else {
+            return None;
+        };
+        if !options.castable.contains(&second) {
+            return None;
+        }
+        search
+            .outcome(&after, cast(second), Horizon::Settle)
+            .map(|outcome| outcome.score)
+    };
+    let mut first = None;
+    for other in others.iter().take(ORDERS) {
+        if let (Some(kept), Some(turned)) = (both(best, other.id), both(other.id, best))
+            && turned > kept + ORDERED
+            && first.is_none_or(|(held, _)| turned - kept > held)
+        {
+            first = Some((turned - kept, other.id));
+        }
+    }
+    first.map(|(_, id)| id)
+}
+
+/// Whether the seat may still play a land this turn and holds none.
+fn wants_a_land(seen: &Seen<'_>) -> bool {
+    let played = seen.turn().lands_played() > 0;
+    let land = |id: &ObjectId| {
+        seen.card(*id)
+            .is_some_and(|card| card.types.contains(&mtg_core::card::CardType::Land))
+    };
+    !played && !seen.own_hand().iter().any(land)
 }
 
 /// The mana the seat can still make and what floats.

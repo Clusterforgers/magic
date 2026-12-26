@@ -179,6 +179,10 @@ pub enum Rule {
     Growing = 57,
     /// A card worth less to the seat than an unseen one is cycled with mana left over.
     Cycles = 59,
+    /// Of two spells the mana pays for, the one the other profits from is cast first.
+    Order = 90,
+    /// Without a land to play, a spell that finds cards is cast before the others the mana still pays for.
+    Finders = 91,
     /// The land on the back of a card is played too; one that is a spell on its front only while the lands out do not
     /// pay for what else the seat holds.
     LandFaces = 92,
