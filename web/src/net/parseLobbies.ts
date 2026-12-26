@@ -6,6 +6,7 @@
 import type {
   CardIdentity,
   GameInfo,
+  GameOrigin,
   HostInvite,
   HostInvites,
   GameSeat,
@@ -147,7 +148,7 @@ export function readNextGame(body: unknown): NextGame | null {
 /** What `GET /api/games/{id}/next` answers: the table that follows, or null while there is none. */
 export function readNextGameBody(body: unknown): NextGameBody | null {
   if (!isRecord(body)) return null
-  if (body.next === null) return { next: null }
+  if (body.next === null) return { next: null, ...(isText(body.watch) ? { watch: body.watch } : {}) }
   const next = readNextGame(body.next)
   return next === null ? null : { next }
 }
@@ -158,6 +159,10 @@ export function readTeamsBody(body: unknown): TeamsBody | null {
   if (body.teams === null) return { teams: null }
   return isTeams(body.teams) ? { teams: body.teams } : null
 }
+
+/** Whether it says from which replay a game was played on. */
+export const isGameOrigin = (value: unknown): value is GameOrigin =>
+  isRecord(value) && isText(value.game) && isCount(value.step) && isCount(value.turn)
 
 function readGameSeat(item: unknown): GameSeat | null {
   return isRecord(item) && isCount(item.seat) && isText(item.name)
@@ -189,6 +194,7 @@ export function readGameInfo(body: unknown): GameInfo | null {
   if (result === undefined) return null
   if (body.delve !== undefined && !isText(body.delve)) return null
   if (body.tournament_match !== undefined && !isFlag(body.tournament_match)) return null
+  if (body.host !== undefined && !isCount(body.host)) return null
   const seats: GameSeat[] = []
   for (const item of body.seats) {
     const seat = readGameSeat(item)
@@ -207,5 +213,7 @@ export function readGameInfo(body: unknown): GameInfo | null {
     ...(rules === undefined ? {} : { house_rules: rules }),
     ...(isText(body.delve) ? { delve: body.delve } : {}),
     ...(body.tournament_match === true ? { tournament_match: true } : {}),
+    ...(isCount(body.host) ? { host: body.host } : {}),
+    ...(isGameOrigin(body.from) ? { from: body.from } : {}),
   }
 }

@@ -82,6 +82,7 @@ mod parts;
 mod permit_costs;
 #[cfg(test)]
 mod pf23_hand_mana_tests;
+mod play_on;
 mod prepared;
 mod preview;
 mod price;
@@ -312,6 +313,7 @@ pub use events::Event;
 pub use faces::KeptReadings;
 pub use fold::apply_event;
 pub use mana_ability::mana_ways;
+pub use play_on::deal_on;
 pub use r281_mana_at_priority::{mana_announced, payment_mana, r281_at_priority};
 pub use setup::{GameSetup, PlayerSetup, PresetPermanent, Start};
 pub use snapshot::{Snapshot, snapshot};

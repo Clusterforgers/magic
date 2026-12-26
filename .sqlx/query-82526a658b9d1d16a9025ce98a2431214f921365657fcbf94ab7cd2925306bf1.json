@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT f.version AS \"version?\", f.failure FROM games g\n               JOIN seats s ON s.game_id = g.id AND s.user_id = $2\n               LEFT JOIN game_facts f ON f.game_id = g.id\n               WHERE g.id = $1 AND g.status = 'finished'",
+  "query": "SELECT f.version AS \"version?\", f.failure FROM games g\n               LEFT JOIN game_facts f ON f.game_id = g.id\n               WHERE g.id = $1 AND g.status = 'finished'\n                 AND ($2::uuid IS NULL\n                      OR EXISTS (SELECT 1 FROM seats s WHERE s.game_id = g.id AND s.user_id = $2))\n                 AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = g.id)",
   "describe": {
     "columns": [
       {
@@ -33,9 +33,9 @@
       ]
     },
     "nullable": [
-      true,
+      false,
       true
     ]
   },
-  "hash": "08e96ec6a3164c4c047e9805dca12d4712d4e8b05ad69e42754b9f94d77a6958"
+  "hash": "82526a658b9d1d16a9025ce98a2431214f921365657fcbf94ab7cd2925306bf1"
 }

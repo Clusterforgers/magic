@@ -9,7 +9,7 @@ use mtg_cards::CardDefinition;
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::Teams;
-use mtg_engine::{Engine, GameSetup, GameState};
+use mtg_engine::{Engine, Event, GameSetup, GameState};
 use mtg_protocol::rest::LobbyCommander;
 use mtg_protocol::{ErrorCode, LobbySeat, RevealedDeck, SeatDeck, ServerMessage};
 
@@ -458,10 +458,49 @@ impl<S: EventStore> GameActor<S> {
         }
     }
 
+    /// Goes on from `opening`, the log of the replay the game is played on from: it is stored whole and every client is
+    /// shown the table where it ends, as a game that was reloaded. A failure leaves the lobby as it was.
+    async fn start_from(&mut self, trigger: PlayerId, opening: Arc<Vec<Event>>) {
+        let manual_play = self.manual_play();
+        let begun = async {
+            if let Some(recorder) = &self.recorder {
+                let noted = recorder.start_with(None, manual_play).await;
+                noted.map_err(|error| error.to_string())?;
+            }
+            // A rebuild that failed has stored the opening, so a second Ready finds it there.
+            let stored = self.store.load(self.id).await;
+            if stored.map_err(|error| error.to_string())?.is_empty() {
+                let saved = self.append(0, &opening).await;
+                saved.map_err(|error| error.to_string())?;
+            }
+            let log = Vec::clone(&opening);
+            self.go_on_from(log, 0)
+                .await
+                .map_err(|error| error.to_string())
+        }
+        .await;
+        if let Err(error) = begun {
+            tracing::error!(game = %self.id, %error, "a game could not go on from its replay");
+            let reason = "the game could not be started";
+            self.refuse(trigger, Rejection::new(ErrorCode::Internal, reason));
+            return;
+        }
+        self.word_ahead();
+        if let Some(recorder) = &self.recorder {
+            recorder.started().await;
+        }
+        self.warm_images();
+        self.tell_deck_pictures();
+    }
+
     /// Creates the engine, persists its opening events and shows them from seq 0 like any other batch.
     ///
     /// If anything fails the lobby stays as it was, so a repeated `Ready` retries.
     async fn start(&mut self, trigger: PlayerId) -> Result<(), Fatal> {
+        if let Some(opening) = self.decks.as_deref().and_then(SeatDecks::opening).cloned() {
+            self.start_from(trigger, opening).await;
+            return Ok(());
+        }
         if !self.unify_decks() {
             let reason = "the game could not be started";
             self.refuse(trigger, Rejection::new(ErrorCode::Internal, reason));

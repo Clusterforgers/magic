@@ -172,8 +172,24 @@ function read(text) {
 
 const notFound = [404, { error: 'not_found', message: 'no such resource' }]
 
-/** The stats of the circle: the players, one of them, two of them, a game or the choice to share. */
+/** The best moments of the first player of the recorded game, as their page lists them. */
+const BEST = FILM.head.moments
+  .filter(({ seat, kind }) => seat === 0 && kind !== 'End')
+  .map((moment) => ({ game: 'g1', date: ago(2), names: FILM.head.names, moment }))
+
+/** What a game is played on with: any step up to its last, from Ada's seat. */
+const PLAY_ON = {
+  seat: 0,
+  until: FILM.head.total,
+  why: 'The game is over here.',
+  level: 'normal',
+  seats: FILM.head.names.map((name, seat) => ({ seat, name, bot: false, until: FILM.head.total })),
+}
+
+/** The stats of the circle: everybody at once, the players, one of them or their best moments, two of them, a game or the choice to share. */
 function stats([what, one, other]) {
+  if (what === 'circle') return [200, { circle: STATS.circle, players: Object.values(STATS.players) }]
+  if (what === 'players' && other === 'moments') return [200, { moments: BEST }]
   const found =
     what === 'players'
       ? one === undefined
@@ -298,6 +314,8 @@ export function account({ signedIn: atFirst = true, left = 'lobby' } = {}) {
         return [method === 'POST' ? 201 : 200, { left_today: 5 - said.length, closed: false, items: said }]
       }
       if (path === '/api/me/games') return [200, { games }]
+      if (path.endsWith('/play-on'))
+        return [200, method === 'POST' ? { game: 'on1', seat: 0, here: [], started: false } : PLAY_ON]
       if (path.endsWith('/replay')) return [200, FILM.replay]
       if (path.endsWith('/replay/head')) return [200, FILM.head]
       if (path === '/api/me/deck-groups') return [200, { groups: [] }]

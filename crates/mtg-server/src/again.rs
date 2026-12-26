@@ -56,19 +56,24 @@ async fn holder(app: &AppState, headers: &HeaderMap) -> Result<Option<Holder>, A
     Ok(user.map(|user| Holder::Account(user.id)))
 }
 
-/// `GET /api/games/{id}/next`: the table a player of the game finds when it is played again; `null` while nobody opened
-/// it, and for everybody who holds no seat there.
+/// `GET /api/games/{id}/next`: the table a player of the game finds when it is played again, `null` while nobody opened
+/// it and for everybody who holds no seat there; and the game its spectators may watch next, once that runs.
 pub(crate) async fn next(
     State(app): State<AppState>,
     path: Result<Path<String>, PathRejection>,
     headers: HeaderMap,
 ) -> Result<Json<NextGameBody>, ApiError> {
     let game = game_of(path)?;
-    let next = holder(&app, &headers)
-        .await?
-        .and_then(|holder| app.registry().next_table(game, &holder))
-        .map(view);
-    Ok(Json(NextGameBody { next }))
+    let holder = holder(&app, &headers).await?;
+    let next = holder.and_then(|holder| app.registry().next_table(game, &holder));
+    let watch = match (&next, holder) {
+        (None, Some(Holder::Account(user))) => app.registry().next_to_watch(game, user),
+        _ => None,
+    };
+    Ok(Json(NextGameBody {
+        next: next.map(view),
+        watch: watch.map(|game| game.to_string()),
+    }))
 }
 
 /// `POST /api/games/{id}/again`: opens the table of a finished game again, or answers the one that is open already.

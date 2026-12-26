@@ -35,8 +35,8 @@ use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
     again, api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites,
-    feedback, fix_marks, lobbies, my_games, precon_api, prefs, printings, reads, show_hand, stats,
-    tournaments, tutorial, ws,
+    feedback, fix_marks, lobbies, my_games, play_on, precon_api, prefs, printings, reads,
+    show_hand, stats, tournaments, tutorial, ws,
 };
 
 struct Inner {
@@ -381,8 +381,10 @@ fn deck_group_routes() -> Router<AppState> {
 /// The player statistics: the circle, one player, two of them, one game, and who may see them.
 fn stats_routes() -> Router<AppState> {
     Router::new()
+        .route("/api/stats/circle", get(stats::everybody))
         .route("/api/stats/players", get(stats::circle))
         .route("/api/stats/players/{user}", get(stats::player))
+        .route("/api/stats/players/{user}/moments", get(stats::moments))
         .route("/api/stats/between/{user}/{other}", get(stats::between))
         .route("/api/stats/games/{id}", get(stats::game))
         .route(
@@ -525,6 +527,10 @@ fn game_routes() -> Router<AppState> {
         .route("/api/games/{id}/join", post(lobbies::join_game))
         .route("/api/games/{id}/replay", get(api::replay))
         .route("/api/games/{id}/replay/head", get(api::replay_head))
+        .route(
+            "/api/games/{id}/play-on",
+            get(play_on::offer).post(play_on::open),
+        )
         .route("/api/games/{id}/next", get(again::next))
         .route("/api/games/{id}/again", post(again::play_again))
         .route("/api/games/{id}/leave", post(lobbies::leave))

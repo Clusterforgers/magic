@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,\n                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS \"age_secs!\"\n               FROM games WHERE id = $1",
+  "query": "SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,\n                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS \"age_secs!\",\n                      from_game AS \"from_game?\", step AS \"step?\", turn AS \"turn?\", events AS \"events?\", host AS \"host?\"\n               FROM games LEFT JOIN game_origins ON game_id = id WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -118,6 +118,61 @@
         "name": "age_secs!",
         "type_info": "Float8",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "from_game?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "from_game"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "step?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "step"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "turn?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "turn"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "events?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "events"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "host?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "host"
+          }
+        }
       }
     ],
     "parameters": {
@@ -136,8 +191,13 @@
       true,
       true,
       false,
-      null
+      null,
+      true,
+      true,
+      true,
+      true,
+      true
     ]
   },
-  "hash": "59181bcc7435cb1f8e118683a946f3638c985bce7d73fe5c519ff45db4c1c918"
+  "hash": "75ec621599bcd9829cc4df6f44ebc3661a60bbda2de41e090601ad6bc910c1a9"
 }

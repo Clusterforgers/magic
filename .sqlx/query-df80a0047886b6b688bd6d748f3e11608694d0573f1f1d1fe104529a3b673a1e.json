@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT u.id, u.username FROM users u\n             WHERE u.id = $1\n                OR (u.show_stats AND EXISTS (\n                       SELECT 1 FROM seats mine\n                       JOIN games g ON g.id = mine.game_id AND g.status = 'finished'\n                       JOIN seats theirs ON theirs.game_id = mine.game_id\n                       WHERE mine.user_id = $1 AND theirs.user_id = u.id))\n             ORDER BY u.username_key",
+  "query": "SELECT u.id, u.username FROM seats s JOIN users u ON u.id = s.user_id\n             WHERE s.game_id = $1 AND u.show_stats",
   "describe": {
     "columns": [
       {
@@ -36,5 +36,5 @@
       false
     ]
   },
-  "hash": "2e2eb34b2389fdbcc88d79383d0400a3a3376cb41bfca89e675f4a57f9d68ba9"
+  "hash": "df80a0047886b6b688bd6d748f3e11608694d0573f1f1d1fe104529a3b673a1e"
 }

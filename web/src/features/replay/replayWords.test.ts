@@ -78,6 +78,7 @@ describe('the address of a place', () => {
   it.each([
     [{}, '/replay/g1'],
     [{ step: 12, seat: 0 }, '/replay/g1?step=12&seat=0'],
+    [{ step: 3, seat: 'table' as const }, '/replay/g1?step=3&seat=table'],
     [{ seat: 2, play: 'highlights' as const }, '/replay/g1?seat=2&play=highlights'],
     [momentSearch({ to: 41 }, 1), '/replay/g1?step=42&seat=1&play=moment'],
     [{ moment: 'BigHit' as const, by: 'Ann & Bo' }, '/replay/g1?moment=BigHit&by=Ann%20%26%20Bo'],

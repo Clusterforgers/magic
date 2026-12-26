@@ -1087,6 +1087,11 @@ impl StepProjector {
         }
     }
 
+    /// The state after the steps folded in so far.
+    pub fn state(&self) -> &GameState {
+        &self.state
+    }
+
     /// The batches of the next step, `events`, folded in: one for each viewer, in their order.
     pub fn step(&mut self, events: &[Event]) -> Result<Vec<EventBatch>, ProtocolError> {
         let folded = fold_for(&mut self.state, events, &self.viewers)?;

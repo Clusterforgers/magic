@@ -57,12 +57,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (rd2) A press on a relic in a pod opens its card: `custom-cards.spec.ts` finds none for Lantern of Embers, and on a phone the turn badge is cut beside the phase pill
 - [ ] (rd3) The scroll bar of a crowded hand takes the pointer as soon as the hand is drawn: `hand-pick.spec.ts` finds a card over it on a phone, and in a third of its runs at 1644x947
 - [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
-- [ ] (rp2a) The page of a player shows their best moments across their games, each a link into its replay (needs the moments beside the game facts in the database)
-- [ ] (rp2c) A replay can be watched from the table without hands: the choice of seats offers "Table", which reads `?seat=table`
-- [ ] (rp3) A player plays on from any step of a replay against bots, or with the friends who were there, in a game of its own
-- [ ] (sp3) Who watched a game is offered the friends' next one from its end screen, once that one runs (`/api/games/{id}/again` answers players alone)
 - [ ] (ch2) The GIFs of the chat are tried with a real KLIPY key: the shape of its answers, its picture hosts and the key's limits (`docs/chat.md`, GIFs)
-- [ ] (ch3) A replay shows the reactions where they were made, and moments people reacted to weigh more
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
 - [ ] (pw1) A Playwright spec that plays the flows of the dev table (`/dev/deal`) and asks every decision kind
 
@@ -137,8 +132,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai58) The ability play reaches SPRT significance against main's brains in Commander pods (`examples/bot_tournament.rs`)
 - [ ] (ai59b) A gift to the table is judged with opponents who answer for themselves: Normal and Hard simulate their answers at random, the main cause of `HurtsItself` (`Search::quick` in `brain/sim.rs`)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
-- [ ] (st1a) One answer holds the `PlayerStats` of every circle member, in place of one request each (`docs/player-stats.md`, Wanted facts)
-- [ ] (st1b) `GameStats` answers a guest of that table by the seat's token (`docs/player-stats.md`, Wanted facts)
 - [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 

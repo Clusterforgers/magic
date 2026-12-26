@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::rest::{ReplayLife, ReplayMoment, ReplayTurn};
+use crate::rest::{ReplayLife, ReplayMoment, ReplayReaction, ReplayTurn};
 
 /// The format films are stored in now.
 pub const FILM_FORMAT: u32 = 1;
@@ -25,6 +25,9 @@ pub struct FilmHead {
     /// The stretches worth seeing again, in order.
     #[serde(default)]
     pub moments: Vec<ReplayMoment>,
+    /// What people showed the table while they played, in order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reactions: Vec<ReplayReaction>,
     /// Why the film stops before the game's end; none when it is whole.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cut_short: Option<String>,

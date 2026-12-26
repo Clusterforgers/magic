@@ -109,6 +109,8 @@ fn lookup(started: bool, result: Option<GameResult>, visibility: Visibility) -> 
         house_rules: None,
         delve: None,
         tournament_match: false,
+        host: None,
+        from: None,
     }
 }
 
@@ -418,6 +420,10 @@ fn the_bindings_carry_the_game_browser_types() {
         "JoinCodeRequest.ts",
         "Joined.ts",
         "NextGame.ts",
+        "GameOrigin.ts",
+        "PlayOnOffer.ts",
+        "PlayOnRequest.ts",
+        "PlayOnSeat.ts",
         "NextGameBody.ts",
         "Visibility.ts",
         "VisibilityBody.ts",

@@ -1,15 +1,19 @@
 //! Where the moments of a film come from (`docs/replays.md`, Moments).
 
 use mtg_engine::{Event, GameSetup};
-use mtg_protocol::rest::ReplayMoment;
+use mtg_protocol::rest::{ReplayMoment, ReplayReaction};
 use mtg_stats::Table;
 
 /// The stretches of the game of `setup` worth seeing again, in order, by the numbers of `steps`; none for a table the
-/// stats cannot count. It runs on the film's thread, once for each film.
-pub(super) fn find(setup: &GameSetup, steps: &[&[Event]]) -> Vec<ReplayMoment> {
+/// stats cannot count. Those others showed `reactions` to weigh more. It runs on the film's thread, once for each film.
+pub(super) fn find(
+    setup: &GameSetup,
+    steps: &[&[Event]],
+    reactions: &[ReplayReaction],
+) -> Vec<ReplayMoment> {
     Table::from_setup(setup).map_or_else(
         |_| Vec::new(),
-        |table| mtg_stats::moments(&table, steps.iter().copied().flatten()),
+        |table| mtg_stats::moments_reacted(&table, steps.iter().copied().flatten(), reactions),
     )
 }
 
@@ -29,14 +33,14 @@ mod tests {
         let setup = fuzz_setup(seats, seed);
         let events = play_game(setup.clone(), seed).unwrap().events;
         let steps = cut(&events);
-        let found = find(&setup, &steps);
+        let found = find(&setup, &steps, &[]);
         let last = found.last().unwrap();
         assert_eq!(last.kind, MomentKind::End);
         assert_eq!(usize::try_from(last.to).unwrap(), steps.len() - 1);
         assert!(found.iter().all(|one| one.from <= one.to));
         assert!(found.windows(2).all(|two| two[0].to <= two[1].to));
 
-        let part = find(&setup, &steps[..steps.len() / 2]);
+        let part = find(&setup, &steps[..steps.len() / 2], &[]);
         assert!(part.iter().all(|one| one.kind != MomentKind::End));
     }
 }

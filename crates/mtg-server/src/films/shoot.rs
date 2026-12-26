@@ -10,11 +10,13 @@ use flate2::Compression;
 use flate2::read::ZlibDecoder;
 use flate2::write::ZlibEncoder;
 use mtg_core::halt::{self, Halt};
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::{Event, GameSetup, replay};
+use mtg_protocol::chat::ChatPerson;
 use mtg_protocol::film::FilmHead;
-use mtg_protocol::rest::ReplaySource;
+use mtg_protocol::rest::{ReplayReaction, ReplaySource};
 use mtg_protocol::{EventBatch, StepProjector};
+use mtg_stats::stood_at;
 use serde_json::Value;
 
 use super::reading::{self, CUT_SHORT};
@@ -39,6 +41,19 @@ pub(crate) struct Reel {
     torn: Option<String>,
     /// Whether the cards of `setup` are the very ones the game was played with.
     same_cards: bool,
+    /// What people showed the table meanwhile, in order.
+    reactions: Vec<Shown>,
+}
+
+/// An emoji shown to the table of a game.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Shown {
+    /// How many events the game had then.
+    pub(crate) events: usize,
+    pub(crate) emoji: String,
+    pub(crate) by: ChatPerson,
+    /// The object on the stack it was about.
+    pub(crate) about: Option<ObjectId>,
 }
 
 impl Reel {
@@ -61,7 +76,15 @@ impl Reel {
             events,
             torn,
             same_cards,
+            reactions: Vec::new(),
         }
+    }
+
+    /// The same game with what people showed its table, in order.
+    #[must_use]
+    pub(crate) fn with_reactions(mut self, reactions: Vec<Shown>) -> Reel {
+        self.reactions = reactions;
+        self
     }
 }
 
@@ -129,6 +152,7 @@ fn shoot_now(reel: Reel, making: &Making, pause: &dyn Fn()) -> Film {
         events,
         torn,
         same_cards,
+        reactions,
     } = reel;
     let read = match reading::read(&setup, events, torn, pause) {
         Ok(read) => read,
@@ -138,6 +162,7 @@ fn shoot_now(reel: Reel, making: &Making, pause: &dyn Fn()) -> Film {
     if steps.is_empty() {
         return Film::none(read.detail.unwrap_or_else(|| "the log is empty".to_owned()));
     }
+    let reactions = placed(&read.events, reactions);
     let as_played = same_cards && read.left_out == 0 && !read.stopped;
     let mut outline = Outline {
         source: if as_played {
@@ -149,8 +174,11 @@ fn shoot_now(reel: Reel, making: &Making, pause: &dyn Fn()) -> Film {
         head: FilmHead {
             turns: read.turns,
             life: read.life,
-            moments: catch_unwind(AssertUnwindSafe(|| moments::find(&setup, &steps)))
-                .unwrap_or_default(),
+            moments: catch_unwind(AssertUnwindSafe(|| {
+                moments::find(&setup, &steps, &reactions)
+            }))
+            .unwrap_or_default(),
+            reactions,
             cut_short: read.stopped.then(|| CUT_SHORT.to_owned()),
         },
     };
@@ -173,6 +201,23 @@ fn shoot_now(reel: Reel, making: &Making, pause: &dyn Fn()) -> Film {
     }
 }
 
+/// Each of `shown` at the step the table stood at.
+fn placed(events: &[Event], mut shown: Vec<Shown>) -> Vec<ReplayReaction> {
+    // A game that went back a step holds fewer events than when somebody reacted.
+    shown.sort_by_key(|one| one.events);
+    let at: Vec<usize> = shown.iter().map(|one| one.events).collect();
+    stood_at(events, &at)
+        .into_iter()
+        .zip(shown)
+        .map(|(step, one)| ReplayReaction {
+            step,
+            emoji: one.emoji,
+            by: one.by,
+            about: one.about,
+        })
+        .collect()
+}
+
 impl Outline {
     /// The outline of a film that ends after its first `steps` steps.
     fn end_at(&mut self, steps: usize) {
@@ -184,6 +229,7 @@ impl Outline {
             seat.retain(|life| life.step < kept);
         }
         self.head.moments.retain(|moment| moment.to < kept);
+        self.head.reactions.retain(|reaction| reaction.step < kept);
         self.head.cut_short = Some(CUT_SHORT.to_owned());
     }
 }

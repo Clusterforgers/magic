@@ -148,7 +148,9 @@ describe('game over', () => {
     h.close(1000)
     expect(screen.getByRole('heading', { name: 'You won' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.queryByRole('status')).toBeNull()
+    // The awards may still be counted; nothing else has a status to tell.
+    for (const status of screen.queryAllByRole('status'))
+      expect(status).toHaveTextContent('Counting the awards…')
     await h.advance(60_000)
     expect(h.net.sockets).toHaveLength(1)
   })

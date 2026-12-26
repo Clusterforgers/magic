@@ -164,6 +164,18 @@ impl Registry {
         next_for(&next, holder)
     }
 
+    /// The running game that follows `game`, for the account `user` that watched it; `None` for who did not, and until it
+    /// runs: a lobby is its players' own.
+    pub fn next_to_watch(&self, game: GameId, user: UserId) -> Option<GameId> {
+        let next = self.latest(game)?;
+        let status = next.handle.glance()?;
+        let watched = self
+            .games()
+            .get(&next.game)
+            .is_some_and(|entry| entry.watched.contains(&user));
+        (watched && status.started && status.result.is_none()).then_some(next.game)
+    }
+
     /// Counts a press of Play again from `address` (`AttemptLimits::again_per_ip`), or says to wait.
     pub fn admit_again(&self, address: IpAddr, now: Instant) -> Result<(), Blocked> {
         self.shared.throttle.begin_again(now, address)
@@ -220,6 +232,7 @@ impl Registry {
             names: Vec::new(),
             host: None,
             carried: Some(Carried { seats, follows }),
+            opening: None,
         };
         let created = self.create_seated(seating, decks, options).await?;
         if let Some(handle) = self.handle(created.id) {

@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT user_id AS \"user!\", kind AS \"kind!\", count(*) AS \"games!\" FROM (\n                   SELECT s.user_id, CASE\n                       WHEN g.recipe ? 'campaign' THEN 'delves'\n                       WHEN jsonb_array_length(g.recipe -> 'decks')\n                            - COALESCE(jsonb_array_length(g.recipe -> 'bots'), 0) >= 2 THEN 'people'\n                       ELSE 'bots' END AS kind\n                   FROM seats s JOIN games g ON g.id = s.game_id AND g.status = 'finished'\n                   LEFT JOIN game_facts f ON f.game_id = g.id AND f.version = $2\n                   WHERE s.user_id = ANY($1) AND f.game_id IS NULL\n                     AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = g.id)\n               ) waiting GROUP BY user_id, kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "seats",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "games!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "793dd24ae8995f8cc11669bd73fd5825605c309f5df397650632b405e32589c7"
+}

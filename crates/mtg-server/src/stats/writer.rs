@@ -112,6 +112,7 @@ async fn settle(app: &AppState, stats: &Stats, game: GameId) -> Outcome {
             tracing::warn!(%game, %detail, "a finished game cannot be counted");
             stats.store.write_failure(game, &detail).await
         }
+        Err(NotCounted::PlayedOn) => return Outcome::Settled,
         Err(NotCounted::Later(detail)) => {
             tracing::warn!(%game, %detail, "a finished game waits to be counted");
             return Outcome::Later;

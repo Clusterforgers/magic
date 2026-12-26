@@ -169,6 +169,11 @@ impl Registry {
             Ok(unpacked) => unpacked,
             Err(unloadable) => return give_up(records, id, unloadable).await,
         };
+        // A lobby that was to go on from a replay goes back to it.
+        let (decks, sat) = match self.opening_again(&record, &setup).await {
+            Ok((opening, sat)) => (decks.with_opening(opening), sat),
+            Err(detail) => return give_up(records, id, replay_failed(detail)).await,
+        };
         let house_rules = setup.house_rules.clone();
         let names: Vec<String> = seats.iter().map(|slot| slot.name.clone()).collect();
         let joined = record.seats.iter().map(|seat| seat.joined).collect();
@@ -199,7 +204,9 @@ impl Registry {
                 return give_up(records, id, replay_failed(error.to_string())).await;
             }
         };
-        handle.time_choices(self.shared.choices.clone()).await;
+        if record.origin.is_none() {
+            handle.time_choices(self.shared.choices.clone()).await;
+        }
         for seat in record.seats.iter().filter(|seat| seat.hides_hand) {
             // A game that stopped is found out right below.
             let _ = handle
@@ -250,6 +257,8 @@ impl Registry {
             bots: bots.0.iter().map(|bot| bot.seat).collect(),
             delve,
             follows: record.follows.clone(),
+            origin: record.origin,
+            sat,
         };
         let holders = records
             .holders(id)

@@ -11,6 +11,8 @@ use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::ReplayMoment;
+
 /// The most cards a player's list of favourite cards names.
 pub const MAX_STATS_CARDS: usize = 8;
 
@@ -481,6 +483,35 @@ pub struct StatsCircle {
     pub players: Vec<StatsPlayer>,
     /// The records among these accounts in games between people, in the order of `RecordKey`.
     pub records: Vec<StatsRecord>,
+}
+
+/// The answer of `GET /api/stats/circle`: the circle with everybody's numbers in games between people.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct CircleStats {
+    /// Who is in it, and the records.
+    pub circle: StatsCircle,
+    /// The statistics of each account of the circle, in its order.
+    pub players: Vec<PlayerStats>,
+}
+
+/// A moment of one of a player's games.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct BestMoment {
+    /// The game, whose replay is at `/replay/{id}`.
+    pub game: String,
+    /// When it ended, as `YYYY-MM-DDTHH:MM:SSZ` (UTC).
+    pub date: String,
+    /// Every seat's name, in seat order.
+    pub names: Vec<String>,
+    /// The moment.
+    pub moment: ReplayMoment,
+}
+
+/// The answer of `GET /api/stats/players/{user}/moments`: the best moments of a player over all games of one kind.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct BestMoments {
+    /// The moments, the best first.
+    pub moments: Vec<BestMoment>,
 }
 
 /// One side of two accounts.

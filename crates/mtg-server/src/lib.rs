@@ -128,6 +128,7 @@ mod pace;
 mod passwords;
 mod pg_store;
 mod play;
+mod play_on;
 mod precon_api;
 mod precons;
 mod prefs;

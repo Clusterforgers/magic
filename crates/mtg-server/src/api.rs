@@ -9,7 +9,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use mtg_core::house::{HouseRuleError, HouseRules};
 use mtg_core::ids::PlayerId;
-use mtg_protocol::rest::{GameInfo, GameSeat, ReplayHead};
+use mtg_protocol::rest::{GameInfo, GameOrigin, GameSeat, ReplayHead};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -381,6 +381,12 @@ pub(crate) async fn game(
         house_rules: Some(game.house_rules).filter(|rules| !rules.is_empty()),
         delve: game.delve,
         tournament_match,
+        host: game.origin.map(|origin| origin.host),
+        from: game.origin.map(|origin| GameOrigin {
+            game: origin.game.to_string(),
+            step: origin.step,
+            turn: origin.turn,
+        }),
     }))
 }
 

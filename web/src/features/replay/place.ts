@@ -9,8 +9,8 @@ export type PlaceShow = 'highlights' | 'moment'
 export interface ReplaySearch {
   /** The step, counted from 1 as the page counts. */
   step?: number | undefined
-  /** The seat the table is seen from. */
-  seat?: PlayerId | undefined
+  /** The seat the game is seen from, or `table`: from none, every hand face down. */
+  seat?: PlayerId | 'table' | undefined
   play?: PlaceShow | undefined
   /** A moment by its kind, for who knows no step: a record of the stats. */
   moment?: MomentKind | undefined
@@ -28,7 +28,7 @@ export function parseReplaySearch(search: Record<string, unknown>): ReplaySearch
   const { moment, by, play } = search
   return {
     step: whole(search.step, 1),
-    seat: whole(search.seat, 0),
+    seat: search.seat === 'table' ? 'table' : whole(search.seat, 0),
     play: play === 'highlights' || play === 'moment' ? play : undefined,
     moment: typeof moment === 'string' && isKnownKind(moment) ? moment : undefined,
     by: typeof by === 'string' || typeof by === 'number' ? String(by) : undefined,
@@ -45,7 +45,10 @@ export function replayPath(game: string, { step, seat, play, moment, by }: Repla
 }
 
 /** The search that shows `moment`, seen from `seat`. */
-export const momentSearch = (moment: Pick<ReplayMoment, 'to'>, seat?: PlayerId): ReplaySearch => ({
+export const momentSearch = (
+  moment: Pick<ReplayMoment, 'to'>,
+  seat?: ReplaySearch['seat'],
+): ReplaySearch => ({
   step: moment.to + 1,
   seat,
   play: 'moment',

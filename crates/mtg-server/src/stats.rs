@@ -6,7 +6,7 @@ mod count;
 mod store;
 mod writer;
 
-pub(crate) use api::{between, circle, game, player, set_sharing, sharing};
+pub(crate) use api::{between, circle, everybody, game, moments, player, set_sharing, sharing};
 pub(crate) use writer::spawn_writer;
 
 use std::collections::HashMap;

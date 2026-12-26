@@ -17,6 +17,7 @@ use mtg_protocol::{ClientMessage, ServerMessage};
 use tokio::time::Instant;
 
 use crate::actor::{GameActor, Phase};
+use crate::films::Shown;
 use crate::store::EventStore;
 use crate::user_id::UserId;
 
@@ -28,6 +29,9 @@ pub const REACTIONS_AT_ONCE: usize = 10;
 
 /// How many reactions everybody who watches may make together within [`LIMIT_WINDOW`], so a crowd cannot cover the game.
 pub const WATCHERS_REACTIONS_AT_ONCE: usize = 30;
+
+/// How many reactions to the table a game keeps for its replay.
+pub const KEPT_REACTIONS: usize = 500;
 
 /// The time the limits on one person count over.
 pub const LIMIT_WINDOW: Duration = Duration::from_secs(5);
@@ -91,6 +95,8 @@ pub(crate) struct Room {
     reacted: HashMap<ChatWho, VecDeque<Instant>>,
     /// When anybody who watches made the last reactions.
     watchers_reacted: VecDeque<Instant>,
+    /// How many reactions to the table were kept for the replay.
+    kept_reactions: usize,
 }
 
 impl Room {
@@ -108,6 +114,7 @@ impl Room {
             said: HashMap::new(),
             reacted: HashMap::new(),
             watchers_reacted: VecDeque::new(),
+            kept_reactions: 0,
         }
     }
 
@@ -456,9 +463,31 @@ impl<S: EventStore> GameActor<S> {
             Phase::Running(running) => running.engine.state().stack().contains(object),
             Phase::Lobby { .. } => false,
         });
+        self.keep_reaction(&emoji, &by, about);
         self.seats
             .broadcast(&ServerMessage::TableReacted { emoji, by, about });
         Ok(())
+    }
+
+    /// Keeps a reaction for the replay, at the place in the game it was made; what is said in the lobby, after the end or
+    /// past [`KEPT_REACTIONS`] is gone.
+    fn keep_reaction(&mut self, emoji: &str, by: &ChatPerson, about: Option<ObjectId>) {
+        let (Some(recorder), Phase::Running(running)) = (&self.recorder, &self.phase) else {
+            return;
+        };
+        if running.engine.result().is_some() || self.room.kept_reactions >= KEPT_REACTIONS {
+            return;
+        }
+        std::sync::Arc::make_mut(&mut self.room).kept_reactions += 1;
+        recorder.reacted(Shown {
+            events: running.engine.events().len(),
+            emoji: emoji.to_owned(),
+            by: ChatPerson {
+                sees_hands: false,
+                ..by.clone()
+            },
+            about,
+        });
     }
 
     /// Sends `message` to one person: a seat, or every page a watcher has open.

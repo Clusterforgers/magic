@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game_moments (game_id, place, user_id, weight, moment)\n         SELECT f.game_id, (m.place - 1)::int4, s.user_id,\n                CASE WHEN m.moment ->> 'kind' = 'End' THEN LEAST(95, 40 + (m.moment ->> 'amount')::int8)::int4\n                     ELSE (m.moment ->> 'weight')::int4 END,\n                m.moment\n         FROM game_films f\n         CROSS JOIN LATERAL jsonb_array_elements(f.head -> 'moments') WITH ORDINALITY AS m(moment, place)\n         JOIN seats s ON s.game_id = f.game_id AND s.seat = (m.moment ->> 'seat')::int4 AND s.user_id IS NOT NULL\n         WHERE f.game_id = ANY($1)\n           AND (m.moment ->> 'kind' <> 'End' OR m.moment ->> 'amount' IS NOT NULL)\n           AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = f.game_id)\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6b372f40027dceec43bb4a1219543d0ef373b21a8f845b5e7172edf8e3eb9e2c"
+}

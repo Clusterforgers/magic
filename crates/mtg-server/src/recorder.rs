@@ -12,7 +12,7 @@ use mtg_engine::GameSetup;
 use mtg_engine::state::GameResult;
 use mtg_import::ids::OracleId;
 
-use crate::films::Films;
+use crate::films::{Films, Shown};
 use crate::game_id::GameId;
 use crate::images::Warmer;
 use crate::recipe::CardArt;
@@ -154,6 +154,18 @@ impl Recorder {
             *flag = false;
             tracing::warn!(game = %self.game, %error, "could not record a seat joining");
         }
+    }
+
+    /// Keeps an emoji somebody showed the table, behind the table's back.
+    pub(crate) fn reacted(&self, shown: Shown) {
+        let (Some(films), game) = (self.films.clone(), self.game) else {
+            return;
+        };
+        tokio::spawn(async move {
+            if let Err(error) = films.store().react(game, &shown).await {
+                tracing::warn!(%game, %error, "could not keep a reaction to the table");
+            }
+        });
     }
 
     /// Notes whether `seat` keeps its hand from spectators, which a restart must not forget.

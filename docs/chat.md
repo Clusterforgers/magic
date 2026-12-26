@@ -40,6 +40,7 @@ Somebody who left is not called. A bot is marked like a person and does nothing 
 - A smiley in the top bar opens a set of eight without a taunt, for players and spectators. While a spell waits it says what it is about ("React to Lightning Bolt"), and the settings of the talk are the last button of the set. On a phone what is in effect, the house rules or the eye of who watches takes the place of the help in the bar, not of the smiley; only where two of them stand there is it over the lines of the Chat tab, in words.
 - A reaction stands for three and a half seconds on the free end of the sender's name row, ringed in the colour of their seat, and goes. One made while something waits on the stack also stands on that spell's picture. An attack has no place of its own, since its arrows and cards are what a player reads then.
 - A spectator's stands with their name in the free part of the top bar; where there is none, as on a phone, only the one on the spell shows.
+- One made while the game runs is kept for the replay, which shows it again at its place ([replays.md](replays.md), Reactions).
 - Four of one sender and 24 in all stand at once; the oldest goes first. They are drawn outside of React, so a burst redraws nothing.
 - It never covers a question, a card one can press, a pile or a life total, lets every press through, moves nothing, and is still under `prefers-reduced-motion`.
 

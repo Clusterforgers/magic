@@ -168,6 +168,7 @@ impl Registry {
             turns: head.turns,
             life: head.life,
             moments: head.moments,
+            reactions: head.reactions,
             source,
             cut_short: head.cut_short,
         })
@@ -299,6 +300,17 @@ impl Registry {
                 }
             }
         };
+        loop {
+            match films.store().list_moments().await {
+                Ok(0) => break,
+                Ok(games) => tracing::info!(games, "the moments of older games were listed"),
+                Err(error) => {
+                    // The next start tries again.
+                    tracing::warn!(%error, "the moments of older games could not be listed");
+                    break;
+                }
+            }
+        }
         if missing.is_empty() {
             return;
         }
@@ -377,13 +389,17 @@ impl Registry {
             .read_raw(id)
             .await
             .map_err(|error| NoReel::Later(error.to_string()))?;
+        let shown = match &self.shared.films {
+            Some(films) => films.store().reactions(id).await?,
+            None => Vec::new(),
+        };
         // Fingerprinting a deck and reading a log are too long for the runtime's workers.
         off_runtime(move || {
             let (setup, same_cards) = match recipe.build_with(&catalog) {
                 Ok(setup) => (setup, recipe.is_fingerprinted()),
                 Err(_) => (recipe.unchecked().build_with(&catalog)?, false),
             };
-            Ok(Reel::new(setup, log, same_cards))
+            Ok(Reel::new(setup, log, same_cards).with_reactions(shown))
         })
         .await
         .map_err(|error| NoReel::Never(error.to_string()))?

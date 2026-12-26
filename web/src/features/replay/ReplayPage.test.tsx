@@ -1,4 +1,4 @@
-// Goal: the replay page loads a finished game and walks it with first, back, play, forward and last, plays on by itself one step every PLAY_STEP_MS until the end, loads the view of any seat it is turned to (once, with a word while it loads or when it fails), sends the session cookie, never offers an action at the table, says whose turn and step it is in the strip with no wait on any layout, and says why when there is no replay or no connection.
+// Goal: the replay page loads a finished game and walks it with first, back, play, forward and last, plays on by itself one step every PLAY_STEP_MS until the end, loads the view of any seat it is turned to, or of the table without hands (once, with a word while it loads or when it fails), sends the session cookie, never offers an action at the table, says whose turn and step it is in the strip with no wait on any layout, and says why when there is no replay or no connection.
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EventBatch, Replay } from '@/protocol/generated'
@@ -40,9 +40,9 @@ async function open(
 }
 
 const at = () => screen.getByText(/^\d+ \/ \d+$/).textContent
-/** The requests for steps: all but the one for the head. */
+/** The requests for steps: all but the ones for the head and for playing on. */
 const stepCalls = (calls: readonly FetchCall[]) =>
-  calls.map((call) => call.url).filter((url) => !url.endsWith('/head'))
+  calls.map((call) => call.url).filter((url) => !/\/(?:head|play-on)$/.test(url))
 const button = (name: string) => screen.getByRole('button', { name })
 
 describe('the replay page', () => {
@@ -172,6 +172,22 @@ describe('the replay page', () => {
     fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: '1' } })
     expect(screen.getByLabelText('Seen from')).toHaveValue('1')
     expect(stepCalls(server.calls)).toHaveLength(2)
+  })
+
+  it('loads the table without hands, the viewer after the last seat, under its own name', async () => {
+    const table = replay.names.length
+    const { answer } = pagedServer(2)
+    const server = await open((call) =>
+      answer({ ...call, url: call.url.replace('seat=table', `seat=${table}`) }),
+    )
+    await screen.findByRole('toolbar', { name: 'Replay' })
+    fireEvent.click(button('Last step'))
+    fireEvent.change(screen.getByLabelText('Seen from'), { target: { value: String(table) } })
+    expect(screen.getByLabelText('Seen from')).toHaveDisplayValue('Hands hidden')
+    const asked = () => stepCalls(server.calls).filter((url) => url.includes('seat=table'))
+    const pages = Math.ceil(steps.length / 2)
+    await waitFor(() => expect(asked()).toHaveLength(pages))
+    expect(stepCalls(server.calls).some((url) => url.includes(`seat=${table}`))).toBe(false)
   })
 
   it('says when a seat’s view did not load and tries again', async () => {

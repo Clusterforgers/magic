@@ -201,6 +201,8 @@ export interface Api {
   releaseSeat(game: string, seat: number, as?: SeatCredential): Promise<void>
   /** `GET /api/games/{id}/next`: the table that plays a finished game again; null while nobody opened it. */
   nextGame(game: string, as?: SeatCredential): Promise<NextGame | null>
+  /** The same question from an account that watched the game: the game to watch next; null until it runs. */
+  nextToWatch(game: string): Promise<string | null>
   /** `POST /api/games/{id}/again`: opens the table of a finished game again, or finds the one that is open. */
   playAgain(game: string, as?: SeatCredential): Promise<NextGame>
   /** `PATCH /api/games/{id}`: the host lists the game or hides it again; resolves with the visibility now in force. */
@@ -439,6 +441,8 @@ export function createApi(options: ApiOptions = {}): Api {
           headers: bearer(as),
         })
       ).next,
+    nextToWatch: async (id) =>
+      (await lobbyCall(`${game(id)}/next`, readNextGameBody, { credentials: 'include' })).watch ?? null,
     playAgain: async (id, as = {}) => lobbyCall(`${game(id)}/again`, readNextGame, change('POST', as)),
     // `async` so that a token that cannot go into a header rejects like every other failure.
     setVisibility: async (id, visibility, as = {}) =>

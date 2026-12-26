@@ -25,7 +25,8 @@ use crate::pg_store::PgEventStore;
 use crate::replay::PAGE_STEPS;
 
 use shoot::{Film, Packed, shoot};
-pub(crate) use shoot::{Outline, Reel, unpack};
+pub(crate) use shoot::{Outline, Reel, Shown, unpack};
+pub(crate) use store::FilmPages;
 use store::FilmStore;
 
 /// How many films somebody waits for are made at once: the games that just ended and the older ones asked for.
@@ -89,6 +90,16 @@ impl Making {
             .await
             .ok()?;
         ready.outline.clone()
+    }
+
+    /// Returns once nothing more comes.
+    pub(crate) async fn finished(&self) {
+        // The sender lives as long as this does.
+        let _ = self
+            .progress
+            .subscribe()
+            .wait_for(|progress| progress.over)
+            .await;
     }
 
     /// Page `page` for viewer `viewer` once it is made.
@@ -170,8 +181,13 @@ impl Films {
                     return;
                 }
             };
+            // A film without them is worth more than none.
+            let shown = films.store.reactions(game).await.unwrap_or_else(|error| {
+                tracing::warn!(%game, %error, "a film is made without its reactions");
+                Vec::new()
+            });
             // Decoding a long log is too much for the runtime's workers.
-            match off_runtime(move || Reel::new(setup, log, true)).await {
+            match off_runtime(move || Reel::new(setup, log, true).with_reactions(shown)).await {
                 Ok(reel) => take.make(reel, || {}).await,
                 Err(error) => tracing::error!(%game, %error, "a log could not be decoded"),
             }

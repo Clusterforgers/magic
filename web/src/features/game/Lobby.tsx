@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { anchor } from '@/features/learn/anchors'
+import { GameOrigin } from '@/components/GameOrigin'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -43,7 +44,7 @@ import { ShowHandSwitch } from '@/features/table/watching/ShowHandSwitch'
 import { VisibilityToggle } from './VisibilityToggle'
 
 /** The seat that made the game: the only one that hands out the invite link and the code, lists the game, closes it and removes players. */
-const HOST_SEAT = 0
+const FIRST_SEAT = 0
 
 /** How long a game made to start at once may take before its lobby shows what it waits for. */
 const START_OVERDUE_MS = 5000
@@ -100,7 +101,9 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
   const open = status === 'open'
   // A tournament match has no player host: its organiser runs it, and seat 0 is a player like the others.
   const hosted = lookup.game?.tournament_match !== true
-  const host = hosted && seat === HOST_SEAT
+  const hostSeat = lookup.game?.host ?? FIRST_SEAT
+  const host = hosted && seat === hostSeat
+  const from = lookup.game?.from
   const known = lookup.game?.visibility
   const tableFormat = lookup.game?.format ?? 'normal'
   const format = gameFormat(tableFormat)
@@ -150,13 +153,13 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
   // The host puts any seat on a team, a player their own seat.
   const seatRow = (row: LobbyRow) => {
     const team = teamOf(shownTeams, row.seat)
-    const changes = editable && (host || row.you)
+    const changes = editable && from === undefined && (host || row.you)
     return (
       <LobbySeatRow
         key={row.seat}
         row={row}
         format={format}
-        host={hosted && row.seat === HOST_SEAT}
+        host={hosted && row.seat === hostSeat}
         account={accounts.bySeat.get(row.seat) ?? null}
         team={
           team === null || shownTeams === null
@@ -175,7 +178,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
               }
         }
         remove={
-          host && editable && removable(row, HOST_SEAT, issued)
+          host && editable && removable(row, hostSeat, issued)
             ? {
                 disabled: controls.busy,
                 onPress: (opener) => controls.ask({ kind: 'remove', seat: row.seat, name: row.name }, opener),
@@ -254,6 +257,7 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
               </span>
             )}
           </p>
+          {from === undefined ? null : <GameOrigin from={from} className="mt-2" />}
           <LobbyRules rules={tableRules} format={tableFormat} />
           {host && editable && visibility.shown !== undefined ? (
             <VisibilityToggle shown={visibility.shown} control={visibility} busy={controls.busy} />
@@ -358,7 +362,15 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
         {...anchor('lobby.deck')}
         className="contents min-[1000px]:col-start-2 min-[1000px]:row-span-2 min-[1000px]:row-start-1 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:flex min-[1000px]:h-[calc(100dvh-7.5rem)] min-[1000px]:min-h-136 min-[1000px]:flex-col min-[1000px]:gap-3"
       >
-        {seat === null || !editable ? null : (
+        {seat === null || !editable ? null : from !== undefined ? (
+          <section data-slot="lobby-plays-on" className="surface grid gap-1 p-4">
+            <h2 className="text-lg font-semibold">The game goes on where it was</h2>
+            <p className="text-muted-foreground">
+              Everybody has the cards, the lives and the board of that moment. Only the libraries are shuffled
+              again.
+            </p>
+          </section>
+        ) : (
           <DeckChooser
             api={api}
             decks={decks}

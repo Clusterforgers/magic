@@ -28,10 +28,12 @@ mod tournaments;
 
 use std::fmt;
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::state::GameResult;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+
+use crate::chat::ChatPerson;
 
 pub use admin_games::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody, MAX_END_REASON_CHARS};
 pub use bulk_reads::{
@@ -83,9 +85,10 @@ pub use fix_marks::{
     MAX_FIX_NOTE_CHARS,
 };
 pub use lobbies::{
-    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameSeat, HostInvite, HostInvites,
-    JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame, LobbyList,
-    NextGame, NextGameBody, SeatTeamBody, StartedBody, TeamsBody, Visibility, VisibilityBody,
+    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameOrigin, GameSeat, HostInvite,
+    HostInvites, JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame,
+    LobbyList, NextGame, NextGameBody, PlayOnOffer, PlayOnRequest, PlayOnSeat, SeatTeamBody,
+    StartedBody, TeamsBody, Visibility, VisibilityBody,
 };
 pub use precons::{
     PRECON_DECK_PREFIX, PreconBoard, PreconCardView, PreconErrorCode, PreconList, PreconListItem,
@@ -97,10 +100,11 @@ pub use prefs::{
 };
 pub use reads::{CardDraft, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict};
 pub use stats::{
-    BetweenSide, GameStats, MAX_STATS_CARDS, MAX_STATS_DECKS, MAX_STATS_GAMES, PlayerStats,
-    RecordKey, SeatAgainst, SeatStats, StatFigure, StatKey, StatsBetween, StatsCard,
-    StatsCardCount, StatsCardDamage, StatsCircle, StatsDeck, StatsGame, StatsGames, StatsPlayer,
-    StatsRecord, StatsRival, StatsSharing, StatsStyle, StatsTable, StyleKey, StyleValue,
+    BestMoment, BestMoments, BetweenSide, CircleStats, GameStats, MAX_STATS_CARDS, MAX_STATS_DECKS,
+    MAX_STATS_GAMES, PlayerStats, RecordKey, SeatAgainst, SeatStats, StatFigure, StatKey,
+    StatsBetween, StatsCard, StatsCardCount, StatsCardDamage, StatsCircle, StatsDeck, StatsGame,
+    StatsGames, StatsPlayer, StatsRecord, StatsRival, StatsSharing, StatsStyle, StatsTable,
+    StyleKey, StyleValue,
 };
 pub use tournaments::{
     CreateTournament, EntrantView, JoinTournament, MAX_ENTRANTS, MAX_SWISS_ROUNDS,
@@ -396,6 +400,10 @@ pub struct MyGame {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub replay: bool,
+    /// The replay the game was played on from; left out for any other game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub from: Option<GameOrigin>,
 }
 
 /// The answer of `GET /api/me/games`: the user's games, newest first, at most 100.
@@ -422,10 +430,29 @@ pub struct ReplayHead {
     pub life: Vec<Vec<ReplayLife>>,
     /// The stretches worth seeing again, in order.
     pub moments: Vec<ReplayMoment>,
+    /// What people showed the table while they played, in order; left out while nobody did.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ReplayReaction>>", optional)]
+    pub reactions: Vec<ReplayReaction>,
     /// Where the steps come from.
     pub source: ReplaySource,
     /// Why the replay stops before the game's end; null when it is whole.
     pub cut_short: Option<String>,
+}
+
+/// An emoji somebody showed the table of a game, where the replay shows it again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ReplayReaction {
+    /// The step the table stood at.
+    pub step: u32,
+    /// The emoji.
+    pub emoji: String,
+    /// Who showed it.
+    pub by: ChatPerson,
+    /// The object on the stack it was about.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub about: Option<ObjectId>,
 }
 
 /// The start of a turn in a replay.

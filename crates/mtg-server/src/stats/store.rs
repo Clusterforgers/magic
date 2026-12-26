@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use mtg_protocol::rest::StatsGames;
+use mtg_protocol::rest::{BestMoment, ReplayMoment, StatsGames};
 use mtg_stats::{FACTS_VERSION, GameFacts, SeatFacts};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -83,10 +83,72 @@ fn kind(key: &str) -> Result<StatsGames, RecordError> {
         .ok_or_else(|| RecordError::Corrupt(format!("unknown kind of game {key:?}")))
 }
 
+/// How many moments of one game, and of one kind, stand among a player's best.
+const MOST_OF_A_GAME: usize = 2;
+const MOST_OF_A_KIND: usize = 2;
+
 impl StatsStore {
     /// The tables in `pool`.
     pub(crate) fn new(pool: PgPool) -> StatsStore {
         StatsStore { pool }
+    }
+
+    /// The best moments of `user` over their games of `kind`, the best first, at most `most`.
+    pub(crate) async fn best_moments(
+        &self,
+        user: Uuid,
+        kind: StatsGames,
+        most: usize,
+    ) -> Result<Vec<BestMoment>, RecordError> {
+        let rows = sqlx::query!(
+            r#"SELECT m.game_id, m.moment,
+                      to_char(COALESCE(g.finished_at, g.created_at) AT TIME ZONE 'UTC',
+                              'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS "date!",
+                      ARRAY(SELECT s.name FROM seats s WHERE s.game_id = m.game_id ORDER BY s.seat) AS "names!: Vec<String>"
+               FROM (
+                   SELECT m.*, row_number() OVER (PARTITION BY m.moment ->> 'kind'
+                                                  ORDER BY m.weight DESC, m.game_id, m.place) AS rank
+                   FROM game_moments m
+                   WHERE m.user_id = $1
+                     AND (SELECT f.kind FROM game_facts f WHERE f.game_id = m.game_id) = $2
+               ) m
+               JOIN games g ON g.id = m.game_id
+               -- A few more of each kind than are shown, since those of one great game are thinned out.
+               WHERE m.rank <= 8
+               ORDER BY m.weight DESC, m.game_id, m.place"#,
+            user,
+            key(kind),
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        // The page shows many sides of a player, not one great game or their ten biggest hits.
+        let mut best: Vec<BestMoment> = Vec::new();
+        for row in rows {
+            // A moment of a kind this server does not know is left out.
+            let Ok(moment) = serde_json::from_value::<ReplayMoment>(row.moment) else {
+                continue;
+            };
+            let game = GameId(row.game_id).to_string();
+            if best.iter().filter(|one| one.game == game).count() >= MOST_OF_A_GAME
+                || best
+                    .iter()
+                    .filter(|one| one.moment.kind == moment.kind)
+                    .count()
+                    >= MOST_OF_A_KIND
+            {
+                continue;
+            }
+            best.push(BestMoment {
+                game,
+                date: row.date,
+                names: row.names,
+                moment,
+            });
+            if best.len() == most {
+                break;
+            }
+        }
+        Ok(best)
     }
 
     /// The finished games without facts of this version, those that could not be counted before included, newest first.
@@ -95,6 +157,7 @@ impl StatsStore {
             "SELECT g.id FROM games g LEFT JOIN game_facts f ON f.game_id = g.id
              WHERE g.status = 'finished'
                AND (f.game_id IS NULL OR f.version <> $1 OR f.failure IS NOT NULL)
+               AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = g.id)
              ORDER BY COALESCE(g.finished_at, g.created_at) DESC, g.id",
             version(),
         )
@@ -185,7 +248,8 @@ impl StatsStore {
                        SELECT 1 FROM seats mine
                        JOIN games g ON g.id = mine.game_id AND g.status = 'finished'
                        JOIN seats theirs ON theirs.game_id = mine.game_id
-                       WHERE mine.user_id = $1 AND theirs.user_id = u.id))
+                       WHERE mine.user_id = $1 AND theirs.user_id = u.id
+                         AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = g.id)))
              ORDER BY u.username_key",
             reader.uuid(),
         )
@@ -200,8 +264,12 @@ impl StatsStore {
             .collect())
     }
 
-    /// The counted games with a seat of one of `users`, oldest first.
-    pub(crate) async fn games_of(&self, users: &[Uuid]) -> Result<Vec<CountedGame>, RecordError> {
+    /// The counted games with a seat of one of `users`, and `game` if it is named and counted, oldest first.
+    pub(crate) async fn games_of(
+        &self,
+        users: &[Uuid],
+        game: Option<GameId>,
+    ) -> Result<Vec<CountedGame>, RecordError> {
         let rows = sqlx::query!(
             r#"SELECT g.id, f.kind AS "kind!", s.seat, s.name, s.user_id, c.bot, c.deck, c.deck_public,
                       to_char(COALESCE(g.finished_at, g.created_at) AT TIME ZONE 'UTC',
@@ -211,10 +279,11 @@ impl StatsStore {
                JOIN seats s ON s.game_id = g.id
                JOIN seat_facts c ON c.game_id = g.id AND c.seat = s.seat
                WHERE g.status = 'finished'
-                 AND g.id IN (SELECT game_id FROM seats WHERE user_id = ANY($1))
+                 AND g.id IN (SELECT game_id FROM seats WHERE user_id = ANY($1) UNION SELECT $3::uuid)
                ORDER BY COALESCE(g.finished_at, g.created_at), g.id, s.seat"#,
             users,
             version(),
+            game.map(GameId::uuid),
         )
         .fetch_all(&self.pool)
         .await?;
@@ -288,50 +357,71 @@ impl StatsStore {
         Ok(facts)
     }
 
-    /// How many finished games of `user` are still to be counted, by kind, read off their recipes.
+    /// How many finished games of each of `users` are still to be counted, by kind, read off their recipes; an account
+    /// without any is left out.
     pub(crate) async fn waiting(
         &self,
-        user: Uuid,
-    ) -> Result<BTreeMap<StatsGames, u32>, RecordError> {
+        users: &[Uuid],
+    ) -> Result<HashMap<Uuid, BTreeMap<StatsGames, u32>>, RecordError> {
         let rows = sqlx::query!(
-            r#"SELECT kind AS "kind!", count(*) AS "games!" FROM (
-                   SELECT CASE
+            r#"SELECT user_id AS "user!", kind AS "kind!", count(*) AS "games!" FROM (
+                   SELECT s.user_id, CASE
                        WHEN g.recipe ? 'campaign' THEN 'delves'
                        WHEN jsonb_array_length(g.recipe -> 'decks')
                             - COALESCE(jsonb_array_length(g.recipe -> 'bots'), 0) >= 2 THEN 'people'
                        ELSE 'bots' END AS kind
                    FROM seats s JOIN games g ON g.id = s.game_id AND g.status = 'finished'
                    LEFT JOIN game_facts f ON f.game_id = g.id AND f.version = $2
-                   WHERE s.user_id = $1 AND f.game_id IS NULL
-               ) waiting GROUP BY kind"#,
-            user,
+                   WHERE s.user_id = ANY($1) AND f.game_id IS NULL
+                     AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = g.id)
+               ) waiting GROUP BY user_id, kind"#,
+            users,
             version(),
         )
         .fetch_all(&self.pool)
         .await?;
-        rows.into_iter()
-            .map(|row| {
-                Ok((
-                    kind(&row.kind)?,
-                    u32::try_from(row.games).unwrap_or(u32::MAX),
-                ))
-            })
-            .collect()
+        let mut waiting: HashMap<Uuid, BTreeMap<StatsGames, u32>> = HashMap::new();
+        for row in rows {
+            let games = u32::try_from(row.games).unwrap_or(u32::MAX);
+            let of = waiting.entry(row.user).or_default();
+            of.insert(kind(&row.kind)?, games);
+        }
+        Ok(waiting)
     }
 
-    /// Where the count of `game` stands; none unless it is over and `user` held a seat in it.
+    /// The accounts of `game` that show their statistics to those they finished a game with.
+    pub(crate) async fn shown_at(&self, game: GameId) -> Result<Vec<Account>, RecordError> {
+        let rows = sqlx::query!(
+            "SELECT u.id, u.username FROM seats s JOIN users u ON u.id = s.user_id
+             WHERE s.game_id = $1 AND u.show_stats",
+            game.uuid(),
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| Account {
+                id: row.id,
+                name: row.username,
+            })
+            .collect())
+    }
+
+    /// Where the count of `game` stands; none unless it is over and `user`, when one is named, held a seat in it.
     pub(crate) async fn standing(
         &self,
         game: GameId,
-        user: UserId,
+        user: Option<UserId>,
     ) -> Result<Option<Standing>, RecordError> {
         let row = sqlx::query!(
             r#"SELECT f.version AS "version?", f.failure FROM games g
-               JOIN seats s ON s.game_id = g.id AND s.user_id = $2
                LEFT JOIN game_facts f ON f.game_id = g.id
-               WHERE g.id = $1 AND g.status = 'finished'"#,
+               WHERE g.id = $1 AND g.status = 'finished'
+                 AND ($2::uuid IS NULL
+                      OR EXISTS (SELECT 1 FROM seats s WHERE s.game_id = g.id AND s.user_id = $2))
+                 AND NOT EXISTS (SELECT 1 FROM game_origins o WHERE o.game_id = g.id)"#,
             game.uuid(),
-            user.uuid(),
+            user.map(UserId::uuid),
         )
         .fetch_optional(&self.pool)
         .await?;

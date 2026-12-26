@@ -24,17 +24,19 @@ import { NextAction } from './NextAction'
 import { HighlightsButton, SeatSelect, SpeedSelect, Transport } from './ReplayControls'
 import { Line, MomentRow } from './ReplayFoot'
 import type { FootProps } from './ReplayFoot'
+import { PlayOnButton, PlayOnDialog, usePlayOnOffer } from './PlayOn'
 import { ReplayKeysDialog } from './ReplayKeysDialog'
 import { momentAt, momentBeside } from './highlights'
 import { useReplayKeys } from './keys'
 import type { ReplayKey } from './keys'
 import { momentText, winnerText } from './momentWords'
 import { nextAction } from './nextAction'
-import { outlineOf, turnStep } from './outline'
+import { outlineOf, turnAt, turnStep } from './outline'
 import { askedMoment, momentSearch, replayPath } from './place'
 import type { ReplaySearch } from './place'
 import { ReplayWalkContext } from './replayContext'
 import type { ReplayWalk } from './replayContext'
+import { reactionsBetween } from './reactions'
 import { createCursor, startSeat, withPerspective } from './replayModel'
 import { createReplayPages } from './replayPages'
 import { replaySession } from './replaySession'
@@ -83,6 +85,8 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   }, [pages])
   const [seat, setSeat] = useState<PlayerId>(() => startSeat(first))
   const [switching, setSwitching] = useState<Switch>(null)
+  // The number after the last seat stands for the table itself, as on the wire.
+  const table = first.names.length
   const shown = pages.get(seat)
   const steps = shown?.steps ?? first.steps
   const offer = useAgainOffer(api, game)
@@ -108,6 +112,7 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   const { index, show, go, playMoment, toggleHighlights } = playback
   const at = Math.min(index, loaded - 1)
   const [store] = useState(createPlayStore)
+  const [session] = useState(() => replaySession(store))
   const open = (to: PlayerId) => {
     pages.choose(to)
     setSwitching({ seat: to, state: 'loading' })
@@ -145,19 +150,20 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   }, [head, outline, first.names, playMoment, toggleHighlights])
   const openSeat = useRef(place.seat)
   useEffect(() => {
-    const to = openSeat.current
+    const to = openSeat.current === 'table' ? table : openSeat.current
     openSeat.current = undefined
-    if (to !== undefined && to !== startSeat(first) && to < first.names.length) choose(to)
+    if (to !== undefined && to !== startSeat(first) && to <= table) choose(to)
     // Runs once: later seats are the viewer's own choice.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const wantedSeat = switching?.seat ?? seat
   const spot = useMemo<ReplaySearch | null>(() => {
-    const from = wantedSeat === startSeat(first) ? undefined : wantedSeat
+    const from =
+      wantedSeat === startSeat(first) ? undefined : wantedSeat === table ? ('table' as const) : wantedSeat
     if (show === 'highlights') return { seat: from, play: 'highlights' }
     return show === 'off' ? { step: index === 0 ? undefined : index + 1, seat: from } : null
-  }, [show, index, wantedSeat, first])
+  }, [show, index, wantedSeat, first, table])
   useEffect(() => {
     if (spot === null || onPlace === undefined || asked.current !== null) return undefined
     const timer = window.setTimeout(() => onPlace(spot), PLACE_MS)
@@ -168,14 +174,14 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
     const seats = first.names.map((name, at) => ({ seat: at, name }))
     return {
       game,
-      session: replaySession(store),
+      session,
       lookup: {
         game: { started: true, seats, connected: [], ready: [], result: first.result ?? null },
         missing: false,
         failed: false,
       },
     }
-  }, [game, first, store])
+  }, [game, first, session])
 
   useEffect(() => {
     if (cursor === null) return
@@ -193,6 +199,14 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
     })
   }, [cursor, at, seat, first, store])
 
+  // What people showed the table comes again as the replay walks past it; a jump shows that of the step it lands on.
+  const reached = useRef(at)
+  useEffect(() => {
+    const from = reached.current
+    reached.current = at
+    for (const reaction of reactionsBetween(head?.reactions ?? [], from, at)) session.react(reaction)
+  }, [at, head, session])
+
   const looked = useRef<ObjectId | null>(null)
   const walk = useMemo<ReplayWalk>(
     () => ({
@@ -207,6 +221,10 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   )
 
   const [keysOpen, setKeysOpen] = useState(false)
+  // The check behind the offer takes a while for a long game, so it runs while the replay is watched.
+  const [playingOn, setPlayingOn] = useState(false)
+  const played = first.seat !== null
+  const canPlayOn = usePlayOnOffer(game, played && head !== undefined, fetch)
   const room = useViewport(options?.viewport)
   const phone = breakpointOf(room.width) === 'xs'
   // A phone on its side has room for two rows; the others scroll.
@@ -214,6 +232,7 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
   const small = phone || flat
   const rows =
     offer !== null ||
+    played ||
     head === undefined ||
     outline.moments.length > 0 ||
     outline.rebuilt ||
@@ -279,12 +298,14 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
       </PageShell>
     )
   }
+  const viewOf = (of: PlayerId, first = false) =>
+    of === table ? `${first ? 'The' : 'the'} view from the table` : `${name(of)}’s view`
   const status =
     switching?.state === 'loading'
-      ? { text: `Loading ${name(switching.seat)}’s view…`, failed: false, retry: null }
+      ? { text: `Loading ${viewOf(switching.seat)}…`, failed: false, retry: null }
       : switching?.state === 'failed'
         ? {
-            text: `${name(switching.seat)}’s view did not load.`,
+            text: `${viewOf(switching.seat, true)} did not load.`,
             failed: true,
             retry: () => open(switching.seat),
           }
@@ -322,10 +343,22 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
     now: playback.one ?? momentAt(outline.moments, index, last),
     nameOf: name,
     textOf,
-    linkOf: (moment) => `${globalThis.location.origin}${replayPath(game, momentSearch(moment, wantedSeat))}`,
+    linkOf: (moment) =>
+      `${globalThis.location.origin}${replayPath(game, momentSearch(moment, wantedSeat === table ? 'table' : wantedSeat))}`,
     onStep: go,
     onMoment: playMoment,
-    highlights: flat ? null : <HighlightsButton playback={playback} />,
+    // Beside Play on a phone has no room for its word and a whole moment.
+    highlights: flat ? null : <HighlightsButton playback={playback} short={small && played} />,
+    playOn: played ? (
+      <PlayOnButton
+        short={small}
+        onOpen={() => {
+          // It stands still at the step the window speaks of.
+          go(index)
+          setPlayingOn(true)
+        }}
+      />
+    ) : null,
     again: offer === null ? null : <AgainLink offer={offer} />,
     status: statusLine,
   }
@@ -398,6 +431,19 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
             <MomentRow {...parts} />
           </section>
         )}
+        {played ? (
+          <PlayOnDialog
+            game={game}
+            step={index}
+            turn={turnAt(outline.turns, index)?.turn ?? 0}
+            open={playingOn}
+            onOpenChange={setPlayingOn}
+            load={canPlayOn.load}
+            again={canPlayOn.again}
+            onStep={go}
+            fetch={fetch}
+          />
+        ) : null}
         <ReplayKeysDialog open={keysOpen} onOpenChange={setKeysOpen} />
       </ReplayWalkContext>
     </GameContext>

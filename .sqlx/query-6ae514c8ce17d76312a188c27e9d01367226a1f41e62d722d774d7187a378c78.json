@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,\n                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS \"age_secs!\"\n               FROM games WHERE status IN ('lobby', 'running') ORDER BY created_at, id",
+  "query": "SELECT id, status, visibility, code_digest, recipe, manual_play, result, failure,\n                      failure_reason, follows, extract(epoch FROM now() - created_at)::float8 AS \"age_secs!\",\n                      from_game AS \"from_game?\", step AS \"step?\", turn AS \"turn?\", events AS \"events?\", host AS \"host?\"\n               FROM games LEFT JOIN game_origins ON game_id = id WHERE status IN ('lobby', 'running') ORDER BY created_at, id",
   "describe": {
     "columns": [
       {
@@ -118,6 +118,61 @@
         "name": "age_secs!",
         "type_info": "Float8",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "from_game?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "from_game"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "step?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "step"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "turn?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "turn"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "events?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "events"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "host?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game_origins",
+            "name": "host"
+          }
+        }
       }
     ],
     "parameters": {
@@ -134,8 +189,13 @@
       true,
       true,
       false,
-      null
+      null,
+      false,
+      false,
+      false,
+      false,
+      false
     ]
   },
-  "hash": "2cfc12dad48e9fed2c4671218796fd9d32f928ebb68267693a9ace4dea1da422"
+  "hash": "6ae514c8ce17d76312a188c27e9d01367226a1f41e62d722d774d7187a378c78"
 }

@@ -4,12 +4,13 @@
 //! Candidates of every kind are gathered step by step, weighed, and then picked one after another: each further one of
 //! a kind, and one close to another, counts for less, so a game keeps the best of each sort over its whole length.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::teams::TeamMode;
 use mtg_engine::{Event, GameResult};
-use mtg_protocol::rest::{MomentKind, ReplayMoment};
+use mtg_protocol::chat::ChatWho;
+use mtg_protocol::rest::{MomentKind, ReplayMoment, ReplayReaction};
 
 use crate::facts::GameFacts;
 use crate::fold::Fold;
@@ -40,6 +41,12 @@ const WORTH_LEAST: u32 = 3;
 /// The share of a player's starting life, in percent, that a hit takes at least.
 const HIT_LEAST: u32 = 20;
 
+/// What each further person who reacted to a moment adds to its weight, and the most they add together.
+const REACTION_WORTH: u32 = 12;
+const REACTIONS_WORTH: u32 = 36;
+/// People react a little after it happened: so many steps later still count.
+const REACTS_LATE: u32 = 2;
+
 /// The moments of the game at `table` whose whole log is `events`, in the order of its replay's steps
 /// ([`crate::cut`]).
 pub fn moments<'e>(
@@ -47,6 +54,34 @@ pub fn moments<'e>(
     events: impl IntoIterator<Item = &'e Event>,
 ) -> Vec<ReplayMoment> {
     facts_and_moments(table, events).1
+}
+
+/// [`moments`] of a game whose people showed the table `reactions`. A moment others reacted to weighs more, by the people
+/// and not by the presses; whose moment it is cannot raise it.
+pub fn moments_reacted<'e>(
+    table: &Table,
+    events: impl IntoIterator<Item = &'e Event>,
+    reactions: &[ReplayReaction],
+) -> Vec<ReplayMoment> {
+    let mut state = Fold::with_notes(table);
+    for event in events {
+        state.event(event);
+    }
+    let (_, notes) = state.finish_with_notes();
+    let mut found = Finder::new(table).find(&notes);
+    for one in &mut found {
+        let near = one.from..=one.to.saturating_add(REACTS_LATE);
+        let people: HashSet<ChatWho> = reactions
+            .iter()
+            .filter(|reaction| near.contains(&reaction.step))
+            .map(|reaction| reaction.by.who)
+            .filter(|who| *who != ChatWho::Seat(one.seat))
+            .collect();
+        let people = u32::try_from(people.len()).unwrap_or(u32::MAX);
+        let more = people.saturating_mul(REACTION_WORTH).min(REACTIONS_WORTH);
+        one.weight = one.weight.saturating_add(more).min(100);
+    }
+    pick(found, notes.step())
 }
 
 /// The facts and the moments of a game from one fold.

@@ -157,7 +157,7 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 
 `registry/again.rs`, `again.rs`. A finished game opens as a new lobby with the same people, decks, bots, teams, format and house rules. It is invite-only whatever the first one was: its seats belong to the players.
 
-- `POST /api/games/{id}/again` answers `NextGame{game, seat, here, started}`: the table that follows, made by the first press and found by every later one, so presses at the same moment meet at one table (one lock over all of them). `GET /api/games/{id}/next` only looks, and says `null` while nobody pressed and to a visitor without a seat. An older game of the chain leads to its newest table.
+- `POST /api/games/{id}/again` answers `NextGame{game, seat, here, started}`: the table that follows, made by the first press and found by every later one, so presses at the same moment meet at one table (one lock over all of them). `GET /api/games/{id}/next` only looks, and says `null` while nobody pressed and to a visitor without a seat. An older game of the chain leads to its newest table. An account that watched a game of the chain is told the newest one in `watch` while that runs (`Entry.watched`, in memory).
 - Who presses first is seat 0 and so the host; the others turn along, so everybody keeps their neighbours, and bots, teams, decks and handicaps stay with their seat's player. A lobby's decks travel as the deck last chosen; one that can no longer be read is left for its player to choose.
 - The seat's old credential opens the new seat: the same token digest or the same account. So a guest needs no new link, and the answer holds no secret. Nobody is ready by it; a press on Ready stays each player's own.
 - A player who does not come keeps their seat until they leave it or the host frees it, as in every lobby; then the next press of theirs is 409 `seat_gone` and the seat is open to anybody with the code.
@@ -196,6 +196,7 @@ A game has a visibility and each seat a state, so a visitor can claim an open se
 - A finished game hides nothing from its own seat's view: any signed-in account gets any seat's steps as that seat saw them (`viewer`), never another seat's hidden cards. Without `seat` the steps are the asker's own seat's, else the first seat's.
 - `replay::cut` ends a step where a player gets priority after an event that is not bookkeeping, so every step shows a change. `StepProjector` projects each step with `project_events`'s rules, folding into the viewer's final view exactly as the live batches did.
 - A page holds `PAGE_STEPS` (50) steps and is stored compressed; one of an older format is brought up to today's as it is served (`film::page_of_today`).
+- `GET /api/games/{id}/play-on` tells a player from which steps they may play the game on (`PlayOnOffer`), `POST` opens the game (`registry/play_on.rs`, [replays.md](replays.md), Play on). Refused: who held no seat and a game without a replay (404), a step past the offer (409 `not_from_here`). Its lobby is hosted from the seat its player had (`Registry::host_of`, `GameInfo.host`) and its decks and teams are fixed.
 - The films are derived from the log: a deleted `game_films` row is made again after the next start or when asked for, as `Rebuilt` if a card of its decks changed since.
 
 ### Game browser endpoints

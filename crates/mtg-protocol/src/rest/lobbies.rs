@@ -141,6 +141,68 @@ pub struct GameInfo {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub tournament_match: bool,
+    /// The host's seat when it is not seat 0: a game played on from a replay is hosted from the seat its player had.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub host: Option<PlayerId>,
+    /// The replay the game was played on from; left out for any other game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub from: Option<GameOrigin>,
+}
+
+/// Where a game played on from a replay comes from; it counts in no statistics.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct GameOrigin {
+    /// The finished game, whose replay is at `/replay/{id}`.
+    pub game: String,
+    /// The step of that replay it went on after.
+    pub step: u32,
+    /// The turn of the table there.
+    pub turn: u32,
+}
+
+/// A seat of a replay somebody may play on: part of [`PlayOnOffer`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PlayOnSeat {
+    /// The seat.
+    pub seat: PlayerId,
+    /// Its name in the finished game.
+    pub name: String,
+    /// Whether only a bot can play it: one did, or it is the boss of a Delves fight.
+    pub bot: bool,
+    /// The first step after which it was out of the game, so no friend can take it from there on.
+    pub until: u32,
+}
+
+/// The answer of `GET /api/games/{id}/play-on`: from which steps of its replay a player may play the game on.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PlayOnOffer {
+    /// The asker's seat, which stays theirs.
+    pub seat: PlayerId,
+    /// Every step before this one can be played on from.
+    pub until: u32,
+    /// Why not this one and the later ones, in a sentence for the player.
+    pub why: String,
+    /// The level the game's bots had, else the usual one.
+    #[ts(type = "\"easy\" | \"normal\" | \"hard\" | \"very_hard\"")]
+    pub level: String,
+    /// Every seat, in seat order.
+    pub seats: Vec<PlayOnSeat>,
+}
+
+/// The body of `POST /api/games/{id}/play-on`, answered with a [`NextGame`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct PlayOnRequest {
+    /// The step of the replay the game goes on after.
+    pub step: u32,
+    /// The seats kept open for friends; bots play every other one but the asker's.
+    #[serde(default)]
+    pub friends: Vec<PlayerId>,
+    /// How well the bots play.
+    #[ts(type = "\"easy\" | \"normal\" | \"hard\" | \"very_hard\"")]
+    pub level: String,
 }
 
 /// The body of `POST /api/games/{id}/join`.
@@ -263,6 +325,10 @@ pub struct NextGame {
 pub struct NextGameBody {
     /// The table that follows the game; null while nobody opened it and for a visitor without a seat there.
     pub next: Option<NextGame>,
+    /// The game that follows, while it runs, for an account that watched this one; left out for everybody else.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub watch: Option<String>,
 }
 
 /// The body of `PATCH /api/games/{id}` and its answer: who may find the game.

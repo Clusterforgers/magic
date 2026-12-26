@@ -3,6 +3,7 @@ import type { GameResult } from "./GameResult";
 import type { PlayerId } from "./PlayerId";
 import type { ReplayLife } from "./ReplayLife";
 import type { ReplayMoment } from "./ReplayMoment";
+import type { ReplayReaction } from "./ReplayReaction";
 import type { ReplaySource } from "./ReplaySource";
 import type { ReplayTurn } from "./ReplayTurn";
 
@@ -38,6 +39,10 @@ life: Array<Array<ReplayLife>>,
  * The stretches worth seeing again, in order.
  */
 moments: Array<ReplayMoment>, 
+/**
+ * What people showed the table while they played, in order; left out while nobody did.
+ */
+reactions?: Array<ReplayReaction>, 
 /**
  * Where the steps come from.
  */

@@ -36,6 +36,30 @@ impl StepCounter {
     }
 }
 
+/// The step a table stood at when its log held `events`, for each of `at` (how many events, rising).
+pub fn stood_at(events: &[Event], at: &[usize]) -> Vec<u32> {
+    let mut counter = StepCounter::default();
+    let mut stood = Vec::with_capacity(at.len());
+    let mut read = 0;
+    for count in at {
+        for event in events.iter().take(*count).skip(read) {
+            counter.next(event);
+        }
+        read = read.max(*count);
+        // A step that shows no change yet looks like the one before.
+        let quiet = !counter.loud && counter.step > 0;
+        stood.push(counter.step - u32::from(quiet));
+    }
+    stood
+}
+
+/// How many events of the log a game that goes on from the step ending at `end` begins with: those up to there and the
+/// priority given next. Without it the engine would do again what the step of the turn began with, its draw or damage.
+pub fn goes_on_after(events: &[Event], end: usize) -> usize {
+    let granted = matches!(events.get(end), Some(Event::PriorityGranted { .. }));
+    end + usize::from(granted)
+}
+
 /// The log cut into steps: a step ends where a player is given priority after something that is not bookkeeping
 /// happened, so each step shows a change and the quiet passes between two changes join the next one.
 pub fn cut(events: &[Event]) -> Vec<&[Event]> {
