@@ -32,16 +32,6 @@
                   "Object": [
                     { "ExiledWith": "This" },
                     { "Compare": { "stat": "ManaValue", "op": "Eq", "to": "X" } },
-                    {
-                      "AnyOf": [
-                        { "Type": "Artifact" },
-                        { "Type": "Battle" },
-                        { "Type": "Creature" },
-                        { "Type": "Enchantment" },
-                        { "Type": "Land" },
-                        { "Type": "Planeswalker" }
-                      ]
-                    },
                     { "In": "Exile" }
                   ]
                 }

@@ -76,6 +76,9 @@ pub(super) enum Happened {
     },
     /// A token was created, the `nth` of its controller's turn: it enters the battlefield from no zone.
     Created { object: ObjectId, nth: u32 },
+    /// A creature an effect has just put onto the battlefield joined the attack in the step after its move: it entered
+    /// attacking (CR 508.4).
+    Clread25EnteredAttacking { object: ObjectId },
     /// A creature was declared as an attacker, the `nth` time this turn for it.
     Attacked {
         attacker: ObjectId,
@@ -743,6 +746,15 @@ fn happenings(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Happen
                 object: token.object,
                 nth: ordinal(post, look.later, token.controller, Tally::Tokens),
             }),
+            // One that entered in this very batch is seen in the attack by its move or its creation.
+            Event::JoinedAttack { object, .. }
+                if post.object(*object).is_some_and(|joined| {
+                    post.object_tallied(joined.reference(), None, Tally::Entered) > 0
+                        && !super::clread25_enters_attacking::entered(events, *object)
+                }) =>
+            {
+                found.push(Happened::Clread25EnteredAttacking { object: *object });
+            }
             Event::AttackersDeclared { attackers, .. } => {
                 found.extend(attackers.iter().map(|(attacker, at)| Happened::Attacked {
                     attacker: *attacker,
@@ -2024,6 +2036,18 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
             (entered.is_none_or(|kind| kind == ZoneKind::Battlefield)
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))
+        }
+        (
+            TriggerPattern::ZoneChange {
+                what,
+                from: None,
+                to: Some(ZoneKind::Battlefield),
+            },
+            Happened::Clread25EnteredAttacking { object: joined },
+        ) if super::clread25_enters_attacking::asks(what) => {
+            let reference = object(*joined)?;
+            (scope.selects(what, reference).ok()?)
+                .then(|| cause(state, vec![Target::Object(reference)]))
         }
         (TriggerPattern::Attacks { what }, Happened::Attacked { attacker, at, .. }) => {
             let reference = object(*attacker)?;

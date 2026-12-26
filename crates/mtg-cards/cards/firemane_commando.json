@@ -31,8 +31,11 @@
               {
                 "If": {
                   "condition": {
-                    "Compare": {
-                      "left": { "Count": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }] },
+                    "CountOf": {
+                      "subject": "Triggering",
+                      "selector": [
+                        { "DidThisTurn": { "event": "Attacked", "to": "You", "combat": true } }
+                      ],
                       "op": "Eq",
                       "right": 0
                     }

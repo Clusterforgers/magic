@@ -86,6 +86,20 @@ impl GameState {
         });
     }
 
+    /// Records the activation of an ability that uses the stack, with its source as it was before the costs were paid: a
+    /// card that exiled itself from a graveyard was activated there (CR 602.2b, 608.2h).
+    pub(crate) fn clread25_record_activated(&mut self, put: &crate::abilities::PutOnStack) {
+        let before = self.tallies.records.len();
+        let event = TallyEvent::Activated;
+        self.record(event, Some(put.controller), (put.source.id, None), 1);
+        let moved = |record: &&mut Record| {
+            (record.shot.as_ref()).is_some_and(|shot| shot.counter != put.snapshot.counter)
+        };
+        if let Some(record) = self.tallies.records.get_mut(before).filter(moved) {
+            record.shot = Some(put.snapshot.clone());
+        }
+    }
+
     /// Records the activation of a mana ability like that of any other ability (CR 605.1a), except of a land that is
     /// nothing else: no card counts those, and a turn has many.
     pub(crate) fn cle2_record_mana_ability(&mut self, player: PlayerId, source: ObjectId) {

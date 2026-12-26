@@ -6,6 +6,7 @@
 
 mod alike;
 mod cause_of;
+mod clread25_enters_attacking;
 mod counter_putters;
 mod delayed;
 mod detect;

@@ -92,6 +92,8 @@ pub struct Delayed {
     pub(crate) ability: usize,
     pub(crate) rules: Arc<Ability>,
     pub(crate) bindings: Bindings,
+    /// The permanents its names stand for as they last existed, with what was attached to them (`last_seen`).
+    pub(crate) left: Vec<Snapshot>,
     pub(crate) shield: Option<EffectId>,
     pub(crate) once: bool,
     pub(crate) duration: Duration,
@@ -100,7 +102,8 @@ pub struct Delayed {
     pub(crate) origin: AbilitySource,
 }
 
-// The rules follow from the log (the creating event), so they are hashed with the other fields once, here.
+// The rules follow from the log (the creating event), so they are hashed with the other fields once, here; what left the
+// battlefield since follows from it too and is left out.
 impl Hash for Delayed {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.id.hash(state);
@@ -324,6 +327,7 @@ pub(crate) fn fold_created(
             effects: created.effects.clone(),
         }),
         bindings,
+        left: Vec::new(),
         shield: created.shield,
         once: created.once,
         duration: if let Some(until) = &created.until {

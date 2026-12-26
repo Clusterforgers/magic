@@ -3,6 +3,7 @@
 //! The queue is state: `AbilityTriggered` joins it and `AbilityPutOnStack` or `TriggerRemoved` leaves it, so a log
 //! folds to the same queue and an engine rebuilt from it carries on where it was.
 
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -23,21 +24,36 @@ use crate::flow::Progress;
 use crate::fold::invalid;
 use crate::object::ObjectRef;
 use crate::resolve::Bindings;
+use crate::snapshot::Snapshot;
 use crate::stack::apnap_order;
 use crate::state::GameState;
 use crate::turn::Step;
 use crate::wording;
 
 /// A triggered ability that has triggered and waits to be put on the stack.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingTrigger {
     pub(crate) trigger: Triggered,
     pub(crate) rules: Arc<Ability>,
     pub(crate) bindings: Bindings,
+    /// What the names of a delayed trigger stood for as it left the battlefield (`last_seen`).
+    pub(crate) left: Vec<Snapshot>,
     pub(crate) ordered: bool,
     pub(crate) round: u32,
     /// Whether the miracle card it is of has been revealed (`mp5_miracle_reveal`).
     pub(crate) mp5_revealed: bool,
+}
+
+// What left the battlefield follows from the log, so it is no part of the fingerprint.
+impl Hash for PendingTrigger {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.trigger.hash(state);
+        self.rules.hash(state);
+        self.bindings.hash(state);
+        self.ordered.hash(state);
+        self.round.hash(state);
+        self.mp5_revealed.hash(state);
+    }
 }
 
 impl PendingTrigger {
@@ -240,7 +256,7 @@ fn without_event(text: &str) -> String {
 
 /// Queues a trigger that triggered, and uses up what limits it.
 pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(), EngineError> {
-    let (rules, bindings) = match t.delayed {
+    let (rules, bindings, left) = match t.delayed {
         None => {
             if state.source_object(t.source.id).is_none() {
                 return Err(invalid(format!("{:?} triggered and is gone", t.source)));
@@ -252,7 +268,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
             };
             let rules = ability_reader::ability_as_it_was(state, address, t.as_it_was())
                 .ok_or_else(|| invalid(format!("{:?} has no ability {}", t.source, t.ability)))?;
-            (rules, Bindings::new())
+            (rules, Bindings::new(), Vec::new())
         }
         Some(id) => {
             let delayed = state
@@ -260,7 +276,11 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
                 .iter()
                 .find(|d| d.id == id)
                 .ok_or_else(|| invalid(format!("{id:?} is not waiting")))?;
-            (Arc::clone(&delayed.rules), delayed.bindings.clone())
+            (
+                Arc::clone(&delayed.rules),
+                delayed.bindings.clone(),
+                delayed.left.clone(),
+            )
         }
     };
     let Ability::Triggered { limit, .. } = &*rules else {
@@ -286,6 +306,7 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
         trigger: t.clone(),
         rules,
         bindings,
+        left,
         ordered: false,
         round: state.trigger_round,
         mp5_revealed: false,

@@ -21,7 +21,7 @@
               {
                 "Sacrifice": {
                   "who": "Triggering",
-                  "filter": [{ "Type": "Creature" }, { "Not": "EnteredThisTurn" }]
+                  "filter": [{ "Type": "Creature" }, { "Not": "Clread21NewToController" }]
                 }
               }
             ]

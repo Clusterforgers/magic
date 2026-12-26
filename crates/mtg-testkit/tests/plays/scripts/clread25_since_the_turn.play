@@ -1,0 +1,61 @@
+=== raiders taken this turn deal no damage
+players 2
+bf 0 Mountain*3
+hand 0 Threaten
+bf 1 Erg Raiders
+do
+cast Threaten > Erg Raiders
+settle
+until 1.End
+settle
+until 2.Upkeep
+life 0 20
+=== raiders cast this turn deal no damage, a turn later they do
+players 2
+bf 0 Swamp*2
+hand 0 Erg Raiders
+lib 0 Swamp*5
+lib 1 Swamp*5
+do
+cast Erg Raiders
+settle
+until 2.Main1
+life 0 20
+until 3.End
+settle
+life 0 18
+=== twilight takes no creature that came under control this turn
+players 2
+bf 0 Keldon Twilight; Mountain*3
+hand 0 Threaten
+bf 1 Serra Angel
+do
+cast Threaten > Serra Angel
+settle
+until 1.End
+settle
+until 2.Upkeep
+count 1 Serra Angel 1
+=== twilight takes one held since the turn began
+players 4
+bf 0 Keldon Twilight
+bf 1 Serra Angel
+lib 1 Swamp*3
+do
+until 3.Upkeep
+count 1 Serra Angel 0
+=== launcher held since this turn is not used, since the last one it is
+players 2
+bf 0 Rocket Launcher; Mountain*2
+do
+act Rocket Launcher > p1
+settle
+life 1 19
+=== launcher cast this turn
+players 2
+bf 0 Mountain*8
+hand 0 Rocket Launcher
+do
+cast Rocket Launcher
+settle
+refuse act Rocket Launcher > p1

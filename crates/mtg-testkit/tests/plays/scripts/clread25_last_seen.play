@@ -1,0 +1,82 @@
+=== ooze, the blocker dies in combat and its Equipment is still found
+players 2
+bf 0 Corrosive Ooze; Plains
+bf 1 Grizzly Bears; Bonesplitter !a1.0
+do
+until 1.Att
+attack Corrosive Ooze>1
+settle
+until 1.Blk
+block Grizzly Bears>Corrosive Ooze
+until 1.Main2
+settle
+count 1 Grizzly Bears 0
+count 1 Bonesplitter 0
+=== ooze, the blocker is exiled before damage
+players 4
+bf 0 Corrosive Ooze; Plains
+hand 0 Swords to Plowshares
+bf 1 Craw Wurm; Bonesplitter !a1.0; Holy Strength !a1.0; Sol Ring
+do
+until 1.Att
+attack Corrosive Ooze>1
+settle
+until 1.Blk
+block Craw Wurm>Corrosive Ooze
+settle
+cast Swords to Plowshares > Craw Wurm
+settle
+until 1.Main2
+settle
+count 1 Bonesplitter 0
+count 1 Sol Ring 1
+=== ooze, an Equipment moved before end of combat stays
+players 2
+bf 0 Corrosive Ooze
+bf 1 Craw Wurm; Bonesplitter !a1.0; Serra Angel; Leonin Shikari; Plains*2
+do
+until 1.Att
+attack Corrosive Ooze>1
+settle
+until 1.Blk
+block Craw Wurm>Corrosive Ooze
+settle
+pass
+act Bonesplitter > Serra Angel
+settle
+until 1.Main2
+settle
+count 1 Bonesplitter 1
+=== ooze, the Ooze itself is gone and the creature is not equipped
+players 2
+bf 0 Corrosive Ooze
+bf 1 Craw Wurm; Bonesplitter
+do
+until 1.Att
+attack Corrosive Ooze>1
+settle
+until 1.Blk
+block Craw Wurm>Corrosive Ooze
+until 1.Main2
+settle
+count 0 Corrosive Ooze 0
+count 1 Bonesplitter 1
+=== drudge, the ability exiled its card from the graveyard as a cost
+players 2
+bf 0 Laboratory Drudge; Plains*6
+gy 0 Angel of Sanctions
+do
+act Angel of Sanctions
+settle
+until 1.End
+settle
+size hand 0 1
+=== drudge, an ability of a permanent does not count
+players 2
+bf 0 Laboratory Drudge; Prodigal Pyromancer
+do
+act Prodigal Pyromancer > p1
+settle
+until 1.End
+settle
+size hand 0 0

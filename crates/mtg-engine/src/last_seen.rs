@@ -1,7 +1,8 @@
 //! Last known information of what the abilities on the stack are about (CR 113.7a, 608.2h): their source and the objects
 //! of their event are read as they last existed on the battlefield, not as they were when the ability went on the stack.
 //! What leaves in one run of events is read as it was before the first of them, so permanents that leave together, a
-//! creature with its Equipment, see each other; what was attached to one that is read is kept beside it.
+//! creature with its Equipment, see each other; what was attached to one that is read is kept beside it. A delayed trigger
+//! keeps the permanents its names stand for the same way from the moment it is set up (CR 603.7c).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -10,6 +11,7 @@ use mtg_core::ids::ObjectId;
 use crate::abilities::AbilityObject;
 use crate::events::Event;
 use crate::object::ObjectRef;
+use crate::resolve::Bindings;
 use crate::snapshot::{Snapshot, snapshot};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -43,7 +45,11 @@ pub(crate) fn before(state: &mut GameState, event: &Event) {
     );
     let now = if leaves { Run::Leaving } else { Run::Over };
     let goes_on = std::mem::replace(&mut state.leaving, now) == Run::Leaving;
-    if !leaves || goes_on || state.stack().is_empty() {
+    if !leaves || goes_on {
+        return;
+    }
+    names_kept(state);
+    if state.stack().is_empty() {
         return;
     }
     let read: BTreeSet<ObjectRef> = state
@@ -91,6 +97,69 @@ pub(crate) fn before(state: &mut GameState, event: &Event) {
             shot.clone_from(now);
             let beside = now.attachments.iter().filter_map(|id| attached.get(id));
             ability.attached.extend(beside.cloned());
+        }
+    }
+}
+
+/// The permanents the names of a delayed trigger stand for that are still on the battlefield, as they are now, with what
+/// is attached to them.
+fn named_now(state: &GameState, bindings: &Bindings) -> Vec<Snapshot> {
+    let there = |named: &ObjectRef| {
+        state.object(named.id).is_some_and(|object| {
+            object.counter() == named.counter && object.zone() == Zone::Battlefield
+        })
+    };
+    let named: BTreeSet<ObjectId> = (bindings.values().flatten())
+        .filter_map(|target| target.object())
+        .filter(there)
+        .map(|named| named.id)
+        .collect();
+    let named: Vec<Snapshot> = (named.into_iter())
+        .filter_map(|id| snapshot(state, id))
+        .collect();
+    let attached: BTreeSet<ObjectId> = (named.iter())
+        .flat_map(|shot| shot.attachments.iter().copied())
+        .filter(|id| !named.iter().any(|shot| shot.id == *id))
+        .collect();
+    let beside = attached.into_iter().filter_map(|id| snapshot(state, id));
+    let beside: Vec<Snapshot> = beside.collect();
+    named.into_iter().chain(beside).collect()
+}
+
+/// Puts what is seen now in the place of what was seen of the same objects before.
+fn renew(kept: &mut Vec<Snapshot>, now: Vec<Snapshot>) {
+    for shot in now {
+        match kept
+            .iter_mut()
+            .find(|old| old.reference() == shot.reference())
+        {
+            Some(old) => *old = shot,
+            None => kept.push(shot),
+        }
+    }
+}
+
+/// Every delayed trigger, waiting for its event, for the stack or on it, keeps the permanents it names as they are now.
+fn names_kept(state: &mut GameState) {
+    for at in 0..state.delayed.len() {
+        let now = named_now(state, &state.delayed[at].bindings);
+        renew(&mut state.delayed[at].left, now);
+    }
+    for at in 0..state.pending_triggers.len() {
+        if state.pending_triggers[at].trigger.delayed.is_some() {
+            let now = named_now(state, &state.pending_triggers[at].bindings);
+            renew(&mut state.pending_triggers[at].left, now);
+        }
+    }
+    for id in state.stack().to_vec() {
+        let named = (state.object(id).and_then(|object| object.ability()))
+            .filter(|ability| ability.delayed.is_some())
+            .map(|ability| named_now(state, &ability.bindings))
+            .filter(|now| !now.is_empty());
+        if let Some(now) = named
+            && let Some(ability) = (state.objects.get_mut(&id)).and_then(|o| o.ability.as_mut())
+        {
+            renew(&mut ability.attached, now);
         }
     }
 }

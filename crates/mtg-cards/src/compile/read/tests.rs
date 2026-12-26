@@ -1303,6 +1303,7 @@ mod clread23_words;
 mod clread24_as_activated;
 mod clread24_compared;
 mod clread24_search;
+mod clread25_words;
 mod clread5_idioms;
 mod clread7_all_but;
 mod clread7_tokens_later;
