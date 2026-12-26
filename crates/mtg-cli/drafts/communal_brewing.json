@@ -10,9 +10,7 @@
         {
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "targets": [
-              { "what": "Opponent", "bounds": { "min": 0, "max": { "Players": "Opponents" } } }
-            ],
+            "targets": [{ "what": "Opponent", "bounds": { "min": 0, "max": null } }],
             "effects": [
               { "Draw": { "who": { "Target": 0 }, "as": "drawn" } },
               { "PutCounters": { "on": "This", "counter": { "Other": "ingredient" } } },

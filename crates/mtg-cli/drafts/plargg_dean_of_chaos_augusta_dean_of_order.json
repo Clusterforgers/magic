@@ -26,7 +26,7 @@
               { "CastFromZone": { "what": { "Bound": "found" }, "free": true } },
               {
                 "Move": {
-                  "what": { "Each": [{ "Is": { "Bound": "revealed" } }, { "In": "Library" }] },
+                  "what": { "Bound": "revealed" },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }

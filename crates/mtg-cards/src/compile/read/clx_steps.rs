@@ -1041,35 +1041,8 @@ impl Script<'_> {
             if Self::fields(mode, &["label", "targets", "effects"]).is_none() {
                 return Vec::new();
             }
-            let mut next: Vec<Place> = Vec::new();
-            for end in &ends {
-                let own = priced.as_ref().and_then(|(_, marks)| marks.get(index));
-                let mark = own.map_or("•", String::as_str);
-                let marks = if index == 0 {
-                    vec![mark.to_owned()]
-                } else {
-                    vec![format!(". {mark}"), mark.to_owned()]
-                };
-                for on in marks.iter().filter_map(|mark| self.lit(end, mark)) {
-                    let label = mode.get("label").filter(|_| own.is_none());
-                    let on = match label.and_then(Value::as_str) {
-                        Some(label) => self.lit(&on, &format!("{} —", words_of(label).join(" "))),
-                        None => Some(on),
-                    };
-                    let Some(on) = on else { continue };
-                    let start = Place {
-                        said: place.said.clone(),
-                        x: place.x.clone(),
-                        ..Place::start(on.at)
-                    };
-                    for on in self.body(mode, &start) {
-                        if !next.iter().any(|known| known.at == on.at) {
-                            next.push(on);
-                        }
-                    }
-                }
-            }
-            ends = next;
+            let own = priced.as_ref().and_then(|(_, marks)| marks.get(index));
+            ends = self.one_mode(mode, (index, own), &ends, place);
         }
         ends.into_iter()
             .map(|on| Place {
@@ -1078,6 +1051,45 @@ impl Script<'_> {
                 ..place.clone()
             })
             .collect()
+    }
+
+    /// The line of one mode after each of `ends`: its mark (its `own` one with a cost), its name and what it does.
+    fn one_mode(
+        &self,
+        mode: &Value,
+        (index, own): (usize, Option<&String>),
+        ends: &[Place],
+        place: &Place,
+    ) -> Vec<Place> {
+        let mark = own.map_or("•", String::as_str);
+        let marks = if index == 0 {
+            vec![mark.to_owned()]
+        } else {
+            vec![format!(". {mark}"), mark.to_owned()]
+        };
+        let label = mode.get("label").filter(|_| own.is_none());
+        let mut next: Vec<Place> = Vec::new();
+        for on in ends
+            .iter()
+            .flat_map(|end| marks.iter().filter_map(|mark| self.lit(end, mark)))
+        {
+            let on = match label.and_then(Value::as_str) {
+                Some(label) => self.lit(&on, &format!("{} —", words_of(label).join(" "))),
+                None => Some(on),
+            };
+            let Some(on) = on else { continue };
+            let start = Place {
+                said: place.said.clone(),
+                x: place.x.clone(),
+                ..Place::start(on.at)
+            };
+            for on in self.body(mode, &start) {
+                if !next.iter().any(|known| known.at == on.at) {
+                    next.push(on);
+                }
+            }
+        }
+        next
     }
 
     /// "Choose one. If this spell was kicked, choose any number instead.": the header of modes with more in one case.

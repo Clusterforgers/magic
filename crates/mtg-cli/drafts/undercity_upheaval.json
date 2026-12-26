@@ -12,12 +12,7 @@
             "targets": [
               {
                 "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Count": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                  }
-                },
+                "bounds": { "min": 0, "max": null },
                 "divide": {
                   "Count": [{ "Type": "Creature" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
                 }

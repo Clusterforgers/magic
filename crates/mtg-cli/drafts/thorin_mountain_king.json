@@ -14,10 +14,7 @@
             "targets": [
               {
                 "what": { "Object": [{ "Subtype": "Equipment" }, { "ControlledBy": "You" }] },
-                "bounds": {
-                  "min": 0,
-                  "max": { "Count": [{ "Subtype": "Equipment" }, { "ControlledBy": "You" }] }
-                }
+                "bounds": { "min": 0, "max": null }
               },
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],

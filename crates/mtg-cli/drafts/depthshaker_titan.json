@@ -19,16 +19,7 @@
                     { "ControlledBy": "You" }
                   ]
                 },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Count": [
-                      { "Type": "Artifact" },
-                      { "Not": { "Type": "Creature" } },
-                      { "ControlledBy": "You" }
-                    ]
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [

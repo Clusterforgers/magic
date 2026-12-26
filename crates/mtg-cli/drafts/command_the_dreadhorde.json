@@ -17,28 +17,14 @@
                     { "In": "Graveyard" }
                   ]
                 },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Count": [
-                      { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] },
-                      { "In": "Graveyard" }
-                    ]
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [
               {
                 "DealDamage": {
-                  "source": "This",
                   "to": "You",
-                  "amount": {
-                    "Total": {
-                      "of": [{ "Is": { "Target": 0 } }, { "In": "Graveyard" }],
-                      "stat": "ManaValue"
-                    }
-                  }
+                  "amount": { "Total": { "of": [{ "Is": { "Target": 0 } }], "stat": "ManaValue" } }
                 }
               },
               { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": { "under": "You" } } } }

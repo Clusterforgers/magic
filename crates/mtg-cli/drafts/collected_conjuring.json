@@ -30,13 +30,7 @@
               },
               {
                 "Move": {
-                  "what": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "OwnedBy": "You" },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "what": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
                 }
               }

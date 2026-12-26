@@ -15,15 +15,7 @@
                 "what": {
                   "Object": [{ "Subtype": "Spirit" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                 },
-                "bounds": {
-                  "min": 0,
-                  "max": {
-                    "Largest": {
-                      "who": "You",
-                      "of": [{ "Subtype": "Spirit" }, { "OwnedBy": "You" }, { "In": "Graveyard" }]
-                    }
-                  }
-                }
+                "bounds": { "min": 0, "max": null }
               }
             ],
             "effects": [
