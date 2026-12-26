@@ -276,3 +276,19 @@ until 1.End
 settle
 count 0 Next of Kin 1
 attached Next of Kin to Memnite
+
+=== Master Chef: the commander of another player gets no counter, a creature card that is no commander gets one
+players 4
+commander
+at 2 1 Main1
+bf 0 Master Chef; Forest*9
+bf 1 Forest*9
+cmd 1 Yeva, Nature's Herald
+hand 1 Grizzly Bears
+do
+cast Yeva, Nature's Herald
+settle
+pt Yeva, Nature's Herald 4/4
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2

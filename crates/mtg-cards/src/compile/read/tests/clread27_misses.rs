@@ -1,6 +1,6 @@
 //! Goal: a payment with a most ("up to three times") and the choice of up to that many modes after it are said by those
-//! rules alone, and so are "its owner's hand", a return under your control and loyalty
-//! abilities at instant speed; the forms that leave one of them out are refused.
+//! rules alone, and so are "its owner's hand", a return under your control, loyalty
+//! abilities at instant speed and a count of two kinds; the forms that leave one of them out are refused.
 use super::czb_toward::{Swaps, refused};
 use super::*;
 
@@ -89,6 +89,21 @@ use super::*;
     &[
         (r#""under":"You","#, r#""#),
         (r#","tapped":true"#, r#""#),
+    ],
+)]
+#[case::counted_of_two_kinds(
+    r#"{"Static":{"affected":"This","mods":[{"SetPT":{"power":{"Count":[{"Type":"Creature"},{"AnyOf":[{"Subtype":"Fungus"},{"Subtype":"Saproling"}]},{"ControlledBy":"You"}]},"toughness":{"Count":[{"Type":"Creature"},{"AnyOf":[{"Subtype":"Fungus"},{"Subtype":"Saproling"}]},{"ControlledBy":"You"}]}}}],"defining":true}}"#,
+    "~'s power and toughness are each equal to the number of creatures you control that are Fungi and/or Saprolings.",
+    &[
+        ("creatures you control", "permanents you control"),
+        (" that are Fungi and/or Saprolings", ""),
+        ("Fungi and/or Saprolings", "Fungi"),
+        ("Fungi and/or", "Elves and/or"),
+        ("number of creatures you control", "number of creatures"),
+    ],
+    &[
+        (r#"[{"Subtype":"Fungus"},{"Subtype":"Saproling"}]},{"ControlledBy":"You"}]}}"#, r#"[{"Subtype":"Fungus"},{"Subtype":"Elf"}]},{"ControlledBy":"You"}]}}"#),
+        (r#""power":{"Count":[{"Type":"Creature"},"#, r#""power":{"Count":["#),
     ],
 )]
 fn clread27_what_is_left_out_is_refused(

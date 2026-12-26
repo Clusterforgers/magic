@@ -98,6 +98,12 @@ pub fn process(
     })
 }
 
+/// Whether the ability is an effect about the entering of the permanent that has it.
+pub(crate) fn clread27_own_entering(rules: &Ability) -> bool {
+    matches!(rules, Ability::Replacement { when, .. }
+        if matches!(when, ReplaceWhen::Enters { .. }) && is_self(when))
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,

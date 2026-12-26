@@ -33,11 +33,20 @@
                 }
               },
               {
-                "Bind": {
-                  "what": {
-                    "Each": [{ "Is": { "Bound": "prey" } }, { "Is": { "Bound": "beasts" } }]
-                  },
-                  "as": "fighting"
+                "RepeatEach": {
+                  "over": { "Bound": "prey" },
+                  "as": "none",
+                  "effects": [
+                    {
+                      "Bind": {
+                        "what": {
+                          "Each": [{ "Is": { "Bound": "prey" } }, { "Is": { "Bound": "beasts" } }]
+                        },
+                        "as": "fighting",
+                        "adds": true
+                      }
+                    }
+                  ]
                 }
               },
               {

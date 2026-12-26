@@ -11,8 +11,8 @@ use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::trigger::ReplaceWhen;
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::{Item, Pass, Unit, entering, enters_face_down, is_self};
-use crate::abilities::AbilityRef;
+use super::{Item, Pass, Unit, clread27_own_entering, entering, enters_face_down, is_self};
+use crate::abilities::{AbilityRef, AbilitySource, Grant};
 use crate::ability_reader::{abilities_of, cle3_without_changes};
 use crate::characteristics::controller_of_object;
 use crate::copies::BecameCopy;
@@ -117,7 +117,8 @@ impl Pass<'_> {
         }
     }
 
-    /// Of the abilities `own` of the entering `object`, those it has once it is on the battlefield.
+    /// Of the abilities `own` of the entering `object`, those it has once it is on the battlefield, with the effects about
+    /// its own entering that static abilities give it there.
     pub(super) fn mp6_kept(&self, object: ObjectId, own: Vec<Own>) -> Vec<Own> {
         let enters = |(_, rules, _): &Own| {
             matches!(
@@ -128,7 +129,8 @@ impl Pass<'_> {
                 }
             )
         };
-        if !self.state.possible.mp6_changes || !own.iter().any(enters) {
+        let grants = self.state.possible.clread27_grants;
+        if !grants && (!self.state.possible.mp6_changes || !own.iter().any(enters)) {
             return own;
         }
         let Some(mut after) = self.mp6_as_entered(object) else {
@@ -140,8 +142,19 @@ impl Pass<'_> {
             return own;
         }
         let held = abilities_of(&after, object);
+        let given: Vec<Own> = held
+            .iter()
+            .filter(|(address, rules)| {
+                grants
+                    && matches!(address.source, AbilitySource::Granted(Grant::Static { .. }))
+                    && clread27_own_entering(rules)
+                    && !own.iter().any(|(had, ..)| had == address)
+            })
+            .map(|(address, rules)| (*address, Arc::clone(rules), false))
+            .collect();
         own.into_iter()
             .filter(|(address, ..)| held.iter().any(|(kept, _)| kept == address))
+            .chain(given)
             .collect()
     }
 
@@ -152,7 +165,9 @@ impl Pass<'_> {
         let copy = self.entering_copy(object).cloned();
         let card = self.state.object(object)?;
         let under = self.entering_controller(object)?;
-        let changes = self.state.possible.mp6_changes && card.permanent().is_none();
+        let possible = &self.state.possible;
+        let changes =
+            (possible.mp6_changes || possible.clread27_grants) && card.permanent().is_none();
         let face_down = card.permanent().is_none()
             && self.slots.iter().any(|slot| {
                 enters_face_down(&slot.item)

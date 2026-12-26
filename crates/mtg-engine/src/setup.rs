@@ -936,6 +936,7 @@ impl GameState {
         self.possible.supertypes |= reader::definition_gives_supertype(&stuck);
         self.possible.controls |= reader::definition_sets_controller(&stuck);
         self.possible.mp6_changes |= reader::mp6_definition_changes_what_enters(&stuck);
+        self.possible.clread27_grants |= reader::clread27_grants_entering(&stuck);
         self.possible.legends |= self.possible.supertypes;
         self.possible.pools |= reader::r5523_static_reads_pool(&stuck);
         self.possible.costs |= reader::definition_has_cost_modifier(&stuck);
@@ -948,6 +949,8 @@ impl GameState {
     fn note_designations(&mut self) {
         self.possible.mp6_changes |=
             self.any_face(crate::ability_reader::mp6_definition_changes_what_enters);
+        self.possible.clread27_grants |=
+            self.any_face(crate::ability_reader::clread27_grants_entering);
         self.possible.controls = self.any_face(crate::ability_reader::definition_sets_controller);
         self.possible.day_night = self.any_face(crate::ability_reader::definition_has_day_night);
         self.possible.ascend = self.any_face(crate::ability_reader::definition_has_ascend);

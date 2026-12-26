@@ -399,6 +399,20 @@ pub(crate) fn mp6_definition_changes_what_enters(definition: &CardDefinition) ->
     })
 }
 
+/// Whether a card with this definition has a static ability that gives permanents an effect about their own entering, which
+/// a permanent already has as it enters (CR 614.12).
+pub(crate) fn clread27_grants_entering(definition: &CardDefinition) -> bool {
+    definition.rules.iter().any(|rules| {
+        let Ability::Static { mods, .. } = &**rules else {
+            return false;
+        };
+        mods.iter().any(|change| {
+            matches!(change, WantedModification::GrantAbility(given)
+                if crate::replace::clread27_own_entering(given))
+        })
+    })
+}
+
 /// Whether a card with this definition has a static ability that reads a mana pool (`Amount::ManaInPoolOf`,
 /// `Amount::ManaInPool`).
 pub(crate) fn r5523_static_reads_pool(definition: &CardDefinition) -> bool {
