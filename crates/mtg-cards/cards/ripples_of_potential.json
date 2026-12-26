@@ -14,11 +14,13 @@
               {
                 "Choose": {
                   "from": {
-                    "Each": [{ "Is": { "Ce6GotCounters": null } }, { "ControlledBy": "You" }]
+                    "Each": [{ "Is": { "Ce6GotCounters": {} } }, { "ControlledBy": "You" }]
                   },
                   "count": {
                     "min": 0,
-                    "max": { "Count": [{ "Is": { "Ce6GotCounters": null } }, { "ControlledBy": "You" }] }
+                    "max": {
+                      "Count": [{ "Is": { "Ce6GotCounters": {} } }, { "ControlledBy": "You" }]
+                    }
                   },
                   "as": "chosen"
                 }

@@ -12,7 +12,11 @@
             "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
               { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "double strike" } } },
-              { "Goad": { "what": { "Ce6GotCounters": { "Other": "double strike" } } } }
+              {
+                "Goad": {
+                  "what": { "Ce6GotCounters": { "counter": { "Other": "double strike" } } }
+                }
+              }
             ]
           }
         },

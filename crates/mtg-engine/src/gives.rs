@@ -120,7 +120,8 @@ impl Gives {
             // A base power or toughness set alone shows no mark of its own, nor one ability taken away.
             Modification::SetPower(_)
             | Modification::SetToughness(_)
-            | Modification::AddNameWords { .. }
+            | Modification::AddNameWords(_)
+            | Modification::Ce6AddNameWords { .. }
             | Modification::SetName(_)
             | Modification::R2013AllCreatureNames
             | Modification::LoseAbility(_)

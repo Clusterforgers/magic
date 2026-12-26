@@ -202,7 +202,11 @@ pub enum Ref {
     Convoked,
     /// The objects the resolution in progress really put counters of the kind on so far, of any kind when it names none
     /// ("each creature that had a counter put on it this way"): one that can have no counters is left out (CR 122.1).
-    Ce6GotCounters(Option<CounterKind>),
+    Ce6GotCounters {
+        /// The kind of the counters, any when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        counter: Option<CounterKind>,
+    },
     /// The object a static ability's change applies to, worked out for each such object ("for each other creature that shares a type with it").
     Affected,
     /// The object a `Pred::Test` is judging: "a creature you control with power greater than its base power".

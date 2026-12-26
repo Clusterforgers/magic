@@ -795,7 +795,7 @@ impl<'a> Walker<'a> {
             self.at("of", |w| w.reference(of, Kind::Object));
             self.at("by", |w| w.reference(by, Kind::Object));
         }
-        if matches!(r, Ref::Ce6GotCounters(_)) {
+        if matches!(r, Ref::Ce6GotCounters { .. }) {
             self.uses("Ref", "Ce6GotCounters");
         }
         if let Ref::R111LastDamagedYou(by) = r {
@@ -836,7 +836,7 @@ impl<'a> Walker<'a> {
             | Ref::Attached
             | Ref::Granter
             | Ref::Convoked
-            | Ref::Ce6GotCounters(_)
+            | Ref::Ce6GotCounters { .. }
             | Ref::CleMaker
             | Ref::R111Object(_)
             | Ref::R6072Source { .. } => {
@@ -4743,7 +4743,7 @@ impl Walker<'_> {
             | Ref::Granter
             | Ref::Paid
             | Ref::Convoked
-            | Ref::Ce6GotCounters(_)
+            | Ref::Ce6GotCounters { .. }
             | Ref::Arrived { .. }
             | Ref::Departed(_)
             | Ref::SourceOf(_)

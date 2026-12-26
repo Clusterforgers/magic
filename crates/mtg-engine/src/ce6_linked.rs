@@ -10,6 +10,7 @@ use mtg_cards::definition::CardDefinition;
 use mtg_cards::refs::EXILED_SLOT;
 
 use crate::abilities::{AbilityRef, AbilitySource, Grant};
+use crate::ability_reader::rules_of_every_face;
 use crate::events::Event;
 use crate::memory::{Remembered, recall};
 use crate::object::{GameObject, ObjectRef};
@@ -29,9 +30,7 @@ pub(crate) enum Origin {
 
 /// Whether the card prints the ability, on whichever face.
 fn prints(card: &CardDefinition, rules: &Ability) -> bool {
-    std::iter::once(card)
-        .chain(&card.faces)
-        .any(|face| face.rules.iter().any(|own| **own == *rules))
+    rules_of_every_face(card).any(|own| **own == *rules)
 }
 
 /// Where the ability `rules` of `object`, which `source` says it has, comes from.

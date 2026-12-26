@@ -45,7 +45,7 @@
                   ]
                 }
               },
-              { "Goad": { "what": { "Ce6GotCounters": null } } }
+              { "Goad": { "what": { "Ce6GotCounters": {} } } }
             ]
           }
         }

@@ -591,7 +591,8 @@ impl Held {
             | Modification::SetCreatureTypes(_)
             | Modification::Cle2SetArtifactTypes(_)
             | Modification::GrantText(_)
-            | Modification::AddNameWords { .. }
+            | Modification::AddNameWords(_)
+            | Modification::Ce6AddNameWords { .. }
             | Modification::SetName(_)
             | Modification::R2013AllCreatureNames
             | Modification::AddAllCreatureTypes

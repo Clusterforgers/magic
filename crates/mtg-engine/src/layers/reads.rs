@@ -87,7 +87,8 @@ pub(crate) fn writes(modification: &Modification) -> Traits {
         | Modification::SwitchPowerToughness => Traits::POWER.or(Traits::TOUGHNESS),
         // An ability that is given adds effects (the pass finds them as they come) and changes none that exist.
         // A name read by no other effect of the engine's: words added to it change nothing another effect reads.
-        Modification::AddNameWords { .. }
+        Modification::AddNameWords(_)
+ | Modification::Ce6AddNameWords { .. }
         | Modification::SetName(_)
         | Modification::R2013AllCreatureNames
         | Modification::GrantText(_)
@@ -344,7 +345,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::Candidate
         | Ref::Paid
         | Ref::Convoked
-        | Ref::Ce6GotCounters(_)
+        | Ref::Ce6GotCounters { .. }
         | Ref::Delved
         | Ref::R114ChosenObject
         | Ref::R6702CraftedWith

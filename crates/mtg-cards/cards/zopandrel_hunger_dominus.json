@@ -23,10 +23,16 @@
                         "mods": [
                           {
                             "ModifyPT": {
-                              "power": { "Ce6Doubling": { "Stat": { "of": { "Bound": "doubled" }, "stat": "Power" } } },
-                              "toughness": { "Ce6Doubling": {
-                                "Stat": { "of": { "Bound": "doubled" }, "stat": "Toughness" }
-                              } }
+                              "power": {
+                                "Ce6Doubling": {
+                                  "Stat": { "of": { "Bound": "doubled" }, "stat": "Power" }
+                                }
+                              },
+                              "toughness": {
+                                "Ce6Doubling": {
+                                  "Stat": { "of": { "Bound": "doubled" }, "stat": "Toughness" }
+                                }
+                              }
                             }
                           }
                         ],

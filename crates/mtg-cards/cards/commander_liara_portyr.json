@@ -24,37 +24,50 @@
                       ],
                       "change": "Reduce",
                       "mana": "{1}",
-                      "per": { "Players": {
-                        "PlayersWhere": {
-                          "who": "EachPlayer",
-                          "test": {
-                            "CountOf": {
-                              "subject": { "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }] },
-                              "selector": [],
-                              "op": "Gt",
-                              "right": 0
+                      "per": {
+                        "Players": {
+                          "PlayersWhere": {
+                            "who": "EachPlayer",
+                            "test": {
+                              "CountOf": {
+                                "subject": {
+                                  "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                                },
+                                "selector": [],
+                                "op": "Gt",
+                                "right": 0
+                              }
                             }
                           }
                         }
-                      } }
+                      }
                     }
                   },
                   "duration": "UntilEndOfTurn"
                 }
               },
-              { "ExileTop": { "count": { "Players": {
-                "PlayersWhere": {
-                  "who": "EachPlayer",
-                  "test": {
-                    "CountOf": {
-                      "subject": { "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }] },
-                      "selector": [],
-                      "op": "Gt",
-                      "right": 0
+              {
+                "ExileTop": {
+                  "count": {
+                    "Players": {
+                      "PlayersWhere": {
+                        "who": "EachPlayer",
+                        "test": {
+                          "CountOf": {
+                            "subject": {
+                              "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                            },
+                            "selector": [],
+                            "op": "Gt",
+                            "right": 0
+                          }
+                        }
+                      }
                     }
-                  }
+                  },
+                  "as": "exiled"
                 }
-              } }, "as": "exiled" } },
+              },
               {
                 "Rule": {
                   "rule": { "MayCast": { "from": "Exile", "only": { "Bound": "exiled" } } },

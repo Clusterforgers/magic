@@ -100,7 +100,7 @@ fn the_lottery_does_not_read_as_another_kind_step_or_keyword(#[case] clause: &st
 
 fn doubling(over: &str, stat: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"StepBegins":{{"step":"BeginCombat"}}}},"effects":[{{"RepeatEach":{{"over":{{"Each":[{over}]}},"as":"creature","effects":[{{"Continuous":{{"affected":{{"Bound":"creature"}},"mods":[{{"ModifyPT":{{"power":{{"Stat":{{"of":{{"Bound":"creature"}},"stat":"Power"}}}},"toughness":{{"Stat":{{"of":{{"Bound":"creature"}},"stat":"{stat}"}}}}}}}}],"duration":"UntilEndOfTurn"}}}}]}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"StepBegins":{{"step":"BeginCombat"}}}},"effects":[{{"RepeatEach":{{"over":{{"Each":[{over}]}},"as":"creature","effects":[{{"Continuous":{{"affected":{{"Bound":"creature"}},"mods":[{{"ModifyPT":{{"power":{{"Ce6Doubling":{{"Stat":{{"of":{{"Bound":"creature"}},"stat":"Power"}}}}}},"toughness":{{"Ce6Doubling":{{"Stat":{{"of":{{"Bound":"creature"}},"stat":"{stat}"}}}}}}}}}}],"duration":"UntilEndOfTurn"}}}}]}}}}]}}}}"#
     )
 }
 

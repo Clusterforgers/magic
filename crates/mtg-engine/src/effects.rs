@@ -170,8 +170,10 @@ pub enum Modification {
     AddAllCreatureTypes,
     /// Replaces the colors (layer 5).
     SetColors(ColorSet),
-    /// Adds words to the name, as a name sticker does (layer 3, a text change of the name).
-    AddNameWords {
+    /// Adds words in front of the name, as a name sticker does (layer 3, a text change of the name).
+    AddNameWords(String),
+    /// Adds words to the name behind some of its own (layer 3), where the sticker was put.
+    Ce6AddNameWords {
         /// The words.
         words: String,
         /// After how many words of the name they go.
@@ -371,7 +373,8 @@ impl Modification {
             Modification::ChangeText { .. }
             | Modification::R612ExchangeTextBoxes
             | Modification::R612TextBoxOf(_)
-            | Modification::AddNameWords { .. }
+            | Modification::AddNameWords(_)
+            | Modification::Ce6AddNameWords { .. }
             | Modification::R2013AllCreatureNames
             | Modification::SetName(_) => Layer::Text,
             Modification::AddType(_)
@@ -428,7 +431,11 @@ impl Modification {
 
     pub(crate) fn apply(&self, chars: &mut Characteristics) {
         match self {
-            Modification::AddNameWords { words, after } => {
+            Modification::AddNameWords(words) => {
+                chars.name_words.push(words.clone());
+                chars.ce6_name_after.push(0);
+            }
+            Modification::Ce6AddNameWords { words, after } => {
                 chars.name_words.push(words.clone());
                 chars.ce6_name_after.push(*after);
             }

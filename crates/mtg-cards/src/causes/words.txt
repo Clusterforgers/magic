@@ -109,7 +109,7 @@ clause_missing | modified | Modified
 clause_missing | enchanted creature | Attached HasAttached
 clause_missing | equipped creature | Attached HasAttached
 clause_missing | blocking | Clread22BlockingAlone Blocking BlockedBy Blocks BecomesBlocked blocking BlockTax CanBlock Step R109DefenderAssigns
-clause_missing | attacking | Attacking Attacks attacking AttackingPlayer AttackingPlayerOrPlaneswalker AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
+clause_missing | attacking | Attacking Ce6Attacking Attacks attacking AttackingPlayer AttackingPlayerOrPlaneswalker AttackersDeclared AttackTax JoinAttack ActivePlayer AttackingAlone Step AttacksAlone Attacked CantBeBlocked PlayerAttacks Unblocked BecomesBlocked SetController
 clause_missing | you own | OwnedBy owner In R6012ChooseOrExiled
 clause_missing | under your control | under You controller TokenCreation Performed BattlefieldUnderYours RestartGame
 clause_missing | can't be countered | CantBeCountered Uncounterable BeCountered

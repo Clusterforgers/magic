@@ -1059,7 +1059,7 @@ step {"Either":{"first":[{"Continuous":{"affected":"$t:target","mods":[{"RemoveK
   target <q kind> loses <a kw> or <b kw> until end of turn
 cond {"Compare":{"left":{"MostCommon":{"of":[{"Not":{"Type":"Land"}},{"Not":"Token"},{"ControlledBy":"You"}],"stat":"Name"}},"op":"Ge","right":"$n:num"}}
   you control <n n> or more nonland , nontoken permanents with the same name as one another
-step {"RepeatEach":{"over":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":0,"toughness":{"Stat":{"of":{"Bound":"$x"},"stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}]}}
+step {"RepeatEach":{"over":{"Each":["$q",{"ControlledBy":"You"}]},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":0,"toughness":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}]}}
   double the toughness of each <q kind> you control until end of turn
 step [{"Choose":{"from":{"Each":[{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Graveyard"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]},{"AnyOf":[{"In":"Battlefield"},{"OwnedBy":"You"}]}]},"count":{"min":"Triggering","max":"Triggering"},"as":"$x"}},{"Exile":{"what":{"Bound":"$x"}}}]
   for each 1 life you lost , exile a permanent you control or a card from your hand or graveyard
@@ -1976,7 +1976,7 @@ cond {"CountOf":{"subject":"$x:bound","selector":[{"AnyOf":["$a","$b"]}],"op":"G
 step {"ChooseAtRandom":{"from":{"Each":[{"OwnedBy":"You"},{"In":"Graveyard"}]},"as":"$c"}}
   = card
   choose a card at random in your graveyard
-step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":{"Stat":{"of":"$t","stat":"Toughness"}}}}],"duration":"UntilEndOfTurn"}}
+step {"Continuous":{"affected":"$t:target","mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Toughness"}}}}}],"duration":"UntilEndOfTurn"}}
   double the power and toughness of <t obj> until end of turn
 clause {"Not":{"HasAbility":"Any"}}
   with no abilities
@@ -2326,7 +2326,7 @@ step [{"DealDamage":{"to":{"ControllerOf":"Attached"},"amount":"$n"}},{"Destroy"
   destroy enchanted [land|creature|artifact] and ~ deals <n fig> damage to that [land|creature|artifact] 's controller
 cost {"Discard":{"filter":[{"Named":"$n"}]}}
   discard another card named <n named>
-step {"Goad":{"what":{"Ce6GotCounters":"$c"}}}
+step {"Goad":{"what":{"Ce6GotCounters":{"counter":"$c"}}}}
   goad each creature that had a <c ctr> counter put on it this way
 step {"Rule":{"rule":{"IgnoreHexproof":{"by":"$p","what":"This","shroud":true}},"duration":"UntilEndOfTurn"}}
   until end of turn , ~ can be the target of spells and abilities controlled by <p who> as though it didn't have shroud
@@ -3242,9 +3242,9 @@ turns [{"SetPT":{"power":"$p","toughness":"$q"}},{"SetCreatureTypes":["$s"]},{"A
   becomes a <s name> with base power and toughness <p pt q> and <k kw>
 step {"Continuous":{"affected":"$t","mods":["$p",{"AddKeyword":"$k"}],"duration":"$d"}}
   <d ahead> <p say doubled> and <t obj> gains <k kw>
-doubled {"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":0}}
+doubled {"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":0}}
   double <t its> power
-doubled {"ModifyPT":{"power":{"Stat":{"of":"$t","stat":"Power"}},"toughness":{"Stat":{"of":"$t","stat":"Toughness"}}}}
+doubled {"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Power"}}},"toughness":{"Ce6Doubling":{"Stat":{"of":"$t","stat":"Toughness"}}}}}
   double <t its> power and toughness
 step {"PutCounters":{"on":"$o","counter":"$c","count":"$n"}}
   put <c ctr> counters on <o obj> equal to <n amt>
@@ -3926,7 +3926,7 @@ step {"OneOf":{"options":[[{"Continuous":{"affected":"$g","mods":[{"AddKeyword":
   choose <a kw> , <b kw> , or <c kw> . <g obj> gain that ability <d time>
 step {"Sacrifice":{"who":"$p","filter":"$f","count":{"Half":{"of":{"Largest":{"who":"$p","of":["$f..",{"ControlledBy":"You"}]}},"up":false}}}}
   <p do sacrifice> half the <f many> they control of their choice , rounded down
-step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
+step {"RepeatEach":{"over":{"Each":"$g"},"as":"$x","effects":[{"Continuous":{"affected":{"Bound":"$x"},"mods":[{"ModifyPT":{"power":{"Ce6Doubling":{"Stat":{"of":{"Bound":"$x"},"stat":"Power"}}},"toughness":0}},{"AddKeyword":"$k"}],"duration":"$d"}}]}}
   double the power of each <g single> <d time> . those creatures gain <k kw> <d time>
 step {"RepeatWhile":{"condition":{"Compare":{"left":0,"op":"Eq","right":0}},"effects":"$s","most":2}}
   <s steps> . repeat this process once

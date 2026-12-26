@@ -11,7 +11,9 @@
           "Spell": {
             "effects": [
               { "Draw": { "who": "Opponents", "as": "d" } },
-              { "Draw": { "count": {
+              {
+                "Draw": {
+                  "count": {
                     "Players": {
                       "PlayersWhere": {
                         "who": "Opponents",
@@ -25,7 +27,9 @@
                         }
                       }
                     }
-                  } } }
+                  }
+                }
+              }
             ]
           }
         }

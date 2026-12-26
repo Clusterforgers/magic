@@ -175,7 +175,7 @@ fn a_group_with_and_or_does_not_read_as_another_group(
 
 fn double_power(stat: &str, duration: &str) -> String {
     format!(
-        r#"{{"Spell":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}}],"effects":[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{{"power":{{"Stat":{{"of":{{"Target":0}},"stat":"{stat}"}}}},"toughness":0}}}}],"duration":"{duration}"}}}}]}}}}"#
+        r#"{{"Spell":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}}]}}}}],"effects":[{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"ModifyPT":{{"power":{{"Ce6Doubling":{{"Stat":{{"of":{{"Target":0}},"stat":"{stat}"}}}}}},"toughness":0}}}}],"duration":"{duration}"}}}}]}}}}"#
     )
 }
 

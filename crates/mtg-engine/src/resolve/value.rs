@@ -1912,7 +1912,7 @@ impl<'a> Scope<'a> {
             Ref::Bound(name) => self.bindings.get(name).cloned().unwrap_or_default(),
             Ref::Paid => self.paid(),
             Ref::Convoked => self.convoked(),
-            Ref::Ce6GotCounters(counter) => self.ce6_got_counters(counter.as_ref())?,
+            Ref::Ce6GotCounters { counter } => self.ce6_got_counters(counter.as_ref())?,
             Ref::Delved => self.r5511_delved(),
             Ref::R114ChosenObject => self.r114_chosen_object(),
             Ref::R6702CraftedWith => self.r6702_crafted_with(),

@@ -334,7 +334,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - `Rule::R6400ChoosesBlocks` gives a defender's declaration to another player (CR 509.1a); `AttackOptions.at_least_one` and `BlockOptions.must_be_blocked_by` carry "with at least one" rules (`r5502_*.rs`).
 - Removal from combat (CR 506.4) and changed blocks (`resolve/prim/r115_blocks.rs`) fold into the combat state; `CombatState::r6400_blocked_by` keeps every blocking pair.
 - Enlist (`r114_enlist.rs`) and banding (`keywords/banding.rs`, `CombatState::bands`) are chosen with the attack declaration.
-- An attacker or blocker that is no creature any more, or that changed controller, leaves combat as the event that did it folds (`w7d_leave_on_control_change`).
+- An attacker or blocker that changed controller leaves combat as the event that did it folds (`w7d_leave_on_control_change`), one that is no creature any more with the housekeeping after state-based actions (`CombatState::ce6_no_creatures`).
 - A token entering attacking or blocking (CR 508.4) is never declared and triggers nothing.
 
 ## Continuous effects

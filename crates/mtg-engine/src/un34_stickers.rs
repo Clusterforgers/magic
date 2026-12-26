@@ -396,9 +396,13 @@ fn capitalized(text: &str) -> String {
 /// The change a sticker makes to the permanent it is on; an art sticker makes none.
 fn modification(sticker: &Sticker, after: u32) -> Option<Modification> {
     match sticker {
-        Sticker::Name { words, .. } => Some(Modification::AddNameWords {
-            words: words.clone(),
-            after,
+        Sticker::Name { words, .. } => Some(if after == 0 {
+            Modification::AddNameWords(words.clone())
+        } else {
+            Modification::Ce6AddNameWords {
+                words: words.clone(),
+                after,
+            }
         }),
         Sticker::Ability { ability, .. } => {
             Some(Modification::GrantAbility(Arc::new((**ability).clone())))
