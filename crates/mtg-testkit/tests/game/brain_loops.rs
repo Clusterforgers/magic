@@ -8,6 +8,7 @@ use mtg_cards::ability::Ability;
 use mtg_core::card::{CardType, Supertype};
 use mtg_core::color::Color;
 use mtg_core::mana::ManaCost;
+use mtg_engine::choose::{TriggersChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::loops::{LoopAnswer, LoopLife, LoopOptions, LoopStep, LoopTokens};
 use mtg_engine::turn::Step;
@@ -17,7 +18,8 @@ use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Horizon, Level, Search, Settings, brain, paced_brain};
 use mtg_testkit::cards::{creature, forest, mountain, plains};
 use mtg_testkit::corpus::card;
-use mtg_testkit::loop_answer::{GROWING, OFFERS, loop_answer_in};
+use mtg_testkit::driver::Driver;
+use mtg_testkit::loop_answer::{AGAIN, GROWING, OFFERS, loop_answer_in, piled_on_top};
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
 
@@ -379,6 +381,47 @@ fn a_loop_that_wins_is_run_until_it_has_won(
         "the engine sees the loop: another one is wanted here"
     );
     assert_eq!(end.result(), Some(GameResult::Winner(pid(0))));
+}
+
+/// While the seat always puts what brings the loop back on top, what the loop is run for piles up below: with the first
+/// ones waiting it goes on top.
+#[rstest]
+fn what_piles_up_on_the_stack_goes_on_top(#[values(2, 3)] seats: usize) {
+    let mut table = table(seats, "drain").build().unwrap();
+    let DecisionKind::Priority(options) = &table.decision().unwrap().kind else {
+        panic!("{:?}", table.decision());
+    };
+    let cast = PriorityAction::CastSpell(options.castable[0]);
+    table.apply(Answer::Priority(cast)).unwrap();
+    let mut asked = 0;
+    loop {
+        let decision = table.decision().unwrap().clone();
+        let answer = match &decision.kind {
+            DecisionKind::OrderTriggers(options) => {
+                let named = |at: &usize| {
+                    let source = table.state().object(options.triggers[*at].source.id);
+                    source.unwrap().card().name.clone()
+                };
+                let mut order: Vec<usize> = (0..options.triggers.len()).collect();
+                order.sort_by_key(|at| named(at) != "Draining Growth");
+                if let Some(piled) = piled_on_top(&table, pid(0), options) {
+                    let Answer::OrderTriggers(TriggersChoice(piled)) = piled else {
+                        panic!("{piled:?}");
+                    };
+                    assert_eq!(named(piled.last().unwrap()), "Draining Growth");
+                    break;
+                }
+                asked += 1;
+                Answer::OrderTriggers(TriggersChoice(order))
+            }
+            DecisionKind::YesNo(_) => Answer::YesNo(YesNoChoice(true)),
+            DecisionKind::PayMana(_) => Answer::PayMana(PayChoice::Auto),
+            _ => Driver::passive_answer(&decision),
+        };
+        table.apply(answer).unwrap();
+        assert!(asked < 20);
+    }
+    assert!(asked >= AGAIN, "{asked}");
 }
 
 /// A loop played out in a simulation is cut short: a few rounds show what it is worth.

@@ -3,9 +3,10 @@
 
 use mtg_cards::effect::Effect;
 use mtg_core::ids::ObjectId;
+use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, ModeChoice, NumberChoice, ScryChoice, Target, TargetChoice,
-    TargetOptions,
+    CardsChoice, CardsOptions, ModeChoice, NumberChoice, NumberOptions, ScryChoice, Target,
+    TargetChoice, TargetOptions,
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
@@ -13,7 +14,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
 use super::Slip;
-use super::read::{after, is_land, name, names, standing};
+use super::read::{after, holds_after_combat, is_land, name, names, standing};
 use crate::bot::apply_answer;
 use crate::brain::aim;
 use crate::brain::choices::crew_asked;
@@ -22,12 +23,18 @@ use crate::brain::needs::{self, Goes, Needs};
 use crate::brain::rules;
 use crate::brain::seen::Seen;
 use crate::brain::targets::target_answer;
-use crate::brain::threat::object_threat;
+use crate::brain::threat::{object_threat, open_mana};
 
 /// What another choice must be worth more for the one made to be a slip.
 const CLEARLY: f64 = 5.0;
 /// The lands, in play and in hand, below which a seat needs more of them.
 const ENOUGH_LANDS: usize = 5;
+
+/// Whether `x` is as big as it can be though the mana pays for more: an X that counts targets ends where they do.
+fn out_of_targets(seen: &Seen<'_>, options: &NumberOptions, x: u32) -> bool {
+    let next = options.cost.as_ref().map_or(0, ManaCost::mana_value) + options.per_x * (x + 1);
+    x > 0 && options.max == Some(x) && open_mana(seen, &seen.bodies()) >= next
+}
 
 /// The slips of one choice.
 pub(super) fn slips(engine: &Engine, decision: &Decision, answer: &Answer) -> Vec<(Slip, String)> {
@@ -49,7 +56,8 @@ pub(super) fn slips(engine: &Engine, decision: &Decision, answer: &Answer) -> Ve
         (DecisionKind::ChooseNumber(options), Answer::ChooseNumber(NumberChoice::Number(x)))
             if *x < 3 =>
         {
-            let more = options.max.is_none_or(|most| most > 0);
+            let more =
+                options.max.is_none_or(|most| most > 0) && !out_of_targets(&seen, options, *x);
             let spell = seen
                 .card(options.source)
                 .is_some_and(|card| card.x_in_cost > 0)
@@ -130,7 +138,8 @@ fn better(
             after(engine, decision, &other).map(|then| (standing(&then, seat), other))
         })
         .max_by(|a, b| a.0.total_cmp(&b.0))?;
-    (worth > held + CLEARLY).then(|| {
+    let slip = worth > held + CLEARLY && holds_after_combat(engine, decision, answer, &other);
+    slip.then(|| {
         let note = format!(
             "{}: {} {held:.0}, {} {worth:.0}",
             name(engine, source),

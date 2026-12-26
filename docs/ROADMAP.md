@@ -135,6 +135,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (ai63b) A second play is scored at the same horizon as the first (`best_sequence` in `brain/priority.rs`)
 - [ ] (ai63c) The colours a payment leaves open for the next spell are weighed (`PayChoice::Auto` in `brain/sim.rs`)
 - [ ] (ai63d) Bots discard cards at will and pay to end or ignore an effect where that gains something (`plays` in `brain/priority.rs`)
+- [ ] (ai63e) Burn spells in hand count together for a kill, the mana of a counterspell is spent while no opponent can cast what it would stop, and cards are plotted (`examples/gap_positions.rs`)
 - [ ] (st1d) `focus` is shown once it is as sure as the other axes: halves of 10 games agree in 64 % (107 of 167), and an axis shows from 5 games on (`GAMES_FOR_A_STYLE`, `docs/player-stats.md`)
 - [ ] (ai62a) An attack counts on the trick in hand and on what triggers as creatures attack, for Normal and in simulations (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill` in `brain/suite/clash.rs`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)

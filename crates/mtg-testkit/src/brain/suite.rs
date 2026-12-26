@@ -7,6 +7,7 @@
 //! ([`Driver::passive_answer`]) until [`Until`], then reads the game.
 
 mod clash;
+mod mends;
 mod picks;
 mod plays;
 mod sense;
@@ -1950,4 +1951,7 @@ fn pick_cases() -> Vec<Case> {
         case!(Pick, pump_the_creature_that_fights),
         case!(Pick, keep_the_grown_legend),
     ]
+    .into_iter()
+    .chain(mends::cases())
+    .collect()
 }

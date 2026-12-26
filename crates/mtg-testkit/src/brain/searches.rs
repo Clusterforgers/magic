@@ -2,6 +2,7 @@
 //! since a live table asks no seat at the end steps of the others.
 
 use mtg_cards::ability::Ability;
+use mtg_cards::refs::ZoneKind;
 use mtg_engine::abilities::{AbilityRef, AbilitySource};
 use mtg_engine::decision::PriorityAction;
 use mtg_engine::turn::Step;
@@ -65,13 +66,20 @@ pub(super) fn growing(seen: &Seen<'_>, plays: &[PriorityAction]) -> Vec<Priority
         let PriorityAction::CastSpell(id) = play else {
             return false;
         };
+        // One land more is one more in its X.
         seen.card(*id).is_some_and(|card| {
-            card.rules.iter().any(|rule| {
-                let Ability::Triggered { when, .. } = rule.as_ref() else {
-                    return false;
-                };
-                rules::waits_for_entry(when, &rules::lands)
-            })
+            card.x_in_cost == 0
+                && card.rules.iter().any(|rule| {
+                    let Ability::Triggered {
+                        when,
+                        from: ZoneKind::Battlefield,
+                        ..
+                    } = rule.as_ref()
+                    else {
+                        return false;
+                    };
+                    rules::waits_for_entry(when, &rules::lands)
+                })
         })
     };
     plays.iter().filter(grows).cloned().collect()
