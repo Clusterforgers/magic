@@ -126,7 +126,7 @@ How the bot brains (`crates/mtg-testkit/src/brain`) decide, what the design draw
 - Real precons, Normal, 394 pods: the weakest are Built From Scratch (C14), 1 win in 26, and Counter Intelligence (EOC), 0 in 16, where a seat wins 25%; both are mostly among the first two seats out. With 182 precons and few games each, no other result stands out from chance.
 - The rules for the questions of a play (60 to 69), Normal with them against without (`sense=59`), which knows 13 of the 24 positions:
   - Answers that differ, both played out in 12 redealt worlds (40 Commander pods from seed 6000, points of a hundred, 95% intervals): targets 3.4 ± 2.1 on 3.2 answers a pod, yes or no 7.1 ± 3.6 on 0.3, cards 0.3 ± 3.2 on 0.5, priority −1.5 ± 2.4 on 1.5. Alone, targets judged by the attack they lead to (66) gain 4.9 ± 3.7 and those chosen in combat judged after it (65) 3.6 ± 2.7; the others mend positions and are rare or even.
-  - Pods (`tables`, 360 games from 410000): 51.5 ± 4.3% won, 50.2 ± 2.3% outlasted: even, no loss.
+  - Pods (`tables`): 51.5 ± 4.3% won and 50.2 ± 2.3% outlasted over 360 games from 410000, 49.6 ± 5.1% and 49.8 ± 2.8% over 240 from 440000: even.
   - Hard at 0.3 of its budget (`tables`, 48 games from 430000): 45.8 ± 12.8% won, 50.5 ± 5.1% outlasted: undecided.
   - Slips per 100 pods (from 420000) 321 without and 372 with them; a worse card or target picked 50 and 80, in 32 and 48 of the pods. The detector judges a target once the stack is empty, before the attack rule 66 judges it by: without that rule alone it counts 77 where all rules give 92 and none 75 (40 pods).
   - Cost: Normal simulates 3.2 answers a decision instead of 2.2 (1.7 ms instead of 1.5), Very Hard's thoughts 0.7% more.
