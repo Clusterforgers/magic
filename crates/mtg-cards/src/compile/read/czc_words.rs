@@ -23,6 +23,8 @@ enum Token {
     Words(String),
     /// What the rules have there, and how it is said.
     Hole(String, Vec<String>),
+    /// A hole that is part of a word ("non-<c kind>", "<t kind>cycling"): what stands before and after it there.
+    Part(String, (String, Vec<String>), String),
 }
 
 /// A part of the rules and the ways to say it.
@@ -38,6 +40,8 @@ struct Row {
     nouns: Option<(Vec<String>, bool)>,
     /// The holes that are targets the words choose, each with what may be chosen for it.
     targets: Vec<(String, Value)>,
+    /// What "it" is in the steps of an ability, or after a condition ("@it [names]").
+    it: Vec<Value>,
 }
 
 /// The rows by what they are and the name their part opens with.
@@ -98,6 +102,11 @@ fn parse(text: &str) -> Result<Table, String> {
                 row.nouns = Some((nouns, many));
                 continue;
             }
+            if let Some(names) = line.trim().strip_prefix("@it ") {
+                row.it =
+                    serde_json::from_str(names).map_err(|err| format!("line {}: {err}", at + 1))?;
+                continue;
+            }
             if let Some(target) = line.trim().strip_prefix('@') {
                 let (hole, spec) = target
                     .split_once(' ')
@@ -127,11 +136,17 @@ fn parse(text: &str) -> Result<Table, String> {
             ways: Vec::new(),
             nouns: None,
             targets: Vec::new(),
+            it: Vec::new(),
         });
     }
     let mut table = Table::default();
     for row in rows {
-        let key = (row.kind.clone(), opens(&row.data));
+        // The qualities of a group have no order, so none of them opens it.
+        let opening = match row.kind.as_str() {
+            "group" | "groups" => String::new(),
+            _ => opens(&row.data),
+        };
+        let key = (row.kind.clone(), opening);
         table.rows.entry(key).or_default().push(row);
     }
     Ok(table)
@@ -172,12 +187,28 @@ fn tokens(way: &str) -> Result<Vec<Token>, String> {
         let (hole, after) = tail
             .split_once('>')
             .ok_or_else(|| "a hole without an end".to_owned())?;
+        // What touches the hole is of the same word.
+        let at = head.rfind(char::is_whitespace).map_or(0, |at| at + 1);
+        let (head, before) = head.split_at(at);
+        let letter = |c: char| !c.is_alphanumeric();
+        let (behind, after) = after.split_at(after.find(letter).unwrap_or(after.len()));
         if !head.trim().is_empty() {
             found.push(Token::Words(head.trim().to_owned()));
         }
         let mut words = hole.split(' ').map(str::to_owned);
         let name = words.next().unwrap_or_default();
-        found.push(Token::Hole(name, words.collect()));
+        let how: Vec<String> = words.collect();
+        // What says nothing of its own touches the word before it for its sake alone.
+        let silent = how.last().is_some_and(|word| word == "known");
+        if silent {
+            let words = [before, behind].into_iter().filter(|word| !word.is_empty());
+            found.extend(words.map(|word| Token::Words(word.to_owned())));
+        }
+        found.push(if silent || before.is_empty() && behind.is_empty() {
+            Token::Hole(name, how)
+        } else {
+            Token::Part(before.to_owned(), (name, how), behind.to_owned())
+        });
         rest = after;
     }
     if !rest.trim().is_empty() {
@@ -225,7 +256,7 @@ fn unsaid(row: &Row, way: &[Token]) -> Result<(), String> {
     all.retain(|hole| !row.targets.iter().any(|(target, _)| target == hole));
     for hole in all {
         let said = way.iter().any(|token| match token {
-            Token::Hole(name, how) => {
+            Token::Hole(name, how) | Token::Part(_, (name, how), _) => {
                 name.split('+').any(|name| name == hole) || how.contains(&hole)
             }
             Token::Words(_) => false,
@@ -289,6 +320,10 @@ fn fits(shape: &Value, value: &Value, key: &str, holes: &mut Holes) -> bool {
             }
             if let Some((_, known)) = holes.iter().find(|(name, _)| name == hole) {
                 return *known == value;
+            }
+            // Two names are two targets: a creature that fights itself is not "those creatures fight each other".
+            if guard == Some("target") && holes.iter().any(|(_, known)| *known == value) {
+                return false;
             }
             holes.push((hole.to_owned(), value));
             true
@@ -448,15 +483,93 @@ pub(super) fn adjectives(item: &Value) -> Vec<String> {
         .collect()
 }
 
+/// The rows of a kind that have the part, each with what stands in its holes.
+fn of_kind<'t>(kind: &'t str, part: &'t Value) -> impl Iterator<Item = (&'static Row, Holes)> + 't {
+    let mut keys = vec![opens(part), String::new()];
+    keys.dedup();
+    let rows = keys
+        .into_iter()
+        .filter_map(|key| table().rows.get(&(kind.to_owned(), key)));
+    rows.flatten().filter_map(|row| {
+        let mut holes = Holes::new();
+        let key = if kind.starts_with("group") {
+            "Each"
+        } else {
+            ""
+        };
+        fits(&row.data, part, key, &mut holes).then_some((row, holes))
+    })
+}
+
+/// Whether the table has words for the part.
+pub(super) fn has_rows(kind: &str, part: &Value) -> bool {
+    of_kind(kind, part).next().is_some()
+}
+
+/// The texts the table has for a part of this kind whose holes have words of their own: the name of a keyword.
+pub(super) fn texts(kind: &str, part: &Value) -> Vec<String> {
+    let mut found = Vec::new();
+    for (row, holes) in of_kind(kind, part) {
+        for way in &row.ways {
+            let mut all = vec![String::new()];
+            for token in way {
+                let (before, hole, behind) = match token {
+                    Token::Words(words) => (words.as_str(), None, ""),
+                    Token::Hole(name, how) => ("", Some((name, how)), ""),
+                    Token::Part(before, (name, how), behind) => {
+                        (before.as_str(), Some((name, how)), behind.as_str())
+                    }
+                };
+                let said = match hole {
+                    None => vec![before.to_owned()],
+                    Some((name, how)) => {
+                        let how: Vec<&str> = how.iter().map(String::as_str).collect();
+                        let words = joined(name, &holes)
+                            .and_then(|value| fixed_words(&value, &how, &holes))
+                            .unwrap_or_default();
+                        let words = words.iter();
+                        words
+                            .map(|word| format!("{before}{word}{behind}"))
+                            .collect()
+                    }
+                };
+                all = all
+                    .iter()
+                    .flat_map(|head| said.iter().map(move |word| format!("{head} {word}")))
+                    .collect();
+            }
+            found.extend(all.iter().map(|text| text.trim().to_owned()));
+        }
+    }
+    found
+}
+
+/// The holes at the "as" of the steps, and of those inside them that add to what they name.
+fn named_holes(steps: &[Value]) -> Vec<&str> {
+    let mut found = Vec::new();
+    for (kind, body) in steps.iter().filter_map(entry) {
+        found.extend(body.get("as").and_then(Value::as_str));
+        if kind == "RepeatEach" {
+            // What each time adds to is known when all are done; the one of this time is not.
+            found.pop();
+            let inner = body["effects"].as_array().map_or(&[][..], Vec::as_slice);
+            let adds = (inner.iter().filter_map(entry))
+                .filter(|(_, body)| body.get("adds") == Some(&json!(true)))
+                .filter_map(|(_, body)| body["as"].as_str());
+            found.extend(adds);
+        }
+    }
+    found
+}
+
 /// The names the steps of a row give what they take, by the holes at their "as": one thing under all of them.
 fn names_given(data: &Value, holes: &Holes) -> Vec<Value> {
     let steps = match data {
         Value::Array(steps) => steps.as_slice(),
         step => std::slice::from_ref(step),
     };
-    steps
-        .iter()
-        .filter_map(|step| entry(step)?.1.get("as")?.as_str()?.strip_prefix('$'))
+    (named_holes(steps).into_iter())
+        .filter_map(|hole| hole.strip_prefix('$'))
         .filter_map(|hole| holes.iter().find(|(name, _)| name == hole))
         .map(|(_, name)| json!({ "Bound": name }))
         .collect()
@@ -550,6 +663,21 @@ impl Script<'_> {
                 if !whole || !self.chosen_here(row, &mut holes, place) {
                     continue;
                 }
+                // What an ability is about is known before its steps, what a condition is about once it is said.
+                let about = |on: Place| match &row.nouns {
+                    Some((nouns, many)) if !row.it.is_empty() => on.saying(Said {
+                        now: row.it.clone(),
+                        was: Vec::new(),
+                        nouns: nouns.clone(),
+                        many: *many,
+                        player: nouns.iter().any(|noun| noun == "player"),
+                    }),
+                    _ => on,
+                };
+                let place = &match kind {
+                    "ability" => about(place.clone()),
+                    _ => place.clone(),
+                };
                 for way in &row.ways {
                     let early = named_early(row, way);
                     let after = |on: Place| match early {
@@ -562,6 +690,10 @@ impl Script<'_> {
                     for on in whole {
                         let on = match &row.nouns {
                             _ if early.is_some() => on,
+                            _ if !row.it.is_empty() => match kind {
+                                "ability" => on,
+                                _ => about(on),
+                            },
                             _ if !row.targets.is_empty() => Self::chose(row, &holes, on),
                             Some((nouns, many)) => {
                                 let now = if kind == "step" {
@@ -659,6 +791,18 @@ impl Script<'_> {
                             next.push(on);
                         }
                     }
+                    Token::Part(before, (name, how), behind) => {
+                        let how: Vec<&str> = how.iter().map(String::as_str).collect();
+                        let words = joined(name, holes)
+                            .and_then(|value| fixed_words(&value, &how, holes))
+                            .unwrap_or_default();
+                        let words = words.iter();
+                        next.extend(
+                            words.filter_map(|word| {
+                                self.lit(on, &format!("{before}{word}{behind}"))
+                            }),
+                        );
+                    }
                     Token::Hole(name, how) => {
                         let value = match name.as_str() {
                             "you" => Some(json!("You")),
@@ -698,6 +842,16 @@ impl Script<'_> {
                 self.for_each(std::slice::from_ref(value), place)
             }
             ["cond"] => self.condition(value, place),
+            // The wordings of another kind of row: "if a player would gain life".
+            ["say", kind] => self.worded(kind, value, place),
+            // What happens to the thing in the other hole, after its name.
+            ["mods", hole] => in_hole(holes, hole).map_or_else(Vec::new, |who| {
+                let body = json!({ "affected": who, "mods": value });
+                self.changes(&body, &[], place, Some(place), Self::static_stoods)
+            }),
+            ["cost"] => self.one_cost(value, false, place),
+            // All that is paid at once: "pay {b} and 1 life".
+            ["costs"] => self.costs_paid(&super::czb_costs::costs(value), place),
             ["steps"] => value
                 .as_array()
                 .map_or_else(Vec::new, |steps| self.inside(steps, place)),
@@ -717,7 +871,13 @@ impl Script<'_> {
                 // "That many cards": a count is named after what was counted.
                 let counted = value.as_str().map(|name| json!({ "Bound": name }));
                 let find = |named| place.find(super::clx_names::plain(named), true);
-                let at = find(value).or_else(|| counted.as_ref().and_then(find));
+                // How many were moved is of what was moved.
+                let moved = (value.as_str().or_else(|| value["Bound"].as_str()))
+                    .and_then(|name| name.strip_suffix("~moved"))
+                    .map(|name| json!({ "Bound": name }));
+                let at = find(value)
+                    .or_else(|| counted.as_ref().and_then(find))
+                    .or_else(|| moved.as_ref().and_then(find));
                 let last = at.is_some_and(|at| {
                     let said = &place.said[at];
                     !place.said[at + 1..]
@@ -838,6 +998,65 @@ impl Script<'_> {
             .collect()
     }
 
+    /// The places after a group as the table words it, with the nouns it has from there on.
+    pub(super) fn worded_group(
+        &self,
+        sel: &[Value],
+        many: bool,
+        place: &Place,
+    ) -> Vec<(Place, Vec<String>)> {
+        let kind = if many { "groups" } else { "group" };
+        let mut found = Vec::new();
+        for (row, holes) in of_kind(kind, &json!(sel)) {
+            let nouns = row.nouns.as_ref().map(|(nouns, _)| nouns.clone());
+            for way in &row.ways {
+                let ends = self.way(way, &holes, place).into_iter();
+                found.extend(ends.map(|on| (on, nouns.clone().unwrap_or_default())));
+            }
+        }
+        found
+    }
+
+    /// The places after one change of a thing as the table words it, with the verb it opens with: one the change before it
+    /// opened with too may go unsaid.
+    pub(super) fn worded_change(
+        &self,
+        change: &Value,
+        last: Option<&str>,
+        place: &Place,
+    ) -> Vec<(String, Place)> {
+        let mut found = Vec::new();
+        for (row, holes) in of_kind("mod", change) {
+            for way in &row.ways {
+                let Some((Token::Words(words), tail)) = way.split_first() else {
+                    continue;
+                };
+                let (verb, more) = words.split_once(' ').unwrap_or((words, ""));
+                let verbs: &[&str] = match verb {
+                    "has" => &["has", "have", "gains", "gain"],
+                    "gets" => &["gets", "get"],
+                    "is" => &["is", "are"],
+                    "becomes" => &["becomes", "become"],
+                    "loses" => &["loses", "lose"],
+                    _ => &[verb],
+                };
+                let mut starts: Vec<(String, Place)> = verbs
+                    .iter()
+                    .filter_map(|verb| Some(((*verb).to_owned(), self.lit(place, verb)?)))
+                    .collect();
+                if let Some(last) = last.filter(|last| verbs.contains(last)) {
+                    starts.push((last.to_owned(), place.clone()));
+                }
+                for (verb, on) in starts {
+                    let on = self.lit(&on, more);
+                    let ends = on.map_or_else(Vec::new, |on| self.way(tail, &holes, &on));
+                    found.extend(ends.into_iter().map(|on| (verb.clone(), on)));
+                }
+            }
+        }
+        found
+    }
+
     /// The places after the first steps as the table words them, with how many those are.
     pub(super) fn worded_steps(&self, effects: &[Value], place: &Place) -> Vec<(usize, Place)> {
         let mut found = self.rows("step", &json!(effects), place);
@@ -892,6 +1111,8 @@ mod tests {
     #[case::another_name(json!(["$a", "$a~moved"]), json!(["x", "y~moved"]), false)]
     #[case::the_rest(json!([{ "In": "Exile" }, "$rest.."]), json!(["Other", { "In": "Exile" }]), true)]
     #[case::not_among(json!([{ "In": "Exile" }, "$rest.."]), json!(["Other"]), false)]
+    #[case::two_targets(json!(["$a:target", "$b:target"]), json!([{ "Target": 0 }, { "Target": 1 }]), true)]
+    #[case::one_target_twice(json!(["$a:target", "$b:target"]), json!([{ "Target": 0 }, { "Target": 0 }]), false)]
     #[case::a_longer_list(json!(["$a"]), json!([1, 2]), false)]
     #[case::a_number(json!("$a:num"), json!("X"), false)]
     #[case::in_any_order(json!({ "Each": ["Other", "$a"] }), json!({ "Each": ["Token", "Other"] }), true)]

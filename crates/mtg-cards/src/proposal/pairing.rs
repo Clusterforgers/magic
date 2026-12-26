@@ -1449,7 +1449,7 @@ impl<'a> Pairer<'a> {
     fn clx_toward(&mut self) {
         let abilities = self.abilities;
         for (at, ability) in abilities.iter().enumerate() {
-            if self.taken[at] || matches!(ability, Ability::Keyword(_) | Ability::Manual { .. }) {
+            if self.taken[at] || matches!(ability, Ability::Manual { .. }) {
                 continue;
             }
             if let Some(number) = chapter_of(ability) {
@@ -1458,7 +1458,12 @@ impl<'a> Pairer<'a> {
                 }
                 continue;
             }
-            let mut open = self.open_slots(kinds_of(ability));
+            let mut kinds = kinds_of(ability).to_vec();
+            // A line of a keyword the reader does not know may count as a statement.
+            if matches!(ability, Ability::Keyword(_)) && !kinds.contains(&ClauseKind::Static) {
+                kinds.push(ClauseKind::Static);
+            }
+            let mut open = self.open_slots(&kinds);
             open.retain(|&slot| !self.is_block_slot(slot));
             if matches!(ability, Ability::Spell { .. }) {
                 if !open.is_empty() && self.clx_reads(ability, &self.joined(&open)) {

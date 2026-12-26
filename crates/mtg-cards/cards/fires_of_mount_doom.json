@@ -1,7 +1,7 @@
 {
   "oracle_id": "f4944fde-2066-4aed-85c0-6e5e00a4bfe6",
   "name": "Fires of Mount Doom",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Fires of Mount Doom",
@@ -26,9 +26,42 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 141, "end": 300 }
+          "Activated": {
+            "cost": "{2}{R}",
+            "effects": [
+              { "ExileTop": { "as": "impulse" } },
+              {
+                "Rule": {
+                  "rule": {
+                    "MayCast": { "from": "Exile", "only": { "Bound": "impulse" }, "play": true }
+                  },
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": {
+                    "AnyOf": [
+                      {
+                        "SpellCast": {
+                          "what": [{ "SameCard": { "Bound": "impulse" } }],
+                          "by": "You"
+                        }
+                      },
+                      {
+                        "Did": {
+                          "action": "PlayedLand",
+                          "who": "You",
+                          "what": [{ "SameCard": { "Bound": "impulse" } }]
+                        }
+                      }
+                    ]
+                  },
+                  "this_turn": true,
+                  "effects": [{ "DealDamage": { "to": "EachPlayer", "amount": 2 } }]
+                }
+              }
+            ]
           }
         }
       ]

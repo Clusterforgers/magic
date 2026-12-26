@@ -1,7 +1,7 @@
 {
   "oracle_id": "8587ec98-f35d-476c-ba67-0ef8bcd1f253",
   "name": "Risen Executioner",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Risen Executioner",
@@ -22,9 +22,30 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 73, "end": 198 }
+          "Rule": {
+            "rule": {
+              "MayCast": {
+                "what": ["This"],
+                "from": "Graveyard",
+                "additional": [
+                  {
+                    "Changed": {
+                      "change": "Increase",
+                      "mana": "{1}",
+                      "per": {
+                        "Count": [
+                          "Other",
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "from": "Graveyard"
           }
         }
       ]

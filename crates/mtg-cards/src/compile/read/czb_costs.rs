@@ -86,7 +86,7 @@ fn limits(body: &Value) -> Option<Vec<Limit>> {
 }
 
 /// The costs of an ability one by one: a cost of mana alone is written as its text.
-fn costs(cost: &Value) -> Vec<Value> {
+pub(super) fn costs(cost: &Value) -> Vec<Value> {
     match cost {
         Value::String(_) => vec![json!({ "Mana": cost })],
         Value::Array(all) => all.clone(),
@@ -151,7 +151,7 @@ impl Script<'_> {
     }
 
     /// The places after all the costs, in any order the clause has them.
-    fn costs_paid(&self, costs: &[Value], place: &Place) -> Vec<Place> {
+    pub(super) fn costs_paid(&self, costs: &[Value], place: &Place) -> Vec<Place> {
         // "Sacrifice one or more artifacts": the least number is said with the number.
         let least = costs.iter().any(|cost| *cost == json!({ "XAtLeast": 1 }));
         let costs: Vec<&Value> = costs
@@ -169,39 +169,41 @@ impl Script<'_> {
                 found.push(on);
                 continue;
             }
-            let on = if done == 0 {
-                Some(on)
+            // "Remove ten counters from among permanents you control and sacrifice ~": the last cost follows an "and".
+            let final_one = (done ^ all).is_power_of_two();
+            let after = if done == 0 {
+                vec![on]
             } else {
-                self.lit(&on, ",")
+                let and = final_one.then(|| self.lit(&on, "and")).flatten();
+                self.lit(&on, ",").into_iter().chain(and).collect()
             };
-            let Some(on) = on else {
-                continue;
-            };
-            for (at, cost) in costs.iter().enumerate() {
-                if done & (1 << at) != 0 {
-                    continue;
-                }
-                for next in self.one_cost(cost, least, &on) {
-                    ways.push((done | 1 << at, next));
-                }
-                // "Sacrifice ~ and a creature you control".
-                let own = [
-                    ("SacrificeSelf", "Sacrifice", "sacrifice ~ and"),
-                    ("ExileSelf", "ExilePermanents", "exile ~ and"),
-                ];
-                for (this, other, words) in own {
-                    if **cost != json!(this) {
+            for on in after {
+                for (at, cost) in costs.iter().enumerate() {
+                    if done & (1 << at) != 0 {
                         continue;
                     }
-                    let Some(on) = self.lit(&on, words) else {
-                        continue;
-                    };
-                    for (second, cost) in costs.iter().enumerate() {
-                        if done & (1 << second) == 0
-                            && let Some(body) = cost.get(other)
-                        {
-                            for next in self.given_up(other, body, least, &on) {
-                                ways.push((done | 1 << at | 1 << second, next));
+                    for next in self.one_cost(cost, least, &on) {
+                        ways.push((done | 1 << at, next));
+                    }
+                    // "Sacrifice ~ and a creature you control".
+                    let own = [
+                        ("SacrificeSelf", "Sacrifice", "sacrifice ~ and"),
+                        ("ExileSelf", "ExilePermanents", "exile ~ and"),
+                    ];
+                    for (this, other, words) in own {
+                        if **cost != json!(this) {
+                            continue;
+                        }
+                        let Some(on) = self.lit(&on, words) else {
+                            continue;
+                        };
+                        for (second, cost) in costs.iter().enumerate() {
+                            if done & (1 << second) == 0
+                                && let Some(body) = cost.get(other)
+                            {
+                                for next in self.given_up(other, body, least, &on) {
+                                    ways.push((done | 1 << at | 1 << second, next));
+                                }
                             }
                         }
                     }
@@ -212,7 +214,7 @@ impl Script<'_> {
     }
 
     /// One cost, in the words of the other writers or in those here.
-    fn one_cost(&self, cost: &Value, least: bool, place: &Place) -> Vec<Place> {
+    pub(super) fn one_cost(&self, cost: &Value, least: bool, place: &Place) -> Vec<Place> {
         let picks = entry(cost).is_some_and(|(_, body)| body.get("count") == Some(&json!("X")));
         let mut found = self.worded("cost", cost, place);
         if !picks && found.is_empty() {

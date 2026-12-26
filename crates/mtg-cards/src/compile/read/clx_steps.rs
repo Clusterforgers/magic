@@ -492,6 +492,10 @@ impl Script<'_> {
                 found.extend(self.copy_of_every(body, place));
                 found.extend(self.cle3_enters_with(body, place));
                 found.extend(self.token_then_has(body, place));
+                if found.is_empty() {
+                    let made = self.token_by_parts(body, place).into_iter();
+                    found.extend(made.map(|on| Self::told(&effects[..1], on)));
+                }
                 found
             }
             "DealDamage" => {
@@ -593,6 +597,7 @@ impl Script<'_> {
         found.extend(self.both_do(effects, place));
         found.extend(self.either_zone(effects, place));
         found.extend(self.exile_chosen(effects, place));
+        found.extend(self.chooses_and(effects, place));
         found.extend(self.more_kept_instead(effects, place));
         found.extend(self.one_and_or_one(effects, place));
         found.extend(self.next_spell_for_less(effects, place));
@@ -1883,7 +1888,18 @@ impl Script<'_> {
     }
 
     /// A `DelayedTrigger`.
+    #[expect(clippy::too_many_lines, reason = "one case after the other")]
     fn later_step(&self, step: &Value, body: &Value, place: &Place) -> Vec<Place> {
+        // "Whenever" waits for every such event; what triggers once is said with "when" or "at".
+        let every = ["", "until end of turn ,", "until your next turn ,"];
+        if body.get("once") != Some(&json!(false))
+            && every.iter().any(|ahead| {
+                self.lit(place, ahead)
+                    .is_some_and(|on| self.lit(&on, "whenever").is_some())
+            })
+        {
+            return Vec::new();
+        }
         let mut frame = step.clone();
         frame["DelayedTrigger"]["effects"] = stand_in();
         if let Some(fields) = frame["DelayedTrigger"].as_object_mut() {

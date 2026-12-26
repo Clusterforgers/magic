@@ -212,6 +212,8 @@ mod czd_dice;
 mod czd_instead;
 mod czd_joints;
 mod czd_sized;
+mod cze_picks;
+mod cze_tokens;
 mod d14_wordings;
 mod damage;
 mod day_night;

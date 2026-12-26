@@ -1,7 +1,7 @@
 {
   "oracle_id": "d71d42e0-cd56-4f53-95ff-ecab7f8c6552",
   "name": "Nahiri, the Unforgiving",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Nahiri, the Unforgiving",
@@ -9,9 +9,21 @@
       "abilities": [
         { "Keyword": "Compleated" },
         {
-          "Manual": {
-            "reason": "you apply this loyalty ability by hand",
-            "span": { "start": 135, "end": 224 }
+          "Loyalty": {
+            "cost": { "Plus": 1 },
+            "targets": [
+              { "what": { "Object": [{ "Type": "Creature" }] }, "bounds": { "min": 0, "max": 1 } }
+            ],
+            "effects": [
+              {
+                "Rule": {
+                  "rule": {
+                    "R6702MustAttackOneOf": { "who": { "Target": 0 }, "players": "EachPlayer" }
+                  },
+                  "duration": "UntilYourNextTurn"
+                }
+              }
+            ]
           }
         },
         { "Loyalty": { "cost": { "Plus": 1 }, "effects": [{ "Discard": {} }, { "Draw": {} }] } },
@@ -29,7 +41,7 @@
                       "Compare": {
                         "stat": "ManaValue",
                         "op": "Lt",
-                        "to": { "Counters": { "on": "This", "counter": "loyalty" } }
+                        "to": { "Stat": { "of": "This", "stat": "Loyalty" } }
                       }
                     }
                   ]

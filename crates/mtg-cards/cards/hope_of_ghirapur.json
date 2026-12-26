@@ -1,7 +1,7 @@
 {
   "oracle_id": "1a20e805-c80b-4710-917b-706d29ec395e",
   "name": "Hope of Ghirapur",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Hope of Ghirapur",
@@ -9,9 +9,40 @@
       "abilities": [
         { "Keyword": "Flying" },
         {
-          "Manual": {
-            "reason": "you apply this clause by hand",
-            "span": { "start": 7, "end": 159 }
+          "Activated": {
+            "cost": ["SacrificeSelf"],
+            "targets": [
+              {
+                "what": {
+                  "PlayerAmong": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": {
+                        "Matches": {
+                          "subject": "This",
+                          "selector": [
+                            { "DidThisTurn": { "event": "Damaged", "to": "You", "combat": true } }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "effects": [
+              {
+                "Rule": {
+                  "rule": {
+                    "Cant": {
+                      "who": { "Target": 0 },
+                      "action": { "Cast": { "filter": [{ "Not": { "Type": "Creature" } }] } }
+                    }
+                  },
+                  "duration": "UntilYourNextTurn"
+                }
+              }
+            ]
           }
         }
       ]

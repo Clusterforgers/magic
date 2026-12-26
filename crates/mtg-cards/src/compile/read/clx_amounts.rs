@@ -292,6 +292,7 @@ impl Script<'_> {
             })
             .collect();
         found.extend(plain_keyword(keyword));
+        found.extend(super::czc_words::texts("kw", keyword));
         found.extend(self.its_colors(keyword));
         found.sort();
         found.dedup();

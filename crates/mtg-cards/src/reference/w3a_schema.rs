@@ -25,6 +25,7 @@ const W3A_FILLED: &[(&str, &str)] = &[
     ("Face", "oracle_fingerprint"),
     ("Amount::CardsAbove", "directly"),
     ("Amount::DamageDealers", "combat"),
+    ("Amount::TallyTo", "filter"),
 ];
 
 /// The schema of a card rules file: the root object with every type it reaches under `$defs`.

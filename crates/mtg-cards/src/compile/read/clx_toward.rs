@@ -1394,13 +1394,33 @@ impl Script<'_> {
 
     /// The places after a quoted ability, from its first word to before the closing quote.
     pub(super) fn quoted(&self, ability: &Value, place: &Place) -> Vec<Place> {
+        // A quoted loyalty cost stands in brackets: "[ -4 ] : ".
+        let bracket = |at: usize, sign: &str| self.words.get(at).is_some_and(|word| word == sign);
+        if ability.get("Loyalty").is_some() && bracket(place.at, "[") && bracket(place.at + 2, "]")
+        {
+            let words: Vec<String> = (self.words.iter().enumerate())
+                .filter(|(at, _)| *at != place.at && *at != place.at + 2)
+                .map(|(_, word)| word.clone())
+                .collect();
+            let mut found = self.with_words(&words).quoted(ability, place);
+            for on in &mut found {
+                on.at += 2;
+            }
+            return found;
+        }
         let start = Place::start(place.at);
         let inner = self.with_targets(&[]);
-        let mut found = inner.whole_leaf(ability, &start);
-        found.retain(|on| self.lit(on, "\"").is_some());
+        // A quote in the middle of a list has the comma of the list inside.
+        let close = |found: Vec<Place>| -> Vec<Place> {
+            let ends = found.into_iter().filter_map(|on| match self.lit(&on, ",") {
+                Some(on) if self.lit(&on, "\"").is_some() => Some(on),
+                _ => self.lit(&on, "\"").is_some().then_some(on),
+            });
+            ends.collect()
+        };
+        let mut found = close(inner.whole_leaf(ability, &start));
         if found.is_empty() {
-            found = inner.ability(ability, &start);
-            found.retain(|on| self.lit(on, "\"").is_some());
+            found = close(inner.ability(ability, &start));
         }
         found
             .into_iter()
