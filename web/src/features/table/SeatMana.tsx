@@ -107,8 +107,8 @@ export function SeatMana({
         className={cn(
           look,
           FINGER,
-          // Eight px more to press than the line is high.
-          '-my-1 py-1 cursor-help outline-primary hover:brightness-125 focus-visible:outline-2',
+          // Eight px more to press than the line is high, which its row does not see.
+          'pointer-fine:relative pointer-fine:after:absolute pointer-fine:after:inset-x-0 pointer-fine:after:-inset-y-1 cursor-help outline-primary hover:brightness-125 focus-visible:outline-2',
         )}
       >
         {/* As text, not a label: what the number says to the eye is another wording of it. */}
