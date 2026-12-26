@@ -479,6 +479,41 @@ fn a_trigger_that_must_be_aimed_does_not_bring_itself_back_for_ever(
     assert!(tokens >= 2, "{tokens} tokens");
 }
 
+/// Two Black Bolts ("whenever this becomes the target of a spell or ability an opponent controls, destroy target nonland
+/// permanent that player controls") that are each other's best target bring each other back before anything resolves:
+/// after three a bot aims at something else, in play and in the games in its head.
+#[rstest]
+fn triggers_that_set_each_other_off_on_the_stack_come_to_an_end(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values(2, 4)] seats: usize,
+) {
+    let bolt = || ready(card("Black Bolt, Inhuman King").unwrap());
+    let poke = entering(
+        "Poke",
+        r#"{"Tap":{"what":{"Target":0}}}"#,
+        r#""targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}],"#,
+    );
+    let wall = || ready(creature("Wall", 1, &[Color::White], 0, 1));
+    let mut scenario = Scenario::new(seats)
+        .at(5, 0, Step::Main1)
+        .hand(0, [poke])
+        .battlefield(0, [bolt(), wall()])
+        .battlefield(1, [bolt(), wall()]);
+    for seat in 0..seats {
+        scenario = scenario.library(seat, (0..20).map(|_| forest()));
+    }
+    let mut table = scenario.build().unwrap();
+    let DecisionKind::Priority(options) = &table.decision().unwrap().kind else {
+        panic!("{:?}", table.decision());
+    };
+    let cast = PriorityAction::CastSpell(options.castable[0]);
+    table.apply(Answer::Priority(cast)).unwrap();
+    let (end, _) = counted(table, level, 3, 200);
+    let put = |event: &&Event| matches!(event, Event::AbilityPutOnStack(_));
+    let triggers = end.events().iter().filter(put).count();
+    assert!(triggers <= 2 * AGAIN + 2, "{triggers} triggers");
+}
+
 /// Seven creatures that cost nothing and each kill a token or take one of its own, beside something worse to take: a
 /// bot that means to does it seven times in a turn.
 #[rstest]
