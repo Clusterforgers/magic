@@ -18,9 +18,13 @@ kyscu_drake	right	reads back whole; it names a card the corpus lacks (clx8)	no
 marauding_maulhorn	right	reads back whole; it names a card the corpus lacks (clx8)	no
 renowned_weaponsmith	right	reads back whole; it names a card the corpus lacks (clx8)	no
 skophos_maze_warden	right	reads back whole; it names a card the corpus lacks (clx8)	no
+reins_of_the_vinesteed	edge	a creature the Aura cannot enchant may be chosen, and the Aura then stays in the graveyard	no
+storm_herald	edge	a creature the Aura cannot enchant may be chosen, and the Aura then stays in the graveyard	no
 scheming_fence	wrong	takes the loyalty abilities of the chosen permanent too, printed "except for loyalty abilities"	no
 hofri_ghostforge	edge	the return of the exiled card is a delayed trigger, printed as an ability of the token itself	no
 bargaining_table	edge	the smallest hand among the opponents stands for the hand of an opponent of your choice	no
+manifold_insights	right	the words of one clause stand on no other card	no
+yedora_grave_gardener	right	the words of one clause stand on no other card	no
 mirror_golem	right	protection from each card type of the exiled card, a static ability for each type; "each of the exiled card's card types" has no words	no
 abundant_harvest	right		
 abyssal_persecutor	right		
@@ -83,7 +87,6 @@ kavaron_memorial_world	right
 kudzu	right		
 living_inferno	right		
 lord_xander_the_collector	right		
-manifold_insights	right		
 mind_grind	right		
 mind_spiral	right		
 minimus_containment	right		
@@ -145,5 +148,4 @@ wake_to_slaughter	right
 wild_magic_surge	right		
 winding_way	right		
 writ_of_passage	right		
-yedora_grave_gardener	right		
 zaffai_thunder_conductor	right		
