@@ -1741,11 +1741,13 @@ fn animate_the_manland_and_attack() -> Result<Table, SuiteError> {
 
 use picks::{
     add_before_doubling, add_before_doubling_whatever_came_first, all_of_the_arc_for_the_win,
-    copy_our_own_best, copy_their_better_one, keep_the_bolt_whole_for_the_flyer,
-    keep_the_grown_legend, kick_the_burn_for_the_win, leave_the_kicker_for_the_creature,
-    no_gift_where_the_spell_is_enough, promise_the_gift_to_save_the_board,
-    pump_the_creature_that_fights, share_the_arc_by_toughness, split_the_bolt_over_two,
-    the_charm_that_saves_the_board, the_charm_that_wins, x_for_the_win,
+    burn_the_better_one_that_dies, burn_the_creature_beside_the_walkers, burn_the_one_that_dies,
+    burn_the_walker_that_dies, copy_our_own_best, copy_their_better_one,
+    keep_the_bolt_whole_for_the_flyer, keep_the_grown_legend, kick_the_burn_for_the_win,
+    leave_the_kicker_for_the_creature, no_gift_where_the_spell_is_enough,
+    promise_the_gift_to_save_the_board, pump_the_creature_that_fights, share_the_arc_by_toughness,
+    share_the_arc_with_the_walker, split_the_bolt_over_two, the_charm_that_saves_the_board,
+    the_charm_that_wins, x_for_the_win,
 };
 use sense::{
     block_all_three_to_live, choose_the_type_we_play, kill_the_brute_not_the_spent_drawer,
@@ -1852,6 +1854,11 @@ pub fn cases() -> Vec<Case> {
         case!(Sense, sacrifice_the_idle_creature),
         case!(Sense, kill_the_brute_not_the_spent_drawer),
         case!(Sense, put_the_quiet_permanent_down),
+        case!(Pick, burn_the_one_that_dies),
+        case!(Pick, burn_the_better_one_that_dies),
+        case!(Pick, burn_the_walker_that_dies),
+        case!(Pick, burn_the_creature_beside_the_walkers),
+        case!(Pick, share_the_arc_with_the_walker),
         case!(Pick, split_the_bolt_over_two),
         case!(Pick, keep_the_bolt_whole_for_the_flyer),
         case!(Pick, share_the_arc_by_toughness),

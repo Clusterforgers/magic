@@ -166,6 +166,26 @@ pub enum Rule {
     Sets = 51,
     /// A loop runs until the seat has what it can use of what it makes, not a fixed number of times.
     Rounds = 52,
+    /// An amount shared among targets goes where it kills most, not at one target or by chance.
+    Shares = 60,
+    /// Every optional cost is tried by its own number, a gift among them.
+    Promises = 61,
+    /// A simulation and the tree look at the modes and extra costs of a play, and puts all the mana there is into X.
+    Looks = 62,
+    /// Triggers, replacement effects and cards put back go in the better order.
+    Orders = 63,
+    /// What a permanent enters as a copy of, and which of two of a legend stays, is what is worth most.
+    Gained = 64,
+    /// A question of a play made in combat is judged once the combat is over.
+    Moments = 65,
+    /// A target chosen before the seat's own combat is judged by the attack it leads to.
+    Ahead = 66,
+    /// A target that need not be taken and may be on either side is weighed against none.
+    Nobody = 67,
+    /// Cards given up or paid with are tried one after the other from the least valuable on, none by chance.
+    Swaps = 68,
+    /// Burn goes at what it kills before what it only scratches, and at a player before that when it kills nothing.
+    Burnt = 69,
 }
 
 /// Whether the current thread plays by `rule`.

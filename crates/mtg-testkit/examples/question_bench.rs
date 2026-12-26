@@ -3,7 +3,8 @@
 //! `normal*1:sense=59`) play the tables of `mtg_testkit::sense`; every question with a choice is counted by kind, and
 //! one in `EVERY` (8) is judged: the bot's answer and `TRIES` (10) random legal ones are played out in the same
 //! `WORLDS` (8) redealt worlds. The best of them in one half of the worlds is scored in the other half, so chance alone
-//! gains nothing. `SHOW=n` lists the n questions with the most to gain, `ONLY=<kind>` judges one kind, `BY=1` sums by
+//! gains nothing. With `VERSUS=<config>` a second bot is asked every decision of the first instead, and where the two
+//! differ both answers are played out in `WORLDS` worlds: what the first one's gain. `SHOW=n` lists the n questions with the most to gain, `ONLY=<kind>` judges one kind, `BY=1` sums by
 //! the asking card's question.
 #![allow(
     clippy::unwrap_used,
@@ -125,6 +126,8 @@ struct Watched {
     seat: PlayerId,
     seed: u64,
     met: u64,
+    /// The bot the first one is compared with.
+    versus: Option<Box<dyn SeatBrain>>,
     found: Arc<Mutex<Found>>,
 }
 
@@ -190,10 +193,58 @@ impl Watched {
     }
 }
 
+impl Watched {
+    /// Notes what `answer` gains over the other bot's, where it gives another.
+    fn compare(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
+        let Some(versus) = &mut self.versus else {
+            return;
+        };
+        let other = versus.choose(decision, Some(engine));
+        let kind = decision.kind.name();
+        if std::env::var("ONLY").is_ok_and(|only| only != kind) {
+            return;
+        }
+        *self.found.lock().unwrap().counts.entry(kind).or_default() += 1;
+        if other == *answer || matches!(decision.kind, DecisionKind::Mulligan(_)) {
+            return;
+        }
+        let base = evaluate_with(&Seen::new(engine.state(), self.seat), Weights::NORMAL);
+        let worlds = number("WORLDS", 8);
+        let mean = |answer: &Answer| {
+            let of = |w: u64| played(engine, self.seat, answer, 0xABCD_0000 + w * 7919, base);
+            (0..worlds).map(of).sum::<f64>() / worlds as f64
+        };
+        let gain = 100.0 * (mean(answer) - mean(&other));
+        let (source, words, _) = question(decision).unwrap_or((None, String::new(), true));
+        let name = source
+            .and_then(|id| engine.state().source_object(id))
+            .map_or_else(String::new, |object| object.card().name.clone());
+        let turn = engine.state().turn();
+        let row = Row {
+            kind,
+            asked: format!("{name}: {words}"),
+            gain,
+            note: format!(
+                "{} t{} {:?} {} | before {}",
+                self.seed,
+                turn.number(),
+                turn.step(),
+                named(engine, answer),
+                named(engine, &other)
+            ),
+        };
+        self.found.lock().unwrap().rows.push(row);
+    }
+}
+
 impl SeatBrain for Watched {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         let answer = self.inner.choose(decision, table);
         let Some(engine) = table else { return answer };
+        if self.versus.is_some() {
+            self.compare(engine, decision, &answer);
+            return answer;
+        }
         let Some((source, words, true)) = question(decision) else {
             return answer;
         };
@@ -233,6 +284,9 @@ fn main() {
         _ => Mode::Pod,
     };
     let bots = config::named(&args[1]).expect("a config such as normal*1");
+    let versus = std::env::var("VERSUS")
+        .ok()
+        .map(|name| config::named(&name).unwrap());
     let at = |n: usize| args[n].parse::<u64>().unwrap();
     let (games, first, threads) = (at(2), at(3), at(4));
     let seats = if mode == Mode::Duel { 2 } else { 4 };
@@ -255,6 +309,9 @@ fn main() {
                                 seat,
                                 seed,
                                 met: 0,
+                                versus: versus
+                                    .as_ref()
+                                    .map(|other| config::make(other, seed, seat)),
                                 found: found.clone(),
                             }) as Box<dyn SeatBrain>
                         })
@@ -290,7 +347,13 @@ fn main() {
             let n = gains.len().max(1) as f64;
             let mean = gains.iter().sum::<f64>() / n;
             let spread = 1.96 * gains.iter().map(|g| (g - mean).powi(2)).sum::<f64>().sqrt() / n;
-            let a_game = *count as f64 / games as f64;
+            // Beside another bot every difference is judged, else a share of the questions.
+            let of = if versus.is_some() {
+                gains.len() as u64
+            } else {
+                *count
+            };
+            let a_game = of as f64 / games as f64;
             (
                 a_game * mean,
                 format!(
@@ -307,11 +370,17 @@ fn main() {
     }
     let mut rows: Vec<&Row> = found.rows.iter().collect();
     rows.sort_by(|a, b| b.gain.total_cmp(&a.gain));
-    for row in rows.iter().take(number("SHOW", 40) as usize) {
+    let shown = number("SHOW", 40) as usize;
+    let told = |row: &Row| {
         println!(
             "{:>6.1} {} [{}] {}",
             row.gain, row.kind, row.asked, row.note
         );
+    };
+    rows.iter().take(shown).for_each(|row| told(row));
+    if versus.is_some() {
+        println!("the worst:");
+        rows.iter().rev().take(shown).for_each(|row| told(row));
     }
     if number("BY", 0) > 0 {
         let mut by: BTreeMap<(&str, &str), (u32, f64)> = BTreeMap::new();

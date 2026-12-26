@@ -3,13 +3,15 @@
 
 use mtg_cards::effect::Effect;
 use mtg_cards::value::CounterKind;
+use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, ModeChoice, ModeOptions, NumberChoice,
-    NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
+    CardsChoice, CardsOptions, ChoiceOption, CostsChoice, DivideChoice, ModeChoice, ModeOptions,
+    NumberChoice, NumberOptions, OptionChoice, ScryChoice, ScryOptions, YesNoChoice,
 };
 use mtg_engine::decision::{Answer, DecisionKind, MulliganOptions, PayChoice};
 use mtg_engine::object::GameObject;
+use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
@@ -17,6 +19,7 @@ use super::aim;
 use super::eval::permanent_value;
 use super::knobs::{Rule, follows};
 use super::needs::{self, Goes, Needs, is_land};
+use super::questions;
 use super::rules;
 use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search};
@@ -365,7 +368,8 @@ fn from_hand(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
 /// hand least useful first (a discard), anything else most valuable first; as many as the least count asks, or as
 /// many as allowed when they are not the seat's own.
 pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
-    let known = split_evenly(seen, options)
+    let known = questions::gained(seen, options)
+        .or_else(|| split_evenly(seen, options))
         .or_else(|| from_library(seen, options))
         .or_else(|| proliferated(seen, options));
     if let Some(picked) = known {
@@ -535,6 +539,38 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
             options.favoured(seen.is_teammate(options.roller) || options.roller == decision.player),
         ),
         DecisionKind::R509BlockPiles(options) => Answer::R509BlockPiles(safe_piles(&seen, options)),
+        DecisionKind::DivideAmount(options) if follows(Rule::Shares) => {
+            Answer::DivideAmount(DivideChoice::Division(questions::divided(&seen, options)))
+        }
+        DecisionKind::ChooseCosts(options) if follows(Rule::Looks) => {
+            questions::dearest_cost(options)
+        }
+        DecisionKind::ChooseNumber(NumberOptions {
+            cost: Some(_),
+            max: Some(most),
+            except,
+            ..
+        }) if follows(Rule::Looks) && !except.contains(most) => {
+            Answer::ChooseNumber(NumberChoice::Number(*most))
+        }
+        DecisionKind::ChooseMode(options)
+            if follows(Rule::Looks) && options.cheapest.is_empty() && !options.repeat =>
+        {
+            let fit = questions::fitting(&seen, options);
+            let mut fitting = options.clone();
+            fitting.modes.retain(|mode| fit.contains(&mode.index));
+            fitting.max = fitting
+                .max
+                .min(u32::try_from(fit.len()).unwrap_or(u32::MAX));
+            let narrowed = Decision {
+                player: decision.player,
+                kind: DecisionKind::ChooseMode(fitting),
+            };
+            random.choose_in(&narrowed, engine.state())
+        }
+        DecisionKind::OrderCards(options) if follows(Rule::Orders) => {
+            questions::ordered(&seen, options)
+        }
         _ => random.choose_in(decision, engine.state()),
     }
 }
@@ -759,6 +795,13 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
     // Nothing paid comes first and wins a tie: an optional cost is paid for what it changes.
     if let DecisionKind::ChooseCosts(options) = &decision.kind
         && follows(Rule::CostsLast)
+        && follows(Rule::Promises)
+    {
+        let seen = Seen::new(engine.state(), decision.player);
+        return questions::cost_sets(&seen, options);
+    }
+    if let DecisionKind::ChooseCosts(options) = &decision.kind
+        && follows(Rule::CostsLast)
     {
         let count = options.optional.len().min(4);
         let mut answers = vec![Answer::ChooseCosts(CostsChoice::Costs(Vec::new()))];
@@ -844,6 +887,22 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
                 answers.push(Answer::ChooseName(mtg_engine::choose::NameChoice(name)));
             }
         }
+        DecisionKind::OrderTriggers(options) if follows(Rule::Orders) => {
+            answers.extend(questions::trigger_orders(options));
+        }
+        DecisionKind::ChooseReplacement(options) if follows(Rule::Orders) => {
+            answers.extend(questions::replacements(options));
+        }
+        DecisionKind::ChooseCards(options)
+            if follows(Rule::Swaps)
+                && options.min == options.max
+                && !options.one_per_name
+                && options.groups.is_empty()
+                && !crate::bot::r112_one_graveyard(options) =>
+        {
+            let seen = Seen::new(engine.state(), decision.player);
+            answers.extend(swaps(&seen, options));
+        }
         DecisionKind::ChooseCards(_)
         | DecisionKind::ChooseCosts(_)
         | DecisionKind::DivideAmount(_)
@@ -863,6 +922,96 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
     unique
 }
 
+/// How far a simulation of an answer plays: until the stack has settled, and in a combat whose damage is still to come
+/// until the turn is over, for what a trick or an ability does there ends with it. A target chosen before the seat's own
+/// combat is played on through that combat as well.
+pub(super) fn moment(engine: &Engine) -> Horizon {
+    let turn = engine.state().turn();
+    let kind = engine.decision().map(|decision| &decision.kind);
+    let fighting = matches!(turn.step(), Step::DeclareAttackers | Step::DeclareBlockers);
+    // What the modes and extra costs of an instant or sorcery give for the turn is worth only what it does in the turn.
+    let spell = match kind {
+        Some(DecisionKind::ChooseMode(options)) => Some(options.source),
+        Some(DecisionKind::ChooseCosts(options)) => Some(options.source),
+        _ => None,
+    }
+    .and_then(|id| engine.state().object(id))
+    .is_some_and(|object| {
+        let types = &object.card().types;
+        types.contains(&CardType::Instant) || types.contains(&CardType::Sorcery)
+    });
+    let ahead = matches!(turn.step(), Step::Main1 | Step::BeginCombat)
+        && matches!(kind, Some(DecisionKind::ChooseTargets(_)))
+        && engine
+            .decision()
+            .is_some_and(|decision| engine.state().is_active(decision.player));
+    if ((fighting || spell) && follows(Rule::Moments)) || (ahead && follows(Rule::Ahead)) {
+        Horizon::EndOfTurn
+    } else {
+        Horizon::Settle
+    }
+}
+
+/// The most cards tried in place of the last one of a set.
+const SWAPS: usize = 5;
+
+/// Sets of as many cards as `options` asks for: in the order of [`pick_cards`] the first ones, then each of a few next
+/// ones in place of the last.
+fn swaps(seen: &Seen<'_>, options: &CardsOptions) -> Vec<Answer> {
+    let wanted = options.min as usize;
+    let mut all = options.clone();
+    all.min = u32::try_from(options.from.len()).unwrap_or(u32::MAX);
+    all.max = all.min;
+    let order = pick_cards(seen, &all);
+    let Some(kept) = wanted
+        .checked_sub(1)
+        .and_then(|kept| order.get(..kept))
+        .filter(|_| order.len() == options.from.len())
+    else {
+        return Vec::new();
+    };
+    let look = |id: ObjectId| {
+        let name = seen.card(id).map(|card| card.name.clone());
+        (name, seen.body(id).map(|body| (body.power(), body.tapped)))
+    };
+    let mut met = Vec::new();
+    order[kept.len()..]
+        .iter()
+        .filter(|id| {
+            let look = look(**id);
+            let new = !met.contains(&look);
+            met.push(look);
+            new
+        })
+        .take(SWAPS)
+        .map(|id| {
+            let set = kept.iter().copied().chain([*id]).collect();
+            Answer::ChooseCards(CardsChoice(options.within_total(set)))
+        })
+        .collect()
+}
+
+/// The most answers to a question of a play a simulation looks at.
+const LOOKED: usize = 6;
+
+/// The answers a simulation of the seat's own play looks at for the modes and extra costs it asks for; empty for any
+/// other question and where there is one alone.
+pub(super) fn looked(engine: &Engine, decision: &Decision) -> Vec<Answer> {
+    let mut answers = match &decision.kind {
+        _ if !follows(Rule::Looks) => Vec::new(),
+        DecisionKind::ChooseMode(options) => mode_sets(engine, decision, options),
+        DecisionKind::ChooseCosts(options) => {
+            questions::cost_sets(&Seen::new(engine.state(), decision.player), options)
+        }
+        _ => Vec::new(),
+    };
+    answers.truncate(LOOKED);
+    if answers.len() < 2 {
+        answers.clear();
+    }
+    answers
+}
+
 /// The widest range of which each number is tried.
 const NUMBERS: u32 = 12;
 
@@ -880,6 +1029,6 @@ pub fn searched_choice(
     }
     let fallback = answers[0].clone();
     search
-        .best(engine, answers, Horizon::Settle)
+        .best(engine, answers, moment(engine))
         .map_or(fallback, |(answer, _)| answer)
 }

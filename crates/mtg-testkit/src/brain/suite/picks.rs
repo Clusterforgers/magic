@@ -13,7 +13,7 @@ use mtg_engine::{Engine, PresetPermanent};
 
 use super::{
     FLYING, NONE, SuiteError, Table, Until, beast, body, filler, lands, lost, named,
-    on_battlefield, on_stack, outcome, own_main, real, table, to_seat0,
+    on_battlefield, on_stack, outcome, own_main, real, table, to_seat0, walker,
 };
 use crate::cards::{forest, island, mountain, plains, swamp};
 use crate::driver::Driver;
@@ -307,15 +307,15 @@ fn until(driver: &mut Driver, asked: impl Fn(&DecisionKind) -> bool) -> Result<(
 
 /// Of two copies of a legend the one with the counters stays, whichever came first.
 pub(super) fn keep_the_grown_legend() -> Result<Table, SuiteError> {
-    let hound = "Isamaru, Hound of Konda";
-    let mut mine = lands(plains, 1);
+    let tyrant = "Terrian, World Tyrant";
+    let mut mine = lands(forest, 5);
     mine.push(with_counters(
-        ready(real(hound)?),
+        ready(real(tyrant)?),
         CounterKind::PlusOnePlusOne,
         3,
     ));
-    let mut driver = main_table(&[hound], mine, lands(mountain, 3), 20)?;
-    driver.cast(hound)?;
+    let mut driver = main_table(&[tyrant], mine, lands(mountain, 3), 20)?;
+    driver.cast(tyrant)?;
     until(&mut driver, |kind| {
         matches!(kind, DecisionKind::ChooseCards(_))
     })?;
@@ -326,7 +326,84 @@ pub(super) fn keep_the_grown_legend() -> Result<Table, SuiteError> {
             state
                 .zone(Zone::Battlefield)
                 .iter()
-                .any(|id| characteristics(state, *id).is_some_and(|chars| chars.power == Some(5)))
+                .any(|id| characteristics(state, *id).is_some_and(|chars| chars.power == Some(12)))
+        }),
+    )
+}
+
+/// Three creatures no small burn kills.
+fn colossi() -> Vec<PresetPermanent> {
+    ["Colossus A", "Colossus B", "Colossus C"]
+        .map(|name| theirs(name, 6, 6))
+        .into()
+}
+
+/// Two damage kills the flyer and only scratches the three creatures worth more.
+pub(super) fn burn_the_one_that_dies() -> Result<Table, SuiteError> {
+    let mut foes = colossi();
+    foes.push(body("Quick Kite", 3, 2, FLYING));
+    let mut driver = main_table(&["Burst Lightning"], lands(mountain, 1), foes, 20)?;
+    driver.begin_cast("Burst Lightning")?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| !on_battlefield(e, "Quick Kite")),
+    )
+}
+
+/// Of two creatures the burn kills the better one dies, though the smaller takes less.
+pub(super) fn burn_the_better_one_that_dies() -> Result<Table, SuiteError> {
+    let mut foes = colossi();
+    foes.extend([theirs("Speck", 1, 1), body("Dread Kite", 4, 3, FLYING)]);
+    let mut driver = main_table(&["Lightning Bolt"], lands(mountain, 1), foes, 20)?;
+    driver.begin_cast("Lightning Bolt")?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| !on_battlefield(e, "Dread Kite")),
+    )
+}
+
+/// The planeswalker within reach of the burn goes, not loyalty of the ones out of it.
+pub(super) fn burn_the_walker_that_dies() -> Result<Table, SuiteError> {
+    let foes = vec![
+        walker("Garruk Wildspeaker", 7)?,
+        walker("Sorin Markov", 8)?,
+        walker("Ajani Goldmane", 7)?,
+        walker("Jace Beleren", 3)?,
+    ];
+    let mut driver = main_table(&["Lightning Bolt"], lands(mountain, 1), foes, 20)?;
+    driver.begin_cast("Lightning Bolt")?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| !on_battlefield(e, "Jace Beleren")),
+    )
+}
+
+/// A planeswalker out of reach is left for the creature the burn kills.
+pub(super) fn burn_the_creature_beside_the_walkers() -> Result<Table, SuiteError> {
+    let foes = vec![
+        walker("Garruk Wildspeaker", 7)?,
+        walker("Sorin Markov", 8)?,
+        walker("Ajani Goldmane", 7)?,
+        body("Quick Kite", 3, 2, FLYING),
+    ];
+    let mut driver = main_table(&["Burst Lightning"], lands(mountain, 1), foes, 20)?;
+    driver.begin_cast("Burst Lightning")?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| !on_battlefield(e, "Quick Kite")),
+    )
+}
+
+/// Three damage shared out finishes the planeswalker and the creature it is enough for.
+pub(super) fn share_the_arc_with_the_walker() -> Result<Table, SuiteError> {
+    let mut foes = colossi();
+    foes.extend([walker("Jace Beleren", 2)?, theirs("Raider", 3, 1)]);
+    let mut driver = main_table(&["Arc Lightning"], lands(mountain, 3), foes, 20)?;
+    driver.begin_cast("Arc Lightning")?;
+    table(
+        &driver,
+        outcome(Until::TurnEnds, |e| {
+            !on_battlefield(e, "Jace Beleren") && !on_battlefield(e, "Raider")
         }),
     )
 }

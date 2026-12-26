@@ -111,20 +111,118 @@ fn given_back(effects: &[Effect], index: u8) -> bool {
     })
 }
 
+/// The target specifications and effects of `ability`, or of its mode `mode` when it is modal.
+fn asked(ability: &Ability, mode: Option<u8>) -> Option<(&[TargetSpec], &[Effect])> {
+    let Some(mode) = mode else {
+        return Some((ability.targets(), ability.effects()));
+    };
+    let found = ability.effects().iter().find_map(|effect| match effect {
+        Effect::Modal { modes, .. } => modes.get(usize::from(mode)),
+        _ => None,
+    })?;
+    Some((found.targets.as_slice(), found.effects.as_slice()))
+}
+
+/// The least and the most damage one of `effects` deals to the target `index`, by the announced `x` and whichever way a
+/// condition goes (a kicker); `None` for an effect that is no such damage or whose amount cannot be told.
+fn dealt(effect: &Effect, index: u8, x: Option<u32>) -> Option<(u32, u32)> {
+    match effect {
+        Effect::DealDamage {
+            source: None,
+            to: Ref::Target(at),
+            amount,
+            ..
+        } if *at == index => {
+            let amount = match amount {
+                Amount::Fixed(amount) => u32::try_from(*amount).ok()?,
+                Amount::X => x?,
+                _ => return None,
+            };
+            Some((amount, amount))
+        }
+        Effect::If {
+            then, otherwise, ..
+        } => {
+            let ([then], [otherwise]) = (then.as_slice(), otherwise.as_slice()) else {
+                return None;
+            };
+            let (a, b) = (dealt(then, index, x)?, dealt(otherwise, index, x)?);
+            Some((a.0.min(b.0), a.1.max(b.1)))
+        }
+        _ => None,
+    }
+}
+
+/// The least and the most damage `ability` deals to the target of its specification `spec` when that is all the harm it
+/// does it.
+fn damage(ability: &Ability, mode: Option<u8>, spec: usize, x: Option<u32>) -> Option<(u32, u32)> {
+    let (targets, effects) = asked(ability, mode)?;
+    let target = targets.get(spec)?;
+    let index = u8::try_from(spec).ok()?;
+    let mut found = None;
+    let mut rest = Reader::new(Mark::Target(index), targets_creature(&target.what));
+    for effect in effects {
+        match dealt(effect, index, x) {
+            Some(amount) if found.is_none() => found = Some(amount),
+            _ => rest.effects(std::slice::from_ref(effect)),
+        }
+    }
+    found.filter(|_| rest.bad < LEAST)
+}
+
+/// The least and the most damage the spell or ability choosing `options` deals to its target, `None` when it does it other harm, when the
+/// amount cannot be told, or when any damage kills (deathtouch).
+pub fn burn(seen: &Seen<'_>, options: &TargetOptions) -> Option<(u32, u32)> {
+    let object = seen.state().object(options.source)?;
+    if options.divide.is_some()
+        || seen
+            .body(options.source)
+            .is_some_and(|body| body.keys.deathtouch)
+    {
+        return None;
+    }
+    let x = object.choices().x;
+    let (mode, spec) = match options.mode {
+        Some((mode, spec)) => (Some(mode), usize::from(spec)),
+        None => (None, options.spec),
+    };
+    if let Some(ability) = object.ability() {
+        return damage(ability.rules(), mode, spec, x);
+    }
+    let lies = seen.zone(options.source) == Some(Zone::Battlefield);
+    let card = object.card();
+    let mut found = None;
+    // Which face or ability is announced is not shown: those that ask in these words must agree.
+    for rule in std::iter::once(card)
+        .chain(&card.faces)
+        .flat_map(|card| &card.rules)
+    {
+        let kind = match rule.as_ref() {
+            Ability::Spell { .. } => !lies,
+            Ability::Activated { .. } | Ability::Loyalty { .. } => lies,
+            _ => false,
+        };
+        let words = || {
+            rule.targets()
+                .get(spec)
+                .is_some_and(|target| spec_words(target) == options.wording)
+        };
+        if !kind || !(mode.is_some() || words()) {
+            continue;
+        }
+        let amount = damage(rule, mode, spec, x)?;
+        if found.is_some_and(|held| held != amount) {
+            return None;
+        }
+        found = Some(amount);
+    }
+    found
+}
+
 /// What `ability` does to the target of its specification `spec`, one of the mode `mode` when it is modal.
 pub fn of_ability(card: &CardDefinition, ability: &Ability, mode: Option<u8>, spec: usize) -> Aim {
-    let (targets, effects) = match mode {
-        None => (ability.targets(), ability.effects()),
-        Some(mode) => {
-            let found = ability.effects().iter().find_map(|effect| match effect {
-                Effect::Modal { modes, .. } => modes.get(usize::from(mode)),
-                _ => None,
-            });
-            let Some(found) = found else {
-                return Aim::Either;
-            };
-            (found.targets.as_slice(), found.effects.as_slice())
-        }
+    let Some((targets, effects)) = asked(ability, mode) else {
+        return Aim::Either;
     };
     let Some(target) = targets.get(spec) else {
         return Aim::Either;
