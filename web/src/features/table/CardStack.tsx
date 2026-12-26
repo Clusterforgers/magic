@@ -7,18 +7,31 @@ import { FOCUS_RING, HIGHLIGHT, SIZE } from './cardSize'
 import type { CardSize } from './cardSize'
 import { CardFace } from './CardFace'
 import { ChosenMark } from './ChosenMark'
+import { useDrawnWidth } from './ImageFace'
 import { useCardMark, useMarksStore } from './prompt/marks'
 import { combatRoleIn } from './selectors'
 import { usePreviewHandlers } from './usePreviewHandlers'
 
-/** The "×N" chip of a stack, at the foot of its first card, where the face has the least to say. */
-export function StackCount({ count, className }: { count: number; className?: string }) {
+/** A card this wide (px) has room for the count of its pile in larger figures. */
+const BIG_COUNT_PX = 56
+
+/** The "×N" chip of a stack, at the foot of its first card, where the face has the least to say; `big` where it has room. */
+export function StackCount({
+  count,
+  big = false,
+  className,
+}: {
+  count: number
+  big?: boolean
+  className?: string
+}) {
   return (
     <span
       aria-hidden="true"
       data-slot="stack-count"
       className={cn(
-        'absolute -bottom-1 -left-1 rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums',
+        'absolute -bottom-1 -left-1 rounded-full bg-foreground px-1.5 text-background tabular-nums',
+        big ? 'text-sm leading-5 font-bold' : 'text-xs leading-4 font-semibold',
         className,
       )}
     >
@@ -72,6 +85,7 @@ export const CardStack = memo(function CardStack({
   // A stack with a member the prompt needs is open unless the prompt takes it whole, as a pile.
   const { highlight, toggles, note } = useCardMark(id)
   const marks = useMarksStore()
+  const drawnWidth = useDrawnWidth(size, fit)
   const role = usePlay((state) => combatRoleIn(state, id))
   const chosen = highlight === 'selected'
   const picks = chosen || highlight === 'legal'
@@ -113,7 +127,8 @@ export const CardStack = memo(function CardStack({
       {covered ? null : (
         <StackCount
           count={count}
-          className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
+          big={drawnWidth >= BIG_COUNT_PX}
+          className={picks ? 'bg-primary text-primary-foreground' : undefined}
         />
       )}
       {chosen ? <ChosenMark /> : null}

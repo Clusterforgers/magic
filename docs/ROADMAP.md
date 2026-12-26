@@ -115,7 +115,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - [ ] (us36) The large picture of a card just pressed on your own board leaves the opponents' boards in sight (`previewClear.ts`)
 - [ ] (us37) The asking card of a trigger whose source has died keeps its name and picture (`prompt/detail/AskerChip.tsx`)
 - [ ] (us38) A dock that grows by one row while an attacker is chosen leaves the size of the cards beside it (`Battlefield.tsx`, `notchMoved`)
-- [ ] (us39) A pile of tokens is found at first sight among cards whose cut names begin alike: fresh readers press the first "Goblin…" instead of "Goblin ×15" (`CardStack.tsx`, flow `late-attack`)
 - [ ] (us40) Two extra costs that can each be paid but not together say so while both are chosen; the cast is refused and rewound (`costsText.ts`, `refusal`)
 - [ ] (im1) The `mtg-import` fixtures hold real records instead of invented oracle ids and printings; synthetic edge cases stay marked
 - [ ] (im2) The MTGO and Arena export parsers are verified against real exports with companions and custom cards (`docs/data-sources.md`)
